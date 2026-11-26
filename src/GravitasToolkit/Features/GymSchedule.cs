@@ -71,6 +71,15 @@ namespace GravitasToolkit.Features
         internal static ScheduleGroup ExerciseGroup;
         internal static ChoreType ExerciseChoreType;
 
+        private static StatusItem exercisingStatus;
+
+        /// <summary>A Duplicant's status while running an Exercise errand's wheel; made on first use, after a translation has loaded.</summary>
+        internal static StatusItem ExercisingStatus => exercisingStatus ?? (exercisingStatus = new StatusItem("GravitasToolkit_Exercising",
+            ChoreStatus, ChoreTooltip, "", StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID));
+
+        /// <summary>Whether the Exercise blocks' tooltips were last written for an offered shift.</summary>
+        private static bool blocksDrawnOffered;
+
         /// <summary>The Exercise blocks turned into Work blocks for the save being written.</summary>
         private static readonly List<ScheduleBlock> swappedForSave = new List<ScheduleBlock>();
 
@@ -551,7 +560,8 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                string body = Offered() ? GroupDescription : OffLine;
+                blocksDrawnOffered = Offered();
+                string body = blocksDrawnOffered ? GroupDescription : OffLine;
                 __instance.toolTip.SetSimpleTooltip(string.Format(UI.SCHEDULEGROUPS.TOOLTIP_FORMAT, ExerciseName, body));
             }
             catch (Exception e)
@@ -560,7 +570,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Shows or hides the Exercise buttons when the screen opens, after an option change.</summary>
+        /// <summary>Shows or hides the Exercise buttons and redraws the blocks when the screen opens, after an option change.</summary>
         private static void ScheduleScreen_OnShow_Postfix(ScheduleScreen __instance, bool show)
         {
             try
@@ -570,13 +580,20 @@ namespace GravitasToolkit.Features
                     return;
                 }
                 bool offered = Offered();
+                // Blocks are redrawn on every schedule change, the buttons only here: the two can be out of step.
+                bool redraw = blocksDrawnOffered != offered;
                 foreach (ScheduleScreenEntry entry in __instance.scheduleEntries)
                 {
-                    if (entry != null && entry.paintButtons.TryGetValue(ExerciseGroup.Id, out GameObject button) && button != null
-                        && button.activeSelf != offered)
+                    if (entry == null)
+                    {
+                        continue;
+                    }
+                    if (entry.paintButtons.TryGetValue(ExerciseGroup.Id, out GameObject button) && button != null && button.activeSelf != offered)
                     {
                         button.SetActive(offered);
-                        // The Exercise blocks' tooltips were written for the other state: redraw the blocks.
+                    }
+                    if (redraw)
+                    {
                         entry.OnScheduleChanged(entry.schedule);
                     }
                 }

@@ -37,6 +37,7 @@ namespace GravitasToolkit.Features
         private WorldContainer exerciserWorld;
         private int checkedHour = -1;
         private bool exerciseHour;
+        private StatusItem generatorStatus;
 
         private Action<Chore> onBegin;
         private Action<Chore> onEnd;
@@ -188,6 +189,9 @@ namespace GravitasToolkit.Features
             exerciserSchedule = c.driver.GetComponent<Schedulable>();
             exerciserWorld = c.driver.gameObject.GetMyWorld();
             checkedHour = -1;
+            // The worker shows the workable's status while it works, which would be "Generating power".
+            generatorStatus = generator.GetWorkerStatusItem();
+            generator.SetWorkerStatusItem(GymSchedule.ExercisingStatus);
         }
 
         private void OnChoreEnd(Chore c)
@@ -198,6 +202,7 @@ namespace GravitasToolkit.Features
                 exerciser = null;
                 exerciserSchedule = null;
                 exerciserWorld = null;
+                generator.SetWorkerStatusItem(generatorStatus);
             }
         }
 

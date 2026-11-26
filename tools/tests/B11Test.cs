@@ -717,14 +717,16 @@ namespace ToolkitTests
                     r.Check(stayed, "both keep running 30 s with full batteries");
                     r.Info("Athletics rate ratio vs ALL_DAY_EXPERIENCE: " + K(rate / allDay) + " (Gym x1.25 expected with learning modifiers aside)");
                     r.Check(maxOn <= 1, "never two Duplicants on one wheel (full battery)", dbl);
-                    // Batteries drop: the game's Generate Power errand appears; still one per wheel.
+                    // Batteries drop: still one per wheel. The game offers its Generate Power errand only on a wheel nobody
+                    // runs (ManualGenerator.EnergySim200ms returns early while it is active), so none appears here; gym:mix
+                    // covers the errand on a free wheel.
                     maxOn = 0; dbl = "";
                     bool vanillaSeen = false;
                     System.Action drain = () => { foreach (var m in new[] { e1, e2, e3 }) FillDupe(m); Battery b = Obj("BAT").GetComponent<Battery>(); b.joulesAvailable = 0f; if (MG("MG1").chore != null || MG("MG2").chore != null) vanillaSeen = true; int n = MaxOnOneWheel(out string d); if (n > maxOn) { maxOn = n; dbl = d; } };
                     yield return RunFor(20f, 2, drain);
                     o.Append("  drained 20 s: ").Append(WheelLine()).Append('\n');
-                    r.Check(vanillaSeen, "game's Generate Power errand appeared with an empty battery");
-                    r.Check(maxOn <= 1, "never two Duplicants on one wheel (empty battery, vanilla errand)", dbl);
+                    r.Check(!vanillaSeen, "no Generate Power errand while both wheels run, as in the game");
+                    r.Check(maxOn <= 1, "never two Duplicants on one wheel (empty battery)", dbl);
                     TopBattery();
                     break;
                 }
