@@ -292,7 +292,6 @@ namespace ToolkitTests
             }
             foreach (var kv in owners.OrderBy(x => x.Key)) r.Info("harmony " + kv.Key + " patches=" + kv.Value + " methods=" + methods[kv.Key]);
             r.Info("GravitasToolkit patches by class: " + string.Join(", ", byClass.OrderByDescending(x => x.Value).Select(x => x.Key.Replace("GravitasToolkit.", "") + "=" + x.Value)));
-            r.Check(!owners.ContainsKey("GravitasToolkit.RemoteWork.Extra"), "RemoteWork's second Harmony instance unused", owners.TryGetValue("GravitasToolkit.RemoteWork.Extra", out int extra) ? extra.ToString() : "0");
             foreach (string id in restartIds)
             {
                 string cls = FeatureRegistry.All.First(f => f.Id == id).GetType().FullName;

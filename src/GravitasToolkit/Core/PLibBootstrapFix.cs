@@ -24,20 +24,8 @@ namespace GravitasToolkit.Core
 
         internal static void Install(Harmony harmony)
         {
-            try
-            {
-                MethodInfo target = AccessTools.Method(typeof(KMod.DLLLoader), nameof(KMod.DLLLoader.PostLoadDLLs));
-                if (target == null)
-                {
-                    Log.Warn("PLib start-up fix: DLLLoader.PostLoadDLLs not found");
-                    return;
-                }
-                harmony.Patch(target, prefix: new HarmonyMethod(typeof(PLibBootstrapFix), nameof(PostLoadDLLs_Prefix)));
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("PLibBootstrapFix.Install", e);
-            }
+            Patching.TryPatch(harmony, AccessTools.Method(typeof(KMod.DLLLoader), nameof(KMod.DLLLoader.PostLoadDLLs)), "DLLLoader.PostLoadDLLs",
+                typeof(PLibBootstrapFix), "PLib start-up fix", prefix: nameof(PostLoadDLLs_Prefix));
         }
 
         private static void PostLoadDLLs_Prefix()

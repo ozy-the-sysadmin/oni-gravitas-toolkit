@@ -20,26 +20,10 @@ namespace GravitasToolkit.Core
         {
             // POptions.Process(0, args) is how the Options button (made by whichever PLib copy runs the registry) reaches
             // this mod's own POptions, which then builds PLib's OptionsDialog. A prefix here replaces only that step.
-            Patch(harmony, AccessTools.Method(typeof(POptions), nameof(POptions.Process)), nameof(Process_Prefix), prefix: true);
-            Patch(harmony, AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)), nameof(ConfigureButtonInfos_Postfix), prefix: false);
-        }
-
-        private static void Patch(Harmony harmony, MethodBase target, string patch, bool prefix)
-        {
-            if (target == null)
-            {
-                Log.Warn("options screen: patch target for " + patch + " not found");
-                return;
-            }
-            try
-            {
-                HarmonyMethod method = new HarmonyMethod(typeof(OptionsScreenHooks), patch);
-                harmony.Patch(target, prefix: prefix ? method : null, postfix: prefix ? null : method);
-            }
-            catch (Exception e)
-            {
-                Log.Warn("options screen: patching " + target.Name + " failed: " + e);
-            }
+            Patching.TryPatch(harmony, AccessTools.Method(typeof(POptions), nameof(POptions.Process)), "POptions.Process",
+                typeof(OptionsScreenHooks), "options screen", prefix: nameof(Process_Prefix));
+            Patching.TryPatch(harmony, AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)), "PauseScreen.ConfigureButtonInfos",
+                typeof(OptionsScreenHooks), "options screen", postfix: nameof(ConfigureButtonInfos_Postfix));
         }
 
         /// <summary>Opens the screen, or PLib's dialog when it cannot be built.</summary>

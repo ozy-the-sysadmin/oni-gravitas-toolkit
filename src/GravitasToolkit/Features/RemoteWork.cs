@@ -88,9 +88,6 @@ namespace GravitasToolkit.Features
         private static StatusItem controlsItem;
         private static readonly StringBuilder text = new StringBuilder();
 
-        /// <summary>Patches for the newer parts go through their own Harmony instance, so that a missing target turns off that part only.</summary>
-        private Harmony extraHarmony;
-
         public RemoteWork()
         {
             instance = this;
@@ -163,47 +160,11 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(RemoteWorkerExperienceProxy), nameof(RemoteWorkerExperienceProxy.AddExperienceWithAptitude)),
                 nameof(Experience_Postfix), "RemoteWorkerExperienceProxy.AddExperienceWithAptitude");
 
-            extraHarmony = new Harmony("GravitasToolkit.RemoteWork.Extra");
             ForgetOnSceneLoad(ForgetColony);
             InstallReachPatches();
             InstallUpkeepPatches();
             InstallOffWorldPatches();
             InstallTargetPatches();
-        }
-
-        /// <summary>
-        /// Patches one method for a sub-part of the feature. A missing target or a failed patch sets
-        /// <paramref name="broken"/>, which makes that part keep the game's (or the previous) behaviour.
-        /// </summary>
-        private void TryPatch(MethodBase target, string prefix, string postfix, string targetName, ref bool broken)
-        {
-            TryPatch(target, prefix, postfix, null, targetName, ref broken);
-        }
-
-        private void TryPatch(MethodBase target, string prefix, string postfix, string finalizer, string targetName, ref bool broken)
-        {
-            if (broken)
-            {
-                return;
-            }
-            if (target == null)
-            {
-                broken = true;
-                Log.Warn("RemoteWork: patch target not found, that part stays off: " + targetName);
-                return;
-            }
-            try
-            {
-                HarmonyMethod pre = prefix != null ? new HarmonyMethod(AccessTools.Method(typeof(RemoteWork), prefix)) : null;
-                HarmonyMethod post = postfix != null ? new HarmonyMethod(AccessTools.Method(typeof(RemoteWork), postfix)) : null;
-                HarmonyMethod fin = finalizer != null ? new HarmonyMethod(AccessTools.Method(typeof(RemoteWork), finalizer)) : null;
-                extraHarmony.Patch(target, prefix: pre, postfix: post, finalizer: fin);
-            }
-            catch (Exception e)
-            {
-                broken = true;
-                Log.Warn("RemoteWork: patching " + targetName + " failed, that part stays off: " + e);
-            }
         }
 
         protected override void OnActiveChanged()

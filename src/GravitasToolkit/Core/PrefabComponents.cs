@@ -34,18 +34,11 @@ namespace GravitasToolkit.Core
         /// </summary>
         internal static void Install(Harmony harmony)
         {
-            try
-            {
-                harmony.Patch(AccessTools.Method(typeof(SaveLoadRoot), nameof(SaveLoadRoot.LoadInternal)),
-                    transpiler: new HarmonyMethod(typeof(PrefabComponents), nameof(LoadInternal_Transpiler)));
-                harmony.Patch(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
-                    postfix: new HarmonyMethod(typeof(PrefabComponents), nameof(SaveGame_OnPrefabInit_Postfix)));
-                canKeep = true;
-            }
-            catch (Exception e)
-            {
-                Log.Warn("saved data of options that are off cannot be kept on this game build: " + e);
-            }
+            const string onFailure = "saved data of options that are off cannot be kept on this game build";
+            canKeep = Patching.TryPatch(harmony, AccessTools.Method(typeof(SaveLoadRoot), nameof(SaveLoadRoot.LoadInternal)), "SaveLoadRoot.LoadInternal",
+                    typeof(PrefabComponents), onFailure, transpiler: nameof(LoadInternal_Transpiler))
+                && Patching.TryPatch(harmony, AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)), "SaveGame.OnPrefabInit",
+                    typeof(PrefabComponents), onFailure, postfix: nameof(SaveGame_OnPrefabInit_Postfix));
         }
 
         private static IEnumerable<CodeInstruction> LoadInternal_Transpiler(IEnumerable<CodeInstruction> instructions)

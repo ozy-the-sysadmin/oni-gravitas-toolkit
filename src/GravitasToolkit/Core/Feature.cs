@@ -149,71 +149,58 @@ namespace GravitasToolkit.Core
 
         protected void Prefix(MethodBase target, string patchMethod, string targetName)
         {
-            Apply(target, patchMethod, targetName, PatchKind.Prefix);
+            Apply(target, targetName, prefix: patchMethod);
         }
 
         protected void Postfix(MethodBase target, string patchMethod, string targetName)
         {
-            Apply(target, patchMethod, targetName, PatchKind.Postfix);
+            Apply(target, targetName, postfix: patchMethod);
         }
 
         /// <summary>A finalizer runs after the original even when it throws: use it to undo what a prefix set up.</summary>
         protected void Finalizer(MethodBase target, string patchMethod, string targetName)
         {
-            Apply(target, patchMethod, targetName, PatchKind.Finalizer);
+            Apply(target, targetName, finalizer: patchMethod);
         }
 
         /// <summary>A transpiler that cannot find what it looks for should throw: the feature is then marked broken.</summary>
         protected void Transpiler(MethodBase target, string patchMethod, string targetName)
         {
-            Apply(target, patchMethod, targetName, PatchKind.Transpiler);
+            Apply(target, targetName, transpiler: patchMethod);
         }
 
-        private enum PatchKind
+        /// <summary>
+        /// Patches for a part of the feature that can fail alone: a missing target or a failed patch sets
+        /// <paramref name="partBroken"/>, and that part keeps the game's behaviour, instead of marking the feature broken.
+        /// </summary>
+        protected void PatchPart(MethodBase target, string prefix, string postfix, string targetName, ref bool partBroken)
         {
-            Prefix,
-            Postfix,
-            Finalizer,
-            Transpiler,
+            PatchPart(target, prefix, postfix, null, targetName, ref partBroken);
         }
 
-        /// <summary>Fail-soft patching: a missing target disables this feature only.</summary>
-        private void Apply(MethodBase target, string patchMethod, string targetName, PatchKind kind)
+        protected void PatchPart(MethodBase target, string prefix, string postfix, string finalizer, string targetName, ref bool partBroken)
         {
-            if (Broken)
+            if (!partBroken && !Patching.TryPatch(harmony, target, targetName, GetType(), Id + ": a part stays off", prefix, postfix, finalizer))
             {
-                return;
-            }
-            if (target == null)
-            {
-                MarkBroken("patch target not found: " + targetName);
-                return;
-            }
-            MethodInfo patch = AccessTools.Method(GetType(), patchMethod);
-            if (patch == null)
-            {
-                MarkBroken("patch method not found: " + patchMethod);
-                return;
-            }
-            try
-            {
-                HarmonyMethod hm = new HarmonyMethod(patch);
-                harmony.Patch(target,
-                    prefix: kind == PatchKind.Prefix ? hm : null,
-                    postfix: kind == PatchKind.Postfix ? hm : null,
-                    finalizer: kind == PatchKind.Finalizer ? hm : null,
-                    transpiler: kind == PatchKind.Transpiler ? hm : null);
-            }
-            catch (Exception e)
-            {
-                MarkBroken("patching " + targetName + " threw: " + e);
+                partBroken = true;
             }
         }
+
+        private void Apply(MethodBase target, string targetName,
+            string prefix = null, string postfix = null, string finalizer = null, string transpiler = null)
+        {
+            if (!Broken && !Patching.TryPatch(harmony, target, targetName, GetType(), OffOnThisBuild, prefix, postfix, finalizer, transpiler))
+            {
+                Broken = true;
+            }
+        }
+
+        private string OffOnThisBuild => "feature '" + Id + "' is off on this game build";
 
         private void MarkBroken(string reason)
         {
             Broken = true;
-            Log.Warn("feature '" + Id + "' is off on this game build: " + reason);
+            Log.Warn(OffOnThisBuild + ": " + reason);
         }
     }
 }

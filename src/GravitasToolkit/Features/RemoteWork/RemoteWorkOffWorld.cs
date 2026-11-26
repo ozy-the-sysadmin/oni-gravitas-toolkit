@@ -64,9 +64,9 @@ namespace GravitasToolkit.Features
 
         private void InstallOffWorldPatches()
         {
-            TryPatch(AccessTools.Constructor(typeof(RemoteChore), new[] { typeof(RemoteWorkTerminal) }),
+            PatchPart(AccessTools.Constructor(typeof(RemoteChore), new[] { typeof(RemoteWorkTerminal) }),
                 null, nameof(RemoteChoreCtor_Postfix), "RemoteChore(RemoteWorkTerminal)", ref offWorldBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkTerminalSidescreen), nameof(RemoteWorkTerminalSidescreen.RefreshOptions)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkTerminalSidescreen), nameof(RemoteWorkTerminalSidescreen.RefreshOptions)),
                 null, nameof(SidescreenRefresh_Postfix), "RemoteWorkTerminalSidescreen.RefreshOptions", ref offWorldBroken);
         }
 

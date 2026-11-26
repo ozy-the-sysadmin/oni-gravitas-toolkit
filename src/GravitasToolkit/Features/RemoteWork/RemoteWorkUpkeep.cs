@@ -58,24 +58,24 @@ namespace GravitasToolkit.Features
 
         private void InstallUpkeepPatches()
         {
-            TryPatch(AccessTools.Method(typeof(RemoteWorkerSM), nameof(RemoteWorkerSM.TickResources)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkerSM), nameof(RemoteWorkerSM.TickResources)),
                 nameof(TickResources_Prefix), null, "RemoteWorkerSM.TickResources", ref upkeepBroken);
-            TryPatch(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.Work), new[] { typeof(float) }),
+            PatchPart(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.Work), new[] { typeof(float) }),
                 nameof(Work_Prefix), null, "StandardWorker.Work", ref upkeepBroken);
-            TryPatch(AccessTools.Method(typeof(RequireOutputs), nameof(RequireOutputs.UpdateConnectionState)),
+            PatchPart(AccessTools.Method(typeof(RequireOutputs), nameof(RequireOutputs.UpdateConnectionState)),
                 nameof(UpdateConnectionState_Prefix), null, "RequireOutputs.UpdateConnectionState", ref upkeepBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkerDock.WorkerOilRefiller), nameof(RemoteWorkerDock.WorkerOilRefiller.OnWorkTick)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkerDock.WorkerOilRefiller), nameof(RemoteWorkerDock.WorkerOilRefiller.OnWorkTick)),
                 nameof(OilRefillerTick_Prefix), null, "RemoteWorkerDock.WorkerOilRefiller.OnWorkTick", ref upkeepBroken);
 
-            TryPatch(AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.StartWorking)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.StartWorking)),
                 null, nameof(DockWorking_Postfix), "RemoteWorkerDock.StartWorking", ref powerBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.StopWorking)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.StopWorking)),
                 null, nameof(DockWorking_Postfix), "RemoteWorkerDock.StopWorking", ref powerBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkTerminal), nameof(RemoteWorkTerminal.OnStartWork)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkTerminal), nameof(RemoteWorkTerminal.OnStartWork)),
                 null, nameof(TerminalStartWork_Postfix), "RemoteWorkTerminal.OnStartWork", ref powerBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkTerminal), nameof(RemoteWorkTerminal.OnStopWork)),
+            PatchPart(AccessTools.Method(typeof(RemoteWorkTerminal), nameof(RemoteWorkTerminal.OnStopWork)),
                 null, nameof(TerminalStopWork_Postfix), "RemoteWorkTerminal.OnStopWork", ref powerBroken);
-            TryPatch(AccessTools.Method(typeof(ElementConverter), nameof(ElementConverter.ConvertMass)),
+            PatchPart(AccessTools.Method(typeof(ElementConverter), nameof(ElementConverter.ConvertMass)),
                 nameof(ConvertMass_Prefix), null, "ElementConverter.ConvertMass", ref powerBroken);
         }
 

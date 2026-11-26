@@ -232,20 +232,8 @@ namespace GravitasToolkit.Core
 
         internal static void Install(Harmony harmony)
         {
-            MethodInfo target = AccessTools.Method(typeof(Localization), nameof(Localization.Initialize));
-            if (target == null)
-            {
-                Log.Warn("strings: Localization.Initialize not found; texts stay English");
-                return;
-            }
-            try
-            {
-                harmony.Patch(target, postfix: new HarmonyMethod(typeof(Translations), nameof(Initialize_Postfix)));
-            }
-            catch (Exception e)
-            {
-                Log.Warn("strings: patching Localization.Initialize failed: " + e);
-            }
+            Patching.TryPatch(harmony, AccessTools.Method(typeof(Localization), nameof(Localization.Initialize)), "Localization.Initialize",
+                typeof(Translations), "strings: texts stay English", postfix: nameof(Initialize_Postfix));
         }
 
         private static void Initialize_Postfix()

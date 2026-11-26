@@ -47,23 +47,23 @@ namespace GravitasToolkit.Features
 
         private void InstallTargetPatches()
         {
-            TryPatch(AccessTools.Method(typeof(Workable), nameof(Workable.OnSpawn)),
+            PatchPart(AccessTools.Method(typeof(Workable), nameof(Workable.OnSpawn)),
                 null, nameof(WorkableSpawn_Postfix), "Workable.OnSpawn", ref targetsBroken);
-            TryPatch(AccessTools.Method(typeof(Harvestable), nameof(Harvestable.OnSpawn)),
+            PatchPart(AccessTools.Method(typeof(Harvestable), nameof(Harvestable.OnSpawn)),
                 null, nameof(WorkableSpawn_Postfix), "Harvestable.OnSpawn", ref targetsBroken);
-            TryPatch(AccessTools.Method(typeof(Workable), nameof(Workable.OnCleanUp)),
+            PatchPart(AccessTools.Method(typeof(Workable), nameof(Workable.OnCleanUp)),
                 null, nameof(WorkableCleanUp_Postfix), "Workable.OnCleanUp", ref targetsBroken);
-            TryPatch(AccessTools.Method(typeof(Workable), nameof(Workable.GetAnim), new[] { typeof(WorkerBase) }),
+            PatchPart(AccessTools.Method(typeof(Workable), nameof(Workable.GetAnim), new[] { typeof(WorkerBase) }),
                 null, nameof(GetAnim_Postfix), "Workable.GetAnim", ref targetsBroken);
-            TryPatch(AccessTools.Method(typeof(Harvestable), nameof(Harvestable.OnCompleteWork)),
+            PatchPart(AccessTools.Method(typeof(Harvestable), nameof(Harvestable.OnCompleteWork)),
                 nameof(HarvestComplete_Prefix), null, "Harvestable.OnCompleteWork", ref targetsBroken);
 
             // The robot's own working loop for harvesting and uprooting (see PlayOwnWorkAnim_Prefix).
-            TryPatch(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StartWork), new[] { typeof(WorkerBase.StartWorkInfo) }),
+            PatchPart(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StartWork), new[] { typeof(WorkerBase.StartWorkInfo) }),
                 nameof(PlayOwnWorkAnim_Prefix), null, nameof(PlayOwnWorkAnim_Finalizer), "StandardWorker.StartWork", ref workAnimBroken);
-            TryPatch(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StartPlayingPostAnim)),
+            PatchPart(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StartPlayingPostAnim)),
                 nameof(PlayOwnWorkAnim_Prefix), null, nameof(PlayOwnWorkAnim_Finalizer), "StandardWorker.StartPlayingPostAnim", ref workAnimBroken);
-            TryPatch(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StopWork)),
+            PatchPart(AccessTools.Method(typeof(StandardWorker), nameof(StandardWorker.StopWork)),
                 nameof(PlayOwnWorkAnim_Prefix), null, nameof(PlayOwnWorkAnim_Finalizer), "StandardWorker.StopWork", ref workAnimBroken);
         }
 
