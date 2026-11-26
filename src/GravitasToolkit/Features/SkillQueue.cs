@@ -3,12 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using Database;
 using HarmonyLib;
-using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace GravitasToolkit.Features
 {
@@ -56,8 +53,6 @@ namespace GravitasToolkit.Features
         private const string BadgeName = "GravitasToolkitSkillQueueBadge";
         private const float BadgeSize = 22f;
         private const float BadgeFontSize = 14f;
-        // The game's pink accent (PLib's inactive pink button colour), so the badge reads as a game marker.
-        private static readonly Color BadgeColour = new Color(0.5294118f, 0.2724914f, 0.4009516f);
 
         private static SkillQueue instance;
 
@@ -566,14 +561,9 @@ namespace GravitasToolkit.Features
             KFMOD.PlayUISound(GlobalAssets.GetSound(changed ? "HUD_Click" : "Negative"));
         }
 
-        private static bool ShiftHeld()
-        {
-            return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        }
-
         private static bool IsQueueClick(PointerEventData eventData)
         {
-            return instance.Active && eventData != null && eventData.button == PointerEventData.InputButton.Left && ShiftHeld();
+            return instance.Active && eventData != null && eventData.button == PointerEventData.InputButton.Left && KeyInput.ShiftHeld();
         }
 
         // ---- Patches ----------------------------------------------------------------------------
@@ -822,61 +812,7 @@ namespace GravitasToolkit.Features
         /// <summary>Shows a small numbered badge in one corner of <paramref name="parent"/>, or hides it when number is 0.</summary>
         private static void SetBadge(Transform parent, Vector2 corner, int number)
         {
-            Transform badge = parent.Find(BadgeName);
-            if (number <= 0)
-            {
-                if (badge != null)
-                {
-                    badge.gameObject.SetActive(false);
-                }
-                return;
-            }
-            if (badge == null)
-            {
-                badge = CreateBadge(parent, corner);
-            }
-            badge.gameObject.SetActive(true);
-            badge.SetAsLastSibling();
-            LocText label = badge.GetComponentInChildren<LocText>();
-            if (label != null)
-            {
-                label.SetText(number.ToString());
-            }
-        }
-
-        private static Transform CreateBadge(Transform parent, Vector2 corner)
-        {
-            GameObject go = new GameObject(BadgeName, typeof(RectTransform));
-            go.layer = parent.gameObject.layer;
-            RectTransform rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = corner;
-            rect.anchorMax = corner;
-            rect.pivot = corner;
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(BadgeSize, BadgeSize);
-            // Placed by its anchors even if the parent has a layout group.
-            go.AddComponent<LayoutElement>().ignoreLayout = true;
-            Image background = go.AddComponent<Image>();
-            background.sprite = PUITuning.Images.ButtonBorder;
-            background.type = Image.Type.Sliced;
-            background.color = BadgeColour;
-            // Hover and clicks go to the widget underneath, which owns the tooltip.
-            background.raycastTarget = false;
-
-            GameObject textObject = new GameObject("Text", typeof(RectTransform));
-            textObject.layer = go.layer;
-            RectTransform textRect = (RectTransform)textObject.transform;
-            textRect.SetParent(rect, false);
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
-            LocText label = PUIElements.AddLocText(textObject, PUITuning.Fonts.UILightStyle);
-            label.alignment = TextAlignmentOptions.Center;
-            label.fontSize = BadgeFontSize;
-            label.raycastTarget = false;
-            return rect;
+            QueueBadge.Set(parent, BadgeName, number, corner, corner, BadgeSize, BadgeFontSize);
         }
     }
 }

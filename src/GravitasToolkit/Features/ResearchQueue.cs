@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
-using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace GravitasToolkit.Features
 {
@@ -41,8 +38,6 @@ namespace GravitasToolkit.Features
         private const float BadgeDigitWidth = 9f;
         private const float BadgePadding = 14f;
         private const float BadgeFontSize = 16f;
-        // Same pink accent as the Skill queue badges (PLib's inactive pink button colour), so both read as one marker.
-        private static readonly Color BadgeColour = new Color(0.5294118f, 0.2724914f, 0.4009516f);
 
         private static ResearchQueue instance;
 
@@ -396,68 +391,11 @@ namespace GravitasToolkit.Features
         /// <summary>Shows a numbered badge centred on the entry's top-right corner, or hides it when number is 0.</summary>
         private static void SetBadge(Transform parent, int number)
         {
-            Transform badge = parent.Find(BadgeName);
-            if (number <= 0)
+            RectTransform badge = QueueBadge.Set(parent, BadgeName, number, Vector2.one, new Vector2(0.5f, 0.5f), BadgeHeight, BadgeFontSize);
+            if (badge != null)
             {
-                if (badge != null)
-                {
-                    badge.gameObject.SetActive(false);
-                }
-                return;
+                badge.sizeDelta = new Vector2(Mathf.Max(BadgeHeight, BadgePadding + BadgeDigitWidth * number.ToString().Length), BadgeHeight);
             }
-            if (badge == null)
-            {
-                badge = CreateBadge(parent);
-            }
-            badge.gameObject.SetActive(true);
-            badge.SetAsLastSibling();
-            string label = number.ToString();
-            ((RectTransform)badge).sizeDelta = new Vector2(Mathf.Max(BadgeHeight, BadgePadding + BadgeDigitWidth * label.Length), BadgeHeight);
-            LocText text = badge.GetComponentInChildren<LocText>();
-            if (text != null)
-            {
-                text.SetText(label);
-            }
-        }
-
-        private static Transform CreateBadge(Transform parent)
-        {
-            GameObject go = new GameObject(BadgeName, typeof(RectTransform));
-            go.layer = parent.gameObject.layer;
-            RectTransform rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = Vector2.one;
-            rect.anchorMax = Vector2.one;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(BadgeHeight, BadgeHeight);
-            // Placed by its anchors even if the entry has a layout group.
-            go.AddComponent<LayoutElement>().ignoreLayout = true;
-            Image background = go.AddComponent<Image>();
-            background.sprite = PUITuning.Images.ButtonBorder;
-            background.type = Image.Type.Sliced;
-            background.color = BadgeColour;
-            // Hover and clicks go to the entry underneath.
-            background.raycastTarget = false;
-
-            GameObject textObject = new GameObject("Text", typeof(RectTransform));
-            textObject.layer = go.layer;
-            RectTransform textRect = (RectTransform)textObject.transform;
-            textRect.SetParent(rect, false);
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
-            LocText label = PUIElements.AddLocText(textObject, PUITuning.Fonts.UILightStyle);
-            label.alignment = TextAlignmentOptions.Center;
-            label.fontSize = BadgeFontSize;
-            label.raycastTarget = false;
-            return rect;
-        }
-
-        private static bool ShiftHeld()
-        {
-            return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         }
 
         // ---- Patches ----------------------------------------------------------------------------
@@ -538,7 +476,7 @@ namespace GravitasToolkit.Features
                 {
                     return true;
                 }
-                if (ShiftHeld() && TryAddTarget(tech))
+                if (KeyInput.ShiftHeld() && TryAddTarget(tech))
                 {
                     return false;
                 }

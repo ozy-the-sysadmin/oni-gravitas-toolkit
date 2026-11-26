@@ -1371,7 +1371,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Update()
         {
-            if (!Input.anyKeyDown || Modal == null || Modal.IsOpen || Menu.IsOpen || TextFieldFocused())
+            if (!Input.anyKeyDown || Modal == null || Modal.IsOpen || Menu.IsOpen || KeyInput.TextFieldFocused())
             {
                 return;
             }
@@ -1380,7 +1380,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 return;
             }
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool shift = KeyInput.ShiftHeld();
             if (Input.GetKeyDown(KeyCode.Z))
             {
                 if (shift)
@@ -1396,13 +1396,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 Redo();
             }
-        }
-
-        private static bool TextFieldFocused()
-        {
-            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            GameObject selected = events != null ? events.currentSelectedGameObject : null;
-            return selected != null && selected.TryGetComponent(out TMP_InputField field) && field.isFocused;
         }
     }
 

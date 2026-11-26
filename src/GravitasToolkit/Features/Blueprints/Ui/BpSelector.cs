@@ -1012,7 +1012,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 focused = over;
                 return;
             }
-            if (!(focused || over) || renaming != null || dragNode != null || BpHost.MenuOpen || BpHost.DialogOpen || TextFieldFocused())
+            if (!(focused || over) || renaming != null || dragNode != null || BpHost.MenuOpen || BpHost.DialogOpen || KeyInput.TextFieldFocused())
             {
                 return;
             }
@@ -1088,13 +1088,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             BpHost.SelectedPath = items[index].Node.RelativePath;
             scroll.Reveal(RowY(index), RowY(index) + RowHeight);
             RefreshRowStates();
-        }
-
-        private static bool TextFieldFocused()
-        {
-            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            GameObject selected = events != null ? events.currentSelectedGameObject : null;
-            return selected != null && selected.TryGetComponent(out TMP_InputField field) && field.isFocused;
         }
 
         private void OnDisable()

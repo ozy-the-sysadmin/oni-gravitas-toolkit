@@ -678,7 +678,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 ClickAnywhere();
             }
-            if (!Input.anyKeyDown || TextFieldFocused())
+            if (!Input.anyKeyDown || KeyInput.TextFieldFocused())
             {
                 return;
             }
@@ -687,7 +687,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return;
             }
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool shift = KeyInput.ShiftHeld();
             if (Input.GetKeyDown(KeyCode.Z))
             {
                 if (shift)
@@ -723,13 +723,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private bool Over(RectTransform rt, Vector2 screen)
         {
             return rt != null && rt.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(rt, screen, cam);
-        }
-
-        private static bool TextFieldFocused()
-        {
-            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            GameObject selected = events != null ? events.currentSelectedGameObject : null;
-            return selected != null && selected.TryGetComponent(out TMP_InputField field) && field.isFocused;
         }
     }
 }

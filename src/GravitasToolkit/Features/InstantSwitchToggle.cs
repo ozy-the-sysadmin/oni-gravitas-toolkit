@@ -43,7 +43,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!instance.Active || !(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+                if (!instance.Active || !KeyInput.ShiftHeld())
                 {
                     return true;
                 }
