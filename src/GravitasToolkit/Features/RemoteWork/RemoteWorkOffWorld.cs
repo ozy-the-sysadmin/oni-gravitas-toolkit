@@ -186,8 +186,9 @@ namespace GravitasToolkit.Features
                 string unit = STRINGS.UI.StripLinkFormatting(DatabankHelper.NAME_PLURAL);
                 foreach (RemoteWorkerDock dock in docks)
                 {
-                    IsOffWorld(terminal.gameObject, dock.gameObject, out int hexes);
-                    float cost = DatabanksPerCycle(hexes);
+                    // A rocket landed on this asteroid is listed with the other worlds but is the same place: free.
+                    bool offWorld = IsOffWorld(terminal.gameObject, dock.gameObject, out int hexes);
+                    float cost = offWorld ? DatabanksPerCycle(hexes) : 0f;
                     int worldId = dock.GetMyWorldId();
                     string worldName = WorldName(worldId);
                     __instance.SetRow(index, string.Format(SideScreenRowFormat, STRINGS.UI.StripLinkFormatting(dock.GetProperName()),
