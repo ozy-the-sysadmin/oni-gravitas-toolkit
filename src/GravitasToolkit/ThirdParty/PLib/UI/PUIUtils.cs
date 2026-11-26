@@ -15,7 +15,7 @@
  * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *
- * Modified for McCore (2026-11-16): ImageConversion.LoadImage(Texture2D, byte[], bool) bound through a delegate (the span overloads in the game's Unity 6 module do not compile against the net48 reference set); warning CS0168 (exception variable unused outside DEBUG builds) suppressed.
+ * Modified for GravitasToolkit: ImageConversion.LoadImage(Texture2D, byte[], bool) bound through a delegate (the span overloads in the game's Unity 6 module do not compile against the net48 reference set); warning CS0168 (exception variable unused outside DEBUG builds) suppressed.
  */
 
 #pragma warning disable CS0168
@@ -37,7 +37,7 @@ namespace PeterHan.PLib.UI {
 	/// Utility functions for dealing with Unity UIs.
 	/// </summary>
 	public static class PUIUtils {
-		/// <summary>McCore: ImageConversion.LoadImage(Texture2D, byte[], bool), bound on first use, so the span overloads of
+		/// <summary>GravitasToolkit change: ImageConversion.LoadImage(Texture2D, byte[], bool), bound on first use, so the span overloads of
 		/// the game's Unity 6 module are never considered by the compiler. A missing method only fails the image load.</summary>
 		private static Func<Texture2D, byte[], bool, bool> loadImage;
 

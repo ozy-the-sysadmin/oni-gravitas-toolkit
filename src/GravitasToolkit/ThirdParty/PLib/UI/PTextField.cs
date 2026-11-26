@@ -15,7 +15,7 @@
  * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *
- * Modified for McCore (2026-11-16): warning CS0618 (TMP_Text.enableWordWrapping is obsolete in the game's TextMeshPro) suppressed; behaviour unchanged.
+ * Modified for GravitasToolkit:warning CS0618 (TMP_Text.enableWordWrapping is obsolete in the game's TextMeshPro) suppressed; behaviour unchanged.
  */
 
 #pragma warning disable CS0618

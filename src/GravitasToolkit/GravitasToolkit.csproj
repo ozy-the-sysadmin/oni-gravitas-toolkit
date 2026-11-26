@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
     <Publicize Include="Assembly-CSharp;Assembly-CSharp-firstpass" />
     <!-- Event vs backing-field clashes (PITFALLS.md #10). -->
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KButton.onClick" />
