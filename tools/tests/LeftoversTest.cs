@@ -26,6 +26,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -36,17 +37,6 @@ namespace ToolkitTests
 
         private static MinionIdentity migrated;
         private static LaunchPad destinationPad;
-
-        public static string Load(string arg)
-        {
-            string path = SaveDir + arg + ".sav";
-            if (!System.IO.File.Exists(path))
-            {
-                return "ERR no " + path + "\nRESULT FAIL";
-            }
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         public static IEnumerator Menu(string arg, StringBuilder o)
         {

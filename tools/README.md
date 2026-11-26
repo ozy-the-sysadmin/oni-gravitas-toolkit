@@ -10,7 +10,8 @@ The rules and the short version are in [documentation/testing.md](../documentati
 |---|---|
 | `tools\probe.ps1` | Driver script: `start`, `send`, `test`, `log`, `os`, `stop`, `restore` |
 | `tools\ToolkitProbe\` | The harness mod (staticID `ToolkitProbe`), HTTP server on `127.0.0.1:8770` (background: 8771) |
-| `tools\tests\TestKit.cs` | Shared helpers compiled into every test |
+| `tools\tests\TestKit.cs` | Shared helpers compiled into every test (`Report`, `Kit`) |
+| `tools\tests\TestLab.cs` | Lab helpers compiled into every test (carve, run, spawn, build, set an option, load a save) |
 | `tools\tests\InstantSwitchToggleTest.cs` | Worked example test (passes) |
 | `tools\tests\TestBuild.csproj` | Builds one test file into a uniquely named DLL (used by `probe.ps1 test`) |
 | `tools\out\` | Default screenshot folder (`tools\out\bg\` in background mode) |
@@ -142,7 +143,7 @@ puts it back.
 |---|---|
 | `start [-Save <path>] [-NoBuild] [-KeepDialogs] [-TimeoutSec 300]` | Refuses if the game is running. Builds GravitasToolkit (`-p:Deploy=true`) and ToolkitProbe into `mods\Dev`, adds/repairs both `mods.json` entries (ToolkitProbe is put first so it loads before the other mods), writes the save path to `%TEMP%\ToolkitProbe\autoload.txt` (ToolkitProbe sets `AutoResumeSaveFile` from it at load and deletes it), launches via `steam://rungameid/457140`, polls `status` until `state=colony ready=True`. If the game reset a Dev entry's `enabledForDlc` to `[]` it repairs it and relaunches (up to 3 launches). Stuck at the main menu for 40 s, process exit, or timeout: fails with the relevant Player.log lines. Then closes open modal dialogs (the save always shows the "mod footprint doesn't match" confirm dialog because ToolkitProbe is not in the save) unless `-KeepDialogs`. |
 | `send "<command>" [-TimeoutSec n]` | One HTTP command (see below). Query values are URL-encoded by the script, so paths with spaces and `\` are fine. `screenshot` without `path=` writes to `tools\out\shot-HHmmss-fff.png`. Exit code 1 when the reply starts with `ERR`, 2 when there is no reply. |
-| `test <file.cs> [Namespace.Type.Method] [arg] [-TimeoutSec 120]` | Compiles the file + `TestKit.cs` against the game refs, the deployed `GravitasToolkit.dll` and `ToolkitProbe.dll` (all publicized), into `tools\.testbuild\bin\TkTest_<name>_<time>.dll`, then `run`s it. Default type: the file's first `public static class` (with its namespace), method `Run`. Prints the reply; exit code 0 if it contains `RESULT PASS`, 1 on `RESULT FAIL`/`EXCEPTION`/`TIMEOUT`/`ERR`/build failure. Timeout max 320 s. |
+| `test <file.cs> [Namespace.Type.Method] [arg] [-TimeoutSec 120]` | Compiles the file + `TestKit.cs` + `TestLab.cs` against the game refs, the deployed `GravitasToolkit.dll` and `ToolkitProbe.dll` (all publicized), into `tools\.testbuild\bin\TkTest_<name>_<time>.dll`, then `run`s it. Default type: the file's first `public static class` (with its namespace), method `Run`. Prints the reply; exit code 0 if it contains `RESULT PASS`, 1 on `RESULT FAIL`/`EXCEPTION`/`TIMEOUT`/`ERR`/build failure. Timeout max 320 s. |
 | `log [-Since <text>] [-All]` | Player.log lines matching `[GravitasToolkit]`, `[ToolkitProbe]`, `[ERROR]`, `Exception`, `Assert`. Default: only lines added since the previous `log` call (position kept in `.state\log.pos`, reset by `start`). `-Since` prints from the last line containing the text (pair with `send "mark?text=..."`). |
 | `start -WithoutGravitasToolkit [-Save <path>]` | Launches with GravitasToolkit's Dev entry disabled for this launch (its `enabledForDlc` emptied; the next plain `start` re-enables it, byte for byte). For "a colony made with the mod loads without it". Tests (`probe.ps1 test`) that reference GravitasToolkit cannot run then; tests that reference none of its types can. |
 | `start -MainMenu [-NoBuild]` | Same build/deploy/launch, but no save is loaded: ready once the main menu has answered for 6 s (for the Mods screen and the PLib options dialog: `send "ui/click?x=195&y=724"` opens MODS at 2560x1440). A main-menu "Resume game" click (`os click 195 243`) then loads the save the game last loaded, which is a ToolkitTest copy after any harness session. |
@@ -209,7 +210,8 @@ ToolkitProbe (`ToolkitProbe.VirtualInput`, `ToolkitProbe.Ui`, `ToolkitProbe.Coor
 
 `TestKit.cs` (namespace `ToolkitTests`):
 
-- `Report r = new Report("Name", output)`: `r.Check(cond, "what", detail)`, `r.Equal(expected, actual, "what")`,
+- `Report r = new Report("Name", output)`: `r.Check(cond, "what", detail)`, `r.Equal(expected, actual, "what")`
+  (prints `got X, want Y`), `r.AtLeast(min, actual, "what")`, `r.AtMost(max, actual, "what")`, `r.Near(want, actual, tolerance, "what")`,
   `r.Info(line)`, `r.Require(...)` (same as Check; use `if (!r.Require(...)) { r.Summary(); yield break; }`),
   `r.Summary()` appends `RESULT PASS n/n` or `RESULT FAIL k/n failed`. Always end with `r.Summary()`.
 - Finding: `Kit.Find(prefabId, world)`, `Kit.FindOne`, `Kit.Dupes()`, `Kit.ActiveWorld`, `Kit.Cell(go)`, `Kit.Describe(go)`,
@@ -269,7 +271,7 @@ Groups worth knowing:
 - **Batch labs** `B6Test.cs` - `B15Test.cs`: each carves a sealed lab into the loaded colony (corridor and rooms,
   backwalls, power) and drives several features through steps such as `es:*`, `mr:*`, `rw:*`, `gym:*`; `B*NoMod.cs`
   inspect the same saved lab in a `-WithoutGravitasToolkit` launch; `B10Dump.cs` writes a sorted dump for the all-off
-  vs no-mod diff. `ToolkitTests.B11Test.Load <name>` (also in B14Test, B11bUi, LeftoversTest) loads another ToolkitTest
+  vs no-mod diff. `ToolkitTests.TestLab.Load <name>` (game paused first) loads another ToolkitTest
   save in the same session (`LoadScreen.DoLoad`, about 5-15 s instead of a relaunch); `LeftoversTest.Menu` quits to the
   main menu, paused first.
 - **Lab helpers**: `Lab1.cs` (`carve:` open air with floor and walls, `powered:<Def>:x,y` with a DevGenerator and a

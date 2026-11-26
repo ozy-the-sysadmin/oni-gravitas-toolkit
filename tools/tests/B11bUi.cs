@@ -1,5 +1,5 @@
 // Batch 11b (2026-11-19): AchievementTracker (ach:*), RenameAsteroids (ren:*), PipPlantNotice (pip:*). arg: ';'-separated steps.
-// Entry points: ToolkitTests.B11bUi.Load <name> (LoadScreen.DoLoad of a ToolkitTest save in the same session).
+// Entry points: ToolkitTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save in the same session).
 // Steps:
 //   save:<name> (ToolkitTest\<name>.sav)  | opt:<Prop>=<v> | run:<s> (speed 3, real s) | pause | state
 //   ach:button   button in the row under the colony name, size vs the item-drop button, screen centre
@@ -29,6 +29,7 @@ using System.Reflection;
 using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 using UnityEngine.UI;
 
 namespace ToolkitTests
@@ -41,14 +42,6 @@ namespace ToolkitTests
         private static string PipFile => Path.Combine(Dir, "b11bpip.txt");
         private const string PipTitle = "Pip Planted a Seed";
         private static readonly string[] Named = { "Critter Whisperer", "Carnivore", "Super Sustainable", "Get a Room", "Turn of the Century" };
-
-        public static string Load(string arg)
-        {
-            string path = SaveDir + arg + ".sav";
-            if (!File.Exists(path)) return "ERR no " + path + "\nRESULT FAIL";
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         public static IEnumerator Run(string arg, StringBuilder o)
         {
@@ -81,19 +74,6 @@ namespace ToolkitTests
                 if (e != null) yield return e;
             }
             r.Summary();
-        }
-
-        private static float F(string s) => float.Parse(s, Inv);
-
-        private static void SetOpt(string kv, StringBuilder o)
-        {
-            int eq = kv.IndexOf('=');
-            string name = kv.Substring(0, eq), value = kv.Substring(eq + 1);
-            var opts = GravitasToolkit.Core.Options.Instance;
-            PropertyInfo pi = opts.GetType().GetProperty(name);
-            pi.SetValue(opts, Convert.ChangeType(value, pi.PropertyType, Inv));
-            GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
-            o.Append("  ").Append(name).Append(" = ").Append(pi.GetValue(opts)).Append('\n');
         }
 
         /// <summary>Screen rect (top-left origin, pixels) of a UI RectTransform on any canvas.</summary>

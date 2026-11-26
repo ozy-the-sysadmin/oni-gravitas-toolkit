@@ -2,7 +2,7 @@
 //   place:<x>,<y>  (BuildableVacillator and BuildableBackwall on at start, in a colony with room: Lab1 carve first) a finished
 //                  Neural Vacillator near x,y, an unbuilt Vacillator site and an unbuilt Natural Backwall order; cells in
 //                  <StateDir>\keepoff.txt; saves ToolkitTest\KeepOff.sav
-//   check          (after a restart with both options off and "AllOff.Load KeepOff") all three are there and offered nowhere
+//   check          (after a restart with both options off and "TestLab.Load KeepOff") all three are there and offered nowhere
 //   use            charges the finished Vacillator, puts a Duplicant missing one of its traits beside it and assigns it; the
 //                  Duplicant works it, the side screen's finish (SetWorkTime 0) ends it: one trait gained, charge used
 //   decon          charges it again and deconstructs it: one Vacillator Recharge and its materials drop, the building is gone

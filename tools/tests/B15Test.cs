@@ -29,7 +29,7 @@
 //   failsave             PrepSaveFile called alone (a save that never reached Game.Save): leftover swap/move reported
 //   patches              GravitasToolkit-owned patches on PauseScreen.ConfigureButtonInfos / App.LoadScene, any GravitasToolkit.Perf* owner,
 //                        pause-menu button texts
-// Entry point: ToolkitTests.B15Test.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, pause first).
+// Entry point: ToolkitTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, pause first).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -42,6 +42,7 @@ using HarmonyLib;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -55,15 +56,6 @@ namespace ToolkitTests
         private const string FoodId = "BasicPlantFood";
 
         private static Dictionary<string, string> state = new Dictionary<string, string>();
-
-        public static string Load(string arg)
-        {
-            string path = SaveDir + arg + ".sav";
-            if (!File.Exists(path)) return "ERR no " + path + "\nRESULT FAIL";
-            if (!SpeedControlScreen.Instance.IsPaused) return "ERR pause first\nRESULT FAIL";
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         public static IEnumerator Run(string arg, StringBuilder o)
         {
@@ -101,7 +93,6 @@ namespace ToolkitTests
 
         // ================================================================== helpers
 
-        private static float F(string s) => float.Parse(s, Inv);
         private static string K(float v) => v.ToString("0.####", Inv);
 
         private static void LoadState()
@@ -143,13 +134,6 @@ namespace ToolkitTests
         }
 
         private static GameObject BuildingAt(int cell) => Grid.IsValidCell(cell) ? Grid.Objects[cell, (int)ObjectLayer.Building] : null;
-
-        private static GameObject Spawn(string id, int cell)
-        {
-            GameObject go = GameUtil.KInstantiate(Assets.GetPrefab(new Tag(id)), Grid.CellToPosCBC(cell, Grid.SceneLayer.Ore), Grid.SceneLayer.Ore);
-            go.SetActive(true);
-            return go;
-        }
 
         private static List<string> StatusAll(GameObject go)
         {

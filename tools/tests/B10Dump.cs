@@ -13,6 +13,7 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -20,14 +21,6 @@ namespace ToolkitTests
     {
         private static string Dir => Kit.StateDir;
         private static string SaveDir => Kit.SaveDir;
-
-        public static string Load(string arg)
-        {
-            string path = SaveDir + arg + ".sav";
-            if (!File.Exists(path)) return "ERR no " + path + "\nRESULT FAIL";
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         private static readonly string[] Prefabs =
         {

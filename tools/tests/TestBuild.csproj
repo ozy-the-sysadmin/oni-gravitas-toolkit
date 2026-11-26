@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Builds ONE test file (+ TestKit.cs) into a uniquely named DLL for ToolkitProbe's run command.
+  <!-- Builds ONE test file (+ TestKit.cs and TestLab.cs) into a uniquely named DLL for ToolkitProbe's run command.
        Driven by tools\probe.ps1 test:  dotnet build TestBuild.csproj -p:TestFile=<abs path> -p:TestAsm=<unique name>
        Game assemblies, GravitasToolkit and ToolkitProbe are publicized, so tests can use private and internal members. -->
   <PropertyGroup>
@@ -22,6 +22,7 @@
   <ItemGroup>
     <Compile Include="$(TestFile)" Condition="'$(TestFile)' != ''" />
     <Compile Include="$(MSBuildThisFileDirectory)TestKit.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestLab.cs" />
   </ItemGroup>
 
   <ItemGroup>

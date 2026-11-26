@@ -49,7 +49,18 @@ namespace ToolkitTests
         }
 
         public bool Equal<T>(T expected, T actual, string what) =>
-            Check(EqualityComparer<T>.Default.Equals(expected, actual), what, "expected " + expected + ", got " + actual);
+            Check(EqualityComparer<T>.Default.Equals(expected, actual), what, "got " + Show(actual) + ", want " + Show(expected));
+
+        public bool AtLeast(float min, float actual, string what) =>
+            Check(actual >= min, what, "got " + Show(actual) + ", want at least " + Show(min));
+
+        public bool AtMost(float max, float actual, string what) =>
+            Check(actual <= max, what, "got " + Show(actual) + ", want at most " + Show(max));
+
+        public bool Near(float want, float actual, float tolerance, string what) =>
+            Check(Math.Abs(actual - want) <= tolerance, what, "got " + Show(actual) + ", want " + Show(want) + " +/- " + Show(tolerance));
+
+        private static string Show(object value) => value == null ? "null" : Convert.ToString(value, CultureInfo.InvariantCulture);
 
         public void Info(string line) => output.Append("  ").Append(line).Append('\n');
 

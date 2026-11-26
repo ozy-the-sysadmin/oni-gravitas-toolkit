@@ -8,7 +8,8 @@ loopback HTTP server, run C# tests inside the game, take screenshots. Full refer
 |---|---|
 | `tools/probe.ps1` | Driver: `start`, `send`, `test`, `log`, `stop`, `restore`, `os` |
 | `tools/ToolkitProbe/` | Harness mod (staticID `ToolkitProbe`), never shipped, never referenced from `src/` |
-| `tools/tests/TestKit.cs` | Helpers compiled into every test (namespace `ToolkitTests`) |
+| `tools/tests/TestKit.cs` | Helpers compiled into every test (namespace `ToolkitTests`): `Report`, `Kit` |
+| `tools/tests/TestLab.cs` | Lab helpers compiled into every test: carve, run, spawn, build, set an option, load a save |
 | `tools/tests/TestBuild.csproj` | Builds one test file into a uniquely named DLL |
 | `tools/.runhome/` | Background run home (git-ignored) |
 
@@ -73,9 +74,17 @@ public static IEnumerator Run(string arg, StringBuilder output)       // across 
 Report r = new Report("MyFeature", output);
 r.Check(Kit.Feature("MyFeature").Active, "feature active");
 // find or spawn, Kit.Focus, act (method calls or Kit.ClickWorld / Kit.PressKey), wait with Kit.GameSeconds / Kit.Until
-r.Equal(expected, actual, "what");
+r.Equal(expected, actual, "what");                    // FAIL what -- got 5, want 6
+r.AtLeast(min, actual, "what"); r.Near(want, actual, tolerance, "what");
 r.Summary();                                          // always last: RESULT PASS n/n or RESULT FAIL k/n
 ```
+
+- A check that compares values uses `Equal`, `AtLeast`, `AtMost` or `Near`, so a failure prints got and want. Many older
+  tests still pass a bare condition to `Check`; convert those when you touch the test.
+- Lab helpers live in `TestLab.cs`: add `using static ToolkitTests.TestLab;` and call `Carve`, `RunFor`, `RunUntil`,
+  `SetOpt("Prop=value", o)`, `Build`, `Spawn`, `SpawnKg`, `FillDupe`, `F`, `K`, `XY`. Keep in the test only what depends on
+  its own lab (origin, layout, object keys). `ToolkitTests.TestLab.Load <name>` loads another ToolkitTest save in the
+  same session (pause first).
 
 - Steps go in the argument (`"setup;run;check"` style); document them in the file's header comment.
 - Paths: `Kit.SaveDir`, `Kit.StateDir`, `Kit.GravitasToolkitConfig`, `Kit.PlayerLog`. Never hard-code a profile path.
@@ -84,8 +93,8 @@ r.Summary();                                          // always last: RESULT PAS
   `ExecuteEvents` (see `NewColonyPointerTest.cs`).
 - Restore what you change (options, windows, library roots) in `finally`.
 - Never `Debug.LogError` (the game opens its crash screen). Never start threads that touch the game.
-- Worked example: `tests/InstantSwitchToggleTest.cs`. Lab set-up helpers: `tests/Lab1.cs` (`carve:`, `powered:`,
-  `unlock:`); option toggles at run time: `tests/ToggleHelper.cs`; all-off checks: `tests/AllOff.cs`.
+- Worked example: `tests/InstantSwitchToggleTest.cs`. Lab set-up steps from the command line: `tests/Lab1.cs`
+  (`carve:`, `powered:`, `unlock:`); option toggles at run time: `tests/ToggleHelper.cs`; all-off checks: `tests/AllOff.cs`.
 
 ## Test list
 

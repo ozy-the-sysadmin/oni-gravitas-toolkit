@@ -27,6 +27,7 @@ using HarmonyLib;
 using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -92,13 +93,6 @@ namespace ToolkitTests
         private static string SeedFile => Path.Combine(Kit.StateDir, "alloff-keep.txt");
 
         /// <summary>"Load AllOffKeep" / "Load AllOffKeep2": loads a save written by Seed or Kept, in this session.</summary>
-        public static string Load(string arg)
-        {
-            string path = Kit.SaveDir + arg + ".sav";
-            if (!File.Exists(path)) return "ERR no " + path + "\nRESULT FAIL";
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         /// <summary>
         /// In an all-off colony: turns the live features on, gives each one data on one object (first Duplicant, first of

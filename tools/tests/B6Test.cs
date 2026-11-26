@@ -18,6 +18,7 @@ using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -113,8 +114,7 @@ namespace ToolkitTests
         private static int L(int x, int y) => Grid.XYToCell(ox + x, oy + y);
         private static int Rel(string xy) { string[] a = xy.Split(','); return L(int.Parse(a[0]), int.Parse(a[1])); }
         private static string XY(int cell) { Grid.CellToXY(cell, out int x, out int y); return (x - ox) + "," + (y - oy); }
-        private static float F(string s) => float.Parse(s, Inv);
-        private static string K(float v) => v.ToString("0.##", Inv);
+        private static GameObject Build(string id, int cell, StringBuilder o, Orientation orient = Orientation.Neutral) => TestLab.Build(id, cell, o, XY(cell), orient);
 
         private static void Find(StringBuilder o, Report r)
         {
@@ -191,24 +191,9 @@ namespace ToolkitTests
 
         private static IEnumerator Carve(StringBuilder o, Report r)
         {
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                    SimMessages.ReplaceAndDisplaceElement(L(x, y), SimHashes.Granite, CellEventLogger.Instance.SandBoxTool, 1000f, 293f);
-            foreach (int[] a in Interiors)
-                for (int y = a[1]; y <= a[3]; y++)
-                    for (int x = a[0]; x <= a[2]; x++)
-                        SimMessages.ReplaceAndDisplaceElement(L(x, y), SimHashes.Oxygen, CellEventLogger.Instance.SandBoxTool, 1.2f, 293f);
-            for (int y = -3; y < H + 3; y++)
-                for (int x = -3; x < W + 3; x++)
-                    if (Grid.IsValidCell(L(x, y))) Grid.Reveal(L(x, y));
-            int deleted = 0;
-            foreach (Pickupable pk in Components.Pickupables.Items.ToList())
-            {
-                if (pk == null || pk.GetComponent<MinionIdentity>() != null) continue;
-                if (InLab(Grid.PosToCell(pk))) { Util.KDestroyGameObject(pk.gameObject); deleted++; }
-            }
-            yield return RunFor(1.5f);
-            o.Append("  deleted ").Append(deleted).Append(" loose objects\n");
+            int[] deleted = new int[1];
+            yield return TestLab.Carve(ox, oy, W, H, Interiors, deleted, backwalls: false);
+            o.Append("  deleted ").Append(deleted[0]).Append(" loose objects\n");
             r.Check(Grid.Solid[L(0, 0)] && Grid.Solid[L(14, 6)] && !Grid.Solid[L(5, 1)] && !Grid.Solid[L(20, 6)], "lab carved (walls solid, interiors open)");
             CameraController.Instance.SnapTo(new Vector3(ox + W / 2, oy + H / 2, CameraController.Instance.transform.position.z), 22f);
         }
@@ -242,35 +227,6 @@ namespace ToolkitTests
             cc.SetPersonalPriority(Db.Get().ChoreGroups.Hauling, 5);
             yield return Kit.Frames(3);
             o.Append("  ").Append(m.GetProperName()).Append(" at ").Append(XY(Grid.PosToCell(m))).Append('\n');
-        }
-
-        private static void Fill(AmountInstance a, bool max) { if (a != null) a.SetValue(max ? a.GetMax() : 0f); }
-
-        private static IEnumerator RunFor(float gameSec, int speed = 2)
-        {
-            SpeedControlScreen.Instance.SetSpeed(speed);
-            Kit.Unpause();
-            yield return Kit.GameSeconds(gameSec, 200f);
-            Kit.Pause();
-        }
-
-        private static void SetOpt(string kv, StringBuilder o)
-        {
-            int eq = kv.IndexOf('=');
-            string name = kv.Substring(0, eq), value = kv.Substring(eq + 1);
-            var opts = GravitasToolkit.Core.Options.Instance;
-            PropertyInfo pi = opts.GetType().GetProperty(name);
-            pi.SetValue(opts, Convert.ChangeType(value, pi.PropertyType, Inv));
-            GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
-            o.Append("  ").Append(name).Append(" = ").Append(pi.GetValue(opts)).Append('\n');
-        }
-
-        private static GameObject Build(string id, int cell, StringBuilder o)
-        {
-            BuildingDef def = Assets.GetBuildingDef(id);
-            GameObject go = def.Build(cell, Orientation.Neutral, null, def.DefaultElements().ToArray(), 293.15f, playsound: false, timeBuilt: GameClock.Instance.GetTime());
-            if (o != null) o.Append("  built ").Append(id).Append(go == null ? " FAILED" : " at " + XY(cell)).Append('\n');
-            return go;
         }
 
         private static GameObject At(int cell, int layer = 1) => Grid.Objects[cell, layer];

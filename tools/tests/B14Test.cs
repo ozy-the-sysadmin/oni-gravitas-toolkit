@@ -9,7 +9,7 @@
 //   without its Pickupable faller) | job:<C1|C2>[:<max s>] | mid:<C1|C2> (run until mid-ladder, pause, camera) | save:<name>
 //   after (robot state after a load) | decon:<dy> (remove the ladder cell at robot cell + dy) | watch:<s> | reach | show
 //   farm (planter harvest, 2a) | grid (which grid / faller / watchdog the robot has)
-// Entry point: ToolkitTests.B14Test.Load <name> (in-session load of a ToolkitTest save; pause first).
+// Entry point: ToolkitTests.TestLab.Load <name> (in-session load of a ToolkitTest save; pause first).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -21,6 +21,7 @@ using System.Text;
 using HarmonyLib;
 using GravitasToolkit.Features;
 using UnityEngine;
+using static ToolkitTests.TestLab;
 
 namespace ToolkitTests
 {
@@ -41,15 +42,6 @@ namespace ToolkitTests
             new[] { 12, 5, 12, 5 }, new[] { 12, 8, 12, 8 }, new[] { 12, 13, 12, 13 },
         };
         private static int labX, labY, labWorld = -1;
-
-        public static string Load(string arg)
-        {
-            string path = SaveDir + arg + ".sav";
-            if (!File.Exists(path)) return "ERR no " + path + "\nRESULT FAIL";
-            if (!Kit.Paused) return "ERR pause first\nRESULT FAIL";
-            LoadScreen.DoLoad(path);
-            return "loading " + path + "\nRESULT PASS 1/1";
-        }
 
         public static IEnumerator Run(string arg, StringBuilder o)
         {
@@ -154,8 +146,7 @@ namespace ToolkitTests
         private static int Q(int x, int y) => Grid.XYToCell(labX + x, labY + y);
         private static string XY(int cell) { if (!Grid.IsValidCell(cell)) return "-"; Grid.CellToXY(cell, out int x, out int y); return (x - labX) + "," + (y - labY); }
         private static string XY(GameObject go) => go == null ? "-" : XY(Grid.PosToCell(go));
-        private static float F(string s) => float.Parse(s, Inv);
-        private static string K(float v) => v.ToString("0.###", Inv);
+        private static GameObject Build(string id, int cell, StringBuilder o, Orientation orient = Orientation.Neutral) => TestLab.Build(id, cell, o, XY(cell), orient);
         private static float Now => GameClock.Instance.GetTime();
         private static RemoteWorkerDock Dock => Obj("D1")?.GetComponent<RemoteWorkerDock>();
         private static RemoteWorkTerminal Term => Obj("T")?.GetComponent<RemoteWorkTerminal>();
@@ -170,58 +161,12 @@ namespace ToolkitTests
 
         // ================================================================== helpers (from B9Test)
 
-        private static IEnumerator RunFor(float gameSec, int speed = 2)
-        {
-            SpeedControlScreen.Instance.SetSpeed(speed);
-            Kit.Unpause();
-            yield return Kit.GameSeconds(gameSec, 280f);
-            Kit.Pause();
-        }
-
-        private static IEnumerator RunUntil(Func<bool> cond, float maxGame, bool[] ok, System.Action each = null, int speed = 2)
-        {
-            SpeedControlScreen.Instance.SetSpeed(speed);
-            Kit.Unpause();
-            float t0 = Now, deadline = Time.realtimeSinceStartup + 270f;
-            ok[0] = false;
-            while (true)
-            {
-                each?.Invoke();
-                if (cond()) { ok[0] = true; break; }
-                if (Now - t0 > maxGame || Time.realtimeSinceStartup > deadline) break;
-                yield return null;
-            }
-            Kit.Pause();
-        }
-
-        private static GameObject Build(string id, int cell, StringBuilder o)
-        {
-            BuildingDef def = Assets.GetBuildingDef(id);
-            if (!def.IsValidPlaceLocation(null, cell, Orientation.Neutral, out string why) && o != null)
-                o.Append("  (placement check for ").Append(id).Append(" at ").Append(XY(cell)).Append(": ").Append(why).Append(")\n");
-            Tag[] mats = def.DefaultElements().ToArray();
-            if (mats.Length > 0 && mats[0] == SimHashes.SolidViscoGel.CreateTag()) mats[0] = SimHashes.Polypropylene.CreateTag();
-            GameObject go = def.Build(cell, Orientation.Neutral, null, mats, 293.15f, playsound: false, timeBuilt: Now);
-            if (o != null) o.Append("  built ").Append(id).Append(go == null ? " FAILED" : " at " + XY(cell)).Append('\n');
-            return go;
-        }
-
         private static GameObject Ensure(string key, string id, int cell, StringBuilder o)
         {
             GameObject go = Obj(key);
             if (go == null) { go = Build(id, cell, o); Put(key, go); }
             return go;
         }
-
-        private static GameObject Spawn(string id, int cell, Grid.SceneLayer layer = Grid.SceneLayer.Ore)
-        {
-            GameObject go = GameUtil.KInstantiate(Assets.GetPrefab(new Tag(id)), Grid.CellToPosCBC(cell, layer), layer);
-            go.SetActive(true);
-            return go;
-        }
-
-        private static GameObject SpawnKg(SimHashes el, int cell, float kg) =>
-            ElementLoader.FindElementByHash(el).substance.SpawnResource(Grid.CellToPosCCC(cell, Grid.SceneLayer.Ore), kg, 293f, byte.MaxValue, 0, prevent_merge: true);
 
         private static void PutStore(Storage st, SimHashes el, float kg) =>
             st.Store(ElementLoader.FindElementByHash(el).substance.SpawnResource(st.transform.position, kg, 293f, byte.MaxValue, 0, prevent_merge: true), true);
@@ -261,16 +206,6 @@ namespace ToolkitTests
             Operational op = go == null ? null : go.GetComponent<Operational>();
             if (op == null) return "no Operational";
             return "operational=" + op.IsOperational + (op.IsOperational ? "" : " missing=[" + string.Join(",", op.Flags.Where(kv => !kv.Value).Select(kv => kv.Key.Name)) + "]");
-        }
-
-        private static void FillDupe(MinionIdentity m)
-        {
-            if (m == null) return;
-            var a = Db.Get().Amounts;
-            a.Calories.Lookup(m)?.SetValue(a.Calories.Lookup(m).GetMax());
-            a.Stamina.Lookup(m)?.SetValue(a.Stamina.Lookup(m).GetMax());
-            a.Bladder.Lookup(m)?.SetValue(0f);
-            a.Stress.Lookup(m)?.SetValue(0f);
         }
 
         private static void Refill()
@@ -370,36 +305,9 @@ namespace ToolkitTests
 
         private static IEnumerator Carve(StringBuilder o, Report r)
         {
-            for (int y = 0; y < H; y++)
-                for (int x = 0; x < W; x++)
-                    SimMessages.ReplaceAndDisplaceElement(Q(x, y), SimHashes.Granite, CellEventLogger.Instance.SandBoxTool, 1000f, 293f);
-            foreach (int[] a in Interiors)
-                for (int y = a[1]; y <= a[3]; y++)
-                    for (int x = a[0]; x <= a[2]; x++)
-                        SimMessages.ReplaceAndDisplaceElement(Q(x, y), SimHashes.Oxygen, CellEventLogger.Instance.SandBoxTool, 1.2f, 293f);
-            for (int y = -3; y < H + 3; y++)
-                for (int x = -3; x < W + 3; x++)
-                    if (Grid.IsValidCell(Q(x, y))) Grid.Reveal(Q(x, y));
-            int deleted = 0;
-            foreach (Pickupable pk in Components.Pickupables.Items.ToList())
-            {
-                if (pk == null || pk.storage != null || pk.GetComponent<MinionIdentity>() != null) continue;
-                if (InLab(Grid.PosToCell(pk))) { Util.KDestroyGameObject(pk.gameObject); deleted++; }
-            }
-            yield return RunFor(1.5f);
-            BuildingDef wall = Assets.GetBuildingDef("ExteriorWall");
-            Tag[] wallMats = wall.DefaultElements().ToArray();
-            foreach (int[] a in Interiors)
-                for (int y = a[1]; y <= a[3]; y++)
-                    for (int x = a[0]; x <= a[2]; x++)
-                    {
-                        if (Grid.Objects[Q(x, y), (int)ObjectLayer.Backwall] == null)
-                            wall.Build(Q(x, y), Orientation.Neutral, null, wallMats, 293.15f, playsound: false, timeBuilt: Now);
-                        if (!Grid.Solid[Q(x, y)])
-                            SimMessages.ReplaceElement(Q(x, y), SimHashes.Oxygen, CellEventLogger.Instance.SandBoxTool, 1.5f, 293f);
-                    }
-            yield return RunFor(1f);
-            o.Append("  deleted ").Append(deleted).Append(" loose objects; air at (2,9) ").Append(Grid.Element[Q(2, 9)].id).Append(' ').Append(K(Grid.Mass[Q(2, 9)])).Append(" kg\n");
+            int[] deleted = new int[1];
+            yield return TestLab.Carve(labX, labY, W, H, Interiors, deleted, airKg: 1.5f);
+            o.Append("  deleted ").Append(deleted[0]).Append(" loose objects; air at (2,9) ").Append(Grid.Element[Q(2, 9)].id).Append(' ').Append(K(Grid.Mass[Q(2, 9)])).Append(" kg\n");
             r.Check(Grid.Solid[Q(0, 0)] && !Grid.Solid[Q(2, 9)] && !Grid.Solid[Q(ShaftX, 8)] && Grid.Solid[Q(11, 8)], "lab carved (walls, rooms, shaft holes)");
             CameraController.Instance.SnapTo(new Vector3(labX + W / 2, labY + H / 2, CameraController.Instance.transform.position.z), 16f);
         }
