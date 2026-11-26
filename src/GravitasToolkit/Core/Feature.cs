@@ -134,7 +134,7 @@ namespace GravitasToolkit.Core
         protected void ForgetOnSceneLoad(System.Action forget)
         {
             string key = Id + ".ForgetColony";
-            App.OnPreLoadScene = (System.Action)Delegate.Combine(App.OnPreLoadScene, new System.Action(() =>
+            App.OnPreLoadScene += () =>
             {
                 try
                 {
@@ -144,7 +144,7 @@ namespace GravitasToolkit.Core
                 {
                     Log.WarnOnce(key, e);
                 }
-            }));
+            };
         }
 
         protected void Prefix(MethodBase target, string patchMethod, string targetName)

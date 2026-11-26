@@ -150,20 +150,15 @@ namespace GravitasToolkit.Features
         }
 
         // A kind discovered while the Compost stays selected gets its row at once (as FlatTagFilterSideScreen does).
-        // The publicizer exposes both the event and its backing field under the same name, so `+=` is
-        // ambiguous at compile time; go through the event's own add/remove accessors instead.
-        private static readonly System.Reflection.EventInfo DiscoverEvent = typeof(DiscoveredResources).GetEvent("OnDiscover");
-        private System.Action<Tag, Tag> discoverHandler;
 
         public override void OnCmpEnable()
         {
             base.OnCmpEnable();
             try
             {
-                if (DiscoveredResources.Instance != null && DiscoverEvent != null)
+                if (DiscoveredResources.Instance != null)
                 {
-                    discoverHandler = discoverHandler ?? OnDiscover;
-                    DiscoverEvent.AddEventHandler(DiscoveredResources.Instance, discoverHandler);
+                    DiscoveredResources.Instance.OnDiscover += OnDiscover;
                 }
             }
             catch (System.Exception e)
@@ -176,9 +171,9 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (DiscoveredResources.Instance != null && DiscoverEvent != null && discoverHandler != null)
+                if (DiscoveredResources.Instance != null)
                 {
-                    DiscoverEvent.RemoveEventHandler(DiscoveredResources.Instance, discoverHandler);
+                    DiscoveredResources.Instance.OnDiscover -= OnDiscover;
                 }
             }
             catch (System.Exception e)

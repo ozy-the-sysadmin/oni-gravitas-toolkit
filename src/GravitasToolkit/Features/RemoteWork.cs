@@ -164,8 +164,7 @@ namespace GravitasToolkit.Features
                 nameof(Experience_Postfix), "RemoteWorkerExperienceProxy.AddExperienceWithAptitude");
 
             extraHarmony = new Harmony("GravitasToolkit.RemoteWork.Extra");
-            // The game clears its Components lists the same way, before any scene is loaded.
-            App.OnPreLoadScene = (System.Action)Delegate.Combine(App.OnPreLoadScene, new System.Action(ForgetColony));
+            ForgetOnSceneLoad(ForgetColony);
             InstallReachPatches();
             InstallUpkeepPatches();
             InstallOffWorldPatches();
@@ -248,26 +247,14 @@ namespace GravitasToolkit.Features
             TerminalLink.ApplyAllNow();
         }
 
-        /// <summary>
-        /// Leaving a colony (to the main menu or another save) destroys its objects without OnCleanUp
-        /// (KMonoBehaviour.OnDestroy calls OnLoadLevel instead while a scene loads), so every static list of this
-        /// feature is emptied before the next scene loads (App.OnPreLoadScene, as Components does).
-        /// </summary>
         private static void ForgetColony()
         {
-            try
-            {
-                DockInfo.ForgetAll();
-                WorkerInfo.ForgetAll();
-                TerminalLink.ForgetAll();
-                terminalConverters.Clear();
-                extraTargets.Clear();
-                ForgetClimbers();
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("RemoteWork.ForgetColony", e);
-            }
+            DockInfo.ForgetAll();
+            WorkerInfo.ForgetAll();
+            TerminalLink.ForgetAll();
+            terminalConverters.Clear();
+            extraTargets.Clear();
+            ForgetClimbers();
         }
 
         /// <summary>

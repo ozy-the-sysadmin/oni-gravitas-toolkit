@@ -565,7 +565,7 @@ namespace GravitasToolkit.Features
                 {
                     if (Init())
                     {
-                        Subscribe(UpdateRoomHash, OnUpdateRoom, this);
+                        Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
                     }
                 }
                 catch (Exception e)
@@ -644,7 +644,6 @@ namespace GravitasToolkit.Features
         [SkipSaveFileSerialization]
         internal sealed class PantryStorage : RoomBonusBuilding
         {
-            private const int OnStorageChangeHash = -1697596308;
             private static readonly Action<object, object> OnStorageChange = (component, data) => ((PantryStorage)component).StorageChanged(data as GameObject);
             private static StatusItem statusItem;
             private Storage[] storages;
@@ -664,7 +663,7 @@ namespace GravitasToolkit.Features
                 {
                     if (storageHandle == -1)
                     {
-                        storageHandle = Subscribe(OnStorageChangeHash, OnStorageChange, this);
+                        storageHandle = Subscribe((int)GameHashes.OnStorageChange, OnStorageChange, this);
                     }
                 }
                 else if (storageHandle != -1)
@@ -780,7 +779,7 @@ namespace GravitasToolkit.Features
                 }
                 food = new PantryFood(item, pickupable, prefabId, rot.deltaAttribute, storage);
                 Attached.Add(item, food);
-                food.delta.OnDirty = (System.Action)Delegate.Combine(food.delta.OnDirty, food.onDirty);
+                food.delta.OnDirty += food.onDirty;
                 food.Ensure();
             }
 
@@ -796,7 +795,7 @@ namespace GravitasToolkit.Features
             private void Remove()
             {
                 Attached.Remove(item);
-                delta.OnDirty = (System.Action)Delegate.Remove(delta.OnDirty, onDirty);
+                delta.OnDirty -= onDirty;
                 delta.Remove(pantryRotModifier);
             }
 

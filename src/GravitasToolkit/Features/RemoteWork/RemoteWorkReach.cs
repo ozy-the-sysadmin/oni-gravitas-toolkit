@@ -508,8 +508,7 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            grid.OnNavGridUpdateComplete = (Action<List<int>>)Delegate.Combine(grid.OnNavGridUpdateComplete,
-                new Action<List<int>>(OnClimbGridUpdated));
+            grid.OnNavGridUpdateComplete += OnClimbGridUpdated;
             hookedGrid = grid;
         }
 

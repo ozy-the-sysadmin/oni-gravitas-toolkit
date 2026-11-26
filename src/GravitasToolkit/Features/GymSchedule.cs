@@ -163,9 +163,7 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(ScheduleScreen), nameof(ScheduleScreen.OnShow)),
                 nameof(ScheduleScreen_OnShow_Postfix), "ScheduleScreen.OnShow");
 
-            // Leaving a colony destroys its objects without OnCleanUp (KMonoBehaviour.OnDestroy calls OnLoadLevel while a
-            // scene loads): the station lists are emptied before the next scene, as the game does for its Components lists.
-            App.OnPreLoadScene = (System.Action)Delegate.Combine(App.OnPreLoadScene, new System.Action(ForgetColony));
+            ForgetOnSceneLoad(ForgetColony);
         }
 
         /// <summary>The list of Exercise hours stays in a save that has one, unread, until the shift is offered again.</summary>

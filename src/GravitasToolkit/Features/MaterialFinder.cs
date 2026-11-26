@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using HarmonyLib;
 using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
@@ -116,7 +115,6 @@ namespace GravitasToolkit.Features
         private static float lastHaloBuild;
         private static readonly Action<BuildingComplete> onBuildingAdded = OnBuildingAdded;
         private static readonly Action<BuildingComplete> onBuildingRemoved = OnBuildingRemoved;
-        private static MethodInfo[] eventAccessors;
 
         // ---- The panel in the overlay legend --------------------------------------------------------
 
@@ -452,32 +450,19 @@ namespace GravitasToolkit.Features
             Rescan();
         }
 
-        /// <summary>
-        /// Cmps.OnAdd/OnRemove clash with their backing fields under the publicizer (PITFALLS.md #10), and
-        /// Cmps.Register would replay every existing building to every subscriber; so the event accessors
-        /// are called directly.
-        /// </summary>
+        /// <summary>The events, not Cmps.Register, which would replay every existing building to every subscriber.</summary>
         private static void Subscribe(bool on)
         {
-            if (eventAccessors == null)
+            if (on)
             {
-                Type type = typeof(Components.Cmps<BuildingComplete>);
-                eventAccessors = new[]
-                {
-                    AccessTools.Method(type, "add_OnAdd"),
-                    AccessTools.Method(type, "add_OnRemove"),
-                    AccessTools.Method(type, "remove_OnAdd"),
-                    AccessTools.Method(type, "remove_OnRemove"),
-                };
+                Components.BuildingCompletes.OnAdd += onBuildingAdded;
+                Components.BuildingCompletes.OnRemove += onBuildingRemoved;
             }
-            MethodInfo onAdd = eventAccessors[on ? 0 : 2];
-            MethodInfo onRemove = eventAccessors[on ? 1 : 3];
-            if (onAdd == null || onRemove == null)
+            else
             {
-                throw new MissingMethodException("Components.Cmps", "OnAdd/OnRemove");
+                Components.BuildingCompletes.OnAdd -= onBuildingAdded;
+                Components.BuildingCompletes.OnRemove -= onBuildingRemoved;
             }
-            onAdd.Invoke(Components.BuildingCompletes, new object[] { onBuildingAdded });
-            onRemove.Invoke(Components.BuildingCompletes, new object[] { onBuildingRemoved });
         }
 
         private static void CloseSession()

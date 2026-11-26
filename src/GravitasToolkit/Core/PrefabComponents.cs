@@ -24,10 +24,7 @@ namespace GravitasToolkit.Core
         /// <summary>Components kept on the colony's SaveGame object.</summary>
         private static readonly List<Type> keptOnSaveGame = new List<Type>();
 
-        /// <summary>SaveLoadRoot's list of optional component type names (DeclareOptionalComponent adds to it).</summary>
-        private static AccessTools.FieldRef<SaveLoadRoot, List<string>> optionalNames;
-
-        /// <summary>False when the load patch could not be applied: off-feature data is then dropped on load, as before.</summary>
+        /// <summary>False when the load patch could not be applied: off-feature data is then dropped on load.</summary>
         private static bool canKeep;
 
         /// <summary>
@@ -39,7 +36,6 @@ namespace GravitasToolkit.Core
         {
             try
             {
-                optionalNames = AccessTools.FieldRefAccess<SaveLoadRoot, List<string>>("m_optionalComponentTypeNames");
                 harmony.Patch(AccessTools.Method(typeof(SaveLoadRoot), nameof(SaveLoadRoot.LoadInternal)),
                     transpiler: new HarmonyMethod(typeof(PrefabComponents), nameof(LoadInternal_Transpiler)));
                 harmony.Patch(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
@@ -148,7 +144,7 @@ namespace GravitasToolkit.Core
             }
             string name = type.ToString();
             keptTypes[name] = type;
-            List<string> names = optionalNames(root);
+            List<string> names = root.m_optionalComponentTypeNames;
             if (!names.Contains(name))
             {
                 names.Add(name);

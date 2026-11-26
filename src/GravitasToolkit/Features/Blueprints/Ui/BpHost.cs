@@ -885,8 +885,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 toolbarButton = button;
                 if (Game.Instance != null && toolChangedHandle < 0)
                 {
-                    // ActivateTool triggers 1174281782 on Game: keeps the button's look in step with the capture tool.
-                    toolChangedHandle = Game.Instance.Subscribe(1174281782, data => RefreshToolbarState());
+                    // Keeps the button's look in step with the capture tool.
+                    toolChangedHandle = Game.Instance.Subscribe((int)GameHashes.ActiveToolChanged, data => RefreshToolbarState());
                 }
                 RefreshToolbarState();
             }

@@ -14,9 +14,6 @@ namespace GravitasToolkit.Features
     [SkipSaveFileSerialization]
     internal sealed class ExerciseStation : KMonoBehaviour
     {
-        // GameHashes.UpdateRoom, sent to buildings when their room is (re)typed or left.
-        private const int UpdateRoomHash = 144050788;
-
         /// <summary>Every station that exists, for option changes.</summary>
         internal static readonly HashSet<ExerciseStation> All = new HashSet<ExerciseStation>();
 
@@ -61,7 +58,7 @@ namespace GravitasToolkit.Features
                 onEnd = OnChoreEnd;
                 onComplete = OnChoreComplete;
                 All.Add(this);
-                Subscribe(UpdateRoomHash, OnUpdateRoom, this);
+                Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
             }
             catch (Exception e)
             {

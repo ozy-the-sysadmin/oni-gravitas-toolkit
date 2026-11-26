@@ -15,6 +15,9 @@
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KButton.onClick" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KToggle.onValueChanged" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KSlider.onDrag" />
+    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnAdd" />
+    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnRemove" />
+    <DoNotPublicize Include="Assembly-CSharp:DiscoveredResources.OnDiscover" />
     <!-- QueueForSinks subclasses Reactable; overrides must keep the real (protected) accessibility. -->
     <DoNotPublicize Include="Assembly-CSharp:Reactable.InternalBegin" />
     <DoNotPublicize Include="Assembly-CSharp:Reactable.InternalEnd" />

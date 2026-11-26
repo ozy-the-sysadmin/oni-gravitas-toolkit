@@ -256,7 +256,7 @@ namespace GravitasToolkit.Features
             try
             {
                 // Runs from the first Game.LateUpdate, once every saved object has spawned and the world grid is set.
-                __instance.OnSpawnComplete = (System.Action)Delegate.Combine(__instance.OnSpawnComplete, OnColonyReady);
+                __instance.OnSpawnComplete += OnColonyReady;
             }
             catch (Exception e)
             {

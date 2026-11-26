@@ -196,10 +196,6 @@ namespace GravitasToolkit.Features
         private const string ParkStompGroup = "Park";
         private const string BathroomStompGroup = "Bathroom";
 
-        // GameHashes.UpdateRoom and GameHashes.ChangeRoom.
-        private const int UpdateRoomHash = 144050788;
-        private const int ChangeRoomHash = -832141045;
-
         /// <summary>Not saved; set on prefabs at start-up (finished artworks also carry GameTags.Decoration, set by Artable.RefreshDecorTag).</summary>
         internal static readonly Tag ArtworkTag = TagManager.Create("GravitasToolkit_Artwork");
         /// <summary>Not saved; set on each qualifying fabricator as it spawns.</summary>
@@ -615,7 +611,7 @@ namespace GravitasToolkit.Features
             protected override void OnPrefabInit()
             {
                 base.OnPrefabInit();
-                Subscribe(ChangeRoomHash, OnChangeRoom, this);
+                Subscribe((int)GameHashes.ChangeRoom, OnChangeRoom, this);
             }
 
             private void Trigger(GameObject visitor)
@@ -678,7 +674,7 @@ namespace GravitasToolkit.Features
                         return;
                     }
                     GetComponent<KPrefabID>().AddTag(WorkshopStationTag);
-                    Subscribe(UpdateRoomHash, OnUpdateRoom, this);
+                    Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
                 }
                 catch (Exception e)
                 {
