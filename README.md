@@ -19,6 +19,6 @@ Work in progress: not released. Mod id (staticID) `GravitasToolkit`.
 
 The game's managed assemblies are needed to compile; point `GameManaged` at them
 (`-p:GameManaged=<game>\OxygenNotIncluded_Data\Managed` or a `GameManaged` environment variable). Without it the build
-uses a reference copy in `%USERPROFILE%\oni-multicore\refs\managed-763325` when there is one, else the default Steam
+uses a reference copy in `_refs\managed-764025` (local, git-ignored) when there is one, else the default Steam
 install's `OxygenNotIncluded_Data\Managed` (see `Directory.Build.props`).
 `-p:Deploy=true` also copies the mod into `Documents\Klei\OxygenNotIncluded\mods\Dev\GravitasToolkit`.

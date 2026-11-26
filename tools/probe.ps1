@@ -222,7 +222,7 @@ function Stop-Game {
   $p = Get-Game
   if (-not $p) { return 'not running' }
   $r = Send 'quit' 5
-  $wait = $(if ($Background) { 90000 } else { 30000 })   # Moono's quit took up to ~60 s in oni-multicore sessions
+  $wait = $(if ($Background) { 90000 } else { 30000 })   # Moono's quit took up to ~60 s in earlier sessions
   if ($p.WaitForExit($wait)) { return "quit cleanly ($r)" }
   $p.CloseMainWindow() | Out-Null
   if ($p.WaitForExit(10000)) { return 'closed via window close' }

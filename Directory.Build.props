@@ -11,9 +11,9 @@
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <!-- Game assemblies to compile against. Override with -p:GameManaged=<path> or a GameManaged environment
-         variable. Default: a U60-763325 reference copy in %USERPROFILE%\oni-multicore\refs when there is one (a build
+         variable. Default: a local reference copy in _refs\managed-764025 (git-ignored) when there is one (a build
          then never reads the game install), otherwise the game's Managed folder in the default Steam library. -->
-    <GameManaged Condition="'$(GameManaged)' == '' and Exists('$(USERPROFILE)\oni-multicore\refs\managed-763325')">$(USERPROFILE)\oni-multicore\refs\managed-763325</GameManaged>
+    <GameManaged Condition="'$(GameManaged)' == '' and Exists('$(MSBuildThisFileDirectory)_refs\managed-764025')">$(MSBuildThisFileDirectory)_refs\managed-764025</GameManaged>
     <GameManaged Condition="'$(GameManaged)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed</GameManaged>
     <OniUserDir>$(USERPROFILE)\Documents\Klei\OxygenNotIncluded</OniUserDir>
   </PropertyGroup>

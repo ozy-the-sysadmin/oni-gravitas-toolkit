@@ -67,7 +67,7 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 ```
 
 - Game assemblies: `-p:GameManaged=<game install>\OxygenNotIncluded_Data\Managed` or a `GameManaged` environment
-  variable; default: a reference copy in `%USERPROFILE%\oni-multicore\refs\managed-763325` if present, else the default
+  variable; default: a reference copy in `_refs\managed-764025` (local, git-ignored) if present, else the default
   Steam library (`Directory.Build.props`).
 - `-p:Deploy=true` also copies the mod into `<OniUserDir>\mods\Dev\GravitasToolkit` (default: the game's Documents folder,
   `%USERPROFILE%\Documents\Klei\OxygenNotIncluded`). That is the owner's real profile: do not deploy there unless asked.

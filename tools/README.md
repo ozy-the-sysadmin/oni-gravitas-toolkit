@@ -16,7 +16,7 @@ separate Dev mod folder (`mods\Dev\ToolkitProbe`). Do not reference it from `src
 | `tools\.testbuild\`, `tools\.state\` | Build output / script state (disposable) |
 | `tools\.runhome\` | Background mode: Moono run home (`home\`), script state (`state\`), ToolkitProbe state (`probe\`); git-ignored |
 
-Run everything from PowerShell 5.1 in this `tools` folder. Builds compile against `$(GameManaged)` (see `Directory.Build.props`: a reference copy in `%USERPROFILE%\oni-multicore\refs` if present, else the default Steam install; override with `-p:GameManaged=` or a `GameManaged` environment variable).
+Run everything from PowerShell 5.1 in this `tools` folder. Builds compile against `$(GameManaged)` (see `Directory.Build.props`: a local reference copy in `_refs` if present, else the default Steam install; override with `-p:GameManaged=` or a `GameManaged` environment variable).
 
 ## Rules
 
