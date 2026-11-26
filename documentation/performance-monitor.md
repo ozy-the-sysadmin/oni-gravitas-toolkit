@@ -136,9 +136,6 @@ noise between measurements.
 - Text: in the string table since 2026-11-26 (see "Text" below). Checked under Moono with the pseudo-locale at 100 %,
   135 % and 1280x800; a real translation is not seen on the original player yet.
 - The Frame and Hitches tabs show empty space at full window height (one height for all tabs so nothing jumps).
-- A first version was removed on 2026-11-19 (moved to another project); this one was ported back later. `tools/README.md`
-  still says "removed" in its Batch 15 paragraph and lists the old tests under `tools/tests/_retired/`; the code is the
-  reference.
 
 ## Tests
 

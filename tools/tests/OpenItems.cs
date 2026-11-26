@@ -566,7 +566,6 @@ namespace ToolkitTests
             return best;
         }
 
-        private static RemoteWorkerDock interiorDock;
         private static GameObject interiorPlant;
 
         private static RemoteWorkerDock InteriorDock()

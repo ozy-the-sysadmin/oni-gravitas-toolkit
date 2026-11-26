@@ -7,7 +7,7 @@ namespace ToolkitTests { public static class ArmKiln { public static IEnumerator
  Kit.Unpause(); SpeedControlScreen.Instance.SetSpeed(2);
  bool[] ok={false}; float t0=GameClock.Instance.GetTime();
  yield return Kit.Until(()=>fab.inStorage.MassStored()>0f || fab.CurrentWorkingOrder!=null, float.Parse(a), ok); 
- string who="?"; if(ok[0]){ yield return Kit.GameSeconds(5f,10f); }
+ if(ok[0]){ yield return Kit.GameSeconds(5f,10f); }
  Kit.Pause();
  r.Info("in=["+string.Join(", ",fab.inStorage.items.Select(i=>i.PrefabID()+" "+i.GetComponent<PrimaryElement>().Mass).ToArray())+"] working="+(fab.CurrentWorkingOrder!=null)+" queue="+fab.GetRecipeQueueCount(fab.GetRecipes()[3]));
  r.Check(ok[0], "ingredients delivered to the automation-only Kiln", "after "+(GameClock.Instance.GetTime()-t0).ToString("F0")+" s");

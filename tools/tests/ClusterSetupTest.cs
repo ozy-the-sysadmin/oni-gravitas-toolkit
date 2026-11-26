@@ -159,7 +159,7 @@ namespace ToolkitTests
             }
             r.Equal(last.ClusterId, win.Setup.ClusterId, "reopened on the last setup's cluster");
             r.Equal(last.Seed, win.Setup.Seed, "and seed");
-            r.Equal(NcText.LastStartFailed, win.BandText, "the band says the generation failed");
+            r.Equal((string)NcText.LastStartFailed, win.BandText, "the band says the generation failed");
             r.Equal(ColonyGeneration.LastFailure, win.BandDetail, "the reason behind its \"?\"");
             win.Close();
         }

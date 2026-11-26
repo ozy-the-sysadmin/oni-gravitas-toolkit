@@ -307,7 +307,7 @@ header). Neither writes into the owner's profile; `embark` saves land in the run
 `PlibOptionsDiag.cs` (who patches ModsScreen, PLib registry state), `ToggleHelper.cs` (`Prop=value`: set a GravitasToolkit option
 at run time through Options.Instance + ApplyOptions, nothing written to disk), `UiDump.cs` (`name|depth`: UI hierarchy with
 screen rects and layout settings), `FilterableCompostTest.cs`, `CompostDiscoverTest.cs`, `CompostToggleTest.cs`,
-`SweepByTypeTest.cs`, `BackwallBuildTest.cs`, `BackwallIconPreview.cs`, `FpsDiag.cs`, `MatSelDiag.cs`, `MatPropToggle.cs`.
+`SweepByTypeTest.cs`, `BackwallBuildTest.cs`, `BackwallIconPreview.cs`, `MatSelDiag.cs`, `MatPropToggle.cs`.
 
 Batch 2 (2026-11-18), one or more per feature, each with its modes in the header comment: `SkillQueueTest.cs` (shift-click
 through the real `SkillWidget` handlers, point gain, Skill Scrubber reset), `SkillQueueMulti.cs` (combined notification,
@@ -371,8 +371,7 @@ Spaced Out 1278, The Lab 1494; base game: Standard 1170), all at y=690.
 
 Leftovers batch (2026-11-18): `LeftoversTest.cs`, steps in the header: tube-crossing replacement sites built by Duplicants
 (`crossings`, `xreplace:`, `xdrop:`, `xwait:`, `xcell:`, `tp:`), added-asteroid checks and a minimal rocket flown to it
-(`wcheck`, `rocket:<world>`, `wdupe:`, `wsite:`), the Customize Cluster dialog (`dlg:open|page|texts|radius|click|close|scroll|top|wheel|catcher`),
-and two extra entry points: `ToolkitTests.LeftoversTest.Load <save name>` loads another ToolkitTest save in the same session
+(`wcheck`, `rocket:<world>`, `wdupe:`, `wsite:`), and two extra entry points: `ToolkitTests.LeftoversTest.Load <save name>` loads another ToolkitTest save in the same session
 (`LoadScreen.DoLoad`, about 5-15 s instead of a relaunch) and `ToolkitTests.LeftoversTest.Menu` quits to the main menu.
 
 Batch 6 (2026-11-18): `B6Test.cs` (steps in the header) carves a 62x11 "lab" (corridor + five rooms) into the colony's
@@ -418,21 +417,16 @@ B9Test gained `rw:offtop`/`rw:offbot`. Traps: B9Test `find:<lab>` used to reuse 
 `PlayerController.Instance.ActivateTool(SelectTool.Instance)` (NRE every mouse move otherwise); clearing a bin's filter
 drops its contents; pipe `probe.ps1 test` output to a file (`*> file`), PowerShell cut long replies short.
 
-Batch 11b (2026-11-19): `B11bPerf.cs` (PerfMonitor: `env`, `vsync:<n>`, `win:<s>:<CLR...>` alternating closed/live/recording
-windows with mean/median/p95 frame ms and the Monitor row's claim, `hitch:<n>`, `rows`, `text`, `copy`, `rec:<s>:<at>:<for>`,
-`recearly:`, `clean:`, `owners`, `fpsrect`, `menuquit`) and `B11bUi.cs` (`ach:*` AchievementTracker incl. `earn`/`fail`/`hud`
-overlap scan, `ren:*` RenameAsteroids on the starmap, `pip:*` PipPlantNotice incl. `setup:<run>`/`post:<n>`; `Load <name>`).
-Traps: quitting ToolkitTest.sav to the main menu with the monitor open stalls the game (PITFALLS #230); the owner's vSync
-is on, so turn it off in memory (`vsync:0`) for timing; a test step from another file (`run:` is B11bUi's) is a FAIL.
+Batch 11b (2026-11-19): `B11bUi.cs` (`ach:*` AchievementTracker incl. `earn`/`fail`/`hud` overlap scan, `ren:*`
+RenameAsteroids on the starmap, `pip:*` PipPlantNotice incl. `setup:<run>`/`post:<n>`; `Load <name>`). Traps: quitting
+ToolkitTest.sav to the main menu with the monitor open stalls the game (PITFALLS #230); the owner's vSync is on, so turn it
+off for timing; a test step from another file is a FAIL.
 
-Batch 12 (2026-11-19): `B12Test.cs` (PerfMonitor: `untimed` entries left untimed for other mods, `counts` building rule,
-`cats:<label>`/`catcmp:a:b` chore categories across runs, `spike:<s>` per-frame monitor cost incl. the incremental rescan,
-`report`, `record`, `menu`, `loadsave:<name>`), `B12Owners.cs` (other owners' patches on every monitor target, prefix bool/void),
-`B12Diag.cs` (`arm`: App.LoadScene / OnPreLoadScene / KMonoBehaviour.OnDestroy / DeleteObject diagnostics for the quit stall,
+Batch 12 (2026-11-19): `B12Diag.cs` (`arm`: App.LoadScene / OnPreLoadScene / KMonoBehaviour.OnDestroy / DeleteObject diagnostics for the quit stall,
 keeps the last 48 SaveLoadRoot delete requests with stacks and **purges destroyed roots before Game.StopBE so a session survives
 the race**; `scan`, `disarm`, `oldpath`), `B12Ui.cs` (`ren:screens:<name>`, `ren:clear`, `pip:post:<n>` on any plant, `rooms`,
-`room:<prefab>`, `fridge:pantry`). Traps: **never quit or load from a test while the game runs unpaused** (`B11bPerf menuquit`,
-`B12Test menu`, `LeftoversTest.Menu`): a saved object whose `Object.Destroy` is still pending (an ore chunk absorbed in
+`room:<prefab>`, `fridge:pantry`). Traps: **never quit or load from a test while the game runs unpaused** (`LeftoversTest.Menu`
+pauses first): a saved object whose `Object.Destroy` is still pending (an ore chunk absorbed in
 `Game.Update`) is destroyed after `App.LoadScene`, skips OnCleanUp and stalls the game in "loading" for good (PITFALLS #230);
 pause first, or go through the pause menu (`ui/click?text=Main Menu`, then `QUIT WITHOUT SAVING`). Loading a save written by a
 test with `SaveLoader.Save` 10 s after a load logged an [ERROR] (PuftAlpha ChoreDriver state restore) and the game's crash handler
@@ -457,11 +451,7 @@ robot trace into `%TEMP%\ToolkitProbe\b14trace.txt` with test-only Harmony prefi
 `farm`; `ToolkitTests.B14Test.Load <name>`. `B14Base.cs`: base-game checks at the main menu. Traps: a Duplicant in the same room
 as a remote-work target works it himself (seal the operator in); `ready_for_s` does not reset on an in-session load.
 
-Batch 15 (2026-11-19): **FpsCounter and PerfMonitor were removed from GravitasToolkit** (McCore owns the frame rate counter and
-the performance monitor). Their tests `PerfMonitorTest.cs`, `B11bPerf.cs`, `FpsDiag.cs`, `B12Test.cs`, `B12Owners.cs` moved to
-`tests\_retired\` (kept for reference; they no longer compile against GravitasToolkit.dll; tests are built one file at a time, so the
-folder needs no exclusion). `B12Diag.cs` keeps its SaveLoadRoot tracing (`scan`, `arm`, `disarm`); its `oldpath` step is gone.
-`B15Test.cs` (steps in the header): `pantry:*` builds a Pantry in an existing room (no carving; DevGenerator + 2 fridges + Ration Box,
+Batch 15 (2026-11-19): `B15Test.cs` (steps in the header): `pantry:*` builds a Pantry in an existing room (no carving; DevGenerator + 2 fridges + Ration Box,
 wired) and checks rates/removal paths; `gym:*` schedule "B15 Exercise" (teleports Duplicants into the colony's unreachable Gym);
 `rb:*` booster in a robot; `save:`, `auto:` (autosave watched per frame: swapped hours, game time, chores), `failsave`, `feat`, `opts`,
 `patches`. `B15NoMod.cs` for `start -WithoutGravitasToolkit`. Traps: McCore takes autosaves only (manual saves use the game's path);

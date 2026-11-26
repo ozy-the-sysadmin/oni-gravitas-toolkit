@@ -266,7 +266,7 @@ namespace GravitasToolkit.Features
     [SkipSaveFileSerialization]
     public sealed class VacillatorChargeReturn : KMonoBehaviour
     {
-#pragma warning disable CS0649
+#pragma warning disable CS0649 // Filled in by the game when the component spawns.
         [MyCmpReq]
         private GeneShuffler shuffler;
 #pragma warning restore CS0649

@@ -115,7 +115,7 @@ namespace GravitasToolkit.Features
             private static readonly Action<object, object> OnOccupantChangedDelegate =
                 (component, data) => ((Sender)component).Refresh();
 
-#pragma warning disable CS0649
+#pragma warning disable CS0649 // Filled in by the game when the component spawns.
             [MyCmpGet]
             private EggIncubator incubator;
 

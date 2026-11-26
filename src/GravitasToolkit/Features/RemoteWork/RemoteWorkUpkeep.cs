@@ -272,7 +272,7 @@ namespace GravitasToolkit.Features
         {
             private static readonly List<WorkerInfo> All = new List<WorkerInfo>();
 
-#pragma warning disable CS0649
+#pragma warning disable CS0649 // Filled in by the game when the component spawns.
             [MyCmpGet]
             private Storage storage;
 
@@ -346,7 +346,7 @@ namespace GravitasToolkit.Features
         {
             private static readonly List<DockInfo> All = new List<DockInfo>();
 
-#pragma warning disable CS0649
+#pragma warning disable CS0649 // Filled in by the game when the component spawns.
             [MyCmpGet]
             private RemoteWorkerDock dock;
 

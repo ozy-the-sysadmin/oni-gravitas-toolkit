@@ -18,11 +18,6 @@
 //   wdupe:<world id>                  moves a Duplicant next to the pad there (as a warp portal does) and walks it
 //   wsite:<world id>:<Def>            a construction site near that Duplicant, priority 9, material dropped at its feet
 //   save:<name>                       saves as ToolkitTest\<name>.sav
-// ClusterSetup dialog (destination screen):
-//   dlg:open | dlg:page:<Page>[:<slot>] | dlg:texts | dlg:radius | dlg:click:<button name> | dlg:close:<ok|cancel>
-//   dlg:scroll                        scroll pane geometry (screen px, top-left), what a raycast at an empty point hits
-//   dlg:wheel:<n>[:<x>:<y>]           n wheel notches down through the EventSystem at the empty point (or x,y)
-//   dlg:catcher:<on|off>              the scroll pane's transparent background catches the pointer or not
 // Separate entry points: Load (arg = save name in ToolkitTest), Menu (pause, then quit to the main menu).
 using System;
 using System.Collections;
@@ -30,10 +25,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using GravitasToolkit.Features;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace ToolkitTests
 {
@@ -113,7 +105,6 @@ namespace ToolkitTests
                         o.Append("  saved ").Append(res).Append('\n');
                         break;
                     }
-                    case "dlg": yield return Dialog(o, r, p); break;
                     default: o.Append("  unknown step\n"); break;
                 }
                 yield return null;
@@ -480,167 +471,6 @@ namespace ToolkitTests
             if (el != null) el.substance.SpawnResource(Grid.CellToPosCCC(near, Grid.SceneLayer.Ore), def.Mass[0] + 50f, 293.15f, byte.MaxValue, 0);
             o.Append("  site ").Append(defId).Append(" at ").Append(XY(cell)).Append(" world ").Append(site.GetMyWorldId()).Append(", ").Append(el?.id.ToString() ?? mats[0].Name).Append(" dropped at ").Append(XY(near)).Append('\n');
             r.Check(site.GetMyWorldId() == dest, "site on the added world", "");
-        }
-
-        // ------------------------------------------------------------------------------------
-        // ClusterSetup dialog
-        // ------------------------------------------------------------------------------------
-
-        private static GameObject DialogRoot => ClusterSetupDialog.openDialog != null ? ClusterSetupDialog.openDialog.gameObject : null;
-
-        private static IEnumerator Dialog(StringBuilder o, Report r, string[] p)
-        {
-            switch (p[1])
-            {
-                case "open":
-                    ClusterSetup.OpenDialog();
-                    yield return Kit.Frames(10);
-                    r.Check(DialogRoot != null, "dialog open", "");
-                    Texts(o);
-                    break;
-                case "page":
-                    ClusterSetupDialog.GoTo((ClusterSetupDialog.Page)Enum.Parse(typeof(ClusterSetupDialog.Page), p[2]), p.Length > 3 ? int.Parse(p[3]) : 0);
-                    yield return Kit.Frames(10);
-                    Texts(o);
-                    break;
-                case "texts": Texts(o); break;
-                case "radius":
-                {
-                    var orig = ClusterSetupDialog.original;
-                    var draft = ClusterSetupDialog.draft;
-                    List<int> radii = ClusterSetupModel.FittingRadii(orig, draft, ClusterSetupDialog.seed);
-                    int chosen = ClusterSetupModel.ChosenRadius(orig, draft);
-                    o.Append("  seed ").Append(ClusterSetupDialog.seed).Append(" own ").Append(orig.numRings).Append(" chosen ").Append(chosen).Append(" fitting [").Append(string.Join(",", radii.Select(x => x.ToString()).ToArray())).Append("]\n");
-                    r.Check(radii.Count == 0 || radii.Contains(chosen), "chosen radius is one that fits", chosen.ToString());
-                    foreach (string n in new[] { "Smaller", "Larger" })
-                    {
-                        KButton b = Find(n)?.GetComponent<KButton>();
-                        o.Append("  ").Append(n).Append(b == null ? " absent" : " interactable=" + b.isInteractable).Append('\n');
-                    }
-                    break;
-                }
-                case "click":
-                {
-                    KButton b = Find(p[2])?.GetComponent<KButton>();
-                    if (!r.Require(b != null, "button " + p[2], "")) break;
-                    b.SignalClick(KKeyCode.Mouse0);
-                    yield return Kit.Frames(10);
-                    Texts(o);
-                    break;
-                }
-                case "close":
-                {
-                    KButton b = Find(p[2] == "ok" ? "ok" : PeterHan.PLib.UI.PDialog.DIALOG_KEY_CLOSE)?.GetComponent<KButton>();
-                    if (!r.Require(b != null, "dialog button " + p[2], "")) break;
-                    b.SignalClick(KKeyCode.Mouse0);
-                    yield return Kit.Frames(10);
-                    o.Append("  open now: ").Append(DialogRoot != null).Append('\n');
-                    break;
-                }
-                case "scroll": ScrollInfo(o); break;
-                case "top":
-                {
-                    KScrollRect sr = DialogRoot?.GetComponentInChildren<KScrollRect>();
-                    if (sr != null) { sr.StopMovement(); sr.verticalNormalizedPosition = 1f; }
-                    yield return Kit.Frames(5);
-                    ScrollInfo(o);
-                    break;
-                }
-                case "catcher":
-                {
-                    KScrollRect sr = DialogRoot?.GetComponentInChildren<KScrollRect>();
-                    Image img = sr != null ? sr.GetComponent<Image>() : null;
-                    if (img != null) img.raycastTarget = p[2] == "on";
-                    o.Append("  catcher image ").Append(img == null ? "absent" : "raycastTarget=" + img.raycastTarget).Append('\n');
-                    break;
-                }
-                case "wheel":
-                {
-                    KScrollRect sr = DialogRoot?.GetComponentInChildren<KScrollRect>();
-                    if (!r.Require(sr != null, "scroll pane", "")) break;
-                    Vector2 pt = p.Length > 4 ? new Vector2(float.Parse(p[3], Inv), float.Parse(p[4], Inv)) : EmptyPoint(sr);
-                    int n = int.Parse(p[2]);
-                    float y0 = sr.content.anchoredPosition.y;
-                    int handled = 0;
-                    for (int i = 0; i < n; i++)
-                    {
-                        PointerEventData ped = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = new Vector2(pt.x, Screen.height - pt.y), scrollDelta = new Vector2(0f, -1f) };
-                        List<RaycastResult> hits = new List<RaycastResult>();
-                        UnityEngine.EventSystems.EventSystem.current.RaycastAll(ped, hits);
-                        if (hits.Count > 0)
-                        {
-                            ped.pointerCurrentRaycast = hits[0];
-                            GameObject h = ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, ped, ExecuteEvents.scrollHandler);
-                            if (h != null && h == sr.gameObject) handled++;
-                        }
-                        yield return Kit.Frames(6);
-                    }
-                    yield return Kit.RealSeconds(0.5f);
-                    float max = Mathf.Max(0f, sr.content.rect.height - sr.viewport.rect.height);
-                    o.Append("  ").Append(n).Append(" notches at ").Append(pt).Append(": handled by the scroll pane ").Append(handled).Append(", content y ").Append(y0.ToString("F0", Inv)).Append(" -> ")
-                        .Append(sr.content.anchoredPosition.y.ToString("F0", Inv)).Append(" of max ").Append(max.ToString("F0", Inv)).Append(" normalized ").Append(sr.verticalNormalizedPosition.ToString("F2", Inv)).Append('\n');
-                    break;
-                }
-            }
-        }
-
-        private static GameObject Find(string name)
-        {
-            GameObject root = DialogRoot;
-            if (root == null) return null;
-            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
-                if (t.name == name && t.gameObject.activeInHierarchy) return t.gameObject;
-            return null;
-        }
-
-        private static void Texts(StringBuilder o)
-        {
-            GameObject root = DialogRoot;
-            o.Append("  page ").Append(ClusterSetupDialog.page).Append(": ").Append(root == null ? "(no dialog)" : string.Join(" | ", Kit.Texts(root).Select(t => t.Replace("\n", " ")).ToArray())).Append('\n');
-        }
-
-        private static Rect ScreenRect(RectTransform rt)
-        {
-            Vector3[] c = new Vector3[4];
-            rt.GetWorldCorners(c);
-            Canvas canvas = rt.GetComponentInParent<Canvas>().rootCanvas;
-            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, c[0]);
-            Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, c[2]);
-            return Rect.MinMaxRect(a.x, Screen.height - b.y, b.x, Screen.height - a.y);
-        }
-
-        /// <summary>A point inside the viewport, near its right edge, mid-height: right of most rows.</summary>
-        private static Vector2 EmptyPoint(KScrollRect sr)
-        {
-            Rect v = ScreenRect(sr.viewport);
-            return new Vector2(v.xMax - 30f, v.center.y);
-        }
-
-        private static void ScrollInfo(StringBuilder o)
-        {
-            KScrollRect sr = DialogRoot?.GetComponentInChildren<KScrollRect>();
-            if (sr == null) { o.Append("  no scroll pane\n"); return; }
-            Rect v = ScreenRect(sr.viewport);
-            float max = Mathf.Max(0f, sr.content.rect.height - sr.viewport.rect.height);
-            o.Append("  viewport screen ").Append(v).Append(" content h ").Append(sr.content.rect.height.ToString("F0", Inv)).Append(" viewport h ").Append(sr.viewport.rect.height.ToString("F0", Inv))
-                .Append(" y ").Append(sr.content.anchoredPosition.y.ToString("F0", Inv)).Append(" max ").Append(max.ToString("F0", Inv)).Append('\n');
-            float bottom = float.MinValue;
-            foreach (RectTransform child in sr.content)
-            {
-                Rect c = ScreenRect(child);
-                bottom = Mathf.Max(bottom, c.yMax);
-            }
-            Rect content = ScreenRect(sr.content);
-            o.Append("  content screen bottom ").Append(content.yMax.ToString("F0", Inv)).Append(", lowest child bottom ").Append(bottom.ToString("F0", Inv)).Append('\n');
-            Vector2 pt = EmptyPoint(sr);
-            PointerEventData ped = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = new Vector2(pt.x, Screen.height - pt.y) };
-            List<RaycastResult> hits = new List<RaycastResult>();
-            UnityEngine.EventSystems.EventSystem.current.RaycastAll(ped, hits);
-            GameObject first = hits.Count > 0 ? hits[0].gameObject : null;
-            GameObject handler = first != null ? ExecuteEvents.GetEventHandler<IScrollHandler>(first) : null;
-            o.Append("  empty point ").Append(pt).Append(" hits ").Append(first == null ? "nothing" : first.name).Append(" -> scroll handler ").Append(handler == null ? "none" : handler.name)
-                .Append(handler == sr.gameObject ? " (the pane)" : "").Append('\n');
         }
 
         private static string XY(int cell) { Vector2I v = Grid.CellToXY(cell); return v.x + "," + v.y; }

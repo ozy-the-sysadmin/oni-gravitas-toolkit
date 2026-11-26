@@ -268,7 +268,7 @@ namespace GravitasToolkit.Features
             [Serialize]
             private bool unlinkedByPlayer;
 
-#pragma warning disable CS0649
+#pragma warning disable CS0649 // Filled in by the game when the component spawns.
             [MyCmpGet]
             private RemoteWorkTerminal terminal;
 

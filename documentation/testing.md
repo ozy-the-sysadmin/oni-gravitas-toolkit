@@ -104,7 +104,6 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 | `ColonyGenTest.cs` | World generation flows, embark, verify, save/load (see [new-colony.md](new-colony.md)) |
 | `TileReplaceCheck.cs` | Base-game facts, no feature: a tile over a ladder / plastic ladder / fire pole; a tile built over an Airflow Tile in a row (render connections at chunk borders, instant and by a Duplicant, after save/load) |
 | `Lab1.cs`, `ToggleHelper.cs`, `UiDump.cs`, `UiAt.cs`, `StatusAt.cs`, `PatchOverlap.cs` | Helpers and diagnostics |
-| `tests/_retired/` | Old performance-monitor tests; they no longer compile |
 
 ## Preview pictures
 

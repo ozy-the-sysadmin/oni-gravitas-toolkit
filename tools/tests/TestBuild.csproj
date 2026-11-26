@@ -12,6 +12,8 @@
     <!-- Must stay on: Publicizer's [assembly: IgnoresAccessChecksTo(...)] attributes are written by the AssemblyInfo
          step. Mono ignores member access, CoreCLR (Moono) refuses private/internal access without them. -->
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <!-- CS0618: tests may drive the game through members it marks obsolete but still uses. CS0162: tests switch steps
+         off with constant flags, leaving unreachable code. -->
     <NoWarn>$(NoWarn);CS0618;CS0162</NoWarn>
     <GravitasToolkitDll Condition="'$(GravitasToolkitDll)' == ''">$(OniUserDir)\mods\Dev\GravitasToolkit\GravitasToolkit.dll</GravitasToolkitDll>
     <ToolkitProbeDll Condition="'$(ToolkitProbeDll)' == ''">$(OniUserDir)\mods\Dev\ToolkitProbe\ToolkitProbe.dll</ToolkitProbeDll>
@@ -29,6 +31,9 @@
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KButton.onClick" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KToggle.onValueChanged" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KSlider.onDrag" />
+    <!-- Publicizer's own internal attribute, compiled into both mods: publicized, it clashes with the test's copy (CS0436). -->
+    <DoNotPublicize Include="GravitasToolkit:System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" />
+    <DoNotPublicize Include="ToolkitProbe:System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" />
   </ItemGroup>
 
   <ItemGroup>
