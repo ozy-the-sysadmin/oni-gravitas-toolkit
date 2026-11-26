@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+
+# Test harness output and state
+tools/out/
+tools/.state/
+tools/.testbuild/
+# Background mode's isolated run home (Moono --run-home: game profile, test save copies, Player.log)
+tools/.runhome/
+
+# Local-only material: test screenshots, backups of the local game configuration,
+# and design previews (they contain art extracted from the game, which must not be redistributed)
+_testshots/
+_testbackup/
+_previews/
+
+# Empty stray files at the root
+/DupeEditSession.cs
+/MaterialFinder.cs

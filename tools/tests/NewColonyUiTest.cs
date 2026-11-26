@@ -1,0 +1,709 @@
+// New colony window (stage B). Front end only (the main menu): opens the window and drives every control through the
+// window's own methods (the same code paths as the clicks), asserting the setup after each; screenshots of every view
+// are written in-process to <Kit.StateDir>\ncshots\<name>.png (ScreenCapture.CaptureScreenshot, by reflection).
+// arg: ';'-separated steps (default "all"):
+//   open        opens the window on a fresh setup (as New Game does)
+//   toolbar     undo/redo, seed field (number, garbage, settings code), roll (both modes), radius slider, new set, More menu
+//   map         drag an asteroid and a point of interest, refused drop, "Add here" (Temporal Tear), object menu (unpin, remove)
+//   list        row reroll, row remove (landmark message), + Add flow, Add random, lazy rows
+//   card        asteroid card and every picker: asteroid (random, whole cluster), size, traits, showers, light, geysers, landmarks
+//   panels      story traits (tick, shuffle, Demolior time), points of interest (list, chooser, card), game settings, content
+//   footer      style switch, changes count and Reset, validation errors disable Start and show in the band
+//   shots       screenshots of each view
+//   close       Cancel closes the window
+//   all         every step above in order
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Klei.CustomSettings;
+using GravitasToolkit.Features.NewColony;
+using GravitasToolkit.Features.NewColony.Ui;
+using UnityEngine;
+
+namespace ToolkitTests
+{
+    public static class NewColonyUiTest
+    {
+        private static NcWindow Win => NcWindow.Current;
+
+        private static IColonySetupService S => NewColonyFeature.Service;
+
+        private static ColonySetup Setup => Win.Setup;
+
+        public static IEnumerator Run(string arg, StringBuilder output)
+        {
+            Report r = new Report("NewColonyUi " + arg, output);
+            if (string.IsNullOrEmpty(arg) || arg == "all")
+            {
+                arg = "open;shots;toolbar;map;list;card;panels;footer;close";
+            }
+            foreach (string raw in arg.Split(';'))
+            {
+                string step = raw.Trim();
+                if (step.Length == 0)
+                {
+                    continue;
+                }
+                r.Info("> " + step);
+                IEnumerator body = null;
+                try
+                {
+                    switch (step)
+                    {
+                        case "open": body = Open(r); break;
+                        case "toolbar": body = Toolbar(r); break;
+                        case "map": body = Map(r); break;
+                        case "list": body = List(r); break;
+                        case "card": body = Card(r); break;
+                        case "panels": body = Panels(r); break;
+                        case "footer": body = Footer(r); break;
+                        case "shots": body = Shots(r); break;
+                        case "close": body = Close(r); break;
+                        default: r.Check(false, "unknown step " + step); break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    r.Check(false, step + " threw", e.ToString());
+                }
+                if (body != null)
+                {
+                    yield return Guard(body, r, step);
+                }
+            }
+            r.Summary();
+        }
+
+        /// <summary>Runs a step's coroutine, turning an exception into a failure instead of stopping the test.</summary>
+        private static IEnumerator Guard(IEnumerator body, Report r, string step)
+        {
+            while (true)
+            {
+                object current;
+                try
+                {
+                    if (!body.MoveNext())
+                    {
+                        yield break;
+                    }
+                    current = body.Current;
+                }
+                catch (Exception e)
+                {
+                    r.Check(false, step + " threw", e.ToString());
+                    yield break;
+                }
+                yield return current;
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------
+
+        private static IEnumerator Shot(Report r, string name)
+        {
+            yield return Kit.Frames(4);
+            string dir = Path.Combine(Kit.StateDir, "ncshots");
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, name + ".png");
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+            Type type = Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule");
+            MethodInfo capture = type?.GetMethod("CaptureScreenshot", new[] { typeof(string) });
+            if (!r.Check(capture != null, "ScreenCapture.CaptureScreenshot found"))
+            {
+                yield break;
+            }
+            capture.Invoke(null, new object[] { path });
+            bool[] done = { false };
+            yield return Kit.Until(() => File.Exists(path) && new FileInfo(path).Length > 0, 10f, done);
+            yield return Kit.Frames(2);
+            r.Check(done[0], "screenshot " + name, path);
+        }
+
+        private static bool NoModal(Report r, string what)
+        {
+            return r.Check(!Win.Modal.IsOpen, what + ": no modal left open");
+        }
+
+        private static int NonStart() => Setup.Asteroids.FindIndex(a => !a.IsStart);
+
+        // ------------------------------------------------------------------------------------------------
+
+        private static IEnumerator Open(Report r)
+        {
+            if (!r.Require(MainMenu.Instance != null, "in the main menu"))
+            {
+                yield break;
+            }
+            if (!r.Require(S != null, "New colony option on (service available)"))
+            {
+                yield break;
+            }
+            r.Check(NewColonyFeature.Window is NewColonyWindow, "window registered");
+            Win?.Close();
+            yield return Kit.Frames(2);
+            NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());
+            yield return Kit.Frames(5);
+            if (!r.Require(Win != null, "window open"))
+            {
+                yield break;
+            }
+            r.Check(Win.IsActive(), "screen active");
+            r.Check(!Win.History.CanUndo && Win.UndoButton.Disabled, "undo disabled at start");
+            r.Check(Win.RedoButton.Disabled, "redo disabled at start");
+            r.Equal(0, S.ChangeCount(Setup), "no changes at start");
+            r.Check(!Win.ResetButton.gameObject.activeSelf, "Reset hidden with no change");
+            r.Check(!Win.StartButton.Disabled, "Start enabled (no error)");
+            r.Equal(Setup.Seed.ToString(), Win.SeedField.text, "seed field shows the seed");
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                r.Equal(ColonyStarmap.HexCount(Setup.Radius), Win.Map.VisibleHexes, "one pooled hex per starmap hex");
+                r.Check(Win.Map.Item(false, Setup.StartIndex) != null, "start asteroid on the map");
+            }
+            r.Check(Win.List.BoundRows > 0 && Win.List.BoundRows <= Setup.Asteroids.Count, "rows bound only for asteroids", "bound " + Win.List.BoundRows);
+        }
+
+        private static IEnumerator Toolbar(Report r)
+        {
+            int seed = Setup.Seed;
+            Win.Roll();
+            yield return null;
+            bool fixedSeed = S.Cluster(Setup.ClusterId)?.FixedSeed != -1;
+            r.Check(fixedSeed || Setup.Seed != seed, "roll: new seed");
+            r.Check(Win.History.CanUndo && !Win.UndoButton.Disabled, "roll is an undo step");
+            Win.Undo();
+            r.Equal(seed, Setup.Seed, "undo restores the seed");
+            r.Check(Win.History.CanRedo, "redo available");
+            Win.Redo();
+            r.Check(fixedSeed || Setup.Seed != seed, "redo re-applies the roll");
+            Win.Undo();
+
+            Win.SubmitSeed("12345");
+            r.Check(fixedSeed || Setup.Seed == 12345, "typed seed applied");
+            int before = Win.History.UndoCount;
+            Win.SubmitSeed("not a seed");
+            r.Equal(before, Win.History.UndoCount, "garbage seed: no step");
+            r.Check(Win.SeedField.GetComponent<UnityEngine.UI.Image>().color == NcColors.Bad, "garbage seed: field red");
+
+            string code = S.ToCode(Setup);
+            Win.Undo();
+            Win.SubmitSeed(code);
+            r.Equal(code, S.ToCode(Setup), "settings code typed in the seed field applied");
+
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                List<string> worlds = Setup.Asteroids.Select(a => a.World).ToList();
+                Win.SetRollMode(true);
+                r.Check(Win.RollButton.On, "roll mode: seed and asteroids (button marked)");
+                Win.Roll();
+                r.Check(!worlds.SequenceEqual(Setup.Asteroids.Select(a => a.World)), "roll with asteroids draws a new set");
+                Win.Undo();
+                Win.SetRollMode(false);
+                r.Check(!Win.RollButton.On, "roll mode back to seed only");
+
+                int radius = Setup.Radius;
+                int steps = Win.History.UndoCount;
+                NcSlider slider = Win.RadiusSlider;
+                slider.Drag(Math.Min(slider.Steps - 1, slider.Value + 2));
+                r.Check(Setup.Radius > radius, "radius slider: larger radius", radius + " -> " + Setup.Radius);
+                r.Equal(steps + 1, Win.History.UndoCount, "radius drag is one undo step");
+                r.Equal(ColonyStarmap.HexCount(Setup.Radius), Win.Map.VisibleHexes, "map redrawn at the new radius");
+                Win.Undo();
+                r.Equal(radius, Setup.Radius, "undo restores the radius");
+
+                int count = Setup.Asteroids.Count;
+                Win.NewSet();
+                r.Check(Win.History.UndoCount == steps + 1, "new set is one undo step");
+                r.Info("new set: " + count + " -> " + Setup.Asteroids.Count + " asteroids");
+                Win.Undo();
+            }
+
+            Win.MoreButton.Press();
+            yield return null;
+            r.Check(Win.Menu.IsOpen && Win.Menu.Items.Count == 3, "More menu has three items");
+            yield return Shot(r, "menu-more");
+            Win.Menu.Close();
+            r.Check(Win.CopyCode(), "copy settings code");
+            // GUIUtility lives in the IMGUI module, which the test build does not reference.
+            PropertyInfo clipboard = Type.GetType("UnityEngine.GUIUtility, UnityEngine.IMGUIModule")?.GetProperty("systemCopyBuffer");
+            r.Equal(S.ToCode(Setup), clipboard?.GetValue(null, null) as string, "clipboard holds the code");
+            Win.PasteCode();
+            r.Check(Win.BandText != null && Win.BandText.StartsWith(NcText.CodeApplied), "paste applies and says so in the band", Win.BandText);
+            Win.Undo();
+            Win.ResetAll();
+            r.Equal(0, S.ChangeCount(Setup), "reset: no changes");
+        }
+
+        private static IEnumerator Map(Report r)
+        {
+            if (!DlcManager.FeatureClusterSpaceEnabled())
+            {
+                r.Info("base game: no starmap");
+                yield break;
+            }
+            int i = NonStart();
+            if (!r.Require(i >= 0, "an outer asteroid"))
+            {
+                yield break;
+            }
+            HexPos? free = S.NearestFreeHex(Setup, new HexPos(1, 1));
+            if (r.Require(free.HasValue, "a free hex"))
+            {
+                bool moved = Win.Map.TestDrag(false, i, free.Value);
+                r.Check(moved && Setup.Asteroids[i].Hex == free.Value && Setup.Asteroids[i].Pinned, "drag an asteroid onto a free hex pins it there");
+                int steps = Win.History.UndoCount;
+                HexPos taken = Setup.Asteroids[Setup.StartIndex].Hex;
+                r.Check(!Win.Map.TestDrag(false, i, taken), "drop on a taken hex refused");
+                r.Equal(steps, Win.History.UndoCount, "refused drop: no step");
+                Win.ObjectMenu(false, i, new Vector2(Screen.width / 2f, Screen.height / 2f));
+                r.Check(Win.Menu.Choose(NcText.Unpin), "object menu: unpin");
+                r.Check(!Setup.Asteroids[i].Pinned, "unpinned");
+                Win.Undo();
+                Win.Undo();
+            }
+            if (Setup.Pois.Count > 0)
+            {
+                HexPos? poiHex = S.NearestFreeHex(Setup, new HexPos(-2, 1));
+                if (poiHex.HasValue)
+                {
+                    r.Check(Win.Map.TestDrag(true, 0, poiHex.Value), "drag a point of interest");
+                    Win.Undo();
+                }
+            }
+            HexPos? empty = S.NearestFreeHex(Setup, new HexPos(0, 2));
+            if (r.Require(empty.HasValue, "an empty hex"))
+            {
+                int tears = Setup.Pois.Count(p => p.Type == ColonyCatalog.TearPrefab);
+                Win.EmptyHexMenu(empty.Value, new Vector2(Screen.width / 2f, Screen.height / 2f));
+                yield return null;
+                r.Check(Win.Menu.IsOpen, "Add here menu open");
+                yield return Shot(r, "menu-addhere");
+                r.Check(Win.Menu.Choose(NcText.AddTear), "Add here: Temporal Tear");
+                r.Equal(tears + 1, Setup.Pois.Count(p => p.Type == ColonyCatalog.TearPrefab), "a Tear was added");
+                r.Check(Setup.Pois.Exists(p => p.Type == ColonyCatalog.TearPrefab && p.Hex == empty.Value), "on that hex");
+                Win.Undo();
+            }
+            if (Setup.Pois.Count > 0)
+            {
+                int pois = Setup.Pois.Count;
+                Win.ObjectMenu(true, 0, new Vector2(Screen.width / 2f, Screen.height / 2f));
+                r.Check(Win.Menu.Choose(NcText.Remove), "object menu: remove a point of interest");
+                r.Equal(pois - 1, Setup.Pois.Count, "point of interest removed");
+                Win.Undo();
+            }
+        }
+
+        private static IEnumerator List(Report r)
+        {
+            int count = Setup.Asteroids.Count;
+            int last = Setup.Asteroids.Count - 1;
+            NcRow row = Win.List.RowOf(last);
+            if (r.Require(row != null, "row of the last asteroid bound"))
+            {
+                string world = Setup.Asteroids[last].World;
+                row.RerollButton.Press();
+                r.Check(Setup.Asteroids[last].World != world, "row reroll: another asteroid");
+                Win.Undo();
+                row = Win.List.RowOf(last);
+                if (!Setup.Asteroids[last].IsStart)
+                {
+                    row.RemoveButton.Press();
+                    r.Equal(count - 1, Setup.Asteroids.Count, "row remove");
+                    r.Check(!Win.Modal.IsOpen, "remove opens no card");
+                    Win.Undo();
+                    r.Equal(count, Setup.Asteroids.Count, "undo puts it back");
+                }
+            }
+            NcRow start = Win.List.RowOf(Setup.StartIndex);
+            r.Check(start != null && !start.RemoveButton.gameObject.activeSelf, "the start row has no remove icon");
+            // An asteroid that carries a landmark: removing it says where the landmark went.
+            int carrier = -1;
+            for (int i = 0; i < Setup.Asteroids.Count && carrier < 0; i++)
+            {
+                if (!Setup.Asteroids[i].IsStart && S.LandmarksOf(Setup, i).Count > 0)
+                {
+                    carrier = i;
+                }
+            }
+            if (carrier >= 0)
+            {
+                Win.RemoveAsteroid(carrier);
+                r.Check(Win.BandText != null, "landmark carrier removed: band message", Win.BandText);
+                yield return Shot(r, "band-message");
+                Win.Undo();
+                r.Check(Win.BandText == null || !Win.BandText.Contains(NcText.Remove), "undo clears the message");
+            }
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                Win.AddRandom();
+                r.Equal(count + 1, Setup.Asteroids.Count, "Add random");
+                Win.Undo();
+                Win.AddButton.Press();
+                yield return null;
+                r.Check(Win.Modal.IsOpen && Win.Cards.Adding && Win.Cards.View == "pick", "+ Add opens the picker");
+                yield return Shot(r, "add-picker");
+                WorldChoice choice = Win.Cards.Choices.FirstOrDefault(c => c.Unavailable == null);
+                if (r.Require(choice != null, "an addable asteroid"))
+                {
+                    Win.Cards.PickWorld(choice.World.Path);
+                    r.Equal("card", Win.Cards.View, "picking shows the new asteroid's card");
+                    r.Check(Win.Modal.Buttons.ContainsKey(NcText.AddButton), "card has Add");
+                    yield return Shot(r, "add-card");
+                    Win.Modal.Buttons[NcText.AddButton].Press();
+                    r.Equal(count + 1, Setup.Asteroids.Count, "Add adds it");
+                    r.Equal(choice.World.Path, Setup.Asteroids[Setup.Asteroids.Count - 1].World, "the chosen asteroid");
+                    Win.Undo();
+                }
+                NoModal(r, "add");
+            }
+        }
+
+        private static IEnumerator Card(Report r)
+        {
+            int start = Setup.StartIndex;
+            Win.OpenAsteroid(start);
+            yield return null;
+            r.Check(Win.Modal.IsOpen && Win.Cards.View == "card", "card open");
+            r.Check(Win.Modal.Buttons[NcText.ResetAsteroid].Disabled, "Reset this asteroid disabled when nothing differs");
+            yield return Shot(r, "card-start");
+
+            // Traits.
+            Win.Cards.OpenPicker("traits");
+            yield return Shot(r, "picker-traits");
+            Win.Cards.SetTraitMode(2);
+            r.Check(Win.Cards.Draft.Asteroids[start].TraitsChosen && Win.Cards.Draft.Asteroids[start].Traits.Count == 0, "No traits");
+            Win.Cards.Back();
+            r.Check(!Win.Cards.Draft.Asteroids[start].TraitsChosen, "Back discards the picker's change");
+            Win.Cards.OpenPicker("traits");
+            List<TraitInfo> traits = S.Traits(Win.Cards.Draft, start);
+            if (traits.Count > 0)
+            {
+                Win.Cards.ToggleTrait(traits[0].Id);
+                r.Check(Win.Cards.Draft.Asteroids[start].TraitsChosen, "ticking a trait chooses");
+            }
+            Win.Cards.RollTraits();
+            r.Check(Win.Cards.Draft.Asteroids[start].TraitsChosen, "roll other traits");
+            Win.Cards.Done();
+
+            // Showers.
+            Win.Cards.OpenPicker("showers");
+            yield return Shot(r, "picker-showers");
+            SeasonInfo season = S.Seasons(Win.Cards.Draft, start).FirstOrDefault(s => s.Unavailable == null);
+            if (season != null)
+            {
+                Win.Cards.ToggleSeason(season.Id);
+                r.Check(Win.Cards.Draft.Asteroids[start].Seasons != null, "a shower choice");
+            }
+            Win.Cards.Done();
+
+            // Light.
+            Win.Cards.OpenPicker("light");
+            yield return Shot(r, "picker-light");
+            NcSlider sun = Win.Cards.LightSlider(ColonyCatalog.SunlightCategory);
+            if (r.Require(sun != null, "sunlight slider"))
+            {
+                sun.Drag(sun.Value == 0 ? 1 : 0);
+                r.Check(Win.Cards.Draft.Asteroids[start].Sunlight != null, "sunlight chosen");
+            }
+            Win.Cards.LightSwitch?.Toggle();
+            r.Check(Win.Cards.Draft.Asteroids[start].NorthernLights != null, "northern lights switched");
+            Win.Cards.Done();
+
+            // Size.
+            Win.Cards.OpenPicker("size");
+            yield return Shot(r, "picker-size");
+            Win.Cards.SizeSlider.Drag(4);
+            r.Equal(70, Win.Cards.Draft.Asteroids[start].SizePercent, "size 70 %");
+            Win.Cards.Done();
+
+            // Geysers.
+            Win.Cards.OpenPicker("geysers");
+            yield return Shot(r, "picker-geysers");
+            Win.Cards.Go("geyadd");
+            yield return Shot(r, "picker-geyser-add");
+            GeyserTypeInfo geyser = S.GeyserTypes(Win.Cards.Draft).FirstOrDefault(g => g.Unavailable == null);
+            if (geyser != null)
+            {
+                Win.Cards.AddGeyser(geyser.Id);
+                r.Equal(1, Win.Cards.Draft.Asteroids[start].Geysers.Added[geyser.Id], "geyser added");
+                r.Equal("geysers", Win.Cards.View, "a pick returns to the geyser list");
+                Win.Cards.SetGeyserCount(geyser.Id, true, 0, 3);
+                r.Equal(3, Win.Cards.Draft.Asteroids[start].Geysers.Added[geyser.Id], "stepper sets the count");
+            }
+            Win.Cards.Done();
+
+            // Landmarks (Spaced Out).
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                Win.Cards.OpenPicker("lm");
+                yield return Shot(r, "picker-landmarks");
+                Win.Cards.Go("lmadd");
+                yield return Shot(r, "picker-landmark-add");
+                Win.Cards.Back();
+                Win.Cards.Done();
+            }
+
+            r.Check(!Win.Modal.Buttons[NcText.ResetAsteroid].Disabled, "Reset this asteroid enabled after edits");
+            yield return Shot(r, "card-edited");
+            int steps = Win.History.UndoCount;
+            Win.Modal.Buttons[NcText.Ok].Press();
+            r.Equal(steps + 1, Win.History.UndoCount, "card OK is one undo step");
+            AsteroidSetup a = Setup.Asteroids[start];
+            r.Check(a.TraitsChosen && a.SizePercent == 70 && a.Sunlight != null, "card applied to the setup");
+            NoModal(r, "card OK");
+            Win.Undo();
+            r.Check(!Setup.Asteroids[start].TraitsChosen && Setup.Asteroids[start].SizePercent == 100, "undo reverts the whole card");
+
+            // Cancel discards.
+            Win.OpenAsteroid(start);
+            Win.Cards.OpenPicker("size");
+            Win.Cards.SizeSlider.Drag(0);
+            Win.Cards.Done();
+            Win.Modal.Buttons[NcText.Cancel].Press();
+            r.Equal(100, Setup.Asteroids[start].SizePercent, "card Cancel discards");
+
+            // Asteroid picker: whole cluster and random.
+            Win.OpenAsteroid(start);
+            Win.Cards.OpenPicker("pick");
+            yield return Shot(r, "picker-start");
+            ClusterInfo other = S.Clusters().FirstOrDefault(c => c.Id != Setup.ClusterId && c.Category == S.Cluster(Setup.ClusterId).Category);
+            if (other != null)
+            {
+                Win.Cards.PickCluster(other.Id);
+                r.Equal(other.Id, Win.Cards.Draft.ClusterId, "whole cluster picked (draft)");
+                Win.Modal.Buttons[NcText.Ok].Press();
+                r.Equal(other.Id, Setup.ClusterId, "cluster changed by OK");
+                Win.Undo();
+            }
+            else
+            {
+                Win.Cards.Cancel();
+            }
+            int outer = NonStart();
+            if (outer >= 0)
+            {
+                string world = Setup.Asteroids[outer].World;
+                Win.OpenAsteroid(outer);
+                Win.Cards.OpenPicker("pick");
+                yield return Shot(r, "picker-swap");
+                Win.Cards.SetSearch("zzzz-no-match");
+                r.Equal(0, Win.Cards.Choices.Count, "search filters the tiles");
+                Win.Cards.SetSearch("");
+                Win.Cards.PickRandom();
+                r.Check(Win.Cards.Draft.Asteroids[outer].World != world, "Random swaps the asteroid (draft)");
+                Win.Modal.Buttons[NcText.Ok].Press();
+                r.Check(Setup.Asteroids[outer].World != world, "swap applied");
+                Win.Undo();
+            }
+            // Esc with no modal open closes the window itself.
+            if (Win.Modal.IsOpen)
+            {
+                Win.Escape();
+            }
+            NoModal(r, "card");
+        }
+
+        private static IEnumerator Panels(Report r)
+        {
+            // Story traits.
+            Win.StoryButton.Press();
+            yield return null;
+            r.Equal("stories", Win.Panels.View, "story traits modal");
+            yield return Shot(r, "stories");
+            StoryInfo story = S.Stories(Setup).FirstOrDefault(s => !s.SetPiece && s.Unavailable == null);
+            if (story != null)
+            {
+                bool had = Setup.Stories.Contains(story.Id);
+                Win.Panels.ToggleStory(story.Id);
+                Win.Modal.Buttons[NcText.Ok].Press();
+                r.Equal(!had, Setup.Stories.Contains(story.Id), "story toggled by OK");
+                Win.Undo();
+            }
+            Win.Panels.OpenStories();
+            Win.Panels.ShuffleStories();
+            r.Check(Win.Panels.Draft.Stories.Count >= 1, "shuffle picks stories");
+            StoryInfo demolior = S.Stories(Win.Panels.Draft).FirstOrDefault(s => s.SetPiece && s.Id.Contains("Demolior") && s.Unavailable == null);
+            if (demolior != null)
+            {
+                if (!Win.Panels.Draft.Stories.Contains(demolior.Id) && !demolior.ClusterBrings)
+                {
+                    Win.Panels.ToggleStory(demolior.Id);
+                }
+                Win.Panels.SelectStory(demolior.Id);
+                r.Check(Win.Panels.DemoliorSlider != null, "Demolior time slider shown");
+                yield return Shot(r, "stories-demolior");
+                Win.Panels.DemoliorSlider?.Drag(Win.Panels.DemoliorSlider.Value + 3);
+                r.Check(S.DemoliorCycles(Win.Panels.Draft) != 200, "Demolior time changed (draft)", S.DemoliorCycles(Win.Panels.Draft).ToString());
+            }
+            Win.Panels.Cancel();
+            NoModal(r, "stories");
+
+            // Points of interest.
+            if (DlcManager.FeatureClusterSpaceEnabled() && Setup.Pois.Count > 0)
+            {
+                Win.PoiButton.Press();
+                yield return null;
+                r.Equal("pois", Win.Panels.View, "points of interest list");
+                yield return Shot(r, "pois");
+                string type = Setup.Pois[0].Type;
+                int n = Setup.Pois.Count(p => p.Type == type);
+                Win.Panels.SetPoiCount(type, n + 1);
+                r.Equal(n + 1, Win.Panels.Draft.Pois.Count(p => p.Type == type), "stepper adds one (draft)");
+                Win.Modal.Buttons[NcText.Ok].Press();
+                r.Equal(n + 1, Setup.Pois.Count(p => p.Type == type), "OK applies");
+                Win.Undo();
+
+                int harvest = Setup.Pois.FindIndex(p => S.PoiType(p.Type)?.IsHarvestable == true);
+                if (harvest >= 0)
+                {
+                    Win.OpenPoi(harvest);
+                    yield return Shot(r, "poi-card");
+                    if (r.Require(Win.Panels.CapacitySlider != null, "capacity slider"))
+                    {
+                        Win.Panels.CapacitySlider.Drag(Win.Panels.CapacitySlider.Steps - 1);
+                        Win.Panels.RefillSlider.Drag(0);
+                        Win.Modal.Buttons[NcText.Ok].Press();
+                        r.Check(Setup.Pois.Exists(p => p.CapacityKg != null), "capacity applied");
+                        Win.Undo();
+                    }
+                }
+            }
+
+            // Game settings.
+            Win.SettingsButton.Press();
+            yield return null;
+            r.Equal("settings", Win.Panels.View, "game settings modal");
+            yield return Shot(r, "settings");
+            if (Win.Panels.SettingSliders.TryGetValue("CalorieBurn", out NcSlider hunger))
+            {
+                hunger.Drag(0);
+                Win.Modal.Buttons[NcText.Ok].Press();
+                r.Equal("Custom", S.Preset(Setup), "a changed setting makes the preset Custom");
+                Win.Undo();
+                r.Equal("Survival", S.Preset(Setup), "undo restores Survival");
+            }
+            else
+            {
+                Win.Panels.Cancel();
+            }
+            Win.Panels.OpenGameSettings();
+            Win.Panels.ApplyPreset(1);
+            Win.Modal.Buttons[NcText.Ok].Press();
+            r.Equal("NoSweat", S.Preset(Setup), "No Sweat preset");
+            Win.Undo();
+
+            // Content and mixing.
+            Win.ContentButton.Press();
+            yield return null;
+            r.Equal("content", Win.Panels.View, "content modal");
+            yield return Shot(r, "content");
+            KeyValuePair<string, NcSwitch> pack = Win.Panels.PackSwitches.FirstOrDefault(p => !p.Value.Disabled && p.Value.On);
+            if (pack.Value != null)
+            {
+                pack.Value.Toggle();
+                Win.Panels.ApplyContent();
+                Setup.Mixing.TryGetValue(pack.Key, out string level);
+                r.Equal(ColonyCatalog.Disabled, level, "pack turned off");
+                Win.Undo();
+            }
+            else
+            {
+                Win.Panels.Cancel();
+            }
+            NoModal(r, "panels");
+        }
+
+        private static IEnumerator Footer(Report r)
+        {
+            if (Win.StyleSwitch != null)
+            {
+                string cluster = Setup.ClusterId;
+                int category = S.Cluster(cluster).Category;
+                Win.SetStyle(category == 2 ? 1 : 0);
+                r.Check(S.Cluster(Setup.ClusterId).Category != category, "style switch loads the other style's cluster");
+                Win.Undo();
+                r.Equal(cluster, Setup.ClusterId, "undo restores the cluster");
+            }
+            Win.NewSet();
+            r.Check(S.ChangeCount(Setup) > 0 || !DlcManager.FeatureClusterSpaceEnabled(), "a change is counted");
+            r.Check(Win.ResetButton.gameObject.activeSelf || !DlcManager.FeatureClusterSpaceEnabled(), "Reset shown with changes");
+            yield return Shot(r, "changes");
+            Win.ResetButton.Press();
+            r.Equal(0, S.ChangeCount(Setup), "Reset returns everything");
+            Win.Undo();
+            Win.ResetAll();
+
+            // A technical error (two asteroids on one hex) disables Start and shows in the band.
+            int i = Setup.StartIndex;
+            int j = NonStart();
+            if (j >= 0)
+            {
+                Win.Edit("test error", s =>
+                {
+                    s.Asteroids[j].Hex = s.Asteroids[i].Hex;
+                    s.Asteroids[j].Pinned = true;
+                }, false);
+                r.Check(S.Validate(Setup).Exists(p => p.Severity == ProblemSeverity.Error), "the setup has an error");
+                r.Check(Win.StartButton.Disabled, "Start disabled on an error");
+                r.Check(Win.BandText != null, "error in the band", Win.BandText);
+                yield return Shot(r, "band-error");
+                Win.StartColony();
+                r.Check(NcWindow.Current != null, "Start does nothing while there is an error");
+                Win.Undo();
+                r.Check(!Win.StartButton.Disabled, "Start enabled again");
+            }
+
+            // Help popover.
+            Win.Panels.OpenGameSettings();
+            yield return null;
+            NcInline help = Win.Modal.Body.GetComponentsInChildren<NcInline>().FirstOrDefault(x => x.name == "Help");
+            if (help != null)
+            {
+                help.Press();
+                r.Check(Win.Popover.IsOpen, "\"?\" opens a popover");
+                yield return Shot(r, "help-popover");
+                Win.Escape();
+                r.Check(!Win.Popover.IsOpen && Win.Modal.IsOpen, "Esc closes the popover only");
+            }
+            Win.Escape();
+            NoModal(r, "Esc closes the modal");
+        }
+
+        private static IEnumerator Shots(Report r)
+        {
+            yield return Shot(r, "main");
+            Win.SetRollMode(true);
+            yield return Shot(r, "main-rollmode");
+            Win.SetRollMode(false);
+        }
+
+        private static IEnumerator Close(Report r)
+        {
+            NcButton cancel = null;
+            foreach (NcButton b in Win.GetComponentsInChildren<NcButton>())
+            {
+                if (b.name == "Cancel")
+                {
+                    cancel = b;
+                }
+            }
+            if (cancel != null)
+            {
+                cancel.Press();
+            }
+            else
+            {
+                Win.Close();
+            }
+            yield return Kit.Frames(3);
+            r.Check(NcWindow.Current == null, "Cancel closes the window");
+            r.Check(MainMenu.Instance != null, "main menu still there");
+        }
+    }
+}

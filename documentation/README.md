@@ -1,0 +1,22 @@
+# Gravitas Toolkit documentation
+
+Current information about the mod in this repository. Start with `CLAUDE.md`.
+
+| File | Contents |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | How to create and edit features: layout, feature pattern, build, test, git, project rules, done checklist |
+| [features.md](features.md) | Every feature: option id, what it does, default, restart, saved data, tests, test status |
+| [options-and-saves.md](options-and-saves.md) | Option life cycle, off = base game, keeping saved data while off, options file and its migration, options screen |
+| [testing.md](testing.md) | The in-game harness in background mode, writing a test, test list, lessons learnt |
+| [moono.md](moono.md) | Moono as a test bench: options used, differences from the original player, version in use, known issues |
+| [ui-guidelines.md](ui-guidelines.md) | UI rules and patterns from the New colony and Duplicant windows |
+| [translations.md](translations.md) | String table: how texts are organised and keyed, adding a text, making and testing a translation, the template |
+| [new-colony.md](new-colony.md) | Design of the New colony window (`ClusterSetup`) |
+| [duplicant-customiser.md](duplicant-customiser.md) | Design of the Duplicant customiser and Printing Pod options (`DupeGeneration`) |
+| [blueprints.md](blueprints.md) | Design of Blueprints (capture, library, file format, placement) |
+| [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
+| [performance-monitor.md](performance-monitor.md) | Frame-rate badge and Performance window (`PerfMonitor`) |
+| [release-checklist.md](release-checklist.md) | What is left before publishing |
+
+Elsewhere: `tools/README.md` (harness reference). The general ONI modding notes kept outside this repository hold game
+internals and pitfalls; code comments cite them as `PITFALLS.md #n`.

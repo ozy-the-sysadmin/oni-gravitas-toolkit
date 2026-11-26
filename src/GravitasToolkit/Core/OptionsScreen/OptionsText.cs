@@ -1,0 +1,124 @@
+namespace GravitasToolkit.Core
+{
+    /// <summary>Every string the options screen shows (STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN). Feature and option texts
+    /// themselves come from the [Option] attributes in Options.cs and from <see cref="FeatureInfoAttribute"/>, through
+    /// <see cref="Translations"/>.</summary>
+    internal static class OptionsText
+    {
+        public static LocString WindowTitle = "Gravitas Toolkit options";
+        public static LocString PauseMenuButton = "Gravitas Toolkit";
+
+        public static LocString SearchPlaceholder = "Search features and settings (or just start typing)";
+        public static LocString SearchTooltip = "Finds features by name, description or the names of their settings, in every tab.";
+        public static LocString AllOn = "Turn all on";
+        public static LocString AllOnTooltip = "Turns on every feature listed below.";
+        public static LocString AllOff = "Turn all off";
+        public static LocString AllOffTooltip = "Turns off every feature listed below.";
+        public static LocString Reset = "Reset to defaults";
+        public static LocString ResetTooltip = "Puts every setting back to its default value. Nothing is saved until Apply.";
+        public static LocString Apply = "Apply";
+        public static LocString ApplyTooltip = "Saves the settings and applies them to the game.";
+        public static LocString Cancel = "Cancel";
+        public static LocString CancelTooltip = "Closes this window without saving.";
+
+        public static LocString TabAll = "All features";
+        public static LocString TabAllTooltip = "Every feature of Gravitas Toolkit.";
+        public static LocString TabChanged = "Changed from default";
+        public static LocString TabChangedTooltip = "Features with a setting that differs from its default value.";
+        /// <summary>The tab's count cell: {0} features on, {1} features in the tab.</summary>
+        public static LocString TabCountFormat = "{0}/{1}";
+        /// <summary>The Changed tab's count cell: {0} features changed.</summary>
+        public static LocString TabChangedCountFormat = "{0}";
+        /// <summary>Tab tooltip after the full name, for category tabs.</summary>
+        public static LocString TabCountTooltip = "The count is features on / features in the tab.";
+
+        public static LocString CategoryDuplicants = "Duplicants";
+        public static LocString CategoryBuildings = "Buildings";
+        public static LocString CategoryAutomation = "Automation";
+        public static LocString CategoryRooms = "Rooms";
+        public static LocString CategoryRobots = "Robots & remote work";
+        public static LocString CategoryStorage = "Storage & supply";
+        public static LocString CategoryInformation = "Information & overlays";
+        public static LocString CategoryInterface = "Interface & controls";
+        public static LocString CategoryWorldGeneration = "World generation";
+        public static LocString CategorySandbox = "Sandbox";
+        public static LocString CategoryOther = "Other";
+
+        public static string CategoryName(FeatureCategory category)
+        {
+            switch (category)
+            {
+                case FeatureCategory.Duplicants: return CategoryDuplicants;
+                case FeatureCategory.Buildings: return CategoryBuildings;
+                case FeatureCategory.Automation: return CategoryAutomation;
+                case FeatureCategory.Rooms: return CategoryRooms;
+                case FeatureCategory.Robots: return CategoryRobots;
+                case FeatureCategory.Storage: return CategoryStorage;
+                case FeatureCategory.Information: return CategoryInformation;
+                case FeatureCategory.Interface: return CategoryInterface;
+                case FeatureCategory.WorldGeneration: return CategoryWorldGeneration;
+                case FeatureCategory.Sandbox: return CategorySandbox;
+                default: return CategoryOther;
+            }
+        }
+
+        /// <summary>{0} the search text, {1} number of features found.</summary>
+        public static LocString HeadingSearch = "Search results for \"{0}\": {1} features, from every tab";
+        public static LocString HeadingChanged = "Features changed from their defaults";
+        public static LocString EmptySearch = "No feature or setting matches the search.";
+        public static LocString EmptyChanged = "Nothing here: every setting has its default value.";
+
+        public static LocString ChipRestart = "Restart needed";
+        public static LocString ChipRestartTooltip = "Some changes to this feature take effect only after the game is restarted.";
+        public static LocString ChipAddsBuildings = "Adds buildings";
+        public static LocString ChipAddsBuildingsTooltip = "Adds a building to the build menu.";
+        public static LocString ChipBalance = "Changes balance";
+        public static LocString ChipBalanceTooltip = "Makes the game easier or harder than the base game, not only more convenient.";
+        public static LocString ChipColony = "Saved with colony";
+        public static LocString ChipColonyTooltip = "Keeps some of its data in the colony's save file.";
+        /// <summary>{0} DLC names joined with " + ".</summary>
+        public static LocString ChipDlcFormat = "{0} only";
+        public static LocString ChipDlcTooltip = "Does nothing in a colony without this content.";
+        public static LocString ChipDlcMissing = " It is not installed.";
+        public static LocString ChipChanged = "Changed";
+        public static LocString ChipChangedTooltip = "A setting of this feature differs from its default value.";
+        public static LocString DlcJoin = " + ";
+        public static LocString DlcSpacedOut = "Spaced Out";
+        public static LocString DlcFrostyPlanet = "Frosty Planet Pack";
+        public static LocString DlcBionicBooster = "Bionic Booster Pack";
+
+        public static LocString NoMasterTooltip = "Turned on and off by its settings: click the card to see them.";
+        public static LocString GreyedNote = "Turn the feature on to change these settings.";
+        public static LocString NoSettings = "No further settings.";
+        public static LocString NeedsRestartMark = "  <color=#FFEE6E>(restart)</color>";
+        public static LocString UnsupportedValue = "Edit this one in the config file.";
+
+        /// <summary>{0} formatted default value with its unit.</summary>
+        public static LocString DefaultFormat = "Default: {0}";
+        public static LocString DefaultChangedSuffix = "  (changed)";
+        /// <summary>{0} minimum, {1} maximum, both formatted.</summary>
+        public static LocString RangeFormat = "Range {0} to {1}.";
+        public static LocString LogScaleNote = " The slider is logarithmic; type an exact value in the box.";
+        public static LocString ValueOn = "On";
+        public static LocString ValueOff = "Off";
+        public static LocString ValueEmpty = "empty";
+
+        public static LocString HelpIdleTitle = "Gravitas Toolkit";
+        public static LocString HelpIdleText = "Point at a feature or a setting to read about it here. Click a feature to show its settings.\n\n"
+            + "<b>Restart needed</b>: some changes apply after the game restarts.\n"
+            + "<b>Saved with colony</b>: it keeps data in your save.\n"
+            + "<b>Changes balance</b>: it makes the game easier or harder than the base game.";
+        public static LocString HelpNeedsRestart = "Changing it needs a restart.";
+
+        public static LocString StatusNone = "No unsaved changes.";
+        /// <summary>{0} number of changed settings.</summary>
+        public static LocString StatusChangesFormat = "{0} unsaved changes.";
+        public static LocString StatusOneChange = "1 unsaved change.";
+        public static LocString StatusNoRestart = " They apply at once.";
+        /// <summary>{0} feature names.</summary>
+        public static LocString StatusRestartFormat = " <color=#FFEE6E>Restart needed for: {0}.</color>";
+        public static LocString NameJoin = ", ";
+
+        public static LocString RestartInGameWarning = "\n\nRestarting now leaves this colony without saving it. Choose the second button, save the colony, then restart the game.";
+    }
+}

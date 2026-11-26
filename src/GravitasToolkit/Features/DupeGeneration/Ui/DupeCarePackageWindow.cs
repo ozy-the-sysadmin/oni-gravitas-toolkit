@@ -1,0 +1,365 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Features.NewColony.Ui;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+
+namespace GravitasToolkit.Features.Dupes.Ui
+{
+    /// <summary>One care package in the chooser: icon, name, the game's quantity text; the card's current one outlined.</summary>
+    internal sealed class DupePackageRow : MonoBehaviour
+    {
+        public const float Height = 40f;
+        private Image icon;
+        private LocText nameText;
+        private LocText quantity;
+        private DupeClickArea area;
+        public DupeCarePackage Package;
+        public System.Action<DupeCarePackage> Picked;
+
+        public static DupePackageRow Create(Transform parent)
+        {
+            RectTransform rt = W.Rect(parent, "Package");
+            DupePackageRow row = rt.gameObject.AddComponent<DupePackageRow>();
+            Image back = W.Image(rt, Color.clear, BpGlyphs.Rounded, true);
+            Image border = W.Image(W.Fill(rt, "Border"), Color.clear, BpGlyphs.Outline);
+            row.area = DupeClickArea.Attach(rt, back, border);
+            row.area.Click = () => row.Picked?.Invoke(row.Package);
+            row.icon = DupeUi.GameIcon(rt, "Icon", 6f, 5f, 30f);
+            row.nameText = DupeUi.Styled(rt, "Name", "", DupeUi.Body(13, DupeColors.Text, true));
+            row.quantity = DupeUi.Styled(rt, "Quantity", "", DupeUi.Body(12, DupeColors.Dim));
+            return row;
+        }
+
+        public void Bind(DupeCarePackage p, bool current, float x, float y, float w)
+        {
+            Package = p;
+            W.Place((RectTransform)transform, x, y, w, Height);
+            icon.sprite = DupeArt.CarePackage(p.Info, out Color tint);
+            icon.color = tint;
+            W.SetText(quantity, p.Quantity);
+            TextStyleSetting q = DupeUi.Body(12, DupeColors.Dim);
+            float qw = DupeUi.Width(p.Quantity, q);
+            float baseline = DupeRow.Baseline(DupeUi.Body(13, DupeColors.Text, true), 0f, Height);
+            DupeUi.At(quantity, w - 8f - qw, baseline, qw);
+            W.SetText(nameText, p.Name);
+            float nw = w - 44f - qw - 16f;
+            float tw = DupeUi.Width(p.Name, DupeUi.Body(13, DupeColors.Text, true));
+            if (tw <= nw)
+            {
+                nameText.textWrappingMode = TextWrappingModes.NoWrap;
+                DupeUi.At(nameText, 44f, baseline, tw);
+            }
+            else
+            {
+                // Two lines rather than an ellipsis.
+                nameText.textWrappingMode = TextWrappingModes.Normal;
+                nameText.alignment = TextAlignmentOptions.Left;
+                W.Place(nameText.rectTransform, 44f, 0f, nw, Height);
+            }
+            area.Rest = current ? DupeColors.Current : Color.clear;
+            area.RestBorder = current ? DupeColors.PinkActive : Color.clear;
+            area.Refresh();
+        }
+
+        public void Press() => area.Press();
+    }
+
+    /// <summary>
+    /// The care-package chooser (option "choose care packages"): every package the pod could offer now, grouped as the
+    /// game's lists suggest, with a filter. A click picks and closes; ✕, Esc or a click outside leaves it unchanged.
+    /// </summary>
+    internal sealed class DupeCarePackageWindow : KScreen
+    {
+        public static DupeCarePackageWindow Current { get; private set; }
+
+        public CarePackageContainer Card { get; private set; }
+
+        private RectTransform root;
+        private RectTransform stage;
+        private RectTransform window;
+        private TMP_InputField filter;
+        private NcInline clear;
+        private DupeScroll scroll;
+        private DupePool<DupePackageRow> rows;
+        private DupePool<LocText> headers;
+        private List<DupeCarePackage> packages;
+        private CarePackageInfo current;
+        private float winW;
+        private float winH;
+
+        public string Filter { get; private set; } = string.Empty;
+
+        public TMP_InputField FilterField => filter;
+
+        public List<DupePackageRow> Rows
+        {
+            get
+            {
+                var list = new List<DupePackageRow>();
+                for (int i = 0; rows != null && i < rows.Count; i++)
+                {
+                    list.Add(rows[i]);
+                }
+                return list;
+            }
+        }
+
+        public static DupeCarePackageWindow Open(CarePackageContainer card)
+        {
+            if (card == null || !DupeCustomiser.CanChooseCarePackage(card))
+            {
+                return null;
+            }
+            Current?.Close();
+            RectTransform root = DupeStage.Layer(card, "GravitasToolkitCarePackages");
+            if (root == null)
+            {
+                return null;
+            }
+            W.Image(root, DupeColors.Veil, null, true);
+            DupeCarePackageWindow w = root.gameObject.AddComponent<DupeCarePackageWindow>();
+            Current = w;
+            try
+            {
+                w.Init(card, root);
+                w.ConsumeMouseScroll = true;
+                w.Activate();
+            }
+            catch (Exception e)
+            {
+                Log.Warn("DupeUi: the care package chooser could not be built: " + e);
+                Current = null;
+                Destroy(root.gameObject);
+                return null;
+            }
+            return w;
+        }
+
+        public override float GetSortKey() => 150f;
+
+        public override bool IsModal() => true;
+
+        private void Init(CarePackageContainer card, RectTransform root)
+        {
+            Card = card;
+            this.root = root;
+            current = DupeCustomiser.CurrentCarePackage(card);
+            packages = DupeCustomiser.EligibleCarePackages();
+            // A click on the dim background leaves the chooser.
+            BpPointer outside = root.gameObject.AddComponent<BpPointer>();
+            outside.Click = e =>
+            {
+                if (e.pointerCurrentRaycast.gameObject == root.gameObject)
+                {
+                    Close();
+                }
+            };
+            Build();
+            root.gameObject.AddComponent<DupeResize>().Changed = () =>
+            {
+                Build();
+            };
+        }
+
+        private void Build()
+        {
+            if (stage != null)
+            {
+                Destroy(stage.gameObject);
+            }
+            stage = DupeStage.Create(root, "Stage", out float stageW);
+            float uis = DupeStage.UserScale(root);
+            Vector2 size = DupeStage.WindowSize(stageW, uis);
+            winW = size.x;
+            winH = size.y;
+            window = W.Rect(stage, "Window");
+            W.Place(window, (stageW - winW * uis) / 2f, (DupeStage.Height - winH * uis) / 2f, winW, winH);
+            window.localScale = new Vector3(uis, uis, 1f);
+            W.Image(window, DupeColors.Black, BpGlyphs.Rounded, true);
+            RectTransform inner = W.Fill(window, "Inner", 2f, 2f, 2f, 2f);
+            W.Image(inner, DupeColors.Win, BpGlyphs.Rounded, true);
+            float iw = winW - 4f;
+            RectTransform bar = DupeUi.Box(inner, "Title", 0f, 0f, iw, 28f, DupeColors.Pink);
+            DupeUi.Box(inner, "TitleRule", 0f, 28f, iw, 2f, DupeColors.Black);
+            string titleText = ((string)T.CarePackage).ToUpperInvariant();
+            LocText title = DupeUi.Styled(bar, "Text", titleText, DupeStyles.Title);
+            float tw = DupeUi.Width(titleText, DupeStyles.Title);
+            DupeUi.At(title, (iw - tw) / 2f, DupeRow.Baseline(DupeStyles.Title, 0f, 28f), tw);
+            // The chooser has no Cancel: ✕ (and Esc, and a click outside) leave it.
+            NcUi.Inline(bar, "Close", NcGlyphs.Close, iw - 4f - 22f, 3f, Close, T.Close, 22f, 13f);
+            filter = NcUi.Field(inner, Filter, T.Filter, 40, iw - 12f - 250f, 38f, 250f, 24f, null);
+            filter.restoreOriginalTextOnEscape = false;
+            if (filter.TryGetComponent(out Image border))
+            {
+                border.color = DupeColors.PinkActive;
+            }
+            foreach (TMP_Text t in new[] { filter.textComponent, filter.placeholder as TMP_Text })
+            {
+                if (t != null)
+                {
+                    t.margin = new Vector4(24f, 0f, 22f, 0f);
+                }
+            }
+            W.Icon(filter.transform, "Search", BpGlyphs.Search, DupeColors.Dim, 7f, 5f, 14f);
+            clear = NcUi.Inline(filter.transform, "Clear", NcGlyphs.Close, 230f, 3f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
+            filter.onValueChanged.AddListener(v =>
+            {
+                if (v != Filter)
+                {
+                    Filter = v;
+                    Bind();
+                }
+            });
+            filter.onSubmit.AddListener(v => Submit());
+            scroll = DupeScroll.Create(inner, "List", 12f, 70f, iw - 24f, winH - 4f - 70f - 10f);
+            RectTransform content = scroll.Content;
+            rows = new DupePool<DupePackageRow>(() =>
+            {
+                DupePackageRow r = DupePackageRow.Create(content);
+                r.Picked = Pick;
+                return r;
+            });
+            headers = new DupePool<LocText>(() => DupeUi.Styled(content, "Group", "", DupeUi.Head(15, DupeColors.Dim)));
+            Bind();
+            BpDialog.Focus(filter, false);
+        }
+
+        private void Bind()
+        {
+            string q = Filter.Trim().ToLowerInvariant();
+            float w = winW - 4f - 24f - DupeScroll.BarWidth - 4f;
+            const float gap = 10f;
+            float colW = (w - gap) / 2f;
+            rows.Begin();
+            headers.Begin();
+            float y = 0f;
+            string group = null;
+            int col = 0;
+            foreach (DupeCarePackage p in packages)
+            {
+                if (q.Length > 0 && !p.Name.ToLowerInvariant().Contains(q) && !p.Group.ToLowerInvariant().Contains(q))
+                {
+                    continue;
+                }
+                if (p.Group != group)
+                {
+                    if (col == 1)
+                    {
+                        y += DupePackageRow.Height + 2f;
+                    }
+                    col = 0;
+                    group = p.Group;
+                    LocText h = headers.Next();
+                    W.SetText(h, group.ToUpperInvariant());
+                    TextStyleSetting style = DupeUi.Head(15, DupeColors.Dim);
+                    DupeUi.At(h, 2f, DupeRow.Baseline(style, y + 10f, 20f));
+                    y += 10f + 20f + 4f;
+                }
+                rows.Next().Bind(p, p.Info == current, col * (colW + gap), y, colW);
+                if (col == 1)
+                {
+                    y += DupePackageRow.Height + 2f;
+                }
+                col = 1 - col;
+            }
+            if (col == 1)
+            {
+                y += DupePackageRow.Height + 2f;
+            }
+            rows.End();
+            headers.End();
+            scroll.ContentHeight = y + 6f;
+            DupeUi.Show(clear, Filter.Length > 0);
+        }
+
+        public void SetFilter(string text)
+        {
+            Filter = text ?? string.Empty;
+            if (filter.text != Filter)
+            {
+                filter.text = Filter;
+            }
+            Bind();
+            BpDialog.Focus(filter, false);
+        }
+
+        /// <summary>Enter picks the only package the filter left.</summary>
+        private void Submit()
+        {
+            if (rows.Count == 1)
+            {
+                Pick(rows[0].Package);
+            }
+            else
+            {
+                BpDialog.Focus(filter, false);
+            }
+        }
+
+        public void Pick(DupeCarePackage package)
+        {
+            try
+            {
+                DupeCustomiser.ReplaceCarePackage(Card, package);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("DupeUi.ReplaceCarePackage", e);
+            }
+            Close();
+        }
+
+        public void Close()
+        {
+            if (Current == this)
+            {
+                Current = null;
+            }
+            if (isActive)
+            {
+                Deactivate();
+            }
+            else if (this != null)
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        protected override void OnDeactivate()
+        {
+            if (Current == this)
+            {
+                Current = null;
+            }
+            base.OnDeactivate();
+        }
+
+        public override void OnKeyDown(KButtonEvent e)
+        {
+            if (e.TryConsume(Action.Escape))
+            {
+                Close();
+                return;
+            }
+            e.Consumed = true;
+        }
+
+        public override void OnKeyUp(KButtonEvent e)
+        {
+            e.Consumed = true;
+        }
+
+        private void Update()
+        {
+            if (Card == null || !Card.isActiveAndEnabled)
+            {
+                Close();
+            }
+        }
+    }
+}

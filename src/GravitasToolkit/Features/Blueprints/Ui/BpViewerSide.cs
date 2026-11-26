@@ -1,0 +1,1347 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using GravitasToolkit.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
+
+namespace GravitasToolkit.Features.Blueprints.Ui
+{
+    /// <summary>
+    /// The viewer's side bar (revisions 4-7 and 13): tabs Details, Steps, Materials, Place over one scrolling pane.
+    /// The pane is rebuilt on change only (a click, a layer change); nothing runs between events.
+    /// </summary>
+    internal sealed class BpViewerSide
+    {
+        private const float TabsHeight = 26f;
+        private const float Pad = 5f;
+        private readonly BpViewer viewer;
+        private readonly RectTransform panel;
+        private readonly RectTransform tabs;
+        private readonly List<BpButton> tabButtons = new List<BpButton>(4);
+        private readonly List<Image> tabUnderlines = new List<Image>(4);
+        private static readonly string[] TabIds = { "details", "steps", "mats", "place" };
+        private BpScroll scroll;
+        private RectTransform content;
+        private float width;
+        private bool built;
+
+        public BpViewerSide(BpViewer viewer, RectTransform panel)
+        {
+            this.viewer = viewer;
+            this.panel = panel;
+            tabs = W.Rect(panel, "Tabs");
+            W.Image(tabs, BpColors.Bar);
+            string[] labels = { T.TabDetails, T.TabSteps, T.TabMaterials, T.TabPlace };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                string id = TabIds[i];
+                BpButton b = W.Button(tabs, "Tab", labels[i], null, 0f, 0f, 50f, TabsHeight, () => viewer.SetTab(id), null, false, 12);
+                b.Flat = true;
+                b.FlatHover = Color.clear;
+                b.OnColour = Color.clear;
+                tabButtons.Add(b);
+                tabUnderlines.Add(W.Rule(b.transform, "Underline", 0f, TabsHeight - 3f, 50f, 3f, BpColors.PinkActive));
+            }
+            RectTransform paneArea = W.Rect(panel, "Pane");
+            scroll = BpScroll.Create(paneArea, "Scroll");
+            content = scroll.Content;
+        }
+
+        public void Layout(float height)
+        {
+            width = BpViewer.SideWidth;
+            W.Place(tabs, 1f, 0f, width - 1f, TabsHeight);
+            float x = 0f;
+            float tabW = (width - 1f) / 4f;
+            for (int i = 0; i < tabButtons.Count; i++)
+            {
+                W.Place((RectTransform)tabButtons[i].transform, x, 0f, tabW, TabsHeight);
+                W.Place(tabUnderlines[i].rectTransform, 2f, TabsHeight - 3f, tabW - 4f, 3f);
+                x += tabW;
+            }
+            RectTransform pane = (RectTransform)scroll.Viewport.parent;
+            W.Place(pane, 1f, TabsHeight + 1f, width - 1f, Mathf.Max(20f, height - TabsHeight - 1f));
+            if (!built)
+            {
+                Rebuild();
+            }
+            else
+            {
+                scroll.SetOffset(scroll.Offset);
+            }
+        }
+
+        private float ContentWidth => width - 1f - 2f * Pad - 8f;
+
+        public void Rebuild()
+        {
+            built = true;
+            for (int i = 0; i < tabButtons.Count; i++)
+            {
+                bool on = viewer.Tab == TabIds[i];
+                tabUnderlines[i].gameObject.SetActive(on);
+                if (tabButtons[i].Label != null)
+                {
+                    tabButtons[i].Label.color = on ? BpColors.Text : BpColors.Dim;
+                }
+            }
+            float keep = scroll.Offset;
+            W.DestroyChildren(content);
+            float y = Pad;
+            try
+            {
+                switch (viewer.Tab)
+                {
+                    case "steps":
+                        y = Steps(y);
+                        break;
+                    case "mats":
+                        y = MaterialsTab(y);
+                        break;
+                    case "place":
+                        y = PlaceTab(y);
+                        break;
+                    default:
+                        y = Details(y);
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("Blueprints.Ui.SideBar." + viewer.Tab, e);
+            }
+            scroll.ContentHeight = y + 10f;
+            scroll.SetOffset(keep);
+        }
+
+        // ---- Small builders -------------------------------------------------------------------------------
+
+        private float Text(string text, TextStyleSetting style, float y, float x = 0f, float w = -1f, bool wrap = true, Transform parent = null)
+        {
+            if (w < 0f)
+            {
+                w = ContentWidth - x;
+            }
+            LocText label = W.Text(parent ?? content, "Text", text, style, TextAlignmentOptions.TopLeft, wrap);
+            float h = wrap ? W.WrappedHeight(label, w) : 16f;
+            W.Place(label.rectTransform, Pad + x, y, w, h);
+            return y + h;
+        }
+
+        private RectTransform Card(float y, Color back, Color border)
+        {
+            RectTransform card = W.Rect(content, "Card");
+            W.Place(card, Pad, y, ContentWidth, 10f);
+            W.Panel(card, border);
+            RectTransform inner = W.Fill(card, "Inner", 1f, 1f, 1f, 1f);
+            W.Panel(inner, back);
+            return card;
+        }
+
+        private static void SizeCard(RectTransform card, float height)
+        {
+            card.sizeDelta = new Vector2(card.sizeDelta.x, height);
+        }
+
+        /// <summary>A label/value row of a facts card: muted glyph and label, value right-aligned, optional small line.</summary>
+        private float FactRow(RectTransform card, float cy, Sprite glyph, string label, string value, string sub, Color? valueColour = null,
+            bool first = false, System.Action onClick = null, bool chevronOpen = false)
+        {
+            float w = ContentWidth;
+            if (!first)
+            {
+                W.Rule(card, "Rule", 7f, cy, w - 14f, 1f, BpColors.Rule);
+            }
+            float x = 7f;
+            if (glyph != null)
+            {
+                Image g = W.Icon(card, "Glyph", glyph, BpColors.WithAlpha(Color.white, 0.55f), 7f, cy + 7f, 12f);
+                g.preserveAspect = true;
+                x = 25f;
+            }
+            LocText l = W.Text(card, "Label", label, BpStyle.Body(11, BpColors.Faint));
+            float lw = Mathf.Min(90f, W.TextWidth(l));
+            W.Place(l.rectTransform, x, cy + 4f, lw, 18f);
+            if (onClick != null)
+            {
+                Image chevron = W.Icon(card, "Chevron", chevronOpen ? BpGlyphs.ChevronDown : BpGlyphs.ChevronRight, BpColors.Hex(0x8d91a3), x + lw + 4f, cy + 9f, 8f);
+                chevron.preserveAspect = true;
+            }
+            float vx = x + lw + (onClick != null ? 16f : 8f);
+            LocText v = W.Text(card, "Value", value, BpStyle.Body(12, valueColour ?? BpColors.Hex(0xe6e8f0)), TextAlignmentOptions.TopRight, true);
+            float vw = Mathf.Max(30f, w - vx - 7f);
+            float vh = Mathf.Max(16f, W.WrappedHeight(v, vw));
+            W.Place(v.rectTransform, vx, cy + 4f, vw, vh);
+            float h = vh + 8f;
+            if (!string.IsNullOrEmpty(sub))
+            {
+                LocText s = W.Text(card, "Sub", sub, BpStyle.Body(11, BpColors.Faint), TextAlignmentOptions.TopRight, true);
+                float sh = W.WrappedHeight(s, vw);
+                W.Place(s.rectTransform, vx, cy + 4f + vh, vw, sh);
+                h += sh;
+            }
+            if (onClick != null)
+            {
+                RectTransform hit = W.Rect(card, "Hit");
+                W.Place(hit, 0f, cy, w, h);
+                BpButton b = hit.gameObject.AddComponent<BpButton>();
+                b.Background = W.Image(hit, Color.clear, null, true);
+                b.Flat = true;
+                b.FlatHover = new Color(1f, 1f, 1f, 0.04f);
+                b.OnClick = onClick;
+                b.Refresh();
+            }
+            return cy + h;
+        }
+
+        private float Bar(float y, string text, bool warn, Transform parent = null, float x = 0f, float w = -1f)
+        {
+            if (w < 0f)
+            {
+                w = ContentWidth;
+            }
+            RectTransform bar = W.Rect(parent ?? content, "Bar");
+            W.Place(bar, (parent == null ? Pad : 0f) + x, y, w, 20f);
+            W.Panel(bar, warn ? BpColors.WarnBar : BpColors.Header);
+            LocText t = W.Text(bar, "Text", text.ToUpperInvariant(), BpStyle.Ui(12, warn ? BpColors.WarnBarText : BpColors.Text));
+            W.Stretch(t.rectTransform, 7f, 0f, 7f, 0f);
+            return y + 20f;
+        }
+
+        private static string Watts(float w)
+        {
+            return GameUtil.GetFormattedWattage(w);
+        }
+
+        private static string Kg(float kg)
+        {
+            return GameUtil.GetFormattedMass(kg);
+        }
+
+        private static string KgPerSecond(float kg)
+        {
+            return GameUtil.GetFormattedMass(kg, GameUtil.TimeSlice.PerSecond);
+        }
+
+        private static string MaterialName(string saved)
+        {
+            return BlueprintGame.MaterialDisplayName(saved) ?? BlueprintsText.UnknownMaterial;
+        }
+
+        // ---- Details ---------------------------------------------------------------------------------------
+
+        private float Details(float y)
+        {
+            Blueprint bp = viewer.Blueprint;
+            BlueprintAnalysis analysis = viewer.Analysis;
+            if (viewer.SelectedCell.HasValue)
+            {
+                y = PartCard(y, viewer.SelectedCell.Value) + 10f;
+            }
+            // Name (path in its tooltip) and notes.
+            LocText name = W.Text(content, "Name", viewer.Entry.Name, BpStyle.Ui(17, BpColors.Text), TextAlignmentOptions.TopLeft, true);
+            float nh = W.WrappedHeight(name, ContentWidth - 4f);
+            W.Place(name.rectTransform, Pad + 2f, y + 2f, ContentWidth - 4f, nh);
+            name.raycastTarget = true;
+            W.Tooltip(name.gameObject, viewer.Entry.FullPath);
+            y += nh + 6f;
+            if (!string.IsNullOrEmpty(bp.Notes))
+            {
+                y = Text(bp.Notes, BpStyle.Body(12, BpColors.Hex(0xc9ccd8)), y, 2f, ContentWidth - 4f) + 9f;
+            }
+
+            // Facts card.
+            RectTransform facts = Card(y, BpColors.Well, BpColors.CardBorder);
+            float cy = 1f;
+            cy = FactRow(facts, cy, BpGlyphs.FactSize, T.FactSize, string.Format(T.SizeFormat, bp.Width, bp.Height), null, null, true);
+            cy = FactRow(facts, cy, BpGlyphs.FactParts, T.FactParts, bp.Parts.Count.ToString(), null);
+            if (!string.IsNullOrEmpty(bp.Creator))
+            {
+                cy = FactRow(facts, cy, BpGlyphs.FactWho, T.FactCreatedBy, bp.Creator, null);
+            }
+            string asteroid = !string.IsNullOrEmpty(bp.StartAsteroidId) ? BlueprintGame.AsteroidName(bp.StartAsteroidId) : null;
+            if (string.IsNullOrEmpty(asteroid))
+            {
+                asteroid = bp.StartAsteroid;
+            }
+            if (!string.IsNullOrEmpty(asteroid))
+            {
+                cy = FactRow(facts, cy, BpGlyphs.FactAsteroid, T.FactAsteroid, asteroid, null);
+            }
+            if (bp.SavedCycle >= 0 || bp.SavedUtc.HasValue)
+            {
+                string cycle = bp.SavedCycle >= 0 ? string.Format(T.SavedCycleFormat, bp.SavedCycle) : string.Empty;
+                string date = bp.SavedUtc.HasValue ? bp.SavedUtc.Value.ToLocalTime().ToString("d MMM yyyy") : null;
+                cy = FactRow(facts, cy, BpGlyphs.FactWhen, T.FactSaved, cycle.Length > 0 ? cycle : date, cycle.Length > 0 ? date : null);
+            }
+            SizeCard(facts, cy + 1f);
+            y += cy + 1f + 9f;
+
+            // Needs & makes (nominal).
+            y = FlowCard(y, analysis);
+
+            // Show in Explorer.
+            BpButton reveal = W.Button(content, "Reveal", BlueprintLibrary.RevealLabel, BpGlyphs.External, 0f, y, 10f, 18f,
+                () =>
+                {
+                    viewer.RevealError = BpLibraryOps.TryReveal(viewer.Entry);
+                    Rebuild();
+                }, viewer.Entry.FullPath, false, 11, false);
+            reveal.Flat = true;
+            reveal.FlatHover = Color.clear;
+            reveal.Label.color = BpColors.Dim;
+            float rw = W.TextWidth(reveal.Label) + 26f;
+            W.Place((RectTransform)reveal.transform, Pad + ContentWidth - rw, y, rw, 18f);
+            W.Place(reveal.IconImage.rectTransform, 4f, 3f, 12f, 12f);
+            W.Stretch(reveal.Label.rectTransform, 20f, 0f, 2f, 0f);
+            reveal.Refresh();
+            y += 18f + 9f;
+            if (!string.IsNullOrEmpty(viewer.RevealError))
+            {
+                y = Text(viewer.RevealError, BpStyle.Body(11, BpColors.BadText), y - 5f, 2f, ContentWidth - 4f) + 8f;
+            }
+
+            // Parts the file held that could not be read.
+            if (viewer.DroppedParts > 0)
+            {
+                y = Text(string.Format(T.DroppedPartsFormat, viewer.DroppedParts), BpStyle.Body(11, BpColors.WarnText), y, 2f, ContentWidth - 4f) + 8f;
+            }
+
+            // Can't build here yet.
+            IReadOnlyList<AvailabilityLine> lines = analysis.Availability;
+            if (lines.Count > 0)
+            {
+                y = Bar(y, T.CantBuildYet, true) + 4f;
+                foreach (AvailabilityLine line in lines)
+                {
+                    Sprite icon = line.Kind == PartAvailability.Unresearched ? BpIcons.Lock : BpGlyphs.Question;
+                    Image i = W.Icon(content, "Icon", icon, line.Kind == PartAvailability.Unresearched ? BpColors.WithAlpha(Color.white, 0.85f) : BpColors.Warn, Pad + 4f, y + 3f, 12f);
+                    i.preserveAspect = true;
+                    y = Text(line.Text, BpStyle.Body(11, BpColors.WarnText), y + 1f, 20f, ContentWidth - 20f) + 4f;
+                }
+                y += 5f;
+            }
+            return y;
+        }
+
+        private float FlowCard(float y, BlueprintAnalysis analysis)
+        {
+            FlowSummary flows = analysis.Flows;
+            bool power = flows.PowerUsedW > 0f || flows.PowerMadeW > 0f;
+            HashSet<string> perUseElements = new HashSet<string>();
+            foreach (PerUseRow row in flows.PerUse)
+            {
+                perUseElements.Add(row.InElement ?? string.Empty);
+                perUseElements.Add(row.OutElement ?? string.Empty);
+            }
+            List<FlowRow> elements = new List<FlowRow>();
+            foreach (FlowRow row in flows.Elements)
+            {
+                if (Mathf.Abs(row.KgPerSecond) > 1e-6f && !perUseElements.Contains(row.Element))
+                {
+                    elements.Add(row);
+                }
+            }
+            elements.Sort((a, b) => a.KgPerSecond.CompareTo(b.KgPerSecond));
+            if (!power && elements.Count == 0 && flows.PerUse.Count == 0 && flows.HeatKDTUPerSecond <= 0f)
+            {
+                return y;
+            }
+            RectTransform card = Card(y, BpColors.Well, BpColors.CardBorder);
+            float cy = 1f;
+            LocText header = W.Text(card, "Header", ((string)T.NeedsMakes).ToUpperInvariant(), BpStyle.Ui(11, BpColors.Faint));
+            W.Place(header.rectTransform, 7f, cy + 3f, 120f, 16f);
+            RectTransform nominal = W.Rect(card, "Nominal");
+            W.Place(nominal, ContentWidth - 7f - 52f, cy + 3f, 52f, 15f);
+            W.Image(nominal, BpColors.Hex(0x3a3e4c), BpGlyphs.Pill, true);
+            RectTransform nominalInner = W.Fill(nominal, "Inner", 1f, 1f, 1f, 1f);
+            W.Image(nominalInner, BpColors.Well, BpGlyphs.Pill);
+            LocText nominalText = W.Text(nominal, "Text", T.Nominal, BpStyle.Body(10, BpColors.Faint), TextAlignmentOptions.Center);
+            W.Stretch(nominalText.rectTransform);
+            W.Tooltip(nominal.gameObject, T.NominalTooltip);
+            cy += 22f;
+            if (power)
+            {
+                float net = flows.NetPowerW;
+                if (flows.PowerMadeW > 0f)
+                {
+                    string value = (net >= 0f ? "+" : "−") + Watts(Mathf.Abs(net));
+                    cy = FactRow(card, cy, null, T.FlowPower, value, string.Format(T.FlowPowerUsedMadeFormat, Watts(flows.PowerUsedW), Watts(flows.PowerMadeW)),
+                        net >= 0f ? BpColors.Positive : BpColors.Negative, false, TogglePower, viewer.PowerOpen);
+                }
+                else
+                {
+                    cy = FactRow(card, cy, null, T.FlowPower, string.Format(T.FlowInFormat, Watts(flows.PowerUsedW)), null, null, false, TogglePower, viewer.PowerOpen);
+                }
+                if (viewer.PowerOpen)
+                {
+                    cy = Circuits(card, cy, analysis, flows);
+                }
+            }
+            foreach (FlowRow row in elements)
+            {
+                string name = MaterialName(row.Element);
+                cy = FactRow(card, cy, BpGlyphs.Dot, name, string.Format(row.KgPerSecond < 0f ? T.FlowInFormat : T.FlowOutFormat, KgPerSecond(Mathf.Abs(row.KgPerSecond))), null);
+                TintLastGlyph(card, BlueprintDrawing.ElementColour(row.Element));
+            }
+            foreach (PerUseRow row in flows.PerUse)
+            {
+                string label = row.Count > 1 ? row.Name + " " + string.Format(T.CountFormat, row.Count) : row.Name;
+                string sub = row.FormsLoop ? string.Format(T.FlowPerUseLoopFormat, Kg(row.OutKg - row.InKg)) : T.FlowPerUse;
+                cy = FactRow(card, cy, null, label, string.Format(T.FlowPerUseFormat, Kg(row.InKg), Kg(row.OutKg)), sub);
+            }
+            if (flows.HeatKDTUPerSecond > 0f)
+            {
+                cy = FactRow(card, cy, null, T.FlowHeat, string.Format(T.FlowHeatFormat, flows.HeatKDTUPerSecond), null);
+            }
+            if (flows.SkippedParts > 0)
+            {
+                W.Rule(card, "Rule", 7f, cy, ContentWidth - 14f, 1f, BpColors.Rule);
+                LocText skipped = W.Text(card, "Skipped", string.Format(T.FlowSkippedFormat, flows.SkippedParts), BpStyle.Body(11, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                float sh = W.WrappedHeight(skipped, ContentWidth - 14f);
+                W.Place(skipped.rectTransform, 7f, cy + 4f, ContentWidth - 14f, sh);
+                cy += sh + 8f;
+            }
+            SizeCard(card, cy + 1f);
+            return y + cy + 1f + 9f;
+        }
+
+        private static void TintLastGlyph(RectTransform card, Color colour)
+        {
+            for (int i = card.childCount - 1; i >= 0; i--)
+            {
+                Transform child = card.GetChild(i);
+                if (child.name == "Glyph" && child.TryGetComponent(out Image image))
+                {
+                    image.color = colour;
+                    W.Place(image.rectTransform, 9f, image.rectTransform.anchoredPosition.y * -1f + 2f, 8f, 8f);
+                    return;
+                }
+            }
+        }
+
+        private void TogglePower()
+        {
+            viewer.PowerOpen = !viewer.PowerOpen;
+            Rebuild();
+        }
+
+        private float Circuits(RectTransform card, float cy, BlueprintAnalysis analysis, FlowSummary flows)
+        {
+            float x = 12f;
+            float w = ContentWidth - x - 8f;
+            float top = cy;
+            int index = 0;
+            foreach (Circuit circuit in flows.Circuits)
+            {
+                index++;
+                string head = flows.Circuits.Count > 1 ? string.Format(T.CircuitFormat, index) : T.Circuit;
+                string limit = !float.IsInfinity(circuit.WireLimitW) ? string.Format(T.WireMaxFormat, Watts(circuit.WireLimitW)) : string.Empty;
+                cy = Line(card, cy, x, w, head, limit, BpColors.Hex(0xdfe2ee), BpColors.Faint);
+                Dictionary<string, KeyValuePair<int, int>> groups = new Dictionary<string, KeyValuePair<int, int>>();
+                List<string> order = new List<string>();
+                foreach (int member in circuit.Members)
+                {
+                    ResolvedPart r = analysis.Parts[member];
+                    string key = r.Part.PrefabId;
+                    if (!groups.TryGetValue(key, out KeyValuePair<int, int> g))
+                    {
+                        order.Add(key);
+                        g = new KeyValuePair<int, int>(member, 0);
+                    }
+                    groups[key] = new KeyValuePair<int, int>(g.Key, g.Value + 1);
+                }
+                foreach (string key in order)
+                {
+                    KeyValuePair<int, int> g = groups[key];
+                    ResolvedPart r = analysis.Parts[g.Key];
+                    DefFacts facts = r.Def != null ? DefFacts.Of(r.Def) : null;
+                    string label = g.Value > 1 ? r.DisplayName + " " + string.Format(T.CountFormat, g.Value) : r.DisplayName;
+                    string value = string.Empty;
+                    if (facts != null)
+                    {
+                        if (facts.GeneratorW > 0f)
+                        {
+                            value = "+" + Watts(facts.GeneratorW * g.Value);
+                        }
+                        else if (facts.BatteryJ > 0f)
+                        {
+                            value = GameUtil.GetFormattedJoules(facts.BatteryJ * g.Value);
+                        }
+                        else
+                        {
+                            value = Watts(facts.ConsumerW * g.Value) + (facts.Intermittent ? T.MovingOnly : string.Empty);
+                        }
+                    }
+                    cy = Line(card, cy, x, w, label, value, BpColors.Hex(0xc9ccd8), BpColors.Dim);
+                }
+                if (circuit.FromOutside)
+                {
+                    float need = circuit.NeedW;
+                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.Hex(0xc9ccd8), BpColors.Dim);
+                }
+                string load = string.Format(T.LoadFormat, Watts(circuit.LoadW), float.IsInfinity(circuit.WireLimitW) ? "—" : Watts(circuit.WireLimitW))
+                    + (circuit.Overloaded ? T.Overload : string.Empty);
+                cy = Line(card, cy, x, w, T.Load, load, BpColors.Hex(0xc9ccd8), circuit.Overloaded ? BpColors.Negative : BpColors.Dim);
+                cy += 3f;
+            }
+            foreach (int loose in flows.Unwired)
+            {
+                cy = Line(card, cy, x, w, analysis.Parts[loose].DisplayName, T.NoWire, BpColors.Faint, BpColors.Faint);
+            }
+            W.Rule(card, "CircuitEdge", 9f, top + 2f, 2f, Mathf.Max(0f, cy - top - 4f), BpColors.Hex(0x3a3e4c));
+            return cy + 4f;
+        }
+
+        private static float Line(RectTransform card, float cy, float x, float w, string left, string right, Color leftColour, Color rightColour)
+        {
+            LocText l = W.Text(card, "L", left, BpStyle.Body(11, leftColour));
+            LocText r = W.Text(card, "R", right, BpStyle.Body(11, rightColour), TextAlignmentOptions.MidlineRight);
+            float rw = Mathf.Min(w * 0.55f, W.TextWidth(r));
+            W.Place(l.rectTransform, x, cy, w - rw - 4f, 16f);
+            W.Place(r.rectTransform, x + w - rw, cy, rw, 16f);
+            return cy + 16f;
+        }
+
+        /// <summary>The clicked part's card (revision 5): every part in the cell in the selected layers.</summary>
+        private float PartCard(float y, Vector2I cell)
+        {
+            BlueprintAnalysis analysis = viewer.Analysis;
+            Blueprint bp = viewer.Blueprint;
+            List<int> parts = viewer.VisiblePartsAt(cell);
+            RectTransform card = Card(y, BpColors.Well, BpColors.SelCardBorder);
+            RectTransform bar = W.Rect(card, "Bar");
+            W.Place(bar, 1f, 1f, ContentWidth - 2f, 20f);
+            W.Image(bar, BpColors.RowDrop);
+            LocText head = W.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), BpStyle.Ui(12, BpColors.Text));
+            W.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
+            BpButton clear = W.Button(bar, "Clear", null, BpGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear);
+            clear.Flat = true;
+            clear.Refresh();
+            float cy = 22f;
+            float w = ContentWidth;
+            foreach (int index in parts)
+            {
+                ResolvedPart r = analysis.Parts[index];
+                if (cy > 22f)
+                {
+                    W.Rule(card, "Rule", 1f, cy, w - 2f, 1f, BpColors.Rule);
+                }
+                Image swatch = W.Icon(card, "Swatch", BpGlyphs.Rounded, BpColors.Layer[(int)r.Layer], 7f, cy + 8f, 8f);
+                swatch.preserveAspect = false;
+                LocText layer = W.Text(card, "Layer", BpViewer.ShortName(r.Layer), BpStyle.Body(11, BpColors.Faint), TextAlignmentOptions.MidlineRight);
+                float lw = W.TextWidth(layer);
+                W.Place(layer.rectTransform, w - 7f - lw, cy + 3f, lw, 18f);
+                LocText name = W.Text(card, "Name", r.DisplayName, BpStyle.Body(12, BpColors.Text, true));
+                W.Place(name.rectTransform, 20f, cy + 3f, w - 20f - lw - 12f, 18f);
+                cy += 23f;
+                if (!r.MayShow || r.Availability == PartAvailability.ModMissing)
+                {
+                    cy = Note(card, cy, r.MayShow ? T.ModNotInstalled : T.ContentNotActive, BpColors.Warn);
+                    continue;
+                }
+                BlueprintPart part = r.Part;
+                string[] materials = new string[part.Materials.Length];
+                for (int k = 0; k < materials.Length; k++)
+                {
+                    materials[k] = MaterialName(part.Materials[k]);
+                }
+                cy = Small(card, cy, T.RowMaterial, string.Join(", ", materials));
+                if (r.Def != null && r.Def.isUtility && r.Def.WidthInCells == 1 && r.Def.HeightInCells == 1)
+                {
+                    cy = Small(card, cy, T.RowJoins, Joins(part.Connections));
+                }
+                else if (r.Cells.Length > 1)
+                {
+                    int bw = r.Def != null ? r.Def.WidthInCells : part.Width;
+                    int bh = r.Def != null ? r.Def.HeightInCells : part.Height;
+                    cy = Small(card, cy, T.RowBase, string.Format(T.BaseFormat, part.X, part.Y, bw, bh));
+                }
+                if (part.Orientation != Orientation.Neutral)
+                {
+                    cy = Small(card, cy, T.RowTurned, Turned(part.Orientation));
+                }
+                string flow = FlowNote(viewer, index, cell, out string flowLabel);
+                if (!string.IsNullOrEmpty(flow))
+                {
+                    cy = Small(card, cy, flowLabel, flow);
+                }
+                if (analysis.Flows.Unwired.Contains(index))
+                {
+                    cy = Note(card, cy, T.NoWireAtPort, BpColors.Dim);
+                }
+                EdgePort port = PortAt(bp, cell, r.Layer);
+                if (port != null)
+                {
+                    cy = Small(card, cy, T.RowEdge, string.IsNullOrEmpty(port.Label) ? T.OpenEnd : port.Label);
+                }
+                if (r.Availability == PartAvailability.Unresearched)
+                {
+                    cy = Note(card, cy, string.Format(BlueprintsText.NeedsResearchFormat, r.TechName), BpColors.Warn);
+                }
+                else if (r.Availability == PartAvailability.NotBuildable)
+                {
+                    cy = Note(card, cy, BlueprintsText.NotBuildable, BpColors.Warn);
+                }
+                if (part.Planned)
+                {
+                    cy = Note(card, cy, T.PlannedPart, BpColors.Dim);
+                }
+                if (part.Settings != null && part.Settings.Count > 0)
+                {
+                    foreach (string line in SettingsConverters.DescribeAll(part.Settings))
+                    {
+                        cy = Note(card, cy, line, BpColors.Hex(0xcfe3c8));
+                    }
+                }
+                cy += 3f;
+            }
+            string context = bp.ContextAt(cell.x, cell.y);
+            if (context != null)
+            {
+                string element = BlueprintGame.MaterialDisplayName(context);
+                if (element != null)
+                {
+                    cy = Note(card, cy + 2f, string.Format(T.HadContextFormat, element), BpColors.Dim) + 3f;
+                }
+            }
+            SizeCard(card, cy + 2f);
+            return y + cy + 2f;
+        }
+
+        private float Small(RectTransform card, float cy, string label, string value)
+        {
+            float w = ContentWidth;
+            LocText l = W.Text(card, "Label", label, BpStyle.Body(11, BpColors.Faint));
+            W.Place(l.rectTransform, 20f, cy, 56f, 16f);
+            LocText v = W.Text(card, "Value", value, BpStyle.Body(11, BpColors.Hex(0xe6e8f0)), TextAlignmentOptions.TopRight, true);
+            float vw = w - 20f - 60f - 7f;
+            float vh = Mathf.Max(16f, W.WrappedHeight(v, vw));
+            W.Place(v.rectTransform, 80f, cy + 1f, vw, vh);
+            return cy + vh + 1f;
+        }
+
+        private float Note(RectTransform card, float cy, string text, Color colour)
+        {
+            LocText t = W.Text(card, "Note", text, BpStyle.Body(11, colour), TextAlignmentOptions.TopLeft, true);
+            float w = ContentWidth - 20f - 7f;
+            float h = W.WrappedHeight(t, w);
+            W.Place(t.rectTransform, 20f, cy + 1f, w, h);
+            return cy + h + 2f;
+        }
+
+        private static string Joins(int mask)
+        {
+            List<string> parts = new List<string>(4);
+            if ((mask & 1) != 0)
+            {
+                parts.Add(T.JoinLeft);
+            }
+            if ((mask & 2) != 0)
+            {
+                parts.Add(T.JoinRight);
+            }
+            if ((mask & 4) != 0)
+            {
+                parts.Add(T.JoinUp);
+            }
+            if ((mask & 8) != 0)
+            {
+                parts.Add(T.JoinDown);
+            }
+            return parts.Count == 0 ? T.JoinNone : string.Join(", ", parts.ToArray());
+        }
+
+        private static string Turned(Orientation orientation)
+        {
+            switch (orientation)
+            {
+                case Orientation.R90:
+                    return T.TurnedR90;
+                case Orientation.R180:
+                    return T.TurnedR180;
+                case Orientation.R270:
+                    return T.TurnedR270;
+                case Orientation.FlipH:
+                    return T.TurnedFlipH;
+                case Orientation.FlipV:
+                    return T.TurnedFlipV;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static EdgePort PortAt(Blueprint bp, Vector2I cell, BlueprintLayer layer)
+        {
+            foreach (EdgePort port in bp.Ports)
+            {
+                if (port.X == cell.x && port.Y == cell.y && port.Layer == layer)
+                {
+                    return port;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>One short phrase about what flows through a part (revision 13): a pipe's contents when saved, a
+        /// wire's circuit load, a building's power.</summary>
+        private static string FlowNote(BpViewer viewer, int index, Vector2I cell, out string label)
+        {
+            BlueprintAnalysis analysis = viewer.Analysis;
+            ResolvedPart r = analysis.Parts[index];
+            label = T.RowPower;
+            if (r.Def == null)
+            {
+                return null;
+            }
+            if (BlueprintLayers.IsNetworked(r.Layer))
+            {
+                UtilityNetwork net = analysis.NetworkAt(r.Layer, cell.x, cell.y);
+                if (net == null)
+                {
+                    return null;
+                }
+                if (r.Layer == BlueprintLayer.PowerWires)
+                {
+                    label = T.RowCircuit;
+                    foreach (Circuit c in analysis.Flows.Circuits)
+                    {
+                        if (c.Network == net)
+                        {
+                            return string.Format(T.CircuitLoadFormat, Watts(c.LoadW), float.IsInfinity(c.WireLimitW) ? "—" : Watts(c.WireLimitW));
+                        }
+                    }
+                    return null;
+                }
+                if (r.Layer == BlueprintLayer.Automation || net.Carried == null)
+                {
+                    return null;
+                }
+                label = T.RowContents;
+                return net.Carried.Length == 0 ? T.EmptyWhenSaved : string.Format(T.CarriedFormat, MaterialName(net.Carried));
+            }
+            DefFacts facts = DefFacts.Of(r.Def);
+            if (facts.GeneratorW > 0f)
+            {
+                return string.Format(T.MakesFormat, Watts(facts.GeneratorW));
+            }
+            if (facts.ConsumerW > 0f)
+            {
+                return Watts(facts.ConsumerW) + (facts.Intermittent ? T.WhileMoving : string.Empty);
+            }
+            return null;
+        }
+
+        /// <summary>The footer's one-line hover strip ("x 14, y 1  Wire · Copper Ore · 120 W of 1 kW  +1").</summary>
+        public static string HoverLine(BpViewer viewer, Vector2I? cell)
+        {
+            Blueprint bp = viewer.Blueprint;
+            if (!cell.HasValue)
+            {
+                return string.Format(T.HoverSizeFormat, bp.Width, bp.Height);
+            }
+            Vector2I c = cell.Value;
+            StringBuilder text = new StringBuilder();
+            text.Append(string.Format(T.HoverCellFormat, c.x, c.y));
+            List<int> parts = viewer.VisiblePartsAt(c);
+            if (parts.Count == 0)
+            {
+                return text.ToString();
+            }
+            ResolvedPart r = viewer.Analysis.Parts[parts[0]];
+            text.Append("   ").Append(r.DisplayName);
+            if ((r.Availability == PartAvailability.Ok || r.Availability == PartAvailability.Unresearched) && r.Part.Materials.Length > 0)
+            {
+                text.Append(" · ").Append(MaterialName(r.Part.Materials[0]));
+            }
+            string flow = FlowNote(viewer, parts[0], c, out string _);
+            if (!string.IsNullOrEmpty(flow))
+            {
+                text.Append(" · ").Append(flow);
+            }
+            EdgePort port = PortAt(bp, c, r.Layer);
+            if (port != null)
+            {
+                text.Append(" · ").Append(string.IsNullOrEmpty(port.Label) ? T.OpenEnd : port.Label);
+            }
+            if (parts.Count > 1)
+            {
+                text.Append("  ").Append(string.Format(T.HoverMoreFormat, parts.Count - 1));
+            }
+            return text.ToString();
+        }
+
+        // ---- Steps -------------------------------------------------------------------------------------------
+
+        private float Steps(float y)
+        {
+            BlueprintAnalysis analysis = viewer.Analysis;
+            string path = viewer.Entry.RelativePath;
+            if (!BpHost.StepTicks.TryGetValue(path, out HashSet<string> done))
+            {
+                done = new HashSet<string>();
+                BpHost.StepTicks[path] = done;
+            }
+            int step = 0;
+            foreach (BlueprintLayer layer in BlueprintLayers.BuildOrder)
+            {
+                // Group parts of the layer by building and first material.
+                Dictionary<string, List<int>> groups = new Dictionary<string, List<int>>();
+                List<string> order = new List<string>();
+                foreach (ResolvedPart r in analysis.Parts)
+                {
+                    if (r.Layer != layer)
+                    {
+                        continue;
+                    }
+                    string key = r.Part.PrefabId + "|" + (r.Part.Materials.Length > 0 ? r.Part.Materials[0] : string.Empty);
+                    if (!groups.TryGetValue(key, out List<int> list))
+                    {
+                        list = new List<int>();
+                        groups[key] = list;
+                        order.Add(key);
+                    }
+                    list.Add(r.Index);
+                }
+                if (order.Count == 0)
+                {
+                    continue;
+                }
+                step++;
+                int ticked = 0;
+                foreach (string key in order)
+                {
+                    if (done.Contains(key))
+                    {
+                        ticked++;
+                    }
+                }
+                bool open = !viewer.AllSelected && BlueprintLayers.Contains(viewer.Selection, layer);
+                RectTransform box = W.Rect(content, "Step");
+                W.Place(box, Pad, y, ContentWidth, 26f);
+                W.Panel(box, BpColors.CardBorder);
+                RectTransform boxInner = W.Fill(box, "Inner", 1f, 1f, 1f, 1f);
+                W.Panel(boxInner, BpColors.Well);
+                RectTransform head = W.Rect(box, "Head");
+                W.Place(head, 1f, 1f, ContentWidth - 2f, 24f);
+                BpButton headButton = head.gameObject.AddComponent<BpButton>();
+                headButton.Background = W.Panel(head, BpColors.Header, true);
+                headButton.Flat = true;
+                headButton.FlatHover = BpColors.Hex(0x474d63);
+                headButton.OnColour = BpColors.Header;
+                BlueprintLayer captured = layer;
+                headButton.OnClick = () => viewer.ToggleLayer(captured);
+                W.Icon(head, "Icon", BpIcons.Layer(layer), Color.white, 6f, 3f, 18f);
+                LocText title = W.Text(head, "Title", string.Format(T.StepHeaderFormat, step, BpViewer.ShortName(layer)), BpStyle.Ui(14, BpColors.Text));
+                W.Place(title.rectTransform, 30f, 0f, ContentWidth - 80f, 24f);
+                LocText count = W.Text(head, "Count", string.Format(T.StepCountFormat, ticked, order.Count),
+                    BpStyle.Body(11, ticked == order.Count ? BpColors.Ok : BpColors.Dim), TextAlignmentOptions.MidlineRight);
+                W.Place(count.rectTransform, ContentWidth - 50f, 0f, 42f, 24f);
+                headButton.Background.color = BpColors.Header;
+                float by = 26f;
+                if (open)
+                {
+                    foreach (string key in order)
+                    {
+                        by = StepItem(box, by, key, groups[key], done);
+                    }
+                    by += 2f;
+                }
+                box.sizeDelta = new Vector2(ContentWidth, by);
+                y += by + 4f;
+            }
+            return y;
+        }
+
+        private float StepItem(RectTransform box, float by, string key, List<int> parts, HashSet<string> done)
+        {
+            ResolvedPart r = viewer.Analysis.Parts[parts[0]];
+            bool ticked = done.Contains(key);
+            RectTransform row = W.Rect(box, "Item");
+            W.Place(row, 1f, by, ContentWidth - 2f, 22f);
+            BpButton rowButton = row.gameObject.AddComponent<BpButton>();
+            rowButton.Background = W.Image(row, Color.clear, null, true);
+            rowButton.Flat = true;
+            rowButton.FlatHover = BpColors.MenuBack;
+            rowButton.OnColour = BpColors.RowSelected;
+            rowButton.On = viewer.HighlightKey == key;
+            rowButton.OnClick = () =>
+            {
+                if (viewer.HighlightKey == key)
+                {
+                    viewer.SetHighlight(null, null);
+                }
+                else
+                {
+                    viewer.SetHighlight(parts, key);
+                }
+                Rebuild();
+            };
+            W.Rule(row, "Rule", 0f, 0f, ContentWidth - 2f, 1f, BpColors.Hex(0x22252e));
+            // Tick box (this session only).
+            RectTransform tick = W.Rect(row, "Tick");
+            W.Place(tick, 6f, 4f, 14f, 14f);
+            BpButton tickButton = tick.gameObject.AddComponent<BpButton>();
+            tickButton.Background = W.Panel(tick, ticked ? BpColors.Pink : BpColors.Hex(0x8d91a3), true);
+            RectTransform tickInner = W.Fill(tick, "Inner", 2f, 2f, 2f, 2f);
+            W.Panel(tickInner, ticked ? BpColors.Pink : BpColors.Well);
+            if (ticked)
+            {
+                W.Image(W.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, BpGlyphs.Check);
+            }
+            tickButton.Flat = true;
+            tickButton.FlatHover = ticked ? BpColors.Pink : BpColors.Hex(0x8d91a3);
+            tickButton.OnColour = ticked ? BpColors.PinkActive : BpColors.Hex(0x8d91a3);
+            tickButton.On = true;
+            tickButton.OnClick = () =>
+            {
+                if (!done.Remove(key))
+                {
+                    done.Add(key);
+                }
+                Rebuild();
+            };
+            W.Tooltip(tick.gameObject, T.StepTickTooltip);
+            bool showIcon = r.MayShow && r.Availability != PartAvailability.ModMissing && r.Def != null && !r.Def.isUtility;
+            Sprite icon = showIcon ? BpIcons.Building(r.Def, out Color _) : null;
+            if (icon != null)
+            {
+                W.Icon(row, "Icon", icon, Color.white, 25f, 2f, 18f);
+            }
+            else
+            {
+                Color swatch = r.Availability == PartAvailability.Ok && r.Def != null
+                    ? (r.Def.isUtility ? BpColors.Layer[(int)r.Layer] : BlueprintDrawing.ElementColour(r.Part.Materials.Length > 0 ? r.Part.Materials[0] : null))
+                    : BpColors.Hex(0x444444);
+                W.Icon(row, "Swatch", BpGlyphs.Rounded, swatch, 28f, 5f, 12f).preserveAspect = false;
+            }
+            string material = r.MayShow && r.Part.Materials.Length > 0 && r.Availability != PartAvailability.ModMissing ? "  " + MaterialName(r.Part.Materials[0]) : string.Empty;
+            Color nameColour = r.CanPlace ? (ticked ? BpColors.Dim : BpColors.Text) : BpColors.Faint;
+            LocText name = W.Text(row, "Name", r.DisplayName + material, BpStyle.Body(12, nameColour));
+            if (ticked)
+            {
+                name.fontStyle = FontStyles.Strikethrough;
+            }
+            W.Place(name.rectTransform, 48f, 0f, ContentWidth - 48f - 40f, 22f);
+            LocText count = W.Text(row, "Count", string.Format(T.CountFormat, parts.Count), BpStyle.Body(11, BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            W.Place(count.rectTransform, ContentWidth - 2f - 38f, 0f, 32f, 22f);
+            tickButton.transform.SetAsLastSibling();
+            rowButton.Refresh();
+            return by + 22f;
+        }
+
+        // ---- Materials (revision 7) ----------------------------------------------------------------------------
+
+        private byte Mask => viewer.AllSelected ? BlueprintLayers.All : viewer.Selection;
+
+        /// <summary>The material a row is placed with: a manual swap, else the best-stocked (Most in stock), else the
+        /// automatic substitute when the saved one cannot be used, else the saved one.</summary>
+        private Tag Effective(MaterialRow row, BlueprintAnalysis analysis, out bool manual, out bool auto)
+        {
+            manual = false;
+            auto = false;
+            if (viewer.Materials.Swaps.TryGetValue(row.Saved, out Tag swap))
+            {
+                manual = true;
+                return swap;
+            }
+            if (viewer.Materials.Mode == MaterialMode.MostInStock)
+            {
+                List<SubstituteOption> options = analysis.Substitutes(row);
+                Tag best = row.Discovered ? row.Tag : Tag.Invalid;
+                float stock = row.Discovered ? row.Stock : -1f;
+                foreach (SubstituteOption option in options)
+                {
+                    if (option.Stock > stock)
+                    {
+                        best = option.Tag;
+                        stock = option.Stock;
+                    }
+                }
+                if (best.IsValid)
+                {
+                    auto = best != row.Tag;
+                    return best;
+                }
+            }
+            if (row.AutoSubstitute.IsValid)
+            {
+                auto = true;
+                return row.AutoSubstitute;
+            }
+            return row.Tag;
+        }
+
+        private float MaterialsTab(float y)
+        {
+            BlueprintAnalysis analysis = viewer.Analysis;
+            List<MaterialRow> rows = analysis.MaterialTotals(Mask);
+            // As saved / Most in stock.
+            bool saved = viewer.Materials.Mode == MaterialMode.AsSaved && viewer.Materials.Swaps.Count == 0;
+            bool best = viewer.Materials.Mode == MaterialMode.MostInStock && viewer.Materials.Swaps.Count == 0;
+            BpButton a = W.Button(content, "AsSaved", T.AsSaved, null, Pad + 2f, y + 2f, 72f, 22f, () =>
+            {
+                viewer.Materials.Mode = MaterialMode.AsSaved;
+                viewer.Materials.Swaps.Clear();
+                viewer.ChooserOpen = null;
+                Rebuild();
+            }, T.AsSavedTooltip, false, 12, false);
+            a.On = saved;
+            BpButton b = W.Button(content, "MostInStock", T.MostInStock, null, Pad + 2f + 72f, y + 2f, 92f, 22f, () =>
+            {
+                viewer.Materials.Mode = MaterialMode.MostInStock;
+                viewer.Materials.Swaps.Clear();
+                viewer.ChooserOpen = null;
+                Rebuild();
+            }, T.MostInStockTooltip, false, 12, false);
+            b.On = best;
+            y += 32f;
+            if (rows.Count == 0)
+            {
+                return Text(T.MaterialsNone, BpStyle.Body(12, BpColors.Faint), y, 2f) + 6f;
+            }
+            foreach (MaterialRow row in rows)
+            {
+                y = MaterialRowUi(y, row, analysis);
+            }
+            return y;
+        }
+
+        private float MaterialRowUi(float y, MaterialRow row, BlueprintAnalysis analysis)
+        {
+            Tag use = Effective(row, analysis, out bool manual, out bool auto);
+            bool swapped = manual || (use.IsValid && use != row.Tag) || !row.Known;
+            string savedName = row.DisplayName ?? T.Undiscovered;
+            string useName = BlueprintGame.MaterialDisplayName(use.Name) ?? use.Name;
+            float have = use.IsValid ? BlueprintGame.Stock(use) : 0f;
+            bool open = viewer.ChooserOpen == row.Saved;
+            RectTransform rt = W.Rect(content, "Material");
+            W.Place(rt, Pad, y, ContentWidth, 28f);
+            BpButton button = rt.gameObject.AddComponent<BpButton>();
+            button.Background = W.Image(rt, Color.clear, null, true);
+            button.Flat = true;
+            button.FlatHover = BpColors.RowMenuOpen;
+            button.OnColour = BpColors.RowSelected;
+            button.On = open;
+            button.OnClick = () =>
+            {
+                viewer.ChooserOpen = open ? null : row.Saved;
+                viewer.SetHighlight(open ? null : row.Parts, open ? null : "el:" + row.Saved);
+                Rebuild();
+            };
+            W.Rule(rt, "Rule", 0f, 0f, ContentWidth, 1f, BpColors.Rule);
+            W.Icon(rt, "Swatch", BpGlyphs.Rounded, BlueprintDrawing.ElementColour(swapped ? use.Name : row.Saved), 6f, 7.5f, 13f).preserveAspect = false;
+            string label = swapped ? savedName + " → " + useName : savedName;
+            LocText name = W.Text(rt, "Name", label, BpStyle.Body(12, BpColors.Text));
+            LocText kg = W.Text(rt, "Kg", Kg(row.Kg), BpStyle.Body(11, BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            float kw = W.TextWidth(kg);
+            float right = ContentWidth - 6f;
+            if (manual)
+            {
+                BpButton revert = W.Button(rt, "Revert", null, BpGlyphs.Close, right - 14f, 7f, 14f, 14f, () =>
+                {
+                    viewer.Materials.Swaps.Remove(row.Saved);
+                    Rebuild();
+                }, string.Format(T.RevertTooltipFormat, savedName));
+                revert.Flat = true;
+                revert.Refresh();
+            }
+            else
+            {
+                W.Icon(rt, "Swap", BpGlyphs.Swap, BpColors.Faint, right - 14f, 7f, 14f);
+            }
+            right -= 20f;
+            W.Place(kg.rectTransform, right - kw, 0f, kw, 28f);
+            right -= kw + 4f;
+            bool shortOf = have < row.Kg;
+            if (shortOf)
+            {
+                LocText warn = W.Text(rt, "Short", "!", BpStyle.Body(12, BpColors.Warn, true), TextAlignmentOptions.Center);
+                W.Place(warn.rectTransform, right - 10f, 0f, 10f, 28f);
+                warn.raycastTarget = true;
+                W.Tooltip(warn.gameObject, string.Format(T.ShortTooltipFormat, Kg(have)));
+                right -= 14f;
+            }
+            W.Place(name.rectTransform, 25f, 0f, Mathf.Max(20f, right - 25f), 28f);
+            string tip = manual ? string.Format(T.SwapManualTooltipFormat, savedName)
+                : auto || !row.Known ? string.Format(T.SwapAutoTooltipFormat, savedName, useName)
+                : string.Format(T.SwapClickTooltipFormat, Kg(have));
+            W.Tooltip(rt.gameObject, tip);
+            button.Refresh();
+            y += 28f;
+            if (open)
+            {
+                y = Chooser(y, row, use, analysis);
+            }
+            return y;
+        }
+
+        private float Chooser(float y, MaterialRow row, Tag current, BlueprintAnalysis analysis)
+        {
+            List<SubstituteOption> options = analysis.Substitutes(row);
+            RectTransform box = W.Rect(content, "Chooser");
+            float bx = Pad + 4f;
+            float bw = ContentWidth - 8f;
+            W.Panel(box, BpColors.SelCardBorder, true);
+            RectTransform inner = W.Fill(box, "Inner", 1f, 1f, 1f, 1f);
+            W.Panel(inner, BpColors.Well);
+            float cy = 3f;
+            if (row.MixedCategories)
+            {
+                LocText note = W.Text(box, "Note", T.ChooserCommon, BpStyle.Body(10, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                float nh = W.WrappedHeight(note, bw - 12f);
+                W.Place(note.rectTransform, 6f, cy, bw - 12f, nh);
+                cy += nh + 2f;
+            }
+            if (row.Known && row.Discovered)
+            {
+                cy = Option(box, cy, bw, row, row.Tag, row.DisplayName, row.Stock, current == row.Tag, true);
+            }
+            foreach (SubstituteOption option in options)
+            {
+                cy = Option(box, cy, bw, row, option.Tag, option.DisplayName, option.Stock, current == option.Tag, false);
+            }
+            if (options.Count == 0 && !(row.Known && row.Discovered))
+            {
+                LocText none = W.Text(box, "None", T.ChooserNone, BpStyle.Body(11, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                W.Place(none.rectTransform, 6f, cy, bw - 12f, 30f);
+                cy += 30f;
+            }
+            cy += 3f;
+            W.Place(box, bx, y, bw, cy);
+            return y + cy + 6f;
+        }
+
+        private float Option(RectTransform box, float cy, float bw, MaterialRow row, Tag tag, string name, float stock, bool current, bool isSaved)
+        {
+            RectTransform rt = W.Rect(box, "Option");
+            W.Place(rt, 3f, cy, bw - 6f, 22f);
+            BpButton b = rt.gameObject.AddComponent<BpButton>();
+            b.Background = W.Panel(rt, Color.clear, true);
+            b.Flat = true;
+            b.OnColour = BpColors.RowSelected;
+            b.On = current;
+            b.OnClick = () =>
+            {
+                if (isSaved)
+                {
+                    viewer.Materials.Swaps.Remove(row.Saved);
+                }
+                else
+                {
+                    viewer.Materials.Swaps[row.Saved] = tag;
+                }
+                viewer.ChooserOpen = null;
+                viewer.SetHighlight(null, null);
+                Rebuild();
+            };
+            W.Icon(rt, "Swatch", BpGlyphs.Rounded, BlueprintDrawing.ElementColour(tag.Name), 5f, 4.5f, 13f).preserveAspect = false;
+            LocText label = W.Text(rt, "Name", name + (isSaved ? "  " + T.ChooserSaved : string.Empty), BpStyle.Body(12, BpColors.Text));
+            LocText amount = W.Text(rt, "Stock", Kg(stock), BpStyle.Body(11, stock < row.Kg ? BpColors.Warn : BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            float aw = W.TextWidth(amount);
+            W.Place(amount.rectTransform, bw - 6f - 6f - aw, 0f, aw, 22f);
+            W.Place(label.rectTransform, 24f, 0f, bw - 6f - 30f - aw - 24f, 22f);
+            b.Refresh();
+            return cy + 22f;
+        }
+
+        // ---- Place (revision 6) ------------------------------------------------------------------------------
+
+        private float PlaceTab(float y)
+        {
+            BlueprintAnalysis analysis = viewer.Analysis;
+            BpPlaceOptions o = BpHost.PlaceOptions;
+            MirrorReport mirror = analysis.MirrorCheck(Mask);
+            if (!mirror.Feasible)
+            {
+                o.Mirror = false;
+            }
+            if (!string.IsNullOrEmpty(viewer.PlaceError))
+            {
+                y = Text(viewer.PlaceError, BpStyle.Body(11, BpColors.BadText), y, 2f, ContentWidth - 4f) + 6f;
+            }
+            RectTransform card = Card(y, BpColors.Well, BpColors.CardBorder);
+            float cy = 1f;
+            cy = Switch(card, cy, T.ApplySettings, T.ApplySettingsTooltip, o.ApplySettings, v => o.ApplySettings = v, false, true);
+            cy = Switch(card, cy, T.DigOpenSpace, T.DigOpenSpaceTooltip, o.DigOpenSpace, v => o.DigOpenSpace = v, false, false);
+            cy = Switch(card, cy, T.OutlineOnly, T.OutlineOnlyTooltip, o.OutlineOnly, v => o.OutlineOnly = v, false, false);
+            string mirrorTip = mirror.Feasible ? string.Format(T.MirrorTooltipFormat, RotateKey()) : string.Format(T.MirrorBlockedFormat, string.Join(", ", mirror.BlockingNames.ToArray()));
+            cy = Switch(card, cy, T.Mirror, mirrorTip, o.Mirror, v => o.Mirror = v, !mirror.Feasible, false);
+            cy = Switch(card, cy, T.KeepPlacing, T.KeepPlacingTooltip, o.KeepPlacing, v => o.KeepPlacing = v, false, false);
+            SizeCard(card, cy + 1f);
+            y += cy + 1f + 8f;
+
+            // Materials summary (opens the Materials tab).
+            int swapped = 0;
+            bool anyShort = false;
+            foreach (MaterialRow row in analysis.MaterialTotals(Mask))
+            {
+                Tag use = Effective(row, analysis, out bool _, out bool _);
+                if (use != row.Tag || !row.Known)
+                {
+                    swapped++;
+                }
+                if (BlueprintGame.Stock(use) < row.Kg)
+                {
+                    anyShort = true;
+                }
+            }
+            string summary = (swapped > 0 ? string.Format(T.MaterialsSummarySwappedFormat, swapped) : T.MaterialsSummaryAsSaved) + (anyShort ? "  !" : string.Empty) + "  ›";
+            BpButton mats = W.Button(content, "MaterialsSummary", summary, null, Pad, y, ContentWidth, 22f, () => viewer.SetTab("mats"), T.MaterialsSummaryTooltip, false, 12, false);
+            mats.Flat = true;
+            mats.FlatHover = Color.clear;
+            mats.Label.alignment = TextAlignmentOptions.MidlineLeft;
+            mats.Label.color = BpColors.Dim;
+            mats.Refresh();
+            y += 26f;
+
+            int bad = analysis.UnavailableCount(Mask);
+            if (bad > 0)
+            {
+                List<string> lines = new List<string>();
+                foreach (AvailabilityLine line in analysis.Availability)
+                {
+                    lines.Add(line.Text);
+                }
+                W.Icon(content, "Warn", BpGlyphs.Warning, BpColors.Warn, Pad + 3f, y + 2f, 11f);
+                LocText warn = W.Text(content, "LeftOut", string.Format(T.LeftOutFormat, bad), BpStyle.Body(11, BpColors.WarnText), TextAlignmentOptions.TopLeft, true);
+                float wh = W.WrappedHeight(warn, ContentWidth - 20f);
+                W.Place(warn.rectTransform, Pad + 18f, y, ContentWidth - 20f, wh);
+                warn.raycastTarget = true;
+                W.Tooltip(warn.gameObject, string.Join("\n", lines.ToArray()));
+                y += wh + 8f;
+            }
+
+            // The last placement's left-out parts: one calm line, the reasons on demand (texts come from stage A's
+            // availability lines and never name unowned-DLC content).
+            PlacementResult last = BpHost.LastResult;
+            if (last != null && string.Equals(BpHost.LastResultPath, viewer.Entry.RelativePath, StringComparison.OrdinalIgnoreCase))
+            {
+                // One quiet line with the counts (the integrated form of the old "Placed N build orders" notice).
+                string counts = BpHost.LastResultOutline ? T.LastPlacementOutline : string.Format(T.LastPlacementFormat, last.Placed);
+                if (!BpHost.LastResultOutline && last.SkippedAlreadyThere > 0)
+                {
+                    counts += string.Format(T.LastPlacementSkippedFormat, last.SkippedAlreadyThere);
+                }
+                if (last.Blocked > 0)
+                {
+                    counts += string.Format(T.LastPlacementBlockedFormat, last.Blocked);
+                }
+                y = Text(counts, BpStyle.Body(11, BpColors.Dim), y, 2f, ContentWidth - 4f) + 4f;
+                int left = 0;
+                foreach (PlacementReasonLine line in last.Reasons)
+                {
+                    left += line.Parts;
+                }
+                if (left > 0)
+                {
+                    BpButton why = W.Button(content, "LastLeftOut", string.Format(T.LastPlacementLeftOutFormat, left) + (viewer.ReasonsOpen ? "  ▾" : "  ›"),
+                        null, Pad, y, ContentWidth, 20f, () =>
+                        {
+                            viewer.ReasonsOpen = !viewer.ReasonsOpen;
+                            Rebuild();
+                        }, T.LeftOutDetails, false, 11, false);
+                    why.Flat = true;
+                    why.FlatHover = Color.clear;
+                    why.Label.alignment = TextAlignmentOptions.MidlineLeft;
+                    why.Label.color = BpColors.WarnText;
+                    why.Refresh();
+                    y += 22f;
+                    if (viewer.ReasonsOpen)
+                    {
+                        foreach (PlacementReasonLine line in last.Reasons)
+                        {
+                            string text = string.IsNullOrEmpty(line.Text) ? line.Reason.ToString() : line.Text;
+                            y = Text(text + "  " + string.Format(T.CountFormat, line.Parts), BpStyle.Body(11, BpColors.WarnText), y, 10f, ContentWidth - 10f) + 3f;
+                        }
+                        y += 4f;
+                    }
+                }
+            }
+
+            int outlines = 0;
+            try
+            {
+                outlines = BlueprintPlacement.Placer != null ? BlueprintPlacement.OutlineCount : 0;
+            }
+            catch (Exception)
+            {
+                outlines = 0;
+            }
+            if (outlines > 0)
+            {
+                BpButton clearOutlines = W.Button(content, "ClearOutlines", string.Format(T.ClearOutlinesFormat, outlines), null, Pad, y, ContentWidth, 20f, () =>
+                {
+                    try
+                    {
+                        BlueprintPlacement.ClearOutlines();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.WarnOnce("Blueprints.Ui.ClearOutlines", e);
+                    }
+                    Rebuild();
+                }, T.ClearOutlinesTooltip, false, 12, false);
+                clearOutlines.Flat = true;
+                clearOutlines.FlatHover = Color.clear;
+                clearOutlines.Label.alignment = TextAlignmentOptions.MidlineLeft;
+                clearOutlines.Label.color = BpColors.Link;
+                clearOutlines.Refresh();
+                y += 24f;
+            }
+
+            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
+            {
+                BpButton undo = W.Button(content, "Undo", T.UndoLastPlacement, BpGlyphs.Undo, Pad, y, 170f, 20f, () =>
+                {
+                    BlueprintPlacement.Placer?.UndoLast();
+                    Rebuild();
+                }, null, false, 12, false);
+                undo.Flat = true;
+                undo.FlatHover = Color.clear;
+                undo.Label.color = BpColors.Link;
+                undo.Refresh();
+                y += 26f;
+            }
+            return y;
+        }
+
+        /// <summary>The game's rotate key, which mirrors while placing (stage C), as the player has bound it.</summary>
+        private static string RotateKey()
+        {
+            try
+            {
+                string key = GameUtil.GetActionString(Action.RotateBuilding);
+                return string.IsNullOrEmpty(key) ? "O" : key;
+            }
+            catch (Exception)
+            {
+                return "O";
+            }
+        }
+
+        private float Switch(RectTransform card, float cy, string label, string tooltip, bool on, System.Action<bool> changed, bool disabled, bool first)
+        {
+            float w = ContentWidth;
+            if (!first)
+            {
+                W.Rule(card, "Rule", 7f, cy, w - 14f, 1f, BpColors.Rule);
+            }
+            RectTransform row = W.Rect(card, "Row");
+            W.Place(row, 0f, cy, w, 28f);
+            W.Image(row, Color.clear, null, true);
+            LocText text = W.Text(row, "Label", label, BpStyle.Body(12, disabled ? BpColors.Faint : BpColors.TextSoft));
+            W.Place(text.rectTransform, 7f, 0f, w - 50f, 28f);
+            BpSwitch sw = BpSwitch.Create(row, w - 7f - 28f, 6.5f);
+            sw.Disabled = disabled;
+            sw.On = on && !disabled;
+            sw.Changed = changed;
+            W.Tooltip(row.gameObject, tooltip);
+            return cy + 28f;
+        }
+    }
+}

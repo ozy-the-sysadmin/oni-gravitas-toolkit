@@ -1,0 +1,672 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+using PeterHan.PLib.Options;
+
+namespace GravitasToolkit.Core
+{
+    /// <summary>
+    /// Leaves an option out of the dialog on Linux and macOS, for features that only exist on Windows.
+    /// The value stays in the file, so a config shared between machines is not disturbed.
+    /// </summary>
+    [System.AttributeUsage(System.AttributeTargets.Property)]
+    public sealed class WindowsOnlyAttribute : System.Attribute, IRequireFilter
+    {
+        public bool Filter()
+        {
+            return UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsPlayer;
+        }
+    }
+
+    /// <summary>
+    /// User settings, through PLib Options, shown by GravitasToolkit's options screen (Core\OptionsScreen, from the Mods
+    /// screen's Options button and the pause menu; PLib's own dialog if the screen cannot be built). Stored under
+    /// mods\config\ so a Workshop update, which replaces the mod folder, does not wipe it (PITFALLS.md #19).
+    /// A change is applied to the running game on Apply; an option marked [RestartRequired] also asks for a restart.
+    /// The screen groups options by feature: an option belongs to the feature whose id starts its name, or the one
+    /// named by [FeatureOption]; category, icon and chips come from each feature's [FeatureInfo].
+    /// </summary>
+    [ConfigFile(IndentOutput: true, SharedConfigLocation: true)]
+    [JsonObject(MemberSerialization.OptIn)]
+    public sealed class Options : SingletonOptions<Options>, IOptions
+    {
+        private const string Camera = "Camera";
+        private const string Automation = "Automation";
+        private const string Buildings = "Buildings";
+        private const string Interface = "Interface";
+        private const string Sandbox = "Sandbox";
+        private const string Duplicants = "Duplicants";
+
+        [Option("Zoom out further", "Lets the camera zoom out past the normal limit.", Camera)]
+        [JsonProperty]
+        public bool ZoomOut { get; set; } = true;
+
+        [Option("Zoom out limit", "How far the camera can zoom out. The game's own limit is 20.", Camera)]
+        [Limit(20, 500)]
+        [JsonProperty]
+        public float ZoomOutMax { get; set; } = 100f;
+
+        [Option("Higher sensor thresholds", "Lets a threshold typed into a sensor exceed the normal maximum. The slider keeps its normal range.", Automation)]
+        [JsonProperty]
+        public bool SensorLimits { get; set; } = true;
+
+        [Option("Sensor threshold multiplier", "A typed threshold can go up to the normal maximum times this value.", Automation)]
+        [Limit(1, 100000)]
+        [JsonProperty]
+        [FeatureOption("SensorLimits")]
+        public float SensorLimitFactor { get; set; } = 100f;
+
+        [Option("Supply buildings that are switched off", "While automation switches a building off or it has no power, Duplicants keep delivering fuel and supplies to hand-fed buildings (generators, terrariums, research stations...) and the ingredients of queued recipes to fabricators (grills, refineries, kilns...), but the building does not run and nobody operates it until it is back on. A building that is broken, entombed or disabled with its own Disable button still receives nothing.", Buildings)]
+        [JsonProperty]
+        public bool RefuelWhenDisabled { get; set; } = true;
+
+        [Option("Buildable natural backwall", "Adds Natural Backwall to the Base menu, next to Drywall. Built from any solid material, it becomes the game's own natural backwall. It is researched with Drywall. Turning this on takes effect after a restart. Turned off, it leaves the build menu; orders already placed are still built.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BuildableBackwall { get; set; } = true;
+
+        [Option("Automation-only deliveries", "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool NoManualDelivery { get; set; } = false;
+
+        [Option("Queue for wash stations", "A Duplicant passing a wash station or Ore Scrubber that is in use waits for it instead of walking past.", Buildings)]
+        [JsonProperty]
+        public bool QueueForSinks { get; set; } = true;
+
+        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool SuitTrashOutput { get; set; } = true;
+
+        [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else.", Buildings)]
+        [JsonProperty]
+        public bool MiniPodDeconstruct { get; set; } = true;
+
+        [Option("Drywall hides pipes", "Draws Drywall in front of pipes, conveyor rails and wires. Overlays still show them.", Buildings)]
+        [JsonProperty]
+        public bool DrywallHidesPipes { get; set; } = true;
+
+        [Option("Grouped debris card", "Shows the loose items on a tile as one list grouped by kind. Clicking steps through kinds, and the selected kind's totals appear beside the list.", Interface)]
+        [JsonProperty]
+        public bool DebrisCard { get; set; } = true;
+
+        [Option("Show building ranges", "Shows the area a selected or placed building acts on: pumps and other buildings that draw gas or liquid, the Liquid Tepidizer, cooling fans.", Interface)]
+        [JsonProperty]
+        public bool BuildingRanges { get; set; } = true;
+
+        [Option("Pip planting overlay", "Adds an overlay showing where a Pip can plant a seed and why not elsewhere. The overlay button appears or disappears the next time a colony is loaded.", Interface)]
+        [JsonProperty]
+        public bool PipPlantOverlay { get; set; } = true;
+
+        [Option("Settings in the automation overlay", "In the automation overlay, writes each sensor's or gate's setting on the building.", Interface)]
+        [JsonProperty]
+        public bool LogicLabels { get; set; } = true;
+
+        [Option("Movable panels", "Hold ALT and drag with the left mouse button to move an interface panel. ALT + right click puts it back.", Interface)]
+        [JsonProperty]
+        public bool DraggableUI { get; set; } = true;
+
+        /// <summary>Remembered panel positions: offset (x, y) from the game's own position, by panel. Edited by dragging, not in the dialog.</summary>
+        [JsonProperty]
+        public Dictionary<string, float[]> PanelOffsets { get; set; } = new Dictionary<string, float[]>();
+
+        // [PerfMonitor]
+        [Option("Frame rate badge and Performance window", "A small badge with a light and the frame rate, which you can drag anywhere on the screen. Click it to open the Performance window: whether the game keeps up with the speed you chose, how often it stutters, where the time of each frame goes, and how big your colony is. Green: running well. Yellow: frequent small stutters. Red: the game runs slower than the speed you chose. Next to no cost while the window is closed.", Interface)]
+        [JsonProperty]
+        public bool PerfMonitor { get; set; } = false;
+
+        [Option("Put the badge back at the top centre", "Tick this and apply: the frame rate badge goes back to the top centre of the screen and the Performance window to its first place.", Interface)]
+        [JsonProperty]
+        public bool PerfMonitorResetPosition { get; set; }
+
+        /// <summary>The badge's centre as fractions of the screen; null = top centre. Edited by dragging, not in the dialog.</summary>
+        [JsonProperty]
+        public float[] PerfMonitorBadgePlace { get; set; }
+
+        /// <summary>The window's top left as fractions of the screen; null = placed by the badge. Edited by dragging.</summary>
+        [JsonProperty]
+        public float[] PerfMonitorWindowPlace { get; set; }
+
+        /// <summary>Vertical sync as the player set it on the Frame tab: -1 = the game's own setting (never touched), 0 off,
+        /// 1 on. Applied when the badge starts. Edited on the Frame tab, not in the dialog.</summary>
+        [JsonProperty]
+        public int PerfMonitorVsync { get; set; } = -1;
+
+        [Option("Loading screen messages", "Replaces \"Loading...\" with lines about the Duplicants. On Windows the lines change during the load, with a progress bar that learns how long each colony takes.", Interface)]
+        [JsonProperty]
+        [FeatureOption("LoadingScreen")]
+        public bool LoadingLines { get; set; } = true;
+
+        [WindowsOnly]
+        [Option("Duplicant on the loading screen", "While a colony loads, one of its Duplicants plays with a few toys at the bottom of the screen. Grab and throw it or the toys with the mouse, click it to make it jump, or click the ground to call it over. Windows only.", Interface)]
+        [JsonProperty]
+        [FeatureOption("LoadingScreen")]
+        public bool LoadingToy { get; set; } = true;
+
+        /// <summary>How long each save took to load last time, in seconds, by file path. Feeds the loading progress bar.</summary>
+        [JsonProperty]
+        public Dictionary<string, float> LoadSeconds { get; set; } = new Dictionary<string, float>();
+
+        [Option("Autosave waits for drags", "An autosave waits until the mouse button is released instead of interrupting an area or a pipe being dragged.", Interface)]
+        [JsonProperty]
+        public bool AutosaveDragFix { get; set; } = true;
+
+        [Option("Geyser figures", "Adds per-eruption mass, average output while active, output per active period and the stock needed for a dormancy to a geyser's information.", Interface)]
+        [JsonProperty]
+        public bool GeyserCalculator { get; set; } = true;
+
+        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press.", Buildings)]
+        [JsonProperty]
+        public bool AutoEject { get; set; } = true;
+
+        [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show notifications, status icons or a damage bar. It hides them for every building of that type.", Interface)]
+        [JsonProperty]
+        public bool MuteAlerts { get; set; } = true;
+
+        /// <summary>Building types (prefab ids) whose alerts are muted. Edited in game with the Mute Alerts button, not in the dialog.</summary>
+        [JsonProperty]
+        public List<string> MutedBuildings { get; set; } = new List<string>();
+
+        [Option("Instant tools in sandbox", "With sandbox mode and its Instant Build setting on, dig, deconstruct, mop, empty pipe and harvest act at once.", Sandbox)]
+        [JsonProperty]
+        public bool InstantSandbox { get; set; } = true;
+
+        [Option("Sandbox tool additions", "Adds a choice of what the sandbox Destroy tool removes, and artifacts, geysers and more items to the Spawner. Takes effect the next time a colony is loaded.", Sandbox)]
+        [JsonProperty]
+        public bool SandboxTools { get; set; } = true;
+
+        [Option("Sandbox can be locked again", "The sandbox button in the game options also turns sandbox back off for the colony.", Sandbox)]
+        [JsonProperty]
+        public bool SandboxUnlock { get; set; } = true;
+
+        // ---- Second batch. Each feature's author owns the block under its own marker. ----
+
+        // [SweepByType]
+        [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
+        [JsonProperty]
+        public bool SweepByType { get; set; } = true;
+
+        // [BetterAirFilters]
+        [Option("Deodorizers on walls and ceilings", "Deodorizers can be rotated and built against a wall or a ceiling as well as on a floor. They work the same way in every position. Turning this on takes effect after a restart. Turning it off takes effect at once for new Deodorizers (floor only); ones on a wall or ceiling keep working until the restart, then need a floor.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BetterAirFilters { get; set; } = true;
+
+        // [InstantSwitchToggle]
+        [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
+        [JsonProperty]
+        public bool InstantSwitchToggle { get; set; } = true;
+
+        // [NoLongCommutes]
+        [Option("Hide the Long Commutes alert", "Stops the yellow \"Long Commutes\" alert that appears when Duplicants spend over 40% of their time travelling. The travel time figures in the daily report are unchanged.", Interface)]
+        [JsonProperty]
+        public bool NoLongCommutes { get; set; } = true;
+
+        // [MaterialProperties]
+        [Option("Material properties when choosing a material", "Shows thermal conductivity, specific heat capacity and melting point wherever a building's material is chosen (the build menu, and the change-material panel of an existing building): in each material's tooltip and under the material buttons.", Interface)]
+        [JsonProperty]
+        public bool MaterialProperties { get; set; } = true;
+
+        // [SkillQueue]
+        [Option("Skill queue", "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off.", Duplicants)]
+        [JsonProperty]
+        public bool SkillQueue { get; set; } = true;
+
+        // [WrangleAndCarry]
+        [Option("Wrangle and carry", "The Duplicant who wrangles a critter, by hand or at a Critter Pick-Up, carries it straight to a Critter Drop-Off that wants it, when one is reachable. Needs, emergencies and \"!\" errands still come first.", Duplicants)]
+        [JsonProperty]
+        public bool WrangleAndCarry { get; set; } = true;
+
+        // [FilterableCompost]
+        [Option("Filterable auto-compost", "Adds an Auto-Compost button to compostable items and a checklist to the Compost building. Items of the checked kinds (seeds, shells, foods...) are marked for compost whenever they are found lying on the floor. The choice is saved with each colony and kept while this is off; turning this off stops the marking and leaves marked items as they are.", Buildings)]
+        [JsonProperty]
+        public bool FilterableCompost { get; set; } = true;
+
+        // [CritterInventory]
+        [Option("Critter inventory", "Adds tame and wild critters of the current asteroid, by kind, to the All Resources window. Click a kind there to pin it to the resources panel; click it in the panel to select its critters one after another.", Interface)]
+        [JsonProperty]
+        public bool CritterInventory { get; set; } = true;
+
+        // [GeothermalStoryTrait]
+        [Option("Geothermal story trait", "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart.", "World generation")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool GeothermalStoryTrait { get; set; } = true;
+
+        // [PipedSuperComputer]
+        [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool PipedSuperComputer { get; set; } = true;
+
+        // [PipedSodaFountain]
+        [Option("Piped Soda Fountain", "Adds a gas pipe input to the Soda Fountain (top left, beside the water input). When a pipe ends at the input, the Soda Fountain takes Carbon Dioxide from it and Duplicants stop carrying Carbon Dioxide to it; without one, it is delivered by hand as before. It keeps the same 4 kg and uses the same 1 kg per drink. A pipe that only passes through the input cell is left alone, and any other gas blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool PipedSodaFountain { get; set; } = true;
+
+        // [AutoSuitDelivery]
+        [Option("Automatic suit delivery", "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept.", Buildings)]
+        [JsonProperty]
+        public bool AutoSuitDelivery { get; set; } = true;
+
+        [Option("Empty dock wait (cycles)", "How long a suit dock stays empty before it asks for a suit. The wait gives the Duplicant who took the suit time to bring it back.", Buildings)]
+        [Limit(0, 10)]
+        [JsonProperty]
+        public float AutoSuitDeliveryDelay { get; set; } = 1f;
+
+        // [SpacePoiInfo]
+        [Option("More space POI information", "Spaced Out: a space point of interest's information also shows its maximum mass, refill rate, time until full and the mass of each element, and how long an artifact takes to recharge.", Interface)]
+        [JsonProperty]
+        public bool SpacePoiInfo { get; set; } = true;
+
+        // [FallingSand]
+        [Option("Dig falling sand again", "When a Duplicant digs out a cell and sand, regolith, snow or another loose solid resting on it falls, the material is marked for digging where it lands, at the priority of the dig that made it fall. This also applies to each cell of a falling column, so digging the bottom of a sand column clears the whole column. Material that falls for any other reason (meteors, Robo-Miners, melting) is left alone, as is a cell with a build order or a tile. If you cancel such a dig, it is not placed again.", Duplicants)]
+        [JsonProperty]
+        public bool FallingSand { get; set; } = true;
+
+        // [DupeGeneration]
+        [Option("Duplicant editing", "Where Duplicant cards get a Customize button. It edits the Duplicant's name, interests, attribute levels, traits, reactions and outfit within the points its roll is worth: an untouched Duplicant is exactly the game's, and every change is a trade. The game's rules still apply (traits that exclude each other or an interest, traits allowed at colony start). The printed Duplicant is an ordinary one: the colony does not need this mod to load.", Duplicants)]
+        [JsonProperty]
+        public GravitasToolkit.Features.DupeEditingMode DupeGeneration { get; set; } = GravitasToolkit.Features.DupeEditingMode.ColonyStart;
+
+        [Option("Duplicant editing: change points", "Lets the Customize window change a Duplicant's points, up to 40 in all; with added points an attribute can reach 20 instead of 12. Off, each Duplicant keeps exactly the points its roll is worth.", Duplicants)]
+        [JsonProperty]
+        public bool DupeGenerationPoints { get; set; } = true;
+
+        [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now, by the game's own rules (cycle, discoveries, DLC). The quantity is the game's.", Duplicants)]
+        [JsonProperty]
+        public bool DupeGenerationCarePackages { get; set; } = false;
+
+        [Option("Printing Pod: reroll", "Gives the Printing Pod's cards the reroll button and interest filter of the colony start screen (with the Bionic Booster Pack, the model filter too), and a reroll button on its care packages. Works whatever the Duplicant editing setting.", Duplicants)]
+        [JsonProperty]
+        public bool DupeGenerationPodReroll { get; set; } = false;
+
+        [Option("Printing Pod: Duplicant choices", "How many Duplicants the Printing Pod offers each time. 0 keeps the game's rule: 4 choices in all, care packages included. With more than 4 choices the cards are drawn smaller. Applies from the next offer.", Duplicants)]
+        [Limit(0, 6)]
+        [JsonProperty]
+        public int DupeGenerationPodDuplicants { get; set; } = 0;
+
+        [Option("Printing Pod: care package choices", "How many care packages the Printing Pod offers each time. 0 keeps the game's rule (1 or 2). None are offered when care packages are turned off in the colony's settings, and Duplicants come first within the limit of 6 choices. Applies from the next offer.", Duplicants)]
+        [Limit(0, 4)]
+        [JsonProperty]
+        public int DupeGenerationPodCarePackages { get; set; } = 0;
+
+        // [TubeCrossings]
+        [Option("Transit tubes cross ladders", "A Transit Tube can be built through a Ladder, Plastic Ladder or Fire Pole, and a ladder or pole through a tube, in either order. The tube is drawn behind the ladder. Duplicants riding the tube pass straight through and Duplicants climbing pass by; nobody can step from one to the other there. Deconstructing one part leaves the other. Nothing else can be built in such a cell. Turning this off keeps existing crossings working; new ones can no longer be built.", Buildings)]
+        [JsonProperty]
+        public bool TubeCrossings { get; set; } = true;
+
+        // [WasteNot]
+        [Option("Eat older food first", "When a Duplicant takes food from a storage or a pile, it takes the item closest to rotting instead of the freshest, choosing only among foods of the same quality in that same place. Which storage it goes to, and the quality it eats, are decided as usual, so nobody walks further or eats worse food for it. Stale food has no ill effect on the eater. Less food rots away.", Duplicants)]
+        [JsonProperty]
+        public bool WasteNotEatOldest { get; set; } = true;
+
+        [Option("Minimum freshness for food storage", "Adds a Minimum Freshness slider to Refrigerators, Ration Boxes and Mini Fridges. Duplicants and Auto-Sweepers do not bring food under that freshness there; food already inside stays, and food that cannot rot is always accepted. At 0% (the default) a storage takes all food, as usual. Saved with each building and copied with Copy Settings. Turning this off hides the sliders and accepts all food again; the settings are kept.", Buildings)]
+        [JsonProperty]
+        public bool WasteNotFreshness { get; set; } = true;
+
+        // [ClusterSetup]
+        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds a Demolior story trait. Takes effect after a restart.", "World generation")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool ClusterSetup { get; set; } = true;
+
+        // [MaterialFinder]
+        [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
+        [JsonProperty]
+        public bool MaterialFinder { get; set; } = true;
+
+        [Option("Material finder: natural deposits", "The material finder also shows natural tiles of the picked material, in the material's own colour.", Interface)]
+        [JsonProperty]
+        public bool MaterialFinderNatural { get; set; } = false;
+
+        [Option("Material finder: loose items", "The material finder also shows loose items of the picked material lying on the ground, in the material's own colour.", Interface)]
+        [JsonProperty]
+        public bool MaterialFinderLoose { get; set; } = false;
+
+        // [BottlerAutoDrop]
+        [Option("Auto-drop from Canister and Bottle Fillers", "Adds an Enable Auto-Drop button to the Canister Filler and the Bottle Filler. With it on, each canister or bottle is dropped on the floor as soon as it is full and the building starts the next one, instead of holding it until a Duplicant collects it. A partly filled one stays in the building. Off for each building until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and stops the dropping; each building's setting is kept.", Buildings)]
+        [JsonProperty]
+        public bool BottlerAutoDrop { get; set; } = true;
+
+        // [BottleTransport]
+        [Option("Auto-Sweepers carry bottles and canisters", "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas (dropped by a filler with Auto-Drop, mopped up, or emptied out of a building) and deliver them like any material: to Conveyor Loaders, Canister and Bottle Emptiers, and buildings in reach that take that liquid or gas by delivery. Conveyor Loaders list liquids and gases in their filter; rails carry them in packets of up to 20 kg and a Conveyor Chute drops them as bottles. Sweepers never take a container out of a filler, a Pitcher Pump, an emptier or a Duplicant's hands, and loaders never ask for one held by a filler or pump. As for any material, Duplicants supply a Conveyor Loader only when its Allow Manual Use box is ticked. Turning this off stops the sweepers at once; the Conveyor Loader filter changes after a restart. A colony loaded without this option drops the bottles held in its Conveyor Loaders beside them.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BottleTransport { get; set; } = true;
+
+        // [EfficientSupply]
+        [Option("Fuller supply trips", "When a Duplicant sets off on a supply errand and the stack it goes for does not cover the request, it also picks up more stacks of the same material lying near that stack, nearest first, until the request (and any requests for the same material right next to the destination) is covered or it carries all it can. The base game only looks a few tiles around the first stack, so a crumb is often carried alone and the rest becomes another trip. Only material the destination accepts is taken. Emergency (!) errands go straight as before. Auto-Sweepers and Flydos are not affected.", Duplicants)]
+        [JsonProperty]
+        public bool EfficientSupply { get; set; } = true;
+
+        [Option("Fuller supply trips: search distance", "How many tiles from the first stack a Duplicant may look for more of the same material. The base game looks about 3 tiles around it.", Duplicants)]
+        [Limit(3, 40)]
+        [JsonProperty]
+        public int EfficientSupplyDetour { get; set; } = 12;
+
+        [Option("Storage bins: minimum top-up (kg)", "A Storage Bin or Conveyor Loader asks for more only once it is short by at least this much (or by half its capacity, if that is less), instead of as soon as it is 0.5 kg short. This stops the stream of 2 kg deliveries to a loader or bin that is being drawn from. 0 keeps the game's behaviour. Smart Storage Bins, food storages and buildings that use what they are given are not affected. Needs Fuller supply trips on.", Duplicants)]
+        [Limit(0, 1000)]
+        [JsonProperty]
+        public float EfficientSupplyBinTopUp { get; set; } = 100f;
+
+        // [MoreRooms]
+        [Option("More room types", "Adds room types that the room overlay, the room details and the codex show like the game's own (see the options below). A room the game already recognises is never turned into one of them, except a Washroom or Latrine that meets every Private Washroom requirement. A room that fully meets two of them becomes a Museum if it can, otherwise the one listed first below, and a Gallery only if nothing else fits. Turning a room off takes effect at once: it becomes a Miscellaneous Room and bonuses already received run out. A room type that was off when the game started, or all of them if this option was off, appears after a restart.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRooms { get; set; } = true;
+
+        [Option("Room: Workshop", "Industrial room: two or more fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station, fabricators...; not cooking or medicine stations), 32 to 120 tiles. Duplicants operating those stations work 10% faster, like science buildings in a Laboratory.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsWorkshop { get; set; } = true;
+
+        [Option("Room: Gallery", "Two or more finished sculptures or paintings, no industrial machinery, 12 to 64 tiles. Duplicants passing through get +3 Morale for 0.4 cycles, like a Park; it replaces a Park bonus rather than adding to it, and never replaces a Nature Reserve's.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsGallery { get; set; } = true;
+
+        [Option("Room: Private Washroom", "Upgrade of the Washroom: exactly one toilet, a Lavatory or Gunk Extractor, a plumbed wash station, a decor building, backwall throughout, no industrial machinery, 12 to 64 tiles. Using its toilet gives +3 Morale instead of the Washroom's +2, like the Private Bedroom over the Luxury Barracks. Counts as a Washroom for the \"Get a Room\" achievement.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsPrivateWashroom { get; set; } = true;
+
+        [Option("Room: Museum", "Upgrade of the Gallery: four or more finished artworks, two of them masterpieces (top quality), no industrial machinery, 32 to 120 tiles. Duplicants passing through get +5 Morale for 0.4 cycles. Like a Park bonus it replaces a Park or Gallery bonus; a Museum and a Nature Reserve (+6) replace each other.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsMuseum { get; set; } = true;
+
+        [Option("Room: Pantry", "Two or more Refrigerators or Ration Boxes, no cooking stations, no industrial machinery, 12 to 64 tiles. Food stored in them spoils 15% slower. A room with a Spice Grinder stays a Kitchen.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsPantry { get; set; } = true;
+
+        [Option("Room: Substation", "Two or more batteries (transformers do not count), no generators (Power Bank dischargers and transformers are allowed), 12 to 96 tiles. Its batteries lose half as much charge over time.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsSubstation { get; set; } = true;
+
+        [Option("Room: Locker Room", "Two or more suit docks and a Checkpoint, 12 to 64 tiles: close the dock row off with doors. A suit taken off there loses 20% less durability for the time it was worn.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsLockerRoom { get; set; } = true;
+
+        [Option("Room: Mud Room", "Two or more Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers, no toilets, 12 to 64 tiles. Washing there and using its Ore Scrubbers is 25% faster; germs removed and water used per wash are unchanged.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsMudRoom { get; set; } = true;
+
+        [Option("Room: Bathhouse", "Upgrade of the Mud Room: two or more Showers, a decor building, backwall throughout, no toilets, no industrial machinery, 12 to 64 tiles. Showering there gives +2 Morale for 0.9 cycles on top of the Shower's own +3. Its wash stations work as in a Mud Room.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsBathhouse { get; set; } = true;
+
+        [Option("Room: Gym", "Two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles. Duplicants running its generators gain 25% more Athletics experience.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsGym { get; set; } = true;
+
+        [Option("Room: Service Bay", "Bionic Booster Pack only. A Lubrication Station, a decor building, no industrial machinery, 12 to 64 tiles. A Bionic Duplicant lubricated there gets +2 Morale for 8 cycles (they never get a Mess Hall bonus). A Gunk Extractor may stand in it but gives no Washroom bonus there.", "Rooms")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool MoreRoomsServiceBay { get; set; } = true;
+
+        // [BatchStyles]
+        [Option("Apply blueprints in bulk", "Adds Apply to All and Apply to Room buttons under Copy Blueprint in a building's Blueprint tab. They give the building's current blueprint to every building of the same type on the asteroid, or in the same room, construction sites included. Only blueprints you own can be applied. The skins are saved by the game itself, so saves load without this mod.", Buildings)]
+        [JsonProperty]
+        public bool BatchStyles { get; set; } = true;
+
+        // [RoverRecharge]
+        [Option("Rovers take Power Banks", "Spaced Out with the Bionic Booster Pack. A Rover whose battery is low (20%) asks for a Power Bank, and a Duplicant or Flydo brings one on a Repair Supply errand. Its charge goes into the Rover's battery: one Power Bank is about 6.7 cycles of work (a full Rover battery is 10). A Rover that has shut down keeps asking and starts working again when a Power Bank arrives. An emptied Eco Power Bank is left on the floor for recharging; other Power Banks are used up. Atomic Power Banks are never taken. Each Rover has a Disable Delivery button. Rovers cannot fetch Power Banks themselves. Without the Bionic Booster Pack this does nothing. Turning this on takes effect after a restart; turning it off cancels the requests at once.", "Robots")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool RoverRecharge { get; set; } = true;
+
+        // [RemoteWork]
+        [Option("Remote work rework", "Bionic Booster Pack only. Makes the Remote Worker Dock and Remote Controller worth building (see the options below) and adds status lines: a dock lists what its Remote Worker can reach, or says that nothing is and why; a Remote Controller shows which dock it drives and what that costs. The role stays narrow: the Remote Worker operates machines and tends farms where Duplicants are not, with a Duplicant sitting at a controller for every robot at work. It never builds, digs, mops or carries anything, so outposts still need Duplicants to set them up and to haul. Only acts in a colony with the Bionic Booster Pack. Turning this on takes effect after a restart; turning it off takes effect at once.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool RemoteWork { get; set; } = true;
+
+        [Option("Remote work: reach left and right (tiles)", "How far left and right of its dock the Remote Worker goes. The game's own reach is 12, on the dock's floor only. The dock's range display follows this value.", Buildings)]
+        [Limit(12, 30)]
+        [JsonProperty]
+        public int RemoteWorkRange { get; set; } = 20;
+
+        [Option("Remote work: climb ladders", "The Remote Worker walks and climbs ladders like a Duplicant (no fire poles, tubes or jets) within a box around its dock, instead of keeping to the dock's floor. A job counts only if the robot can actually get there. A move the robot has no animation for in this game version is left out (it then takes another way); if it could not climb at all, it keeps to its floor and the game log says so. Robots that already exist change their way of moving after the colony is reloaded.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkBoxReach { get; set; } = true;
+
+        [Option("Remote work: reach up and down (tiles)", "With climbing on, how far above and below its dock the Remote Worker may work: 16 is four floors of 4-tile rooms each way.", Buildings)]
+        [Limit(1, 16)]
+        [JsonProperty]
+        public int RemoteWorkHeight { get; set; } = 16;
+
+        [Option("Remote work: pipes optional, light oil use", "The dock works without oil and gunk pipes. Without an oil pipe, Duplicants deliver Crude Oil or Phyto Oil in bottles (Phyto Oil comes from Slime at the Plant Pulverizer, so no Oil Well is needed). Gunk that no pipe takes is left at the dock as a bottle every 20 kg. The robot uses the oil below instead of 20 kg per cycle of work, and a robot out of oil works slower instead of not caring.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkLightUpkeep { get; set; } = true;
+
+        [Option("Remote work: oil per cycle of work (kg)", "Lubricant the Remote Worker uses per cycle spent working; it becomes the same mass of gunk. At 4 kg, the 70 kg a dock and its robot hold last 17 cycles of continuous work, and 200 kg shipped to an outpost 50 cycles. No lubricant used means no gunk made. The game uses 20.", Buildings)]
+        [Limit(0, 20)]
+        [JsonProperty]
+        public float RemoteWorkOilPerCycle { get; set; } = 4f;
+
+        [Option("Remote work: speed without oil (%)", "How fast a Remote Worker that has run out of oil works, compared with a lubricated one.", Buildings)]
+        [Limit(10, 100)]
+        [JsonProperty]
+        public int RemoteWorkDrySpeed { get; set; } = 50;
+
+        [Option("Remote work: dock and controller use power", "The dock and the controller each draw their listed 120 W (and give off their heat) while a job runs, and nothing while idle; the game never switches them on. If the dock loses power during a job, the job ends and the robot walks home.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkRealPower { get; set; } = true;
+
+        [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkOffWorld { get; set; } = true;
+
+        [Option("Remote work: off-world databanks per cycle", "Base cost of off-world control, in databanks per cycle of work. One Data Miner makes about 3 per cycle at room temperature, more when kept cold.", Buildings)]
+        [Limit(0, 20)]
+        [JsonProperty]
+        public float RemoteWorkDatabankBase { get; set; } = 1f;
+
+        [Option("Remote work: off-world databanks per hex", "Added to the cost for every starmap hex between the controller and the dock. With the defaults: 2 per cycle at 2 hexes, 3.5 at 5, 6 at 10.", Buildings)]
+        [Limit(0, 10)]
+        [JsonProperty]
+        public float RemoteWorkDatabankPerHex { get; set; } = 0.5f;
+
+        [Option("Remote work: off-world cost cap", "Highest off-world cost in databanks per cycle of work, however far the dock. 0 means no cap.", Buildings)]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int RemoteWorkDatabankCap { get; set; } = 0;
+
+        [Option("Remote work: farming", "The Remote Worker harvests plants in its reach that are ready and marked for harvest (the plant's own harvest setting decides), and uproots plants in planters and farm tiles that are marked for uprooting. The crop falls where the plant stands. It does not plant seeds, fertilise, tend or carry the crop: automate those, or send a Duplicant.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkFarming { get; set; } = true;
+
+        [Option("Remote work: switches", "The Remote Worker flips switches and enables or disables buildings in its reach when such an errand is queued.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkSwitches { get; set; } = true;
+
+        [Option("Remote work: controllers follow the work", "A Remote Controller that nobody is using, whose dock has no work waiting, switches to another dock on the same asteroid that has work and no operator, and returns to its home dock (the one you picked) afterwards. One controller can then serve several docks. A controller set to no dock, or whose home dock is on another asteroid, is left alone.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkFollowWork { get; set; } = true;
+
+        [Option("Remote work: link controllers automatically", "A Remote Controller without a dock links itself to the nearest dock on its asteroid, preferring a dock no other controller uses: when either is built, or when its dock is deconstructed.", Buildings)]
+        [JsonProperty]
+        public bool RemoteWorkAutoLink { get; set; } = true;
+
+        [Option("Remote work: operator experience (%)", "The Duplicant at a Remote Controller learns from the work the Remote Worker does: this share of the skill and attribute experience a Duplicant would get doing that work on site. The game gives none. 0 keeps the game's behaviour.", Buildings)]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int RemoteWorkExperience { get; set; } = 50;
+
+        // [RobotBoosters]
+        [Option("Boosters for robots", "Bionic Booster Pack: Rovers (Spaced Out), Biobots and Flydos take one Bionic booster each, chosen in their Config tab from the boosters that help that robot; a Duplicant brings it from storage. Rovers and Biobots take the Digging, Extreme Digging, Construction, Advanced Construction, Strength and Suit Training boosters (faster digging or building, harder materials, conveyor and advanced power construction, carrying, speed), Flydos the Strength booster. Unchecking it drops the booster beside the robot, as does the robot's death. Without the Bionic Booster Pack nothing is shown. Turning this on takes effect after a restart. Turning it off removes the bonuses and hides the list; installed boosters stay in their robots until it is turned back on. A colony loaded without this mod, or with this option off, finds each installed booster on the floor beside its robot.", "Robots")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool RobotBoosters { get; set; } = true;
+
+        [Option("Boosters for robots: battery drain (%)", "How much faster a robot's battery runs down while it has a booster. Boosters cost Bionic Duplicants no power in this version of the game, so the default is 0. At 25 a Rover or Biobot lasts 8 cycles instead of 10, and a Flydo's Power Bank 20% less long. Rovers can be recharged only with the option Rovers take Power Banks; a Biobot cannot be recharged.", "Robots")]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int RobotBoostersBatteryDrain { get; set; } = 0;
+
+        // [NoDrop]
+        [Option("Keep loads through short stops", "A Duplicant carrying a delivery who stops to catch their breath, cough, emote or similar keeps the load and then finishes the delivery, instead of dropping it where they stand (down the ladder shaft). Sleep, meals, emergencies, a cancelled errand or a player's move order still make them drop it.", Duplicants)]
+        [JsonProperty]
+        public bool NoDrop { get; set; } = true;
+
+        // [IncubatorSignal]
+        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or while it waits for an egg delivery, red otherwise. The egg incubates and keeps its lullaby without power; the Incubator only needs power for the rancher to sing and for the egg to be delivered. Wire the output to the Incubator's own automation input (the cell beside it) or to a Power Shutoff to power it only then. Takes effect after a restart.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool IncubatorSignal { get; set; } = true;
+
+        // [PrintRefund]
+        [Option("Printing Pod: refund on Reject All", "Rejecting all Printables at the Printing Pod keeps part of its charge, so the next Printables come sooner. Accepting a Duplicant or care package is unchanged. The Reject All confirmation shows the time saved.", Duplicants)]
+        [JsonProperty]
+        public bool PrintRefund { get; set; } = true;
+
+        [Option("Printing Pod: refund (%)", "Share of the wait given back on Reject All. At 30 the usual 3-cycle wait becomes 2.1 cycles. 0 keeps the game's behaviour.", Duplicants)]
+        [Limit(0, 50)]
+        [JsonProperty]
+        public int PrintRefundPercent { get; set; } = 30;
+
+        // [AthleticGenerator]
+        [Option("Athletic Manual Generator", "A Duplicant running a Manual Generator makes a little more power the higher its Athletics: +1.25% per point, up to the cap below (the default +25%, reached at Athletics 20, gives 500 W instead of 400 W). Low or negative Athletics costs nothing. Remote Workers get no bonus. The generator's status shows the bonus while it is being run, and its wattage, the power overlay and the circuit totals include it.", Buildings)]
+        [JsonProperty]
+        public bool AthleticGenerator { get; set; } = true;
+
+        [Option("Athletic Manual Generator: cap (%)", "The most Athletics can add to a Manual Generator's 400 W. 0 turns the bonus off.", Buildings)]
+        [Limit(0, 50)]
+        [JsonProperty]
+        public int AthleticGeneratorCap { get; set; } = 25;
+
+        // [ResearchQueue]
+        [Option("Research queue", "In the Research screen, Shift+click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. A plain click keeps its normal effect and replaces the queue; clicking a queued technology cancels it and any queued research that needs it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
+        [JsonProperty]
+        public bool ResearchQueue { get; set; } = true;
+
+        // [StorageCapacity]
+        [Option("Storage capacity", "Multiplies how much storage buildings hold, with one multiplier per group below. At 1, the default, a building holds exactly what it does in the base game and nothing is changed. Larger storage means fewer buildings are needed. A change applies at once, to new and existing buildings: the limit slider, fill meter, automation signals and capacity shown follow it. A limit you set with a building's slider is kept, and capped at the capacity. Lowering a multiplier never removes anything: a building holding more than its new capacity keeps it and takes no more until it holds less. Rocket cargo bays, conveyor buildings, critter feeders, canister and bottle buildings and production buildings are not changed. The Codex shows the new figures after a restart.", Buildings)]
+        [JsonProperty]
+        public bool StorageCapacity { get; set; } = true;
+
+        [Option("Storage capacity: solid storage", "Multiplier for the Storage Bin (20,000 kg), Smart Storage Bin (20,000 kg), Automatic Dispenser (20,000 kg) and Storage Tile (1,000 kg). 1 is the base game.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        public float StorageCapacitySolid { get; set; } = 1f;
+
+        [Option("Storage capacity: food storage", "Multiplier for the Ration Box (150 kg), Refrigerator (100 kg) and, with its pack, the Mini Fridge (50 kg). 1 is the base game.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        public float StorageCapacityFood { get; set; } = 1f;
+
+        [Option("Storage capacity: Liquid Reservoir", "Multiplier for the Liquid Reservoir (5,000 kg); its pipe intake follows. 1 is the base game.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        public float StorageCapacityLiquid { get; set; } = 1f;
+
+        [Option("Storage capacity: Gas Reservoir", "Multiplier for the Gas Reservoir (1,000 kg); its pipe intake follows. 1 is the base game.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        public float StorageCapacityGas { get; set; } = 1f;
+
+        // [RenameAsteroids]
+        [Option("Rename asteroids", "Spaced Out: select an asteroid on the starmap and click the pencil beside its name to rename it, as for a rocket. The name is shown everywhere the asteroid is named. Clear the name to get the game's name back. Only asteroids whose real name is shown can be renamed; rocket interiors keep the game's naming. Names are saved with the colony; while this option is off, or without this mod, the game's names are shown, and they come back when it is on again.", Interface)]
+        [JsonProperty]
+        public bool RenameAsteroids { get; set; } = true;
+
+        // [BuildableVacillator]
+        [Option("Buildable Neural Vacillator", "Adds the Neural Vacillator to the Stations menu, next to the Skill Scrubber, researched with Micro-Targeted Medicine (Steel, Plastic and Diamond). It is built empty and needs a Vacillator Recharge before each use; recharges still come only from where the game gives them (Starmap missions, or the Artifact Analysis Station in Spaced Out). Each use gives the Duplicant one of four traits (Regenerative, Deep Diver's Lungs, Sunny Disposition, Beefsteak) they do not have yet; a Duplicant who has all four gains nothing and the charge is kept. Deconstructing a charged one drops its recharge. Vacillators found on the map are unchanged. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ones already built keep working. A colony loaded without this mod loses its built Vacillators, with their materials and charges.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BuildableVacillator { get; set; } = true;
+
+        // [GymSchedule]
+        [Option("Exercise shifts", "Needs the Gym room (More room types and Room: Gym on). Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Exercise shifts Work shifts and hides the button.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool GymSchedule { get; set; } = true;
+
+        // [AchievementTracker]
+        [Option("Achievement tracker", "Adds a button under the colony name (top left) that opens this colony's achievements: which are earned, how far along the others are (each requirement's progress as the colony summary words it, with a bar where it has numbers), and which can no longer be earned in this colony. Tick Pin on the ones you are going for to keep their progress in a small list at the top centre of the screen; a pinned achievement that is earned shows it for a few seconds and leaves the list, one that becomes impossible stays marked until unpinned. It only reads the game's own achievement tracking and never changes it. Pins are saved with the colony and kept while this option is off.", Interface)]
+        [JsonProperty]
+        public bool AchievementTracker { get; set; } = true;
+
+        // [PipPlantNotice]
+        [Option("Pip planting notice", "When a Pip plants a seed, a notice appears at the top of the screen naming the new plant (and its asteroid). Clicking it moves the camera to the plant and selects it. Several plantings share one notice with a count, and each click goes to the next plant. A notice goes away once clicked, or after a minute of unpaused play. Plantings in unexplored areas are not reported.", Interface)]
+        [JsonProperty]
+        public bool PipPlantNotice { get; set; } = true;
+
+        [Option("Pip planting notice: sound", "Plays the game's soft notification sound when a Pip planting notice appears.", Interface)]
+        [JsonProperty]
+        public bool PipPlantNoticeSound { get; set; } = true;
+
+        // [SweepyDockPorts]
+        [Option("Sweepy's Dock outputs", "Adds two outputs to Sweepy's Dock, on its top row: a conveyor output (right) for the debris Sweepy sweeps and a liquid output (left) for the liquid it mops. With a rail or pipe on an output, what it carries leaves the dock by itself while the dock has power, Duplicants no longer empty that part by hand, and Sweepy keeps working instead of waiting at a full dock. A blocked rail or pipe backs up into the dock, as for any building. With nothing on an output, Duplicants empty the dock as in the base game. Takes effect after a restart; a colony loaded without it keeps its docks, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool SweepyDockPorts { get; set; } = true;
+
+        // [HairstyleContent]
+        [Option("Hairstyle and Duplicant mods without Dupery", "Lets the Workshop's hairstyle and custom Duplicant mods made for Dupery work without Dupery: their hairstyles are added to the game and their Duplicants can be printed and chosen for a new colony, with their own names, traits and looks. Only enabled mods are read, when the game starts; a mod with mistakes in its file is listed in the game log and its faulty entries are left out. Turned off, those Duplicants are no longer offered, but ones already in a colony keep their looks while the hairstyle mod stays enabled. If a hairstyle mod is removed, its Duplicants in a colony get a base-game look and personality when the colony loads instead of the game crashing. Does nothing while Dupery or Dupery Fixed is enabled, which load these mods themselves.", Duplicants)]
+        [JsonProperty]
+        public bool HairstyleContent { get; set; } = true;
+
+        // [StuckRecovery]
+        [Option("Entombed Duplicants step back", "When a Duplicant is entombed (sand, debris or a new tile fills its cell), it is moved back to a spot it stood on moments ago, at most 4 tiles away, instead of to the nearest open cell, which can be a sealed pocket on the other side of a wall. A Duplicant whose floor disappears under it steps back the way it came, when that is one of the moves the game allows, instead of to whichever side the game tries first. Spots that are still open and connected to the rest of the colony come first; if none is left, the game's own rescue applies. Spots are remembered only while the game runs, so just after loading the game's own rescue applies until the Duplicant has moved. Rovers and Biobots are not affected.", Duplicants)]
+        [JsonProperty]
+        public bool StuckRecovery { get; set; } = true;
+
+        // [UnburyItems]
+        [Option("Free items stuck in Neutronium", "A loose item (debris, an egg, a seed, an artifact, a dead Duplicant) that ends up inside Neutronium, which can never be dug, is moved to the nearest cell that is not Neutronium, at most 4 tiles away on the same asteroid, preferring the cell it came from and then the cells above. If that cell is ordinary rock, the item is buried there as usual and can be dug out; it is never carried past diggable rock. Items already stuck are moved when a colony loads or this option is turned on. Items deeper than 4 tiles, stored or carried items, and living Duplicants, critters and robots are not affected. Nothing is saved.", Buildings)]
+        [JsonProperty]
+        public bool UnburyItems { get; set; } = true;
+
+        // [Blueprints]
+        [Option("Blueprints", "Save an area of your colony as a blueprint file: its tiles, buildings, pipes, rails, wires and automation, with their materials, rotation, building settings and skins. Blueprints are kept in Documents\\Klei\\OxygenNotIncluded\\BlueprintLibrary, in folders of your choice, and can be shared as files or as text. Nothing is added to the colony's save. Turned off, the Blueprints button and tools are gone and the files are left alone.", Buildings)]
+        [JsonProperty]
+        public bool Blueprints { get; set; } = true;
+
+        [Option("Blueprints: put my name on blueprints", "New blueprints say who made them: the name below, or your platform (Steam) user name when it is empty. When saving, the name can still be changed or cleared for that blueprint. Off: blueprints are saved without a name.", Buildings)]
+        [JsonProperty]
+        public bool BlueprintsSignName { get; set; } = true;
+
+        [Option("Blueprints: name on my blueprints", "The name shown as Created by on blueprints you save. Leave it empty to use your platform (Steam) user name.", Buildings)]
+        [JsonProperty]
+        public string BlueprintsCreatorName { get; set; } = string.Empty;
+
+        /// <summary>The blueprint window's size, position and side bar, kept between sessions. Edited by using the window.</summary>
+        [JsonProperty]
+        public GravitasToolkit.Features.Blueprints.BlueprintsWindowState BlueprintsWindow { get; set; } = new GravitasToolkit.Features.Blueprints.BlueprintsWindowState();
+
+        // [BionicStressReactions]
+        [Option("Bionic stress and joy reactions", "New Bionic Duplicants get a random stress reaction (Stunner, Destructive or Vomiter) and Overjoyed response (Rainmaker, Flash Mobber, Super Productive or Sparkle Streaker). A Bionic's vomit, from stress or radiation sickness, is gunk taken from its own gunk tank; with the tank empty, nothing comes out. Duplicants already in the colony keep their reactions; a Bionic Banshee or Ugly Crier from an earlier version keeps working, crying gunk from its tank. Turned off, new Bionic Duplicants get the base game's reactions again; those already printed keep theirs, their vomit gunk as in the base game.", Duplicants)]
+        [JsonProperty]
+        public bool BionicStressReactions { get; set; } = true;
+
+        // [PlanWithoutMaterials]
+        [Option("Plan without materials", "Build orders can be placed with a material the colony does not have enough of yet: a material you have discovered can be picked even when it is short, and the order waits until Duplicants can bring it. Nothing is built for free. Materials you have not discovered stay hidden, and opening a building still picks one in stock first. Turned off, orders already placed stay and are built as usual.", Buildings)]
+        [JsonProperty]
+        public bool PlanWithoutMaterials { get; set; } = false;
+
+        // [SafeRowDeconstruct]
+        [Option("Deconstruct rows from the far end", "A row of tiles or ladders held at one end only is taken apart from its far end, and Duplicants never stand on the part still to go, so they keep their way back. Slower when several Duplicants share such a row.", Duplicants)]
+        [JsonProperty]
+        public bool SafeRowDeconstruct { get; set; } = false;
+
+        public IEnumerable<IOptionsEntry> CreateOptions()
+        {
+            return new List<IOptionsEntry>();
+        }
+
+        /// <summary>Called by PLib after the dialog has written the file; this object holds the new values.</summary>
+        public void OnOptionsChanged()
+        {
+            Instance = this;
+            FeatureRegistry.ApplyOptions();
+        }
+    }
+}

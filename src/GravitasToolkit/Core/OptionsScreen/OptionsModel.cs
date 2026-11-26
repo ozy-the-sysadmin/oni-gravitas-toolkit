@@ -1,0 +1,632 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using Newtonsoft.Json;
+using PeterHan.PLib.Options;
+
+namespace GravitasToolkit.Core
+{
+    internal enum OptionKind
+    {
+        Toggle,
+        Number,
+        Choice,
+        /// <summary>A string, edited in a text field. Null in the file reads as empty.</summary>
+        Text,
+        /// <summary>A type the screen has no control for: shown read-only, edited in the file.</summary>
+        Unsupported,
+    }
+
+    /// <summary>One value of an enum option, with the title and tooltip of its [Option] attribute.</summary>
+    internal sealed class ChoiceValue
+    {
+        public ChoiceValue(object value, string title, string tooltip)
+        {
+            Value = value;
+            Title = title;
+            Tooltip = tooltip;
+        }
+
+        public object Value { get; }
+
+        public string Title { get; }
+
+        public string Tooltip { get; }
+    }
+
+    /// <summary>One [Option] property of <see cref="Options"/>, read by reflection when the screen opens.</summary>
+    internal sealed class OptionEntry
+    {
+        /// <summary>A slider whose range spans this ratio or more is logarithmic (SensorLimitFactor: 1 to 100000).</summary>
+        private const double LogRatio = 1000.0;
+
+        public OptionEntry(PropertyInfo property, OptionAttribute spec, object defaultValue, object atOpen)
+        {
+            Property = property;
+            Title = Translations.Option(property.Name, "NAME", OptionsEntry.LookInStrings(spec.Title)) ?? property.Name;
+            Help = Translations.Option(property.Name, "TOOLTIP", OptionsEntry.LookInStrings(spec.Tooltip)) ?? string.Empty;
+            FormatString = spec.Format;
+            Default = defaultValue;
+            AtOpen = atOpen;
+            RestartRequired = property.GetCustomAttribute<RestartRequiredAttribute>() != null;
+            Type type = property.PropertyType;
+            if (type == typeof(bool))
+            {
+                Kind = OptionKind.Toggle;
+            }
+            else if (type == typeof(int) || type == typeof(float) || type == typeof(double))
+            {
+                Kind = OptionKind.Number;
+                IsInteger = type == typeof(int);
+                LimitAttribute limit = property.GetCustomAttribute<LimitAttribute>();
+                if (limit != null && limit.Maximum > limit.Minimum)
+                {
+                    HasLimit = true;
+                    Min = limit.Minimum;
+                    Max = limit.Maximum;
+                    Step = limit.Step;
+                    Logarithmic = Min > 0.0 && Max / Min >= LogRatio;
+                }
+            }
+            else if (type.IsEnum)
+            {
+                Kind = OptionKind.Choice;
+                Choices = ReadChoices(type);
+            }
+            else if (type == typeof(string))
+            {
+                Kind = OptionKind.Text;
+                Default = Default ?? string.Empty;
+                AtOpen = AtOpen ?? string.Empty;
+            }
+            else
+            {
+                Kind = OptionKind.Unsupported;
+            }
+        }
+
+        public PropertyInfo Property { get; }
+
+        public string Title { get; }
+
+        /// <summary>The title without the feature-name prefix and the unit, as shown inside its feature's card.</summary>
+        public string Label { get; private set; }
+
+        /// <summary>Unit taken from the end of the title, "(kg)" -> "kg"; empty when none.</summary>
+        public string Unit { get; private set; } = string.Empty;
+
+        public string Help { get; }
+
+        public string FormatString { get; }
+
+        public OptionKind Kind { get; }
+
+        public bool IsInteger { get; }
+
+        public bool HasLimit { get; }
+
+        public double Min { get; }
+
+        public double Max { get; }
+
+        public double Step { get; }
+
+        public bool Logarithmic { get; }
+
+        public ChoiceValue[] Choices { get; }
+
+        public object Default { get; }
+
+        /// <summary>The value when the screen opened: the changes to apply are the values that differ from it.</summary>
+        public object AtOpen { get; }
+
+        public bool RestartRequired { get; }
+
+        public FeatureEntry Owner { get; set; }
+
+        public bool IsMaster { get; set; }
+
+        public object Get(Options options) => Kind == OptionKind.Text ? Property.GetValue(options) ?? string.Empty : Property.GetValue(options);
+
+        /// <summary>Longest text a text option takes.</summary>
+        public const int TextMaxLength = 64;
+
+        /// <summary>Stores typed text, trimmed and cut to <see cref="TextMaxLength"/>.</summary>
+        public void SetText(Options options, string text)
+        {
+            text = (text ?? string.Empty).Trim();
+            Set(options, text.Length > TextMaxLength ? text.Substring(0, TextMaxLength) : text);
+        }
+
+        public void Set(Options options, object value) => Property.SetValue(options, value);
+
+        public bool IsChanged(Options options) => !Equals(Get(options), Default);
+
+        public bool IsPending(Options options) => !Equals(Get(options), AtOpen);
+
+        public bool GetBool(Options options) => Get(options) is bool on && on;
+
+        /// <summary>Called once the owner is known: shortens the title for display inside the owner's card.</summary>
+        public void MakeLabel(string featureTitle)
+        {
+            string text = Title;
+            int colon = text.IndexOf(": ", StringComparison.Ordinal);
+            if (colon > 0 && !IsMaster)
+            {
+                text = text.Substring(colon + 2);
+            }
+            else if (!IsMaster && featureTitle != null && text.Length > featureTitle.Length + 1
+                && text.StartsWith(featureTitle + " ", StringComparison.OrdinalIgnoreCase))
+            {
+                text = text.Substring(featureTitle.Length + 1);
+            }
+            if (Kind == OptionKind.Number && text.EndsWith(")", StringComparison.Ordinal))
+            {
+                int open = text.LastIndexOf(" (", StringComparison.Ordinal);
+                if (open > 0)
+                {
+                    Unit = text.Substring(open + 2, text.Length - open - 3);
+                    text = text.Substring(0, open);
+                }
+            }
+            Label = text.Length > 0 ? char.ToUpper(text[0], CultureInfo.CurrentCulture) + text.Substring(1) : Title;
+        }
+
+        public double GetNumber(Options options) => Convert.ToDouble(Get(options), CultureInfo.InvariantCulture);
+
+        /// <summary>Stores a number, clamped to the limits; integers are rounded, other values kept to 0.01.</summary>
+        public void SetNumber(Options options, double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                return;
+            }
+            if (HasLimit)
+            {
+                value = Math.Max(Min, Math.Min(Max, value));
+            }
+            value = IsInteger ? Math.Round(value) : Math.Round(value, 2);
+            Type type = Property.PropertyType;
+            object boxed = type == typeof(int) ? (object)(int)value : type == typeof(float) ? (object)(float)value : value;
+            Set(options, boxed);
+        }
+
+        /// <summary>Rounds a slider position's value to a step a person would choose: the [Limit] step, else whole
+        /// numbers over wide ranges and tenths over narrow ones.</summary>
+        public double RoundSliderValue(double value)
+        {
+            if (IsInteger)
+            {
+                return Math.Round(value);
+            }
+            if (Step > 0.0)
+            {
+                return Math.Round(value / Step) * Step;
+            }
+            if (Logarithmic)
+            {
+                return value >= 10.0 ? Math.Round(value) : Math.Round(value, 1);
+            }
+            return Max - Min >= 20.0 ? Math.Round(value) : Math.Round(value, 1);
+        }
+
+        /// <summary>Slider position (0..1) for a value, logarithmic where the range asks for it.</summary>
+        public float ToSlider(double value)
+        {
+            if (!HasLimit)
+            {
+                return 0f;
+            }
+            double t = Logarithmic ? Math.Log(value / Min) / Math.Log(Max / Min) : (value - Min) / (Max - Min);
+            return (float)Math.Max(0.0, Math.Min(1.0, t));
+        }
+
+        public double FromSlider(float position)
+        {
+            double t = Math.Max(0.0, Math.Min(1.0, position));
+            return Logarithmic ? Min * Math.Pow(Max / Min, t) : Min + (Max - Min) * t;
+        }
+
+        public string FormatNumber(double value)
+        {
+            if (!string.IsNullOrEmpty(FormatString))
+            {
+                return value.ToString(FormatString, CultureInfo.InvariantCulture);
+            }
+            return value.ToString(IsInteger ? "0" : "0.##", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>A value as the screen shows it, with the unit.</summary>
+        public string FormatValue(object value)
+        {
+            switch (Kind)
+            {
+                case OptionKind.Toggle:
+                    return value is bool on && on ? OptionsText.ValueOn : OptionsText.ValueOff;
+                case OptionKind.Number:
+                    string number = FormatNumber(Convert.ToDouble(value, CultureInfo.InvariantCulture));
+                    return Unit.Length > 0 ? number + " " + Unit : number;
+                case OptionKind.Choice:
+                    foreach (ChoiceValue choice in Choices)
+                    {
+                        if (Equals(choice.Value, value))
+                        {
+                            return choice.Title;
+                        }
+                    }
+                    return Convert.ToString(value, CultureInfo.InvariantCulture);
+                case OptionKind.Text:
+                    return value is string text && text.Length > 0 ? text : OptionsText.ValueEmpty;
+                default:
+                    return Convert.ToString(value, CultureInfo.InvariantCulture);
+            }
+        }
+
+        /// <summary>Enum members with their [Option] titles; members whose IRequireFilter says no are left out, as PLib does.</summary>
+        private static ChoiceValue[] ReadChoices(Type type)
+        {
+            List<ChoiceValue> choices = new List<ChoiceValue>();
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            {
+                string title = field.Name;
+                string tooltip = string.Empty;
+                bool keep = true;
+                foreach (object attribute in field.GetCustomAttributes(false))
+                {
+                    if (attribute is OptionAttribute option && !string.IsNullOrEmpty(option.Title))
+                    {
+                        title = Translations.Choice(type, field.Name, "NAME", OptionsEntry.LookInStrings(option.Title));
+                        tooltip = Translations.Choice(type, field.Name, "TOOLTIP", OptionsEntry.LookInStrings(option.Tooltip)) ?? string.Empty;
+                    }
+                    else if (attribute is IRequireFilter filter && !filter.Filter())
+                    {
+                        keep = false;
+                    }
+                }
+                if (keep)
+                {
+                    choices.Add(new ChoiceValue(field.GetValue(null), title, tooltip));
+                }
+            }
+            return choices.ToArray();
+        }
+    }
+
+    /// <summary>A card on the options screen: a registered feature with its options, or one unclaimed option.</summary>
+    internal sealed class FeatureEntry
+    {
+        public FeatureEntry(string id, Feature feature, FeatureInfoAttribute info)
+        {
+            Id = id;
+            Feature = feature;
+            Info = info;
+            Category = info != null ? info.Category : FeatureCategory.Other;
+        }
+
+        public string Id { get; }
+
+        /// <summary>Null for an option no feature claims.</summary>
+        public Feature Feature { get; }
+
+        public FeatureInfoAttribute Info { get; }
+
+        public FeatureCategory Category { get; }
+
+        public FeatureTags Tags => Info != null ? Info.Tags : FeatureTags.None;
+
+        public FeatureDlc Dlc => Info != null ? Info.Dlc : FeatureDlc.None;
+
+        public string Title { get; private set; }
+
+        public string Summary { get; private set; }
+
+        public string Help { get; private set; }
+
+        /// <summary>The bool option that turns the feature on and off, or null when its settings decide (LoadingScreen).</summary>
+        public OptionEntry Master { get; set; }
+
+        /// <summary>The other options, in Options.cs order.</summary>
+        public List<OptionEntry> Options { get; } = new List<OptionEntry>();
+
+        public bool RestartRequired { get; private set; }
+
+        /// <summary>Lower-case text the search box looks in.</summary>
+        public string SearchText { get; private set; }
+
+        public bool IsWanted(Options options)
+        {
+            if (Feature != null)
+            {
+                try
+                {
+                    return Feature.IsWanted(options);
+                }
+                catch (Exception e)
+                {
+                    Log.WarnOnce("OptionsScreen.IsWanted." + Id, e);
+                }
+            }
+            if (Master != null)
+            {
+                return Master.GetBool(options);
+            }
+            foreach (OptionEntry option in Options)
+            {
+                if (option.Kind == OptionKind.Toggle && option.GetBool(options))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool IsChanged(Options options)
+        {
+            if (Master != null && Master.IsChanged(options))
+            {
+                return true;
+            }
+            foreach (OptionEntry option in Options)
+            {
+                if (option.IsChanged(options))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Fills the texts once every option is attached.</summary>
+        public void Finish()
+        {
+            OptionEntry first = Master ?? (Options.Count > 0 ? Options[0] : null);
+            string infoTitle = Translations.Feature(Id, "TITLE", Info?.Title);
+            string infoSummary = Translations.Feature(Id, "SUMMARY", Info?.Summary);
+            Title = !string.IsNullOrEmpty(infoTitle) ? infoTitle : first != null ? first.Title : Id;
+            Help = Master != null ? Master.Help : !string.IsNullOrEmpty(infoSummary) ? infoSummary : first?.Help ?? string.Empty;
+            Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : FirstSentence(Help);
+            StringBuilder search = new StringBuilder(Title.Length + Help.Length + 64);
+            search.Append(Title).Append('\n').Append(Summary).Append('\n').Append(Help);
+            if (Master != null)
+            {
+                Master.MakeLabel(Title);
+                RestartRequired |= Master.RestartRequired;
+            }
+            foreach (OptionEntry option in Options)
+            {
+                option.MakeLabel(Title);
+                RestartRequired |= option.RestartRequired;
+                search.Append('\n').Append(option.Title).Append('\n').Append(option.Help);
+            }
+            SearchText = search.ToString().ToLowerInvariant();
+        }
+
+        /// <summary>Up to the first full stop followed by a space; a stop inside "(...)" or after "e.g" does not end it.</summary>
+        internal static string FirstSentence(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+            int depth = 0;
+            for (int i = 0; i < text.Length - 1; i++)
+            {
+                char c = text[i];
+                if (c == '(')
+                {
+                    depth++;
+                }
+                else if (c == ')' && depth > 0)
+                {
+                    depth--;
+                }
+                else if (depth == 0 && (c == '.' || c == '!' || c == '?') && text[i + 1] == ' ' && !(i >= 2 && text[i - 1] == 'g' && text[i - 2] == '.'))
+                {
+                    return text.Substring(0, i + 1);
+                }
+            }
+            return text;
+        }
+    }
+
+    /// <summary>
+    /// What the options screen shows and edits: the features of <see cref="FeatureRegistry"/> with their [Option]
+    /// properties, built by reflection when the screen opens. Edits go to a working copy read from config.json the
+    /// way PLib reads it; Apply writes it the way PLib writes it and runs the same change path as PLib's OK button.
+    /// </summary>
+    internal sealed class OptionsModel
+    {
+        private readonly string configPath;
+        private readonly bool indent;
+
+        private OptionsModel(Options working, string configPath, bool indent)
+        {
+            Working = working;
+            this.configPath = configPath;
+            this.indent = indent;
+        }
+
+        /// <summary>The values being edited; becomes <see cref="Options.Instance"/> on Apply.</summary>
+        public Options Working { get; }
+
+        /// <summary>Registry order; the screen sorts for display.</summary>
+        public List<FeatureEntry> Features { get; } = new List<FeatureEntry>();
+
+        public List<OptionEntry> AllOptions { get; } = new List<OptionEntry>();
+
+        public static OptionsModel Load()
+        {
+            Type type = typeof(Options);
+            string path = POptions.GetConfigFilePath(type);
+            ConfigFileAttribute config = type.GetCustomAttribute<ConfigFileAttribute>();
+            Options working = POptions.ReadSettings(path, type) as Options ?? new Options();
+            OptionsModel model = new OptionsModel(working, path, config != null && config.IndentOutput);
+            model.Build(new Options());
+            return model;
+        }
+
+        private void Build(Options defaults)
+        {
+            Dictionary<string, FeatureEntry> byId = new Dictionary<string, FeatureEntry>();
+            foreach (Feature feature in FeatureRegistry.All)
+            {
+                FeatureEntry entry = new FeatureEntry(feature.Id, feature, feature.GetType().GetCustomAttribute<FeatureInfoAttribute>());
+                byId[feature.Id] = entry;
+                Features.Add(entry);
+            }
+            foreach (PropertyInfo property in typeof(Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                OptionAttribute spec = property.GetCustomAttribute<OptionAttribute>();
+                if (spec == null || !property.CanRead || !property.CanWrite || !IsShown(property))
+                {
+                    continue;
+                }
+                OptionEntry option = new OptionEntry(property, spec, property.GetValue(defaults), property.GetValue(Working));
+                AllOptions.Add(option);
+                FeatureEntry owner = FindOwner(property, byId);
+                if (owner == null)
+                {
+                    // An option no feature claims still appears, as a card of its own under Other.
+                    owner = new FeatureEntry(property.Name, null, null);
+                    Features.Add(owner);
+                }
+                option.Owner = owner;
+                if (owner.Master == null && option.Kind == OptionKind.Toggle && property.Name == owner.Id
+                    && property.GetCustomAttribute<FeatureOptionAttribute>() == null)
+                {
+                    option.IsMaster = true;
+                    owner.Master = option;
+                }
+                else if (owner.Feature == null && owner.Master == null && owner.Options.Count == 0 && option.Kind == OptionKind.Toggle)
+                {
+                    option.IsMaster = true;
+                    owner.Master = option;
+                }
+                else
+                {
+                    owner.Options.Add(option);
+                }
+            }
+            foreach (FeatureEntry entry in Features)
+            {
+                entry.Finish();
+            }
+        }
+
+        /// <summary>PLib's own rule: an IRequireFilter attribute that says no hides the option (the value stays in the file).</summary>
+        private static bool IsShown(PropertyInfo property)
+        {
+            foreach (object attribute in property.GetCustomAttributes(true))
+            {
+                if (attribute is IRequireFilter filter && !filter.Filter())
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static FeatureEntry FindOwner(PropertyInfo property, Dictionary<string, FeatureEntry> byId)
+        {
+            FeatureOptionAttribute explicitOwner = property.GetCustomAttribute<FeatureOptionAttribute>();
+            if (explicitOwner != null)
+            {
+                if (byId.TryGetValue(explicitOwner.FeatureId, out FeatureEntry named))
+                {
+                    return named;
+                }
+                Log.Warn("options screen: " + property.Name + " names unknown feature '" + explicitOwner.FeatureId + "'");
+                return null;
+            }
+            FeatureEntry best = null;
+            foreach (KeyValuePair<string, FeatureEntry> pair in byId)
+            {
+                if (property.Name.StartsWith(pair.Key, StringComparison.Ordinal) && (best == null || pair.Key.Length > best.Id.Length))
+                {
+                    best = pair.Value;
+                }
+            }
+            return best;
+        }
+
+        public int PendingCount()
+        {
+            int count = 0;
+            foreach (OptionEntry option in AllOptions)
+            {
+                if (option.IsPending(Working))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>Features with a pending change to an option that needs a restart, into <paramref name="result"/>.</summary>
+        public void PendingRestart(List<FeatureEntry> result)
+        {
+            result.Clear();
+            foreach (OptionEntry option in AllOptions)
+            {
+                if (option.RestartRequired && option.IsPending(Working) && !result.Contains(option.Owner))
+                {
+                    result.Add(option.Owner);
+                }
+            }
+        }
+
+        /// <summary>Every shown option back to its default. Data the game keeps in the file (panel positions, muted
+        /// buildings, load times) is left alone, unlike PLib's reset, which replaced the whole object.</summary>
+        public void ResetToDefaults()
+        {
+            foreach (OptionEntry option in AllOptions)
+            {
+                option.Set(Working, option.Default);
+            }
+        }
+
+        /// <summary>
+        /// Writes config.json with PLib's writer and settings (same path, same JSON) and runs Options.OnOptionsChanged,
+        /// the handler PLib calls after its OK button. Returns true when a changed option needs a restart. Nothing is
+        /// written when nothing changed.
+        /// </summary>
+        public bool Apply()
+        {
+            if (PendingCount() == 0)
+            {
+                return false;
+            }
+            bool restart = false;
+            foreach (OptionEntry option in AllOptions)
+            {
+                restart |= option.RestartRequired && option.IsPending(Working);
+            }
+            CopyGameData(Options.Instance, Working);
+            POptions.WriteSettings(Working, configPath, indent);
+            ((IOptions)Working).OnOptionsChanged();
+            return restart;
+        }
+
+        /// <summary>
+        /// The [JsonProperty] members without [Option] are written by the game while it runs (MuteAlerts, DraggableUI,
+        /// LoadingScreen save Options.Instance at once), so the running copy is newer than the file read at open.
+        /// </summary>
+        private static void CopyGameData(Options from, Options to)
+        {
+            if (from == null || ReferenceEquals(from, to))
+            {
+                return;
+            }
+            foreach (PropertyInfo property in typeof(Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (property.CanRead && property.CanWrite && property.GetCustomAttribute<JsonPropertyAttribute>() != null
+                    && property.GetCustomAttribute<OptionAttribute>() == null)
+                {
+                    property.SetValue(to, property.GetValue(from));
+                }
+            }
+        }
+    }
+}

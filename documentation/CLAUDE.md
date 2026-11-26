@@ -1,0 +1,144 @@
+# Working on Gravitas Toolkit
+
+Instructions for a Claude session (or a human) working in this repository. Read this first; follow the links for detail.
+
+## What this is
+
+Gravitas Toolkit is one Oxygen Not Included mod (U60, base game and DLCs) made of many independent features, each behind
+its own option. With every option off the game plays as without the mod. Not released yet.
+staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix `[GravitasToolkit]`.
+
+| Path | What |
+|---|---|
+| `src/GravitasToolkit/GravitasToolkitMod.cs` | Entry point (`UserMod2`): options, hooks, `FeatureRegistry.InstallAll` |
+| `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `PrefabComponents`, `ConfigMigration`, `Log`, `Ticker`, `OptionsScreen/` |
+| `src/GravitasToolkit/Features/` | One file, or one folder, per feature |
+| `src/GravitasToolkit/ThirdParty/PLib/` | PLib (MIT) compiled in; do not edit except to fix a real bug |
+| `src/GravitasToolkit/previews/` | Help-pane screenshots, `<FeatureId>.png` |
+| `tools/` | In-game test harness ([testing.md](testing.md), `tools/README.md`) |
+| `documentation/` | This folder ([README.md](README.md) is the index) |
+| `_previews/`, `_testshots/`, `_testbackup/` | Local only, git-ignored (mock-ups may contain extracted game art) |
+
+## Adding or changing a feature
+
+1. **Class.** `src/GravitasToolkit/Features/<Id>.cs` (big features: a folder). Copy the shape of a small feature such as
+   `AutoEject.cs` or `BottlerAutoDrop.cs`:
+   - `internal sealed class <Id> : Feature`, with `[FeatureInfo(FeatureCategory.<Cat>, "<icon>", Tags = ..., Dlc = ..., Summary = "...")]`.
+     Icon: `sprite:<name>` or `building:<prefab id>`, `|`-separated fallbacks. Tags: `AddsBuildings`, `ChangesBalance`,
+     `SavedWithColony`.
+   - `Id` (stable; equals the on/off option's property name), `IsWanted(Options o) => o.<Id>`.
+   - `InstallPatches()`: only through `Prefix/Postfix/Finalizer/Transpiler(target, nameof(Method), "Type.Method")`. A
+     missing target marks the feature broken; the rest of the mod runs.
+   - Every patch body: return early unless `Active`; wrap in `try/catch` with `Log.WarnOnce(key, e)`. Never
+     `Debug.LogError` (the game treats it as a crash). State-machine actions especially: one exception stops them all.
+   - `OnActiveChanged()` applies or undoes the effect on objects that already exist (live toggle). `OnOptionsChanged()`
+     for value settings. `ForgetOnSceneLoad(...)` clears static lists of live objects when a colony is left.
+2. **Option.** In `Core/Options.cs`, a block under a `// [<Id>]` marker:
+   `[Option("Title", "Description.", <category>)] [JsonProperty] public bool <Id> { get; set; } = true;`
+   - Sub-options are named `<Id><Something>` (or carry `[FeatureOption("<Id>")]`); `[Limit(min, max)]` for numbers.
+   - `[RestartRequired]` on the on/off option if turning it on needs a restart (new buildings, changed defs, ports, room
+     types, extra storages). Off at load, such a feature installs nothing but `KeepWhileOff()`.
+   - The description says what it does, when it needs a restart, and what turning it off does to existing things.
+3. **Registry.** Add `new <Id>(),` to the list in `Core/FeatureRegistry.cs`, normally at the end. Order matters where two
+   features touch the same prefab or method (see the comments there).
+4. **Text.** Player-facing strings are `static LocString` fields (never `const` or `readonly`) grouped at the top of the
+   class, or in a `<Feature>Text.cs` for big features; a new class with texts gets a line in `Core/StringTables.cs`.
+   One sentence per text, `{0}` placeholders instead of concatenation; read the field when the text is shown, never copy
+   it into a static or an object built at load. Regenerate the template
+   (`dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release`). Plain wording, short.
+   Details: [translations.md](translations.md).
+5. **Other mods.** If a Workshop mod does the same job, list its `staticID` in `ConflictingMods`; the feature then stands
+   down while that mod is enabled. Never depend on another mod.
+6. **Saved data.** Per-object or per-colony data: a `KMonoBehaviour` with `[SerializationConfig(MemberSerialization.OptIn)]`
+   and `[Serialize]` fields, placed with `PrefabComponents.AddOrKeep<T>` / `KeepOnSaveGame<T>()` and `Attach` when turned
+   on in game, so an off option adds nothing to a colony that never used it and keeps what one that did has. Settings
+   that belong to the player, not the colony, go in `Options` (`[JsonProperty]`, no `[Option]`). Details:
+   [options-and-saves.md](options-and-saves.md). A save must still load with the mod removed.
+7. **DLCs.** Guard DLC content (`FeatureDlc` flag, `DlcManager` checks); never reference content that may be absent.
+8. **Quality.** No per-frame allocations or scans of all objects; cache reflection; use the game's events. Verify every
+   game member against the decompiled game, not memory.
+9. **Test and document.** A test in `tools/tests/<Id>Test.cs`; a row in [features.md](features.md); a design file for a
+   big feature.
+
+## Build, install, test
+
+```powershell
+dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # expect 0 warnings, 0 errors
+```
+
+- Game assemblies: `-p:GameManaged=<game install>\OxygenNotIncluded_Data\Managed` or a `GameManaged` environment
+  variable; default: a reference copy in `%USERPROFILE%\oni-multicore\refs\managed-763325` if present, else the default
+  Steam library (`Directory.Build.props`).
+- `-p:Deploy=true` also copies the mod into `<OniUserDir>\mods\Dev\GravitasToolkit` (default: the game's Documents folder,
+  `%USERPROFILE%\Documents\Klei\OxygenNotIncluded`). That is the owner's real profile: do not deploy there unless asked.
+  The test harness deploys into its own run home instead.
+- Test in the background only:
+
+```powershell
+cd tools
+.\probe.ps1 start -Background
+.\probe.ps1 test tests\<Id>Test.cs -Background
+.\probe.ps1 log -Background
+.\probe.ps1 stop -Background
+```
+
+  Rules, switches and how to write a test: [testing.md](testing.md). What Moono is: [moono.md](moono.md).
+
+## Git and GitHub
+
+- Repository `oni-gravitas-toolkit` on GitHub (remote `origin`), branch `main`. Git may not be on PATH in PowerShell;
+  call `git.exe` by its full path then.
+- Several sessions push to `main`; some work in their own worktree and branch. Do not touch another session's worktree.
+- Before pushing: `git fetch origin`, then `git merge origin/main` (rebuild and re-test if anything came in), then push.
+  Never force-push, never rewrite published history.
+- The history was reset to a single commit on 2026-11-26 (owner's decision). A clone made before that cannot merge:
+  `git fetch origin`, save your unpushed changes as patches, `git reset --hard origin/main`, re-apply them.
+- Stage explicit paths only (`git add <file> ...`), never `git add -A` or `git add .`: stray local files sit in the tree.
+- One topic per commit. Message: a short summary line, a body saying what and why. End it with the attribution lines
+  your harness gives you.
+- Push only when the owner or your brief says so.
+
+## Project rules
+
+- **Reuse.** Take ideas from other mods; write our own code. Never copy art or code without an explicit permissive
+  licence, and even then rewrite it idiomatically and efficiently. Art comes from the game itself, at run time.
+- **Balance.** Think like the game's designers; defaults close to vanilla. Exceptions: the New colony tool imposes no
+  balance limits, only technical ones, and the window says what may fail; the Duplicant customiser stays near vanilla by
+  default, with "change points" as the deliberate way beyond (up to 40 points, attribute cap 20).
+- **Options.** Every feature behind its own option. An option never used leaves no effect and adds nothing to a colony.
+  Off stops offering new things but does not remove what the player built or set; inert data may stay in saves and
+  comes back when re-enabled. Where an option changes a base-game building type itself (ports, robot storage, room
+  types), off removes that change from existing buildings too, without destroying anything.
+- **UI.** HTML mock-up first, approved before building; minimal, values first, very little text. All rules:
+  [ui-guidelines.md](ui-guidelines.md). Before showing UI work, review it as a new player and as a veteran and fix what
+  you find.
+- **Testing.** Batch checks, few launches; background under Moono with the isolated run home only; never touch the
+  player's real profile, saves or other mods; check no game process runs first; one agent at a time. Looks and real-mouse
+  behaviour must be confirmed on the original player.
+- **Other mods.** Do not discuss or depend on other Workshop mods' numeric ids.
+- **Performance tooling.** The performance monitor is a feature of this mod, maintained here like any other
+  ([performance-monitor.md](performance-monitor.md)). It only measures and displays: it must never change what the
+  game or other mods do.
+- **Nothing personal** in the repository: no owner name, no local absolute paths (use repo-relative paths,
+  `%USERPROFILE%`, "the game's install folder"). The build is deterministic and maps source paths away.
+
+## Where things are documented
+
+- This folder: [README.md](README.md) lists every file.
+- `tools/README.md`: the harness in full (commands, HTTP API, each test's steps, traps).
+- The general ONI modding notes (game internals, pitfalls, recipes) are kept outside this repository; code comments cite
+  them as `PITFALLS.md #n`.
+- Feature-level detail lives in each feature's class comment.
+
+## Before you say done
+
+- [ ] Builds with 0 warnings, 0 errors.
+- [ ] New feature: option, registry line, `[FeatureInfo]`, text, conflicts, saved data via `PrefabComponents`.
+- [ ] Option off at load leaves no trace (run `AllOff.cs` when you touched patches, prefabs or saved data).
+- [ ] A save made with the feature on loads with it off and without the mod.
+- [ ] Tested in game under Moono in the background; owner-profile difference 0; no game process left; temp files removed.
+- [ ] Screenshots you mention were looked at; UI checked at 100 % and 135 % and 1280x800.
+- [ ] What needs the original player is listed for the owner.
+- [ ] [features.md](features.md) and the design file updated (status, tests, defaults).
+- [ ] No owner name or local path in anything you wrote.
+- [ ] Committed with explicit paths; fetched and merged before any push.

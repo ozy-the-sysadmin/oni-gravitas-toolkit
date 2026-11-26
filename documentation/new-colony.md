@@ -1,0 +1,137 @@
+# New colony (option `ClusterSetup`)
+
+Code: `src/GravitasToolkit/Features/NewColony/` (model, service, generation patches) and `NewColony/Ui/` (the window).
+`Features/ClusterSetup/` keeps the Demolior story trait and a small read-only facade used by `GeothermalStoryTrait`.
+Feature id `ClusterSetup`, category World generation, `[RestartRequired]`, default on.
+
+## Purpose
+
+New Game opens one window that sets up the whole colony: cluster, seed, starmap, every asteroid, story traits, game
+settings, content and remixes. Untouched, it generates exactly what the game would. The colony is an ordinary save that
+loads without the mod.
+
+## What the player sees
+
+- **Toolbar**: seed field with a roll button and a ▾ mode menu ("Seed only" / "Seed and asteroids"); Radius slider with a
+  "new set of asteroids" button; Story traits (count + icons); Points of interest (count); undo/redo; a "⋯" More menu
+  (holds "Use the game's setup screens").
+- **Starmap** (honeycomb): drag asteroids and POIs; click an empty hex for "Add here" (asteroid, POI, Temporal Tear);
+  right-click for the object menu. A one-line band at the top of the map shows the first error or warning, or a message
+  the player did not ask for (landmarks moved, a pack turned off removed things, last generation failed). Detail behind "?".
+- **List** (Starting / Nearby / Distant): per row, reroll and remove on hover. The start asteroid cannot be removed.
+- **Asteroid card** (click a row or map object): asteroid, size, world traits, meteor showers, light & radiation, geysers,
+  landmarks. Each opens a chooser with Back / Done / Reset.
+- **Sheets**: story traits (incl. Demolior time), points of interest (list, chooser, card with capacity/refill), game
+  settings (presets, "?" per row), content & mixing (modelled on the game's Mixing panel).
+- **Footer**: style (Classic / Spaced Out), "n changes", Reset, Cancel, Start. Start is disabled while any Error exists.
+
+## Model
+
+- `ColonySetup` holds concrete values plus "chosen" flags. `Refresh` recomputes everything seed-derived (unpinned hexes,
+  traits not chosen, remix slots, seeded POIs). The window calls it after each edit.
+- Per-asteroid settings live on the asteroid (index = world index), so copies of one world are independent.
+- "No change" = `ChangeCount == 0`. Seed and cluster are not changes. Generation is armed only when the setup differs
+  from the game's own; settings, stories and mixing are always written to `CustomGameSettings`.
+- Undo/redo: `ColonySetupHistory`, deep snapshots with labels. A sheet edits a clone; OK is one step.
+- Settings code: `QC1z.` + base64url(deflate(JSON)) of the choices only (`QC1j.` uncompressed fallback). The seed field
+  also accepts the game's own coordinate (`ColonyCode`).
+
+| Number | Value | Where |
+|---|---|---|
+| Starmap radius | 2 to 40 rings (the window's limit, not the game's) | `ColonyStarmap.MinRadius/MaxRadius` |
+| Asteroids | at most 239 | `ColonyCatalog.MaxAsteroids` |
+| Size warning | below 80 % (90 % for worlds under 20,000 cells) | `ColonyValidation.SafeMinPercent*` |
+| Size info | above 130 %: coarse biomes, slower colony | `CoarsePercent` |
+| Story traits warning | more than 5 | `ColonyValidation` |
+| Demolior time stops | 10-300 by 10, 325-500 by 25, 550-1000 by 50 cycles | `NcPanels.BuildStops` |
+| Random-geyser room | one per 2,500 cells (estimate) | `ColonyGeysers.CellsPerGeyser` |
+
+## How generation honours the setup
+
+1. `WorldgenMixing.DoWorldMixing` prefix: returns a layout with the setup's placements (order, start, radius).
+2. `WorldGen` constructor prefix: chosen world traits.
+3. `Cluster` constructor postfixes: seasons, fixed traits (light, radiation), geysers, landmarks, sizes.
+4. `Cluster.AssignClusterLocations` prefix: every asteroid and POI on its setup hex.
+5. New colony: `WorldContainer.SetWorldDetails` (fixed traits are not saved by the game), `HarvestablePOIConfigurator.
+   MakeConfiguration` (capacity/refill), `LargeImpactorEvent.GetImpactTime` (Demolior time), `OfflineWorldGen.OnError`
+   (failure reason for the band).
+
+Demolior time is stored in the game's own `DemoliorDifficulty` setting as level `GravitasToolkit_Cycles_<n>`.
+
+## Decisions and why
+
+- No balance limits; only technical ones, each explained.
+  owner: "We don't want to restrict anything... we don't care about balance."
+- Minimal first view; detail opens on click.
+  owner: "I wanna click on something, it opens a modal and I select what I want in it"
+  owner: "I'm still bombarded with information when opening the customizer."
+- New Game opens only this window; the game's screens stay reachable from the More menu.
+  owner: "is there no way to make our cluster manager replace all the initial setup with game settings, space out style and such?"
+- The same asteroid may appear more than once (the game copes; the old limit was the model's).
+- Landmarks (Tear opener, teleporter ends, gift shop, Experiment 52B) are movable; nothing locks an asteroid.
+  owner: "i removed the asteroid with the tear opener and can't add the trait back"
+- One source of truth per fact: the overview never shows what the settings will prevent.
+  owner: "if I disable teleporters, will the ui show no teleporter landmark?"
+- No floating toasts; messages go in the band.
+  owner: "I don't like having windows appear on top of my UI. It should be better integrated, and showing only when necessary."
+- Drag on the starmap; click an empty hex to add.
+  owner: "a way to move things around by dragging directly on the starmap ... add more POI, edit them, move them around?"
+- Per-asteroid size, as warn-and-try. owner: "can we have a way to edit each individual asteroid's size?"
+- Story trait settings (Demolior time). owner: "some story traits, at least demolior, have settings."
+- No grey qualifiers after untouched values; no DLC labels; no pink change markers; no ✕ where Cancel exists;
+  "?" shows its content on hover. owner: "you can remove the grey words."
+- Unowned DLC content is absent, not greyed.
+
+## Impossible, and how it is handled
+
+| Wish | Handling |
+|---|---|
+| Choose which asteroid gets a story trait | Not offered (the game places them; cannot be guaranteed). |
+| Exact random geyser types before generation | Summary shows guaranteed / usually / "+ n random" counts. |
+| Remove a geyser inside a biome set-piece | Shown as fixed. |
+| Edit a POI field's elements | Change the POI type instead. |
+| Polluted Brine Vent | No template: offered as unavailable. |
+| Teleporter far end on a world without a start subworld | `Landmark` error. |
+| Remove Ceres' Geothermal Heat Pump while the Geothermal story trait option is on | That feature adds it back; `GeothermalStays` info. |
+| A mod segment in the game's coordinate | The game rejects extra parts; our own code carries the rest. |
+| Asteroid too small / too many stories | Warning; if generation fails, the game's error dialog shows, New Game reopens on the same setup and the band gives the reason. |
+
+Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorld`, `WorldMissing`, `WorldDlc`, `TooMany`,
+`NoStarmap`, `TooFewHexes`, `OffMap`, `HexTaken`, `PoiOnAsteroid`, `PoiMissing`, `TraitMissing`, `SeasonMissing`,
+`Landmark`, `NoTearDemolior`; warnings `SizeSmall`, `SizeFixed`, `NoTear`, `NoTearOpener`, `TeleporterMoved`,
+`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
+`OutsideRings`, `ExtraTears`, `ManyTeleporters`, `TeleporterOff`, `LandmarkMoved`, `GeysersMayNotFit`, `StoryUnavailable`,
+`GeothermalStays`.
+
+## Option off
+
+Restart needed. Off at load: no patch is installed, New Game opens the game's screens (checked by `AllOff Audit`).
+A colony made with a custom Demolior time then reads the game's Default time, as it does without the mod. Turned off
+during a session: generation is disarmed at once.
+
+## Known gaps
+
+- Radius 40 works but the game's starmap then runs slower (32 fps against 59, measured under Moono).
+- Russell's Teapot is listed as "Encrusted Teapot" (it becomes an artifact in its hex at start).
+- Start worlds disable world traits: "roll other traits" gives none, but ticked traits are generated.
+- Not built: keyboard focus (Del on a row, arrow keys on sliders).
+- Untested: Geothermal story trait option off with Ceres replaced.
+- The look after the 2026-11-23 alignment fixes, the cursors and real-mouse drags are not yet confirmed on the original
+  player (unknown).
+
+## Tests
+
+| File | Covers | Status |
+|---|---|---|
+| `ClusterModelTest.cs` | model, operations, code round trip, predicted hexes, `colony` check | Moono |
+| `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono, 7/7 |
+| `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128 |
+| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 182/182 (Spaced Out), 109/109 (base game) |
+| `NewColonyPointerTest.cs` | in-process pointer drags of sliders and starmap objects, undo steps, stable size | Moono: 45/45 |
+| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | run under Moono 2026-11-23; results unknown |
+| `AllOff.cs` | option off leaves nothing patched | Moono, pass |
+
+Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens
+65/65), swapped/pinned/duplicated/resized asteroids, geysers, traits, showers, light, moved landmarks incl. teleporter
+ends, POI capacity/refill, Demolior on a non-Prehistoric cluster, Classic and base game, save and reload, option off.
+Original player: one first look by the owner (2026-11-23), which led to the alignment and "?" fixes above.

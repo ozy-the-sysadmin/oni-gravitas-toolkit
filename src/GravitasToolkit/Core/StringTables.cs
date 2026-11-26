@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Features;
+
+namespace GravitasToolkit.Core
+{
+    /// <summary>
+    /// Every class that holds player-facing texts (<c>static LocString</c> fields), with its place under
+    /// STRINGS.GRAVITASTOOLKIT. A class with texts that is not listed here stays English: add a line when you add one
+    /// (TranslationTest checks that none is missing). Paths are upper snake case; feature texts go under the feature's
+    /// id, big features' text classes under their area. See documentation/translations.md.
+    /// </summary>
+    internal static class StringTables
+    {
+        internal static readonly KeyValuePair<Type, string>[] All =
+        {
+            T(typeof(OptionsText), "OPTIONS_SCREEN"),
+            T(typeof(GravitasToolkit.Features.NewColony.Ui.NcText), "NEW_COLONY.WINDOW"),
+            T(typeof(GravitasToolkit.Features.NewColony.ColonyText), "NEW_COLONY.COLONY"),
+            T(typeof(GravitasToolkit.Features.Dupes.Ui.DupeText), "DUPLICANT_CUSTOMISER"),
+            T(typeof(GravitasToolkit.Features.Blueprints.BlueprintsText), "BLUEPRINTS.DATA"),
+            T(typeof(GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText), "BLUEPRINTS.UI"),
+            T(typeof(GravitasToolkit.Features.Blueprints.PlacementText), "BLUEPRINTS.PLACEMENT"),
+            T(typeof(GravitasToolkit.Features.Dupes.DupeReason), "DUPLICANT_CUSTOMISER.REASONS"),
+            T(typeof(GravitasToolkit.Features.Dupes.DupeSession), "DUPLICANT_CUSTOMISER.STEPS"),
+            T(typeof(GravitasToolkit.Features.Dupes.DupeCarePackages), "DUPLICANT_CUSTOMISER.CARE_PACKAGES"),
+            T(typeof(GravitasToolkit.Features.Loading.LoadingScene), "LOADING_SCREEN.SCENE"),
+            T(typeof(GravitasToolkit.Features.Loading.LoadingLines), "LOADING_SCREEN.LINES"),
+
+            // Story traits: keys named in their YAML, kept as they were.
+            T(typeof(DemoliorStoryTrait.Text), "STORY_TRAITS.DEMOLIOR"),
+            T(typeof(GeothermalStoryTrait.Text), "STORY_TRAITS.GEOTHERMAL_HEAT_PUMP"),
+
+            // Features, under their ids.
+            T(typeof(AchievementTrackerText), "ACHIEVEMENT_TRACKER"),
+            T(typeof(AthleticGenerator), "ATHLETIC_GENERATOR"),
+            T(typeof(AutoSuitDelivery), "AUTO_SUIT_DELIVERY"),
+            T(typeof(BatchStyles), "BATCH_STYLES"),
+            T(typeof(BottlerAutoDrop), "BOTTLER_AUTO_DROP"),
+            T(typeof(BuildableBackwall), "BUILDABLE_BACKWALL"),
+            T(typeof(BuildableVacillator), "BUILDABLE_VACILLATOR"),
+            T(typeof(CritterText), "CRITTER_INVENTORY"),
+            T(typeof(DebrisCard), "DEBRIS_CARD"),
+            T(typeof(DupeGeneration), "DUPE_GENERATION"),
+            T(typeof(FilterableCompost), "FILTERABLE_COMPOST"),
+            T(typeof(GeyserCalculator), "GEYSER_CALCULATOR"),
+            T(typeof(GymSchedule), "GYM_SCHEDULE"),
+            T(typeof(IncubatorSignal), "INCUBATOR_SIGNAL"),
+            T(typeof(LogicLabels), "LOGIC_LABELS"),
+            T(typeof(MaterialFinder), "MATERIAL_FINDER"),
+            T(typeof(MaterialProperties), "MATERIAL_PROPERTIES"),
+            T(typeof(MoreRooms), "MORE_ROOMS"),
+            T(typeof(MuteAlerts), "MUTE_ALERTS"),
+            T(typeof(NoManualDelivery), "NO_MANUAL_DELIVERY"),
+            T(typeof(PipedSodaFountain.GasIntake), "PIPED_SODA_FOUNTAIN"),
+            T(typeof(PipedSuperComputer.PipeOrHand), "PIPED_SUPER_COMPUTER"),
+            T(typeof(PipPlantNotice), "PIP_PLANT_NOTICE"),
+            T(typeof(PipPlantOverlay), "PIP_PLANT_OVERLAY"),
+            T(typeof(PrintRefund), "PRINT_REFUND"),
+            T(typeof(RemoteWork), "REMOTE_WORK"),
+            T(typeof(ResearchQueue), "RESEARCH_QUEUE"),
+            T(typeof(RobotBoosters), "ROBOT_BOOSTERS"),
+            T(typeof(RoverRecharge), "ROVER_RECHARGE"),
+            T(typeof(SafeRowDeconstruct), "SAFE_ROW_DECONSTRUCT"),
+            T(typeof(SandboxTools), "SANDBOX_TOOLS"),
+            T(typeof(SkillQueue), "SKILL_QUEUE"),
+            T(typeof(SpacePoiInfo), "SPACE_POI_INFO"),
+            T(typeof(SweepByType), "SWEEP_BY_TYPE"),
+            T(typeof(WasteNot), "WASTE_NOT"),
+        };
+
+        private static KeyValuePair<Type, string> T(Type type, string path) => new KeyValuePair<Type, string>(type, path);
+    }
+}

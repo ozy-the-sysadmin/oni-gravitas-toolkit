@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using GravitasToolkit.Features;
+
+namespace GravitasToolkit.Core
+{
+    /// <summary>The list of features, and the one place that pushes the user's options into them.</summary>
+    internal static class FeatureRegistry
+    {
+        private static readonly List<Feature> features = new List<Feature>
+        {
+            new ZoomOut(),
+            new SensorLimits(),
+            new MiniPodDeconstruct(),
+            new SandboxUnlock(),
+            new DrywallHidesPipes(),
+            new DebrisCard(),
+            new MuteAlerts(),
+            new AutoEject(),
+            new GeyserCalculator(),
+            new AutosaveDragFix(),
+            new BuildingRanges(),
+            new PipPlantOverlay(),
+            new LogicLabels(),
+            new DraggableUI(),
+            new NoManualDelivery(),
+            new QueueForSinks(),
+            new InstantSandbox(),
+            new SandboxTools(),
+            new SuitTrashOutput(),
+            new RefuelWhenDisabled(),
+            new BuildableBackwall(),
+            new LoadingScreen(),
+            new SweepByType(),
+            new BetterAirFilters(),
+            new InstantSwitchToggle(),
+            new NoLongCommutes(),
+            new MaterialProperties(),
+            new SkillQueue(),
+            new WrangleAndCarry(),
+            new FilterableCompost(),
+            new CritterInventory(),
+            new PipedSuperComputer(),
+            new AutoSuitDelivery(),
+            new SpacePoiInfo(),
+            new GeothermalStoryTrait(),
+            new FallingSand(),
+            new DupeGeneration(),
+            new TubeCrossings(),
+            new WasteNot(),
+            new GravitasToolkit.Features.NewColony.NewColonyFeature(),
+            new MaterialFinder(),
+            new BottlerAutoDrop(),
+            new BottleTransport(),
+            new EfficientSupply(),
+            new MoreRooms(),
+            new BatchStyles(),
+            new RoverRecharge(),
+            new RemoteWork(),
+            // Keep after RoverRecharge: both add a Storage to the Rover prefab and saves match storages by position.
+            new RobotBoosters(),
+            new NoDrop(),
+            new IncubatorSignal(),
+            new PrintRefund(),
+            new AthleticGenerator(),
+            new ResearchQueue(),
+            new StorageCapacity(),
+            new RenameAsteroids(),
+            new BuildableVacillator(),
+            // Keep after MoreRooms (Gym room) and AthleticGenerator: all three patch ManualGenerator.
+            new GymSchedule(),
+            new AchievementTracker(),
+            new PipPlantNotice(),
+            new PipedSodaFountain(),
+            new SweepyDockPorts(),
+            new HairstyleContent(),
+            new StuckRecovery(),
+            new UnburyItems(),
+            new GravitasToolkit.Features.Blueprints.BlueprintsFeature(),
+            new BionicStressReactions(),
+            new PlanWithoutMaterials(),
+            new SafeRowDeconstruct(),
+            new GravitasToolkit.Features.PerfMonitor.PerfMonitorFeature(),
+        };
+
+        public static IReadOnlyList<Feature> All => features;
+
+        public static void InstallAll(Harmony harmony)
+        {
+            Options options = Options.Instance;
+            foreach (Feature feature in features)
+            {
+                feature.Install(harmony, feature.IsWanted(options));
+                Log.Info("feature '" + feature.Id + "': " + (feature.Broken ? "broken" : feature.Wanted ? "on" : feature.Installed ? "off" : "off, not patched until a restart"));
+            }
+        }
+
+        /// <summary>Stands a feature down when a mod that does the same job is enabled.</summary>
+        public static void ResolveConflicts(ICollection<string> enabledStaticIds)
+        {
+            foreach (Feature feature in features)
+            {
+                foreach (string other in feature.ConflictingMods)
+                {
+                    if (enabledStaticIds.Contains(other))
+                    {
+                        feature.SetConflict(other);
+                        Log.Info("feature '" + feature.Id + "' stands down: mod '" + other + "' is enabled");
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Applies the current options to the running game (after the options dialog closes).</summary>
+        public static void ApplyOptions()
+        {
+            Options options = Options.Instance;
+            foreach (Feature feature in features)
+            {
+                try
+                {
+                    feature.SetWanted(feature.IsWanted(options));
+                    feature.OnOptionsChanged();
+                }
+                catch (Exception e)
+                {
+                    Log.WarnOnce(feature.Id + ".ApplyOptions", e);
+                }
+            }
+        }
+    }
+}

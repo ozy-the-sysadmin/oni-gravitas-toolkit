@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes the translators' template src/GravitasToolkit/translations/gravitastoolkit_template.pot from the built
+       GravitasToolkit.dll. Developer tool, never shipped. Run:
+         dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release
+       It builds the mod first, then runs itself on the mod's DLL (documentation/translations.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- CoreCLR, not .NET Framework: the game's assemblies use default interface methods, which only it can load. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <AssemblyName>StringsTemplate</AssemblyName>
+    <RootNamespace>StringsTemplate</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ModDll>$(MSBuildThisFileDirectory)..\..\src\GravitasToolkit\bin\$(Configuration)\GravitasToolkit.dll</ModDll>
+    <TemplateOut>$(MSBuildThisFileDirectory)..\..\src\GravitasToolkit\translations\gravitastoolkit_template.pot</TemplateOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Build order only: the tool loads the DLL by reflection, with the game's assemblies resolved from GameManaged. -->
+    <ProjectReference Include="..\..\src\GravitasToolkit\GravitasToolkit.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
+  <Target Name="WriteTemplate" AfterTargets="Build">
+    <Exec Command="dotnet &quot;$(TargetPath)&quot; &quot;$(ModDll)&quot; &quot;$(GameManaged)&quot; &quot;$(TemplateOut)&quot;" />
+  </Target>
+</Project>

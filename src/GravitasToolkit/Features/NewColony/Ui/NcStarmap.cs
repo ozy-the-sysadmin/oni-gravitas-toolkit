@@ -1,0 +1,675 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using GravitasToolkit.Features.Blueprints.Ui;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GravitasToolkit.Features.NewColony.Ui
+{
+    /// <summary>
+    /// The starmap (revisions 26 and 30): the hex field of the setup's radius with every asteroid, point of interest and
+    /// the Temporal Tear on its hex. Hover outlines empty hexes; a click (or right-click) on one opens "Add here" at the
+    /// cursor; objects open on click, have a menu on right-click and can be dragged to another hex (ghost under the
+    /// pointer, solid or dashed target outline, reason at the cursor; Esc cancels). Hex cells and object icons are pooled;
+    /// the per-frame hover check runs only while the pointer is over the map and allocates nothing.
+    /// </summary>
+    internal sealed class NcStarmap : MonoBehaviour
+    {
+        private const float Sqrt3 = 1.7320508f;
+        private NcWindow host;
+        private RectTransform area;
+        private RectTransform hexLayer;
+        private RectTransform markLayer;
+        private RectTransform objectLayer;
+        private RectTransform topLayer;
+        private readonly List<Image> hexes = new List<Image>();
+        private readonly List<Image> marks = new List<Image>();
+        private readonly List<NcMapItem> items = new List<NcMapItem>();
+        private int hexUsed;
+        private int itemUsed;
+        private int markUsed;
+        private Image hoverRing;
+        private Image targetRing;
+        private Image ghost;
+        private LocText reason;
+        private RectTransform reasonBack;
+        private float scale;
+        private int radius;
+        private ColonySetup shown;
+        private bool pointerInside;
+        private HexPos? hovered;
+        private Vector2 lastMouse = new Vector2(-1f, -1f);
+        private NcMapItem dragging;
+        private bool dragCancelled;
+        private HexPos? dragTarget;
+        private bool dragValid;
+
+        public bool Dragging => dragging != null;
+
+        public float HexSize => scale;
+
+        public static NcStarmap Create(NcWindow host, RectTransform parent, float x, float y, float w, float h)
+        {
+            RectTransform rt = W.Rect(parent, "Starmap");
+            W.Place(rt, x, y, w, h);
+            W.Image(rt, NcColors.MapBack, BpGlyphs.Rounded, true);
+            rt.gameObject.AddComponent<RectMask2D>();
+            NcStarmap map = rt.gameObject.AddComponent<NcStarmap>();
+            map.host = host;
+            map.area = rt;
+            map.hexLayer = Layer(rt, "Hexes");
+            map.markLayer = Layer(rt, "Marks");
+            map.objectLayer = Layer(rt, "Objects");
+            map.topLayer = Layer(rt, "Top");
+            map.hoverRing = map.Ring(map.topLayer, "Hover", NcGlyphs.HexRing, NcColors.HexHover);
+            map.targetRing = map.Ring(map.topLayer, "Target", NcGlyphs.HexRing, Color.white);
+            RectTransform g = W.Rect(map.topLayer, "Ghost");
+            map.ghost = W.Image(g, NcColors.Ghost);
+            map.ghost.preserveAspect = true;
+            g.pivot = new Vector2(0.5f, 0.5f);
+            g.gameObject.SetActive(false);
+            map.reasonBack = W.Rect(map.topLayer, "Reason");
+            W.Image(map.reasonBack, NcColors.Band, BpGlyphs.Rounded);
+            map.reason = NcUi.Text(map.reasonBack, "Text", "", BpStyle.Body(12, NcColors.Text));
+            W.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
+            map.reasonBack.gameObject.SetActive(false);
+            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            pointer.Enter = e => map.pointerInside = true;
+            pointer.Exit = e => map.Leave();
+            pointer.Click = map.ClickEmpty;
+            return map;
+        }
+
+        private static RectTransform Layer(RectTransform parent, string name)
+        {
+            RectTransform rt = W.Rect(parent, name);
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = Vector2.zero;
+            rt.anchoredPosition = Vector2.zero;
+            return rt;
+        }
+
+        private Image Ring(RectTransform parent, string name, Sprite sprite, Color colour)
+        {
+            RectTransform rt = W.Rect(parent, name);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            Image image = W.Image(rt, colour, sprite);
+            rt.gameObject.SetActive(false);
+            return image;
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Geometry (pointy-top hexes as AxialUtil.AxialToWorld; y down)
+        // ------------------------------------------------------------------------------------------------
+
+        public Vector2 Centre(HexPos hex) => new Vector2(Sqrt3 * scale * (hex.R + hex.Q / 2f), -1.5f * scale * hex.Q);
+
+        public HexPos HexAt(Vector2 local)
+        {
+            float q = -local.y / (1.5f * scale);
+            float r = local.x / (Sqrt3 * scale) - q / 2f;
+            float s = -r - q;
+            float rr = Mathf.Round(r);
+            float rq = Mathf.Round(q);
+            float rs = Mathf.Round(s);
+            float dr = Mathf.Abs(rr - r);
+            float dq = Mathf.Abs(rq - q);
+            float ds = Mathf.Abs(rs - s);
+            if (dr > dq && dr > ds)
+            {
+                rr = -rq - rs;
+            }
+            else if (dq > ds)
+            {
+                rq = -rr - rs;
+            }
+            return new HexPos((int)rr, (int)rq);
+        }
+
+        private Vector2 LocalOf(Vector2 screen)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(hexLayer, screen, host.Cam, out Vector2 local);
+            return local;
+        }
+
+        private static void PlaceCentred(RectTransform rt, Vector2 centre, float size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = centre;
+            rt.sizeDelta = new Vector2(size, size);
+        }
+
+        private float HexImage => 2f * scale * 16f / 15.4f;
+
+        // ------------------------------------------------------------------------------------------------
+        // Drawing
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Redraws everything from the setup (on any change, never per frame).</summary>
+        public void Show(ColonySetup setup, IColonySetupService service)
+        {
+            shown = setup;
+            radius = Math.Max(1, setup.Radius);
+            int n = radius - 1;
+            Rect r = area.rect;
+            scale = Mathf.Min((r.width - 16f) / (Sqrt3 * (2 * n + 1) + 0.9f), (r.height - 16f) / (3f * n + 2f + 0.9f));
+            scale = Mathf.Max(2f, scale);
+            hexUsed = 0;
+            float hexImage = HexImage;
+            Sprite cellSprite = NcHexCells.For(scale);
+            for (int ring = 0; ring <= n; ring++)
+            {
+                foreach (AxialI axial in AxialUtil.GetRing(AxialI.ZERO, ring))
+                {
+                    Image cell = NextHex();
+                    cell.sprite = cellSprite;
+                    PlaceCentred(cell.rectTransform, Centre(new HexPos(axial.r, axial.q)), hexImage);
+                }
+            }
+            for (int i = hexUsed; i < hexes.Count; i++)
+            {
+                hexes[i].gameObject.SetActive(false);
+            }
+            itemUsed = 0;
+            float poiSize = Mathf.Clamp(scale * 1.7f, 10f, 44f);
+            float asteroidSize = Mathf.Clamp(scale * 2.8f, 16f, 80f);
+            for (int i = 0; i < setup.Pois.Count; i++)
+            {
+                PoiSetup poi = setup.Pois[i];
+                if (!ColonyStarmap.OnMap(poi.Hex, radius))
+                {
+                    continue;
+                }
+                PoiTypeInfo info = service.PoiType(poi.Type);
+                string name = info != null ? info.Name : poi.Type;
+                NextItem().Bind(this, true, i, poi.Hex, NcArt.MapObject(poi.Type), Centre(poi.Hex), info != null && info.IsTear ? asteroidSize * 0.8f : poiSize,
+                    poi.Pinned ? string.Format(NcText.PinnedTooltipFormat, name) : name);
+            }
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                AsteroidSetup asteroid = setup.Asteroids[i];
+                string name = host.AsteroidName(setup, i);
+                NextItem().Bind(this, false, i, asteroid.Hex, NcArt.World(service, asteroid.World), Centre(asteroid.Hex), asteroidSize,
+                    asteroid.Pinned ? string.Format(NcText.PinnedTooltipFormat, name) : name);
+            }
+            for (int i = itemUsed; i < items.Count; i++)
+            {
+                items[i].gameObject.SetActive(false);
+            }
+            ClearHighlight();
+            hovered = null;
+            hoverRing.gameObject.SetActive(false);
+        }
+
+        private Image NextHex()
+        {
+            Image cell;
+            if (hexUsed < hexes.Count)
+            {
+                cell = hexes[hexUsed];
+                cell.gameObject.SetActive(true);
+            }
+            else
+            {
+                RectTransform rt = W.Rect(hexLayer, "Hex");
+                cell = W.Image(rt, NcColors.Hex, NcGlyphs.Hex);
+                hexes.Add(cell);
+            }
+            hexUsed++;
+            return cell;
+        }
+
+        private NcMapItem NextItem()
+        {
+            NcMapItem item;
+            if (itemUsed < items.Count)
+            {
+                item = items[itemUsed];
+                item.gameObject.SetActive(true);
+            }
+            else
+            {
+                RectTransform rt = W.Rect(objectLayer, "Object");
+                item = rt.gameObject.AddComponent<NcMapItem>();
+                item.Image = W.Image(rt, Color.white, null, true);
+                item.Image.preserveAspect = true;
+                item.Image.alphaHitTestMinimumThreshold = 0f;
+                items.Add(item);
+            }
+            itemUsed++;
+            item.transform.SetAsLastSibling();
+            return item;
+        }
+
+        /// <summary>Outlines every hex holding a point of interest of this type (null clears).</summary>
+        public void Highlight(string poiType)
+        {
+            ClearHighlight();
+            if (shown == null || poiType == null)
+            {
+                return;
+            }
+            float size = HexImage;
+            foreach (PoiSetup poi in shown.Pois)
+            {
+                if (poi.Type != poiType)
+                {
+                    continue;
+                }
+                Image mark;
+                if (markUsed < marks.Count)
+                {
+                    mark = marks[markUsed];
+                    mark.gameObject.SetActive(true);
+                }
+                else
+                {
+                    RectTransform rt = W.Rect(markLayer, "Mark");
+                    mark = W.Image(rt, NcColors.SelectedLine, NcGlyphs.HexRing);
+                    marks.Add(mark);
+                }
+                markUsed++;
+                PlaceCentred(mark.rectTransform, Centre(poi.Hex), size);
+            }
+        }
+
+        private void ClearHighlight()
+        {
+            for (int i = 0; i < marks.Count; i++)
+            {
+                marks[i].gameObject.SetActive(false);
+            }
+            markUsed = 0;
+        }
+
+        /// <summary>The icon of an asteroid (kind false) or point of interest, for tests.</summary>
+        public NcMapItem Item(bool poi, int index)
+        {
+            for (int i = 0; i < itemUsed; i++)
+            {
+                if (items[i].IsPoi == poi && items[i].Index == index)
+                {
+                    return items[i];
+                }
+            }
+            return null;
+        }
+
+        public int VisibleHexes => hexUsed;
+
+        // ------------------------------------------------------------------------------------------------
+        // Hover and clicks on empty hexes
+        // ------------------------------------------------------------------------------------------------
+
+        private void Leave()
+        {
+            pointerInside = false;
+            if (dragging == null)
+            {
+                hovered = null;
+                hoverRing.gameObject.SetActive(false);
+                host.SetCursor(false);
+            }
+        }
+
+        private bool Occupied(HexPos hex)
+        {
+            if (shown == null)
+            {
+                return false;
+            }
+            foreach (AsteroidSetup a in shown.Asteroids)
+            {
+                if (a.Hex == hex)
+                {
+                    return true;
+                }
+            }
+            foreach (PoiSetup p in shown.Pois)
+            {
+                if (p.Hex == hex)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void Update()
+        {
+            if (!pointerInside || dragging != null || shown == null)
+            {
+                return;
+            }
+            Vector2 mouse = KInputManager.GetMousePos();
+            if (mouse == lastMouse)
+            {
+                return;
+            }
+            lastMouse = mouse;
+            HexPos hex = HexAt(LocalOf(mouse));
+            bool onMap = ColonyStarmap.OnMap(hex, radius);
+            HexPos? now = onMap ? hex : (HexPos?)null;
+            if (now == hovered)
+            {
+                return;
+            }
+            hovered = now;
+            bool empty = onMap && !Occupied(hex) && !host.ObjectHovered;
+            hoverRing.gameObject.SetActive(empty);
+            if (empty)
+            {
+                PlaceCentred(hoverRing.rectTransform, Centre(hex), HexImage);
+            }
+            host.SetCursor(onMap);
+        }
+
+        private void ClickEmpty(PointerEventData e)
+        {
+            if (shown == null || dragging != null || e.dragging)
+            {
+                return;
+            }
+            HexPos hex = HexAt(LocalOf(e.position));
+            if (!ColonyStarmap.OnMap(hex, radius) || Occupied(hex))
+            {
+                return;
+            }
+            host.EmptyHexMenu(hex, e.position);
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Objects: hover, click, drag
+        // ------------------------------------------------------------------------------------------------
+
+        internal void ItemEnter(NcMapItem item)
+        {
+            host.ObjectHovered = true;
+            hoverRing.gameObject.SetActive(false);
+            host.SetCursor(true);
+        }
+
+        internal void ItemExit(NcMapItem item)
+        {
+            host.ObjectHovered = false;
+            lastMouse = new Vector2(-1f, -1f);
+            hovered = null;
+        }
+
+        internal void ItemClick(NcMapItem item, PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Right)
+            {
+                host.ObjectMenu(item.IsPoi, item.Index, e.position);
+            }
+            else if (e.button == PointerEventData.InputButton.Left)
+            {
+                W.Click();
+                if (item.IsPoi)
+                {
+                    host.OpenPoi(item.Index);
+                }
+                else
+                {
+                    host.OpenAsteroid(item.Index);
+                }
+            }
+        }
+
+        internal void BeginDrag(NcMapItem item, PointerEventData e)
+        {
+            if (e.button != PointerEventData.InputButton.Left)
+            {
+                return;
+            }
+            dragging = item;
+            dragCancelled = false;
+            dragTarget = null;
+            item.Image.canvasRenderer.SetAlpha(0.35f);
+            ghost.sprite = item.Image.sprite;
+            RectTransform g = ghost.rectTransform;
+            g.anchorMin = g.anchorMax = g.pivot = new Vector2(0.5f, 0.5f);
+            g.sizeDelta = item.Size;
+            ghost.gameObject.SetActive(true);
+            hoverRing.gameObject.SetActive(false);
+            host.SetCursor(true, true);
+            DragTo(e.position);
+        }
+
+        internal void Drag(NcMapItem item, PointerEventData e)
+        {
+            if (dragging == item && !dragCancelled)
+            {
+                DragTo(e.position);
+            }
+        }
+
+        /// <summary>Moves the ghost to a screen point and judges the hex under it (tests call it directly).</summary>
+        public void DragTo(Vector2 screen)
+        {
+            if (dragging == null)
+            {
+                return;
+            }
+            Vector2 local = LocalOf(screen);
+            ghost.rectTransform.anchoredPosition = local;
+            HexPos hex = HexAt(local);
+            string why = null;
+            bool same = hex == dragging.Hex;
+            if (!same)
+            {
+                why = ColonyStarmap.OnMap(hex, radius) ? host.Service.CanPlace(shown, hex, dragging.IsPoi, dragging.Index) : ColonyText.HexOffMap;
+            }
+            dragTarget = hex;
+            dragValid = why == null && !same;
+            bool show = ColonyStarmap.OnMap(hex, radius) && !same;
+            targetRing.gameObject.SetActive(show);
+            if (show)
+            {
+                targetRing.sprite = why == null ? NcGlyphs.HexRing : NcGlyphs.HexDashed;
+                targetRing.color = why == null ? Color.white : NcColors.Bad;
+                PlaceCentred(targetRing.rectTransform, Centre(hex), HexImage);
+            }
+            reasonBack.gameObject.SetActive(why != null && !same);
+            if (why != null && !same)
+            {
+                W.SetText(reason, why);
+                float w = Mathf.Min(320f, W.TextWidth(reason) + 14f);
+                reasonBack.anchorMin = reasonBack.anchorMax = new Vector2(0.5f, 0.5f);
+                reasonBack.pivot = new Vector2(0f, 1f);
+                reasonBack.sizeDelta = new Vector2(w, 20f);
+                Rect r = area.rect;
+                float x = Mathf.Min(local.x + 14f, r.xMax - w - 4f);
+                float y = Mathf.Max(local.y - 14f, r.yMin + 24f);
+                reasonBack.anchoredPosition = new Vector2(x, y);
+            }
+        }
+
+        internal void EndDrag(NcMapItem item, PointerEventData e)
+        {
+            if (dragging != item)
+            {
+                return;
+            }
+            bool apply = !dragCancelled && dragValid && dragTarget.HasValue;
+            HexPos target = dragTarget ?? item.Hex;
+            FinishDrag();
+            if (apply)
+            {
+                host.MoveObject(item.IsPoi, item.Index, target);
+            }
+        }
+
+        /// <summary>Esc during a drag: the object stays.</summary>
+        public void CancelDrag()
+        {
+            if (dragging != null)
+            {
+                dragCancelled = true;
+                FinishDrag();
+            }
+        }
+
+        /// <summary>Test entry: drags an object to a hex through the same judging and drop path.</summary>
+        public bool TestDrag(bool poi, int index, HexPos hex)
+        {
+            NcMapItem item = Item(poi, index);
+            if (item == null)
+            {
+                return false;
+            }
+            dragging = item;
+            dragCancelled = false;
+            Vector3 world = hexLayer.TransformPoint(Centre(hex));
+            DragTo(RectTransformUtility.WorldToScreenPoint(host.Cam, world));
+            bool valid = dragValid;
+            HexPos target = dragTarget ?? item.Hex;
+            FinishDrag();
+            if (valid)
+            {
+                host.MoveObject(poi, index, target);
+            }
+            return valid;
+        }
+
+        private void FinishDrag()
+        {
+            if (dragging != null && dragging.Image != null)
+            {
+                dragging.Image.canvasRenderer.SetAlpha(1f);
+            }
+            dragging = null;
+            dragTarget = null;
+            ghost.gameObject.SetActive(false);
+            targetRing.gameObject.SetActive(false);
+            reasonBack.gameObject.SetActive(false);
+            host.SetCursor(pointerInside, false);
+        }
+
+        private void OnDisable()
+        {
+            if (dragging != null)
+            {
+                CancelDrag();
+            }
+        }
+    }
+
+    /// <summary>One object on the starmap (pooled).</summary>
+    internal sealed class NcMapItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        public Image Image;
+        public bool IsPoi;
+        public int Index;
+        public HexPos Hex;
+        private NcStarmap map;
+
+        public Vector2 Size => ((RectTransform)transform).sizeDelta;
+
+        public void Bind(NcStarmap owner, bool poi, int index, HexPos hex, Sprite sprite, Vector2 centre, float size, string tooltip)
+        {
+            map = owner;
+            IsPoi = poi;
+            Index = index;
+            Hex = hex;
+            Image.sprite = sprite;
+            Image.color = Color.white;
+            Image.canvasRenderer.SetAlpha(1f);
+            RectTransform rt = (RectTransform)transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = centre;
+            rt.sizeDelta = new Vector2(size, size);
+            NcUi.Tip(gameObject, tooltip);
+        }
+
+        public void OnPointerEnter(PointerEventData e) => Safe(() => map.ItemEnter(this));
+
+        public void OnPointerExit(PointerEventData e) => Safe(() => map.ItemExit(this));
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (!e.dragging)
+            {
+                Safe(() => map.ItemClick(this, e));
+            }
+        }
+
+        public void OnBeginDrag(PointerEventData e) => Safe(() => map.BeginDrag(this, e));
+
+        public void OnDrag(PointerEventData e) => Safe(() => map.Drag(this, e));
+
+        public void OnEndDrag(PointerEventData e) => Safe(() => map.EndDrag(this, e));
+
+        private static void Safe(System.Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("NewColony.Ui.MapItem", ex);
+            }
+        }
+    }
+    /// <summary>
+    /// Starmap cells with their border drawn in: a near-black rim (the sprite's dark pixels times the cell tint) around
+    /// the cell colour, so the honeycomb reads like the game's own starmap. Neighbouring rims add up to the visible line,
+    /// about 12 % of a cell's size, never thinner than 1.2 or thicker than 2.6 stage units (readable at radius 40, not
+    /// heavy at radius 6). A few rim widths are made once and kept.
+    /// </summary>
+    internal static class NcHexCells
+    {
+        private const int Size = 128;
+        private static readonly Dictionary<int, Sprite> cache = new Dictionary<int, Sprite>();
+
+        /// <param name="scale">The cell's circumradius in stage units.</param>
+        public static Sprite For(float scale)
+        {
+            float line = Mathf.Clamp(scale * 0.12f, 1.2f, 2.6f);
+            // Each cell draws half the line; as a share of the circumradius, in steps of 1 %.
+            int percent = Mathf.Clamp(Mathf.RoundToInt(100f * line / 2f / Mathf.Max(scale, 0.1f)), 2, 40);
+            if (!cache.TryGetValue(percent, out Sprite sprite) || sprite == null)
+            {
+                sprite = Make(percent / 100f);
+                cache[percent] = sprite;
+            }
+            return sprite;
+        }
+
+        private static Sprite Make(float rim)
+        {
+            // Same footprint as NcGlyphs.Hex: circumradius 7.7/16 of the image, pointy top.
+            float outer = Size * 7.7f / 16f;
+            float inRadius = outer * Mathf.Sqrt(3f) / 2f;
+            float innerIn = inRadius - rim * outer;
+            Color32[] pixels = new Color32[Size * Size];
+            Color32 dark = new Color32(64, 64, 72, 255);
+            for (int py = 0; py < Size; py++)
+            {
+                for (int px = 0; px < Size; px++)
+                {
+                    float x = px + 0.5f - Size / 2f;
+                    float y = py + 0.5f - Size / 2f;
+                    // Distance to the hexagon's sides along its three side normals (0°, 60°, 120°: flat left and right).
+                    float d = Mathf.Max(Mathf.Abs(x), Mathf.Max(Mathf.Abs(0.5f * x + 0.8660254f * y), Mathf.Abs(-0.5f * x + 0.8660254f * y)));
+                    float coverage = Mathf.Clamp01(inRadius - d + 0.5f);
+                    float fill = Mathf.Clamp01(innerIn - d + 0.5f);
+                    byte r = (byte)Mathf.RoundToInt(Mathf.Lerp(dark.r, 255f, fill));
+                    byte g = (byte)Mathf.RoundToInt(Mathf.Lerp(dark.g, 255f, fill));
+                    byte b = (byte)Mathf.RoundToInt(Mathf.Lerp(dark.b, 255f, fill));
+                    pixels[py * Size + px] = new Color32(r, g, b, (byte)Mathf.RoundToInt(255f * coverage));
+                }
+            }
+            Texture2D texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, Size, Size), new Vector2(0.5f, 0.5f), 100f);
+        }
+    }
+}

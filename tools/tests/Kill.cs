@@ -1,0 +1,1 @@
+﻿namespace ToolkitTests { public static class Kill { public static string Run(string a){ var go=Grid.Objects[int.Parse(a),(int)ObjectLayer.Building]; if(go!=null) Util.KDestroyGameObject(go); return "killed "+(go!=null)+"\nRESULT PASS 1/1"; } } }

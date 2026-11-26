@@ -1,0 +1,1422 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using PeterHan.PLib.Core;
+using PeterHan.PLib.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using T = GravitasToolkit.Core.OptionsText;
+
+namespace GravitasToolkit.Core
+{
+    /// <summary>
+    /// GravitasToolkit's options window: tabs by category on the left, a search box and bulk buttons on top, one card per
+    /// feature (icon, name, one sentence, chips, on/off box) that opens to show its settings, a help pane on the right
+    /// and Cancel / Apply below. Built from <see cref="OptionsModel"/> each time it opens and destroyed when it closes;
+    /// nothing runs while it is closed. Built with PLib's UI classes (a PDialog is a KScreen), like PLib's own dialog.
+    /// </summary>
+    internal sealed class OptionsScreen
+    {
+        private const string DialogName = "GravitasToolkitOptions";
+        private const string KeyApply = "apply";
+        private const string KeyCancel = "cancel";
+        /// <summary>Above KModalScreen (100) and the pause menu (30), as PLib's options dialog (150).</summary>
+        private const float SortKey = 150f;
+
+        // Sizes in canvas units. The window takes most of the canvas: 1488x837 units at 1280x720 (scale 0.86),
+        // 2306x1297 at 2560x1440 (scale 1.11), less with a larger UI scale.
+        private const float WidthShare = 0.92f;
+        private const float HeightShare = 0.88f;
+        private const float MaxWidth = 1400f;
+        private const float MaxHeight = 900f;
+        private const float MinWidth = 640f;
+        private const float MinHeight = 400f;
+        /// <summary>Below this window width the help pane is left out and each setting gets a tooltip instead.</summary>
+        private const float HelpPaneMinWindowWidth = 1000f;
+        private const float TabWidth = 250f;
+        /// <summary>The tab count's own cell, wide enough for "88/88" at 12 pt.</summary>
+        private const float TabCountWidth = 40f;
+        private const float HelpWidth = 290f;
+        private const float CardIconSize = 40f;
+        /// <summary>The rounded plate behind a card icon: the icon plus 4 units each side.</summary>
+        private const float CardPlateSize = CardIconSize + 8f;
+        private const float TabIconSize = 22f;
+        private const float SliderLength = 150f;
+        private const float PreviewHeight = 160f;
+        private const float MiddleMinHeight = 120f;
+        /// <summary>Enum choices whose titles add up to more than this many characters are stacked, not in a row.</summary>
+        private const int SegmentRowChars = 40;
+        private const float GreyedAlpha = 0.45f;
+
+        private static readonly Color CardColour = PUITuning.Colors.DialogDarkBackground;
+        private static readonly Color CardHoverColour = new Color32(57, 62, 80, 255);
+        /// <summary>Behind card icons: a step lighter than the card and its hover colour.</summary>
+        private static readonly Color IconPlateColour = new Color32(78, 84, 106, 255);
+        private static readonly Color RowColour = new Color(0f, 0f, 0f, 0.16f);
+        private static readonly Color WellColour = new Color32(25, 27, 34, 255);
+        private static readonly Color DimColour = new Color32(161, 163, 174, 255);
+        private static readonly Color OffTitleColour = new Color32(161, 163, 174, 255);
+        private static readonly Color SummaryColour = new Color32(208, 210, 219, 255);
+        private static readonly Color ChipRestartColour = new Color32(138, 109, 29, 255);
+        private static readonly Color ChipBuildingColour = new Color32(63, 106, 154, 255);
+        private static readonly Color ChipBalanceColour = PUITuning.Colors.ButtonPinkStyle.inactiveColor;
+        private static readonly Color ChipColonyColour = new Color32(47, 107, 75, 255);
+        private static readonly Color ChipDlcColour = new Color32(92, 74, 140, 255);
+        private static readonly Color ChipChangedColour = PUITuning.Colors.ButtonBlueStyle.activeColor;
+
+        private static OptionsScreen current;
+
+        private static TextStyleSetting titleStyle;
+        private static TextStyleSetting labelStyle;
+        private static TextStyleSetting chipStyle;
+        private static TextStyleSetting countStyle;
+        private static TextStyleSetting wrapStyle;
+        private static TextStyleSetting summaryStyle;
+        private static TextStyleSetting dimWrapStyle;
+        private static TextStyleSetting warnWrapStyle;
+        private static TextStyleSetting helpTitleStyle;
+        private static TextStyleSetting fieldStyle;
+        private static TextStyleSetting placeholderStyle;
+
+        private sealed class Tab
+        {
+            public string Name;
+            public bool IsAll;
+            public bool IsChanged;
+            public FeatureCategory Category;
+            public readonly List<Card> Cards = new List<Card>();
+            public GameObject Button;
+            public LocText Count;
+            public string LastText;
+        }
+
+        private sealed class Card
+        {
+            public FeatureEntry Entry;
+            public GameObject Root;
+            public Image HeaderImage;
+            public LocText Title;
+            public Image Caret;
+            public GameObject Check;
+            public GameObject ChangedChip;
+            public GameObject Body;
+            public CanvasGroup OptionsGroup;
+            public GameObject GreyedNote;
+            public readonly List<Control> Controls = new List<Control>();
+            public bool Expanded;
+        }
+
+        private sealed class Control
+        {
+            public OptionEntry Option;
+            public Card Card;
+            public LocText Hint;
+            public GameObject Check;
+            public KSlider Slider;
+            public TMP_InputField Field;
+            public readonly List<KeyValuePair<object, GameObject>> Segments = new List<KeyValuePair<object, GameObject>>();
+        }
+
+        private readonly OptionsModel model;
+        private readonly bool inGame;
+        private readonly bool showHelpPane;
+        private readonly Vector2 size;
+        private readonly List<Tab> tabs = new List<Tab>();
+        private readonly List<Card> cards = new List<Card>();
+        private readonly List<FeatureEntry> restartScratch = new List<FeatureEntry>();
+        private readonly HashSet<FeatureEntry> changedAtTabOpen = new HashSet<FeatureEntry>();
+        private readonly Dictionary<string, Sprite> previews = new Dictionary<string, Sprite>();
+        private readonly string previewDir;
+
+        private KScreen screen;
+        private GameObject cardList;
+        private KScrollRect cardScroll;
+        private GameObject emptyNote;
+        private LocText emptyText;
+        private LocText heading;
+        private LocText status;
+        private TMP_InputField search;
+        private Tab currentTab;
+        private string query = string.Empty;
+
+        private GameObject helpContent;
+        private KScrollRect helpScroll;
+        private LocText helpTitle;
+        private LocText helpSubtitle;
+        private LocText helpBody;
+        private LocText helpNote;
+        private GameObject helpImageBox;
+        private Image helpImage;
+        private FeatureEntry selectedFeature;
+        private object helpShown;
+
+        private OptionsScreen(OptionsModel model, bool inGame, Vector2 size)
+        {
+            this.model = model;
+            this.inGame = inGame;
+            this.size = size;
+            showHelpPane = size.x >= HelpPaneMinWindowWidth;
+            string modDir = PUtil.GetModPath(typeof(OptionsScreen).Assembly);
+            previewDir = string.IsNullOrEmpty(modDir) ? null : Path.Combine(modDir, "previews");
+        }
+
+        public static bool IsOpen => current != null;
+
+        /// <summary>Builds and shows the window. False when it could not be built (the caller falls back to PLib's dialog).</summary>
+        public static bool Show()
+        {
+            if (current != null)
+            {
+                if (current.screen != null)
+                {
+                    return true;
+                }
+                // Destroyed without closing (a scene change): forget it.
+                current = null;
+            }
+            GameObject parent = PDialog.GetParentObject();
+            OptionsScreen window = null;
+            try
+            {
+                EnsureStyles();
+                OptionsModel model = OptionsModel.Load();
+                window = new OptionsScreen(model, Game.Instance != null, WindowSize(parent));
+                current = window;
+                window.Build(parent);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warn("options screen could not be built, showing the plain options dialog instead: " + e);
+                current = null;
+                window?.DestroyPartial(parent);
+                return false;
+            }
+        }
+
+        private static void EnsureStyles()
+        {
+            if (titleStyle != null)
+            {
+                return;
+            }
+            titleStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16, style: FontStyles.Bold);
+            labelStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 14);
+            chipStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11);
+            countStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 12, newColor: DimColour);
+            helpTitleStyle = Wrapping(PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16, style: FontStyles.Bold));
+            wrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13));
+            summaryStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, newColor: SummaryColour));
+            dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: DimColour));
+            warnWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: global::Constants.WARNING_COLOR));
+            fieldStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14);
+            placeholderStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14, newColor: DimColour, style: FontStyles.Italic);
+        }
+
+        private static TextStyleSetting Wrapping(TextStyleSetting style)
+        {
+            style.enableWordWrapping = true;
+            return style;
+        }
+
+        /// <summary>Most of the canvas the window opens on, in canvas units (so the UI scale is already applied).</summary>
+        private static Vector2 WindowSize(GameObject parent)
+        {
+            Vector2 canvas = new Vector2(Screen.width, Screen.height);
+            Canvas found = parent != null ? parent.GetComponentInParent<Canvas>(true) : null;
+            if (found != null)
+            {
+                Canvas root = found.rootCanvas;
+                Rect rect = ((RectTransform)root.transform).rect;
+                if (rect.width > 1f && rect.height > 1f)
+                {
+                    canvas = rect.size;
+                }
+                else if (root.scaleFactor > 0f)
+                {
+                    canvas /= root.scaleFactor;
+                }
+            }
+            float width = Mathf.Min(Mathf.Clamp(canvas.x * WidthShare, MinWidth, MaxWidth), canvas.x);
+            float height = Mathf.Min(Mathf.Clamp(canvas.y * HeightShare, MinHeight, MaxHeight), canvas.y);
+            return new Vector2(Mathf.Floor(width), Mathf.Floor(height));
+        }
+
+        private void DestroyPartial(GameObject parent)
+        {
+            try
+            {
+                if (screen != null)
+                {
+                    UnityEngine.Object.Destroy(screen.gameObject);
+                }
+                else if (parent != null)
+                {
+                    Transform partial = parent.transform.Find(DialogName);
+                    if (partial != null)
+                    {
+                        UnityEngine.Object.Destroy(partial.gameObject);
+                    }
+                }
+                DestroyPreviews();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("OptionsScreen.DestroyPartial", e);
+            }
+        }
+
+        // ---- Building -------------------------------------------------------------------------------------
+
+        private void Build(GameObject parent)
+        {
+            BuildTabsAndCards();
+            PDialog dialog = new PDialog(DialogName)
+            {
+                Title = T.WindowTitle,
+                Parent = parent,
+                Size = size,
+                MaxSize = size,
+                SortKey = SortKey,
+                DialogBackColor = PUITuning.Colors.OptionsBackground,
+                RoundToNearestEven = true,
+                DialogClosed = Closed,
+            };
+            dialog.AddButton(KeyCancel, T.Cancel, T.CancelTooltip, PUITuning.Colors.ButtonBlueStyle);
+            dialog.AddButton(KeyApply, T.Apply, T.ApplyTooltip, PUITuning.Colors.ButtonPinkStyle);
+            PPanel body = dialog.Body;
+            body.Direction = PanelDirection.Horizontal;
+            body.Alignment = TextAnchor.UpperLeft;
+            body.Spacing = 10;
+            body.Margin = new RectOffset(2, 2, 2, 2);
+            body.AddChild(TabColumn());
+            body.AddChild(MainColumn());
+            GameObject built = dialog.Build();
+            if (!built.TryGetComponent(out KScreen kscreen))
+            {
+                throw new InvalidOperationException("the dialog has no KScreen");
+            }
+            screen = kscreen;
+            // The wheel scrolls the lists, not the camera behind the window.
+            screen.ConsumeMouseScroll = true;
+            built.AddComponent<TypeToSearch>().Field = search;
+            foreach (Card card in cards)
+            {
+                RefreshCard(card);
+            }
+            SelectTab(tabs[0]);
+            RefreshCounts();
+            RefreshStatus();
+            ShowHelp(null, null);
+            OptionsIcons.ReportMissing();
+            screen.Activate();
+        }
+
+        private void BuildTabsAndCards()
+        {
+            List<FeatureEntry> sorted = new List<FeatureEntry>(model.Features);
+            sorted.Sort((a, b) =>
+            {
+                int byCategory = a.Category.CompareTo(b.Category);
+                return byCategory != 0 ? byCategory : string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase);
+            });
+            foreach (FeatureEntry entry in sorted)
+            {
+                cards.Add(new Card { Entry = entry });
+            }
+            Tab all = new Tab { Name = T.TabAll, IsAll = true };
+            all.Cards.AddRange(cards);
+            tabs.Add(all);
+            tabs.Add(new Tab { Name = T.TabChanged, IsChanged = true });
+            foreach (FeatureCategory category in (FeatureCategory[])Enum.GetValues(typeof(FeatureCategory)))
+            {
+                Tab tab = new Tab { Name = T.CategoryName(category), Category = category };
+                foreach (Card card in cards)
+                {
+                    if (card.Entry.Category == category)
+                    {
+                        tab.Cards.Add(card);
+                    }
+                }
+                if (tab.Cards.Count > 0)
+                {
+                    tabs.Add(tab);
+                }
+            }
+        }
+
+        private IUIComponent TabColumn()
+        {
+            PPanel column = new PPanel("Tabs")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 4,
+                FlexSize = Vector2.right,
+                Margin = new RectOffset(0, 10, 0, 0),
+            };
+            column.AddChild(new PSpacer { PreferredSize = new Vector2(TabWidth, 0f), FlexSize = Vector2.zero });
+            foreach (Tab tab in tabs)
+            {
+                Tab captured = tab;
+                string icon = tab.IsAll ? OptionsIcons.AllTab : tab.IsChanged ? OptionsIcons.ChangedTab : OptionsIcons.ForCategory(tab.Category);
+                Sprite sprite = OptionsIcons.ForTab(icon, out Color tint);
+                TabButton button = new TabButton
+                {
+                    Name = "Tab",
+                    Text = tab.Name,
+                    // The name in full, as a long one is cut short with an ellipsis.
+                    ToolTip = tab.Name + "\n" + (tab.IsAll ? T.TabAllTooltip : tab.IsChanged ? T.TabChangedTooltip : T.TabCountTooltip),
+                    Sprite = sprite,
+                    SpriteTint = tint,
+                    IconSize = TabIconSize,
+                    CountWidth = TabCountWidth,
+                    TextStyle = labelStyle,
+                    CountStyle = countStyle,
+                    Padding = new RectOffset(8, 8, 6, 6),
+                    OnClick = () => Guard("Tab", () => SelectTab(captured)),
+                };
+                column.AddChild(button.AddOnRealize(go =>
+                {
+                    captured.Button = go;
+                    captured.Count = button.Count;
+                }));
+            }
+            return new PScrollPane("TabScroll")
+            {
+                Child = column,
+                ScrollHorizontal = false,
+                ScrollVertical = true,
+                AlwaysShowVertical = false,
+                TrackSize = 8,
+                FlexSize = Vector2.up,
+            }.AddOnRealize(AskLittleHeight);
+        }
+
+        private IUIComponent MainColumn()
+        {
+            PPanel main = new PPanel("Main")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 6,
+                FlexSize = Vector2.one,
+            };
+            PPanel top = new PPanel("Top") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 6, FlexSize = Vector2.right };
+            PTextField searchField = Field("Search", null, 160f, 60, TextAlignmentOptions.Left, null);
+            searchField.PlaceholderText = T.SearchPlaceholder;
+            searchField.ToolTip = T.SearchTooltip;
+            searchField.FlexSize = Vector2.right;
+            top.AddChild(searchField.AddOnRealize(go =>
+            {
+                search = go.GetComponent<TMP_InputField>();
+                search.onFocusSelectAll = false;
+                search.onValueChanged.AddListener(text => Guard("Search", () => OnSearch(text)));
+            }));
+            top.AddChild(SmallButton("AllOn", T.AllOn, T.AllOnTooltip, () => SetAllShown(true)));
+            top.AddChild(SmallButton("AllOff", T.AllOff, T.AllOffTooltip, () => SetAllShown(false)));
+            top.AddChild(SmallButton("Reset", T.Reset, T.ResetTooltip, ResetAll));
+            main.AddChild(top);
+            main.AddChild(new WrappedText("Heading", " ", dimWrapStyle).AddOnRealize(go => heading = go.GetComponent<LocText>()));
+
+            PPanel middle = new PPanel("Middle") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.UpperLeft, Spacing = 8, FlexSize = Vector2.one };
+            PPanel list = new PPanel("Cards")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 6,
+                FlexSize = Vector2.right,
+                Margin = new RectOffset(0, 12, 0, 4),
+            };
+            list.AddChild(new WrappedText("Empty", " ", dimWrapStyle).AddOnRealize(go =>
+            {
+                emptyNote = go;
+                emptyText = go.GetComponent<LocText>();
+            }));
+            foreach (Card card in cards)
+            {
+                list.AddChild(CardSpec(card));
+            }
+            list.AddOnRealize(go => cardList = go);
+            middle.AddChild(new PScrollPane("CardScroll")
+            {
+                Child = list,
+                ScrollHorizontal = false,
+                ScrollVertical = true,
+                AlwaysShowVertical = true,
+                TrackSize = 8,
+                FlexSize = Vector2.one,
+            }.AddOnRealize(go => cardScroll = go.GetComponent<KScrollRect>()));
+            if (showHelpPane)
+            {
+                middle.AddChild(HelpPane());
+            }
+            middle.AddOnRealize(AskLittleHeight);
+            main.AddChild(middle);
+            main.AddChild(new WrappedText("Status", " ", wrapStyle).AddOnRealize(go => status = go.GetComponent<LocText>()));
+            return main;
+        }
+
+        /// <summary>
+        /// A scroll pane reports its whole content as its preferred height. Left so, the dialog's columns would shrink
+        /// every row in proportion (PLib's box layout gives each child min + share of preferred), squashing the
+        /// heading and status lines; this override (priority 2 beats the layout group's 1) asks for little and flexes.
+        /// </summary>
+        private static void AskLittleHeight(GameObject go)
+        {
+            LayoutElement layout = go.AddComponent<LayoutElement>();
+            layout.layoutPriority = 2;
+            layout.minHeight = 0f;
+            layout.preferredHeight = MiddleMinHeight;
+            layout.flexibleHeight = 1f;
+        }
+
+        private static PButton SmallButton(string name, string text, string tooltip, System.Action onClick)
+        {
+            return new PButton(name)
+            {
+                Text = text,
+                ToolTip = tooltip,
+                TextStyle = labelStyle,
+                Margin = new RectOffset(10, 10, 6, 6),
+                Color = PUITuning.Colors.ButtonBlueStyle,
+                OnClick = _ => Guard(name, onClick),
+            };
+        }
+
+        private IUIComponent HelpPane()
+        {
+            PPanel pane = new PPanel("Help")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 8,
+                FlexSize = Vector2.right,
+                Margin = new RectOffset(10, 14, 10, 10),
+            };
+            pane.AddChild(new PSpacer { PreferredSize = new Vector2(HelpWidth - 24f, 0f), FlexSize = Vector2.zero });
+            pane.AddChild(new WrappedText("Title", " ", helpTitleStyle).AddOnRealize(go => helpTitle = go.GetComponent<LocText>()));
+            pane.AddChild(new WrappedText("Subtitle", " ", dimWrapStyle).AddOnRealize(go => helpSubtitle = go.GetComponent<LocText>()));
+            pane.AddChild(new ImageBox("Preview", PreviewHeight).AddOnRealize(go =>
+            {
+                helpImageBox = go;
+                helpImage = go.GetComponent<Image>();
+                go.SetActive(false);
+            }));
+            pane.AddChild(new WrappedText("Body", " ", wrapStyle).AddOnRealize(go => helpBody = go.GetComponent<LocText>()));
+            pane.AddChild(new WrappedText("Note", " ", dimWrapStyle).AddOnRealize(go => helpNote = go.GetComponent<LocText>()));
+            pane.AddOnRealize(go => helpContent = go);
+            return new PScrollPane("HelpScroll")
+            {
+                Child = pane,
+                BackColor = WellColour,
+                ScrollHorizontal = false,
+                ScrollVertical = true,
+                AlwaysShowVertical = false,
+                TrackSize = 6,
+                FlexSize = Vector2.up,
+            }.AddOnRealize(go =>
+            {
+                helpScroll = go.GetComponent<KScrollRect>();
+                AskLittleHeight(go);
+            });
+        }
+
+        private PPanel CardSpec(Card card)
+        {
+            FeatureEntry entry = card.Entry;
+            Sprite icon = OptionsIcons.ForFeature(entry.Info?.Icon, entry.Category, out Color tint);
+            PPanel header = new PPanel("Header")
+            {
+                Direction = PanelDirection.Horizontal,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 10,
+                Margin = new RectOffset(8, 10, 8, 8),
+                FlexSize = Vector2.right,
+                BackColor = CardColour,
+            };
+            header.AddChild(new PLabel("Caret") { Sprite = PUITuning.Images.Expand, SpriteSize = new Vector2(12f, 12f), Margin = new RectOffset(0, 0, (int)(CardPlateSize - 12f) / 2, 0) }
+                .AddOnRealize(go => card.Caret = go.GetComponentInChildren<Image>()));
+            header.AddChild(new IconPlate("Icon", icon, tint, CardPlateSize, (CardPlateSize - CardIconSize) / 2f, IconPlateColour));
+            PPanel info = new PPanel("Info") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 3, FlexSize = Vector2.right };
+            PPanel titleRow = new PPanel("TitleRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8 };
+            titleRow.AddChild(new PLabel("Title") { Text = entry.Title, TextStyle = titleStyle, TextAlignment = TextAnchor.MiddleLeft }
+                .AddOnRealize(go => card.Title = go.GetComponentInChildren<LocText>()));
+            titleRow.AddChild(Chip("Changed", T.ChipChanged, T.ChipChangedTooltip, ChipChangedColour).AddOnRealize(go => card.ChangedChip = go));
+            info.AddChild(titleRow);
+            info.AddChild(new WrappedText("Summary", entry.Summary, summaryStyle));
+            PPanel chips = ChipRow(entry);
+            if (chips != null)
+            {
+                info.AddChild(chips);
+            }
+            header.AddChild(info);
+            header.AddChild(MasterBox(card));
+            header.AddOnRealize(go =>
+            {
+                card.HeaderImage = go.GetComponent<Image>();
+                PointerRelay relay = go.AddComponent<PointerRelay>();
+                relay.Enter = () => HeaderHover(card, true);
+                relay.Exit = () => HeaderHover(card, false);
+                relay.Click = () => ToggleExpanded(card);
+            });
+            return new PPanel("Card_" + entry.Id)
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                FlexSize = Vector2.right,
+                BackColor = CardColour,
+            }.AddChild(header).AddOnRealize(go => card.Root = go);
+        }
+
+        private static PLabel Chip(string name, string text, string tooltip, Color colour)
+        {
+            return new PLabel(name)
+            {
+                Text = text,
+                ToolTip = tooltip,
+                TextStyle = chipStyle,
+                BackColor = colour,
+                Margin = new RectOffset(5, 5, 1, 2),
+            };
+        }
+
+        private static PPanel ChipRow(FeatureEntry entry)
+        {
+            PPanel row = new PPanel("Chips") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 4 };
+            int count = 0;
+            if (entry.RestartRequired)
+            {
+                row.AddChild(Chip("Restart", T.ChipRestart, T.ChipRestartTooltip, ChipRestartColour));
+                count++;
+            }
+            if ((entry.Tags & FeatureTags.AddsBuildings) != 0)
+            {
+                row.AddChild(Chip("Buildings", T.ChipAddsBuildings, T.ChipAddsBuildingsTooltip, ChipBuildingColour));
+                count++;
+            }
+            if ((entry.Tags & FeatureTags.ChangesBalance) != 0)
+            {
+                row.AddChild(Chip("Balance", T.ChipBalance, T.ChipBalanceTooltip, ChipBalanceColour));
+                count++;
+            }
+            if ((entry.Tags & FeatureTags.SavedWithColony) != 0)
+            {
+                row.AddChild(Chip("Colony", T.ChipColony, T.ChipColonyTooltip, ChipColonyColour));
+                count++;
+            }
+            if (entry.Dlc != FeatureDlc.None)
+            {
+                bool installed = true;
+                string names = DlcNames(entry.Dlc, ref installed);
+                row.AddChild(Chip("Dlc", string.Format(T.ChipDlcFormat, names), T.ChipDlcTooltip + (installed ? string.Empty : T.ChipDlcMissing), ChipDlcColour));
+                count++;
+            }
+            return count > 0 ? row : null;
+        }
+
+        private static string DlcNames(FeatureDlc dlc, ref bool installed)
+        {
+            StringBuilder names = new StringBuilder();
+            AppendDlc(names, dlc, FeatureDlc.SpacedOut, T.DlcSpacedOut, DlcManager.EXPANSION1_ID, ref installed);
+            AppendDlc(names, dlc, FeatureDlc.FrostyPlanet, T.DlcFrostyPlanet, DlcManager.DLC2_ID, ref installed);
+            AppendDlc(names, dlc, FeatureDlc.BionicBooster, T.DlcBionicBooster, DlcManager.DLC3_ID, ref installed);
+            return names.ToString();
+        }
+
+        private static void AppendDlc(StringBuilder names, FeatureDlc all, FeatureDlc one, string name, string dlcId, ref bool installed)
+        {
+            if ((all & one) == 0)
+            {
+                return;
+            }
+            if (names.Length > 0)
+            {
+                names.Append(T.DlcJoin);
+            }
+            names.Append(name);
+            installed &= DlcManager.IsContentSubscribed(dlcId);
+        }
+
+        private IUIComponent MasterBox(Card card)
+        {
+            FeatureEntry entry = card.Entry;
+            if (entry.Master != null)
+            {
+                OptionEntry master = entry.Master;
+                return new PCheckBox("Master")
+                {
+                    CheckSize = new Vector2(20f, 20f),
+                    InitialState = master.GetBool(model.Working) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED,
+                    ToolTip = master.Title,
+                    Margin = new RectOffset(0, 0, 8, 0),
+                    OnChecked = (source, state) => Guard("Master", () =>
+                    {
+                        master.Set(model.Working, state != PCheckBox.STATE_CHECKED);
+                        OnValueChanged(card, master);
+                    }),
+                }.AddOnRealize(go => card.Check = go);
+            }
+            // No single switch: the box shows whether the feature does anything, and opens the card.
+            return new PCheckBox("State")
+            {
+                CheckSize = new Vector2(20f, 20f),
+                InitialState = PCheckBox.STATE_UNCHECKED,
+                ToolTip = T.NoMasterTooltip,
+                Margin = new RectOffset(0, 0, 8, 0),
+                OnChecked = (source, state) => Guard("State", () => ToggleExpanded(card)),
+            }.AddOnRealize(go => card.Check = go);
+        }
+
+        // ---- Card bodies (built the first time a card is opened) ---------------------------------------
+
+        private void ToggleExpanded(Card card)
+        {
+            card.Expanded = !card.Expanded;
+            if (card.Expanded && card.Body == null)
+            {
+                card.Body = BodySpec(card).Build();
+                card.Body.SetParent(card.Root);
+                RefreshCard(card);
+            }
+            if (card.Body != null)
+            {
+                card.Body.SetActive(card.Expanded);
+            }
+            if (card.Caret != null)
+            {
+                card.Caret.sprite = card.Expanded ? PUITuning.Images.Contract : PUITuning.Images.Expand;
+            }
+            selectedFeature = card.Entry;
+            ShowHelp(card.Entry, null);
+            KFMOD.PlayUISound(GlobalAssets.GetSound("HUD_Click"));
+            Relayout();
+        }
+
+        private PPanel BodySpec(Card card)
+        {
+            FeatureEntry entry = card.Entry;
+            PPanel body = new PPanel("Body")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 6,
+                FlexSize = Vector2.right,
+                Margin = new RectOffset(32 + (int)CardPlateSize, 12, 0, 10),
+            };
+            if (!string.IsNullOrEmpty(entry.Help) && entry.Help != entry.Summary)
+            {
+                body.AddChild(new WrappedText("Help", entry.Help, wrapStyle));
+            }
+            if (!showHelpPane && Preview(entry.Id) != null)
+            {
+                body.AddChild(new ImageBox("Preview", PreviewHeight).AddOnRealize(go => go.GetComponent<Image>().sprite = Preview(entry.Id)));
+            }
+            if (entry.Options.Count == 0)
+            {
+                body.AddChild(new WrappedText("None", T.NoSettings, dimWrapStyle));
+                return body;
+            }
+            if (entry.Master != null)
+            {
+                body.AddChild(new WrappedText("Greyed", T.GreyedNote, warnWrapStyle).AddOnRealize(go => card.GreyedNote = go));
+            }
+            PPanel options = new PPanel("Options") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 4, FlexSize = Vector2.right };
+            foreach (OptionEntry option in entry.Options)
+            {
+                Control control = new Control { Option = option, Card = card };
+                card.Controls.Add(control);
+                options.AddChild(RowSpec(control));
+            }
+            options.AddOnRealize(go => card.OptionsGroup = go.AddComponent<CanvasGroup>());
+            body.AddChild(options);
+            return body;
+        }
+
+        private PPanel RowSpec(Control control)
+        {
+            OptionEntry option = control.Option;
+            PPanel row = new PPanel("Row_" + option.Property.Name)
+            {
+                Direction = PanelDirection.Horizontal,
+                Alignment = TextAnchor.MiddleLeft,
+                Spacing = 8,
+                Margin = new RectOffset(8, 8, 5, 5),
+                FlexSize = Vector2.right,
+                BackColor = RowColour,
+            };
+            PPanel labels = new PPanel("Labels") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 1, FlexSize = Vector2.right };
+            labels.AddChild(new WrappedText("Label", option.Label + (option.RestartRequired ? T.NeedsRestartMark : string.Empty), wrapStyle));
+            labels.AddChild(new WrappedText("Default", " ", dimWrapStyle).AddOnRealize(go => control.Hint = go.GetComponent<LocText>()));
+            switch (option.Kind)
+            {
+                case OptionKind.Toggle:
+                    row.AddChild(new PCheckBox("Check")
+                    {
+                        CheckSize = new Vector2(18f, 18f),
+                        InitialState = option.GetBool(model.Working) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED,
+                        OnChecked = (source, state) => Guard("Toggle", () => SetToggle(control, state != PCheckBox.STATE_CHECKED)),
+                    }.AddOnRealize(go => control.Check = go));
+                    row.AddChild(labels);
+                    break;
+                case OptionKind.Number:
+                    row.AddChild(labels);
+                    AddNumberControls(row, control);
+                    break;
+                case OptionKind.Choice:
+                    row.AddChild(labels);
+                    row.AddChild(SegmentSpec(control));
+                    break;
+                case OptionKind.Text:
+                    row.AddChild(labels);
+                    row.AddChild(Field("Text", (string)option.Get(model.Working), 180f, OptionEntry.TextMaxLength, TextAlignmentOptions.Left,
+                        text => Guard("Text", () =>
+                        {
+                            option.SetText(model.Working, text);
+                            OnValueChanged(control.Card, option);
+                        })).AddOnRealize(go => control.Field = go.GetComponent<TMP_InputField>()));
+                    break;
+                default:
+                    labels.AddChild(new WrappedText("Unsupported", T.UnsupportedValue, dimWrapStyle));
+                    row.AddChild(labels);
+                    break;
+            }
+            row.AddOnRealize(go =>
+            {
+                PointerRelay relay = go.AddComponent<PointerRelay>();
+                relay.Enter = () => ShowHelp(option.Owner, option);
+                relay.Exit = () => ShowHelp(selectedFeature, null);
+                if (option.Kind == OptionKind.Toggle)
+                {
+                    // A click on the label toggles too, as in the game's own option lists.
+                    relay.Click = () => SetToggle(control, !option.GetBool(model.Working));
+                }
+                if (!showHelpPane)
+                {
+                    PUIElements.SetToolTip(go, option.Help);
+                }
+            });
+            return row;
+        }
+
+        private void AddNumberControls(PPanel row, Control control)
+        {
+            OptionEntry option = control.Option;
+            if (option.HasLimit)
+            {
+                row.AddChild(new PSliderSingle("Slider")
+                {
+                    MinValue = 0f,
+                    MaxValue = 1f,
+                    InitialValue = option.ToSlider(option.GetNumber(model.Working)),
+                    PreferredLength = SliderLength,
+                    OnValueChanged = (source, position) => Guard("Slider", () => OnSlider(control, position)),
+                }.AddOnRealize(go => control.Slider = go.GetComponent<KSlider>()));
+            }
+            PTextField value = Field("Value", option.FormatNumber(option.GetNumber(model.Working)), 64f, 12, TextAlignmentOptions.Right,
+                text => Guard("Value", () => OnTyped(control, text)));
+            value.Type = option.IsInteger ? PTextField.FieldType.Integer : PTextField.FieldType.Float;
+            row.AddChild(value.AddOnRealize(go => control.Field = go.GetComponent<TMP_InputField>()));
+            if (option.Unit.Length > 0)
+            {
+                row.AddChild(new PLabel("Unit") { Text = option.Unit, TextStyle = labelStyle, TextAlignment = TextAnchor.MiddleLeft });
+            }
+        }
+
+        /// <summary>
+        /// A text field in the window's dark look: light text in a dark well with a quiet border, like the game's own
+        /// search boxes, instead of PLib's default white box.
+        /// </summary>
+        private static PTextField Field(string name, string text, float minWidth, int maxLength, TextAlignmentOptions alignment, Action<string> changed)
+        {
+            return new PTextField(name)
+            {
+                Text = text,
+                MinWidth = (int)minWidth,
+                MaxLength = maxLength,
+                TextAlignment = alignment,
+                TextStyle = fieldStyle,
+                PlaceholderStyle = placeholderStyle,
+                BackColor = WellColour,
+                OnTextChanged = changed == null ? null : (PUIDelegates.OnTextChanged)((source, typed) => changed(typed)),
+            }.AddOnRealize(go =>
+            {
+                if (go.TryGetComponent(out Image border))
+                {
+                    border.color = IconPlateColour;
+                }
+                if (go.TryGetComponent(out TMP_InputField input))
+                {
+                    // TMP's default caret is dark grey, unseen on the dark well.
+                    input.customCaretColor = true;
+                    input.caretColor = Color.white;
+                }
+            });
+        }
+
+        private PPanel SegmentSpec(Control control)
+        {
+            OptionEntry option = control.Option;
+            int chars = 0;
+            foreach (ChoiceValue choice in option.Choices)
+            {
+                chars += choice.Title.Length;
+            }
+            PPanel segments = new PPanel("Choices")
+            {
+                Direction = chars > SegmentRowChars ? PanelDirection.Vertical : PanelDirection.Horizontal,
+                Alignment = TextAnchor.MiddleLeft,
+                Spacing = 3,
+            };
+            foreach (ChoiceValue choice in option.Choices)
+            {
+                ChoiceValue captured = choice;
+                segments.AddChild(new PButton("Choice")
+                {
+                    Text = choice.Title,
+                    ToolTip = choice.Tooltip,
+                    TextStyle = labelStyle,
+                    FlexSize = Vector2.right,
+                    TextAlignment = TextAnchor.MiddleLeft,
+                    Margin = new RectOffset(9, 9, 4, 4),
+                    Color = PUITuning.Colors.ButtonBlueStyle,
+                    OnClick = _ => Guard("Choice", () =>
+                    {
+                        option.Set(model.Working, captured.Value);
+                        OnValueChanged(control.Card, option);
+                    }),
+                }.AddOnRealize(go => control.Segments.Add(new KeyValuePair<object, GameObject>(captured.Value, go))));
+            }
+            return segments;
+        }
+
+        // ---- Edits -------------------------------------------------------------------------------------
+
+        private void SetToggle(Control control, bool on)
+        {
+            control.Option.Set(model.Working, on);
+            OnValueChanged(control.Card, control.Option);
+        }
+
+        private void OnSlider(Control control, float position)
+        {
+            OptionEntry option = control.Option;
+            option.SetNumber(model.Working, option.RoundSliderValue(option.FromSlider(position)));
+            OnValueChanged(control.Card, option);
+        }
+
+        private void OnTyped(Control control, string text)
+        {
+            OptionEntry option = control.Option;
+            if (double.TryParse((text ?? string.Empty).Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+            {
+                option.SetNumber(model.Working, value);
+            }
+            // Shows the stored value: clamped, rounded, or the old one after text that is not a number.
+            OnValueChanged(control.Card, option);
+        }
+
+        /// <summary>After any edit: the card, the tab counts and the status line follow. Cards do not move between
+        /// tabs until another tab is chosen, so nothing jumps under the cursor.</summary>
+        private void OnValueChanged(Card card, OptionEntry option)
+        {
+            if (card != null)
+            {
+                RefreshCard(card);
+            }
+            RefreshCounts();
+            RefreshStatus();
+            if (helpShown == option)
+            {
+                ShowHelp(option.Owner, option);
+            }
+        }
+
+        private void SetAllShown(bool on)
+        {
+            foreach (Card card in cards)
+            {
+                if (card.Root != null && card.Root.activeSelf && card.Entry.Master != null)
+                {
+                    card.Entry.Master.Set(model.Working, on);
+                    RefreshCard(card);
+                }
+            }
+            RefreshCounts();
+            RefreshStatus();
+        }
+
+        private void ResetAll()
+        {
+            model.ResetToDefaults();
+            foreach (Card card in cards)
+            {
+                RefreshCard(card);
+            }
+            RefreshCounts();
+            RefreshStatus();
+        }
+
+        // ---- Refreshing ----------------------------------------------------------------------------------
+
+        private void RefreshCard(Card card)
+        {
+            FeatureEntry entry = card.Entry;
+            Options working = model.Working;
+            bool wanted = entry.IsWanted(working);
+            bool layoutChanged = false;
+            if (card.Title != null)
+            {
+                card.Title.color = wanted ? Color.white : OffTitleColour;
+            }
+            if (card.Check != null)
+            {
+                int state = entry.Master != null ? (entry.Master.GetBool(working) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED)
+                    : (wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED);
+                PCheckBox.SetCheckState(card.Check, state);
+            }
+            layoutChanged |= SetActive(card.ChangedChip, entry.IsChanged(working));
+            bool enabled = entry.Master == null || entry.Master.GetBool(working);
+            if (card.OptionsGroup != null)
+            {
+                card.OptionsGroup.alpha = enabled ? 1f : GreyedAlpha;
+                card.OptionsGroup.blocksRaycasts = enabled;
+            }
+            layoutChanged |= SetActive(card.GreyedNote, !enabled);
+            foreach (Control control in card.Controls)
+            {
+                RefreshControl(control);
+            }
+            if (layoutChanged)
+            {
+                Relayout();
+            }
+        }
+
+        private void RefreshControl(Control control)
+        {
+            OptionEntry option = control.Option;
+            object value = option.Get(model.Working);
+            if (control.Hint != null)
+            {
+                string hint = string.Format(T.DefaultFormat, option.FormatValue(option.Default)) + (option.IsChanged(model.Working) ? T.DefaultChangedSuffix : string.Empty);
+                control.Hint.SetText(hint);
+            }
+            switch (option.Kind)
+            {
+                case OptionKind.Toggle:
+                    if (control.Check != null)
+                    {
+                        PCheckBox.SetCheckState(control.Check, value is bool on && on ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED);
+                    }
+                    break;
+                case OptionKind.Number:
+                    double number = option.GetNumber(model.Working);
+                    if (control.Slider != null)
+                    {
+                        control.Slider.SetValueWithoutNotify(option.ToSlider(number));
+                    }
+                    if (control.Field != null && !control.Field.isFocused)
+                    {
+                        control.Field.SetTextWithoutNotify(option.FormatNumber(number));
+                    }
+                    break;
+                case OptionKind.Choice:
+                    foreach (KeyValuePair<object, GameObject> segment in control.Segments)
+                    {
+                        SetButtonStyle(segment.Value, Equals(segment.Key, value));
+                    }
+                    break;
+                case OptionKind.Text:
+                    if (control.Field != null && !control.Field.isFocused)
+                    {
+                        control.Field.SetTextWithoutNotify(value as string ?? string.Empty);
+                    }
+                    break;
+            }
+        }
+
+        private static bool SetActive(GameObject go, bool active)
+        {
+            if (go == null || go.activeSelf == active)
+            {
+                return false;
+            }
+            go.SetActive(active);
+            return true;
+        }
+
+        private static void SetButtonStyle(GameObject button, bool selected)
+        {
+            if (button != null && button.TryGetComponent(out KImage image))
+            {
+                image.colorStyleSetting = selected ? PUITuning.Colors.ButtonPinkStyle : PUITuning.Colors.ButtonBlueStyle;
+                image.ApplyColorStyleSetting();
+            }
+        }
+
+        private void RefreshCounts()
+        {
+            Options working = model.Working;
+            foreach (Tab tab in tabs)
+            {
+                if (tab.Button == null)
+                {
+                    continue;
+                }
+                string text;
+                if (tab.IsChanged)
+                {
+                    int changed = 0;
+                    foreach (Card card in cards)
+                    {
+                        if (card.Entry.IsChanged(working))
+                        {
+                            changed++;
+                        }
+                    }
+                    text = string.Format(T.TabChangedCountFormat, changed);
+                }
+                else
+                {
+                    int on = 0;
+                    foreach (Card card in tab.Cards)
+                    {
+                        if (card.Entry.IsWanted(working))
+                        {
+                            on++;
+                        }
+                    }
+                    text = string.Format(T.TabCountFormat, on, tab.Cards.Count);
+                }
+                if (text != tab.LastText && tab.Count != null)
+                {
+                    tab.LastText = text;
+                    tab.Count.SetText(text);
+                }
+            }
+        }
+
+        private void RefreshStatus()
+        {
+            if (status == null)
+            {
+                return;
+            }
+            int pending = model.PendingCount();
+            if (pending == 0)
+            {
+                status.SetText(T.StatusNone);
+                return;
+            }
+            StringBuilder text = new StringBuilder(pending == 1 ? T.StatusOneChange : string.Format(T.StatusChangesFormat, pending));
+            model.PendingRestart(restartScratch);
+            if (restartScratch.Count == 0)
+            {
+                text.Append(T.StatusNoRestart);
+            }
+            else
+            {
+                StringBuilder names = new StringBuilder();
+                foreach (FeatureEntry entry in restartScratch)
+                {
+                    if (names.Length > 0)
+                    {
+                        names.Append(T.NameJoin);
+                    }
+                    names.Append(entry.Title);
+                }
+                text.AppendFormat(T.StatusRestartFormat, names);
+            }
+            status.SetText(text.ToString());
+        }
+
+        // ---- Tabs and search -----------------------------------------------------------------------------
+
+        private void SelectTab(Tab tab)
+        {
+            currentTab = tab;
+            changedAtTabOpen.Clear();
+            if (tab.IsChanged)
+            {
+                foreach (Card card in cards)
+                {
+                    if (card.Entry.IsChanged(model.Working))
+                    {
+                        changedAtTabOpen.Add(card.Entry);
+                    }
+                }
+            }
+            foreach (Tab other in tabs)
+            {
+                SetButtonStyle(other.Button, other == tab);
+            }
+            if (query.Length > 0 && search != null)
+            {
+                // Choosing a tab ends the search; the field's change event filters again.
+                search.text = string.Empty;
+            }
+            ApplyFilter();
+        }
+
+        private void OnSearch(string text)
+        {
+            query = (text ?? string.Empty).Trim().ToLowerInvariant();
+            ApplyFilter();
+        }
+
+        private void ApplyFilter()
+        {
+            int shown = 0;
+            foreach (Card card in cards)
+            {
+                bool visible = query.Length > 0 ? card.Entry.SearchText.Contains(query) : IsInTab(card, currentTab);
+                SetActive(card.Root, visible);
+                if (visible)
+                {
+                    shown++;
+                }
+            }
+            if (heading != null)
+            {
+                heading.SetText(query.Length > 0 ? string.Format(T.HeadingSearch, query, shown)
+                    : currentTab.IsChanged ? T.HeadingChanged : currentTab.Name);
+            }
+            SetActive(emptyNote, shown == 0);
+            if (emptyText != null && shown == 0)
+            {
+                emptyText.SetText(query.Length > 0 ? T.EmptySearch : T.EmptyChanged);
+            }
+            if (cardScroll != null)
+            {
+                cardScroll.verticalNormalizedPosition = 1f;
+            }
+            Relayout();
+        }
+
+        private bool IsInTab(Card card, Tab tab)
+        {
+            if (tab.IsAll)
+            {
+                return true;
+            }
+            return tab.IsChanged ? changedAtTabOpen.Contains(card.Entry) : card.Entry.Category == tab.Category;
+        }
+
+        private void HeaderHover(Card card, bool over)
+        {
+            if (card.HeaderImage != null)
+            {
+                card.HeaderImage.color = over ? CardHoverColour : CardColour;
+            }
+            ShowHelp(over ? card.Entry : selectedFeature, null);
+        }
+
+        private void Relayout()
+        {
+            if (cardList != null)
+            {
+                LayoutRebuilder.MarkLayoutForRebuild((RectTransform)cardList.transform);
+            }
+        }
+
+        // ---- Help pane ------------------------------------------------------------------------------------
+
+        /// <summary>Shows a setting, a feature, or (both null) the general help. Hovering shows what is under the
+        /// cursor; leaving it goes back to the feature last clicked.</summary>
+        private void ShowHelp(FeatureEntry entry, OptionEntry option)
+        {
+            if (helpContent == null)
+            {
+                return;
+            }
+            object target = (object)option ?? entry;
+            if (target != null && target == helpShown && option == null)
+            {
+                return;
+            }
+            helpShown = target;
+            Sprite picture = null;
+            if (entry == null)
+            {
+                helpTitle.SetText(T.HelpIdleTitle);
+                helpSubtitle.SetText(" ");
+                helpBody.SetText(T.HelpIdleText);
+                helpNote.SetText(" ");
+            }
+            else if (option == null)
+            {
+                helpTitle.SetText(entry.Title);
+                helpSubtitle.SetText(T.CategoryName(entry.Category));
+                helpBody.SetText(string.IsNullOrEmpty(entry.Help) ? entry.Summary : entry.Help);
+                helpNote.SetText(entry.RestartRequired ? T.ChipRestartTooltip : " ");
+                picture = Preview(entry.Id);
+            }
+            else
+            {
+                helpTitle.SetText(option.Label);
+                helpSubtitle.SetText(entry.Title);
+                helpBody.SetText(string.IsNullOrEmpty(option.Help) ? option.Title : option.Help);
+                helpNote.SetText(OptionNote(option));
+            }
+            helpImage.sprite = picture;
+            helpImageBox.SetActive(picture != null);
+            if (helpScroll != null)
+            {
+                helpScroll.verticalNormalizedPosition = 1f;
+            }
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
+        }
+
+        private string OptionNote(OptionEntry option)
+        {
+            StringBuilder note = new StringBuilder(string.Format(T.DefaultFormat, option.FormatValue(option.Default)));
+            note.Append('.');
+            if (option.Kind == OptionKind.Number && option.HasLimit)
+            {
+                note.Append(' ').AppendFormat(T.RangeFormat, option.FormatNumber(option.Min), option.FormatNumber(option.Max));
+                if (option.Logarithmic)
+                {
+                    note.Append(T.LogScaleNote);
+                }
+            }
+            if (option.RestartRequired)
+            {
+                note.Append(' ').Append(T.HelpNeedsRestart);
+            }
+            return note.ToString();
+        }
+
+        /// <summary>previews\&lt;FeatureId&gt;.png next to the DLL, loaded once per window; none is no error.</summary>
+        private Sprite Preview(string id)
+        {
+            if (previewDir == null)
+            {
+                return null;
+            }
+            if (previews.TryGetValue(id, out Sprite cached))
+            {
+                return cached;
+            }
+            Sprite sprite = null;
+            try
+            {
+                string path = Path.Combine(previewDir, id + ".png");
+                if (File.Exists(path))
+                {
+                    sprite = PUIUtils.LoadSpriteFile(path);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("OptionsScreen.Preview." + id, e);
+            }
+            previews[id] = sprite;
+            return sprite;
+        }
+
+        private void DestroyPreviews()
+        {
+            foreach (Sprite sprite in previews.Values)
+            {
+                if (sprite != null)
+                {
+                    UnityEngine.Object.Destroy(sprite.texture);
+                    UnityEngine.Object.Destroy(sprite);
+                }
+            }
+            previews.Clear();
+        }
+
+        // ---- Closing ---------------------------------------------------------------------------------------
+
+        private void Closed(string key)
+        {
+            current = null;
+            screen = null;
+            bool restart = false;
+            try
+            {
+                if (key == KeyApply)
+                {
+                    restart = model.Apply();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("options screen: applying the options failed: " + e);
+            }
+            DestroyPreviews();
+            if (restart)
+            {
+                PromptForRestart(inGame);
+            }
+        }
+
+        /// <summary>The prompt PLib's options dialog shows; in a colony it also says that the colony is not saved.</summary>
+        private static void PromptForRestart(bool inGame)
+        {
+            string message = (string)PLibStrings.RESTART_REQUIRED + (inGame ? T.RestartInGameWarning : string.Empty);
+            PUIElements.ShowConfirmDialog(null, message, SaveAndRestart, null, PLibStrings.RESTART_OK, PLibStrings.RESTART_CANCEL);
+        }
+
+        private static void SaveAndRestart()
+        {
+            PGameUtils.SaveMods();
+            App.instance.Restart();
+        }
+
+        private static void Guard(string what, System.Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("OptionsScreen." + what, e);
+            }
+        }
+
+        /// <summary>A picture that keeps its aspect inside a box of fixed height and the width it is given.</summary>
+        private sealed class ImageBox : IUIComponent
+        {
+            private readonly float height;
+
+            public ImageBox(string name, float height)
+            {
+                Name = name;
+                this.height = height;
+            }
+
+            public string Name { get; }
+
+            public event PUIDelegates.OnRealize OnRealize;
+
+            public ImageBox AddOnRealize(PUIDelegates.OnRealize onRealize)
+            {
+                OnRealize += onRealize;
+                return this;
+            }
+
+            public GameObject Build()
+            {
+                GameObject go = PUIElements.CreateUI(null, Name);
+                Image image = go.AddComponent<Image>();
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                LayoutElement layout = go.AddComponent<LayoutElement>();
+                layout.minWidth = 0f;
+                layout.preferredWidth = height;
+                layout.flexibleWidth = 1f;
+                layout.minHeight = height;
+                layout.preferredHeight = height;
+                OnRealize?.Invoke(go);
+                return go;
+            }
+        }
+    }
+}

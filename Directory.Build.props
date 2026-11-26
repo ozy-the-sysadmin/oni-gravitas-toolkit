@@ -1,0 +1,20 @@
+<Project>
+  <!-- Shared settings for every C# project in this repository. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <!-- No PDB and no debug directory, deterministic output, and source paths mapped to a neutral root: the shipped
+         DLL carries no path of the machine that built it (CallerFilePath, exception stack traces). -->
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Game assemblies to compile against. Override with -p:GameManaged=<path> or a GameManaged environment
+         variable. Default: a U60-763325 reference copy in %USERPROFILE%\oni-multicore\refs when there is one (a build
+         then never reads the game install), otherwise the game's Managed folder in the default Steam library. -->
+    <GameManaged Condition="'$(GameManaged)' == '' and Exists('$(USERPROFILE)\oni-multicore\refs\managed-763325')">$(USERPROFILE)\oni-multicore\refs\managed-763325</GameManaged>
+    <GameManaged Condition="'$(GameManaged)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed</GameManaged>
+    <OniUserDir>$(USERPROFILE)\Documents\Klei\OxygenNotIncluded</OniUserDir>
+  </PropertyGroup>
+</Project>

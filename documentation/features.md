@@ -1,0 +1,145 @@
+# Features
+
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (70), grouped as the options screen groups them
+(`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
+feature's on/off option has the same name as its `Id`, except where noted.
+
+Columns:
+- **Default**: of the on/off option. Sub-options are in `Options.cs`.
+- **Restart**: `yes` = the on/off option carries `[RestartRequired]`: turning it on needs a restart; off at load,
+  nothing of it is patched. Turning it off usually works at once (see the option text).
+- **Saves**: what the colony's save holds because of the feature. "options file" = `mods/config/GravitasToolkit/config.json`.
+  How data survives while the option is off: [options-and-saves.md](options-and-saves.md).
+- **Status**: `orig` = run in game on the original Unity player (test batches 1-15, 2026-11-18/19, 2560x1440 only);
+  `Moono` = run in game under Moono in the background (2026-11-22 on); `compile` = built, never run; `unknown`.
+  A batch-era pass predates later code changes (the keep-when-off work of 2026-11-22 was re-checked under Moono with
+  `AllOff.cs` / `KeepOffTest.cs`, not feature by feature).
+- **Tests**: files in `tools/tests/`. `Bn` = `BnTest.cs` (labs carved in the test colony; steps in each file's header).
+
+## Duplicants
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `BionicStressReactions` | New Bionics roll Stunner, Destructive or Vomiter, and one of four Overjoyed responses; Bionic vomit and tears are gunk from the tank. See [bionic-reactions.md](bionic-reactions.md). | on | no | traits only (game data) | BionicStressTest | Moono |
+| `DupeGeneration` (mode `Never` / `ColonyStart` / …) + `DupeGenerationPoints`, `…CarePackages`, `…PodReroll`, `…PodDuplicants`, `…PodCarePackages` | Customize button on Duplicant cards; Printing Pod reroll, counts and care-package chooser. See [duplicant-customiser.md](duplicant-customiser.md). | ColonyStart; points on; pod options off / 0 | no | nothing (printed Duplicants are ordinary) | DupeModelTest, DupeUiTest, DupeLayoutTest, DupeSpawnTest, DupeGenTest | Moono (pod counts: unknown) |
+| `FallingSand` | Loose solid that falls after a Duplicant's dig is marked for digging where it lands. | on | no | nothing | FallingSandTest | orig |
+| `HairstyleContent` | Hairstyle and Duplicant content mods made for Dupery work without it; stands down while Dupery is enabled. | on | no | nothing (repairs Duplicants whose content mod is gone) | HairstyleContentTest | Moono, repair paths only (no content mod installed) |
+| `NoDrop` | A carrying Duplicant keeps its load through short interruptions (emotes, breath). | on | no | nothing | B10 `nd:*` | orig |
+| `PrintRefund` + `PrintRefundPercent` (30) | Reject All at the Printing Pod refunds part of the wait. | on | no | nothing | B10 `pr:*` | orig |
+| `QueueForSinks` | Duplicants wait for a busy wash station instead of walking past. | on | no | nothing | SinkQueueTest | orig |
+| `SafeRowDeconstruct` | A horizontal row of tiles or ladders held at one end only, over open space, is deconstructed from its far end; Duplicants work it from the held side and never stand on the part still to go; one Duplicant at a time on such a row. Rows held at both ends or neither: base game. Building, vertical shafts, bends and digging not covered. | **off** | no | nothing (ranks rebuilt from the orders after a load) | SafeRowDeconstructTest | Moono |
+| `SkillQueue` | Shift+click skills to queue them; learned when points allow. | on | no | `SkillQueueList` on Duplicants | SkillQueueTest, SkillQueueMulti | orig, Moono |
+| `StuckRecovery` | An entombed Duplicant steps back to a recent spot (max 4 tiles) instead of a sealed pocket. | on | no | nothing (spots kept in memory) | StuckRecoveryTest | Moono |
+| `WrangleAndCarry` | The wrangler carries the critter straight to a Drop-Off that wants it. | on | no | nothing | WrangleTest, B10 `ndc:` | orig |
+
+## Buildings
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | on | no | nothing | B10 `ag:*` | orig |
+| `AutoEject` | Neural Vacillator and Teleporter finish without the button press. | on | no | nothing | AutoEjectTest, TeleporterTest | orig |
+| `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | B7 `bs:*` | orig |
+| `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | AirFilterTest | orig, Moono |
+| `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | BlueprintsTest, BlueprintsPlacementTest, BlueprintsUiTest, UiShots | Moono |
+| `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
+| `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
+| `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
+| `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
+| `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |
+| `PipedSuperComputer` | Liquid input for Water on the Super Computer. | on | yes | nothing | PipedScTest | orig |
+| `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock. | **off** | no | nothing (orders are the game's own) | PlanWithoutMaterialsTest | Moono (2026-11-25) |
+| `SuitTrashOutput` | Suit docks get a rail output, a gas output and (Jet Suit Dock) a liquid output for worn suits and leftovers. | on | yes | nothing | SuitTrashTest | rail: orig; gas and liquid: Moono |
+| `TubeCrossings` | Transit tubes cross ladders and fire poles. | on | no | nothing beyond the buildings | TubeTest, LeftoversTest | orig |
+
+## Automation
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | B10 `inc:*` | orig |
+| `InstantSwitchToggle` | Shift+click flips a switch without selecting it. | on | no | nothing | InstantSwitchToggleTest (worked example) | orig, Moono |
+| `LogicLabels` | Sensor and gate settings written on the building in the automation overlay. | on | no | nothing | LogicLabelsTest | orig |
+| `SensorLimits` + `SensorLimitFactor` (100) | Typed sensor thresholds above the normal maximum. | on | no | nothing (thresholds are the game's fields) | SensorLimitsTest | orig |
+
+## Rooms
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `GymSchedule` | An Exercise shift: Duplicants run Manual Generators in a Gym. Needs `MoreRoomsGym`. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
+| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…Gym`, `…ServiceBay` | Eleven new room types with bonuses. | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
+
+## Robots & remote work
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | on | yes | `TerminalLink` on controllers (off-world home dock) | B7 `rw:*`, B9, B13, B14 | orig |
+| `RobotBoosters` + `…BatteryDrain` (0) | Rovers, Biobots and Flydos take one Bionic booster. | on | yes | `RobotBoosterSlot` + an extra storage on robots | B7 `rb:*`, B15 `rb:*` | orig |
+| `RoverRecharge` | Low Rovers ask for Power Banks (Spaced Out + Bionic). | on | yes | `RoverPowerBankUser` + an extra storage on Rovers | B7 `rr:*` | orig |
+| `SweepyDockPorts` | Conveyor and liquid outputs on Sweepy's Dock. | on | yes | nothing | SweepyDockPortsTest | Moono |
+
+## Storage & supply
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait. | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | AutoSuitTest | orig |
+| `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | B6 `bad:*` | orig |
+| `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | on | yes | bottles held in Conveyor Loaders (game storage) | B8 `j1:*` | orig |
+| `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | B6/B7 `es:*`, B8 `j2:*` | orig |
+| `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | FilterableCompostTest, CompostDiscoverTest, CompostToggleTest | orig |
+| `NoManualDelivery` | "Allow Duplicant Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | NmdTest, NmdList, ArmKiln, B10 `nmd:run` | orig |
+| `RefuelWhenDisabled` | Duplicants keep supplying buildings that are switched off. | on | no | nothing | RefuelFabTest | orig |
+| `StorageCapacity` + `…Solid`, `…Food`, `…Liquid`, `…Gas` (1×) | Storage capacity multipliers; 1 = base game. | on | no | nothing | StorageCapacityTest, B11 `sc:*` | orig |
+| `UnburyItems` | Items stuck in Neutronium move to the nearest free cell (max 4). | on | no | nothing | UnburyItemsTest | Moono |
+| `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`, "Food freshness") | Eat older food first; minimum-freshness slider on food storages. | both on | no | `FoodFreshnessFilter` on food storages | WasteNotTest | orig |
+
+## Information & overlays
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `AchievementTracker` | Achievement window and pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | orig |
+| `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
+| `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | CritterInvTest, CritterInvDyn | orig, Moono |
+| `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | DebrisTest | orig |
+| `GeyserCalculator` | Extra geyser figures. | on | no | nothing | GeyserTest | orig |
+| `MaterialFinder` + `…Natural`, `…Loose` (off) | Material picker in the Materials overlay. | on | no | nothing | MaterialFinderTest | orig, Moono |
+| `MaterialProperties` | Conductivity, heat capacity, melting point where a material is chosen. | on | no | nothing | MatPropToggle, MatSelDiag | orig |
+| `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | B11bUi `pip:*`, B12Ui | orig |
+| `PipPlantOverlay` | Overlay of where a Pip can plant. | on | no | nothing | screenshots only | orig |
+| `SpacePoiInfo` | More information on space POIs (Spaced Out). | on | no | nothing | SpacePoiTest | orig |
+
+## Interface & controls
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | AutosaveDragTest | orig |
+| `DraggableUI` | ALT+drag moves interface panels. | on | no | panel offsets in the options file | `probe.ps1 os drag` (no test file) | orig |
+| `LoadingLines`, `LoadingToy` (feature `LoadingScreen`) | Lines about the Duplicants while loading; a Duplicant to play with (Windows). | both on | no | load times in the options file | none (`oscapture.ps1`) | orig |
+| `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
+| `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |
+| `PerfMonitor` + `…ResetPosition` | Frame-rate badge and Performance window. See [performance-monitor.md](performance-monitor.md). | **off** | no | badge/window places and vsync in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest | orig (2026-11-23: badge, Frame, Hitches), Moono; Colony tab's measuring pass and findings: Moono only |
+| `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui | orig, Moono |
+| `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
+| `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
+| `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
+
+## World generation
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds a Demolior story trait. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_Cycles_<n>` when used | NewColonyUiTest, NewColonyPointerTest, ClusterSetupTest, ColonyGenTest, ClusterModelTest, NcLayoutTest | Moono; first look on the original player 2026-11-23 |
+| `GeothermalStoryTrait` | Geothermal Heat Pump as a story trait on any cluster (Frosty Planet Pack). | on | yes | story trait in the colony's settings | ClusterSetupTest | orig (off + Ceres replaced: not run) |
+
+## Sandbox
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `InstantSandbox` | Dig, deconstruct, mop and harvest act at once with Instant Build. | on | no | nothing | InstantSandboxTest | orig, Moono |
+| `SandboxTools` | Destroy-tool filter and more Spawner items. | on | no | filter choice in the game's player prefs (`GravitasToolkit.SandboxDestroyFilter`) | SandboxToolsTest | orig, Moono |
+| `SandboxUnlock` | The sandbox button also turns sandbox off again. | on | no | nothing | none | orig |
+
+## Conflicts with other mods
+
+`ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
+(log line `feature '<id>' stands down`). Twenty features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
+CritterInventory, DebrisCard, DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
+MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
+Read the list in each feature's file.
