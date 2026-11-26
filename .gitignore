@@ -16,6 +16,8 @@ tools/.runhome/
 _testshots/
 _testbackup/
 _previews/
+# Local reference copies: the game's assemblies and decompiled source (the game's own code, never redistributed)
+_refs/
 
 # Empty stray files at the root
 /DupeEditSession.cs
