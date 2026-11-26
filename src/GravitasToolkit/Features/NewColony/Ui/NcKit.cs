@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.NewColony.Ui
 {
-    /// <summary>The approved mock-up's palette (the game's dialog colours: pink title and primary, blue-grey neutral).</summary>
+    /// <summary>The window's palette (the game's dialog colours: pink title and primary, blue-grey neutral).</summary>
     internal static class NcColors
     {
         public static readonly Color Veil = new Color(0.02f, 0.025f, 0.04f, 0.62f);
@@ -62,7 +62,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static readonly Color Ghost = new Color(1f, 1f, 1f, 0.75f);
     }
 
-    /// <summary>Glyphs the game has no sprite for, drawn once by our own code (white masks tinted by the Image).</summary>
     /// <summary>
     /// The grabbing hand shown while a starmap object is dragged. The game ships only a pointing hand (cursor_hand), so
     /// this one is drawn here in its style: 32 px, white fill, dark 1 px outline, a soft shadow; readable RGBA32 as
@@ -185,6 +184,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
     }
 
+    /// <summary>Glyphs the game has no sprite for, drawn once by our own code (white masks tinted by the Image).</summary>
     internal static class NcGlyphs
     {
         private const int Size = 32;
@@ -736,7 +736,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 catch (Exception)
                 {
-                    // fall through
+                    // A trait from another mod with a malformed colour: white.
                 }
             }
             return Color.white;
@@ -925,7 +925,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>
-    /// The one bare inline-icon style (revision 10): a 14-unit icon in a 22-unit hit area, no box at rest; white on a
+    /// The one bare inline-icon style: a 14-unit icon in a 22-unit hit area, no box at rest; white on a
     /// faint tile on hover, pink while pressed, faint when disabled. Hidden until its row is hovered when <see cref="HoverOnly"/>.
     /// </summary>
     internal sealed class NcInline : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
@@ -1013,7 +1013,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>
-    /// The one slider design (revision 15): thin track, one fill, a round handle, ticks for few discrete steps, notches
+    /// The one slider design: thin track, one fill, a round handle, ticks for few discrete steps, notches
     /// under the track for marked values (the asteroid's own). Pointer down anywhere jumps there and keeps dragging;
     /// snapping to the steps. Its size never changes; the owner shows the value in a fixed column.
     /// </summary>
@@ -1359,7 +1359,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             LocText text = null;
             if (!string.IsNullOrEmpty(label))
             {
-                // One font family in the whole window: the body font; "uiFont" now only asks for the bold weight of action buttons.
+                // One font family in the whole window: the body font; "uiFont" asks for the bold weight of action buttons.
                 bool bold = uiFont && (kind == NcKind.Pink || kind == NcKind.Red || (kind == NcKind.Blue && h >= 26f));
                 TextStyleSetting style = BpStyle.Body(fontSize, kind == NcKind.Dashed ? NcColors.Dim : NcColors.Text, bold);
                 text = NcUi.Text(rt, "Label", label, style, TextAlignmentOptions.Center);

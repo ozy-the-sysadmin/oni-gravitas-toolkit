@@ -2,7 +2,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
     /// Player-facing text of the Blueprints UI (STRINGS.GRAVITASTOOLKIT.BLUEPRINTS.UI).
-    /// Kept apart from <see cref="BlueprintsText"/> (stage A) so the stages never edit the same file. The game's own
+    /// The data texts are in <see cref="BlueprintsText"/>. The game's own
     /// strings are used where they exist (layer names: STRINGS.UI.TOOLS.FILTERLAYERS; "Show in Explorer" wording per
     /// platform: <see cref="BlueprintLibrary.RevealLabel"/> / <see cref="BlueprintLibrary.OpenFolderLabel"/>).
     /// </summary>

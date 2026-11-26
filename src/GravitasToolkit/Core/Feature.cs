@@ -15,7 +15,7 @@ namespace GravitasToolkit.Core
     /// </summary>
     internal abstract class Feature
     {
-        /// <summary>Stable id, used in log lines.</summary>
+        /// <summary>Stable id: the name of the on/off option's property, part of its translation keys; used in log lines.</summary>
         public abstract string Id { get; }
 
         /// <summary>Reads this feature's on/off toggle from the options.</summary>
@@ -177,7 +177,7 @@ namespace GravitasToolkit.Core
             Transpiler,
         }
 
-        /// <summary>Fail-soft patching: a missing target disables this feature only (PITFALLS.md #12).</summary>
+        /// <summary>Fail-soft patching: a missing target disables this feature only.</summary>
         private void Apply(MethodBase target, string patchMethod, string targetName, PatchKind kind)
         {
             if (Broken)

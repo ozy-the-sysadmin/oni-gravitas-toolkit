@@ -60,7 +60,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 float right = check.HasValue ? 26f : 6f;
                 float lw = w - tx - right;
-                // A name too long for one line wraps onto two at 11 px (as the mock-up), which fits a 34-36 px tile.
+                // A name too long for one line wraps onto two at 11 px, which fits a 34-36 px tile.
                 bool twoLines = NcUi.Measure(label, BpStyle.Body(12, labelColour, true)) > lw;
                 LocText t = NcUi.Text(rt, "Label", label, BpStyle.Body(twoLines ? 11 : 12, labelColour, true), TextAlignmentOptions.MidlineLeft, true);
                 t.overflowMode = TextOverflowModes.Ellipsis;
@@ -156,7 +156,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>
-    /// The asteroid card (revision 4 onwards) and its drill-down pickers, all inside one modal and all on a draft of the
+    /// The asteroid card and its drill-down pickers, all inside one modal and all on a draft of the
     /// whole setup: nothing is applied until the card's OK (or Add), which is one undo step. In a picker, Back restores
     /// the draft as it was when the picker opened, Done keeps it, Reset returns that one setting to the asteroid's own.
     /// </summary>
@@ -1498,7 +1498,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (id == ColonyLandmarks.Teleporter)
             {
-                // The pair is one fact with the game's Teleporters setting (revision 24).
+                // The pair is one fact with the game's Teleporters setting.
                 for (int i = 0; i < draft.Asteroids.Count; i++)
                 {
                     if (S.LandmarksOf(draft, i).Contains(id))
@@ -1521,7 +1521,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Begin("lmadd", T.AddLandmarkTitle);
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            // Small tiles in one row, as the mock-up: icon and name; what it is and why it cannot go here are in the tooltip.
+            // Small tiles in one row: icon and name; what it is and why it cannot go here are in the tooltip.
             const int cols = 4;
             float tw = (w - (cols - 1) * 6f) / cols;
             const float th = 36f;

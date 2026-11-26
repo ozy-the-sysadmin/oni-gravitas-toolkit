@@ -31,7 +31,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "building:Squirrel|sprite:overlay_farming")]
     internal sealed class PipPlantNotice : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString Title = "Pip Planted a Seed";
         private static LocString TooltipHeader = "A Pip planted:";
         private static LocString TooltipLine = "\n    • {0}";
@@ -265,7 +264,7 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// The game calls the first notification's tooltip with the whole same-title group, or with a null
-        /// list from the alert bar (PITFALLS #118); other mods could post under the same title.
+        /// list from the alert bar; other mods could post under the same title.
         /// </summary>
         private static string Tooltip(List<Notification> group, object data)
         {

@@ -6,16 +6,16 @@ using UnityEngine;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// Draws a blueprint with the game's own art into one RenderTexture (revision 13), redrawn only when the layer
+    /// Draws a blueprint with the game's own art into one RenderTexture, redrawn only when the layer
     /// selection or the highlight changes; pan and zoom only move and scale the image.
     ///
-    /// <para>Buildings and utilities: frame 0 of the kanim (stage A's composer spec, <see cref="BlueprintDrawing"/>),
+    /// <para>Buildings and utilities: frame 0 of the kanim (the composer described in <see cref="BlueprintDrawing"/>),
     /// composed here directly into the drawing: each frame element's symbol quad (bbox corners, symbol units) goes
     /// through the element's Matrix2x3, then the controller's transform as KBatchedAnimController.GetTransformMatrix
     /// builds it: flip, scale (0.005 per anim unit, y negated), rotation about the Rotatable pivot, then the anim
     /// origin (cell bottom centre) plus the Rotatable offset. Elements are drawn last to first (the first is on top).
     /// The per-(anim, anim name, hidden caps) quad lists are cached for the viewer's session and released with it.
-    /// Tiles: the def's BlockTileAtlas item chosen by stage A, as BlockTileRenderer meshes it. Missing-mod parts: a box
+    /// Tiles: the def's BlockTileAtlas item chosen by BlueprintDrawing, as BlockTileRenderer meshes it. Missing-mod parts: a box
     /// with "?"; unavailable DLC parts: an unnamed grey box. A building whose kanim cannot be composed falls back to its
     /// build-menu icon (Def.GetUISprite) stretched over the footprint, and is counted in <see cref="FallbackCount"/>.</para>
     /// </summary>
@@ -482,7 +482,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        // ---- Pipe contents and edge ports (revision 13) ------------------------------------------------
+        // ---- Pipe contents and edge ports ------------------------------------------------
 
         private void Contents(BlueprintAnalysis analysis, byte selected)
         {

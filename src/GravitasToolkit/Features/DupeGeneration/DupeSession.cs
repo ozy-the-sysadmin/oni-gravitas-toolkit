@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.Dupes
         private static LocString RerollInterestsLabel = "reroll interests";
         private static LocString RerollTraitsLabel = "reroll traits";
 
-        /// <summary>Section rerolls: candidate trait rolls compared, and tries for one non-empty roll (the mock-up's numbers).</summary>
+        /// <summary>Section rerolls: candidate trait rolls compared, and tries for one non-empty roll.</summary>
         private const int TraitRollCandidates = 80;
         private const int TraitRollTries = 30;
 
@@ -215,7 +215,7 @@ namespace GravitasToolkit.Features.Dupes
         }
 
         /// <summary>
-        /// "Comes with X" names the personality (the mock-up's wording), not the current name: read from the string table by
+        /// "Comes with X" names the personality, not the current name: read from the string table by
         /// its key, because the game's own rename writes Personality.Name.
         /// </summary>
         private string PersonalityName
@@ -305,7 +305,7 @@ namespace GravitasToolkit.Features.Dupes
             return any;
         }
 
-        /// <summary>Options not excluded by a chosen trait (the mock-up's "+ Add interest" rule).</summary>
+        /// <summary>Options not excluded by a chosen trait (the "+ Add interest" rule).</summary>
         private IEnumerable<DupeInterestInfo> AddableInterests()
         {
             foreach (DupeInterestInfo interest in Catalog.Interests)

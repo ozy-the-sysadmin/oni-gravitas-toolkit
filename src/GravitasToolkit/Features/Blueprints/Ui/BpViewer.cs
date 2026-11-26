@@ -12,7 +12,7 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The one small viewer window (revisions 2-13): title bar (move by dragging, double-click to park at the nearest
+    /// The one small viewer window: title bar (move by dragging, double-click to park at the nearest
     /// edge and back), layer buttons (one selection model), the drawing (pan by dragging, zoom with the wheel or
     /// −/+/Fit, a hover line, click a part for its card), a side bar with Details / Steps / Materials / Place, and the
     /// Place button. Resizable from every edge and corner (visible grip), minimum 320×240 of drawing; it can be
@@ -42,7 +42,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public bool PlacingAll;
 
-        // Selection model (revision 3): a mask; All == every present layer.
+        // Selection model: a mask; All == every present layer.
         public byte Present { get; private set; }
 
         public byte Selection { get; private set; }
@@ -171,7 +171,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             viewer.Analysis.Recheck();
             viewer.Present = viewer.Analysis.PresentLayers();
             viewer.Selection = viewer.Present;
-            // Revision 13: a blueprint always opens on Details (size, position and side bar are remembered).
+            // A blueprint always opens on Details (size, position and side bar are remembered).
             viewer.Tab = "details";
             viewer.drawingRenderer = new BpRenderer(bp);
             viewer.Build();
@@ -608,7 +608,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return g.X >= 0f && g.Y >= 0f && g.X + Total(g) <= rootRt.rect.width && g.Y + g.Height <= rootRt.rect.height;
         }
 
-        /// <summary>Double-click on the title: slide to the nearest edge, and back (revision 3).</summary>
+        /// <summary>Double-click on the title: slide to the nearest edge, and back.</summary>
         private void ToggleParked()
         {
             BlueprintsWindowState g = Geo;
@@ -662,7 +662,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             g.SideBarOpen = open ?? !g.SideBarOpen;
             if (g.SideBarOpen)
             {
-                // Widen into free room rather than shrink the drawing (revision 4).
+                // Widen into free room rather than shrink the drawing.
                 float total = g.Width + SideWidth;
                 if (g.X >= 0f && g.X + total > rootRt.rect.width)
                 {
@@ -730,7 +730,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        // ---- Layer selection (revision 3) -----------------------------------------------------------
+        // ---- Layer selection -----------------------------------------------------------
 
         private void SelectAll()
         {
@@ -879,7 +879,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        /// <summary>Pipe contents legend at the drawing's bottom left (only with a pipe layer picked, revision 13).</summary>
+        /// <summary>Pipe contents legend at the drawing's bottom left (only with a pipe layer picked).</summary>
         private void BuildLegend()
         {
             W.DestroyChildren(legend);
@@ -1127,9 +1127,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        /// <summary>After one partial placement the selection moves on to the layers not placed yet (revision 6) and the
-        /// side bar shows the Place tab, where the result line and "Undo last placement" are (the no-toasts rule; this
-        /// replaces revision 13's "tab stays as it was"). A closed side bar stays closed: the window never resizes by
+        /// <summary>After one partial placement the selection moves on to the layers not placed yet and the
+        /// side bar shows the Place tab, where the result line and "Undo last placement" are (the no-toasts rule). A
+        /// closed side bar stays closed: the window never resizes by
         /// itself, and the layer ticks still show what was placed.</summary>
         public void AfterPartialPlacement(bool madeOrders)
         {

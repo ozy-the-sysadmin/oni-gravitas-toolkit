@@ -124,7 +124,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
         }
 
-        /// <summary>Overlay sprite used as the layer's icon (Assets.GetSprite); null where the spec uses a
+        /// <summary>Overlay sprite used as the layer's icon (Assets.GetSprite); null where the layer uses a
         /// building icon instead (Tiles: building "Tile", Background: building "ExteriorWall",
         /// Buildings: sprite "icon_category_base"). Not verified in game.</summary>
         public static string IconSprite(BlueprintLayer layer)

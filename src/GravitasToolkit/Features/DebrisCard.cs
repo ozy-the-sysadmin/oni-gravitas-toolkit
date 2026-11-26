@@ -34,7 +34,6 @@ namespace GravitasToolkit.Features
         private const int MaxStatusLines = 5;
         private const float ColumnGap = 6f;
 
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString TitleText = "DEBRIS";
         private static LocString MoreRowsFormat = "+{0} more";
         private static LocString PilesFormat = "Piles: {0}";

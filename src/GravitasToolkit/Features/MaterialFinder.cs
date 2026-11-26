@@ -28,7 +28,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "sprite:overlay_materials", Summary = "Adds a material picker to the Materials overlay that lights up everything built with the picked material.")]
     internal sealed class MaterialFinder : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString PanelTitle = "Find a material";
         private static LocString PanelTitleTooltip = "Pick a material to light up every building, tile, pipe and wire built with it on this asteroid. Everything else is dimmed.";
         private static LocString SearchPlaceholder = "Search materials";

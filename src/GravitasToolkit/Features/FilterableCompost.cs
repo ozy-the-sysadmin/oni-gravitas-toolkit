@@ -32,7 +32,6 @@ namespace GravitasToolkit.Features
         private const string ButtonIcon = "action_compost";
         private const float ButtonSortOrder = 1.5f;
 
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString AutoText = "Auto-Compost";
         private static LocString AutoTooltip = "Mark every stack of {0} for compost as soon as it is found lying on the floor, from now on. Stacks lying on the floor now are marked too.\n\nThe list is on the Compost building.";
         private static LocString StopText = "Stop Auto-Compost";
@@ -256,8 +255,8 @@ namespace GravitasToolkit.Features
         /// <summary>
         /// Marks the loose stacks that already exist, on every world: of one kind, or of every chosen kind when
         /// kind is invalid. Walks all pickupables once, on a player's click or a toggle only. (A world's
-        /// inventory is not enough: it lists only stacks a Duplicant can reach, and seen in game, most loose
-        /// stacks of a large colony are not in it.)
+        /// inventory is not enough: it lists only stacks a Duplicant can reach, and most loose stacks of a
+        /// large colony are not in it.)
         /// </summary>
         private void MarkExisting(Tag kind)
         {

@@ -87,7 +87,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// The Hitches tab's "Saving" cause: a pass-through prefix and postfix on SaveLoader.Save(string, bool, bool) that
         /// only note the time (the save itself is not touched). Applied the first time the feature is switched on, so a
         /// player who never uses it has no patch at all. If it cannot be applied, saves are counted as Unknown and the rest
-        /// of the feature works as before.
+        /// of the feature still works.
         /// </summary>
         private static void PatchSaveOnce()
         {

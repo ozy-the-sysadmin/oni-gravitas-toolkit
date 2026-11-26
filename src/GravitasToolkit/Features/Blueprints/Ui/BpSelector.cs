@@ -11,7 +11,7 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The Blueprints selector (revisions 2-12): a sidebar docked at the right edge between the overlay buttons and the
+    /// The Blueprints selector: a sidebar docked at the right edge between the overlay buttons and the
     /// tool row, in the place of the Resources column. Title, command bar (Capture | New folder, Import, Open in
     /// Explorer … Sort), search, and a tree of folders and blueprints with pooled rows (only visible rows exist),
     /// inline rename, context menus, keyboard and pointer drag and drop, and a one-line status band reserved at the bottom
@@ -789,7 +789,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return true;
         }
 
-        // ---- Drag and drop (revision 12) -------------------------------------------------------------
+        // ---- Drag and drop -------------------------------------------------------------
 
         public void RowBeginDrag(LibraryNode node, PointerEventData e)
         {

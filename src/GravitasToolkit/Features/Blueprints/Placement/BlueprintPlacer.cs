@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features.Blueprints
     {
         public static readonly BlueprintPlacer Instance = new BlueprintPlacer();
 
-        /// <summary>Placements kept for Undo (spec §7.2).</summary>
+        /// <summary>Placements kept for Undo.</summary>
         private const int UndoDepth = 10;
 
         /// <summary>Instant build: frames between retries of parts whose foundation (a tile built in the same
@@ -75,8 +75,8 @@ namespace GravitasToolkit.Features.Blueprints
         internal readonly bool[] HoverWarn = new bool[MaxHoverLines];
         internal int HoverCount;
 
-        // Explicit accessors over a differently named field: a field-like event clashes with its backing field once
-        // GravitasToolkit is publicized for the test harness (PITFALLS #274).
+        // Explicit accessors over a differently named field: publicizing GravitasToolkit for the test harness makes a
+        // field-like event's backing field public, and the compiler then sees two members of that name.
         private Action<PlacementResult> finishedHandlers;
 
         public event Action<PlacementResult> Finished

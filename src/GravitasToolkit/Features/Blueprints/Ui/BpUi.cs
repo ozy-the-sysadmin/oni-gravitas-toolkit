@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
-    /// <summary>Colours of the approved mock-up (the game's dialog palette, as PLib's PUITuning and the other GravitasToolkit
+    /// <summary>Colours of the Blueprints windows (the game's dialog palette, as PLib's PUITuning and the other GravitasToolkit
     /// screens use it).</summary>
     internal static class BpColors
     {
@@ -421,7 +421,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         }
     }
 
-    /// <summary>A flat button with the mock-up's hover, press, selected and disabled looks; click on the left button,
+    /// <summary>A flat button with hover, press, selected and disabled looks; click on the left button,
     /// optional right-click. No per-frame work.</summary>
     internal sealed class BpButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
     {
@@ -575,7 +575,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         }
     }
 
-    /// <summary>The mock-up's on/off switch: a pill with a knob. Changes only on click.</summary>
+    /// <summary>An on/off switch: a pill with a knob. Changes only on click.</summary>
     internal sealed class BpSwitch : MonoBehaviour, IPointerClickHandler
     {
         public Image Track;

@@ -577,7 +577,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.At(nameText, tx, top + 12f + 19f);
             float h;
             bool bug = t.Kind == DupeTraitKind.Bug;
-            // The booster row is its name only (as the mock-up); its one-line description is in the chooser's options.
+            // The booster row is its name only; its one-line description is in the chooser's options.
             DupeUi.Show(line, false);
             DupeUi.Show(chips, bug);
             if (bug)

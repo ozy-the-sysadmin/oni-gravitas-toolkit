@@ -9,7 +9,7 @@ namespace GravitasToolkit.Features.NewColony
     using World = ProcGen.World;
 
     /// <summary>
-    /// Technical limits of a setup. Nothing here is about balance (the owner's rule: any scenario is allowed);
+    /// Technical limits of a setup. Nothing here is about balance (any scenario is allowed);
     /// each line says what will fail, break or be lost. Errors: generation would fail or the colony would
     /// break. Warnings: it may fail (warn and try), or something is silently lost or unreachable.
     /// </summary>

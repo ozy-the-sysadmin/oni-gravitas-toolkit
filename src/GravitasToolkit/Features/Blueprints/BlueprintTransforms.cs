@@ -21,8 +21,8 @@ namespace GravitasToolkit.Features.Blueprints
     }
 
     /// <summary>
-    /// Transformations stage C applies before placing: left-right mirroring (whole blueprint only; rotation is not
-    /// offered, see the spec §7.3), keeping a layer selection, and choosing each part's materials.
+    /// Transformations applied before placing: left-right mirroring (whole blueprint only; rotation is not
+    /// offered), keeping a layer selection, and choosing each part's materials.
     /// Pure functions of the blueprint and the game's defs; main thread (defs, discovery and stock are game state).
     /// </summary>
     public static class BlueprintTransforms
@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features.Blueprints
         /// faithful: the footprint is the mirror image and every port (pipe, power, automation, particle) lands on the
         /// mirrored cell. The orientations tried are the def's permitted ones, preferring FlipH (the mirrored look),
         /// then the current one. Buildings that can turn freely (R360: bridges, gates) and have no exact match follow
-        /// the owner's rule: a horizontal one turns R180 so its input and output swap, a vertical one keeps its
+        /// one rule: a horizontal one turns R180 so its input and output swap, a vertical one keeps its
         /// orientation. False (blocking) for anything else, such as an unrotatable building with ports off its centre
         /// line (Electrolyzer). <paramref name="mirrored"/> is always set: on false it keeps the orientation and only
         /// moves the footprint, which is right for the drawing but not for placing.

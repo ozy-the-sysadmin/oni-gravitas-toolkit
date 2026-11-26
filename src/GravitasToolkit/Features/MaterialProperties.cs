@@ -29,7 +29,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "sprite:ui_element_poperties|sprite:icon_thermal_conductivity")]
     internal sealed class MaterialProperties : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString BuiltConductivityTooltip = "\n\nBuilt as {0}, its conductivity is {1}";
         private const string HeatCodexId = "HEAT";
         private const string TooltipBullet = "\n    • ";
@@ -195,7 +194,7 @@ namespace GravitasToolkit.Features
 
                 // Written as the game's own Properties tab writes them (AdditionalDetailsPanel): the value in the
                 // line, the value with its unit in the line's tooltip. With units in the line, conductivity wrapped
-                // in the build menu's narrow pane (seen in game). The button tooltip uses the same lines.
+                // in the build menu's narrow pane. The button tooltip uses the same lines.
                 string conductivity = FormatSmall(GameUtil.GetDisplayThermalConductivity(element.thermalConductivity));
                 string conductivityTip = ((string)UI.ELEMENTAL.THERMALCONDUCTIVITY.TOOLTIP)
                     .Replace("{THERMAL_CONDUCTIVITY}", FormatConductivity(element.thermalConductivity))

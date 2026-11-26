@@ -20,4 +20,4 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [release-checklist.md](release-checklist.md) | What is left before publishing |
 
 Elsewhere: `tools/README.md` (harness reference). The general ONI modding notes kept outside this repository hold game
-internals and pitfalls; code comments cite them as `PITFALLS.md #n`.
+internals and pitfalls; code comments do not cite them but state the fact itself.

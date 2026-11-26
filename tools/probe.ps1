@@ -292,8 +292,8 @@ function Write-BgPlayerPrefs {
   }
   $so = $(if ($BaseGame) { 0 } else { 1 })
   # A windowed size larger than the work area makes Moono maximise the window when the game applies its resolution at
-  # boot (GlfwPlatform.SetResolution -> ShowWindow(SW_MAXIMIZE)), which restores and activates it: that was the ~3 s
-  # focus grab while loading (test session 3). Such sizes run as a fullscreen window instead (moved without
+  # boot (GlfwPlatform.SetResolution -> ShowWindow(SW_MAXIMIZE)), which restores and activates it: a ~3 s
+  # focus grab while loading. Such sizes run as a fullscreen window instead (moved without
   # activation); sizes that fit stay windowed.
   Add-Type -AssemblyName System.Windows.Forms
   $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea

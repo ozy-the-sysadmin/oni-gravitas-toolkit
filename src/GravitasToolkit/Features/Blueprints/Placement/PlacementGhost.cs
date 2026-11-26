@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.Blueprints
     /// their saved joins), one mesh of dig marks, and pooled sprites with the build-menu icon of each building. The
     /// geometry is built once per plan in blueprint cells; a cursor move only moves the root, and a new evaluation only
     /// rewrites vertex colours and the dig marks. It never instantiates the game's BuildingPreview prefabs, which write
-    /// themselves into Grid.Objects (spec §2.3). Nothing runs per frame. Main thread only.
+    /// themselves into Grid.Objects. Nothing runs per frame. Main thread only.
     /// </summary>
     internal sealed class PlacementGhost
     {

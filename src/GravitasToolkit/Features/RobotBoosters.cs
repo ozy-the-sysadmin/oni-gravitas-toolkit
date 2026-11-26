@@ -36,7 +36,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Robots, "sprite:skillbadge_bionic_booster1|sprite:bionicUpgradeSlot", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.BionicBooster, Summary = "Rovers, Biobots and Flydos take one Bionic booster each, chosen in their Config tab.")]
     internal sealed class RobotBoosters : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         internal static LocString ScreenTitle = "Booster";
         internal static LocString ScreenHeader = "Choose a Bionic booster for this robot. A Duplicant brings it from storage and installs it. Uncheck it, or choose another, to have it dropped beside the robot.";
         internal static LocString ScreenNone = "No booster installed.";

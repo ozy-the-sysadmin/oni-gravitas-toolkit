@@ -59,7 +59,7 @@ namespace GravitasToolkit.Features
 
         private static void PollForReactables_Postfix(ReactionMonitor.Instance __instance, Navigator.ActiveTransition transition)
         {
-            // This runs inside the Duplicant's movement code: nothing may escape (PITFALLS.md #49).
+            // This runs inside the Duplicant's movement code: nothing may escape.
             try
             {
                 if (instance.Active && !__instance.IsReacting())

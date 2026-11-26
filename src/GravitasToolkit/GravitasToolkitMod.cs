@@ -6,7 +6,7 @@ using GravitasToolkit.Core;
 
 namespace GravitasToolkit
 {
-    /// <summary>Mod entry point. The only UserMod2 in the assembly (PITFALLS.md #14).</summary>
+    /// <summary>Mod entry point. The only UserMod2 in the assembly: a second one aborts loading the mod.</summary>
     public sealed class GravitasToolkitMod : UserMod2
     {
         public override void OnLoad(Harmony harmony)

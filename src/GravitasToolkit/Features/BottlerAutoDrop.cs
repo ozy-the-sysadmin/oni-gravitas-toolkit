@@ -30,7 +30,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Storage, "building:LiquidBottler", Tags = FeatureTags.SavedWithColony)]
     internal sealed class BottlerAutoDrop : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         // Like the game's own toggles (Enable/Disable Auto-Bottle on the emptiers), the button names what pressing it does.
         internal const string ButtonIcon = "action_empty_contents";
         // Just before the buttons at 1 (Disable Building, Empty Storage, Copy Settings): in the two-column menu it then
@@ -153,7 +152,7 @@ namespace GravitasToolkit.Features
         {
             __instance.operational.ready.Enter("GravitasToolkit.BottlerAutoDrop", smi =>
             {
-                // An exception in a state action stops every state machine in the game (PITFALLS.md #49).
+                // An exception in a state action stops every state machine in the game.
                 try
                 {
                     if (!IsActive)

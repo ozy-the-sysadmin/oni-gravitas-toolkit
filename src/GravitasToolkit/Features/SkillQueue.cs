@@ -37,7 +37,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:codexIconSkills", Tags = FeatureTags.SavedWithColony)]
     internal sealed class SkillQueue : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString LearnedOneTitle = "{0} learned {1}";
         private static LocString LearnedManyTitle = "{0} learned {1} queued skills";
         private static LocString LearnedTooltip = "{0} spent skill points on queued skills:{1}";

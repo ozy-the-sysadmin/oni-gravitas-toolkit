@@ -550,7 +550,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     x += NcUi.Chip(body, null, Color.white, chip, NcColors.Text, x, rowY + 1f) + 6f;
                 }
                 y = rowY + 34f;
-                // Left to the seed, the values are the ones the game will roll on this hex (one value, as the mock-up).
+                // Left to the seed, the values are the ones the game will roll on this hex (one value).
                 float? capacity = poi.CapacityKg;
                 float? refill = poi.RefillCycles;
                 if (S.PoiRolls(draft, poiIndex, out float rolledKg, out float rolledCycles))
@@ -916,8 +916,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         /// <summary>
-        /// OK of Content: a pack turned off takes its asteroids, story rows and added geysers with it in the same step
-        /// (revision 24), and the band says what went.
+        /// OK of Content: a pack turned off takes its asteroids, story rows and added geysers with it in the same step,
+        /// and the band says what went.
         /// </summary>
         public void ApplyContent()
         {

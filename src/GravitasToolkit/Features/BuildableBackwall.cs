@@ -27,7 +27,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_category_base", Tags = FeatureTags.AddsBuildings)]
     internal sealed class BuildableBackwall : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString NameText = "Natural Backwall";
         private static LocString DescText = "Fills the background of a cell with the chosen material, like the rock left behind by nature.";
         private static LocString EffectText = "Becomes natural backwall when built: it can be dug out again, and some plants grow on it.";

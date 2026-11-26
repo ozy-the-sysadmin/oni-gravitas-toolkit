@@ -10,7 +10,7 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The viewer's side bar (revisions 4-7 and 13): tabs Details, Steps, Materials, Place over one scrolling pane.
+    /// The viewer's side bar: tabs Details, Steps, Materials, Place over one scrolling pane.
     /// The pane is rebuilt on change only (a click, a layer change); nothing runs between events.
     /// </summary>
     internal sealed class BpViewerSide
@@ -506,7 +506,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return cy + 16f;
         }
 
-        /// <summary>The clicked part's card (revision 5): every part in the cell in the selected layers.</summary>
+        /// <summary>The clicked part's card: every part in the cell in the selected layers.</summary>
         private float PartCard(float y, Vector2I cell)
         {
             BlueprintAnalysis analysis = viewer.Analysis;
@@ -686,7 +686,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return null;
         }
 
-        /// <summary>One short phrase about what flows through a part (revision 13): a pipe's contents when saved, a
+        /// <summary>One short phrase about what flows through a part: a pipe's contents when saved, a
         /// wire's circuit load, a building's power.</summary>
         private static string FlowNote(BpViewer viewer, int index, Vector2I cell, out string label)
         {
@@ -933,7 +933,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return by + 22f;
         }
 
-        // ---- Materials (revision 7) ----------------------------------------------------------------------------
+        // ---- Materials ----------------------------------------------------------------------------
 
         private byte Mask => viewer.AllSelected ? BlueprintLayers.All : viewer.Selection;
 
@@ -1148,7 +1148,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return cy + 22f;
         }
 
-        // ---- Place (revision 6) ------------------------------------------------------------------------------
+        // ---- Place ------------------------------------------------------------------------------
 
         private float PlaceTab(float y)
         {
@@ -1215,12 +1215,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 y += wh + 8f;
             }
 
-            // The last placement's left-out parts: one calm line, the reasons on demand (texts come from stage A's
+            // The last placement's left-out parts: one calm line, the reasons on demand (texts come from the plan's
             // availability lines and never name unowned-DLC content).
             PlacementResult last = BpHost.LastResult;
             if (last != null && string.Equals(BpHost.LastResultPath, viewer.Entry.RelativePath, StringComparison.OrdinalIgnoreCase))
             {
-                // One quiet line with the counts (the integrated form of the old "Placed N build orders" notice).
+                // One quiet line with the counts.
                 string counts = BpHost.LastResultOutline ? T.LastPlacementOutline : string.Format(T.LastPlacementFormat, last.Placed);
                 if (!BpHost.LastResultOutline && last.SkippedAlreadyThere > 0)
                 {
@@ -1310,7 +1310,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return y;
         }
 
-        /// <summary>The game's rotate key, which mirrors while placing (stage C), as the player has bound it.</summary>
+        /// <summary>The game's rotate key, which mirrors while placing, as the player has bound it.</summary>
         private static string RotateKey()
         {
             try

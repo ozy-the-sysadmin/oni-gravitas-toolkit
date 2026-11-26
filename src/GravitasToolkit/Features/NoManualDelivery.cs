@@ -45,7 +45,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Storage, "building:SolidTransferArm", Tags = FeatureTags.SavedWithColony)]
     internal sealed class NoManualDelivery : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString SideScreenTitle = "Deliveries";
         private static LocString CheckboxText = "Allow Duplicant Deliveries";
         private static LocString CheckboxTooltip = "Duplicants bring this building the materials it uses.\n\nUntick to have only Auto-Sweepers deliver here. Duplicants still operate it, empty it and plant in it.";

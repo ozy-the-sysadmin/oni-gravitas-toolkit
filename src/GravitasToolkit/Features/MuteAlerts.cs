@@ -33,7 +33,6 @@ namespace GravitasToolkit.Features
         private const string ButtonIcon = "action_building_disabled";
         private const float ButtonSortOrder = 12f;
 
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString MuteText = "Mute Alerts";
         private static LocString MuteTooltip = "Hide the notifications, status icons and damage bar of every {0}.";
         private static LocString UnmuteText = "Unmute Alerts";

@@ -42,7 +42,7 @@ namespace GravitasToolkit.Features
         {
             __instance.working.complete.Enter(smi =>
             {
-                // An exception in a state action stops every state machine in the game (PITFALLS.md #49).
+                // An exception in a state action stops every state machine in the game.
                 try
                 {
                     if (instance.Active)

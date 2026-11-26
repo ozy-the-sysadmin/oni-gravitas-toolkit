@@ -10,7 +10,7 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The modal frame of the mock-up's dialogs: a dimming veil (blocks clicks to the world), a window with a pink
+    /// The modal frame of the dialogs: a dimming veil (blocks clicks to the world), a window with a pink
     /// title bar and ✕, a body filled top-down by the caller and a footer of buttons. Escape runs Back. It does not
     /// pause the game. One dialog at a time; <see cref="Rebuild"/> re-runs the current builder (state lives in the
     /// builder's closure).
@@ -187,7 +187,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         // ---- Field helpers ----------------------------------------------------------------------------
 
-        /// <summary>The mock-up's field caption (small caps, dim).</summary>
+        /// <summary>A field caption (small caps, dim).</summary>
         public float Caption(string text, float y)
         {
             LocText caption = W.Text(Body, "Caption", text.ToUpperInvariant(), BpStyle.Ui(11, BpColors.Dim));

@@ -30,7 +30,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Buildings, "building:GeneShuffler", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance)]
     internal sealed class BuildableVacillator : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         // The name and description are the game's own (localised) text for the ruin; only the effect line is ours.
         private static LocString EffectFormat = "Gives one Duplicant a random positive trait they do not have yet, using up its charge.\n\nBuilt empty: deliver a {0} before first use. A charged {1} returns its recharge when deconstructed.";
 
@@ -77,7 +76,7 @@ namespace GravitasToolkit.Features
         /// The game makes the errand as WorkChore&lt;Workable&gt; and sets the work time through GetComponent&lt;Workable&gt;():
         /// on the ruin GeneShuffler is the only Workable, but a building also has Deconstructable (and Repairable)
         /// first, so the Duplicant would work the Deconstructable (status "Deconstructing", endlessly, as its work time
-        /// was set to infinity) and never use the machine (seen in game, batch 11). For the built Vacillator the same
+        /// was set to infinity) and never use the machine. For the built Vacillator the same
         /// errand is made typed to GeneShuffler.
         /// </summary>
         private static bool ActivateChore_Prefix(GeneShuffler __instance)

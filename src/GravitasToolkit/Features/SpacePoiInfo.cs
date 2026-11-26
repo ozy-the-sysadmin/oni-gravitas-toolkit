@@ -23,7 +23,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "sprite:ic_artifacts", Dlc = FeatureDlc.SpacedOut, Summary = "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element.")]
     internal sealed class SpacePoiInfo : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString MaxMassLabel = "Maximum Mass";
         private static LocString MaxMassTooltip = "The most mass this point of interest holds. It refills up to this amount.";
         private static LocString RefillLabel = "Refill Rate";

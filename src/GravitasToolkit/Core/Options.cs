@@ -20,7 +20,7 @@ namespace GravitasToolkit.Core
     /// <summary>
     /// User settings, through PLib Options, shown by GravitasToolkit's options screen (Core\OptionsScreen, from the Mods
     /// screen's Options button and the pause menu; PLib's own dialog if the screen cannot be built). Stored under
-    /// mods\config\ so a Workshop update, which replaces the mod folder, does not wipe it (PITFALLS.md #19).
+    /// mods\config\ so a Workshop update, which replaces the mod folder, does not wipe it.
     /// A change is applied to the running game on Apply; an option marked [RestartRequired] also asks for a restart.
     /// The screen groups options by feature: an option belongs to the feature whose id starts its name, or the one
     /// named by [FeatureOption]; category, icon and chips come from each feature's [FeatureInfo].
@@ -170,8 +170,6 @@ namespace GravitasToolkit.Core
         [Option("Sandbox can be locked again", "The sandbox button in the game options also turns sandbox back off for the colony.", Sandbox)]
         [JsonProperty]
         public bool SandboxUnlock { get; set; } = true;
-
-        // ---- Second batch. Each feature's author owns the block under its own marker. ----
 
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]

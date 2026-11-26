@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 {
     /// <summary>
     /// The game's own sprites for interests, attributes, traits, reactions, boosters, outfits and care packages, looked up
-    /// by name at run time and cached (the mock-up's art map: findings\DupeCustomise.md 8b-8c, art-map.md). Nothing ships.
+    /// by name at run time and cached. Nothing ships.
     /// </summary>
     internal static class DupeArt
     {
@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private const string BugIcon = "status_item_broken";
         private const string BoosterPrefix = "StartWith";
 
-        /// <summary>Traits whose sprite is not their attribute's (mock-up's TRAIT_ICON; stand-ins chosen by subject).</summary>
+        /// <summary>Traits whose sprite is not their attribute's (stand-ins chosen by subject).</summary>
         private static readonly Dictionary<string, string> TraitSprites = new Dictionary<string, string>
         {
             { "CantResearch", "icon_errand_research" }, { "CantDig", "icon_errand_dig" }, { "CantCook", "icon_errand_cook" },
@@ -45,7 +45,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             { "SparkleStreaker", "dreamIcon_shootingstar" }, { "SuperProductive", "crew_state_role" }, { "RoboDancer", "Dreamicon_robopilot" },
         };
 
-        /// <summary>Amount attributes a trait changes, with the sprite the mock-up shows beside its arrow.</summary>
+        /// <summary>Amount attributes a trait changes, with the sprite shown beside its arrow.</summary>
         private static readonly Dictionary<string, string> AmountSprites = new Dictionary<string, string>
         {
             { "CaloriesDelta", "mod_calories" }, { "BladderDelta", "mod_bladder" }, { "ToiletEfficiency", "mod_bladder" }, { "Decor", "mod_decor" },
@@ -73,7 +73,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static Sprite AttributeSprite(Klei.AI.Attribute a)
         {
-            // The skill attributes pass their sprite as the constructor's uiFullColourSprite (Database/Attributes.cs 101-121);
+            // The skill attributes pass their sprite as the constructor's uiFullColourSprite (Database.Attributes);
             // uiSprite is null for them.
             string name = string.IsNullOrEmpty(a?.uiSprite) ? a?.uiFullColourSprite : a.uiSprite;
             // The game's Cuisine attribute names its sprite "mod_cusine"; the sprite is "mod_cuisine".

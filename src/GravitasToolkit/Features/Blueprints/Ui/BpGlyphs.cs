@@ -324,7 +324,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             p.Disc(8f, 13.5f, 1.2f);
         });
 
-        // Fact glyphs of the Details card (revision 5).
+        // Fact glyphs of the Details card.
         public static Sprite FactSize => Make("FactSize", p => p.Poly(1.6f, 2.5f, 2.5f, 13.5f, 2.5f, 13.5f, 13.5f, 2.5f, 13.5f, 2.5f, 2.5f));
 
         public static Sprite FactParts => Make("FactParts", p =>
@@ -432,7 +432,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return null;
         }
 
-        /// <summary>The icon of a layer: the overlay sprite named by stage A, or a building icon (Tiles, Background).</summary>
+        /// <summary>The icon of a layer: the overlay sprite named by the layer, or a building icon (Tiles, Background).</summary>
         public static Sprite Layer(BlueprintLayer layer)
         {
             string key = "layer:" + (int)layer;

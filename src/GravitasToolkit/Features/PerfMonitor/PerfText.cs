@@ -5,7 +5,7 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// <summary>
     /// Player-facing text of the frame rate meter and the Performance window (plain words), keyed under
     /// STRINGS.GRAVITASTOOLKIT.PERF_MONITOR (documentation/translations.md). Read when shown: the window is built per scene,
-    /// after the language is loaded, and its readings are formatted twice a second as before. Lists by index (rows,
+    /// after the language is loaded, and its readings are formatted twice a second. Lists by index (rows,
     /// causes, groups) are methods over the fields, so a translation loaded later is still read.
     /// The report written by COPY REPORT and RECORD 60 S stays English (it is for comparing and for developers): it reads
     /// the English through <see cref="Translations.EnglishOf"/>.

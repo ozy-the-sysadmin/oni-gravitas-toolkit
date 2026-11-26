@@ -15,7 +15,7 @@ namespace GravitasToolkit.Features
     internal static class BuildableBackwallIcon
     {
         // Rocks tried in order. Igneous rock's irregular stones read as a rough rock face at menu size;
-        // sandstone, tried first originally, looked like brickwork in game (its layers read as courses).
+        // sandstone looks like brickwork (its layers read as courses).
         private static readonly SimHashes[] SourceRocks =
         {
             SimHashes.IgneousRock, SimHashes.Granite, SimHashes.SandStone, SimHashes.SedimentaryRock,
@@ -82,8 +82,8 @@ namespace GravitasToolkit.Features
         {
             // The build menu sizes icons by SetNativeSize (pixels / pixelsPerUnit * 100) then divides by 4; the
             // game's own icons are native 225-284 (Tile: 142 px at 50, Drywall: 112 px at 49.8). 62 gives native 206,
-            // which leaves room for the two-line name below it, as Plastic Ladder's icon does (seen in game:
-            // 128 drew it at a third of its neighbours' size, 50 ran into the name).
+            // which leaves room for the two-line name below it, as Plastic Ladder's icon does (128 draws it at a third
+            // of its neighbours' size, 50 runs into the name).
             Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, Size, Size), pivot, MenuPixelsPerUnit, 0u, SpriteMeshType.FullRect);
             sprite.name = texture.name;
             sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;

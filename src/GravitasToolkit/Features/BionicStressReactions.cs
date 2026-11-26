@@ -15,8 +15,8 @@ namespace GravitasToolkit.Features
     /// The game takes a new Duplicant's stress and Overjoyed reactions from its personality (MinionStartingStats.GenerateTraits);
     /// every Bionic personality says Stunner, and Rainmaker or Flash Mobber. With the option on, a newly rolled Bionic gets
     /// one of each list below at random. Reactions are traits, saved with the Duplicant, so Duplicants already in a colony
-    /// never change. An earlier version also rolled Banshee and Ugly Crier: those Bionics keep them, and they still work
-    /// (Banshee needs nothing; Ugly Crier's tears stay gunk below).
+    /// never change. A Bionic that has Banshee or Ugly Crier keeps it, and it still works (Banshee needs nothing; Ugly
+    /// Crier's tears stay gunk below).
     ///
     /// The reactions run on a Bionic body unchanged: their chores need no calories, bladder or breath, and Klei already gave
     /// vomiting a Bionic animation.

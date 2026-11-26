@@ -44,7 +44,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>
-    /// The New colony window (approved mock-up, revisions 1-30): toolbar, starmap, asteroid list, footer, message band.
+    /// The New colony window: toolbar, starmap, asteroid list, footer, message band.
     /// It edits its own <see cref="ColonySetup"/>; every edit is one undo step (<see cref="ColonySetupHistory"/>), then
     /// the service refreshes the setup and the window redraws what changed. Modals edit a draft and apply it as one step.
     /// Lives under the front end's canvas as a modal KScreen; destroyed when closed.
@@ -279,7 +279,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float tw = W.TextWidth(title);
             W.Place(title.rectTransform, (WinW - tw) / 2f - 40f, 0f, tw, 28f);
             W.Place(titleSub.rectTransform, (WinW - tw) / 2f - 40f + tw + 8f, 0f, 260f, 28f);
-            // No ✕: the footer's Cancel (and Esc) close the window (owner's rule: a Cancel makes the cross redundant).
+            // No ✕: the footer's Cancel (and Esc) close the window (a Cancel makes the cross redundant).
         }
 
         private static void Separator(Transform parent, float x)
@@ -780,7 +780,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         // ------------------------------------------------------------------------------------------------
-        // Message band (revision 29: reserved space inside the map, no toasts)
+        // Message band (reserved space inside the map, no toasts)
         // ------------------------------------------------------------------------------------------------
 
         /// <summary>A message for something the player did not directly ask for; stays until the next action.</summary>

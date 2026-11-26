@@ -174,7 +174,7 @@ namespace GravitasToolkit.Features.Blueprints
                     }
                     else if (p.Def.ObjectLayer == ObjectLayer.Gantry || p.Def.BuildLocationRule == BuildLocationRule.BelowRocketCeiling)
                     {
-                        // Their placement checks dereference the preview object, which placement does not have (PITFALLS #275).
+                        // Their placement checks dereference the preview object, which placement does not have.
                         p.Available = false;
                         p.Reason = PlacementReason.NotBuildable;
                         notPlaceable++;

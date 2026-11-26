@@ -158,7 +158,6 @@ namespace GravitasToolkit.Core
     /// Card and tab icons, from the game's own sprites at run time. Every lookup walks an ordered chain (the chosen
     /// sprite or building, the fallbacks after it, the category's icon, then <see cref="Generic"/>) and never returns
     /// null. Names that did not resolve are collected and logged in one line per window by <see cref="ReportMissing"/>.
-    /// The choices match _previews\options\icons\icon-map.md.
     /// </summary>
     internal static class OptionsIcons
     {

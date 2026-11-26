@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Dupes.Ui
 {
-    /// <summary>Text styles of the window (the mock-up's sizes in window units; heading font for titles, buttons and the points line).</summary>
+    /// <summary>Text styles of the window (sizes in window units; heading font for titles, buttons and the points line).</summary>
     internal static class DupeStyles
     {
         public static TextStyleSetting Title => DupeUi.Head(16, DupeColors.Text);

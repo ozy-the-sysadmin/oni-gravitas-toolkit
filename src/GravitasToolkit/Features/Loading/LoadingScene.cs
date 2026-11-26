@@ -379,7 +379,6 @@ namespace GravitasToolkit.Features.Loading
             }
         }
 
-        /// <summary>The Duplicant.</summary>
         private sealed class Actor
         {
             private enum State { Idle, Walk, Held, Air, Emote }

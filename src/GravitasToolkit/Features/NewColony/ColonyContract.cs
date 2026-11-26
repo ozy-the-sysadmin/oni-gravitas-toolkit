@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GravitasToolkit.Features.NewColony
 {
-    // Contract between the "New colony" window (stage B) and everything else (stage A). Extend additively.
+    // Contract between the "New colony" window and everything else.
     //
     // How the window gets in:
     //   - It registers itself once: NewColonyFeature.Window = new MyWindow(); (any time after mod load).
@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features.NewColony
     //   "Use the game's setup screens": close; s.UseGameScreens();
     // Every call is main-thread only. Nothing here changes game state except Start and UseGameScreens.
 
-    /// <summary>Implemented by the window (stage B).</summary>
+    /// <summary>Implemented by the window.</summary>
     public interface IColonySetupWindow
     {
         /// <summary>Opens the window on <paramref name="setup"/> (a fresh model, or the last one started when its generation failed).</summary>

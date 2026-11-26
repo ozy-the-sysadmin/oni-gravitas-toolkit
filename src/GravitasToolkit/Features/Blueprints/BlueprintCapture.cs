@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace GravitasToolkit.Features.Blueprints
 {
-    /// <summary>What a capture reads. The Save prompt of revision 2 always saves settings and context.</summary>
+    /// <summary>What a capture reads. The Save prompt always saves settings and context.</summary>
     public sealed class CaptureOptions
     {
-        /// <summary>Include construction sites, flagged as planned (spec §10 Q9).</summary>
+        /// <summary>Include construction sites, flagged as planned.</summary>
         public bool IncludePlanned = true;
 
         /// <summary>Natural solid and liquid cells, saved for the drawing only.</summary>
@@ -289,8 +289,8 @@ namespace GravitasToolkit.Features.Blueprints
         }
 
         /// <summary>One material per recipe ingredient: Deconstructable.constructionElements for a finished building
-        /// (read up to Def.Mass.Length, PITFALLS #162), Constructable.SelectedElementsTags for a site, the
-        /// PrimaryElement as a last resort.</summary>
+        /// (read up to Def.Mass.Length: world-generated buildings can list more construction elements than masses),
+        /// Constructable.SelectedElementsTags for a site, the PrimaryElement as a last resort.</summary>
         private static string[] ReadMaterials(GameObject go, BuildingDef def, bool planned, Constructable site)
         {
             int count = def.Mass != null ? def.Mass.Length : 0;

@@ -10,7 +10,7 @@ using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
 namespace GravitasToolkit.Features.Dupes.Ui
 {
     /// <summary>
-    /// The Duplicant editor (approved mock-up, findings\DupeCustomise.md rounds 1-33): a modal window over the selection
+    /// The Duplicant editor: a modal window over the selection
     /// screen with a toolbar (undo/redo, points, "?", Reroll), the live card on the left with Outfit / Stress Reaction /
     /// Overjoyed Response under it, Interests and Traits (or Bionic systems) on the right, and a footer (Reset, Cancel, OK).
     /// The trait and interest choosers open inside the body; the single choices are popovers anchored at their rows.

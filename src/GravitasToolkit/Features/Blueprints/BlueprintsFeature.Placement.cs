@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.Blueprints
 {
     /// <summary>
-    /// Stage C: placement. The tool itself needs no patch (it is added to PlayerController.tools when the first
+    /// Placement. The tool itself needs no patch (it is added to PlayerController.tools when the first
     /// placement starts). Three patches, each a reference check while nothing is placing or finishing:
     /// PlayerController.DeactivateTool (our tool is being left: end the session before the next tool activates, as a
     /// tool's own OnDeactivateTool would), Constructable.FinishConstruction (prefix + finalizer: remember the site's

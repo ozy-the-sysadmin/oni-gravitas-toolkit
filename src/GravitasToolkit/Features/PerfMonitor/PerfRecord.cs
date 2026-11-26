@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static string SavedShown;
         public static string Problem;
 
-        /// <summary>Copies text (tests replace it so the owner's clipboard is never touched).</summary>
+        /// <summary>Copies text (tests replace it so the player's clipboard is never touched).</summary>
         public static Action<string> CopyText = text => GUIUtility.systemCopyBuffer = text;
 
         private static float elapsed;

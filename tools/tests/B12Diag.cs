@@ -1,4 +1,4 @@
-// Batch 12 (2026-11-19): the quit stall (PITFALLS #230). Finds SaveLoadRoots that are destroyed but still registered in
+// Batch 12 (2026-11-19): the quit stall. Finds SaveLoadRoots that are destroyed but still registered in
 // SaveLoader.Instance.saveManager (what makes Game.StopBE throw), and who destroys SaveLoadRoots while a scene change runs.
 // Steps (';'-separated):
 //   scan                 stale (destroyed but registered) SaveLoadRoots now, per list tag

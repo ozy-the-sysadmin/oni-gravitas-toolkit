@@ -24,7 +24,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_store")]
     internal sealed class SweepByType : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString PanelTitle = "Sweep filter";
         private static LocString AllItemsLabel = "All items";
         private static LocString AllItemsTooltip = "Sweep every kind of item, as the Sweep tool normally does";
@@ -457,7 +456,7 @@ namespace GravitasToolkit.Features
             go.transform.SetParent(parent, false);
 
             // White, as the details panel body the copied storage list is drawn for: its rows have dark text
-            // and white checkboxes (on the tool menu's dark colour they were barely readable, seen in game).
+            // and white checkboxes (on the tool menu's dark colour they are barely readable).
             Image background = go.AddComponent<Image>();
             background.color = Color.white;
 

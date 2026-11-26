@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace GravitasToolkit.Features.Dupes
 {
-    // Contract between the Duplicant customiser's UI (stage B) and its model (stage A). Extend additively.
+    // Contract between the Duplicant customiser's UI and its model.
     //
     // How the UI gets in:
     //   - It registers once (any time after mod load): DupeCustomiser.Ui = new MyUi();
@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features.Dupes
     // Every call is main-thread only. Nothing here changes game state except Commit, DupeCustomiser.Rename and
     // DupeCustomiser.ReplaceCarePackage.
 
-    /// <summary>Implemented by the UI (stage B).</summary>
+    /// <summary>Implemented by the UI.</summary>
     public interface IDupeCustomiserUi
     {
         /// <summary>A Duplicant card was (re)drawn. <paramref name="editable"/>: the option allows editing on this screen (gear and rename shown).</summary>

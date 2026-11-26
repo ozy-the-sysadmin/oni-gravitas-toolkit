@@ -150,7 +150,7 @@ namespace GravitasToolkit.Features.Dupes
     /// <summary>Why an action is refused, as a code plus arguments; the one-line text is built only when asked (<see cref="ToString"/>).</summary>
     public readonly struct DupeReason
     {
-        // Player-facing text (one line each, the mock-up's wording).
+        // Player-facing text, one line each.
         private static LocString MaxTraitsText = "Max {0} traits";
         private static LocString NotWithText = "Not with {0}";
         private static LocString NeedsPointText = "Needs 1 more point";
@@ -241,7 +241,7 @@ namespace GravitasToolkit.Features.Dupes
     }
 
     /// <summary>
-    /// The points engine (port of the approved mock-up's model). Pure functions over a state; the only inputs besides the
+    /// The points engine. Pure functions over a state; the only inputs besides the
     /// state are the game's tables in the catalog. Allocation-free except where a list is passed in.
     ///
     /// Spent = Σ trait price + 1 per trait past the game's 4 + Σ levels above the interests' base + interests past 3

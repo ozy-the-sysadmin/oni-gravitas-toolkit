@@ -6,11 +6,10 @@ using GravitasToolkit.Features.Blueprints.Ui;
 namespace GravitasToolkit.Features.Blueprints
 {
     /// <summary>
-    /// Stage B: the Blueprints button in the tool row, the capture tool, the selector and the viewer (code in Ui\).
+    /// The UI: the Blueprints button in the tool row, the capture tool, the selector and the viewer (code in Ui\).
     /// Two patches, installed once; each body checks <see cref="BlueprintsFeature.IsActive"/> first. Nothing runs and
     /// nothing exists on screen while the selector and the viewer are closed.
-    /// No hotkey: the spec's Shift+B is the sandbox Brush tool's default binding (Global.cs, "Sandbox" context), and a
-    /// rebindable PLib action would need registering in Mod.cs (a shared file).
+    /// No hotkey: Shift+B is the sandbox Brush tool's default binding (the game's Global.cs, "Sandbox" context).
     /// </summary>
     internal sealed partial class BlueprintsFeature
     {

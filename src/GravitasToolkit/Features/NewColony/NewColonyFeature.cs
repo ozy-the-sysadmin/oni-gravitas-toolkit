@@ -8,7 +8,7 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features.NewColony
 {
     /// <summary>
-    /// "New colony": the main menu's New Game opens one window (stage B, registered as <see cref="Window"/>)
+    /// "New colony": the main menu's New Game opens one window (registered as <see cref="Window"/>)
     /// in place of the game's setup screens, where a whole colony is set up: cluster and style, seed, starmap
     /// (radius, any asteroid or point of interest on any hex), asteroids (any world, copies allowed, sizes,
     /// traits, meteor showers, light, radiation, geysers, landmarks), story traits and set-pieces, game
@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.NewColony
         private static NewColonyFeature instance;
         private static readonly ColonyService service = new ColonyService();
 
-        /// <summary>The New colony window (stage B). Set once by the window's code; null = the game's own setup screens.</summary>
+        /// <summary>The New colony window. Set once by the window's code; null = the game's own setup screens.</summary>
         public static IColonySetupWindow Window { get; set; }
 
         /// <summary>The service the window uses; null while the option is off.</summary>

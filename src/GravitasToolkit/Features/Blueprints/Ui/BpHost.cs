@@ -10,7 +10,7 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
-    /// <summary>Placement options chosen in the viewer's Place tab; kept for the session (revision 6).</summary>
+    /// <summary>Placement options chosen in the viewer's Place tab; kept for the session.</summary>
     internal sealed class BpPlaceOptions
     {
         public bool ApplySettings = true;
@@ -55,7 +55,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private static KToggle toolbarToggle;
         private static int toolChangedHandle = -1;
 
-        // Resources / diagnostics column hidden while the selector shows (revision 3).
+        // Resources / diagnostics column hidden while the selector shows.
         private static readonly List<KeyValuePair<CanvasGroup, float>> hiddenColumn = new List<KeyValuePair<CanvasGroup, float>>();
         private static readonly List<CanvasGroup> addedGroups = new List<CanvasGroup>();
 
@@ -110,7 +110,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         // ---- Entry points --------------------------------------------------------------------------
 
-        /// <summary>The toolbar button (revision 4): with the viewer open (or hidden for placing) it stops placing,
+        /// <summary>The toolbar button: with the viewer open (or hidden for placing) it stops placing,
         /// closes the viewer and shows the selector; with only the selector open it closes it; otherwise it opens it.</summary>
         public static void ToolbarClicked()
         {
@@ -178,7 +178,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             TeardownIfIdle();
         }
 
-        /// <summary>Opens a blueprint in the viewer; the selector hides (revision 4).</summary>
+        /// <summary>Opens a blueprint in the viewer; the selector hides.</summary>
         public static void OpenBlueprint(LibraryEntry entry, bool place = false)
         {
             Guard("Open", () =>
@@ -300,7 +300,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             });
         }
 
-        // ---- Placement (contract with stage C) -------------------------------------------------
+        // ---- Placement (PlacementContract) -------------------------------------------------
 
         public static void BeginPlacement(PlacementRequest request, bool allLayers)
         {
@@ -319,7 +319,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 viewer.PlaceError = null;
                 if (allLayers)
                 {
-                    // All layers: the window closes and nothing reopens by itself (revision 6).
+                    // All layers: the window closes and nothing reopens by itself.
                     viewer.PlacingAll = true;
                     viewer.SetHiddenForPlacement(true);
                 }
@@ -388,7 +388,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     if (viewer.PlacingAll)
                     {
                         // All layers: the window closed when Place was clicked and nothing reopens by itself,
-                        // whether the placement was made or stopped (revision 6; the toolbar button brings the
+                        // whether the placement was made or stopped (the toolbar button brings the
                         // selector back). No panel is left to hold a message: nothing is said when everything was
                         // placed; parts left out go to the game's own notification list (click opens the Place tab).
                         int leftOut = LeftOutParts(result);

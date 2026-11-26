@@ -20,7 +20,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "sprite:codexIconGeysers")]
     internal sealed class GeyserCalculator : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString EruptionText = "Per eruption: {0}";
         private static LocString EruptionTooltip = "Mass released by one eruption.";
         private static LocString CycleAverageText = "Average while active: {0}";

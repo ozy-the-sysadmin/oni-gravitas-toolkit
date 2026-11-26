@@ -28,7 +28,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Buildings, "sprite:SupplyClosetIcons_Blueprint|sprite:icon_inventory_buildings")]
     internal sealed class BatchStyles : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString AllLabel = "Apply to All ({0})";
         private static LocString RoomLabel = "Apply to Room ({0})";
         private static LocString AllTooltip = "Give every {0} on this asteroid the {1} blueprint, construction sites included.\n\n{2}";

@@ -26,14 +26,14 @@ namespace GravitasToolkit.Features
     internal sealed class PrintRefund : Feature
     {
         // Player-facing text, appended to the game's "Reject All Printables?" confirmation body.
-        // Short enough for one line: the dialog's text box has room for three lines (seen in game: a two-line
-        // version ran under the Reject All button).
+        // Short enough for one line: the dialog's text box has room for three lines, and a fourth runs under the
+        // Reject All button.
         private static LocString RefundLine = "New Printables will be ready {0} sooner.";
 
         // The LocText key of the confirmation body in the ImmigrantScreen prefab (read from sharedassets2).
         private const string BodyKey = "STRINGS.UI.IMMIGRANTSCREEN.CONFIRMATIONBODY";
 
-        // Balance: the owner wants a modest refund. 30% turns the usual 3-cycle wait into 2.1 cycles after a
+        // Balance: a modest refund. 30% turns the usual 3-cycle wait into 2.1 cycles after a
         // reject, so rejecting is no longer a pure loss but still clearly costs more than half a wait. The cap
         // of 50% keeps a reject from ever being worth more than half an interval: printing stays the better
         // choice whenever an offer is usable.

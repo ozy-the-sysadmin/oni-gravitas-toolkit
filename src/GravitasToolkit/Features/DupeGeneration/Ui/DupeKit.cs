@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Dupes.Ui
 {
-    /// <summary>The approved mock-up's palette (the game's dialog and card colours).</summary>
+    /// <summary>The window's palette (the game's dialog and card colours).</summary>
     internal static class DupeColors
     {
         public static readonly Color Veil = new Color(0.031f, 0.035f, 0.051f, 0.62f);
@@ -62,11 +62,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
     }
 
     /// <summary>
-    /// Builders with absolute top-left placement (x right, y down, in the window's units) and text placed by its
-    /// baseline: every label is top-aligned and positioned so that its first baseline lands on the row's baseline,
-    /// measured from TMP's own layout (so labels of one row share a baseline at any UI scale and any size).
-    /// </summary>
-    /// <summary>
     /// An Image that fits the sprite's drawn area, not its rect, into its box: the game's attribute sprites ("mod_*") are
     /// 256 x 216 with the art in the middle half, so at row size they read as specks. Draws the sprite's own tight mesh,
     /// scaled so its bounds fit the box (aspect kept) and centred; rebuilt only when the sprite, colour or size changes.
@@ -102,7 +97,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
     }
 
     /// <summary>
-    /// The mock-up's "changed values flash": a graphic turns pink and fades back to its resting colour over 1.1 s after an
+    /// The "changed values flash": a graphic turns pink and fades back to its resting colour over 1.1 s after an
     /// action changed what it shows. Runs only while fading (the component disables itself), so idle rows cost nothing.
     /// </summary>
     internal sealed class DupeFlash : MonoBehaviour
@@ -114,7 +109,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private Color rest;
         private float start;
 
-        /// <summary>Flashes <paramref name="g"/>: from the mock-up's pink (or <paramref name="peak"/>) back to <paramref name="restColour"/>.</summary>
+        /// <summary>Flashes <paramref name="g"/>: from pink (or <paramref name="peak"/>) back to <paramref name="restColour"/>.</summary>
         public static void Play(Graphic g, Color restColour, Color? peak = null)
         {
             if (g == null)
@@ -145,12 +140,17 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 enabled = false;
                 return;
             }
-            // ease-out, as the mock-up's CSS animation
+            // ease-out
             float k = 1f - (1f - t) * (1f - t);
             graphic.color = Color.Lerp(from, rest, k);
         }
     }
 
+    /// <summary>
+    /// Builders with absolute top-left placement (x right, y down, in the window's units) and text placed by its
+    /// baseline: every label is top-aligned and positioned so that its first baseline lands on the row's baseline,
+    /// measured from TMP's own layout (so labels of one row share a baseline at any UI scale and any size).
+    /// </summary>
     internal static class DupeUi
     {
         private static readonly Dictionary<TextStyleSetting, Vector2> metrics = new Dictionary<TextStyleSetting, Vector2>();
@@ -605,8 +605,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
     }
 
     /// <summary>
-    /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held (the mock-up's
-    /// timing). Runs per frame only while the button is held.
+    /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held. Runs per
+    /// frame only while the button is held.
     /// </summary>
     internal sealed class DupeRepeat : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -730,9 +730,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
     }
 
     /// <summary>
-    /// The mock-up's stage: a reference rect (1260 × 700, or 1120 × 700 on 16:10 screens such as the Steam Deck) fitted to
+    /// The window's stage: a reference rect (1260 × 700, or 1120 × 700 on 16:10 screens such as the Steam Deck) fitted to
     /// the screen. Windows inside it are then drawn at the game's UI scale, so a raised scale makes the window smaller in
-    /// stage units and switches to the short-screen layout exactly where the mock-up does.
+    /// stage units and can switch it to the short-screen layout.
     /// </summary>
     internal static class DupeStage
     {
@@ -791,7 +791,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             return 1f;
         }
 
-        /// <summary>The window size of the mock-up's layout rule (lay()): up to 980 × 640 units, smaller at a raised scale.</summary>
+        /// <summary>The window size: up to 980 × 640 units, smaller at a raised scale.</summary>
         public static Vector2 WindowSize(float stageWidth, float uis)
         {
             float w = Mathf.Min(980f, Mathf.Floor((stageWidth - 16f) / uis));

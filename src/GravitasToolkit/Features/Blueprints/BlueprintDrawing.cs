@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.Blueprints
         Placeholder,
     }
 
-    /// <summary>Everything stage B needs to draw one part with the game's art. Coordinates are blueprint-local cells,
+    /// <summary>Everything the UI needs to draw one part with the game's art. Coordinates are blueprint-local cells,
     /// (0,0) bottom-left; one unit is one cell.</summary>
     public struct Drawable
     {
@@ -101,10 +101,10 @@ namespace GravitasToolkit.Features.Blueprints
     }
 
     /// <summary>
-    /// Drawing data for the viewer, the placement ghost and thumbnails (stage B renders, this only describes).
+    /// Drawing data for the viewer, the placement ghost and thumbnails (the UI renders, this only describes).
     /// Built once per blueprint revision. Main thread (reads defs and assets).
     ///
-    /// <para><b>Building sprite composer, for stage B to build</b> (Def.GetUISprite is the build-menu icon, not the
+    /// <para><b>Building sprite composer</b> (Def.GetUISprite is the build-menu icon, not the
     /// placed pose). Input: KAnimFile + anim name + facade-free def. Steps: <c>KAnimFileData data = anim.GetData()</c>;
     /// <c>KAnim.Anim a = data.GetAnim(animName)</c> (fall back to "off", "idle", "ui", then the first anim);
     /// <c>a.TryGetFrame(data.animBatchTag, 0, out KAnim.Anim.Frame frame)</c> (FP/KAnim.cs), then for
@@ -182,7 +182,7 @@ namespace GravitasToolkit.Features.Blueprints
         }
 
         /// <summary>Every part, back to front in the game's draw order. With a layer selection, draw the others faint
-        /// first and the selected ones on top, still in this order (revision 13).</summary>
+        /// first and the selected ones on top, still in this order.</summary>
         public IReadOnlyList<Drawable> Ordered => ordered;
 
         /// <summary>Indices into <see cref="Ordered"/> of one layer's drawables, in draw order.</summary>

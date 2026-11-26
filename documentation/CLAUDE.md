@@ -127,8 +127,8 @@ cd tools
 
 - This folder: [README.md](README.md) lists every file.
 - `tools/README.md`: the harness in full (commands, HTTP API, each test's steps, traps).
-- The general ONI modding notes (game internals, pitfalls, recipes) are kept outside this repository; code comments cite
-  them as `PITFALLS.md #n`.
+- The general ONI modding notes (game internals, pitfalls, recipes) are kept outside this repository and are never
+  cited: a comment states the fact itself (the constraint, in one sentence), or points to a file in this repository.
 - Feature-level detail lives in each feature's class comment.
 
 ## Before you say done

@@ -29,7 +29,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree.")]
     internal sealed class ResearchQueue : Feature
     {
-        // Player-visible text: translatable (Core/StringTables.cs, documentation/translations.md).
         private static LocString QueuedTooltip = "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it.";
         private static LocString AddHintTooltip = "Shift+click to research it after everything already queued.";
 

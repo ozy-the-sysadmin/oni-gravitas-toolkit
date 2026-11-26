@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace GravitasToolkit.Core
 {
     /// <summary>
-    /// Logging for the mod. Never uses Debug.LogError: the game treats an error log as a crash
-    /// (oni-modding-docs PITFALLS.md #1).
+    /// Logging for the mod. Never uses Debug.LogError: the game treats an error log as a crash and opens its crash
+    /// screen.
     /// </summary>
     internal static class Log
     {

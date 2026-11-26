@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.NewColony.Ui
 {
     /// <summary>
-    /// The starmap (revisions 26 and 30): the hex field of the setup's radius with every asteroid, point of interest and
+    /// The starmap: the hex field of the setup's radius with every asteroid, point of interest and
     /// the Temporal Tear on its hex. Hover outlines empty hexes; a click (or right-click) on one opens "Add here" at the
     /// cursor; objects open on click, have a menu on right-click and can be dragged to another hex (ghost under the
     /// pointer, solid or dashed target outline, reason at the cursor; Esc cancels). Hex cells and object icons are pooled;

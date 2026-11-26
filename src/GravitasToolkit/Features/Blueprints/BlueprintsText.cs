@@ -2,7 +2,7 @@ namespace GravitasToolkit.Features.Blueprints
 {
     /// <summary>
     /// Player-facing text of the Blueprints feature (STRINGS.GRAVITASTOOLKIT.BLUEPRINTS.DATA).
-    /// Stage B adds its UI text here too. Plain wording; the game's own strings are used where they exist
+    /// Plain wording; the game's own strings are used where they exist
     /// (layer names: STRINGS.UI.TOOLS.FILTERLAYERS).
     /// </summary>
     internal static class BlueprintsText

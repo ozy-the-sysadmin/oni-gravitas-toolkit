@@ -2,7 +2,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 {
     /// <summary>
     /// Every player-facing string of the customiser's interface (STRINGS.GRAVITASTOOLKIT.DUPLICANT_CUSTOMISER). One line each;
-    /// tooltips name the action or the reason, nothing more (owner's text rule: no helper sentences).
+    /// tooltips name the action or the reason, nothing more (no helper sentences).
     /// </summary>
     internal static class DupeText
     {

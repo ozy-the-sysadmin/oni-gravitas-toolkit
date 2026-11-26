@@ -471,7 +471,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         /// <summary>
         /// The screen's rate as the window shows it, to the nearest Hz. Windows gives programs a whole number for screens
-        /// that run at a fraction (59 for a 59.95 Hz screen, measured on the owner's PC: frames 16.68 ms apart under vsync),
+        /// that run at a fraction (59 for a 59.95 Hz screen, whose frames are 16.68 ms apart under vsync),
         /// so while frames are held to the screen the rate is taken from the frames themselves (the median of the last 2 s)
         /// when it is within 1.5 Hz of the reported one; otherwise the reported rate is rounded.
         /// </summary>

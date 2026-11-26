@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
     }
 
     /// <summary>
-    /// Context menus (revisions 9 to 11): at the cursor for right-clicks (flipped to stay on screen), dropping from a
+    /// Context menus: at the cursor for right-clicks (flipped to stay on screen), dropping from a
     /// button for the row's ⋯ and the Sort button, with an icon column and key hints. A transparent catcher behind it
     /// closes it on any click outside. One submenu level (Sort in the empty-space menu).
     /// </summary>
@@ -175,7 +175,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 checks |= item.Checked.HasValue;
             }
-            // Measure labels first.
             float maxLabel = 0f;
             float maxKey = 0f;
             List<LocText> labels = new List<LocText>(items.Count);

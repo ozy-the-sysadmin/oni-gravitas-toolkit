@@ -223,8 +223,8 @@ namespace GravitasToolkit.Features.Blueprints
         private static System.Action changedHandlers;
 
         /// <summary>Raised on the main thread after the tree changed (any operation below, or a refresh).
-        /// Explicit accessors: a field-like event would clash with its own backing field in publicized builds
-        /// (the test harness publicizes GravitasToolkit; PITFALLS #10).</summary>
+        /// Explicit accessors: publicizing makes a field-like event's backing field public, and the compiler then sees
+        /// two members of that name (the test harness publicizes GravitasToolkit).</summary>
         public static event System.Action Changed
         {
             add => changedHandlers += value;
@@ -1068,7 +1068,7 @@ namespace GravitasToolkit.Features.Blueprints
             return OpenFolder(entry.Parent);
         }
 
-        /// <summary>The platform's words for the reveal action (revision 8).</summary>
+        /// <summary>The platform's words for the reveal action.</summary>
         public static string RevealLabel => Application.platform == RuntimePlatform.WindowsPlayer ? Ui.BlueprintsUiText.RevealExplorer
             : Application.platform == RuntimePlatform.OSXPlayer ? Ui.BlueprintsUiText.RevealFinder : Ui.BlueprintsUiText.RevealFolder;
 

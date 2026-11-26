@@ -51,7 +51,7 @@ namespace GravitasToolkit.Features
         /// <summary>Personalities whose hair is named by id. Keyed by reference: Personality has no equality override.</summary>
         private static readonly Dictionary<Personality, HashedString> hairOverrides = new Dictionary<Personality, HashedString>();
 
-        /// <summary>Hairstyles this feature registered, for the test script and the log.</summary>
+        /// <summary>Hairstyles this feature registered, for the log and the tests.</summary>
         internal static readonly List<Accessory> Hairstyles = new List<Accessory>();
 
         internal static IReadOnlyList<ContentPack> Packs { get; private set; } = Array.Empty<ContentPack>();

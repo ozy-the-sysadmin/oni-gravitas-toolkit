@@ -11,8 +11,8 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.NewColony.Ui
 {
     /// <summary>
-    /// The window's reference space: a 1260 × 700 rect centred on the screen and scaled to fit it, as the mock-up's
-    /// stage. Every layer (window, modal, menus, popovers) has one, so they all share one coordinate system
+    /// The window's reference space: a 1260 × 700 rect centred on the screen and scaled to fit it. Every
+    /// layer (window, modal, menus, popovers) has one, so they all share one coordinate system
     /// (x right, y down from the stage's top-left).
     /// </summary>
     internal static class NcStage
@@ -314,7 +314,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>
-    /// The "?" popover (revision 28): anchored to its button, one at a time, closed by the button again, Esc or a click
+    /// The "?" popover: anchored to its button, one at a time, closed by the button again, Esc or a click
     /// elsewhere; never resizes what is under it. One sentence and every level with its real effect.
     /// </summary>
     internal sealed class NcPopover : MonoBehaviour

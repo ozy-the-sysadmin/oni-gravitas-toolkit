@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features
     /// seconds is ended (the robot is put where the move ends) and logged, so a robot can never freeze on a ladder.
     ///
     /// The robot has no Health, so the game treats it like a dropped item for falling: its Pickupable adds gravity
-    /// whenever the cell under its feet is not solid, which on a ladder pulled it down the shaft every frame (batch 14).
+    /// whenever the cell under its feet is not solid, which on a ladder would pull it down the shaft every frame.
     /// A climbing robot has that faller turned off and falls only when nothing holds it after its grid changes
     /// (<see cref="CheckClimberSupport"/>).
     /// </summary>
@@ -50,7 +50,7 @@ namespace GravitasToolkit.Features
         /// <summary>
         /// Holds working_pre / working_loop / working_pst (and nothing else), which plain workables (harvesting) play on the
         /// worker: the Duplicant's plant-tending animation. Not anim_construction_default_kanim: the robot has that file
-        /// already and it holds no working_* animation (seen in game, batch 13).
+        /// already and it holds no working_* animation.
         /// </summary>
         private const string WorkAnimFile = "anim_interacts_planttender_kanim";
 
@@ -627,7 +627,7 @@ namespace GravitasToolkit.Features
         /// On a climbing Remote Worker's transition driver. A non-looping move ends when its animation ends; one still
         /// running after <see cref="LimitSeconds"/> of game time (the robot's moves take about a second) is ended by
         /// the driver on its next update, which puts the robot where the move ends and goes on with the path. Each
-        /// such move, and each failed path while on a ladder, is logged a few times per session for the in-game test.
+        /// such move, and each failed path while on a ladder, is logged a few times per session.
         /// </summary>
         private sealed class ClimbWatchdog : TransitionDriver.OverrideLayer
         {

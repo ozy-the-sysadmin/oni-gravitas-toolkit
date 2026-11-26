@@ -226,7 +226,7 @@ namespace GravitasToolkit.Features
                     return null;
                 }
                 // Secondary ports are not registered with the network by the building; without this the
-                // conduit at the port has no source and nothing flows (storage-conduits-conveyor.md).
+                // conduit at the port has no source and nothing flows.
                 var port = new PortState
                 {
                     Cell = cell,

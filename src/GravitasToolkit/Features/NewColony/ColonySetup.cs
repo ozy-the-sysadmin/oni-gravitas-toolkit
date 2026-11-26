@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GravitasToolkit.Features.NewColony
 {
-    // The plain data model of a new colony, shared by the window (stage B) and the generation patches.
+    // The plain data model of a new colony, shared by the window and the generation patches.
     //
     // Every value is concrete: what the window shows is what is generated. Values that follow the seed
     // (asteroid hexes, the seed's world traits, the asteroid a remix slot receives, the points of interest

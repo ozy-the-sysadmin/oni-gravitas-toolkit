@@ -226,8 +226,8 @@ namespace GravitasToolkit.Features
             public int Cell => Grid.PosToCell(this);
 
             // Matched by type, not by null: the serializer never leaves a serialized class field null on instantiation,
-            // so the Atmo and Lead docks get a default liquid port (type Invalid, offset 0,0) and claimed the liquid
-            // connection under their origin cell (test session 1).
+            // so the Atmo and Lead docks get a default liquid port (type Invalid, offset 0,0) that would claim the
+            // liquid connection under their origin cell.
             private ConduitPortInfo Info(ConduitType type)
             {
                 ConduitPortInfo info;
