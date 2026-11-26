@@ -31,6 +31,9 @@
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KButton.onClick" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KToggle.onValueChanged" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KSlider.onDrag" />
+    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnAdd" />
+    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnRemove" />
+    <DoNotPublicize Include="Assembly-CSharp:DiscoveredResources.OnDiscover" />
     <!-- Publicizer's own internal attribute, compiled into both mods: publicized, it clashes with the test's copy (CS0436). -->
     <DoNotPublicize Include="GravitasToolkit:System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" />
     <DoNotPublicize Include="ToolkitProbe:System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" />
