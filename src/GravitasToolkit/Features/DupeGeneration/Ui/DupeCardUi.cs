@@ -78,7 +78,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private KButton gear;
         private RectTransform nameClick;
         private Image underline;
-        private TMP_InputField field;
+        private TMP_InputField nameField;
         private DupeKeyGuard guard;
         private RectTransform chip;
         private LocText chipText;
@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public RectTransform NameClick => nameClick;
 
-        public TMP_InputField RenameField => field;
+        public TMP_InputField RenameField => nameField;
 
         public RectTransform Chip => chip;
 
@@ -259,11 +259,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 GameObject copy = Instantiate(titleBar.inputField.gameObject, titleBar.inputField.transform.parent);
                 copy.name = "GravitasToolkitRenameField";
                 copy.SetActive(false);
-                field = copy.GetComponent<TMP_InputField>();
-                field.onEndEdit = new TMP_InputField.SubmitEvent();
-                field.onSubmit = new TMP_InputField.SubmitEvent();
-                field.onDeselect = new TMP_InputField.SelectionEvent();
-                field.onEndEdit.AddListener(v => FinishRename(!field.wasCanceled));
+                nameField = copy.GetComponent<TMP_InputField>();
+                nameField.onEndEdit = new TMP_InputField.SubmitEvent();
+                nameField.onSubmit = new TMP_InputField.SubmitEvent();
+                nameField.onDeselect = new TMP_InputField.SelectionEvent();
+                nameField.onEndEdit.AddListener(v => FinishRename(!nameField.wasCanceled));
             }
             BuildChip();
         }
@@ -364,15 +364,15 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public void BeginRename()
         {
-            if (field == null || titleText == null || editing || !DupeCustomiser.CanEdit(Card))
+            if (nameField == null || titleText == null || editing || !DupeCustomiser.CanEdit(Card))
             {
                 return;
             }
             editing = true;
             titleText.gameObject.SetActive(false);
-            field.gameObject.SetActive(true);
-            field.text = Card.stats.Name;
-            BpDialog.Focus(field, true);
+            nameField.gameObject.SetActive(true);
+            nameField.text = Card.stats.Name;
+            BpDialog.Focus(nameField, true);
             guard = DupeKeyGuard.Start(Card, () => FinishRename(false));
         }
 
@@ -384,14 +384,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 return;
             }
             editing = false;
-            string text = field != null ? field.text : null;
-            if (field != null)
+            string text = nameField != null ? nameField.text : null;
+            if (nameField != null)
             {
-                if (field.isFocused)
+                if (nameField.isFocused)
                 {
-                    field.DeactivateInputField();
+                    nameField.DeactivateInputField();
                 }
-                field.gameObject.SetActive(false);
+                nameField.gameObject.SetActive(false);
             }
             if (titleText != null)
             {
