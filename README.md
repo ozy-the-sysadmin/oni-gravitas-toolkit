@@ -16,7 +16,8 @@ Work in progress: not released. Mod id (staticID) `GravitasToolkit`.
 
     dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release
 
-The game's managed assemblies are needed to compile; point `GameManaged` at them
+Needs the .NET 10 SDK (`global.json` names 10.0.404 or a later feature band). The mod itself targets .NET Framework
+4.8, as the game does. The game's managed assemblies are needed to compile; point `GameManaged` at them
 (`-p:GameManaged=<game>\OxygenNotIncluded_Data\Managed` or a `GameManaged` environment variable). Without it the build
 uses a reference copy in `_refs\managed-764025` (local, git-ignored) when there is one, else the default Steam
 install's `OxygenNotIncluded_Data\Managed` (see `Directory.Build.props`).

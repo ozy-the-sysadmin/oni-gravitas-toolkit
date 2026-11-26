@@ -6,8 +6,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!-- CoreCLR, not .NET Framework: the game's assemblies use default interface methods, which only it can load. -->
-    <TargetFramework>net8.0</TargetFramework>
-    <RollForward>Major</RollForward>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>StringsTemplate</AssemblyName>
     <RootNamespace>StringsTemplate</RootNamespace>
     <Nullable>disable</Nullable>

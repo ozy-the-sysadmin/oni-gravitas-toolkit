@@ -62,7 +62,8 @@ Unranked; most rules below apply one of them. Where two pull apart, use judgment
 ## Build
 
 - One command builds the mod: `dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release`, the same on any
-  machine with the game installed. Deterministic, no local path in the output.
+  machine with the game installed and the .NET SDK that `global.json` names (10). Deterministic, no local path in the
+  output.
 - 0 warnings, 0 errors, with the compiler's analyzers on. A warning is fixed, not suppressed; a suppression carries its
   reason.
 - Generated files are committed (the translation template); build output is not.

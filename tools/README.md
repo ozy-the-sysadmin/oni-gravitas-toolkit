@@ -17,7 +17,8 @@ The rules and the short version are in [documentation/testing.md](../documentati
 | `tools\.testbuild\`, `tools\.state\` | Build output / script state (disposable) |
 | `tools\.runhome\` | Background mode: Moono run home (`home\`), script state (`state\`), ToolkitProbe state (`probe\`); git-ignored |
 
-Run everything from PowerShell 5.1 in this `tools` folder. Builds compile against `$(GameManaged)` (see
+Run everything from PowerShell 5.1 in this `tools` folder, with the .NET 10 SDK the repository's `global.json` names
+(the mod, ToolkitProbe and the test DLLs target .NET Framework 4.8; `tools\StringsTemplate` runs on .NET 10). Builds compile against `$(GameManaged)` (see
 `Directory.Build.props`: a local reference copy in `_refs` if present, else the default Steam install; override with
 `-p:GameManaged=` or a `GameManaged` environment variable).
 

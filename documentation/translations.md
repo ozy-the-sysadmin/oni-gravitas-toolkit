@@ -75,7 +75,7 @@ escapes. Fonts are the game's, so any language the game supports renders.
 dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release
 ```
 
-It builds the mod, loads the DLL outside the game (under .NET 8: the game's assemblies need it) and writes
+It builds the mod, loads the DLL outside the game (under .NET 10: the game's assemblies need CoreCLR) and writes
 `src/GravitasToolkit/translations/gravitastoolkit_template.pot`, sorted by key, only when its content changed. It fails
 on a readonly text, a key used twice, a class with texts that is not listed in `StringTables`, a listed class without
 texts, or a text the game's reader could not read back. Commit the template with the code.
