@@ -92,6 +92,8 @@ namespace GravitasToolkit.Features.Loading
         public void Start()
         {
             thread = new Thread(Run) { IsBackground = true, Name = "GravitasToolkit loading screen" };
+            // As the game does for its own threads (Cluster, JobManager): numbers format the same in every locale.
+            Util.ApplyInvariantCultureToThread(thread);
             thread.Start();
         }
 
