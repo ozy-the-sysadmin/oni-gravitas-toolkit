@@ -1,136 +1,27 @@
 using System.Collections.Generic;
 using GravitasToolkit.Core;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace GravitasToolkit.Features
 {
     /// <summary>
     /// The Booster list in a robot's Config tab: one checkbox row per booster that does something for this
     /// robot, with the number lying in storage on its asteroid; checking one chooses it, unchecking clears it.
-    /// Built on a copy of the game's FlatTagFilterSideScreen prefab (as FilterableCompostSideScreen is), so
-    /// rows, icons and checkboxes are the game's own. One instance serves as both the prefab and the instance
-    /// of its SideScreenRef.
+    /// The header says what the slot holds or waits for.
     /// </summary>
-    internal sealed class RobotBoosterSideScreen : SideScreenContent
+    internal sealed class RobotBoosterSideScreen : TagListSideScreen
     {
-        // Names in the Config tab body (DetailsScreen prefab, U60): the "no configuration" screen and its text block.
-        private const string NoConfigReference = "NoConfigMessage";
-        private const string NoConfigBlockName = "Container";
-        private const float BlockSpacing = 4f;
         private const float TooltipWidth = 360f;
 
         private static RobotBoosterSideScreen instance;
 
-        private GameObject rowPrefab;
-        private GameObject listContainer;
-        private GameObject emptyContainer;
-        private LocText headerText;
-        private LocText fallbackHeader;
-
         private RobotBoosterSlot slot;
         private string[] builtFor;
-        private readonly List<KeyValuePair<Tag, GameObject>> rows = new List<KeyValuePair<Tag, GameObject>>();
 
         /// <summary>Adds the screen to the details panel. Called from a postfix on DetailsScreen.OnPrefabInit.</summary>
         public static void AddTo(DetailsScreen details)
         {
-            List<DetailsScreen.SideScreenRef> refs = details.sideScreens;
-            if (refs == null)
-            {
-                return;
-            }
-            FlatTagFilterSideScreen template = null;
-            foreach (DetailsScreen.SideScreenRef entry in refs)
-            {
-                if (entry != null && entry.screenPrefab != null && entry.screenPrefab.GetType() == typeof(FlatTagFilterSideScreen))
-                {
-                    template = (FlatTagFilterSideScreen)entry.screenPrefab;
-                    break;
-                }
-            }
-            DetailsScreen.SidescreenTab tab = details.GetTabOfType(DetailsScreen.SidescreenTabTypes.Config);
-            if (template == null || tab == null || tab.bodyInstance == null)
-            {
-                Log.Warn("RobotBoosters: the game's tag filter side screen was not found; robots get no booster list.");
-                return;
-            }
-
-            // Clone under an inactive parent so the vanilla script never wakes up, swap it for ours, then
-            // move the clone into the Config tab, inactive until the details panel shows it.
-            GameObject holder = new GameObject("GravitasToolkitCloneHolder");
-            holder.SetActive(false);
-            GameObject clone = Object.Instantiate(template.gameObject, holder.transform, false);
-            clone.name = nameof(RobotBoosterSideScreen);
-            FlatTagFilterSideScreen old = clone.GetComponent<FlatTagFilterSideScreen>();
-            RobotBoosterSideScreen screen = clone.AddComponent<RobotBoosterSideScreen>();
-            screen.rowPrefab = old.rowPrefab;
-            screen.listContainer = old.listContainer;
-            screen.emptyContainer = old.noDiscoveredTagsContainer;
-            screen.ContentContainer = old.ContentContainer;
-            LocText headerLabel = old.headerLabel;
-            Object.DestroyImmediate(old);
-            clone.SetActive(false);
-            BuildHeader(tab, clone, screen, headerLabel);
-            clone.transform.SetParent(tab.bodyInstance.transform, false);
-            Object.Destroy(holder);
-
-            if (screen.rowPrefab == null || screen.listContainer == null)
-            {
-                Log.Warn("RobotBoosters: the tag filter side screen has changed shape; robots get no booster list.");
-                Object.Destroy(clone);
-                return;
-            }
-            instance = screen;
-            refs.Add(new DetailsScreen.SideScreenRef
-            {
-                name = nameof(RobotBoosterSideScreen),
-                screenPrefab = screen,
-                screenInstance = screen,
-                offset = Vector2.zero,
-                tab = DetailsScreen.SidescreenTabTypes.Config,
-            });
-        }
-
-        /// <summary>
-        /// The copy's own header bar holds one 24 px line, and the Config tab already shows the title above;
-        /// the explanation and the slot's state go in a copy of the tab's "no configuration" text block
-        /// instead (the game's white panel, which wraps), as FilterableCompostSideScreen does.
-        /// </summary>
-        private static void BuildHeader(DetailsScreen.SidescreenTab tab, GameObject root, RobotBoosterSideScreen screen, LocText headerLabel)
-        {
-            GameObject content = screen.ContentContainer;
-            GameObject titleBox = headerLabel != null && headerLabel.transform.parent != null
-                && headerLabel.transform.parent.gameObject != root ? headerLabel.transform.parent.gameObject : null;
-
-            HierarchyReferences bodyRefs = tab.bodyInstance.GetComponent<HierarchyReferences>();
-            Component noConfig = bodyRefs != null && bodyRefs.HasReference(NoConfigReference) ? bodyRefs.GetReference(NoConfigReference) : null;
-            Transform template = noConfig != null ? noConfig.transform.Find(NoConfigBlockName) : null;
-            if (template == null || template.GetComponentInChildren<LocText>(true) == null || content == null)
-            {
-                // Without the game's text block, the copy's bar shows the state in one line.
-                Log.Warn("RobotBoosters: the side screen text block was not found; the booster list shows a short header instead.");
-                screen.fallbackHeader = headerLabel;
-                return;
-            }
-
-            GameObject block = Object.Instantiate(template.gameObject, root.transform, false);
-            block.name = "Explanation";
-            block.SetActive(true);
-            block.transform.SetSiblingIndex(content.transform.GetSiblingIndex());
-            block.AddOrGet<LayoutElement>().flexibleWidth = 1f;
-            screen.headerText = block.GetComponentInChildren<LocText>(true);
-            SetFixedText(screen.headerText, RobotBoosters.ScreenHeader);
-
-            if (titleBox != null)
-            {
-                titleBox.SetActive(false);
-            }
-            VerticalLayoutGroup layout = root.GetComponent<VerticalLayoutGroup>();
-            if (layout != null)
-            {
-                layout.spacing = BlockSpacing;
-            }
+            instance = Clone<RobotBoosterSideScreen>(details, "RobotBoosters", "robots get no booster list");
         }
 
         /// <summary>Shows or hides the screen on the selected robot after the option changed.</summary>
@@ -192,11 +83,7 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            foreach (KeyValuePair<Tag, GameObject> row in rows)
-            {
-                Util.KDestroyGameObject(row.Value);
-            }
-            rows.Clear();
+            ClearRows();
             builtFor = boosters;
             foreach (string id in boosters)
             {
@@ -206,25 +93,15 @@ namespace GravitasToolkit.Features
                     continue;
                 }
                 // The row prefab is inactive; the game's own screen activates its rows in Refresh.
-                GameObject row = Util.KInstantiateUI(rowPrefab, listContainer, force_active: true);
-                row.name = id;
-                HierarchyReferences refs = row.GetComponent<HierarchyReferences>();
-                var sprite = Def.GetUISprite(effect.Id);
-                Image icon = refs.GetReference<Image>("Icon");
-                icon.sprite = sprite.first;
-                icon.color = sprite.second;
-                MultiToggle toggle = refs.GetReference<MultiToggle>("Toggle");
-                Tag captured = effect.Id;
-                toggle.onClick = () => OnRowClicked(captured);
-                ToolTip tip = toggle.gameObject.AddOrGet<ToolTip>();
+                HierarchyReferences refs = AddRow(effect.Id, forceActive: true);
+                ToolTip tip = refs.GetReference<MultiToggle>("Toggle").gameObject.AddOrGet<ToolTip>();
                 tip.UseFixedStringKey = false;
                 tip.SizingSetting = ToolTip.ToolTipSizeSetting.MaxWidthWrapContent;
                 tip.WrapWidth = TooltipWidth;
-                rows.Add(new KeyValuePair<Tag, GameObject>(effect.Id, row));
             }
         }
 
-        private void OnRowClicked(Tag booster)
+        protected override void OnRowClicked(Tag booster)
         {
             try
             {
@@ -266,14 +143,7 @@ namespace GravitasToolkit.Features
             }
             listContainer.SetActive(true);
             string state = StateText();
-            if (headerText != null)
-            {
-                SetFixedText(headerText, RobotBoosters.ScreenHeader + "\n\n" + state);
-            }
-            else
-            {
-                SetFixedText(fallbackHeader, state);
-            }
+            SetHeader(RobotBoosters.ScreenHeader + "\n\n" + state, state);
         }
 
         private string StateText()
@@ -316,19 +186,6 @@ namespace GravitasToolkit.Features
                 }
             }
             return count;
-        }
-
-        /// <summary>
-        /// Sets a label's text and clears its string key: rows may be made before they wake up, and a
-        /// LocText's Awake replaces the text with its key's string.
-        /// </summary>
-        private static void SetFixedText(LocText label, string text)
-        {
-            if (label != null)
-            {
-                label.key = "";
-                label.SetText(text);
-            }
         }
     }
 }
