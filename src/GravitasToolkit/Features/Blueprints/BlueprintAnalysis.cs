@@ -323,7 +323,7 @@ namespace GravitasToolkit.Features.Blueprints
                             if (!Db.Get().TechItems.IsTechItemComplete(r.Def.PrefabID))
                             {
                                 Tech tech = Db.Get().TechItems.GetTechFromItemID(r.Def.PrefabID);
-                                techName = tech != null ? tech.Name : string.Empty;
+                                techName = tech != null ? STRINGS.UI.StripLinkFormatting(tech.Name) : string.Empty;
                             }
                             techByDef[r.Def.PrefabID] = techName;
                         }
@@ -341,10 +341,10 @@ namespace GravitasToolkit.Features.Blueprints
                         r.DisplayName = BlueprintsText.UnavailableBuilding;
                         break;
                     case PartAvailability.ModMissing:
-                        r.DisplayName = string.IsNullOrEmpty(part.Name) ? BlueprintsText.UnknownBuilding : part.Name;
+                        r.DisplayName = string.IsNullOrEmpty(part.Name) ? BlueprintsText.UnknownBuilding : STRINGS.UI.StripLinkFormatting(part.Name);
                         break;
                     default:
-                        r.DisplayName = r.Def.Name;
+                        r.DisplayName = STRINGS.UI.StripLinkFormatting(r.Def.Name);
                         break;
                 }
                 cells.Clear();
@@ -666,7 +666,7 @@ namespace GravitasToolkit.Features.Blueprints
                         row = new PerUseRow
                         {
                             PrefabId = r.Def.PrefabID,
-                            Name = r.Def.Name,
+                            Name = STRINGS.UI.StripLinkFormatting(r.Def.Name),
                             InElement = f.PerUseIn,
                             InKg = f.PerUseInKg,
                             OutElement = f.PerUseOut,
