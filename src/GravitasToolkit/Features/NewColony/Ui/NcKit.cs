@@ -59,6 +59,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static readonly Color MenuBack = BpColors.Hex(0x262935);
         public static readonly Color InlineHover = new Color(1f, 1f, 1f, 0.1f);
         public static readonly Color Ghost = new Color(1f, 1f, 1f, 0.75f);
+        public static readonly Color Shade = new Color(0f, 0f, 0f, 0.45f);
+        public static readonly Color DangerText = BpColors.DangerText;
     }
 
     /// <summary>
@@ -1059,7 +1061,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 for (int i = 1; i < s.steps - 1; i++)
                 {
-                    W.Rule(rail, "Tick", railW * i / (s.steps - 1) - 0.5f, 0f, 1f, 4f, new Color(0f, 0f, 0f, 0.45f));
+                    W.Rule(rail, "Tick", railW * i / (s.steps - 1) - 0.5f, 0f, 1f, 4f, NcColors.Shade);
                 }
             }
             if (marks != null)

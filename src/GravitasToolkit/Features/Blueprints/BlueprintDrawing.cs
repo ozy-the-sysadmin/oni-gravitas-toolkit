@@ -122,6 +122,7 @@ namespace GravitasToolkit.Features.Blueprints
     public sealed class BlueprintDrawing
     {
         private static readonly Dictionary<TextureAtlas, int[]> atlasMasks = new Dictionary<TextureAtlas, int[]>();
+        private static readonly Color UnknownElementColour = new Color(0.7f, 0.7f, 0.7f, 1f);
 
         private readonly int revision;
         private readonly List<Drawable> ordered;
@@ -435,7 +436,7 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 return e.substance.uiColour;
             }
-            return new Color(0.7f, 0.7f, 0.7f, 1f);
+            return UnknownElementColour;
         }
     }
 }

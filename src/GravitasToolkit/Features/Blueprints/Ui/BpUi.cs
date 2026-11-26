@@ -55,6 +55,29 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static readonly Color Toggle = Hex(0x555a6b);
         public static readonly Color Knob = Hex(0xdddddd);
         public static readonly Color Rule = new Color(1f, 1f, 1f, 0.06f);
+        public static readonly Color BlueDim = Hex(0x2a2d39);
+        public static readonly Color MenuShadow = Hex(0x000000);
+        public static readonly Color DangerText = Hex(0xff9e9b);
+        public static readonly Color TextLight = Hex(0xdfe2ee);
+        public static readonly Color TextMid = Hex(0xc9ccd8);
+        public static readonly Color Value = Hex(0xe6e8f0);
+        public static readonly Color Muted = Hex(0x8d91a3);
+        public static readonly Color HandleArrow = Hex(0xc9cdd9);
+        public static readonly Color ScrollThumb = Hex(0x6d7183);
+        public static readonly Color Edge = Hex(0x3a3e4c);
+        public static readonly Color HeadHover = Hex(0x474d63);
+        public static readonly Color RowRule = Hex(0x22252e);
+        public static readonly Color NoSwatch = Hex(0x444444);
+        public static readonly Color OkNote = Hex(0xcfe3c8);
+        public static readonly Color CheckMark = Hex(0x10301c);
+        public static readonly Color EmptyDot = Hex(0x999999);
+        public static readonly Color BoardOverlay = Hex(0x14151b, 0.92f);
+        public static readonly Color LegendBack = Hex(0x14151b, 0.86f);
+        public static readonly Color PillShade = new Color(0f, 0f, 0f, 0.35f);
+        public static readonly Color BadgeShade = new Color(0f, 0f, 0f, 0.3f);
+        public static readonly Color NoteShade = new Color(0f, 0f, 0f, 0.28f);
+        public static readonly Color FaintHover = new Color(1f, 1f, 1f, 0.04f);
+        public static readonly Color GridLine = new Color(1f, 1f, 1f, 0.045f);
 
         // Layer colours (swatches, port stubs, pipe-contents markers' legend).
         public static readonly Color[] Layer =
@@ -508,7 +531,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             else
             {
-                c = pressed ? BpColors.BlueActive : hover ? BpColors.BlueHover : dim ? BpColors.Hex(0x2a2d39) : BpColors.Blue;
+                c = pressed ? BpColors.BlueActive : hover ? BpColors.BlueHover : dim ? BpColors.BlueDim : BpColors.Blue;
             }
             if (disabled)
             {

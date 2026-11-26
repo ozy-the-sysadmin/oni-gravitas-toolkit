@@ -123,7 +123,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             tile.area.HoverColour = DupeColors.SlotHover;
             tile.area.RestBorder = DupeColors.SlotBorder;
             tile.area.Click = () => tile.Click?.Invoke();
-            RectTransform pic = DupeUi.Box(rt, "Picture", 4f, 5f, 10f, 70f, BpColors.Hex(0x24497a), BpGlyphs.Rounded);
+            RectTransform pic = DupeUi.Box(rt, "Picture", 4f, 5f, 10f, 70f, DupeColors.PictureBack, BpGlyphs.Rounded);
             tile.icon = DupeUi.GameIcon(pic, "Icon", 0f, 0f, 52f);
             tile.nameText = DupeUi.Styled(rt, "Name", "", DupeUi.Body(12, DupeColors.Text, true));
             return tile;

@@ -22,6 +22,11 @@ namespace GravitasToolkit.Features.Blueprints
         private static readonly Color32 OutlineColour = new Color32(255, 255, 255, 70);
         private static readonly Color32 DigColour = new Color32(255, 210, 90, 190);
         private static readonly Color32 Hidden = new Color32(0, 0, 0, 0);
+        private static readonly Color IconOutline = new Color(1f, 1f, 1f, 0.5f);
+        private static readonly Color IconBlocked = new Color(1f, 0.55f, 0.55f, 0.8f);
+        private static readonly Color IconAlready = new Color(0.65f, 1f, 0.7f, 0.6f);
+        private static readonly Color IconPlace = new Color(1f, 1f, 1f, 0.8f);
+        private static readonly Color DigIcon = new Color(1f, 1f, 1f, 0.45f);
 
         private const float Inset = 0.04f;
         private const float PipeLow = 0.34f;
@@ -325,17 +330,17 @@ namespace GravitasToolkit.Features.Blueprints
         {
             if (outline)
             {
-                return new Color(1f, 1f, 1f, 0.5f);
+                return IconOutline;
             }
             switch (outcome)
             {
                 case PartOutcome.Blocked:
-                    return new Color(1f, 0.55f, 0.55f, 0.8f);
+                    return IconBlocked;
                 case PartOutcome.Already:
                 case PartOutcome.Join:
-                    return new Color(0.65f, 1f, 0.7f, 0.6f);
+                    return IconAlready;
                 default:
-                    return new Color(1f, 1f, 1f, 0.8f);
+                    return IconPlace;
             }
         }
 
@@ -412,7 +417,7 @@ namespace GravitasToolkit.Features.Blueprints
                 go.transform.localScale = icons[i].transform.localScale;
                 SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = icons[i].sprite;
-                sr.color = new Color(1f, 1f, 1f, 0.45f);
+                sr.color = DigIcon;
             }
             return outline;
         }

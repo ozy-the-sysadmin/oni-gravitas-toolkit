@@ -562,7 +562,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             bool traits = Chooser == TraitsChooser;
             float headH = traits ? 36f : 30f;
             W.Place(chooserHead, 1f, 1f, w - 2f, headH);
-            chooserHeadBack.color = traits ? BpColors.Hex(0x2c2f3c) : DupeColors.Pink;
+            chooserHeadBack.color = traits ? DupeColors.ChooserHead : DupeColors.Pink;
             DupeUi.Show(chooserTitle, !traits);
             DupeUi.Show(tabPositive, traits);
             DupeUi.Show(tabNegative, traits);

@@ -302,7 +302,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return;
             }
-            Color line = new Color(1f, 1f, 1f, 0.045f);
+            Color line = BpColors.GridLine;
             float t = 1f / Ppc;
             for (int x = 0; x <= bp.Width; x++)
             {

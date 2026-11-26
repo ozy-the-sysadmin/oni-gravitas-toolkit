@@ -371,7 +371,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             W.Place(totalUnderline.rectTransform, 3f, baseline - 9f + 3f, tw, DupeUi.Hairline(totalUnderline));
             totalUnderline.color = PointsOpen ? DupeColors.PinkActive : DupeColors.Underline;
             totalArea.Disabled = !adjustable;
-            totalArea.Rest = PointsOpen ? new Color(0.79f, 0.45f, 0.62f, 0.22f) : Color.clear;
+            totalArea.Rest = PointsOpen ? DupeColors.PointsOpen : Color.clear;
             totalArea.Refresh();
             NcUi.Tip(totalArea.gameObject, !adjustable ? null : Session.Budget != Session.RolledBudget
                 ? string.Format(T.TotalChangedTip, Session.RolledBudget) : T.TotalTip);

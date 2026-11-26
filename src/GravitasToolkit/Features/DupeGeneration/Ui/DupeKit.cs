@@ -54,6 +54,15 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static readonly Color RemoveHoverIcon = BpColors.Hex(0xff8a8a);
         public static readonly Color ScrollThumb = BpColors.Hex(0x7a7f93);
         public static readonly Color ScrollTrack = new Color(1f, 1f, 1f, 0.06f);
+        public static readonly Color ChipBack = new Color(0.08f, 0.09f, 0.16f, 0.6f);
+        public static readonly Color ChipOutline = new Color(1f, 1f, 1f, 0.45f);
+        public static readonly Color CaretBack = BpColors.Hex(0x2b2f3c);
+        public static readonly Color Caret = BpColors.Hex(0xcfd3e0);
+        public static readonly Color NameHover = new Color(1f, 1f, 1f, 0.12f);
+        public static readonly Color ValueHover = new Color(1f, 1f, 1f, 0.05f);
+        public static readonly Color ChooserHead = BpColors.Hex(0x2c2f3c);
+        public static readonly Color PointsOpen = new Color(0.79f, 0.45f, 0.62f, 0.22f);
+        public static readonly Color PictureBack = BpColors.Hex(0x24497a);
         public static readonly Color Positive = Constants.POSITIVE_COLOR;
         public static readonly Color Negative = Constants.NEGATIVE_COLOR;
     }

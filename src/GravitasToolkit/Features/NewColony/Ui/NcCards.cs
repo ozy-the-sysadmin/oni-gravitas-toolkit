@@ -90,7 +90,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform rt = W.Rect(tile, "Tag");
             float w = NcUi.Measure(text, BpStyle.Body(10, NcColors.Soft)) + 10f;
             W.Place(rt, 4f, 4f, w, 15f);
-            W.Image(rt, new Color(0f, 0f, 0f, 0.45f), BpGlyphs.Pill, true);
+            W.Image(rt, NcColors.Shade, BpGlyphs.Pill, true);
             LocText t = NcUi.Text(rt, "Text", text, BpStyle.Body(10, NcColors.Soft), TextAlignmentOptions.Center);
             W.Stretch(t.rectTransform);
             NcUi.Tip(rt.gameObject, tooltip);

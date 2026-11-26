@@ -278,9 +278,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             chip = W.Rect(portrait, "GravitasToolkitPoints");
             chip.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             chip.anchorMin = chip.anchorMax = chip.pivot = new Vector2(0f, 0f);
-            W.Image(chip, new Color(0.08f, 0.09f, 0.16f, 0.6f), BpGlyphs.Pill, true);
+            W.Image(chip, DupeColors.ChipBack, BpGlyphs.Pill, true);
             RectTransform outline = W.Fill(chip, "Outline");
-            W.Image(outline, new Color(1f, 1f, 1f, 0.45f), BpGlyphs.Outline);
+            W.Image(outline, DupeColors.ChipOutline, BpGlyphs.Outline);
             chipText = DupeUi.Styled(chip, "Text", "", DupeUi.Body(12, DupeColors.Text, true));
             chip.gameObject.SetActive(false);
         }
@@ -500,10 +500,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             button.anchoredPosition = new Vector2(-4f, 0f);
             W.Image(button, DupeColors.CardBorder, BpGlyphs.Rounded, true);
             RectTransform inner = W.Fill(button, "Inner", 1f, 1f, 1f, 1f);
-            Image back = W.Image(inner, BpColors.Hex(0x2b2f3c), BpGlyphs.Rounded, true);
-            W.Icon(button, "Caret", NcGlyphs.Caret, BpColors.Hex(0xcfd3e0), 8.5f, 7.5f, 10f);
+            Image back = W.Image(inner, DupeColors.CaretBack, BpGlyphs.Rounded, true);
+            W.Icon(button, "Caret", NcGlyphs.Caret, DupeColors.Caret, 8.5f, 7.5f, 10f);
             DupeClickArea area = DupeClickArea.Attach(button, back);
-            area.Rest = BpColors.Hex(0x2b2f3c);
+            area.Rest = DupeColors.CaretBack;
             area.HoverColour = DupeColors.SortHover;
             area.Refresh();
             area.Click = () => DupeCarePackageWindow.Open(Card);

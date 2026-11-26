@@ -221,7 +221,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             titleText = W.Text(title, "Name", Entry.Name.ToUpperInvariant(), BpStyle.Ui(15, BpColors.Text, true));
             W.Stretch(titleText.rectTransform, 30f, 0f, 120f, 0f);
             warnBadge = W.Rect(title, "Warn");
-            W.Image(warnBadge, new Color(0f, 0f, 0f, 0.3f), BpGlyphs.Pill, true);
+            W.Image(warnBadge, BpColors.BadgeShade, BpGlyphs.Pill, true);
             warnText = W.Text(warnBadge, "Text", string.Empty, BpStyle.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
             W.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
             BpButton close = W.Button(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close);
@@ -287,7 +287,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             handleRt.anchorMin = handleRt.anchorMax = new Vector2(1f, 0.5f);
             handleRt.pivot = new Vector2(1f, 0.5f);
             handleRt.anchoredPosition = Vector2.zero;
-            sideHandleArrow = W.Icon(handleRt, "Arrow", BpGlyphs.ChevronLeft, BpColors.Hex(0xc9cdd9), 2f, 17f, 10f);
+            sideHandleArrow = W.Icon(handleRt, "Arrow", BpGlyphs.ChevronLeft, BpColors.HandleArrow, 2f, 17f, 10f);
 
             footer = W.Rect(mainColumn, "Footer");
             W.Image(footer, BpColors.Foot);
@@ -320,7 +320,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform grip = Handle("se", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-16f, 0f), new Vector2(0f, 16f));
             Image gripImage = grip.GetComponent<Image>();
             gripImage.sprite = BpGlyphs.Grip;
-            gripImage.color = BpColors.Hex(0x8d91a3);
+            gripImage.color = BpColors.Muted;
             W.Tooltip(grip.gameObject, T.ResizeTooltip);
         }
 
@@ -370,7 +370,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 tick.sizeDelta = new Vector2(13f, 13f);
                 W.Image(tick, BpColors.Ok, BpGlyphs.Dot);
                 RectTransform mark = W.Fill(tick, "Mark", 2f, 2f, 2f, 2f);
-                W.Image(mark, BpColors.Hex(0x10301c), BpGlyphs.Check);
+                W.Image(mark, BpColors.CheckMark, BpGlyphs.Check);
                 W.Tooltip(tick.gameObject, T.LayerPlaced);
                 layerTicks.Add(tick.gameObject);
                 W.Tooltip(button.gameObject, string.Empty);
@@ -828,7 +828,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     LocText text = W.Text(labelHost, "Label", string.Empty, BpStyle.Body(11, BpColors.Text, true), TextAlignmentOptions.Center);
                     RectTransform back = W.Rect(text.rectTransform, "Back");
                     W.Stretch(back, -1f, -1f, -1f, -1f);
-                    W.Image(back, BpColors.Hex(0x14151b, 0.92f), BpGlyphs.Rounded);
+                    W.Image(back, BpColors.BoardOverlay, BpGlyphs.Rounded);
                     back.SetAsFirstSibling();
                     labelPool.Add(text);
                 }
@@ -889,14 +889,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 return;
             }
             legend.gameObject.SetActive(true);
-            W.Image(W.Fill(legend, "Back"), BpColors.Hex(0x14151b, 0.86f), BpGlyphs.Rounded);
+            W.Image(W.Fill(legend, "Back"), BpColors.LegendBack, BpGlyphs.Rounded);
             float x = 6f;
             foreach (KeyValuePair<string, Color> entry in drawingRenderer.Legend)
             {
                 bool empty = entry.Key.Length == 0;
-                Image dot = W.Icon(legend, "Dot", empty ? BpGlyphs.Ring : BpGlyphs.Dot, empty ? BpColors.Hex(0x999999) : entry.Value, x, 5f, 10f);
+                Image dot = W.Icon(legend, "Dot", empty ? BpGlyphs.Ring : BpGlyphs.Dot, empty ? BpColors.EmptyDot : entry.Value, x, 5f, 10f);
                 dot.preserveAspect = true;
-                LocText text = W.Text(legend, "Name", empty ? T.EmptyWhenSaved : entry.Key, BpStyle.Body(11, BpColors.Hex(0xdfe2ee)));
+                LocText text = W.Text(legend, "Name", empty ? T.EmptyWhenSaved : entry.Key, BpStyle.Body(11, BpColors.TextLight));
                 float tw = W.TextWidth(text);
                 W.Place(text.rectTransform, x + 14f, 0f, tw, 20f);
                 x += 14f + tw + 10f;

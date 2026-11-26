@@ -167,11 +167,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             W.Place(l.rectTransform, x, cy + 4f, lw, 18f);
             if (onClick != null)
             {
-                Image chevron = W.Icon(card, "Chevron", chevronOpen ? BpGlyphs.ChevronDown : BpGlyphs.ChevronRight, BpColors.Hex(0x8d91a3), x + lw + 4f, cy + 9f, 8f);
+                Image chevron = W.Icon(card, "Chevron", chevronOpen ? BpGlyphs.ChevronDown : BpGlyphs.ChevronRight, BpColors.Muted, x + lw + 4f, cy + 9f, 8f);
                 chevron.preserveAspect = true;
             }
             float vx = x + lw + (onClick != null ? 16f : 8f);
-            LocText v = W.Text(card, "Value", value, BpStyle.Body(12, valueColour ?? BpColors.Hex(0xe6e8f0)), TextAlignmentOptions.TopRight, true);
+            LocText v = W.Text(card, "Value", value, BpStyle.Body(12, valueColour ?? BpColors.Value), TextAlignmentOptions.TopRight, true);
             float vw = Mathf.Max(30f, w - vx - 7f);
             float vh = Mathf.Max(16f, W.WrappedHeight(v, vw));
             W.Place(v.rectTransform, vx, cy + 4f, vw, vh);
@@ -190,7 +190,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 BpButton b = hit.gameObject.AddComponent<BpButton>();
                 b.Background = W.Image(hit, Color.clear, null, true);
                 b.Flat = true;
-                b.FlatHover = new Color(1f, 1f, 1f, 0.04f);
+                b.FlatHover = BpColors.FaintHover;
                 b.OnClick = onClick;
                 b.Refresh();
             }
@@ -250,7 +250,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             y += nh + 6f;
             if (!string.IsNullOrEmpty(bp.Notes))
             {
-                y = Text(bp.Notes, BpStyle.Body(12, BpColors.Hex(0xc9ccd8)), y, 2f, ContentWidth - 4f) + 9f;
+                y = Text(bp.Notes, BpStyle.Body(12, BpColors.TextMid), y, 2f, ContentWidth - 4f) + 9f;
             }
 
             // Facts card.
@@ -356,7 +356,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             W.Place(header.rectTransform, 7f, cy + 3f, 120f, 16f);
             RectTransform nominal = W.Rect(card, "Nominal");
             W.Place(nominal, ContentWidth - 7f - 52f, cy + 3f, 52f, 15f);
-            W.Image(nominal, BpColors.Hex(0x3a3e4c), BpGlyphs.Pill, true);
+            W.Image(nominal, BpColors.Edge, BpGlyphs.Pill, true);
             RectTransform nominalInner = W.Fill(nominal, "Inner", 1f, 1f, 1f, 1f);
             W.Image(nominalInner, BpColors.Well, BpGlyphs.Pill);
             LocText nominalText = W.Text(nominal, "Text", T.Nominal, BpStyle.Body(10, BpColors.Faint), TextAlignmentOptions.Center);
@@ -440,7 +440,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 index++;
                 string head = flows.Circuits.Count > 1 ? string.Format(T.CircuitFormat, index) : T.Circuit;
                 string limit = !float.IsInfinity(circuit.WireLimitW) ? string.Format(T.WireMaxFormat, Watts(circuit.WireLimitW)) : string.Empty;
-                cy = Line(card, cy, x, w, head, limit, BpColors.Hex(0xdfe2ee), BpColors.Faint);
+                cy = Line(card, cy, x, w, head, limit, BpColors.TextLight, BpColors.Faint);
                 Dictionary<string, KeyValuePair<int, int>> groups = new Dictionary<string, KeyValuePair<int, int>>();
                 List<string> order = new List<string>();
                 foreach (int member in circuit.Members)
@@ -476,23 +476,23 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                             value = Watts(facts.ConsumerW * g.Value) + (facts.Intermittent ? T.MovingOnly : string.Empty);
                         }
                     }
-                    cy = Line(card, cy, x, w, label, value, BpColors.Hex(0xc9ccd8), BpColors.Dim);
+                    cy = Line(card, cy, x, w, label, value, BpColors.TextMid, BpColors.Dim);
                 }
                 if (circuit.FromOutside)
                 {
                     float need = circuit.NeedW;
-                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.Hex(0xc9ccd8), BpColors.Dim);
+                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.TextMid, BpColors.Dim);
                 }
                 string load = string.Format(T.LoadFormat, Watts(circuit.LoadW), float.IsInfinity(circuit.WireLimitW) ? "—" : Watts(circuit.WireLimitW))
                     + (circuit.Overloaded ? T.Overload : string.Empty);
-                cy = Line(card, cy, x, w, T.Load, load, BpColors.Hex(0xc9ccd8), circuit.Overloaded ? BpColors.Negative : BpColors.Dim);
+                cy = Line(card, cy, x, w, T.Load, load, BpColors.TextMid, circuit.Overloaded ? BpColors.Negative : BpColors.Dim);
                 cy += 3f;
             }
             foreach (int loose in flows.Unwired)
             {
                 cy = Line(card, cy, x, w, analysis.Parts[loose].DisplayName, T.NoWire, BpColors.Faint, BpColors.Faint);
             }
-            W.Rule(card, "CircuitEdge", 9f, top + 2f, 2f, Mathf.Max(0f, cy - top - 4f), BpColors.Hex(0x3a3e4c));
+            W.Rule(card, "CircuitEdge", 9f, top + 2f, 2f, Mathf.Max(0f, cy - top - 4f), BpColors.Edge);
             return cy + 4f;
         }
 
@@ -594,7 +594,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     foreach (string line in SettingsConverters.DescribeAll(part.Settings))
                     {
-                        cy = Note(card, cy, line, BpColors.Hex(0xcfe3c8));
+                        cy = Note(card, cy, line, BpColors.OkNote);
                     }
                 }
                 cy += 3f;
@@ -617,7 +617,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float w = ContentWidth;
             LocText l = W.Text(card, "Label", label, BpStyle.Body(11, BpColors.Faint));
             W.Place(l.rectTransform, 20f, cy, 56f, 16f);
-            LocText v = W.Text(card, "Value", value, BpStyle.Body(11, BpColors.Hex(0xe6e8f0)), TextAlignmentOptions.TopRight, true);
+            LocText v = W.Text(card, "Value", value, BpStyle.Body(11, BpColors.Value), TextAlignmentOptions.TopRight, true);
             float vw = w - 20f - 60f - 7f;
             float vh = Mathf.Max(16f, W.WrappedHeight(v, vw));
             W.Place(v.rectTransform, 80f, cy + 1f, vw, vh);
@@ -830,7 +830,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 BpButton headButton = head.gameObject.AddComponent<BpButton>();
                 headButton.Background = W.Panel(head, BpColors.Header, true);
                 headButton.Flat = true;
-                headButton.FlatHover = BpColors.Hex(0x474d63);
+                headButton.FlatHover = BpColors.HeadHover;
                 headButton.OnColour = BpColors.Header;
                 BlueprintLayer captured = layer;
                 headButton.OnClick = () => viewer.ToggleLayer(captured);
@@ -880,12 +880,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 Rebuild();
             };
-            W.Rule(row, "Rule", 0f, 0f, ContentWidth - 2f, 1f, BpColors.Hex(0x22252e));
+            W.Rule(row, "Rule", 0f, 0f, ContentWidth - 2f, 1f, BpColors.RowRule);
             // Tick box (this session only).
             RectTransform tick = W.Rect(row, "Tick");
             W.Place(tick, 6f, 4f, 14f, 14f);
             BpButton tickButton = tick.gameObject.AddComponent<BpButton>();
-            tickButton.Background = W.Panel(tick, ticked ? BpColors.Pink : BpColors.Hex(0x8d91a3), true);
+            tickButton.Background = W.Panel(tick, ticked ? BpColors.Pink : BpColors.Muted, true);
             RectTransform tickInner = W.Fill(tick, "Inner", 2f, 2f, 2f, 2f);
             W.Panel(tickInner, ticked ? BpColors.Pink : BpColors.Well);
             if (ticked)
@@ -893,8 +893,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 W.Image(W.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, BpGlyphs.Check);
             }
             tickButton.Flat = true;
-            tickButton.FlatHover = ticked ? BpColors.Pink : BpColors.Hex(0x8d91a3);
-            tickButton.OnColour = ticked ? BpColors.PinkActive : BpColors.Hex(0x8d91a3);
+            tickButton.FlatHover = ticked ? BpColors.Pink : BpColors.Muted;
+            tickButton.OnColour = ticked ? BpColors.PinkActive : BpColors.Muted;
             tickButton.On = true;
             tickButton.OnClick = () =>
             {
@@ -915,7 +915,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 Color swatch = r.Availability == PartAvailability.Ok && r.Def != null
                     ? (r.Def.isUtility ? BpColors.Layer[(int)r.Layer] : BlueprintDrawing.ElementColour(r.Part.Materials.Length > 0 ? r.Part.Materials[0] : null))
-                    : BpColors.Hex(0x444444);
+                    : BpColors.NoSwatch;
                 W.Icon(row, "Swatch", BpGlyphs.Rounded, swatch, 28f, 5f, 12f).preserveAspect = false;
             }
             string material = r.MayShow && r.Part.Materials.Length > 0 && r.Availability != PartAvailability.ModMissing ? "  " + MaterialName(r.Part.Materials[0]) : string.Empty;

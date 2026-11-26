@@ -61,7 +61,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             Image valueBack = W.Image(row.valueBox, Color.clear, BpGlyphs.Rounded, true);
             row.valueBorder = W.Image(W.Fill(row.valueBox, "Border"), Color.clear, BpGlyphs.Outline);
             row.valueArea = DupeClickArea.Attach(row.valueBox, valueBack, row.valueBorder);
-            row.valueArea.HoverColour = new Color(1f, 1f, 1f, 0.05f);
+            row.valueArea.HoverColour = DupeColors.ValueHover;
             row.valueArea.Click = () => row.BeginTyping();
             row.valueBox.GetComponent<DupeHover>().Hovered += over => row.valueBorder.color = over ? DupeColors.DashLine : Color.clear;
             row.value = DupeUi.Styled(row.valueBox, "Text", "", DupeUi.Body(14, DupeColors.Text, true));

@@ -167,7 +167,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private RectTransform BuildPanel(List<BpMenuItem> items)
         {
             RectTransform panel = W.Rect(transform, "MenuPanel");
-            W.Panel(panel, BpColors.Hex(0x000000), true);
+            W.Panel(panel, BpColors.MenuShadow, true);
             RectTransform inner = W.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
             W.Panel(inner, BpColors.MenuBack, true);
             bool checks = false;
@@ -187,7 +187,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     keys.Add(null);
                     continue;
                 }
-                LocText label = W.Text(inner, "Label", item.Label, BpStyle.Body(12, item.Danger ? BpColors.Hex(0xff9e9b) : BpColors.Text));
+                LocText label = W.Text(inner, "Label", item.Label, BpStyle.Body(12, item.Danger ? BpColors.DangerText : BpColors.Text));
                 labels.Add(label);
                 maxLabel = Mathf.Max(maxLabel, W.TextWidth(label));
                 LocText key = null;
@@ -218,7 +218,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 button.OnClick = () => Choose(captured, row);
                 if (item.Icon != null)
                 {
-                    W.Icon(row, "Icon", item.Icon, BpColors.Hex(0xdfe2ee), 7f, (ItemHeight - 12f) / 2f, 12f);
+                    W.Icon(row, "Icon", item.Icon, BpColors.TextLight, 7f, (ItemHeight - 12f) / 2f, 12f);
                 }
                 else if (checks && item.Checked == true)
                 {

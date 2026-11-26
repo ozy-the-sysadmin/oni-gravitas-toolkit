@@ -215,7 +215,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                         W.Image(fill, NcColors.Fill, BpGlyphs.Dot);
                     }
                 }
-                LocText label = NcUi.Text(row, "Label", item.Label, BpStyle.Body(12, item.Danger ? BpColors.Hex(0xff9e9b) : NcColors.Text));
+                LocText label = NcUi.Text(row, "Label", item.Label, BpStyle.Body(12, item.Danger ? NcColors.DangerText : NcColors.Text));
                 W.Place(label.rectTransform, textX - 3f, 0f, maxW + 4f, ItemH);
                 button.Disabled = item.Disabled;
                 NcUi.Tip(row.gameObject, item.Tooltip);

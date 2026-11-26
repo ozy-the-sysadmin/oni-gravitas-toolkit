@@ -47,7 +47,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             RectTransform nameRt = W.Rect(nameBar, "Name");
             Image nameBack = W.Image(nameRt, Color.clear, BpGlyphs.Rounded, true);
             NameArea = DupeClickArea.Attach(nameRt, nameBack);
-            NameArea.HoverColour = new Color(1f, 1f, 1f, 0.12f);
+            NameArea.HoverColour = DupeColors.NameHover;
             NameArea.Click = BeginRename;
             nameRt.GetComponent<DupeHover>().Hovered += over => underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
             name = DupeUi.Styled(nameRt, "Text", "", DupeUi.Head(17, DupeColors.Text));

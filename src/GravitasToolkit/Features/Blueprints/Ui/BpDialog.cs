@@ -431,7 +431,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             W.Place(label.rectTransform, 27f, 0f, lw, 24f);
             RectTransform pill = W.Rect(rt, "CountBack");
             W.Place(pill, 27f + lw + 5f, 4f, nw, 16f);
-            W.Image(pill, new Color(0f, 0f, 0f, 0.35f), BpGlyphs.Pill);
+            W.Image(pill, BpColors.PillShade, BpGlyphs.Pill);
             number.rectTransform.SetParent(pill, false);
             W.Stretch(number.rectTransform);
             W.Tooltip(rt.gameObject, string.Format(T.LayerChipTooltipFormat, BlueprintLayers.DisplayName(layer)));
@@ -653,7 +653,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 W.Place(text.rectTransform, 0f, 0f, w, h);
                 RectTransform note = W.Rect(d.Body, "Note");
                 W.Place(note, 0f, h + 8f, w, 28f);
-                W.Panel(note, new Color(0f, 0f, 0f, 0.28f));
+                W.Panel(note, BpColors.NoteShade);
                 W.Rule(note, "Edge", 0f, 0f, 3f, 28f, BpColors.Warn);
                 LocText noteText = W.Text(note, "Text", T.DeleteFilesNote, BpStyle.Body(12, BpColors.TextSoft));
                 W.Stretch(noteText.rectTransform, 12f, 0f, 6f, 0f);

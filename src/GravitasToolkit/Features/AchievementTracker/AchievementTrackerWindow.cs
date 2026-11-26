@@ -544,6 +544,7 @@ namespace GravitasToolkit.Features
             {
                 switch (line.Status)
                 {
+                    // Pure green and red, as the game's own AchievementWidget tints these two icons.
                     case ProgressLine.StatusDone:
                         ui.Status.enabled = true;
                         ui.Status.sprite = AchievementProgress.SuccessSprite;
