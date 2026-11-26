@@ -13,6 +13,10 @@ namespace ToolkitTests
             Report r = new Report("CompostToggle", output);
             var o = GravitasToolkit.Core.Options.Instance;
             var f = Kit.Feature("FilterableCompost");
+            Tag eggShell = new Tag("EggShell");
+            // The kind must be chosen for "marked when turned back on" to mean anything; chosen as the checklist would.
+            bool chosenBefore = GravitasToolkit.Features.FilterableCompost.IsChosen(eggShell);
+            if (!chosenBefore) GravitasToolkit.Features.FilterableCompost.ToggleKind(eggShell);
             o.FilterableCompost = false;
             GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
             r.Check(!f.Active, "feature off");
@@ -27,6 +31,7 @@ namespace ToolkitTests
             yield return Kit.Frames(2);
             r.Check(f.Active, "feature on");
             r.Check(go == null || !go.activeInHierarchy, "stack marked when turned back on");
+            if (!chosenBefore) GravitasToolkit.Features.FilterableCompost.ToggleKind(eggShell);
             r.Summary();
         }
     }
