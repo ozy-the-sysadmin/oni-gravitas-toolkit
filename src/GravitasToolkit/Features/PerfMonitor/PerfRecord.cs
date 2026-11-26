@@ -206,7 +206,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                     int n = PerfHitches.CauseTimes[i] - causeStart[i];
                     if (n > 0)
                     {
-                        sb.Append(any ? ", " : " ").Append(PerfText.CauseNames[i]).Append(' ').Append(n);
+                        sb.Append(any ? ", " : " ").Append(PerfText.CauseNameEnglish(i)).Append(' ').Append(n);
                         any = true;
                     }
                 }
@@ -236,7 +236,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 {
                     if (PerfHitches.CauseTimes[i] > 0)
                     {
-                        sb.AppendFormat(c, "{0}{1} {2} (longest {3:F0} ms)", any ? ", " : " ", PerfText.CauseNames[i], PerfHitches.CauseTimes[i], PerfHitches.CauseWorst[i]);
+                        sb.AppendFormat(c, "{0}{1} {2} (longest {3:F0} ms)", any ? ", " : " ", PerfText.CauseNameEnglish(i), PerfHitches.CauseTimes[i], PerfHitches.CauseWorst[i]);
                         any = true;
                     }
                 }
@@ -249,16 +249,16 @@ namespace GravitasToolkit.Features.PerfMonitor
                 sb.AppendFormat(c, "Where each frame goes ({0}, {1:F0} s of timed frames; average frame {2:F2} ms):\n", recording ? "during the recording" : "last 10 s", seconds, frameMs);
                 for (int r = 0; r < PerfFrame.RowCount; r++)
                 {
-                    sb.AppendFormat(c, "  {0}: {1:F2} ms ({2:F0}%)\n", PerfText.FrameRows[r], rows[r], 100.0 * rows[r] / frameMs);
+                    sb.AppendFormat(c, "  {0}: {1:F2} ms ({2:F0}%)\n", PerfText.FrameRowEnglish(r), rows[r], 100.0 * rows[r] / frameMs);
                     if (r == PerfFrame.RowGame)
                     {
                         for (int s = 0; s < PerfFrame.SubCount; s++)
                         {
-                            sb.AppendFormat(c, "      {0}: {1:F2} ms\n", PerfText.FrameSubRows[s], subs[s]);
+                            sb.AppendFormat(c, "      {0}: {1:F2} ms\n", PerfText.FrameSubRowEnglish(s), subs[s]);
                         }
                     }
                 }
-                sb.AppendFormat(c, "  Timed calls a frame: {0:F0}, {1:F0} ns each (in \"{2}\")\n", calls, PerfFrame.PairTicks / PerfFrame.TicksPerMs * 1e6, PerfText.FrameRows[PerfFrame.RowSelf]);
+                sb.AppendFormat(c, "  Timed calls a frame: {0:F0}, {1:F0} ns each (in \"{2}\")\n", calls, PerfFrame.PairTicks / PerfFrame.TicksPerMs * 1e6, PerfText.FrameRowEnglish(PerfFrame.RowSelf));
                 sb.Append("  Timed: ").Append(PerfFrame.Describe()).Append('\n');
             }
             else
@@ -514,12 +514,12 @@ namespace GravitasToolkit.Features.PerfMonitor
                 return PerfText.CompareSame;
             }
             string s = Delta(a, now[a] - then[a]);
-            return b >= 0 ? s + ", " + Delta(b, now[b] - then[b]) : s;
+            return b >= 0 ? string.Format(PerfText.CompareTwo, s, Delta(b, now[b] - then[b])) : s;
         }
 
         private static string Delta(int row, double d)
         {
-            return string.Format(CultureInfo.InvariantCulture, "{0} {1}{2:F2} ms", PerfText.FrameRows[row], d >= 0 ? "+" : "−", Math.Abs(d));
+            return string.Format(CultureInfo.InvariantCulture, PerfText.CompareDelta, PerfText.FrameRow(row), d >= 0 ? "+" : "−", Math.Abs(d));
         }
 
         // ---- Slow readings ----

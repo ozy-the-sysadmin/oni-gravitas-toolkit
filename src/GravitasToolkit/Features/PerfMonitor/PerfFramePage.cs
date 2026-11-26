@@ -78,7 +78,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 RectTransform box = W.Rect(page, "FBox" + i);
                 W.Place(box, Pad + i * (bw + 8f), 10f, bw, 50f);
                 W.Image(box, PerfWindow.Panel2, BpGlyphs.Rounded);
-                PerfWindow.Text(box, names[i], 13, PerfOverlay.Muted, 10f, 3f, bw - 20f, 20f);
+                PerfWindow.FitLabel(PerfWindow.Text(box, names[i], 13, PerfOverlay.Muted, 10f, 3f, bw - 20f, 20f), 13);
                 boxValue[i] = PerfWindow.Text(box, PerfText.Dash, 18, Color.white, 10f, 21f, bw - 20f, 28f, true);
             }
 
@@ -101,7 +101,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 bool self = r == PerfFrame.RowSelf;
                 W.Rule(rowsGroup, "Sw" + r, 0f, y + 6f, 10f, 10f, RowColours[r]);
-                PerfWindow.Text(rowsGroup, PerfText.FrameRows[r], 14, self ? PerfOverlay.Muted : Color.white, nameX, y, barX - nameX - 4f, RowH);
+                PerfWindow.FitLabel(PerfWindow.Text(rowsGroup, PerfText.FrameRow(r), 14, self ? PerfOverlay.Muted : Color.white, nameX, y, barX - nameX - 4f, RowH), 14);
                 RectTransform back = W.Rect(rowsGroup, "BarBack" + r);
                 W.Place(back, barX, y + 8f, BarW, 5f);
                 W.Image(back, PerfWindow.Panel2, null);
@@ -114,7 +114,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 {
                     for (int s = 0; s < PerfFrame.SubCount; s++)
                     {
-                        PerfWindow.Text(rowsGroup, PerfText.FrameSubRows[s], 13, PerfOverlay.Muted, nameX + 18f, y, barX - nameX - 22f, SubH);
+                        PerfWindow.FitLabel(PerfWindow.Text(rowsGroup, PerfText.FrameSubRow(s), 13, PerfOverlay.Muted, nameX + 18f, y, barX - nameX - 22f, SubH), 13);
                         subMs[s] = PerfWindow.Text(rowsGroup, PerfText.Dash, 13, PerfOverlay.Muted, msX, y, 64f, SubH, false, TextAlignmentOptions.MidlineRight);
                         subShare[s] = PerfWindow.Text(rowsGroup, PerfText.Dash, 12, PerfOverlay.Muted, shareX, y, 60f, SubH, false, TextAlignmentOptions.MidlineRight);
                         y += SubH;
@@ -155,7 +155,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             ry += 8f;
             PerfWindow.Text(page, PerfText.VsyncLabel, 15, Color.white, RightX, ry, 120f, 26f, true, TextAlignmentOptions.MidlineLeft, false, true);
             vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f - 100f, 26f);
-            vsyncButton = W.Button(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, false, 13);
+            vsyncButton = PerfWindow.Shrinkable(W.Button(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, false, 13), 13);
             ry += 28f;
             vsyncNote = PerfWindow.Text(page, PerfText.VsyncExplain, 12, PerfOverlay.Muted, RightX, ry, RightW, 36f, false, TextAlignmentOptions.TopLeft, true);
             ry += 36f;
@@ -168,8 +168,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(W.Rule(page, "FootRule", Pad, footY, w, 1f, BpColors.WithAlpha(Color.white, 0.08f)));
             compare = PerfWindow.Text(page, PerfText.CompareNone, 12, PerfOverlay.Muted, Pad, footY + 4f, w - 290f, 38f, false, TextAlignmentOptions.MidlineLeft, true);
-            copy = W.Button(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, false, 14);
-            record = W.Button(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, false, 14);
+            copy = PerfWindow.Shrinkable(W.Button(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, false, 14), 14);
+            record = PerfWindow.Shrinkable(W.Button(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, false, 14), 14);
             record.OnColour = BpColors.Hex(0x3f7a3a);
             foot.Add(compare);
             foot.Add(copy);
@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private static LocText Stat(RectTransform page, string name, float y)
         {
-            PerfWindow.Text(page, name, 13, PerfOverlay.Muted, RightX, y, 196f, StatH);
+            PerfWindow.FitLabel(PerfWindow.Text(page, name, 13, PerfOverlay.Muted, RightX, y, 196f, StatH), 13);
             LocText v = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 196f, y, RightW - 196f, StatH, false, TextAlignmentOptions.MidlineRight);
             W.Rule(page, "R", RightX, y + StatH - 1f, RightW, 1f, BpColors.WithAlpha(Color.white, 0.06f));
             return v;
@@ -278,7 +278,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private static string F(string format, params object[] args) => string.Format(CultureInfo.InvariantCulture, format, args);
 
-        private static string Ms(double ms) => ms >= 10 ? F(PerfText.Ms1, ms) : ms < 0.005 ? PerfText.UnderHundredth : F(PerfText.Ms2, ms);
+        private static string Ms(double ms) => ms >= 10 ? F(PerfText.Ms1, ms) : ms < 0.005 ? (string)PerfText.UnderHundredth : F(PerfText.Ms2, ms);
 
         public void Refresh()
         {
@@ -287,7 +287,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             bool ready = colony && PerfFrame.Live && seconds >= PerfFrame.ReadySeconds;
 
             W.SetText(boxValue[0], F(PerfText.Fps2, PerfOverlay.FpsShown));
-            W.SetText(boxValue[1], !colony ? PerfText.Dash : ready ? Ms(frameMs) : PerfText.MeasuringShort);
+            W.SetText(boxValue[1], !colony ? PerfText.Dash : ready ? Ms(frameMs) : (string)PerfText.MeasuringShort);
             W.SetText(boxValue[2], PerfWindow.StuttersText(out bool warn));
             boxValue[2].color = warn ? PerfOverlay.Warn : Color.white;
             string speed;
@@ -305,14 +305,14 @@ namespace GravitasToolkit.Features.PerfMonitor
                 for (int r = 0; r < PerfFrame.RowCount; r++)
                 {
                     bool timed = RowTimed(r);
-                    W.SetText(rowMs[r], !ready ? PerfText.Dash : timed ? Ms(rows[r]) : PerfText.NotTimed);
+                    W.SetText(rowMs[r], !ready ? PerfText.Dash : timed ? Ms(rows[r]) : (string)PerfText.NotTimed);
                     W.SetText(rowShare[r], ready && timed && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * rows[r] / frameMs))) : "");
                     float frac = ready && frameMs > 0 ? (float)(rows[r] / frameMs) : 0f;
                     rowBar[r].rectTransform.sizeDelta = new Vector2(Mathf.Clamp01(frac) * BarW, 5f);
                 }
                 for (int s = 0; s < PerfFrame.SubCount; s++)
                 {
-                    W.SetText(subMs[s], ready && PerfFrame.Timed(s < 5 ? 1 : 0) ? Ms(subs[s]) : ready ? PerfText.NotTimed : "");
+                    W.SetText(subMs[s], ready && PerfFrame.Timed(s < 5 ? 1 : 0) ? Ms(subs[s]) : ready ? (string)PerfText.NotTimed : "");
                     W.SetText(subShare[s], ready && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * subs[s] / frameMs))) : "");
                 }
                 float x = 0f;
@@ -333,10 +333,10 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             PerfHitches.Spread(0, out float play, out int frames, out float worst, out float median, out float p90, out float p99);
             bool spreadReady = colony && play >= PerfHitches.ReadySeconds && frames >= 100;
-            W.SetText(spreadValue[0], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, median) : PerfText.MeasuringShort);
-            W.SetText(spreadValue[1], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p90) : PerfText.MeasuringShort);
-            W.SetText(spreadValue[2], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p99) : PerfText.MeasuringShort);
-            W.SetText(spreadValue[3], !colony ? PerfText.Dash : spreadReady ? (worst < 1000f ? F("{0:F0} ms", worst) : F("{0:F2} s", worst / 1000f)) : PerfText.MeasuringShort);
+            W.SetText(spreadValue[0], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, median) : (string)PerfText.MeasuringShort);
+            W.SetText(spreadValue[1], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p90) : (string)PerfText.MeasuringShort);
+            W.SetText(spreadValue[2], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p99) : (string)PerfText.MeasuringShort);
+            W.SetText(spreadValue[3], !colony ? PerfText.Dash : spreadReady ? (worst < 1000f ? F(PerfText.Ms0, worst) : F(PerfText.Seconds2, worst / 1000f)) : (string)PerfText.MeasuringShort);
 
             double bytes = GC.GetTotalMemory(false);
             W.SetText(memValue[0], bytes >= 1e9 ? F(PerfText.Gb, bytes / 1073741824.0) : F(PerfText.Mb, bytes / 1048576.0));
@@ -349,11 +349,11 @@ namespace GravitasToolkit.Features.PerfMonitor
                 W.SetText(memValue[1], PerfText.MeasuringShort);
             }
             float gcMax = PerfHitches.LongestGcPause(120);
-            W.SetText(memValue[2], gcMax < 0f ? PerfText.NotReported : !colony ? PerfText.Dash : F("{0:F0} ms", gcMax));
+            W.SetText(memValue[2], gcMax < 0f ? (string)PerfText.NotReported : !colony ? PerfText.Dash : F(PerfText.Ms0, gcMax));
 
             W.SetText(cpuValue[0], SystemInfo.processorCount.ToString(CultureInfo.InvariantCulture));
             int cpu = PerfRecord.ProcessorPercent();
-            W.SetText(cpuValue[1], cpu == -2 ? PerfText.NotReported : cpu < 0 ? PerfText.MeasuringShort : F(PerfText.Percent, cpu));
+            W.SetText(cpuValue[1], cpu == -2 ? (string)PerfText.NotReported : cpu < 0 ? (string)PerfText.MeasuringShort : F(PerfText.Percent, cpu));
 
             int moono = PerfEnvironment.MoonoVsyncOverride();
             bool vsOn = (moono >= 0 ? moono : QualitySettings.vSyncCount) > 0;
@@ -421,7 +421,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             sb.Append("boxes=[");
             for (int i = 0; i < 4; i++) sb.Append(boxValue[i].text).Append(i < 3 ? " | " : "]");
             sb.Append(" rows=[");
-            for (int r = 0; r < PerfFrame.RowCount; r++) sb.Append(PerfText.FrameRows[r]).Append(':').Append(rowMs[r].text).Append('/').Append(rowShare[r].text).Append("; ");
+            for (int r = 0; r < PerfFrame.RowCount; r++) sb.Append(PerfText.FrameRow(r)).Append(':').Append(rowMs[r].text).Append('/').Append(rowShare[r].text).Append("; ");
             sb.Append("] subs=[");
             for (int s = 0; s < PerfFrame.SubCount; s++) sb.Append(subMs[s].text).Append(s < PerfFrame.SubCount - 1 ? " | " : "]");
             sb.Append(" status=[").Append(status.text).Append("] spread=[");

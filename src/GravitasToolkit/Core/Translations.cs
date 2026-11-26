@@ -208,6 +208,18 @@ namespace GravitasToolkit.Core
         /// <summary>A feature's card "TITLE" or "SUMMARY".</summary>
         internal static string Feature(string id, string part, string englishText) => Lookup(FeatureKey(id, part), englishText);
 
+        /// <summary>The English of a table text whatever language is loaded, for text that stays English (reports, logs).
+        /// Before registration (outside the game) the field's own text.</summary>
+        internal static string EnglishOf(LocString text)
+        {
+            if (text == null)
+            {
+                return null;
+            }
+            string key = text.key.String;
+            return key != null && english.TryGetValue(key, out string original) ? original : text.text;
+        }
+
         private static string Lookup(string key, string englishText)
         {
             if (string.IsNullOrEmpty(englishText))

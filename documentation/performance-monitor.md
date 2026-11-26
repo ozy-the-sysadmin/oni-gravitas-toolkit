@@ -1,12 +1,12 @@
 # Performance monitor
 
 Option `PerfMonitor` (default **off**, live toggle, category Interface). Code: `src/GravitasToolkit/Features/PerfMonitor/`.
-Test: `tools/tests/PerfMonitorTest.cs`.
+Test: `tools/tests/PerfMonitorTest.cs`; texts: `tools/tests/TranslationTest.cs` step `perf[:measure]`.
 
 This feature belongs to this mod and is maintained here like any other (owner's decision, 2026-11-25). It was first
 built in a separate project and ported in; nothing of it lives elsewhere any more.
 
-Last updated 2026-11-25. Tags: [orig] seen on the original player, [moono] seen under Moono only, [read] from code.
+Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen under Moono only, [read] from code.
 
 ## What the player sees
 
@@ -29,7 +29,7 @@ Last updated 2026-11-25. Tags: [orig] seen on the original player, [moono] seen 
   Buildings (other), Path finding, Gases liquids and heat, Animations and input, Preparing the world picture, Other game
   work, Drawing and the rest, This window's measuring). Each: how many, ms a frame, share, average each, "if all gone".
   The rows add up to the measured frame. A row opens to its 8 largest parts, with plain names from one table
-  (`PerfText`); a part that belongs to another mod's assembly is shown under that mod's name.
+  (`PerfPartNames`); a part that belongs to another mod's assembly is shown under that mod's name.
 - **What this colony's measurements show**: findings, each shown only when this colony's data passes its threshold and
   each quoting its numbers. 11 rules in one table, `PerfFindings.Rules`: slow, autosave, group, wait, stutters, memory,
   switching, mod, drawing, screen, loading. No always-on tips. A finding ends with where to look next when there is
@@ -84,6 +84,23 @@ Last updated 2026-11-25. Tags: [orig] seen on the original player, [moono] seen 
   against this frame and the one before.
 - Its own cost is measured (`CostTicks`, `TotalCostTicks`) and shown.
 
+## Text
+
+- Every player-facing text is a `LocString` in `PerfText` (`STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.*`) or, for the plain
+  names of the game's update types, `PerfPartNames` (`PERF_MONITOR.PARTS.*`; each field is named after the type it names
+  and is found by that name when a measuring pass sorts the buckets). Lists by index (frame rows, causes, groups, units)
+  are methods over the fields, so nothing copies a text at load.
+- Texts are read when shown; the window formats its readings twice a second as before, and the per-frame paths have no
+  new string work (a `LocString` read as a string is a field read).
+- Stay English, unkeyed: the report of COPY REPORT and RECORD 60 S (written to files and the clipboard, for comparing
+  and for developers; its row, cause and group names come from `Translations.EnglishOf`), the `data.*` lines the
+  comparison reads back, log lines, `PerfFindings.Rules` triggers (for the report and tests), Harmony ids and method
+  names (the "Not timed here" note lists them as the game names them), and the symbols `–` and `+`.
+- Layout for longer text: tab and button labels shrink to 70 % before they are cut (the shared button took its
+  auto-size range from TMP's default 36 because the overlay is built inactive, which also cut HITCHES and MEASURE
+  AGAIN in English); fixed labels in narrow columns shrink to 75 %; title-font lines get 5 units of room above and below,
+  as accented letters come from a taller fallback font.
+
 ## Moono
 
 Detail on the engine: [moono.md](moono.md).
@@ -116,7 +133,8 @@ noise between measurements.
 - Colony tab's measuring pass, cost list and findings (2026-11-23): **Moono only**. On the original player: not run.
   Test plan rows are in the session's report, not in this repository.
 - Not run on the original player: the badge keeping its place after a restart.
-- Text is English only.
+- Text: in the string table since 2026-11-26 (see "Text" below). Checked under Moono with the pseudo-locale at 100 %,
+  135 % and 1280x800; a real translation is not seen on the original player yet.
 - The Frame and Hitches tabs show empty space at full window height (one height for all tabs so nothing jumps).
 - A first version was removed on 2026-11-19 (moved to another project); this one was ported back later. `tools/README.md`
   still says "removed" in its Batch 15 paragraph and lists the old tests under `tools/tests/_retired/`; the code is the

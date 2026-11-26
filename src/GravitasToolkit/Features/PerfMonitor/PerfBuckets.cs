@@ -505,127 +505,153 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
     }
 
+    /// <summary>
+    /// Plain names for the game's update types (player-facing, keyed under PERF_MONITOR.PARTS): each field is named after
+    /// the type it names ("Navigator" names the game's Navigator updates), so a type's plain name is found by its name.
+    /// Read when a bucket is classified (a measuring pass), never at load.
+    /// </summary>
+    internal static class PerfPartNames
+    {
+        public static LocString Navigator = "Moving along paths";
+        public static LocString ChoreDriver = "Doing errands";
+        public static LocString ChoreConsumer = "Errand choice";
+        public static LocString AmountInstance = "Needs and growth (calories, stress, growth…)";
+        public static LocString KComponentSpawn = "Component managers (building heat, germs, falling items)";
+        public static LocString BrainScheduler = "Decision scheduler";
+        public static LocString RoomProber = "Finding rooms";
+        public static LocString Rottable = "Food spoiling";
+        public static LocString Door = "Doors";
+        public static LocString Storage = "Storage";
+        public static LocString ReachabilityMonitor = "Checking what can be reached";
+        public static LocString Effects = "Effects (buffs and debuffs)";
+        public static LocString Sensors = "Senses (what is nearby)";
+        public static LocString Growing = "Growth";
+        public static LocString Pickupable = "Pick-up checks";
+        public static LocString ElementConsumer = "Taking in gases and liquids";
+        public static LocString ElementEmitter = "Giving off gases and liquids";
+        public static LocString StructureTemperature = "Building heat";
+        public static LocString OxygenBreather = "Breathing";
+        public static LocString Clinic = "Clinics";
+
+        // Seen in the 8 largest parts of a group on McBenchU60 or the small test colony (B5_E1_SO).
+        public static LocString CreatureCalorieMonitor = "Critters keeping track of their hunger";
+        public static LocString CritterTemperatureMonitor = "Critters checking the temperature";
+        public static LocString OvercrowdingMonitor = "Critters checking for overcrowding";
+        public static LocString SegmentedCreature = "Grubgrubs' body segments";
+        public static LocString RanchStation = "Grooming stations";
+        public static LocString GasLiquidExposureMonitor = "Duplicants noticing irritating gases";
+        public static LocString StressMonitor = "Duplicants' stress checks";
+        public static LocString Dreamer = "Dreams while sleeping";
+        public static LocString WorkChore = "Working at buildings";
+        public static LocString FetchAreaChore = "Fetching and delivering items";
+        public static LocString SleepChore = "Sleeping";
+        public static LocString KBoxCollider2D = "Keeping object outlines up to date";
+        public static LocString KCircleCollider2D = "Keeping object outlines up to date";
+        public static LocString KComponentsInitializer = "Setting up new objects";
+        public static LocString Sublimates = "Items giving off gas (e.g. polluted dirt)";
+        public static LocString ClusterTraveler = "Travelling on the starmap";
+        public static LocString ClusterMapTravelAnimator = "Starmap travel animations";
+        public static LocString SpacecraftManager = "Rocket and starmap bookkeeping";
+        public static LocString LaunchPad = "Rocket platforms";
+        public static LocString ArtifactModule = "Artifact transport modules";
+        public static LocString RocketConduitSender = "Rocket ports sending gas or liquid";
+        public static LocString RocketProcessConditionDisplayTarget = "Rocket launch checklists";
+        public static LocString RailGun = "Interplanetary launchers";
+        public static LocString RadiationVulnerable = "Plants checking radiation";
+        public static LocString StandardCropPlant = "Crops ripening";
+        public static LocString VineBranch = "Vine branches growing";
+        public static LocString ColdBreather = "Wheezeworts cooling the air";
+        public static LocString ManualDeliveryKG = "Buildings asking for deliveries";
+        public static LocString FetchManager = "Finding items to fetch";
+        public static LocString FetchListStatusItemUpdater = "Updating \"missing materials\" notes";
+        public static LocString RationBox = "Ration boxes";
+        public static LocString RefrigeratorController = "Refrigerators";
+        public static LocString SmartReservoir = "Gas and liquid reservoirs";
+        public static LocString RequireInputs = "Buildings checking pipe and wire connections";
+        public static LocString Exhaust = "Vents letting out gas or liquid";
+        public static LocString Vent = "Vents";
+        public static LocString DirectVolumeHeater = "Buildings warming the air around them";
+        public static LocString SolidConduitInbox = "Conveyor loaders";
+        public static LocString SolidConduitOutbox = "Conveyor receptacles";
+        public static LocString SolidLogicValve = "Conveyor shutoffs";
+        public static LocString SolidTransferArm = "Auto-sweepers";
+        public static LocString SteamTurbine = "Steam turbines";
+        public static LocString LogicDuplicantSensor = "Duplicant motion sensors";
+        public static LocString LogicPressureSensor = "Pressure sensors";
+        public static LocString LogicSwitch = "Signal switches";
+        public static LocString LogicTemperatureSensor = "Thermo sensors";
+        public static LocString Telepad = "Printing Pod";
+        public static LocString BatteryDiagnostic = "Colony diagnostics: power";
+        public static LocString RocketsInOrbitDiagnostic = "Colony diagnostics: rockets in orbit";
+        public static LocString DiagnosticRow = "Colony diagnostics list";
+        public static LocString IncubationMonitor = "Eggs incubating";
+        public static LocString RotPile = "Rotting food piles";
+        public static LocString EquippableBalloon = "Balloons carried by Duplicants";
+        public static LocString Electrobank = "Power banks";
+        public static LocString Pump = "Pumps";
+        public static LocString SolidConduitDropper = "Conveyor chutes";
+        public static LocString LogicTimerSensor = "Timer sensors";
+        public static LocString LogicCritterCountSensor = "Critter sensors";
+        public static LocString LogicElementSensor = "Gas and liquid element sensors";
+        public static LocString LaunchPadMaterialDistributor = "Rocket platforms loading fuel and cargo";
+        public static LocString CraftModuleInterface = "Rocket module checks";
+        public static LocString ClusterTelescope = "Telescopes";
+        public static LocString FixedCapturePoint = "Critter drop-offs and pick-ups";
+        public static LocString FabricatorIngredientStatusManager = "Machines checking their ingredients";
+        public static LocString SpriteSheetAnimManager = "Small animated effects";
+        public static LocString LoopingSoundManager = "Looping sounds";
+        public static LocString PressureVulnerableUpdater = "Plants checking the air pressure";
+        public static LocString FallMonitor = "Duplicants checking for falls";
+        public static LocString ScaldingMonitor = "Duplicants checking for scalding heat";
+        public static LocString SteppedInMonitor = "Duplicants noticing wet or dirty feet";
+        public static LocString ExternalTemperatureMonitor = "Duplicants checking the temperature";
+        public static LocString BladderMonitor = "Duplicants' bladders";
+        public static LocString CritterEmoteMonitor = "Critters' expressions";
+        public static LocString WellFedShearable = "Critters regrowing what can be sheared";
+        public static LocString SolidConsumerMonitor = "Critters looking for food";
+        public static LocString RadiationEmitter = "Things giving off radiation";
+        public static LocString ColonyAchievementTracker = "Colony achievement checks";
+        public static LocString OrbitalObject = "Objects in orbit";
+        public static LocString ScenePartitioner = "Keeping track of where things are";
+        public static LocString DrowningMonitorUpdater = "Checking for drowning";
+
+        private static Dictionary<string, FieldInfo> byType;
+
+        /// <summary>The plain name of a game type, or null when it has none yet.</summary>
+        public static string Of(string typeName)
+        {
+            if (byType == null)
+            {
+                var map = new Dictionary<string, FieldInfo>(StringComparer.Ordinal);
+                foreach (FieldInfo f in typeof(PerfPartNames).GetFields(BindingFlags.Static | BindingFlags.Public))
+                {
+                    if (f.FieldType == typeof(LocString))
+                    {
+                        map[f.Name] = f;
+                    }
+                }
+                byType = map;
+            }
+            return byType.TryGetValue(typeName, out FieldInfo field) ? (string)(LocString)field.GetValue(null) : null;
+        }
+    }
+
     /// <summary>Plain names for the game's update types, and which types belong to a group whatever owns them.</summary>
     internal static class PerfNames
     {
-        private static readonly Dictionary<string, string> plain = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            { "Navigator", "Moving along paths" },
-            { "ChoreDriver", "Doing errands" },
-            { "ChoreConsumer", "Errand choice" },
-            { "AmountInstance", "Needs and growth (calories, stress, growth…)" },
-            { "KComponentSpawn", "Component managers (building heat, germs, falling items)" },
-            { "BrainScheduler", "Decision scheduler" },
-            { "RoomProber", "Finding rooms" },
-            { "Rottable", "Food spoiling" },
-            { "Door", "Doors" },
-            { "Storage", "Storage" },
-            { "ReachabilityMonitor", "Checking what can be reached" },
-            { "Effects", "Effects (buffs and debuffs)" },
-            { "Sensors", "Senses (what is nearby)" },
-            { "Growing", "Growth" },
-            { "Pickupable", "Pick-up checks" },
-            { "ElementConsumer", "Taking in gases and liquids" },
-            { "ElementEmitter", "Giving off gases and liquids" },
-            { "StructureTemperature", "Building heat" },
-            { "OxygenBreather", "Breathing" },
-            { "Clinic", "Clinics" },
-
-            // Seen in the 8 largest parts of a group on McBenchU60 or the small test colony (B5_E1_SO).
-            { "CreatureCalorieMonitor", "Critters keeping track of their hunger" },
-            { "CritterTemperatureMonitor", "Critters checking the temperature" },
-            { "OvercrowdingMonitor", "Critters checking for overcrowding" },
-            { "SegmentedCreature", "Grubgrubs' body segments" },
-            { "RanchStation", "Grooming stations" },
-            { "GasLiquidExposureMonitor", "Duplicants noticing irritating gases" },
-            { "StressMonitor", "Duplicants' stress checks" },
-            { "Dreamer", "Dreams while sleeping" },
-            { "WorkChore", "Working at buildings" },
-            { "FetchAreaChore", "Fetching and delivering items" },
-            { "SleepChore", "Sleeping" },
-            { "KBoxCollider2D", "Keeping object outlines up to date" },
-            { "KCircleCollider2D", "Keeping object outlines up to date" },
-            { "KComponentsInitializer", "Setting up new objects" },
-            { "Sublimates", "Items giving off gas (e.g. polluted dirt)" },
-            { "ClusterTraveler", "Travelling on the starmap" },
-            { "ClusterMapTravelAnimator", "Starmap travel animations" },
-            { "SpacecraftManager", "Rocket and starmap bookkeeping" },
-            { "LaunchPad", "Rocket platforms" },
-            { "ArtifactModule", "Artifact transport modules" },
-            { "RocketConduitSender", "Rocket ports sending gas or liquid" },
-            { "RocketProcessConditionDisplayTarget", "Rocket launch checklists" },
-            { "RailGun", "Interplanetary launchers" },
-            { "RadiationVulnerable", "Plants checking radiation" },
-            { "StandardCropPlant", "Crops ripening" },
-            { "VineBranch", "Vine branches growing" },
-            { "ColdBreather", "Wheezeworts cooling the air" },
-            { "ManualDeliveryKG", "Buildings asking for deliveries" },
-            { "FetchManager", "Finding items to fetch" },
-            { "FetchListStatusItemUpdater", "Updating \"missing materials\" notes" },
-            { "RationBox", "Ration boxes" },
-            { "RefrigeratorController", "Refrigerators" },
-            { "SmartReservoir", "Gas and liquid reservoirs" },
-            { "RequireInputs", "Buildings checking pipe and wire connections" },
-            { "Exhaust", "Vents letting out gas or liquid" },
-            { "Vent", "Vents" },
-            { "DirectVolumeHeater", "Buildings warming the air around them" },
-            { "SolidConduitInbox", "Conveyor loaders" },
-            { "SolidConduitOutbox", "Conveyor receptacles" },
-            { "SolidLogicValve", "Conveyor shutoffs" },
-            { "SolidTransferArm", "Auto-sweepers" },
-            { "SteamTurbine", "Steam turbines" },
-            { "LogicDuplicantSensor", "Duplicant motion sensors" },
-            { "LogicPressureSensor", "Pressure sensors" },
-            { "LogicSwitch", "Signal switches" },
-            { "LogicTemperatureSensor", "Thermo sensors" },
-            { "Telepad", "Printing Pod" },
-            { "BatteryDiagnostic", "Colony diagnostics: power" },
-            { "RocketsInOrbitDiagnostic", "Colony diagnostics: rockets in orbit" },
-            { "DiagnosticRow", "Colony diagnostics list" },
-            { "IncubationMonitor", "Eggs incubating" },
-            { "RotPile", "Rotting food piles" },
-            { "EquippableBalloon", "Balloons carried by Duplicants" },
-            { "Electrobank", "Power banks" },
-            { "Pump", "Pumps" },
-            { "SolidConduitDropper", "Conveyor chutes" },
-            { "LogicTimerSensor", "Timer sensors" },
-            { "LogicCritterCountSensor", "Critter sensors" },
-            { "LogicElementSensor", "Gas and liquid element sensors" },
-            { "LaunchPadMaterialDistributor", "Rocket platforms loading fuel and cargo" },
-            { "CraftModuleInterface", "Rocket module checks" },
-            { "ClusterTelescope", "Telescopes" },
-            { "FixedCapturePoint", "Critter drop-offs and pick-ups" },
-            { "FabricatorIngredientStatusManager", "Machines checking their ingredients" },
-            { "SpriteSheetAnimManager", "Small animated effects" },
-            { "LoopingSoundManager", "Looping sounds" },
-            { "PressureVulnerableUpdater", "Plants checking the air pressure" },
-            { "FallMonitor", "Duplicants checking for falls" },
-            { "ScaldingMonitor", "Duplicants checking for scalding heat" },
-            { "SteppedInMonitor", "Duplicants noticing wet or dirty feet" },
-            { "ExternalTemperatureMonitor", "Duplicants checking the temperature" },
-            { "BladderMonitor", "Duplicants' bladders" },
-            { "CritterEmoteMonitor", "Critters' expressions" },
-            { "WellFedShearable", "Critters regrowing what can be sheared" },
-            { "SolidConsumerMonitor", "Critters looking for food" },
-            { "RadiationEmitter", "Things giving off radiation" },
-            { "ColonyAchievementTracker", "Colony achievement checks" },
-            { "OrbitalObject", "Objects in orbit" },
-            { "ScenePartitioner", "Keeping track of where things are" },
-            { "DrowningMonitorUpdater", "Checking for drowning" },
-        };
-
         /// <summary>The plain name of an update type; one with no plain name yet shows as "Other work (game part: Its Name)",
         /// a mod's own type by its spaced name (the window adds "(mod: title)").</summary>
         public static string Plain(string raw, bool chore, string mod = null)
         {
-            if (plain.TryGetValue(raw, out string p))
+            string p = PerfPartNames.Of(raw);
+            if (p != null)
             {
-                return chore ? p + " (errand)" : p;
+                return chore ? string.Format(PerfText.PartErrand, p) : p;
             }
             string spaced = Spaced(raw);
             if (mod != null)
             {
-                return chore ? spaced + " (errand)" : spaced;
+                return chore ? string.Format(PerfText.PartErrand, spaced) : spaced;
             }
             return string.Format(chore ? PerfText.PartUnnamedErrand : PerfText.PartUnnamed, spaced);
         }

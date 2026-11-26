@@ -515,7 +515,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int g = 0; g < PerfGroups.Count; g++)
             {
                 PerfGroupCost gc = r.Groups[g];
-                sb.AppendFormat(c, "  G{0} {1}: {2:F3}ms (sim {3:F3}, frame {4:F3}) count={5} gain={6:F1} top:", g, PerfText.GroupNames[g], gc.Ms, gc.SimMs, gc.FrameMs, gc.Count, gc.GainFps);
+                sb.AppendFormat(c, "  G{0} {1}: {2:F3}ms (sim {3:F3}, frame {4:F3}) count={5} gain={6:F1} top:", g, PerfText.GroupNameEnglish(g), gc.Ms, gc.SimMs, gc.FrameMs, gc.Count, gc.GainFps);
                 for (int i = 0; i < gc.Parts.Count && i < 8; i++)
                 {
                     sb.AppendFormat(c, " [{0}{1} {2:F3}]", gc.Parts[i].Name, gc.Parts[i].Mod != null ? " (" + gc.Parts[i].Mod + ")" : "", gc.Parts[i].Ms);

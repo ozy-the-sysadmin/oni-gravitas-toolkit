@@ -96,7 +96,7 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 | `AllOff.cs` | All options off = base game; keep-when-off across a restart ([options-and-saves.md](options-and-saves.md)) |
 | `KeepOffTest.cs` | Hidden buildings and orders survive with their options off |
 | `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` | The options screen |
-| `TranslationTest.cs` | Pseudo-locale: no English text left in the options screen, New colony, Duplicant customiser, achievements, Blueprints; start-time texts; screenshots for overflow ([translations.md](translations.md)) |
+| `TranslationTest.cs` | Pseudo-locale: no English text left in the options screen, New colony, Duplicant customiser, achievements, Blueprints, performance monitor; start-time texts; screenshots for overflow ([translations.md](translations.md)) |
 | `UiShots.cs` | Leaves a window open for `send screenshot` (Blueprints, options) |
 | `PreviewShots.cs` | The options screen's preview pictures (below) |
 | `OpenItems.cs` | Release-checklist items run on 2026-11-26: pod choice counts, several Pips, a rocket with RenameAsteroids and remote work into its interior, a booster to a Flydo, Geothermal story trait with Ceres replaced, a base-game colony (steps in the header) |

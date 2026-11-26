@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 RectTransform box = W.Rect(page, "Box" + i);
                 W.Place(box, Pad + i * (bw + 8f), 10f, bw, 50f);
                 W.Image(box, PerfWindow.Panel2, BpGlyphs.Rounded);
-                PerfWindow.Text(box, names[i], 13, PerfOverlay.Muted, 10f, 3f, bw - 20f, 20f);
+                PerfWindow.FitLabel(PerfWindow.Text(box, names[i], 13, PerfOverlay.Muted, 10f, 3f, bw - 20f, 20f), 13);
                 boxValue[i] = PerfWindow.Text(box, PerfText.Dash, 18, Color.white, 10f, 21f, bw - 20f, 28f, true);
             }
 
@@ -90,7 +90,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             // Under the graph: time axis and legend.
             axisLeft = PerfWindow.Text(page, PerfText.Ago2Min, 12, PerfOverlay.Muted, LeftX, 211f, 84f, 19f);
-            PerfWindow.Text(page, PerfText.Now, 12, PerfOverlay.Muted, LeftX + GraphW - 40f, 211f, 40f, 19f, false, TextAlignmentOptions.MidlineRight);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.Now, 12, PerfOverlay.Muted, LeftX + GraphW - 40f, 211f, 40f, 19f, false, TextAlignmentOptions.MidlineRight), 12);
             Legend(page, LeftX + 92f, PerfOverlay.Warn, PerfText.LegendStutter, 64f);
             Legend(page, LeftX + 160f, PerfOverlay.Bad, PerfText.LegendFreeze, 64f);
             Legend(page, LeftX + 228f, BarOther, PerfText.LegendOther, 140f);
@@ -102,7 +102,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                BpButton b = W.Button(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, false, 13);
+                BpButton b = PerfWindow.Shrinkable(W.Button(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, false, 13), 13);
                 b.OnColour = BpColors.Hex(0x3f7f99);
                 ranges[i] = b;
                 rx += rangeW[i] + 6f;
@@ -122,14 +122,14 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             // By cause.
             causeHeading = PerfWindow.Text(page, PerfText.ByCause, 15, Color.white, RightX, 70f, RightW, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
-            PerfWindow.Text(page, PerfText.CauseHead, 12, PerfOverlay.Muted, RightX, 94f, 162f, Row);
-            PerfWindow.Text(page, PerfText.TimesHead, 12, PerfOverlay.Muted, RightX + 160f, 94f, 38f, Row, false, TextAlignmentOptions.MidlineRight);
-            PerfWindow.Text(page, PerfText.WorstHead, 12, PerfOverlay.Muted, RightX + 198f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight);
-            PerfWindow.Text(page, PerfText.TotalHead, 12, PerfOverlay.Muted, RightX + 247f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseHead, 12, PerfOverlay.Muted, RightX, 94f, 162f, Row), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TimesHead, 12, PerfOverlay.Muted, RightX + 160f, 94f, 38f, Row, false, TextAlignmentOptions.MidlineRight), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.WorstHead, 12, PerfOverlay.Muted, RightX + 198f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TotalHead, 12, PerfOverlay.Muted, RightX + 247f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
             for (int i = 0; i < PerfHitches.CauseCount; i++)
             {
                 float y = 113f + i * Row;
-                PerfWindow.Text(page, PerfText.CauseNames[i], 13, PerfOverlay.Muted, RightX, y, 162f, Row);
+                PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseName(i), 13, PerfOverlay.Muted, RightX, y, 162f, Row), 13);
                 causeTimes[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 160f, y, 38f, Row, false, TextAlignmentOptions.MidlineRight);
                 causeWorst[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 198f, y, 49f, Row, false, TextAlignmentOptions.MidlineRight);
                 causeTotal[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 247f, y, 49f, Row, false, TextAlignmentOptions.MidlineRight);
@@ -142,7 +142,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 2; i++)
             {
                 float y = 283f + i * Row;
-                PerfWindow.Text(page, lostNames[i], 13, PerfOverlay.Muted, RightX, y, 150f, Row);
+                PerfWindow.FitLabel(PerfWindow.Text(page, lostNames[i], 13, PerfOverlay.Muted, RightX, y, 150f, Row), 13);
                 lostValue[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 150f, y, RightW - 150f, Row, false, TextAlignmentOptions.MidlineRight);
             }
 
@@ -152,7 +152,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 4; i++)
             {
                 float y = 349f + i * Row;
-                PerfWindow.Text(page, loadNames[i], 13, PerfOverlay.Muted, RightX, y, 190f, Row);
+                PerfWindow.FitLabel(PerfWindow.Text(page, loadNames[i], 13, PerfOverlay.Muted, RightX, y, 190f, Row), 13);
                 loadValue[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 190f, y, RightW - 190f, Row, false, TextAlignmentOptions.MidlineRight);
             }
 
@@ -175,14 +175,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             RectTransform back = W.Rect(graph, "Grid");
             W.Place(back, 3f, y - 17f, 46f, 16f);
             W.Image(back, BpColors.Hex(0x2a2e3d, 0.85f), null);
-            PerfWindow.Text(back, text, 11, PerfOverlay.Muted, 3f, -1f, 42f, 18f);
+            PerfWindow.FitLabel(PerfWindow.Text(back, text, 11, PerfOverlay.Muted, 3f, -1f, 42f, 18f), 11);
             return back;
         }
 
         private static void Legend(RectTransform page, float x, Color colour, string text, float w)
         {
             W.Rule(page, "Swatch", x, 216f, 9f, 9f, colour);
-            PerfWindow.Text(page, text, 12, PerfOverlay.Muted, x + 13f, 211f, w - 14f, 19f);
+            PerfWindow.FitLabel(PerfWindow.Text(page, text, 12, PerfOverlay.Muted, x + 13f, 211f, w - 14f, 19f), 12);
         }
 
         /// <summary>The graph is drawn again at the next refresh (tab shown, window opened).</summary>
@@ -209,17 +209,19 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private static string Ms(float ms)
         {
-            return ms < 1000f ? F("{0:F0} ms", ms) : F("{0:F2} s", ms / 1000f);
+            return ms < 1000f ? F(PerfText.Ms0, ms) : F(PerfText.Seconds2, ms / 1000f);
         }
 
         private static string Seconds(float s)
         {
-            return s < 10f ? F("{0:F2} s", s) : s < 600f ? F("{0:F1} s", s) : F("{0:F0} s", s);
+            return s < 10f ? F(PerfText.Seconds2, s) : s < 600f ? F(PerfText.Seconds1, s) : F(PerfText.Seconds0, s);
         }
 
-        private static string PlaySpan(float s)
+        /// <summary>Time lost to small stutters over the play counted: "0.42 s in 95 s of play".</summary>
+        private static string LostInPlay(float lostSeconds, float play)
         {
-            return s < 120f ? F(PerfText.InSecondsPlay, Mathf.FloorToInt(s)) : F(PerfText.InMinutesPlay, Mathf.FloorToInt(s / 60f));
+            string lost = Seconds(lostSeconds);
+            return play < 120f ? F(PerfText.LostInSecondsPlay, lost, Mathf.FloorToInt(play)) : F(PerfText.LostInMinutesPlay, lost, Mathf.FloorToInt(play / 60f));
         }
 
         private static string F(string format, params object[] args)
@@ -243,12 +245,12 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 W.SetText(boxValue[0], PerfText.MeasuringShort);
                 W.SetText(boxValue[1], PerfText.MeasuringShort);
-                W.SetText(boxValue[2], frames > 0 ? Ms(worst) : PerfText.MeasuringShort);
+                W.SetText(boxValue[2], frames > 0 ? Ms(worst) : (string)PerfText.MeasuringShort);
             }
             else
             {
-                W.SetText(boxValue[0], F("{0} {1}", Mathf.RoundToInt(frames / play), PerfText.Fps));
-                W.SetText(boxValue[1], F("{0} {1}", p99 > 0f ? Mathf.RoundToInt(1000f / p99) : 0, PerfText.Fps));
+                W.SetText(boxValue[0], F(PerfText.Fps2, Mathf.RoundToInt(frames / play)));
+                W.SetText(boxValue[1], F(PerfText.Fps2, p99 > 0f ? Mathf.RoundToInt(1000f / p99) : 0));
                 W.SetText(boxValue[2], Ms(worst));
             }
             W.SetText(boxValue[3], PerfWindow.StuttersText(out bool warn));
@@ -264,7 +266,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                     HitchEvent e = eventBuf[i];
                     float ago = PerfHitches.Clock - e.At;
                     W.SetText(eventTime[i], ago < 60f ? F(PerfText.SecondsAgo, Mathf.FloorToInt(ago)) : F(PerfText.MinutesAgo, Mathf.FloorToInt(ago / 60f)));
-                    string cause = e.Autosave ? PerfText.Autosave : PerfText.CauseNames[(int)e.Cause];
+                    string cause = e.Autosave ? (string)PerfText.Autosave : PerfText.CauseName((int)e.Cause);
                     W.SetText(eventCause[i], e.Paused && e.Cause != HitchCause.Loading ? F(PerfText.WhilePaused, cause) : cause);
                     W.SetText(eventLength[i], Ms(e.Ms));
                 }
@@ -284,7 +286,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             W.SetText(footNote, colony ? PerfText.HitchNoteTimed : PerfText.HitchNoteMenu);
 
             float since = PerfHitches.ColonySeconds;
-            W.SetText(causeHeading, colony && since >= 60f ? F(PerfText.ByCauseFor, Mathf.FloorToInt(since / 60f)) : PerfText.ByCause);
+            W.SetText(causeHeading, colony && since >= 60f ? F(PerfText.ByCauseFor, Mathf.FloorToInt(since / 60f)) : (string)PerfText.ByCause);
             for (int i = 0; i < PerfHitches.CauseCount; i++)
             {
                 int times = PerfHitches.CauseTimes[i];
@@ -295,10 +297,10 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             if (colony && PerfHitches.Arrived)
             {
-                W.SetText(lostValue[0], F("{0} {1}", Seconds(PerfHitches.FreezeLostMs / 1000f), PerfText.SinceLoading));
+                W.SetText(lostValue[0], F(PerfText.LostSinceLoading, Seconds(PerfHitches.FreezeLostMs / 1000f)));
                 // Same start and the same "Measuring…" as the Small stutters box (the a-minute count).
-                W.SetText(lostValue[1], PerfTrack.StuttersPerMinute() < 0 ? PerfText.MeasuringShort
-                    : F("{0} {1}", Seconds(PerfHitches.StutterLostMs / 1000f), PlaySpan(PerfTrack.CountedPlay)));
+                W.SetText(lostValue[1], PerfTrack.StuttersPerMinute() < 0 ? (string)PerfText.MeasuringShort
+                    : LostInPlay(PerfHitches.StutterLostMs / 1000f, PerfTrack.CountedPlay));
             }
             else
             {
@@ -306,12 +308,12 @@ namespace GravitasToolkit.Features.PerfMonitor
                 W.SetText(lostValue[1], PerfText.Dash);
             }
 
-            W.SetText(loadValue[0], PerfHitches.GameStartToMenu >= 0f ? Seconds(PerfHitches.GameStartToMenu) : PerfText.NotMeasured);
+            W.SetText(loadValue[0], PerfHitches.GameStartToMenu >= 0f ? Seconds(PerfHitches.GameStartToMenu) : (string)PerfText.NotMeasured);
             if (colony)
             {
-                W.SetText(loadValue[1], PerfHitches.LoadSeconds >= 0f ? Seconds(PerfHitches.LoadSeconds) : PerfText.NotMeasured);
-                W.SetText(loadValue[2], PerfHitches.FirstFramesSeconds >= 0f ? Seconds(PerfHitches.FirstFramesSeconds) : PerfText.MeasuringShort);
-                W.SetText(loadValue[3], PerfHitches.FirstSaveSeconds >= 0f ? Seconds(PerfHitches.FirstSaveSeconds) : PerfText.NoneYet);
+                W.SetText(loadValue[1], PerfHitches.LoadSeconds >= 0f ? Seconds(PerfHitches.LoadSeconds) : (string)PerfText.NotMeasured);
+                W.SetText(loadValue[2], PerfHitches.FirstFramesSeconds >= 0f ? Seconds(PerfHitches.FirstFramesSeconds) : (string)PerfText.MeasuringShort);
+                W.SetText(loadValue[3], PerfHitches.FirstSaveSeconds >= 0f ? Seconds(PerfHitches.FirstSaveSeconds) : (string)PerfText.NoneYet);
             }
             else
             {
@@ -369,7 +371,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             sb.Append(" events=[");
             for (int i = 0; i < 5; i++) if (eventCause[i].text.Length > 0) sb.Append(eventTime[i].text).Append(' ').Append(eventCause[i].text).Append(' ').Append(eventLength[i].text).Append("; ");
             sb.Append("] causes=[");
-            for (int i = 0; i < PerfHitches.CauseCount; i++) sb.Append(PerfText.CauseNames[i]).Append(':').Append(causeTimes[i].text).Append('/').Append(causeWorst[i].text).Append('/').Append(causeTotal[i].text).Append("; ");
+            for (int i = 0; i < PerfHitches.CauseCount; i++) sb.Append(PerfText.CauseName(i)).Append(':').Append(causeTimes[i].text).Append('/').Append(causeWorst[i].text).Append('/').Append(causeTotal[i].text).Append("; ");
             sb.Append("] lost=[").Append(lostValue[0].text).Append(" | ").Append(lostValue[1].text).Append("] loading=[");
             for (int i = 0; i < 4; i++) sb.Append(loadValue[i].text).Append(i < 3 ? " | " : "]");
             sb.Append(" draws=").Append(Draws).Append(" drawMs=").Append(DrawMs.ToString("F2", CultureInfo.InvariantCulture));

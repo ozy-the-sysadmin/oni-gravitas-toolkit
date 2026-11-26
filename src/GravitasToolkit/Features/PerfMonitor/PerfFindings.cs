@@ -153,8 +153,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             int speed = Math.Max(1, PerfTrack.Speed);
             // A cycle lasts 600 game seconds: at speed s, 6 s cycles an hour.
             double perHour = 6.0 * speed / interval * avgS;
-            string times = n == 1 ? PerfText.FAutosaveOnce : F(PerfText.FAutosaveTimes, n);
-            string every = interval == 1 ? PerfText.FCycle : F(PerfText.FCycles, interval);
+            string times = n == 1 ? (string)PerfText.FAutosaveOnce : F(PerfText.FAutosaveTimes, n);
+            string every = interval == 1 ? (string)PerfText.FCycle : F(PerfText.FCycles, interval);
             Add(into, "autosave", F(PerfText.FAutosaveTitle, avgS), F(PerfText.FAutosaveBody, times, PerfHitches.AutosaveWorstMs / 1000.0, every, speed, perHour));
         }
 
@@ -173,14 +173,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int pct = Mathf.RoundToInt((float)(gc.Ms / r.FrameMs * 100.0));
                 string body = gc.Count > 0 && PerfScan.PerUnit(gc.Id)
-                    ? F(PerfText.FGroupBodyEach, gc.Ms, r.FrameMs, gc.Count.ToString("N0", CultureInfo.InvariantCulture), PerfText.GroupUnits[gc.Id], EachText(gc.Ms / gc.Count))
+                    ? F(PerfText.FGroupBodyEach, gc.Ms, r.FrameMs, gc.Count.ToString("N0", CultureInfo.InvariantCulture), PerfText.GroupUnit(gc.Id), EachText(gc.Ms / gc.Count))
                     : F(PerfText.FGroupBody, gc.Ms, r.FrameMs);
                 if (gc.GainFps >= 1 && PerfGroups.GainShown(gc.Id))
                 {
                     body += F(PerfText.FGroupGain, gc.GainFps);
                 }
                 body += PerfText.FGroupNext;
-                Add(into, "group:" + gc.Id, F(PerfText.FGroupTitle, PerfText.GroupNames[gc.Id], pct), body);
+                Add(into, "group:" + gc.Id, F(PerfText.FGroupTitle, PerfText.GroupName(gc.Id), pct), body);
             }
         }
 
@@ -198,7 +198,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             double wait = 0;
             foreach (PerfPart p in r.Groups[PerfGroups.Sim].Parts)
             {
-                if (p.Name == PerfText.PartWait) wait += p.Ms;
+                if (p.Name == (string)PerfText.PartWait) wait += p.Ms;
             }
             if (wait < th * r.FrameMs)
             {
@@ -250,7 +250,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 return;
             }
-            Add(into, "stutters", F(PerfText.FStutterTitle, PerfText.StutterCauseWords[best]), F(scan ? PerfText.FStutterBodyScan : PerfText.FStutterBody, n, total, Mathf.RoundToInt(100f * n / total)) + PerfText.StutterNext[best]);
+            Add(into, "stutters", F(PerfText.FStutterTitle, PerfText.StutterCauseWord(best)), F(scan ? PerfText.FStutterBodyScan : PerfText.FStutterBody, n, total, Mathf.RoundToInt(100f * n / total)) + PerfText.StutterNext(best));
         }
         private static void Memory(List<PerfFinding> into, double th)
         {

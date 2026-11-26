@@ -12,6 +12,10 @@
 //   nc           main menu: opens the New colony window, checks its texts, screenshots, closes
 //   dupe         colony start ("Choose three Duplicants"): opens the customiser on card 0, checks, screenshots, closes
 //   ach          in a colony: the achievements window          bp   in a colony: the Blueprints selector (empty library)
+//   perf[:measure]  the performance monitor (option turned on for the step, then back): badge, then the window's Colony,
+//                Frame and Hitches tabs; in a colony the game runs unpaused meanwhile (the Frame tab waits for its timers).
+//                ":measure" (colony) first runs a measuring pass, then also checks the cost list with its largest group
+//                opened. Main menu or colony.
 //   scale:<f>    sets the game's UI scale (not saved)
 //   english      puts every text back to English in this session
 //   clean        deletes <mod>\translations\en.po
@@ -30,6 +34,7 @@ using GravitasToolkit.Core;
 using GravitasToolkit.Features.Dupes.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
+using GravitasToolkit.Features.PerfMonitor;
 using UnityEngine;
 
 namespace ToolkitTests
@@ -65,6 +70,7 @@ namespace ToolkitTests
                     case "dupe": body = DupeStep(r); break;
                     case "ach": body = AchievementsStep(r); break;
                     case "bp": body = BlueprintsStep(r); break;
+                    case "perf": body = PerfStep(r, rest == "measure"); break;
                     case "scale": body = Scale(r, rest); break;
                     case "english": Translations.ResetToEnglish(); r.Check(Translations.LoadedCode == null, "back to English"); break;
                     case "clean":
@@ -418,6 +424,96 @@ namespace ToolkitTests
                 GravitasToolkit.Features.Blueprints.Ui.BpHost.CloseAll();
                 GravitasToolkit.Features.Blueprints.Ui.BpHost.CreateToolbarButton(ToolMenu.Instance);
                 GravitasToolkit.Features.Blueprints.BlueprintLibrary.UseRootForTests(null);
+            }
+            yield return Kit.Frames(3);
+        }
+
+        private static IEnumerator PerfStep(Report r, bool measure)
+        {
+            Options options = Options.Instance;
+            bool wasOn = options.PerfMonitor;
+            bool colony = Game.Instance != null;
+            bool wasPaused = colony && Kit.Paused;
+            options.PerfMonitor = true;
+            FeatureRegistry.ApplyOptions();
+            yield return Kit.Frames(6);
+            try
+            {
+                PerfOverlay o = PerfOverlay.Current;
+                if (!r.Require(o != null, "performance badge shown"))
+                {
+                    yield break;
+                }
+                if (colony)
+                {
+                    Kit.Unpause();
+                }
+                yield return Kit.RealSeconds(1.5f);
+                o.RefreshTexts();
+                yield return Kit.Frames(3);
+                Leftovers(r, "perf badge", o.gameObject);
+                if (colony && measure)
+                {
+                    PerfScan.Start();
+                    bool[] done = { false };
+                    yield return Kit.Until(() => !PerfScan.Busy, 90f, done);
+                    r.Check(done[0] && PerfScan.Result != null, "measuring pass finished", PerfScan.Problem ?? (PerfScan.Busy ? PerfScan.State.ToString() : "no result"));
+                }
+                o.Window.Show();
+                yield return Kit.Frames(4);
+                string[] names = { "colony", "frame", "hitches" };
+                for (int tab = 0; tab < 3; tab++)
+                {
+                    o.Window.ClickTab(tab);
+                    if (colony && tab == 1)
+                    {
+                        // The Frame tab's rows read "–" until its timers have measured for a while.
+                        bool[] ready = { false };
+                        yield return Kit.Until(() => PerfFrame.Live, 20f, ready);
+                        yield return Kit.RealSeconds(PerfFrame.ReadySeconds + 2f);
+                    }
+                    yield return Kit.Frames(4);
+                    o.RefreshTexts();
+                    yield return Kit.Frames(4);
+                    Leftovers(r, "perf " + names[tab], o.gameObject);
+                    yield return Shot(r, "perf_" + names[tab]);
+                    if (tab == 0 && colony && PerfScan.Result != null)
+                    {
+                        // The cost list with its largest group opened (part names, units, notes).
+                        PerfScanResult res = PerfScan.Result;
+                        int best = -1;
+                        for (int g = 0; g < PerfGroups.Count; g++)
+                        {
+                            if (res.Groups[g].Parts.Count > 0 && (best < 0 || res.Groups[g].Ms > res.Groups[best].Ms))
+                            {
+                                best = g;
+                            }
+                        }
+                        if (best >= 0)
+                        {
+                            o.Window.Colony.ToggleGroup(best);
+                            yield return Kit.Frames(4);
+                            RectTransform row = o.Window.Colony.GroupRow(best);
+                            o.Window.Colony.Scroll.Reveal(-row.anchoredPosition.y - 40f, -row.anchoredPosition.y + 200f);
+                            yield return Kit.Frames(4);
+                            Leftovers(r, "perf colony costs", o.gameObject);
+                            yield return Shot(r, "perf_colony_costs");
+                            o.Window.Colony.Scroll.SetOffset(1e6f);
+                            yield return Kit.Frames(4);
+                            yield return Shot(r, "perf_colony_notes");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                PerfOverlay.Current?.Window?.Close();
+                options.PerfMonitor = wasOn;
+                FeatureRegistry.ApplyOptions();
+                if (wasPaused)
+                {
+                    Kit.Pause();
+                }
             }
             yield return Kit.Frames(3);
         }

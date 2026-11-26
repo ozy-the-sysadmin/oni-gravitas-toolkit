@@ -152,7 +152,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int index = i;
                 float w = 104f;
-                BpButton b = W.Button(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15);
+                BpButton b = Shrinkable(W.Button(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15), 15);
                 b.Flat = true;
                 b.FlatHover = BpColors.Hex(0x454b62);
                 b.OnColour = BpColors.Hex(0x3e4459);
@@ -164,9 +164,42 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
         }
 
+        /// <summary>
+        /// Lets a button's label shrink down to 70 % of <paramref name="size"/> before it is cut. W.Button takes the label's
+        /// auto-size range from the label's size when it is built; built under the overlay's inactive canvas that is TMP's
+        /// default (36), so the range was 25..36 and a longer label (HITCHES, MEASURE AGAIN, and most translations) was cut
+        /// with an ellipsis. The upper end stays as it was, so a label that fits looks as before.
+        /// </summary>
+        internal static BpButton Shrinkable(BpButton b, int size)
+        {
+            if (b != null && b.Label != null)
+            {
+                b.Label.fontSizeMin = Mathf.Max(8f, Mathf.Floor(size * 0.7f));
+            }
+            return b;
+        }
+
+        /// <summary>A fixed label in a narrow box (a column head, a row name, a legend): shrinks down to 75 % of
+        /// <paramref name="size"/> before it is cut, as translations run longer. Only for labels set once: auto-size lays a
+        /// text out several times, which values set twice a second should not pay.</summary>
+        internal static LocText FitLabel(LocText t, int size)
+        {
+            t.fontSizeMax = size;
+            t.fontSizeMin = Mathf.Max(8f, Mathf.Floor(size * 0.75f));
+            t.enableAutoSizing = true;
+            return t;
+        }
+
         internal static LocText Text(Transform parent, string text, int size, Color colour, float x, float y, float w, float h, bool bold = false,
             TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft, bool wrap = false, bool ui = false)
         {
+            if (ui && !wrap)
+            {
+                // The title font takes accented letters from a taller fallback font: a line with one (most translations)
+                // is higher than the box and was cut with an ellipsis. More room above and below, same middle.
+                y -= 5f;
+                h += 10f;
+            }
             TextStyleSetting style = ui ? BpStyle.Ui(size, colour, bold) : BpStyle.Body(size, colour, bold);
             if (wrap)
             {

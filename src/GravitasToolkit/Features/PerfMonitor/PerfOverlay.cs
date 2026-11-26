@@ -519,7 +519,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 number = "<color=#" + ColorUtility.ToHtmlStringRGB(LightColour(lit)) + ">" + number + "</color>";
             }
-            counter.SetText(number + " <size=12><color=#" + ColorUtility.ToHtmlStringRGB(Muted) + ">" + PerfText.Fps + "</color></size>");
+            counter.SetText(number + " <size=12><color=#" + ColorUtility.ToHtmlStringRGB(Muted) + ">" + (string)PerfText.Fps + "</color></size>");
             if (lit != shownLight)
             {
                 shownLight = lit;

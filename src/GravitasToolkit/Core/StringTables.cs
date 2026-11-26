@@ -26,6 +26,8 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.Dupes.DupeCarePackages), "DUPLICANT_CUSTOMISER.CARE_PACKAGES"),
             T(typeof(GravitasToolkit.Features.Loading.LoadingScene), "LOADING_SCREEN.SCENE"),
             T(typeof(GravitasToolkit.Features.Loading.LoadingLines), "LOADING_SCREEN.LINES"),
+            T(typeof(GravitasToolkit.Features.PerfMonitor.PerfText), "PERF_MONITOR"),
+            T(typeof(GravitasToolkit.Features.PerfMonitor.PerfPartNames), "PERF_MONITOR.PARTS"),
 
             // Story traits: keys named in their YAML, kept as they were.
             T(typeof(DemoliorStoryTrait.Text), "STORY_TRAITS.DEMOLIOR"),

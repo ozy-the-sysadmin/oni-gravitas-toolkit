@@ -8,7 +8,9 @@ No translation file: English, as before, at no cost. Code: `Core/Translations.cs
 
 - A text is a `static LocString` field (never `const`, never `readonly`) in a class listed in `Core/StringTables.cs`.
   Small features keep their texts at the top of the feature class; big ones have a text class (`OptionsText`, `NcText`,
-  `ColonyText`, `DupeText`, `BlueprintsText`, `BlueprintsUiText`, `PlacementText`, `AchievementTrackerText`, ...).
+  `ColonyText`, `DupeText`, `BlueprintsText`, `BlueprintsUiText`, `PlacementText`, `AchievementTrackerText`, `PerfText`,
+  ...). `PerfPartNames` (`PERF_MONITOR.PARTS`) names each field after the game type it names and is looked up by it.
+- A list read by index is a method over separate fields (`PerfText.CauseName(i)`), never an array filled at load.
 - Each class has a path under `STRINGS.GRAVITASTOOLKIT`; a field's key is that path plus its name in upper snake case:
   `OptionsText.WindowTitle` in `OPTIONS_SCREEN` is `STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.WINDOW_TITLE`.
 - Texts that live in attributes (PLib needs them there) keep their English in the attribute and get a key from their
@@ -18,7 +20,8 @@ No translation file: English, as before, at no cost. Code: `Core/Translations.cs
 - Keys that the game itself looks up stay what they were: the story traits' `STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.*`
   (named in their worldgen YAML; `DemoliorStoryTrait.Text`, `GeothermalStoryTrait.Text`) and the buildings'
   `STRINGS.BUILDINGS.PREFABS.<ID>.NAME/DESC/EFFECT`, which are filled from our fields when the game registers them.
-- Not translated: ids, keys, log lines, option property names, saved data, blueprint files.
+- Not translated: ids, keys, log lines, option property names, saved data, blueprint files, the performance monitor's
+  report and recordings (they read their names in English through `Translations.EnglishOf`).
 
 At load (`GravitasToolkitMod.OnLoad`) `Translations.Register` gives every field its key and puts the English into the
 game's `Strings` table, as `LocString.CreateLocStringKeys` does for the game's own `STRINGS` classes. A postfix on
@@ -86,7 +89,8 @@ so the next start loads it like a real translation. It is test-only and never sh
 ```powershell
 .\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "write" -Background   # then stop, start
 .\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "check;options;ach;bp" -Background
-# main menu: "nc"; colony start: "dupe"; "scale:1.35" before a step for the large UI; "clean" at the end
+# main menu: "nc"; colony start: "dupe"; colony or menu: "perf" or "perf:measure" (performance monitor);
+# "scale:1.35" before a step for the large UI; "clean" at the end
 ```
 
 Each window step fails on any visible line that is one of the mod's English texts (`LEFTOVER`), lists other non-pseudo

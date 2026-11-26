@@ -86,7 +86,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(W.Rule(page, "FootRule", Pad, footY, w, 1f, BpColors.WithAlpha(Color.white, 0.08f)));
             status = PerfWindow.Text(page, PerfText.ScanNever, 13, PerfOverlay.Muted, Pad, footY + 8f, w - 190f, 28f);
-            measure = W.Button(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14);
+            measure = PerfWindow.Shrinkable(W.Button(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14), 14);
             foot.Add(status);
             foot.Add(measure);
         }
@@ -145,11 +145,11 @@ namespace GravitasToolkit.Features.PerfMonitor
                 W.Image(moono, PerfWindow.Panel2, BpGlyphs.Rounded);
                 moonoAccent = W.Rule(moono, "Accent", 0f, 0f, 3f, 70f, PerfWindow.Accent).rectTransform;
                 moonoText = PerfWindow.Text(moono, PerfText.MoonoShort, 13, Ink, 12f, 6f, cw - 20f, 34f, false, TextAlignmentOptions.TopLeft, true);
-                moonoButton = (RectTransform)W.Button(moono, "Open", PerfText.MoonoButton, BpGlyphs.External, 12f, 40f, 230f, 24f, () =>
+                moonoButton = (RectTransform)PerfWindow.Shrinkable(W.Button(moono, "Open", PerfText.MoonoButton, BpGlyphs.External, 12f, 40f, 230f, 24f, () =>
                 {
                     PerfWindow.MoonoClicks++;
                     PerfWindow.OpenUrl(PerfText.MoonoUrl);
-                }, PerfText.MoonoUrl, true, 12).transform;
+                }, PerfText.MoonoUrl, true, 12), 12).transform;
             }
 
             costHead = PerfWindow.Text(c, PerfText.CostHeading, 15, Color.white, 0f, 0f, cw * 0.5f, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
@@ -158,12 +158,12 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             colHead = W.Rect(c, "Columns");
             W.Place(colHead, 0f, 0f, cw, 18f);
-            Cell(colHead, PerfText.ColGroup, ColName, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineLeft, 18f);
-            Cell(colHead, PerfText.ColCount, ColCount, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f);
-            Cell(colHead, PerfText.ColMsFrame, ColMs, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f);
-            Cell(colHead, PerfText.ColShareWord, ColShare, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f);
-            Cell(colHead, PerfText.ColEach, ColEach, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f);
-            Cell(colHead, PerfText.ColGain, ColGain, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColGroup, ColName, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineLeft, 18f), 12);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColCount, ColCount, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColMsFrame, ColMs, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColShareWord, ColShare, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColEach, ColEach, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
+            PerfWindow.FitLabel(Cell(colHead, PerfText.ColGain, ColGain, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
             W.Rule(colHead, "Rule", 0f, 17f, cw, 1f, BpColors.WithAlpha(Color.white, 0.12f));
 
             for (int g = 0; g < PerfGroups.Count; g++)
@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 p.Enter = e => back.color = BpColors.WithAlpha(Color.white, 0.05f);
                 p.Exit = e => back.color = BpColors.WithAlpha(Color.white, 0f);
                 gArrow[g] = PerfWindow.Text(row, PerfText.Expand, 12, PerfOverlay.Muted, 0f, 0f, 14f, RowH);
-                gName[g] = Cell(row, PerfText.GroupNames[g], ColName, 13, PerfGroups.Remainder(g) ? PerfOverlay.Muted : Color.white, TextAlignmentOptions.MidlineLeft, RowH);
+                gName[g] = PerfWindow.FitLabel(Cell(row, PerfText.GroupName(g), ColName, 13, PerfGroups.Remainder(g) ? PerfOverlay.Muted : Color.white, TextAlignmentOptions.MidlineLeft, RowH), 13);
                 gCount[g] = Cell(row, "", ColCount, 13, Ink, TextAlignmentOptions.MidlineRight, RowH);
                 gMs[g] = Cell(row, "", ColMs, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH);
                 gShare[g] = Cell(row, "", ColShare, 13, Ink, TextAlignmentOptions.MidlineRight, RowH);
@@ -206,7 +206,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             W.Place(totalRow, 0f, 0f, cw, RowH);
             Cell(totalRow, PerfText.TotalRow, ColName, 13, Color.white, TextAlignmentOptions.MidlineLeft, RowH, true);
             totalMs = Cell(totalRow, "", ColMs, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH, true);
-            Cell(totalRow, "100%", ColShare, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH, true);
+            Cell(totalRow, F(PerfText.Percent, 100), ColShare, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH, true);
             costNote = PerfWindow.Text(c, PerfText.CostNote, 12, PerfOverlay.Muted, 0f, 0f, cw, 40f, false, TextAlignmentOptions.TopLeft, true);
             costMissing = PerfWindow.Text(c, "", 12, PerfOverlay.Muted, 0f, 0f, cw, 30f, false, TextAlignmentOptions.TopLeft, true);
         }
@@ -282,7 +282,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             // Costs.
             bool show = colony && r != null && r.FrameMs > 0 && !PerfScan.Busy;
-            string statusText = !colony ? "" : PerfScan.State == PerfScan.Phase.Preparing ? PerfText.CostPreparing
+            string statusText = !colony ? "" : PerfScan.State == PerfScan.Phase.Preparing ? (string)PerfText.CostPreparing
                 : PerfScan.State == PerfScan.Phase.Measuring ? F(PerfText.CostCounting, Mathf.CeilToInt(PerfScan.Seconds - PerfScan.Counted))
                 : r == null ? (PerfScan.Problem ?? PerfText.CostNever) : "";
             SetWrapped(costStatus, statusText);
@@ -292,7 +292,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             totalRow.gameObject.SetActive(show);
             costNote.gameObject.SetActive(show);
             string missing = show && r.NotTimed.Length > 0 ? F(PerfText.CostNotTimed, r.NotTimed) : "";
-            if (show && r.GapPipes) missing = (missing.Length > 0 ? missing + " " : "") + PerfText.CostGapNote;
+            if (show && r.GapPipes) missing = (missing.Length > 0 ? missing + " " : "") + (string)PerfText.CostGapNote;
             SetWrapped(costMissing, missing);
             costMissing.gameObject.SetActive(missing.Length > 0);
             int partsShown = 0;
@@ -358,7 +358,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int g = 0; g < PerfGroups.Count; g++)
             {
                 PerfGroupCost gc = r.Groups[g];
-                string unit = PerfText.GroupUnits[g];
+                string unit = PerfText.GroupUnit(g);
                 W.SetText(gCount[g], gc.Count >= 0 && unit != null ? gc.Count.ToString("N0", CultureInfo.InvariantCulture) : "");
                 W.SetText(gMs[g], Ms(gc.Ms));
                 double share = gc.Ms / r.FrameMs;
@@ -368,7 +368,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 string gain = "";
                 if (PerfGroups.GainShown(g) && gc.GainFps >= 0)
                 {
-                    gain = gc.GainFps < 1 ? PerfText.GainUnderOne : F(PerfText.GainAtMost, gc.GainFps);
+                    gain = gc.GainFps < 1 ? (string)PerfText.GainUnderOne : F(PerfText.GainAtMost, gc.GainFps);
                 }
                 W.SetText(gGain[g], gain);
             }
@@ -397,7 +397,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float y = 0f;
             if (findingsHead.gameObject.activeSelf)
             {
-                Place(findingsHead.rectTransform, y, 22f);
+                Place(findingsHead.rectTransform, y - 5f, 32f); // title font: room for accented letters (see PerfWindow.Text)
                 y += 26f;
             }
             if (findingsEmpty.gameObject.activeSelf)
@@ -423,7 +423,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 y += mh + 10f;
             }
             y += 6f;
-            Place(costHead.rectTransform, y, 22f);
+            Place(costHead.rectTransform, y - 5f, 32f); // title font: room for accented letters (see PerfWindow.Text)
             Place(costSub.rectTransform, y, 22f);
             y += 26f;
             if (costStatus.gameObject.activeSelf)
@@ -585,7 +585,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             W.SetText(verdictLine, line);
             W.SetText(verdictAdvice, advice);
 
-            W.SetText(nowValue[0], F("{0} {1}", fps, PerfText.Fps));
+            W.SetText(nowValue[0], F(PerfText.Fps2, fps));
             W.SetText(nowLabel[1], colony ? F(PerfText.KeepsUpWith, speed) : PerfText.KeepsUp);
             string keep;
             if (!colony) keep = PerfText.Dash;
@@ -608,12 +608,13 @@ namespace GravitasToolkit.Features.PerfMonitor
             W.SetText(nowValue[3], colony ? heldText : PerfText.Dash);
         }
 
-        private static string Ms(double ms) => ms < 0.005 ? PerfText.UnderHundredth : ms < 10 ? F(PerfText.Ms2, ms).Replace(" ms", "") : F(PerfText.Ms1, ms).Replace(" ms", "");
+        /// <summary>A time in the list's "ms a frame" column: the number only (the column says ms).</summary>
+        private static string Ms(double ms) => ms < 0.005 ? (string)PerfText.UnderHundredth : ms < 10 ? ms.ToString("F2", CultureInfo.InvariantCulture) : ms.ToString("F1", CultureInfo.InvariantCulture);
 
         private static string Pct(double share)
         {
             double p = share * 100.0;
-            return p < 0.5 ? "<1%" : F(PerfText.Percent, Math.Round(p));
+            return p < 0.5 ? (string)PerfText.UnderOnePercent : F(PerfText.Percent, Math.Round(p));
         }
 
         // ---- Tests ----
