@@ -137,13 +137,7 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(ManualGeneratorConfig), nameof(ManualGeneratorConfig.DoPostConfigureComplete)),
                 nameof(ManualGeneratorConfig_Postfix), "ManualGeneratorConfig.DoPostConfigureComplete");
 
-            // The first and last calls of SaveLoader.Save(BinaryWriter), not that method itself: McCore's held and compiled
-            // autosaves write the body with their own copy of it, which calls these two but not the original, and stand
-            // down for any other mod's patch on the original.
-            Prefix(AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.PrepSaveFile), Type.EmptyTypes),
-                nameof(Save_Prefix), "SaveLoader.PrepSaveFile");
-            Finalizer(AccessTools.Method(typeof(Game), nameof(Game.Save), new[] { typeof(BinaryWriter) }),
-                nameof(Save_Finalizer), "Game.Save(BinaryWriter)");
+            BracketSave(SwapForSave, SwapBackAfterSave);
             Prefix(AccessTools.Method(typeof(ScheduleManager), nameof(ScheduleManager.OnSpawn)),
                 nameof(ScheduleManager_OnSpawn_Prefix), "ScheduleManager.OnSpawn");
 
@@ -300,17 +294,15 @@ namespace GravitasToolkit.Features
         // ---- Save safety ------------------------------------------------------------------------------
 
         /// <summary>Writes Exercise blocks as Work blocks and lists them in GymScheduleData. Whatever the option: the ids are in memory.</summary>
-        private static void Save_Prefix()
+        private static void SwapForSave()
         {
-            // A save that ended before Game.Save (it threw, or McCore fell back to the game's path) left its swap in place.
-            Save_Finalizer();
+            if (ExerciseGroup == null || ScheduleManager.Instance == null)
+            {
+                // Not registered: there is no Exercise block, and the saved list is kept for a later session.
+                return;
+            }
             try
             {
-                if (ExerciseGroup == null || ScheduleManager.Instance == null)
-                {
-                    // Not registered: there is no Exercise block, and the saved list is kept for a later session.
-                    return;
-                }
                 ScheduleGroup work = Db.Get().ScheduleGroups.Worktime;
                 GymScheduleData data = GymScheduleData.Instance;
                 data?.Clear();
@@ -335,11 +327,11 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Log.WarnOnce("GymSchedule.SavePrefix", e);
+                Log.WarnOnce("GymSchedule.SwapForSave", e);
             }
         }
 
-        private static void Save_Finalizer()
+        private static void SwapBackAfterSave()
         {
             try
             {
@@ -351,7 +343,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Log.WarnOnce("GymSchedule.SaveFinalizer", e);
+                Log.WarnOnce("GymSchedule.SwapBack", e);
             }
             swappedForSave.Clear();
         }

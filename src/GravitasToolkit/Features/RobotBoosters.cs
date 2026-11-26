@@ -104,13 +104,7 @@ namespace GravitasToolkit.Features
             // Spawned objects are destroyed without OnCleanUp when the colony is left.
             ForgetOnSceneLoad(() => { Live.Clear(); savedSlots.Clear(); });
             // The save hook first: it must run whenever robots carry boosters, whatever else fails.
-            // The first and last calls of SaveLoader.Save(BinaryWriter), not that method itself: McCore's held and compiled
-            // autosaves write the body with their own copy of it, which calls these two but not the original, and stand
-            // down for any other mod's patch on the original.
-            Prefix(AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.PrepSaveFile), Type.EmptyTypes),
-                nameof(Save_Prefix), "SaveLoader.PrepSaveFile");
-            Finalizer(AccessTools.Method(typeof(Game), nameof(Game.Save), new[] { typeof(BinaryWriter) }),
-                nameof(Save_Finalizer), "Game.Save(BinaryWriter)");
+            BracketSave(MoveForSave, MoveBackAfterSave);
             Postfix(AccessTools.Constructor(typeof(ChorePreconditions)),
                 nameof(ChorePreconditions_Postfix), "ChorePreconditions()");
             Postfix(AccessTools.Method(typeof(ScoutRoverConfig), nameof(ScoutRoverConfig.CreatePrefab)),
@@ -428,10 +422,8 @@ namespace GravitasToolkit.Features
 
         private static readonly List<RobotBoosterSlot> savedSlots = new List<RobotBoosterSlot>();
 
-        private static void Save_Prefix()
+        private static void MoveForSave()
         {
-            // A save that ended before Game.Save (it threw, or McCore fell back to the game's path) left its move in place.
-            Save_Finalizer();
             for (int i = 0; i < Live.Count; i++)
             {
                 try
@@ -443,12 +435,12 @@ namespace GravitasToolkit.Features
                 }
                 catch (Exception e)
                 {
-                    Log.WarnOnce("RobotBoosters.SavePrefix", e);
+                    Log.WarnOnce("RobotBoosters.MoveForSave", e);
                 }
             }
         }
 
-        private static void Save_Finalizer()
+        private static void MoveBackAfterSave()
         {
             for (int i = 0; i < savedSlots.Count; i++)
             {
@@ -458,7 +450,7 @@ namespace GravitasToolkit.Features
                 }
                 catch (Exception e)
                 {
-                    Log.WarnOnce("RobotBoosters.SaveFinalizer", e);
+                    Log.WarnOnce("RobotBoosters.MoveBack", e);
                 }
             }
             savedSlots.Clear();

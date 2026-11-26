@@ -186,6 +186,15 @@ namespace GravitasToolkit.Core
             }
         }
 
+        /// <summary>Runs <paramref name="before"/> while the save body is written and <paramref name="after"/> once it is (<see cref="SaveBracket"/>).</summary>
+        protected void BracketSave(System.Action before, System.Action after)
+        {
+            if (!Broken && !SaveBracket.Register(harmony, before, after))
+            {
+                MarkBroken("the save bracket could not be installed");
+            }
+        }
+
         private void Apply(MethodBase target, string targetName,
             string prefix = null, string postfix = null, string finalizer = null, string transpiler = null)
         {
