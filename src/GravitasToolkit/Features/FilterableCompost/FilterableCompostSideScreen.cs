@@ -150,7 +150,6 @@ namespace GravitasToolkit.Features
         }
 
         // A kind discovered while the Compost stays selected gets its row at once (as FlatTagFilterSideScreen does).
-
         public override void OnCmpEnable()
         {
             base.OnCmpEnable();
