@@ -1,6 +1,7 @@
 # Working on Gravitas Toolkit
 
 Instructions for a Claude session (or a human) working in this repository. Read this first; follow the links for detail.
+How the code, build, tests and UI should be, and how to review them: [standard.md](standard.md).
 
 ## What this is
 
@@ -133,6 +134,8 @@ cd tools
 ## Before you say done
 
 - [ ] Builds with 0 warnings, 0 errors.
+- [ ] [standard.md](standard.md) followed: nothing written twice, no reflection where direct access works, no comment
+      that restates code or records history, nothing per frame that allocates.
 - [ ] New feature: option, registry line, `[FeatureInfo]`, text, conflicts, saved data via `PrefabComponents`.
 - [ ] Option off at load leaves no trace (run `AllOff.cs` when you touched patches, prefabs or saved data).
 - [ ] A save made with the feature on loads with it off and without the mod.
