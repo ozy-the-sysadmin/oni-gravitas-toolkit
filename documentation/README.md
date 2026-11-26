@@ -16,7 +16,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [duplicant-customiser.md](duplicant-customiser.md) | Design of the Duplicant customiser and Printing Pod options (`DupeGeneration`) |
 | [blueprints.md](blueprints.md) | Design of Blueprints (capture, library, file format, placement) |
 | [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
-| [performance-monitor.md](performance-monitor.md) | Frame-rate badge and Performance window (`PerfMonitor`) |
+| [performance-monitor.md](performance-monitor.md) | Frame rate meter and Performance window (`PerfMonitor`) |
 | [release-checklist.md](release-checklist.md) | What is left before publishing |
 
 Elsewhere: `tools/README.md` (harness reference). The general ONI modding notes kept outside this repository hold game

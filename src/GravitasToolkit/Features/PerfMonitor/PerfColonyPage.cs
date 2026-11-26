@@ -86,7 +86,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(W.Rule(page, "FootRule", Pad, footY, w, 1f, BpColors.WithAlpha(Color.white, 0.08f)));
             status = PerfWindow.Text(page, PerfText.ScanNever, 13, PerfOverlay.Muted, Pad, footY + 8f, w - 190f, 28f);
-            measure = PerfWindow.Shrinkable(W.Button(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14), 14);
+            measure = W.Button(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14);
             foot.Add(status);
             foot.Add(measure);
         }
@@ -145,11 +145,11 @@ namespace GravitasToolkit.Features.PerfMonitor
                 W.Image(moono, PerfWindow.Panel2, BpGlyphs.Rounded);
                 moonoAccent = W.Rule(moono, "Accent", 0f, 0f, 3f, 70f, PerfWindow.Accent).rectTransform;
                 moonoText = PerfWindow.Text(moono, PerfText.MoonoShort, 13, Ink, 12f, 6f, cw - 20f, 34f, false, TextAlignmentOptions.TopLeft, true);
-                moonoButton = (RectTransform)PerfWindow.Shrinkable(W.Button(moono, "Open", PerfText.MoonoButton, BpGlyphs.External, 12f, 40f, 230f, 24f, () =>
+                moonoButton = (RectTransform)W.Button(moono, "Open", PerfText.MoonoButton, BpGlyphs.External, 12f, 40f, 230f, 24f, () =>
                 {
                     PerfWindow.MoonoClicks++;
                     PerfWindow.OpenUrl(PerfText.MoonoUrl);
-                }, PerfText.MoonoUrl, true, 12), 12).transform;
+                }, PerfText.MoonoUrl, true, 12).transform;
             }
 
             costHead = PerfWindow.Text(c, PerfText.CostHeading, 15, Color.white, 0f, 0f, cw * 0.5f, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
@@ -197,7 +197,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 RectTransform row = W.Rect(c, "Part" + i);
                 W.Place(row, 0f, 0f, cw, PartH);
-                pName[i] = PerfWindow.Text(row, "", 12, PerfOverlay.Muted, ColName.x + 14f, 0f, ColMs.x - ColName.x - 18f, PartH);
+                pName[i] = PerfWindow.FitLabel(PerfWindow.Text(row, "", 12, PerfOverlay.Muted, ColName.x + 14f, 0f, ColMs.x - ColName.x - 18f, PartH), 12);
                 pMs[i] = Cell(row, "", ColMs, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, PartH);
                 pShare[i] = Cell(row, "", ColShare, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, PartH);
                 pRow[i] = row;

@@ -1445,20 +1445,21 @@ namespace ToolkitTests
             yield return Kit.Frames(10);
             Kit.Unpause();
             yield return Kit.RealSeconds(4f);
+            var meter = GravitasToolkit.Features.PerfMonitor.PerfMeter.Current;
+            if (!c.R.Check(meter != null, "frame rate meter")) { Kit.Pause(); yield break; }
+            if (!GravitasToolkit.Features.PerfMonitor.PerfOverlay.ToggleFromMeter()) { c.R.Check(false, "window opened from the meter"); Kit.Pause(); yield break; }
             var overlay = GravitasToolkit.Features.PerfMonitor.PerfOverlay.Current;
-            if (!c.R.Check(overlay != null, "performance overlay")) { Kit.Pause(); yield break; }
-            if (!overlay.WindowOpen) overlay.ToggleWindow();
             yield return Kit.Frames(3);
-            overlay.Window?.SetTab(1);
+            overlay.Window.SetTab(1);
             c.Undo.Add(() => { var o = GravitasToolkit.Features.PerfMonitor.PerfOverlay.Current; if (o != null && o.WindowOpen) o.ToggleWindow(); });
             // Leave it running so the figures fill in; paused again when the scene ends.
             c.Undo.Add(Kit.Pause);
             yield return Kit.RealSeconds(12f);
-            if (overlay.Window != null)
-            {
-                Rect w = UiRect(overlay.Window.win);
-                c.Add(new Rect(w.x, w.y, w.width, Mathf.Min(w.height, w.width * 0.62f)));
-            }
+            // The meter row above the window's top, so the picture shows where the window comes from.
+            Rect w = UiRect(overlay.Window.win);
+            Rect m = UiRect(meter.transform);
+            float top = Mathf.Min(m.y - 4f, w.y);
+            c.Add(new Rect(w.x, top, w.width, Mathf.Min(w.y + w.height - top, w.width * 0.5625f)));
             c.MinWidth = 0;
         }
 

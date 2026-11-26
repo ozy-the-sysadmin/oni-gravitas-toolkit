@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.PerfMonitor
     }
 
     /// <summary>
-    /// The measurements behind the badge and the window, from one per-frame call (<see cref="Tick"/>): frame rate, the
+    /// The measurements behind the meter and the window, from one per-frame call (<see cref="Tick"/>): frame rate, the
     /// one stutter definition, whether the game keeps up with the chosen speed, the status light and what holds the frame
     /// rate back. Reads only (frame time, pause, speed, the game clock); changes nothing in the game.
     ///
@@ -38,7 +38,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const int KeepUpBuckets = 10;
         private const int MinuteBuckets = 120;
 
-        // ---- Results (read by the badge and the window) ----
+        // ---- Results (read by the meter and the window) ----
         public static float Fps;
         public static int Light;
         public static float KeepUp = -1f;
@@ -62,7 +62,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>Stutters since start (never reset; recordings take differences).</summary>
         public static long TotalStutters;
 
-        /// <summary>Goes up each time <see cref="Fps"/> is taken (twice a second): the badge and the window refresh together on it.</summary>
+        /// <summary>Goes up each time <see cref="Fps"/> is taken (twice a second): the meter and the window refresh together on it.</summary>
         public static int Version;
 
         public static bool Measuring => InColony && PlaySinceLoad < MeasureSeconds;

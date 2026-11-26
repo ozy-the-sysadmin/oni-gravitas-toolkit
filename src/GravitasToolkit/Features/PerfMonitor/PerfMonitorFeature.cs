@@ -8,19 +8,22 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PerfMonitor
 {
     /// <summary>
-    /// Frame rate badge and Performance window (badge, Colony, Frame and Hitches tabs). One per-frame callback
-    /// (<see cref="Ticker"/>), subscribed only while the option is on, measures (<see cref="PerfTrack"/>,
-    /// <see cref="PerfHitches"/>, <see cref="PerfFrame"/>) and keeps the overlay (<see cref="PerfOverlay"/>) in the current
-    /// scene. Reads game state only; its Harmony patches only read the clock: one on the game's save call (applied the first
-    /// time the option is on), and the Frame tab's timers, which exist only while the Frame or Hitches tab shows or a
-    /// recording runs (<see cref="PerfFrame"/>).
+    /// Frame rate meter in the game's colony meters (<see cref="PerfMeter"/>) and the Performance window it opens (Colony,
+    /// Frame and Hitches tabs). One per-frame callback (<see cref="Ticker"/>), subscribed only while the option is on,
+    /// measures (<see cref="PerfTrack"/>, <see cref="PerfHitches"/>, <see cref="PerfFrame"/>) and keeps the meter in the
+    /// current colony. Reads game state only; its Harmony patches only read the clock: one on the game's save call (applied
+    /// the first time the option is on), and the Frame tab's timers, which exist only while the Frame or Hitches tab shows
+    /// or a recording runs (<see cref="PerfFrame"/>).
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_display_screen_status|sprite:icon_gear")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_clock|sprite:icon_display_screen_status")]
     internal sealed class PerfMonitorFeature : Feature
     {
         private bool subscribed;
         private bool loggedEnv;
         private static bool vsyncApplied;
+
+        /// <summary>The meter row a meter could not be added to, so it is not tried again every frame.</summary>
+        private static MeterScreen meterFailedFor;
 
         public override string Id => "PerfMonitor";
 
@@ -34,19 +37,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         protected override void OnActiveChanged()
         {
             UpdateSubscription();
-        }
-
-        public override void OnOptionsChanged()
-        {
-            Options o = Options.Instance;
-            if (o != null && o.PerfMonitorResetPosition)
-            {
-                o.PerfMonitorResetPosition = false;
-                o.PerfMonitorBadgePlace = null;
-                o.PerfMonitorWindowPlace = null;
-                SaveOptions();
-                PerfOverlay o2 = PerfOverlay.Current; if (o2 != null) { o2.ResetPlaces(); }
-            }
         }
 
         public static void SaveOptions()
@@ -69,7 +59,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 if (!everSubscribed)
                 {
                     everSubscribed = true;
-                    // The game's start-up can be timed only when the badge was on before the main menu came up.
+                    // The game's start-up can be timed only when the feature was on before the main menu came up.
                     PerfHitches.StartupMeasurable = MainMenu.Instance == null && Game.Instance == null;
                 }
                 PerfTrack.ResetAll();
@@ -82,6 +72,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 subscribed = false;
                 PerfHitches.Listening = false;
                 Ticker.Update -= OnFrame;
+                PerfMeter.RemoveCurrent();
                 PerfOverlay.RemoveCurrent();
                 PerfRecord.Acc = null;
                 PerfScan.Shutdown();
@@ -179,7 +170,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             Log.Info("PerfMonitor: vertical sync turned " + (on ? "on" : "off") + " on the Frame tab");
         }
 
-        /// <summary>The player's vertical sync choice, applied when the badge starts (never touched if not chosen, or while
+        /// <summary>The player's vertical sync choice, applied when the feature starts (never touched if not chosen, or while
         /// Moono's own setting decides).</summary>
         private static void ApplyVsyncChoice()
         {
@@ -215,42 +206,39 @@ namespace GravitasToolkit.Features.PerfMonitor
                 Log.Info("PerfMonitor: Moono " + PerfEnvironment.OnMoono + " (" + PerfEnvironment.MoonoSign + ")");
             }
             PerfTrack.Tick();
+            KeepMeter();
             PerfOverlay overlay = PerfOverlay.Current;
-            bool show = ShouldShow();
-            if (overlay == null)
+            if (overlay != null)
             {
-                if (show && KScreenManager.Instance != null)
+                bool show = PerfTrack.InColony && !DebugHandler.HideUI;
+                if (overlay.gameObject.activeSelf != show)
                 {
-                    PerfOverlay.Create();
+                    // Hidden and shown again with the window as it was (the game hides the interface for a moment, for
+                    // example for the autosave's picture).
+                    overlay.gameObject.SetActive(show);
                 }
-                return;
-            }
-            if (overlay.gameObject.activeSelf != show)
-            {
-                // Hidden and shown again with the window as it was (the game hides the interface for a moment, for
-                // example for the autosave's picture).
-                overlay.gameObject.SetActive(show);
             }
         }
 
-        /// <summary>In a colony or on the main menu, unless the interface is hidden or a load is in progress.</summary>
-        private static bool ShouldShow()
+        /// <summary>Adds the meter to each colony's meter row once the colony runs, and shows each new reading on it.</summary>
+        private static void KeepMeter()
         {
-            LoadingOverlay loading = LoadingOverlay.instance;
-            if (loading != null && loading.isActiveAndEnabled)
+            PerfMeter meter = PerfMeter.Current;
+            if (meter != null)
             {
-                return false;
+                meter.Refresh();
+                return;
             }
-            if (App.isLoading || KMonoBehaviour.isLoadingScene)
+            MeterScreen screen = MeterScreen.Instance;
+            if (screen == null || !PerfTrack.InColony || ReferenceEquals(screen, meterFailedFor))
             {
-                return false;
+                return;
             }
-            if (Game.Instance != null)
+            if (PerfMeter.Create() == null)
             {
-                return !DebugHandler.HideUI;
+                meterFailedFor = screen;
+                Log.Warn("PerfMonitor: the colony's meter row was not found; no frame rate meter in this colony");
             }
-            MainMenu menu = MainMenu.Instance;
-            return menu != null && menu.isActiveAndEnabled && !menu.m_screenshotMode;
         }
     }
 }

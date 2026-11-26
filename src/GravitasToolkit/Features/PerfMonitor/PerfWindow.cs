@@ -13,10 +13,11 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// The Performance window: title bar (drag to move, close), three tabs, and the Colony tab. Fixed layout: every
     /// text has its own box, so changing numbers never move anything. Clicks act in the click's own frame (tabs are
     /// pages switched on and off, Scan again counts at once). Texts are rebuilt with each new reading (twice a second,
-    /// in the same frame as the badge's number) and at once after a click, always through
-    /// <see cref="PerfOverlay.RefreshTexts"/> so the badge and the window never show different readings. The Frame tab is
-    /// <see cref="PerfFramePage"/>, the Hitches tab <see cref="PerfHitchesPage"/>. Where the band between the game's top bar
-    /// and bottom toolbar is smaller than the window (1920x1080 at 150 %), the window shrinks to fit it (<see cref="Fit"/>).
+    /// in the same frame as the meter's number) and at once after a click, always through
+    /// <see cref="PerfOverlay.RefreshTexts"/>. The Frame tab is <see cref="PerfFramePage"/>, the Hitches tab
+    /// <see cref="PerfHitchesPage"/>. Where the band between the game's top bar and bottom toolbar is smaller than the
+    /// window (1920x1080 at 150 %), the window shrinks to fit it (<see cref="Fit"/>). The Colony tab takes the band's
+    /// height for its list; the Frame and Hitches tabs keep the window at their own height.
     /// </summary>
     internal sealed class PerfWindow
     {
@@ -60,10 +61,15 @@ namespace GravitasToolkit.Features.PerfMonitor
         public float ShownW => WinW * Fit;
         public float ShownH => winH * Fit;
 
-        /// <summary>The window's height (canvas units, before <see cref="Fit"/>): the free height between the game's top bar and
-        /// bottom toolbar, at least <see cref="WinH"/> and at most <see cref="MaxH"/>. The same on every tab, so switching tabs
-        /// never changes the window's size; the Colony tab's list takes the room, the other tabs keep their footer at the bottom.</summary>
+        /// <summary>The window's height (canvas units, before <see cref="Fit"/>): <see cref="WinH"/> on the Frame and Hitches
+        /// tabs and on the Colony tab before its first measuring pass; then <see cref="colonyH"/>, for the list.</summary>
         private float winH = WinH;
+
+        /// <summary>The Colony tab's height: the free height between the game's top bar and bottom toolbar below the window's
+        /// top, at least <see cref="WinH"/> and at most <see cref="MaxH"/>.</summary>
+        private float colonyH = WinH;
+
+        private float TabHeight() => Tab == 0 && (PerfScan.Busy || PerfScan.Result != null) ? colonyH : WinH;
         public const float MaxH = 1000f;
         public float Height => winH;
 
@@ -130,7 +136,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 if (e.button == PointerEventData.InputButton.Left)
                 {
-                    overlay.BeginPress(2);
+                    overlay.BeginTitlePress();
                 }
             };
             LocText title = W.Text(bar, "Text", PerfText.Title, BpStyle.Ui(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
@@ -152,7 +158,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int index = i;
                 float w = 104f;
-                BpButton b = Shrinkable(W.Button(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15), 15);
+                BpButton b = W.Button(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15);
                 b.Flat = true;
                 b.FlatHover = BpColors.Hex(0x454b62);
                 b.OnColour = BpColors.Hex(0x3e4459);
@@ -162,21 +168,6 @@ namespace GravitasToolkit.Features.PerfMonitor
                 underlines[i] = W.Rule(b.transform, "Underline", 6f, TabsH - 4f, w - 12f, 3f, Accent);
                 x += w + 2f;
             }
-        }
-
-        /// <summary>
-        /// Lets a button's label shrink down to 70 % of <paramref name="size"/> before it is cut. W.Button takes the label's
-        /// auto-size range from the label's size when it is built; built under the overlay's inactive canvas that is TMP's
-        /// default (36), so the range was 25..36 and a longer label (HITCHES, MEASURE AGAIN, and most translations) was cut
-        /// with an ellipsis. The upper end stays as it was, so a label that fits looks as before.
-        /// </summary>
-        internal static BpButton Shrinkable(BpButton b, int size)
-        {
-            if (b != null && b.Label != null)
-            {
-                b.Label.fontSizeMin = Mathf.Max(8f, Mathf.Floor(size * 0.7f));
-            }
-            return b;
         }
 
         /// <summary>A fixed label in a narrow box (a column head, a row name, a legend): shrinks down to 75 % of
@@ -232,7 +223,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             else
             {
                 MoveTo(pos);
-                if (Rect.Overlaps(overlay.BadgeRect))
+                if (Rect.Overlaps(overlay.AnchorRect))
                 {
                     Place();
                 }
@@ -284,18 +275,17 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
         }
 
-        public void ResetPlace()
+        /// <summary>Places the window, then gives it the shown tab's height.</summary>
+        private void Place()
         {
-            Options.Instance.PerfMonitorWindowPlace = null;
-            placed = false;
-            if (Open)
-            {
-                Place();
-            }
+            PlaceTall();
+            colonyH = winH;
+            SetHeight(TabHeight());
         }
 
-        /// <summary>The player's place if one is saved and clear of the badge, else clear of the badge and the game's top bar.</summary>
-        private void Place()
+        /// <summary>The player's place if one is saved and clear of the meter, else below the meter, clear of the game's top
+        /// bar; as tall as the Colony tab may be there.</summary>
+        private void PlaceTall()
         {
             Vector2 size = overlay.CanvasSize;
             float barTop = GameBarBottom() + Keep;
@@ -314,34 +304,34 @@ namespace GravitasToolkit.Features.PerfMonitor
                 // At the player's place: down to the toolbar at most (never shorter than the usual size).
                 SetHeight(Mathf.Min(winH, barBottom - Mathf.Max(barTop, at.y)));
                 MoveTo(at);
-                if (!Rect.Overlaps(overlay.BadgeRect))
+                if (!Rect.Overlaps(overlay.AnchorRect))
                 {
                     placed = true;
                     return;
                 }
                 SetHeight(grow ? band : WinH);
             }
-            Rect badge = overlay.BadgeRect;
-            Rect clear = new Rect(badge.x - BadgeGap, badge.y - BadgeGap, badge.width + 2f * BadgeGap, badge.height + 2f * BadgeGap);
+            Rect anchor = overlay.AnchorRect;
+            Rect clear = new Rect(anchor.x - AnchorGap, anchor.y - AnchorGap, anchor.width + 2f * AnchorGap, anchor.height + 2f * AnchorGap);
             float top = barTop;
             float bottom = barBottom;
             lastTop = top;
             lastBottom = bottom;
             float ww = ShownW, wh = ShownH;
-            float cx = Mathf.Clamp(badge.center.x - ww / 2f, Keep, Mathf.Max(Keep, size.x - ww - Keep));
+            float cx = Mathf.Clamp(anchor.center.x - ww / 2f, Keep, Mathf.Max(Keep, size.x - ww - Keep));
             float midY = Mathf.Max(top, (top + bottom - wh) / 2f);
             Vector2[] tries =
             {
                 new Vector2(cx, Mathf.Max(top, clear.yMax)),
                 new Vector2(cx, clear.yMin - wh),
-                new Vector2(clear.xMax, Mathf.Clamp(badge.center.y - wh / 2f, top, Mathf.Max(top, bottom - wh))),
-                new Vector2(clear.xMin - ww, Mathf.Clamp(badge.center.y - wh / 2f, top, Mathf.Max(top, bottom - wh))),
+                new Vector2(clear.xMax, Mathf.Clamp(anchor.center.y - wh / 2f, top, Mathf.Max(top, bottom - wh))),
+                new Vector2(clear.xMin - ww, Mathf.Clamp(anchor.center.y - wh / 2f, top, Mathf.Max(top, bottom - wh))),
                 new Vector2(cx, midY),
                 new Vector2(Keep, midY),
                 new Vector2(size.x - ww - Keep, midY),
             };
-            // Best: inside the band between the game's top bar and bottom toolbar, clear of the badge. When the screen
-            // is too small for that, the place clear of the badge that covers the least of the two bars.
+            // Best: inside the band between the game's top bar and bottom toolbar, clear of the meter. When the screen
+            // is too small for that, the place clear of the meter that covers the least of the two bars.
             Vector2 chosen = tries[0];
             float best = float.MaxValue;
             foreach (Vector2 t in tries)
@@ -361,7 +351,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             if (best > 0.5f && best < 100000f && winH > WinH)
             {
-                // The place clear of the badge reaches into a bar: shorter by that much (never below the usual size), same place.
+                // The place clear of the meter reaches into a bar: shorter by that much (never below the usual size), same place.
                 SetHeight(winH - best);
                 MoveTo(chosen);
                 placed = true;
@@ -371,7 +361,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             placed = true;
         }
 
-        private const float BadgeGap = 16f;
+        private const float AnchorGap = 16f;
         private float lastTop, lastBottom;
 
         /// <summary>Tests: the band the window was placed in (canvas units).</summary>
@@ -542,6 +532,10 @@ namespace GravitasToolkit.Features.PerfMonitor
         private void SetTab(int index)
         {
             Tab = index;
+            if (placed)
+            {
+                SetHeight(TabHeight());
+            }
             if (index == 2 && hitches != null)
             {
                 hitches.ForceGraph();
@@ -591,6 +585,10 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>The shown tab from one reading of <see cref="PerfTrack"/>. Call through <see cref="PerfOverlay.RefreshTexts"/>.</summary>
         public void Refresh()
         {
+            if (placed)
+            {
+                SetHeight(TabHeight());
+            }
             float now = Time.realtimeSinceStartup;
             float since = lastRefresh > 0f ? now - lastRefresh : 0f;
             lastRefresh = now;

@@ -102,7 +102,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                BpButton b = PerfWindow.Shrinkable(W.Button(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, false, 13), 13);
+                BpButton b = W.Button(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, false, 13);
                 b.OnColour = BpColors.Hex(0x3f7f99);
                 ranges[i] = b;
                 rx += rangeW[i] + 6f;

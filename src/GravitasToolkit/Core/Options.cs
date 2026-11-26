@@ -111,24 +111,16 @@ namespace GravitasToolkit.Core
         public Dictionary<string, float[]> PanelOffsets { get; set; } = new Dictionary<string, float[]>();
 
         // [PerfMonitor]
-        [Option("Frame rate badge and Performance window", "A small badge with a light and the frame rate, which you can drag anywhere on the screen. Click it to open the Performance window: whether the game keeps up with the speed you chose, how often it stutters, where the time of each frame goes, and how big your colony is. Green: running well. Yellow: frequent small stutters. Red: the game runs slower than the speed you chose. Next to no cost while the window is closed.", Interface)]
+        [Option("Frame rate meter", "Shows the frame rate next to the colony's calories at the top of the screen. Click it for the Performance window: whether the game keeps up with the speed you chose, how often it stutters and what costs the most in your colony. Turning it off removes the meter at once.", Interface)]
         [JsonProperty]
-        public bool PerfMonitor { get; set; } = false;
+        public bool PerfMonitor { get; set; } = true;
 
-        [Option("Put the badge back at the top centre", "Tick this and apply: the frame rate badge goes back to the top centre of the screen and the Performance window to its first place.", Interface)]
-        [JsonProperty]
-        public bool PerfMonitorResetPosition { get; set; }
-
-        /// <summary>The badge's centre as fractions of the screen; null = top centre. Edited by dragging, not in the dialog.</summary>
-        [JsonProperty]
-        public float[] PerfMonitorBadgePlace { get; set; }
-
-        /// <summary>The window's top left as fractions of the screen; null = placed by the badge. Edited by dragging.</summary>
+        /// <summary>The window's top left as fractions of the screen; null = below the meter. Edited by dragging.</summary>
         [JsonProperty]
         public float[] PerfMonitorWindowPlace { get; set; }
 
         /// <summary>Vertical sync as the player set it on the Frame tab: -1 = the game's own setting (never touched), 0 off,
-        /// 1 on. Applied when the badge starts. Edited on the Frame tab, not in the dialog.</summary>
+        /// 1 on. Applied when the feature starts. Edited on the Frame tab, not in the dialog.</summary>
         [JsonProperty]
         public int PerfMonitorVsync { get; set; } = -1;
 

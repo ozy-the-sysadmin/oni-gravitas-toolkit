@@ -6886,22 +6886,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME"
-msgid "Frame rate badge and Performance window"
+msgid "Frame rate meter"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.TOOLTIP"
-msgid "A small badge with a light and the frame rate, which you can drag anywhere on the screen. Click it to open the Performance window: whether the game keeps up with the speed you chose, how often it stutters, where the time of each frame goes, and how big your colony is. Green: running well. Yellow: frequent small stutters. Red: the game runs slower than the speed you chose. Next to no cost while the window is closed."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR_RESET_POSITION.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR_RESET_POSITION.NAME"
-msgid "Put the badge back at the top centre"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR_RESET_POSITION.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR_RESET_POSITION.TOOLTIP"
-msgid "Tick this and apply: the frame rate badge goes back to the top centre of the screen and the Performance window to its first place."
+msgid "Shows the frame rate next to the colony's calories at the top of the screen. Click it for the Performance window: whether the game keeps up with the speed you chose, how often it stutters and what costs the most in your colony. Turning it off removes the meter at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PIPED_SODA_FOUNTAIN.NAME
@@ -8129,11 +8119,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.FIRST_SAVE"
 msgid "First save"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.FPS
-msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.FPS"
-msgid "fps"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.FPS2
 msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.FPS2"
 msgid "{0} fps"
@@ -8702,6 +8687,31 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.MEMORY_SMALL_FULL
 msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.MEMORY_SMALL_FULL"
 msgid "{0} small, {1} full"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_CLICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_CLICK"
+msgid "Click for the Performance window"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_FRAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_FRAME"
+msgid "Average frame: {0:F1} ms"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_SLOWEST
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_SLOWEST"
+msgid "Slowest 1 frame in 100: {0} FPS"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_TIP_TITLE"
+msgid "Frame rate: {0} FPS"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_VALUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.METER_VALUE"
+msgid "{0} FPS"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.MICRO_EACH
@@ -9331,7 +9341,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.PART_DRAWING
 msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.PART_DRAWING"
-msgid "Drawing, waiting for the screen or graphics card, untimed scripts"
+msgid "Drawing, waiting for the screen, untimed scripts"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.PART_ERRAND

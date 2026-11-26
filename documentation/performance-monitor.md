@@ -1,6 +1,7 @@
 # Performance monitor
 
-Option `PerfMonitor` (default **off**, live toggle, category Interface). Code: `src/GravitasToolkit/Features/PerfMonitor/`.
+Option `PerfMonitor` "Frame rate meter" (default **on** since 2026-11-26, live toggle, category Interface). Code:
+`src/GravitasToolkit/Features/PerfMonitor/`.
 Test: `tools/tests/PerfMonitorTest.cs`; texts: `tools/tests/TranslationTest.cs` step `perf[:measure]`.
 
 This feature belongs to this mod and is maintained here like any other (owner's decision, 2026-11-25). It was first
@@ -10,12 +11,21 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
 
 ## What the player sees
 
-- A small badge with a light and the frame rate, draggable anywhere; its place is kept as a fraction of the screen.
-  Green: running well, paused, or still measuring (20 s after a load). Yellow: 6 or more small stutters in 10 s. Red: the
-  game reaches less than 95 % of the chosen speed over 5 s. Dimmed and inert under the game's dialogs.
-- Click: the Performance window (Escape closes it; it takes the wheel, drags and clicks over itself; it sits between the
-  game's top bar and bottom toolbar and shrinks, down to 0.72, where it cannot fit).
-- Option `PerfMonitorResetPosition`: tick and apply to put the badge back at its default place.
+- **Meter** (`PerfMeter`), in a colony only: one more entry at the end of the game's colony meters (Duplicants, stress,
+  sickness, calories, bionic batteries), e.g. "60 FPS" with a clock icon. It is a copy of the game's calories entry made
+  at run time (icon slot, number, tooltip), so font, size, colour, baseline, spacing and interface scale are the game's;
+  the sparkline is left out. Icon: the game's `icon_clock` sprite tinted like the meter icons (fallback
+  `OverviewUI_reports_icon`, else no icon). No colour rule: the game colours the calories sparkline, not its number.
+  The number changes with each reading (twice a second) and only when it differs; "– FPS" before the first reading.
+- Where the game's management buttons leave no room at the end of the row (1920x1080 at 135 %, where they already
+  cover the calories; 1280x800 at 135 % with the bionic batteries entry), the meter moves to the end of the row below
+  (speed controls, red alert) and back when there is room; checked with each reading.
+- Hover: the game's tooltip, as the calories entry's: "Frame rate: 60 FPS", "Average frame: 16.7 ms", "Slowest 1 frame
+  in 100: n FPS" (last 2 min, once 20 s of play are counted), "Click for the Performance window".
+- Click: opens or closes the Performance window, just below the top bar under the meter (Escape closes it; it takes the
+  wheel, drags and clicks over itself; the title bar drags it and the place is remembered; it shrinks, down to 0.72,
+  where the band between the top bar and the bottom toolbar is too small). No hotkey. The window's canvas is made at
+  the first click; a player who never clicks gets only the meter.
 
 ### Colony tab
 
@@ -36,7 +46,9 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
   something true to say.
 - A two-line entry about the Moono engine, only when the game is not running on it, with the figures measured on one
   test colony and one PC.
-- Main menu: verdict and "Right now" only.
+- Height: the band between the top bar and the bottom toolbar once a measuring pass has run or runs (room for the
+  list); before that, and on the Frame and Hitches tabs, the window's own height (530 units), so no tab shows empty
+  space. The window's top stays where it is.
 
 ### Frame tab
 
@@ -63,14 +75,16 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
 
 - **One stutter definition**: a frame of unpaused play, not loading, of at least 20 ms and at least twice the median,
   after a normal frame; under vertical sync, at least 1.75 screen refreshes (`PerfTrack`).
-- **One source per number**: the badge and every tab read the same reading in the same frame.
+- **One source per number**: the meter and every tab read the same reading in the same frame.
 - "Measuring…" instead of a figure extrapolated from a short window; nothing carries over between colonies.
 - Display only. It reads game state; its Harmony patches only read the clock, never replace, skip or reorder game work,
   pass calls from other threads through untimed, and fail soft.
 
 ## How it works (from the code)
 
-- One per-frame callback on `Ticker.Update`, subscribed only while the option is on.
+- One per-frame callback on `Ticker.Update`, subscribed only while the option is on. It feeds the readings
+  (`PerfTrack`, `PerfHitches`), adds the meter to each colony's `MeterScreen` row once the colony runs, and hands the
+  meter each new reading. No patch for the meter.
 - A prefix/postfix on `SaveLoader.Save(string, bool, bool)` (Harmony id `GravitasToolkit.PerfMonitor`), applied the first
   time the option is turned on.
 - Frame timers (`PerfFrame`): on `Game.Update`, `Game.LateUpdate`, `Global.Update`, `Global.LateUpdate`,
@@ -96,10 +110,10 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
   and for developers; its row, cause and group names come from `Translations.EnglishOf`), the `data.*` lines the
   comparison reads back, log lines, `PerfFindings.Rules` triggers (for the report and tests), Harmony ids and method
   names (the "Not timed here" note lists them as the game names them), and the symbols `–` and `+`.
-- Layout for longer text: tab and button labels shrink to 70 % before they are cut (the shared button took its
-  auto-size range from TMP's default 36 because the overlay is built inactive, which also cut HITCHES and MEASURE
-  AGAIN in English); fixed labels in narrow columns shrink to 75 %; title-font lines get 5 units of room above and below,
-  as accented letters come from a taller fallback font.
+- Layout for longer text: tab and button labels shrink to 70 % before they are cut (`BpUi.Button` takes the range from
+  its font size, not from the label, which still has TMP's default 36 under an inactive canvas); fixed labels in narrow
+  columns and the Colony tab's part names shrink to 75 %; title-font lines get 5 units of room above and below, as
+  accented letters come from a taller fallback font.
 
 ## Moono
 
@@ -117,7 +131,8 @@ Detail on the engine: [moono.md](moono.md).
 
 | What | Original player | Moono |
 |---|---|---|
-| Feature on, window closed | about 7 µs a frame; frame rate on vs off within noise (47.7 vs 46.8 fps, 3 × 30 s each) | about 3 µs |
+| Feature on, window closed (badge, before 2026-11-26) | about 7 µs a frame; frame rate on vs off within noise (47.7 vs 46.8 fps, 3 × 30 s each) | about 3 µs |
+| Feature on, meter only, window never opened (2026-11-26) | not measured | 1.9 to 2.7 µs a frame (`cost:10`, 1920x1080, 60 fps); the meter's text is set at most twice a second, only on change |
 | Colony tab open | about 9 µs | about 4 µs |
 | Frame tab open (timers in) | 14 to 20 µs | about 7 µs |
 | During a measuring pass | not measured (estimate 20 to 40 µs) | 5 to 10 µs per frame; frame rate unchanged |
@@ -129,17 +144,23 @@ noise between measurements.
 
 ## Status and open points
 
-- Badge, Frame and Hitches tabs: run on the original player 2026-11-23 with real mouse input, and under Moono.
+- Frame and Hitches tabs: run on the original player 2026-11-23 with real mouse input (opened from the old badge), and
+  under Moono.
+- Meter (2026-11-26, replaces the badge): **Moono only**, at 1920x1080 100 % and 135 %, 1280x800 100 % and 135 %, with
+  the bionic batteries entry shown and during red alert. Same font, size, colour, baseline, height and icon slot as the
+  calories entry (asserted by `meterrow`). On the original player: look, tooltip and real-mouse click not seen yet.
 - Colony tab's measuring pass, cost list and findings (2026-11-23): **Moono only**. On the original player: not run.
   Test plan rows are in the session's report, not in this repository.
-- Not run on the original player: the badge keeping its place after a restart.
 - Text: in the string table since 2026-11-26 (see "Text" below). Checked under Moono with the pseudo-locale at 100 %,
   135 % and 1280x800; a real translation is not seen on the original player yet.
-- The Frame and Hitches tabs show empty space at full window height (one height for all tabs so nothing jumps).
 
 ## Tests
 
-`PerfMonitorTest.cs` (steps in its header) drives the feature with real input. Under Moono it runs in the background
+`PerfMonitorTest.cs` (steps in its header) drives the feature with real input. The meter: `meterrow` (in the game's row
+or the row below, last, the calories entry's font, size, colour, baseline and icon slot, nothing covering it), `meter`
+(a real click opens and closes the window), `meterchange` (the number changes, at most twice a second), `off`/`on`
+(live: nothing left in the row, no window, no timers). Launch with `-LockInput` so hover and clicks reach the game's
+interface. Under Moono it runs in the background
 through Moono's input feed. On the original player it needs a foreground block the owner grants: it sends real OS input
 from inside the game and stops if the game window is not in front. The experiments behind "if all gone" remove things
 in a copy of a test colony and measure again.

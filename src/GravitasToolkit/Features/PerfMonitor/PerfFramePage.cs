@@ -155,7 +155,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             ry += 8f;
             PerfWindow.Text(page, PerfText.VsyncLabel, 15, Color.white, RightX, ry, 120f, 26f, true, TextAlignmentOptions.MidlineLeft, false, true);
             vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f - 100f, 26f);
-            vsyncButton = PerfWindow.Shrinkable(W.Button(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, false, 13), 13);
+            vsyncButton = W.Button(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, false, 13);
             ry += 28f;
             vsyncNote = PerfWindow.Text(page, PerfText.VsyncExplain, 12, PerfOverlay.Muted, RightX, ry, RightW, 36f, false, TextAlignmentOptions.TopLeft, true);
             ry += 36f;
@@ -168,8 +168,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(W.Rule(page, "FootRule", Pad, footY, w, 1f, BpColors.WithAlpha(Color.white, 0.08f)));
             compare = PerfWindow.Text(page, PerfText.CompareNone, 12, PerfOverlay.Muted, Pad, footY + 4f, w - 290f, 38f, false, TextAlignmentOptions.MidlineLeft, true);
-            copy = PerfWindow.Shrinkable(W.Button(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, false, 14), 14);
-            record = PerfWindow.Shrinkable(W.Button(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, false, 14), 14);
+            copy = W.Button(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, false, 14);
+            record = W.Button(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, false, 14);
             record.OnColour = BpColors.Hex(0x3f7a3a);
             foot.Add(compare);
             foot.Add(copy);

@@ -3,7 +3,7 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features.PerfMonitor
 {
     /// <summary>
-    /// Player-facing text of the frame rate badge and the Performance window (plain words), keyed under
+    /// Player-facing text of the frame rate meter and the Performance window (plain words), keyed under
     /// STRINGS.GRAVITASTOOLKIT.PERF_MONITOR (documentation/translations.md). Read when shown: the window is built per scene,
     /// after the language is loaded, and its readings are formatted twice a second as before. Lists by index (rows,
     /// causes, groups) are methods over the fields, so a translation loaded later is still read.
@@ -18,7 +18,11 @@ namespace GravitasToolkit.Features.PerfMonitor
         public const string Collapse = "–";
         public const string MoonoUrl = "https://steamcommunity.com/sharedfiles/filedetails/?id=3837112063";
 
-        public static LocString Fps = "fps";
+        public static LocString MeterValue = "{0} FPS";
+        public static LocString MeterTipTitle = "Frame rate: {0} FPS";
+        public static LocString MeterTipFrame = "Average frame: {0:F1} ms";
+        public static LocString MeterTipSlowest = "Slowest 1 frame in 100: {0} FPS";
+        public static LocString MeterTipClick = "Click for the Performance window";
         public static LocString Title = "PERFORMANCE";
         public static LocString TabColony = "COLONY";
         public static LocString TabFrame = "FRAME";
@@ -307,7 +311,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString PartScheduler = "Update scheduler";
         public static LocString PartAnim = "Animations, input and animation events";
         public static LocString PartWorld = "Tiles, gas and liquid layers";
-        public static LocString PartDrawing = "Drawing, waiting for the screen or graphics card, untimed scripts";
+        public static LocString PartDrawing = "Drawing, waiting for the screen, untimed scripts";
         public static LocString PartSelf = "Timers of this window";
         public static LocString PartUnnamed = "Other (game part: {0})";
         public static LocString PartUnnamedErrand = "Other errand (game part: {0})";

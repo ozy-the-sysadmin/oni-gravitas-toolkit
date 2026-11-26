@@ -46,7 +46,9 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
   - Also fixed on the way: the Blueprints viewer showed technology (and building) names with the game's link markup,
     e.g. `Needs research: <link="FARMINGTECH">Basic Farming</link>` (its texts are plain).
 - [x] **Performance monitor.** Decided 2026-11-25: it ships in this mod ([performance-monitor.md](performance-monitor.md)).
-      Still open there: default on or off, and the Colony tab on the original player.
+      2026-11-26: on by default as a frame rate meter in the game's colony meters (the badge is gone); checked under
+      Moono at 1920x1080 and 1280x800, 100 % and 135 %. Left for the original-player pass: the meter's look next to the
+      calories, its tooltip and a real click; the Colony tab's measuring pass.
 - [x] **No trace of the old name.** History reset to one commit on 2026-11-26 at the owner's request; the tree and the
       DLL contain neither the pre-rename name nor personal data. The hosting service may keep old commits reachable by
       hash for a while: before making the repository public, recreate it (delete, create, push) to be certain.

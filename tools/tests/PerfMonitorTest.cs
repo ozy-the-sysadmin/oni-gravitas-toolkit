@@ -1,13 +1,17 @@
-// PerfMonitor (frame rate badge + Performance window) with REAL pointer, wheel and key input through Moono's own input
-// feed (OniMoono.Desktop.InputStateFeed, as McDrive and Moono's --input use it): events enter the engine like the
-// desktop's, so the event system, KInputController and the camera see them. Launch with -LockInput (Moono's
-// --background) so the desktop's cursor cannot replace the injected one.
+// PerfMonitor (frame rate meter in the game's colony meters + Performance window) with REAL pointer, wheel and key input
+// through Moono's own input feed (OniMoono.Desktop.InputStateFeed, as McDrive and Moono's --input use it): events enter
+// the engine like the desktop's, so the event system, KInputController and the camera see them. Launch with -LockInput
+// (Moono's --background) so the desktop's cursor cannot replace the injected one.
 // arg: steps separated by ';' (screenshots go to <StateDir>\perfshots\<name>.png):
-//   on | off | state | shot:<name> | wait:<s> | speed:<1-3> | pause | unpause | scale:<f> | moono:<on|off|auto>
-//   badge (real click on the badge) | drag:<x>,<y> (badge to that pixel) | clamp | tab:<i> | close | scan | moonoclick
+//   on | off (live: the meter appears / disappears, nothing of the feature left) | state | shot:<name> | crop:<name>
+//   (the top-left meter area only) | tip:<name> (hover the meter, screenshot with its tooltip) | wait:<s> | speed:<1-3>
+//   pause | unpause | scale:<f> | moono:<on|off|auto>
+//   meter (real click on the meter: toggles the window) | meterrow (in the game's row, last, same look as calories)
+//   meterchange:<s> (the number changes within s seconds, at most twice a second) | tab:<i> | close | scan | moonoclick
 //   wheel | pan (middle and right drags over the window) | select (left click on the window over the world) | esc
-//   wdrag (title bar drag, then a body drag) | light:<s> (light every second) | cost:<s> | load:<save name> | menu
-//   reset (the reset-position option) | vsync:<n>
+//   wdrag (title bar drag, then a body drag) | noplace (forget the dragged place) | light:<s> (light every second) | cost:<s> | load:<save name> | menu
+//   vsync:<n> | heights (Frame and Hitches tabs at their own height) | redalert:<on|off> | fullrow:<on|off> (bionic
+//   batteries entry shown: the row at its widest)
 //   Colony tab (stage 4): scan (real click on MEASURE) | scanwait:<s> (result, rows add up, no wrapper left) | scanmeasuring |
 //   scanpaused:<on|off> | wrapcalls | wrappers | colony | expand:<group> | listwheel | listtop:<offset> | fpsavg:<s> |
 //   cull:<critters|dupes|items>:<share> (the validation experiments: removes that share, every n-th)
@@ -194,7 +198,9 @@ namespace ToolkitTests
             return new Vector2(-1, -1);
         }
 
-        static Vector2 BadgePx => O.BadgeRect.center * O.Scale;
+        static PerfMeter M => PerfMeter.Current;
+        static Vector2 MeterPx => M != null ? M.CanvasRect(1f).center : new Vector2(-1, -1);
+        static bool WinOpen => O != null && O.Window.Open;
         static Vector2 WinPx(float fx, float fy) { var r = O.Window.Rect; return new Vector2((r.x + r.width * fx) * O.Scale, (r.y + r.height * fy) * O.Scale); }
 
         static string Cam()
@@ -223,7 +229,44 @@ namespace ToolkitTests
             return string.Format(C, "mass={0:R} heat={1:R} elems={2} dupes={3}:{4} items={5}:{6}", mass, heat, elems, dn, dupes, items, itemCells);
         }
 
-        static string State() => O == null ? "no overlay" : O.State() + "\n  " + O.Window.State() + "\n  " + Track() + " taken=" + PerfScreen.Taken + " clicks=" + PerfOverlay.Clicks + " drags=" + PerfOverlay.Drags;
+        static string State() => "meter=" + (M != null ? "[" + M.Text + "] at " + M.CanvasRect(1f) : "none") + " clicks=" + PerfMeter.Clicks + " taken=" + PerfScreen.Taken
+            + (O == null ? " no window yet" : "\n  " + O.State() + "\n  " + O.Window.State()) + "\n  " + Track();
+
+        /// <summary>The calories entry of the game's meter row (the meter's model).</summary>
+        static MeterScreen_ValueTrackerDisplayer Calories()
+        {
+            var ms = MeterScreen.Instance;
+            if (ms == null) return null;
+            foreach (var d in ms.valueDisplayers) if (d is MeterScreen_Rations) return d;
+            return null;
+        }
+
+        static string Shape(Transform t)
+        {
+            var rt = (RectTransform)t;
+            var c = new Vector3[4]; rt.GetWorldCorners(c);
+            return string.Format(C, "{0} [{1:F1},{2:F1} {3:F1}x{4:F1}]", t.name, c[0].x, Screen.height - c[1].y, c[2].x - c[0].x, c[1].y - c[0].y);
+        }
+
+        /// <summary>Screen pixels, top left origin (the HUD is a screen-space overlay canvas).</summary>
+        static Rect CanvasRectOf(RectTransform rt)
+        {
+            var c = new Vector3[4]; rt.GetWorldCorners(c);
+            return new Rect(c[0].x, Screen.height - c[1].y, c[2].x - c[0].x, c[1].y - c[0].y);
+        }
+
+        /// <summary>The first line's baseline in screen pixels from the top.</summary>
+        static float Baseline(TMPro.TMP_Text t)
+        {
+            if (t.textInfo == null || t.textInfo.lineCount == 0) return -1f;
+            Vector3 w = t.rectTransform.TransformPoint(new Vector3(0f, t.textInfo.lineInfo[0].baseline, 0f));
+            return Screen.height - w.y;
+        }
+
+        static IEnumerator OpenWindow()
+        {
+            if (!WinOpen) { yield return Click(MeterPx); yield return Kit.Frames(2); }
+        }
 
         public static IEnumerator Run(string arg, StringBuilder output)
         {
@@ -248,7 +291,16 @@ namespace ToolkitTests
                         GravitasToolkit.Core.Options.Instance.PerfMonitor = verb == "on";
                         GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
                         yield return Kit.Frames(5);
-                        r.Check((O != null) == (verb == "on"), "overlay " + (verb == "on" ? "exists" : "gone"), State());
+                        bool on = verb == "on";
+                        r.Check((M != null) == on, "meter " + (on ? "added" : "removed") + " at once", State());
+                        if (!on)
+                        {
+                            r.Check(O == null, "window and its canvas gone", State());
+                            bool left = false;
+                            foreach (Transform t in Calories().transform.parent) if (t.name.StartsWith("GravitasToolkit", StringComparison.Ordinal)) left = true;
+                            r.Check(!left, "nothing of the feature left in the meter row");
+                            r.Check(!PerfFrame.Live && !PerfScan.Busy, "no timers left", PerfFrame.StateLine());
+                        }
                         r.Info("moono=" + PerfEnvironment.OnMoono + " sign=" + PerfEnvironment.MoonoSign);
                         break;
                     case "state":
@@ -285,45 +337,110 @@ namespace ToolkitTests
                         yield return Kit.Frames(5);
                         r.Info("moono override " + v + ": " + State());
                         break;
-                    case "badge":
+                    case "meter":
                     {
-                        bool before = O.Window.Open;
-                        int f0 = Time.frameCount;
-                        Vector2 p = BadgePx;
+                        if (!r.Require(M != null, "meter shown", State())) break;
+                        bool before = WinOpen;
+                        int clicks = PerfMeter.Clicks;
+                        Vector2 p = MeterPx;
                         Mouse("move", p.x, p.y); yield return Kit.Frames(2);
                         Mouse("down", p.x, p.y); yield return Kit.Frames(2);
-                        r.Check(O.Window.Open == before, "press alone does not toggle");
+                        r.Check(WinOpen == before, "press alone does not toggle");
                         Mouse("up", p.x, p.y);
                         int fUp = Time.frameCount;
                         int waited = 0;
-                        while (O.Window.Open == before && waited < 10) { yield return null; waited++; }
-                        r.Check(O.Window.Open != before, "badge click toggles the window", "frames after the release " + (Time.frameCount - fUp));
+                        while (WinOpen == before && waited < 10) { yield return null; waited++; }
+                        r.Check(WinOpen != before, "meter click " + (before ? "closes" : "opens") + " the window",
+                            "open " + before + " -> " + WinOpen + ", clicks " + clicks + " -> " + PerfMeter.Clicks + ", frames after the release " + (Time.frameCount - fUp));
                         r.Info(State());
                         break;
                     }
-                    case "drag":
+                    case "meterrow":
                     {
-                        string[] xy = v.Split(',');
-                        Vector2 to = new Vector2(float.Parse(xy[0], C), float.Parse(xy[1], C));
-                        bool open = O.Window.Open;
-                        int drags = PerfOverlay.Drags;
-                        yield return Drag(BadgePx, to);
-                        Vector2 at = BadgePx;
-                        r.Check(O.Window.Open == open, "drag does not toggle the window");
-                        r.Check(PerfOverlay.Drags == drags + 1, "counted as a drag");
-                        r.Info("badge now at " + at + " (asked " + to + ") saved=" + string.Join(",", Array.ConvertAll(GravitasToolkit.Core.Options.Instance.PerfMonitorBadgePlace ?? new float[0], x => x.ToString("F4", C))));
+                        var cal = Calories();
+                        if (!r.Require(M != null && cal != null, "meter and calories entry found", State())) break;
+                        Transform row = cal.transform.parent;
+                        bool spare = M.InSpareRow;
+                        r.Check(M.transform.parent == row || spare, "meter in the game's meter row, or the row below it when the management buttons leave no room",
+                            "parent " + M.transform.parent.name + ", meter row " + row.name);
+                        r.Info(spare ? "in the row below the meters (no room in the meter row)" : "in the meter row");
+                        if (spare) row = M.transform.parent;
+                        int last = -1;
+                        for (int i = 0; i < row.childCount; i++) if (row.GetChild(i).gameObject.activeSelf) last = i;
+                        r.Check(last == M.transform.GetSiblingIndex(), "meter is the row's last shown entry", "index " + M.transform.GetSiblingIndex() + ", last shown " + last);
+                        LocText mine = M.GetComponentInChildren<LocText>(), theirs = cal.Label;
+                        r.Check(mine.font == theirs.font && Mathf.Abs(mine.fontSize - theirs.fontSize) < 0.01f && mine.color == theirs.color && mine.fontStyle == theirs.fontStyle,
+                            "number in the calories font, size, colour and style",
+                            string.Format(C, "got {0} {1} {2} {3}, want {4} {5} {6} {7}", mine.font.name, mine.fontSize, mine.color, mine.fontStyle, theirs.font.name, theirs.fontSize, theirs.color, theirs.fontStyle));
+                        Rect a = M.CanvasRect(1f), b = cal.GetComponent<RectTransform>() is RectTransform crt ? CanvasRectOf(crt) : default(Rect);
+                        r.Check(Mathf.Abs(a.height - b.height) < 0.5f && (spare || Mathf.Abs(a.yMin - b.yMin) < 0.5f), "same height (and top, in the meter row) as the calories entry", "meter " + a + " calories " + b);
+                        mine.ForceMeshUpdate(); theirs.ForceMeshUpdate();
+                        float mb = Baseline(mine), cb = Baseline(theirs);
+                        if (!spare) r.Check(Mathf.Abs(mb - cb) < 0.5f, "number on the calories number's baseline", string.Format(C, "baseline {0:F2} px, calories {1:F2} px", mb, cb));
+                        Transform icon = M.transform.Find("Icon"), calIcon = cal.transform.Find("Icon");
+                        if (icon != null && icon.gameObject.activeSelf)
+                        {
+                            Rect ir = CanvasRectOf((RectTransform)icon), cr = CanvasRectOf((RectTransform)calIcon);
+                            r.Check(Mathf.Abs(ir.width - cr.width) < 0.5f && (spare || Mathf.Abs(ir.yMin - cr.yMin) < 0.5f), "icon slot as large (and as high) as the calories icon", "icon " + ir + " calories " + cr);
+                            var glyph = icon.GetComponentsInChildren<UnityEngine.UI.Image>();
+                            r.Info("icon sprite " + (glyph.Length > 1 && glyph[1].sprite != null ? glyph[1].sprite.name : "none"));
+                        }
+                        r.Check(M.GetComponent<ToolTip>() != null, "meter has the game's tooltip");
+                        var sb = new StringBuilder();
+                        foreach (Transform t in row) sb.Append("\n    ").Append(Shape(t)).Append(t.gameObject.activeSelf ? "" : " (off)");
+                        r.Info("ROW" + sb);
+                        // Not covered: nothing of the game's top bar is hit before the meter at its centre.
+                        var ped = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = new Vector2(MeterPx.x, Screen.height - MeterPx.y) };
+                        var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+                        UnityEngine.EventSystems.EventSystem.current.RaycastAll(ped, hits);
+                        string first = hits.Count > 0 ? hits[0].gameObject.name : "nothing";
+                        r.Check(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(M.transform), "nothing covers the meter", "first hit " + first);
                         break;
                     }
-                    case "clamp":
+                    case "meterchange":
                     {
-                        Vector2 keep = BadgePx;
-                        yield return Drag(BadgePx, new Vector2(-400, -400));
-                        Rect b = O.BadgeRect; Vector2 cs = O.CanvasSize;
-                        r.Check(b.xMin >= 0 && b.yMin >= 0, "clamped at the top left", b.ToString());
-                        yield return Drag(BadgePx, new Vector2(Screen.width + 400, Screen.height + 400));
-                        b = O.BadgeRect;
-                        r.Check(b.xMax <= cs.x && b.yMax <= cs.y, "clamped at the bottom right", b + " canvas " + cs);
-                        yield return Drag(BadgePx, keep);
+                        if (!r.Require(M != null, "meter shown")) break;
+                        string first = M.Text;
+                        int changes = 0; string last = first;
+                        float until = Time.realtimeSinceStartup + float.Parse(v, C), t0 = Time.realtimeSinceStartup;
+                        // A frame-rate change: alternate a slow and a normal phase.
+                        int n = 0;
+                        System.Action slowSome = () => { if ((++n / 30) % 2 == 0) System.Threading.Thread.Sleep(25); };
+                        TickerEvent().AddEventHandler(null, slowSome);
+                        try
+                        {
+                            while (Time.realtimeSinceStartup < until)
+                            {
+                                yield return null;
+                                if (M.Text != last) { changes++; last = M.Text; }
+                            }
+                        }
+                        finally { TickerEvent().RemoveEventHandler(null, slowSome); }
+                        float secs = Time.realtimeSinceStartup - t0;
+                        r.Check(changes > 0, "the number changes", "first [" + first + "] last [" + last + "]");
+                        r.Check(changes <= secs * 2f + 1f, "at most twice a second", changes + " changes in " + secs.ToString("F1", C) + " s");
+                        break;
+                    }
+                    case "crop":
+                    case "tip":
+                    {
+                        if (verb == "tip")
+                        {
+                            Vector2 p = MeterPx;
+                            Mouse("move", p.x - 3f, p.y); yield return Kit.Frames(2);
+                            Mouse("move", p.x, p.y); yield return Kit.RealSeconds(1.2f);
+                        }
+                        else
+                        {
+                            Mouse("move", Screen.width * 0.5f, Screen.height * 0.6f); yield return Kit.Frames(3);
+                        }
+                        string full = Path.Combine(dir, v + "-full.png");
+                        Shot(full);
+                        yield return Kit.Frames(8);
+                        Rect m = M != null ? M.CanvasRect(1f) : new Rect(0, 0, 1, 1);
+                        // The top left of the screen: the whole meter row and what sits below it (the tooltip).
+                        int w = Mathf.Min(Screen.width, Mathf.RoundToInt(m.xMax + m.height * 9f)), h = Mathf.Min(Screen.height, Mathf.RoundToInt(m.yMax + m.height * (verb == "tip" ? 6f : 3f)));
+                        r.Info("CROP " + full + " 0,0," + w + "x" + h + " meter " + m + (M != null ? " hovering=" + M.GetComponent<ToolTip>().isHovering : ""));
                         break;
                     }
                     case "tab":
@@ -532,8 +649,6 @@ namespace ToolkitTests
                         yield return Wheel(WinPx(0.5f, 0.6f), -3f);
                         string after = Cam();
                         r.Check(before == after, "wheel over the window leaves the camera", before + " -> " + after + " taken " + (PerfScreen.Taken - taken));
-                        yield return Wheel(BadgePx, 3f);
-                        r.Check(after == Cam(), "wheel over the badge leaves the camera", Cam());
                         break;
                     }
                     case "pan":
@@ -556,33 +671,32 @@ namespace ToolkitTests
                     }
                     case "esc":
                     {
-                        if (!O.Window.Open) { yield return Click(BadgePx); yield return null; }
-                        r.Require(O.Window.Open, "window open before Escape");
+                        yield return OpenWindow();
+                        if (!r.Require(WinOpen, "window open before Escape")) break;
                         yield return Key(KeyCode.Escape);
                         r.Check(!O.Window.Open, "Escape closes the window");
                         bool pauseMenu = PauseScreen.Instance != null && PauseScreen.Instance.IsScreenActive();
                         r.Check(!pauseMenu, "that Escape did not open the pause menu");
                         if (Game.Instance != null)
                         {
+                            yield return OpenWindow();
+                            yield return Key(KeyCode.Escape);
                             yield return Key(KeyCode.Escape);
                             yield return Kit.Frames(5);
                             pauseMenu = PauseScreen.Instance != null && PauseScreen.Instance.IsScreenActive();
-                            r.Check(pauseMenu, "next Escape opens the pause menu");
-                            r.Check(O.Inert, "badge inert under the pause menu", State());
-                            string shot = Path.Combine(dir, "pause-menu-badge.png");
-                            Shot(shot); yield return Kit.Frames(8);
-                            int clicks = PerfOverlay.Clicks;
-                            yield return Click(BadgePx); yield return Kit.Frames(2);
-                            r.Check(PerfOverlay.Clicks == clicks && !O.Window.Open, "click on the dimmed badge does nothing");
+                            r.Check(pauseMenu, "second Escape opens the pause menu");
+                            int clicks = PerfMeter.Clicks;
+                            yield return Click(MeterPx); yield return Kit.Frames(2);
+                            r.Check(!WinOpen, "a click where the meter is does not open the window over the pause menu", "clicks " + clicks + " -> " + PerfMeter.Clicks);
                             yield return Key(KeyCode.Escape);
                             yield return Kit.Frames(5);
-                            r.Check(!O.Inert, "badge live again after the pause menu", State());
+                            r.Check(!(PauseScreen.Instance != null && PauseScreen.Instance.IsScreenActive()), "pause menu closed again");
                         }
                         break;
                     }
                     case "wdrag":
                     {
-                        if (!O.Window.Open) { yield return Click(BadgePx); yield return null; }
+                        yield return OpenWindow();
                         Vector2 p0 = O.Window.Pos;
                         Vector2 t = WinPx(0.3f, 0.03f);
                         yield return Drag(t, t + new Vector2(-300, 200));
@@ -591,8 +705,18 @@ namespace ToolkitTests
                         yield return Drag(WinPx(0.5f, 0.5f), WinPx(0.5f, 0.5f) + new Vector2(200, 100));
                         r.Check((O.Window.Pos - p1).magnitude < 1f, "body drag does not move it", O.Window.Pos.ToString());
                         yield return Click(Px("Close")); yield return null;
-                        yield return Click(BadgePx); yield return null;
+                        yield return Click(MeterPx); yield return null;
                         r.Check((O.Window.Pos - p1).magnitude < 2f, "reopens at the dragged place", O.Window.Pos.ToString());
+                        GravitasToolkit.Core.Options.Instance.PerfMonitorWindowPlace = null;
+                        PerfMonitorFeature.SaveOptions();
+                        yield return Click(Px("Close")); yield return null;
+                        break;
+                    }
+                    case "noplace":
+                    {
+                        GravitasToolkit.Core.Options.Instance.PerfMonitorWindowPlace = null;
+                        PerfMonitorFeature.SaveOptions();
+                        if (WinOpen) { yield return Click(Px("Close")); yield return null; }
                         break;
                     }
                     case "fit":
@@ -629,13 +753,6 @@ namespace ToolkitTests
                         }
                         break;
                     }
-                    case "reset":
-                        GravitasToolkit.Core.Options.Instance.PerfMonitorResetPosition = true;
-                        GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
-                        yield return Kit.Frames(3);
-                        r.Check(GravitasToolkit.Core.Options.Instance.PerfMonitorBadgePlace == null && !GravitasToolkit.Core.Options.Instance.PerfMonitorResetPosition, "reset clears the places");
-                        r.Info(State());
-                        break;
                     case "light":
                     {
                         int n = int.Parse(v, C);
@@ -665,9 +782,25 @@ namespace ToolkitTests
                         LoadScreen.DoLoad(Path.Combine(Kit.SaveDir, v + ".sav"));
                         yield return Kit.RealSeconds(3f);
                         break;
+                    case "redalert":
+                        ClusterManager.Instance.activeWorld.AlertManager.ToggleRedAlert(v == "on");
+                        yield return Kit.Frames(10);
+                        break;
+                    case "fullrow":
+                    {
+                        // The bionic batteries entry, normally shown only with bionic Duplicants: the row at its widest.
+                        var ms = MeterScreen.Instance;
+                        foreach (var d in ms.valueDisplayers) if (d is MeterScreen_Electrobanks) d.gameObject.SetActive(v == "on");
+                        if (M != null) M.transform.SetAsLastSibling();
+                        yield return Kit.Frames(5);
+                        r.Info("fullrow " + v + ": meter " + (M != null ? M.CanvasRect(1f).ToString() : "none"));
+                        break;
+                    }
                     case "agree":
                     {
-                        // Every frame for v seconds: the badge's number and the window's Frame rate (Colony tab) must match.
+                        yield return OpenWindow();
+                        if (O.Window.Tab != 0) { yield return Click(Px("Tab0")); yield return Kit.Frames(2); }
+                        // Every frame for v seconds: the meter's number and the window's Frame rate (Colony tab) must match.
                         float s = float.Parse(v, C);
                         int frames = 0, compared = 0, bad = 0;
                         string firstBad = null;
@@ -678,10 +811,10 @@ namespace ToolkitTests
                             frames++;
                             if (O == null || !O.Window.Open || O.Window.Hidden || O.Window.Tab != 0) continue;
                             compared++;
-                            string want = O.BadgeFps.ToString(C) + " " + PerfText.Fps;
-                            if (O.Window.FrameRateText != want) { bad++; if (firstBad == null) firstBad = "badge " + want + " window " + O.Window.FrameRateText + " frame " + Time.frameCount; }
+                            string want = M != null ? M.Text.Split(' ')[0] : "no meter";
+                            if (O.Window.FrameRateText.Split(' ')[0] != want) { bad++; if (firstBad == null) firstBad = "meter " + want + " window " + O.Window.FrameRateText + " frame " + Time.frameCount; }
                         }
-                        r.Check(compared > 0 && bad == 0, "badge and window show the same fps every frame", string.Format(C, "frames={0} compared={1} mismatches={2} {3} | {4}", frames, compared, bad, firstBad, Track()));
+                        r.Check(compared > 0 && bad == 0, "meter and window show the same fps every frame", string.Format(C, "frames={0} compared={1} mismatches={2} {3} | {4}", frames, compared, bad, firstBad, Track()));
                         break;
                     }
                     case "hitches":
@@ -763,24 +896,34 @@ namespace ToolkitTests
                     }
                     case "place":
                     {
-                        Rect w = O.Window.Rect, b = O.BadgeRect;
+                        Rect w = O.Window.Rect, b = O.AnchorRect;
                         string band = O.Window.Band;
                         string[] parts = band.Substring(5).Split(new[] { ".." }, StringSplitOptions.None);
                         float top = float.Parse(parts[0], C), bottom = float.Parse(parts[1], C);
                         Rect clear = new Rect(b.x - 12f, b.y - 12f, b.width + 24f, b.height + 24f);
                         bool fits = bottom - top >= w.height;
-                        r.Info(string.Format(C, "PLACE window={0} badge={1} {2} canvas={3} scale={4:F3} screen={5}x{6} bandFits={7}", w, b, band, O.CanvasSize, O.Scale, Screen.width, Screen.height, fits));
-                        r.Check(!w.Overlaps(clear), "window at least 12 units clear of the badge");
+                        r.Info(string.Format(C, "PLACE window={0} meter={1} {2} canvas={3} scale={4:F3} screen={5}x{6} bandFits={7}", w, b, band, O.CanvasSize, O.Scale, Screen.width, Screen.height, fits));
+                        r.Check(!w.Overlaps(clear), "window at least 12 units clear of the meter");
+                        r.Check(w.yMin >= b.yMax, "window below the meter", "window top " + w.yMin + ", meter bottom " + b.yMax);
                         if (fits) r.Check(w.yMin >= top - 0.5f && w.yMax <= bottom + 0.5f, "window between the top bar and the bottom toolbar");
                         else r.Info("band smaller than the window: overlap top " + Mathf.Max(0, top - w.yMin) + ", bottom " + Mathf.Max(0, w.yMax - bottom));
                         break;
                     }
-                    case "wreset":
-                        GravitasToolkit.Core.Options.Instance.PerfMonitorWindowPlace = null;
-                        if (O.Window.Open) { yield return Click(Px("Close")); yield return null; }
-                        O.Window.ResetPlace();
-                        r.Info("window place cleared");
+                    case "heights":
+                    {
+                        yield return OpenWindow();
+                        var hs = new float[3];
+                        for (int i = 0; i < 3; i++)
+                        {
+                            yield return Click(Px("Tab" + i)); yield return Kit.Frames(3);
+                            hs[i] = O.Window.Height;
+                        }
+                        r.Info(string.Format(C, "HEIGHTS colony={0:F0} frame={1:F0} hitches={2:F0} fit={3:F3}", hs[0], hs[1], hs[2], O.Window.Fit));
+                        r.Check(hs[1] == PerfWindow.WinH && hs[2] == PerfWindow.WinH, "Frame and Hitches tabs at their own height", hs[1] + ", " + hs[2] + " want " + PerfWindow.WinH);
+                        r.Check(hs[0] >= PerfWindow.WinH, "Colony tab at least as tall (tall once measured)", hs[0].ToString(C));
+                        yield return Click(Px("Tab0")); yield return Kit.Frames(3);
                         break;
+                    }
                     case "hz":
                         r.Info("HZ " + PerfTrack.RefreshSources() + " shown=" + O.Window.State());
                         break;
@@ -795,7 +938,7 @@ namespace ToolkitTests
                         string mid = Cam();
                         yield return Wheel(at, -3f);
                         r.Check(before != mid, "control: wheel over the world (window closed) zooms", before + " -> " + mid + " -> " + Cam());
-                        if (wasOpen) { yield return Click(BadgePx); yield return null; }
+                        if (wasOpen) { yield return Click(MeterPx); yield return null; }
                         break;
                     }
                     case "panctl":
@@ -808,7 +951,7 @@ namespace ToolkitTests
                         string mid = Cam();
                         yield return Drag(b2, a, 2);
                         r.Check(before != mid, "control: middle drag over the world (window closed) pans", before + " -> " + mid + " -> " + Cam());
-                        if (wasOpen) { yield return Click(BadgePx); yield return null; }
+                        if (wasOpen) { yield return Click(MeterPx); yield return null; }
                         break;
                     }
                     case "dig":
@@ -833,13 +976,13 @@ namespace ToolkitTests
                         if (orderClosed) { var go = Grid.Objects[cell, (int)ObjectLayer.DigPlacer]; if (go != null) go.Trigger((int)GameHashes.Cancel); }
                         PlayerController.Instance.ActivateTool(SelectTool.Instance);
                         yield return Kit.Frames(3);
-                        yield return Click(BadgePx); yield return null;
+                        yield return Click(MeterPx); yield return null;
                         break;
                     }
                     case "keys":
                     {
                         // W23: game shortcuts with the window open.
-                        if (!O.Window.Open) { yield return Click(BadgePx); yield return null; }
+                        if (!O.Window.Open) { yield return Click(MeterPx); yield return null; }
                         Mouse("move", WinPx(0.5f, 0.5f).x, WinPx(0.5f, 0.5f).y); yield return null;
                         bool p0 = Kit.Paused;
                         yield return Key(KeyCode.Space); yield return Kit.Frames(3);
@@ -857,8 +1000,8 @@ namespace ToolkitTests
                     }
                     case "loadclick":
                     {
-                        // B10: clicks where the badge is while a colony loads.
-                        Vector2 p = BadgePx;
+                        // B10: clicks where the meter is while a colony loads.
+                        Vector2 p = MeterPx;
                         LoadScreen.DoLoad(Path.Combine(Kit.SaveDir, v + ".sav"));
                         for (int i = 0; i < 6; i++)
                         {
@@ -872,29 +1015,20 @@ namespace ToolkitTests
                     }
                     case "errorscreen":
                     {
-                        // B15: the game's error screen, then a click on the badge.
+                        // B15: the game's error screen, then a click on the meter.
                         Debug.LogException(new Exception("GravitasToolkit PerfMonitor test: the game's error screen (not a real error)"));
                         yield return Kit.RealSeconds(2f);
                         bool dialog = false;
                         foreach (var d in UnityEngine.Object.FindObjectsOfType<ReportErrorDialog>()) if (d.gameObject.activeInHierarchy) dialog = true;
                         r.Info("error dialog up=" + dialog + " " + State());
                         Shot(Path.Combine(dir, "B15-error-screen.png")); yield return Kit.Frames(8);
-                        int clicks = PerfOverlay.Clicks;
-                        if (O != null) { yield return Click(BadgePx); yield return Kit.Frames(3); }
+                        int clicks = PerfMeter.Clicks;
+                        if (M != null) { yield return Click(MeterPx); yield return Kit.Frames(3); }
                         bool still = false;
                         foreach (var d in UnityEngine.Object.FindObjectsOfType<ReportErrorDialog>()) if (d.gameObject.activeInHierarchy) still = true;
-                        r.Check(!dialog || still, "the error screen stays up after a click on the badge", "before=" + dialog + " after=" + still);
-                        r.Info("after click: clicks " + clicks + " -> " + PerfOverlay.Clicks + " " + State());
+                        r.Check(!dialog || still, "the error screen stays up after a click on the meter", "before=" + dialog + " after=" + still);
+                        r.Info("after click: clicks " + clicks + " -> " + PerfMeter.Clicks + " " + State());
                         Shot(Path.Combine(dir, "B15-after-click.png")); yield return Kit.Frames(8);
-                        break;
-                    }
-                    case "badgeat":
-                    {
-                        Vector2 cs = O.CanvasSize; Rect b = O.BadgeRect;
-                        float[] saved = GravitasToolkit.Core.Options.Instance.PerfMonitorBadgePlace;
-                        r.Info(string.Format(C, "BADGE centre fraction {0:F4},{1:F4} saved {2} screen {3}x{4}", b.center.x / cs.x, b.center.y / cs.y,
-                            saved == null ? "none" : string.Join(",", Array.ConvertAll(saved, x => x.ToString("F4", C))), Screen.width, Screen.height));
-                        if (saved != null) r.Check(Mathf.Abs(b.center.x / cs.x - saved[0]) < 0.002f && Mathf.Abs(b.center.y / cs.y - saved[1]) < 0.002f, "badge at its saved fraction of the screen");
                         break;
                     }
                     case "frame":
@@ -996,7 +1130,7 @@ namespace ToolkitTests
                         float until = Time.realtimeSinceStartup + 70f;
                         while (PerfRecord.Recording && Time.realtimeSinceStartup < until) yield return Kit.RealSeconds(1f);
                         r.Check(!PerfRecord.Recording && PerfRecord.SavedShown != null, "the recording is saved", PerfRecord.SavedShown ?? PerfRecord.Problem ?? "still recording");
-                        if (!O.Window.Open) { yield return Click(BadgePx); yield return Kit.Frames(2); }
+                        if (!O.Window.Open) { yield return Click(MeterPx); yield return Kit.Frames(2); }
                         if (O.Window.Tab != 1) { Vector2 t1 = Px("Tab1"); yield return Click(t1); yield return Kit.Frames(2); }
                         r.Info("after: " + O.Window.FrameState());
                         string rdir = PerfRecord.Folder();
@@ -1018,37 +1152,6 @@ namespace ToolkitTests
                         float until = Time.realtimeSinceStartup + 15f;
                         while (!PerfFrame.Live && Time.realtimeSinceStartup < until) yield return null;
                         r.Check(PerfFrame.Live, "timers live", PerfFrame.StateLine());
-                        break;
-                    }
-                    case "badgeclear":
-                    {
-                        Rect b = O.BadgeRect;
-                        float bar = PerfWindow.TopBarBottom(O, b.xMin, b.xMax);
-                        r.Check(b.yMin >= bar - 0.5f, "badge clear of the game's top bar", string.Format(C, "badge {0} bar bottom over it {1:F1} scale {2:F3}", b, bar, O.Scale));
-                        break;
-                    }
-                    case "bardebug":
-                    {
-                        Rect b = O.BadgeRect; float s = O.Scale; Vector2 size = O.CanvasSize;
-                        Component[] parts = { ManagementMenu.Instance, TopLeftControlScreen.Instance, SpeedControlScreen.Instance };
-                        var corners = new Vector3[4];
-                        foreach (var part in parts)
-                        {
-                            if (part == null) continue;
-                            foreach (var g in part.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
-                            {
-                                if (g == null || !g.isActiveAndEnabled || g.color.a <= 0.01f || g.canvas == null) continue;
-                                g.rectTransform.GetWorldCorners(corners);
-                                var cv = g.canvas.rootCanvas; Camera cam = cv.renderMode == RenderMode.ScreenSpaceOverlay ? null : cv.worldCamera;
-                                Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]), c2 = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-                                float top = (Screen.height - Mathf.Max(a.y, c2.y)) / s, low = (Screen.height - Mathf.Min(a.y, c2.y)) / s;
-                                float left = Mathf.Min(a.x, c2.x) / s, right = Mathf.Max(a.x, c2.x) / s;
-                                if (low - top <= 0 || low - top > size.y * 0.3f || top > size.y * 0.25f || right < b.xMin - 6 || left > b.xMax + 6) continue;
-                                if (low < 40f) continue;
-                                string path = g.name; var t = g.transform.parent; for (int k = 0; k < 4 && t != null; k++, t = t.parent) path = t.name + "/" + path;
-                                r.Info(string.Format(C, "BAR {0} ({1}) x {2:F0}..{3:F0} y {4:F0}..{5:F0} alpha {6:F2} canvasScale {7:F2}", path, g.GetType().Name, left, right, top, low, g.color.a, cv.scaleFactor));
-                            }
-                        }
                         break;
                     }
                     case "fitall":

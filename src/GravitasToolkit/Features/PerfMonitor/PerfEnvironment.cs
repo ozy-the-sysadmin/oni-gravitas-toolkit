@@ -5,7 +5,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PerfMonitor
 {
     /// <summary>
-    /// What the badge needs to know about the engine it runs on, read without a reference to any other assembly.
+    /// What the monitor needs to know about the engine it runs on, read without a reference to any other assembly.
     /// Moono: an assembly whose name starts with "OniMoono" is loaded (Moono's own host and game tweaks are), or, as a
     /// second sign, the runtime is not Mono (the original Unity player always has the Mono.Runtime type; Moono runs on
     /// .NET).

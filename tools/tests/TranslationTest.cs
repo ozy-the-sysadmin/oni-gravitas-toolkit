@@ -439,19 +439,36 @@ namespace ToolkitTests
             yield return Kit.Frames(6);
             try
             {
-                PerfOverlay o = PerfOverlay.Current;
-                if (!r.Require(o != null, "performance badge shown"))
-                {
-                    yield break;
-                }
                 if (colony)
                 {
                     Kit.Unpause();
                 }
                 yield return Kit.RealSeconds(1.5f);
-                o.RefreshTexts();
-                yield return Kit.Frames(3);
-                Leftovers(r, "perf badge", o.gameObject);
+                if (colony)
+                {
+                    PerfMeter meter = PerfMeter.Current;
+                    if (!r.Require(meter != null, "frame rate meter shown"))
+                    {
+                        yield break;
+                    }
+                    Leftovers(r, "perf meter", meter.gameObject);
+                    ToolTip tip = meter.GetComponent<ToolTip>();
+                    tip.RebuildDynamicTooltip();
+                    int lines = 0, pseudo = 0;
+                    for (int i = 0; i < tip.multiStringCount; i++)
+                    {
+                        string line = tip.GetMultiString(i);
+                        if (line.Length == 0) continue;
+                        lines++;
+                        if (IsPseudo(line)) pseudo++; else r.Info("meter tooltip line not pseudo: " + line);
+                    }
+                    r.Check(lines > 0 && pseudo == lines, "meter tooltip translated", pseudo + " of " + lines + " lines");
+                }
+                PerfOverlay o = PerfOverlay.Current != null ? PerfOverlay.Current : PerfOverlay.Create();
+                if (!r.Require(o != null, "performance window built"))
+                {
+                    yield break;
+                }
                 if (colony && measure)
                 {
                     PerfScan.Start();
