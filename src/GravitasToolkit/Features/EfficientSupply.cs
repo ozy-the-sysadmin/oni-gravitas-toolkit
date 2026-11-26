@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -53,18 +52,15 @@ namespace GravitasToolkit.Features
         /// <summary>Path cost of one tile of walking for a Duplicant (MinionNavGrid floor transition).</summary>
         private const int NavCostPerTile = 10;
 
-        private const int StatsEvery = 500;
-
         private static EfficientSupply instance;
 
-        // Members of the compiler-generated closure of FetchAreaChore.StatesInstance.Begin, resolved by the transpiler.
-        private static FieldInfo closureAvailable;
-        private static FieldInfo closureCarry;
-        private static FieldInfo closureRoot;
-        private static FieldInfo closureThis;
-        private static FieldInfo closurePotential;
-        private static FieldInfo closureSucceeded;
-        private static MethodInfo closureVisitor;
+        // Fields of the compiler-generated closure of FetchAreaChore.StatesInstance.Begin, resolved by the transpiler.
+        private static AccessTools.FieldRef<object, float> closureAvailable;
+        private static AccessTools.FieldRef<object, float> closureCarry;
+        private static AccessTools.FieldRef<object, Pickupable> closureRoot;
+        private static AccessTools.FieldRef<object, FetchAreaChore.StatesInstance> closureThis;
+        private static AccessTools.FieldRef<object, List<Pickupable>> closurePotential;
+        private static AccessTools.FieldRef<object, List<Chore.Precondition.Context>> closureSucceeded;
 
         private struct Candidate
         {
@@ -76,13 +72,6 @@ namespace GravitasToolkit.Features
 
         private static readonly List<Candidate> candidates = new List<Candidate>();
         private static readonly Comparison<Candidate> ByDistance = (a, b) => a.distance.CompareTo(b.distance);
-
-        // Running figures for the log line that the in-game performance check reads.
-        private static int statChecks;
-        private static int statExtended;
-        private static int statStacks;
-        private static float statKg;
-        private static long statTicks;
 
         public EfficientSupply()
         {
@@ -119,21 +108,29 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// Inserts a call to <see cref="OnGathered"/> right after Begin's second partitioner visit (loose items,
-        /// then stored items, around the first stack), passing the closure that holds the running total.
+        /// then stored items, around the first stack), passing the closure that holds the running total and the
+        /// game's gathering visitor.
         /// </summary>
         private static IEnumerable<CodeInstruction> Begin_Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var code = new List<CodeInstruction>(instructions);
             Type closureType = null;
             int closureLocal = -1;
+            int visitorLocal = -1;
             for (int i = 0; i + 1 < code.Count; i++)
             {
-                if (code[i].opcode == OpCodes.Newobj && code[i].operand is ConstructorInfo ctor
-                    && AccessTools.Field(ctor.DeclaringType, "fetch_amount_available") != null && code[i + 1].IsStloc())
+                if (code[i].opcode != OpCodes.Newobj || !(code[i].operand is ConstructorInfo ctor) || !code[i + 1].IsStloc())
+                {
+                    continue;
+                }
+                if (closureType == null && AccessTools.Field(ctor.DeclaringType, "fetch_amount_available") != null)
                 {
                     closureType = ctor.DeclaringType;
                     closureLocal = code[i + 1].LocalIndex();
-                    break;
+                }
+                else if (ctor.DeclaringType == typeof(Func<object, object, Util.IterationInstruction>))
+                {
+                    visitorLocal = code[i + 1].LocalIndex();
                 }
             }
             int visits = 0;
@@ -147,7 +144,7 @@ namespace GravitasToolkit.Features
                     lastVisit = i;
                 }
             }
-            if (closureType == null || closureLocal < 0 || visits != 2 || !ResolveClosure(closureType))
+            if (closureType == null || closureLocal < 0 || visitorLocal < 0 || visits != 2 || !ResolveClosure(closureType))
             {
                 // Harmony then fails the patch, and the feature reports itself off on this build.
                 throw new InvalidOperationException("FetchAreaChore.StatesInstance.Begin does not have the expected shape");
@@ -155,6 +152,7 @@ namespace GravitasToolkit.Features
             code.InsertRange(lastVisit + 1, new[]
             {
                 CodeInstruction.LoadLocal(closureLocal),
+                CodeInstruction.LoadLocal(visitorLocal),
                 new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(EfficientSupply), nameof(OnGathered))),
             });
             return code;
@@ -162,66 +160,47 @@ namespace GravitasToolkit.Features
 
         private static bool ResolveClosure(Type type)
         {
-            closureAvailable = Field(type, "fetch_amount_available", typeof(float));
-            closureCarry = Field(type, "max_carry_weight", typeof(float));
-            closureRoot = Field(type, "root_fetchable", typeof(Pickupable));
-            closureThis = Field(type, "<>4__this", typeof(FetchAreaChore.StatesInstance));
-            closurePotential = Field(type, "potential_fetchables", typeof(List<Pickupable>));
-            closureSucceeded = Field(type, "succeeded_contexts", typeof(List<Chore.Precondition.Context>));
-            closureVisitor = null;
-            foreach (MethodInfo method in AccessTools.GetDeclaredMethods(type))
-            {
-                ParameterInfo[] parameters = method.GetParameters();
-                if (method.ReturnType == typeof(Util.IterationInstruction) && parameters.Length == 2
-                    && parameters[0].ParameterType == typeof(object) && parameters[1].ParameterType == typeof(object))
-                {
-                    if (closureVisitor != null)
-                    {
-                        return false;
-                    }
-                    closureVisitor = method;
-                }
-            }
+            closureAvailable = Field<float>(type, "fetch_amount_available");
+            closureCarry = Field<float>(type, "max_carry_weight");
+            closureRoot = Field<Pickupable>(type, "root_fetchable");
+            closureThis = Field<FetchAreaChore.StatesInstance>(type, "<>4__this");
+            closurePotential = Field<List<Pickupable>>(type, "potential_fetchables");
+            closureSucceeded = Field<List<Chore.Precondition.Context>>(type, "succeeded_contexts");
             return closureAvailable != null && closureCarry != null && closureRoot != null && closureThis != null
-                && closurePotential != null && closureSucceeded != null && closureVisitor != null;
+                && closurePotential != null && closureSucceeded != null;
         }
 
-        private static FieldInfo Field(Type type, string name, Type expected)
+        /// <summary>A typed reference to an instance field of the closure, or null when it is missing or of another type.</summary>
+        private static AccessTools.FieldRef<object, T> Field<T>(Type type, string name)
         {
             FieldInfo field = AccessTools.Field(type, name);
-            return field != null && expected.IsAssignableFrom(field.FieldType) ? field : null;
+            if (field == null || field.IsStatic || (typeof(T).IsValueType ? field.FieldType != typeof(T) : !typeof(T).IsAssignableFrom(field.FieldType)))
+            {
+                return null;
+            }
+            return AccessTools.FieldRefAccess<object, T>(field);
         }
 
         /// <summary>Called from inside Begin, once per trip, before the trip's amounts are fixed.</summary>
-        private static void OnGathered(object closure)
+        private static void OnGathered(object closure, Func<object, object, Util.IterationInstruction> visitor)
         {
-            if (instance == null || !instance.Active || closure == null)
+            if (instance == null || !instance.Active || closure == null || visitor == null)
             {
                 return;
             }
-            long start = Stopwatch.GetTimestamp();
             try
             {
-                Extend(closure);
+                Extend(closure, visitor);
             }
             catch (Exception e)
             {
                 Log.WarnOnce("EfficientSupply.Gather", e);
             }
-            statTicks += Stopwatch.GetTimestamp() - start;
-            if (++statChecks >= StatsEvery)
-            {
-                Log.Info(string.Format("EfficientSupply: {0} trips started, {1} topped up with {2} more stacks ({3:0} kg), {4:0.0} us per trip on average",
-                    statChecks, statExtended, statStacks, statKg, statTicks * 1000000.0 / Stopwatch.Frequency / statChecks));
-                statChecks = statExtended = statStacks = 0;
-                statKg = 0f;
-                statTicks = 0L;
-            }
         }
 
-        private static void Extend(object closure)
+        private static void Extend(object closure, Func<object, object, Util.IterationInstruction> visitor)
         {
-            var smi = (FetchAreaChore.StatesInstance)closureThis.GetValue(closure);
+            FetchAreaChore.StatesInstance smi = closureThis(closure);
             FetchChore root = smi?.rootChore;
             ChoreConsumerState state = smi?.rootContext.consumerState;
             // Duplicants only: not Auto-Sweepers (no MinionResume, fixed reach) nor Flydos.
@@ -236,15 +215,15 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            var rootItem = (Pickupable)closureRoot.GetValue(closure);
-            var potential = (List<Pickupable>)closurePotential.GetValue(closure);
+            Pickupable rootItem = closureRoot(closure);
+            List<Pickupable> potential = closurePotential(closure);
             if (rootItem == null || potential == null || potential.Count >= MaxStacks)
             {
                 return;
             }
-            float available = (float)closureAvailable.GetValue(closure);
-            float carry = (float)closureCarry.GetValue(closure);
-            float target = Mathf.Min(carry, AmountWanted(root, (List<Chore.Precondition.Context>)closureSucceeded.GetValue(closure)));
+            ref float available = ref closureAvailable(closure);
+            float carry = closureCarry(closure);
+            float target = Mathf.Min(carry, AmountWanted(root, closureSucceeded(closure)));
             if (available >= target * 0.999f)
             {
                 return;
@@ -311,10 +290,6 @@ namespace GravitasToolkit.Features
             candidates.Sort(ByDistance);
             int pool = Math.Min(candidates.Count, MaxRouteCandidates);
 
-            var visitor = (Func<object, object, Util.IterationInstruction>)Delegate.CreateDelegate(
-                typeof(Func<object, object, Util.IterationInstruction>), closure, closureVisitor);
-            float before = available;
-            int countBefore = potential.Count;
             int atX = rootX;
             int atY = rootY;
             // A route from the first stack, always to the nearest remaining candidate.
@@ -344,7 +319,6 @@ namespace GravitasToolkit.Features
                 candidates[best] = default(Candidate);
                 // The game's own gathering test; it adds the stack and its amount to the trip when it accepts it.
                 Util.IterationInstruction result = visitor(next.item, null);
-                available = (float)closureAvailable.GetValue(closure);
                 if (potential.Count > 0 && potential[potential.Count - 1] == next.item)
                 {
                     atX = next.x;
@@ -356,12 +330,6 @@ namespace GravitasToolkit.Features
                 }
             }
             candidates.Clear();
-            if (potential.Count > countBefore)
-            {
-                statExtended++;
-                statStacks += potential.Count - countBefore;
-                statKg += Mathf.Min(available, carry) - Mathf.Min(before, carry);
-            }
         }
 
         /// <summary>What the trip can deliver: the errand, plus the errands Begin will group with it (same test as Begin).</summary>

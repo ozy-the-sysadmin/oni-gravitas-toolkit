@@ -4,7 +4,7 @@
 //   find | carve | dupe:<x,y> | run:<s> | save:<name> | opt:<Prop>=<v> | rooms | count | recount
 //   bad:setup | bad:fill[:<s>] | bad:menu:<g|l> | bad:click:<g|l>:<text> | bad:watch:<s>:<pump 0|1> | bad:empty
 //   bad:partial | bad:disabled:<g|l> | bad:copy | bad:state | bad:optcheck
-//   es:run:<El[/El2]>:<cap>:<count>:<spacing>:<kg>:<start>:<detour>:<on|off>[:top] | es:fresh | es:topup | es:loader:<s> | es:stats
+//   es:run:<El[/El2]>:<cap>:<count>:<spacing>:<kg>:<start>:<detour>:<on|off>[:top] | es:fresh | es:topup | es:loader:<s>
 //   perf:<s>:<on|off>
 //   mr:build | mr:ws | mr:wsvar | mr:gallery | mr:rec | mr:pw | mr:codex | mr:legend
 using System;
@@ -570,7 +570,6 @@ namespace ToolkitTests
                 case "fresh": yield return EsFresh(o, r); break;
                 case "topup": yield return EsTopUp(o, r); break;
                 case "loader": yield return EsLoader(F(p[2]), p.Length > 3 && p[3] == "off", o, r); break;
-                case "stats": EsStats(o); break;
                 case "power":
                 {
                     GameObject bat = Locker("Battery", L(51, 1), o);
@@ -604,12 +603,6 @@ namespace ToolkitTests
                     break;
                 }
             }
-        }
-
-        private static void EsStats(StringBuilder o)
-        {
-            o.Append("  checks=").Append(EfficientSupply.statChecks).Append(" extended=").Append(EfficientSupply.statExtended).Append(" stacks=").Append(EfficientSupply.statStacks)
-                .Append(" kg=").Append(K(EfficientSupply.statKg)).Append(" us/trip=").Append(EfficientSupply.statChecks == 0 ? "-" : (EfficientSupply.statTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency / EfficientSupply.statChecks).ToString("0.0", Inv)).Append('\n');
         }
 
         private static GameObject Locker(string id, int cell, StringBuilder o)
@@ -883,27 +876,19 @@ namespace ToolkitTests
         private static IEnumerator Perf(float secs, bool on, StringBuilder o)
         {
             SetOpt("EfficientSupply=" + (on ? "true" : "false"), o);
-            EfficientSupply.statChecks = EfficientSupply.statExtended = EfficientSupply.statStacks = 0;
-            EfficientSupply.statKg = 0f; EfficientSupply.statTicks = 0L;
             SpeedControlScreen.Instance.SetSpeed(2); Kit.Unpause();
             yield return Kit.RealSeconds(3f);
             float t0 = Time.realtimeSinceStartup, g0 = GameClock.Instance.GetTime();
             int frames = 0; var dts = new List<float>();
-            long checks = 0, ext = 0, stacks = 0, ticks = 0; int lastChecks = 0, lastExt = 0, lastStacks = 0; long lastTicks = 0;
             while (Time.realtimeSinceStartup - t0 < secs)
             {
                 frames++; dts.Add(Time.unscaledDeltaTime);
-                if (EfficientSupply.statChecks < lastChecks) { checks += lastChecks; ext += lastExt; stacks += lastStacks; ticks += lastTicks; }
-                lastChecks = EfficientSupply.statChecks; lastExt = EfficientSupply.statExtended; lastStacks = EfficientSupply.statStacks; lastTicks = EfficientSupply.statTicks;
                 yield return null;
             }
-            checks += lastChecks; ext += lastExt; stacks += lastStacks; ticks += lastTicks;
             Kit.Pause();
             dts.Sort();
             o.Append("  ES ").Append(on ? "on" : "off").Append(": ").Append(frames).Append(" frames in ").Append(K(secs)).Append(" s real, ").Append(K(GameClock.Instance.GetTime() - g0)).Append(" game s; mean frame ")
                 .Append((dts.Average() * 1000f).ToString("0.0", Inv)).Append(" ms, p95 ").Append((dts[(int)(dts.Count * 0.95f)] * 1000f).ToString("0.0", Inv)).Append(" ms\n");
-            o.Append("  trips started=").Append(checks).Append(" topped up=").Append(ext).Append(" extra stacks=").Append(stacks).Append(" us/trip=")
-                .Append(checks == 0 ? "-" : (ticks * 1e6 / System.Diagnostics.Stopwatch.Frequency / checks).ToString("0.0", Inv)).Append('\n');
         }
 
         // ------------------------------------------------------------------ MoreRooms
