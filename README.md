@@ -11,7 +11,6 @@ Work in progress: not released. Mod id (staticID) `GravitasToolkit`.
   `Features/` holds one file or folder per feature; `ThirdParty/PLib/` is PLib (Peter Han, MIT), compiled in.
 - `tools/` — the in-game test harness (`probe.ps1`, `ToolkitProbe`, `tests/`). See `tools/README.md`.
 - `documentation/` — current documentation of the mod; start with `documentation/README.md`.
-- `_handover/` — notes passed to other projects.
 
 ## Build
 

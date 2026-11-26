@@ -116,7 +116,9 @@ cd tools
 - **Testing.** Batch checks, few launches; background under Moono with the isolated run home only; never touch the
   player's real profile, saves or other mods; check no game process runs first; one agent at a time. Looks and real-mouse
   behaviour must be confirmed on the original player.
-- **Other mods.** Do not discuss or depend on other Workshop mods' numeric ids.
+- **Other mods.** Never depend on another mod, and do not discuss other Workshop mods' numeric ids with the owner.
+  Listing a mod's `staticID` in `ConflictingMods` is fine even when that id is numeric (a Workshop mod without its
+  own staticID uses its numeric id).
 - **Performance tooling.** The performance monitor is a feature of this mod, maintained here like any other
   ([performance-monitor.md](performance-monitor.md)). It only measures and displays: it must never change what the
   game or other mods do.
@@ -126,7 +128,7 @@ cd tools
 ## Where things are documented
 
 - This folder: [README.md](README.md) lists every file.
-- `tools/README.md`: the harness in full (commands, HTTP API, each test's steps, traps).
+- `tools/README.md`: the harness in full (commands, HTTP API, test files, traps).
 - The general ONI modding notes (game internals, pitfalls, recipes) are kept outside this repository and are never
   cited: a comment states the fact itself (the constraint, in one sentence), or points to a file in this repository.
 - Feature-level detail lives in each feature's class comment.

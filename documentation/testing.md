@@ -2,7 +2,7 @@
 
 The harness runs the mod inside the real game without a human: launch, load a test save, drive the game over a
 loopback HTTP server, run C# tests inside the game, take screenshots. Full reference: [`tools/README.md`](../tools/README.md)
-(commands, HTTP API, every test's steps, traps per batch). This page is the short version and the rules.
+(commands, HTTP API, test files, known traps). This page is the short version and the rules.
 
 | Part | What |
 |---|---|
