@@ -105,15 +105,15 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(SandboxToolParameterMenu), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(SandboxToolParameterMenu), nameof(SandboxToolParameterMenu.OnSpawn)),
                 nameof(Menu_OnSpawn_Postfix), "SandboxToolParameterMenu.OnSpawn");
             Postfix(AccessTools.Method(typeof(SandboxToolParameterMenu), nameof(SandboxToolParameterMenu.DisableParameters)),
                 nameof(DisableParameters_Postfix), "SandboxToolParameterMenu.DisableParameters");
-            Postfix(AccessTools.Method(typeof(SandboxDestroyerTool), "OnActivateTool"),
+            Postfix(AccessTools.Method(typeof(SandboxDestroyerTool), nameof(SandboxDestroyerTool.OnActivateTool)),
                 nameof(Destroyer_OnActivateTool_Postfix), "SandboxDestroyerTool.OnActivateTool");
-            Prefix(AccessTools.Method(typeof(SandboxDestroyerTool), "OnPaintCell"),
+            Prefix(AccessTools.Method(typeof(SandboxDestroyerTool), nameof(SandboxDestroyerTool.OnPaintCell)),
                 nameof(Destroyer_OnPaintCell_Prefix), "SandboxDestroyerTool.OnPaintCell");
-            Postfix(AccessTools.Method(typeof(SandboxToolParameterMenu), "ConfigureEntitySelector"),
+            Postfix(AccessTools.Method(typeof(SandboxToolParameterMenu), nameof(SandboxToolParameterMenu.ConfigureEntitySelector)),
                 nameof(ConfigureEntitySelector_Postfix), "SandboxToolParameterMenu.ConfigureEntitySelector");
         }
 

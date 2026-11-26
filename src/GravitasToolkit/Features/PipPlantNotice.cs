@@ -89,7 +89,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            MethodBase plantComplete = AccessTools.Method(typeof(SeedPlantingStates), "PlantComplete");
+            MethodBase plantComplete = AccessTools.Method(typeof(SeedPlantingStates), nameof(SeedPlantingStates.PlantComplete));
             Prefix(plantComplete, nameof(PlantComplete_Prefix), "SeedPlantingStates.PlantComplete");
             Finalizer(plantComplete, nameof(PlantComplete_Finalizer), "SeedPlantingStates.PlantComplete");
             Transpiler(AccessTools.Method(typeof(PlantableSeed), nameof(PlantableSeed.TryPlant)),

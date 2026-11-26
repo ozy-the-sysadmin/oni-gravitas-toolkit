@@ -37,7 +37,7 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(ThresholdSwitchSideScreen), nameof(ThresholdSwitchSideScreen.SetTarget)),
                 nameof(SetTarget_Postfix), "ThresholdSwitchSideScreen.SetTarget");
-            var update = AccessTools.Method(typeof(ThresholdSwitchSideScreen), "UpdateThresholdValue");
+            var update = AccessTools.Method(typeof(ThresholdSwitchSideScreen), nameof(ThresholdSwitchSideScreen.UpdateThresholdValue));
             Prefix(update, nameof(UpdateThresholdValue_Prefix), "ThresholdSwitchSideScreen.UpdateThresholdValue");
             Postfix(update, nameof(UpdateThresholdValue_Postfix), "ThresholdSwitchSideScreen.UpdateThresholdValue");
         }

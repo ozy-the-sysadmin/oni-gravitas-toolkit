@@ -40,9 +40,9 @@ namespace GravitasToolkit.Core
             try
             {
                 optionalNames = AccessTools.FieldRefAccess<SaveLoadRoot, List<string>>("m_optionalComponentTypeNames");
-                harmony.Patch(AccessTools.Method(typeof(SaveLoadRoot), "LoadInternal"),
+                harmony.Patch(AccessTools.Method(typeof(SaveLoadRoot), nameof(SaveLoadRoot.LoadInternal)),
                     transpiler: new HarmonyMethod(typeof(PrefabComponents), nameof(LoadInternal_Transpiler)));
-                harmony.Patch(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+                harmony.Patch(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                     postfix: new HarmonyMethod(typeof(PrefabComponents), nameof(SaveGame_OnPrefabInit_Postfix)));
                 canKeep = true;
             }

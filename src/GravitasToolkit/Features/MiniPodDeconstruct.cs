@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(Telepad), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(Telepad), nameof(Telepad.OnPrefabInit)),
                 nameof(OnPrefabInit_Postfix), "Telepad.OnPrefabInit");
         }
 

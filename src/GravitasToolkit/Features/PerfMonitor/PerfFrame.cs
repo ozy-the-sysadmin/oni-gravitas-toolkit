@@ -473,14 +473,14 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             return new[]
             {
-                new Target { Name = "Game.Update", Find = () => AccessTools.Method(typeof(Game), "Update", Type.EmptyTypes), Pre = nameof(PreUpdate), Post = nameof(PostUpdate) },
-                new Target { Name = "BucketGroup.AdvanceOneSubTick", Find = () => AccessTools.Method(typeof(StateMachineUpdater.BucketGroup), "AdvanceOneSubTick", new[] { typeof(float) }), Pre = nameof(PreGroup), Post = nameof(PostGroup) },
-                new Target { Name = "Sim.HandleMessage", Find = () => AccessTools.Method(typeof(Sim), "HandleMessage", new[] { typeof(SimMessageHashes), typeof(int), typeof(byte[]) }), Pre = nameof(PreWait), Post = nameof(PostWait) },
-                new Target { Name = "Game.LateUpdate", Find = () => AccessTools.Method(typeof(Game), "LateUpdate", Type.EmptyTypes), Pre = nameof(PreLate), Post = nameof(PostLate) },
-                new Target { Name = "Global.Update", Find = () => AccessTools.Method(typeof(Global), "Update", Type.EmptyTypes), Pre = nameof(PreAnim), Post = nameof(PostAnim) },
-                new Target { Name = "Global.LateUpdate", Find = () => AccessTools.Method(typeof(Global), "LateUpdate", Type.EmptyTypes), Pre = nameof(PreAnim), Post = nameof(PostAnim) },
-                new Target { Name = "World.LateUpdate", Find = () => AccessTools.Method(typeof(World), "LateUpdate", Type.EmptyTypes), Pre = nameof(PreWorld), Post = nameof(PostWorld) },
-                new Target { Name = "PropertyTextures.LateUpdate", Find = () => AccessTools.Method(typeof(PropertyTextures), "LateUpdate", Type.EmptyTypes), Pre = nameof(PreWorld), Post = nameof(PostWorld) },
+                new Target { Name = "Game.Update", Find = () => AccessTools.Method(typeof(Game), nameof(Game.Update), Type.EmptyTypes), Pre = nameof(PreUpdate), Post = nameof(PostUpdate) },
+                new Target { Name = "BucketGroup.AdvanceOneSubTick", Find = () => AccessTools.Method(typeof(StateMachineUpdater.BucketGroup), nameof(StateMachineUpdater.BucketGroup.AdvanceOneSubTick), new[] { typeof(float) }), Pre = nameof(PreGroup), Post = nameof(PostGroup) },
+                new Target { Name = "Sim.HandleMessage", Find = () => AccessTools.Method(typeof(Sim), nameof(Sim.HandleMessage), new[] { typeof(SimMessageHashes), typeof(int), typeof(byte[]) }), Pre = nameof(PreWait), Post = nameof(PostWait) },
+                new Target { Name = "Game.LateUpdate", Find = () => AccessTools.Method(typeof(Game), nameof(Game.LateUpdate), Type.EmptyTypes), Pre = nameof(PreLate), Post = nameof(PostLate) },
+                new Target { Name = "Global.Update", Find = () => AccessTools.Method(typeof(Global), nameof(Global.Update), Type.EmptyTypes), Pre = nameof(PreAnim), Post = nameof(PostAnim) },
+                new Target { Name = "Global.LateUpdate", Find = () => AccessTools.Method(typeof(Global), nameof(Global.LateUpdate), Type.EmptyTypes), Pre = nameof(PreAnim), Post = nameof(PostAnim) },
+                new Target { Name = "World.LateUpdate", Find = () => AccessTools.Method(typeof(World), nameof(World.LateUpdate), Type.EmptyTypes), Pre = nameof(PreWorld), Post = nameof(PostWorld) },
+                new Target { Name = "PropertyTextures.LateUpdate", Find = () => AccessTools.Method(typeof(PropertyTextures), nameof(PropertyTextures.LateUpdate), Type.EmptyTypes), Pre = nameof(PreWorld), Post = nameof(PostWorld) },
                 new Target { Name = "(calibration)", Find = () => AccessTools.Method(typeof(PerfFrame), nameof(CalTarget)), Pre = nameof(PreCal), Post = nameof(PostCal) },
                 // Finer parts for the Colony tab (index 9 on). Each runs a few times a frame at most.
                 Part("ConduitFlow.Sim200ms", typeof(ConduitFlow), "Sim200ms", OneFloat, nameof(PostPipeFlow)),

@@ -104,7 +104,7 @@ namespace GravitasToolkit.Features
                 nameof(QueueDeconstruction_Postfix), "Deconstructable.QueueDeconstruction");
             Postfix(AccessTools.Method(typeof(Deconstructable), nameof(Deconstructable.CancelDeconstruction)),
                 nameof(CancelDeconstruction_Postfix), "Deconstructable.CancelDeconstruction");
-            Postfix(AccessTools.Method(typeof(Deconstructable), "OnCompleteWork"),
+            Postfix(AccessTools.Method(typeof(Deconstructable), nameof(Deconstructable.OnCompleteWork)),
                 nameof(OnCompleteWork_Postfix), "Deconstructable.OnCompleteWork");
             ForgetOnSceneLoad(() =>
             {

@@ -94,7 +94,7 @@ namespace GravitasToolkit.Features
 
         private void InstallReachPatches()
         {
-            TryPatch(AccessTools.Method(typeof(Navigator), "OnPrefabInit"),
+            TryPatch(AccessTools.Method(typeof(Navigator), nameof(Navigator.OnPrefabInit)),
                 nameof(NavigatorPrefabInit_Prefix), null, "Navigator.OnPrefabInit", ref reachBroken);
         }
 

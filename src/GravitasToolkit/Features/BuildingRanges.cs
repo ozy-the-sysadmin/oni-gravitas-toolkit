@@ -117,7 +117,7 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(SelectTool), nameof(SelectTool.Select)),
                 nameof(Select_Postfix), "SelectTool.Select");
-            Postfix(AccessTools.Method(typeof(BuildTool), "OnActivateTool"),
+            Postfix(AccessTools.Method(typeof(BuildTool), nameof(BuildTool.OnActivateTool)),
                 nameof(BuildTool_OnActivateTool_Postfix), "BuildTool.OnActivateTool");
         }
 

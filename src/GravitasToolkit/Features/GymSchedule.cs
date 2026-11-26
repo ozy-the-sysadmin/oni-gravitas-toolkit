@@ -125,7 +125,7 @@ namespace GravitasToolkit.Features
                 return;
             }
 
-            Postfix(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
 
             Postfix(AccessTools.Constructor(typeof(ScheduleBlockTypes), new[] { typeof(ResourceSet) }),
@@ -140,27 +140,27 @@ namespace GravitasToolkit.Features
             // The first and last calls of SaveLoader.Save(BinaryWriter), not that method itself: McCore's held and compiled
             // autosaves write the body with their own copy of it, which calls these two but not the original, and stand
             // down for any other mod's patch on the original.
-            Prefix(AccessTools.Method(typeof(SaveLoader), "PrepSaveFile", Type.EmptyTypes),
+            Prefix(AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.PrepSaveFile), Type.EmptyTypes),
                 nameof(Save_Prefix), "SaveLoader.PrepSaveFile");
             Finalizer(AccessTools.Method(typeof(Game), nameof(Game.Save), new[] { typeof(BinaryWriter) }),
                 nameof(Save_Finalizer), "Game.Save(BinaryWriter)");
-            Prefix(AccessTools.Method(typeof(ScheduleManager), "OnSpawn"),
+            Prefix(AccessTools.Method(typeof(ScheduleManager), nameof(ScheduleManager.OnSpawn)),
                 nameof(ScheduleManager_OnSpawn_Prefix), "ScheduleManager.OnSpawn");
 
-            Postfix(AccessTools.Method(typeof(ManualGenerator), "OnWorkTick"),
+            Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnWorkTick)),
                 nameof(OnWorkTick_Postfix), "ManualGenerator.OnWorkTick");
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.EnergySim200ms)),
                 nameof(EnergySim200ms_Postfix), "ManualGenerator.EnergySim200ms");
 
             Postfix(AccessTools.Method(typeof(ScheduleScreenEntry), nameof(ScheduleScreenEntry.Setup)),
                 nameof(Entry_Setup_Postfix), "ScheduleScreenEntry.Setup");
-            Postfix(AccessTools.Method(typeof(ScheduleScreenEntry), "RefreshStatus"),
+            Postfix(AccessTools.Method(typeof(ScheduleScreenEntry), nameof(ScheduleScreenEntry.RefreshStatus)),
                 nameof(Entry_RefreshStatus_Postfix), "ScheduleScreenEntry.RefreshStatus");
             Prefix(AccessTools.Method(typeof(ScheduleScreenEntry), nameof(ScheduleScreenEntry.PaintBlock)),
                 nameof(Entry_PaintBlock_Prefix), "ScheduleScreenEntry.PaintBlock");
             Postfix(AccessTools.Method(typeof(ScheduleBlockButton), nameof(ScheduleBlockButton.SetBlockTypes)),
                 nameof(BlockButton_SetBlockTypes_Postfix), "ScheduleBlockButton.SetBlockTypes");
-            Postfix(AccessTools.Method(typeof(ScheduleScreen), "OnShow"),
+            Postfix(AccessTools.Method(typeof(ScheduleScreen), nameof(ScheduleScreen.OnShow)),
                 nameof(ScheduleScreen_OnShow_Postfix), "ScheduleScreen.OnShow");
 
             // Leaving a colony destroys its objects without OnCleanUp (KMonoBehaviour.OnDestroy calls OnLoadLevel while a

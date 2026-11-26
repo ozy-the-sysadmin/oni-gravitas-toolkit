@@ -90,7 +90,7 @@ namespace GravitasToolkit.Features
             MethodBase setChore = AccessTools.Method(typeof(ChoreDriver), nameof(ChoreDriver.SetChore));
             Prefix(setChore, nameof(ChoreDriver_SetChore_Prefix), "ChoreDriver.SetChore");
             Finalizer(setChore, nameof(ChoreDriver_SetChore_Finalizer), "ChoreDriver.SetChore");
-            Prefix(AccessTools.Method(typeof(MinionModifiers), "OnBeginChore"),
+            Prefix(AccessTools.Method(typeof(MinionModifiers), nameof(MinionModifiers.OnBeginChore)),
                 nameof(MinionModifiers_OnBeginChore_Prefix), "MinionModifiers.OnBeginChore");
             Postfix(AccessTools.Method(typeof(ChoreConsumer), nameof(ChoreConsumer.FindNextChore)),
                 nameof(ChoreConsumer_FindNextChore_Postfix), "ChoreConsumer.FindNextChore");

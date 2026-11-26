@@ -108,7 +108,7 @@ namespace GravitasToolkit.Features
             // The first and last calls of SaveLoader.Save(BinaryWriter), not that method itself: McCore's held and compiled
             // autosaves write the body with their own copy of it, which calls these two but not the original, and stand
             // down for any other mod's patch on the original.
-            Prefix(AccessTools.Method(typeof(SaveLoader), "PrepSaveFile", Type.EmptyTypes),
+            Prefix(AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.PrepSaveFile), Type.EmptyTypes),
                 nameof(Save_Prefix), "SaveLoader.PrepSaveFile");
             Finalizer(AccessTools.Method(typeof(Game), nameof(Game.Save), new[] { typeof(BinaryWriter) }),
                 nameof(Save_Finalizer), "Game.Save(BinaryWriter)");
@@ -120,9 +120,9 @@ namespace GravitasToolkit.Features
                 nameof(CreatePrefab_Postfix), "MorbRoverConfig.CreatePrefab");
             Postfix(AccessTools.Method(typeof(FetchDroneConfig), nameof(FetchDroneConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "FetchDroneConfig.CreatePrefab");
-            Postfix(AccessTools.Method(typeof(DetailsScreen), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(DetailsScreen), nameof(DetailsScreen.OnPrefabInit)),
                 nameof(DetailsScreen_OnPrefabInit_Postfix), "DetailsScreen.OnPrefabInit");
-            Postfix(AccessTools.Method(typeof(Constructable), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(Constructable), nameof(Constructable.OnPrefabInit)),
                 nameof(Constructable_OnPrefabInit_Postfix), "Constructable.OnPrefabInit");
             if (ChorePreconditions._instance != null)
             {

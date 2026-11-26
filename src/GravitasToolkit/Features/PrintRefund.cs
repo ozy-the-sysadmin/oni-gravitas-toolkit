@@ -68,11 +68,11 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Prefix(AccessTools.Method(typeof(ImmigrantScreen), "OnRejectionConfirmed"),
+            Prefix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.OnRejectionConfirmed)),
                 nameof(OnRejectionConfirmed_Prefix), "ImmigrantScreen.OnRejectionConfirmed");
-            Postfix(AccessTools.Method(typeof(ImmigrantScreen), "OnRejectionConfirmed"),
+            Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.OnRejectionConfirmed)),
                 nameof(OnRejectionConfirmed_Postfix), "ImmigrantScreen.OnRejectionConfirmed");
-            Postfix(AccessTools.Method(typeof(ImmigrantScreen), "OnRejectAll"),
+            Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.OnRejectAll)),
                 nameof(OnRejectAll_Postfix), "ImmigrantScreen.OnRejectAll");
         }
 

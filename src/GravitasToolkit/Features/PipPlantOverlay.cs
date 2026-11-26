@@ -118,13 +118,13 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(OverlayScreen), "RegisterModes"),
+            Postfix(AccessTools.Method(typeof(OverlayScreen), nameof(OverlayScreen.RegisterModes)),
                 nameof(RegisterModes_Postfix), "OverlayScreen.RegisterModes");
-            Postfix(AccessTools.Method(typeof(SimDebugView), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SimDebugView), nameof(SimDebugView.OnPrefabInit)),
                 nameof(SimDebugView_OnPrefabInit_Postfix), "SimDebugView.OnPrefabInit");
-            Postfix(AccessTools.Method(typeof(OverlayMenu), "InitializeToggles"),
+            Postfix(AccessTools.Method(typeof(OverlayMenu), nameof(OverlayMenu.InitializeToggles)),
                 nameof(InitializeToggles_Postfix), "OverlayMenu.InitializeToggles");
-            Postfix(AccessTools.Method(typeof(OverlayLegend), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(OverlayLegend), nameof(OverlayLegend.OnSpawn)),
                 nameof(OverlayLegend_OnSpawn_Postfix), "OverlayLegend.OnSpawn");
         }
 

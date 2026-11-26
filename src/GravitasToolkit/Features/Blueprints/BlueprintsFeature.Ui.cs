@@ -16,8 +16,8 @@ namespace GravitasToolkit.Features.Blueprints
     {
         partial void InstallUiPatches()
         {
-            Postfix(AccessTools.Method(typeof(ToolMenu), "OnSpawn"), nameof(ToolMenuOnSpawnPostfix), "ToolMenu.OnSpawn");
-            Prefix(AccessTools.Method(typeof(PlayerController), "OnPrefabInit"), nameof(PlayerControllerOnPrefabInitPrefix), "PlayerController.OnPrefabInit");
+            Postfix(AccessTools.Method(typeof(ToolMenu), nameof(ToolMenu.OnSpawn)), nameof(ToolMenuOnSpawnPostfix), "ToolMenu.OnSpawn");
+            Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.OnPrefabInit)), nameof(PlayerControllerOnPrefabInitPrefix), "PlayerController.OnPrefabInit");
         }
 
         partial void OnUiActiveChanged(bool active)

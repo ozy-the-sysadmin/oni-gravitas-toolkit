@@ -73,23 +73,23 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             PrefabComponents.KeepOnSaveGame<FilterableCompostData>();
-            Postfix(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
-            Postfix(AccessTools.Method(typeof(Compostable), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnSpawn)),
                 nameof(Compostable_OnSpawn_Postfix), "Compostable.OnSpawn");
             Postfix(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnDeserializedMethod)),
                 nameof(Compostable_OnDeserialized_Postfix), "Compostable.OnDeserializedMethod");
-            Postfix(AccessTools.Method(typeof(Compostable), "OnStore"),
+            Postfix(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnStore)),
                 nameof(Compostable_OnStore_Postfix), "Compostable.OnStore");
-            Prefix(AccessTools.Method(typeof(Compostable), "OnToggleCompost"),
+            Prefix(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnToggleCompost)),
                 nameof(OnToggleCompost_Prefix), "Compostable.OnToggleCompost");
-            Finalizer(AccessTools.Method(typeof(Compostable), "OnToggleCompost"),
+            Finalizer(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnToggleCompost)),
                 nameof(OnToggleCompost_Finalizer), "Compostable.OnToggleCompost");
             Postfix(AccessTools.Method(typeof(EntitySplitter), nameof(EntitySplitter.Split)),
                 nameof(Split_Postfix), "EntitySplitter.Split");
-            Postfix(AccessTools.Method(typeof(Compostable), "OnRefreshUserMenu"),
+            Postfix(AccessTools.Method(typeof(Compostable), nameof(Compostable.OnRefreshUserMenu)),
                 nameof(OnRefreshUserMenu_Postfix), "Compostable.OnRefreshUserMenu");
-            Postfix(AccessTools.Method(typeof(DetailsScreen), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(DetailsScreen), nameof(DetailsScreen.OnPrefabInit)),
                 nameof(DetailsScreen_OnPrefabInit_Postfix), "DetailsScreen.OnPrefabInit");
             Ticker.Update += OnFrame;
         }

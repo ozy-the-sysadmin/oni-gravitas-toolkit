@@ -93,17 +93,17 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(BuildingConfigManager), nameof(BuildingConfigManager.RegisterBuilding)),
                 nameof(RegisterBuilding_Postfix), "BuildingConfigManager.RegisterBuilding");
-            Postfix(AccessTools.Method(typeof(Automatable), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(Automatable), nameof(Automatable.OnPrefabInit)),
                 nameof(Automatable_OnPrefabInit_Postfix), "Automatable.OnPrefabInit");
             Postfix(AccessTools.Method(typeof(Automatable), nameof(Automatable.SetAutomationOnly)),
                 nameof(Automatable_SetAutomationOnly_Postfix), "Automatable.SetAutomationOnly");
-            Postfix(AccessTools.Method(typeof(Storage), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(Storage), nameof(Storage.OnSpawn)),
                 nameof(Storage_OnSpawn_Postfix), "Storage.OnSpawn");
-            Postfix(AccessTools.Method(typeof(SingleEntityReceptacle), "CreateFetchChore"),
+            Postfix(AccessTools.Method(typeof(SingleEntityReceptacle), nameof(SingleEntityReceptacle.CreateFetchChore)),
                 nameof(CreateFetchChore_Postfix), "SingleEntityReceptacle.CreateFetchChore");
             Postfix(AccessTools.Method(typeof(AutomatableSideScreen), nameof(AutomatableSideScreen.SetTarget)),
                 nameof(SideScreen_SetTarget_Postfix), "AutomatableSideScreen.SetTarget");
-            Postfix(AccessTools.Method(typeof(AutomatableSideScreen), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(AutomatableSideScreen), nameof(AutomatableSideScreen.OnSpawn)),
                 nameof(SideScreen_OnSpawn_Postfix), "AutomatableSideScreen.OnSpawn");
             Postfix(AccessTools.Method(typeof(SideScreenContent), nameof(SideScreenContent.GetTitle)),
                 nameof(SideScreen_GetTitle_Postfix), "SideScreenContent.GetTitle");

@@ -80,13 +80,13 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Prefix(AccessTools.Method(typeof(Capturable), "OnCompleteWork"),
+            Prefix(AccessTools.Method(typeof(Capturable), nameof(Capturable.OnCompleteWork)),
                 nameof(Capturable_OnCompleteWork_Prefix), "Capturable.OnCompleteWork");
-            Finalizer(AccessTools.Method(typeof(Capturable), "OnCompleteWork"),
+            Finalizer(AccessTools.Method(typeof(Capturable), nameof(Capturable.OnCompleteWork)),
                 nameof(Capturable_OnCompleteWork_Finalizer), "Capturable.OnCompleteWork");
-            Prefix(AccessTools.Method(typeof(Baggable), "OnSpawn"),
+            Prefix(AccessTools.Method(typeof(Baggable), nameof(Baggable.OnSpawn)),
                 nameof(Baggable_OnSpawn_Prefix), "Baggable.OnSpawn");
-            Finalizer(AccessTools.Method(typeof(Baggable), "OnSpawn"),
+            Finalizer(AccessTools.Method(typeof(Baggable), nameof(Baggable.OnSpawn)),
                 nameof(Baggable_OnSpawn_Finalizer), "Baggable.OnSpawn");
             Postfix(AccessTools.Method(typeof(Baggable), nameof(Baggable.SetWrangled)),
                 nameof(Baggable_SetWrangled_Postfix), "Baggable.SetWrangled");

@@ -85,20 +85,20 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(Diggable), "DoDigTick"),
+            Postfix(AccessTools.Method(typeof(Diggable), nameof(Diggable.DoDigTick)),
                 nameof(Diggable_DoDigTick_Postfix), "Diggable.DoDigTick");
             Postfix(AccessTools.Method(typeof(UnstableGroundManager), nameof(UnstableGroundManager.Spawn),
                     new[] { typeof(int), typeof(Element), typeof(float), typeof(float), typeof(byte), typeof(int) }),
                 nameof(UnstableGroundManager_Spawn_Postfix), "UnstableGroundManager.Spawn");
-            Prefix(AccessTools.Method(typeof(UnstableGroundManager), "ReleaseGO"),
+            Prefix(AccessTools.Method(typeof(UnstableGroundManager), nameof(UnstableGroundManager.ReleaseGO)),
                 nameof(UnstableGroundManager_ReleaseGO_Prefix), "UnstableGroundManager.ReleaseGO");
             Prefix(AccessTools.Method(typeof(UnstableGroundManager), nameof(UnstableGroundManager.ClearCell)),
                 nameof(ClearCell_Prefix), "UnstableGroundManager.ClearCell");
             Finalizer(AccessTools.Method(typeof(UnstableGroundManager), nameof(UnstableGroundManager.ClearCell)),
                 nameof(ClearCell_Finalizer), "UnstableGroundManager.ClearCell");
-            Prefix(AccessTools.Method(typeof(Comet), "DepositTiles"),
+            Prefix(AccessTools.Method(typeof(Comet), nameof(Comet.DepositTiles)),
                 nameof(Comet_DepositTiles_Prefix), "Comet.DepositTiles");
-            Finalizer(AccessTools.Method(typeof(Comet), "DepositTiles"),
+            Finalizer(AccessTools.Method(typeof(Comet), nameof(Comet.DepositTiles)),
                 nameof(Comet_DepositTiles_Finalizer), "Comet.DepositTiles");
         }
 

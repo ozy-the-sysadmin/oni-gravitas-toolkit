@@ -69,7 +69,7 @@ namespace GravitasToolkit.Features
         /// <summary>Whatever the option: built Vacillators must keep working (the prefix acts on them only).</summary>
         protected override void KeepWhileOff()
         {
-            Prefix(AccessTools.Method(typeof(GeneShuffler), "ActivateChore"),
+            Prefix(AccessTools.Method(typeof(GeneShuffler), nameof(GeneShuffler.ActivateChore)),
                 nameof(ActivateChore_Prefix), "GeneShuffler.ActivateChore");
         }
 

@@ -18,9 +18,9 @@ namespace GravitasToolkit.Features.Blueprints
     {
         partial void InstallPlacementPatches()
         {
-            Prefix(AccessTools.Method(typeof(PlayerController), "DeactivateTool", new[] { typeof(InterfaceTool) }),
+            Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.DeactivateTool), new[] { typeof(InterfaceTool) }),
                 nameof(PlayerControllerDeactivateToolPrefix), "PlayerController.DeactivateTool");
-            System.Reflection.MethodBase finish = AccessTools.Method(typeof(Constructable), "FinishConstruction");
+            System.Reflection.MethodBase finish = AccessTools.Method(typeof(Constructable), nameof(Constructable.FinishConstruction));
             Prefix(finish, nameof(FinishConstructionPrefix), "Constructable.FinishConstruction");
             Finalizer(finish, nameof(FinishConstructionFinalizer), "Constructable.FinishConstruction");
             Postfix(AccessTools.Method(typeof(BuildingDef), nameof(BuildingDef.Build),

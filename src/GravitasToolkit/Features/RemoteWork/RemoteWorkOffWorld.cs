@@ -66,7 +66,7 @@ namespace GravitasToolkit.Features
         {
             TryPatch(AccessTools.Constructor(typeof(RemoteChore), new[] { typeof(RemoteWorkTerminal) }),
                 null, nameof(RemoteChoreCtor_Postfix), "RemoteChore(RemoteWorkTerminal)", ref offWorldBroken);
-            TryPatch(AccessTools.Method(typeof(RemoteWorkTerminalSidescreen), "RefreshOptions"),
+            TryPatch(AccessTools.Method(typeof(RemoteWorkTerminalSidescreen), nameof(RemoteWorkTerminalSidescreen.RefreshOptions)),
                 null, nameof(SidescreenRefresh_Postfix), "RemoteWorkTerminalSidescreen.RefreshOptions", ref offWorldBroken);
         }
 

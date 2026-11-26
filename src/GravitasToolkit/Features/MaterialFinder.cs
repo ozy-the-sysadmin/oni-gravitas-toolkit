@@ -156,9 +156,9 @@ namespace GravitasToolkit.Features
                 nameof(TileMode_Disable_Postfix), "OverlayModes.TileMode.Disable");
             Prefix(AccessTools.Method(tile, nameof(OverlayModes.TileMode.Update)),
                 nameof(TileMode_Update_Prefix), "OverlayModes.TileMode.Update");
-            Prefix(AccessTools.Method(tile, "AddPrimaryElement"),
+            Prefix(AccessTools.Method(tile, nameof(OverlayModes.TileMode.AddPrimaryElement)),
                 nameof(AddPrimaryElement_Prefix), "OverlayModes.TileMode.AddPrimaryElement");
-            Prefix(AccessTools.Method(typeof(SimDebugView), "GetTileColour"),
+            Prefix(AccessTools.Method(typeof(SimDebugView), nameof(SimDebugView.GetTileColour)),
                 nameof(GetTileColour_Prefix), "SimDebugView.GetTileColour");
             Postfix(AccessTools.Method(typeof(OverlayLegend), nameof(OverlayLegend.SetLegend), new[] { typeof(OverlayModes.Mode), typeof(bool) }),
                 nameof(SetLegend_Postfix), "OverlayLegend.SetLegend");

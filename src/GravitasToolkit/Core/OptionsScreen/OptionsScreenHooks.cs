@@ -21,7 +21,7 @@ namespace GravitasToolkit.Core
             // POptions.Process(0, args) is how the Options button (made by whichever PLib copy runs the registry) reaches
             // this mod's own POptions, which then builds PLib's OptionsDialog. A prefix here replaces only that step.
             Patch(harmony, AccessTools.Method(typeof(POptions), nameof(POptions.Process)), nameof(Process_Prefix), prefix: true);
-            Patch(harmony, AccessTools.Method(typeof(PauseScreen), "ConfigureButtonInfos"), nameof(ConfigureButtonInfos_Postfix), prefix: false);
+            Patch(harmony, AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)), nameof(ConfigureButtonInfos_Postfix), prefix: false);
         }
 
         private static void Patch(Harmony harmony, MethodBase target, string patch, bool prefix)

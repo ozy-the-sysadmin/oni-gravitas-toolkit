@@ -73,17 +73,17 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(ManualDeliveryKG), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(ManualDeliveryKG), nameof(ManualDeliveryKG.OnSpawn)),
                 nameof(ManualDeliveryKG_OnSpawn_Postfix), "ManualDeliveryKG.OnSpawn");
             Postfix(AccessTools.Method(typeof(EnergyGenerator), nameof(EnergyGenerator.EnergySim200ms)),
                 nameof(EnergySim200ms_Postfix), "EnergyGenerator.EnergySim200ms");
             Prefix(AccessTools.Method(typeof(ManualDeliveryKG), nameof(ManualDeliveryKG.Pause)),
                 nameof(ManualDeliveryKG_Pause_Prefix), "ManualDeliveryKG.Pause");
-            Postfix(AccessTools.Method(typeof(ComplexFabricator), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(ComplexFabricator), nameof(ComplexFabricator.OnPrefabInit)),
                 nameof(ComplexFabricator_OnPrefabInit_Postfix), "ComplexFabricator.OnPrefabInit");
-            Prefix(AccessTools.Method(typeof(ComplexFabricator), "OnOperationalChanged"),
+            Prefix(AccessTools.Method(typeof(ComplexFabricator), nameof(ComplexFabricator.OnOperationalChanged)),
                 nameof(ComplexFabricator_OnOperationalChanged_Prefix), "ComplexFabricator.OnOperationalChanged");
-            Postfix(AccessTools.Method(typeof(ComplexFabricator), "RefreshAndStartNextOrder"),
+            Postfix(AccessTools.Method(typeof(ComplexFabricator), nameof(ComplexFabricator.RefreshAndStartNextOrder)),
                 nameof(ComplexFabricator_RefreshAndStartNextOrder_Postfix), "ComplexFabricator.RefreshAndStartNextOrder");
         }
 

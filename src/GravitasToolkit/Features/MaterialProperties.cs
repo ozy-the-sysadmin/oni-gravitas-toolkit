@@ -67,9 +67,9 @@ namespace GravitasToolkit.Features
                 nameof(GetMaterialTooltips_Postfix), "GameUtil.GetMaterialTooltips(Tag)");
             Postfix(AccessTools.Method(typeof(GameUtil), nameof(GameUtil.CollectMaterialDescriptors), new[] { typeof(Tag), typeof(List<Descriptor>) }),
                 nameof(CollectMaterialDescriptors_Postfix), "GameUtil.CollectMaterialDescriptors(Tag, List<Descriptor>)");
-            Prefix(AccessTools.Method(typeof(MaterialSelector), "SetEffects"),
+            Prefix(AccessTools.Method(typeof(MaterialSelector), nameof(MaterialSelector.SetEffects)),
                 nameof(SetEffects_Prefix), "MaterialSelector.SetEffects");
-            Finalizer(AccessTools.Method(typeof(MaterialSelector), "SetEffects"),
+            Finalizer(AccessTools.Method(typeof(MaterialSelector), nameof(MaterialSelector.SetEffects)),
                 nameof(SetEffects_Finalizer), "MaterialSelector.SetEffects");
             Postfix(AccessTools.Method(typeof(MaterialSelector), nameof(MaterialSelector.ConfigureScreen)),
                 nameof(ConfigureScreen_Postfix), "MaterialSelector.ConfigureScreen");

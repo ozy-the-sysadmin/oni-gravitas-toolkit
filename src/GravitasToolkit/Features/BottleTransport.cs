@@ -59,11 +59,11 @@ namespace GravitasToolkit.Features
                 nameof(AddPrefab_Postfix), "Assets.AddPrefab");
             Postfix(AccessTools.Method(typeof(Pickupable), nameof(Pickupable.CouldBePickedUpByTransferArm), new[] { typeof(int) }),
                 nameof(CouldBePickedUpByTransferArm_Postfix), "Pickupable.CouldBePickedUpByTransferArm");
-            Postfix(AccessTools.Method(typeof(FetchAreaChore.StatesInstance), "Begin"),
+            Postfix(AccessTools.Method(typeof(FetchAreaChore.StatesInstance), nameof(FetchAreaChore.StatesInstance.Begin)),
                 nameof(Begin_Postfix), "FetchAreaChore.StatesInstance.Begin");
             Postfix(AccessTools.Method(typeof(SolidConduitInboxConfig), nameof(SolidConduitInboxConfig.DoPostConfigureComplete)),
                 nameof(InboxConfig_Postfix), "SolidConduitInboxConfig.DoPostConfigureComplete");
-            Postfix(AccessTools.Method(typeof(SolidConduitInbox), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SolidConduitInbox), nameof(SolidConduitInbox.OnPrefabInit)),
                 nameof(InboxPrefabInit_Postfix), "SolidConduitInbox.OnPrefabInit");
         }
 

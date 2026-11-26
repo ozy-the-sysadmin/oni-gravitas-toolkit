@@ -84,9 +84,9 @@ namespace GravitasToolkit.Features
             var unequip = AccessTools.Method(typeof(SuitLocker), nameof(SuitLocker.UnequipFrom));
             Prefix(unequip, nameof(UnequipFrom_Prefix), "SuitLocker.UnequipFrom");
             Finalizer(unequip, nameof(UnequipFrom_Finalizer), "SuitLocker.UnequipFrom");
-            Postfix(AccessTools.Method(typeof(SuitLockerSideScreen), "Update"),
+            Postfix(AccessTools.Method(typeof(SuitLockerSideScreen), nameof(SuitLockerSideScreen.Update)),
                 nameof(SideScreenUpdate_Postfix), "SuitLockerSideScreen.Update");
-            Prefix(AccessTools.Method(typeof(CopyBuildingSettings), "OnRefreshUserMenu"),
+            Prefix(AccessTools.Method(typeof(CopyBuildingSettings), nameof(CopyBuildingSettings.OnRefreshUserMenu)),
                 nameof(CopyButton_Prefix), "CopyBuildingSettings.OnRefreshUserMenu");
         }
 

@@ -104,7 +104,7 @@ namespace GravitasToolkit.Features
                 nameof(AddQueue_Postfix), "BaseMinionConfig.BaseMinion");
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)),
                 nameof(AddQueue_Postfix), "StoredMinionConfig.CreatePrefab");
-            Prefix(AccessTools.Method(typeof(MinionResume), "OnSkillPointGained"),
+            Prefix(AccessTools.Method(typeof(MinionResume), nameof(MinionResume.OnSkillPointGained)),
                 nameof(OnSkillPointGained_Prefix), "MinionResume.OnSkillPointGained");
             Postfix(AccessTools.Method(typeof(MinionResume), nameof(MinionResume.ResetSkillLevels)),
                 nameof(ResetSkillLevels_Postfix), "MinionResume.ResetSkillLevels");

@@ -68,13 +68,13 @@ namespace GravitasToolkit.Features
                 nameof(Name_Postfix), "AsteroidGridEntity.Name");
             Postfix(AccessTools.Method(typeof(DetailsScreen), nameof(DetailsScreen.UpdateTitle)),
                 nameof(UpdateTitle_Postfix), "DetailsScreen.UpdateTitle");
-            Prefix(AccessTools.Method(typeof(EditableTitleBar), "OnEndEdit"),
+            Prefix(AccessTools.Method(typeof(EditableTitleBar), nameof(EditableTitleBar.OnEndEdit)),
                 nameof(OnEndEdit_Prefix), "EditableTitleBar.OnEndEdit");
-            Postfix(AccessTools.Method(typeof(DetailsScreen), "OnNameChanged"),
+            Postfix(AccessTools.Method(typeof(DetailsScreen), nameof(DetailsScreen.OnNameChanged)),
                 nameof(OnNameChanged_Postfix), "DetailsScreen.OnNameChanged");
-            Prefix(AccessTools.Method(typeof(Timelapser), "BuildScreenshotPath"),
+            Prefix(AccessTools.Method(typeof(Timelapser), nameof(Timelapser.BuildScreenshotPath)),
                 nameof(UseOriginalName_Prefix), "Timelapser.BuildScreenshotPath");
-            Finalizer(AccessTools.Method(typeof(Timelapser), "BuildScreenshotPath"),
+            Finalizer(AccessTools.Method(typeof(Timelapser), nameof(Timelapser.BuildScreenshotPath)),
                 nameof(UseOriginalName_Finalizer), "Timelapser.BuildScreenshotPath");
             // RetireColonyUtility.SaveColonySummaryData also turns the name into a folder path (to move
             // screenshots out of a pre-id folder named after the asteroid). It is deliberately not patched:

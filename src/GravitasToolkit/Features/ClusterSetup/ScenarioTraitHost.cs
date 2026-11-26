@@ -97,7 +97,7 @@ namespace GravitasToolkit.Features
                 nameof(Host_RenderOffline_Postfix), "WorldGen.RenderOffline");
             Postfix(AccessTools.Method(typeof(ProcGenGame.Cluster), nameof(ProcGenGame.Cluster.GenerateClusterWorlds)),
                 nameof(Host_GenerateClusterWorlds_Postfix), "Cluster.GenerateClusterWorlds");
-            Postfix(AccessTools.Method(typeof(Game), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)),
                 nameof(Host_Game_OnSpawn_Postfix), "Game.OnSpawn");
             // Last: it takes the traits out of the game's own "must be placed" list, which is only safe
             // once the patches above that place them and report them are known to be installed.

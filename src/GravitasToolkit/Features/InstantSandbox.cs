@@ -48,16 +48,16 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Prefix(AccessTools.Method(typeof(DigTool), "OnDragTool"),
+            Prefix(AccessTools.Method(typeof(DigTool), nameof(DigTool.OnDragTool)),
                 nameof(DigTool_OnDragTool_Prefix), "DigTool.OnDragTool");
             Prefix(AccessTools.Method(typeof(Deconstructable), nameof(Deconstructable.QueueDeconstruction), new[] { typeof(bool) }),
                 nameof(QueueDeconstruction_Prefix), "Deconstructable.QueueDeconstruction(bool)");
-            Prefix(AccessTools.Method(typeof(MopTool), "OnDragTool"),
+            Prefix(AccessTools.Method(typeof(MopTool), nameof(MopTool.OnDragTool)),
                 nameof(MopTool_OnDragTool_Prefix), "MopTool.OnDragTool");
-            var emptyPipe = AccessTools.Method(typeof(EmptyPipeTool), "OnDragTool");
+            var emptyPipe = AccessTools.Method(typeof(EmptyPipeTool), nameof(EmptyPipeTool.OnDragTool));
             Prefix(emptyPipe, nameof(EmptyPipeTool_OnDragTool_Prefix), "EmptyPipeTool.OnDragTool");
             Finalizer(emptyPipe, nameof(EmptyPipeTool_OnDragTool_Finalizer), "EmptyPipeTool.OnDragTool");
-            Postfix(AccessTools.Method(typeof(HarvestTool), "OnDragTool"),
+            Postfix(AccessTools.Method(typeof(HarvestTool), nameof(HarvestTool.OnDragTool)),
                 nameof(HarvestTool_OnDragTool_Postfix), "HarvestTool.OnDragTool");
         }
 

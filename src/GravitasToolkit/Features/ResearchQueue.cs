@@ -72,21 +72,21 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             PrefabComponents.KeepOnSaveGame<ResearchQueueData>();
-            Postfix(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
-            Postfix(AccessTools.Method(typeof(Research), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(Research), nameof(Research.OnSpawn)),
                 nameof(Research_OnSpawn_Postfix), "Research.OnSpawn");
             Postfix(AccessTools.Method(typeof(Research), nameof(Research.GetNextTech)),
                 nameof(GetNextTech_Postfix), "Research.GetNextTech");
-            Prefix(AccessTools.Method(typeof(ResearchEntry), "OnResearchClicked"),
+            Prefix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.OnResearchClicked)),
                 nameof(OnResearchClicked_Prefix), "ResearchEntry.OnResearchClicked");
-            Prefix(AccessTools.Method(typeof(ResearchEntry), "OnResearchCanceled"),
+            Prefix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.OnResearchCanceled)),
                 nameof(OnResearchCanceled_Prefix), "ResearchEntry.OnResearchCanceled");
-            Postfix(AccessTools.Method(typeof(ResearchScreen), "OnActiveResearchChanged"),
+            Postfix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.OnActiveResearchChanged)),
                 nameof(OnActiveResearchChanged_Postfix), "ResearchScreen.OnActiveResearchChanged");
-            Postfix(AccessTools.Method(typeof(ResearchScreen), "OnShow", new[] { typeof(bool) }),
+            Postfix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.OnShow), new[] { typeof(bool) }),
                 nameof(ResearchScreen_OnShow_Postfix), "ResearchScreen.OnShow");
-            Postfix(AccessTools.Method(typeof(ResearchScreenSideBar), "RefreshWidgets"),
+            Postfix(AccessTools.Method(typeof(ResearchScreenSideBar), nameof(ResearchScreenSideBar.RefreshWidgets)),
                 nameof(RefreshWidgets_Postfix), "ResearchScreenSideBar.RefreshWidgets");
         }
 

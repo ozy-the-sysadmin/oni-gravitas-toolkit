@@ -32,9 +32,9 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(GameOptionsScreen), "SetSandboxModeActive"),
+            Postfix(AccessTools.Method(typeof(GameOptionsScreen), nameof(GameOptionsScreen.SetSandboxModeActive)),
                 nameof(SetSandboxModeActive_Postfix), "GameOptionsScreen.SetSandboxModeActive");
-            Prefix(AccessTools.Method(typeof(GameOptionsScreen), "OnUnlockSandboxMode"),
+            Prefix(AccessTools.Method(typeof(GameOptionsScreen), nameof(GameOptionsScreen.OnUnlockSandboxMode)),
                 nameof(OnUnlockSandboxMode_Prefix), "GameOptionsScreen.OnUnlockSandboxMode");
         }
 

@@ -41,19 +41,19 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             PrefabComponents.KeepOnSaveGame<CritterInventoryPins>();
-            Postfix(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
             Postfix(AccessTools.Method(typeof(PinnedResourcesPanel), nameof(PinnedResourcesPanel.Populate)),
                 nameof(Pinned_Populate_Postfix), "PinnedResourcesPanel.Populate");
             Postfix(AccessTools.Method(typeof(PinnedResourcesPanel), nameof(PinnedResourcesPanel.Refresh)),
                 nameof(Pinned_Refresh_Postfix), "PinnedResourcesPanel.Refresh");
-            Postfix(AccessTools.Method(typeof(PinnedResourcesPanel), "UnPinAll"),
+            Postfix(AccessTools.Method(typeof(PinnedResourcesPanel), nameof(PinnedResourcesPanel.UnPinAll)),
                 nameof(Pinned_UnPinAll_Postfix), "PinnedResourcesPanel.UnPinAll");
-            Postfix(AccessTools.Method(typeof(AllResourcesScreen), "SpawnRows"),
+            Postfix(AccessTools.Method(typeof(AllResourcesScreen), nameof(AllResourcesScreen.SpawnRows)),
                 nameof(All_SpawnRows_Postfix), "AllResourcesScreen.SpawnRows");
             Postfix(AccessTools.Method(typeof(AllResourcesScreen), nameof(AllResourcesScreen.RefreshRows)),
                 nameof(All_RefreshRows_Postfix), "AllResourcesScreen.RefreshRows");
-            Postfix(AccessTools.Method(typeof(AllResourcesScreen), "SearchFilter"),
+            Postfix(AccessTools.Method(typeof(AllResourcesScreen), nameof(AllResourcesScreen.SearchFilter)),
                 nameof(All_SearchFilter_Postfix), "AllResourcesScreen.SearchFilter");
         }
 

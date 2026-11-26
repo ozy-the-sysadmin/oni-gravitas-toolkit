@@ -86,11 +86,11 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Prefix(AccessTools.Method(typeof(ClearTool), "OnDragTool"),
+            Prefix(AccessTools.Method(typeof(ClearTool), nameof(ClearTool.OnDragTool)),
                 nameof(OnDragTool_Prefix), "ClearTool.OnDragTool");
-            Postfix(AccessTools.Method(typeof(ClearTool), "OnActivateTool"),
+            Postfix(AccessTools.Method(typeof(ClearTool), nameof(ClearTool.OnActivateTool)),
                 nameof(OnActivateTool_Postfix), "ClearTool.OnActivateTool");
-            Postfix(AccessTools.Method(typeof(ClearTool), "OnDeactivateTool"),
+            Postfix(AccessTools.Method(typeof(ClearTool), nameof(ClearTool.OnDeactivateTool)),
                 nameof(OnDeactivateTool_Postfix), "ClearTool.OnDeactivateTool");
 
             // The copied side screen: these read or write the filter of a TreeFilterable target.
@@ -103,11 +103,11 @@ namespace GravitasToolkit.Features
                 nameof(AddTag_Prefix), "TreeFilterableSideScreen.AddTag");
             Prefix(AccessTools.Method(side, nameof(TreeFilterableSideScreen.RemoveTag)),
                 nameof(RemoveTag_Prefix), "TreeFilterableSideScreen.RemoveTag");
-            Prefix(AccessTools.Method(side, "RefreshNoElementsDiscovered"),
+            Prefix(AccessTools.Method(side, nameof(TreeFilterableSideScreen.RefreshNoElementsDiscovered)),
                 nameof(RefreshNoElementsDiscovered_Prefix), "TreeFilterableSideScreen.RefreshNoElementsDiscovered");
             Prefix(AccessTools.Method(side, nameof(TreeFilterableSideScreen.SetTarget)),
                 nameof(SetTarget_Prefix), "TreeFilterableSideScreen.SetTarget");
-            Postfix(AccessTools.Method(side, "OnSpawn"),
+            Postfix(AccessTools.Method(side, nameof(TreeFilterableSideScreen.OnSpawn)),
                 nameof(OnSpawn_Postfix), "TreeFilterableSideScreen.OnSpawn");
         }
 

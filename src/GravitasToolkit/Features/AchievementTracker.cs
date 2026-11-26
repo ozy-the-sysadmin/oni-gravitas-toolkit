@@ -106,9 +106,9 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             PrefabComponents.KeepOnSaveGame<AchievementTrackerData>();
-            Postfix(AccessTools.Method(typeof(SaveGame), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
-            Postfix(AccessTools.Method(typeof(TopLeftControlScreen), "OnActivate"),
+            Postfix(AccessTools.Method(typeof(TopLeftControlScreen), nameof(TopLeftControlScreen.OnActivate)),
                 nameof(TopLeftControlScreen_OnActivate_Postfix), "TopLeftControlScreen.OnActivate");
             // AchievementTrackerData.OnCleanUp does not run when the colony is left (objects are destroyed without it).
             ForgetOnSceneLoad(OnColonyCleanedUp);

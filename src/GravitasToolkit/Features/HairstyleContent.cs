@@ -54,9 +54,9 @@ namespace GravitasToolkit.Features
                 nameof(Db_Initialize_Postfix), "Db.Initialize");
             Postfix(AccessTools.Method(typeof(MinionStartingStats), nameof(MinionStartingStats.CreateBodyData), new[] { typeof(Personality) }),
                 nameof(CreateBodyData_Postfix), "MinionStartingStats.CreateBodyData");
-            Prefix(AccessTools.Method(typeof(Accessorizer), "OnDeserialized"),
+            Prefix(AccessTools.Method(typeof(Accessorizer), nameof(Accessorizer.OnDeserialized)),
                 nameof(Accessorizer_OnDeserialized_Prefix), "Accessorizer.OnDeserialized");
-            Postfix(AccessTools.Method(typeof(StoredMinionIdentity), "OnDeserializedMethod"),
+            Postfix(AccessTools.Method(typeof(StoredMinionIdentity), nameof(StoredMinionIdentity.OnDeserializedMethod)),
                 nameof(StoredMinionIdentity_OnDeserialized_Postfix), "StoredMinionIdentity.OnDeserializedMethod");
         }
 

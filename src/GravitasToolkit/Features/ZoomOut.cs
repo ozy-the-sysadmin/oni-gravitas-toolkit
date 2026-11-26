@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(CameraController), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(CameraController), nameof(CameraController.OnPrefabInit)),
                 nameof(OnPrefabInit_Postfix), "CameraController.OnPrefabInit");
             Prefix(AccessTools.Method(typeof(CameraController), nameof(CameraController.SetMaxOrthographicSize)),
                 nameof(SetMaxOrthographicSize_Prefix), "CameraController.SetMaxOrthographicSize");

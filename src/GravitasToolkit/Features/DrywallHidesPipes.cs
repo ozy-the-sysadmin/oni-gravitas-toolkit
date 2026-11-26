@@ -36,7 +36,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(BuildingComplete), "OnSpawn"),
+            Postfix(AccessTools.Method(typeof(BuildingComplete), nameof(BuildingComplete.OnSpawn)),
                 nameof(OnSpawn_Postfix), "BuildingComplete.OnSpawn");
         }
 

@@ -97,7 +97,7 @@ namespace GravitasToolkit.Features
         {
             Transpiler(AccessTools.Method(typeof(FetchAreaChore.StatesInstance), nameof(FetchAreaChore.StatesInstance.Begin)),
                 nameof(Begin_Transpiler), "FetchAreaChore.StatesInstance.Begin");
-            Prefix(AccessTools.Method(typeof(FilteredStorage), "OnFilterChanged", new[] { typeof(HashSet<Tag>) }),
+            Prefix(AccessTools.Method(typeof(FilteredStorage), nameof(FilteredStorage.OnFilterChanged), new[] { typeof(HashSet<Tag>) }),
                 nameof(OnFilterChanged_Prefix), "FilteredStorage.OnFilterChanged");
         }
 

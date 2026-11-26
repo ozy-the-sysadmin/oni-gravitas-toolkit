@@ -80,25 +80,25 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(CharacterContainer), "SetInfoText"),
+            Postfix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.SetInfoText)),
                 nameof(CharacterContainer_Refresh_Postfix), "CharacterContainer.SetInfoText");
-            Postfix(AccessTools.Method(typeof(CharacterContainer), "OnCmpEnable"),
+            Postfix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.OnCmpEnable)),
                 nameof(CharacterContainer_Refresh_Postfix), "CharacterContainer.OnCmpEnable");
             Prefix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.Reshuffle), new[] { typeof(bool) }),
                 nameof(CharacterContainer_Reshuffle_Prefix), "CharacterContainer.Reshuffle");
-            Postfix(AccessTools.Method(typeof(CarePackageContainer), "SetInfoText"),
+            Postfix(AccessTools.Method(typeof(CarePackageContainer), nameof(CarePackageContainer.SetInfoText)),
                 nameof(CarePackageContainer_Refresh_Postfix), "CarePackageContainer.SetInfoText");
-            Postfix(AccessTools.Method(typeof(CarePackageContainer), "OnCmpEnable"),
+            Postfix(AccessTools.Method(typeof(CarePackageContainer), nameof(CarePackageContainer.OnCmpEnable)),
                 nameof(CarePackageContainer_Refresh_Postfix), "CarePackageContainer.OnCmpEnable");
             Postfix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.GenerateCharacter), new[] { typeof(bool), typeof(string) }),
                 nameof(CharacterContainer_GenerateCharacter_Postfix), "CharacterContainer.GenerateCharacter");
-            Postfix(AccessTools.Method(typeof(CarePackageContainer), "GenerateCharacter", new[] { typeof(bool) }),
+            Postfix(AccessTools.Method(typeof(CarePackageContainer), nameof(CarePackageContainer.GenerateCharacter), new[] { typeof(bool) }),
                 nameof(CarePackageContainer_GenerateCharacter_Postfix), "CarePackageContainer.GenerateCharacter");
-            Postfix(AccessTools.Method(typeof(ImmigrantScreen), "Initialize", new[] { typeof(Telepad) }),
+            Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.Initialize), new[] { typeof(Telepad) }),
                 nameof(ImmigrantScreen_Initialize_Postfix), "ImmigrantScreen.Initialize");
-            Prefix(AccessTools.Method(typeof(CharacterSelectionController), "InitializeContainers"),
+            Prefix(AccessTools.Method(typeof(CharacterSelectionController), nameof(CharacterSelectionController.InitializeContainers)),
                 nameof(InitializeContainers_Prefix), "CharacterSelectionController.InitializeContainers");
-            Postfix(AccessTools.Method(typeof(CharacterSelectionController), "InitializeContainers"),
+            Postfix(AccessTools.Method(typeof(CharacterSelectionController), nameof(CharacterSelectionController.InitializeContainers)),
                 nameof(InitializeContainers_Postfix), "CharacterSelectionController.InitializeContainers");
         }
 

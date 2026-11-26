@@ -61,7 +61,7 @@ namespace GravitasToolkit.Features
                 nameof(TryToOffsetIfBuried_Prefix), "Pickupable.TryToOffsetIfBuried");
             Prefix(AccessTools.Method(typeof(Pickupable), nameof(Pickupable.OnCellChange)),
                 nameof(OnCellChange_Prefix), "Pickupable.OnCellChange");
-            Postfix(AccessTools.Method(typeof(Game), "OnSpawn"), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
         }
 
         protected override void OnActiveChanged()

@@ -152,10 +152,10 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(RemoteWorkTerminalConfig), nameof(RemoteWorkTerminalConfig.DoPostConfigureComplete)),
                 nameof(TerminalComplete_Postfix), "RemoteWorkTerminalConfig.DoPostConfigureComplete");
 
-            var consider = AccessTools.Method(typeof(RemoteWorkerDock), "considerProvider");
+            var consider = AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.considerProvider));
             Prefix(consider, nameof(ConsiderProvider_Prefix), "RemoteWorkerDock.considerProvider");
             Postfix(consider, nameof(ProvidersChanged_Postfix), "RemoteWorkerDock.considerProvider");
-            Postfix(AccessTools.Method(typeof(RemoteWorkerDock), "forgetProvider"),
+            Postfix(AccessTools.Method(typeof(RemoteWorkerDock), nameof(RemoteWorkerDock.forgetProvider)),
                 nameof(ProvidersChanged_Postfix), "RemoteWorkerDock.forgetProvider");
 
             Postfix(AccessTools.PropertySetter(typeof(RemoteWorkTerminal), nameof(RemoteWorkTerminal.CurrentDock)),

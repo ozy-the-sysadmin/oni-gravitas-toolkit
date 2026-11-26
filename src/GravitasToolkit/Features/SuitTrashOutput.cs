@@ -125,7 +125,7 @@ namespace GravitasToolkit.Features
                     typeof(Vector3), typeof(bool), typeof(bool), typeof(Vector3), typeof(bool), typeof(List<GameObject>),
                 }),
                 nameof(Storage_DropAll_Prefix), "Storage.DropAll(Vector3, ...)");
-            Postfix(AccessTools.Method(typeof(RepairableEquipment), "OnPrefabInit"),
+            Postfix(AccessTools.Method(typeof(RepairableEquipment), nameof(RepairableEquipment.OnPrefabInit)),
                 nameof(RepairableEquipment_OnPrefabInit_Postfix), "RepairableEquipment.OnPrefabInit");
         }
 

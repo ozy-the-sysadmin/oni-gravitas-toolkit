@@ -87,7 +87,7 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(LoadingOverlay), nameof(LoadingOverlay.Load)),
                 nameof(Load_Postfix), "LoadingOverlay.Load");
-            Prefix(AccessTools.Method(typeof(LoadingOverlay), "Update"),
+            Prefix(AccessTools.Method(typeof(LoadingOverlay), nameof(LoadingOverlay.Update)),
                 nameof(Update_Prefix), "LoadingOverlay.Update");
             Postfix(AccessTools.Method(typeof(App), nameof(App.LoadScene)),
                 nameof(LoadScene_Postfix), "App.LoadScene");

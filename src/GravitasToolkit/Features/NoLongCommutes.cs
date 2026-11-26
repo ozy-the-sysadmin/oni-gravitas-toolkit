@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Prefix(AccessTools.Method(typeof(Tutorial), "LongTravelTimes"),
+            Prefix(AccessTools.Method(typeof(Tutorial), nameof(Tutorial.LongTravelTimes)),
                 nameof(LongTravelTimes_Prefix), "Tutorial.LongTravelTimes");
         }
 

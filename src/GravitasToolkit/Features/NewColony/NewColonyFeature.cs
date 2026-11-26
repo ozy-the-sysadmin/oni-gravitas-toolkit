@@ -57,8 +57,8 @@ namespace GravitasToolkit.Features.NewColony
             InstallScenarioHost();
             RegisterScenarioTrait(DemoliorStoryTrait.Create(() => IsActive));
 
-            Prefix(AccessTools.Method(typeof(MainMenu), "NewGame"), nameof(MainMenu_NewGame_Prefix), "MainMenu.NewGame");
-            Postfix(AccessTools.Method(typeof(MainMenu), "OnSpawn"), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");
+            Prefix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.NewGame)), nameof(MainMenu_NewGame_Prefix), "MainMenu.NewGame");
+            Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.OnSpawn)), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");
             Prefix(AccessTools.Method(typeof(ProcGenGame.WorldgenMixing), nameof(ProcGenGame.WorldgenMixing.DoWorldMixing)),
                 nameof(DoWorldMixing_Prefix), "WorldgenMixing.DoWorldMixing");
             Prefix(AccessTools.Constructor(typeof(ProcGenGame.WorldGen), new[] { typeof(WorldPlacement), typeof(int), typeof(List<string>), typeof(List<string>), typeof(bool) }),
@@ -69,13 +69,13 @@ namespace GravitasToolkit.Features.NewColony
             Postfix(clusterCtor, nameof(Cluster_Ctor_Last_Postfix), "Cluster(string, int, List<string>, bool, bool, bool)");
             Prefix(AccessTools.Method(typeof(ProcGenGame.Cluster), nameof(ProcGenGame.Cluster.AssignClusterLocations)),
                 nameof(AssignClusterLocations_Prefix), "Cluster.AssignClusterLocations");
-            Prefix(AccessTools.Method(typeof(ClusterManager), "OnWorldGenComplete"), nameof(OnWorldGenComplete_Prefix), "ClusterManager.OnWorldGenComplete");
+            Prefix(AccessTools.Method(typeof(ClusterManager), nameof(ClusterManager.OnWorldGenComplete)), nameof(OnWorldGenComplete_Prefix), "ClusterManager.OnWorldGenComplete");
             Prefix(AccessTools.Method(typeof(WorldContainer), nameof(WorldContainer.SetWorldDetails)), nameof(SetWorldDetails_Prefix), "WorldContainer.SetWorldDetails");
             Postfix(AccessTools.Method(typeof(HarvestablePOIConfigurator), nameof(HarvestablePOIConfigurator.MakeConfiguration)),
                 nameof(MakeConfiguration_Postfix), "HarvestablePOIConfigurator.MakeConfiguration");
             Postfix(AccessTools.Method(typeof(LargeImpactorEvent), nameof(LargeImpactorEvent.GetImpactTime)), nameof(GetImpactTime_Postfix), "LargeImpactorEvent.GetImpactTime");
-            Postfix(AccessTools.Method(typeof(Game), "OnSpawn"), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
-            Postfix(AccessTools.Method(typeof(OfflineWorldGen), "OnError"), nameof(OfflineWorldGen_OnError_Postfix), "OfflineWorldGen.OnError");
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Postfix(AccessTools.Method(typeof(OfflineWorldGen), nameof(OfflineWorldGen.OnError)), nameof(OfflineWorldGen_OnError_Postfix), "OfflineWorldGen.OnError");
         }
 
         private static void OfflineWorldGen_OnError_Postfix(OfflineWorldGen.ErrorInfo error)
