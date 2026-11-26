@@ -940,28 +940,6 @@ namespace GravitasToolkit.Features.Blueprints
             return io;
         }
 
-        /// <summary>Imports a blueprint file from anywhere (a file the player picked). It is read with the usual limits
-        /// and written back normalised, so only known fields reach the library. Named after the source file.</summary>
-        public static LibraryResult ImportFile(string sourcePath, LibraryFolder destination, out LibraryEntry entry)
-        {
-            entry = null;
-            if (!Alive(destination))
-            {
-                return LibraryResult.Fail(LibraryError.NotFound);
-            }
-            LoadResult loaded = BlueprintFormat.ReadFile(sourcePath);
-            if (!loaded.Ok)
-            {
-                return LibraryResult.Fail(LibraryResult.FromLoad(loaded.Error), loaded.Detail);
-            }
-            string fileName = Path.GetFileName(sourcePath) ?? string.Empty;
-            string stem = fileName.EndsWith(BlueprintFormat.FileSuffix, StringComparison.OrdinalIgnoreCase)
-                ? fileName.Substring(0, fileName.Length - BlueprintFormat.FileSuffix.Length)
-                : Path.GetFileNameWithoutExtension(fileName);
-            string name = UniqueName(destination, MakeSafeName(stem, BlueprintsText.NewBlueprint), false);
-            return Save(destination, name, loaded.Blueprint, out entry);
-        }
-
         /// <summary>Imports pasted share text. The name comes from the text's stored name, made safe and unique.</summary>
         public static LibraryResult ImportText(string text, LibraryFolder destination, out LibraryEntry entry)
         {

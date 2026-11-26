@@ -19,11 +19,6 @@ namespace GravitasToolkit.Features.NewColony
         /// <summary>Settings the session started with (what "no change" means for settings, stories and mixing).</summary>
         private static ColonySetup sessionStart;
 
-        public static void ForgetSession()
-        {
-            sessionStart = null;
-        }
-
         // ------------------------------------------------------------------------------------------------
         // Creating
         // ------------------------------------------------------------------------------------------------

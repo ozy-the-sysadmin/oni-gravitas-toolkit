@@ -31,7 +31,6 @@ namespace GravitasToolkit.Core
     {
         internal const string Root = "STRINGS.GRAVITASTOOLKIT";
         internal const string FolderName = "translations";
-        internal const string TemplateFileName = "gravitastoolkit_template.pot";
 
         private const BindingFlags StaticFields = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 

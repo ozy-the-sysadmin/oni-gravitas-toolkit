@@ -404,7 +404,7 @@ namespace ToolkitTests
             CameraController.Instance.SnapTo(new Vector3(labX + W / 2, labY + H / 2, CameraController.Instance.transform.position.z), 16f);
         }
 
-        /// <summary>Test-only: the climbing grid exactly as the mod plans it (state 2), without the mod's ClimbingEnabled switch.</summary>
+        /// <summary>Test-only: the climbing grid exactly as the mod plans it (state 2).</summary>
         private static void ClimbOn(StringBuilder o, Report r)
         {
             NavGrid grid = RemoteWork.FindNavGrid("RobotNavGrid");

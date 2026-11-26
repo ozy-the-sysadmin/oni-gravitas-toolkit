@@ -34,7 +34,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static LocString EmptyLibrary = "No blueprints yet. Capture something you built, or put blueprint files in the folder (open it with the button above).";
         public static LocString More = "More";
         public static LocString NewFolderName = "New folder";
-        public static LocString ImportedName = "Imported";
         public static LocString DamagedFact = "!";
         public static LocString PathSeparator = " › ";
 

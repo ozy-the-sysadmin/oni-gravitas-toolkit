@@ -214,20 +214,5 @@ namespace GravitasToolkit.Features.Blueprints
                     return ConduitType.None;
             }
         }
-
-        public static BlueprintLayer? OfConduit(ConduitType type)
-        {
-            switch (type)
-            {
-                case ConduitType.Liquid:
-                    return BlueprintLayer.LiquidPipes;
-                case ConduitType.Gas:
-                    return BlueprintLayer.GasPipes;
-                case ConduitType.Solid:
-                    return BlueprintLayer.ConveyorRails;
-                default:
-                    return null;
-            }
-        }
     }
 }

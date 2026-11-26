@@ -18,7 +18,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
     {
         private const float RowH = 40f;
         private const float HeadH = 22f;
-        private const int MaxIcons = 9;
 
         private struct Entry
         {
@@ -173,8 +172,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 return n;
             }
         }
-
-        public int RowCapacity => rows.Count;
     }
 
     /// <summary>One pooled list row.</summary>

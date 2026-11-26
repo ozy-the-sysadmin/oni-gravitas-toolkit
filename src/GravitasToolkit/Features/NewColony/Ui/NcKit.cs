@@ -47,7 +47,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static readonly Color Faint = BpColors.Hex(0x6f7385);
         public static readonly Color Caption = BpColors.Hex(0x9ea2b3);
         public static readonly Color Hex = BpColors.Hex(0x2a2e3f);
-        public static readonly Color HexLine = BpColors.Hex(0x2e3244);
         public static readonly Color HexHover = BpColors.Hex(0xb9bdd0);
         public static readonly Color Bad = BpColors.Hex(0xf05b58);
         public static readonly Color Warn = BpColors.Hex(0xf2c94c);

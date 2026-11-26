@@ -24,7 +24,6 @@ namespace GravitasToolkit.Features.NewColony
         public bool CanUndo => undo.Count > 0;
         public bool CanRedo => redo.Count > 0;
         public int UndoCount => undo.Count;
-        public int RedoCount => redo.Count;
 
         /// <summary>Label of the step Undo would revert, or null.</summary>
         public string UndoLabel => undo.Count > 0 ? undo[undo.Count - 1].Label : null;

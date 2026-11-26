@@ -56,14 +56,6 @@ namespace GravitasToolkit.Features
 
         private static bool reachBroken;
 
-        /// <summary>
-        /// Batches 10-11 saw a climbing robot fall down the shaft and then shuttle between the bottom ladder cell and the
-        /// one above it. Cause (batch 14): the robot has no Health, so its Pickupable keeps the item "faller", which adds
-        /// gravity whenever the cell under its feet is not solid - every ladder cell. Climbing robots now lose that faller
-        /// and fall only when nothing holds them (<see cref="CheckClimberSupport"/>).
-        /// </summary>
-        private static readonly bool ClimbingEnabled = true;
-
         /// <summary>Remote Workers on a climbing grid, checked for support when their grid changes.</summary>
         private static readonly List<Navigator> climbers = new List<Navigator>();
 
@@ -313,11 +305,6 @@ namespace GravitasToolkit.Features
             {
                 Log.Warn("RemoteWork: the Remote Worker cannot climb safely in this game version (" + fault
                     + "); it keeps to its floor and its reach stays the dock's row.");
-                return 0;
-            }
-            if (!ClimbingEnabled)
-            {
-                Log.Info("RemoteWork: ladder climbing is turned off in this build (the robot did not get off ladders in game); the Remote Worker keeps to its floor.");
                 return 0;
             }
             if (!changed)

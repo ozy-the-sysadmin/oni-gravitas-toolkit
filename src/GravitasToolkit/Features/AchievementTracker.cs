@@ -32,7 +32,6 @@ namespace GravitasToolkit.Features
         public static LocString StateEarned = "Earned in this colony";
         public static LocString StateEarnedHud = "Earned!";
         public static LocString StateFailed = "No longer possible in this colony";
-        public static LocString StateUnavailable = "Not available";
         /// <summary>{0}: why (UnavailableDisabled, UnavailableDlcFormat...).</summary>
         public static LocString StateUnavailableReasonFormat = "Not available: {0}";
         /// <summary>{0}: <see cref="Imperative"/>, before the state.</summary>

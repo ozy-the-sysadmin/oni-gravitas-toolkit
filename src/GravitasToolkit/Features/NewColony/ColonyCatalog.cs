@@ -35,7 +35,6 @@ namespace GravitasToolkit.Features.NewColony
         public const string MinnowTemplateMarker = "poi/imperative/minnowPOI";
 
         public const string TearPrefab = "TemporalTear";
-        public const string HarvestablePrefix = "HarvestableSpacePOI_";
         public const string ArtifactPrefix = "ArtifactSpacePOI_";
         public const string GeyserPrefix = "GeyserGeneric_";
 
@@ -87,12 +86,6 @@ namespace GravitasToolkit.Features.NewColony
         {
             World world = WorldData(path);
             return world != null ? Str(world.name, path) : path ?? "?";
-        }
-
-        public static string TraitName(string id)
-        {
-            WorldTrait trait = SettingsCache.GetCachedWorldTrait(id, assertMissingTrait: false);
-            return trait != null ? Str(trait.name, id) : id;
         }
 
         /// <summary>"cosmicRadiationVeryLow" -> "Very Low" (after the prefix), "ClusterIronShower" -> "Cluster Iron Shower".</summary>

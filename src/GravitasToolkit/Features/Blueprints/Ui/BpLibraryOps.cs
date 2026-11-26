@@ -362,16 +362,5 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             BpHost.ClearStatus();
             return true;
         }
-        public static void SafeRun(string what, System.Action action)
-        {
-            try
-            {
-                action();
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("Blueprints.Ui.Op." + what, e);
-            }
-        }
     }
 }

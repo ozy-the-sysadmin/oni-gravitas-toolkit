@@ -83,8 +83,6 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString ManyTeleportersDetail = "Each Transmitter links to the first Receiver the game finds.";
         public static LocString TeleporterOff = "Teleporters are off";
         public static LocString TeleporterOffDetail = "A teleporter is placed but Teleporters are off in the game settings: it will not be built.";
-        public static LocString TeleporterSetting = "No teleporter far end";
-        public static LocString TeleporterSettingDetail = "Teleporters are on but no asteroid carries the far end: there will be no teleporter.";
         public static LocString LandmarkFormat = "{0} on {1}: {2}";
         public static LocString LandmarkMovedFormat = "{0} on {1}: may not fit";
         public static LocString LandmarkMovedDetail = "Placed only if the asteroid has room for it.";

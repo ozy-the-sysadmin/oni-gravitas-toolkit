@@ -147,7 +147,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString ClusterOwn = "this cluster's own";
         public static LocString StartVariant = " · start";
         public static LocString ClusterFactsFormat = "{0} asteroids · starts on {1}";
-        public static LocString TraitsMaxFormat = "up to {0} traits";
         public static LocString TraitsRandom = "Random from seed";
         public static LocString TraitsChosen = "Chosen";
         public static LocString TraitsNone = "No traits";
@@ -256,7 +255,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString HelpSizeIntro = "Both sides of the asteroid scale together.";
         public static LocString HelpGeysersIntro = "Random geysers are the asteroid's generic geyser rules.";
         public static LocString HelpDemoliorIntro = "Cycles until Demolior hits the starting asteroid.";
-        public static LocString HelpRadiusIntro = "Rings of hexes on the starmap: radius r holds rings 0 to r − 1.";
         public static LocString HelpCapacityIntro = "Capacity and refill time of this field.";
         public static LocString HelpStyleIntro = "Which kind of cluster you start in.";
 
@@ -461,17 +459,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static string[][] HelpDemolior => new[]
         {
             new string[] { HelpDemolior1Label, HelpDemolior1 }, new string[] { HelpDemolior2Label, HelpDemolior2 }, new string[] { HelpDemolior3Label, HelpDemolior3 }, new string[] { HelpDemolior4Label, HelpDemolior4 }, new string[] { HelpDemolior5Label, HelpDemolior5 }, new string[] { HelpDemolior6Label, HelpDemolior6 },
-        };
-
-        public static LocString HelpRadius1Label = "larger";
-        public static LocString HelpRadius1 = "more room: asteroids and points of interest spread further out";
-        public static LocString HelpRadius2Label = "smaller";
-        public static LocString HelpRadius2 = "less travel; every object still needs its own hex";
-
-        /// <summary>Rows of the "?" popover: labels and effects. Built on each open, so a translation loaded at start shows.</summary>
-        public static string[][] HelpRadius => new[]
-        {
-            new string[] { HelpRadius1Label, HelpRadius1 }, new string[] { HelpRadius2Label, HelpRadius2 },
         };
 
         public static LocString HelpCapacity1Label = "value shown";

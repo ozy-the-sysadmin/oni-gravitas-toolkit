@@ -45,15 +45,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static readonly Color PillBack = new Color(1f, 1f, 1f, 0.08f);
         public static readonly Color PillText = BpColors.Hex(0xe2e4ec);
         public static readonly Color Blue = BpColors.Hex(0x3e4357);
-        public static readonly Color StepOff = BpColors.Hex(0x2c2e36);
         public static readonly Color DashLine = BpColors.Hex(0x4b5064);
-        public static readonly Color SortBack = BpColors.Hex(0x3a2030);
         public static readonly Color SortHover = BpColors.Hex(0x5a3046);
         public static readonly Color FieldBorder = BpColors.Hex(0x555a6b);
         public static readonly Color Underline = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color UnderlineHover = new Color(1f, 1f, 1f, 0.85f);
         public static readonly Color Hover = new Color(1f, 1f, 1f, 0.08f);
-        public static readonly Color RemoveHover = new Color(0.84f, 0.31f, 0.31f, 0.18f);
         public static readonly Color RemoveHoverIcon = BpColors.Hex(0xff8a8a);
         public static readonly Color ScrollThumb = BpColors.Hex(0x7a7f93);
         public static readonly Color ScrollTrack = new Color(1f, 1f, 1f, 0.06f);
