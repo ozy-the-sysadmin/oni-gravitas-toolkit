@@ -51,6 +51,11 @@ namespace GravitasToolkit.Features.Loading
             "anim_idles_default_kanim", "anim_loco_new_kanim", "anim_construction_default_kanim",
         };
 
+        private static readonly string[] IdleFiles = { "anim_idles_default_kanim" };
+        private static readonly string[] CheerFiles = { "anim_cheer_kanim" };
+        private static readonly string[] WaveFiles = { "anim_react_wave_kanim" };
+        private static readonly string[] ShockFiles = { "anim_react_shock_kanim" };
+
         // Symbols a plain Duplicant never shows (hat, suit attachment points, optional clothing).
         private static readonly string[] HiddenSymbols =
         {
@@ -69,16 +74,16 @@ namespace GravitasToolkit.Features.Loading
                     return null;
                 }
                 DupeArt art = new DupeArt { Name = name };
-                art.Idle = CaptureClip(look, reader, new[] { "anim_idles_default_kanim" }, "idle_default");
+                art.Idle = CaptureClip(look, reader, IdleFiles, "idle_default");
                 if (art.Idle == null)
                 {
                     return null;
                 }
                 art.Walk = CaptureClip(look, reader, BaseFiles, "floor_floor_1_0_loop");
                 art.Fall = CaptureClip(look, reader, BaseFiles, "fall_loop");
-                art.Cheer = CaptureClip(look, reader, new[] { "anim_cheer_kanim" }, "cheer_loop");
-                art.Wave = CaptureClip(look, reader, new[] { "anim_react_wave_kanim" }, "react");
-                art.Shock = CaptureClip(look, reader, new[] { "anim_react_shock_kanim" }, "react");
+                art.Cheer = CaptureClip(look, reader, CheerFiles, "cheer_loop");
+                art.Wave = CaptureClip(look, reader, WaveFiles, "react");
+                art.Shock = CaptureClip(look, reader, ShockFiles, "react");
 
                 // Height of the idle pose, for sizing and for the name above the head.
                 float top = 0f;

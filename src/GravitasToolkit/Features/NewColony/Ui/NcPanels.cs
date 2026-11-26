@@ -344,12 +344,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Dictionary<string, int> counts = new Dictionary<string, int>();
             foreach (PoiSetup p in draft.Pois)
             {
-                if (!counts.ContainsKey(p.Type))
+                counts.TryGetValue(p.Type, out int n);
+                if (n == 0)
                 {
-                    counts[p.Type] = 0;
                     types.Add(p.Type);
                 }
-                counts[p.Type]++;
+                counts[p.Type] = n + 1;
             }
             types.Sort((a, b) => string.Compare(host.PoiName(a), host.PoiName(b), StringComparison.CurrentCultureIgnoreCase));
             foreach (string type in types)

@@ -401,7 +401,7 @@ namespace GravitasToolkit.Features
 
         public static void SetFilter(AllResourcesScreen screen, string search, bool active)
         {
-            filter = string.IsNullOrEmpty(search) ? string.Empty : search.ToUpper();
+            filter = string.IsNullOrEmpty(search) ? string.Empty : search.ToUpperInvariant();
             Refresh(screen, active);
         }
 
@@ -531,7 +531,7 @@ namespace GravitasToolkit.Features
                 Pin = refs.GetReference<MultiToggle>("PinToggle"),
             };
             CritterText.SetIcon(refs.GetReference<Image>("Icon"), kind.Adult);
-            row.UpperName = row.Name.ToUpper();
+            row.UpperName = row.Name.ToUpperInvariant();
             refs.GetReference<LocText>("NameLabel").SetText(row.Name);
             // Critters raise no low-amount notification, so the bell is hidden but keeps its place in the columns.
             HideKeepingLayout(refs.GetReference<MultiToggle>("NotificationToggle").gameObject);
@@ -592,7 +592,7 @@ namespace GravitasToolkit.Features
             {
                 Tame = tame,
                 Name = name,
-                UpperName = name.ToUpper(),
+                UpperName = name.ToUpperInvariant(),
                 GameObject = go,
                 Container = fold != null && fold.container != null ? fold.container : go,
                 Labels = new Labels(refs),

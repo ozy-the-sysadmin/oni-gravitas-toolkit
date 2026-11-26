@@ -77,7 +77,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         // ---- Vertical sync ----
 
         private static bool vsyncChecked;
-        private static FieldInfo[] releaseVsyncOverride = new FieldInfo[0];
+        private static FieldInfo[] releaseVsyncOverride = Array.Empty<FieldInfo>();
 
         /// <summary>
         /// The swap interval Moono uses instead of the game's QualitySettings.vSyncCount, or -1 when it follows the game's

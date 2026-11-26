@@ -5,6 +5,8 @@
     <Nullable>disable</Nullable>
     <!-- The loading screen draws into a GDI bitmap through a pointer. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The SDK's recommended analyzer set; rules that do not fit a game mod are off in .editorconfig, with the reason. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
 
   <ItemGroup>

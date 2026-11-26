@@ -391,7 +391,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bandAction = NcUi.Button(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, NcKind.Flat, 12, false);
             bandAction.Label.color = BpColors.Link;
             // Details of a message (what follows, the other problems) are behind "?", never in the line itself.
-            bandHelp = NcUi.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", new string[0][]));
+            bandHelp = NcUi.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
             NcInline close = NcUi.Inline(band, "Dismiss", NcGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);

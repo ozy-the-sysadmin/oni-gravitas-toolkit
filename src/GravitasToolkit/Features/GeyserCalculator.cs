@@ -47,6 +47,11 @@ namespace GravitasToolkit.Features
                     && yearOnDuration == other.yearOnDuration && yearOffDuration == other.yearOffDuration
                     && averageEmission == other.averageEmission && studied == other.studied;
             }
+
+            public override bool Equals(object obj) => obj is Figures other && Equals(other);
+
+            public override int GetHashCode() =>
+                (emitRate, onDuration, iterationLength, yearOnDuration, yearOffDuration, averageEmission, studied).GetHashCode();
         }
 
         private sealed class Cached

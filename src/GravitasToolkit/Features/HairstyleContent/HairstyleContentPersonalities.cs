@@ -489,7 +489,7 @@ namespace GravitasToolkit.Features
         private static void RegisterDreamIcon(ContentPack pack, string id, Dictionary<string, string> icons)
         {
             // Same casing as Personality.GetMiniIcon (culture ToLower included).
-            HashedString key = new HashedString("dreamIcon_" + id[0] + id.Substring(1).ToLower());
+            HashedString key = new HashedString("dreamIcon_" + id[0] + id.Substring(1).ToLowerInvariant());
             if (Assets.Sprites == null || Assets.Sprites.ContainsKey(key))
             {
                 return;

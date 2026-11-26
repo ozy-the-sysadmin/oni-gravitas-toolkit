@@ -164,6 +164,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
     {
         private const float CardW = 616f;
         private const float RowH = 44f;
+
+        /// <summary>Tick marks of the asteroid size slider (100 %).</summary>
+        private static readonly int[] SizeTicks = { 10 };
         private readonly NcWindow host;
         private ColonySetup draft;
         private int index;
@@ -1256,7 +1259,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string text = percent < (small ? 90 : 80) ? T.SizeSmall : percent > 130 ? T.SizeLarge : info != null && info.FixedLayout && percent != 100 ? T.SizeFixed : "";
                 W.SetText(warn, text);
             }
-            SizeSlider = NcSlider.Create(body, 150f, 7f, w - 150f - valueW - 40f, 31, (a.SizePercent - 50) / 5, new[] { 10 }, false);
+            SizeSlider = NcSlider.Create(body, 150f, 7f, w - 150f - valueW - 40f, 31, (a.SizePercent - 50) / 5, SizeTicks, false);
             SizeSlider.Changed = v =>
             {
                 A.SizePercent = 50 + 5 * v;

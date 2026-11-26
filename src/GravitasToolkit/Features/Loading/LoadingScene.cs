@@ -30,7 +30,7 @@ namespace GravitasToolkit.Features.Loading
         public List<string> Lines = new List<string>();
         /// <summary>The Duplicant to play with, or null for lines and bar only.</summary>
         public DupeArt Dupe;
-        public Bitmap32[] Toys = new Bitmap32[0];
+        public Bitmap32[] Toys = Array.Empty<Bitmap32>();
         /// <summary>Where the game's own "Loading..." text was, in window pixels: centre x, top y, text size, colour.</summary>
         public float TextCenterX, TextTop, TextSize;
         public uint TextColor = 0xFFFFFFFF;

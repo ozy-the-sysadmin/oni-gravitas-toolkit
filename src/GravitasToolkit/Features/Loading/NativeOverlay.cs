@@ -111,8 +111,7 @@ namespace GravitasToolkit.Features.Loading
             EnumThreadWindows(GetCurrentThreadId(), (hwnd, _) =>
             {
                 name.Length = 0;
-                GetClassName(hwnd, name, name.Capacity);
-                if (name.ToString() == "UnityWndClass" && IsWindowVisible(hwnd))
+                if (GetClassName(hwnd, name, name.Capacity) > 0 && name.ToString() == "UnityWndClass" && IsWindowVisible(hwnd))
                 {
                     found = hwnd;
                     return false;
@@ -148,7 +147,7 @@ namespace GravitasToolkit.Features.Loading
                 wndProc = WindowProc;
                 WNDCLASSEX classInfo = new WNDCLASSEX
                 {
-                    cbSize = Marshal.SizeOf(typeof(WNDCLASSEX)),
+                    cbSize = Marshal.SizeOf<WNDCLASSEX>(),
                     lpfnWndProc = Marshal.GetFunctionPointerForDelegate(wndProc),
                     hInstance = module,
                     lpszClassName = windowClass, // no class cursor: WM_SETCURSOR chooses
@@ -171,7 +170,7 @@ namespace GravitasToolkit.Features.Loading
                 memoryDc = CreateCompatibleDC(windowDc);
                 BITMAPINFOHEADER header = new BITMAPINFOHEADER
                 {
-                    biSize = Marshal.SizeOf(typeof(BITMAPINFOHEADER)),
+                    biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
                     biWidth = width,
                     biHeight = -height, // top-down
                     biPlanes = 1,
@@ -282,7 +281,7 @@ namespace GravitasToolkit.Features.Loading
                     if (oldBitmap != IntPtr.Zero) SelectObject(memoryDc, oldBitmap);
                     if (bitmap != IntPtr.Zero) DeleteObject(bitmap);
                     if (memoryDc != IntPtr.Zero) DeleteDC(memoryDc);
-                    if (windowDc != IntPtr.Zero) ReleaseDC(hwnd, windowDc);
+                    if (windowDc != IntPtr.Zero) _ = ReleaseDC(hwnd, windowDc);
                     if (hwnd != IntPtr.Zero) DestroyWindow(hwnd);
                     if (registered) UnregisterClass(windowClass, module);
                     if (ownArrow) DestroyCursor(arrowCursor);
@@ -319,7 +318,7 @@ namespace GravitasToolkit.Features.Loading
         /// <summary>The arrow is a copy of whatever cursor the game shows now; the hand is the game's hand picture.</summary>
         private void CreateCursors()
         {
-            CURSORINFO info = new CURSORINFO { cbSize = Marshal.SizeOf(typeof(CURSORINFO)) };
+            CURSORINFO info = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
             if (GetCursorInfo(ref info) && info.hCursor != IntPtr.Zero)
             {
                 // A copy: the game may destroy its own while it loads.
@@ -349,7 +348,7 @@ namespace GravitasToolkit.Features.Loading
             {
                 BITMAPINFOHEADER header = new BITMAPINFOHEADER
                 {
-                    biSize = Marshal.SizeOf(typeof(BITMAPINFOHEADER)),
+                    biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
                     biWidth = image.Width,
                     biHeight = -image.Height,
                     biPlanes = 1,
@@ -399,7 +398,7 @@ namespace GravitasToolkit.Features.Loading
                 return foregroundOurs && !IsIconic(game); // between two windows: keep the last answer
             }
             lastForeground = foreground;
-            GetWindowThreadProcessId(foreground, out uint owner);
+            _ = GetWindowThreadProcessId(foreground, out uint owner);
             if (owner == processId)
             {
                 foregroundOurs = true;
@@ -407,7 +406,7 @@ namespace GravitasToolkit.Features.Loading
             else
             {
                 className.Length = 0;
-                GetClassName(foreground, className, className.Capacity);
+                _ = GetClassName(foreground, className, className.Capacity);
                 foregroundOurs = className.Length == 5 && className.ToString() == "Ghost";
             }
             return foregroundOurs && !IsIconic(game);
@@ -451,7 +450,7 @@ namespace GravitasToolkit.Features.Loading
                         SetPointer(lParam);
                         if (!trackingLeave)
                         {
-                            TRACKMOUSEEVENT track = new TRACKMOUSEEVENT { cbSize = Marshal.SizeOf(typeof(TRACKMOUSEEVENT)), dwFlags = TME_LEAVE, hwndTrack = hwnd };
+                            TRACKMOUSEEVENT track = new TRACKMOUSEEVENT { cbSize = Marshal.SizeOf<TRACKMOUSEEVENT>(), dwFlags = TME_LEAVE, hwndTrack = hwnd };
                             trackingLeave = TrackMouseEvent(ref track);
                         }
                         return IntPtr.Zero;
@@ -666,8 +665,12 @@ namespace GravitasToolkit.Features.Loading
         private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
         [DllImport("user32.dll")]
         private static extern bool EnumThreadWindows(uint threadId, EnumThreadWndProc callback, IntPtr lParam);
+        // CA1838 is about speed: this runs when the foreground window changes, with one StringBuilder reused, and
+        // changing the marshalling of this thread's only text call cannot be checked outside the original player.
+#pragma warning disable CA1838
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int GetClassName(IntPtr hwnd, StringBuilder name, int maxCount);
+#pragma warning restore CA1838
         [DllImport("user32.dll")]
         private static extern bool IsWindowVisible(IntPtr hwnd);
         [DllImport("kernel32.dll")]

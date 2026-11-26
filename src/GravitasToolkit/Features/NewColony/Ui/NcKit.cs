@@ -486,7 +486,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             p.Poly(1.5f, 7f, 5.5f, 3.5f, 9f, 7f, 12.5f);
         });
 
-        public static Sprite Caret => Make("Caret", p => p.Fill(new[] { 4f, 6f, 12f, 6f, 8f, 11f }));
+        private static readonly float[] CaretPoints = { 4f, 6f, 12f, 6f, 8f, 11f };
+        private static readonly float[] LockBodyPoints = { 3.5f, 7.5f, 12.5f, 7.5f, 12.5f, 14f, 3.5f, 14f };
+
+        public static Sprite Caret => Make("Caret", p => p.Fill(CaretPoints));
 
         public static Sprite Chevron => Make("Chevron", p => p.Poly(1.8f, 6f, 3.5f, 10.5f, 8f, 6f, 12.5f));
 
@@ -512,7 +515,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static Sprite Lock => Make("Lock", p =>
         {
-            p.Fill(new[] { 3.5f, 7.5f, 12.5f, 7.5f, 12.5f, 14f, 3.5f, 14f });
+            p.Fill(LockBodyPoints);
             p.Arc(8f, 7.5f, 3.2f, 180f, 360f, 1.5f);
         });
 

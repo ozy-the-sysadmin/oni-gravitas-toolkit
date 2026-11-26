@@ -35,6 +35,8 @@ namespace GravitasToolkit.Features.NewColony
         private static List<WorldPlacement> armedPlacements;
 
         /// <summary>World index -> fixed traits to give the new colony's WorldContainer (not saved by the worldgen file).</summary>
+        private static readonly string[] ParagraphBreak = { "\n\n" };
+
         private static readonly Dictionary<int, List<string>> pendingFixedTraits = new Dictionary<int, List<string>>();
 
         /// <summary>Starmap hex -> chosen capacity (kg) and refill (cycles) of the harvestable point of interest spawned there.</summary>
@@ -563,7 +565,7 @@ namespace GravitasToolkit.Features.NewColony
             string reason = null;
             if (!string.IsNullOrEmpty(text))
             {
-                string[] parts = text.Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+                string[] parts = text.Split(ParagraphBreak, StringSplitOptions.RemoveEmptyEntries);
                 reason = parts.Length > 0 ? parts[parts.Length - 1] : text;
             }
             if (!string.IsNullOrEmpty(exception?.Message))

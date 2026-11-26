@@ -411,7 +411,7 @@ namespace GravitasToolkit.Features.NewColony
                 case SunlightCategory: return SunlightLevels;
                 case RadiationCategory: return RadiationLevels;
                 case NorthernLightsCategory: return NorthernLightsLevels;
-                default: return new string[0];
+                default: return Array.Empty<string>();
             }
         }
 

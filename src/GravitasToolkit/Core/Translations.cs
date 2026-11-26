@@ -48,6 +48,9 @@ namespace GravitasToolkit.Core
 
         private static bool registered;
 
+        /// <summary>Between a language and its region in a language code ("pt_BR", "zh-CN").</summary>
+        private static readonly char[] RegionSeparators = { '_', '-' };
+
         /// <summary>The language code whose file was loaded, or null (English).</summary>
         internal static string LoadedCode { get; private set; }
 
@@ -293,7 +296,7 @@ namespace GravitasToolkit.Core
             {
                 codes.Add(code);
             }
-            int cut = code.IndexOfAny(new[] { '_', '-' });
+            int cut = code.IndexOfAny(RegionSeparators);
             if (cut > 0 && !codes.Contains(code.Substring(0, cut)))
             {
                 codes.Add(code.Substring(0, cut));

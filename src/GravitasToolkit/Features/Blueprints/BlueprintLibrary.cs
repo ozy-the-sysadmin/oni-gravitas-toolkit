@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features.Blueprints
 
         public bool Ok => Error == LibraryError.None;
 
-        public static readonly LibraryResult Success = default(LibraryResult);
+        public static readonly LibraryResult Success;
 
         public static LibraryResult Fail(LibraryError error, string detail = null)
         {

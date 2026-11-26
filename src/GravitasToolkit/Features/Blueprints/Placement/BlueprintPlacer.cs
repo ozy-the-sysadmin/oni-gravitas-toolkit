@@ -64,7 +64,7 @@ namespace GravitasToolkit.Features.Blueprints
         private readonly List<PlacementRecord> undo = new List<PlacementRecord>();
         private readonly List<GameObject> outlines = new List<GameObject>();
         private readonly HashSet<BuildingDef> uniqueThisPlacement = new HashSet<BuildingDef>();
-        private GameObject[] made = new GameObject[0];
+        private GameObject[] made = Array.Empty<GameObject>();
         private int instantRunning;
         private int sessionOnePerWorld;
         private PlacementResult pendingFinish;
