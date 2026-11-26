@@ -88,7 +88,7 @@ cd tools
 
 - Repository `oni-gravitas-toolkit` on GitHub (remote `origin`), branch `main`. Git may not be on PATH in PowerShell;
   call `git.exe` by its full path then.
-- Several sessions push to `main`; some work in their own worktree and branch. Do not touch another session's worktree.
+- Others may push to `main` at any time, so never assume your clone is current: fetch and merge before you push.
 - Before pushing: `git fetch origin`, then `git merge origin/main` (rebuild and re-test if anything came in), then push.
   Never force-push, never rewrite published history.
 - The history was reset to a single commit on 2026-11-26 (owner's decision). A clone made before that cannot merge:
