@@ -115,7 +115,8 @@ during a session: generation is disarmed at once.
 - Russell's Teapot is listed as "Encrusted Teapot" (it becomes an artifact in its hex at start).
 - Start worlds disable world traits: "roll other traits" gives none, but ticked traits are generated.
 - Not built: keyboard focus (Del on a row, arrow keys on sliders).
-- Untested: Geothermal story trait option off with Ceres replaced.
+- Geothermal story trait option off with Ceres replaced (tested 2026-11-26, `OpenItems geo:*`): the window warns
+  `GeothermalImperative`, the colony generates without a heat pump; with the option on, no warning.
 - The look after the 2026-11-23 alignment fixes, the cursors and real-mouse drags are not yet confirmed on the original
   player (unknown).
 

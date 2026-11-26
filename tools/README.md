@@ -296,6 +296,14 @@ Verified: overlay text, bar, Duplicant and toys captured; real `mouse_event` dra
 
 ## Useful tests kept in `tests\`
 
+2026-11-26: `PreviewShots.cs` (the options screen's preview pictures, one scene per feature id; see
+[documentation/testing.md](../documentation/testing.md#preview-pictures)) and `OpenItems.cs` (the release checklist's open
+test items: `pod` Printing Pod choice counts, `pips:*` notices from several Pips, `rocket[:new]` / `rename` /
+`remote:setup|watch` RenameAsteroids and remote work with a landed rocket's interior, `flydo:*` a booster delivered to a
+Flydo, `geo:setup|start|check` the Geothermal story trait with Ceres replaced (main menu; then `ColonyGenTest wait` and
+`embark:<name>`), `base` a base-game colony's feature state, `bpnames` Blueprints names without link markup; steps in the
+header). Neither writes into the owner's profile; `embark` saves land in the run home's test folder (delete them after).
+
 `PlibOptionsDiag.cs` (who patches ModsScreen, PLib registry state), `ToggleHelper.cs` (`Prop=value`: set a GravitasToolkit option
 at run time through Options.Instance + ApplyOptions, nothing written to disk), `UiDump.cs` (`name|depth`: UI hierarchy with
 screen rects and layout settings), `FilterableCompostTest.cs`, `CompostDiscoverTest.cs`, `CompostToggleTest.cs`,

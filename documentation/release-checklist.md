@@ -20,18 +20,35 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
 - [x] **Workshop page name.** Checked 2026-11-26 (web search and a Workshop listing of 2026-11-16): no mod named
       "Gravitas Toolkit" or a close variant. Check once more on the day of publishing; the title is in `mod.yaml` and in
       `OptionsText.cs`.
-- [ ] **Option preview screenshots.** The options screen's help pane shows `src/GravitasToolkit/previews/<FeatureId>.png`.
-      12 exist (AchievementTracker, AthleticGenerator, BuildableVacillator, GymSchedule, IncubatorSignal, MoreRooms,
-      PipPlantNotice, PrintRefund, RemoteWork, RenameAsteroids, ResearchQueue, WasteNot). Take the rest on the original
-      player; our own screenshots only (never extracted game art from `_previews/`).
+- [x] **Option preview screenshots** (2026-11-26). The options screen's help pane shows
+      `src/GravitasToolkit/previews/<FeatureId>.png` (480x270). 52 of 70 features have one: the 12 taken earlier and 40
+      taken under Moono with `tests/PreviewShots.cs` (256-colour PNGs from `tools/previews.py`, 1.8 MB together; the folder
+      is 2.9 MB). Our own screenshots only (never extracted game art from `_previews/`). No picture for the 18 features
+      listed in [testing.md](testing.md#preview-pictures) (behaviour only, LoadingScreen's native window, HairstyleContent).
+      Left: a look at them in the options screen on the original player; retake after UI changes.
 - [ ] **Original-player pass.** One foreground block on the original player covering what Moono cannot confirm:
       New colony and Duplicant windows, Blueprints windows, options screen, loading screen overlay, tooltips and hover,
       real mouse and keyboard; UI scale 100 % and 135 %, and 1280x800. List of items per feature: the "Needs the original
       player" notes in [testing.md](testing.md) and the design files.
-- [ ] **Open test items** (never run): GeothermalStoryTrait off with Ceres replaced; AchievementTracker at small window
-      sizes; loading a base-game (non Spaced Out) colony in a colony, not only at the main menu; HairstyleContent with a
-      real content mod; Printing Pod choice counts; PipPlantNotice with several real Pips; RenameAsteroids on a rocket;
-      remote work into a rocket interior; a booster delivered to a Flydo.
+- [ ] **Open test items.** Run under Moono on 2026-11-26 (`tests/OpenItems.cs`), all passing after two fixes:
+  - [x] GeothermalStoryTrait off with Ceres replaced: the New colony window warns "No Geothermal Heat Pump" (victory
+        lost); the colony generates and runs without a heat pump or the mod's trait. With the option on: no warning.
+  - [x] AchievementTracker at 1280x800: the window fits; the pinned list (top centre) runs under the left end of the
+        Overlays bar when a line is long. Click-through, so nothing is blocked; the look is for the owner to judge.
+  - [x] A base-game colony generated, saved and loaded again from within the colony (1280x800): no feature broken, no
+        asteroid name holder, log clean.
+  - [x] Printing Pod choice counts: 6/0, 0/4, 5/1, 2/2, 1/0, 6/4 and 0/0 give the documented cards, all on screen; the
+        6th card can be chosen and is printed.
+  - [x] PipPlantNotice with several real Pips: one grouped notice ("(4)"), tooltip grouped by plant and asteroid, each
+        click visits another new plant, then the notice is gone. Notices expire after 60 s unpaused as designed.
+  - [x] RenameAsteroids with a rocket: the asteroid renamed from the starmap; the rocket keeps the game's rename and
+        limit; the rocket's location and its interior's parent read the new name.
+  - [x] Remote work into a landed rocket's interior: the dock is listed on a controller of the asteroid and the Remote
+        Worker harvests in the interior. Fixed: the list showed a databank cost for it although it is free.
+  - [x] A booster delivered to a Flydo: Duplicants carry it; installed in 12 s; the Flydo does not fetch its own.
+  - [ ] HairstyleContent with a real content mod (needs another mod).
+  - Also fixed on the way: the Blueprints viewer showed technology (and building) names with the game's link markup,
+    e.g. `Needs research: <link="FARMINGTECH">Basic Farming</link>` (its texts are plain).
 - [x] **Performance monitor.** Decided 2026-11-25: it ships in this mod ([performance-monitor.md](performance-monitor.md)).
       Still open there: default on or off, and the Colony tab on the original player.
 - [x] **No trace of the old name.** History reset to one commit on 2026-11-26 at the owner's request; the tree and the

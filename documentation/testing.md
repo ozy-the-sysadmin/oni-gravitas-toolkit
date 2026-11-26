@@ -98,11 +98,39 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 | `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` | The options screen |
 | `TranslationTest.cs` | Pseudo-locale: no English text left in the options screen, New colony, Duplicant customiser, achievements, Blueprints; start-time texts; screenshots for overflow ([translations.md](translations.md)) |
 | `UiShots.cs` | Leaves a window open for `send screenshot` (Blueprints, options) |
+| `PreviewShots.cs` | The options screen's preview pictures (below) |
+| `OpenItems.cs` | Release-checklist items run on 2026-11-26: pod choice counts, several Pips, a rocket with RenameAsteroids and remote work into its interior, a booster to a Flydo, Geothermal story trait with Ceres replaced, a base-game colony (steps in the header) |
 | `B6Test.cs` - `B15Test.cs`, `B*NoMod.cs` | Batch labs of 2026-11-18/19 (one lab per batch, steps in headers); `NoMod` variants run with `-WithoutGravitasToolkit` |
 | `ColonyGenTest.cs` | World generation flows, embark, verify, save/load (see [new-colony.md](new-colony.md)) |
 | `TileReplaceCheck.cs` | Base-game facts, no feature: a tile over a ladder / plastic ladder / fire pole; a tile built over an Airflow Tile in a row (render connections at chunk borders, instant and by a Duplicant, after save/load) |
 | `Lab1.cs`, `ToggleHelper.cs`, `UiDump.cs`, `UiAt.cs`, `StatusAt.cs`, `PatchOverlap.cs` | Helpers and diagnostics |
 | `tests/_retired/` | Old performance-monitor tests; they no longer compile |
+
+## Preview pictures
+
+The help pane of the options screen shows `src/GravitasToolkit/previews/<FeatureId>.png` (480x270). `tests/PreviewShots.cs`
+builds one scene per feature in the loaded colony (its own carved stage, spawned buildings, the relevant side screen,
+overlay or window), frames it and writes a 480x270 picture to `tools/.runhome/probe/previews/`. To regenerate after a
+UI change:
+
+```powershell
+.\probe.ps1 start -Background                     # B5_E1_SO.sav (Spaced Out, all DLCs)
+.\probe.ps1 test tests\PreviewShots.cs ToolkitTests.PreviewShots.Run "SensorLimits,GeyserCalculator" -Background -TimeoutSec 320
+.\probe.ps1 stop -Background
+python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previews SensorLimits GeyserCalculator
+```
+
+- The argument lists scene ids (`list` prints them); about 15 scenes fit in one call. Look at every picture before
+  copying it.
+- `ZoomOut` must be the first scene of a session (later scenes carve stages that would show); it was taken in a freshly
+  generated colony. `ClusterSetup` and `GeothermalStoryTrait` run at the main menu (`start -MainMenu`).
+- `NoManualDelivery` needs the option on at launch (set it in the run home's `config.json`); the other scenes turn it
+  off for their own picture.
+- `tools/previews.py` (Pillow) turns each picture into a 256-colour PNG without metadata, about a third of the size.
+- No picture (pure behaviour, nothing to show in a still): AutoEject, AutosaveDragFix, BottleTransport, DraggableUI,
+  EfficientSupply, FallingSand, InstantSandbox, InstantSwitchToggle, NoDrop, NoLongCommutes, QueueForSinks,
+  RefuelWhenDisabled, SafeRowDeconstruct, StuckRecovery, UnburyItems, WrangleAndCarry; LoadingScreen (a native window
+  the in-game capture cannot see); HairstyleContent (needs a content mod).
 
 ## Lessons learnt
 
@@ -124,6 +152,12 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 - **Stale ids.** Object ids saved in state files by an earlier launch point at other objects in the next one: delete
   those files before a new launch.
 - **Long replies**: pipe `probe.ps1 test` output to a file (`*> file`); PowerShell cuts long output.
+- **Moono's logo box.** At the main menu Moono draws a "Legally Required!" logo box over the bottom right, above every
+  window (it is not part of the game's interface; `ui/find` cannot see it). Crop it out of main-menu pictures.
+- **Plastic buildings.** A building spawned with its def's first default material gets Visco-Gel for "plastic" (solid
+  only below -30 C) and melts at once; tests pass Polypropylene instead.
+- **Rocket interiors.** A habitat's interior world is larger than its room: place things relative to the interior
+  door, not anywhere in the world's bounds.
 
 ## Only the original player can confirm
 

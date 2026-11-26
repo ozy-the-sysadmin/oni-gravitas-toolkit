@@ -21,7 +21,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `BionicStressReactions` | New Bionics roll Stunner, Destructive or Vomiter, and one of four Overjoyed responses; Bionic vomit and tears are gunk from the tank. See [bionic-reactions.md](bionic-reactions.md). | on | no | traits only (game data) | BionicStressTest | Moono |
-| `DupeGeneration` (mode `Never` / `ColonyStart` / …) + `DupeGenerationPoints`, `…CarePackages`, `…PodReroll`, `…PodDuplicants`, `…PodCarePackages` | Customize button on Duplicant cards; Printing Pod reroll, counts and care-package chooser. See [duplicant-customiser.md](duplicant-customiser.md). | ColonyStart; points on; pod options off / 0 | no | nothing (printed Duplicants are ordinary) | DupeModelTest, DupeUiTest, DupeLayoutTest, DupeSpawnTest, DupeGenTest | Moono (pod counts: unknown) |
+| `DupeGeneration` (mode `Never` / `ColonyStart` / …) + `DupeGenerationPoints`, `…CarePackages`, `…PodReroll`, `…PodDuplicants`, `…PodCarePackages` | Customize button on Duplicant cards; Printing Pod reroll, counts and care-package chooser. See [duplicant-customiser.md](duplicant-customiser.md). | ColonyStart; points on; pod options off / 0 | no | nothing (printed Duplicants are ordinary) | DupeModelTest, DupeUiTest, DupeLayoutTest, DupeSpawnTest, DupeGenTest, OpenItems `pod` | Moono (pod counts 2026-11-26) |
 | `FallingSand` | Loose solid that falls after a Duplicant's dig is marked for digging where it lands. | on | no | nothing | FallingSandTest | orig |
 | `HairstyleContent` | Hairstyle and Duplicant content mods made for Dupery work without it; stands down while Dupery is enabled. | on | no | nothing (repairs Duplicants whose content mod is gone) | HairstyleContentTest | Moono, repair paths only (no content mod installed) |
 | `NoDrop` | A carrying Duplicant keeps its load through short interruptions (emotes, breath). | on | no | nothing | B10 `nd:*` | orig |
@@ -71,8 +71,8 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | on | yes | `TerminalLink` on controllers (off-world home dock) | B7 `rw:*`, B9, B13, B14 | orig |
-| `RobotBoosters` + `…BatteryDrain` (0) | Rovers, Biobots and Flydos take one Bionic booster. | on | yes | `RobotBoosterSlot` + an extra storage on robots | B7 `rb:*`, B15 `rb:*` | orig |
+| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | on | yes | `TerminalLink` on controllers (off-world home dock) | B7 `rw:*`, B9, B13, B14, OpenItems `remote:*` | orig; rocket interior: Moono (2026-11-26) |
+| `RobotBoosters` + `…BatteryDrain` (0) | Rovers, Biobots and Flydos take one Bionic booster. | on | yes | `RobotBoosterSlot` + an extra storage on robots | B7 `rb:*`, B15 `rb:*`, OpenItems `flydo:*` | orig; Flydo: Moono (2026-11-26) |
 | `RoverRecharge` | Low Rovers ask for Power Banks (Spaced Out + Bionic). | on | yes | `RoverPowerBankUser` + an extra storage on Rovers | B7 `rr:*` | orig |
 | `SweepyDockPorts` | Conveyor and liquid outputs on Sweepy's Dock. | on | yes | nothing | SweepyDockPortsTest | Moono |
 
@@ -95,14 +95,14 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `AchievementTracker` | Achievement window and pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | orig |
+| `AchievementTracker` | Achievement window and pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | orig; 1280x800: Moono (2026-11-26) |
 | `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
 | `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | CritterInvTest, CritterInvDyn | orig, Moono |
 | `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | DebrisTest | orig |
 | `GeyserCalculator` | Extra geyser figures. | on | no | nothing | GeyserTest | orig |
 | `MaterialFinder` + `…Natural`, `…Loose` (off) | Material picker in the Materials overlay. | on | no | nothing | MaterialFinderTest | orig, Moono |
 | `MaterialProperties` | Conductivity, heat capacity, melting point where a material is chosen. | on | no | nothing | MatPropToggle, MatSelDiag | orig |
-| `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | B11bUi `pip:*`, B12Ui | orig |
+| `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | B11bUi `pip:*`, B12Ui, OpenItems `pips:*` | orig; several Pips: Moono (2026-11-26) |
 | `PipPlantOverlay` | Overlay of where a Pip can plant. | on | no | nothing | screenshots only | orig |
 | `SpacePoiInfo` | More information on space POIs (Spaced Out). | on | no | nothing | SpacePoiTest | orig |
 
@@ -116,7 +116,7 @@ Columns:
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
 | `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |
 | `PerfMonitor` + `…ResetPosition` | Frame-rate badge and Performance window. See [performance-monitor.md](performance-monitor.md). | **off** | no | badge/window places and vsync in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest | orig (2026-11-23: badge, Frame, Hitches), Moono; Colony tab's measuring pass and findings: Moono only |
-| `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui | orig, Moono |
+| `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui, OpenItems `rename` | orig, Moono (with a rocket 2026-11-26) |
 | `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
@@ -126,7 +126,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds a Demolior story trait. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_Cycles_<n>` when used | NewColonyUiTest, NewColonyPointerTest, ClusterSetupTest, ColonyGenTest, ClusterModelTest, NcLayoutTest | Moono; first look on the original player 2026-11-23 |
-| `GeothermalStoryTrait` | Geothermal Heat Pump as a story trait on any cluster (Frosty Planet Pack). | on | yes | story trait in the colony's settings | ClusterSetupTest | orig (off + Ceres replaced: not run) |
+| `GeothermalStoryTrait` | Geothermal Heat Pump as a story trait on any cluster (Frosty Planet Pack). | on | yes | story trait in the colony's settings | ClusterSetupTest, OpenItems `geo:*` | orig; off + Ceres replaced: Moono (2026-11-26) |
 
 ## Sandbox
 
