@@ -260,9 +260,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 TextStyleSetting style = uiFont ? BpStyle.Ui(fontSize, BpColors.Text) : BpStyle.Body(fontSize, BpColors.Text);
                 LocText text = Text(rt, "Label", label, style, icon != null ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center);
-                // A label longer than its button (translations run longer) shrinks to 70 % before it is cut.
-                text.fontSizeMax = text.fontSize;
-                text.fontSizeMin = Mathf.Max(8f, Mathf.Floor(text.fontSize * 0.7f));
+                // A label longer than its button (translations run longer) shrinks to 70 % before it is cut. The range comes
+                // from fontSize, not from the label: under an inactive parent the style is not applied yet and the label
+                // still has TMP's default size (36).
+                text.fontSizeMax = fontSize;
+                text.fontSizeMin = Mathf.Max(8f, Mathf.Floor(fontSize * 0.7f));
                 text.enableAutoSizing = true;
                 if (icon != null)
                 {
