@@ -348,7 +348,7 @@ namespace ToolkitTests
             typeof(Options).GetProperty(prop).SetValue(Options.Instance, on);
         }
 
-        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter" };
+        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter" };
 
         private static IEnumerator Live(Report r)
         {
@@ -373,6 +373,8 @@ namespace ToolkitTests
                 r.Check(Assets.GetPrefab(new Tag(SuitLockerConfig.ID)).GetComponent<GravitasToolkit.Features.AutoSuitDock>() != null
                     && Assets.GetPrefab(new Tag(SuitMarkerConfig.ID)).GetComponent<GravitasToolkit.Features.AutoSuitCheckpoint>() != null, "suit dock and checkpoint prefabs get their parts");
                 r.Check(Assets.GetPrefab(new Tag(LiquidBottlerConfig.ID)).GetComponent<GravitasToolkit.Features.BottlerAutoDropper>() != null, "Bottle Filler prefab gets the auto-dropper");
+                r.Check(Assets.GetPrefab(new Tag(LogicDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null
+                    && Assets.GetPrefab(new Tag(GasConduitDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null, "germ sensor prefabs get the germ list");
                 foreach (string id in new[] { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID })
                 {
                     List<GameObject> built = Kit.Find(id);

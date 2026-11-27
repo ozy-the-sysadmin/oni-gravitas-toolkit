@@ -30,8 +30,10 @@ namespace GravitasToolkit.Core
         /// <summary>
         /// Adds a <typeparamref name="T"/> screen to the details panel; call from a postfix on DetailsScreen.OnPrefabInit.
         /// Returns null, after a warning saying <paramref name="loses"/>, when the game's screen has changed shape.
+        /// With <paramref name="explanation"/> the header is a text block above the list (<see cref="BuildHeader"/>);
+        /// without, the copy keeps its own one-line title bar, for a list placed below another screen of the tab.
         /// </summary>
-        protected static T Clone<T>(DetailsScreen details, string owner, string loses) where T : TagListSideScreen
+        protected static T Clone<T>(DetailsScreen details, string owner, string loses, bool explanation = true) where T : TagListSideScreen
         {
             List<DetailsScreen.SideScreenRef> refs = details.sideScreens;
             if (refs == null)
@@ -70,7 +72,14 @@ namespace GravitasToolkit.Core
             LocText headerLabel = old.headerLabel;
             Object.DestroyImmediate(old);
             clone.SetActive(false);
-            screen.BuildHeader(tab, headerLabel, owner);
+            if (explanation)
+            {
+                screen.BuildHeader(tab, headerLabel, owner);
+            }
+            else
+            {
+                screen.fallbackHeader = headerLabel;
+            }
             clone.transform.SetParent(tab.bodyInstance.transform, false);
             Object.Destroy(holder);
 
@@ -145,13 +154,19 @@ namespace GravitasToolkit.Core
         /// <summary>Makes the row for <paramref name="tag"/> with its icon; a click calls <see cref="OnRowClicked"/>.</summary>
         protected HierarchyReferences AddRow(Tag tag, bool forceActive)
         {
+            var sprite = Def.GetUISprite(tag);
+            return AddRow(tag, forceActive, sprite.first, sprite.second);
+        }
+
+        /// <summary>Makes the row for <paramref name="tag"/> with the icon given; a click calls <see cref="OnRowClicked"/>.</summary>
+        protected HierarchyReferences AddRow(Tag tag, bool forceActive, Sprite sprite, Color color)
+        {
             GameObject row = Util.KInstantiateUI(rowPrefab, listContainer, forceActive);
             row.name = tag.Name;
             HierarchyReferences refs = row.GetComponent<HierarchyReferences>();
-            var sprite = Def.GetUISprite(tag);
             Image icon = refs.GetReference<Image>("Icon");
-            icon.sprite = sprite.first;
-            icon.color = sprite.second;
+            icon.sprite = sprite;
+            icon.color = color;
             refs.GetReference<MultiToggle>("Toggle").onClick = () => OnRowClicked(tag);
             rows.Add(new KeyValuePair<Tag, GameObject>(tag, row));
             return refs;

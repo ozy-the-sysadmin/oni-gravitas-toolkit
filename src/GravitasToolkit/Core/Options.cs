@@ -658,6 +658,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GermOverlayFilter { get; set; } = true;
 
+        // [GermSensorFilter]
+        [Option("Germ sensor filter", "Adds a germ type list to the Germ Sensor and the pipe and conveyor germ sensors: an unticked type reads as no germs. Every type is ticked at first, including types added later. Saved with each sensor and copied with Copy Settings. Turning this off makes sensors read every germ again; their lists are kept for when it is back on.", Automation)]
+        [JsonProperty]
+        public bool GermSensorFilter { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

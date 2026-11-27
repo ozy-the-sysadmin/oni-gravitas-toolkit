@@ -76,6 +76,7 @@ namespace ToolkitTests
             { "ClusterSetup", ClusterSetup },
             { "GeothermalStoryTrait", GeothermalStoryTrait },
             { "GermOverlayFilter", GermOverlayFilter },
+            { "GermSensorFilter", GermSensorFilter },
         };
 
         /// <summary>One scene's state: its stage, what to frame, and the report.</summary>
@@ -694,6 +695,25 @@ namespace ToolkitTests
             c.MinWidth = 0;
         }
 
+        private static IEnumerator GermSensorFilter(Ctx c)
+        {
+            yield return Carve(c);
+            GameObject s = Build(c, "LogicDiseaseSensor", 6, 0);
+            if (s == null) yield break;
+            GermAir(c, Db.Get().Diseases.SlimeGerms, 1, 0, 12, 6, 60000);
+            yield return Kit.Frames(10);
+            s.GetComponent<GravitasToolkit.Features.GermSensorExclusions>().Set(Db.Get().Diseases.SlimeGerms.IdHash, true);
+            yield return Cam(CellPos(c.Cell(6, 3)), 6f);
+            yield return SelectAndWait(s);
+            var list = Kit.SideScreen<GravitasToolkit.Features.GermSensorSideScreen>();
+            if (!c.R.Check(list != null, "germ type list shown")) yield break;
+            Rect ui = UiRect(list.transform);
+            yield return BesideUi(c, s, ui, 160f, ui.yMax - 30f);
+            c.Add(UiRect(list.transform));
+            c.Add(BuildingRect(s));
+            c.AnchorRight = true;
+            c.MinWidth = 0;
+        }
 
         private static IEnumerator GeyserCalculator(Ctx c)
         {

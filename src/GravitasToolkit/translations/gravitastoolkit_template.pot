@@ -2994,6 +2994,31 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.SHOW_HINT"
 msgid "Click to show in the overlay"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.COUNTED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.COUNTED_TOOLTIP"
+msgid "Counted by this sensor"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.IGNORED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.IGNORED_TOOLTIP"
+msgid "Ignored by this sensor"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.LIST_HEADER
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.LIST_HEADER"
+msgid "Germ Types {0}/{1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.LIST_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.LIST_TITLE"
+msgid "Germ Types"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.ROW_READING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_SENSOR_FILTER.ROW_READING"
+msgid "{0}  <b>{1}</b>"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ACTIVE_PERIOD_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ACTIVE_PERIOD_TEXT"
 msgid "Per active period: {0}"
@@ -6557,6 +6582,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.TOOLTIP"
 msgid "In the germ overlay, click a germ type in the legend to hide it on cells, buildings, items and pipes; click again to show it. The choice lasts until you leave the colony. Turning this off shows every germ again."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_SENSOR_FILTER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_SENSOR_FILTER.NAME"
+msgid "Germ sensor filter"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_SENSOR_FILTER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_SENSOR_FILTER.TOOLTIP"
+msgid "Adds a germ type list to the Germ Sensor and the pipe and conveyor germ sensors: an unticked type reads as no germs. Every type is ticked at first, including types added later. Saved with each sensor and copied with Copy Settings. Turning this off makes sensors read every germ again; their lists are kept for when it is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_CALCULATOR.NAME

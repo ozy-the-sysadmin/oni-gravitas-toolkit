@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (72), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (73), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -58,6 +58,7 @@ Columns:
 | `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | B10 `inc:*` | orig |
 | `InstantSwitchToggle` | Shift+click flips a switch without selecting it. | on | no | nothing | InstantSwitchToggleTest (worked example) | orig, Moono |
 | `LogicLabels` | Sensor and gate settings written on the building in the automation overlay. | on | no | nothing | LogicLabelsTest | orig |
+| `GermSensorFilter` | Germ type list (ticked = counted) on the Germ Sensor and the liquid, gas and conveyor germ sensors; an unticked type reads as no germs. Types from the game's germ list when selected, so a germ added later is counted by default. Copied with Copy Settings. Off: sensors read every germ; lists kept. | on | no | `GermSensorExclusions` (ignored germ ids) on each sensor | GermSensorFilterTest, AllOff `live` | Moono (2026-11-26) |
 | `SensorLimits` + `SensorLimitFactor` (100) | Typed sensor thresholds above the normal maximum. | on | no | nothing (thresholds are the game's fields) | SensorLimitsTest | orig |
 
 ## Rooms

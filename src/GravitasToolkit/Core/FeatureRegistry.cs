@@ -84,6 +84,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.PerfMonitor.PerfMonitorFeature(),
             new VsyncSetting(),
             new GermOverlayFilter(),
+            new GermSensorFilter(),
         };
 
         public static IReadOnlyList<Feature> All => features;
