@@ -54,6 +54,7 @@ namespace GravitasToolkit.Features.NewColony
         {
             ColonyGeneration.Active = () => IsActive;
             Window = Window ?? new Ui.NewColonyWindow();
+            ForgetOnSceneLoad(() => Ui.NcPopover.Current = null);
             InstallScenarioHost();
             RegisterScenarioTrait(DemoliorStoryTrait.Create(() => IsActive));
 
