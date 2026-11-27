@@ -2834,6 +2834,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY"
 msgid "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.GERM_DIFFICULTY.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GERM_DIFFICULTY.SUMMARY"
+msgid "A Germs setting for new colonies: Hardy and Virulent make germs live longer and spread further, and untreated sickness last longer."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY"
 msgid "Adds an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it."
@@ -2982,6 +2987,131 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP"
 msgid "Stop marking {0} for compost automatically. Stacks already marked stay marked."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.CYCLES_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.CYCLES_FORMAT"
+msgid "{0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_INTRO
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_INTRO"
+msgid "How long germs live, where they travel and what an untreated sickness costs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_IRON_GUT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_IRON_GUT"
+msgid "Iron Gut stays immune."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_STACKS
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_STACKS"
+msgid "Stacks with Disease."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_TREATED
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.HELP_TREATED"
+msgid "A doctor or medicine cures at the usual speed; Zombie Spores untreated lasts {0} and {1}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_DEFAULT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_DEFAULT"
+msgid "Default"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_DEFAULT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_DEFAULT_TOOLTIP"
+msgid "Germs behave as usual"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_HARDY
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_HARDY"
+msgid "Hardy"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_HARDY_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_HARDY_TOOLTIP"
+msgid "Germs linger longer and the sick need care"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_VIRULENT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_VIRULENT"
+msgid "Virulent"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_VIRULENT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.LEVEL_VIRULENT_TOOLTIP"
+msgid "Germs linger, spread through food and water, and the untreated suffer"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.NAME"
+msgid "Germs"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.NO
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.NO"
+msgid "no"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.PERCENT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.PERCENT_FORMAT"
+msgid "{0} %"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_FOOD_GERMS
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_FOOD_GERMS"
+msgid "Germs on warm food double in"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_FOOD_POISONING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_FOOD_POISONING"
+msgid "Food Poisoning"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_IRRIGATION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_IRRIGATION"
+msgid "Irrigation germs reaching the harvest"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_PATIENT_CARRIES
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_PATIENT_CARRIES"
+msgid "Food Poisoning patient carries"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_SLIME_IN_OXYGEN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_SLIME_IN_OXYGEN"
+msgid "Slimelung half-life in oxygen"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_UNTREATED
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_UNTREATED"
+msgid "Untreated sickness lasts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_WADING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_WADING"
+msgid "Wading picks up germs"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_WORLDGEN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.ROW_WORLDGEN"
+msgid "Germs at the start"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.TIMES_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.TIMES_FORMAT"
+msgid "×{0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.TOOLTIP"
+msgid "How long germs live, where they travel and what an untreated sickness costs"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.YES
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.YES"
+msgid "yes"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.HIDE_HINT
@@ -6572,6 +6702,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP"
 msgid "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME"
+msgid "Germs world setting"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.TOOLTIP"
+msgid "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, every colony plays as the base game and a chosen level stays in its save until the option is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.NAME

@@ -32,7 +32,7 @@ it; what a colony already has from it stays, inert or working as built, and come
 `Active = Wanted && Installed && !Broken && ConflictWith == null`.
 
 `RestartToEnable` is true when the feature's on/off option (the bool property named like `Id`) has PLib's
-`[RestartRequired]`. 17 features do: see the Restart column of [features.md](features.md). The options screen shows a
+`[RestartRequired]`. 18 features do: see the Restart column of [features.md](features.md). The options screen shows a
 "Restart needed" chip for them and lists them in its status line.
 
 Log lines at load: `feature '<id>': on`, `off`, `off, not patched until a restart`, or `broken`.

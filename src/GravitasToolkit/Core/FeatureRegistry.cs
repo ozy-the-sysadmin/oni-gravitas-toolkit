@@ -86,6 +86,7 @@ namespace GravitasToolkit.Core
             new GermOverlayFilter(),
             new GermSensorFilter(),
             new PollenMood(),
+            new GermDifficulty(),
         };
 
         public static IReadOnlyList<Feature> All => features;

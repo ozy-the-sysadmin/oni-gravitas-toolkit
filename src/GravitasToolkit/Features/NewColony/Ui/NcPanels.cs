@@ -620,8 +620,29 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             { "ImmuneSystem", 0 }, { "CalorieBurn", 0 }, { "Morale", 0 }, { "Stress", 0 }, { "StressBreaks", 0 }, { "BionicWattage", 0 },
             { "Durability", 1 }, { "CarePackages", 1 }, { "SandboxMode", 1 }, { "SaveToCloud", 1 },
-            { "MeteorShowers", 2 }, { "Radiation", 2 }, { "Teleporters", 2 },
+            { "MeteorShowers", 2 }, { "Radiation", 2 }, { GermDifficulty.SettingId, 2 }, { "Teleporters", 2 },
         };
+
+        /// <summary>Settings listed right after another one in their group (else the game's order).</summary>
+        private static readonly Dictionary<string, string> ListedAfter = new Dictionary<string, string>
+        {
+            { GermDifficulty.SettingId, "Radiation" },
+        };
+
+        private static void Reorder(List<SettingInfo> group)
+        {
+            foreach (KeyValuePair<string, string> pair in ListedAfter)
+            {
+                int moved = group.FindIndex(s => s.Id == pair.Key);
+                if (moved < 0 || group.FindIndex(s => s.Id == pair.Value) < 0)
+                {
+                    continue;
+                }
+                SettingInfo setting = group[moved];
+                group.RemoveAt(moved);
+                group.Insert(group.FindIndex(s => s.Id == pair.Value) + 1, setting);
+            }
+        }
 
         private static string HelpIntro(string id, out string[][] rows)
         {
@@ -699,6 +720,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     continue;
                 }
+                Reorder(group);
                 NcUi.Caption(c, groupNames[g], 2f, y + 4f, cw);
                 y += 24f;
                 foreach (SettingInfo s in group)
@@ -748,7 +770,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 SettingSliders[s.Id] = slider;
             }
             string intro = HelpIntro(s.Id, out string[][] rows);
-            if (intro != null)
+            if (s.Id == GermDifficulty.SettingId)
+            {
+                host.Popover.HelpButton(c, w - 22f, y + 4f, b =>
+                {
+                    draft.GameSettings.TryGetValue(s.Id, out string now);
+                    string[] columns = s.Levels.ConvertAll(l => UiText.Plain(l.Name)).ToArray();
+                    host.Popover.ToggleGrid(b, GermDifficultyText.HelpIntro, columns, GermDifficultyText.HelpRows(),
+                        s.Levels.FindIndex(l => l.Id == (now ?? s.DefaultLevel)), s.Levels.FindIndex(l => l.Id == s.DefaultLevel),
+                        T.SurvivalMark, GermDifficultyText.HelpAfter());
+                });
+            }
+            else if (intro != null)
             {
                 string id = s.Id;
                 host.Popover.HelpButton(c, w - 22f, y + 4f, b =>

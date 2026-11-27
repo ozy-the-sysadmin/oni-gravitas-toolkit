@@ -668,6 +668,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PollenMood { get; set; } = false;
 
+        // [GermDifficulty]
+        [Option("Germs world setting", "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, every colony plays as the base game and a chosen level stays in its save until the option is back on.", "World generation")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool GermDifficulty { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

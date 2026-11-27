@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (74), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (75), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -130,6 +130,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds a Demolior story trait. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_Cycles_<n>` when used | NewColonyUiTest, NewColonyPointerTest, ClusterSetupTest, ColonyGenTest, ClusterModelTest, NcLayoutTest | Moono; first look on the original player 2026-11-23 |
+| `GermDifficulty` | A "Germs" game setting for new colonies (game's settings screen after Disease, New colony World group): Default (base game), Hardy, Virulent change Slimelung's life in oxygen and liquids, food germ growth, untreated recovery, Food Poisoning length and stamina, germs grown by a Food Poisoning patient's body, germy irrigation on harvests, wading (Virulent) and biome germs at generation. See [germ-difficulty.md](germ-difficulty.md). | on | yes | the level in the game's settings dictionary when not Default; nothing at Default | GermDifficultyTest, GermDifficultyNoMod, AllOff | Moono (2026-11-27) |
 | `GeothermalStoryTrait` | Geothermal Heat Pump as a story trait on any cluster (Frosty Planet Pack). | on | yes | story trait in the colony's settings | ClusterSetupTest, OpenItems `geo:*` | orig; off + Ceres replaced: Moono (2026-11-26) |
 
 ## Sandbox
