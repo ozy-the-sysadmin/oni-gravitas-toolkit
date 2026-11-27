@@ -25,7 +25,11 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
 - [ ] **Original-player pass.** One foreground block on the original player covering what Moono cannot confirm:
       New colony and Duplicant windows, Blueprints windows, options screen, loading screen overlay, tooltips and hover,
       real mouse and keyboard; UI scale 100 % and 135 %, and 1280x800. List of items per feature: the "Needs the original
-      player" notes in [testing.md](testing.md) and the design files.
+      player" notes in [testing.md](testing.md) and the design files. Also:
+  - [ ] The Exercise block's tooltip after toggling the gym option or the Gym.
+  - [ ] A Duplicant on a Gym wheel shows "Exercising".
+  - [ ] The Compost and robot Config side screens look as before.
+  - [ ] The loading-screen overlay shows and hides when switching windows.
 - [ ] **Open test items.** Run under Moono on 2026-11-26 (`tests/OpenItems.cs`), all passing after two fixes:
   - [x] GeothermalStoryTrait off with Ceres replaced: the New colony window warns "No Geothermal Heat Pump" (victory
         lost); the colony generates and runs without a heat pump or the mod's trait. With the option on: no warning.
