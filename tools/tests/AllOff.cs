@@ -325,6 +325,8 @@ namespace ToolkitTests
                 && air.BuildingComplete.GetComponent<Rotatable>() == null, "Deodorizer as in the base game",
                 air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
 
+            r.Check(SmelledFlowersMorale() == 0f, "Smelled Flowers as in the base game (no morale)", SmelledFlowersMorale().ToString());
+
             // The colony: SaveGame and every live object.
             List<string> saveLeft = Leftovers(SaveGame.Instance.gameObject);
             r.Check(saveLeft.Count == 0, "no GravitasToolkit component on the SaveGame object", string.Join(",", saveLeft));
@@ -343,12 +345,15 @@ namespace ToolkitTests
             r.Summary();
         }
 
+        private static float SmelledFlowersMorale() =>
+            Db.Get().effects.Get("SmelledFlowers").SelfModifiers.Where(m => m.AttributeId == Db.Get().Attributes.QualityOfLife.Id).Sum(m => m.Value);
+
         private static void Set(string prop, bool on)
         {
             typeof(Options).GetProperty(prop).SetValue(Options.Instance, on);
         }
 
-        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter" };
+        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter", "PollenMood" };
 
         private static IEnumerator Live(Report r)
         {
@@ -375,6 +380,7 @@ namespace ToolkitTests
                 r.Check(Assets.GetPrefab(new Tag(LiquidBottlerConfig.ID)).GetComponent<GravitasToolkit.Features.BottlerAutoDropper>() != null, "Bottle Filler prefab gets the auto-dropper");
                 r.Check(Assets.GetPrefab(new Tag(LogicDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null
                     && Assets.GetPrefab(new Tag(GasConduitDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null, "germ sensor prefabs get the germ list");
+                r.Check(SmelledFlowersMorale() == 1f, "Smelled Flowers gets +1 morale", SmelledFlowersMorale().ToString());
                 foreach (string id in new[] { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID })
                 {
                     List<GameObject> built = Kit.Find(id);

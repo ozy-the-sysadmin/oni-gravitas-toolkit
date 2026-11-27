@@ -663,6 +663,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GermSensorFilter { get; set; } = true;
 
+        // [PollenMood]
+        [Option("Floral Scent lifts morale", "Smelling flowers gives +1 morale for as long as the game's own \"Smelled Flowers\" effect lasts. Duplicants with Allergies still sneeze instead. Turning this off removes the bonus at once.", Duplicants)]
+        [JsonProperty]
+        public bool PollenMood { get; set; } = false;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

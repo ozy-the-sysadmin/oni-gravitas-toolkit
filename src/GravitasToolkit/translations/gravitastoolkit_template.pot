@@ -6964,6 +6964,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PLAN_WITHOUT_MATERIALS.TOOLTIP"
 msgid "Build orders can be placed with a material the colony does not have enough of yet: a material you have discovered can be picked even when it is short, and the order waits until Duplicants can bring it. Nothing is built for free. Materials you have not discovered stay hidden, and opening a building still picks one in stock first. Turned off, orders already placed stay and are built as usual."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.NAME"
+msgid "Floral Scent lifts morale"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.TOOLTIP"
+msgid "Smelling flowers gives +1 morale for as long as the game's own \"Smelled Flowers\" effect lasts. Duplicants with Allergies still sneeze instead. Turning this off removes the bonus at once."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME"
 msgid "Printing Pod: refund on Reject All"

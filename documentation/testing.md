@@ -137,7 +137,7 @@ python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previ
   off for their own picture.
 - `tools/previews.py` (Pillow) turns each picture into a 256-colour PNG without metadata, about a third of the size.
 - No picture (pure behaviour, nothing to show in a still): AutoEject, AutosaveDragFix, BottleTransport, DraggableUI,
-  EfficientSupply, FallingSand, InstantSandbox, InstantSwitchToggle, NoDrop, NoLongCommutes, QueueForSinks,
+  EfficientSupply, FallingSand, InstantSandbox, InstantSwitchToggle, NoDrop, NoLongCommutes, PollenMood, QueueForSinks,
   RefuelWhenDisabled, SafeRowDeconstruct, StuckRecovery, UnburyItems, WrangleAndCarry; LoadingScreen (a native window
   the in-game capture cannot see); HairstyleContent (needs a content mod).
 
