@@ -5,6 +5,8 @@
 //   radius:<n>     sets the starmap radius (no undo step)
 //   baselines      the toolbar's and the footer's one-line labels share one baseline each (text line metrics, world space)
 //   help           pointing at a "?" opens its popover, leaving closes it, a click pins it, a second click closes it
+//   stepper        the geysers sheet's random-geysers stepper: + steps and the sheet keeps it, holding + repeats in place and
+//                  commits once on release, a click on the number types it (put back to its value at the end)
 //   view:<name>    shows a sheet for a screenshot: card, size, showers, traits, geysers, lmadd, settings, content, stories, pois, poicard
 //   shut           closes any sheet; close closes the window
 using System.Collections;
@@ -57,6 +59,9 @@ namespace ToolkitTests
                         break;
                     case "help":
                         yield return Help(r, win);
+                        break;
+                    case "stepper":
+                        yield return Stepper(r, win);
                         break;
                     case "view":
                         Show(win, rest);
@@ -120,6 +125,45 @@ namespace ToolkitTests
                 float max = group.Max(l => l.Value);
                 r.Check(max - min <= 1.01f, bar + " labels at " + group.Key + " share a baseline", "spread " + (max - min).ToString("F2") + " px");
             }
+        }
+
+        private static UiStepper FindStepper(NcWindow win) => win.Modal.Body.GetComponentsInChildren<UiStepper>().FirstOrDefault();
+
+        private static IEnumerator Stepper(Report r, NcWindow win)
+        {
+            win.Cards.OpenAsteroid(win.Setup.StartIndex);
+            win.Cards.OpenPicker("geysers");
+            yield return Kit.Frames(4);
+            UiStepper s = FindStepper(win);
+            if (!r.Require(s != null, "a stepper on the geysers sheet")) yield break;
+            int start = s.Value;
+            s.Press(1);
+            yield return Kit.Frames(3);
+            r.Equal(start + 1, FindStepper(win).Value, "+ steps, the rebuilt sheet keeps it");
+            s = FindStepper(win);
+            UiStepper held = s;
+            GameObject plus = s.transform.Find("Plus").gameObject;
+            PointerEventData e = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(plus, e, ExecuteEvents.pointerDownHandler);
+            yield return Kit.RealSeconds(1.5f);
+            yield return Kit.Frames(3);
+            int during = held.Value;
+            r.AtLeast(start + 3, during, "holding + repeats");
+            r.Check(held != null && FindStepper(win) == held, "the sheet is not rebuilt while + is held");
+            ExecuteEvents.Execute(plus, e, ExecuteEvents.pointerUpHandler);
+            yield return Kit.Frames(3);
+            r.Equal(during, FindStepper(win).Value, "release keeps the held value");
+            s = FindStepper(win);
+            s.transform.Find("Value").GetComponent<UiPointer>().Clicked();
+            yield return Kit.Frames(2);
+            TMPro.TMP_InputField input = s.GetComponentInChildren<TMPro.TMP_InputField>(true);
+            r.Check(input != null && input.gameObject.activeSelf, "a click on the number opens the field");
+            input.text = start.ToString();
+            input.onSubmit.Invoke(input.text);
+            yield return Kit.Frames(3);
+            r.Equal(start, FindStepper(win).Value, "the typed number is kept");
+            win.Modal.Close();
+            yield return Kit.Frames(2);
         }
 
         private static IEnumerator Help(Report r, NcWindow win)

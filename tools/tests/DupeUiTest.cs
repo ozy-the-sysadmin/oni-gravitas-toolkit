@@ -431,6 +431,14 @@ namespace ToolkitTests
             r.Equal(DupeRules.AttributeCap, S.Cap, "added points lift the cap to 20");
             r.Check(Ed.PointsMinus.GetComponent<UiRepeat>().Press(), "− takes it back");
             r.Equal(budget, S.Budget, "budget back");
+            UnityEngine.EventSystems.PointerEventData press = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+            {
+                button = UnityEngine.EventSystems.PointerEventData.InputButton.Left,
+            };
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.PointsPlus.gameObject, press, UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.PointsPlus.gameObject, press, UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler);
+            r.Equal(budget + 1, S.Budget, "a pointer press on + adds a point");
+            Ed.PointsMinus.GetComponent<UiRepeat>().Press();
             Ed.TypePoints(99);
             r.Equal(DupeRules.MaxPoints, S.Budget, "typing is clamped to 40");
             Ed.TypePoints(-5);

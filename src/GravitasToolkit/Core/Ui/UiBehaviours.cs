@@ -142,7 +142,8 @@ namespace GravitasToolkit.Core.Ui
 
     /// <summary>
     /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held; <see cref="Released"/>
-    /// when the press ends after at least one step. Runs per frame only while the button is held.
+    /// when the press ends after at least one step. Stays enabled (a disabled behaviour gets no pointer events);
+    /// <c>Update</c> returns at once unless the button is held.
     /// </summary>
     internal sealed class UiRepeat : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -152,12 +153,8 @@ namespace GravitasToolkit.Core.Ui
         public Func<bool> CanStep;
         public System.Action Released;
         private float next;
+        private bool held;
         private bool stepped;
-
-        private void Awake()
-        {
-            enabled = false;
-        }
 
         public void OnPointerDown(PointerEventData e)
         {
@@ -169,8 +166,8 @@ namespace GravitasToolkit.Core.Ui
             if (Fire())
             {
                 stepped = true;
+                held = true;
                 next = Time.unscaledTime + Delay;
-                enabled = true;
             }
         }
 
@@ -182,7 +179,7 @@ namespace GravitasToolkit.Core.Ui
 
         private void End()
         {
-            enabled = false;
+            held = false;
             if (!stepped)
             {
                 return;
@@ -200,14 +197,14 @@ namespace GravitasToolkit.Core.Ui
 
         private void Update()
         {
-            if (Time.unscaledTime < next)
+            if (!held || Time.unscaledTime < next)
             {
                 return;
             }
             next = Time.unscaledTime + Interval;
             if (!Fire())
             {
-                enabled = false;
+                held = false;
             }
         }
 

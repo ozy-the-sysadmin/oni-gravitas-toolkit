@@ -7,7 +7,8 @@ namespace GravitasToolkit.Core.Ui
 {
     /// <summary>
     /// Small white line icons and 9-sliced shapes drawn by our own code once (anti-aliased distance coverage), for what the
-    /// game has no sprite for. Tinted by the Image colour. No art is copied from anywhere. Kept for the session (a few KB).
+    /// game has no sprite for; where it has one (close, check, question mark, padlock) the game's is used and the drawing
+    /// is only its fallback. Tinted by the Image colour. No art is copied from anywhere. Kept for the session (a few KB).
     /// Features draw their own glyphs through <see cref="Make"/> under names of their own.
     /// </summary>
     internal static class UiGlyphs

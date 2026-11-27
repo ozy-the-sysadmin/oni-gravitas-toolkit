@@ -108,13 +108,5 @@ namespace GravitasToolkit.Core.Ui
             Commit();
             return moved;
         }
-
-        /// <summary>Test entry: types a number and presses Enter.</summary>
-        public void Type(int typed)
-        {
-            value = Mathf.Clamp(typed, min, max);
-            Show();
-            Commit();
-        }
     }
 }
