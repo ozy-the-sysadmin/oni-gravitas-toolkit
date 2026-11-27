@@ -503,7 +503,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.Place(box, 0f, 0f, w, 260f);
                 UiKit.Panel(box, UiPalette.Well, true);
                 RectTransform clip = UiKit.Fill(box, "Clip", 4f, 4f, 4f, 4f);
-                BpScroll scroll = BpScroll.Create(clip, "Scroll");
+                UiScroll scroll = UiScroll.Create(clip, "Scroll");
                 float y = 0f;
                 List<LibraryFolder> folders = new List<LibraryFolder>();
                 BpLibraryOps.AllFolders(BlueprintLibrary.Root, folders);

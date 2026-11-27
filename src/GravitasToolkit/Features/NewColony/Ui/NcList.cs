@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         private NcWindow host;
-        private BpScroll scroll;
+        private UiScroll scroll;
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<NcRow> rows = new List<NcRow>();
         private readonly List<LocText> heads = new List<LocText>();
@@ -42,7 +42,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcList list = rt.gameObject.AddComponent<NcList>();
             list.host = host;
             list.width = w;
-            list.scroll = BpScroll.Create(rt, "Scroll");
+            list.scroll = UiScroll.Create(rt, "Scroll");
             list.scroll.Scrolled = list.Bind;
             return list;
         }

@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public UiField NameField;
         public DupePortrait Portrait;
         private Image portraitRule;
-        private DupeScroll body;
+        private UiScroll body;
         private UiPool<RectTransform> sections;
         private UiPool<LocText> labels;
         private UiPool<DupeChosenRow> chosen;
@@ -63,7 +63,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             NameField.Cancelled = ed.Refresh;
             Portrait = DupePortrait.Create(Root, ed.Card);
             portraitRule = DupeUi.Box(Root, "PortraitRule", 2f, 0f, 10f, 2f, DupeColors.CardBorder).GetComponent<Image>();
-            body = DupeScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
+            body = UiScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
             RectTransform content = body.Content;
             sections = new UiPool<RectTransform>(() => DupeUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
             labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Line", "", UiText.Body(13, UiPalette.Text)));

@@ -21,9 +21,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public DupeBionicRow BugRow { get; private set; }
         private UiPool<DupeInterestRow> interestRows;
         private UiPool<DupeTraitRow> traitRows;
-        private DupeScroll traitScroll;
+        private UiScroll traitScroll;
         private DupeSection chosenSection;
-        private DupeScroll chosenScroll;
+        private UiScroll chosenScroll;
         private UiPool<DupeChosenRow> chosenRows;
 
         /// <summary>The interest and trait rows currently shown (tests).</summary>
@@ -319,7 +319,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             if (TraitsSection == null)
             {
                 TraitsSection = DupeSection.Create(body, "Traits", T.Traits, () => Act(Session.RerollTraits()), T.RerollTraits);
-                traitScroll = DupeScroll.Create(TraitsSection.Body, "Rows", 0f, 0f, 10f, 10f);
+                traitScroll = UiScroll.Create(TraitsSection.Body, "Rows", 0f, 0f, 10f, 10f);
                 RectTransform content = traitScroll.Content;
                 traitRows = new UiPool<DupeTraitRow>(() => DupeTraitRow.Create(content, this));
                 AddTraitRow = DupeAddRow.Create(TraitsSection.Body, T.AddTrait, () => OpenChooser(TraitsChooser));
@@ -336,7 +336,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 surcharge != null ? string.Format(T.Surcharge, DupeRules.GameMaxTraits) : null, s.CanReroll);
             traitScroll.Resize(6f, 4f, w - 10f, viewH);
             bool bar = rowsH > viewH + 0.5f;
-            float rowW = w - 10f - (bar ? DupeScroll.BarWidth + 4f : 0f);
+            float rowW = w - 10f - (bar ? UiScroll.BarWidth + 4f : 0f);
             traitRows.Begin();
             for (int i = 0; i < list.Count; i++)
             {
@@ -389,7 +389,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             if (chosenSection == null)
             {
                 chosenSection = DupeSection.Create(body, "Chosen", T.Traits, null, null);
-                chosenScroll = DupeScroll.Create(chosenSection.Body, "Rows", 0f, 0f, 10f, 10f);
+                chosenScroll = UiScroll.Create(chosenSection.Body, "Rows", 0f, 0f, 10f, 10f);
                 RectTransform content = chosenScroll.Content;
                 chosenRows = new UiPool<DupeChosenRow>(() => DupeChosenRow.Create(content, this));
             }
@@ -404,7 +404,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             int n = traits ? s.State.Traits.Count : s.State.Interests.Count;
             float rowH = 32f;
             bool bar = n * rowH > viewH + 0.5f;
-            float rowW = w - 10f - (bar ? DupeScroll.BarWidth + 4f : 0f);
+            float rowW = w - 10f - (bar ? UiScroll.BarWidth + 4f : 0f);
             chosenRows.Begin();
             for (int i = 0; i < n; i++)
             {

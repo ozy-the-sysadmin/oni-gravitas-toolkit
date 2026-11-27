@@ -336,7 +336,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform body = M.Body;
             float w = M.BodyWidth;
             const float listH = 400f;
-            BpScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
+            UiScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
             RectTransform c = scroll.Content;
             float cw = w - 10f;
             NcUi.Caption(c, T.InClusterHeader, 2f, 0f, cw);
@@ -438,7 +438,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float tw = (w - 10f - (cols - 1) * 6f) / cols;
             const float th = 36f;
             float gridH = NcTiles.GridHeight(types.Count, cols, th, 300f);
-            BpScroll scroll = NcTiles.Scroll(body, 0f, w, gridH);
+            UiScroll scroll = NcTiles.Scroll(body, 0f, w, gridH);
             for (int i = 0; i < types.Count; i++)
             {
                 PoiTypeInfo t = types[i];
@@ -690,7 +690,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             };
             List<SettingInfo> settings = S.GameSettings(draft).FindAll(s => s.Unavailable == null && s.Id != CustomGameSettingConfigs.DemoliorDifficulty.id && s.Levels.Count >= 2);
             const float listH = 440f;
-            BpScroll scroll = NcTiles.Scroll(body, 34f, w, listH);
+            UiScroll scroll = NcTiles.Scroll(body, 34f, w, listH);
             RectTransform c = scroll.Content;
             float cw = w - 10f;
             float y = 0f;
@@ -787,7 +787,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform body = M.Body;
             float w = M.BodyWidth;
             const float listH = 380f;
-            BpScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
+            UiScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
             RectTransform c = scroll.Content;
             float cw = w - 10f;
             float y = 0f;

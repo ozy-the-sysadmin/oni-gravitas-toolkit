@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private RectTransform panel;
         private RectTransform treeArea;
-        private BpScroll scroll;
+        private UiScroll scroll;
         private Image treeBack;
         private TMP_InputField search;
         private LocText emptyText;
@@ -135,7 +135,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             // Tree.
             treeArea = UiKit.Fill(inner, "Tree", 0f, 100f, 0f, StatusHeight);
             treeBack = UiKit.Image(treeArea, Color.clear, null, true);
-            scroll = BpScroll.Create(treeArea, "Scroll");
+            scroll = UiScroll.Create(treeArea, "Scroll");
             scroll.Viewport.offsetMin = new Vector2(0f, 0f);
             scroll.Scrolled = Bind;
             UiPointer treePointer = scroll.Viewport.gameObject.AddComponent<UiPointer>();

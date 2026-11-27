@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private readonly List<UiButton> tabButtons = new List<UiButton>(4);
         private readonly List<Image> tabUnderlines = new List<Image>(4);
         private static readonly string[] TabIds = { "details", "steps", "mats", "place" };
-        private BpScroll scroll;
+        private UiScroll scroll;
         private RectTransform content;
         private float width;
         private bool built;
@@ -47,7 +47,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 tabUnderlines.Add(UiKit.Rule(b.transform, "Underline", 0f, TabsHeight - 3f, 50f, 3f, UiPalette.PinkActive));
             }
             RectTransform paneArea = UiKit.Rect(panel, "Pane");
-            scroll = BpScroll.Create(paneArea, "Scroll");
+            scroll = UiScroll.Create(paneArea, "Scroll");
             content = scroll.Content;
         }
 

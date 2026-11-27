@@ -84,7 +84,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private RectTransform window;
         private TMP_InputField filter;
         private UiInline clear;
-        private DupeScroll scroll;
+        private UiScroll scroll;
         private UiPool<DupePackageRow> rows;
         private UiPool<LocText> headers;
         private List<DupeCarePackage> packages;
@@ -216,7 +216,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             });
             filter.onSubmit.AddListener(v => Submit());
-            scroll = DupeScroll.Create(inner, "List", 12f, 70f, iw - 24f, winH - 4f - 70f - 10f);
+            scroll = UiScroll.Create(inner, "List", 12f, 70f, iw - 24f, winH - 4f - 70f - 10f);
             RectTransform content = scroll.Content;
             rows = new UiPool<DupePackageRow>(() =>
             {
@@ -232,7 +232,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private void Bind()
         {
             string q = Filter.Trim().ToLowerInvariant();
-            float w = winW - 4f - 24f - DupeScroll.BarWidth - 4f;
+            float w = winW - 4f - 24f - UiScroll.BarWidth - 4f;
             const float gap = 10f;
             float colW = (w - gap) / 2f;
             rows.Begin();

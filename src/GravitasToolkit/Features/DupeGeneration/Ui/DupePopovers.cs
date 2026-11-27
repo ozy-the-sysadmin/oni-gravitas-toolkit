@@ -296,7 +296,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                     titleText = T.BionicBug;
                     break;
             }
-            float contentW = width - 4f - 12f - DupeScroll.BarWidth - 2f;
+            float contentW = width - 4f - 12f - UiScroll.BarWidth - 2f;
             float contentH = popover.Fill(popKind, s, contentW);
             Rect a = AnchorRect(popover.Anchor);
             float top0 = ToolY - 2f + ToolH + 4f;
@@ -393,7 +393,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private RectTransform head;
         private LocText title;
         private UiInline close;
-        private DupeScroll scroll;
+        private UiScroll scroll;
         private UiPool<DupeListRow> rows;
         private UiPool<DupeOutfitTile> outfits;
         private UiPool<LocText> labels;
@@ -441,7 +441,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
             p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, UiPalette.Text));
             p.close = UiInline.Create(p.head, "Close", NcGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
-            p.scroll = DupeScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
+            p.scroll = UiScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
             RectTransform content = p.scroll.Content;
             p.rows = new UiPool<DupeListRow>(() => DupeListRow.Create(content));
             p.outfits = new UiPool<DupeOutfitTile>(() => DupeOutfitTile.Create(content));

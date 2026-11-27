@@ -36,7 +36,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private LocText verdictTitle, verdictLine, verdictAdvice;
         private readonly LocText[] nowLabel = new LocText[4];
         private readonly LocText[] nowValue = new LocText[4];
-        private BpScroll scroll;
+        private UiScroll scroll;
         private LocText findingsHead;
         private LocText findingsEmpty;
         private readonly RectTransform[] fBox = new RectTransform[MaxFindings];
@@ -82,7 +82,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float footY = pageH - 44f;
             view = UiKit.Rect(page, "List");
             UiKit.Place(view, Pad, top, w, footY - top - 6f);
-            scroll = BpScroll.Create(view, "Scroll");
+            scroll = UiScroll.Create(view, "Scroll");
             BuildList(scroll.Content);
             foot = new PerfFoot(pageH);
             foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
@@ -643,7 +643,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             return sb.ToString();
         }
 
-        public BpScroll Scroll => scroll;
+        public UiScroll Scroll => scroll;
 
         public float ScrollContent => scroll.ContentHeight;
 

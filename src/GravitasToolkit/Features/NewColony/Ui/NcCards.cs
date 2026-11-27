@@ -99,11 +99,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         /// <summary>A clipped vertical scroll area of fixed height; returns its content.</summary>
-        public static BpScroll Scroll(Transform parent, float y, float w, float h)
+        public static UiScroll Scroll(Transform parent, float y, float w, float h)
         {
             RectTransform holder = UiKit.Rect(parent, "ScrollHolder");
             UiKit.Place(holder, 0f, y, w, h);
-            return BpScroll.Create(holder, "Scroll");
+            return UiScroll.Create(holder, "Scroll");
         }
 
         /// <summary>Height of a tile grid: all rows, up to <paramref name="max"/> (then it scrolls). Fixed per picker, as its tiles are.</summary>
@@ -769,7 +769,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void ClusterGrid(RectTransform body, float y, float w, float h)
         {
-            BpScroll scroll = NcTiles.Scroll(body, y, w, h);
+            UiScroll scroll = NcTiles.Scroll(body, y, w, h);
             ClusterInfo current = S.Cluster(draft.ClusterId);
             int style = current != null ? current.Category : 0;
             List<ClusterInfo> clusters = S.Clusters().FindAll(c => c.Category == style || c.Category == 3 || !DlcManager.FeatureClusterSpaceEnabled());
@@ -811,13 +811,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
             filter.OnClick = () => FilterMenu(filter);
             UiButton.Create(body, "Random", T.Random, UiGlyphs.RollOne, w - 96f, y, 96f, 26f, PickRandom, null, UiButtonKind.Blue, 13);
             y += 36f;
-            BpScroll scroll = NcTiles.Scroll(body, y, w, h);
+            UiScroll scroll = NcTiles.Scroll(body, y, w, h);
             worldScroll = scroll;
             RebuildWorldTiles();
             return y;
         }
 
-        private BpScroll worldScroll;
+        private UiScroll worldScroll;
         private List<WorldChoice> lastChoices;
 
         /// <summary>World tiles of the picker as shown (tests).</summary>
@@ -962,7 +962,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float tw = (w - 10f - (cols - 1) * 6f) / cols;
             const float th = 36f;
             float gridH = NcTiles.GridHeight(traits.Count, cols, th, 248f);
-            BpScroll scroll = NcTiles.Scroll(body, 34f, w, gridH);
+            UiScroll scroll = NcTiles.Scroll(body, 34f, w, gridH);
             for (int i = 0; i < traits.Count; i++)
             {
                 TraitInfo t = traits[i];
@@ -1065,7 +1065,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float tw = (w - 10f - (cols - 1) * 6f) / cols;
             const float th = 36f;
             float gridH = NcTiles.GridHeight(seasons.Count + 1, cols, th, 248f);
-            BpScroll scroll = NcTiles.Scroll(body, 34f, w, gridH);
+            UiScroll scroll = NcTiles.Scroll(body, 34f, w, gridH);
             int i2 = 0;
             foreach (SeasonInfo s in seasons)
             {
@@ -1283,7 +1283,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float w = M.BodyWidth;
             GeyserSummary summary = S.Geysers(draft, index);
             const float listH = 330f;
-            BpScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
+            UiScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
             RectTransform c = scroll.Content;
             float cw = w - 10f;
             float y = 0f;
@@ -1418,7 +1418,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float tw = (w - 10f - (cols - 1) * 6f) / cols;
             const float th = 36f;
             float gridH = NcTiles.GridHeight(types.Count, cols, th, 290f);
-            BpScroll scroll = NcTiles.Scroll(body, 0f, w, gridH);
+            UiScroll scroll = NcTiles.Scroll(body, 0f, w, gridH);
             for (int i = 0; i < types.Count; i++)
             {
                 GeyserTypeInfo t = types[i];

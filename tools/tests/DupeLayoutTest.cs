@@ -259,7 +259,7 @@ namespace ToolkitTests
                 return t.GetComponentsInChildren<DupeChip>(false).Length != want;
             }).Select(t => t.Trait.Name).ToList();
             r.Check(cut.Count == 0, where + ": every tile shows all its effect chips", string.Join(", ", cut.ToArray()));
-            DupeScroll scroll = tiles[0].GetComponentInParent<DupeScroll>();
+            UiScroll scroll = tiles[0].GetComponentInParent<UiScroll>();
             int visible = 0;
             if (scroll != null)
             {
@@ -463,7 +463,7 @@ namespace ToolkitTests
         {
             int lists = 0;
             int hidden = 0;
-            foreach (DupeScroll s in ed.GetComponentsInChildren<DupeScroll>(false))
+            foreach (UiScroll s in ed.GetComponentsInChildren<UiScroll>(false))
             {
                 lists++;
                 bool overflowing = s.ContentHeight > s.ViewHeight + 0.5f;
@@ -474,7 +474,7 @@ namespace ToolkitTests
                 }
             }
             // A text field's own viewport (TMP_InputField "Text Area") is not a list.
-            int otherMasks = ed.GetComponentsInChildren<RectMask2D>(false).Count(m => m.GetComponent<DupeScroll>() == null && m.GetComponentInParent<TMP_InputField>() == null);
+            int otherMasks = ed.GetComponentsInChildren<RectMask2D>(false).Count(m => m.GetComponent<UiScroll>() == null && m.GetComponentInParent<TMP_InputField>() == null);
             r.Check(hidden == 0 && otherMasks == 0, where + ": nothing hidden without a scrollbar (" + lists + " lists)", "hidden " + hidden + ", other clips " + otherMasks);
         }
 

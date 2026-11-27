@@ -294,7 +294,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private UiInline filterClear;
         private Image filterIcon;
         private UiButton[] sortButtons;
-        private DupeScroll chooserScroll;
+        private UiScroll chooserScroll;
         private UiPool<DupeTile> tiles;
         private UiPool<DupeOptionRow> options;
         private UiPool<LocText> groupLabels;
@@ -337,7 +337,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
         }
 
-        public DupeScroll ChooserScroll => chooserScroll;
+        public UiScroll ChooserScroll => chooserScroll;
 
         private void ForgetChooser()
         {
@@ -512,7 +512,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 SortButton(T.SortAz, T.SortAzTip, DupeSort.Name),
                 SortButton(T.SortPoints, T.SortPointsTip, DupeSort.Points),
             };
-            chooserScroll = DupeScroll.Create(chooserPanel, "List", 8f, 40f, 10f, 10f);
+            chooserScroll = UiScroll.Create(chooserPanel, "List", 8f, 40f, 10f, 10f);
             RectTransform content = chooserScroll.Content;
             tiles = new UiPool<DupeTile>(() => DupeTile.Create(content, this));
             options = new UiPool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
@@ -598,7 +598,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 DupeUi.At(chooserTitle, 12f, DupeRow.Baseline(DupeStyles.Title, 0f, headH));
             }
             chooserScroll.Resize(8f, 1f + headH + 4f, w - 16f, h - headH - 2f - 10f);
-            float contentW = w - 16f - DupeScroll.BarWidth - 4f;
+            float contentW = w - 16f - UiScroll.BarWidth - 4f;
             float contentH = traits ? BindTraitTiles(contentW, headH) : BindInterestOptions(contentW);
             chooserScroll.ContentHeight = contentH;
             if (filterField.text != Filter)
