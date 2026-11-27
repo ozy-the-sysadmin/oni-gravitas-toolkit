@@ -444,14 +444,22 @@ namespace ToolkitTests
                 Ed.Undo();
             }
             r.Equal(startBudget, S.Budget, "undo all");
-            // The "?": pointing shows the ledger itself; a click pins it; a second click closes it.
-            Ed.TogglePopover(DupePopoverKind.Breakdown, (RectTransform)Ed.HelpButton.transform, false);
+            // The "?": pointing shows the ledger itself, leaving closes it; a click pins it; a second click closes it.
+            UnityEngine.EventSystems.PointerEventData e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.HelpButton.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
             yield return Kit.Frames(2);
             r.Check(Ed.PopoverKind == DupePopoverKind.Breakdown && Ed.PopoverHoverOnly, "pointing opens the ledger");
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.HelpButton.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler);
+            yield return Kit.RealSeconds(0.4f);
+            yield return Kit.Frames(2);
+            r.Check(!Ed.PopoverOpen, "leaving the \"?\" closes it");
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.HelpButton.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
+            yield return Kit.Frames(2);
             Ed.TogglePopover(DupePopoverKind.Breakdown, (RectTransform)Ed.HelpButton.transform, true);
             r.Check(Ed.PopoverOpen && !Ed.PopoverHoverOnly, "a click pins it");
             Ed.TogglePopover(DupePopoverKind.Breakdown, (RectTransform)Ed.HelpButton.transform, true);
             r.Check(!Ed.PopoverOpen, "a second click closes it");
+            UnityEngine.EventSystems.ExecuteEvents.Execute(Ed.HelpButton.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler);
             DupeBreakdown b = S.Breakdown;
             r.Equal(b.Left, b.Rolled + b.Changed + b.PositiveTraits + b.NegativeTraits + b.TraitsPast4 + b.InterestPoints + b.InterestsPast3, "ledger adds up");
         }

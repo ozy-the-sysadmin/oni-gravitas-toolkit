@@ -23,7 +23,11 @@ namespace GravitasToolkit.Core.Ui
         public static readonly Color PinkHover = PUITuning.Colors.ButtonPinkStyle.hoverColor;
         public static readonly Color PinkActive = PUITuning.Colors.ButtonPinkStyle.activeColor;
         public static readonly Color BlueDim = Hex(0x2a2d39);
-        public static readonly Color Disabled = PUITuning.Colors.ButtonBlueStyle.disabledColor;
+        /// <summary>
+        /// A disabled button's box: recedes below the enabled ones. The game's own disabled grey is lighter than its enabled
+        /// blue, which in a column of steppers drew the eye to the buttons that do nothing.
+        /// </summary>
+        public static readonly Color Disabled = Hex(0x30333f);
         public static readonly Color Red = Hex(0x7d3535);
         public static readonly Color RedHover = Hex(0x974242);
         public static readonly Color RedActive = Hex(0xc45a5a);
