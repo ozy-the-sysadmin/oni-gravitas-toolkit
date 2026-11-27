@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (70), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (72), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -99,6 +99,7 @@ Columns:
 | `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
 | `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | CritterInvTest, CritterInvDyn | orig, Moono |
 | `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | DebrisTest | orig |
+| `GermOverlayFilter` | Click a germ type in the germ overlay legend to hide it on cells, buildings, items, storages, pipes and germ-source markers (hollow swatch, dimmed name); click again to show. Matched by germ type, not colour. Lasts until the colony is left. | on | no | nothing | GermOverlayFilterTest | Moono (2026-11-26) |
 | `GeyserCalculator` | Extra geyser figures. | on | no | nothing | GeyserTest | orig |
 | `MaterialFinder` + `…Natural`, `…Loose` (off) | Material picker in the Materials overlay. | on | no | nothing | MaterialFinderTest | orig, Moono |
 | `MaterialProperties` | Conductivity, heat capacity, melting point where a material is chosen. | on | no | nothing | MatPropToggle, MatSelDiag | orig |

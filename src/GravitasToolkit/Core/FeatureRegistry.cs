@@ -83,6 +83,7 @@ namespace GravitasToolkit.Core
             new SafeRowDeconstruct(),
             new GravitasToolkit.Features.PerfMonitor.PerfMonitorFeature(),
             new VsyncSetting(),
+            new GermOverlayFilter(),
         };
 
         public static IReadOnlyList<Feature> All => features;

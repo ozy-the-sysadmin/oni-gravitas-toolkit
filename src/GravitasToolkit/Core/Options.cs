@@ -653,6 +653,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SafeRowDeconstruct { get; set; } = false;
 
+        // [GermOverlayFilter]
+        [Option("Germ overlay filter", "In the germ overlay, click a germ type in the legend to hide it on cells, buildings, items and pipes; click again to show it. The choice lasts until you leave the colony. Turning this off shows every germ again.", Interface)]
+        [JsonProperty]
+        public bool GermOverlayFilter { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

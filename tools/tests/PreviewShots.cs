@@ -75,6 +75,7 @@ namespace ToolkitTests
             { "NoManualDelivery", NoManualDelivery },
             { "ClusterSetup", ClusterSetup },
             { "GeothermalStoryTrait", GeothermalStoryTrait },
+            { "GermOverlayFilter", GermOverlayFilter },
         };
 
         /// <summary>One scene's state: its stage, what to frame, and the report.</summary>
@@ -661,6 +662,38 @@ namespace ToolkitTests
             yield return SelectAndWait(s);
             yield return SideFrame(c, s, 160f);
         }
+
+        /// <summary>Fills a block of the stage's air with germs of one type.</summary>
+        private static void GermAir(Ctx c, Klei.AI.Disease germ, int x0, int y0, int x1, int y1, int count)
+        {
+            byte idx = Db.Get().Diseases.GetIndex(germ.id);
+            for (int x = x0; x <= x1; x++)
+                for (int y = y0; y <= y1; y++)
+                    SimMessages.ReplaceElement(c.Cell(x, y), SimHashes.Oxygen, CellEventLogger.Instance.SandBoxTool, 1f, 293f, idx, count);
+        }
+
+        private static IEnumerator GermOverlayFilter(Ctx c)
+        {
+            yield return Carve(c);
+            GermAir(c, Db.Get().Diseases.SlimeGerms, 1, 1, 12, 9, 60000);
+            GermAir(c, Db.Get().Diseases.FoodGerms, 13, 1, 26, 9, 40000);
+            yield return Kit.Frames(10);
+            yield return Cam(CellPos(c.Cell(14, 5)), 10f);
+            yield return Overlay(OverlayModes.Disease.ID);
+            byte slime = Db.Get().Diseases.GetIndex(Db.Get().Diseases.SlimeGerms.id);
+            GravitasToolkit.Features.GermOverlayFilter.Toggle(slime);
+            c.Undo.Add(() => GravitasToolkit.Features.GermOverlayFilter.Toggle(slime));
+            yield return Kit.Frames(10);
+            Rect rows = OverlayLegend.Instance.activeUnitObjs.Select(u => UiRect(u.transform)).Aggregate(Union);
+            Rect whole = UiRect(OverlayLegend.Instance.transform);
+            Rect legend = Rect.MinMaxRect(whole.xMin, rows.yMin, whole.xMax, rows.yMax);
+            yield return PutAtScreenX(CellPos(c.Cell(13, 5)), legend.xMin - 300f, legend.center.y);
+            c.Add(legend);
+            c.Add(CellsRect(c, 10, 4, 16, 7));
+            c.AnchorRight = true;
+            c.MinWidth = 0;
+        }
+
 
         private static IEnumerator GeyserCalculator(Ctx c)
         {

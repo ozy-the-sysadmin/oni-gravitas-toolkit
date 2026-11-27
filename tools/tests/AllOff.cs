@@ -348,7 +348,7 @@ namespace ToolkitTests
             typeof(Options).GetProperty(prop).SetValue(Options.Instance, on);
         }
 
-        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters" };
+        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter" };
 
         private static IEnumerator Live(Report r)
         {

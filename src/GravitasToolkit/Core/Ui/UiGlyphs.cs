@@ -290,6 +290,15 @@ namespace GravitasToolkit.Core.Ui
 
         public static Sprite Square => Make("Square", p => p.Box(0f, 0f, 16f, 16f));
 
+        /// <summary>A square outline over the whole box (2 px at 1:1): a hollow colour swatch.</summary>
+        public static Sprite Frame => Make("Frame", p =>
+        {
+            p.Box(0f, 0f, 16f, 2f);
+            p.Box(0f, 14f, 16f, 16f);
+            p.Box(0f, 2f, 2f, 14f);
+            p.Box(14f, 2f, 16f, 14f);
+        });
+
         public static Sprite Box => Make("Box", p =>
         {
             p.Poly(1.4f, 2f, 2f, 14f, 2f, 14f, 14f, 2f, 14f, 2f, 2f);

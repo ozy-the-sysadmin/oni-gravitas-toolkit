@@ -2984,6 +2984,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP"
 msgid "Stop marking {0} for compost automatically. Stacks already marked stay marked."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.HIDE_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.HIDE_HINT"
+msgid "Click to hide in the overlay"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.SHOW_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERM_OVERLAY_FILTER.SHOW_HINT"
+msgid "Click to show in the overlay"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ACTIVE_PERIOD_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ACTIVE_PERIOD_TEXT"
 msgid "Per active period: {0}"
@@ -6537,6 +6547,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP"
 msgid "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.NAME"
+msgid "Germ overlay filter"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.TOOLTIP"
+msgid "In the germ overlay, click a germ type in the legend to hide it on cells, buildings, items and pipes; click again to show it. The choice lasts until you leave the colony. Turning this off shows every germ again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_CALCULATOR.NAME
