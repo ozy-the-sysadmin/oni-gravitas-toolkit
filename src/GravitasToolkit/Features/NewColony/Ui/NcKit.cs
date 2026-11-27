@@ -442,169 +442,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
     }
 
-    /// <summary>Button looks: pink = the single primary action, blue-grey = neutral, red = reset/destructive.</summary>
-    internal enum NcKind
-    {
-        Blue,
-        Pink,
-        Red,
-        Flat,
-        Dashed,
-    }
-
-    /// <summary>A flat button with hover, press and disabled looks. Optional right-click. No per-frame work.</summary>
-    internal sealed class NcButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
-    {
-        public Image Background;
-        public Image IconImage;
-        public LocText Label;
-        public System.Action OnClick;
-        public NcKind Kind;
-        public Color IconTint = Color.white;
-        private bool hover;
-        private bool pressed;
-        private bool disabled;
-        private bool on;
-
-        public bool Disabled
-        {
-            get => disabled;
-            set
-            {
-                if (disabled != value)
-                {
-                    disabled = value;
-                    Refresh();
-                }
-            }
-        }
-
-        /// <summary>Pressed look of a mode button (roll mode "seed and asteroids").</summary>
-        public bool On
-        {
-            get => on;
-            set
-            {
-                if (on != value)
-                {
-                    on = value;
-                    Refresh();
-                }
-            }
-        }
-
-        public void SetLabel(string text)
-        {
-            if (Label != null)
-            {
-                UiKit.SetText(Label, text);
-            }
-        }
-
-        public void SetTooltip(string text)
-        {
-            UiKit.Tip(gameObject, text);
-        }
-
-        public void Refresh()
-        {
-            if (Background == null)
-            {
-                return;
-            }
-            Color c;
-            switch (Kind)
-            {
-                case NcKind.Pink:
-                    c = pressed ? UiPalette.PinkActive : hover ? UiPalette.PinkHover : UiPalette.Pink;
-                    break;
-                case NcKind.Red:
-                    c = pressed ? UiPalette.RedActive : hover ? UiPalette.RedHover : UiPalette.Red;
-                    break;
-                case NcKind.Flat:
-                    c = pressed ? UiPalette.BlueHover : hover ? NcColors.RowHover : Color.clear;
-                    break;
-                case NcKind.Dashed:
-                    c = hover ? UiPalette.InlineHover : Color.clear;
-                    break;
-                default:
-                    c = on ? UiPalette.Selected : pressed ? UiPalette.BlueActive : hover ? UiPalette.BlueHover : UiPalette.Blue;
-                    break;
-            }
-            if (disabled)
-            {
-                c = Kind == NcKind.Flat || Kind == NcKind.Dashed ? Color.clear : UiPalette.Disabled;
-            }
-            Background.color = c;
-            float alpha = disabled ? 0.38f : 1f;
-            if (IconImage != null)
-            {
-                IconImage.color = UiPalette.WithAlpha(IconTint, IconTint.a * alpha);
-            }
-            if (Label != null)
-            {
-                Label.alpha = alpha;
-            }
-        }
-
-        public void OnPointerEnter(PointerEventData e)
-        {
-            hover = true;
-            Refresh();
-        }
-
-        public void OnPointerExit(PointerEventData e)
-        {
-            hover = false;
-            pressed = false;
-            Refresh();
-        }
-
-        public void OnPointerDown(PointerEventData e)
-        {
-            if (e.button == PointerEventData.InputButton.Left)
-            {
-                pressed = true;
-                Refresh();
-            }
-        }
-
-        public void OnPointerUp(PointerEventData e)
-        {
-            pressed = false;
-            Refresh();
-        }
-
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (disabled)
-            {
-                return;
-            }
-            try
-            {
-                if (e.button == PointerEventData.InputButton.Left && OnClick != null)
-                {
-                    UiKit.Click();
-                    OnClick();
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.WarnOnce("NewColony.Ui.Button." + name, ex);
-            }
-        }
-
-        /// <summary>Test entry: the same as a left click.</summary>
-        public void Press()
-        {
-            if (!disabled)
-            {
-                OnClick?.Invoke();
-            }
-        }
-    }
-
     /// <summary>
     /// The one bare inline-icon style: a 14-unit icon in a 22-unit hit area, no box at rest; white on a
     /// faint tile on hover, pink while pressed, faint when disabled. Hidden until its row is hovered when <see cref="HoverOnly"/>.
@@ -884,7 +721,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// <summary>A segmented choice: light neutral for the selected segment (pink stays the one primary action).</summary>
     internal sealed class NcSegments : MonoBehaviour
     {
-        private readonly List<NcButton> buttons = new List<NcButton>();
+        private readonly List<UiButton> buttons = new List<UiButton>();
         private readonly List<LocText> labels = new List<LocText>();
         private int selected = -1;
         public System.Action<int> Changed;
@@ -930,9 +767,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 Image back = UiKit.Image(b, UiPalette.SegOff, UiGlyphs.Rounded, true);
                 b.SetAsFirstSibling();
                 label.transform.SetAsLastSibling();
-                NcButton button = b.gameObject.AddComponent<NcButton>();
+                UiButton button = b.gameObject.AddComponent<UiButton>();
                 button.Background = back;
-                button.Kind = NcKind.Flat;
+                button.Kind = UiButtonKind.Flat;
                 int index = i;
                 button.OnClick = () => seg.Click(index);
                 if (tooltips != null && i < tooltips.Length)
@@ -955,7 +792,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             for (int i = 0; i < buttons.Count; i++)
             {
                 bool on = i == index;
-                buttons[i].Kind = NcKind.Blue;
+                buttons[i].Kind = UiButtonKind.Blue;
                 buttons[i].enabled = true;
                 buttons[i].Refresh();
                 if (on)
@@ -997,61 +834,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// <summary>Builders shared by the window and its modals (top-left placement, y down).</summary>
     internal static class NcUi
     {
-        public static NcButton Button(Transform parent, string name, string label, Sprite icon, float x, float y, float w, float h,
-            System.Action onClick, string tooltip = null, NcKind kind = NcKind.Blue, int fontSize = 13, bool uiFont = true)
-        {
-            RectTransform rt = UiKit.Rect(parent, name);
-            UiKit.Place(rt, x, y, w, h);
-            Image back = kind == NcKind.Dashed ? UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true) : UiKit.Image(rt, UiPalette.Blue, UiGlyphs.Rounded, true);
-            if (kind == NcKind.Dashed)
-            {
-                RectTransform dash = UiKit.Fill(rt, "Dash");
-                UiKit.Image(dash, UiPalette.Faint, UiGlyphs.Dashed);
-            }
-            NcButton button = rt.gameObject.AddComponent<NcButton>();
-            button.Background = back;
-            button.Kind = kind;
-            button.OnClick = onClick;
-            float iconSize = Mathf.Min(h - 8f, 16f);
-            float textW = 0f;
-            LocText text = null;
-            if (!string.IsNullOrEmpty(label))
-            {
-                // One font family in the whole window: the body font; "uiFont" asks for the bold weight of action buttons.
-                bool bold = uiFont && (kind == NcKind.Pink || kind == NcKind.Red || (kind == NcKind.Blue && h >= 26f));
-                TextStyleSetting style = UiText.Body(fontSize, kind == NcKind.Dashed ? UiPalette.Dim : UiPalette.Text, bold);
-                text = NcUi.Text(rt, "Label", label, style, TextAlignmentOptions.Center);
-                textW = UiText.Width(text);
-                button.Label = text;
-            }
-            if (icon != null)
-            {
-                float total = iconSize + (text != null ? 6f + textW : 0f);
-                float ix = (w - total) / 2f;
-                button.IconImage = UiKit.Icon(rt, "Icon", icon, Color.white, ix, (h - iconSize) / 2f, iconSize);
-                if (text != null)
-                {
-                    UiKit.Place(text.rectTransform, ix + iconSize + 6f, 0f, textW + 2f, h);
-                }
-            }
-            else if (text != null)
-            {
-                UiKit.Stretch(text.rectTransform, 4f, 0f, 4f, 0f);
-            }
-            UiKit.Tip(rt.gameObject, tooltip);
-            button.Refresh();
-            return button;
-        }
-
-        /// <summary>A text button sized to its label (never shrinks below its content).</summary>
-        public static NcButton TextButton(Transform parent, string label, float x, float y, float h, System.Action onClick, NcKind kind,
-            string tooltip = null, int fontSize = 14, float minWidth = 72f, bool fromRight = false, float parentWidth = 0f)
-        {
-            float w = Mathf.Max(minWidth, UiText.Width(label, UiText.Body(fontSize, UiPalette.Text, true)) + 28f);
-            float px = fromRight ? parentWidth - x - w : x;
-            return Button(parent, label, label, null, px, y, w, h, onClick, tooltip, kind, fontSize);
-        }
-
         public static NcInline Inline(Transform parent, string name, Sprite icon, float x, float y, System.Action onClick, string tooltip, float size = 22f, float iconSize = 14f)
         {
             RectTransform rt = UiKit.Rect(parent, name);
@@ -1203,108 +985,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return w;
         }
 
-        public static NcSwitch Switch(Transform parent, float x, float y, bool on, System.Action<bool> changed, string tooltip = null)
-        {
-            NcSwitch sw = NcSwitch.Create(parent, x, y);
-            sw.On = on;
-            sw.Changed = changed;
-            UiKit.Tip(sw.gameObject, tooltip);
-            return sw;
-        }
-
         /// <summary>− n + (two boxed buttons and a value), returns the value label.</summary>
         public static LocText Stepper(Transform parent, float x, float y, int value, System.Action<int> changed, int min = 0, int max = 999)
         {
-            NcButton minus = Button(parent, "Minus", null, UiGlyphs.Minus, x, y + 2f, 18f, 18f, () => changed(Math.Max(min, value - 1)), NcText.RemoveOne);
+            UiButton minus = UiButton.Create(parent, "Minus", null, UiGlyphs.Minus, x, y + 2f, 18f, 18f, () => changed(Math.Max(min, value - 1)), NcText.RemoveOne);
             LocText v = Label(parent, value.ToString(), x + 18f, y, 26f, 22f, 13, UiPalette.Text, true, TextAlignmentOptions.Center);
-            NcButton plus = Button(parent, "Plus", null, UiGlyphs.Plus, x + 44f, y + 2f, 18f, 18f, () => changed(Math.Min(max, value + 1)), NcText.AddOne);
+            UiButton plus = UiButton.Create(parent, "Plus", null, UiGlyphs.Plus, x + 44f, y + 2f, 18f, 18f, () => changed(Math.Min(max, value + 1)), NcText.AddOne);
             minus.Disabled = value <= min;
             plus.Disabled = value >= max;
             return v;
-        }
-    }
-
-    /// <summary>On/off switch: a pill with a knob. Changes only on click (and via <see cref="Toggle"/> for tests).</summary>
-    internal sealed class NcSwitch : MonoBehaviour, IPointerClickHandler
-    {
-        private Image track;
-        private RectTransform knob;
-        public System.Action<bool> Changed;
-        private bool on;
-        private bool disabled;
-
-        public bool On
-        {
-            get => on;
-            set
-            {
-                on = value;
-                Refresh();
-            }
-        }
-
-        public bool Disabled
-        {
-            get => disabled;
-            set
-            {
-                disabled = value;
-                Refresh();
-            }
-        }
-
-        public static NcSwitch Create(Transform parent, float x, float y)
-        {
-            RectTransform rt = UiKit.Rect(parent, "Switch");
-            UiKit.Place(rt, x, y, 28f, 15f);
-            NcSwitch sw = rt.gameObject.AddComponent<NcSwitch>();
-            sw.track = UiKit.Image(rt, UiPalette.Track, UiGlyphs.Pill, true);
-            RectTransform knob = UiKit.Rect(rt, "Knob");
-            UiKit.Place(knob, 2f, 2f, 11f, 11f);
-            UiKit.Image(knob, UiPalette.Knob, UiGlyphs.Dot);
-            sw.knob = knob;
-            sw.Refresh();
-            return sw;
-        }
-
-        private void Refresh()
-        {
-            if (track != null)
-            {
-                track.color = on ? UiPalette.Pink : UiPalette.Track;
-                track.canvasRenderer.SetAlpha(disabled ? 0.45f : 1f);
-            }
-            if (knob != null)
-            {
-                knob.anchoredPosition = new Vector2(on ? 15f : 2f, -2f);
-            }
-        }
-
-        public void Toggle()
-        {
-            if (disabled)
-            {
-                return;
-            }
-            on = !on;
-            Refresh();
-            try
-            {
-                Changed?.Invoke(on);
-            }
-            catch (Exception ex)
-            {
-                Log.WarnOnce("NewColony.Ui.Switch", ex);
-            }
-        }
-
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (e.button == PointerEventData.InputButton.Left)
-            {
-                UiKit.Click();
-                Toggle();
-            }
         }
     }
 }

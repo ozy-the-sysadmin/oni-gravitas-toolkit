@@ -211,9 +211,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 RectTransform row = UiKit.Rect(inner, "Item");
                 UiKit.Place(row, Pad, y, width - 2f * Pad - 2f, ItemHeight);
-                BpButton button = row.gameObject.AddComponent<BpButton>();
+                UiButton button = row.gameObject.AddComponent<UiButton>();
                 button.Background = UiKit.Panel(row, Color.clear, true);
-                button.Flat = true;
+                button.Kind = UiButtonKind.Flat;
                 BpMenuItem captured = item;
                 button.OnClick = () => Choose(captured, row);
                 if (item.Icon != null)
@@ -277,7 +277,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// replaced meanwhile). Same row, same size: nothing else moves.</summary>
         private void ShowConfirmed(RectTransform row, string label)
         {
-            if (row.TryGetComponent(out BpButton button))
+            if (row.TryGetComponent(out UiButton button))
             {
                 button.OnClick = null;
             }

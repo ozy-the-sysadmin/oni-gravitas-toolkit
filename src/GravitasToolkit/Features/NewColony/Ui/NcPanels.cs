@@ -64,8 +64,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void OkCancel(string label)
         {
-            M.FooterButton(T.Ok, NcKind.Pink, () => Apply(label), false);
-            M.FooterButton(T.Cancel, NcKind.Blue, Cancel, false);
+            M.FooterButton(T.Ok, UiButtonKind.Pink, () => Apply(label), false);
+            M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
         }
 
         // ------------------------------------------------------------------------------------------------
@@ -167,7 +167,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 UiKit.Tip(unstable.gameObject, T.UnstableTooltip);
             }
             float sw = UiText.Width(T.Shuffle, UiText.Body(13, UiPalette.Text)) + 40f;
-            NcUi.Button(body, "Shuffle", T.Shuffle, UiGlyphs.Roll, w - sw, 0f, sw, 26f, ShuffleStories, T.ShuffleTooltip, NcKind.Blue, 13, false);
+            UiButton.Create(body, "Shuffle", T.Shuffle, UiGlyphs.Roll, w - sw, 0f, sw, 26f, ShuffleStories, T.ShuffleTooltip, UiButtonKind.Blue, 13);
             const int cols = 3;
             float tw = (w - (cols - 1) * 6f) / cols;
             const float th = 38f;
@@ -188,12 +188,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 if (keep)
                 {
-                    NcUi.Switch(tile, tw - 36f, (th - 15f) / 2f, on, _ => ToggleStory(id), T.KeepTooltip);
+                    UiSwitch.Create(tile, tw - 36f, (th - 15f) / 2f, on, _ => ToggleStory(id), T.KeepTooltip);
                 }
                 else
                 {
                     // The check box toggles; the rest of the tile selects (shows the details).
-                    NcButton tick = NcUi.Button(tile, "Toggle", null, null, tw - 28f, 4f, 26f, th - 8f, () => ToggleStory(id), null, NcKind.Dashed);
+                    UiButton tick = UiButton.Create(tile, "Toggle", null, null, tw - 28f, 4f, 26f, th - 8f, () => ToggleStory(id), null, UiButtonKind.Dashed);
                     tick.transform.SetAsLastSibling();
                     Transform dash = tick.transform.Find("Dash");
                     if (dash != null)
@@ -392,7 +392,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 y += h + 4f;
             }
             y += 4f;
-            NcUi.Button(c, "AddPoi", T.AddPoiButton, null, 0f, y, UiText.Width(T.AddPoiButton, UiText.Body(13, UiPalette.Text)) + 26f, 26f, () => ShowPoiChooser(false), null, NcKind.Blue, 13, false);
+            UiButton.Create(c, "AddPoi", T.AddPoiButton, null, 0f, y, UiText.Width(T.AddPoiButton, UiText.Body(13, UiPalette.Text)) + 26f, 26f, () => ShowPoiChooser(false), null, UiButtonKind.Blue, 13);
             y += 34f;
             scroll.ContentHeight = y;
             OkCancel(T.StepPois);
@@ -448,7 +448,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             scroll.ContentHeight = ((types.Count + cols - 1) / cols) * (th + 6f);
             System.Action back = direct ? (System.Action)Cancel : ShowPoiList;
-            M.FooterButton(T.Back, NcKind.Pink, back, false);
+            M.FooterButton(T.Back, UiButtonKind.Pink, back, false);
             M.Escape = back;
             M.Outside = Cancel;
             M.Finish(gridH);
@@ -570,7 +570,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 NcUi.Label(body, PoiGives(info), 150f, y, w - 150f, 24f, 12, UiPalette.Soft);
                 y += 32f;
             }
-            M.FooterButton(T.Remove, NcKind.Red, RemovePoi, true);
+            M.FooterButton(T.Remove, UiButtonKind.Red, RemovePoi, true);
             OkCancel(T.StepPois);
             M.Finish(y);
         }
@@ -651,7 +651,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         /// <summary>Sliders and switches of the settings modal by setting id (tests).</summary>
         public readonly Dictionary<string, NcSlider> SettingSliders = new Dictionary<string, NcSlider>();
-        public readonly Dictionary<string, NcSwitch> SettingSwitches = new Dictionary<string, NcSwitch>();
+        public readonly Dictionary<string, UiSwitch> SettingSwitches = new Dictionary<string, UiSwitch>();
 
         public void OpenGameSettings()
         {
@@ -727,7 +727,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Tip(text.gameObject, UiText.Plain(s.Levels[value].Tooltip));
             if (s.Levels.Count == 2)
             {
-                NcSwitch sw = NcUi.Switch(c, 160f, y + 6f, value == 1, on =>
+                UiSwitch sw = UiSwitch.Create(c, 160f, y + 6f, value == 1, on =>
                 {
                     SettingLevelInfo l = s.Levels[on ? 1 : 0];
                     draft.GameSettings[s.Id] = l.Id;
@@ -767,7 +767,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Content and mixing
         // ------------------------------------------------------------------------------------------------
 
-        public readonly Dictionary<string, NcSwitch> PackSwitches = new Dictionary<string, NcSwitch>();
+        public readonly Dictionary<string, UiSwitch> PackSwitches = new Dictionary<string, UiSwitch>();
         public readonly Dictionary<string, NcSegments> MixSegments = new Dictionary<string, NcSegments>();
         private ColonySetup contentStart;
 
@@ -824,7 +824,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     draft.Mixing.TryGetValue(p.Id, out string level);
                     bool on = level == ColonyCatalog.Enabled || p.Unavailable != null;
                     string id = p.Id;
-                    NcSwitch sw = NcUi.Switch(card, pw - 40f, 14f, on, v => SetPack(id, v), tip);
+                    UiSwitch sw = UiSwitch.Create(card, pw - 40f, 14f, on, v => SetPack(id, v), tip);
                     sw.Disabled = p.Unavailable != null;
                     PackSwitches[id] = sw;
                 }
@@ -833,8 +833,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             y = MixSection(c, y, cw, mixing.FindAll(m => m.Kind == SettingKind.AsteroidRemix), T.Asteroids, true);
             y = MixSection(c, y, cw, mixing.FindAll(m => m.Kind == SettingKind.BiomeRemix), T.Biomes, false);
             scroll.ContentHeight = y + 4f;
-            M.FooterButton(T.Ok, NcKind.Pink, ApplyContent, false);
-            M.FooterButton(T.Cancel, NcKind.Blue, Cancel, false);
+            M.FooterButton(T.Ok, UiButtonKind.Pink, ApplyContent, false);
+            M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
             M.Finish(listH);
         }
 

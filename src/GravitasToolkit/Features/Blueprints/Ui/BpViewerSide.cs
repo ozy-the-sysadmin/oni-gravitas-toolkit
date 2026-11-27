@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private readonly BpViewer viewer;
         private readonly RectTransform panel;
         private readonly RectTransform tabs;
-        private readonly List<BpButton> tabButtons = new List<BpButton>(4);
+        private readonly List<UiButton> tabButtons = new List<UiButton>(4);
         private readonly List<Image> tabUnderlines = new List<Image>(4);
         private static readonly string[] TabIds = { "details", "steps", "mats", "place" };
         private BpScroll scroll;
@@ -39,8 +39,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             for (int i = 0; i < labels.Length; i++)
             {
                 string id = TabIds[i];
-                BpButton b = BpButton.Create(tabs, "Tab", labels[i], null, 0f, 0f, 50f, TabsHeight, () => viewer.SetTab(id), null, false, 12);
-                b.Flat = true;
+                UiButton b = UiButton.Create(tabs, "Tab", labels[i], null, 0f, 0f, 50f, TabsHeight, () => viewer.SetTab(id), null, UiButtonKind.Blue, 12);
+                b.Kind = UiButtonKind.Flat;
                 b.FlatHover = Color.clear;
                 b.OnColour = Color.clear;
                 tabButtons.Add(b);
@@ -188,9 +188,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 RectTransform hit = UiKit.Rect(card, "Hit");
                 UiKit.Place(hit, 0f, cy, w, h);
-                BpButton b = hit.gameObject.AddComponent<BpButton>();
+                UiButton b = hit.gameObject.AddComponent<UiButton>();
                 b.Background = UiKit.Image(hit, Color.clear, null, true);
-                b.Flat = true;
+                b.Kind = UiButtonKind.Flat;
                 b.FlatHover = BpColors.FaintHover;
                 b.OnClick = onClick;
                 b.Refresh();
@@ -285,13 +285,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             y = FlowCard(y, analysis);
 
             // Show in Explorer.
-            BpButton reveal = BpButton.Create(content, "Reveal", BlueprintLibrary.RevealLabel, UiGlyphs.External, 0f, y, 10f, 18f,
+            UiButton reveal = UiButton.Create(content, "Reveal", BlueprintLibrary.RevealLabel, UiGlyphs.External, 0f, y, 10f, 18f,
                 () =>
                 {
                     viewer.RevealError = BpLibraryOps.TryReveal(viewer.Entry);
                     Rebuild();
-                }, viewer.Entry.FullPath, false, 11, false);
-            reveal.Flat = true;
+                }, viewer.Entry.FullPath, UiButtonKind.Blue, 11, true);
+            reveal.Kind = UiButtonKind.Flat;
             reveal.FlatHover = Color.clear;
             reveal.Label.color = UiPalette.Dim;
             float rw = UiText.Width(reveal.Label) + 26f;
@@ -519,8 +519,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(bar, BpColors.RowDrop);
             LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, UiPalette.Text));
             UiKit.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
-            BpButton clear = BpButton.Create(bar, "Clear", null, BpGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear);
-            clear.Flat = true;
+            UiButton clear = UiButton.Create(bar, "Clear", null, BpGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear, UiButtonKind.Blue, 12);
+            clear.Kind = UiButtonKind.Flat;
             clear.Refresh();
             float cy = 22f;
             float w = ContentWidth;
@@ -828,9 +828,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.Panel(boxInner, UiPalette.Well);
                 RectTransform head = UiKit.Rect(box, "Head");
                 UiKit.Place(head, 1f, 1f, ContentWidth - 2f, 24f);
-                BpButton headButton = head.gameObject.AddComponent<BpButton>();
+                UiButton headButton = head.gameObject.AddComponent<UiButton>();
                 headButton.Background = UiKit.Panel(head, BpColors.Header, true);
-                headButton.Flat = true;
+                headButton.Kind = UiButtonKind.Flat;
                 headButton.FlatHover = BpColors.HeadHover;
                 headButton.OnColour = BpColors.Header;
                 BlueprintLayer captured = layer;
@@ -863,9 +863,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             bool ticked = done.Contains(key);
             RectTransform row = UiKit.Rect(box, "Item");
             UiKit.Place(row, 1f, by, ContentWidth - 2f, 22f);
-            BpButton rowButton = row.gameObject.AddComponent<BpButton>();
+            UiButton rowButton = row.gameObject.AddComponent<UiButton>();
             rowButton.Background = UiKit.Image(row, Color.clear, null, true);
-            rowButton.Flat = true;
+            rowButton.Kind = UiButtonKind.Flat;
             rowButton.FlatHover = UiPalette.MenuBack;
             rowButton.OnColour = BpColors.RowSelected;
             rowButton.On = viewer.HighlightKey == key;
@@ -885,7 +885,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             // Tick box (this session only).
             RectTransform tick = UiKit.Rect(row, "Tick");
             UiKit.Place(tick, 6f, 4f, 14f, 14f);
-            BpButton tickButton = tick.gameObject.AddComponent<BpButton>();
+            UiButton tickButton = tick.gameObject.AddComponent<UiButton>();
             tickButton.Background = UiKit.Panel(tick, ticked ? UiPalette.Pink : BpColors.Muted, true);
             RectTransform tickInner = UiKit.Fill(tick, "Inner", 2f, 2f, 2f, 2f);
             UiKit.Panel(tickInner, ticked ? UiPalette.Pink : UiPalette.Well);
@@ -893,7 +893,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 UiKit.Image(UiKit.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, BpGlyphs.Check);
             }
-            tickButton.Flat = true;
+            tickButton.Kind = UiButtonKind.Flat;
             tickButton.FlatHover = ticked ? UiPalette.Pink : BpColors.Muted;
             tickButton.OnColour = ticked ? UiPalette.PinkActive : BpColors.Muted;
             tickButton.On = true;
@@ -983,21 +983,21 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             // As saved / Most in stock.
             bool saved = viewer.Materials.Mode == MaterialMode.AsSaved && viewer.Materials.Swaps.Count == 0;
             bool best = viewer.Materials.Mode == MaterialMode.MostInStock && viewer.Materials.Swaps.Count == 0;
-            BpButton a = BpButton.Create(content, "AsSaved", T.AsSaved, null, Pad + 2f, y + 2f, 72f, 22f, () =>
+            UiButton a = UiButton.Create(content, "AsSaved", T.AsSaved, null, Pad + 2f, y + 2f, 72f, 22f, () =>
             {
                 viewer.Materials.Mode = MaterialMode.AsSaved;
                 viewer.Materials.Swaps.Clear();
                 viewer.ChooserOpen = null;
                 Rebuild();
-            }, T.AsSavedTooltip, false, 12, false);
+            }, T.AsSavedTooltip, UiButtonKind.Blue, 12);
             a.On = saved;
-            BpButton b = BpButton.Create(content, "MostInStock", T.MostInStock, null, Pad + 2f + 72f, y + 2f, 92f, 22f, () =>
+            UiButton b = UiButton.Create(content, "MostInStock", T.MostInStock, null, Pad + 2f + 72f, y + 2f, 92f, 22f, () =>
             {
                 viewer.Materials.Mode = MaterialMode.MostInStock;
                 viewer.Materials.Swaps.Clear();
                 viewer.ChooserOpen = null;
                 Rebuild();
-            }, T.MostInStockTooltip, false, 12, false);
+            }, T.MostInStockTooltip, UiButtonKind.Blue, 12);
             b.On = best;
             y += 32f;
             if (rows.Count == 0)
@@ -1021,9 +1021,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             bool open = viewer.ChooserOpen == row.Saved;
             RectTransform rt = UiKit.Rect(content, "Material");
             UiKit.Place(rt, Pad, y, ContentWidth, 28f);
-            BpButton button = rt.gameObject.AddComponent<BpButton>();
+            UiButton button = rt.gameObject.AddComponent<UiButton>();
             button.Background = UiKit.Image(rt, Color.clear, null, true);
-            button.Flat = true;
+            button.Kind = UiButtonKind.Flat;
             button.FlatHover = BpColors.RowMenuOpen;
             button.OnColour = BpColors.RowSelected;
             button.On = open;
@@ -1042,12 +1042,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float right = ContentWidth - 6f;
             if (manual)
             {
-                BpButton revert = BpButton.Create(rt, "Revert", null, BpGlyphs.Close, right - 14f, 7f, 14f, 14f, () =>
+                UiButton revert = UiButton.Create(rt, "Revert", null, BpGlyphs.Close, right - 14f, 7f, 14f, 14f, () =>
                 {
                     viewer.Materials.Swaps.Remove(row.Saved);
                     Rebuild();
-                }, string.Format(T.RevertTooltipFormat, savedName));
-                revert.Flat = true;
+                }, string.Format(T.RevertTooltipFormat, savedName), UiButtonKind.Blue, 12);
+                revert.Kind = UiButtonKind.Flat;
                 revert.Refresh();
             }
             else
@@ -1120,9 +1120,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             RectTransform rt = UiKit.Rect(box, "Option");
             UiKit.Place(rt, 3f, cy, bw - 6f, 22f);
-            BpButton b = rt.gameObject.AddComponent<BpButton>();
+            UiButton b = rt.gameObject.AddComponent<UiButton>();
             b.Background = UiKit.Panel(rt, Color.clear, true);
-            b.Flat = true;
+            b.Kind = UiButtonKind.Flat;
             b.OnColour = BpColors.RowSelected;
             b.On = current;
             b.OnClick = () =>
@@ -1191,8 +1191,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             }
             string summary = (swapped > 0 ? string.Format(T.MaterialsSummarySwappedFormat, swapped) : T.MaterialsSummaryAsSaved) + (anyShort ? "  !" : string.Empty) + "  ›";
-            BpButton mats = BpButton.Create(content, "MaterialsSummary", summary, null, Pad, y, ContentWidth, 22f, () => viewer.SetTab("mats"), T.MaterialsSummaryTooltip, false, 12, false);
-            mats.Flat = true;
+            UiButton mats = UiButton.Create(content, "MaterialsSummary", summary, null, Pad, y, ContentWidth, 22f, () => viewer.SetTab("mats"), T.MaterialsSummaryTooltip, UiButtonKind.Blue, 12, true);
+            mats.Kind = UiButtonKind.Flat;
             mats.FlatHover = Color.clear;
             mats.Label.alignment = TextAlignmentOptions.MidlineLeft;
             mats.Label.color = UiPalette.Dim;
@@ -1239,13 +1239,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (left > 0)
                 {
-                    BpButton why = BpButton.Create(content, "LastLeftOut", string.Format(T.LastPlacementLeftOutFormat, left) + (viewer.ReasonsOpen ? "  ▾" : "  ›"),
+                    UiButton why = UiButton.Create(content, "LastLeftOut", string.Format(T.LastPlacementLeftOutFormat, left) + (viewer.ReasonsOpen ? "  ▾" : "  ›"),
                         null, Pad, y, ContentWidth, 20f, () =>
                         {
                             viewer.ReasonsOpen = !viewer.ReasonsOpen;
                             Rebuild();
-                        }, T.LeftOutDetails, false, 11, false);
-                    why.Flat = true;
+                        }, T.LeftOutDetails, UiButtonKind.Blue, 11, true);
+                    why.Kind = UiButtonKind.Flat;
                     why.FlatHover = Color.clear;
                     why.Label.alignment = TextAlignmentOptions.MidlineLeft;
                     why.Label.color = BpColors.WarnText;
@@ -1274,7 +1274,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             if (outlines > 0)
             {
-                BpButton clearOutlines = BpButton.Create(content, "ClearOutlines", string.Format(T.ClearOutlinesFormat, outlines), null, Pad, y, ContentWidth, 20f, () =>
+                UiButton clearOutlines = UiButton.Create(content, "ClearOutlines", string.Format(T.ClearOutlinesFormat, outlines), null, Pad, y, ContentWidth, 20f, () =>
                 {
                     try
                     {
@@ -1285,8 +1285,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                         Log.WarnOnce("Blueprints.Ui.ClearOutlines", e);
                     }
                     Rebuild();
-                }, T.ClearOutlinesTooltip, false, 12, false);
-                clearOutlines.Flat = true;
+                }, T.ClearOutlinesTooltip, UiButtonKind.Blue, 12, true);
+                clearOutlines.Kind = UiButtonKind.Flat;
                 clearOutlines.FlatHover = Color.clear;
                 clearOutlines.Label.alignment = TextAlignmentOptions.MidlineLeft;
                 clearOutlines.Label.color = BpColors.Link;
@@ -1297,12 +1297,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             IBlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
             {
-                BpButton undo = BpButton.Create(content, "Undo", T.UndoLastPlacement, BpGlyphs.Undo, Pad, y, 170f, 20f, () =>
+                UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, BpGlyphs.Undo, Pad, y, 170f, 20f, () =>
                 {
                     BlueprintPlacement.Placer?.UndoLast();
                     Rebuild();
-                }, null, false, 12, false);
-                undo.Flat = true;
+                }, null, UiButtonKind.Blue, 12, true);
+                undo.Kind = UiButtonKind.Flat;
                 undo.FlatHover = Color.clear;
                 undo.Label.color = BpColors.Link;
                 undo.Refresh();
@@ -1337,7 +1337,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(row, Color.clear, null, true);
             LocText text = UiKit.Text(row, "Label", label, UiText.Body(12, disabled ? UiPalette.Faint : UiPalette.Soft));
             UiKit.Place(text.rectTransform, 7f, 0f, w - 50f, 28f);
-            BpSwitch sw = BpSwitch.Create(row, w - 7f - 28f, 6.5f);
+            UiSwitch sw = UiSwitch.Create(row, w - 7f - 28f, 6.5f);
             sw.Disabled = disabled;
             sw.On = on && !disabled;
             sw.Changed = changed;

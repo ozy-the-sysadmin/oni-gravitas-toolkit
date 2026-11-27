@@ -39,10 +39,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private Image treeBack;
         private TMP_InputField search;
         private LocText emptyText;
-        private BpButton sortButton;
+        private UiButton sortButton;
         private LocText statusText;
-        private BpButton statusAction;
-        private BpButton statusClose;
+        private UiButton statusAction;
+        private UiButton statusClose;
         private readonly List<Item> items = new List<Item>();
         private readonly List<BpRow> pool = new List<BpRow>();
         private readonly Dictionary<int, BpRow> bound = new Dictionary<int, BpRow>();
@@ -102,19 +102,19 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform title = TopBand(inner, "Title", 0f, 28f, UiPalette.Pink);
             LocText titleText = UiKit.Text(title, "Text", ((string)T.SelectorTitle).ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
             UiKit.Stretch(titleText.rectTransform, 10f, 0f, 36f, 0f);
-            BpButton close = BpButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseSelector(), T.Close);
+            UiButton close = UiButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseSelector(), T.Close, UiButtonKind.Blue, 12);
             AnchorRight((RectTransform)close.transform, 4f, 4f);
 
             // Command bar.
             RectTransform bar = TopBand(inner, "Commands", 28f, 36f, UiPalette.Toolbar);
             UiKit.Rule(bar, "Line", 0f, 35f, Width, 1f, BpColors.Line);
-            BpButton.Create(bar, "Capture", T.Capture, BpIcons.Blueprint, 6f, 5f, 86f, 26f, BpHost.StartCapture, T.CaptureTooltip, true, 13);
+            UiButton.Create(bar, "Capture", T.Capture, BpIcons.Blueprint, 6f, 5f, 86f, 26f, BpHost.StartCapture, T.CaptureTooltip, UiButtonKind.Pink, 13);
             UiKit.Rule(bar, "Sep", 98f, 9f, 1f, 18f, UiPalette.Separator);
-            BpButton.Create(bar, "NewFolder", null, BpGlyphs.NewFolder, 104f, 5f, 28f, 26f, NewFolderCommand, T.NewFolderTooltip);
-            BpButton.Create(bar, "Import", null, BpGlyphs.Import, 135f, 5f, 28f, 26f, () => BpDialogs.ShowImport(BpLibraryOps.SelectedFolder()), T.ImportTooltip);
-            BpButton.Create(bar, "OpenFolder", null, UiGlyphs.External, 166f, 5f, 28f, 26f, () => BpLibraryOps.Reveal(BlueprintLibrary.Root),
-                string.Format(T.OpenRootTooltipFormat, BlueprintLibrary.OpenFolderLabel));
-            sortButton = BpButton.Create(bar, "Sort", null, BpGlyphs.Sort, Width - 4f - 6f - 28f, 5f, 28f, 26f, null, T.SortTooltip);
+            UiButton.Create(bar, "NewFolder", null, BpGlyphs.NewFolder, 104f, 5f, 28f, 26f, NewFolderCommand, T.NewFolderTooltip, UiButtonKind.Blue, 12);
+            UiButton.Create(bar, "Import", null, BpGlyphs.Import, 135f, 5f, 28f, 26f, () => BpDialogs.ShowImport(BpLibraryOps.SelectedFolder()), T.ImportTooltip, UiButtonKind.Blue, 12);
+            UiButton.Create(bar, "OpenFolder", null, UiGlyphs.External, 166f, 5f, 28f, 26f, () => BpLibraryOps.Reveal(BlueprintLibrary.Root),
+                string.Format(T.OpenRootTooltipFormat, BlueprintLibrary.OpenFolderLabel), UiButtonKind.Blue, 12);
+            sortButton = UiButton.Create(bar, "Sort", null, BpGlyphs.Sort, Width - 4f - 6f - 28f, 5f, 28f, 26f, null, T.SortTooltip, UiButtonKind.Blue, 12);
             sortButton.OnClick = () => SortMenu((RectTransform)sortButton.transform, true);
 
             // Search.
@@ -164,13 +164,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(band, UiPalette.Toolbar);
             UiKit.Rule(band, "Line", 0f, 0f, Width, 1f, BpColors.Line);
             statusText = UiKit.Text(band, "Text", string.Empty, UiText.Body(11, UiPalette.Soft));
-            statusAction = BpButton.Create(band, "Action", T.Undo, null, 0f, 3f, 40f, 18f, BpHost.RunStatusAction, null, false, 11, false);
-            statusAction.Flat = true;
+            statusAction = UiButton.Create(band, "Action", T.Undo, null, 0f, 3f, 40f, 18f, BpHost.RunStatusAction, null, UiButtonKind.Blue, 11, true);
+            statusAction.Kind = UiButtonKind.Flat;
             statusAction.FlatHover = Color.clear;
             statusAction.Label.color = BpColors.Link;
             statusAction.Refresh();
-            statusClose = BpButton.Create(band, "Dismiss", null, BpGlyphs.Close, Width - 4f - 4f - 18f, 4f, 18f, 16f, BpHost.ClearStatus, T.StatusCloseTooltip);
-            statusClose.Flat = true;
+            statusClose = UiButton.Create(band, "Dismiss", null, BpGlyphs.Close, Width - 4f - 4f - 18f, 4f, 18f, 16f, BpHost.ClearStatus, T.StatusCloseTooltip, UiButtonKind.Blue, 12);
+            statusClose.Kind = UiButtonKind.Flat;
             statusClose.Refresh();
             RefreshStatus();
         }
@@ -1111,7 +1111,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private Image glyph;
         private LocText nameText;
         private LocText factText;
-        private BpButton more;
+        private UiButton more;
         private bool hover;
         private bool searchHit;
         private int depth;
@@ -1134,8 +1134,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             row.glyph = UiKit.Icon(rt, "Glyph", BpIcons.Folder, Color.white, 0f, 5f, 16f);
             row.nameText = UiKit.Text(rt, "Name", string.Empty, UiText.Body(13, UiPalette.Text));
             row.factText = UiKit.Text(rt, "Fact", string.Empty, UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.MidlineRight);
-            row.more = BpButton.Create(rt, "More", null, UiGlyphs.More, BpSelector.Width - 4f - 4f - 22f, 3f, 22f, 20f, null, T.More);
-            row.more.Flat = true;
+            row.more = UiButton.Create(rt, "More", null, UiGlyphs.More, BpSelector.Width - 4f - 4f - 22f, 3f, 22f, 20f, null, T.More, UiButtonKind.Blue, 12);
+            row.more.Kind = UiButtonKind.Flat;
             row.more.OnClick = () => owner.RowMenu(row.Node, row.MoreButton, null);
             row.more.Refresh();
             UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();

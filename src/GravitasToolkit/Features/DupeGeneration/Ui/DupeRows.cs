@@ -23,8 +23,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText nameText;
         private Image attrIcon;
         private LocText attrName;
-        public NcButton Minus;
-        public NcButton Plus;
+        public UiButton Minus;
+        public UiButton Plus;
         private RectTransform valueBox;
         private Image valueBorder;
         private LocText value;

@@ -91,15 +91,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private readonly List<LocText> labelPool = new List<LocText>();
         private RectTransform footer;
         private LocText hoverText;
-        private BpButton placeButton;
+        private UiButton placeButton;
         private LocText titleText;
         private RectTransform warnBadge;
         private LocText warnText;
         private RectTransform sidePanel;
-        private BpButton sideHandle;
+        private UiButton sideHandle;
         private Image sideHandleArrow;
         private BpViewerSide side;
-        private readonly List<BpButton> layerButtons = new List<BpButton>();
+        private readonly List<UiButton> layerButtons = new List<UiButton>();
         private readonly List<BlueprintLayer> layerOrder = new List<BlueprintLayer>();
         private readonly List<GameObject> layerTicks = new List<GameObject>();
         private float layerBarHeight = 32f;
@@ -225,7 +225,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(warnBadge, BpColors.BadgeShade, UiGlyphs.Pill, true);
             warnText = UiKit.Text(warnBadge, "Text", string.Empty, UiText.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
             UiKit.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
-            BpButton close = BpButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close);
+            UiButton close = UiButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close, UiButtonKind.Blue, 12);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
@@ -282,7 +282,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     hoverTick = StartCoroutine(HoverTick());
                 }
             };
-            sideHandle = BpButton.Create(viewport, "SideHandle", null, null, 0f, 0f, 13f, 46f, () => ToggleSideBar(), null);
+            sideHandle = UiButton.Create(viewport, "SideHandle", null, null, 0f, 0f, 13f, 46f, () => ToggleSideBar(), null, UiButtonKind.Blue, 12);
             sideHandle.Background.color = BpColors.Header;
             RectTransform handleRt = (RectTransform)sideHandle.transform;
             handleRt.anchorMin = handleRt.anchorMax = new Vector2(1f, 0.5f);
@@ -293,10 +293,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             footer = UiKit.Rect(mainColumn, "Footer");
             UiKit.Image(footer, UiPalette.Footer);
             hoverText = UiKit.Text(footer, "Hover", string.Empty, UiText.Body(12, UiPalette.Soft));
-            BpButton zoomOut = BpButton.Create(footer, "ZoomOut", null, BpIcons.ZoomOut, 0f, 4f, 26f, 22f, () => Zoom(1f / 1.25f, null), T.ZoomOut);
-            BpButton zoomIn = BpButton.Create(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn);
-            BpButton fit = BpButton.Create(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip);
-            placeButton = BpButton.Create(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, true, 14);
+            UiButton zoomOut = UiButton.Create(footer, "ZoomOut", null, BpIcons.ZoomOut, 0f, 4f, 26f, 22f, () => Zoom(1f / 1.25f, null), T.ZoomOut, UiButtonKind.Blue, 12);
+            UiButton zoomIn = UiButton.Create(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn, UiButtonKind.Blue, 12);
+            UiButton fit = UiButton.Create(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip, UiButtonKind.Blue, 12);
+            placeButton = UiButton.Create(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, UiButtonKind.Pink, 14);
             footerButtons = new[] { (RectTransform)zoomOut.transform, (RectTransform)zoomIn.transform, (RectTransform)fit.transform };
 
             sidePanel = UiKit.Rect(body, "Side");
@@ -343,7 +343,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void BuildLayerButtons()
         {
-            foreach (BpButton b in layerButtons)
+            foreach (UiButton b in layerButtons)
             {
                 UnityEngine.Object.Destroy(b.gameObject);
             }
@@ -351,8 +351,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             layerOrder.Clear();
             layerTicks.Clear();
             int[] counts = Analysis.CountByLayer();
-            BpButton all = BpButton.Create(layerBar, "All", T.All, null, 0f, 0f, 36f, 24f, SelectAll, null, false, 13);
-            all.OnColour = UiPalette.Pink;
+            UiButton all = UiButton.Create(layerBar, "All", T.All, null, 0f, 0f, 36f, 24f, SelectAll, null, UiButtonKind.Blue, 13);
             layerButtons.Add(all);
             foreach (BlueprintLayer layer in BlueprintLayers.BuildOrder)
             {
@@ -361,7 +360,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     continue;
                 }
                 BlueprintLayer captured = layer;
-                BpButton button = BpButton.Create(layerBar, "Layer", ShortName(layer), BpIcons.Layer(layer), 0f, 0f, 80f, 24f, () => ToggleLayer(captured), null, false, 11, false);
+                UiButton button = UiButton.Create(layerBar, "Layer", ShortName(layer), BpIcons.Layer(layer), 0f, 0f, 80f, 24f, () => ToggleLayer(captured), null, UiButtonKind.Blue, 11);
                 layerButtons.Add(button);
                 layerOrder.Add(layer);
                 RectTransform tick = UiKit.Rect(button.transform, "Tick");
@@ -379,7 +378,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        private void SetLayerTooltip(BpButton button, BlueprintLayer layer, int count)
+        private void SetLayerTooltip(UiButton button, BlueprintLayer layer, int count)
         {
             bool on = !AllSelected && BlueprintLayers.Contains(Selection, layer);
             UiKit.Tooltip(button.gameObject, string.Format(T.LayerTooltipFormat, BlueprintLayers.DisplayName(layer), count, on ? T.LayerRemove : T.LayerAdd));
@@ -476,7 +475,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             byte placed = BpHost.PlacedLayers(Entry.RelativePath);
             for (int i = 0; i < layerButtons.Count; i++)
             {
-                BpButton b = layerButtons[i];
+                UiButton b = layerButtons[i];
                 float bw;
                 if (i == 0)
                 {

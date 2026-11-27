@@ -195,9 +195,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 RectTransform row = UiKit.Rect(inner, "Item");
                 UiKit.Place(row, 3f, y, width - 8f, ItemH);
-                NcButton button = row.gameObject.AddComponent<NcButton>();
+                UiButton button = row.gameObject.AddComponent<UiButton>();
                 button.Background = UiKit.Image(row, Color.clear, UiGlyphs.Rounded, true);
-                button.Kind = NcKind.Flat;
+                button.Kind = UiButtonKind.Flat;
                 NcMenuItem captured = item;
                 button.OnClick = () => Choose(captured, row);
                 if (item.Icon != null)
@@ -265,7 +265,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Confirmed(RectTransform row)
         {
-            if (row.TryGetComponent(out NcButton button))
+            if (row.TryGetComponent(out UiButton button))
             {
                 button.OnClick = null;
             }
@@ -572,7 +572,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public string TitleText => title != null ? title.text : null;
 
         /// <summary>Footer buttons by label, for tests.</summary>
-        public readonly Dictionary<string, NcButton> Buttons = new Dictionary<string, NcButton>();
+        public readonly Dictionary<string, UiButton> Buttons = new Dictionary<string, UiButton>();
 
         public static NcModal Create(RectTransform layer, string name)
         {
@@ -671,11 +671,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         }
 
-        public NcButton FooterButton(string label, NcKind kind, System.Action onClick, bool left, string tooltip = null)
+        public UiButton FooterButton(string label, UiButtonKind kind, System.Action onClick, bool left, string tooltip = null)
         {
             float w = Mathf.Max(72f, UiText.Width(label, UiText.Body(13, UiPalette.Text, true)) + 28f);
             float x = left ? leftCursor : Width - 2f - rightCursor - w;
-            NcButton button = NcUi.Button(Footer, label, label, null, x, (FootH - 30f) / 2f, w, 30f, onClick, tooltip, kind, 13);
+            UiButton button = UiButton.Create(Footer, label, label, null, x, (FootH - 30f) / 2f, w, 30f, onClick, tooltip, kind, 13);
             if (left)
             {
                 leftCursor += w + 8f;

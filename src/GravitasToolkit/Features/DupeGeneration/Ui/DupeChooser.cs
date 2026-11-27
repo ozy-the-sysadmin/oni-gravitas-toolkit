@@ -287,13 +287,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private RectTransform chooserHead;
         private Image chooserHeadBack;
         private LocText chooserTitle;
-        private NcButton tabPositive;
-        private NcButton tabNegative;
+        private UiButton tabPositive;
+        private UiButton tabNegative;
         private Image tabLine;
         private TMP_InputField filterField;
         private NcInline filterClear;
         private Image filterIcon;
-        private NcButton[] sortButtons;
+        private UiButton[] sortButtons;
         private DupeScroll chooserScroll;
         private UiPool<DupeTile> tiles;
         private UiPool<DupeOptionRow> options;
@@ -520,19 +520,19 @@ namespace GravitasToolkit.Features.Dupes.Ui
             groupRules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
         }
 
-        private NcButton TabButton(string label, System.Action click)
+        private UiButton TabButton(string label, System.Action click)
         {
-            NcButton b = NcUi.Button(chooserHead, label, null, null, 0f, 0f, 10f, 36f, click, null, NcKind.Flat);
+            UiButton b = UiButton.Create(chooserHead, label, null, null, 0f, 0f, 10f, 36f, click, null, UiButtonKind.Flat);
             LocText t = DupeUi.Styled(b.transform, "Label", label, UiText.Body(14, UiPalette.Dim));
             b.Label = t;
             return b;
         }
 
-        private NcButton SortButton(string label, string tip, DupeSort sort)
+        private UiButton SortButton(string label, string tip, DupeSort sort)
         {
             TextStyleSetting style = UiText.Body(12, UiPalette.Text, true);
             float w = Mathf.Max(28f, UiText.Width(label, style) + 12f);
-            NcButton b = NcUi.Button(chooserHead, "Sort" + sort, null, null, 0f, 0f, w, 22f, () => SetSort(sort), tip, NcKind.Blue);
+            UiButton b = UiButton.Create(chooserHead, "Sort" + sort, null, null, 0f, 0f, w, 22f, () => SetSort(sort), tip, UiButtonKind.Blue);
             LocText t = DupeUi.Styled(b.transform, "Label", label, style);
             DupeUi.At(t, (w - UiText.Width(label, style)) / 2f, DupeRow.Baseline(style, 0f, 22f));
             b.Label = t;
@@ -566,7 +566,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.Show(tabPositive, traits);
             DupeUi.Show(tabNegative, traits);
             DupeUi.Show(tabLine, traits && Filter.Length == 0);
-            foreach (NcButton b in sortButtons)
+            foreach (UiButton b in sortButtons)
             {
                 DupeUi.Show(b, traits);
             }
@@ -613,7 +613,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             float x = 4f;
             TextStyleSetting style = UiText.Body(14, UiPalette.Dim);
-            NcButton[] tabs = { tabPositive, tabNegative };
+            UiButton[] tabs = { tabPositive, tabNegative };
             string[] labels =
             {
                 filtering ? string.Format(T.TabCount, T.Positive, positiveCount) : T.Positive,
@@ -621,7 +621,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             };
             for (int i = 0; i < 2; i++)
             {
-                NcButton b = tabs[i];
+                UiButton b = tabs[i];
                 UiKit.SetText(b.Label, labels[i]);
                 float tw = UiText.Width(labels[i], style);
                 float bw = tw + 28f;

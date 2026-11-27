@@ -60,9 +60,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private Camera cam;
 
         // ---- toolbar
-        public NcButton UndoButton { get; private set; }
-        public NcButton RedoButton { get; private set; }
-        public NcButton RerollButton { get; private set; }
+        public UiButton UndoButton { get; private set; }
+        public UiButton RedoButton { get; private set; }
+        public UiButton RerollButton { get; private set; }
         private RectTransform toolbar;
         private Image toolSeparator;
         private LocText pointsHead;
@@ -74,17 +74,17 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private DupeClickArea totalArea;
         private DupeField totalField;
         public NcInline HelpButton { get; private set; }
-        public NcButton PointsMinus { get; private set; }
-        public NcButton PointsPlus { get; private set; }
+        public UiButton PointsMinus { get; private set; }
+        public UiButton PointsPlus { get; private set; }
 
         /// <summary>The points stepper (− +) is shown after a click on the total.</summary>
         public bool PointsOpen { get; private set; }
 
         // ---- footer
-        public NcButton ResetButton { get; private set; }
-        public NcButton CancelButton { get; private set; }
-        public NcButton BackButton { get; private set; }
-        public NcButton OkButton { get; private set; }
+        public UiButton ResetButton { get; private set; }
+        public UiButton CancelButton { get; private set; }
+        public UiButton BackButton { get; private set; }
+        public UiButton OkButton { get; private set; }
         private float footerOkW;
         private float footerCancelW;
         private float footerBackW;
@@ -230,8 +230,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             toolbar = DupeUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, UiPalette.Toolbar);
             DupeUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
-            UndoButton = NcUi.Button(toolbar, "Undo", null, NcGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
-            RedoButton = NcUi.Button(toolbar, "Redo", null, NcGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
+            UndoButton = UiButton.Create(toolbar, "Undo", null, NcGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
+            RedoButton = UiButton.Create(toolbar, "Redo", null, NcGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
             toolSeparator = DupeUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, UiPalette.Separator).GetComponent<Image>();
             pointsHead = DupeUi.Styled(toolbar, "Head", "", DupeStyles.Points);
             pointsLeft = DupeUi.Styled(toolbar, "Left", "", DupeStyles.PointsValue);
@@ -263,14 +263,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
             help.Hovered = over => HelpHover(over);
             PointsMinus = Stepper(toolbar, "PointsMinus", UiGlyphs.Minus, () => StepPoints(-1));
             PointsPlus = Stepper(toolbar, "PointsPlus", UiGlyphs.Plus, () => StepPoints(1));
-            RerollButton = DupeRow.TextButton(toolbar, "Reroll", ((string)T.Reroll).ToUpperInvariant(), NcKind.Blue, () => RerollDuplicant(), 28f, out float rw, 0f, UiGlyphs.Roll, 14);
+            RerollButton = DupeRow.TextButton(toolbar, "Reroll", ((string)T.Reroll).ToUpperInvariant(), UiButtonKind.Blue, () => RerollDuplicant(), 28f, out float rw, 0f, UiGlyphs.Roll, 14);
             UiKit.Place((RectTransform)RerollButton.transform, InnerW - 10f - rw, y, rw, 28f);
         }
 
         /// <summary>A − / + stepper button: one step on press, repeating while held.</summary>
-        public static NcButton Stepper(Transform parent, string name, Sprite glyph, Func<bool> step)
+        public static UiButton Stepper(Transform parent, string name, Sprite glyph, Func<bool> step)
         {
-            NcButton b = NcUi.Button(parent, name, null, glyph, 0f, 0f, 24f, 24f, null);
+            UiButton b = UiButton.Create(parent, name, null, glyph, 0f, 0f, 24f, 24f, null);
             UiRepeat repeat = b.gameObject.AddComponent<UiRepeat>();
             repeat.Step = step;
             repeat.CanStep = () => !b.Disabled;
@@ -425,12 +425,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.Box(foot, "Rule", 0f, 0f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
             const float h = 30f;
-            ResetButton = DupeRow.TextButton(foot, "Reset", T.Reset, NcKind.Red, () => Reset(), h, out float resetW, 0f);
+            ResetButton = DupeRow.TextButton(foot, "Reset", T.Reset, UiButtonKind.Red, () => Reset(), h, out float resetW, 0f);
             UiKit.Place((RectTransform)ResetButton.transform, 10f, y, resetW, h);
             ResetButton.SetTooltip(T.ResetTip);
-            OkButton = DupeRow.TextButton(foot, "Ok", T.Ok, NcKind.Pink, () => Ok(), h, out footerOkW);
-            CancelButton = DupeRow.TextButton(foot, "Cancel", T.Cancel, NcKind.Blue, () => Cancel(), h, out footerCancelW);
-            BackButton = DupeRow.TextButton(foot, "Back", T.Back, NcKind.Blue, () => ChooserBack(), h, out footerBackW);
+            OkButton = DupeRow.TextButton(foot, "Ok", T.Ok, UiButtonKind.Pink, () => Ok(), h, out footerOkW);
+            CancelButton = DupeRow.TextButton(foot, "Cancel", T.Cancel, UiButtonKind.Blue, () => Cancel(), h, out footerCancelW);
+            BackButton = DupeRow.TextButton(foot, "Back", T.Back, UiButtonKind.Blue, () => ChooserBack(), h, out footerBackW);
             BackButton.SetTooltip(T.BackTip);
             UiKit.Place((RectTransform)OkButton.transform, InnerW - 10f - footerOkW, y, footerOkW, h);
             UiKit.Place((RectTransform)CancelButton.transform, InnerW - 10f - footerOkW - 8f - footerCancelW, y, footerCancelW, h);

@@ -604,7 +604,7 @@ namespace ToolkitTests
             yield return null;
             r.Equal("content", Win.Panels.View, "content modal");
             yield return Shot(r, "content");
-            KeyValuePair<string, NcSwitch> pack = Win.Panels.PackSwitches.FirstOrDefault(p => !p.Value.Disabled && p.Value.On);
+            KeyValuePair<string, UiSwitch> pack = Win.Panels.PackSwitches.FirstOrDefault(p => !p.Value.Disabled && p.Value.On);
             if (pack.Value != null)
             {
                 pack.Value.Toggle();
@@ -686,8 +686,8 @@ namespace ToolkitTests
 
         private static IEnumerator Close(Report r)
         {
-            NcButton cancel = null;
-            foreach (NcButton b in Win.GetComponentsInChildren<NcButton>())
+            UiButton cancel = null;
+            foreach (UiButton b in Win.GetComponentsInChildren<UiButton>())
             {
                 if (b.name == "Cancel")
                 {

@@ -63,7 +63,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private RectTransform totalRow;
         private LocText totalMs;
         private LocText status;
-        private BpButton measure;
+        private UiButton measure;
 
         private readonly List<PerfFinding> findings = new List<PerfFinding>();
         private int expanded = -1;
@@ -87,7 +87,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
             status = PerfWindow.Text(page, PerfText.ScanNever, 13, PerfOverlay.Muted, Pad, footY + 8f, w - 190f, 28f);
-            measure = BpButton.Create(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14);
+            measure = UiButton.Create(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, UiButtonKind.Blue, 14);
             foot.Add(status);
             foot.Add(measure);
         }
@@ -146,11 +146,11 @@ namespace GravitasToolkit.Features.PerfMonitor
                 UiKit.Image(moono, PerfWindow.Panel2, UiGlyphs.Rounded);
                 moonoAccent = UiKit.Rule(moono, "Accent", 0f, 0f, 3f, 70f, PerfWindow.Accent).rectTransform;
                 moonoText = PerfWindow.Text(moono, PerfText.MoonoShort, 13, Ink, 12f, 6f, cw - 20f, 34f, false, TextAlignmentOptions.TopLeft, true);
-                moonoButton = (RectTransform)BpButton.Create(moono, "Open", PerfText.MoonoButton, UiGlyphs.External, 12f, 40f, 230f, 24f, () =>
+                moonoButton = (RectTransform)UiButton.Create(moono, "Open", PerfText.MoonoButton, UiGlyphs.External, 12f, 40f, 230f, 24f, () =>
                 {
                     PerfWindow.MoonoClicks++;
                     PerfWindow.OpenUrl(PerfText.MoonoUrl);
-                }, PerfText.MoonoUrl, true, 12).transform;
+                }, PerfText.MoonoUrl, UiButtonKind.Pink, 12).transform;
             }
 
             costHead = PerfWindow.Text(c, PerfText.CostHeading, 15, Color.white, 0f, 0f, cw * 0.5f, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);

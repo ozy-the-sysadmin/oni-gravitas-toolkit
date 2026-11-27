@@ -55,10 +55,10 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly LocText[] cpuValue = new LocText[2];
         private readonly LocText vsyncValue;
         private readonly LocText vsyncNote;
-        private readonly BpButton vsyncButton;
+        private readonly UiButton vsyncButton;
         private readonly LocText compare;
-        private readonly BpButton copy;
-        private readonly BpButton record;
+        private readonly UiButton copy;
+        private readonly UiButton record;
 
         private readonly double[] rows = new double[PerfFrame.RowCount];
         private readonly double[] subs = new double[PerfFrame.SubCount];
@@ -156,7 +156,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             ry += 8f;
             PerfWindow.Text(page, PerfText.VsyncLabel, 15, Color.white, RightX, ry, 120f, 26f, true, TextAlignmentOptions.MidlineLeft, false, true);
             vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f - 100f, 26f);
-            vsyncButton = BpButton.Create(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, false, 13);
+            vsyncButton = UiButton.Create(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, UiButtonKind.Blue, 13);
             ry += 28f;
             vsyncNote = PerfWindow.Text(page, PerfText.VsyncExplain, 12, PerfOverlay.Muted, RightX, ry, RightW, 36f, false, TextAlignmentOptions.TopLeft, true);
             ry += 36f;
@@ -169,8 +169,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             foot = new PerfFoot(pageH);
             foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
             compare = PerfWindow.Text(page, PerfText.CompareNone, 12, PerfOverlay.Muted, Pad, footY + 4f, w - 290f, 38f, false, TextAlignmentOptions.MidlineLeft, true);
-            copy = BpButton.Create(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, false, 14);
-            record = BpButton.Create(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, false, 14);
+            copy = UiButton.Create(page, "Copy", PerfText.CopyReport, null, Pad + w - 140f - 8f - 124f, footY + 8f, 124f, 28f, ClickCopy, null, UiButtonKind.Blue, 14);
+            record = UiButton.Create(page, "Record", PerfText.Record, null, Pad + w - 140f, footY + 8f, 140f, 28f, ClickRecord, null, UiButtonKind.Blue, 14);
             record.OnColour = UiPalette.Hex(0x3f7a3a);
             foot.Add(compare);
             foot.Add(copy);
@@ -401,7 +401,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             return true;
         }
 
-        private static void SetEnabled(BpButton b, bool on)
+        private static void SetEnabled(UiButton b, bool on)
         {
             b.Disabled = !on;
             if (b.Label != null)

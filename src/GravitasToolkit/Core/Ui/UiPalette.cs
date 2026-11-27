@@ -22,6 +22,7 @@ namespace GravitasToolkit.Core.Ui
         public static readonly Color Pink = PUITuning.Colors.ButtonPinkStyle.inactiveColor;
         public static readonly Color PinkHover = PUITuning.Colors.ButtonPinkStyle.hoverColor;
         public static readonly Color PinkActive = PUITuning.Colors.ButtonPinkStyle.activeColor;
+        public static readonly Color BlueDim = Hex(0x2a2d39);
         public static readonly Color Disabled = PUITuning.Colors.ButtonBlueStyle.disabledColor;
         public static readonly Color Red = Hex(0x7d3535);
         public static readonly Color RedHover = Hex(0x974242);

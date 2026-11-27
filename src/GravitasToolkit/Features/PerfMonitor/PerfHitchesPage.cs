@@ -30,7 +30,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         internal static readonly Color BarOther = UiPalette.Hex(0x666b80);
 
         private readonly LocText[] boxValue = new LocText[4];
-        private readonly BpButton[] ranges = new BpButton[3];
+        private readonly UiButton[] ranges = new UiButton[3];
         private readonly LocText[] eventTime = new LocText[5];
         private readonly LocText[] eventCause = new LocText[5];
         private readonly LocText[] eventLength = new LocText[5];
@@ -103,7 +103,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                BpButton b = BpButton.Create(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, false, 13);
+                UiButton b = UiButton.Create(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, UiButtonKind.Blue, 13);
                 b.OnColour = UiPalette.Hex(0x3f7f99);
                 ranges[i] = b;
                 rx += rangeW[i] + 6f;

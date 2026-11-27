@@ -41,7 +41,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly PerfOverlay overlay;
         private readonly RectTransform win;
         private readonly CanvasGroup group;
-        private readonly BpButton[] tabs = new BpButton[3];
+        private readonly UiButton[] tabs = new UiButton[3];
         private readonly Image[] underlines = new Image[3];
         private readonly RectTransform[] pages = new RectTransform[3];
 
@@ -142,8 +142,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             };
             LocText title = UiKit.Text(bar, "Text", PerfText.Title, UiText.Head(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
             UiKit.Place(title.rectTransform, 12f, 0f, 300f, TitleH);
-            BpButton close = BpButton.Create(bar, "Close", null, BpGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close);
-            close.Flat = true;
+            UiButton close = UiButton.Create(bar, "Close", null, BpGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close, UiButtonKind.Blue, 12);
+            close.Kind = UiButtonKind.Flat;
             close.Refresh();
         }
 
@@ -159,8 +159,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int index = i;
                 float w = 104f;
-                BpButton b = BpButton.Create(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15);
-                b.Flat = true;
+                UiButton b = UiButton.Create(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, UiButtonKind.Blue, 15);
+                b.Kind = UiButtonKind.Flat;
                 b.FlatHover = UiPalette.Hex(0x454b62);
                 b.OnColour = UiPalette.Hex(0x3e4459);
                 b.Background.sprite = null;

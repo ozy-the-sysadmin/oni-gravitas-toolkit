@@ -46,14 +46,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static void Place(Component c, float x, float y, float w, float h) => UiKit.Place((RectTransform)c.transform, x, y, w, h);
 
         /// <summary>A text button sized to its text in the heading font (the footer's and the toolbar's).</summary>
-        public static NcButton TextButton(Transform parent, string name, string label, NcKind kind, System.Action click, float h, out float width, float minWidth = 86f,
+        public static UiButton TextButton(Transform parent, string name, string label, UiButtonKind kind, System.Action click, float h, out float width, float minWidth = 86f,
             Sprite icon = null, int size = 15)
         {
             TextStyleSetting style = UiText.Head(size, UiPalette.Text);
             float tw = UiText.Width(label, style);
             float iconW = icon != null ? 20f + 6f : 0f;
             width = Mathf.Max(minWidth, tw + iconW + 28f);
-            NcButton button = NcUi.Button(parent, name, null, null, 0f, 0f, width, h, click, null, kind);
+            UiButton button = UiButton.Create(parent, name, null, null, 0f, 0f, width, h, click, null, kind);
             LocText text = DupeUi.Styled(button.transform, "Label", label, style);
             float x = (width - tw - iconW) / 2f;
             if (icon != null)

@@ -86,12 +86,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public NcPanels Panels { get; private set; }
 
         // Toolbar.
-        public NcButton UndoButton { get; private set; }
-        public NcButton RedoButton { get; private set; }
+        public UiButton UndoButton { get; private set; }
+        public UiButton RedoButton { get; private set; }
         public TMP_InputField SeedField { get; private set; }
         private Image seedBorder;
-        public NcButton RollButton { get; private set; }
-        private NcButton rollCaret;
+        public UiButton RollButton { get; private set; }
+        private UiButton rollCaret;
         private RectTransform radiusWell;
         public NcSlider RadiusSlider { get; private set; }
         private LocText radiusValue;
@@ -99,31 +99,31 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private int radiusMax = -1;
         private int radiusOwn = -1;
         private ColonySetup radiusBefore;
-        public NcButton NewSetButton { get; private set; }
-        public NcButton StoryButton { get; private set; }
+        public UiButton NewSetButton { get; private set; }
+        public UiButton StoryButton { get; private set; }
         private LocText storyCount;
-        public NcButton PoiButton { get; private set; }
+        public UiButton PoiButton { get; private set; }
         private LocText poiCount;
-        public NcButton MoreButton { get; private set; }
+        public UiButton MoreButton { get; private set; }
         private RectTransform radiusGroup;
 
         // Footer.
         public NcSegments StyleSwitch { get; private set; }
-        public NcButton SettingsButton { get; private set; }
+        public UiButton SettingsButton { get; private set; }
         private LocText settingsValue;
-        public NcButton ContentButton { get; private set; }
+        public UiButton ContentButton { get; private set; }
         private LocText contentValue;
         private LocText changesText;
-        public NcButton ResetButton { get; private set; }
-        public NcButton StartButton { get; private set; }
-        public NcButton AddButton { get; private set; }
-        public NcButton AddRandomButton { get; private set; }
+        public UiButton ResetButton { get; private set; }
+        public UiButton StartButton { get; private set; }
+        public UiButton AddButton { get; private set; }
+        public UiButton AddRandomButton { get; private set; }
 
         // Message band.
         private RectTransform band;
         private Image bandIcon;
         private LocText bandText;
-        private NcButton bandAction;
+        private UiButton bandAction;
         private System.Action bandActionCallback;
         private string transient;
         private string transientActionLabel;
@@ -299,9 +299,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             const float h = 28f;
             const float inGroup = 4f;
             float x = 8f;
-            UndoButton = NcUi.Button(bar, "Undo", null, NcGlyphs.Undo, x, y, h, h, Undo);
+            UndoButton = UiButton.Create(bar, "Undo", null, NcGlyphs.Undo, x, y, h, h, Undo);
             x += h + inGroup;
-            RedoButton = NcUi.Button(bar, "Redo", null, NcGlyphs.Redo, x, y, h, h, Redo);
+            RedoButton = UiButton.Create(bar, "Redo", null, NcGlyphs.Redo, x, y, h, h, Redo);
             x = ToolSeparator(bar, x + h);
             x = ToolLabel(bar, T.Seed, x, y, h);
             float seedW = UiText.Width("0000000000", UiText.Body(13, UiPalette.Text)) + 14f;
@@ -311,9 +311,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             SeedField.onDeselect.AddListener(_ => ShowSeed());
             SeedField.onValueChanged.AddListener(_ => SetSeedInvalid(false));
             x += seedW;
-            RollButton = NcUi.Button(bar, "Roll", null, UiGlyphs.Roll, x, y, h, h, Roll);
+            RollButton = UiButton.Create(bar, "Roll", null, UiGlyphs.Roll, x, y, h, h, Roll);
             x += h;
-            rollCaret = NcUi.Button(bar, "RollMode", null, UiGlyphs.Caret, x, y, 14f, h, RollModeMenu, T.RollMode);
+            rollCaret = UiButton.Create(bar, "RollMode", null, UiGlyphs.Caret, x, y, 14f, h, RollModeMenu, T.RollMode);
             x = ToolSeparator(bar, x + 14f);
             if (spacedOut)
             {
@@ -324,7 +324,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 UiKit.Image(radiusWell, UiPalette.Well, UiGlyphs.Rounded, true);
                 radiusValue = NcUi.Label(radiusWell, "", 104f, 0f, 28f, h, 13, UiPalette.Text, true, TextAlignmentOptions.Right);
                 gx += 136f;
-                NewSetButton = NcUi.Button(radiusGroup, "NewSet", null, UiGlyphs.RollSet, gx, y, h, h, NewSet, T.NewSet);
+                NewSetButton = UiButton.Create(radiusGroup, "NewSet", null, UiGlyphs.RollSet, gx, y, h, h, NewSet, T.NewSet);
                 gx += h;
                 UiKit.Place(radiusGroup, x, 0f, gx, ToolH);
                 x = ToolSeparator(bar, x + gx);
@@ -342,7 +342,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 PoiButton = CountButton(bar, T.Pois, x, y, h, () => Panels.OpenPoiList(), null, out poiCount, labelSize);
             }
-            MoreButton = NcUi.Button(bar, "More", null, UiGlyphs.More, WinW - 2f - 8f - h, y, h, h, MoreMenu, T.More);
+            MoreButton = UiButton.Create(bar, "More", null, UiGlyphs.More, WinW - 2f - 8f - h, y, h, h, MoreMenu, T.More);
         }
 
         /// <summary>A toolbar label sized to its text; returns where the next control starts.</summary>
@@ -361,12 +361,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
         private static float CountButtonWidth(string label, int fontSize) => UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim)) + 16f + 30f;
 
-        private NcButton CountButton(Transform parent, string label, float x, float y, float h, System.Action onClick, string tooltip, out LocText count, int fontSize = 13)
+        private UiButton CountButton(Transform parent, string label, float x, float y, float h, System.Action onClick, string tooltip, out LocText count, int fontSize = 13)
         {
             float lw = UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim));
             const float pillH = 18f;
             float w = lw + 16f + 30f;
-            NcButton button = NcUi.Button(parent, label, null, null, x, y, w, h, onClick, tooltip, NcKind.Flat);
+            UiButton button = UiButton.Create(parent, label, null, null, x, y, w, h, onClick, tooltip, UiButtonKind.Flat);
             NcUi.Label(button.transform, label, 8f, 0f, lw + 2f, h, fontSize, UiPalette.Dim);
             RectTransform pill = UiKit.Rect(button.transform, "Count");
             UiKit.Place(pill, lw + 14f, (h - pillH) / 2f, 24f, pillH);
@@ -388,7 +388,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bandIcon = UiKit.Icon(band, "Icon", NcGlyphs.Alert, UiPalette.Bad, 8f, 8f, 10f);
             bandText = NcUi.Text(band, "Text", "", UiText.Body(12, UiPalette.Text));
             // A placeholder label: Button makes no label for an empty one, and the action's text is set per message.
-            bandAction = NcUi.Button(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, NcKind.Flat, 12, false);
+            bandAction = UiButton.Create(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, UiButtonKind.Flat, 12, true);
             bandAction.Label.color = BpColors.Link;
             // Details of a message (what follows, the other problems) are behind "?", never in the line itself.
             bandHelp = NcUi.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
@@ -407,8 +407,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Image(panel, NcColors.ListBack, UiGlyphs.Rounded, true);
             List = NcList.Create(this, panel, 0f, 0f, w, h - 46f);
             float bw = (w - 24f) / 2f;
-            AddButton = NcUi.Button(panel, "Add", T.Add, null, 8f, h - 38f, bw, 30f, () => Cards.OpenAdd(null), null, NcKind.Blue, 13, false);
-            AddRandomButton = NcUi.Button(panel, "AddRandom", T.AddRandom, UiGlyphs.RollSet, 16f + bw, h - 38f, bw, 30f, AddRandom, null, NcKind.Blue, 13, false);
+            AddButton = UiButton.Create(panel, "Add", T.Add, null, 8f, h - 38f, bw, 30f, () => Cards.OpenAdd(null), null, UiButtonKind.Blue, 13);
+            AddRandomButton = UiButton.Create(panel, "AddRandom", T.AddRandom, UiGlyphs.RollSet, 16f + bw, h - 38f, bw, 30f, AddRandom, null, UiButtonKind.Blue, 13);
             if (!spacedOut)
             {
                 AddButton.Disabled = true;
@@ -422,7 +422,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private const int FootFont = 13;
         private RectTransform footer;
         private float footLeftX;
-        private NcButton cancelButton;
+        private UiButton cancelButton;
 
         private void BuildFooter(RectTransform inner)
         {
@@ -445,9 +445,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             footLeftX = x;
             SettingsButton = ValueButton(foot, T.GameSettings, () => Panels.OpenGameSettings(), out settingsLabel, out settingsValue);
             ContentButton = ValueButton(foot, T.Content, () => Panels.OpenContent(), out contentLabel, out contentValue);
-            StartButton = NcUi.Button(foot, "Start", T.Start, null, 0f, 0f, 10f, FootButtonH, StartColony, null, NcKind.Pink, FootFont);
-            cancelButton = NcUi.Button(foot, "Cancel", T.Cancel, null, 0f, 0f, 10f, FootButtonH, Close, null, NcKind.Blue, FootFont);
-            ResetButton = NcUi.Button(foot, "Reset", T.Reset, null, 0f, 0f, 10f, FootButtonH, ResetAll, T.ResetAllTooltip, NcKind.Red, FootFont);
+            StartButton = UiButton.Create(foot, "Start", T.Start, null, 0f, 0f, 10f, FootButtonH, StartColony, null, UiButtonKind.Pink, FootFont);
+            cancelButton = UiButton.Create(foot, "Cancel", T.Cancel, null, 0f, 0f, 10f, FootButtonH, Close, null, UiButtonKind.Blue, FootFont);
+            ResetButton = UiButton.Create(foot, "Reset", T.Reset, null, 0f, 0f, 10f, FootButtonH, ResetAll, T.ResetAllTooltip, UiButtonKind.Red, FootFont);
             changesText = NcUi.Label(foot, "", 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Dim, false, TextAlignmentOptions.Right);
             LayoutFooter();
         }
@@ -455,9 +455,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private LocText settingsLabel;
         private LocText contentLabel;
 
-        private NcButton ValueButton(Transform parent, string label, System.Action onClick, out LocText labelText, out LocText value)
+        private UiButton ValueButton(Transform parent, string label, System.Action onClick, out LocText labelText, out LocText value)
         {
-            NcButton button = NcUi.Button(parent, label, null, null, 0f, 0f, 10f, FootButtonH, onClick, null, NcKind.Blue);
+            UiButton button = UiButton.Create(parent, label, null, null, 0f, 0f, 10f, FootButtonH, onClick, null, UiButtonKind.Blue);
             labelText = NcUi.Label(button.transform, label, 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Dim);
             value = NcUi.Label(button.transform, "", 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Text, true);
             return button;
@@ -484,7 +484,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Place(changesText.rectTransform, x, y, Mathf.Max(10f, right - x), FootButtonH);
         }
 
-        private static float PlaceValue(NcButton button, LocText label, LocText value, float x, float y)
+        private static float PlaceValue(UiButton button, LocText label, LocText value, float x, float y)
         {
             float lw = UiText.Width(label);
             float vw = UiText.Width(value);
@@ -495,7 +495,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return x + w;
         }
 
-        private static float PlaceFromRight(NcButton button, float right, float y)
+        private static float PlaceFromRight(UiButton button, float right, float y)
         {
             float w = Mathf.Max(72f, (button.Label != null ? UiText.Width(button.Label) : 0f) + 28f);
             UiKit.Place((RectTransform)button.transform, right - w, y, w, FootButtonH);
