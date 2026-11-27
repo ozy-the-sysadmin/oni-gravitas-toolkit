@@ -422,9 +422,11 @@ namespace ToolkitTests
             finally
             {
                 GravitasToolkit.Features.Blueprints.Ui.BpHost.CloseAll();
-                GravitasToolkit.Features.Blueprints.Ui.BpHost.CreateToolbarButton(ToolMenu.Instance);
                 GravitasToolkit.Features.Blueprints.BlueprintLibrary.UseRootForTests(null);
             }
+            // The toolbar button goes with CloseAll; a new one once the old one is really gone.
+            yield return Kit.Frames(2);
+            GravitasToolkit.Features.Blueprints.Ui.BpHost.CreateToolbarButton(ToolMenu.Instance);
             yield return Kit.Frames(3);
         }
 
