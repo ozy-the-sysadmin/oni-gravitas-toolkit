@@ -4,11 +4,10 @@ using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Klei.CustomSettings;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Dupes;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace GravitasToolkit.Features
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>Where the Customize button appears on Duplicant cards.</summary>
     public enum DupeEditingMode
@@ -38,7 +37,7 @@ namespace GravitasToolkit.Features
     ///    CharacterSelectionController.InitializeContainers for the pod when a count is set.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:ui_duplicant_minion_selection", Tags = FeatureTags.ChangesBalance, Title = "Duplicant editing and Printing Pod", Summary = "Customize Duplicants on their cards within the points their roll is worth, and change what the Printing Pod offers.")]
-    internal sealed class DupeGeneration : Feature
+    internal sealed class DupeGenerationFeature : Feature
     {
         /// <summary>The pod's usual number of cards; more are drawn smaller to fit the same width.</summary>
         private const int VanillaPodChoices = 4;
@@ -54,7 +53,7 @@ namespace GravitasToolkit.Features
         // Player-facing text.
         private static LocString CarePackageRerollTooltip = "Reroll for a different care package";
 
-        private static DupeGeneration instance;
+        private static DupeGenerationFeature instance;
 
         /// <summary>Care package cards whose reroll button already has the feature's handler.</summary>
         private static readonly ConditionalWeakTable<CarePackageContainer, object> hookedCarePackages =
@@ -63,7 +62,7 @@ namespace GravitasToolkit.Features
         /// <summary>Set once the pod's card row was scaled, so the game's own scale is only touched after that.</summary>
         private static bool scaledPodRow;
 
-        public DupeGeneration()
+        public DupeGenerationFeature()
         {
             instance = this;
         }

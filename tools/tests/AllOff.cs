@@ -57,7 +57,7 @@ namespace ToolkitTests
             {
                 return sb.Append("DupeGeneration=" + o.DupeGeneration).ToString();
             }
-            o.DupeGeneration = GravitasToolkit.Features.DupeEditingMode.Never;
+            o.DupeGeneration = GravitasToolkit.Features.DupeGeneration.DupeEditingMode.Never;
             POptions.WriteSettings(o);
             return sb.Append("switched off " + n + " toggles, DupeGeneration=Never; written").ToString();
         }

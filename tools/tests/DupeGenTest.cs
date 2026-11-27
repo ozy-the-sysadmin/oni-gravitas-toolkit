@@ -44,7 +44,7 @@ namespace ToolkitTests
                             Describe(o, c.stats.Name, c.stats.personality.model.Name, c.stats.skillAptitudes.Keys.Select(g => g.Id),
                                 c.stats.Traits.Where(t => t != null).Select(t => t.Id), c.stats.stressTrait?.Id, c.stats.joyTrait?.Id,
                                 c.stats.StartingLevels.Where(kv => kv.Value != 0).Select(kv => kv.Key + "=" + kv.Value));
-                            o.Append("    edited=").Append(GravitasToolkit.Features.Dupes.DupeCustomiser.IsEdited(c.stats)).Append(" active=").Append(c.isActiveAndEnabled).Append('\n');
+                            o.Append("    edited=").Append(GravitasToolkit.Features.DupeGeneration.DupeCustomiser.IsEdited(c.stats)).Append(" active=").Append(c.isActiveAndEnabled).Append('\n');
                         }
                         break;
                     case "minions":

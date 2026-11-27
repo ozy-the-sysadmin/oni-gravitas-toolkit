@@ -30,8 +30,8 @@ using System.Reflection;
 using System.Text;
 using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features;
-using GravitasToolkit.Features.Dupes;
-using GravitasToolkit.Features.Dupes.Ui;
+using GravitasToolkit.Features.DupeGeneration;
+using GravitasToolkit.Features.DupeGeneration.Ui;
 using UnityEngine;
 
 namespace ToolkitTests

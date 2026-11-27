@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using GravitasToolkit.Core;
 using TUNING;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
     /// One editor session: the state being edited, its undo / redo history, the chooser visit, rerolls and the write to
@@ -85,7 +85,7 @@ namespace GravitasToolkit.Features.Dupes
         internal static DupeSession ForCard(CharacterContainer card)
         {
             bool starter = card.controller.IsStarterMinion;
-            bool reroll = starter || DupeGeneration.PodRerollWanted;
+            bool reroll = starter || DupeGenerationFeature.PodRerollWanted;
             return new DupeSession(card, card.stats, starter, reroll, Options.Instance.DupeGenerationPoints, DupeGame.AquaticStart(card),
                 UnityEngine.Random.Range(int.MinValue, int.MaxValue));
         }
@@ -94,7 +94,7 @@ namespace GravitasToolkit.Features.Dupes
         internal static bool RenameOnCard(CharacterContainer card, string name)
         {
             name = name?.Trim();
-            if (card == null || card.stats == null || string.IsNullOrEmpty(name) || !DupeGeneration.EditingAllowed(card))
+            if (card == null || card.stats == null || string.IsNullOrEmpty(name) || !DupeGenerationFeature.EditingAllowed(card))
             {
                 return false;
             }
@@ -746,7 +746,7 @@ namespace GravitasToolkit.Features.Dupes
             {
                 // A whole-Duplicant reroll: the card takes the new roll as its own Reroll would.
                 card.SetMinion(stats);
-                DupeGeneration.RestoreLimitHandler(card);
+                DupeGenerationFeature.RestoreLimitHandler(card);
             }
             DupeGame.Write(state, stats, DupeGame.OriginOf(stats, Catalog, aquatic));
             DupeGame.RefreshCard(card, state.Outfit);

@@ -5,7 +5,7 @@ using GravitasToolkit.Core;
 using STRINGS;
 using UnityEngine;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
     /// Care-package choice at the Printing Pod (option, off by default). The list is exactly what the game could roll

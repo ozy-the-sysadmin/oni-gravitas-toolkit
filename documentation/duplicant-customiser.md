@@ -1,7 +1,7 @@
 # Duplicant customiser and Printing Pod options
 
 Feature id `DupeGeneration` (card title "Duplicant editing and Printing Pod", category Duplicants, chip "Changes balance").
-Code: `src/GravitasToolkit/Features/DupeGeneration.cs` (hooks, pod options) and `Features/DupeGeneration/`
+Code: `src/GravitasToolkit/Features/DupeGeneration/DupeGenerationFeature.cs` (hooks, pod options) and `Features/DupeGeneration/`
 (`DupeModel.cs` points engine, `DupeCatalog.cs` game tables, `DupeSession.cs` undo/actions/rerolls, `DupeGame.cs`
 read/write of the card, `DupeCarePackages.cs`, `DupeContract.cs` model-to-UI contract, `Ui/` the windows).
 Mock-up (local only, not committed): `_previews/dupes/customise/index.html`.

@@ -6,9 +6,9 @@ using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>One care package in the chooser: icon, name, the game's quantity text; the card's current one outlined.</summary>
     internal sealed class DupePackageRow : MonoBehaviour

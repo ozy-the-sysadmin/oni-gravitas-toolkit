@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using GravitasToolkit.Core.Ui;
 using UnityEngine;
-using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>The editor's body: the left column (card, single choices) and the right column (interests, traits, Bionic systems).</summary>
     internal sealed partial class DupeEditor

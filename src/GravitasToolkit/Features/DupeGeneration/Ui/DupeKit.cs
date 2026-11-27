@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>Colours only the Duplicant customiser draws (the shared ones are in <see cref="UiPalette"/>).</summary>
     internal static class DupeColors

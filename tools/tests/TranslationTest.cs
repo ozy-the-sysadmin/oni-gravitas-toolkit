@@ -31,7 +31,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Dupes.Ui;
+using GravitasToolkit.Features.DupeGeneration.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using GravitasToolkit.Features.PerfMonitor;

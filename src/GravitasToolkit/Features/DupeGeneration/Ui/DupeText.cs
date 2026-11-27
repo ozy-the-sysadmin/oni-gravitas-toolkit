@@ -1,4 +1,4 @@
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// Every player-facing string of the customiser's interface (STRINGS.GRAVITASTOOLKIT.DUPLICANT_CUSTOMISER). One line each;

@@ -4,9 +4,9 @@ using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// The customiser's interface (registered as <see cref="DupeCustomiser.Ui"/>): on the game's selection cards it adds

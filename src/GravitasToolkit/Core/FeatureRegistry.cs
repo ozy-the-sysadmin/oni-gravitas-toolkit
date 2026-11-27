@@ -46,7 +46,7 @@ namespace GravitasToolkit.Core
             new SpacePoiInfo(),
             new GeothermalStoryTrait(),
             new FallingSand(),
-            new DupeGeneration(),
+            new GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature(),
             new TubeCrossings(),
             new WasteNot(),
             new GravitasToolkit.Features.NewColony.NewColonyFeature(),

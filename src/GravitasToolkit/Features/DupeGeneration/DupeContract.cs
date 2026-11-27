@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     // Contract between the Duplicant customiser's UI and its model.
     //
@@ -239,7 +239,7 @@ namespace GravitasToolkit.Features.Dupes
         public static IDupeCustomiserUi Ui { get; set; } = new Ui.DupeCardUi();
 
         /// <summary>The option allows editing this card (feature on; colony start, or the pod when set so).</summary>
-        public static bool CanEdit(CharacterContainer card) => DupeGeneration.EditingAllowed(card);
+        public static bool CanEdit(CharacterContainer card) => DupeGenerationFeature.EditingAllowed(card);
 
         /// <summary>A new session on the card's Duplicant, or null when editing is not allowed there.</summary>
         public static IDupeSession Open(CharacterContainer card)
@@ -276,7 +276,7 @@ namespace GravitasToolkit.Features.Dupes
         public static bool Rename(CharacterContainer card, string name) => DupeSession.RenameOnCard(card, name);
 
         /// <summary>The "choose care packages" option allows the chooser on this card.</summary>
-        public static bool CanChooseCarePackage(CarePackageContainer card) => DupeGeneration.CarePackagesAllowed(card);
+        public static bool CanChooseCarePackage(CarePackageContainer card) => DupeGenerationFeature.CarePackagesAllowed(card);
 
         /// <summary>Every package the pod could offer right now (the game's eligibility), grouped and sorted for the chooser.</summary>
         public static List<DupeCarePackage> EligibleCarePackages() => DupeCarePackages.Eligible();

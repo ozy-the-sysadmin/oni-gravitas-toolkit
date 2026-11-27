@@ -15,7 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Klei.AI;
-using GravitasToolkit.Features.Dupes;
+using GravitasToolkit.Features.DupeGeneration;
 using TUNING;
 using UnityEngine;
 

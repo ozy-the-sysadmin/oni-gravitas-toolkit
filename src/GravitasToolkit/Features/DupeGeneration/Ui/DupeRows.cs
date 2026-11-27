@@ -5,9 +5,9 @@ using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// An interest row of the right column: icon, interest, attribute, − level +, the traits' part (dim), ✕.

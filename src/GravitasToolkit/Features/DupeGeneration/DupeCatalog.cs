@@ -4,7 +4,7 @@ using Database;
 using Klei.AI;
 using TUNING;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
     /// The game's tables the customiser prices and checks against, read once per colony: traits (DUPLICANTSTATS'

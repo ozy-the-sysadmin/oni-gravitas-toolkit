@@ -4,7 +4,7 @@ using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>Text styles of the window (sizes in window units; heading font for titles, buttons and the points line).</summary>
     internal static class DupeStyles

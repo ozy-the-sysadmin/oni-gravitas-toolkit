@@ -18,7 +18,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Klei.AI;
-using GravitasToolkit.Features.Dupes;
+using GravitasToolkit.Features.DupeGeneration;
 using TUNING;
 using UnityEngine;
 
@@ -346,7 +346,7 @@ namespace ToolkitTests
             if (!r.Require(screen != null && screen.isActiveAndEnabled, "pod screen open")) return;
             foreach (CarePackageContainer card in screen.containers.OfType<CarePackageContainer>().Where(c => c != null && c.isActiveAndEnabled))
             {
-                var decor = card.GetComponent<GravitasToolkit.Features.Dupes.Ui.DupeCarePackageDecor>();
+                var decor = card.GetComponent<GravitasToolkit.Features.DupeGeneration.Ui.DupeCarePackageDecor>();
                 r.Check(decor == null || decor.Button == null || !decor.Button.gameObject.activeInHierarchy, card.info.id + ": no chooser");
                 DupeCarePackage other = DupeCustomiser.EligibleCarePackages().FirstOrDefault(p => p.Info != card.info);
                 CarePackageInfo kept = card.info;

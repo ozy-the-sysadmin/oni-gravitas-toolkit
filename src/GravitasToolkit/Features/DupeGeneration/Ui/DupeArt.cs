@@ -7,7 +7,7 @@ using GravitasToolkit.Core.Ui;
 using STRINGS;
 using UnityEngine;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// The game's own sprites for interests, attributes, traits, reactions, boosters, outfits and care packages, looked up

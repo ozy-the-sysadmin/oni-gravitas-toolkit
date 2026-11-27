@@ -223,7 +223,7 @@ namespace ToolkitTests
                     yield return Kit.Frames(10);
                     var live = screen.containers.Where(c => c != null && c.GetGameObject() != null).ToList();
                     int dupes = live.Count(c => c is CharacterContainer), packs = live.Count(c => c is CarePackageContainer);
-                    // The feature's rule (DupeGeneration.InitializeContainers_Prefix).
+                    // The feature's rule (DupeGenerationFeature.InitializeContainers_Prefix).
                     string want;
                     if (k[0] == 0 && k[1] == 0)
                     {

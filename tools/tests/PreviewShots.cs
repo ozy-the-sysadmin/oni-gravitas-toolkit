@@ -1369,13 +1369,13 @@ namespace ToolkitTests
 
         private static IEnumerator DupeGeneration(Ctx c)
         {
-            SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeEditingMode.ColonyStartAndPod);
+            SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStartAndPod);
             yield return OpenPod(c);
             CharacterContainer card = ImmigrantScreen.instance.containers.OfType<CharacterContainer>()
                 .FirstOrDefault(x => x != null && x.isActiveAndEnabled && x.stats.personality.model != GameTags.Minions.Models.Bionic) ?? PodCard();
             if (!c.R.Check(card != null, "a pod card")) yield break;
-            var ed = GravitasToolkit.Features.Dupes.Ui.DupeEditor.Open(card);
-            c.Undo.Add(() => GravitasToolkit.Features.Dupes.Ui.DupeEditor.Current?.Close());
+            var ed = GravitasToolkit.Features.DupeGeneration.Ui.DupeEditor.Open(card);
+            c.Undo.Add(() => GravitasToolkit.Features.DupeGeneration.Ui.DupeEditor.Current?.Close());
             yield return Kit.Frames(10);
             if (!c.R.Check(ed != null, "editor open")) yield break;
             c.Add(UiRect(ed.window));
@@ -1385,13 +1385,13 @@ namespace ToolkitTests
         private static IEnumerator BionicStressReactions(Ctx c)
         {
             if (!c.R.Check(Game.IsDlcActiveForCurrentSave("DLC3_ID"), "Bionic Booster Pack in this colony")) yield break;
-            SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeEditingMode.ColonyStartAndPod);
+            SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStartAndPod);
             SetOption(c, "DupeGenerationPodReroll", true);
             yield return OpenPod(c);
             CharacterContainer card = PodCard();
             if (!c.R.Check(card != null, "a pod card")) yield break;
-            var ed = GravitasToolkit.Features.Dupes.Ui.DupeEditor.Open(card);
-            c.Undo.Add(() => GravitasToolkit.Features.Dupes.Ui.DupeEditor.Current?.Close());
+            var ed = GravitasToolkit.Features.DupeGeneration.Ui.DupeEditor.Open(card);
+            c.Undo.Add(() => GravitasToolkit.Features.DupeGeneration.Ui.DupeEditor.Current?.Close());
             yield return Kit.Frames(10);
             if (!c.R.Check(ed != null && ed.Session.CanReroll, "editor open with rerolls")) yield break;
             List<Tag> saved = card.permittedModels;
@@ -1400,7 +1400,7 @@ namespace ToolkitTests
             card.permittedModels = saved;
             yield return Kit.Frames(5);
             if (!c.R.Check(ed.Session.Bionic, "a Bionic rolled")) yield break;
-            ed.TogglePopover(GravitasToolkit.Features.Dupes.Ui.DupePopoverKind.Stress, (RectTransform)ed.StressSlot.transform, true);
+            ed.TogglePopover(GravitasToolkit.Features.DupeGeneration.Ui.DupePopoverKind.Stress, (RectTransform)ed.StressSlot.transform, true);
             yield return Kit.Frames(5);
             c.O.Append("  stress choices ").Append(ed.Popover != null ? ed.Popover.Rows.Count : -1).Append('\n');
             if (ed.Popover != null) c.Add(UiRect(ed.Popover.Panel));

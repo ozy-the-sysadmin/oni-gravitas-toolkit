@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using TUNING;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
     /// One editable Duplicant as plain data: what the card will print. Levels are kept as the points above the game's

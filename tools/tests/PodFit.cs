@@ -12,7 +12,7 @@ namespace ToolkitTests
             var card = c.containerPrefab != null ? c.containerPrefab.transform as RectTransform : null;
             var canvas = c.containerParent.GetComponentInParent<Canvas>();
             return "parent=" + (parent != null) + " card=" + (card != null) + (card != null ? " w=" + card.rect.width : "") + " canvas=" + (canvas != null)
-                + " fit=" + GravitasToolkit.Features.DupeGeneration.FitScale(c, int.Parse(arg)) + "\nRESULT PASS 1/1";
+                + " fit=" + GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature.FitScale(c, int.Parse(arg)) + "\nRESULT PASS 1/1";
         }
     }
 }

@@ -4,7 +4,7 @@ using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// The editor's portrait: the game's own blueprint-room backdrop and Duplicant preview, built exactly as the card builds

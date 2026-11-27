@@ -8,7 +8,7 @@ using ProcGen;
 using GravitasToolkit.Core;
 using TUNING;
 
-namespace GravitasToolkit.Features.Dupes
+namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
     /// The bridge to the game's MinionStartingStats: reading a roll into a <see cref="DupeState"/>, writing an edited

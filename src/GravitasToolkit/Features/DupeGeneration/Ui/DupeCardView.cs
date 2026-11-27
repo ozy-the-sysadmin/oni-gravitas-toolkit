@@ -3,9 +3,9 @@ using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
+using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 
-namespace GravitasToolkit.Features.Dupes.Ui
+namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
     /// The live card in the editor's left column: the game card's anatomy (name bar, blueprint-room portrait, INTERESTS with
