@@ -78,15 +78,17 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
 - **One source per number**: the meter and every tab read the same reading in the same frame.
 - "Measuring…" instead of a figure extrapolated from a short window; nothing carries over between colonies.
 - Display only. It reads game state; its Harmony patches only read the clock, never replace, skip or reorder game work,
-  pass calls from other threads through untimed, and fail soft.
+  pass calls from other threads through untimed, and fail soft. One exception, open for the owner: the Frame tab's
+  vertical-sync switch sets `QualitySettings.vSyncCount` and re-applies the choice at each start.
+- Colours: `PerfPalette` (the shared ones from `UiPalette`); buttons use the UI kit's own disabled look.
 
 ## How it works (from the code)
 
 - One per-frame callback on `Ticker.Update`, subscribed only while the option is on. It feeds the readings
   (`PerfTrack`, `PerfHitches`), adds the meter to each colony's `MeterScreen` row once the colony runs, and hands the
   meter each new reading. No patch for the meter.
-- A prefix/postfix on `SaveLoader.Save(string, bool, bool)` (Harmony id `GravitasToolkit.PerfMonitor`), applied the first
-  time the option is turned on.
+- A prefix/postfix on `SaveLoader.Save(string, bool, bool)` through `Feature.PatchPart` (the mod's own Harmony
+  instance), applied the first time the option is turned on; if it fails, saves count as Unknown and the rest runs.
 - Frame timers (`PerfFrame`): on `Game.Update`, `Game.LateUpdate`, `Global.Update`, `Global.LateUpdate`,
   `World.LateUpdate`, `PropertyTextures.LateUpdate`, `Sim.HandleMessage` and
   `StateMachineUpdater.BucketGroup.AdvanceOneSubTick`. They go in only while the Frame or Hitches tab shows in a colony
@@ -133,6 +135,7 @@ Detail on the engine: [moono.md](moono.md).
 |---|---|---|
 | Feature on, window closed (badge, before 2026-11-26) | about 7 µs a frame; frame rate on vs off within noise (47.7 vs 46.8 fps, 3 × 30 s each) | about 3 µs |
 | Feature on, meter only, window never opened (2026-11-26) | not measured | 1.9 to 2.7 µs a frame (`cost:10`, 1920x1080, 60 fps); the meter's text is set at most twice a second, only on change |
+| After the standard review (2026-11-26, `cost:10`, 2560x1440, 60 fps, one run) | not measured | meter only 1.7 µs; Colony tab open 3.7 µs; Frame tab 10.6 µs; Hitches tab 9.2 µs (feature's own time a frame, timers excluded) |
 | Colony tab open | about 9 µs | about 4 µs |
 | Frame tab open (timers in) | 14 to 20 µs | about 7 µs |
 | During a measuring pass | not measured (estimate 20 to 40 µs) | 5 to 10 µs per frame; frame rate unchanged |
