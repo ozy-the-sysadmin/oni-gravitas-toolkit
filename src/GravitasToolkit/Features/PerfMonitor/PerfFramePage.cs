@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// <summary>
     /// The Frame tab: four headline boxes, where each frame goes (rows from <see cref="PerfFrame"/>'s timers over the last
     /// 10 s, adding up to the frame, with "Game update" split by update rate), the frame-time spread (the Hitches tab's
-    /// 2-minute histogram), memory, processor, vertical sync with a switch, and Copy report / Record 60 s with the comparison
+    /// 2-minute histogram), memory, processor, vertical sync (read only), and Copy report / Record 60 s with the comparison
     /// against the last recording. Fixed layout: every text has its own box; only bar lengths change.
     /// </summary>
     internal sealed class PerfFramePage
@@ -41,8 +41,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly LocText[] memValue = new LocText[3];
         private readonly LocText[] cpuValue = new LocText[2];
         private readonly LocText vsyncValue;
-        private readonly LocText vsyncNote;
-        private readonly UiButton vsyncButton;
         private readonly LocText compare;
         private readonly UiButton copy;
         private readonly UiButton record;
@@ -143,11 +141,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             ry += 8f;
             PerfWindow.Text(page, PerfText.VsyncLabel, 15, Color.white, RightX, ry, 120f, 26f, true, TextAlignmentOptions.MidlineLeft, false, true);
-            vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f - 100f, 26f);
-            vsyncButton = UiButton.Create(page, "Vsync", PerfText.VsyncTurnOff, null, RightX + RightW - 96f, ry + 1f, 96f, 24f, ClickVsync, null, UiButtonKind.Blue, 13);
-            ry += 28f;
-            vsyncNote = PerfWindow.Text(page, PerfText.VsyncExplain, 12, PerfPalette.Muted, RightX, ry, RightW, 36f, false, TextAlignmentOptions.TopLeft, true);
-            ry += 36f;
+            vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f, 26f);
+            ry += 34f;
             if (!PerfEnvironment.OnMoono)
             {
                 PerfWindow.Text(page, PerfText.MoonoLine, 12, PerfPalette.Accent, RightX, ry, RightW, 18f);
@@ -179,17 +174,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         // ---- Clicks ----
-
-        private void ClickVsync()
-        {
-            if (PerfEnvironment.MoonoVsyncOverride() >= 0)
-            {
-                return;
-            }
-            bool on = QualitySettings.vSyncCount > 0;
-            PerfMonitorFeature.SetVsync(!on);
-            overlay.RefreshTexts();
-        }
 
         private void ClickCopy()
         {
@@ -353,14 +337,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             int cpu = PerfRecord.ProcessorPercent();
             UiKit.SetText(cpuValue[1], cpu == -2 ? (string)PerfText.NotReported : cpu < 0 ? (string)PerfText.MeasuringShort : F(PerfText.Percent, cpu));
 
-            int moono = PerfEnvironment.MoonoVsyncOverride();
-            bool vsOn = (moono >= 0 ? moono : QualitySettings.vSyncCount) > 0;
-            string vs = vsOn ? PerfText.VsyncOn : PerfText.VsyncOff;
-            vsyncButton.gameObject.SetActive(moono < 0);
-            vsyncValue.rectTransform.sizeDelta = new Vector2(moono >= 0 ? RightW - 120f : RightW - 120f - 100f, 26f);
-            UiKit.SetText(vsyncValue, moono >= 0 ? F(PerfText.VsyncMoonoValue, vs) : vs);
-            vsyncButton.SetLabel(vsOn ? PerfText.VsyncTurnOff : PerfText.VsyncTurnOn);
-            UiKit.SetText(vsyncNote, moono >= 0 ? PerfText.VsyncByMoono : PerfText.VsyncExplain);
+            bool moono = PerfEnvironment.MoonoVsyncOverride() >= 0;
+            string vs = PerfEnvironment.EffectiveVsync() > 0 ? PerfText.VsyncOn : PerfText.VsyncOff;
+            UiKit.SetText(vsyncValue, moono ? F(PerfText.VsyncMoonoValue, vs) : vs);
 
             string foot;
             if (PerfRecord.Problem != null && !PerfRecord.Recording) foot = PerfRecord.Problem;
@@ -411,8 +390,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 4; i++) sb.Append(spreadValue[i].text).Append(i < 3 ? " | " : "]");
             sb.Append(" mem=[");
             for (int i = 0; i < 3; i++) sb.Append(memValue[i].text).Append(i < 2 ? " | " : "]");
-            sb.Append(" cpu=[").Append(cpuValue[0].text).Append(" | ").Append(cpuValue[1].text).Append("] vsync=[").Append(vsyncValue.text).Append(" button=")
-                .Append(vsyncButton.gameObject.activeSelf ? vsyncButton.Label.text : "hidden").Append("] foot=[").Append(compare.text).Append("] copy=[")
+            sb.Append(" cpu=[").Append(cpuValue[0].text).Append(" | ").Append(cpuValue[1].text).Append("] vsync=[").Append(vsyncValue.text).Append("] foot=[").Append(compare.text).Append("] copy=[")
                 .Append(copy.Label.text).Append("] record=[").Append(record.Label.text).Append(']');
             return sb.ToString();
         }

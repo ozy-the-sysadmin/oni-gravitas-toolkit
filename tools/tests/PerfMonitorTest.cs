@@ -10,7 +10,7 @@
 //   meterchange:<s> (the number changes within s seconds, at most twice a second) | tab:<i> | close | scan | moonoclick
 //   wheel | pan (middle and right drags over the window) | select (left click on the window over the world) | esc
 //   wdrag (title bar drag, then a body drag) | noplace (forget the dragged place) | light:<s> (light every second) | cost:<s> | load:<save name> | menu
-//   vsync:<n> | heights (Frame and Hitches tabs at their own height) | redalert:<on|off> | fullrow:<on|off> (bionic
+//   vsync:<n> | vsyncgame (no switch; the Frame tab follows the game's value) | heights (Frame and Hitches tabs at their own height) | redalert:<on|off> | fullrow:<on|off> (bionic
 //   batteries entry shown: the row at its widest)
 //   Colony tab (stage 4): scan (real click on MEASURE) | scanwait:<s> (result, rows add up, no wrapper left) | scanmeasuring |
 //   scanpaused:<on|off> | wrapcalls | wrappers | colony | expand:<group> | listwheel | listtop:<offset> | fpsavg:<s> |
@@ -1069,11 +1069,11 @@ namespace ToolkitTests
                         break;
                     }
                     case "vsyncsrc":
-                        r.Info("VSYNC " + PerfEnvironment.VsyncSources() + " option=" + GravitasToolkit.Core.Options.Instance.PerfMonitorVsync + " " + PerfTrack.RefreshSources());
+                        r.Info("VSYNC " + PerfEnvironment.VsyncSources() + " " + PerfTrack.RefreshSources());
                         break;
                     case "button":
                     {
-                        // A real click on a named control of the overlay (Vsync, Copy, Record).
+                        // A real click on a named control of the overlay (Copy, Record).
                         Vector2 p = Px(v);
                         if (!r.Check(p.x >= 0, "control " + v + " shown")) break;
                         Mouse("move", p.x, p.y); yield return Kit.Frames(2);
@@ -1082,19 +1082,24 @@ namespace ToolkitTests
                         r.Info("clicked " + v + ": " + O.Window.FrameState());
                         break;
                     }
-                    case "vsyncclick":
+                    case "vsyncgame":
                     {
-                        int before = QualitySettings.vSyncCount;
-                        Vector2 p = Px("Vsync");
-                        if (!r.Check(p.x >= 0, "vertical sync button shown", PerfEnvironment.VsyncSources())) break;
-                        Mouse("move", p.x, p.y); yield return Kit.Frames(2);
-                        Mouse("down", p.x, p.y); yield return Kit.Frames(1);
-                        Mouse("up", p.x, p.y); yield return Kit.Frames(2);
-                        int after = QualitySettings.vSyncCount;
-                        r.Check((before > 0) != (after > 0), "the switch changes vertical sync at once", before + " -> " + after + " option=" + GravitasToolkit.Core.Options.Instance.PerfMonitorVsync);
-                        r.Check(GravitasToolkit.Core.Options.Instance.PerfMonitorVsync == (after > 0 ? 1 : 0), "the choice is kept in the config");
-                        yield return Kit.RealSeconds(3f);
-                        r.Info("after 3 s: " + Track() + " | " + O.Window.FrameState());
+                        // The Frame tab only shows the game's vertical sync: no switch, and it follows the game's value.
+                        r.Check(Px("Vsync").x < 0, "no vertical sync switch on the Frame tab", PerfEnvironment.VsyncSources());
+                        int keep = QualitySettings.vSyncCount;
+                        try
+                        {
+                            foreach (int want in new[] { 0, 1 })
+                            {
+                                QualitySettings.vSyncCount = want;
+                                yield return Kit.RealSeconds(1.2f);
+                                string shown = O.Window.FrameState();
+                                string label = want > 0 ? "vsync=[" + PerfText.VsyncOn + "]" : "vsync=[" + PerfText.VsyncOff + "]";
+                                r.Check(shown.Contains(label), "the tab shows the game's vertical sync " + want, shown);
+                                r.Equal(want, QualitySettings.vSyncCount, "the game's vertical sync after the tab's refresh");
+                            }
+                        }
+                        finally { QualitySettings.vSyncCount = keep; }
                         break;
                     }
                     case "copy":

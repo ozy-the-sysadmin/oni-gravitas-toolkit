@@ -75,8 +75,8 @@ paths.
   - Moono reports a 59.95 Hz screen as 59 Hz; the Performance monitor takes the rate from the frames themselves under
     vertical sync.
   - A long frame shows in the same frame's figures under Moono, and one frame late on the original player.
-  - `QualitySettings.vSyncCount` can be decided by Moono's launch option or its settings; a mod's own switch must then
-    stand back.
+  - `QualitySettings.vSyncCount` can be decided by Moono's launch option or its settings; the Performance monitor then
+    shows Moono's value.
   - Changing the resolution at run time throws in the game's `KCanvasScaler.OnResize` under Moono: one launch per
     resolution.
   - Moono's game tweaks **switch themselves off** when a mod patches a method they guard ("steps aside" in the log, the

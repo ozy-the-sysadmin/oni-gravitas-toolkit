@@ -92,8 +92,7 @@ Last measured (2026-11-22, Moono, test session 2): `Audit ""` 28/28 on a never-u
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
 - Only `[JsonProperty]` members are written. Some are edited by using the game, not in the options screen:
-  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`,
-  `PerfMonitorVsync`.
+  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`.
 - Unknown keys in an old file are ignored; PLib rewrites the file without them.
 - Migration (`Core/ConfigMigration.cs`): PLib names the folder after the assembly, so the rename moved it. At load,
   before the options are registered: if the new `config.json` does not exist, a folder under `mods/config/` whose

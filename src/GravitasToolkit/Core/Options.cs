@@ -119,11 +119,6 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public float[] PerfMonitorWindowPlace { get; set; }
 
-        /// <summary>Vertical sync as the player set it on the Frame tab: -1 = the game's own setting (never touched), 0 off,
-        /// 1 on. Applied when the feature starts. Edited on the Frame tab, not in the dialog.</summary>
-        [JsonProperty]
-        public int PerfMonitorVsync { get; set; } = -1;
-
         [Option("Loading screen messages", "Replaces \"Loading...\" with lines about the Duplicants. On Windows the lines change during the load, with a progress bar that learns how long each colony takes.", Interface)]
         [JsonProperty]
         [FeatureOption("LoadingScreen")]

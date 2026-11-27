@@ -115,7 +115,7 @@ Columns:
 | `LoadingLines`, `LoadingToy` (feature `LoadingScreen`) | Lines about the Duplicants while loading; a Duplicant to play with (Windows). | both on | no | load times in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
 | `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |
-| `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place and vsync in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest, TranslationTest `perf` | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |
+| `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest, TranslationTest `perf` | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |
 | `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui, OpenItems `rename` | orig, Moono (with a rocket 2026-11-26) |
 | `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |

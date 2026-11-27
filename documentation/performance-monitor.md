@@ -57,8 +57,9 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
   drawing, interface and waiting for the screen), This window's own timers. Rows add up to the frame.
 - Frame-time spread, memory (managed memory, clean-ups, longest clean-up pause where the runtime reports one),
   processor (logical cores, the game's share of all cores).
-- Vertical-sync switch, remembered in the options file (`PerfMonitorVsync`: -1 = never touched). Hidden, with the reason,
-  when Moono's launch option or settings decide vertical sync.
+- Vertical sync, read only: the game's `QualitySettings.vSyncCount` (or Moono's override, shown as "set by Moono"). The
+  game has no vertical-sync setting of its own (its graphics options and player prefs have none),
+  so the monitor offers no switch: it never changes the game's value and stores none.
 - RECORD 60 S, COPY REPORT, and a comparison with the last recording of the same colony and the same vertical-sync
   state (otherwise the footer says why nothing is compared). Recordings go to
   `mods/config/GravitasToolkit/PerfRecordings`; reports name no person, colony or folder (a colony is identified by a
@@ -78,8 +79,7 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
 - **One source per number**: the meter and every tab read the same reading in the same frame.
 - "Measuring…" instead of a figure extrapolated from a short window; nothing carries over between colonies.
 - Display only. It reads game state; its Harmony patches only read the clock, never replace, skip or reorder game work,
-  pass calls from other threads through untimed, and fail soft. One exception, open for the owner: the Frame tab's
-  vertical-sync switch sets `QualitySettings.vSyncCount` and re-applies the choice at each start.
+  pass calls from other threads through untimed, and fail soft. It sets no game setting (vertical sync is only read).
 - Colours: `PerfPalette` (the shared ones from `UiPalette`); buttons use the UI kit's own disabled look.
 
 ## How it works (from the code)

@@ -74,10 +74,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString VsyncLabel = "Vertical sync";
         public static LocString VsyncOn = "On";
         public static LocString VsyncOff = "Off";
-        public static LocString VsyncTurnOff = "TURN OFF";
-        public static LocString VsyncTurnOn = "TURN ON";
-        public static LocString VsyncExplain = "On: frames wait for your screen. Off: more frames, the picture may tear.";
-        public static LocString VsyncByMoono = "Set by Moono (its launch option or its Tweaks menu); change it there.";
         public static LocString VsyncMoonoValue = "{0}, set by Moono";
         public static LocString MoonoLine = "More speed: see the Moono card on the Colony tab.";
         public static LocString CopyReport = "COPY REPORT";
@@ -325,7 +321,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString FCycle = "cycle";
         public static LocString FCycles = "{0} cycles";
         public static LocString FScreenTitle = "Your screen holds the game at {0} fps";
-        public static LocString FScreenBody = "In the last measurement the game's own work took {0:F1} ms of each {1:F1} ms frame. On that work alone it could reach at most about {2:F0} fps (drawing the picture is not included in that). Vertical sync, on the Frame tab, is what makes frames wait for the screen.";
+        public static LocString FScreenBody = "In the last measurement the game's own work took {0:F1} ms of each {1:F1} ms frame. On that work alone it could reach at most about {2:F0} fps (drawing the picture is not included in that). Vertical sync, shown on the Frame tab, is what makes frames wait for the screen.";
         public static LocString FSlowTitle = "The game does not keep up with speed {0}";
         public static LocString FSlowBody = "It reaches {0:F1}× game speed instead of {1}× ({2}%).";
         public static LocString FSlowBodyLower = "It reaches {0:F1}× game speed instead of {1}× ({2}%). Speed {3} asks for {3}×, which is less than it reaches now.";

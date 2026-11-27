@@ -20,7 +20,6 @@ namespace GravitasToolkit.Features.PerfMonitor
     {
         private bool subscribed;
         private bool loggedEnv;
-        private static bool vsyncApplied;
 
         /// <summary>The meter row a meter could not be added to, so it is not tried again every frame.</summary>
         private static MeterScreen meterFailedFor;
@@ -149,41 +148,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
         }
 
-        /// <summary>Vertical sync from the Frame tab's switch: set now and remembered in Gravitas Toolkit's config.</summary>
-        public static void SetVsync(bool on)
-        {
-            QualitySettings.vSyncCount = on ? 1 : 0;
-            Options.Instance.PerfMonitorVsync = on ? 1 : 0;
-            SaveOptions();
-            Log.Info("PerfMonitor: vertical sync turned " + (on ? "on" : "off") + " on the Frame tab");
-        }
-
-        /// <summary>The player's vertical sync choice, applied when the feature starts (never touched if not chosen, or while
-        /// Moono's own setting decides).</summary>
-        private static void ApplyVsyncChoice()
-        {
-            try
-            {
-                int v = Options.Instance.PerfMonitorVsync;
-                if (v >= 0 && PerfEnvironment.MoonoVsyncOverride() < 0 && QualitySettings.vSyncCount != v)
-                {
-                    QualitySettings.vSyncCount = v;
-                    Log.Info("PerfMonitor: vertical sync " + (v > 0 ? "on" : "off") + " as chosen on the Frame tab");
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("PerfMonitor.Vsync", e);
-            }
-        }
-
         private void OnFrameInner()
         {
-            if (!vsyncApplied)
-            {
-                vsyncApplied = true;
-                ApplyVsyncChoice();
-            }
             PerfOverlay current = PerfOverlay.Current;
             bool needed = PerfRecord.Recording || PerfScan.NeedsTimers || (current != null && current.isActiveAndEnabled && current.Window.TimersWanted && PerfTrack.InColony);
             PerfFrame.Tick(needed, Time.unscaledDeltaTime, TotalCostTicks);
