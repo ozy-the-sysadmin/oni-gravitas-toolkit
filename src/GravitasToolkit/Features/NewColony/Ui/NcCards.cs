@@ -731,7 +731,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             const float gridH = 270f;
             if (start)
             {
-                NcSegments seg = NcSegments.Create(body, 0f, 0f, 24f, new string[] { T.WholeCluster, T.StartOnly }, pickMode == 0 ? 0 : 1);
+                UiSegments seg = UiSegments.Create(body, 0f, 0f, 24f, new string[] { T.WholeCluster, T.StartOnly }, pickMode == 0 ? 0 : 1);
                 seg.Changed = i =>
                 {
                     pickMode = i;
@@ -800,7 +800,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private float WorldGrid(RectTransform body, float y, float w, float h, bool start)
         {
-            TMP_InputField field = NcUi.Field(body, search, T.Search, 40, 0f, y, 300f, 26f);
+            TMP_InputField field = UiField.Plain(body, search, T.Search, 40, 0f, y, 300f, 26f);
             field.onValueChanged.AddListener(text =>
             {
                 search = text ?? string.Empty;
@@ -954,7 +954,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform body = M.Body;
             float w = M.BodyWidth;
             int mode = !a.TraitsChosen ? 0 : a.Traits.Count > 0 ? 1 : 2;
-            NcSegments seg = NcSegments.Create(body, 0f, 0f, 24f, new string[] { T.TraitsRandom, T.TraitsChosen, T.TraitsNone }, mode);
+            UiSegments seg = UiSegments.Create(body, 0f, 0f, 24f, new string[] { T.TraitsRandom, T.TraitsChosen, T.TraitsNone }, mode);
             seg.Changed = SetTraitMode;
             UiButton.Create(body, "Reroll", null, UiGlyphs.RollOne, w - 28f, 0f, 28f, 24f, RollTraits, T.TraitsReroll);
             List<TraitInfo> traits = S.Traits(draft, index);
@@ -1051,7 +1051,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             AsteroidSetup a = A;
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            NcSegments seg = NcSegments.Create(body, 0f, 0f, 24f, new string[] { T.ShowersOwn, T.ShowersChosen }, a.Seasons == null ? 0 : 1);
+            UiSegments seg = UiSegments.Create(body, 0f, 0f, 24f, new string[] { T.ShowersOwn, T.ShowersChosen }, a.Seasons == null ? 0 : 1);
             seg.Changed = i =>
             {
                 A.Seasons = i == 0 ? null : new List<string>(EffectiveSeasons());
@@ -1192,9 +1192,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         private UiSwitch lightSwitch;
-        private readonly Dictionary<string, NcSlider> lightSliders = new Dictionary<string, NcSlider>();
+        private readonly Dictionary<string, UiSlider> lightSliders = new Dictionary<string, UiSlider>();
 
-        public NcSlider LightSlider(string category) => lightSliders.TryGetValue(category, out NcSlider s) ? s : null;
+        public UiSlider LightSlider(string category) => lightSliders.TryGetValue(category, out UiSlider s) ? s : null;
 
         public UiSwitch LightSwitch => lightSwitch;
 
@@ -1208,7 +1208,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             int ownIndex = levels.FindIndex(l => l.Id == own);
             const float valueW = 190f;
             LocText text = NcUi.Label(body, LevelText(category, levels[value]), w - valueW, y, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
-            NcSlider slider = NcSlider.Create(body, 166f, y + 3f, w - 166f - valueW - 16f, levels.Count, value, ownIndex >= 0 ? new[] { ownIndex } : null, true);
+            UiSlider slider = UiSlider.Create(body, 166f, y + 3f, w - 166f - valueW - 16f, levels.Count, value, ownIndex >= 0 ? new[] { ownIndex } : null, true);
             slider.Changed = v =>
             {
                 set(levels[v].Id == own ? null : levels[v].Id);
@@ -1236,7 +1236,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Size
         // ------------------------------------------------------------------------------------------------
 
-        public NcSlider SizeSlider { get; private set; }
+        public UiSlider SizeSlider { get; private set; }
 
         private void ShowSize()
         {
@@ -1260,7 +1260,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string text = percent < (small ? 90 : 80) ? T.SizeSmall : percent > 130 ? T.SizeLarge : info != null && info.FixedLayout && percent != 100 ? T.SizeFixed : "";
                 UiKit.SetText(warn, text);
             }
-            SizeSlider = NcSlider.Create(body, 150f, 7f, w - 150f - valueW - 40f, 31, (a.SizePercent - 50) / 5, SizeTicks, false);
+            SizeSlider = UiSlider.Create(body, 150f, 7f, w - 150f - valueW - 40f, 31, (a.SizePercent - 50) / 5, SizeTicks, false);
             SizeSlider.Changed = v =>
             {
                 A.SizePercent = 50 + 5 * v;
@@ -1372,7 +1372,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 bool added = row.Added;
                 int own = row.OwnCount;
                 NcUi.Stepper(line, cw - 100f, (h - 22f) / 2f, row.Count, v => SetGeyserCount(key, added, own, v));
-                NcInline remove = NcUi.Inline(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetGeyserCount(key, added, own, 0), T.RemoveAll);
+                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetGeyserCount(key, added, own, 0), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
             }
             else if (row.Count > 1)
@@ -1465,7 +1465,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 NcUi.Label(line, item.Value, 40f, 0f, w - 120f, h, 12, UiPalette.Text, true);
                 UiKit.Tip(line.gameObject, info != null ? UiText.Plain(info.Description) : null);
                 string id = item.Key;
-                NcInline remove = NcUi.Inline(line, "Remove", NcGlyphs.Close, w - 28f, (h - 22f) / 2f, () => RemoveLandmark(id), T.RemoveAll);
+                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, w - 28f, (h - 22f) / 2f, () => RemoveLandmark(id), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
                 y += h + 4f;
             }

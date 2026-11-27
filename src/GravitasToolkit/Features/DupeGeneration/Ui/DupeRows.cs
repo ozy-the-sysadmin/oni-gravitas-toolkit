@@ -31,8 +31,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private DupeClickArea valueArea;
         private LocText bonus;
         private LocText shared;
-        public NcInline Remove;
-        public DupeField Field;
+        public UiInline Remove;
+        public UiField Field;
         private Image hoverBack;
         private Image flash;
 
@@ -67,7 +67,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.bonus = DupeUi.Styled(rt, "Bonus", "", UiText.Body(13, UiPalette.Dim));
             row.shared = DupeUi.Styled(rt, "Shared", T.Shared, UiText.Body(12, UiPalette.Dim));
             row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => ed.RemoveInterest(row.interest), null, true);
-            row.Field = DupeField.Create(rt, "", UiText.Body(14, UiPalette.Text, true), 0f, 3f, 30f, 24f, true, 3, TextAlignmentOptions.Center);
+            row.Field = UiField.Create(rt, "", UiText.Body(14, UiPalette.Text, true), 0f, 3f, 30f, 24f, true, 3, TextAlignmentOptions.Center);
             row.Field.Committed = text =>
             {
                 if (int.TryParse(text, out int v))
@@ -237,7 +237,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText nameText;
         private DupeChips chips;
         private DupePill pill;
-        public NcInline Remove;
+        public UiInline Remove;
         private Image lockIcon;
         private Image hoverBack;
 
@@ -318,7 +318,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText nameText;
         private LocText detail;
         private DupePill pill;
-        public NcInline Remove;
+        public UiInline Remove;
         private Image lockIcon;
 
         public static DupeChosenRow Create(Transform parent, DupeEditor ed)
@@ -451,7 +451,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText label;
         private LocText value;
         private Image caret;
-        public NcInline Reroll;
+        public UiInline Reroll;
         public DupeClickArea Area;
         private bool fixedChoice;
 
@@ -533,7 +533,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText line;
         private DupeChips chips;
         private Image caret;
-        public NcInline Reroll;
+        public UiInline Reroll;
         public DupeClickArea Area;
         private RectTransform rt;
 

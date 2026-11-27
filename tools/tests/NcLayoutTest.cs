@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using GravitasToolkit.Features.NewColony.Ui;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -136,11 +137,11 @@ namespace ToolkitTests
             r.Check(!win.Popover.IsOpen, "leaving the \"?\" closes it");
             ExecuteEvents.Execute(help.gameObject, e, ExecuteEvents.pointerEnterHandler);
             yield return Kit.Frames(2);
-            help.GetComponent<NcInline>().OnClick?.Invoke();
+            help.GetComponent<UiInline>().OnClick?.Invoke();
             ExecuteEvents.Execute(help.gameObject, e, ExecuteEvents.pointerExitHandler);
             yield return Kit.RealSeconds(0.4f);
             r.Check(win.Popover.IsOpen && win.Popover.Pinned, "a click pins it; it stays when the pointer leaves");
-            help.GetComponent<NcInline>().OnClick?.Invoke();
+            help.GetComponent<UiInline>().OnClick?.Invoke();
             yield return Kit.Frames(2);
             r.Check(!win.Popover.IsOpen, "a second click closes it");
         }

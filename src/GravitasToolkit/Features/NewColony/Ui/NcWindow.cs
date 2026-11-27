@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public UiButton RollButton { get; private set; }
         private UiButton rollCaret;
         private RectTransform radiusWell;
-        public NcSlider RadiusSlider { get; private set; }
+        public UiSlider RadiusSlider { get; private set; }
         private LocText radiusValue;
         private int radiusMin = -1;
         private int radiusMax = -1;
@@ -108,7 +108,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private RectTransform radiusGroup;
 
         // Footer.
-        public NcSegments StyleSwitch { get; private set; }
+        public UiSegments StyleSwitch { get; private set; }
         public UiButton SettingsButton { get; private set; }
         private LocText settingsValue;
         public UiButton ContentButton { get; private set; }
@@ -129,7 +129,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private string transientActionLabel;
         private System.Action transientAction;
         private string transientDetail;
-        private NcInline bandHelp;
+        private UiInline bandHelp;
         private string bandDetail;
         private string dismissedKey;
         private string bandKey;
@@ -305,7 +305,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             x = ToolSeparator(bar, x + h);
             x = ToolLabel(bar, T.Seed, x, y, h);
             float seedW = UiText.Width("0000000000", UiText.Body(13, UiPalette.Text)) + 14f;
-            SeedField = NcUi.Field(bar, "", "", 200, x, y, seedW, h, T.SeedTooltip);
+            SeedField = UiField.Plain(bar, "", "", 200, x, y, seedW, h, T.SeedTooltip);
             seedBorder = SeedField.GetComponent<Image>();
             SeedField.onSubmit.AddListener(SeedSubmitted);
             SeedField.onDeselect.AddListener(_ => ShowSeed());
@@ -392,7 +392,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bandAction.Label.color = BpColors.Link;
             // Details of a message (what follows, the other problems) are behind "?", never in the line itself.
             bandHelp = NcUi.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
-            NcInline close = NcUi.Inline(band, "Dismiss", NcGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
+            UiInline close = UiInline.Create(band, "Dismiss", NcGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
@@ -436,7 +436,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float mid = FootH / 2f;
             if (spacedOut)
             {
-                StyleSwitch = NcSegments.Create(foot, x, mid - 12f, 24f, new string[] { T.StyleSpacedOut, T.StyleClassic }, 0, null, FootFont);
+                StyleSwitch = UiSegments.Create(foot, x, mid - 12f, 24f, new string[] { T.StyleSpacedOut, T.StyleClassic }, 0, null, FootFont);
                 StyleSwitch.Changed = i => ChangeStyle(i == 0 ? 2 : 1);
                 x += StyleSwitch.Width + 4f;
                 NcUi.HelpButton(foot, x, mid - 10f, b => Popover.Toggle(b, T.HelpStyleIntro, T.HelpStyle));
@@ -612,7 +612,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 radiusMax = max;
                 radiusOwn = own;
                 // No notch on this small track (it read as a stray stub at the left): the cluster's own radius is in the tooltip.
-                RadiusSlider = NcSlider.Create(radiusWell, 4f, 4f, 100f, max - min + 1, Setup.Radius - min, null, true);
+                RadiusSlider = UiSlider.Create(radiusWell, 4f, 4f, 100f, max - min + 1, Setup.Radius - min, null, true);
                 RadiusSlider.Changed = RadiusChanged;
                 RadiusSlider.Committed = RadiusCommitted;
                 UiKit.Tip(RadiusSlider.gameObject, own > 0 ? string.Format(T.RadiusOwnFormat, own) : null);

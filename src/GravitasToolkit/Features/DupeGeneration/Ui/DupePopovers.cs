@@ -392,7 +392,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private RectTransform frame;
         private RectTransform head;
         private LocText title;
-        private NcInline close;
+        private UiInline close;
         private DupeScroll scroll;
         private UiPool<DupeListRow> rows;
         private UiPool<DupeOutfitTile> outfits;
@@ -440,7 +440,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             p.head = DupeUi.Box(frame, "Head", 2f, 2f, 10f, 26f, UiPalette.Pink);
             DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
             p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, UiPalette.Text));
-            p.close = NcUi.Inline(p.head, "Close", NcGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
+            p.close = UiInline.Create(p.head, "Close", NcGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
             p.scroll = DupeScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
             RectTransform content = p.scroll.Content;
             p.rows = new UiPool<DupeListRow>(() => DupeListRow.Create(content));

@@ -291,7 +291,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private UiButton tabNegative;
         private Image tabLine;
         private TMP_InputField filterField;
-        private NcInline filterClear;
+        private UiInline filterClear;
         private Image filterIcon;
         private UiButton[] sortButtons;
         private DupeScroll chooserScroll;
@@ -481,7 +481,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             tabPositive = TabButton(T.Positive, () => SetTab(true));
             tabNegative = TabButton(T.Negative, () => SetTab(false));
             tabLine = DupeUi.Box(chooserHead, "TabLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive).GetComponent<Image>();
-            filterField = NcUi.Field(chooserHead, "", T.Filter, 40, 0f, 0f, 170f, 22f, null);
+            filterField = UiField.Plain(chooserHead, "", T.Filter, 40, 0f, 0f, 170f, 22f, null);
             filterField.restoreOriginalTextOnEscape = false;
             if (filterField.TryGetComponent(out Image border))
             {
@@ -505,7 +505,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             });
             filterField.onSubmit.AddListener(v => SubmitFilter());
             filterIcon = UiKit.Icon(filterField.transform, "Search", UiGlyphs.Search, UiPalette.Dim, 7f, 4f, 14f);
-            filterClear = NcUi.Inline(filterField.transform, "Clear", NcGlyphs.Close, 0f, 2f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
+            filterClear = UiInline.Create(filterField.transform, "Clear", NcGlyphs.Close, 0f, 2f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
             sortButtons = new[]
             {
                 SortButton(T.SortType, T.SortTypeTip, DupeSort.Type),

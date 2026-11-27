@@ -1,7 +1,6 @@
 using System;
 using GravitasToolkit.Core;
 using GravitasToolkit.Core.Ui;
-using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -499,95 +498,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
             RectTransform root = UiKit.Fill(parent, name);
             root.SetAsLastSibling();
             return root;
-        }
-    }
-
-    /// <summary>
-    /// A text field edited in place (name, points, a level, a filter): Enter or a click away commits, Esc reverts.
-    /// The owner is told once per edit.
-    /// </summary>
-    internal sealed class DupeField
-    {
-        public TMP_InputField Input;
-        public System.Action<string> Committed;
-        public System.Action Cancelled;
-        private bool active;
-
-        /// <summary>The frame an edit last ended (Esc ends the edit and must not also close the window that frame).</summary>
-        public static int LastEndFrame = -1;
-
-        public bool Active => active;
-
-        public static DupeField Create(RectTransform parent, string text, TextStyleSetting style, float x, float y, float w, float h, bool numeric = false,
-            int maxLength = 24, TextAlignmentOptions align = TextAlignmentOptions.Left)
-        {
-            var field = new DupeField
-            {
-                Input = NcUi.Field(parent, text ?? string.Empty, string.Empty, maxLength, x, y, w, h, null, align),
-            };
-            TMP_InputField input = field.Input;
-            if (input.textComponent != null)
-            {
-                input.textComponent.font = style.sdfFont;
-                input.textComponent.fontSize = style.fontSize;
-                input.textComponent.fontStyle = style.style;
-                input.textComponent.color = style.textColor;
-                input.textComponent.margin = new Vector4(4f, 0f, 4f, 0f);
-            }
-            if (input.TryGetComponent(out Image border))
-            {
-                border.color = UiPalette.PinkActive;
-            }
-            if (numeric)
-            {
-                input.contentType = TMP_InputField.ContentType.IntegerNumber;
-                input.characterValidation = TMP_InputField.CharacterValidation.Integer;
-            }
-            input.restoreOriginalTextOnEscape = true;
-            input.onSubmit.AddListener(v => field.Finish(true));
-            input.onEndEdit.AddListener(v => field.Finish(!input.wasCanceled));
-            input.gameObject.SetActive(false);
-            return field;
-        }
-
-        public void Begin(string text)
-        {
-            active = true;
-            Input.gameObject.SetActive(true);
-            Input.text = text ?? string.Empty;
-            UiKit.Focus(Input, true);
-        }
-
-        /// <summary>Ends the edit: <paramref name="keep"/> commits the text, else it reverts.</summary>
-        public void Finish(bool keep)
-        {
-            if (!active)
-            {
-                return;
-            }
-            active = false;
-            LastEndFrame = Time.frameCount;
-            string text = Input.text;
-            if (Input.isFocused)
-            {
-                Input.DeactivateInputField();
-            }
-            Input.gameObject.SetActive(false);
-            try
-            {
-                if (keep)
-                {
-                    Committed?.Invoke(text);
-                }
-                else
-                {
-                    Cancelled?.Invoke();
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("DupeUi.Field", e);
-            }
         }
     }
 }

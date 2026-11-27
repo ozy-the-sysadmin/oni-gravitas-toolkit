@@ -183,16 +183,16 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private LocText nameText;
         private readonly Image[] icons = new Image[9];
         private LocText noTraits;
-        private NcInline reroll;
-        private NcInline remove;
+        private UiInline reroll;
+        private UiInline remove;
         private NcWindow host;
         private bool hover;
 
         public int Asteroid { get; private set; } = -1;
 
-        public NcInline RerollButton => reroll;
+        public UiInline RerollButton => reroll;
 
-        public NcInline RemoveButton => remove;
+        public UiInline RemoveButton => remove;
 
         public string NameText => nameText.text;
 
@@ -215,8 +215,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             row.noTraits.fontStyle = FontStyles.Italic;
             // As wide as its words (a translation may be longer than "No traits"), within the row.
             UiKit.Place(row.noTraits.rectTransform, 44f, 21f, Mathf.Min(Mathf.Max(60f, row.noTraits.preferredWidth + 2f), w - 44f - 60f), 15f);
-            row.reroll = NcUi.Inline(rt, "Reroll", UiGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollAsteroid(row.Asteroid), NcText.RerollTooltip);
-            row.remove = NcUi.Inline(rt, "Remove", NcGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemoveAsteroid(row.Asteroid), NcText.RemoveTooltip);
+            row.reroll = UiInline.Create(rt, "Reroll", UiGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollAsteroid(row.Asteroid), NcText.RerollTooltip);
+            row.remove = UiInline.Create(rt, "Remove", NcGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemoveAsteroid(row.Asteroid), NcText.RemoveTooltip);
             row.remove.HoverColour = UiPalette.Bad;
             return row;
         }

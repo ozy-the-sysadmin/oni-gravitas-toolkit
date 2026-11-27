@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText name;
         private Image underline;
         public DupeClickArea NameArea;
-        public DupeField NameField;
+        public UiField NameField;
         public DupePortrait Portrait;
         private Image portraitRule;
         private DupeScroll body;
@@ -52,7 +52,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             name = DupeUi.Styled(nameRt, "Text", "", UiText.Head(17, UiPalette.Text));
             underline = DupeUi.Dotted(nameRt, "Underline");
             NcTip(nameRt, T.ClickToRename);
-            NameField = DupeField.Create(nameBar, "", UiText.Head(17, UiPalette.Text), 6f, 3f, 100f, 22f, false, 24);
+            NameField = UiField.Create(nameBar, "", UiText.Head(17, UiPalette.Text), 6f, 3f, 100f, 22f, false, 24);
             NameField.Committed = text =>
             {
                 if (!ed.Rename(text))

@@ -1,11 +1,5 @@
-using System;
-using PeterHan.PLib.UI;
-using GravitasToolkit.Core;
 using GravitasToolkit.Core.Ui;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Blueprints.Ui
 {

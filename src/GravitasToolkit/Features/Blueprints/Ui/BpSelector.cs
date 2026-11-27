@@ -120,7 +120,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             // Search.
             RectTransform searchBand = TopBand(inner, "Search", 64f, 36f, UiPalette.Toolbar);
             UiKit.Rule(searchBand, "Line", 0f, 35f, Width, 1f, BpColors.Line);
-            search = BpDialog.TextField(searchBand, string.Empty, T.Search, 64, 6f, 6f, Width - 4f - 12f, 24f);
+            search = UiField.Plain(searchBand, string.Empty, T.Search, 64, 6f, 6f, Width - 4f - 12f, 24f);
             Transform area = search.transform.Find("Text Area");
             if (area is RectTransform areaRt)
             {
@@ -648,7 +648,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             if (renameField == null)
             {
-                renameField = BpDialog.TextField(scroll.Content, renaming.Name, null, BlueprintLibrary.MaxNameLength, 0f, 0f, 100f, 22f);
+                renameField = UiField.Plain(scroll.Content, renaming.Name, null, BlueprintLibrary.MaxNameLength, 0f, 0f, 100f, 22f);
                 renameField.onEndEdit.AddListener(OnRenameEnd);
                 renameField.onValueChanged.AddListener(_ =>
                 {

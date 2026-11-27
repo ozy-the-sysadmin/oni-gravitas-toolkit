@@ -83,7 +83,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private RectTransform stage;
         private RectTransform window;
         private TMP_InputField filter;
-        private NcInline clear;
+        private UiInline clear;
         private DupeScroll scroll;
         private UiPool<DupePackageRow> rows;
         private UiPool<LocText> headers;
@@ -191,8 +191,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float tw = UiText.Width(titleText, DupeStyles.Title);
             DupeUi.At(title, (iw - tw) / 2f, DupeRow.Baseline(DupeStyles.Title, 0f, 28f), tw);
             // The chooser has no Cancel: ✕ (and Esc, and a click outside) leave it.
-            NcUi.Inline(bar, "Close", NcGlyphs.Close, iw - 4f - 22f, 3f, Close, T.Close, 22f, 13f);
-            filter = NcUi.Field(inner, Filter, T.Filter, 40, iw - 12f - 250f, 38f, 250f, 24f, null);
+            UiInline.Create(bar, "Close", NcGlyphs.Close, iw - 4f - 22f, 3f, Close, T.Close, 22f, 13f);
+            filter = UiField.Plain(inner, Filter, T.Filter, 40, iw - 12f - 250f, 38f, 250f, 24f, null);
             filter.restoreOriginalTextOnEscape = false;
             if (filter.TryGetComponent(out Image border))
             {
@@ -206,7 +206,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             }
             UiKit.Icon(filter.transform, "Search", UiGlyphs.Search, UiPalette.Dim, 7f, 5f, 14f);
-            clear = NcUi.Inline(filter.transform, "Clear", NcGlyphs.Close, 230f, 3f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
+            clear = UiInline.Create(filter.transform, "Clear", NcGlyphs.Close, 230f, 3f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
             filter.onValueChanged.AddListener(v =>
             {
                 if (v != Filter)

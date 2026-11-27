@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
 using GravitasToolkit.Core.Ui;
 using TMPro;
@@ -196,34 +195,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return y + 18f;
         }
 
-        public static TMP_InputField TextField(RectTransform parent, string text, string placeholder, int maxLength, float x, float y, float w, float h,
-            string tooltip = null)
-        {
-            PTextField field = new PTextField("Field")
-            {
-                Text = text ?? string.Empty,
-                PlaceholderText = placeholder,
-                MaxLength = maxLength,
-                MinWidth = 40,
-                TextAlignment = TextAlignmentOptions.MidlineLeft,
-                TextStyle = UiText.Body(13, UiPalette.Text),
-                PlaceholderStyle = UiText.Body(13, UiPalette.Faint),
-                BackColor = UiPalette.Well,
-                ToolTip = tooltip ?? string.Empty,
-            };
-            GameObject go = field.Build();
-            RectTransform rt = (RectTransform)go.transform;
-            rt.SetParent(parent, false);
-            UiKit.Place(rt, x, y, w, h);
-            if (go.TryGetComponent(out Image border))
-            {
-                border.color = UiPalette.FieldBorder;
-            }
-            TMP_InputField input = go.GetComponent<TMP_InputField>();
-            input.caretColor = Color.white;
-            input.customCaretColor = true;
-            return input;
-        }
     }
 
     /// <summary>The Save, Import, Move to and Delete dialogs.</summary>
@@ -277,13 +248,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 d.Frame(T.SaveTitle, null, 460f);
                 float w = d.BodyWidth;
                 float y = d.Caption(T.FieldName, 0f);
-                nameField = BpDialog.TextField(d.Body, name, null, BlueprintLibrary.MaxNameLength, 0f, y, w, 26f);
+                nameField = UiField.Plain(d.Body, name, null, BlueprintLibrary.MaxNameLength, 0f, y, w, 26f);
                 y += 28f;
                 LocText error = UiKit.Text(d.Body, "Error", Error() ?? saveError ?? string.Empty, UiText.Body(11, BpColors.BadText));
                 UiKit.Place(error.rectTransform, 0f, y, w, 16f);
                 y += 22f;
                 y = d.Caption(T.FieldCreatedBy, y);
-                creatorField = BpDialog.TextField(d.Body, creator, T.FieldCreatedByPlaceholder, 64, 0f, y, w, 26f, T.FieldCreatedByTooltip);
+                creatorField = UiField.Plain(d.Body, creator, T.FieldCreatedByPlaceholder, 64, 0f, y, w, 26f, T.FieldCreatedByTooltip);
                 y += 36f;
                 y = d.Caption(T.FieldFolder, y);
                 UiButton folder = UiButton.Create(d.Body, "Folder", BpLibraryOps.FolderLabel(dest), BpIcons.Folder, 0f, y, w, 26f, null, null, UiButtonKind.Blue, 13, true);
@@ -436,7 +407,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 d.Frame(T.ImportTitle, BpLibraryOps.FolderLabel(dest), 460f);
                 float w = d.BodyWidth;
-                field = BpDialog.TextField(d.Body, pasted != null ? string.Format(T.ImportPastedFormat, pasted.Length) : text,
+                field = UiField.Plain(d.Body, pasted != null ? string.Format(T.ImportPastedFormat, pasted.Length) : text,
                     T.ImportPlaceholder, 20000, 0f, 0f, w - 70f, 26f);
                 field.onValueChanged.AddListener(value =>
                 {

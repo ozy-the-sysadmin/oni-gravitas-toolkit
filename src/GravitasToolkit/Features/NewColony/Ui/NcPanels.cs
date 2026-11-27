@@ -139,7 +139,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             ShowStories();
         }
 
-        public NcSlider DemoliorSlider { get; private set; }
+        public UiSlider DemoliorSlider { get; private set; }
 
         private void ShowStories()
         {
@@ -279,7 +279,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 marks.Add(NearestStop(p));
             }
-            DemoliorSlider = NcSlider.Create(box, x + 120f, y + 2f, w - 120f - valueW - 30f, DemoliorStops.Length, value, new[] { NearestStop(200) }, false, marks);
+            DemoliorSlider = UiSlider.Create(box, x + 120f, y + 2f, w - 120f - valueW - 30f, DemoliorStops.Length, value, new[] { NearestStop(200) }, false, marks);
             DemoliorSlider.Changed = v =>
             {
                 S.SetDemoliorCycles(draft, DemoliorStops[v]);
@@ -387,7 +387,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     NcUi.Label(line, gives, 40f + UiText.Width(name) + 8f, 0f, cw - 40f - UiText.Width(name) - 8f - 130f, h, 11, UiPalette.Faint);
                 }
                 NcUi.Stepper(line, cw - 100f, (h - 22f) / 2f, counts[type], v => SetPoiCount(t, v), 0, 99);
-                NcInline remove = NcUi.Inline(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetPoiCount(t, 0), T.RemoveAll);
+                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetPoiCount(t, 0), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
                 y += h + 4f;
             }
@@ -504,8 +504,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return t.IsArtifact ? T.GivesArtifact : UiText.FirstSentence(UiText.Plain(t.Description));
         }
 
-        public NcSlider CapacitySlider { get; private set; }
-        public NcSlider RefillSlider { get; private set; }
+        public UiSlider CapacitySlider { get; private set; }
+        public UiSlider RefillSlider { get; private set; }
 
         public void OpenPoiCard(int index)
         {
@@ -575,7 +575,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             M.Finish(y);
         }
 
-        private NcSlider Range(RectTransform body, ref float y, float w, string label, float min, float max, float lowFactor, float highFactor, float step,
+        private UiSlider Range(RectTransform body, ref float y, float w, string label, float min, float max, float lowFactor, float highFactor, float step,
             float? value, Action<float> set, Func<float, string> text, string rolled, bool help)
         {
             NcUi.Label(body, label, 0f, y, 120f, 24f, 12, UiPalette.Text, true);
@@ -591,7 +591,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float current = value ?? (min + max) / 2f;
             const float valueW = 130f;
             LocText valueText = NcUi.Label(body, value.HasValue ? text(current) : rolled, w - valueW, y, valueW, 24f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
-            NcSlider slider = NcSlider.Create(body, 150f, y + 2f, w - 150f - valueW - 12f, steps, ToIndex(current), null, false, new[] { ToIndex(min), ToIndex(max) });
+            UiSlider slider = UiSlider.Create(body, 150f, y + 2f, w - 150f - valueW - 12f, steps, ToIndex(current), null, false, new[] { ToIndex(min), ToIndex(max) });
             slider.Changed = v =>
             {
                 float chosen = Mathf.Round((lo + v * unit) / step) * step;
@@ -647,10 +647,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
         }
 
-        private NcSegments presetSwitch;
+        private UiSegments presetSwitch;
 
         /// <summary>Sliders and switches of the settings modal by setting id (tests).</summary>
-        public readonly Dictionary<string, NcSlider> SettingSliders = new Dictionary<string, NcSlider>();
+        public readonly Dictionary<string, UiSlider> SettingSliders = new Dictionary<string, UiSlider>();
         public readonly Dictionary<string, UiSwitch> SettingSwitches = new Dictionary<string, UiSwitch>();
 
         public void OpenGameSettings()
@@ -679,7 +679,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             SettingSwitches.Clear();
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            presetSwitch = NcSegments.Create(body, 0f, 0f, 24f, new string[] { T.Survival, T.NoSweat, T.Custom }, PresetIndex());
+            presetSwitch = UiSegments.Create(body, 0f, 0f, 24f, new string[] { T.Survival, T.NoSweat, T.Custom }, PresetIndex());
             presetSwitch.SetDisabled(2, true);
             presetSwitch.Changed = i =>
             {
@@ -739,7 +739,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             else
             {
                 int survival = s.Levels.FindIndex(l => l.Id == s.DefaultLevel);
-                NcSlider slider = NcSlider.Create(c, 160f, y + 4f, w - 160f - valueW - 40f, s.Levels.Count, value, survival >= 0 ? new[] { survival } : null, true);
+                UiSlider slider = UiSlider.Create(c, 160f, y + 4f, w - 160f - valueW - 40f, s.Levels.Count, value, survival >= 0 ? new[] { survival } : null, true);
                 slider.Changed = v =>
                 {
                     draft.GameSettings[s.Id] = s.Levels[v].Id;
@@ -768,7 +768,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // ------------------------------------------------------------------------------------------------
 
         public readonly Dictionary<string, UiSwitch> PackSwitches = new Dictionary<string, UiSwitch>();
-        public readonly Dictionary<string, NcSegments> MixSegments = new Dictionary<string, NcSegments>();
+        public readonly Dictionary<string, UiSegments> MixSegments = new Dictionary<string, UiSegments>();
         private ColonySetup contentStart;
 
         public void OpenContent()
@@ -875,7 +875,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string[] names = { T.MixOff, T.MixLikely, T.MixGuaranteed };
                 string[] options = new string[Math.Min(3, m.Levels.Count)];
                 Array.Copy(names, options, options.Length);
-                NcSegments seg = NcSegments.Create(tile, 4f, th - 24f, 20f, options, Math.Min(value, options.Length - 1), null, 10, tw - 8f);
+                UiSegments seg = UiSegments.Create(tile, 4f, th - 24f, 20f, options, Math.Min(value, options.Length - 1), null, 10, tw - 8f);
                 RectTransform segRt = (RectTransform)seg.transform;
                 segRt.anchoredPosition = new Vector2(Mathf.Max(2f, (tw - seg.Width) / 2f), -(th - 24f));
                 string id = m.Id;

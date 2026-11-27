@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -77,7 +78,7 @@ namespace ToolkitTests
             return e;
         }
 
-        private static IEnumerator Slide(Report r, NcSlider slider, string what, float fromT, float toT, Func<int> read)
+        private static IEnumerator Slide(Report r, UiSlider slider, string what, float fromT, float toT, Func<int> read)
         {
             RectTransform window = (RectTransform)Win.transform.Find("Stage/Window");
             Rect before = ScreenRect(window);
@@ -144,7 +145,7 @@ namespace ToolkitTests
             }
             Win.OpenPoi(harvest);
             yield return Kit.Frames(2);
-            NcSlider capacity = Win.Panels.CapacitySlider;
+            UiSlider capacity = Win.Panels.CapacitySlider;
             if (r.Require(capacity != null, "capacity slider"))
             {
                 RectTransform modal = (RectTransform)Win.Modal.Body;

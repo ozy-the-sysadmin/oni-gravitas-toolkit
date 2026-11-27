@@ -210,7 +210,7 @@ namespace ToolkitTests
 
                 int radius = Setup.Radius;
                 int steps = Win.History.UndoCount;
-                NcSlider slider = Win.RadiusSlider;
+                UiSlider slider = Win.RadiusSlider;
                 slider.Drag(Math.Min(slider.Steps - 1, slider.Value + 2));
                 r.Check(Setup.Radius > radius, "radius slider: larger radius", radius + " -> " + Setup.Radius);
                 r.Equal(steps + 1, Win.History.UndoCount, "radius drag is one undo step");
@@ -406,7 +406,7 @@ namespace ToolkitTests
             // Light.
             Win.Cards.OpenPicker("light");
             yield return Shot(r, "picker-light");
-            NcSlider sun = Win.Cards.LightSlider(ColonyCatalog.SunlightCategory);
+            UiSlider sun = Win.Cards.LightSlider(ColonyCatalog.SunlightCategory);
             if (r.Require(sun != null, "sunlight slider"))
             {
                 sun.Drag(sun.Value == 0 ? 1 : 0);
@@ -581,7 +581,7 @@ namespace ToolkitTests
             yield return null;
             r.Equal("settings", Win.Panels.View, "game settings modal");
             yield return Shot(r, "settings");
-            if (Win.Panels.SettingSliders.TryGetValue("CalorieBurn", out NcSlider hunger))
+            if (Win.Panels.SettingSliders.TryGetValue("CalorieBurn", out UiSlider hunger))
             {
                 hunger.Drag(0);
                 Win.Modal.Buttons[NcText.Ok].Press();
@@ -663,7 +663,7 @@ namespace ToolkitTests
             // Help popover.
             Win.Panels.OpenGameSettings();
             yield return null;
-            NcInline help = Win.Modal.Body.GetComponentsInChildren<NcInline>().FirstOrDefault(x => x.name == "Help");
+            UiInline help = Win.Modal.Body.GetComponentsInChildren<UiInline>().FirstOrDefault(x => x.name == "Help");
             if (help != null)
             {
                 help.Press();

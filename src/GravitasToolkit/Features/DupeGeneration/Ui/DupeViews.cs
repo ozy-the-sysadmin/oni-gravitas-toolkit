@@ -33,9 +33,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             return top + (height - m.y) / 2f + m.x;
         }
 
-        public static NcInline Inline(Transform parent, string name, Sprite icon, System.Action click, string tip, bool remove = false)
+        public static UiInline Inline(Transform parent, string name, Sprite icon, System.Action click, string tip, bool remove = false)
         {
-            NcInline inline = NcUi.Inline(parent, name, icon, 0f, 0f, click, tip, 24f, 14f);
+            UiInline inline = UiInline.Create(parent, name, icon, 0f, 0f, click, tip, 24f, 14f);
             if (remove)
             {
                 inline.HoverColour = DupeColors.RemoveHoverIcon;
@@ -316,7 +316,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText title;
         private LocText count;
         private DupePill pill;
-        public NcInline Reroll;
+        public UiInline Reroll;
 
         public static DupeSection Create(Transform parent, string name, string titleText, System.Action reroll, string rerollTip)
         {

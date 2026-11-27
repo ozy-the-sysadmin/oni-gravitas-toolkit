@@ -72,8 +72,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private LocText pointsTail;
         private Image totalUnderline;
         private DupeClickArea totalArea;
-        private DupeField totalField;
-        public NcInline HelpButton { get; private set; }
+        private UiField totalField;
+        public UiInline HelpButton { get; private set; }
         public UiButton PointsMinus { get; private set; }
         public UiButton PointsPlus { get; private set; }
 
@@ -244,7 +244,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pointsTotal = DupeUi.Styled(totalRt, "Value", "", DupeStyles.PointsValue);
             totalUnderline = DupeUi.Dotted(totalRt, "Underline");
             pointsTail = DupeUi.Styled(toolbar, "Tail", "", DupeStyles.Points);
-            totalField = DupeField.Create(toolbar, "", DupeStyles.PointsValue, 0f, 6f, 40f, 30f, true, 3, TextAlignmentOptions.Center);
+            totalField = UiField.Create(toolbar, "", DupeStyles.PointsValue, 0f, 6f, 40f, 30f, true, 3, TextAlignmentOptions.Center);
             totalField.Committed = text =>
             {
                 if (int.TryParse(text, out int v))
@@ -257,7 +257,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             };
             totalField.Cancelled = Refresh;
-            HelpButton = NcUi.Inline(toolbar, "Help", NcGlyphs.Question, 0f, 12f, () => TogglePopover(DupePopoverKind.Breakdown, (RectTransform)HelpButton.transform, true),
+            HelpButton = UiInline.Create(toolbar, "Help", NcGlyphs.Question, 0f, 12f, () => TogglePopover(DupePopoverKind.Breakdown, (RectTransform)HelpButton.transform, true),
                 null, 20f, 15f);
             DupeHover help = HelpButton.gameObject.AddComponent<DupeHover>();
             help.Hovered = over => HelpHover(over);
@@ -570,7 +570,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         /// <summary>Esc: closes what is open, innermost first; with nothing open it is Cancel.</summary>
         public void Escape()
         {
-            if (DupeField.LastEndFrame == Time.frameCount)
+            if (UiField.LastEndFrame == Time.frameCount)
             {
                 return;
             }
