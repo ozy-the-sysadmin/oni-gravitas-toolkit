@@ -53,7 +53,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.icon = DupeUi.GameIcon(rt, "Icon", 4f, 4f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.attrIcon = DupeUi.GameIcon(rt, "AttrIcon", 0f, 5f, 20f);
-            row.attrName = DupeUi.Styled(rt, "AttrName", "", UiText.Body(13, DupeColors.Soft));
+            row.attrName = DupeUi.Styled(rt, "AttrName", "", UiText.Body(13, UiPalette.Soft));
             row.Minus = DupeEditor.Stepper(rt, "Minus", UiGlyphs.Minus, () => ed.Step(row.attribute, -1));
             row.Plus = DupeEditor.Stepper(rt, "Plus", UiGlyphs.Plus, () => ed.Step(row.attribute, 1));
             row.valueBox = UiKit.Rect(rt, "Value");
@@ -63,11 +63,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.valueArea.HoverColour = DupeColors.ValueHover;
             row.valueArea.Click = () => row.BeginTyping();
             row.valueBox.GetComponent<DupeHover>().Hovered += over => row.valueBorder.color = over ? DupeColors.DashLine : Color.clear;
-            row.value = DupeUi.Styled(row.valueBox, "Text", "", UiText.Body(14, DupeColors.Text, true));
-            row.bonus = DupeUi.Styled(rt, "Bonus", "", UiText.Body(13, DupeColors.Dim));
-            row.shared = DupeUi.Styled(rt, "Shared", T.Shared, UiText.Body(12, DupeColors.Dim));
+            row.value = DupeUi.Styled(row.valueBox, "Text", "", UiText.Body(14, UiPalette.Text, true));
+            row.bonus = DupeUi.Styled(rt, "Bonus", "", UiText.Body(13, UiPalette.Dim));
+            row.shared = DupeUi.Styled(rt, "Shared", T.Shared, UiText.Body(12, UiPalette.Dim));
             row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => ed.RemoveInterest(row.interest), null, true);
-            row.Field = DupeField.Create(rt, "", UiText.Body(14, DupeColors.Text, true), 0f, 3f, 30f, 24f, true, 3, TextAlignmentOptions.Center);
+            row.Field = DupeField.Create(rt, "", UiText.Body(14, UiPalette.Text, true), 0f, 3f, 30f, 24f, true, 3, TextAlignmentOptions.Center);
             row.Field.Committed = text =>
             {
                 if (int.TryParse(text, out int v))
@@ -137,7 +137,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
                 string v = level.ToString();
                 UiKit.SetText(value, v);
-                float vw = UiText.Width(v, UiText.Body(14, DupeColors.Text, true));
+                float vw = UiText.Width(v, UiText.Body(14, UiPalette.Text, true));
                 DupeUi.At(value, (30f - vw) / 2f, baseline - 3f, vw);
                 UiKit.Tip(valueBox.gameObject, T.ClickToType);
                 r -= 30f + 6f;
@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             else
             {
                 float sw = 24f + 6f + 30f + 6f + 24f;
-                float tw = UiText.Width(T.Shared, UiText.Body(12, DupeColors.Dim));
+                float tw = UiText.Width(T.Shared, UiText.Body(12, UiPalette.Dim));
                 DupeUi.At(shared, r - sw + (sw - tw) / 2f, baseline, tw);
                 UiKit.Tip(shared.gameObject, string.Format(T.SharesWith, catalog.Attributes[attribute].Name, owner != null ? owner.Name : string.Empty));
                 shared.raycastTarget = true;
@@ -175,7 +175,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float room = r - anW - 6f - 32f;
             if (nameW > room)
             {
-                TextStyleSetting small = UiText.Body(12, DupeColors.Text, true);
+                TextStyleSetting small = UiText.Body(12, UiPalette.Text, true);
                 DupeUi.Restyle(nameText, small);
                 if (UiText.Width(info.Name, small) <= room)
                 {
@@ -258,7 +258,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.chips = DupeChips.Create(rt);
             row.pill = DupePill.Create(rt);
             row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => ed.RemoveTrait(row.trait), null, true);
-            row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, DupeColors.Dim, 0f, 8f, 14f);
+            row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, UiPalette.Dim, 0f, 8f, 14f);
             row.lockIcon.raycastTarget = true;
             return row;
         }
@@ -330,11 +330,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeHover hover = rt.gameObject.AddComponent<DupeHover>();
             hover.Hovered = over => back.color = over ? DupeColors.RowHover : Color.clear;
             row.icon = DupeUi.GameIcon(rt, "Icon", 2f, 3f, 22f);
-            row.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(13, DupeColors.Text, true));
-            row.detail = DupeUi.Styled(rt, "Detail", "", UiText.Body(12, DupeColors.Dim));
+            row.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
+            row.detail = DupeUi.Styled(rt, "Detail", "", UiText.Body(12, UiPalette.Dim));
             row.pill = DupePill.Create(rt);
             row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => row.Clicked(), null, true);
-            row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, DupeColors.Dim, 0f, 7f, 14f);
+            row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, UiPalette.Dim, 0f, 7f, 14f);
             row.lockIcon.raycastTarget = true;
             return row;
         }
@@ -404,19 +404,19 @@ namespace GravitasToolkit.Features.Dupes.Ui
             Remove.Disabled = !rm.Allowed;
             UiKit.Tip(Remove.gameObject, rm.Allowed ? (rm.LeftChange > 0 ? string.Format(T.RemoveBack, T.Points(rm.LeftChange)) : T.Remove) : rm.Reason.ToString());
             UiKit.SetText(nameText, info.Name);
-            nameText.color = DupeColors.Text;
+            nameText.color = UiPalette.Text;
             float r = w - 30f;
             float nameW = BindName(28f, r, h, info.Name);
             int a = info.MainAttribute;
             string d = string.Format(T.ChosenDetail, s.Catalog.Attributes[a].Name, s.Level(a));
             UiKit.SetText(detail, d);
             float dx = 28f + nameW + 4f;
-            float dw = UiText.Width(d, UiText.Body(12, DupeColors.Dim));
+            float dw = UiText.Width(d, UiText.Body(12, UiPalette.Dim));
             bool fits = dx + dw <= r;
             DupeUi.Show(detail, fits);
             if (fits)
             {
-                DupeUi.At(detail, dx, DupeRow.Baseline(UiText.Body(13, DupeColors.Text, true), 0f, h), dw);
+                DupeUi.At(detail, dx, DupeRow.Baseline(UiText.Body(13, UiPalette.Text, true), 0f, h), dw);
             }
             UiKit.Tip(nameText.gameObject, fits ? null : info.Name + " " + d);
             nameText.raycastTarget = !fits;
@@ -427,7 +427,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             nameText.textWrappingMode = TextWrappingModes.NoWrap;
             nameText.fontSize = 13f;
-            float baseline = DupeRow.Baseline(UiText.Body(13, DupeColors.Text, true), 0f, h);
+            float baseline = DupeRow.Baseline(UiText.Body(13, UiPalette.Text, true), 0f, h);
             float nw = DupeUi.At(nameText, x, baseline);
             bool cut = x + nw > right;
             if (cut)
@@ -467,9 +467,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             slot.Area.RestBorder = DupeColors.SlotBorder;
             slot.Area.Click = click;
             slot.icon = DupeUi.GameIcon(rt, "Icon", 6f, 8f, 26f);
-            slot.label = DupeUi.Styled(rt, "Label", labelText, UiText.Body(12, DupeColors.Dim));
-            slot.value = DupeUi.Styled(rt, "Value", "", UiText.Body(13, DupeColors.Text, true));
-            slot.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, DupeColors.Dim, 0f, 0f, 10f);
+            slot.label = DupeUi.Styled(rt, "Label", labelText, UiText.Body(12, UiPalette.Dim));
+            slot.value = DupeUi.Styled(rt, "Value", "", UiText.Body(13, UiPalette.Text, true));
+            slot.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, UiPalette.Dim, 0f, 0f, 10f);
             slot.Reroll = DupeRow.Inline(rt, "Reroll", UiGlyphs.Roll, reroll, rerollTip);
             return slot;
         }
@@ -493,7 +493,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             float tx = 38f;
             float avail = right - tx;
-            float vw = UiText.Width(valueText, UiText.Body(13, DupeColors.Text, true));
+            float vw = UiText.Width(valueText, UiText.Body(13, UiPalette.Text, true));
             bool twoLines = vw > avail;
             float h = twoLines ? MinHeight + 16f : MinHeight;
             UiKit.Place((RectTransform)transform, x, y, w, h);
@@ -548,11 +548,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.Area.RestBorder = DupeColors.SlotBorder;
             row.Area.Click = click;
             row.icon = DupeUi.GameIcon(rt, "Icon", 8f, 8f, 40f);
-            row.label = DupeUi.Styled(rt, "Label", labelText, UiText.Body(12, DupeColors.Dim));
+            row.label = DupeUi.Styled(rt, "Label", labelText, UiText.Body(12, UiPalette.Dim));
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.line = DupeUi.Styled(rt, "Line", "", DupeStyles.Fx);
             row.chips = DupeChips.Create(rt);
-            row.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, DupeColors.Dim, 0f, 0f, 10f);
+            row.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, UiPalette.Dim, 0f, 0f, 10f);
             row.Reroll = DupeRow.Inline(rt, "Reroll", UiGlyphs.Roll, reroll, rerollTip);
             return row;
         }

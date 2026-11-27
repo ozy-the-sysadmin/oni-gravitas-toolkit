@@ -9,18 +9,9 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Dupes.Ui
 {
-    /// <summary>The window's palette (the game's dialog and card colours).</summary>
+    /// <summary>Colours only the Duplicant customiser draws (the shared ones are in <see cref="UiPalette"/>).</summary>
     internal static class DupeColors
     {
-        public static readonly Color Veil = new Color(0.031f, 0.035f, 0.051f, 0.62f);
-        public static readonly Color Black = UiPalette.Hex(0x000000);
-        public static readonly Color Win = UiPalette.Hex(0x1f222b);
-        public static readonly Color Pink = UiPalette.Hex(0x874566);
-        public static readonly Color PinkActive = UiPalette.Hex(0xca739f);
-        public static readonly Color Toolbar = UiPalette.Hex(0x23262f);
-        public static readonly Color Footer = UiPalette.Hex(0x1b1d25);
-        public static readonly Color Separator = UiPalette.Hex(0x3d4152);
-        public static readonly Color Well = UiPalette.Hex(0x191b22);
         public static readonly Color WellBorder = UiPalette.Hex(0x23262f);
         public static readonly Color SectionHead = UiPalette.Hex(0x3a3f52);
         public static readonly Color RowHover = UiPalette.Hex(0x262935);
@@ -36,23 +27,15 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static readonly Color CardSub = UiPalette.Hex(0xb9bdcb);
         public static readonly Color PortraitBlue = UiPalette.Hex(0x1f64b4);
         public static readonly Color PortraitBionic = UiPalette.Hex(0x5a3778);
-        public static readonly Color Text = Color.white;
-        public static readonly Color Soft = UiPalette.Hex(0xd6d8e2);
-        public static readonly Color Dim = UiPalette.Hex(0xa7aab8);
-        public static readonly Color Faint = UiPalette.Hex(0x6f7385);
         public static readonly Color FxText = UiPalette.Hex(0xc0c3d0);
         public static readonly Color PillBack = new Color(1f, 1f, 1f, 0.08f);
         public static readonly Color PillText = UiPalette.Hex(0xe2e4ec);
-        public static readonly Color Blue = UiPalette.Hex(0x3e4357);
         public static readonly Color DashLine = UiPalette.Hex(0x4b5064);
         public static readonly Color SortHover = UiPalette.Hex(0x5a3046);
-        public static readonly Color FieldBorder = UiPalette.Hex(0x555a6b);
         public static readonly Color Underline = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color UnderlineHover = new Color(1f, 1f, 1f, 0.85f);
         public static readonly Color Hover = new Color(1f, 1f, 1f, 0.08f);
         public static readonly Color RemoveHoverIcon = UiPalette.Hex(0xff8a8a);
-        public static readonly Color ScrollThumb = UiPalette.Hex(0x7a7f93);
-        public static readonly Color ScrollTrack = new Color(1f, 1f, 1f, 0.06f);
         public static readonly Color ChipBack = new Color(0.08f, 0.09f, 0.16f, 0.6f);
         public static readonly Color ChipOutline = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color CaretBack = UiPalette.Hex(0x2b2f3c);
@@ -62,8 +45,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static readonly Color ChooserHead = UiPalette.Hex(0x2c2f3c);
         public static readonly Color PointsOpen = new Color(0.79f, 0.45f, 0.62f, 0.22f);
         public static readonly Color PictureBack = UiPalette.Hex(0x24497a);
-        public static readonly Color Positive = Constants.POSITIVE_COLOR;
-        public static readonly Color Negative = Constants.NEGATIVE_COLOR;
     }
 
     /// <summary>
@@ -237,7 +218,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         }
 
         /// <summary>The trait or interest colour of the game's card.</summary>
-        public static Color TraitColour(DupeTraitInfo t) => t != null && t.Positive ? DupeColors.Positive : DupeColors.Negative;
+        public static Color TraitColour(DupeTraitInfo t) => t != null && t.Positive ? UiPalette.Positive : UiPalette.Negative;
     }
 
     /// <summary>The text style a label was made with (its line metrics place it by baseline).</summary>
@@ -284,10 +265,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             track.pivot = new Vector2(1f, 1f);
             track.offsetMin = new Vector2(-BarWidth, 0f);
             track.offsetMax = new Vector2(0f, 0f);
-            UiKit.Image(track, DupeColors.ScrollTrack, UiGlyphs.Pill, true);
+            UiKit.Image(track, UiPalette.ScrollTrack, UiGlyphs.Pill, true);
             scroll.track = track;
             RectTransform thumb = UiKit.Rect(track, "Thumb");
-            UiKit.Image(thumb, DupeColors.ScrollThumb, UiGlyphs.Pill, true);
+            UiKit.Image(thumb, UiPalette.ScrollThumb, UiGlyphs.Pill, true);
             scroll.thumb = thumb;
             UiPointer drag = thumb.gameObject.AddComponent<UiPointer>();
             drag.BeginDrag = e =>
@@ -555,7 +536,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             if (input.TryGetComponent(out Image border))
             {
-                border.color = DupeColors.PinkActive;
+                border.color = UiPalette.PinkActive;
             }
             if (numeric)
             {

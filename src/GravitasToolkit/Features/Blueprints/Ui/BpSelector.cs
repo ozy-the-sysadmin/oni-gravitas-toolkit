@@ -94,22 +94,22 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             UiKit.Panel(panel, Color.black, true);
             RectTransform inner = UiKit.Fill(panel, "Inner", 2f, 2f, 2f, 2f);
-            UiKit.Panel(inner, BpColors.Win, true);
+            UiKit.Panel(inner, UiPalette.Win, true);
             UiPointer focus = inner.gameObject.AddComponent<UiPointer>();
             focus.Down = e => focused = true;
 
             // Title bar.
-            RectTransform title = TopBand(inner, "Title", 0f, 28f, BpColors.Pink);
-            LocText titleText = UiKit.Text(title, "Text", ((string)T.SelectorTitle).ToUpperInvariant(), UiText.Head(15, BpColors.Text, true));
+            RectTransform title = TopBand(inner, "Title", 0f, 28f, UiPalette.Pink);
+            LocText titleText = UiKit.Text(title, "Text", ((string)T.SelectorTitle).ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
             UiKit.Stretch(titleText.rectTransform, 10f, 0f, 36f, 0f);
             BpButton close = BpButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseSelector(), T.Close);
             AnchorRight((RectTransform)close.transform, 4f, 4f);
 
             // Command bar.
-            RectTransform bar = TopBand(inner, "Commands", 28f, 36f, BpColors.Bar);
+            RectTransform bar = TopBand(inner, "Commands", 28f, 36f, UiPalette.Toolbar);
             UiKit.Rule(bar, "Line", 0f, 35f, Width, 1f, BpColors.Line);
             BpButton.Create(bar, "Capture", T.Capture, BpIcons.Blueprint, 6f, 5f, 86f, 26f, BpHost.StartCapture, T.CaptureTooltip, true, 13);
-            UiKit.Rule(bar, "Sep", 98f, 9f, 1f, 18f, BpColors.Separator);
+            UiKit.Rule(bar, "Sep", 98f, 9f, 1f, 18f, UiPalette.Separator);
             BpButton.Create(bar, "NewFolder", null, BpGlyphs.NewFolder, 104f, 5f, 28f, 26f, NewFolderCommand, T.NewFolderTooltip);
             BpButton.Create(bar, "Import", null, BpGlyphs.Import, 135f, 5f, 28f, 26f, () => BpDialogs.ShowImport(BpLibraryOps.SelectedFolder()), T.ImportTooltip);
             BpButton.Create(bar, "OpenFolder", null, UiGlyphs.External, 166f, 5f, 28f, 26f, () => BpLibraryOps.Reveal(BlueprintLibrary.Root),
@@ -118,7 +118,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             sortButton.OnClick = () => SortMenu((RectTransform)sortButton.transform, true);
 
             // Search.
-            RectTransform searchBand = TopBand(inner, "Search", 64f, 36f, BpColors.Bar);
+            RectTransform searchBand = TopBand(inner, "Search", 64f, 36f, UiPalette.Toolbar);
             UiKit.Rule(searchBand, "Line", 0f, 35f, Width, 1f, BpColors.Line);
             search = BpDialog.TextField(searchBand, string.Empty, T.Search, 64, 6f, 6f, Width - 4f - 12f, 24f);
             Transform area = search.transform.Find("Text Area");
@@ -126,7 +126,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 areaRt.offsetMin = new Vector2(areaRt.offsetMin.x + 18f, areaRt.offsetMin.y);
             }
-            UiKit.Icon(search.transform, "Glass", UiGlyphs.Search, BpColors.Dim, 6f, 6f, 12f);
+            UiKit.Icon(search.transform, "Glass", UiGlyphs.Search, UiPalette.Dim, 6f, 6f, 12f);
             search.onValueChanged.AddListener(OnSearch);
 
             // Status line: reserved at the bottom edge, empty when idle, so nothing moves when a message comes or goes.
@@ -147,9 +147,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             };
             treePointer.Scroll = e => scroll.OnScroll(e);
-            emptyText = UiKit.Text(scroll.Content, "Empty", string.Empty, UiText.Body(12, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+            emptyText = UiKit.Text(scroll.Content, "Empty", string.Empty, UiText.Body(12, UiPalette.Faint), TextAlignmentOptions.TopLeft, true);
             UiKit.Place(emptyText.rectTransform, 12f, 10f, Width - 28f, 80f);
-            dragLine = UiKit.Rule(scroll.Content, "DropLine", 0f, 0f, 10f, 2f, BpColors.PinkActive);
+            dragLine = UiKit.Rule(scroll.Content, "DropLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive);
             dragLine.gameObject.SetActive(false);
         }
 
@@ -161,9 +161,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             band.pivot = new Vector2(0f, 0f);
             band.offsetMin = Vector2.zero;
             band.offsetMax = new Vector2(0f, StatusHeight);
-            UiKit.Image(band, BpColors.Bar);
+            UiKit.Image(band, UiPalette.Toolbar);
             UiKit.Rule(band, "Line", 0f, 0f, Width, 1f, BpColors.Line);
-            statusText = UiKit.Text(band, "Text", string.Empty, UiText.Body(11, BpColors.TextSoft));
+            statusText = UiKit.Text(band, "Text", string.Empty, UiText.Body(11, UiPalette.Soft));
             statusAction = BpButton.Create(band, "Action", T.Undo, null, 0f, 3f, 40f, 18f, BpHost.RunStatusAction, null, false, 11, false);
             statusAction.Flat = true;
             statusAction.FlatHover = Color.clear;
@@ -184,7 +184,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             string text = BpHost.StatusText;
             bool any = text != null;
-            statusText.color = BpHost.StatusBad ? BpColors.BadText : BpColors.TextSoft;
+            statusText.color = BpHost.StatusBad ? BpColors.BadText : UiPalette.Soft;
             UiKit.SetText(statusText, text ?? string.Empty);
             statusClose.gameObject.SetActive(any);
             bool action = any && BpHost.StatusActionLabel != null;
@@ -666,7 +666,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             rt.SetAsLastSibling();
             if (renameField.GetComponent<Image>() is Image border)
             {
-                border.color = renameError != null ? BpColors.Bad : BpColors.FieldBorder;
+                border.color = renameError != null ? UiPalette.Bad : UiPalette.FieldBorder;
             }
         }
 
@@ -807,10 +807,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             dragChip = UiKit.Rect(root, "DragChip");
             UiKit.Panel(dragChip, Color.black);
             RectTransform chipInner = UiKit.Fill(dragChip, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Panel(chipInner, BpColors.MenuBack);
-            UiKit.Rule(chipInner, "Accent", 0f, 0f, 3f, 22f, BpColors.PinkActive);
+            UiKit.Panel(chipInner, UiPalette.MenuBack);
+            UiKit.Rule(chipInner, "Accent", 0f, 0f, 3f, 22f, UiPalette.PinkActive);
             UiKit.Icon(chipInner, "Icon", node.IsFolder ? BpIcons.Folder : BpIcons.Blueprint, Color.white, 8f, 4f, 14f);
-            LocText label = UiKit.Text(chipInner, "Name", node.Name, UiText.Body(12, BpColors.Text));
+            LocText label = UiKit.Text(chipInner, "Name", node.Name, UiText.Body(12, UiPalette.Text));
             float width = Mathf.Min(220f, UiText.Width(label));
             UiKit.Place(label.rectTransform, 27f, 0f, width, 22f);
             dragChip.sizeDelta = new Vector2(27f + width + 10f, 24f);
@@ -1129,11 +1129,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             row.owner = owner;
             row.rt = rt;
             row.back = UiKit.Image(rt, Color.clear, null, true);
-            row.accent = UiKit.Rule(rt, "Accent", 0f, 0f, 3f, 26f, BpColors.PinkActive);
-            row.chevron = UiKit.Icon(rt, "Chevron", UiGlyphs.ChevronRight, BpColors.Dim, 0f, 7f, 12f);
+            row.accent = UiKit.Rule(rt, "Accent", 0f, 0f, 3f, 26f, UiPalette.PinkActive);
+            row.chevron = UiKit.Icon(rt, "Chevron", UiGlyphs.ChevronRight, UiPalette.Dim, 0f, 7f, 12f);
             row.glyph = UiKit.Icon(rt, "Glyph", BpIcons.Folder, Color.white, 0f, 5f, 16f);
-            row.nameText = UiKit.Text(rt, "Name", string.Empty, UiText.Body(13, BpColors.Text));
-            row.factText = UiKit.Text(rt, "Fact", string.Empty, UiText.Body(11, BpColors.Faint), TextAlignmentOptions.MidlineRight);
+            row.nameText = UiKit.Text(rt, "Name", string.Empty, UiText.Body(13, UiPalette.Text));
+            row.factText = UiKit.Text(rt, "Fact", string.Empty, UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.MidlineRight);
             row.more = BpButton.Create(rt, "More", null, UiGlyphs.More, BpSelector.Width - 4f - 4f - 22f, 3f, 22f, 20f, null, T.More);
             row.more.Flat = true;
             row.more.OnClick = () => owner.RowMenu(row.Node, row.MoreButton, null);

@@ -10,57 +10,20 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.NewColony.Ui
 {
-    /// <summary>The window's palette (the game's dialog colours: pink title and primary, blue-grey neutral).</summary>
+    /// <summary>Colours only the New colony window draws (the shared ones are in <see cref="UiPalette"/>).</summary>
     internal static class NcColors
     {
-        public static readonly Color Veil = new Color(0.02f, 0.025f, 0.04f, 0.62f);
-        public static readonly Color Win = UiPalette.Hex(0x1f222b);
-        public static readonly Color Border = UiPalette.Hex(0x0b0c10);
-        public static readonly Color Title = UiPalette.Hex(0x874566);
-        public static readonly Color Toolbar = UiPalette.Hex(0x232631);
         public static readonly Color MapBack = UiPalette.Hex(0x161822);
         public static readonly Color ListBack = UiPalette.Hex(0x2a2e3c);
-        public static readonly Color Footer = UiPalette.Hex(0x1b1d25);
-        public static readonly Color Well = UiPalette.Hex(0x15171e);
         public static readonly Color Row = UiPalette.Hex(0x272a36);
         public static readonly Color RowHover = UiPalette.Hex(0x343849);
         public static readonly Color Tile = UiPalette.Hex(0x2b2e3b);
         public static readonly Color TileHover = UiPalette.Hex(0x353a4b);
-        public static readonly Color Selected = UiPalette.Hex(0x4a3346);
         public static readonly Color SelectedLine = UiPalette.Hex(0xd88ab3);
-        public static readonly Color Blue = UiPalette.Hex(0x3e4357);
-        public static readonly Color BlueHover = UiPalette.Hex(0x565d7a);
-        public static readonly Color BlueActive = UiPalette.Hex(0x7e88ad);
-        public static readonly Color Pink = UiPalette.Hex(0x874566);
-        public static readonly Color PinkHover = UiPalette.Hex(0x9e5579);
-        public static readonly Color PinkActive = UiPalette.Hex(0xca739f);
-        public static readonly Color Red = UiPalette.Hex(0x7d3535);
-        public static readonly Color RedHover = UiPalette.Hex(0x974242);
-        public static readonly Color RedActive = UiPalette.Hex(0xc45a5a);
-        public static readonly Color Disabled = UiPalette.Hex(0x30333f);
-        public static readonly Color SegOn = UiPalette.Hex(0xd3d6e2);
-        public static readonly Color SegOnText = UiPalette.Hex(0x1d1f27);
-        public static readonly Color SegOff = UiPalette.Hex(0x2f3342);
-        public static readonly Color Text = Color.white;
-        public static readonly Color Soft = UiPalette.Hex(0xd8dbe6);
-        public static readonly Color Dim = UiPalette.Hex(0xa7aab8);
-        public static readonly Color Faint = UiPalette.Hex(0x6f7385);
-        public static readonly Color Caption = UiPalette.Hex(0x9ea2b3);
         public static readonly Color Hex = UiPalette.Hex(0x2a2e3f);
         public static readonly Color HexHover = UiPalette.Hex(0xb9bdd0);
-        public static readonly Color Bad = UiPalette.Hex(0xf05b58);
-        public static readonly Color Warn = UiPalette.Hex(0xf2c94c);
-        public static readonly Color Track = UiPalette.Hex(0x454a5e);
-        public static readonly Color Fill = UiPalette.Hex(0xd07aa5);
-        public static readonly Color Knob = UiPalette.Hex(0xf2f3f7);
-        public static readonly Color Notch = UiPalette.Hex(0xb8bccb);
-        public static readonly Color Separator = UiPalette.Hex(0x3a3e4f);
         public static readonly Color Band = new Color(0.07f, 0.075f, 0.1f, 0.92f);
-        public static readonly Color MenuBack = UiPalette.Hex(0x262935);
-        public static readonly Color InlineHover = new Color(1f, 1f, 1f, 0.1f);
         public static readonly Color Ghost = new Color(1f, 1f, 1f, 0.75f);
-        public static readonly Color Shade = new Color(0f, 0f, 0f, 0.45f);
-        public static readonly Color DangerText = BpColors.DangerText;
     }
 
     /// <summary>
@@ -553,24 +516,24 @@ namespace GravitasToolkit.Features.NewColony.Ui
             switch (Kind)
             {
                 case NcKind.Pink:
-                    c = pressed ? NcColors.PinkActive : hover ? NcColors.PinkHover : NcColors.Pink;
+                    c = pressed ? UiPalette.PinkActive : hover ? UiPalette.PinkHover : UiPalette.Pink;
                     break;
                 case NcKind.Red:
-                    c = pressed ? NcColors.RedActive : hover ? NcColors.RedHover : NcColors.Red;
+                    c = pressed ? UiPalette.RedActive : hover ? UiPalette.RedHover : UiPalette.Red;
                     break;
                 case NcKind.Flat:
-                    c = pressed ? NcColors.BlueHover : hover ? NcColors.RowHover : Color.clear;
+                    c = pressed ? UiPalette.BlueHover : hover ? NcColors.RowHover : Color.clear;
                     break;
                 case NcKind.Dashed:
-                    c = hover ? NcColors.InlineHover : Color.clear;
+                    c = hover ? UiPalette.InlineHover : Color.clear;
                     break;
                 default:
-                    c = on ? NcColors.Selected : pressed ? NcColors.BlueActive : hover ? NcColors.BlueHover : NcColors.Blue;
+                    c = on ? UiPalette.Selected : pressed ? UiPalette.BlueActive : hover ? UiPalette.BlueHover : UiPalette.Blue;
                     break;
             }
             if (disabled)
             {
-                c = Kind == NcKind.Flat || Kind == NcKind.Dashed ? Color.clear : NcColors.Disabled;
+                c = Kind == NcKind.Flat || Kind == NcKind.Dashed ? Color.clear : UiPalette.Disabled;
             }
             Background.color = c;
             float alpha = disabled ? 0.38f : 1f;
@@ -651,7 +614,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public Image Tile;
         public Image IconImage;
         public System.Action OnClick;
-        public Color Rest = NcColors.Dim;
+        public Color Rest = UiPalette.Dim;
         public Color HoverColour = Color.white;
         private bool hover;
         private bool pressed;
@@ -671,11 +634,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (Tile != null)
             {
-                Tile.color = hover && !disabled ? NcColors.InlineHover : Color.clear;
+                Tile.color = hover && !disabled ? UiPalette.InlineHover : Color.clear;
             }
             if (IconImage != null)
             {
-                IconImage.color = disabled ? UiPalette.WithAlpha(Rest, 0.3f) : pressed ? NcColors.PinkActive : hover ? HoverColour : Rest;
+                IconImage.color = disabled ? UiPalette.WithAlpha(Rest, 0.3f) : pressed ? UiPalette.PinkActive : hover ? HoverColour : Rest;
             }
         }
 
@@ -767,18 +730,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
             s.steps = Math.Max(2, steps);
             RectTransform rail = UiKit.Rect(rt, "Rail");
             UiKit.Place(rail, 7f, 8f, w - 14f, 4f);
-            UiKit.Image(rail, NcColors.Track, UiGlyphs.Pill);
+            UiKit.Image(rail, UiPalette.Track, UiGlyphs.Pill);
             s.rail = rail;
             RectTransform fill = UiKit.Rect(rail, "Fill");
             UiKit.Place(fill, 0f, 0f, 0f, 4f);
-            UiKit.Image(fill, NcColors.Fill, UiGlyphs.Pill);
+            UiKit.Image(fill, UiPalette.Fill, UiGlyphs.Pill);
             s.fill = fill;
             float railW = w - 14f;
             if (ticks && s.steps <= 13)
             {
                 for (int i = 1; i < s.steps - 1; i++)
                 {
-                    UiKit.Rule(rail, "Tick", railW * i / (s.steps - 1) - 0.5f, 0f, 1f, 4f, NcColors.Shade);
+                    UiKit.Rule(rail, "Tick", railW * i / (s.steps - 1) - 0.5f, 0f, 1f, 4f, UiPalette.Shade);
                 }
             }
             if (marks != null)
@@ -787,7 +750,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     if (m >= 0 && m < s.steps)
                     {
-                        UiKit.Rule(rail, "Mark", railW * m / (s.steps - 1) - 0.5f, -3f, 1f, 10f, NcColors.Notch);
+                        UiKit.Rule(rail, "Mark", railW * m / (s.steps - 1) - 0.5f, -3f, 1f, 10f, UiPalette.Notch);
                     }
                 }
             }
@@ -799,14 +762,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     {
                         RectTransform notch = UiKit.Rect(rt, "Notch");
                         UiKit.Place(notch, 7f + railW * n / (s.steps - 1) - 2.5f, 15f, 5f, 4f);
-                        UiKit.Image(notch, NcColors.Notch, UiGlyphs.Caret).preserveAspect = false;
+                        UiKit.Image(notch, UiPalette.Notch, UiGlyphs.Caret).preserveAspect = false;
                         notch.localRotation = Quaternion.Euler(0f, 0f, 180f);
                     }
                 }
             }
             RectTransform knob = UiKit.Rect(rt, "Knob");
             UiKit.Place(knob, 0f, 3f, 14f, 14f);
-            s.knobImage = UiKit.Image(knob, NcColors.Knob, UiGlyphs.Dot);
+            s.knobImage = UiKit.Image(knob, UiPalette.Knob, UiGlyphs.Dot);
             s.knob = knob;
             s.SetValue(value);
             return s;
@@ -823,7 +786,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Refresh()
         {
-            knobImage.color = dragging || hover ? Color.white : NcColors.Knob;
+            knobImage.color = dragging || hover ? Color.white : UiPalette.Knob;
             float k = dragging ? 1.15f : 1f;
             knob.localScale = new Vector3(k, k, 1f);
         }
@@ -945,7 +908,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     float text = 0f;
                     foreach (string option in options)
                     {
-                        text += UiText.Width(option, UiText.Body(fontSize, NcColors.Text));
+                        text += UiText.Width(option, UiText.Body(fontSize, UiPalette.Text));
                     }
                     pad = Mathf.Min(18f, (maxWidth - gaps - text) / options.Length);
                     if (pad >= 6f || fontSize <= 8)
@@ -960,11 +923,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             for (int i = 0; i < options.Length; i++)
             {
                 RectTransform b = UiKit.Rect(rt, "Seg" + i);
-                LocText label = NcUi.Text(b, "Label", options[i], UiText.Body(fontSize, NcColors.Text), TextAlignmentOptions.Center);
+                LocText label = NcUi.Text(b, "Label", options[i], UiText.Body(fontSize, UiPalette.Text), TextAlignmentOptions.Center);
                 float w = UiText.Width(label) + pad;
                 UiKit.Place(b, cx, 0f, w, h);
                 UiKit.Stretch(label.rectTransform);
-                Image back = UiKit.Image(b, NcColors.SegOff, UiGlyphs.Rounded, true);
+                Image back = UiKit.Image(b, UiPalette.SegOff, UiGlyphs.Rounded, true);
                 b.SetAsFirstSibling();
                 label.transform.SetAsLastSibling();
                 NcButton button = b.gameObject.AddComponent<NcButton>();
@@ -997,9 +960,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 buttons[i].Refresh();
                 if (on)
                 {
-                    buttons[i].Background.color = NcColors.SegOn;
+                    buttons[i].Background.color = UiPalette.SegOn;
                 }
-                labels[i].color = on ? NcColors.SegOnText : NcColors.Text;
+                labels[i].color = on ? UiPalette.SegOnText : UiPalette.Text;
                 buttons[i].enabled = !on;
             }
         }
@@ -1039,11 +1002,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             RectTransform rt = UiKit.Rect(parent, name);
             UiKit.Place(rt, x, y, w, h);
-            Image back = kind == NcKind.Dashed ? UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true) : UiKit.Image(rt, NcColors.Blue, UiGlyphs.Rounded, true);
+            Image back = kind == NcKind.Dashed ? UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true) : UiKit.Image(rt, UiPalette.Blue, UiGlyphs.Rounded, true);
             if (kind == NcKind.Dashed)
             {
                 RectTransform dash = UiKit.Fill(rt, "Dash");
-                UiKit.Image(dash, NcColors.Faint, UiGlyphs.Dashed);
+                UiKit.Image(dash, UiPalette.Faint, UiGlyphs.Dashed);
             }
             NcButton button = rt.gameObject.AddComponent<NcButton>();
             button.Background = back;
@@ -1056,7 +1019,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 // One font family in the whole window: the body font; "uiFont" asks for the bold weight of action buttons.
                 bool bold = uiFont && (kind == NcKind.Pink || kind == NcKind.Red || (kind == NcKind.Blue && h >= 26f));
-                TextStyleSetting style = UiText.Body(fontSize, kind == NcKind.Dashed ? NcColors.Dim : NcColors.Text, bold);
+                TextStyleSetting style = UiText.Body(fontSize, kind == NcKind.Dashed ? UiPalette.Dim : UiPalette.Text, bold);
                 text = NcUi.Text(rt, "Label", label, style, TextAlignmentOptions.Center);
                 textW = UiText.Width(text);
                 button.Label = text;
@@ -1084,7 +1047,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static NcButton TextButton(Transform parent, string label, float x, float y, float h, System.Action onClick, NcKind kind,
             string tooltip = null, int fontSize = 14, float minWidth = 72f, bool fromRight = false, float parentWidth = 0f)
         {
-            float w = Mathf.Max(minWidth, UiText.Width(label, UiText.Body(fontSize, NcColors.Text, true)) + 28f);
+            float w = Mathf.Max(minWidth, UiText.Width(label, UiText.Body(fontSize, UiPalette.Text, true)) + 28f);
             float px = fromRight ? parentWidth - x - w : x;
             return Button(parent, label, label, null, px, y, w, h, onClick, tooltip, kind, fontSize);
         }
@@ -1095,7 +1058,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Place(rt, x, y, size, size);
             NcInline inline = rt.gameObject.AddComponent<NcInline>();
             inline.Tile = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
-            inline.IconImage = UiKit.Icon(rt, "Icon", icon, NcColors.Dim, (size - iconSize) / 2f, (size - iconSize) / 2f, iconSize);
+            inline.IconImage = UiKit.Icon(rt, "Icon", icon, UiPalette.Dim, (size - iconSize) / 2f, (size - iconSize) / 2f, iconSize);
             inline.OnClick = onClick;
             UiKit.Tip(rt.gameObject, tooltip);
             inline.Refresh();
@@ -1122,7 +1085,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static LocText Caption(Transform parent, string text, float x, float y, float w)
         {
-            return Label(parent, (text ?? "").ToUpperInvariant(), x, y, w, 16f, 11, NcColors.Caption, true);
+            return Label(parent, (text ?? "").ToUpperInvariant(), x, y, w, 16f, 11, UiPalette.Caption, true);
         }
 
         /// <summary>
@@ -1214,8 +1177,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             RectTransform rt = UiKit.Rect(parent, "Check");
             UiKit.Place(rt, x, y, size, size);
-            Image box = UiKit.Image(rt, on ? NcColors.Fill : NcColors.Dim, on ? UiGlyphs.Rounded : UiGlyphs.Box);
-            Image tick = UiKit.Icon(rt, "Tick", NcGlyphs.Check, NcColors.SegOnText, 1f, 1f, size - 2f);
+            Image box = UiKit.Image(rt, on ? UiPalette.Fill : UiPalette.Dim, on ? UiGlyphs.Rounded : UiGlyphs.Box);
+            Image tick = UiKit.Icon(rt, "Tick", NcGlyphs.Check, UiPalette.SegOnText, 1f, 1f, size - 2f);
             tick.gameObject.SetActive(on);
             return new[] { box, tick };
         }
@@ -1253,7 +1216,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocText Stepper(Transform parent, float x, float y, int value, System.Action<int> changed, int min = 0, int max = 999)
         {
             NcButton minus = Button(parent, "Minus", null, UiGlyphs.Minus, x, y + 2f, 18f, 18f, () => changed(Math.Max(min, value - 1)), NcText.RemoveOne);
-            LocText v = Label(parent, value.ToString(), x + 18f, y, 26f, 22f, 13, NcColors.Text, true, TextAlignmentOptions.Center);
+            LocText v = Label(parent, value.ToString(), x + 18f, y, 26f, 22f, 13, UiPalette.Text, true, TextAlignmentOptions.Center);
             NcButton plus = Button(parent, "Plus", null, UiGlyphs.Plus, x + 44f, y + 2f, 18f, 18f, () => changed(Math.Min(max, value + 1)), NcText.AddOne);
             minus.Disabled = value <= min;
             plus.Disabled = value >= max;
@@ -1295,10 +1258,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform rt = UiKit.Rect(parent, "Switch");
             UiKit.Place(rt, x, y, 28f, 15f);
             NcSwitch sw = rt.gameObject.AddComponent<NcSwitch>();
-            sw.track = UiKit.Image(rt, NcColors.Track, UiGlyphs.Pill, true);
+            sw.track = UiKit.Image(rt, UiPalette.Track, UiGlyphs.Pill, true);
             RectTransform knob = UiKit.Rect(rt, "Knob");
             UiKit.Place(knob, 2f, 2f, 11f, 11f);
-            UiKit.Image(knob, NcColors.Knob, UiGlyphs.Dot);
+            UiKit.Image(knob, UiPalette.Knob, UiGlyphs.Dot);
             sw.knob = knob;
             sw.Refresh();
             return sw;
@@ -1308,7 +1271,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (track != null)
             {
-                track.color = on ? NcColors.Pink : NcColors.Track;
+                track.color = on ? UiPalette.Pink : UiPalette.Track;
                 track.canvasRenderer.SetAlpha(disabled ? 0.45f : 1f);
             }
             if (knob != null)

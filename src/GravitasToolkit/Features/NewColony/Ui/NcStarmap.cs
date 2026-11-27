@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             g.gameObject.SetActive(false);
             map.reasonBack = UiKit.Rect(map.topLayer, "Reason");
             UiKit.Image(map.reasonBack, NcColors.Band, UiGlyphs.Rounded);
-            map.reason = NcUi.Text(map.reasonBack, "Text", "", UiText.Body(12, NcColors.Text));
+            map.reason = NcUi.Text(map.reasonBack, "Text", "", UiText.Body(12, UiPalette.Text));
             UiKit.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
             map.reasonBack.gameObject.SetActive(false);
             UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
@@ -471,7 +471,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             if (show)
             {
                 targetRing.sprite = why == null ? NcGlyphs.HexRing : NcGlyphs.HexDashed;
-                targetRing.color = why == null ? Color.white : NcColors.Bad;
+                targetRing.color = why == null ? Color.white : UiPalette.Bad;
                 PlaceCentred(targetRing.rectTransform, Centre(hex), HexImage);
             }
             reasonBack.gameObject.SetActive(why != null && !same);

@@ -73,7 +73,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.Place((RectTransform)transform, 0f, y, w, h);
             UiKit.Place(icon.rectTransform, 6f, Mathf.Min(6f, (h - 22f) / 2f) + (h > 40f ? 4f : 0f), 22f, 22f);
             area.Rest = current ? DupeColors.Current : Color.clear;
-            area.RestBorder = current ? DupeColors.PinkActive : Color.clear;
+            area.RestBorder = current ? UiPalette.PinkActive : Color.clear;
             area.Refresh();
             return h;
         }
@@ -125,7 +125,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             tile.area.Click = () => tile.Click?.Invoke();
             RectTransform pic = DupeUi.Box(rt, "Picture", 4f, 5f, 10f, 70f, DupeColors.PictureBack, UiGlyphs.Rounded);
             tile.icon = DupeUi.GameIcon(pic, "Icon", 0f, 0f, 52f);
-            tile.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(12, DupeColors.Text, true));
+            tile.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(12, UiPalette.Text, true));
             return tile;
         }
 
@@ -148,7 +148,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             UiKit.Place(nameText.rectTransform, 4f, 79f, w - 8f, h - 82f);
             area.Rest = current ? DupeColors.Current : DupeColors.Slot;
-            area.RestBorder = current ? DupeColors.PinkActive : DupeColors.SlotBorder;
+            area.RestBorder = current ? UiPalette.PinkActive : DupeColors.SlotBorder;
             area.Refresh();
         }
 
@@ -432,21 +432,21 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupePopoverPanel Create(RectTransform layer, DupeEditor ed)
         {
-            RectTransform frame = DupeUi.Framed(layer, "Popover", 0f, 0f, 10f, 10f, DupeColors.Black, DupeColors.Win, 2f, true);
+            RectTransform frame = DupeUi.Framed(layer, "Popover", 0f, 0f, 10f, 10f, UiPalette.Border, UiPalette.Win, 2f, true);
             DupePopoverPanel p = frame.gameObject.AddComponent<DupePopoverPanel>();
             p.ed = ed;
             p.frame = frame;
             p.hover = frame.gameObject.AddComponent<DupeHover>();
-            p.head = DupeUi.Box(frame, "Head", 2f, 2f, 10f, 26f, DupeColors.Pink);
-            DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, DupeColors.Black);
-            p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, DupeColors.Text));
+            p.head = DupeUi.Box(frame, "Head", 2f, 2f, 10f, 26f, UiPalette.Pink);
+            DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
+            p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, UiPalette.Text));
             p.close = NcUi.Inline(p.head, "Close", NcGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
             p.scroll = DupeScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
             RectTransform content = p.scroll.Content;
             p.rows = new UiPool<DupeListRow>(() => DupeListRow.Create(content));
             p.outfits = new UiPool<DupeOutfitTile>(() => DupeOutfitTile.Create(content));
-            p.labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Text", "", UiText.Body(13, DupeColors.Text)));
-            p.rules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, DupeColors.Separator));
+            p.labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Text", "", UiText.Body(13, UiPalette.Text)));
+            p.rules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
             return p;
         }
 
@@ -473,7 +473,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         DupeTraitInfo pick = t;
                         row.Value = t;
                         row.Click = () => ed.PickStress(pick);
-                        y += row.Bind(DupeArt.Reaction(t, false), t.Name, DupeColors.Text, DupeEffects.OneLine(t), null, t == s.State.Stress, y, w) + 2f;
+                        y += row.Bind(DupeArt.Reaction(t, false), t.Name, UiPalette.Text, DupeEffects.OneLine(t), null, t == s.State.Stress, y, w) + 2f;
                     }
                     break;
                 case DupePopoverKind.Joy:
@@ -483,7 +483,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         DupeTraitInfo pick = t;
                         row.Value = t;
                         row.Click = () => ed.PickJoy(pick);
-                        y += row.Bind(DupeArt.Reaction(t, true), t.Name, DupeColors.Text, DupeEffects.OneLine(t), null, t == s.State.Joy, y, w) + 2f;
+                        y += row.Bind(DupeArt.Reaction(t, true), t.Name, UiPalette.Text, DupeEffects.OneLine(t), null, t == s.State.Joy, y, w) + 2f;
                     }
                     break;
                 case DupePopoverKind.Booster:
@@ -493,7 +493,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         DupeTraitInfo pick = t;
                         row.Value = t;
                         row.Click = () => ed.PickBooster(pick);
-                        y += row.Bind(DupeArt.Trait(t), t.Name, DupeColors.Positive, DupeEffects.OneLine(t), null, t == s.Booster, y, w) + 2f;
+                        y += row.Bind(DupeArt.Trait(t), t.Name, UiPalette.Positive, DupeEffects.OneLine(t), null, t == s.Booster, y, w) + 2f;
                     }
                     break;
                 case DupePopoverKind.Bug:
@@ -503,7 +503,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         DupeTraitInfo pick = t;
                         row.Value = t;
                         row.Click = () => ed.PickBug(pick);
-                        y += row.Bind(DupeArt.Trait(t), DupeEffects.ShortName(t), DupeColors.Negative, null, DupeEffects.Of(t), t == s.Bug, y, w) + 2f;
+                        y += row.Bind(DupeArt.Trait(t), DupeEffects.ShortName(t), UiPalette.Negative, null, DupeEffects.Of(t), t == s.Bug, y, w) + 2f;
                     }
                     break;
             }
@@ -565,7 +565,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         private void Line(string label, string value, ref float y, float w, bool bold)
         {
-            TextStyleSetting style = UiText.Body(13, DupeColors.Text, bold);
+            TextStyleSetting style = UiText.Body(13, UiPalette.Text, bold);
             float baseline = DupeRow.Baseline(style, y, 22f);
             LocText l = labels.Next();
             DupeUi.Restyle(l, style);
@@ -585,7 +585,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.Place(head, 2f, 2f, w - 4f, PopHead);
             ((RectTransform)frame.Find("HeadRule")).sizeDelta = new Vector2(w - 4f, 2f);
             UiKit.SetText(title, titleText.ToUpperInvariant());
-            DupeUi.At(title, 8f, DupeRow.Baseline(UiText.Head(14, DupeColors.Text), 0f, PopHead));
+            DupeUi.At(title, 8f, DupeRow.Baseline(UiText.Head(14, UiPalette.Text), 0f, PopHead));
             UiKit.Place((RectTransform)close.transform, w - 4f - 3f - 20f, (PopHead - 20f) / 2f, 20f, 20f);
             scroll.Resize(8f, 2f + PopHead + 2f + 6f, w - 16f + 2f, Mathf.Max(10f, h - (2f + PopHead + 2f + 6f) - 8f));
             scroll.ContentHeight = contentH;

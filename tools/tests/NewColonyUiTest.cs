@@ -20,6 +20,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Klei.CustomSettings;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
@@ -189,7 +190,7 @@ namespace ToolkitTests
             int before = Win.History.UndoCount;
             Win.SubmitSeed("not a seed");
             r.Equal(before, Win.History.UndoCount, "garbage seed: no step");
-            r.Check(Win.SeedField.GetComponent<UnityEngine.UI.Image>().color == NcColors.Bad, "garbage seed: field red");
+            r.Check(Win.SeedField.GetComponent<UnityEngine.UI.Image>().color == UiPalette.Bad, "garbage seed: field red");
 
             string code = S.ToCode(Setup);
             Win.Undo();

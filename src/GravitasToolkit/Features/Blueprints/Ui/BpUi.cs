@@ -9,61 +9,32 @@ using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
-    /// <summary>Colours of the Blueprints windows (the game's dialog palette, as PLib's PUITuning and the other GravitasToolkit
-    /// screens use it).</summary>
+    /// <summary>Colours only the Blueprints windows draw (the shared ones are in <see cref="UiPalette"/>).</summary>
     internal static class BpColors
     {
-        public static readonly Color Win = UiPalette.Hex(0x1f222b);
         public static readonly Color Panel = UiPalette.Hex(0x2c303f);
         public static readonly Color Header = UiPalette.Hex(0x3a3f52);
-        public static readonly Color Well = UiPalette.Hex(0x191b22);
         public static readonly Color Line = UiPalette.Hex(0x0e0f13);
-        public static readonly Color Bar = UiPalette.Hex(0x232631);
-        public static readonly Color Foot = UiPalette.Hex(0x1b1d25);
-        public static readonly Color Blue = UiPalette.Hex(0x3e4357);
-        public static readonly Color BlueHover = UiPalette.Hex(0x585f7c);
-        public static readonly Color BlueActive = UiPalette.Hex(0x808bb2);
-        public static readonly Color Pink = UiPalette.Hex(0x874566);
-        public static readonly Color PinkHover = UiPalette.Hex(0x9e5579);
-        public static readonly Color PinkActive = UiPalette.Hex(0xca739f);
-        public static readonly Color Text = Color.white;
-        public static readonly Color TextSoft = UiPalette.Hex(0xd8dbe6);
-        public static readonly Color Dim = UiPalette.Hex(0xa7aab8);
-        public static readonly Color Faint = UiPalette.Hex(0x6f7385);
-        public static readonly Color Ok = UiPalette.Hex(0x52c079);
-        public static readonly Color Warn = UiPalette.Hex(0xf2c94c);
         public static readonly Color WarnText = UiPalette.Hex(0xe9dcae);
         public static readonly Color WarnBar = UiPalette.Hex(0x4a4126);
         public static readonly Color WarnBarText = UiPalette.Hex(0xffe08a);
-        public static readonly Color Bad = UiPalette.Hex(0xf05b58);
         public static readonly Color BadText = UiPalette.Hex(0xff8f8c);
-        public static readonly Color Positive = UiPalette.Hex(0x8fd9a8);
-        public static readonly Color Negative = UiPalette.Hex(0xf39a98);
         public static readonly Color Link = UiPalette.Hex(0x9fc6f5);
         public static readonly Color RowHover = UiPalette.Hex(0x2e3242);
         public static readonly Color RowSelected = UiPalette.Hex(0x3a3346);
         public static readonly Color RowDrop = UiPalette.Hex(0x4a3346);
         public static readonly Color RowMenuOpen = UiPalette.Hex(0x3b4053);
-        public static readonly Color MenuBack = UiPalette.Hex(0x262935);
-        public static readonly Color Separator = UiPalette.Hex(0x4b5064);
         public static readonly Color Canvas = UiPalette.Hex(0x101116);
         public static readonly Color Board = UiPalette.Hex(0x14151b);
-        public static readonly Color FieldBorder = UiPalette.Hex(0x555a6b);
         public static readonly Color CardBorder = UiPalette.Hex(0x23262f);
         public static readonly Color SelCardBorder = UiPalette.Hex(0x4b3d58);
-        public static readonly Color Veil = new Color(0.03f, 0.035f, 0.05f, 0.55f);
-        public static readonly Color Toggle = UiPalette.Hex(0x555a6b);
-        public static readonly Color Knob = UiPalette.Hex(0xdddddd);
         public static readonly Color Rule = new Color(1f, 1f, 1f, 0.06f);
         public static readonly Color BlueDim = UiPalette.Hex(0x2a2d39);
-        public static readonly Color MenuShadow = UiPalette.Hex(0x000000);
-        public static readonly Color DangerText = UiPalette.Hex(0xff9e9b);
         public static readonly Color TextLight = UiPalette.Hex(0xdfe2ee);
         public static readonly Color TextMid = UiPalette.Hex(0xc9ccd8);
         public static readonly Color Value = UiPalette.Hex(0xe6e8f0);
         public static readonly Color Muted = UiPalette.Hex(0x8d91a3);
         public static readonly Color HandleArrow = UiPalette.Hex(0xc9cdd9);
-        public static readonly Color ScrollThumb = UiPalette.Hex(0x6d7183);
         public static readonly Color Edge = UiPalette.Hex(0x3a3e4c);
         public static readonly Color HeadHover = UiPalette.Hex(0x474d63);
         public static readonly Color RowRule = UiPalette.Hex(0x22252e);
@@ -96,8 +67,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public System.Action OnClick;
         public bool Pink;
         public bool Flat;
-        public Color FlatHover = BpColors.BlueHover;
-        public Color OnColour = BpColors.Pink;
+        public Color FlatHover = UiPalette.BlueHover;
+        public Color OnColour = UiPalette.Pink;
         private bool hover;
         private bool pressed;
         private bool on;
@@ -110,7 +81,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             RectTransform rt = UiKit.Rect(parent, name);
             UiKit.Place(rt, x, y, w, h);
-            Image back = UiKit.Panel(rt, pink ? BpColors.Pink : BpColors.Blue, true);
+            Image back = UiKit.Panel(rt, pink ? UiPalette.Pink : UiPalette.Blue, true);
             BpButton button = rt.gameObject.AddComponent<BpButton>();
             button.Background = back;
             button.Pink = pink;
@@ -125,7 +96,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             if (!string.IsNullOrEmpty(label))
             {
-                TextStyleSetting style = uiFont ? UiText.Head(fontSize, BpColors.Text) : UiText.Body(fontSize, BpColors.Text);
+                TextStyleSetting style = uiFont ? UiText.Head(fontSize, UiPalette.Text) : UiText.Body(fontSize, UiPalette.Text);
                 LocText text = UiKit.Text(rt, "Label", label, style, icon != null ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center);
                 // A label longer than its button (translations run longer) shrinks to 70 % before it is cut. The range comes
                 // from fontSize, not from the label: under an inactive parent the style is not applied yet and the label
@@ -213,15 +184,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             else if (Pink)
             {
-                c = pressed ? BpColors.PinkActive : hover ? BpColors.PinkHover : BpColors.Pink;
+                c = pressed ? UiPalette.PinkActive : hover ? UiPalette.PinkHover : UiPalette.Pink;
             }
             else
             {
-                c = pressed ? BpColors.BlueActive : hover ? BpColors.BlueHover : dim ? BpColors.BlueDim : BpColors.Blue;
+                c = pressed ? UiPalette.BlueActive : hover ? UiPalette.BlueHover : dim ? BpColors.BlueDim : UiPalette.Blue;
             }
             if (disabled)
             {
-                c = Flat ? Color.clear : BpColors.Blue;
+                c = Flat ? Color.clear : UiPalette.Blue;
             }
             Background.color = c;
             float alpha = disabled ? 0.4f : dim && !on ? 0.55f : 1f;
@@ -308,10 +279,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform rt = UiKit.Rect(parent, "Switch");
             UiKit.Place(rt, x, y, 28f, 15f);
             BpSwitch sw = rt.gameObject.AddComponent<BpSwitch>();
-            sw.Track = UiKit.Image(rt, BpColors.Toggle, UiGlyphs.Pill, true);
+            sw.Track = UiKit.Image(rt, UiPalette.Track, UiGlyphs.Pill, true);
             RectTransform knob = UiKit.Rect(rt, "Knob");
             UiKit.Place(knob, 2f, 2f, 11f, 11f);
-            UiKit.Image(knob, BpColors.Knob, UiGlyphs.Dot);
+            UiKit.Image(knob, UiPalette.Knob, UiGlyphs.Dot);
             sw.Knob = knob;
             sw.Refresh();
             return sw;
@@ -321,7 +292,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             if (Track != null)
             {
-                Track.color = on ? BpColors.Pink : BpColors.Toggle;
+                Track.color = on ? UiPalette.Pink : UiPalette.Track;
                 Track.canvasRenderer.SetAlpha(Disabled ? 0.45f : 1f);
             }
             if (Knob != null)

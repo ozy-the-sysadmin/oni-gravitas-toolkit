@@ -189,7 +189,7 @@ namespace GravitasToolkit.Core.Ui
     internal sealed class UiFlash : MonoBehaviour
     {
         private const float Duration = 1.1f;
-        private static readonly Color Pink = new Color(202f / 255f, 115f / 255f, 159f / 255f, 0.38f);
+        private static readonly Color Pink = UiPalette.WithAlpha(UiPalette.PinkActive, 0.38f);
         private Graphic graphic;
         private Color from;
         private Color rest;

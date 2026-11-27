@@ -169,7 +169,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 root.sizeDelta = canvasRect.size;
                 root.position = host.rootCanvas.transform.position;
             }
-            UiKit.Image(root, NcColors.Veil, null, true);
+            UiKit.Image(root, UiPalette.Veil, null, true);
             NcWindow screen = root.gameObject.AddComponent<NcWindow>();
             Current = screen;
             try
@@ -204,9 +204,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             stage = NcStage.Create(root, "Stage");
             window = UiKit.Rect(stage, "Window");
             UiKit.Place(window, (NcStage.Width - WinW) / 2f, (NcStage.Height - WinH) / 2f, WinW, WinH);
-            UiKit.Image(window, NcColors.Border, UiGlyphs.Rounded, true);
+            UiKit.Image(window, UiPalette.Border, UiGlyphs.Rounded, true);
             RectTransform inner = UiKit.Fill(window, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Image(inner, NcColors.Win, UiGlyphs.Rounded, true);
+            UiKit.Image(inner, UiPalette.Win, UiGlyphs.Rounded, true);
             BuildTitle(inner);
             BuildToolbar(inner);
             float contentH = WinH - ContentY - FootH - 8f;
@@ -273,9 +273,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             RectTransform bar = UiKit.Rect(inner, "Title");
             UiKit.Place(bar, 0f, 0f, WinW - 2f, 28f);
-            UiKit.Image(bar, NcColors.Title);
-            LocText title = NcUi.Text(bar, "Text", ((string)T.Title).ToUpperInvariant(), UiText.Head(16, NcColors.Text, true), TextAlignmentOptions.MidlineRight);
-            titleSub = NcUi.Text(bar, "Sub", "", UiText.Body(12, NcColors.Soft, true));
+            UiKit.Image(bar, UiPalette.Pink);
+            LocText title = NcUi.Text(bar, "Text", ((string)T.Title).ToUpperInvariant(), UiText.Head(16, UiPalette.Text, true), TextAlignmentOptions.MidlineRight);
+            titleSub = NcUi.Text(bar, "Sub", "", UiText.Body(12, UiPalette.Soft, true));
             float tw = UiText.Width(title);
             UiKit.Place(title.rectTransform, (WinW - tw) / 2f - 40f, 0f, tw, 28f);
             UiKit.Place(titleSub.rectTransform, (WinW - tw) / 2f - 40f + tw + 8f, 0f, 260f, 28f);
@@ -284,15 +284,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private static void Separator(Transform parent, float x)
         {
-            UiKit.Rule(parent, "Sep", x, ToolY + 12f, 1f, 20f, NcColors.Separator);
+            UiKit.Rule(parent, "Sep", x, ToolY + 12f, 1f, 20f, UiPalette.Separator);
         }
 
         private void BuildToolbar(RectTransform inner)
         {
             RectTransform bar = UiKit.Rect(inner, "Toolbar");
             UiKit.Place(bar, 0f, ToolY, WinW - 2f, ToolH);
-            UiKit.Image(bar, NcColors.Toolbar);
-            UiKit.Rule(bar, "Rule", 0f, ToolH - 1f, WinW - 2f, 1f, NcColors.Border);
+            UiKit.Image(bar, UiPalette.Toolbar);
+            UiKit.Rule(bar, "Rule", 0f, ToolH - 1f, WinW - 2f, 1f, UiPalette.Border);
             // One row, left to right: every control 28 high on the same top, every label on the same line box (13 px body,
             // dim), 4 px inside a group, 8 px around each separator.
             const float y = 8f;
@@ -304,7 +304,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RedoButton = NcUi.Button(bar, "Redo", null, NcGlyphs.Redo, x, y, h, h, Redo);
             x = ToolSeparator(bar, x + h);
             x = ToolLabel(bar, T.Seed, x, y, h);
-            float seedW = UiText.Width("0000000000", UiText.Body(13, NcColors.Text)) + 14f;
+            float seedW = UiText.Width("0000000000", UiText.Body(13, UiPalette.Text)) + 14f;
             SeedField = NcUi.Field(bar, "", "", 200, x, y, seedW, h, T.SeedTooltip);
             seedBorder = SeedField.GetComponent<Image>();
             SeedField.onSubmit.AddListener(SeedSubmitted);
@@ -321,8 +321,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 float gx = ToolLabel(radiusGroup, T.Radius, 0f, y, h);
                 radiusWell = UiKit.Rect(radiusGroup, "Well");
                 UiKit.Place(radiusWell, gx, y, 136f, h);
-                UiKit.Image(radiusWell, BpColors.Well, UiGlyphs.Rounded, true);
-                radiusValue = NcUi.Label(radiusWell, "", 104f, 0f, 28f, h, 13, NcColors.Text, true, TextAlignmentOptions.Right);
+                UiKit.Image(radiusWell, UiPalette.Well, UiGlyphs.Rounded, true);
+                radiusValue = NcUi.Label(radiusWell, "", 104f, 0f, 28f, h, 13, UiPalette.Text, true, TextAlignmentOptions.Right);
                 gx += 136f;
                 NewSetButton = NcUi.Button(radiusGroup, "NewSet", null, UiGlyphs.RollSet, gx, y, h, h, NewSet, T.NewSet);
                 gx += h;
@@ -348,30 +348,30 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>A toolbar label sized to its text; returns where the next control starts.</summary>
         private static float ToolLabel(Transform parent, string text, float x, float y, float h)
         {
-            float w = UiText.Width(text, UiText.Body(13, NcColors.Dim));
-            NcUi.Label(parent, text, x, y, w, h, 13, NcColors.Dim);
+            float w = UiText.Width(text, UiText.Body(13, UiPalette.Dim));
+            NcUi.Label(parent, text, x, y, w, h, 13, UiPalette.Dim);
             return x + w + 6f;
         }
 
         /// <summary>A separator 8 px after <paramref name="x"/>; returns where the next group starts.</summary>
         private static float ToolSeparator(Transform bar, float x)
         {
-            UiKit.Rule(bar, "Sep", x + 8f, 12f, 1f, 20f, NcColors.Separator);
+            UiKit.Rule(bar, "Sep", x + 8f, 12f, 1f, 20f, UiPalette.Separator);
             return x + 17f;
         }
-        private static float CountButtonWidth(string label, int fontSize) => UiText.Width(label, UiText.Body(fontSize, NcColors.Dim)) + 16f + 30f;
+        private static float CountButtonWidth(string label, int fontSize) => UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim)) + 16f + 30f;
 
         private NcButton CountButton(Transform parent, string label, float x, float y, float h, System.Action onClick, string tooltip, out LocText count, int fontSize = 13)
         {
-            float lw = UiText.Width(label, UiText.Body(fontSize, NcColors.Dim));
+            float lw = UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim));
             const float pillH = 18f;
             float w = lw + 16f + 30f;
             NcButton button = NcUi.Button(parent, label, null, null, x, y, w, h, onClick, tooltip, NcKind.Flat);
-            NcUi.Label(button.transform, label, 8f, 0f, lw + 2f, h, fontSize, NcColors.Dim);
+            NcUi.Label(button.transform, label, 8f, 0f, lw + 2f, h, fontSize, UiPalette.Dim);
             RectTransform pill = UiKit.Rect(button.transform, "Count");
             UiKit.Place(pill, lw + 14f, (h - pillH) / 2f, 24f, pillH);
-            UiKit.Image(pill, BpColors.Well, UiGlyphs.Pill);
-            count = NcUi.Text(pill, "N", "", UiText.Body(11, NcColors.Text, true), TextAlignmentOptions.Center);
+            UiKit.Image(pill, UiPalette.Well, UiGlyphs.Pill);
+            count = NcUi.Text(pill, "N", "", UiText.Body(11, UiPalette.Text, true), TextAlignmentOptions.Center);
             UiKit.Stretch(count.rectTransform);
             return button;
         }
@@ -385,8 +385,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             band.offsetMin = new Vector2(6f, -32f);
             band.offsetMax = new Vector2(-6f, -6f);
             UiKit.Image(band, NcColors.Band, UiGlyphs.Rounded, true);
-            bandIcon = UiKit.Icon(band, "Icon", NcGlyphs.Alert, NcColors.Bad, 8f, 8f, 10f);
-            bandText = NcUi.Text(band, "Text", "", UiText.Body(12, NcColors.Text));
+            bandIcon = UiKit.Icon(band, "Icon", NcGlyphs.Alert, UiPalette.Bad, 8f, 8f, 10f);
+            bandText = NcUi.Text(band, "Text", "", UiText.Body(12, UiPalette.Text));
             // A placeholder label: Button makes no label for an empty one, and the action's text is set per message.
             bandAction = NcUi.Button(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, NcKind.Flat, 12, false);
             bandAction.Label.color = BpColors.Link;
@@ -429,8 +429,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform foot = UiKit.Rect(inner, "Footer");
             footer = foot;
             UiKit.Place(foot, 0f, WinH - 2f - FootH, WinW - 2f, FootH);
-            UiKit.Image(foot, NcColors.Footer);
-            UiKit.Rule(foot, "Rule", 0f, 0f, WinW - 2f, 1f, NcColors.Border);
+            UiKit.Image(foot, UiPalette.Footer);
+            UiKit.Rule(foot, "Rule", 0f, 0f, WinW - 2f, 1f, UiPalette.Border);
             // Every control of the row is centred on the footer's middle and uses the body font at one size.
             float x = 10f;
             float mid = FootH / 2f;
@@ -448,7 +448,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             StartButton = NcUi.Button(foot, "Start", T.Start, null, 0f, 0f, 10f, FootButtonH, StartColony, null, NcKind.Pink, FootFont);
             cancelButton = NcUi.Button(foot, "Cancel", T.Cancel, null, 0f, 0f, 10f, FootButtonH, Close, null, NcKind.Blue, FootFont);
             ResetButton = NcUi.Button(foot, "Reset", T.Reset, null, 0f, 0f, 10f, FootButtonH, ResetAll, T.ResetAllTooltip, NcKind.Red, FootFont);
-            changesText = NcUi.Label(foot, "", 0f, 0f, 10f, FootButtonH, FootFont, NcColors.Dim, false, TextAlignmentOptions.Right);
+            changesText = NcUi.Label(foot, "", 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Dim, false, TextAlignmentOptions.Right);
             LayoutFooter();
         }
 
@@ -458,8 +458,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private NcButton ValueButton(Transform parent, string label, System.Action onClick, out LocText labelText, out LocText value)
         {
             NcButton button = NcUi.Button(parent, label, null, null, 0f, 0f, 10f, FootButtonH, onClick, null, NcKind.Blue);
-            labelText = NcUi.Label(button.transform, label, 0f, 0f, 10f, FootButtonH, FootFont, NcColors.Dim);
-            value = NcUi.Label(button.transform, "", 0f, 0f, 10f, FootButtonH, FootFont, NcColors.Text, true);
+            labelText = NcUi.Label(button.transform, label, 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Dim);
+            value = NcUi.Label(button.transform, "", 0f, 0f, 10f, FootButtonH, FootFont, UiPalette.Text, true);
             return button;
         }
 
@@ -592,7 +592,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (seedBorder != null)
             {
-                seedBorder.color = invalid ? NcColors.Bad : BpColors.FieldBorder;
+                seedBorder.color = invalid ? UiPalette.Bad : UiPalette.FieldBorder;
             }
         }
 
@@ -801,7 +801,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void RefreshBand()
         {
             string text = null;
-            Color iconColour = NcColors.Dim;
+            Color iconColour = UiPalette.Dim;
             string key = null;
             string detail = null;
             string actionLabel = null;
@@ -813,7 +813,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 key = "msg:" + transient;
                 actionLabel = transientActionLabel;
                 action = transientAction;
-                iconColour = NcColors.Soft;
+                iconColour = UiPalette.Soft;
             }
             else if (View != null)
             {
@@ -827,7 +827,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     text = shown[0].Text;
                     key = shown[0].Code + ":" + shown[0].Text;
-                    iconColour = errors ? NcColors.Bad : NcColors.Warn;
+                    iconColour = errors ? UiPalette.Bad : UiPalette.Warn;
                     detail = shown[0].Detail;
                     if (shown.Count > 1)
                     {
@@ -864,7 +864,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             if (action != null)
             {
                 bandAction.SetLabel(actionLabel);
-                actionW = UiText.Width(actionLabel, UiText.Body(12, NcColors.Text)) + 14f;
+                actionW = UiText.Width(actionLabel, UiText.Body(12, UiPalette.Text)) + 14f;
                 UiKit.Place((RectTransform)bandAction.transform, width - 28f - actionW, 3f, actionW, 20f);
             }
             float textW = Mathf.Min(UiText.Width(bandText), Mathf.Max(40f, width - 24f - 30f - actionW - (help ? 24f : 0f)));

@@ -119,7 +119,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return null;
             }
-            UiKit.Image(root, DupeColors.Veil, null, true);
+            UiKit.Image(root, UiPalette.Veil, null, true);
             DupeEditor editor = root.gameObject.AddComponent<DupeEditor>();
             Current = editor;
             try
@@ -172,9 +172,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             window = UiKit.Rect(stage, "Window");
             UiKit.Place(window, (stageW - WinW * Scale) / 2f, (DupeStage.Height - WinH * Scale) / 2f, WinW, WinH);
             window.localScale = new Vector3(Scale, Scale, 1f);
-            UiKit.Image(window, DupeColors.Black, UiGlyphs.Rounded, true);
+            UiKit.Image(window, UiPalette.Border, UiGlyphs.Rounded, true);
             inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
-            UiKit.Image(inner, DupeColors.Win, UiGlyphs.Rounded, true);
+            UiKit.Image(inner, UiPalette.Win, UiGlyphs.Rounded, true);
             BuildTitle();
             BuildToolbar();
             body = UiKit.Rect(inner, "Body");
@@ -208,8 +208,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         private void BuildTitle()
         {
-            RectTransform bar = DupeUi.Box(inner, "Title", 0f, 0f, InnerW, TitleH - 2f, DupeColors.Pink);
-            DupeUi.Box(inner, "TitleRule", 0f, TitleH - 2f, InnerW, 2f, DupeColors.Black);
+            RectTransform bar = DupeUi.Box(inner, "Title", 0f, 0f, InnerW, TitleH - 2f, UiPalette.Pink);
+            DupeUi.Box(inner, "TitleRule", 0f, TitleH - 2f, InnerW, 2f, UiPalette.Border);
             title = DupeUi.Styled(bar, "Text", "", DupeStyles.Title);
         }
 
@@ -227,12 +227,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         private void BuildToolbar()
         {
-            toolbar = DupeUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, DupeColors.Toolbar);
-            DupeUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, DupeColors.Black);
+            toolbar = DupeUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, UiPalette.Toolbar);
+            DupeUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
             UndoButton = NcUi.Button(toolbar, "Undo", null, NcGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
             RedoButton = NcUi.Button(toolbar, "Redo", null, NcGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
-            toolSeparator = DupeUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, DupeColors.Separator).GetComponent<Image>();
+            toolSeparator = DupeUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, UiPalette.Separator).GetComponent<Image>();
             pointsHead = DupeUi.Styled(toolbar, "Head", "", DupeStyles.Points);
             pointsLeft = DupeUi.Styled(toolbar, "Left", "", DupeStyles.PointsValue);
             pointsOf = DupeUi.Styled(toolbar, "Of", "", DupeStyles.Points);
@@ -352,7 +352,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.SetText(pointsLeft, Session.Left.ToString());
             if (LeftChanged(Session.Left))
             {
-                UiFlash.Play(pointsLeft, DupeColors.Text, DupeColors.PinkActive);
+                UiFlash.Play(pointsLeft, UiPalette.Text, UiPalette.PinkActive);
             }
             return x + DupeUi.At(pointsLeft, x, baseline) + gap;
         }
@@ -369,7 +369,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.At(pointsTotal, 3f, baseline - 9f, tw);
             totalUnderline.gameObject.SetActive(adjustable);
             UiKit.Place(totalUnderline.rectTransform, 3f, baseline - 9f + 3f, tw, DupeUi.Hairline(totalUnderline));
-            totalUnderline.color = PointsOpen ? DupeColors.PinkActive : DupeColors.Underline;
+            totalUnderline.color = PointsOpen ? UiPalette.PinkActive : DupeColors.Underline;
             totalArea.Disabled = !adjustable;
             totalArea.Rest = PointsOpen ? DupeColors.PointsOpen : Color.clear;
             totalArea.Refresh();
@@ -421,8 +421,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private void BuildFooter()
         {
             float top = WinH - 4f - FootH;
-            RectTransform foot = DupeUi.Box(inner, "Footer", 0f, top, InnerW, FootH, DupeColors.Footer);
-            DupeUi.Box(foot, "Rule", 0f, 0f, InnerW, 1f, DupeColors.Black);
+            RectTransform foot = DupeUi.Box(inner, "Footer", 0f, top, InnerW, FootH, UiPalette.Footer);
+            DupeUi.Box(foot, "Rule", 0f, 0f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
             const float h = 30f;
             ResetButton = DupeRow.TextButton(foot, "Reset", T.Reset, NcKind.Red, () => Reset(), h, out float resetW, 0f);

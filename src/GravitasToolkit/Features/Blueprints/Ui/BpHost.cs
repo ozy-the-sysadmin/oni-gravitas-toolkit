@@ -836,7 +836,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     return;
                 }
                 RectTransform sep = UiKit.Rect(row, "BlueprintsSeparator");
-                UiKit.Image(sep, BpColors.Separator);
+                UiKit.Image(sep, UiPalette.Separator);
                 LayoutElement sepLayout = sep.gameObject.AddComponent<LayoutElement>();
                 sepLayout.minWidth = sepLayout.preferredWidth = 1f;
                 sepLayout.minHeight = sepLayout.preferredHeight = 34f;

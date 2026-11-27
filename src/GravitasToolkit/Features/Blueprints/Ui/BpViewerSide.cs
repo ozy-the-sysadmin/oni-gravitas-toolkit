@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             this.viewer = viewer;
             this.panel = panel;
             tabs = UiKit.Rect(panel, "Tabs");
-            UiKit.Image(tabs, BpColors.Bar);
+            UiKit.Image(tabs, UiPalette.Toolbar);
             string[] labels = { T.TabDetails, T.TabSteps, T.TabMaterials, T.TabPlace };
             for (int i = 0; i < labels.Length; i++)
             {
@@ -44,7 +44,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 b.FlatHover = Color.clear;
                 b.OnColour = Color.clear;
                 tabButtons.Add(b);
-                tabUnderlines.Add(UiKit.Rule(b.transform, "Underline", 0f, TabsHeight - 3f, 50f, 3f, BpColors.PinkActive));
+                tabUnderlines.Add(UiKit.Rule(b.transform, "Underline", 0f, TabsHeight - 3f, 50f, 3f, UiPalette.PinkActive));
             }
             RectTransform paneArea = UiKit.Rect(panel, "Pane");
             scroll = BpScroll.Create(paneArea, "Scroll");
@@ -86,7 +86,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 tabUnderlines[i].gameObject.SetActive(on);
                 if (tabButtons[i].Label != null)
                 {
-                    tabButtons[i].Label.color = on ? BpColors.Text : BpColors.Dim;
+                    tabButtons[i].Label.color = on ? UiPalette.Text : UiPalette.Dim;
                 }
             }
             float keep = scroll.Offset;
@@ -163,7 +163,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 g.preserveAspect = true;
                 x = 25f;
             }
-            LocText l = UiKit.Text(card, "Label", label, UiText.Body(11, BpColors.Faint));
+            LocText l = UiKit.Text(card, "Label", label, UiText.Body(11, UiPalette.Faint));
             float lw = Mathf.Min(90f, UiText.Width(l));
             UiKit.Place(l.rectTransform, x, cy + 4f, lw, 18f);
             if (onClick != null)
@@ -179,7 +179,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float h = vh + 8f;
             if (!string.IsNullOrEmpty(sub))
             {
-                LocText s = UiKit.Text(card, "Sub", sub, UiText.Body(11, BpColors.Faint), TextAlignmentOptions.TopRight, true);
+                LocText s = UiKit.Text(card, "Sub", sub, UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.TopRight, true);
                 float sh = UiText.WrappedHeight(s, vw);
                 UiKit.Place(s.rectTransform, vx, cy + 4f + vh, vw, sh);
                 h += sh;
@@ -207,7 +207,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform bar = UiKit.Rect(parent ?? content, "Bar");
             UiKit.Place(bar, (parent == null ? Pad : 0f) + x, y, w, 20f);
             UiKit.Panel(bar, warn ? BpColors.WarnBar : BpColors.Header);
-            LocText t = UiKit.Text(bar, "Text", text.ToUpperInvariant(), UiText.Head(12, warn ? BpColors.WarnBarText : BpColors.Text));
+            LocText t = UiKit.Text(bar, "Text", text.ToUpperInvariant(), UiText.Head(12, warn ? BpColors.WarnBarText : UiPalette.Text));
             UiKit.Stretch(t.rectTransform, 7f, 0f, 7f, 0f);
             return y + 20f;
         }
@@ -243,7 +243,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 y = PartCard(y, viewer.SelectedCell.Value) + 10f;
             }
             // Name (path in its tooltip) and notes.
-            LocText name = UiKit.Text(content, "Name", viewer.Entry.Name, UiText.Head(17, BpColors.Text), TextAlignmentOptions.TopLeft, true);
+            LocText name = UiKit.Text(content, "Name", viewer.Entry.Name, UiText.Head(17, UiPalette.Text), TextAlignmentOptions.TopLeft, true);
             float nh = UiText.WrappedHeight(name, ContentWidth - 4f);
             UiKit.Place(name.rectTransform, Pad + 2f, y + 2f, ContentWidth - 4f, nh);
             name.raycastTarget = true;
@@ -255,7 +255,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
 
             // Facts card.
-            RectTransform facts = Card(y, BpColors.Well, BpColors.CardBorder);
+            RectTransform facts = Card(y, UiPalette.Well, BpColors.CardBorder);
             float cy = 1f;
             cy = FactRow(facts, cy, BpGlyphs.FactSize, T.FactSize, string.Format(T.SizeFormat, bp.Width, bp.Height), null, null, true);
             cy = FactRow(facts, cy, BpGlyphs.FactParts, T.FactParts, bp.Parts.Count.ToString(), null);
@@ -293,7 +293,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }, viewer.Entry.FullPath, false, 11, false);
             reveal.Flat = true;
             reveal.FlatHover = Color.clear;
-            reveal.Label.color = BpColors.Dim;
+            reveal.Label.color = UiPalette.Dim;
             float rw = UiText.Width(reveal.Label) + 26f;
             UiKit.Place((RectTransform)reveal.transform, Pad + ContentWidth - rw, y, rw, 18f);
             UiKit.Place(reveal.IconImage.rectTransform, 4f, 3f, 12f, 12f);
@@ -319,7 +319,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 foreach (AvailabilityLine line in lines)
                 {
                     Sprite icon = line.Kind == PartAvailability.Unresearched ? BpIcons.Lock : BpGlyphs.Question;
-                    Image i = UiKit.Icon(content, "Icon", icon, line.Kind == PartAvailability.Unresearched ? UiPalette.WithAlpha(Color.white, 0.85f) : BpColors.Warn, Pad + 4f, y + 3f, 12f);
+                    Image i = UiKit.Icon(content, "Icon", icon, line.Kind == PartAvailability.Unresearched ? UiPalette.WithAlpha(Color.white, 0.85f) : UiPalette.Warn, Pad + 4f, y + 3f, 12f);
                     i.preserveAspect = true;
                     y = Text(line.Text, UiText.Body(11, BpColors.WarnText), y + 1f, 20f, ContentWidth - 20f) + 4f;
                 }
@@ -351,16 +351,16 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return y;
             }
-            RectTransform card = Card(y, BpColors.Well, BpColors.CardBorder);
+            RectTransform card = Card(y, UiPalette.Well, BpColors.CardBorder);
             float cy = 1f;
-            LocText header = UiKit.Text(card, "Header", ((string)T.NeedsMakes).ToUpperInvariant(), UiText.Head(11, BpColors.Faint));
+            LocText header = UiKit.Text(card, "Header", ((string)T.NeedsMakes).ToUpperInvariant(), UiText.Head(11, UiPalette.Faint));
             UiKit.Place(header.rectTransform, 7f, cy + 3f, 120f, 16f);
             RectTransform nominal = UiKit.Rect(card, "Nominal");
             UiKit.Place(nominal, ContentWidth - 7f - 52f, cy + 3f, 52f, 15f);
             UiKit.Image(nominal, BpColors.Edge, UiGlyphs.Pill, true);
             RectTransform nominalInner = UiKit.Fill(nominal, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Image(nominalInner, BpColors.Well, UiGlyphs.Pill);
-            LocText nominalText = UiKit.Text(nominal, "Text", T.Nominal, UiText.Body(10, BpColors.Faint), TextAlignmentOptions.Center);
+            UiKit.Image(nominalInner, UiPalette.Well, UiGlyphs.Pill);
+            LocText nominalText = UiKit.Text(nominal, "Text", T.Nominal, UiText.Body(10, UiPalette.Faint), TextAlignmentOptions.Center);
             UiKit.Stretch(nominalText.rectTransform);
             UiKit.Tooltip(nominal.gameObject, T.NominalTooltip);
             cy += 22f;
@@ -371,7 +371,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     string value = (net >= 0f ? "+" : "−") + Watts(Mathf.Abs(net));
                     cy = FactRow(card, cy, null, T.FlowPower, value, string.Format(T.FlowPowerUsedMadeFormat, Watts(flows.PowerUsedW), Watts(flows.PowerMadeW)),
-                        net >= 0f ? BpColors.Positive : BpColors.Negative, false, TogglePower, viewer.PowerOpen);
+                        net >= 0f ? UiPalette.Positive : UiPalette.Negative, false, TogglePower, viewer.PowerOpen);
                 }
                 else
                 {
@@ -401,7 +401,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             if (flows.SkippedParts > 0)
             {
                 UiKit.Rule(card, "Rule", 7f, cy, ContentWidth - 14f, 1f, BpColors.Rule);
-                LocText skipped = UiKit.Text(card, "Skipped", string.Format(T.FlowSkippedFormat, flows.SkippedParts), UiText.Body(11, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                LocText skipped = UiKit.Text(card, "Skipped", string.Format(T.FlowSkippedFormat, flows.SkippedParts), UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.TopLeft, true);
                 float sh = UiText.WrappedHeight(skipped, ContentWidth - 14f);
                 UiKit.Place(skipped.rectTransform, 7f, cy + 4f, ContentWidth - 14f, sh);
                 cy += sh + 8f;
@@ -441,7 +441,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 index++;
                 string head = flows.Circuits.Count > 1 ? string.Format(T.CircuitFormat, index) : T.Circuit;
                 string limit = !float.IsInfinity(circuit.WireLimitW) ? string.Format(T.WireMaxFormat, Watts(circuit.WireLimitW)) : string.Empty;
-                cy = Line(card, cy, x, w, head, limit, BpColors.TextLight, BpColors.Faint);
+                cy = Line(card, cy, x, w, head, limit, BpColors.TextLight, UiPalette.Faint);
                 Dictionary<string, KeyValuePair<int, int>> groups = new Dictionary<string, KeyValuePair<int, int>>();
                 List<string> order = new List<string>();
                 foreach (int member in circuit.Members)
@@ -477,21 +477,21 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                             value = Watts(facts.ConsumerW * g.Value) + (facts.Intermittent ? T.MovingOnly : string.Empty);
                         }
                     }
-                    cy = Line(card, cy, x, w, label, value, BpColors.TextMid, BpColors.Dim);
+                    cy = Line(card, cy, x, w, label, value, BpColors.TextMid, UiPalette.Dim);
                 }
                 if (circuit.FromOutside)
                 {
                     float need = circuit.NeedW;
-                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.TextMid, BpColors.Dim);
+                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.TextMid, UiPalette.Dim);
                 }
                 string load = string.Format(T.LoadFormat, Watts(circuit.LoadW), float.IsInfinity(circuit.WireLimitW) ? "—" : Watts(circuit.WireLimitW))
                     + (circuit.Overloaded ? T.Overload : string.Empty);
-                cy = Line(card, cy, x, w, T.Load, load, BpColors.TextMid, circuit.Overloaded ? BpColors.Negative : BpColors.Dim);
+                cy = Line(card, cy, x, w, T.Load, load, BpColors.TextMid, circuit.Overloaded ? UiPalette.Negative : UiPalette.Dim);
                 cy += 3f;
             }
             foreach (int loose in flows.Unwired)
             {
-                cy = Line(card, cy, x, w, analysis.Parts[loose].DisplayName, T.NoWire, BpColors.Faint, BpColors.Faint);
+                cy = Line(card, cy, x, w, analysis.Parts[loose].DisplayName, T.NoWire, UiPalette.Faint, UiPalette.Faint);
             }
             UiKit.Rule(card, "CircuitEdge", 9f, top + 2f, 2f, Mathf.Max(0f, cy - top - 4f), BpColors.Edge);
             return cy + 4f;
@@ -513,11 +513,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             BlueprintAnalysis analysis = viewer.Analysis;
             Blueprint bp = viewer.Blueprint;
             List<int> parts = viewer.VisiblePartsAt(cell);
-            RectTransform card = Card(y, BpColors.Well, BpColors.SelCardBorder);
+            RectTransform card = Card(y, UiPalette.Well, BpColors.SelCardBorder);
             RectTransform bar = UiKit.Rect(card, "Bar");
             UiKit.Place(bar, 1f, 1f, ContentWidth - 2f, 20f);
             UiKit.Image(bar, BpColors.RowDrop);
-            LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, BpColors.Text));
+            LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, UiPalette.Text));
             UiKit.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
             BpButton clear = BpButton.Create(bar, "Clear", null, BpGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear);
             clear.Flat = true;
@@ -533,15 +533,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 Image swatch = UiKit.Icon(card, "Swatch", UiGlyphs.Rounded, BpColors.Layer[(int)r.Layer], 7f, cy + 8f, 8f);
                 swatch.preserveAspect = false;
-                LocText layer = UiKit.Text(card, "Layer", BpViewer.ShortName(r.Layer), UiText.Body(11, BpColors.Faint), TextAlignmentOptions.MidlineRight);
+                LocText layer = UiKit.Text(card, "Layer", BpViewer.ShortName(r.Layer), UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.MidlineRight);
                 float lw = UiText.Width(layer);
                 UiKit.Place(layer.rectTransform, w - 7f - lw, cy + 3f, lw, 18f);
-                LocText name = UiKit.Text(card, "Name", r.DisplayName, UiText.Body(12, BpColors.Text, true));
+                LocText name = UiKit.Text(card, "Name", r.DisplayName, UiText.Body(12, UiPalette.Text, true));
                 UiKit.Place(name.rectTransform, 20f, cy + 3f, w - 20f - lw - 12f, 18f);
                 cy += 23f;
                 if (!r.MayShow || r.Availability == PartAvailability.ModMissing)
                 {
-                    cy = Note(card, cy, r.MayShow ? T.ModNotInstalled : T.ContentNotActive, BpColors.Warn);
+                    cy = Note(card, cy, r.MayShow ? T.ModNotInstalled : T.ContentNotActive, UiPalette.Warn);
                     continue;
                 }
                 BlueprintPart part = r.Part;
@@ -572,7 +572,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (analysis.Flows.Unwired.Contains(index))
                 {
-                    cy = Note(card, cy, T.NoWireAtPort, BpColors.Dim);
+                    cy = Note(card, cy, T.NoWireAtPort, UiPalette.Dim);
                 }
                 EdgePort port = PortAt(bp, cell, r.Layer);
                 if (port != null)
@@ -581,15 +581,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (r.Availability == PartAvailability.Unresearched)
                 {
-                    cy = Note(card, cy, string.Format(BlueprintsText.NeedsResearchFormat, r.TechName), BpColors.Warn);
+                    cy = Note(card, cy, string.Format(BlueprintsText.NeedsResearchFormat, r.TechName), UiPalette.Warn);
                 }
                 else if (r.Availability == PartAvailability.NotBuildable)
                 {
-                    cy = Note(card, cy, BlueprintsText.NotBuildable, BpColors.Warn);
+                    cy = Note(card, cy, BlueprintsText.NotBuildable, UiPalette.Warn);
                 }
                 if (part.Planned)
                 {
-                    cy = Note(card, cy, T.PlannedPart, BpColors.Dim);
+                    cy = Note(card, cy, T.PlannedPart, UiPalette.Dim);
                 }
                 if (part.Settings != null && part.Settings.Count > 0)
                 {
@@ -606,7 +606,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 string element = BlueprintGame.MaterialDisplayName(context);
                 if (element != null)
                 {
-                    cy = Note(card, cy + 2f, string.Format(T.HadContextFormat, element), BpColors.Dim) + 3f;
+                    cy = Note(card, cy + 2f, string.Format(T.HadContextFormat, element), UiPalette.Dim) + 3f;
                 }
             }
             SizeCard(card, cy + 2f);
@@ -616,7 +616,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private float Small(RectTransform card, float cy, string label, string value)
         {
             float w = ContentWidth;
-            LocText l = UiKit.Text(card, "Label", label, UiText.Body(11, BpColors.Faint));
+            LocText l = UiKit.Text(card, "Label", label, UiText.Body(11, UiPalette.Faint));
             UiKit.Place(l.rectTransform, 20f, cy, 56f, 16f);
             LocText v = UiKit.Text(card, "Value", value, UiText.Body(11, BpColors.Value), TextAlignmentOptions.TopRight, true);
             float vw = w - 20f - 60f - 7f;
@@ -825,7 +825,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.Place(box, Pad, y, ContentWidth, 26f);
                 UiKit.Panel(box, BpColors.CardBorder);
                 RectTransform boxInner = UiKit.Fill(box, "Inner", 1f, 1f, 1f, 1f);
-                UiKit.Panel(boxInner, BpColors.Well);
+                UiKit.Panel(boxInner, UiPalette.Well);
                 RectTransform head = UiKit.Rect(box, "Head");
                 UiKit.Place(head, 1f, 1f, ContentWidth - 2f, 24f);
                 BpButton headButton = head.gameObject.AddComponent<BpButton>();
@@ -836,10 +836,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 BlueprintLayer captured = layer;
                 headButton.OnClick = () => viewer.ToggleLayer(captured);
                 UiKit.Icon(head, "Icon", BpIcons.Layer(layer), Color.white, 6f, 3f, 18f);
-                LocText title = UiKit.Text(head, "Title", string.Format(T.StepHeaderFormat, step, BpViewer.ShortName(layer)), UiText.Head(14, BpColors.Text));
+                LocText title = UiKit.Text(head, "Title", string.Format(T.StepHeaderFormat, step, BpViewer.ShortName(layer)), UiText.Head(14, UiPalette.Text));
                 UiKit.Place(title.rectTransform, 30f, 0f, ContentWidth - 80f, 24f);
                 LocText count = UiKit.Text(head, "Count", string.Format(T.StepCountFormat, ticked, order.Count),
-                    UiText.Body(11, ticked == order.Count ? BpColors.Ok : BpColors.Dim), TextAlignmentOptions.MidlineRight);
+                    UiText.Body(11, ticked == order.Count ? UiPalette.Ok : UiPalette.Dim), TextAlignmentOptions.MidlineRight);
                 UiKit.Place(count.rectTransform, ContentWidth - 50f, 0f, 42f, 24f);
                 headButton.Background.color = BpColors.Header;
                 float by = 26f;
@@ -866,7 +866,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             BpButton rowButton = row.gameObject.AddComponent<BpButton>();
             rowButton.Background = UiKit.Image(row, Color.clear, null, true);
             rowButton.Flat = true;
-            rowButton.FlatHover = BpColors.MenuBack;
+            rowButton.FlatHover = UiPalette.MenuBack;
             rowButton.OnColour = BpColors.RowSelected;
             rowButton.On = viewer.HighlightKey == key;
             rowButton.OnClick = () =>
@@ -886,16 +886,16 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform tick = UiKit.Rect(row, "Tick");
             UiKit.Place(tick, 6f, 4f, 14f, 14f);
             BpButton tickButton = tick.gameObject.AddComponent<BpButton>();
-            tickButton.Background = UiKit.Panel(tick, ticked ? BpColors.Pink : BpColors.Muted, true);
+            tickButton.Background = UiKit.Panel(tick, ticked ? UiPalette.Pink : BpColors.Muted, true);
             RectTransform tickInner = UiKit.Fill(tick, "Inner", 2f, 2f, 2f, 2f);
-            UiKit.Panel(tickInner, ticked ? BpColors.Pink : BpColors.Well);
+            UiKit.Panel(tickInner, ticked ? UiPalette.Pink : UiPalette.Well);
             if (ticked)
             {
                 UiKit.Image(UiKit.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, BpGlyphs.Check);
             }
             tickButton.Flat = true;
-            tickButton.FlatHover = ticked ? BpColors.Pink : BpColors.Muted;
-            tickButton.OnColour = ticked ? BpColors.PinkActive : BpColors.Muted;
+            tickButton.FlatHover = ticked ? UiPalette.Pink : BpColors.Muted;
+            tickButton.OnColour = ticked ? UiPalette.PinkActive : BpColors.Muted;
             tickButton.On = true;
             tickButton.OnClick = () =>
             {
@@ -920,14 +920,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.Icon(row, "Swatch", UiGlyphs.Rounded, swatch, 28f, 5f, 12f).preserveAspect = false;
             }
             string material = r.MayShow && r.Part.Materials.Length > 0 && r.Availability != PartAvailability.ModMissing ? "  " + MaterialName(r.Part.Materials[0]) : string.Empty;
-            Color nameColour = r.CanPlace ? (ticked ? BpColors.Dim : BpColors.Text) : BpColors.Faint;
+            Color nameColour = r.CanPlace ? (ticked ? UiPalette.Dim : UiPalette.Text) : UiPalette.Faint;
             LocText name = UiKit.Text(row, "Name", r.DisplayName + material, UiText.Body(12, nameColour));
             if (ticked)
             {
                 name.fontStyle = FontStyles.Strikethrough;
             }
             UiKit.Place(name.rectTransform, 48f, 0f, ContentWidth - 48f - 40f, 22f);
-            LocText count = UiKit.Text(row, "Count", string.Format(T.CountFormat, parts.Count), UiText.Body(11, BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            LocText count = UiKit.Text(row, "Count", string.Format(T.CountFormat, parts.Count), UiText.Body(11, UiPalette.Dim), TextAlignmentOptions.MidlineRight);
             UiKit.Place(count.rectTransform, ContentWidth - 2f - 38f, 0f, 32f, 22f);
             tickButton.transform.SetAsLastSibling();
             rowButton.Refresh();
@@ -1002,7 +1002,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             y += 32f;
             if (rows.Count == 0)
             {
-                return Text(T.MaterialsNone, UiText.Body(12, BpColors.Faint), y, 2f) + 6f;
+                return Text(T.MaterialsNone, UiText.Body(12, UiPalette.Faint), y, 2f) + 6f;
             }
             foreach (MaterialRow row in rows)
             {
@@ -1036,8 +1036,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Rule(rt, "Rule", 0f, 0f, ContentWidth, 1f, BpColors.Rule);
             UiKit.Icon(rt, "Swatch", UiGlyphs.Rounded, BlueprintDrawing.ElementColour(swapped ? use.Name : row.Saved), 6f, 7.5f, 13f).preserveAspect = false;
             string label = swapped ? savedName + " → " + useName : savedName;
-            LocText name = UiKit.Text(rt, "Name", label, UiText.Body(12, BpColors.Text));
-            LocText kg = UiKit.Text(rt, "Kg", Kg(row.Kg), UiText.Body(11, BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            LocText name = UiKit.Text(rt, "Name", label, UiText.Body(12, UiPalette.Text));
+            LocText kg = UiKit.Text(rt, "Kg", Kg(row.Kg), UiText.Body(11, UiPalette.Dim), TextAlignmentOptions.MidlineRight);
             float kw = UiText.Width(kg);
             float right = ContentWidth - 6f;
             if (manual)
@@ -1052,7 +1052,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             else
             {
-                UiKit.Icon(rt, "Swap", BpGlyphs.Swap, BpColors.Faint, right - 14f, 7f, 14f);
+                UiKit.Icon(rt, "Swap", BpGlyphs.Swap, UiPalette.Faint, right - 14f, 7f, 14f);
             }
             right -= 20f;
             UiKit.Place(kg.rectTransform, right - kw, 0f, kw, 28f);
@@ -1060,7 +1060,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             bool shortOf = have < row.Kg;
             if (shortOf)
             {
-                LocText warn = UiKit.Text(rt, "Short", "!", UiText.Body(12, BpColors.Warn, true), TextAlignmentOptions.Center);
+                LocText warn = UiKit.Text(rt, "Short", "!", UiText.Body(12, UiPalette.Warn, true), TextAlignmentOptions.Center);
                 UiKit.Place(warn.rectTransform, right - 10f, 0f, 10f, 28f);
                 warn.raycastTarget = true;
                 UiKit.Tooltip(warn.gameObject, string.Format(T.ShortTooltipFormat, Kg(have)));
@@ -1088,11 +1088,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float bw = ContentWidth - 8f;
             UiKit.Panel(box, BpColors.SelCardBorder, true);
             RectTransform inner = UiKit.Fill(box, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Panel(inner, BpColors.Well);
+            UiKit.Panel(inner, UiPalette.Well);
             float cy = 3f;
             if (row.MixedCategories)
             {
-                LocText note = UiKit.Text(box, "Note", T.ChooserCommon, UiText.Body(10, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                LocText note = UiKit.Text(box, "Note", T.ChooserCommon, UiText.Body(10, UiPalette.Faint), TextAlignmentOptions.TopLeft, true);
                 float nh = UiText.WrappedHeight(note, bw - 12f);
                 UiKit.Place(note.rectTransform, 6f, cy, bw - 12f, nh);
                 cy += nh + 2f;
@@ -1107,7 +1107,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             if (options.Count == 0 && !(row.Known && row.Discovered))
             {
-                LocText none = UiKit.Text(box, "None", T.ChooserNone, UiText.Body(11, BpColors.Faint), TextAlignmentOptions.TopLeft, true);
+                LocText none = UiKit.Text(box, "None", T.ChooserNone, UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.TopLeft, true);
                 UiKit.Place(none.rectTransform, 6f, cy, bw - 12f, 30f);
                 cy += 30f;
             }
@@ -1140,8 +1140,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 Rebuild();
             };
             UiKit.Icon(rt, "Swatch", UiGlyphs.Rounded, BlueprintDrawing.ElementColour(tag.Name), 5f, 4.5f, 13f).preserveAspect = false;
-            LocText label = UiKit.Text(rt, "Name", name + (isSaved ? "  " + T.ChooserSaved : string.Empty), UiText.Body(12, BpColors.Text));
-            LocText amount = UiKit.Text(rt, "Stock", Kg(stock), UiText.Body(11, stock < row.Kg ? BpColors.Warn : BpColors.Dim), TextAlignmentOptions.MidlineRight);
+            LocText label = UiKit.Text(rt, "Name", name + (isSaved ? "  " + T.ChooserSaved : string.Empty), UiText.Body(12, UiPalette.Text));
+            LocText amount = UiKit.Text(rt, "Stock", Kg(stock), UiText.Body(11, stock < row.Kg ? UiPalette.Warn : UiPalette.Dim), TextAlignmentOptions.MidlineRight);
             float aw = UiText.Width(amount);
             UiKit.Place(amount.rectTransform, bw - 6f - 6f - aw, 0f, aw, 22f);
             UiKit.Place(label.rectTransform, 24f, 0f, bw - 6f - 30f - aw - 24f, 22f);
@@ -1164,7 +1164,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 y = Text(viewer.PlaceError, UiText.Body(11, BpColors.BadText), y, 2f, ContentWidth - 4f) + 6f;
             }
-            RectTransform card = Card(y, BpColors.Well, BpColors.CardBorder);
+            RectTransform card = Card(y, UiPalette.Well, BpColors.CardBorder);
             float cy = 1f;
             cy = Switch(card, cy, T.ApplySettings, T.ApplySettingsTooltip, o.ApplySettings, v => o.ApplySettings = v, false, true);
             cy = Switch(card, cy, T.DigOpenSpace, T.DigOpenSpaceTooltip, o.DigOpenSpace, v => o.DigOpenSpace = v, false, false);
@@ -1195,7 +1195,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             mats.Flat = true;
             mats.FlatHover = Color.clear;
             mats.Label.alignment = TextAlignmentOptions.MidlineLeft;
-            mats.Label.color = BpColors.Dim;
+            mats.Label.color = UiPalette.Dim;
             mats.Refresh();
             y += 26f;
 
@@ -1207,7 +1207,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     lines.Add(line.Text);
                 }
-                UiKit.Icon(content, "Warn", BpGlyphs.Warning, BpColors.Warn, Pad + 3f, y + 2f, 11f);
+                UiKit.Icon(content, "Warn", BpGlyphs.Warning, UiPalette.Warn, Pad + 3f, y + 2f, 11f);
                 LocText warn = UiKit.Text(content, "LeftOut", string.Format(T.LeftOutFormat, bad), UiText.Body(11, BpColors.WarnText), TextAlignmentOptions.TopLeft, true);
                 float wh = UiText.WrappedHeight(warn, ContentWidth - 20f);
                 UiKit.Place(warn.rectTransform, Pad + 18f, y, ContentWidth - 20f, wh);
@@ -1231,7 +1231,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     counts += string.Format(T.LastPlacementBlockedFormat, last.Blocked);
                 }
-                y = Text(counts, UiText.Body(11, BpColors.Dim), y, 2f, ContentWidth - 4f) + 4f;
+                y = Text(counts, UiText.Body(11, UiPalette.Dim), y, 2f, ContentWidth - 4f) + 4f;
                 int left = 0;
                 foreach (PlacementReasonLine line in last.Reasons)
                 {
@@ -1335,7 +1335,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform row = UiKit.Rect(card, "Row");
             UiKit.Place(row, 0f, cy, w, 28f);
             UiKit.Image(row, Color.clear, null, true);
-            LocText text = UiKit.Text(row, "Label", label, UiText.Body(12, disabled ? BpColors.Faint : BpColors.TextSoft));
+            LocText text = UiKit.Text(row, "Label", label, UiText.Body(12, disabled ? UiPalette.Faint : UiPalette.Soft));
             UiKit.Place(text.rectTransform, 7f, 0f, w - 50f, 28f);
             BpSwitch sw = BpSwitch.Create(row, w - 7f - 28f, 6.5f);
             sw.Disabled = disabled;

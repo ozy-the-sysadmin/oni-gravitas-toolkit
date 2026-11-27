@@ -280,7 +280,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.Image(chip, DupeColors.ChipBack, UiGlyphs.Pill, true);
             RectTransform outline = UiKit.Fill(chip, "Outline");
             UiKit.Image(outline, DupeColors.ChipOutline, UiGlyphs.Outline);
-            chipText = DupeUi.Styled(chip, "Text", "", UiText.Body(12, DupeColors.Text, true));
+            chipText = DupeUi.Styled(chip, "Text", "", UiText.Body(12, UiPalette.Text, true));
             chip.gameObject.SetActive(false);
         }
 
@@ -298,7 +298,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             string text = string.Format(T.PointsChip, budget);
             UiKit.SetText(chipText, text);
-            TextStyleSetting style = UiText.Body(12, DupeColors.Text, true);
+            TextStyleSetting style = UiText.Body(12, UiPalette.Text, true);
             float tw = UiText.Width(text, style);
             chip.sizeDelta = new Vector2(tw + 14f, 20f);
             chip.anchoredPosition = new Vector2(5f, 5f);

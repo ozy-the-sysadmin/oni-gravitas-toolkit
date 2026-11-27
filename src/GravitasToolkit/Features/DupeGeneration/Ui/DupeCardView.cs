@@ -49,10 +49,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             NameArea.HoverColour = DupeColors.NameHover;
             NameArea.Click = BeginRename;
             nameRt.GetComponent<DupeHover>().Hovered += over => underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
-            name = DupeUi.Styled(nameRt, "Text", "", UiText.Head(17, DupeColors.Text));
+            name = DupeUi.Styled(nameRt, "Text", "", UiText.Head(17, UiPalette.Text));
             underline = DupeUi.Dotted(nameRt, "Underline");
             NcTip(nameRt, T.ClickToRename);
-            NameField = DupeField.Create(nameBar, "", UiText.Head(17, DupeColors.Text), 6f, 3f, 100f, 22f, false, 24);
+            NameField = DupeField.Create(nameBar, "", UiText.Head(17, UiPalette.Text), 6f, 3f, 100f, 22f, false, 24);
             NameField.Committed = text =>
             {
                 if (!ed.Rename(text))
@@ -66,7 +66,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             body = DupeScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
             RectTransform content = body.Content;
             sections = new UiPool<RectTransform>(() => DupeUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
-            labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Line", "", UiText.Body(13, DupeColors.Text)));
+            labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Line", "", UiText.Body(13, UiPalette.Text)));
             chosen = new UiPool<DupeChosenRow>(() => DupeChosenRow.Create(content, ed));
             pills = new UiPool<DupePill>(() => DupePill.Create(content));
         }
@@ -135,7 +135,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.Place(nameBar, 2f, 2f, w - 4f, NameH);
             ((RectTransform)nameBar.Find("Rule")).sizeDelta = new Vector2(w - 4f, 2f);
             string text = ed.Session.Name ?? string.Empty;
-            TextStyleSetting style = UiText.Head(17, DupeColors.Text);
+            TextStyleSetting style = UiText.Head(17, UiPalette.Text);
             UiKit.SetText(name, text);
             float tw = UiText.Width(text, style);
             var nameRt = (RectTransform)NameArea.transform;
@@ -202,9 +202,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             return t;
         }
 
-        private static TextStyleSetting HeadStyle(bool tight) => UiText.Head(tight ? 15 : 16, DupeColors.Text);
+        private static TextStyleSetting HeadStyle(bool tight) => UiText.Head(tight ? 15 : 16, UiPalette.Text);
 
-        private static TextStyleSetting RowStyle(bool tight) => UiText.Body(13, DupeColors.Text);
+        private static TextStyleSetting RowStyle(bool tight) => UiText.Body(13, UiPalette.Text);
 
         private static float RowH(bool tight) => tight ? 16f : 18f;
 
@@ -221,7 +221,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float tw = DupeUi.At(t, x + 8f, baseline);
             if (count != null)
             {
-                LocText c = Label(count, UiText.Head(13, DupeColors.Dim));
+                LocText c = Label(count, UiText.Head(13, UiPalette.Dim));
                 DupeUi.At(c, x + 8f + tw + 6f, baseline);
             }
             return y + padTop + lineH + (tight ? 2f : 3f);
@@ -357,7 +357,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 float pw = p.Set(T.PillText(-s.TraitSurcharge), string.Format(T.Surcharge, DupeRules.GameMaxTraits));
                 float lineH = tight ? 18f : 20f;
                 float countEnd = x + 8f + UiText.Width(((string)T.Traits).ToUpperInvariant(), HeadStyle(tight)) + 6f
-                    + UiText.Width(string.Format(T.Count, s.State.Traits.Count, DupeRules.MaxTraits), UiText.Head(13, DupeColors.Dim)) + 8f;
+                    + UiText.Width(string.Format(T.Count, s.State.Traits.Count, DupeRules.MaxTraits), UiText.Head(13, UiPalette.Dim)) + 8f;
                 UiKit.Place((RectTransform)p.transform, countEnd, y - (tight ? 2f : 3f) - lineH + (lineH - DupePill.Height) / 2f, pw, DupePill.Height);
             }
             foreach (DupeTraitInfo t in s.State.Traits)

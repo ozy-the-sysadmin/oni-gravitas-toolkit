@@ -167,9 +167,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private RectTransform BuildPanel(List<BpMenuItem> items)
         {
             RectTransform panel = UiKit.Rect(transform, "MenuPanel");
-            UiKit.Panel(panel, BpColors.MenuShadow, true);
+            UiKit.Panel(panel, UiPalette.Border, true);
             RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Panel(inner, BpColors.MenuBack, true);
+            UiKit.Panel(inner, UiPalette.MenuBack, true);
             bool checks = false;
             foreach (BpMenuItem item in items)
             {
@@ -187,13 +187,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     keys.Add(null);
                     continue;
                 }
-                LocText label = UiKit.Text(inner, "Label", item.Label, UiText.Body(12, item.Danger ? BpColors.DangerText : BpColors.Text));
+                LocText label = UiKit.Text(inner, "Label", item.Label, UiText.Body(12, item.Danger ? UiPalette.DangerText : UiPalette.Text));
                 labels.Add(label);
                 maxLabel = Mathf.Max(maxLabel, UiText.Width(label));
                 LocText key = null;
                 if (!string.IsNullOrEmpty(item.Key) || item.Submenu)
                 {
-                    key = UiKit.Text(inner, "Key", item.Submenu ? "›" : item.Key, UiText.Body(11, BpColors.Faint), TextAlignmentOptions.MidlineRight);
+                    key = UiKit.Text(inner, "Key", item.Submenu ? "›" : item.Key, UiText.Body(11, UiPalette.Faint), TextAlignmentOptions.MidlineRight);
                     maxKey = Mathf.Max(maxKey, UiText.Width(key));
                 }
                 keys.Add(key);
@@ -222,7 +222,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 else if (checks && item.Checked == true)
                 {
-                    UiKit.Icon(row, "Check", BpGlyphs.Check, BpColors.PinkActive, 7f, (ItemHeight - 12f) / 2f, 12f);
+                    UiKit.Icon(row, "Check", BpGlyphs.Check, UiPalette.PinkActive, 7f, (ItemHeight - 12f) / 2f, 12f);
                 }
                 LocText label = labels[i];
                 label.rectTransform.SetParent(row, false);
@@ -291,10 +291,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 else if (child.name == "Label" && child.TryGetComponent(out LocText text))
                 {
                     UiKit.SetText(text, label);
-                    text.color = BpColors.Ok;
+                    text.color = UiPalette.Ok;
                 }
             }
-            UiKit.Icon(row, "Confirmed", BpGlyphs.Check, BpColors.Ok, 7f, (ItemHeight - 12f) / 2f, 12f);
+            UiKit.Icon(row, "Confirmed", BpGlyphs.Check, UiPalette.Ok, 7f, (ItemHeight - 12f) / 2f, 12f);
             StartCoroutine(CloseSoon(openSerial));
         }
 

@@ -22,7 +22,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             RectTransform rt = UiKit.Rect(parent, "Tile");
             UiKit.Place(rt, x, y, w, h);
-            Image back = UiKit.Image(rt, selected ? NcColors.Selected : NcColors.Tile, UiGlyphs.Rounded, true);
+            Image back = UiKit.Image(rt, selected ? UiPalette.Selected : NcColors.Tile, UiGlyphs.Rounded, true);
             if (selected)
             {
                 RectTransform line = UiKit.Fill(rt, "Selected");
@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             button.OnClick = dim ? null : click;
             NcTileHover th = rt.gameObject.AddComponent<NcTileHover>();
             th.Back = back;
-            th.Rest = selected ? NcColors.Selected : NcColors.Tile;
+            th.Rest = selected ? UiPalette.Selected : NcColors.Tile;
             th.Hover = hover;
             float alpha = dim ? 0.4f : 1f;
             if (vertical)
@@ -81,7 +81,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
             }
             // The current choice is the outlined, tinted tile: no second mark.
-            back.color = selected ? NcColors.Selected : NcColors.Tile;
+            back.color = selected ? UiPalette.Selected : NcColors.Tile;
             UiKit.Tip(rt.gameObject, tooltip);
             return rt;
         }
@@ -89,10 +89,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static RectTransform Tag(Transform tile, string text, string tooltip)
         {
             RectTransform rt = UiKit.Rect(tile, "Tag");
-            float w = UiText.Width(text, UiText.Body(10, NcColors.Soft)) + 10f;
+            float w = UiText.Width(text, UiText.Body(10, UiPalette.Soft)) + 10f;
             UiKit.Place(rt, 4f, 4f, w, 15f);
-            UiKit.Image(rt, NcColors.Shade, UiGlyphs.Pill, true);
-            LocText t = NcUi.Text(rt, "Text", text, UiText.Body(10, NcColors.Soft), TextAlignmentOptions.Center);
+            UiKit.Image(rt, UiPalette.Shade, UiGlyphs.Pill, true);
+            LocText t = NcUi.Text(rt, "Text", text, UiText.Body(10, UiPalette.Soft), TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
             UiKit.Tip(rt.gameObject, tooltip);
             return rt;
@@ -135,7 +135,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (Back != null)
             {
-                Back.color = Rest == NcColors.Selected ? Rest : NcColors.TileHover;
+                Back.color = Rest == UiPalette.Selected ? Rest : NcColors.TileHover;
             }
             try
             {
@@ -354,8 +354,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float w = M.BodyWidth;
             WorldInfo world = S.World(a.World);
             UiKit.Icon(body, "Art", NcArt.World(S, a.World), Color.white, 0f, 0f, 64f).preserveAspect = true;
-            NcUi.Label(body, Name, 76f, 6f, w - 80f, 26f, 18, NcColors.Text, true);
-            LocText sentence = NcUi.Label(body, UiText.FirstSentence(UiText.Plain(world?.Description)), 76f, 34f, w - 80f, 20f, 12, NcColors.Soft);
+            NcUi.Label(body, Name, 76f, 6f, w - 80f, 26f, 18, UiPalette.Text, true);
+            LocText sentence = NcUi.Label(body, UiText.FirstSentence(UiText.Plain(world?.Description)), 76f, 34f, w - 80f, 20f, 12, UiPalette.Soft);
             sentence.raycastTarget = true;
             UiKit.Tip(sentence.gameObject, UiText.Plain(world?.Description));
             float y = 76f;
@@ -398,22 +398,22 @@ namespace GravitasToolkit.Features.NewColony.Ui
             button.Background = UiKit.Image(row, Color.clear, UiGlyphs.Rounded, true);
             button.Kind = NcKind.Flat;
             button.OnClick = open;
-            NcUi.Label(row, label, 10f, 0f, 130f, RowH, 13, NcColors.Soft);
+            NcUi.Label(row, label, 10f, 0f, 130f, RowH, 13, UiPalette.Soft);
             RectTransform area = UiKit.Rect(row, "Value");
             UiKit.Place(area, 140f, 0f, w - 140f - 28f, RowH);
             area.gameObject.AddComponent<RectMask2D>();
             value(area, w - 140f - 28f);
-            UiKit.Icon(row, "Chevron", NcGlyphs.Chevron, NcColors.Dim, w - 22f, (RowH - 12f) / 2f, 12f);
+            UiKit.Icon(row, "Chevron", NcGlyphs.Chevron, UiPalette.Dim, w - 22f, (RowH - 12f) / 2f, 12f);
             if (y > 77f)
             {
-                UiKit.Rule(row, "Line", 8f, 0f, w - 16f, 1f, NcColors.Border);
+                UiKit.Rule(row, "Line", 8f, 0f, w - 16f, 1f, UiPalette.Border);
             }
             y += RowH;
         }
 
         private static float Note(RectTransform area, string text, float x, bool italic = false)
         {
-            LocText t = NcUi.Label(area, text, x, 0f, 200f, RowH, 12, NcColors.Faint);
+            LocText t = NcUi.Label(area, text, x, 0f, 200f, RowH, 12, UiPalette.Faint);
             if (italic)
             {
                 t.fontStyle = FontStyles.Italic;
@@ -423,7 +423,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private static float Strong(RectTransform area, string text, float x, float maxW = 260f)
         {
-            LocText t = NcUi.Label(area, text, x, 0f, maxW, RowH, 13, NcColors.Text, true);
+            LocText t = NcUi.Label(area, text, x, 0f, maxW, RowH, 13, UiPalette.Text, true);
             return x + Mathf.Min(maxW, UiText.Width(t)) + 8f;
         }
 
@@ -469,7 +469,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float x = 0f;
             if (a.Traits.Count == 0)
             {
-                x += NcUi.Chip(area, NcArt.NoTraits, Color.white, a.TraitsChosen ? T.None : T.NoTraits, NcColors.Soft, x, 11f) + 6f;
+                x += NcUi.Chip(area, NcArt.NoTraits, Color.white, a.TraitsChosen ? T.None : T.NoTraits, UiPalette.Soft, x, 11f) + 6f;
             }
             Dictionary<string, TraitInfo> infos = host.View.TraitInfos;
             int shown = 0;
@@ -487,7 +487,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             if (a.Traits.Count > shown)
             {
-                NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, a.Traits.Count - shown), NcColors.Soft, x, 11f);
+                NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, a.Traits.Count - shown), UiPalette.Soft, x, 11f);
             }
         }
 
@@ -513,12 +513,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     break;
                 }
-                x += NcUi.Chip(area, NcArt.Season(info), Color.white, SeasonText(info), NcColors.Text, x, 11f, 22f, null, 150f) + 6f;
+                x += NcUi.Chip(area, NcArt.Season(info), Color.white, SeasonText(info), UiPalette.Text, x, 11f, 22f, null, 150f) + 6f;
                 shown++;
             }
             if (chosen.Count > shown)
             {
-                NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, chosen.Count - shown), NcColors.Soft, x, 11f);
+                NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, chosen.Count - shown), UiPalette.Soft, x, 11f);
             }
             if (chosen.Count == 0)
             {
@@ -572,7 +572,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Image img = UiKit.Icon(area, "Icon", icon, tint, x, (RowH - 16f) / 2f, 16f);
             img.raycastTarget = true;
             UiKit.Tip(img.gameObject, tooltip);
-            LocText t = NcUi.Label(area, text, x + 20f, 0f, 120f, RowH, 12, NcColors.Text);
+            LocText t = NcUi.Label(area, text, x + 20f, 0f, 120f, RowH, 12, UiPalette.Text);
             return x + 20f + UiText.Width(t) + 12f;
         }
 
@@ -587,7 +587,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             string usuallyText = usually > 0 ? string.Format(T.UsuallyFormat, usually) : null;
             string randomText = summary.Random > 0 ? string.Format(T.RandomGeysersFormat, summary.Random) : null;
             // The notes and a "+n" chip always fit: chips stop early rather than push them under the chevron.
-            TextStyleSetting noteStyle = UiText.Body(12, NcColors.Faint);
+            TextStyleSetting noteStyle = UiText.Body(12, UiPalette.Faint);
             float reserve = 44f + (usuallyText != null ? UiText.Width(usuallyText, noteStyle) + 10f : 0f)
                 + (randomText != null ? UiText.Width(randomText, noteStyle) + 8f : 0f);
             float x = 0f;
@@ -617,12 +617,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     full = true;
                     continue;
                 }
-                x += NcUi.Chip(area, row.Prefabs.Count > 0 ? NcArt.Prefab(row.Prefabs[0]) : null, Color.white, name, NcColors.Text, x, 11f, 22f, null, max) + 6f;
+                x += NcUi.Chip(area, row.Prefabs.Count > 0 ? NcArt.Prefab(row.Prefabs[0]) : null, Color.white, name, UiPalette.Text, x, 11f, 22f, null, max) + 6f;
                 shown++;
             }
             if (total > shown)
             {
-                x += NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, total - shown), NcColors.Soft, x, 11f) + 6f;
+                x += NcUi.Chip(area, null, Color.white, string.Format(T.MoreFormat, total - shown), UiPalette.Soft, x, 11f) + 6f;
             }
             if (total == 0)
             {
@@ -655,7 +655,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             foreach (KeyValuePair<string, string> item in items)
             {
                 host.View.LandmarkInfos.TryGetValue(item.Key, out LandmarkInfo info);
-                x += NcUi.Chip(area, NcArt.Landmark(info), Color.white, item.Value, NcColors.Text, x, 11f, 22f, null, 220f) + 6f;
+                x += NcUi.Chip(area, NcArt.Landmark(info), Color.white, item.Value, UiPalette.Text, x, 11f, 22f, null, 220f) + 6f;
             }
             if (items.Count == 0)
             {
@@ -782,7 +782,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 ClusterInfo c = clusters[i];
                 bool selected = c.Id == draft.ClusterId;
                 string facts = string.Format(T.ClusterFactsFormat, c.Worlds.Count, UiText.Plain(S.World(c.StartWorld)?.Name ?? c.StartWorld));
-                NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.World(S, c.StartWorld), Color.white, UiText.Plain(c.Name), NcColors.Text,
+                NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.World(S, c.StartWorld), Color.white, UiText.Plain(c.Name), UiPalette.Text,
                     selected, false, () => PickCluster(c.Id), null, NcTiles.Tip(facts, UiText.FirstSentence(UiText.Plain(c.Description))), null, true, 52f);
             }
             scroll.ContentHeight = ((clusters.Count + cols - 1) / cols) * (th + 6f);
@@ -858,7 +858,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     label += "\n" + string.Format(T.SizeFormat, c.World.Width, c.World.Height) + (c.World.CanStart ? T.StartVariant : "");
                 }
                 RectTransform tile = NcTiles.Tile(worldScroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Asteroid(c.World.Icon), Color.white,
-                    label, NcColors.Text, selected, c.Unavailable != null, () => PickWorld(captured.World.Path), null, WorldTip(c), null, true, 52f);
+                    label, UiPalette.Text, selected, c.Unavailable != null, () => PickWorld(captured.World.Path), null, WorldTip(c), null, true, 52f);
                 if (c.InCluster && !selected)
                 {
                     NcTiles.Tag(tile, T.InCluster, T.InClusterTooltip);
@@ -1071,13 +1071,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 bool on = s.Ids.Exists(effective.Contains);
                 SeasonInfo captured = s;
-                RectTransform tile = NcTiles.Tile(scroll.Content, (i2 % cols) * (tw + 6f), (i2 / cols) * (th + 6f), tw, th, null, Color.white, SeasonLabel(s), NcColors.Text,
+                RectTransform tile = NcTiles.Tile(scroll.Content, (i2 % cols) * (tw + 6f), (i2 / cols) * (th + 6f), tw, th, null, Color.white, SeasonLabel(s), UiPalette.Text,
                     false, s.Unavailable != null, () => ToggleSeason(captured.Id), null, SeasonTip(s), on);
                 ShowerIcons(tile, s, th, s.Note);
                 i2++;
             }
             bool none = !seasons.Exists(s => s.Ids.Exists(effective.Contains));
-            NcTiles.Tile(scroll.Content, (i2 % cols) * (tw + 6f), (i2 / cols) * (th + 6f), tw, th, UiArt.Named("NoTraits"), NcColors.Dim, T.NoMeteors, NcColors.Text,
+            NcTiles.Tile(scroll.Content, (i2 % cols) * (tw + 6f), (i2 / cols) * (th + 6f), tw, th, UiArt.Named("NoTraits"), UiPalette.Dim, T.NoMeteors, UiPalette.Text,
                 false, false, () =>
                 {
                     A.Seasons = new List<string>();
@@ -1121,9 +1121,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float noteW = 0f;
             if (note != null)
             {
-                noteW = UiText.Width(note, UiText.Body(11, NcColors.Faint)) + 6f;
+                noteW = UiText.Width(note, UiText.Body(11, UiPalette.Faint)) + 6f;
                 float width = tile.sizeDelta.x;
-                NcUi.Label(tile, note, width - 26f - noteW, 0f, noteW, h, 11, NcColors.Faint, false, TextAlignmentOptions.MidlineRight);
+                NcUi.Label(tile, note, width - 26f - noteW, 0f, noteW, h, 11, UiPalette.Faint, false, TextAlignmentOptions.MidlineRight);
             }
             float left = n > 0 ? x + 8f : rt.anchoredPosition.x;
             float shift = left - rt.anchoredPosition.x + noteW;
@@ -1169,11 +1169,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             LightRow(body, ref y, w, NcArt.Sunlight, Color.white, T.Sunlight, ColonyCatalog.SunlightCategory, world?.OwnSunlight, v => A.Sunlight = v);
             LightRow(body, ref y, w, NcArt.Radiation, Color.white, T.CosmicRadiation, ColonyCatalog.RadiationCategory, world?.OwnRadiation, v => A.Radiation = v);
             UiKit.Icon(body, "Icon", NcArt.NorthernLights, NcArt.NorthernTint, 0f, y + 4f, 18f);
-            NcUi.Label(body, T.NorthernLights, 26f, y, 140f, 26f, 13, NcColors.Text, true);
+            NcUi.Label(body, T.NorthernLights, 26f, y, 140f, 26f, 13, UiPalette.Text, true);
             string onId = ColonyCatalog.NorthernLightsLevels[1];
             string ownNl = world?.OwnNorthernLights;
             bool on = S.FixedLevel(draft, index, ColonyCatalog.NorthernLightsCategory) == onId;
-            LocText value = NcUi.Label(body, on ? T.On : T.Off, 210f, y, 60f, 26f, 12, NcColors.Text);
+            LocText value = NcUi.Label(body, on ? T.On : T.Off, 210f, y, 60f, 26f, 12, UiPalette.Text);
             NcSwitch sw = NcUi.Switch(body, 172f, y + 5f, on, v =>
             {
                 string id = v ? onId : ColonyCatalog.NorthernLightsLevels[0];
@@ -1201,13 +1201,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void LightRow(RectTransform body, ref float y, float w, Sprite icon, Color tint, string label, string category, string own, Action<string> set)
         {
             UiKit.Icon(body, "Icon", icon, tint, 0f, y + 4f, 18f);
-            NcUi.Label(body, label, 26f, y, 140f, 26f, 13, NcColors.Text, true);
+            NcUi.Label(body, label, 26f, y, 140f, 26f, 13, UiPalette.Text, true);
             List<FixedLevelInfo> levels = S.FixedLevels(category);
             string current = S.FixedLevel(draft, index, category);
             int value = Math.Max(0, levels.FindIndex(l => l.Id == current));
             int ownIndex = levels.FindIndex(l => l.Id == own);
             const float valueW = 190f;
-            LocText text = NcUi.Label(body, LevelText(category, levels[value]), w - valueW, y, valueW, 26f, 12, NcColors.Text, false, TextAlignmentOptions.MidlineRight);
+            LocText text = NcUi.Label(body, LevelText(category, levels[value]), w - valueW, y, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
             NcSlider slider = NcSlider.Create(body, 166f, y + 3f, w - 166f - valueW - 16f, levels.Count, value, ownIndex >= 0 ? new[] { ownIndex } : null, true);
             slider.Changed = v =>
             {
@@ -1245,12 +1245,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform body = M.Body;
             float w = M.BodyWidth;
             WorldInfo info = S.World(a.World);
-            NcUi.Label(body, T.RowSize, 0f, 4f, 140f, 26f, 13, NcColors.Text, true);
+            NcUi.Label(body, T.RowSize, 0f, 4f, 140f, 26f, 13, UiPalette.Text, true);
             const float valueW = 130f;
-            LocText value = NcUi.Label(body, "", w - valueW - 26f, 4f, valueW, 26f, 12, NcColors.Text, false, TextAlignmentOptions.MidlineRight);
+            LocText value = NcUi.Label(body, "", w - valueW - 26f, 4f, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
             NcUi.HelpButton(body, w - 22f, 7f, b => host.Popover.Toggle(b, T.HelpSizeIntro, T.HelpSize));
             // One short line, its height reserved so the picker never changes size; the rest is behind "?".
-            LocText warn = NcUi.Label(body, "", 150f, 36f, w - 150f, 20f, 12, NcColors.Warn);
+            LocText warn = NcUi.Label(body, "", 150f, 36f, w - 150f, 20f, 12, UiPalette.Warn);
             void ShowValue(int percent)
             {
                 int width = info != null ? Mathf.RoundToInt(info.Width * percent / 100f) : 0;
@@ -1305,7 +1305,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 foreach (GeyserRow row in summary.Usually)
                 {
                     RectTransform line = UiKit.Rect(c, "Usually");
-                    LocText names = NcUi.Text(line, "Names", GeyserRowName(row), UiText.Body(12, NcColors.Text, true), TextAlignmentOptions.MidlineLeft, true);
+                    LocText names = NcUi.Text(line, "Names", GeyserRowName(row), UiText.Body(12, UiPalette.Text, true), TextAlignmentOptions.MidlineLeft, true);
                     float nh = Mathf.Max(30f, UiText.WrappedHeight(names, cw - 44f - 80f) + 8f);
                     UiKit.Place(line, 0f, y, cw, nh);
                     UiKit.Image(line, NcColors.Row, UiGlyphs.Rounded);
@@ -1316,16 +1316,16 @@ namespace GravitasToolkit.Features.NewColony.Ui
                         UiKit.Icon(line, "Icon", NcArt.Prefab(row.Prefabs[0]), Color.white, 10f, (nh - 22f) / 2f, 22f);
                     }
                     NcUi.Label(line, row.Prefabs.Count > 1 ? string.Format(T.OfTheseFormat, row.Count) : string.Format(T.TimesFormat, row.Count),
-                        cw - 80f, 0f, 70f, nh, 12, NcColors.Dim, false, TextAlignmentOptions.MidlineRight);
+                        cw - 80f, 0f, 70f, nh, 12, UiPalette.Dim, false, TextAlignmentOptions.MidlineRight);
                     y += nh + 4f;
                 }
             }
             y += 6f;
-            NcUi.Button(c, "AddGeyser", T.AddGeyser, null, 0f, y, UiText.Width(T.AddGeyser, UiText.Body(13, NcColors.Text)) + 26f, 26f, () => ShowGeyserAdd(), null, NcKind.Blue, 13, false);
+            NcUi.Button(c, "AddGeyser", T.AddGeyser, null, 0f, y, UiText.Width(T.AddGeyser, UiText.Body(13, UiPalette.Text)) + 26f, 26f, () => ShowGeyserAdd(), null, NcKind.Blue, 13, false);
             y += 36f;
-            UiKit.Rule(c, "Line", 0f, y, cw, 1f, NcColors.Separator);
+            UiKit.Rule(c, "Line", 0f, y, cw, 1f, UiPalette.Separator);
             y += 8f;
-            NcUi.Label(c, T.RandomGeysers, 0f, y, 120f, 22f, 13, NcColors.Text);
+            NcUi.Label(c, T.RandomGeysers, 0f, y, 120f, 22f, 13, UiPalette.Text);
             int random = summary.Random;
             NcUi.Stepper(c, 124f, y, random, v =>
             {
@@ -1336,14 +1336,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float nx = 124f + 70f;
             if (a.Geysers.Random != null)
             {
-                LocText normally = NcUi.Label(c, string.Format(T.NormallyFormat, summary.RandomOwn), nx, y, 100f, 22f, 12, NcColors.Faint);
+                LocText normally = NcUi.Label(c, string.Format(T.NormallyFormat, summary.RandomOwn), nx, y, 100f, 22f, 12, UiPalette.Faint);
                 nx += UiText.Width(normally) + 6f;
             }
             NcUi.HelpButton(c, nx, y + 1f, b => host.Popover.Toggle(b, T.HelpGeysersIntro, T.HelpGeysers));
             y += 30f;
             if (summary.MayNotFit)
             {
-                NcUi.Label(c, T.MayNotFit, 0f, y, cw, 20f, 12, NcColors.Warn);
+                NcUi.Label(c, T.MayNotFit, 0f, y, cw, 20f, 12, UiPalette.Warn);
                 y += 24f;
             }
             scroll.ContentHeight = y;
@@ -1361,7 +1361,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 UiKit.Icon(line, "Icon", NcArt.Prefab(row.Prefabs[0]), Color.white, 10f, (h - 22f) / 2f, 22f);
             }
-            NcUi.Label(line, GeyserRowName(row), 40f, 0f, cw - 40f - 140f, h, 12, NcColors.Text, true);
+            NcUi.Label(line, GeyserRowName(row), 40f, 0f, cw - 40f - 140f, h, 12, UiPalette.Text, true);
             if (row.Fixed != null)
             {
                 UiKit.Tip(line.gameObject, row.Fixed);
@@ -1373,11 +1373,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 int own = row.OwnCount;
                 NcUi.Stepper(line, cw - 100f, (h - 22f) / 2f, row.Count, v => SetGeyserCount(key, added, own, v));
                 NcInline remove = NcUi.Inline(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetGeyserCount(key, added, own, 0), T.RemoveAll);
-                remove.HoverColour = NcColors.Bad;
+                remove.HoverColour = UiPalette.Bad;
             }
             else if (row.Count > 1)
             {
-                NcUi.Label(line, string.Format(T.TimesFormat, row.Count), cw - 80f, 0f, 70f, h, 12, NcColors.Dim, false, TextAlignmentOptions.MidlineRight);
+                NcUi.Label(line, string.Format(T.TimesFormat, row.Count), cw - 80f, 0f, 70f, h, 12, UiPalette.Dim, false, TextAlignmentOptions.MidlineRight);
             }
             y += h + 4f;
         }
@@ -1422,7 +1422,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             for (int i = 0; i < types.Count; i++)
             {
                 GeyserTypeInfo t = types[i];
-                NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Prefab(t.PrefabId), Color.white, UiText.Plain(t.Name), NcColors.Text,
+                NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Prefab(t.PrefabId), Color.white, UiText.Plain(t.Name), UiPalette.Text,
                     false, t.Unavailable != null, () => AddGeyser(t.Id), null,
                     t.Unavailable ?? string.Format(T.GeyserDetailFormat, UiText.Plain(t.Element), t.TemperatureC), null, false, 22f);
             }
@@ -1462,20 +1462,20 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 UiKit.Image(line, NcColors.Row, UiGlyphs.Rounded, true);
                 host.View.LandmarkInfos.TryGetValue(item.Key, out LandmarkInfo info);
                 UiKit.Icon(line, "Icon", NcArt.Landmark(info), Color.white, 10f, (h - 22f) / 2f, 22f);
-                NcUi.Label(line, item.Value, 40f, 0f, w - 120f, h, 12, NcColors.Text, true);
+                NcUi.Label(line, item.Value, 40f, 0f, w - 120f, h, 12, UiPalette.Text, true);
                 UiKit.Tip(line.gameObject, info != null ? UiText.Plain(info.Description) : null);
                 string id = item.Key;
                 NcInline remove = NcUi.Inline(line, "Remove", NcGlyphs.Close, w - 28f, (h - 22f) / 2f, () => RemoveLandmark(id), T.RemoveAll);
-                remove.HoverColour = NcColors.Bad;
+                remove.HoverColour = UiPalette.Bad;
                 y += h + 4f;
             }
             if (items.Count == 0)
             {
-                NcUi.Label(body, T.NoLandmarks, 2f, y, w, 24f, 12, NcColors.Faint).fontStyle = FontStyles.Italic;
+                NcUi.Label(body, T.NoLandmarks, 2f, y, w, 24f, 12, UiPalette.Faint).fontStyle = FontStyles.Italic;
                 y += 28f;
             }
             y += 4f;
-            NcUi.Button(body, "AddLandmark", T.AddLandmark, null, 0f, y, UiText.Width(T.AddLandmark, UiText.Body(13, NcColors.Text)) + 26f, 26f, ShowLandmarkAdd, null, NcKind.Blue, 13, false);
+            NcUi.Button(body, "AddLandmark", T.AddLandmark, null, 0f, y, UiText.Width(T.AddLandmark, UiText.Body(13, UiPalette.Text)) + 26f, 26f, ShowLandmarkAdd, null, NcKind.Blue, 13, false);
             y += 30f;
             PickerFooter(ResetLandmarks, A.Landmarks != null);
             M.Finish(Math.Max(y, 120f));
@@ -1536,7 +1536,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 LandmarkInfo info = infos[i];
                 string why = S.LandmarkUnavailable(draft, index, info.Id);
                 bool already = here.Contains(info.Id) && (info.Id != ColonyLandmarks.Teleporter || TeleportersOn());
-                NcTiles.Tile(body, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Landmark(info), Color.white, UiText.Plain(info.Name), NcColors.Text,
+                NcTiles.Tile(body, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Landmark(info), Color.white, UiText.Plain(info.Name), UiPalette.Text,
                     false, why != null || already, () => AddLandmark(info.Id), null, why ?? UiText.Plain(info.Description), null, false, 24f);
             }
             M.FooterButton(T.Back, NcKind.Pink, ShowLandmarks, false);

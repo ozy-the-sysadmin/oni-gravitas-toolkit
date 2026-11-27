@@ -518,7 +518,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             if (measure.Label != null)
             {
-                measure.Label.color = enabled ? BpColors.Text : PerfOverlay.Muted;
+                measure.Label.color = enabled ? UiPalette.Text : PerfOverlay.Muted;
                 measure.Label.alpha = enabled ? 1f : 0.45f;
             }
             if (measure.Background != null)

@@ -182,7 +182,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (highlight != null && highlight.Count > 0)
                 {
-                    Color pink = UiPalette.WithAlpha(BpColors.PinkActive, 0.45f);
+                    Color pink = UiPalette.WithAlpha(UiPalette.PinkActive, 0.45f);
                     foreach (int index in highlight)
                     {
                         if (index >= 0 && index < analysis.Parts.Count)
@@ -479,7 +479,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             Rect(x + w - 0.06f - t, y + 0.06f, t, h - 0.12f, edge);
             if (!dlc && labels)
             {
-                Labels.Add(new Label { Cell = new Vector2(x + w / 2f, y + h / 2f), Text = "?", Colour = BpColors.TextSoft });
+                Labels.Add(new Label { Cell = new Vector2(x + w / 2f, y + h / 2f), Text = "?", Colour = UiPalette.Soft });
             }
         }
 

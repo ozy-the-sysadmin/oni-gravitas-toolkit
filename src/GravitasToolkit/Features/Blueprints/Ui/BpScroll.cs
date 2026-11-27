@@ -49,7 +49,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             track.offsetMin = new Vector2(-7f, 2f);
             track.offsetMax = new Vector2(-1f, -2f);
             RectTransform thumb = UiKit.Rect(track, "Thumb");
-            UiKit.Image(thumb, BpColors.ScrollThumb, UiGlyphs.Pill, true);
+            UiKit.Image(thumb, UiPalette.ScrollThumb, UiGlyphs.Pill, true);
             scroll.thumb = thumb;
             UiPointer drag = thumb.gameObject.AddComponent<UiPointer>();
             drag.BeginDrag = e =>

@@ -9,18 +9,18 @@ namespace GravitasToolkit.Features.Dupes.Ui
     /// <summary>Text styles of the window (sizes in window units; heading font for titles, buttons and the points line).</summary>
     internal static class DupeStyles
     {
-        public static TextStyleSetting Title => UiText.Head(16, DupeColors.Text);
-        public static TextStyleSetting Section => UiText.Head(15, DupeColors.Text);
-        public static TextStyleSetting Count => UiText.Head(14, DupeColors.Dim);   // beside a section title: same font as the title
-        public static TextStyleSetting RowName => UiText.Body(14, DupeColors.Text, true);
-        public static TextStyleSetting Small => UiText.Body(12, DupeColors.Dim);
+        public static TextStyleSetting Title => UiText.Head(16, UiPalette.Text);
+        public static TextStyleSetting Section => UiText.Head(15, UiPalette.Text);
+        public static TextStyleSetting Count => UiText.Head(14, UiPalette.Dim);   // beside a section title: same font as the title
+        public static TextStyleSetting RowName => UiText.Body(14, UiPalette.Text, true);
+        public static TextStyleSetting Small => UiText.Body(12, UiPalette.Dim);
         public static TextStyleSetting Pill => UiText.Body(12, DupeColors.PillText);
-        public static TextStyleSetting Pair => UiText.Body(13, DupeColors.Soft, true);
+        public static TextStyleSetting Pair => UiText.Body(13, UiPalette.Soft, true);
         public static TextStyleSetting Fx => UiText.Body(12, DupeColors.FxText);
-        public static TextStyleSetting Button => UiText.Head(15, DupeColors.Text);
+        public static TextStyleSetting Button => UiText.Head(15, UiPalette.Text);
         // The points read-out is body text with the numbers bold (the game's heading font only for real headings).
-        public static TextStyleSetting Points => UiText.Body(15, DupeColors.Soft);
-        public static TextStyleSetting PointsValue => UiText.Body(15, DupeColors.Text, true);
+        public static TextStyleSetting Points => UiText.Body(15, UiPalette.Soft);
+        public static TextStyleSetting PointsValue => UiText.Body(15, UiPalette.Text, true);
     }
 
     /// <summary>Common placement helpers for rows of the window.</summary>
@@ -49,7 +49,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static NcButton TextButton(Transform parent, string name, string label, NcKind kind, System.Action click, float h, out float width, float minWidth = 86f,
             Sprite icon = null, int size = 15)
         {
-            TextStyleSetting style = UiText.Head(size, DupeColors.Text);
+            TextStyleSetting style = UiText.Head(size, UiPalette.Text);
             float tw = UiText.Width(label, style);
             float iconW = icon != null ? 20f + 6f : 0f;
             width = Mathf.Max(minWidth, tw + iconW + 28f);
@@ -137,7 +137,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             RectTransform rt = UiKit.Rect(parent, "Chip");
             DupeChip chip = rt.gameObject.AddComponent<DupeChip>();
             chip.first = DupeUi.Styled(rt, "Text", "", DupeStyles.Pair);
-            chip.arrow = UiKit.Icon(rt, "Arrow", UiGlyphs.ChevronDown, DupeColors.Soft, 0f, 0f, 9f);
+            chip.arrow = UiKit.Icon(rt, "Arrow", UiGlyphs.ChevronDown, UiPalette.Soft, 0f, 0f, 9f);
             chip.icon = DupeUi.GameIcon(rt, "Icon", 0f, 0f, 20f);
             chip.word = DupeUi.Styled(rt, "Word", "", DupeStyles.Fx);
             UiKit.Image(rt, Color.clear, null, true);
@@ -293,7 +293,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             if (Border != null)
             {
-                Border.color = open ? DupeColors.PinkActive : RestBorder;
+                Border.color = open ? UiPalette.PinkActive : RestBorder;
             }
         }
 
@@ -320,7 +320,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupeSection Create(Transform parent, string name, string titleText, System.Action reroll, string rerollTip)
         {
-            RectTransform rt = DupeUi.Framed(parent, name, 0f, 0f, 10f, 10f, DupeColors.WellBorder, DupeColors.Well, 1f, true);
+            RectTransform rt = DupeUi.Framed(parent, name, 0f, 0f, 10f, 10f, DupeColors.WellBorder, UiPalette.Well, 1f, true);
             DupeSection s = rt.gameObject.AddComponent<DupeSection>();
             s.head = UiKit.Rect(rt, "Head");
             UiKit.Image(s.head, DupeColors.SectionHead, UiGlyphs.Rounded);
@@ -386,7 +386,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeAddRow row = rt.gameObject.AddComponent<DupeAddRow>();
             RectTransform dashRt = UiKit.Fill(rt, "Dash");
             row.dash = UiKit.Image(dashRt, DupeColors.DashLine, UiGlyphs.Dashed);
-            row.label = DupeUi.Styled(rt, "Label", text, UiText.Body(13, DupeColors.Dim));
+            row.label = DupeUi.Styled(rt, "Label", text, UiText.Body(13, UiPalette.Dim));
             row.pill = DupePill.Create(rt);
             row.group = rt.gameObject.AddComponent<CanvasGroup>();
             row.area = DupeClickArea.Attach(rt, back, row.dash);
@@ -401,8 +401,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private void Hover(bool over)
         {
             bool lit = over && !area.Disabled || area.Open;
-            label.color = lit ? DupeColors.Text : DupeColors.Dim;
-            dash.color = lit ? DupeColors.PinkActive : DupeColors.DashLine;
+            label.color = lit ? UiPalette.Text : UiPalette.Dim;
+            dash.color = lit ? UiPalette.PinkActive : DupeColors.DashLine;
         }
 
         public void Bind(float x, float y, float w, string pillText, string disabledReason, bool open)
@@ -413,7 +413,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pill.SetInDimmed(area.Disabled);
             area.Open = open;
             Hover(false);
-            float tw = UiText.Width(label.text, UiText.Body(13, DupeColors.Dim));
+            float tw = UiText.Width(label.text, UiText.Body(13, UiPalette.Dim));
             float pw = 0f;
             DupeUi.Show(pill, pillText != null);
             if (pillText != null)
@@ -421,7 +421,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 pw = pill.Set(pillText) + 8f;
             }
             float x0 = (w - tw - pw) / 2f;
-            DupeUi.At(label, x0, DupeRow.Baseline(UiText.Body(13, DupeColors.Dim), 0f, Height), tw);
+            DupeUi.At(label, x0, DupeRow.Baseline(UiText.Body(13, UiPalette.Dim), 0f, Height), tw);
             if (pillText != null)
             {
                 pill.PlaceRight(x0 + tw + pw, 0f, Height);
