@@ -74,6 +74,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString VsyncOn = "On";
         public static LocString VsyncOff = "Off";
         public static LocString VsyncMoonoValue = "{0}, set by Moono";
+        public static LocString VsyncWhere = "Set in {0} > {1}";
         public static LocString MoonoLine = "More speed: see the Moono card on the Colony tab.";
         public static LocString CopyReport = "COPY REPORT";
         public static LocString Copied = "COPIED";

@@ -92,7 +92,10 @@ Last measured (2026-11-22, Moono, test session 2): `Audit ""` 28/28 on a never-u
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
 - Only `[JsonProperty]` members are written. Some are edited by using the game, not in the options screen:
-  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`.
+  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`.
+- `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
+  keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
+  It is written only once the toggle is used (null is not written).
 - Unknown keys in an old file are ignored; PLib rewrites the file without them.
 - Migration (`Core/ConfigMigration.cs`): PLib names the folder after the assembly, so the rename moved it. At load,
   before the options are registered: if the new `config.json` does not exist, a folder under `mods/config/` whose

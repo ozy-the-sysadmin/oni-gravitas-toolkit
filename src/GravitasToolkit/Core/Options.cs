@@ -119,6 +119,17 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public float[] PerfMonitorWindowPlace { get; set; }
 
+        // [VsyncSetting]
+        [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
+        [JsonProperty]
+        public bool VsyncSetting { get; set; } = true;
+
+        /// <summary>Vertical sync as set with the toggle in the Graphics options; null (not written) until first used.
+        /// A player setting, kept here rather than in the game's player prefs so removing the mod leaves the game's
+        /// own files as they were.</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public bool? VsyncSettingOn { get; set; }
+
         [Option("Loading screen messages", "Replaces \"Loading...\" with lines about the Duplicants. On Windows the lines change during the load, with a progress bar that learns how long each colony takes.", Interface)]
         [JsonProperty]
         [FeatureOption("LoadingScreen")]

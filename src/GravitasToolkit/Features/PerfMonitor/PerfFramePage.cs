@@ -38,6 +38,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly LocText[] memValue = new LocText[3];
         private readonly LocText[] cpuValue = new LocText[2];
         private readonly LocText vsyncValue;
+        private readonly LocText vsyncWhere;
+        private bool? vsyncWhereShown;
         private readonly LocText compare;
         private readonly UiButton copy;
         private readonly UiButton record;
@@ -138,6 +140,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             ry += 8f;
             PerfWindow.Text(page, PerfText.VsyncLabel, 15, Color.white, RightX, ry, 120f, 26f, true, TextAlignmentOptions.MidlineLeft, false, true);
             vsyncValue = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 120f, ry, RightW - 120f, 26f);
+            // In the row rather than a tooltip: the game's tooltips are drawn under this window's canvas.
+            vsyncWhere = PerfWindow.FitLabel(PerfWindow.Text(page, "", 12, PerfPalette.Muted, RightX + 150f, ry, RightW - 150f, 26f, false, TextAlignmentOptions.MidlineRight), 12);
             ry += 34f;
             if (!PerfEnvironment.OnMoono)
             {
@@ -324,6 +328,12 @@ namespace GravitasToolkit.Features.PerfMonitor
             bool moono = PerfEnvironment.MoonoVsyncOverride() >= 0;
             string vs = PerfEnvironment.EffectiveVsync() > 0 ? PerfText.VsyncOn : PerfText.VsyncOff;
             UiKit.SetText(vsyncValue, moono ? F(PerfText.VsyncMoonoValue, vs) : vs);
+            bool where = VsyncSetting.Offered && !moono;
+            if (vsyncWhereShown != where)
+            {
+                vsyncWhereShown = where;
+                UiKit.SetText(vsyncWhere, where ? F(PerfText.VsyncWhere, (string)STRINGS.UI.FRONTEND.PAUSE_SCREEN.OPTIONS, (string)STRINGS.UI.FRONTEND.OPTIONS_SCREEN.GRAPHICS) : "");
+            }
 
             string foot;
             if (PerfRecord.Problem != null && !PerfRecord.Recording) foot = PerfRecord.Problem;

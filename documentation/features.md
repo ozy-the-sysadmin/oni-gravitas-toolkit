@@ -119,6 +119,7 @@ Columns:
 | `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui, OpenItems `rename` | orig, Moono (with a rocket 2026-11-26) |
 | `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
+| `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
 
 ## World generation

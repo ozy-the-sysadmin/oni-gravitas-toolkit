@@ -58,8 +58,9 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
 - Frame-time spread, memory (managed memory, clean-ups, longest clean-up pause where the runtime reports one),
   processor (logical cores, the game's share of all cores).
 - Vertical sync, read only: the game's `QualitySettings.vSyncCount` (or Moono's override, shown as "set by Moono"). The
-  game has no vertical-sync setting of its own (its graphics options and player prefs have none),
-  so the monitor offers no switch: it never changes the game's value and stores none.
+  monitor offers no switch: it never changes the game's value and stores none. While the `VsyncSetting` feature is on
+  (and Moono does not decide), the row ends with a muted "Set in Options > Graphics" (the game's own names for the two
+  menus). It is in the row, not a tooltip: the game's tooltips are drawn on a canvas below this window's.
 - RECORD 60 S, COPY REPORT, and a comparison with the last recording of the same colony and the same vertical-sync
   state (otherwise the footer says why nothing is compared). Recordings go to
   `mods/config/GravitasToolkit/PerfRecordings`; reports name no person, colony or folder (a colony is identified by a

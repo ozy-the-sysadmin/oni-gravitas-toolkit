@@ -2929,6 +2929,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.UNBURY_ITEMS.SUMMARY"
 msgid "Items stuck inside Neutronium, where they could never be dug out, are moved to the nearest cell that is not Neutronium."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.VSYNC_SETTING.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.VSYNC_SETTING.SUMMARY"
+msgid "Adds a Vertical Sync toggle to the game's Graphics options."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.WASTE_NOT.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.WASTE_NOT.SUMMARY"
 msgid "Duplicants eat the oldest food first, and food storages can refuse food below a chosen freshness."
@@ -7344,6 +7349,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNBURY_ITEMS.TOOLTIP"
 msgid "A loose item (debris, an egg, a seed, an artifact, a dead Duplicant) that ends up inside Neutronium, which can never be dug, is moved to the nearest cell that is not Neutronium, at most 4 tiles away on the same asteroid, preferring the cell it came from and then the cells above. If that cell is ordinary rock, the item is buried there as usual and can be dug out; it is never carried past diggable rock. Items already stuck are moved when a colony loads or this option is turned on. Items deeper than 4 tiles, stored or carried items, and living Duplicants, critters and robots are not affected. Nothing is saved."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME"
+msgid "Vertical sync setting"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.TOOLTIP"
+msgid "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_EAT_OLDEST.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_EAT_OLDEST.NAME"
 msgid "Eat older food first"
@@ -9859,6 +9874,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.VSYNC_ON_WORD"
 msgid "on"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.VSYNC_WHERE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.VSYNC_WHERE"
+msgid "Set in {0} > {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.WELL_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.WELL_LINE"
 msgid "{0} fps, and the game keeps up with speed {1}."
@@ -10542,6 +10562,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.PANEL_TITLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.PANEL_TITLE"
 msgid "Sweep filter"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.LABEL"
+msgid "Vertical Sync"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.MOONO_HOLDS
+msgctxt "STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.MOONO_HOLDS"
+msgid "Moono's own setting decides for now: vertical sync is {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.TOOLTIP"
+msgid "Caps the frame rate at the screen's refresh rate to prevent tearing."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.WASTE_NOT.SLIDER_TITLE
