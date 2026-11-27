@@ -95,7 +95,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             stuttersStart = PerfTrack.TotalStutters;
             gc0Start = GC.CollectionCount(0);
             gc2Start = GC.MaxGeneration >= 2 ? GC.CollectionCount(2) : 0;
-            gameStart = GameSeconds();
+            gameStart = PerfTrack.GameSeconds();
             cpuStart = CpuSeconds();
             Array.Clear(hist, 0, hist.Length);
             frames = 0;
@@ -169,7 +169,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             sb.Append("Gravitas Toolkit performance report\n");
             sb.Append("Date: ").Append(recording ? startedAt : System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", c)).Append('\n');
             sb.Append("Engine: ").Append(PerfEnvironment.OnMoono ? "Moono (replacement engine)" : "the game's own Unity player").Append('\n');
-            sb.Append("Game build: ").Append(GameBuild()).Append(", Gravitas Toolkit ").Append(typeof(PerfRecord).Assembly.GetName().Version).Append('\n');
+            sb.Append("Game build: ").Append(GameBuild.ChangeList ?? "unknown").Append(", Gravitas Toolkit ").Append(typeof(PerfRecord).Assembly.GetName().Version).Append('\n');
             int vs = PerfEnvironment.EffectiveVsync();
             sb.AppendFormat(c, "Screen: {0}x{1}, {2} Hz, vertical sync {3}{4}\n", Screen.width, Screen.height, PerfTrack.ShownHz, vs > 0 ? "on" : "off",
                 PerfEnvironment.MoonoVsyncOverride() >= 0 ? " (set by Moono)" : "");
@@ -185,7 +185,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             if (recording)
             {
                 double realS = elapsed > 0 ? elapsed : RecordSeconds;
-                double gameS = GameSeconds() - gameStart;
+                double gameS = PerfTrack.GameSeconds() - gameStart;
                 sb.AppendFormat(c, "Recording: {0:F0} s ({1:F0} s of play)\n", realS, play);
                 if (frames > 0 && play > 0)
                 {
@@ -298,25 +298,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             return worst;
         }
 
-        private static string GameBuild()
-        {
-            try
-            {
-                Type t = HarmonyLib.AccessTools.TypeByName("KleiVersion");
-                object v = t?.GetField("ChangeList")?.GetValue(null);
-                return v != null ? v.ToString() : "unknown";
-            }
-            catch (Exception)
-            {
-                return "unknown";
-            }
-        }
-
-        private static double GameSeconds()
-        {
-            GameClock clock = GameClock.Instance;
-            return clock == null ? 0.0 : clock.GetCycle() * 600.0 + clock.GetTimeSinceStartOfCycle();
-        }
 
         // ---- Compare ----
 

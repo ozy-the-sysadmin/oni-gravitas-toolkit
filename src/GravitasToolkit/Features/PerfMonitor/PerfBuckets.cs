@@ -144,7 +144,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 StateMachineUpdater.BucketGroup group = groups[cursorGroup];
                 List<List<StateMachineUpdater.BaseUpdateBucket>> frames = group.bucketFrames;
-                int slot = RateSlot(group.updateRate);
+                int slot = PerfFrame.RateSlot(group.updateRate);
                 for (; cursorFrame < frames.Count; cursorFrame++, cursorBucket = 0)
                 {
                     List<StateMachineUpdater.BaseUpdateBucket> list = frames[cursorFrame];
@@ -217,21 +217,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 w.Ticks = 0;
                 w.Calls = 0;
-            }
-        }
-
-        private static int RateSlot(UpdateRate rate)
-        {
-            switch (rate)
-            {
-                case UpdateRate.SIM_EVERY_TICK: return PerfFrame.SSim0;
-                case UpdateRate.SIM_33ms: return PerfFrame.SSim0 + 1;
-                case UpdateRate.SIM_200ms: return PerfFrame.SSim0 + 2;
-                case UpdateRate.SIM_1000ms: return PerfFrame.SSim0 + 3;
-                case UpdateRate.SIM_4000ms: return PerfFrame.SSim0 + 4;
-                case UpdateRate.RENDER_200ms: return PerfFrame.SRender0 + 1;
-                case UpdateRate.RENDER_1000ms: return PerfFrame.SRender0 + 2;
-                default: return PerfFrame.SRender0;
             }
         }
 

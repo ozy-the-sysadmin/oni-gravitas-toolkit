@@ -257,6 +257,20 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         // ---- Mouse ----
 
+        private static readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>A UI element's rectangle in canvas units of a canvas at <paramref name="scale"/> (top left origin).</summary>
+        internal static Rect CanvasRectOf(RectTransform rt, Canvas rootCanvas, float scale)
+        {
+            rt.GetWorldCorners(corners);
+            Camera cam = rootCanvas == null || rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
+            Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
+            Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
+            float x0 = Mathf.Min(a.x, b.x) / scale, x1 = Mathf.Max(a.x, b.x) / scale;
+            float y0 = (Screen.height - Mathf.Max(a.y, b.y)) / scale, y1 = (Screen.height - Mathf.Min(a.y, b.y)) / scale;
+            return new Rect(x0, y0, x1 - x0, y1 - y0);
+        }
+
         public Vector2 MouseCanvas()
         {
             Vector3 m = Input.mousePosition;

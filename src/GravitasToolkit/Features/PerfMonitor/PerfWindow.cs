@@ -374,9 +374,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float topEdge = size.y;
             try
             {
-                float s = overlay.Scale;
                 Component[] parts = { PlanScreen.Instance, ToolMenu.Instance };
-                Vector3[] corners = new Vector3[4];
                 foreach (Component part in parts)
                 {
                     if (part == null || !part.gameObject.activeInHierarchy)
@@ -385,24 +383,17 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                     foreach (Graphic g in part.GetComponentsInChildren<Graphic>(false))
                     {
-                        if (g == null || !g.isActiveAndEnabled || g.color.a <= 0.01f || g.canvas == null)
+                        if (!Shown(g))
                         {
                             continue;
                         }
-                        g.rectTransform.GetWorldCorners(corners);
-                        Canvas c = g.canvas.rootCanvas;
-                        Camera cam = c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
-                        Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
-                        Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-                        float y0 = (Screen.height - Mathf.Max(a.y, b.y)) / s;
-                        float y1 = (Screen.height - Mathf.Min(a.y, b.y)) / s;
-                        float h = y1 - y0;
+                        Rect r = PerfOverlay.CanvasRectOf(g.rectTransform, g.canvas.rootCanvas, overlay.Scale);
                         // Only the bar along the bottom: low on the screen, not a tall panel opened above it.
-                        if (h <= 0f || h > size.y * 0.25f || y0 < size.y * 0.7f || y1 > size.y + 2f)
+                        if (r.height <= 0f || r.height > size.y * 0.25f || r.yMin < size.y * 0.7f || r.yMax > size.y + 2f)
                         {
                             continue;
                         }
-                        topEdge = Mathf.Min(topEdge, y0);
+                        topEdge = Mathf.Min(topEdge, r.yMin);
                     }
                 }
             }
@@ -413,19 +404,15 @@ namespace GravitasToolkit.Features.PerfMonitor
             return topEdge;
         }
 
-        /// <summary>The lowest edge of the game's top bar (management buttons, cycle clock, speed controls), in canvas units.</summary>
-        private float GameBarBottom() => TopBarBottom(overlay, float.MinValue, float.MaxValue, false);
-
-        /// <summary>The lowest edge of the game's top bar over the columns xMin..xMax (canvas units); 0 where there is none.</summary>
-        internal static float TopBarBottom(PerfOverlay overlay, float xMin, float xMax, bool shapesOnly = true)
+        /// <summary>The lowest edge of the game's top bar (management buttons, cycle clock, speed controls), in canvas units;
+        /// 0 where there is none.</summary>
+        private float GameBarBottom()
         {
+            Vector2 size = overlay.CanvasSize;
             float bottom = 0f;
             try
             {
-                Vector2 size = overlay.CanvasSize;
-                float s = overlay.Scale;
                 Component[] parts = { ManagementMenu.Instance, TopLeftControlScreen.Instance, SpeedControlScreen.Instance };
-                Vector3[] corners = new Vector3[4];
                 foreach (Component part in parts)
                 {
                     if (part == null || !part.gameObject.activeInHierarchy)
@@ -434,29 +421,16 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                     foreach (Graphic g in part.GetComponentsInChildren<Graphic>(false))
                     {
-                        if (g == null || !g.isActiveAndEnabled || g.color.a <= 0.01f || g.canvas == null || (shapesOnly && g is TMPro.TMP_Text))
-                        {
-                            // A text's box can be much wider than its words (the colony name's spans half the screen).
-                            continue;
-                        }
-                        g.rectTransform.GetWorldCorners(corners);
-                        Canvas c = g.canvas.rootCanvas;
-                        Camera cam = c.renderMode == RenderMode.ScreenSpaceOverlay ? null : c.worldCamera;
-                        Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
-                        Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-                        float top = (Screen.height - Mathf.Max(a.y, b.y)) / s;
-                        float low = (Screen.height - Mathf.Min(a.y, b.y)) / s;
-                        float h = low - top;
-                        if (h <= 0f || h > size.y * 0.3f || top > size.y * 0.25f)
+                        if (!Shown(g))
                         {
                             continue;
                         }
-                        float left = Mathf.Min(a.x, b.x) / s, right = Mathf.Max(a.x, b.x) / s;
-                        if (right < xMin || left > xMax)
+                        Rect r = PerfOverlay.CanvasRectOf(g.rectTransform, g.canvas.rootCanvas, overlay.Scale);
+                        if (r.height <= 0f || r.height > size.y * 0.3f || r.yMin > size.y * 0.25f)
                         {
                             continue;
                         }
-                        bottom = Mathf.Max(bottom, low);
+                        bottom = Mathf.Max(bottom, r.yMax);
                     }
                 }
             }
@@ -466,6 +440,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             return bottom;
         }
+
+        private static bool Shown(Graphic g) => g != null && g.isActiveAndEnabled && g.color.a > 0.01f && g.canvas != null;
 
         public void MoveTo(Vector2 p)
         {

@@ -220,7 +220,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             if (__state > 0)
             {
-                Pop(__state, RateSlot(__instance));
+                Pop(__state, RateSlot(__instance.updateRate));
             }
         }
         private static void PreWait(out int __state) { __state = Push(); }
@@ -425,9 +425,10 @@ namespace GravitasToolkit.Features.PerfMonitor
             return true;
         }
 
-        private static int RateSlot(StateMachineUpdater.BucketGroup group)
+        /// <summary>The slot an update rate's buckets book into.</summary>
+        internal static int RateSlot(UpdateRate rate)
         {
-            switch (group.updateRate)
+            switch (rate)
             {
                 case UpdateRate.SIM_EVERY_TICK: return SSim0;
                 case UpdateRate.SIM_33ms: return SSim0 + 1;

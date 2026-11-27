@@ -363,16 +363,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>The entry's rectangle in canvas units of a canvas at <paramref name="scale"/> (top left origin).</summary>
         public Rect CanvasRect(float scale)
         {
-            RectTransform rt = (RectTransform)transform;
-            rt.GetWorldCorners(corners);
             Canvas c = GetComponentInParent<Canvas>();
-            Canvas rootCanvas = c != null ? c.rootCanvas : null;
-            Camera cam = rootCanvas == null || rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
-            Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
-            Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-            float x0 = Mathf.Min(a.x, b.x) / scale, x1 = Mathf.Max(a.x, b.x) / scale;
-            float y0 = (Screen.height - Mathf.Max(a.y, b.y)) / scale, y1 = (Screen.height - Mathf.Min(a.y, b.y)) / scale;
-            return new Rect(x0, y0, x1 - x0, y1 - y0);
+            return PerfOverlay.CanvasRectOf((RectTransform)transform, c != null ? c.rootCanvas : null, scale);
         }
     }
 }

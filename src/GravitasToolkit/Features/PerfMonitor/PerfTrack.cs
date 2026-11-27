@@ -251,8 +251,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         /// <summary>Game seconds as a double: whole cycles plus the time in this one (the clock's float total loses
-        /// precision on old colonies).</summary>
-        private static double GameSeconds()
+        /// precision on old colonies); 0 without a game clock.</summary>
+        internal static double GameSeconds()
         {
             GameClock c = GameClock.Instance;
             if (c == null)

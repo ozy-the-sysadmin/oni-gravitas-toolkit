@@ -375,28 +375,21 @@ namespace GravitasToolkit.Features.Blueprints
 
         // ---- Capture metadata ------------------------------------------------------------------------
 
-        /// <summary>"U60-763796": the running build, read at run time (KleiVersion.ChangeList is a const and
-        /// would otherwise be the reference build's number compiled into this mod).</summary>
+        /// <summary>"U60-763796": the running build (<see cref="GameBuild.ChangeList"/>).</summary>
         public static string GameVersion()
         {
             if (gameVersion == null)
             {
                 string prefix = "U";
-                string change = "?";
                 try
                 {
                     prefix = LaunchInitializer.BuildPrefix();
-                    FieldInfo field = typeof(KleiVersion).GetField("ChangeList", BindingFlags.Public | BindingFlags.Static);
-                    if (field != null)
-                    {
-                        change = Convert.ToString(field.GetValue(null), System.Globalization.CultureInfo.InvariantCulture);
-                    }
                 }
                 catch (Exception e)
                 {
                     Log.WarnOnce("Blueprints.GameVersion", e);
                 }
-                gameVersion = prefix + "-" + change;
+                gameVersion = prefix + "-" + (GameBuild.ChangeList ?? "?");
             }
             return gameVersion;
         }

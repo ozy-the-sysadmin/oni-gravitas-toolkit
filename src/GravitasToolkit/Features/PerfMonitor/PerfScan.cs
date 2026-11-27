@@ -261,7 +261,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private static void Measure(float dt)
         {
             // The frame that just ended was counted if counting was on at its start (PerfFrame books it the same way).
-            double game = GameSeconds();
+            double game = PerfTrack.GameSeconds();
             if (countedLast)
             {
                 Counted += dt;
@@ -279,19 +279,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             if (Counted >= Seconds)
             {
                 Finish();
-            }
-        }
-
-        private static double GameSeconds()
-        {
-            try
-            {
-                GameClock c = GameClock.Instance;
-                return c.GetCycle() * 600.0 + c.GetTimeSinceStartOfCycle();
-            }
-            catch (Exception)
-            {
-                return -1;
             }
         }
 
