@@ -81,7 +81,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         private static bool everSubscribed;
-        private static bool savePatchTried;
+        private bool savePatchTried;
+        private bool savePatchBroken;
 
         /// <summary>
         /// The Hitches tab's "Saving" cause: a pass-through prefix and postfix on SaveLoader.Save(string, bool, bool) that
@@ -89,30 +90,15 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// player who never uses it has no patch at all. If it cannot be applied, saves are counted as Unknown and the rest
         /// of the feature still works.
         /// </summary>
-        private static void PatchSaveOnce()
+        private void PatchSaveOnce()
         {
             if (savePatchTried)
             {
                 return;
             }
             savePatchTried = true;
-            try
-            {
-                MethodBase target = AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.Save), new[] { typeof(string), typeof(bool), typeof(bool) });
-                if (target == null)
-                {
-                    Log.Warn("PerfMonitor: SaveLoader.Save(string, bool, bool) not found; saves will show as Unknown on the Hitches tab");
-                    return;
-                }
-                Harmony h = new Harmony("GravitasToolkit.PerfMonitor");
-                h.Patch(target,
-                    prefix: new HarmonyMethod(AccessTools.Method(typeof(PerfMonitorFeature), nameof(SaveStarted))),
-                    postfix: new HarmonyMethod(AccessTools.Method(typeof(PerfMonitorFeature), nameof(SaveEnded))));
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("PerfMonitor.SavePatch", e);
-            }
+            MethodBase target = AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.Save), new[] { typeof(string), typeof(bool), typeof(bool) });
+            PatchPart(target, nameof(SaveStarted), nameof(SaveEnded), "SaveLoader.Save", ref savePatchBroken);
         }
 
         private static void SaveStarted(bool isAutoSave)
@@ -121,8 +107,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 PerfHitches.OnSaveStart(isAutoSave);
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.SaveStarted", e);
             }
         }
 
@@ -132,8 +119,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 PerfHitches.OnSaveEnd();
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.SaveEnded", e);
             }
         }
 
