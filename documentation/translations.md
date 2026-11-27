@@ -89,7 +89,7 @@ so the next start loads it like a real translation. It is test-only and never sh
 ```powershell
 .\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "write" -Background   # then stop, start
 .\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "check;options;ach;bp" -Background
-# main menu: "nc"; colony start: "dupe"; colony or menu: "perf" or "perf:measure" (performance monitor);
+# main menu: "nc"; colony start: "dupe"; colony: "perf" or "perf:measure" (performance monitor);
 # "scale:1.35" before a step for the large UI; "clean" at the end
 ```
 

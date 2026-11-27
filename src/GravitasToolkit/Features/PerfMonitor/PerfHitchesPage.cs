@@ -33,8 +33,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly LocText[] lostValue = new LocText[2];
         private readonly LocText[] loadValue = new LocText[4];
         private LocText eventsEmpty;
-        private LocText footNote;
-        private readonly Image[] eventRule = new Image[5];
         private LocText causeHeading;
         private LocText axisLeft;
 
@@ -107,7 +105,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 eventTime[i] = PerfWindow.Text(page, "", 13, PerfPalette.Muted, LeftX, y, 86f, 22f);
                 eventCause[i] = PerfWindow.Text(page, "", 13, Color.white, LeftX + 90f, y, 250f, 22f);
                 eventLength[i] = PerfWindow.Text(page, "", 13, Color.white, LeftX + GraphW - 80f, y, 80f, 22f, false, TextAlignmentOptions.MidlineRight);
-                eventRule[i] = UiKit.Rule(page, "R", LeftX, y + 21f, GraphW, 1f, PerfPalette.RowRule);
+                UiKit.Rule(page, "R", LeftX, y + 21f, GraphW, 1f, PerfPalette.RowRule);
             }
             eventsEmpty = PerfWindow.Text(page, PerfText.NoFreezes, 13, PerfPalette.Muted, LeftX, 292f, GraphW, 22f);
 
@@ -150,7 +148,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float footY = pageH - 34f;
             foot = new PerfFoot(pageH);
             foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, PerfPalette.FootRule));
-            footNote = PerfWindow.Text(page, PerfText.HitchNoteTimed, 13, PerfPalette.Muted, Pad, footY + 4f, w, 26f);
+            LocText footNote = PerfWindow.Text(page, PerfText.HitchNoteTimed, 13, PerfPalette.Muted, Pad, footY + 4f, w, 26f);
             foot.Add(footNote);
             SetRange(0);
         }
@@ -222,16 +220,9 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>Texts now; the graph's picture when a second has passed (or at once after a range click).</summary>
         public void Refresh(float sinceLast)
         {
-            bool colony = PerfTrack.InColony;
             PerfHitches.Stats(Range, out float play, out int frames, out float worst, out float p99);
-            bool ready = colony && play >= PerfHitches.ReadySeconds && frames >= 100;
-            if (!colony)
-            {
-                UiKit.SetText(boxValue[0], PerfText.Dash);
-                UiKit.SetText(boxValue[1], PerfText.Dash);
-                UiKit.SetText(boxValue[2], PerfText.Dash);
-            }
-            else if (!ready)
+            bool ready = play >= PerfHitches.ReadySeconds && frames >= 100;
+            if (!ready)
             {
                 UiKit.SetText(boxValue[0], PerfText.MeasuringShort);
                 UiKit.SetText(boxValue[1], PerfText.MeasuringShort);
@@ -248,7 +239,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             UiKit.SetText(axisLeft, Range == 0 ? PerfText.Ago2Min : Range == 1 ? PerfText.Ago10Min : PerfText.AgoLoaded);
 
-            int n = colony ? PerfHitches.Events(eventBuf) : 0;
+            int n = PerfHitches.Events(eventBuf);
             for (int i = 0; i < 5; i++)
             {
                 if (i < n)
@@ -268,15 +259,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
             }
             eventsEmpty.gameObject.SetActive(n == 0);
-            UiKit.SetText(eventsEmpty, colony ? PerfText.NoFreezes : PerfText.NoColonyFreezes);
-            for (int i = 0; i < 5; i++)
-            {
-                eventRule[i].enabled = colony;
-            }
-            UiKit.SetText(footNote, colony ? PerfText.HitchNoteTimed : PerfText.HitchNoteMenu);
 
             float since = PerfHitches.ColonySeconds;
-            UiKit.SetText(causeHeading, colony && since >= 60f ? F(PerfText.ByCauseFor, Mathf.FloorToInt(since / 60f)) : (string)PerfText.ByCause);
+            UiKit.SetText(causeHeading, since >= 60f ? F(PerfText.ByCauseFor, Mathf.FloorToInt(since / 60f)) : (string)PerfText.ByCause);
             for (int i = 0; i < PerfHitches.CauseCount; i++)
             {
                 int times = PerfHitches.CauseTimes[i];
@@ -285,7 +270,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 UiKit.SetText(causeTotal[i], times > 0 ? Seconds(PerfHitches.CauseTotal[i] / 1000f) : PerfText.Dash);
             }
 
-            if (colony && PerfHitches.Arrived)
+            if (PerfHitches.Arrived)
             {
                 UiKit.SetText(lostValue[0], F(PerfText.LostSinceLoading, Seconds(PerfHitches.FreezeLostMs / 1000f)));
                 // Same start and the same "Measuring…" as the Small stutters box (the a-minute count).
@@ -299,39 +284,22 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
 
             UiKit.SetText(loadValue[0], PerfHitches.GameStartToMenu >= 0f ? Seconds(PerfHitches.GameStartToMenu) : (string)PerfText.NotMeasured);
-            if (colony)
-            {
-                UiKit.SetText(loadValue[1], PerfHitches.LoadSeconds >= 0f ? Seconds(PerfHitches.LoadSeconds) : (string)PerfText.NotMeasured);
-                UiKit.SetText(loadValue[2], PerfHitches.FirstFramesSeconds >= 0f ? Seconds(PerfHitches.FirstFramesSeconds) : (string)PerfText.MeasuringShort);
-                UiKit.SetText(loadValue[3], PerfHitches.FirstSaveSeconds >= 0f ? Seconds(PerfHitches.FirstSaveSeconds) : (string)PerfText.NoneYet);
-            }
-            else
-            {
-                UiKit.SetText(loadValue[1], PerfText.Dash);
-                UiKit.SetText(loadValue[2], PerfText.Dash);
-                UiKit.SetText(loadValue[3], PerfText.Dash);
-            }
+            UiKit.SetText(loadValue[1], PerfHitches.LoadSeconds >= 0f ? Seconds(PerfHitches.LoadSeconds) : (string)PerfText.NotMeasured);
+            UiKit.SetText(loadValue[2], PerfHitches.FirstFramesSeconds >= 0f ? Seconds(PerfHitches.FirstFramesSeconds) : (string)PerfText.MeasuringShort);
+            UiKit.SetText(loadValue[3], PerfHitches.FirstSaveSeconds >= 0f ? Seconds(PerfHitches.FirstSaveSeconds) : (string)PerfText.NoneYet);
 
             graphAge += sinceLast;
             if (graphAge >= 1f)
             {
                 graphAge = 0f;
-                DrawGraph(colony);
+                DrawGraph();
             }
         }
 
-        private void DrawGraph(bool colony)
+        private void DrawGraph()
         {
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (colony)
-            {
-                PerfHitches.Columns(Range, colMax, colFlags);
-            }
-            else
-            {
-                Array.Clear(colMax, 0, colMax.Length);
-                Array.Clear(colFlags, 0, colFlags.Length);
-            }
+            PerfHitches.Columns(Range, colMax, colFlags);
             graph.SetVerticesDirty();
             Draws++;
             DrawMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;

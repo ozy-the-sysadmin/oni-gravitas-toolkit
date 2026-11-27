@@ -286,10 +286,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             float band = Mathf.Min(barBottom - barTop, size.y - 2f * Keep);
             float fit = Mathf.Min(1f, (barBottom - barTop) / WinH, (size.x - 2f * Keep) / WinW, (size.y - 2f * Keep) / WinH);
             SetFit(Mathf.Max(MinFit, fit));
-            // In a colony, as tall as the free band allows (only when the window is not shrunk to fit, so it never grows past
-            // it). On the main menu there is nothing to list: the usual size, clear of the menu's news panels.
-            bool grow = Fit >= 1f && Game.Instance != null;
-            SetHeight(grow ? band : WinH);
+            // As tall as the free band allows, only when the window is not shrunk to fit, so it never grows past it.
+            float tall = Fit >= 1f ? band : WinH;
+            SetHeight(tall);
             float[] saved = Options.Instance.PerfMonitorWindowPlace;
             if (saved != null && saved.Length == 2)
             {
@@ -302,7 +301,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                     placed = true;
                     return;
                 }
-                SetHeight(grow ? band : WinH);
+                SetHeight(tall);
             }
             Rect anchor = overlay.AnchorRect;
             Rect clear = new Rect(anchor.x - AnchorGap, anchor.y - AnchorGap, anchor.width + 2f * AnchorGap, anchor.height + 2f * AnchorGap);
@@ -543,10 +542,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>Small stutters a minute as Right now and the Hitches box show it (the same text in both places).</summary>
         public static string StuttersText(out bool warn)
         {
-            bool colony = PerfTrack.InColony;
             int perMinute = PerfTrack.StuttersPerMinute();
-            warn = colony && PerfTrack.Light == 1 && !PerfTrack.Paused;
-            if (!colony) return PerfText.Dash;
+            warn = PerfTrack.Light == 1 && !PerfTrack.Paused;
             if (perMinute < 0) return PerfTrack.Paused && !PerfTrack.Measuring ? PerfText.PausedShort : PerfText.MeasuringShort;
             return F(PerfText.PerMinute, perMinute);
         }

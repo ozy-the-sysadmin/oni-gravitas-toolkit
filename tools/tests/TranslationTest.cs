@@ -12,10 +12,10 @@
 //   nc           main menu: opens the New colony window, checks its texts, screenshots, closes
 //   dupe         colony start ("Choose three Duplicants"): opens the customiser on card 0, checks, screenshots, closes
 //   ach          in a colony: the achievements window          bp   in a colony: the Blueprints selector (empty library)
-//   perf[:measure]  the performance monitor (option turned on for the step, then back): badge, then the window's Colony,
-//                Frame and Hitches tabs; in a colony the game runs unpaused meanwhile (the Frame tab waits for its timers).
-//                ":measure" (colony) first runs a measuring pass, then also checks the cost list with its largest group
-//                opened. Main menu or colony.
+//   perf[:measure]  in a colony: the performance monitor (option turned on for the step, then back): meter, then the
+//                window's Colony, Frame and Hitches tabs; the game runs unpaused meanwhile (the Frame tab waits for its
+//                timers). ":measure" first runs a measuring pass, then also checks the cost list with its largest group
+//                opened.
 //   scale:<f>    sets the game's UI scale (not saved)
 //   english      puts every text back to English in this session
 //   clean        deletes <mod>\translations\en.po
@@ -432,46 +432,43 @@ namespace ToolkitTests
 
         private static IEnumerator PerfStep(Report r, bool measure)
         {
+            if (!r.Require(Game.Instance != null, "perf runs in a colony"))
+            {
+                yield break;
+            }
             Options options = Options.Instance;
             bool wasOn = options.PerfMonitor;
-            bool colony = Game.Instance != null;
-            bool wasPaused = colony && Kit.Paused;
+            bool wasPaused = Kit.Paused;
             options.PerfMonitor = true;
             FeatureRegistry.ApplyOptions();
             yield return Kit.Frames(6);
             try
             {
-                if (colony)
-                {
-                    Kit.Unpause();
-                }
+                Kit.Unpause();
                 yield return Kit.RealSeconds(1.5f);
-                if (colony)
+                PerfMeter meter = PerfMeter.Current;
+                if (!r.Require(meter != null, "frame rate meter shown"))
                 {
-                    PerfMeter meter = PerfMeter.Current;
-                    if (!r.Require(meter != null, "frame rate meter shown"))
-                    {
-                        yield break;
-                    }
-                    Leftovers(r, "perf meter", meter.gameObject);
-                    ToolTip tip = meter.GetComponent<ToolTip>();
-                    tip.RebuildDynamicTooltip();
-                    int lines = 0, pseudo = 0;
-                    for (int i = 0; i < tip.multiStringCount; i++)
-                    {
-                        string line = tip.GetMultiString(i);
-                        if (line.Length == 0) continue;
-                        lines++;
-                        if (IsPseudo(line)) pseudo++; else r.Info("meter tooltip line not pseudo: " + line);
-                    }
-                    r.Check(lines > 0 && pseudo == lines, "meter tooltip translated", pseudo + " of " + lines + " lines");
+                    yield break;
                 }
+                Leftovers(r, "perf meter", meter.gameObject);
+                ToolTip tip = meter.GetComponent<ToolTip>();
+                tip.RebuildDynamicTooltip();
+                int lines = 0, pseudo = 0;
+                for (int i = 0; i < tip.multiStringCount; i++)
+                {
+                    string line = tip.GetMultiString(i);
+                    if (line.Length == 0) continue;
+                    lines++;
+                    if (IsPseudo(line)) pseudo++; else r.Info("meter tooltip line not pseudo: " + line);
+                }
+                r.Check(lines > 0 && pseudo == lines, "meter tooltip translated", pseudo + " of " + lines + " lines");
                 PerfOverlay o = PerfOverlay.Current != null ? PerfOverlay.Current : PerfOverlay.Create();
                 if (!r.Require(o != null, "performance window built"))
                 {
                     yield break;
                 }
-                if (colony && measure)
+                if (measure)
                 {
                     PerfScan.Start();
                     bool[] done = { false };
@@ -484,7 +481,7 @@ namespace ToolkitTests
                 for (int tab = 0; tab < 3; tab++)
                 {
                     o.Window.ClickTab(tab);
-                    if (colony && tab == 1)
+                    if (tab == 1)
                     {
                         // The Frame tab's rows read "–" until its timers have measured for a while.
                         bool[] ready = { false };
@@ -496,7 +493,7 @@ namespace ToolkitTests
                     yield return Kit.Frames(4);
                     Leftovers(r, "perf " + names[tab], o.gameObject);
                     yield return Shot(r, "perf_" + names[tab]);
-                    if (tab == 0 && colony && PerfScan.Result != null)
+                    if (tab == 0 && PerfScan.Result != null)
                     {
                         // The cost list with its largest group opened (part names, units, notes).
                         PerfScanResult res = PerfScan.Result;

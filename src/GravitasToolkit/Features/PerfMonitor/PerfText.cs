@@ -51,7 +51,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString FrameSub4000 = "Every 4 seconds";
         public static LocString FrameSubRest = "Pipes, power and the rest";
         public static LocString NotTimed = "not timed";
-        public static LocString FrameNoColony = "Load a colony to see where each frame goes.";
         public static LocString FrameStarting = "Starting the timers…";
         public static LocString FrameMeasuring = "Measuring: {0} more seconds.";
         public static LocString FrameRestNote = "\"Drawing and the rest\" is what is left: drawing the picture, waiting for the screen, other scripts.";
@@ -162,8 +161,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString NotMeasured = "Not measured";
         public static LocString NoneYet = "None yet";
         public static LocString HitchNoteTimed = "Counts start when this colony was loaded. Waiting for simulation is named only while this window is open.";
-        public static LocString HitchNoteMenu = "A cause is named only when the game shows it.";
-        public static LocString NoColonyFreezes = "Load a colony to see its freezes.";
 
         // Verdict titles.
         public static LocString RunningWell = "Running well";
@@ -171,7 +168,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString NotKeepingUp = "Not keeping up";
         public static LocString Paused = "Paused";
         public static LocString Measuring = "Measuring…";
-        public static LocString NoColony = "No colony loaded";
 
         // Verdict lines ({0} etc. filled in by the window).
         public static LocString WellLine = "{0} fps, and the game keeps up with speed {1}.";
@@ -187,7 +183,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString PausedAdvice = "Unpause to measure.";
         public static LocString MeasuringLine = "Just loaded: measuring for {0} more seconds of play.";
         public static LocString MeasuringAdvice = "The first seconds after loading are always slower.";
-        public static LocString NoColonyLine = "Load a colony to see advice.";
 
         // Right now.
         public static LocString FrameRate = "Frame rate";

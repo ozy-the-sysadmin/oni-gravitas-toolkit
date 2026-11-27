@@ -26,8 +26,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const float BarW = 46f;
         private readonly PerfOverlay overlay;
         private readonly LocText[] boxValue = new LocText[4];
-        private readonly RectTransform rowsGroup;
-        private readonly LocText heading;
         private readonly RectTransform strip;
         private readonly Image[] stripPart = new Image[PerfFrame.RowCount];
         private readonly LocText[] rowMs = new LocText[PerfFrame.RowCount];
@@ -36,7 +34,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly LocText[] subMs = new LocText[PerfFrame.SubCount];
         private readonly LocText[] subShare = new LocText[PerfFrame.SubCount];
         private readonly LocText status;
-        private readonly LocText menuText;
         private readonly LocText[] spreadValue = new LocText[4];
         private readonly LocText[] memValue = new LocText[3];
         private readonly LocText[] cpuValue = new LocText[2];
@@ -70,8 +67,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
 
             // Left: where each frame goes.
-            heading = PerfWindow.Text(page, PerfText.WhereHeading, 15, Color.white, Pad, 70f, LeftW, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
-            rowsGroup = UiKit.Rect(page, "Rows");
+            PerfWindow.Text(page, PerfText.WhereHeading, 15, Color.white, Pad, 70f, LeftW, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
+            RectTransform rowsGroup = UiKit.Rect(page, "Rows");
             UiKit.Place(rowsGroup, Pad, 94f, LeftW, 320f);
             strip = UiKit.Rect(rowsGroup, "Strip");
             UiKit.Place(strip, 0f, 2f, LeftW, 10f);
@@ -109,7 +106,6 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
             }
             status = PerfWindow.Text(rowsGroup, PerfText.FrameRestNote, 12, PerfPalette.Muted, 0f, y + 2f, LeftW, 36f, false, TextAlignmentOptions.TopLeft, true);
-            menuText = PerfWindow.Text(page, PerfText.FrameNoColony, 14, PerfPalette.Muted, Pad, 100f, LeftW, 24f);
 
             // Right: spread, memory, processor, vertical sync.
             float ry = 70f;
@@ -177,10 +173,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void ClickCopy()
         {
-            if (!PerfTrack.InColony)
-            {
-                return;
-            }
             try
             {
                 PerfRecord.Copy();
@@ -196,7 +188,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void ClickRecord()
         {
-            if (PerfRecord.Recording || !PerfTrack.InColony)
+            if (PerfRecord.Recording)
             {
                 return;
             }
@@ -264,61 +256,53 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         public void Refresh()
         {
-            bool colony = PerfTrack.InColony;
             PerfFrame.Read(rows, subs, out double frameMs, out double seconds, out double calls, out float longest);
-            bool ready = colony && PerfFrame.Live && seconds >= PerfFrame.ReadySeconds;
+            bool ready = PerfFrame.Live && seconds >= PerfFrame.ReadySeconds;
 
             UiKit.SetText(boxValue[0], F(PerfText.Fps2, PerfOverlay.FpsShown));
-            UiKit.SetText(boxValue[1], !colony ? PerfText.Dash : ready ? Ms(frameMs) : (string)PerfText.MeasuringShort);
+            UiKit.SetText(boxValue[1], ready ? Ms(frameMs) : (string)PerfText.MeasuringShort);
             UiKit.SetText(boxValue[2], PerfWindow.StuttersText(out bool warn));
             boxValue[2].color = warn ? PerfPalette.Warn : Color.white;
             string speed;
-            if (!colony) speed = PerfText.Dash;
-            else if (PerfTrack.Paused) speed = PerfText.PausedShort;
+            if (PerfTrack.Paused) speed = PerfText.PausedShort;
             else if (PerfTrack.Measuring || PerfTrack.KeepUp < 0f) speed = PerfText.MeasuringShort;
             else speed = F(PerfText.SpeedReached, PerfTrack.Speed * PerfTrack.KeepUp);
             UiKit.SetText(boxValue[3], speed);
 
-            rowsGroup.gameObject.SetActive(colony);
-            heading.gameObject.SetActive(colony);
-            menuText.gameObject.SetActive(!colony);
-            if (colony)
+            for (int r = 0; r < PerfFrame.RowCount; r++)
             {
-                for (int r = 0; r < PerfFrame.RowCount; r++)
-                {
-                    bool timed = RowTimed(r);
-                    UiKit.SetText(rowMs[r], !ready ? PerfText.Dash : timed ? Ms(rows[r]) : (string)PerfText.NotTimed);
-                    UiKit.SetText(rowShare[r], ready && timed && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * rows[r] / frameMs))) : "");
-                    float frac = ready && frameMs > 0 ? (float)(rows[r] / frameMs) : 0f;
-                    rowBar[r].rectTransform.sizeDelta = new Vector2(Mathf.Clamp01(frac) * BarW, 5f);
-                }
-                for (int s = 0; s < PerfFrame.SubCount; s++)
-                {
-                    UiKit.SetText(subMs[s], ready && PerfFrame.Timed(s < 5 ? 1 : 0) ? Ms(subs[s]) : ready ? (string)PerfText.NotTimed : "");
-                    UiKit.SetText(subShare[s], ready && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * subs[s] / frameMs))) : "");
-                }
-                float x = 0f;
-                for (int r = 0; r < PerfFrame.RowCount; r++)
-                {
-                    float pw = ready && frameMs > 0 ? (float)(rows[r] / frameMs) * LeftW : 0f;
-                    UiKit.Place(stripPart[r].rectTransform, x, 0f, Mathf.Max(0f, Mathf.Min(pw, LeftW - x)), 10f);
-                    x += pw;
-                }
-                string note;
-                if (PerfFrame.DisabledReason != null) note = PerfText.FrameMcCore;
-                else if (!PerfFrame.Live) note = PerfText.FrameStarting;
-                else if (!ready) note = F(PerfText.FrameMeasuring, Mathf.CeilToInt((float)(PerfFrame.ReadySeconds - seconds)));
-                else if (!AllTimed()) note = PerfText.FrameNotAll;
-                else note = PerfText.FrameRestNote;
-                UiKit.SetText(status, note);
+                bool timed = RowTimed(r);
+                UiKit.SetText(rowMs[r], !ready ? PerfText.Dash : timed ? Ms(rows[r]) : (string)PerfText.NotTimed);
+                UiKit.SetText(rowShare[r], ready && timed && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * rows[r] / frameMs))) : "");
+                float frac = ready && frameMs > 0 ? (float)(rows[r] / frameMs) : 0f;
+                rowBar[r].rectTransform.sizeDelta = new Vector2(Mathf.Clamp01(frac) * BarW, 5f);
             }
+            for (int s = 0; s < PerfFrame.SubCount; s++)
+            {
+                UiKit.SetText(subMs[s], ready && PerfFrame.Timed(s < 5 ? 1 : 0) ? Ms(subs[s]) : ready ? (string)PerfText.NotTimed : "");
+                UiKit.SetText(subShare[s], ready && frameMs > 0 ? F(PerfText.Percent, Mathf.RoundToInt((float)(100.0 * subs[s] / frameMs))) : "");
+            }
+            float x = 0f;
+            for (int r = 0; r < PerfFrame.RowCount; r++)
+            {
+                float pw = ready && frameMs > 0 ? (float)(rows[r] / frameMs) * LeftW : 0f;
+                UiKit.Place(stripPart[r].rectTransform, x, 0f, Mathf.Max(0f, Mathf.Min(pw, LeftW - x)), 10f);
+                x += pw;
+            }
+            string note;
+            if (PerfFrame.DisabledReason != null) note = PerfText.FrameMcCore;
+            else if (!PerfFrame.Live) note = PerfText.FrameStarting;
+            else if (!ready) note = F(PerfText.FrameMeasuring, Mathf.CeilToInt((float)(PerfFrame.ReadySeconds - seconds)));
+            else if (!AllTimed()) note = PerfText.FrameNotAll;
+            else note = PerfText.FrameRestNote;
+            UiKit.SetText(status, note);
 
             PerfHitches.Spread(0, out float play, out int frames, out float worst, out float median, out float p90, out float p99);
-            bool spreadReady = colony && play >= PerfHitches.ReadySeconds && frames >= 100;
-            UiKit.SetText(spreadValue[0], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, median) : (string)PerfText.MeasuringShort);
-            UiKit.SetText(spreadValue[1], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p90) : (string)PerfText.MeasuringShort);
-            UiKit.SetText(spreadValue[2], !colony ? PerfText.Dash : spreadReady ? F(PerfText.Ms1, p99) : (string)PerfText.MeasuringShort);
-            UiKit.SetText(spreadValue[3], !colony ? PerfText.Dash : spreadReady ? (worst < 1000f ? F(PerfText.Ms0, worst) : F(PerfText.Seconds2, worst / 1000f)) : (string)PerfText.MeasuringShort);
+            bool spreadReady = play >= PerfHitches.ReadySeconds && frames >= 100;
+            UiKit.SetText(spreadValue[0], spreadReady ? F(PerfText.Ms1, median) : (string)PerfText.MeasuringShort);
+            UiKit.SetText(spreadValue[1], spreadReady ? F(PerfText.Ms1, p90) : (string)PerfText.MeasuringShort);
+            UiKit.SetText(spreadValue[2], spreadReady ? F(PerfText.Ms1, p99) : (string)PerfText.MeasuringShort);
+            UiKit.SetText(spreadValue[3], spreadReady ? (worst < 1000f ? F(PerfText.Ms0, worst) : F(PerfText.Seconds2, worst / 1000f)) : (string)PerfText.MeasuringShort);
 
             double bytes = GC.GetTotalMemory(false);
             UiKit.SetText(memValue[0], bytes >= 1e9 ? F(PerfText.Gb, bytes / 1073741824.0) : F(PerfText.Mb, bytes / 1048576.0));
@@ -331,7 +315,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 UiKit.SetText(memValue[1], PerfText.MeasuringShort);
             }
             float gcMax = PerfHitches.LongestGcPause(120);
-            UiKit.SetText(memValue[2], gcMax < 0f ? (string)PerfText.NotReported : !colony ? PerfText.Dash : F(PerfText.Ms0, gcMax));
+            UiKit.SetText(memValue[2], gcMax < 0f ? (string)PerfText.NotReported : F(PerfText.Ms0, gcMax));
 
             UiKit.SetText(cpuValue[0], SystemInfo.processorCount.ToString(CultureInfo.InvariantCulture));
             int cpu = PerfRecord.ProcessorPercent();
@@ -346,8 +330,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             else if (PerfRecord.SavedShown != null && Time.realtimeSinceStartup < savedLineUntil && !PerfRecord.Recording) foot = F(PerfText.SavedIn, PerfRecord.SavedShown);
             else foot = PerfRecord.CompareLine(rows, ready);
             UiKit.SetText(compare, foot);
-            copy.Disabled = !colony;
-            record.Disabled = !colony && !PerfRecord.Recording;
             RecordLabel();
         }
 

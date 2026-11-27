@@ -223,7 +223,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void ClickMeasure()
         {
-            if (!PerfTrack.InColony || PerfScan.Busy)
+            if (PerfScan.Busy)
             {
                 return;
             }
@@ -244,7 +244,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         public void Refresh()
         {
-            bool colony = PerfTrack.InColony;
             PerfScanResult r = PerfScan.Result;
             if (r != null && !ReferenceEquals(r.Colony, Game.Instance))
             {
@@ -252,14 +251,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             // Findings first: the verdict's last line depends on them.
             PerfFindings.Evaluate(findings);
-            RefreshVerdict(colony);
-            RefreshFooter(colony, r);
+            RefreshVerdict();
+            RefreshFooter(r);
 
             // Findings.
             int nf = Math.Min(findings.Count, MaxFindings);
             for (int i = 0; i < MaxFindings; i++)
             {
-                bool on = colony && i < nf;
+                bool on = i < nf;
                 if (fBox[i].gameObject.activeSelf != on)
                 {
                     fBox[i].gameObject.SetActive(on);
@@ -270,14 +269,12 @@ namespace GravitasToolkit.Features.PerfMonitor
                     SetWrapped(fBody[i], findings[i].Body);
                 }
             }
-            // On the main menu the verdict already says to load a colony: no findings heading, no second copy of that line.
-            findingsHead.gameObject.SetActive(colony);
-            findingsEmpty.gameObject.SetActive(colony && nf == 0);
-            UiKit.SetText(findingsEmpty, !colony ? PerfText.NoColonyLine : r != null ? PerfText.FindingsNone : PerfText.FindingsNoneYet);
+            findingsEmpty.gameObject.SetActive(nf == 0);
+            UiKit.SetText(findingsEmpty, r != null ? PerfText.FindingsNone : PerfText.FindingsNoneYet);
 
             // Costs.
-            bool show = colony && r != null && r.FrameMs > 0 && !PerfScan.Busy;
-            string statusText = !colony ? "" : PerfScan.State == PerfScan.Phase.Preparing ? (string)PerfText.CostPreparing
+            bool show = r != null && r.FrameMs > 0 && !PerfScan.Busy;
+            string statusText = PerfScan.State == PerfScan.Phase.Preparing ? (string)PerfText.CostPreparing
                 : PerfScan.State == PerfScan.Phase.Measuring ? F(PerfText.CostCounting, Mathf.CeilToInt(PerfScan.Seconds - PerfScan.Counted))
                 : r == null ? (PerfScan.Problem ?? PerfText.CostNever) : "";
             SetWrapped(costStatus, statusText);
@@ -326,12 +323,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             if (moono != null)
             {
-                moono.gameObject.SetActive(colony);
                 SetWrapped(moonoText, PerfText.MoonoShort);
             }
             SetWrapped(costNote, PerfText.CostNote);
-            costHead.gameObject.SetActive(colony);
-            costSub.gameObject.SetActive(colony);
             Relayout(nf, show, partsShown, r);
         }
 
@@ -374,7 +368,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             var key = new StringBuilder();
             key.Append(nf).Append('|').Append(show).Append('|').Append(partsShown).Append('|').Append(expanded).Append('|')
                 .Append(costStatus.gameObject.activeSelf).Append('|').Append(costMissing.text.Length).Append('|').Append(findingsEmpty.gameObject.activeSelf)
-                .Append('|').Append(moono != null && moono.gameObject.activeSelf).Append('|').Append(costHead.gameObject.activeSelf).Append('|').Append(findingsHead.gameObject.activeSelf);
+                ;
             for (int i = 0; i < nf; i++) key.Append('|').Append(fBody[i].text.Length);
             if (show) for (int i = 0; i < PerfGroups.Count; i++) key.Append(',').Append(order[i]);
             string k = key.ToString();
@@ -390,11 +384,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             layoutKey = k;
             float y = 0f;
-            if (findingsHead.gameObject.activeSelf)
-            {
-                Place(findingsHead.rectTransform, y - 5f, 32f); // title font: room for accented letters (see PerfWindow.Text)
-                y += 26f;
-            }
+            Place(findingsHead.rectTransform, y - 5f, 32f); // title font: room for accented letters (see PerfWindow.Text)
+            y += 26f;
             if (findingsEmpty.gameObject.activeSelf)
             {
                 Place(findingsEmpty.rectTransform, y, 20f);
@@ -407,7 +398,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 Place(fBox[i], y, 20f + bh);
                 y += 20f + bh + 8f;
             }
-            if (moono != null && moono.gameObject.activeSelf)
+            if (moono != null)
             {
                 float th = Mathf.Max(18f, UiText.WrappedHeight(moonoText, cw - 20f));
                 moonoText.rectTransform.sizeDelta = new Vector2(cw - 20f, th);
@@ -483,13 +474,12 @@ namespace GravitasToolkit.Features.PerfMonitor
             rt.sizeDelta = new Vector2(rt.sizeDelta.x, h);
         }
 
-        private void RefreshFooter(bool colony, PerfScanResult r)
+        private void RefreshFooter(PerfScanResult r)
         {
             string text;
             string button = PerfText.Measure;
             bool busy = PerfScan.Busy;
-            if (!colony) text = "";
-            else if (PerfScan.State == PerfScan.Phase.Preparing) text = PerfText.ScanPreparing;
+            if (PerfScan.State == PerfScan.Phase.Preparing) text = PerfText.ScanPreparing;
             else if (PerfScan.State == PerfScan.Phase.Measuring)
                 text = F(PerfTrack.Paused ? PerfText.ScanPausedNow : PerfText.ScanCounting, Mathf.CeilToInt(PerfScan.Seconds - PerfScan.Counted));
             else if (r != null)
@@ -503,15 +493,10 @@ namespace GravitasToolkit.Features.PerfMonitor
             if (busy) button = PerfText.MeasuringButton;
             UiKit.SetText(status, text);
             measure.SetLabel(button);
-            measure.Disabled = !colony || busy;
-            // Nothing to measure on the main menu: no button there.
-            if (measure.gameObject.activeSelf != colony)
-            {
-                measure.gameObject.SetActive(colony);
-            }
+            measure.Disabled = busy;
         }
 
-        private void RefreshVerdict(bool colony)
+        private void RefreshVerdict()
         {
             int fps = PerfOverlay.FpsShown;
             int light = PerfTrack.Light;
@@ -521,14 +506,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             int hz = PerfTrack.ShownHz;
             string title, line, advice;
             Color dot;
-            if (!colony)
-            {
-                title = PerfText.NoColony;
-                line = PerfText.NoColonyLine;
-                advice = "";
-                dot = PerfPalette.Muted;
-            }
-            else if (PerfTrack.Paused)
+            if (PerfTrack.Paused)
             {
                 title = PerfText.Paused;
                 line = PerfText.PausedLine;
@@ -571,15 +549,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             UiKit.SetText(verdictAdvice, advice);
 
             UiKit.SetText(nowValue[0], F(PerfText.Fps2, fps));
-            UiKit.SetText(nowLabel[1], colony ? F(PerfText.KeepsUpWith, speed) : PerfText.KeepsUp);
+            UiKit.SetText(nowLabel[1], F(PerfText.KeepsUpWith, speed));
             string keep;
-            if (!colony) keep = PerfText.Dash;
-            else if (PerfTrack.Paused) keep = PerfText.PausedShort;
+            if (PerfTrack.Paused) keep = PerfText.PausedShort;
             else if (PerfTrack.Measuring || PerfTrack.KeepUp < 0f) keep = PerfText.MeasuringShort;
             else if (light == 2) keep = PerfTrack.KeepUp >= 0.95f ? PerfText.Recovering : F(PerfText.AboutPercent, Mathf.RoundToInt(PerfTrack.KeepUp * 100f));
             else keep = PerfText.Yes;
             UiKit.SetText(nowValue[1], keep);
-            nowValue[1].color = colony && light == 2 && !PerfTrack.Paused ? PerfPalette.Bad : Color.white;
+            nowValue[1].color = light == 2 && !PerfTrack.Paused ? PerfPalette.Bad : Color.white;
             UiKit.SetText(nowValue[2], PerfWindow.StuttersText(out bool warn));
             nowValue[2].color = warn ? PerfPalette.Warn : Color.white;
             string heldText;
@@ -590,7 +567,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 case PerfHeld.Work: heldText = PerfText.HeldWork; break;
                 default: heldText = PerfText.Dash; break;
             }
-            UiKit.SetText(nowValue[3], colony ? heldText : PerfText.Dash);
+            UiKit.SetText(nowValue[3], heldText);
         }
 
         /// <summary>A time in the list's "ms a frame" column: the number only (the column says ms).</summary>
