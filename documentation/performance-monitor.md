@@ -110,7 +110,7 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
   and for developers; its row, cause and group names come from `Translations.EnglishOf`), the `data.*` lines the
   comparison reads back, log lines, `PerfFindings.Rules` triggers (for the report and tests), Harmony ids and method
   names (the "Not timed here" note lists them as the game names them), and the symbols `–` and `+`.
-- Layout for longer text: tab and button labels shrink to 70 % before they are cut (`BpUi.Button` takes the range from
+- Layout for longer text: tab and button labels shrink to 70 % before they are cut (`UiButton` takes the range from
   its font size, not from the label, which still has TMP's default 36 under an inactive canvas); fixed labels in narrow
   columns and the Colony tab's part names shrink to 75 %; title-font lines get 5 units of room above and below, as
   accented letters come from a taller fallback font.

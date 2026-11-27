@@ -107,6 +107,7 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 | `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` | The options screen |
 | `TranslationTest.cs` | Pseudo-locale: no English text left in the options screen, New colony, Duplicant customiser, achievements, Blueprints, performance monitor; start-time texts; screenshots for overflow ([translations.md](translations.md)) |
 | `UiShots.cs` | Leaves a window open for `send screenshot` (Blueprints, options) |
+| `UiKitShots.cs` | Screenshots of every window drawn with the shared UI kit (`nc` at the main menu, `dupe` at colony start, `bp` and `perf` in a colony; `scale:<f>`), for before/after comparisons of a kit change |
 | `PreviewShots.cs` | The options screen's preview pictures (below) |
 | `OpenItems.cs` | Release-checklist items run on 2026-11-26: pod choice counts, several Pips, a rocket with RenameAsteroids and remote work into its interior, a booster to a Flydo, Geothermal story trait with Ceres replaced, a base-game colony (steps in the header) |
 | `B6Test.cs` - `B15Test.cs`, `B*NoMod.cs` | Batch labs of 2026-11-18/19 (one lab per batch, steps in headers); `NoMod` variants run with `-WithoutGravitasToolkit` |

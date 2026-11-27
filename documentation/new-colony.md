@@ -129,7 +129,7 @@ during a session: generation is disarmed at once.
 | `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128 |
 | `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 182/182 (Spaced Out), 109/109 (base game) |
 | `NewColonyPointerTest.cs` | in-process pointer drags of sliders and starmap objects, undo steps, stable size | Moono: 45/45 |
-| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | run under Moono 2026-11-23; results unknown |
+| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-11-26: 21/21 at 2560x1440 and 1280x800, 100 % and 135 % |
 | `AllOff.cs` | option off leaves nothing patched | Moono, pass |
 
 Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens
