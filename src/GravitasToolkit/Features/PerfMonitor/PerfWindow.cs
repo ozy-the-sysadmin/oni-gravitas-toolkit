@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using GravitasToolkit.Core;
 using GravitasToolkit.Core.Ui;
-using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -36,7 +35,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private static readonly Color PanelRule = UiPalette.Hex(0x555b73);
         private static readonly Color Head = UiPalette.Hex(0x7b3b5e);
         internal static readonly Color Accent = UiPalette.Hex(0x62c8e8);
-        private static readonly Color Ink = UiPalette.Hex(0xe9ebf2);
 
         private readonly PerfOverlay overlay;
         private readonly RectTransform win;

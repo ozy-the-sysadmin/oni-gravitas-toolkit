@@ -8489,11 +8489,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.HITCH_AVERAGE"
 msgid "Average"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.HITCH_NOTE
-msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.HITCH_NOTE"
-msgid "A cause is named only when the game shows it. Counts start when this colony was loaded."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.HITCH_NOTE_MENU
 msgctxt "STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.HITCH_NOTE_MENU"
 msgid "A cause is named only when the game shows it."

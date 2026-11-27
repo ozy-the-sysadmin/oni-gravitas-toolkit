@@ -165,7 +165,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString FirstSave = "First save";
         public static LocString NotMeasured = "Not measured";
         public static LocString NoneYet = "None yet";
-        public static LocString HitchNote = "A cause is named only when the game shows it. Counts start when this colony was loaded.";
         public static LocString HitchNoteTimed = "Counts start when this colony was loaded. Waiting for simulation is named only while this window is open.";
         public static LocString HitchNoteMenu = "A cause is named only when the game shows it.";
         public static LocString NoColonyFreezes = "Load a colony to see its freezes.";

@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using GravitasToolkit.Core;
 using GravitasToolkit.Core.Ui;
-using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -365,7 +364,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             vsyncButton.SetLabel(vsOn ? PerfText.VsyncTurnOff : PerfText.VsyncTurnOn);
             UiKit.SetText(vsyncNote, moono >= 0 ? PerfText.VsyncByMoono : PerfText.VsyncExplain);
 
-            RecordLabel();
             string foot;
             if (PerfRecord.Problem != null && !PerfRecord.Recording) foot = PerfRecord.Problem;
             else if (PerfRecord.SavedShown != null && Time.realtimeSinceStartup < savedLineUntil && !PerfRecord.Recording) foot = F(PerfText.SavedIn, PerfRecord.SavedShown);

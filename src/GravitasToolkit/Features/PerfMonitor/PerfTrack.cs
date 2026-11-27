@@ -106,9 +106,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private static PerfHeld heldCandidate;
         private static int heldChecks;
 
-        /// <summary>Per-frame cost of <see cref="Tick"/> in Stopwatch ticks (summed; tests read and clear it).</summary>
-        public static long CostTicks;
-
         public static void ResetAll()
         {
             Array.Clear(ms, 0, Ring);
@@ -172,7 +169,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         public static void Tick()
         {
-            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             float dt = Time.unscaledDeltaTime;
             if (dt <= 0f)
             {
@@ -252,7 +248,6 @@ namespace GravitasToolkit.Features.PerfMonitor
                 CheckNow();
             }
             PerfHitches.Frame(dt, frameMs, play, InColony && !Paused, isStutter, InColony, gameTime);
-            CostTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
         }
 
         /// <summary>Game seconds as a double: whole cycles plus the time in this one (the clock's float total loses

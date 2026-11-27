@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using GravitasToolkit.Core.Ui;
-using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -44,8 +43,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private readonly Image[] eventRule = new Image[5];
         private LocText causeHeading;
         private LocText axisLeft;
-        private RectTransform line60;
-        private RectTransform line100;
 
         private PerfHitchGraph graph;
         private readonly float[] colMax = new float[(int)GraphW];
@@ -85,9 +82,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             graph.raycastTarget = false;
             graph.Max = colMax;
             graph.Flags = colFlags;
-            RectTransform graph0 = graphRect;
-            line60 = GridLabel(graph0, PerfText.Graph60, 1000f / 60f);
-            line100 = GridLabel(graph0, PerfText.Graph100, 100f);
+            GridLabel(graphRect, PerfText.Graph60, 1000f / 60f);
+            GridLabel(graphRect, PerfText.Graph100, 100f);
 
             // Under the graph: time axis and legend.
             axisLeft = PerfWindow.Text(page, PerfText.Ago2Min, 12, PerfOverlay.Muted, LeftX, 211f, 84f, 19f);
@@ -160,7 +156,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float footY = pageH - 34f;
             foot = new PerfFoot(pageH);
             foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
-            footNote = PerfWindow.Text(page, PerfText.HitchNote, 13, PerfOverlay.Muted, Pad, footY + 4f, w, 26f);
+            footNote = PerfWindow.Text(page, PerfText.HitchNoteTimed, 13, PerfOverlay.Muted, Pad, footY + 4f, w, 26f);
             foot.Add(footNote);
             SetRange(0);
         }
@@ -170,14 +166,13 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>The page's height changed (the window takes the screen's free height): the footer stays at the bottom.</summary>
         public void Resize(float pageH) => foot.Resize(pageH);
 
-        private RectTransform GridLabel(RectTransform graph, string text, float ms)
+        private static void GridLabel(RectTransform graph, string text, float ms)
         {
             float y = GraphH * (1f - Frac(ms));
             RectTransform back = UiKit.Rect(graph, "Grid");
             UiKit.Place(back, 3f, y - 17f, 46f, 16f);
             UiKit.Image(back, UiPalette.Hex(0x2a2e3d, 0.85f), null);
             PerfWindow.FitLabel(PerfWindow.Text(back, text, 11, PerfOverlay.Muted, 3f, -1f, 42f, 18f), 11);
-            return back;
         }
 
         private static void Legend(RectTransform page, float x, Color colour, string text, float w)
@@ -346,10 +341,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             graph.SetVerticesDirty();
             Draws++;
             DrawMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-        }
-
-        public void Destroy()
-        {
         }
 
         /// <summary>Height of a frame time in the graph (0..1): logarithmic from 2 ms (bottom) to 2 s (top).</summary>

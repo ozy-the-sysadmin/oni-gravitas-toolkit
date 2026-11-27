@@ -70,7 +70,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const int MaxDepth = 16;
         private const float BucketSeconds = 0.5f;
         private const int BucketCount = 20;
-        public const float WindowSeconds = 10f;
         public const float ReadySeconds = 5f;
         private const float UnpatchAfter = 20f;
         private const int CalCalls = 1000;

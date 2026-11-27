@@ -123,7 +123,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         // Per-frame state.
         private static bool wasLoading;
         private static bool menuSeen;
-        private static float lastRealtime;
         private static long lastTs;
         private static int arrivalFrames;
         private static bool playedSinceArrival;
@@ -436,7 +435,6 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
             }
             lastTs = now;
-            lastRealtime = realtime;
 
             // The engine's frame time can reach us one frame after the work that made the frame long: the original Unity
             // player measures it between frames shown, so a save or clean-up in one callback interval shows up as a long

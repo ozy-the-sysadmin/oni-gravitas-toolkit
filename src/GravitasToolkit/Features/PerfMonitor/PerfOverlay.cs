@@ -125,10 +125,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void OnDestroy()
         {
-            if (Window != null && Window.Hitches != null)
-            {
-                Window.Hitches.Destroy();
-            }
             if (Current == this)
             {
                 Current = null;
