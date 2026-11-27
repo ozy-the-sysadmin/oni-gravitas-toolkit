@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             vh.Clear();
             Rect r = rectTransform.rect;
-            Quad(vh, r.xMin, r.yMin, r.xMax, r.yMax, PerfHitchesPage.GraphBack);
+            Quad(vh, r.xMin, r.yMin, r.xMax, r.yMax, PerfPalette.GraphBack);
             Guide(vh, r, 1000f / 60f);
             Guide(vh, r, 100f);
             if (Max != null && Flags != null)
@@ -35,9 +35,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     {
                         continue;
                     }
-                    Color col = (f & PerfHitches.FlagFreeze) != 0 ? PerfOverlay.Bad
-                        : (f & PerfHitches.FlagStutter) != 0 ? PerfOverlay.Warn
-                        : (f & PerfHitches.FlagPlay) != 0 ? PerfHitchesPage.BarPlay : PerfHitchesPage.BarOther;
+                    Color col = (f & PerfHitches.FlagFreeze) != 0 ? PerfPalette.Bad
+                        : (f & PerfHitches.FlagStutter) != 0 ? PerfPalette.Warn
+                        : (f & PerfHitches.FlagPlay) != 0 ? PerfPalette.GraphPlay : PerfPalette.GraphOther;
                     float h = Math.Max(1f, PerfHitchesPage.Frac(Max[c]) * r.height);
                     float x0 = r.xMin + c * cw;
                     Quad(vh, x0, r.yMin, x0 + cw, r.yMin + h, col);
@@ -51,7 +51,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             float y = r.yMin + PerfHitchesPage.Frac(ms) * r.height;
             for (float x = r.xMin; x < r.xMax; x += 8f)
             {
-                Quad(vh, x, y, Math.Min(x + 4f, r.xMax), y + 1f, PerfHitchesPage.GridLine);
+                Quad(vh, x, y, Math.Min(x + 4f, r.xMax), y + 1f, PerfPalette.GraphGuide);
             }
         }
 

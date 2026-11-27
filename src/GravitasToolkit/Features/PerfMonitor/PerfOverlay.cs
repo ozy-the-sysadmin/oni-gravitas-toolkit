@@ -18,11 +18,6 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// </summary>
     internal sealed class PerfOverlay : MonoBehaviour
     {
-        public static readonly Color Good = UiPalette.Hex(0x7fd66b);
-        public static readonly Color Warn = UiPalette.Hex(0xf0c64a);
-        public static readonly Color Bad = UiPalette.Hex(0xef6b5b);
-        public static readonly Color Muted = UiPalette.Hex(0xa3a9bd);
-
         public static PerfOverlay Current { get; private set; }
 
         private Canvas canvas;

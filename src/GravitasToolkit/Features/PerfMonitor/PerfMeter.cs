@@ -18,9 +18,6 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// </summary>
     internal sealed class PerfMeter : MonoBehaviour, IPointerClickHandler
     {
-        /// <summary>The fill colour of the game's meter icons, for the white clock sprite.</summary>
-        private static readonly Color IconTint = new Color(0.78f, 0.8f, 0.87f, 1f);
-
         /// <summary>The visible part of the game's 32-unit meter icons (their sprites carry a margin; the clock has none).</summary>
         private const float GlyphSize = 25f;
 
@@ -201,7 +198,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             rt.sizeDelta = new Vector2(GlyphSize, GlyphSize);
             Image image = glyph.GetComponent<Image>();
             image.sprite = sprite;
-            image.color = IconTint;
+            image.color = PerfPalette.MeterIcon;
             image.preserveAspect = true;
             image.raycastTarget = false;
         }

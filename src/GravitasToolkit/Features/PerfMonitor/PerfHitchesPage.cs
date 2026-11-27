@@ -22,12 +22,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const float RightX = 446f;
         private const float RightW = 296f;
         private const float Row = 18f;
-
-        internal static readonly Color GraphBack = UiPalette.Hex(0x2a2e3d);
-        internal static readonly Color GridLine = UiPalette.Hex(0x4a5068);
-        internal static readonly Color BarPlay = UiPalette.Hex(0x4f9fbe);
-        internal static readonly Color BarOther = UiPalette.Hex(0x666b80);
-
         private readonly LocText[] boxValue = new LocText[4];
         private readonly UiButton[] ranges = new UiButton[3];
         private readonly LocText[] eventTime = new LocText[5];
@@ -69,8 +63,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 RectTransform box = UiKit.Rect(page, "Box" + i);
                 UiKit.Place(box, Pad + i * (bw + 8f), 10f, bw, 50f);
-                UiKit.Image(box, PerfWindow.Panel2, UiGlyphs.Rounded);
-                PerfWindow.FitLabel(PerfWindow.Text(box, names[i], 13, PerfOverlay.Muted, 10f, 3f, bw - 20f, 20f), 13);
+                UiKit.Image(box, PerfPalette.Panel2, UiGlyphs.Rounded);
+                PerfWindow.FitLabel(PerfWindow.Text(box, names[i], 13, PerfPalette.Muted, 10f, 3f, bw - 20f, 20f), 13);
                 boxValue[i] = PerfWindow.Text(box, PerfText.Dash, 18, Color.white, 10f, 21f, bw - 20f, 28f, true);
             }
 
@@ -86,11 +80,11 @@ namespace GravitasToolkit.Features.PerfMonitor
             GridLabel(graphRect, PerfText.Graph100, 100f);
 
             // Under the graph: time axis and legend.
-            axisLeft = PerfWindow.Text(page, PerfText.Ago2Min, 12, PerfOverlay.Muted, LeftX, 211f, 84f, 19f);
-            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.Now, 12, PerfOverlay.Muted, LeftX + GraphW - 40f, 211f, 40f, 19f, false, TextAlignmentOptions.MidlineRight), 12);
-            Legend(page, LeftX + 92f, PerfOverlay.Warn, PerfText.LegendStutter, 64f);
-            Legend(page, LeftX + 160f, PerfOverlay.Bad, PerfText.LegendFreeze, 64f);
-            Legend(page, LeftX + 228f, BarOther, PerfText.LegendOther, 140f);
+            axisLeft = PerfWindow.Text(page, PerfText.Ago2Min, 12, PerfPalette.Muted, LeftX, 211f, 84f, 19f);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.Now, 12, PerfPalette.Muted, LeftX + GraphW - 40f, 211f, 40f, 19f, false, TextAlignmentOptions.MidlineRight), 12);
+            Legend(page, LeftX + 92f, PerfPalette.Warn, PerfText.LegendStutter, 64f);
+            Legend(page, LeftX + 160f, PerfPalette.Bad, PerfText.LegendFreeze, 64f);
+            Legend(page, LeftX + 228f, PerfPalette.GraphOther, PerfText.LegendOther, 140f);
 
             // Range buttons.
             string[] rangeNames = { PerfText.Range2Min, PerfText.Range10Min, PerfText.RangeSession };
@@ -100,7 +94,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int index = i;
                 UiButton b = UiButton.Create(page, "Range" + i, rangeNames[i], null, rx, 234f, rangeW[i], 26f, () => ClickRange(index), null, UiButtonKind.Blue, 13);
-                b.OnColour = UiPalette.Hex(0x3f7f99);
+                b.OnColour = PerfPalette.RangeOn;
                 ranges[i] = b;
                 rx += rangeW[i] + 6f;
             }
@@ -110,27 +104,27 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 5; i++)
             {
                 float y = 292f + i * 22f;
-                eventTime[i] = PerfWindow.Text(page, "", 13, PerfOverlay.Muted, LeftX, y, 86f, 22f);
+                eventTime[i] = PerfWindow.Text(page, "", 13, PerfPalette.Muted, LeftX, y, 86f, 22f);
                 eventCause[i] = PerfWindow.Text(page, "", 13, Color.white, LeftX + 90f, y, 250f, 22f);
                 eventLength[i] = PerfWindow.Text(page, "", 13, Color.white, LeftX + GraphW - 80f, y, 80f, 22f, false, TextAlignmentOptions.MidlineRight);
-                eventRule[i] = UiKit.Rule(page, "R", LeftX, y + 21f, GraphW, 1f, UiPalette.WithAlpha(Color.white, 0.06f));
+                eventRule[i] = UiKit.Rule(page, "R", LeftX, y + 21f, GraphW, 1f, PerfPalette.RowRule);
             }
-            eventsEmpty = PerfWindow.Text(page, PerfText.NoFreezes, 13, PerfOverlay.Muted, LeftX, 292f, GraphW, 22f);
+            eventsEmpty = PerfWindow.Text(page, PerfText.NoFreezes, 13, PerfPalette.Muted, LeftX, 292f, GraphW, 22f);
 
             // By cause.
             causeHeading = PerfWindow.Text(page, PerfText.ByCause, 15, Color.white, RightX, 70f, RightW, 22f, true, TextAlignmentOptions.MidlineLeft, false, true);
-            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseHead, 12, PerfOverlay.Muted, RightX, 94f, 162f, Row), 12);
-            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TimesHead, 12, PerfOverlay.Muted, RightX + 160f, 94f, 38f, Row, false, TextAlignmentOptions.MidlineRight), 12);
-            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.WorstHead, 12, PerfOverlay.Muted, RightX + 198f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
-            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TotalHead, 12, PerfOverlay.Muted, RightX + 247f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseHead, 12, PerfPalette.Muted, RightX, 94f, 162f, Row), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TimesHead, 12, PerfPalette.Muted, RightX + 160f, 94f, 38f, Row, false, TextAlignmentOptions.MidlineRight), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.WorstHead, 12, PerfPalette.Muted, RightX + 198f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.TotalHead, 12, PerfPalette.Muted, RightX + 247f, 94f, 49f, Row, false, TextAlignmentOptions.MidlineRight), 12);
             for (int i = 0; i < PerfHitches.CauseCount; i++)
             {
                 float y = 113f + i * Row;
-                PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseName(i), 13, PerfOverlay.Muted, RightX, y, 162f, Row), 13);
+                PerfWindow.FitLabel(PerfWindow.Text(page, PerfText.CauseName(i), 13, PerfPalette.Muted, RightX, y, 162f, Row), 13);
                 causeTimes[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 160f, y, 38f, Row, false, TextAlignmentOptions.MidlineRight);
                 causeWorst[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 198f, y, 49f, Row, false, TextAlignmentOptions.MidlineRight);
                 causeTotal[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 247f, y, 49f, Row, false, TextAlignmentOptions.MidlineRight);
-                UiKit.Rule(page, "R", RightX, y + Row - 1f, RightW, 1f, UiPalette.WithAlpha(Color.white, 0.06f));
+                UiKit.Rule(page, "R", RightX, y + Row - 1f, RightW, 1f, PerfPalette.RowRule);
             }
 
             // Time lost.
@@ -139,7 +133,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 2; i++)
             {
                 float y = 283f + i * Row;
-                PerfWindow.FitLabel(PerfWindow.Text(page, lostNames[i], 13, PerfOverlay.Muted, RightX, y, 150f, Row), 13);
+                PerfWindow.FitLabel(PerfWindow.Text(page, lostNames[i], 13, PerfPalette.Muted, RightX, y, 150f, Row), 13);
                 lostValue[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 150f, y, RightW - 150f, Row, false, TextAlignmentOptions.MidlineRight);
             }
 
@@ -149,14 +143,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             for (int i = 0; i < 4; i++)
             {
                 float y = 349f + i * Row;
-                PerfWindow.FitLabel(PerfWindow.Text(page, loadNames[i], 13, PerfOverlay.Muted, RightX, y, 190f, Row), 13);
+                PerfWindow.FitLabel(PerfWindow.Text(page, loadNames[i], 13, PerfPalette.Muted, RightX, y, 190f, Row), 13);
                 loadValue[i] = PerfWindow.Text(page, PerfText.Dash, 13, Color.white, RightX + 190f, y, RightW - 190f, Row, false, TextAlignmentOptions.MidlineRight);
             }
 
             float footY = pageH - 34f;
             foot = new PerfFoot(pageH);
-            foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
-            footNote = PerfWindow.Text(page, PerfText.HitchNoteTimed, 13, PerfOverlay.Muted, Pad, footY + 4f, w, 26f);
+            foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, PerfPalette.FootRule));
+            footNote = PerfWindow.Text(page, PerfText.HitchNoteTimed, 13, PerfPalette.Muted, Pad, footY + 4f, w, 26f);
             foot.Add(footNote);
             SetRange(0);
         }
@@ -171,14 +165,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             float y = GraphH * (1f - Frac(ms));
             RectTransform back = UiKit.Rect(graph, "Grid");
             UiKit.Place(back, 3f, y - 17f, 46f, 16f);
-            UiKit.Image(back, UiPalette.Hex(0x2a2e3d, 0.85f), null);
-            PerfWindow.FitLabel(PerfWindow.Text(back, text, 11, PerfOverlay.Muted, 3f, -1f, 42f, 18f), 11);
+            UiKit.Image(back, PerfPalette.GraphLabelBack, null);
+            PerfWindow.FitLabel(PerfWindow.Text(back, text, 11, PerfPalette.Muted, 3f, -1f, 42f, 18f), 11);
         }
 
         private static void Legend(RectTransform page, float x, Color colour, string text, float w)
         {
             UiKit.Rule(page, "Swatch", x, 216f, 9f, 9f, colour);
-            PerfWindow.FitLabel(PerfWindow.Text(page, text, 12, PerfOverlay.Muted, x + 13f, 211f, w - 14f, 19f), 12);
+            PerfWindow.FitLabel(PerfWindow.Text(page, text, 12, PerfPalette.Muted, x + 13f, 211f, w - 14f, 19f), 12);
         }
 
         /// <summary>The graph is drawn again at the next refresh (tab shown, window opened).</summary>
@@ -250,7 +244,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 UiKit.SetText(boxValue[2], Ms(worst));
             }
             UiKit.SetText(boxValue[3], PerfWindow.StuttersText(out bool warn));
-            boxValue[3].color = warn ? PerfOverlay.Warn : Color.white;
+            boxValue[3].color = warn ? PerfPalette.Warn : Color.white;
 
             UiKit.SetText(axisLeft, Range == 0 ? PerfText.Ago2Min : Range == 1 ? PerfText.Ago10Min : PerfText.AgoLoaded);
 

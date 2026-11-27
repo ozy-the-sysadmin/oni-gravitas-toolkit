@@ -29,13 +29,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const float Pad = 14f;
         private const float RowH = 23f;
         private const float Keep = 8f;
-
-        private static readonly Color Panel = UiPalette.Hex(0x3a3f52);
-        internal static readonly Color Panel2 = UiPalette.Hex(0x2f3445);
-        private static readonly Color PanelRule = UiPalette.Hex(0x555b73);
-        private static readonly Color Head = UiPalette.Hex(0x7b3b5e);
-        internal static readonly Color Accent = UiPalette.Hex(0x62c8e8);
-
         private readonly PerfOverlay overlay;
         private readonly RectTransform win;
         private readonly CanvasGroup group;
@@ -106,9 +99,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             UiKit.Place(win, 0f, 0f, WinW, WinH);
             group = win.gameObject.AddComponent<CanvasGroup>();
             // Border, then the panel: both catch the mouse so nothing reaches the world under the window.
-            UiKit.Image(win, UiPalette.Hex(0x232632), UiGlyphs.Rounded, true);
+            UiKit.Image(win, PerfPalette.Border, UiGlyphs.Rounded, true);
             RectTransform inner = UiKit.Fill(win, "Inner", 2f, 2f, 2f, 2f);
-            UiKit.Image(inner, Panel, UiGlyphs.Rounded, true);
+            UiKit.Image(inner, PerfPalette.Panel, UiGlyphs.Rounded, true);
             BuildTitle(inner);
             BuildTabs(inner);
             for (int i = 0; i < 3; i++)
@@ -129,7 +122,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             RectTransform bar = UiKit.Rect(inner, "Title");
             UiKit.Place(bar, 0f, 0f, WinW - 4f, TitleH);
-            UiKit.Image(bar, Head, UiGlyphs.Rounded, true);
+            UiKit.Image(bar, PerfPalette.Title, UiGlyphs.Rounded, true);
             UiPointer p = bar.gameObject.AddComponent<UiPointer>();
             p.Down = e =>
             {
@@ -149,8 +142,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             RectTransform bar = UiKit.Rect(inner, "Tabs");
             UiKit.Place(bar, 0f, TitleH, WinW - 4f, TabsH);
-            UiKit.Image(bar, Panel2, null, true);
-            UiKit.Rule(bar, "Rule", 0f, TabsH - 1f, WinW - 4f, 1f, PanelRule);
+            UiKit.Image(bar, PerfPalette.Panel2, null, true);
+            UiKit.Rule(bar, "Rule", 0f, TabsH - 1f, WinW - 4f, 1f, PerfPalette.PanelRule);
             string[] names = { PerfText.TabColony, PerfText.TabFrame, PerfText.TabHitches };
             float x = 6f;
             for (int i = 0; i < 3; i++)
@@ -159,12 +152,12 @@ namespace GravitasToolkit.Features.PerfMonitor
                 float w = 104f;
                 UiButton b = UiButton.Create(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, UiButtonKind.Blue, 15);
                 b.Kind = UiButtonKind.Flat;
-                b.FlatHover = UiPalette.Hex(0x454b62);
-                b.OnColour = UiPalette.Hex(0x3e4459);
+                b.FlatHover = PerfPalette.TabHover;
+                b.OnColour = PerfPalette.TabOn;
                 b.Background.sprite = null;
                 b.Refresh();
                 tabs[i] = b;
-                underlines[i] = UiKit.Rule(b.transform, "Underline", 6f, TabsH - 4f, w - 12f, 3f, Accent);
+                underlines[i] = UiKit.Rule(b.transform, "Underline", 6f, TabsH - 4f, w - 12f, 3f, PerfPalette.Accent);
                 x += w + 2f;
             }
         }
@@ -523,7 +516,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 underlines[i].enabled = on;
                 if (tabs[i].Label != null)
                 {
-                    tabs[i].Label.color = on ? Color.white : PerfOverlay.Muted;
+                    tabs[i].Label.color = on ? Color.white : PerfPalette.Muted;
                 }
             }
         }
