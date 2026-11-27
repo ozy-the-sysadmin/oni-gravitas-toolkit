@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Database;
 using Klei.AI;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.NewColony.Ui;
+using GravitasToolkit.Core.Ui;
 using STRINGS;
 using UnityEngine;
 
@@ -55,9 +55,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         private static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
 
-        public static Sprite Named(string name) => NcArt.Named(name);
+        public static Sprite Named(string name) => UiArt.Named(name);
 
-        public static Sprite Gear => Named("icon_gear") ?? NcGlyphs.Box;
+        public static Sprite Gear => Named("icon_gear") ?? UiGlyphs.Box;
 
         public static Sprite Interest(DupeInterestInfo interest) => interest == null ? null : Named(interest.Group.archetypeIcon) ?? Named(SkillFallback);
 
@@ -154,7 +154,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             if (t.Id == "DataRainer")
             {
-                Sprite chip = NcArt.Anim("kit_electrician_kanim");
+                Sprite chip = UiArt.Anim("kit_electrician_kanim");
                 if (chip != null)
                 {
                     return chip;
@@ -326,14 +326,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         continue;
                     }
                     string attributeName = Strings.Get("STRINGS.DUPLICANTS.ATTRIBUTES." + m.AttributeId.ToUpperInvariant() + ".NAME");
-                    string line = NcUi.Plain(string.Format(m.Value > 0f ? UI.CHARACTERCONTAINER_ATTRIBUTEMODIFIER_INCREASED : UI.CHARACTERCONTAINER_ATTRIBUTEMODIFIER_DECREASED,
+                    string line = UiText.Plain(string.Format(m.Value > 0f ? UI.CHARACTERCONTAINER_ATTRIBUTEMODIFIER_INCREASED : UI.CHARACTERCONTAINER_ATTRIBUTEMODIFIER_DECREASED,
                         attributeName));
                     Sprite icon = DupeArt.Amount(m.AttributeId);
                     bool morale = m.AttributeId == "FoodExpectation" || m.AttributeId == "DecorExpectation";
                     if (icon != null && morale && Mathf.Approximately(m.Value, Mathf.Round(m.Value)))
                     {
                         int v = Mathf.RoundToInt(m.Value);
-                        list.Add(new DupeFx { Kind = DupeFx.PairKind, Amount = v, Icon = icon, Line = string.Format(DupeText.Signed, DupeText.SignedNumber(v), NcUi.Plain(attributeName)) });
+                        list.Add(new DupeFx { Kind = DupeFx.PairKind, Amount = v, Icon = icon, Line = string.Format(DupeText.Signed, DupeText.SignedNumber(v), UiText.Plain(attributeName)) });
                     }
                     else if (icon != null && DupeText.AmountWord(m.AttributeId) is string word)
                     {
@@ -352,7 +352,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 {
                     names.Add(g.Name);
                 }
-                string line = NcUi.Plain(trait.GetDisabledChoresString(false)).Trim();
+                string line = UiText.Plain(trait.GetDisabledChoresString(false)).Trim();
                 list.Add(new DupeFx { Kind = DupeFx.TextKind, Text = string.Format(DupeText.NoErrand, string.Join(", ", names.ToArray())), Line = line });
             }
             if (t.Group == DupeTraitGroup.Skill)
@@ -363,11 +363,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
             string phrase = null;
             if (trait.ignoredEffects != null && trait.ignoredEffects.Length > 0)
             {
-                phrase = NcUi.Plain(trait.GetIgnoredEffectsString(false)).Trim();
+                phrase = UiText.Plain(trait.GetIgnoredEffectsString(false)).Trim();
             }
             if (Strings.TryGet("STRINGS.DUPLICANTS.TRAITS." + t.Id.ToUpperInvariant() + ".SHORT_DESC", out StringEntry shortDesc) || trait.ShortDescCB != null)
             {
-                phrase = NcUi.Plain(trait.ShortDescCB != null ? trait.ShortDescCB() : shortDesc.String).Trim();
+                phrase = UiText.Plain(trait.ShortDescCB != null ? trait.ShortDescCB() : shortDesc.String).Trim();
             }
             // Skill traits already read "Tier n skill"; their short description says the same ("Starts with a Tier n Skill").
             if (!string.IsNullOrEmpty(phrase) && t.Kind != DupeTraitKind.Booster && t.Group != DupeTraitGroup.Skill)
@@ -479,8 +479,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         /// <summary>One plain line for a reaction or booster option (the game's description, first sentence, no final stop).</summary>
         public static string OneLine(DupeTraitInfo t)
         {
-            string d = NcUi.Plain(t.Trait.description ?? string.Empty).Replace('\n', ' ').Trim();
-            d = NcUi.FirstSentence(d).TrimEnd('.');
+            string d = UiText.Plain(t.Trait.description ?? string.Empty).Replace('\n', ' ').Trim();
+            d = UiText.FirstSentence(d).TrimEnd('.');
             return d;
         }
     }

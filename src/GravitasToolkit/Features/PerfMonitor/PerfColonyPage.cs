@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
@@ -25,9 +26,9 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const int MaxParts = 8;
         private const float ScrollBar = 12f;
 
-        private static readonly Color Ink = BpColors.Hex(0xe9ebf2);
-        private static readonly Color Bar = BpColors.Hex(0x62c8e8);
-        private static readonly Color BarRest = BpColors.Hex(0x6d7183);
+        private static readonly Color Ink = UiPalette.Hex(0xe9ebf2);
+        private static readonly Color Bar = UiPalette.Hex(0x62c8e8);
+        private static readonly Color BarRest = UiPalette.Hex(0x6d7183);
 
         private readonly float w;
         private readonly float cw;
@@ -79,14 +80,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             BuildTop(page);
             float top = ListTop;
             float footY = pageH - 44f;
-            view = W.Rect(page, "List");
-            W.Place(view, Pad, top, w, footY - top - 6f);
+            view = UiKit.Rect(page, "List");
+            UiKit.Place(view, Pad, top, w, footY - top - 6f);
             scroll = BpScroll.Create(view, "Scroll");
             BuildList(scroll.Content);
             foot = new PerfFoot(pageH);
-            foot.Add(W.Rule(page, "FootRule", Pad, footY, w, 1f, BpColors.WithAlpha(Color.white, 0.08f)));
+            foot.Add(UiKit.Rule(page, "FootRule", Pad, footY, w, 1f, UiPalette.WithAlpha(Color.white, 0.08f)));
             status = PerfWindow.Text(page, PerfText.ScanNever, 13, PerfOverlay.Muted, Pad, footY + 8f, w - 190f, 28f);
-            measure = W.Button(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14);
+            measure = BpButton.Create(page, "Measure", PerfText.Measure, null, Pad + w - 180f, footY + 8f, 180f, 28f, ClickMeasure, null, false, 14);
             foot.Add(status);
             foot.Add(measure);
         }
@@ -106,10 +107,10 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void BuildTop(RectTransform page)
         {
-            RectTransform box = W.Rect(page, "Verdict");
-            W.Place(box, Pad, 10f, w, 62f);
-            W.Image(box, PerfWindow.Panel2, BpGlyphs.Rounded);
-            verdictDot = W.Icon(box, "Dot", BpGlyphs.Dot, PerfOverlay.Good, 12f, 9f, 12f);
+            RectTransform box = UiKit.Rect(page, "Verdict");
+            UiKit.Place(box, Pad, 10f, w, 62f);
+            UiKit.Image(box, PerfWindow.Panel2, UiGlyphs.Rounded);
+            verdictDot = UiKit.Icon(box, "Dot", UiGlyphs.Dot, PerfOverlay.Good, 12f, 9f, 12f);
             verdictTitle = PerfWindow.Text(box, "", 17, Color.white, 32f, 0f, w - 44f, 28f, true, TextAlignmentOptions.MidlineLeft, false, true);
             verdictLine = PerfWindow.Text(box, "", 13, Ink, 32f, 24f, w - 44f, 18f);
             verdictAdvice = PerfWindow.Text(box, "", 13, PerfOverlay.Muted, 32f, 41f, w - 44f, 18f);
@@ -130,9 +131,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             findingsEmpty = PerfWindow.Text(c, PerfText.FindingsNoneYet, 13, PerfOverlay.Muted, 0f, 0f, cw, 20f);
             for (int i = 0; i < MaxFindings; i++)
             {
-                RectTransform b = W.Rect(c, "Finding" + i);
-                W.Place(b, 0f, 0f, cw, 40f);
-                W.Rule(b, "Mark", 0f, 3f, 3f, 14f, PerfWindow.Accent);
+                RectTransform b = UiKit.Rect(c, "Finding" + i);
+                UiKit.Place(b, 0f, 0f, cw, 40f);
+                UiKit.Rule(b, "Mark", 0f, 3f, 3f, 14f, PerfWindow.Accent);
                 fTitle[i] = PerfWindow.Text(b, "", 13, Color.white, 10f, 0f, cw - 10f, 20f, true);
                 fBody[i] = PerfWindow.Text(b, "", 13, PerfOverlay.Muted, 10f, 20f, cw - 10f, 20f, false, TextAlignmentOptions.TopLeft, true);
                 fBox[i] = b;
@@ -140,12 +141,12 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             if (!PerfEnvironment.OnMoono)
             {
-                moono = W.Rect(c, "Moono");
-                W.Place(moono, 0f, 0f, cw, 70f);
-                W.Image(moono, PerfWindow.Panel2, BpGlyphs.Rounded);
-                moonoAccent = W.Rule(moono, "Accent", 0f, 0f, 3f, 70f, PerfWindow.Accent).rectTransform;
+                moono = UiKit.Rect(c, "Moono");
+                UiKit.Place(moono, 0f, 0f, cw, 70f);
+                UiKit.Image(moono, PerfWindow.Panel2, UiGlyphs.Rounded);
+                moonoAccent = UiKit.Rule(moono, "Accent", 0f, 0f, 3f, 70f, PerfWindow.Accent).rectTransform;
                 moonoText = PerfWindow.Text(moono, PerfText.MoonoShort, 13, Ink, 12f, 6f, cw - 20f, 34f, false, TextAlignmentOptions.TopLeft, true);
-                moonoButton = (RectTransform)W.Button(moono, "Open", PerfText.MoonoButton, BpGlyphs.External, 12f, 40f, 230f, 24f, () =>
+                moonoButton = (RectTransform)BpButton.Create(moono, "Open", PerfText.MoonoButton, UiGlyphs.External, 12f, 40f, 230f, 24f, () =>
                 {
                     PerfWindow.MoonoClicks++;
                     PerfWindow.OpenUrl(PerfText.MoonoUrl);
@@ -156,23 +157,23 @@ namespace GravitasToolkit.Features.PerfMonitor
             costSub = PerfWindow.Text(c, "", 12, PerfOverlay.Muted, cw * 0.5f, 0f, cw * 0.5f, 22f, false, TextAlignmentOptions.MidlineRight);
             costStatus = PerfWindow.Text(c, PerfText.CostNever, 13, PerfOverlay.Muted, 0f, 0f, cw, 36f, false, TextAlignmentOptions.TopLeft, true);
 
-            colHead = W.Rect(c, "Columns");
-            W.Place(colHead, 0f, 0f, cw, 18f);
+            colHead = UiKit.Rect(c, "Columns");
+            UiKit.Place(colHead, 0f, 0f, cw, 18f);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColGroup, ColName, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineLeft, 18f), 12);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColCount, ColCount, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColMsFrame, ColMs, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColShareWord, ColShare, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColEach, ColEach, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
             PerfWindow.FitLabel(Cell(colHead, PerfText.ColGain, ColGain, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, 18f), 12);
-            W.Rule(colHead, "Rule", 0f, 17f, cw, 1f, BpColors.WithAlpha(Color.white, 0.12f));
+            UiKit.Rule(colHead, "Rule", 0f, 17f, cw, 1f, UiPalette.WithAlpha(Color.white, 0.12f));
 
             for (int g = 0; g < PerfGroups.Count; g++)
             {
                 int id = g;
-                RectTransform row = W.Rect(c, "Group" + g);
-                W.Place(row, 0f, 0f, cw, RowH);
-                Image back = W.Image(row, BpColors.WithAlpha(Color.white, 0f), null, true);
-                BpPointer p = row.gameObject.AddComponent<BpPointer>();
+                RectTransform row = UiKit.Rect(c, "Group" + g);
+                UiKit.Place(row, 0f, 0f, cw, RowH);
+                Image back = UiKit.Image(row, UiPalette.WithAlpha(Color.white, 0f), null, true);
+                UiPointer p = row.gameObject.AddComponent<UiPointer>();
                 p.Click = e =>
                 {
                     if (e.button == UnityEngine.EventSystems.PointerEventData.InputButton.Left)
@@ -180,30 +181,30 @@ namespace GravitasToolkit.Features.PerfMonitor
                         ToggleGroup(id);
                     }
                 };
-                p.Enter = e => back.color = BpColors.WithAlpha(Color.white, 0.05f);
-                p.Exit = e => back.color = BpColors.WithAlpha(Color.white, 0f);
+                p.Enter = e => back.color = UiPalette.WithAlpha(Color.white, 0.05f);
+                p.Exit = e => back.color = UiPalette.WithAlpha(Color.white, 0f);
                 gArrow[g] = PerfWindow.Text(row, PerfText.Expand, 12, PerfOverlay.Muted, 0f, 0f, 14f, RowH);
                 gName[g] = PerfWindow.FitLabel(Cell(row, PerfText.GroupName(g), ColName, 13, PerfGroups.Remainder(g) ? PerfOverlay.Muted : Color.white, TextAlignmentOptions.MidlineLeft, RowH), 13);
                 gCount[g] = Cell(row, "", ColCount, 13, Ink, TextAlignmentOptions.MidlineRight, RowH);
                 gMs[g] = Cell(row, "", ColMs, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH);
                 gShare[g] = Cell(row, "", ColShare, 13, Ink, TextAlignmentOptions.MidlineRight, RowH);
-                gBar[g] = W.Rule(row, "Bar", ColBar.x, 8f, 1f, 6f, PerfGroups.Remainder(g) ? BarRest : Bar);
+                gBar[g] = UiKit.Rule(row, "Bar", ColBar.x, 8f, 1f, 6f, PerfGroups.Remainder(g) ? BarRest : Bar);
                 gEach[g] = Cell(row, "", ColEach, 13, Ink, TextAlignmentOptions.MidlineRight, RowH);
                 gGain[g] = Cell(row, "", ColGain, 13, PerfOverlay.Good, TextAlignmentOptions.MidlineRight, RowH);
-                W.Rule(row, "Rule", 0f, RowH - 1f, cw, 1f, BpColors.WithAlpha(Color.white, 0.05f));
+                UiKit.Rule(row, "Rule", 0f, RowH - 1f, cw, 1f, UiPalette.WithAlpha(Color.white, 0.05f));
                 gRow[g] = row;
             }
             for (int i = 0; i < MaxParts; i++)
             {
-                RectTransform row = W.Rect(c, "Part" + i);
-                W.Place(row, 0f, 0f, cw, PartH);
+                RectTransform row = UiKit.Rect(c, "Part" + i);
+                UiKit.Place(row, 0f, 0f, cw, PartH);
                 pName[i] = PerfWindow.FitLabel(PerfWindow.Text(row, "", 12, PerfOverlay.Muted, ColName.x + 14f, 0f, ColMs.x - ColName.x - 18f, PartH), 12);
                 pMs[i] = Cell(row, "", ColMs, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, PartH);
                 pShare[i] = Cell(row, "", ColShare, 12, PerfOverlay.Muted, TextAlignmentOptions.MidlineRight, PartH);
                 pRow[i] = row;
             }
-            totalRow = W.Rect(c, "Total");
-            W.Place(totalRow, 0f, 0f, cw, RowH);
+            totalRow = UiKit.Rect(c, "Total");
+            UiKit.Place(totalRow, 0f, 0f, cw, RowH);
             Cell(totalRow, PerfText.TotalRow, ColName, 13, Color.white, TextAlignmentOptions.MidlineLeft, RowH, true);
             totalMs = Cell(totalRow, "", ColMs, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH, true);
             Cell(totalRow, F(PerfText.Percent, 100), ColShare, 13, Color.white, TextAlignmentOptions.MidlineRight, RowH, true);
@@ -271,14 +272,14 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
                 if (on)
                 {
-                    W.SetText(fTitle[i], findings[i].Title);
+                    UiKit.SetText(fTitle[i], findings[i].Title);
                     SetWrapped(fBody[i], findings[i].Body);
                 }
             }
             // On the main menu the verdict already says to load a colony: no findings heading, no second copy of that line.
             findingsHead.gameObject.SetActive(colony);
             findingsEmpty.gameObject.SetActive(colony && nf == 0);
-            W.SetText(findingsEmpty, !colony ? PerfText.NoColonyLine : r != null ? PerfText.FindingsNone : PerfText.FindingsNoneYet);
+            UiKit.SetText(findingsEmpty, !colony ? PerfText.NoColonyLine : r != null ? PerfText.FindingsNone : PerfText.FindingsNoneYet);
 
             // Costs.
             bool show = colony && r != null && r.FrameMs > 0 && !PerfScan.Busy;
@@ -287,7 +288,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 : r == null ? (PerfScan.Problem ?? PerfText.CostNever) : "";
             SetWrapped(costStatus, statusText);
             costStatus.gameObject.SetActive(statusText.Length > 0);
-            W.SetText(costSub, show ? F(PerfText.CostSub, r.Speed, r.FrameMs, r.Fps) : "");
+            UiKit.SetText(costSub, show ? F(PerfText.CostSub, r.Speed, r.FrameMs, r.Fps) : "");
             colHead.gameObject.SetActive(show);
             totalRow.gameObject.SetActive(show);
             costNote.gameObject.SetActive(show);
@@ -306,12 +307,12 @@ namespace GravitasToolkit.Features.PerfMonitor
                     for (int i = 0; i < partsShown; i++)
                     {
                         PerfPart p = gc.Parts[i];
-                        W.SetText(pName[i], p.Mod != null ? F(PerfText.ModTag, p.Name, p.Mod) : p.Name);
-                        W.SetText(pMs[i], Ms(p.Ms));
-                        W.SetText(pShare[i], Pct(p.Ms / r.FrameMs));
+                        UiKit.SetText(pName[i], p.Mod != null ? F(PerfText.ModTag, p.Name, p.Mod) : p.Name);
+                        UiKit.SetText(pMs[i], Ms(p.Ms));
+                        UiKit.SetText(pShare[i], Pct(p.Ms / r.FrameMs));
                     }
                 }
-                W.SetText(totalMs, Ms(r.FrameMs));
+                UiKit.SetText(totalMs, Ms(r.FrameMs));
             }
             for (int g = 0; g < PerfGroups.Count; g++)
             {
@@ -319,7 +320,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 {
                     gRow[g].gameObject.SetActive(show);
                 }
-                W.SetText(gArrow[g], expanded == g ? PerfText.Collapse : PerfText.Expand);
+                UiKit.SetText(gArrow[g], expanded == g ? PerfText.Collapse : PerfText.Expand);
             }
             for (int i = 0; i < MaxParts; i++)
             {
@@ -359,18 +360,18 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 PerfGroupCost gc = r.Groups[g];
                 string unit = PerfText.GroupUnit(g);
-                W.SetText(gCount[g], gc.Count >= 0 && unit != null ? gc.Count.ToString("N0", CultureInfo.InvariantCulture) : "");
-                W.SetText(gMs[g], Ms(gc.Ms));
+                UiKit.SetText(gCount[g], gc.Count >= 0 && unit != null ? gc.Count.ToString("N0", CultureInfo.InvariantCulture) : "");
+                UiKit.SetText(gMs[g], Ms(gc.Ms));
                 double share = gc.Ms / r.FrameMs;
-                W.SetText(gShare[g], Pct(share));
+                UiKit.SetText(gShare[g], Pct(share));
                 gBar[g].rectTransform.sizeDelta = new Vector2(Mathf.Max(1f, (float)(ColBar.width * share / Math.Max(0.01, maxShare))), 6f);
-                W.SetText(gEach[g], gc.Count > 0 && PerfScan.PerUnit(g) && gc.Ms > 0 ? PerfFindings.EachText(gc.Ms / gc.Count) : "");
+                UiKit.SetText(gEach[g], gc.Count > 0 && PerfScan.PerUnit(g) && gc.Ms > 0 ? PerfFindings.EachText(gc.Ms / gc.Count) : "");
                 string gain = "";
                 if (PerfGroups.GainShown(g) && gc.GainFps >= 0)
                 {
                     gain = gc.GainFps < 1 ? (string)PerfText.GainUnderOne : F(PerfText.GainAtMost, gc.GainFps);
                 }
-                W.SetText(gGain[g], gain);
+                UiKit.SetText(gGain[g], gain);
             }
         }
 
@@ -407,14 +408,14 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             for (int i = 0; i < nf; i++)
             {
-                float bh = Mathf.Max(18f, W.WrappedHeight(fBody[i], cw - 10f));
+                float bh = Mathf.Max(18f, UiText.WrappedHeight(fBody[i], cw - 10f));
                 fBody[i].rectTransform.sizeDelta = new Vector2(cw - 10f, bh);
                 Place(fBox[i], y, 20f + bh);
                 y += 20f + bh + 8f;
             }
             if (moono != null && moono.gameObject.activeSelf)
             {
-                float th = Mathf.Max(18f, W.WrappedHeight(moonoText, cw - 20f));
+                float th = Mathf.Max(18f, UiText.WrappedHeight(moonoText, cw - 20f));
                 moonoText.rectTransform.sizeDelta = new Vector2(cw - 20f, th);
                 moonoButton.anchoredPosition = new Vector2(moonoButton.anchoredPosition.x, -(10f + th));
                 float mh = 10f + th + 24f + 8f;
@@ -428,7 +429,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             y += 26f;
             if (costStatus.gameObject.activeSelf)
             {
-                float h = Mathf.Max(20f, W.WrappedHeight(costStatus, cw));
+                float h = Mathf.Max(20f, UiText.WrappedHeight(costStatus, cw));
                 costStatus.rectTransform.sizeDelta = new Vector2(cw, h);
                 Place(costStatus.rectTransform, y, h);
                 y += h + 6f;
@@ -453,14 +454,14 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
                 Place(totalRow, y, RowH);
                 y += RowH + 6f;
-                float nh = W.WrappedHeight(costNote, cw);
+                float nh = UiText.WrappedHeight(costNote, cw);
                 costNote.rectTransform.sizeDelta = new Vector2(cw, nh);
                 Place(costNote.rectTransform, y, nh);
                 y += nh + 4f;
             }
             if (costMissing.gameObject.activeSelf)
             {
-                float mh = W.WrappedHeight(costMissing, cw);
+                float mh = UiText.WrappedHeight(costMissing, cw);
                 costMissing.rectTransform.sizeDelta = new Vector2(cw, mh);
                 Place(costMissing.rectTransform, y, mh);
                 y += mh + 4f;
@@ -479,7 +480,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 // Heights measured without wrapping are wrong: lay the list out again.
                 layoutKey = "";
             }
-            W.SetText(t, text);
+            UiKit.SetText(t, text);
         }
 
         private static void Place(RectTransform rt, float y, float h)
@@ -506,7 +507,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             else text = PerfScan.Problem ?? PerfText.ScanNever;
             if (busy) button = PerfText.MeasuringButton;
-            W.SetText(status, text);
+            UiKit.SetText(status, text);
             measure.SetLabel(button);
             bool enabled = colony && !busy;
             measure.Disabled = !enabled;
@@ -581,21 +582,21 @@ namespace GravitasToolkit.Features.PerfMonitor
                 dot = PerfOverlay.Good;
             }
             verdictDot.color = dot;
-            W.SetText(verdictTitle, title);
-            W.SetText(verdictLine, line);
-            W.SetText(verdictAdvice, advice);
+            UiKit.SetText(verdictTitle, title);
+            UiKit.SetText(verdictLine, line);
+            UiKit.SetText(verdictAdvice, advice);
 
-            W.SetText(nowValue[0], F(PerfText.Fps2, fps));
-            W.SetText(nowLabel[1], colony ? F(PerfText.KeepsUpWith, speed) : PerfText.KeepsUp);
+            UiKit.SetText(nowValue[0], F(PerfText.Fps2, fps));
+            UiKit.SetText(nowLabel[1], colony ? F(PerfText.KeepsUpWith, speed) : PerfText.KeepsUp);
             string keep;
             if (!colony) keep = PerfText.Dash;
             else if (PerfTrack.Paused) keep = PerfText.PausedShort;
             else if (PerfTrack.Measuring || PerfTrack.KeepUp < 0f) keep = PerfText.MeasuringShort;
             else if (light == 2) keep = PerfTrack.KeepUp >= 0.95f ? PerfText.Recovering : F(PerfText.AboutPercent, Mathf.RoundToInt(PerfTrack.KeepUp * 100f));
             else keep = PerfText.Yes;
-            W.SetText(nowValue[1], keep);
+            UiKit.SetText(nowValue[1], keep);
             nowValue[1].color = colony && light == 2 && !PerfTrack.Paused ? PerfOverlay.Bad : Color.white;
-            W.SetText(nowValue[2], PerfWindow.StuttersText(out bool warn));
+            UiKit.SetText(nowValue[2], PerfWindow.StuttersText(out bool warn));
             nowValue[2].color = warn ? PerfOverlay.Warn : Color.white;
             string heldText;
             switch (held)
@@ -605,7 +606,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 case PerfHeld.Work: heldText = PerfText.HeldWork; break;
                 default: heldText = PerfText.Dash; break;
             }
-            W.SetText(nowValue[3], colony ? heldText : PerfText.Dash);
+            UiKit.SetText(nowValue[3], colony ? heldText : PerfText.Dash);
         }
 
         /// <summary>A time in the list's "ms a frame" column: the number only (the column says ms).</summary>

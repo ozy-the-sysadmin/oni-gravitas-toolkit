@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.Blueprints.Ui
@@ -181,7 +182,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (highlight != null && highlight.Count > 0)
                 {
-                    Color pink = BpColors.WithAlpha(BpColors.PinkActive, 0.45f);
+                    Color pink = UiPalette.WithAlpha(BpColors.PinkActive, 0.45f);
                     foreach (int index in highlight)
                     {
                         if (index >= 0 && index < analysis.Parts.Count)
@@ -324,7 +325,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             Color[] colours = new Color[bp.ContextPalette.Length];
             for (int i = 0; i < colours.Length; i++)
             {
-                colours[i] = BpColors.WithAlpha(BlueprintDrawing.ElementColour(bp.ContextPalette[i]), 0.22f);
+                colours[i] = UiPalette.WithAlpha(BlueprintDrawing.ElementColour(bp.ContextPalette[i]), 0.22f);
             }
             for (int y = 0; y < bp.Height; y++)
             {
@@ -486,7 +487,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void Contents(BlueprintAnalysis analysis, byte selected)
         {
-            Texture2D dot = BpGlyphs.Dot.texture;
+            Texture2D dot = UiGlyphs.Dot.texture;
             HashSet<string> seen = new HashSet<string>();
             foreach (UtilityNetwork net in analysis.Networks)
             {

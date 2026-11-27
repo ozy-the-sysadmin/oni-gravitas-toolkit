@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -161,7 +162,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public static BpViewer Create(RectTransform root, LibraryEntry entry, Blueprint bp)
         {
-            RectTransform rt = W.Rect(root, "BlueprintsViewer");
+            RectTransform rt = UiKit.Rect(root, "BlueprintsViewer");
             BpViewer viewer = rt.gameObject.AddComponent<BpViewer>();
             viewer.rootRt = root;
             viewer.window = rt;
@@ -205,31 +206,31 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void Build()
         {
-            W.Panel(window, Color.black, true);
-            RectTransform inner = W.Fill(window, "Inner", 2f, 2f, 2f, 2f);
-            W.Panel(inner, BpColors.Win, true);
+            UiKit.Panel(window, Color.black, true);
+            RectTransform inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
+            UiKit.Panel(inner, BpColors.Win, true);
 
             // Title bar.
-            RectTransform title = W.Rect(inner, "Title");
+            RectTransform title = UiKit.Rect(inner, "Title");
             title.anchorMin = new Vector2(0f, 1f);
             title.anchorMax = new Vector2(1f, 1f);
             title.pivot = new Vector2(0f, 1f);
             title.offsetMin = new Vector2(0f, -TitleH);
             title.offsetMax = Vector2.zero;
-            W.Image(title, BpColors.Pink, null, true);
-            W.Icon(title, "Icon", BpIcons.Blueprint, Color.white, 8f, 6f, 16f);
-            titleText = W.Text(title, "Name", Entry.Name.ToUpperInvariant(), BpStyle.Ui(15, BpColors.Text, true));
-            W.Stretch(titleText.rectTransform, 30f, 0f, 120f, 0f);
-            warnBadge = W.Rect(title, "Warn");
-            W.Image(warnBadge, BpColors.BadgeShade, BpGlyphs.Pill, true);
-            warnText = W.Text(warnBadge, "Text", string.Empty, BpStyle.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
-            W.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
-            BpButton close = W.Button(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close);
+            UiKit.Image(title, BpColors.Pink, null, true);
+            UiKit.Icon(title, "Icon", BpIcons.Blueprint, Color.white, 8f, 6f, 16f);
+            titleText = UiKit.Text(title, "Name", Entry.Name.ToUpperInvariant(), UiText.Head(15, BpColors.Text, true));
+            UiKit.Stretch(titleText.rectTransform, 30f, 0f, 120f, 0f);
+            warnBadge = UiKit.Rect(title, "Warn");
+            UiKit.Image(warnBadge, BpColors.BadgeShade, UiGlyphs.Pill, true);
+            warnText = UiKit.Text(warnBadge, "Text", string.Empty, UiText.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
+            UiKit.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
+            BpButton close = BpButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
             closeRt.anchoredPosition = new Vector2(-4f, -4f);
-            BpPointer titlePointer = title.gameObject.AddComponent<BpPointer>();
+            UiPointer titlePointer = title.gameObject.AddComponent<UiPointer>();
             titlePointer.BeginDrag = e => BeginWindowDrag("move", e);
             titlePointer.Dragging = e => WindowDrag(e);
             titlePointer.EndDrag = e => EndWindowDrag();
@@ -241,30 +242,30 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             };
 
-            body = W.Fill(inner, "Body", 0f, TitleH, 0f, 0f);
-            mainColumn = W.Rect(body, "Main");
-            layerBar = W.Rect(mainColumn, "Layers");
-            W.Image(layerBar, BpColors.Bar);
+            body = UiKit.Fill(inner, "Body", 0f, TitleH, 0f, 0f);
+            mainColumn = UiKit.Rect(body, "Main");
+            layerBar = UiKit.Rect(mainColumn, "Layers");
+            UiKit.Image(layerBar, BpColors.Bar);
             BuildLayerButtons();
 
-            viewport = W.Rect(mainColumn, "Drawing");
-            W.Image(viewport, BpColors.Canvas, null, true);
+            viewport = UiKit.Rect(mainColumn, "Drawing");
+            UiKit.Image(viewport, BpColors.Canvas, null, true);
             viewport.gameObject.AddComponent<RectMask2D>();
-            RectTransform imageRt = W.Rect(viewport, "Image");
+            RectTransform imageRt = UiKit.Rect(viewport, "Image");
             imageRt.gameObject.AddComponent<CanvasRenderer>();
             image = imageRt.gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
-            overlay = W.Fill(viewport, "Overlay");
-            hoverBox = W.Image(W.Rect(overlay, "Hover"), Color.white, BpGlyphs.Outline);
+            overlay = UiKit.Fill(viewport, "Overlay");
+            hoverBox = UiKit.Image(UiKit.Rect(overlay, "Hover"), Color.white, UiGlyphs.Outline);
             hoverBox.gameObject.SetActive(false);
-            selectBox = W.Image(W.Rect(overlay, "Selected"), BpColors.PinkActive, BpGlyphs.Outline);
+            selectBox = UiKit.Image(UiKit.Rect(overlay, "Selected"), BpColors.PinkActive, UiGlyphs.Outline);
             selectBox.gameObject.SetActive(false);
-            labelHost = W.Fill(overlay, "Labels");
-            legend = W.Rect(overlay, "Legend");
+            labelHost = UiKit.Fill(overlay, "Labels");
+            legend = UiKit.Rect(overlay, "Legend");
             legend.anchorMin = legend.anchorMax = new Vector2(0f, 0f);
             legend.pivot = new Vector2(0f, 0f);
             legend.gameObject.SetActive(false);
-            BpPointer drawPointer = viewport.gameObject.AddComponent<BpPointer>();
+            UiPointer drawPointer = viewport.gameObject.AddComponent<UiPointer>();
             drawPointer.BeginDrag = BeginPan;
             drawPointer.Dragging = Pan;
             drawPointer.EndDrag = e => panning = false;
@@ -281,26 +282,26 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     hoverTick = StartCoroutine(HoverTick());
                 }
             };
-            sideHandle = W.Button(viewport, "SideHandle", null, null, 0f, 0f, 13f, 46f, () => ToggleSideBar(), null);
+            sideHandle = BpButton.Create(viewport, "SideHandle", null, null, 0f, 0f, 13f, 46f, () => ToggleSideBar(), null);
             sideHandle.Background.color = BpColors.Header;
             RectTransform handleRt = (RectTransform)sideHandle.transform;
             handleRt.anchorMin = handleRt.anchorMax = new Vector2(1f, 0.5f);
             handleRt.pivot = new Vector2(1f, 0.5f);
             handleRt.anchoredPosition = Vector2.zero;
-            sideHandleArrow = W.Icon(handleRt, "Arrow", BpGlyphs.ChevronLeft, BpColors.HandleArrow, 2f, 17f, 10f);
+            sideHandleArrow = UiKit.Icon(handleRt, "Arrow", UiGlyphs.ChevronLeft, BpColors.HandleArrow, 2f, 17f, 10f);
 
-            footer = W.Rect(mainColumn, "Footer");
-            W.Image(footer, BpColors.Foot);
-            hoverText = W.Text(footer, "Hover", string.Empty, BpStyle.Body(12, BpColors.TextSoft));
-            BpButton zoomOut = W.Button(footer, "ZoomOut", null, BpIcons.ZoomOut, 0f, 4f, 26f, 22f, () => Zoom(1f / 1.25f, null), T.ZoomOut);
-            BpButton zoomIn = W.Button(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn);
-            BpButton fit = W.Button(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip);
-            placeButton = W.Button(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, true, 14);
+            footer = UiKit.Rect(mainColumn, "Footer");
+            UiKit.Image(footer, BpColors.Foot);
+            hoverText = UiKit.Text(footer, "Hover", string.Empty, UiText.Body(12, BpColors.TextSoft));
+            BpButton zoomOut = BpButton.Create(footer, "ZoomOut", null, BpIcons.ZoomOut, 0f, 4f, 26f, 22f, () => Zoom(1f / 1.25f, null), T.ZoomOut);
+            BpButton zoomIn = BpButton.Create(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn);
+            BpButton fit = BpButton.Create(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip);
+            placeButton = BpButton.Create(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, true, 14);
             footerButtons = new[] { (RectTransform)zoomOut.transform, (RectTransform)zoomIn.transform, (RectTransform)fit.transform };
 
-            sidePanel = W.Rect(body, "Side");
-            W.Image(sidePanel, BpColors.Panel, null, true);
-            W.Rule(sidePanel, "Edge", 0f, 0f, 1f, 4000f, BpColors.Line);
+            sidePanel = UiKit.Rect(body, "Side");
+            UiKit.Image(sidePanel, BpColors.Panel, null, true);
+            UiKit.Rule(sidePanel, "Edge", 0f, 0f, 1f, 4000f, BpColors.Line);
             side = new BpViewerSide(this, sidePanel);
 
             BuildResizeHandles(inner);
@@ -321,19 +322,19 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             Image gripImage = grip.GetComponent<Image>();
             gripImage.sprite = BpGlyphs.Grip;
             gripImage.color = BpColors.Muted;
-            W.Tooltip(grip.gameObject, T.ResizeTooltip);
+            UiKit.Tooltip(grip.gameObject, T.ResizeTooltip);
         }
 
         private RectTransform Handle(string kind, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
         {
-            RectTransform rt = W.Rect(window, "Resize_" + kind);
+            RectTransform rt = UiKit.Rect(window, "Resize_" + kind);
             rt.anchorMin = anchorMin;
             rt.anchorMax = anchorMax;
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.offsetMin = offsetMin;
             rt.offsetMax = offsetMax;
-            W.Image(rt, Color.clear, null, true);
-            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            UiKit.Image(rt, Color.clear, null, true);
+            UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.BeginDrag = e => BeginWindowDrag(kind, e);
             pointer.Dragging = e => WindowDrag(e);
             pointer.EndDrag = e => EndWindowDrag();
@@ -350,7 +351,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             layerOrder.Clear();
             layerTicks.Clear();
             int[] counts = Analysis.CountByLayer();
-            BpButton all = W.Button(layerBar, "All", T.All, null, 0f, 0f, 36f, 24f, SelectAll, null, false, 13);
+            BpButton all = BpButton.Create(layerBar, "All", T.All, null, 0f, 0f, 36f, 24f, SelectAll, null, false, 13);
             all.OnColour = BpColors.Pink;
             layerButtons.Add(all);
             foreach (BlueprintLayer layer in BlueprintLayers.BuildOrder)
@@ -360,20 +361,20 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     continue;
                 }
                 BlueprintLayer captured = layer;
-                BpButton button = W.Button(layerBar, "Layer", ShortName(layer), BpIcons.Layer(layer), 0f, 0f, 80f, 24f, () => ToggleLayer(captured), null, false, 11, false);
+                BpButton button = BpButton.Create(layerBar, "Layer", ShortName(layer), BpIcons.Layer(layer), 0f, 0f, 80f, 24f, () => ToggleLayer(captured), null, false, 11, false);
                 layerButtons.Add(button);
                 layerOrder.Add(layer);
-                RectTransform tick = W.Rect(button.transform, "Tick");
+                RectTransform tick = UiKit.Rect(button.transform, "Tick");
                 tick.anchorMin = tick.anchorMax = new Vector2(1f, 1f);
                 tick.pivot = new Vector2(0.5f, 0.5f);
                 tick.anchoredPosition = new Vector2(-2f, -1f);
                 tick.sizeDelta = new Vector2(13f, 13f);
-                W.Image(tick, BpColors.Ok, BpGlyphs.Dot);
-                RectTransform mark = W.Fill(tick, "Mark", 2f, 2f, 2f, 2f);
-                W.Image(mark, BpColors.CheckMark, BpGlyphs.Check);
-                W.Tooltip(tick.gameObject, T.LayerPlaced);
+                UiKit.Image(tick, BpColors.Ok, UiGlyphs.Dot);
+                RectTransform mark = UiKit.Fill(tick, "Mark", 2f, 2f, 2f, 2f);
+                UiKit.Image(mark, BpColors.CheckMark, BpGlyphs.Check);
+                UiKit.Tooltip(tick.gameObject, T.LayerPlaced);
                 layerTicks.Add(tick.gameObject);
-                W.Tooltip(button.gameObject, string.Empty);
+                UiKit.Tooltip(button.gameObject, string.Empty);
                 SetLayerTooltip(button, layer, counts[(int)layer]);
             }
         }
@@ -381,7 +382,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private void SetLayerTooltip(BpButton button, BlueprintLayer layer, int count)
         {
             bool on = !AllSelected && BlueprintLayers.Contains(Selection, layer);
-            W.Tooltip(button.gameObject, string.Format(T.LayerTooltipFormat, BlueprintLayers.DisplayName(layer), count, on ? T.LayerRemove : T.LayerAdd));
+            UiKit.Tooltip(button.gameObject, string.Format(T.LayerTooltipFormat, BlueprintLayers.DisplayName(layer), count, on ? T.LayerRemove : T.LayerAdd));
         }
 
         // ---- Geometry ----------------------------------------------------------------------------------------
@@ -416,7 +417,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             g.X = Mathf.Max(-(g.Width + extra - StripLeft), Mathf.Min(screenW - Strip, g.X));
             g.Y = Mathf.Max(0f, Mathf.Min(screenH - TitleH, g.Y));
             float total = Total(g);
-            W.Place(window, g.X, g.Y, total, g.Height);
+            UiKit.Place(window, g.X, g.Y, total, g.Height);
             narrow = g.Width < 480f;
             Layout(refit);
         }
@@ -426,30 +427,30 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             BlueprintsWindowState g = Geo;
             float w = g.Width - 2f;
             float h = g.Height - TitleH - 4f;
-            W.Place(mainColumn, 0f, 0f, w, h);
+            UiKit.Place(mainColumn, 0f, 0f, w, h);
             LayoutLayerBar(w);
-            W.Place(layerBar, 0f, 0f, w, layerBarHeight);
+            UiKit.Place(layerBar, 0f, 0f, w, layerBarHeight);
             float drawH = Mathf.Max(40f, h - layerBarHeight - FootH);
-            W.Place(viewport, 0f, layerBarHeight, w, drawH);
-            W.Place(footer, 0f, layerBarHeight + drawH, w, FootH);
+            UiKit.Place(viewport, 0f, layerBarHeight, w, drawH);
+            UiKit.Place(footer, 0f, layerBarHeight + drawH, w, FootH);
             float x = w - 6f - 64f;
-            W.Place((RectTransform)placeButton.transform, x, 3f, PlaceButtonWidth(), 24f);
+            UiKit.Place((RectTransform)placeButton.transform, x, 3f, PlaceButtonWidth(), 24f);
             x = w - 6f - PlaceButtonWidth();
             float[] widths = { 26f, 26f, 30f };
             for (int i = footerButtons.Length - 1; i >= 0; i--)
             {
                 x -= widths[i] + 4f;
-                W.Place(footerButtons[i], x, 4f, widths[i], 22f);
+                UiKit.Place(footerButtons[i], x, 4f, widths[i], 22f);
             }
-            W.Place(hoverText.rectTransform, 8f, 0f, Mathf.Max(10f, x - 14f), FootH);
+            UiKit.Place(hoverText.rectTransform, 8f, 0f, Mathf.Max(10f, x - 14f), FootH);
             sidePanel.gameObject.SetActive(g.SideBarOpen);
             if (g.SideBarOpen)
             {
-                W.Place(sidePanel, w, 0f, SideWidth, h);
+                UiKit.Place(sidePanel, w, 0f, SideWidth, h);
                 side.Layout(h);
             }
-            sideHandleArrow.sprite = g.SideBarOpen ? BpGlyphs.ChevronRight : BpGlyphs.ChevronLeft;
-            W.Tooltip(sideHandle.gameObject, g.SideBarOpen ? T.HideSideBar : T.ShowSideBar);
+            sideHandleArrow.sprite = g.SideBarOpen ? UiGlyphs.ChevronRight : UiGlyphs.ChevronLeft;
+            UiKit.Tooltip(sideHandle.gameObject, g.SideBarOpen ? T.HideSideBar : T.ShowSideBar);
             RefreshTitle();
             RefreshPlaceButton();
             if (refit)
@@ -465,7 +466,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private float PlaceButtonWidth()
         {
             LocText label = placeButton.Label;
-            return label != null ? Mathf.Max(64f, W.TextWidth(label) + 20f) : 64f;
+            return label != null ? Mathf.Max(64f, UiText.Width(label) + 20f) : 64f;
         }
 
         private void LayoutLayerBar(float width)
@@ -490,10 +491,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     b.On = on;
                     b.Dim = !AllSelected && !on;
                     b.Label.gameObject.SetActive(!narrow);
-                    bw = narrow ? 28f : 4f + 17f + 5f + W.TextWidth(b.Label) + 7f;
+                    bw = narrow ? 28f : 4f + 17f + 5f + UiText.Width(b.Label) + 7f;
                     RectTransform icon = b.IconImage.rectTransform;
-                    W.Place(icon, narrow ? 5.5f : 4f, 3.5f, 17f, 17f);
-                    W.Stretch(b.Label.rectTransform, 26f, 0f, 4f, 0f);
+                    UiKit.Place(icon, narrow ? 5.5f : 4f, 3.5f, 17f, 17f);
+                    UiKit.Stretch(b.Label.rectTransform, 26f, 0f, 4f, 0f);
                     layerTicks[i - 1].SetActive(BlueprintLayers.Contains(placed, layer));
                     SetLayerTooltip(b, layer, Analysis.CountByLayer()[(int)layer]);
                 }
@@ -502,7 +503,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     x = 5f;
                     y += 27f;
                 }
-                W.Place((RectTransform)b.transform, x, y, bw, 24f);
+                UiKit.Place((RectTransform)b.transform, x, y, bw, 24f);
                 x += bw + 3f;
             }
             layerBarHeight = y + 24f + 5f;
@@ -518,7 +519,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public bool ContainsScreenPoint(Vector2 screen)
         {
-            return !hidden && W.Contains(window, screen);
+            return !hidden && UiKit.Contains(window, screen);
         }
 
         private void Save()
@@ -652,7 +653,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private Vector2 RootPoint(Vector2 screen)
         {
-            Vector2 local = W.Local(rootRt, screen);
+            Vector2 local = UiKit.Local(rootRt, screen);
             return new Vector2(local.x - rootRt.rect.xMin, -(local.y - rootRt.rect.yMax));
         }
 
@@ -691,8 +692,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             warnBadge.gameObject.SetActive(show);
             if (show)
             {
-                W.SetText(warnText, string.Format(T.WarnBadgeFormat, bad));
-                float w = W.TextWidth(warnText) + 12f;
+                UiKit.SetText(warnText, string.Format(T.WarnBadgeFormat, bad));
+                float w = UiText.Width(warnText) + 12f;
                 warnBadge.anchorMin = warnBadge.anchorMax = new Vector2(1f, 0.5f);
                 warnBadge.pivot = new Vector2(1f, 0.5f);
                 warnBadge.anchoredPosition = new Vector2(-36f, 0f);
@@ -702,7 +703,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     lines.Add(line.Text);
                 }
-                W.Tooltip(warnBadge.gameObject, string.Format(T.WarnBadgeTooltipFormat, bad, string.Join("\n", lines.ToArray())));
+                UiKit.Tooltip(warnBadge.gameObject, string.Format(T.WarnBadgeTooltipFormat, bad, string.Join("\n", lines.ToArray())));
             }
         }
 
@@ -721,12 +722,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             if (AllSelected)
             {
                 placeButton.SetLabel(T.Place);
-                W.Tooltip(placeButton.gameObject, T.PlaceAllTooltip);
+                UiKit.Tooltip(placeButton.gameObject, T.PlaceAllTooltip);
             }
             else
             {
                 placeButton.SetLabel(count == 1 ? T.PlaceOneLayer : string.Format(T.PlaceLayersFormat, count));
-                W.Tooltip(placeButton.gameObject, string.Format(T.PlaceOnlyFormat, string.Join(", ", names.ToArray())));
+                UiKit.Tooltip(placeButton.gameObject, string.Format(T.PlaceOnlyFormat, string.Join(", ", names.ToArray())));
             }
         }
 
@@ -811,7 +812,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             Vector2I c = cell.Value;
             float x = ox + c.x * cs;
             float y = oy + (Blueprint.Height - 1 - c.y) * cs;
-            W.Place(box.rectTransform, x, y, cs, cs);
+            UiKit.Place(box.rectTransform, x, y, cs, cs);
         }
 
         private void PlaceLabels()
@@ -825,17 +826,17 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 if (used >= labelPool.Count)
                 {
-                    LocText text = W.Text(labelHost, "Label", string.Empty, BpStyle.Body(11, BpColors.Text, true), TextAlignmentOptions.Center);
-                    RectTransform back = W.Rect(text.rectTransform, "Back");
-                    W.Stretch(back, -1f, -1f, -1f, -1f);
-                    W.Image(back, BpColors.BoardOverlay, BpGlyphs.Rounded);
+                    LocText text = UiKit.Text(labelHost, "Label", string.Empty, UiText.Body(11, BpColors.Text, true), TextAlignmentOptions.Center);
+                    RectTransform back = UiKit.Rect(text.rectTransform, "Back");
+                    UiKit.Stretch(back, -1f, -1f, -1f, -1f);
+                    UiKit.Image(back, BpColors.BoardOverlay, UiGlyphs.Rounded);
                     back.SetAsFirstSibling();
                     labelPool.Add(text);
                 }
                 LocText t = labelPool[used++];
                 t.gameObject.SetActive(true);
-                W.SetText(t, label.Text);
-                float tw = W.TextWidth(t) + (label.IsPort ? 12f : 0f);
+                UiKit.SetText(t, label.Text);
+                float tw = UiText.Width(t) + (label.IsPort ? 12f : 0f);
                 float th = label.IsPort ? 18f : Mathf.Max(12f, cs * 0.8f);
                 if (!label.IsPort)
                 {
@@ -871,7 +872,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                             break;
                     }
                 }
-                W.Place(t.rectTransform, x, y, tw, th);
+                UiKit.Place(t.rectTransform, x, y, tw, th);
             }
             for (int i = used; i < labelPool.Count; i++)
             {
@@ -882,23 +883,23 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// <summary>Pipe contents legend at the drawing's bottom left (only with a pipe layer picked).</summary>
         private void BuildLegend()
         {
-            W.DestroyChildren(legend);
+            UiKit.DestroyChildren(legend);
             if (drawingRenderer.Legend.Count == 0)
             {
                 legend.gameObject.SetActive(false);
                 return;
             }
             legend.gameObject.SetActive(true);
-            W.Image(W.Fill(legend, "Back"), BpColors.LegendBack, BpGlyphs.Rounded);
+            UiKit.Image(UiKit.Fill(legend, "Back"), BpColors.LegendBack, UiGlyphs.Rounded);
             float x = 6f;
             foreach (KeyValuePair<string, Color> entry in drawingRenderer.Legend)
             {
                 bool empty = entry.Key.Length == 0;
-                Image dot = W.Icon(legend, "Dot", empty ? BpGlyphs.Ring : BpGlyphs.Dot, empty ? BpColors.EmptyDot : entry.Value, x, 5f, 10f);
+                Image dot = UiKit.Icon(legend, "Dot", empty ? UiGlyphs.Ring : UiGlyphs.Dot, empty ? BpColors.EmptyDot : entry.Value, x, 5f, 10f);
                 dot.preserveAspect = true;
-                LocText text = W.Text(legend, "Name", empty ? T.EmptyWhenSaved : entry.Key, BpStyle.Body(11, BpColors.TextLight));
-                float tw = W.TextWidth(text);
-                W.Place(text.rectTransform, x + 14f, 0f, tw, 20f);
+                LocText text = UiKit.Text(legend, "Name", empty ? T.EmptyWhenSaved : entry.Key, UiText.Body(11, BpColors.TextLight));
+                float tw = UiText.Width(text);
+                UiKit.Place(text.rectTransform, x + 14f, 0f, tw, 20f);
                 x += 14f + tw + 10f;
             }
             legend.anchoredPosition = new Vector2(4f, 4f);
@@ -950,7 +951,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// <summary>Viewport-local point, x right and y down from its top-left.</summary>
         private Vector2 ViewLocal(Vector2 screen)
         {
-            Vector2 local = W.Local(viewport, screen);
+            Vector2 local = UiKit.Local(viewport, screen);
             Rect r = viewport.rect;
             return new Vector2(local.x - r.xMin, r.yMax - local.y);
         }
@@ -1067,7 +1068,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             while (viewport != null && !hidden)
             {
                 Vector2 mouse = KInputManager.GetMousePos();
-                if (!W.Contains(viewport, mouse) || BpHost.MenuOpen || BpHost.DialogOpen)
+                if (!UiKit.Contains(viewport, mouse) || BpHost.MenuOpen || BpHost.DialogOpen)
                 {
                     SetHover(null);
                     break;
@@ -1089,7 +1090,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             hoverCell = cell;
             PlaceBox(hoverBox, hoverCell);
-            W.SetText(hoverText, BpViewerSide.HoverLine(this, cell));
+            UiKit.SetText(hoverText, BpViewerSide.HoverLine(this, cell));
         }
 
         // ---- Placing ------------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -29,28 +30,28 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public static BpScroll Create(RectTransform parent, string name)
         {
-            RectTransform viewport = W.Fill(parent, name);
-            W.Image(viewport, Color.clear, null, true);
+            RectTransform viewport = UiKit.Fill(parent, name);
+            UiKit.Image(viewport, Color.clear, null, true);
             viewport.gameObject.AddComponent<RectMask2D>();
             BpScroll scroll = viewport.gameObject.AddComponent<BpScroll>();
             scroll.Viewport = viewport;
-            RectTransform content = W.Rect(viewport, "Content");
+            RectTransform content = UiKit.Rect(viewport, "Content");
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
             content.pivot = new Vector2(0f, 1f);
             content.offsetMin = new Vector2(0f, -10f);
             content.offsetMax = new Vector2(0f, 0f);
             scroll.Content = content;
-            RectTransform track = W.Rect(viewport, "Track");
+            RectTransform track = UiKit.Rect(viewport, "Track");
             track.anchorMin = new Vector2(1f, 0f);
             track.anchorMax = new Vector2(1f, 1f);
             track.pivot = new Vector2(1f, 1f);
             track.offsetMin = new Vector2(-7f, 2f);
             track.offsetMax = new Vector2(-1f, -2f);
-            RectTransform thumb = W.Rect(track, "Thumb");
-            W.Image(thumb, BpColors.ScrollThumb, BpGlyphs.Pill, true);
+            RectTransform thumb = UiKit.Rect(track, "Thumb");
+            UiKit.Image(thumb, BpColors.ScrollThumb, UiGlyphs.Pill, true);
             scroll.thumb = thumb;
-            BpPointer drag = thumb.gameObject.AddComponent<BpPointer>();
+            UiPointer drag = thumb.gameObject.AddComponent<UiPointer>();
             drag.BeginDrag = e =>
             {
                 scroll.dragStartOffset = scroll.offset;

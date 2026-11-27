@@ -1,6 +1,6 @@
 using System;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -119,7 +119,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return null;
             }
-            W.Image(root, DupeColors.Veil, null, true);
+            UiKit.Image(root, DupeColors.Veil, null, true);
             DupeEditor editor = root.gameObject.AddComponent<DupeEditor>();
             Current = editor;
             try
@@ -151,7 +151,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             canvas = canvas != null ? canvas.rootCanvas : null;
             cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             Build();
-            root.gameObject.AddComponent<DupeResize>().Changed = Rebuild;
+            root.gameObject.AddComponent<UiResize>().Changed = Rebuild;
             session.Changed += OnSessionChanged;
             Refresh();
         }
@@ -169,16 +169,16 @@ namespace GravitasToolkit.Features.Dupes.Ui
             Vector2 size = DupeStage.WindowSize(stageW, Scale);
             WinW = size.x;
             WinH = size.y;
-            window = W.Rect(stage, "Window");
-            W.Place(window, (stageW - WinW * Scale) / 2f, (DupeStage.Height - WinH * Scale) / 2f, WinW, WinH);
+            window = UiKit.Rect(stage, "Window");
+            UiKit.Place(window, (stageW - WinW * Scale) / 2f, (DupeStage.Height - WinH * Scale) / 2f, WinW, WinH);
             window.localScale = new Vector3(Scale, Scale, 1f);
-            W.Image(window, DupeColors.Black, BpGlyphs.Rounded, true);
-            inner = W.Fill(window, "Inner", 2f, 2f, 2f, 2f);
-            W.Image(inner, DupeColors.Win, BpGlyphs.Rounded, true);
+            UiKit.Image(window, DupeColors.Black, UiGlyphs.Rounded, true);
+            inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
+            UiKit.Image(inner, DupeColors.Win, UiGlyphs.Rounded, true);
             BuildTitle();
             BuildToolbar();
-            body = W.Rect(inner, "Body");
-            W.Place(body, 0f, BodyY - 2f, WinW - 4f, BodyH);
+            body = UiKit.Rect(inner, "Body");
+            UiKit.Place(body, 0f, BodyY - 2f, WinW - 4f, BodyH);
             BuildFooter();
             BuildPopoverLayer();
         }
@@ -218,8 +218,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             string name = Session.Name ?? string.Empty;
             string format = Chooser == TraitsChooser ? T.TitleTraits : Chooser == InterestsChooser ? T.TitleInterests : T.Title;
             string text = string.Format(format, name).ToUpperInvariant();
-            W.SetText(title, text);
-            float tw = DupeUi.Width(text, DupeStyles.Title);
+            UiKit.SetText(title, text);
+            float tw = UiText.Width(text, DupeStyles.Title);
             DupeUi.At(title, Mathf.Max(8f, (InnerW - tw) / 2f), DupeRow.Baseline(DupeStyles.Title, 0f, TitleH - 2f), tw);
         }
 
@@ -236,8 +236,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pointsHead = DupeUi.Styled(toolbar, "Head", "", DupeStyles.Points);
             pointsLeft = DupeUi.Styled(toolbar, "Left", "", DupeStyles.PointsValue);
             pointsOf = DupeUi.Styled(toolbar, "Of", "", DupeStyles.Points);
-            RectTransform totalRt = W.Rect(toolbar, "Total");
-            Image totalBack = W.Image(totalRt, Color.clear, BpGlyphs.Rounded, true);
+            RectTransform totalRt = UiKit.Rect(toolbar, "Total");
+            Image totalBack = UiKit.Image(totalRt, Color.clear, UiGlyphs.Rounded, true);
             totalArea = DupeClickArea.Attach(totalRt, totalBack);
             totalArea.HoverColour = DupeColors.Hover;
             totalArea.Click = TotalClicked;
@@ -261,17 +261,17 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 null, 20f, 15f);
             DupeHover help = HelpButton.gameObject.AddComponent<DupeHover>();
             help.Hovered = over => HelpHover(over);
-            PointsMinus = Stepper(toolbar, "PointsMinus", NcGlyphs.Minus, () => StepPoints(-1));
-            PointsPlus = Stepper(toolbar, "PointsPlus", NcGlyphs.Plus, () => StepPoints(1));
-            RerollButton = DupeRow.TextButton(toolbar, "Reroll", ((string)T.Reroll).ToUpperInvariant(), NcKind.Blue, () => RerollDuplicant(), 28f, out float rw, 0f, NcGlyphs.Roll, 14);
-            W.Place((RectTransform)RerollButton.transform, InnerW - 10f - rw, y, rw, 28f);
+            PointsMinus = Stepper(toolbar, "PointsMinus", UiGlyphs.Minus, () => StepPoints(-1));
+            PointsPlus = Stepper(toolbar, "PointsPlus", UiGlyphs.Plus, () => StepPoints(1));
+            RerollButton = DupeRow.TextButton(toolbar, "Reroll", ((string)T.Reroll).ToUpperInvariant(), NcKind.Blue, () => RerollDuplicant(), 28f, out float rw, 0f, UiGlyphs.Roll, 14);
+            UiKit.Place((RectTransform)RerollButton.transform, InnerW - 10f - rw, y, rw, 28f);
         }
 
         /// <summary>A − / + stepper button: one step on press, repeating while held.</summary>
         public static NcButton Stepper(Transform parent, string name, Sprite glyph, Func<bool> step)
         {
             NcButton b = NcUi.Button(parent, name, null, glyph, 0f, 0f, 24f, 24f, null);
-            DupeRepeat repeat = b.gameObject.AddComponent<DupeRepeat>();
+            UiRepeat repeat = b.gameObject.AddComponent<UiRepeat>();
             repeat.Step = step;
             repeat.CanStep = () => !b.Disabled;
             return b;
@@ -322,7 +322,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float baseline = DupeRow.Baseline(DupeStyles.Points, 0f, ToolH);
             float x = 99f;
             const float gap = 5f;
-            W.SetText(pointsHead, head);
+            UiKit.SetText(pointsHead, head);
             DupeUi.Show(pointsHead, head.Length > 0 && !Session.Bionic);
             if (head.Length > 0)
             {
@@ -331,28 +331,28 @@ namespace GravitasToolkit.Features.Dupes.Ui
             if (totalFirst)
             {
                 x = PlaceTotal(x, baseline, gap);
-                W.SetText(pointsOf, ofText);
+                UiKit.SetText(pointsOf, ofText);
                 x += DupeUi.At(pointsOf, x, baseline) + gap;
                 x = PlaceLeft(x, baseline, gap);
             }
             else
             {
                 x = PlaceLeft(x, baseline, gap);
-                W.SetText(pointsOf, ofText);
+                UiKit.SetText(pointsOf, ofText);
                 x += DupeUi.At(pointsOf, x, baseline) + gap;
                 x = PlaceTotal(x, baseline, gap);
             }
-            W.SetText(pointsTail, tail);
+            UiKit.SetText(pointsTail, tail);
             x += DupeUi.At(pointsTail, x, baseline) + 6f;
             PlaceAfterPoints(x);
         }
 
         private float PlaceLeft(float x, float baseline, float gap)
         {
-            W.SetText(pointsLeft, Session.Left.ToString());
+            UiKit.SetText(pointsLeft, Session.Left.ToString());
             if (LeftChanged(Session.Left))
             {
-                DupeFlash.Play(pointsLeft, DupeColors.Text, DupeColors.PinkActive);
+                UiFlash.Play(pointsLeft, DupeColors.Text, DupeColors.PinkActive);
             }
             return x + DupeUi.At(pointsLeft, x, baseline) + gap;
         }
@@ -360,36 +360,36 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private float PlaceTotal(float x, float baseline, float gap)
         {
             string total = Session.Budget.ToString();
-            W.SetText(pointsTotal, total);
-            float tw = DupeUi.Width(total, DupeStyles.PointsValue);
+            UiKit.SetText(pointsTotal, total);
+            float tw = UiText.Width(total, DupeStyles.PointsValue);
             bool adjustable = Session.PointsAdjustable;
             var totalRt = (RectTransform)totalArea.transform;
             float totalW = totalField.Active ? Mathf.Max(40f, tw + 14f) : tw + 6f;
-            W.Place(totalRt, x - 3f, 9f, tw + 6f, 26f);
+            UiKit.Place(totalRt, x - 3f, 9f, tw + 6f, 26f);
             DupeUi.At(pointsTotal, 3f, baseline - 9f, tw);
             totalUnderline.gameObject.SetActive(adjustable);
-            W.Place(totalUnderline.rectTransform, 3f, baseline - 9f + 3f, tw, DupeUi.Hairline(totalUnderline));
+            UiKit.Place(totalUnderline.rectTransform, 3f, baseline - 9f + 3f, tw, DupeUi.Hairline(totalUnderline));
             totalUnderline.color = PointsOpen ? DupeColors.PinkActive : DupeColors.Underline;
             totalArea.Disabled = !adjustable;
             totalArea.Rest = PointsOpen ? DupeColors.PointsOpen : Color.clear;
             totalArea.Refresh();
-            NcUi.Tip(totalArea.gameObject, !adjustable ? null : Session.Budget != Session.RolledBudget
+            UiKit.Tip(totalArea.gameObject, !adjustable ? null : Session.Budget != Session.RolledBudget
                 ? string.Format(T.TotalChangedTip, Session.RolledBudget) : T.TotalTip);
             if (totalField.Active)
             {
-                W.Place((RectTransform)totalField.Input.transform, x - 3f, 7f, totalW, 30f);
+                UiKit.Place((RectTransform)totalField.Input.transform, x - 3f, 7f, totalW, 30f);
             }
             return x + totalW - 3f + gap;
         }
 
         private void PlaceAfterPoints(float x)
         {
-            W.Place((RectTransform)HelpButton.transform, x, (ToolH - 20f) / 2f, 20f, 20f);
+            UiKit.Place((RectTransform)HelpButton.transform, x, (ToolH - 20f) / 2f, 20f, 20f);
             x += 20f + 8f;
             if (PointsOpen)
             {
-                W.Place((RectTransform)PointsMinus.transform, x, (ToolH - 24f) / 2f, 24f, 24f);
-                W.Place((RectTransform)PointsPlus.transform, x + 27f, (ToolH - 24f) / 2f, 24f, 24f);
+                UiKit.Place((RectTransform)PointsMinus.transform, x, (ToolH - 24f) / 2f, 24f, 24f);
+                UiKit.Place((RectTransform)PointsPlus.transform, x + 27f, (ToolH - 24f) / 2f, 24f, 24f);
                 DupeReason less = Session.PreviewBudgetStep(-1);
                 DupeReason more = Session.PreviewBudgetStep(1);
                 PointsMinus.Disabled = !less.IsNone;
@@ -426,15 +426,15 @@ namespace GravitasToolkit.Features.Dupes.Ui
             const float y = 8f;
             const float h = 30f;
             ResetButton = DupeRow.TextButton(foot, "Reset", T.Reset, NcKind.Red, () => Reset(), h, out float resetW, 0f);
-            W.Place((RectTransform)ResetButton.transform, 10f, y, resetW, h);
+            UiKit.Place((RectTransform)ResetButton.transform, 10f, y, resetW, h);
             ResetButton.SetTooltip(T.ResetTip);
             OkButton = DupeRow.TextButton(foot, "Ok", T.Ok, NcKind.Pink, () => Ok(), h, out footerOkW);
             CancelButton = DupeRow.TextButton(foot, "Cancel", T.Cancel, NcKind.Blue, () => Cancel(), h, out footerCancelW);
             BackButton = DupeRow.TextButton(foot, "Back", T.Back, NcKind.Blue, () => ChooserBack(), h, out footerBackW);
             BackButton.SetTooltip(T.BackTip);
-            W.Place((RectTransform)OkButton.transform, InnerW - 10f - footerOkW, y, footerOkW, h);
-            W.Place((RectTransform)CancelButton.transform, InnerW - 10f - footerOkW - 8f - footerCancelW, y, footerCancelW, h);
-            W.Place((RectTransform)BackButton.transform, InnerW - 10f - footerOkW - 8f - footerBackW, y, footerBackW, h);
+            UiKit.Place((RectTransform)OkButton.transform, InnerW - 10f - footerOkW, y, footerOkW, h);
+            UiKit.Place((RectTransform)CancelButton.transform, InnerW - 10f - footerOkW - 8f - footerCancelW, y, footerCancelW, h);
+            UiKit.Place((RectTransform)BackButton.transform, InnerW - 10f - footerOkW - 8f - footerBackW, y, footerBackW, h);
         }
 
         private void BindFooter()

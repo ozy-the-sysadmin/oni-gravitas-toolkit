@@ -1,7 +1,6 @@
 using System;
-using System.Collections.Generic;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -14,142 +13,57 @@ namespace GravitasToolkit.Features.Dupes.Ui
     internal static class DupeColors
     {
         public static readonly Color Veil = new Color(0.031f, 0.035f, 0.051f, 0.62f);
-        public static readonly Color Black = BpColors.Hex(0x000000);
-        public static readonly Color Win = BpColors.Hex(0x1f222b);
-        public static readonly Color Pink = BpColors.Hex(0x874566);
-        public static readonly Color PinkActive = BpColors.Hex(0xca739f);
-        public static readonly Color Toolbar = BpColors.Hex(0x23262f);
-        public static readonly Color Footer = BpColors.Hex(0x1b1d25);
-        public static readonly Color Separator = BpColors.Hex(0x3d4152);
-        public static readonly Color Well = BpColors.Hex(0x191b22);
-        public static readonly Color WellBorder = BpColors.Hex(0x23262f);
-        public static readonly Color SectionHead = BpColors.Hex(0x3a3f52);
-        public static readonly Color RowHover = BpColors.Hex(0x262935);
-        public static readonly Color Slot = BpColors.Hex(0x262935);
-        public static readonly Color SlotBorder = BpColors.Hex(0x1a1c23);
-        public static readonly Color SlotHover = BpColors.Hex(0x303444);
-        public static readonly Color Current = BpColors.Hex(0x2a2533);
-        public static readonly Color CardPink = BpColors.Hex(0x8b4a6b);
-        public static readonly Color CardBorder = BpColors.Hex(0x0d0f15);
-        public static readonly Color CardBack = BpColors.Hex(0x1d2230);
-        public static readonly Color CardSection = BpColors.Hex(0x2c3242);
-        public static readonly Color CardValue = BpColors.Hex(0xa3a8b9);
-        public static readonly Color CardSub = BpColors.Hex(0xb9bdcb);
-        public static readonly Color PortraitBlue = BpColors.Hex(0x1f64b4);
-        public static readonly Color PortraitBionic = BpColors.Hex(0x5a3778);
+        public static readonly Color Black = UiPalette.Hex(0x000000);
+        public static readonly Color Win = UiPalette.Hex(0x1f222b);
+        public static readonly Color Pink = UiPalette.Hex(0x874566);
+        public static readonly Color PinkActive = UiPalette.Hex(0xca739f);
+        public static readonly Color Toolbar = UiPalette.Hex(0x23262f);
+        public static readonly Color Footer = UiPalette.Hex(0x1b1d25);
+        public static readonly Color Separator = UiPalette.Hex(0x3d4152);
+        public static readonly Color Well = UiPalette.Hex(0x191b22);
+        public static readonly Color WellBorder = UiPalette.Hex(0x23262f);
+        public static readonly Color SectionHead = UiPalette.Hex(0x3a3f52);
+        public static readonly Color RowHover = UiPalette.Hex(0x262935);
+        public static readonly Color Slot = UiPalette.Hex(0x262935);
+        public static readonly Color SlotBorder = UiPalette.Hex(0x1a1c23);
+        public static readonly Color SlotHover = UiPalette.Hex(0x303444);
+        public static readonly Color Current = UiPalette.Hex(0x2a2533);
+        public static readonly Color CardPink = UiPalette.Hex(0x8b4a6b);
+        public static readonly Color CardBorder = UiPalette.Hex(0x0d0f15);
+        public static readonly Color CardBack = UiPalette.Hex(0x1d2230);
+        public static readonly Color CardSection = UiPalette.Hex(0x2c3242);
+        public static readonly Color CardValue = UiPalette.Hex(0xa3a8b9);
+        public static readonly Color CardSub = UiPalette.Hex(0xb9bdcb);
+        public static readonly Color PortraitBlue = UiPalette.Hex(0x1f64b4);
+        public static readonly Color PortraitBionic = UiPalette.Hex(0x5a3778);
         public static readonly Color Text = Color.white;
-        public static readonly Color Soft = BpColors.Hex(0xd6d8e2);
-        public static readonly Color Dim = BpColors.Hex(0xa7aab8);
-        public static readonly Color Faint = BpColors.Hex(0x6f7385);
-        public static readonly Color FxText = BpColors.Hex(0xc0c3d0);
+        public static readonly Color Soft = UiPalette.Hex(0xd6d8e2);
+        public static readonly Color Dim = UiPalette.Hex(0xa7aab8);
+        public static readonly Color Faint = UiPalette.Hex(0x6f7385);
+        public static readonly Color FxText = UiPalette.Hex(0xc0c3d0);
         public static readonly Color PillBack = new Color(1f, 1f, 1f, 0.08f);
-        public static readonly Color PillText = BpColors.Hex(0xe2e4ec);
-        public static readonly Color Blue = BpColors.Hex(0x3e4357);
-        public static readonly Color DashLine = BpColors.Hex(0x4b5064);
-        public static readonly Color SortHover = BpColors.Hex(0x5a3046);
-        public static readonly Color FieldBorder = BpColors.Hex(0x555a6b);
+        public static readonly Color PillText = UiPalette.Hex(0xe2e4ec);
+        public static readonly Color Blue = UiPalette.Hex(0x3e4357);
+        public static readonly Color DashLine = UiPalette.Hex(0x4b5064);
+        public static readonly Color SortHover = UiPalette.Hex(0x5a3046);
+        public static readonly Color FieldBorder = UiPalette.Hex(0x555a6b);
         public static readonly Color Underline = new Color(1f, 1f, 1f, 0.45f);
         public static readonly Color UnderlineHover = new Color(1f, 1f, 1f, 0.85f);
         public static readonly Color Hover = new Color(1f, 1f, 1f, 0.08f);
-        public static readonly Color RemoveHoverIcon = BpColors.Hex(0xff8a8a);
-        public static readonly Color ScrollThumb = BpColors.Hex(0x7a7f93);
+        public static readonly Color RemoveHoverIcon = UiPalette.Hex(0xff8a8a);
+        public static readonly Color ScrollThumb = UiPalette.Hex(0x7a7f93);
         public static readonly Color ScrollTrack = new Color(1f, 1f, 1f, 0.06f);
         public static readonly Color ChipBack = new Color(0.08f, 0.09f, 0.16f, 0.6f);
         public static readonly Color ChipOutline = new Color(1f, 1f, 1f, 0.45f);
-        public static readonly Color CaretBack = BpColors.Hex(0x2b2f3c);
-        public static readonly Color Caret = BpColors.Hex(0xcfd3e0);
+        public static readonly Color CaretBack = UiPalette.Hex(0x2b2f3c);
+        public static readonly Color Caret = UiPalette.Hex(0xcfd3e0);
         public static readonly Color NameHover = new Color(1f, 1f, 1f, 0.12f);
         public static readonly Color ValueHover = new Color(1f, 1f, 1f, 0.05f);
-        public static readonly Color ChooserHead = BpColors.Hex(0x2c2f3c);
+        public static readonly Color ChooserHead = UiPalette.Hex(0x2c2f3c);
         public static readonly Color PointsOpen = new Color(0.79f, 0.45f, 0.62f, 0.22f);
-        public static readonly Color PictureBack = BpColors.Hex(0x24497a);
+        public static readonly Color PictureBack = UiPalette.Hex(0x24497a);
         public static readonly Color Positive = Constants.POSITIVE_COLOR;
         public static readonly Color Negative = Constants.NEGATIVE_COLOR;
-    }
-
-    /// <summary>
-    /// An Image that fits the sprite's drawn area, not its rect, into its box: the game's attribute sprites ("mod_*") are
-    /// 256 x 216 with the art in the middle half, so at row size they read as specks. Draws the sprite's own tight mesh,
-    /// scaled so its bounds fit the box (aspect kept) and centred; rebuilt only when the sprite, colour or size changes.
-    /// </summary>
-    internal sealed class DupeIcon : Image
-    {
-        protected override void OnPopulateMesh(VertexHelper vh)
-        {
-            Sprite s = overrideSprite;
-            Bounds b = s != null ? s.bounds : default;
-            if (s == null || b.size.x <= 0f || b.size.y <= 0f)
-            {
-                base.OnPopulateMesh(vh);
-                return;
-            }
-            vh.Clear();
-            Rect r = GetPixelAdjustedRect();
-            float k = Mathf.Min(r.width / b.size.x, r.height / b.size.y);
-            Vector2 c = r.center;
-            Vector2[] v = s.vertices;
-            Vector2[] uv = s.uv;
-            ushort[] tri = s.triangles;
-            Color32 col = color;
-            for (int i = 0; i < v.Length; i++)
-            {
-                vh.AddVert(new Vector3(c.x + (v[i].x - b.center.x) * k, c.y + (v[i].y - b.center.y) * k), col, uv[i]);
-            }
-            for (int i = 0; i + 2 < tri.Length; i += 3)
-            {
-                vh.AddTriangle(tri[i], tri[i + 1], tri[i + 2]);
-            }
-        }
-    }
-
-    /// <summary>
-    /// The "changed values flash": a graphic turns pink and fades back to its resting colour over 1.1 s after an
-    /// action changed what it shows. Runs only while fading (the component disables itself), so idle rows cost nothing.
-    /// </summary>
-    internal sealed class DupeFlash : MonoBehaviour
-    {
-        private const float Duration = 1.1f;
-        private static readonly Color Pink = new Color(202f / 255f, 115f / 255f, 159f / 255f, 0.38f);
-        private Graphic graphic;
-        private Color from;
-        private Color rest;
-        private float start;
-
-        /// <summary>Flashes <paramref name="g"/>: from pink (or <paramref name="peak"/>) back to <paramref name="restColour"/>.</summary>
-        public static void Play(Graphic g, Color restColour, Color? peak = null)
-        {
-            if (g == null)
-            {
-                return;
-            }
-            if (!g.TryGetComponent(out DupeFlash f))
-            {
-                f = g.gameObject.AddComponent<DupeFlash>();
-            }
-            f.graphic = g;
-            f.rest = restColour;
-            f.from = peak ?? Pink;
-            f.start = Time.unscaledTime;
-            g.color = f.from;
-            f.enabled = true;
-        }
-
-        private void Update()
-        {
-            float t = (Time.unscaledTime - start) / Duration;
-            if (graphic == null || t >= 1f)
-            {
-                if (graphic != null)
-                {
-                    graphic.color = rest;
-                }
-                enabled = false;
-                return;
-            }
-            // ease-out
-            float k = 1f - (1f - t) * (1f - t);
-            graphic.color = Color.Lerp(from, rest, k);
-        }
     }
 
     /// <summary>
@@ -159,118 +73,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
     /// </summary>
     internal static class DupeUi
     {
-        private static readonly Dictionary<TextStyleSetting, Vector2> metrics = new Dictionary<TextStyleSetting, Vector2>();
-        private static LocText probe;
         private static Sprite dots;
-
-        public static TextStyleSetting Head(int size, Color colour, bool bold = false) => BpStyle.Ui(size, colour, bold);
-
-        public static TextStyleSetting Body(int size, Color colour, bool bold = false) => BpStyle.Body(size, colour, bold);
-
-        /// <summary>(ascent: top of the line box to the baseline, height of the line box) of one line in this style.</summary>
-        public static Vector2 Metrics(TextStyleSetting style)
-        {
-            if (metrics.TryGetValue(style, out Vector2 m))
-            {
-                return m;
-            }
-            m = new Vector2(style.fontSize * 0.8f, style.fontSize * 1.25f);
-            try
-            {
-                if (probe == null)
-                {
-                    RectTransform rt = W.Rect(null, "DupeTextProbe");
-                    UnityEngine.Object.DontDestroyOnLoad(rt.gameObject);
-                    probe = W.Text(rt, "Probe", "", style, TextAlignmentOptions.TopLeft);
-                    W.Place(probe.rectTransform, 0f, 0f, 2000f, 400f);
-                }
-                probe.font = style.sdfFont;
-                probe.fontSize = style.fontSize;
-                probe.fontStyle = style.style;
-                probe.alignment = TextAlignmentOptions.TopLeft;
-                probe.SetText("Hg");
-                probe.ForceMeshUpdate(true, true);
-                if (probe.textInfo != null && probe.textInfo.lineCount > 0)
-                {
-                    TMP_LineInfo line = probe.textInfo.lineInfo[0];
-                    // The probe's pivot is its top-left corner: local y 0 is the top of the rect.
-                    m = new Vector2(-line.baseline, Mathf.Max(1f, -line.descender));
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("DupeUi.Metrics", e);
-            }
-            metrics[style] = m;
-            return m;
-        }
-
-        private static readonly Dictionary<TextStyleSetting, Dictionary<string, Vector2>> fallbackMetrics = new Dictionary<TextStyleSetting, Dictionary<string, Vector2>>();
-
-        /// <summary>
-        /// <see cref="Metrics"/> for this text: a glyph the style's font lacks ("−" U+2212, "›", "·") comes from a fallback font
-        /// whose ascender is taller, which moves a top-aligned first line down (measured 2.4 px at 1440p): such texts are
-        /// probed with those glyphs, once per style and set of glyphs.
-        /// </summary>
-        private static Vector2 MetricsFor(TextStyleSetting style, string text)
-        {
-            Vector2 m = Metrics(style);
-            TMP_FontAsset font = style.sdfFont;
-            if (string.IsNullOrEmpty(text) || font == null)
-            {
-                return m;
-            }
-            string extra = null;
-            for (int i = 0; i < text.Length; i++)
-            {
-                char c = text[i];
-                if (c > 127 && (extra == null || extra.IndexOf(c) < 0) && !font.HasCharacter(c))
-                {
-                    extra = extra == null ? c.ToString() : extra + c;
-                }
-            }
-            if (extra == null)
-            {
-                return m;
-            }
-            if (!fallbackMetrics.TryGetValue(style, out Dictionary<string, Vector2> byGlyphs))
-            {
-                byGlyphs = new Dictionary<string, Vector2>();
-                fallbackMetrics[style] = byGlyphs;
-            }
-            if (byGlyphs.TryGetValue(extra, out Vector2 f))
-            {
-                return f;
-            }
-            f = m;
-            try
-            {
-                Metrics(style);   // makes sure the probe exists and carries this style
-                probe.font = font;
-                probe.fontSize = style.fontSize;
-                probe.fontStyle = style.style;
-                probe.SetText("Hg" + extra);
-                probe.ForceMeshUpdate(true, true);
-                if (probe.textInfo != null && probe.textInfo.lineCount > 0)
-                {
-                    TMP_LineInfo line = probe.textInfo.lineInfo[0];
-                    f = new Vector2(-line.baseline, Mathf.Max(1f, -line.descender));
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("DupeUi.MetricsFor", e);
-            }
-            byGlyphs[extra] = f;
-            return f;
-        }
-
-        public static float Width(string text, TextStyleSetting style) => NcUi.Measure(text, style);
 
         /// <summary>A one-line label, never cut: top-aligned, no ellipsis; place it with <see cref="At"/>.</summary>
         public static LocText Text(Transform parent, string name, string text, TextStyleSetting style, bool rich = false)
         {
-            LocText t = W.Text(parent, name, text, style, TextAlignmentOptions.TopLeft);
+            LocText t = UiKit.Text(parent, name, text, style, TextAlignmentOptions.TopLeft);
             t.overflowMode = TextOverflowModes.Overflow;
             t.richText = rich;
             return t;
@@ -280,10 +88,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static float At(LocText t, float x, float baseline, float width = -1f, TextAlignmentOptions align = TextAlignmentOptions.TopLeft)
         {
             TextStyleSetting style = StyleOf(t);
-            Vector2 m = style != null ? MetricsFor(style, t.text) : new Vector2(t.fontSize * 0.8f, t.fontSize * 1.25f);
-            float w = width >= 0f ? width : W.TextWidth(t);
+            Vector2 m = style != null ? UiText.MetricsFor(style, t.text) : new Vector2(t.fontSize * 0.8f, t.fontSize * 1.25f);
+            float w = width >= 0f ? width : UiText.Width(t);
             t.alignment = align;
-            W.Place(t.rectTransform, x, baseline - m.x, w, m.y + 2f);
+            UiKit.Place(t.rectTransform, x, baseline - m.x, w, m.y + 2f);
             return w;
         }
 
@@ -291,12 +99,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static float Wrapped(LocText t, float x, float baseline, float width)
         {
             TextStyleSetting style = StyleOf(t);
-            Vector2 m = style != null ? MetricsFor(style, t.text) : new Vector2(t.fontSize * 0.8f, t.fontSize * 1.25f);
+            Vector2 m = style != null ? UiText.MetricsFor(style, t.text) : new Vector2(t.fontSize * 0.8f, t.fontSize * 1.25f);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.overflowMode = TextOverflowModes.Overflow;
             t.alignment = TextAlignmentOptions.TopLeft;
-            float h = Mathf.Max(m.y, W.WrappedHeight(t, width));
-            W.Place(t.rectTransform, x, baseline - m.x, width, h);
+            float h = Mathf.Max(m.y, UiText.WrappedHeight(t, width));
+            UiKit.Place(t.rectTransform, x, baseline - m.x, width, h);
             return h;
         }
 
@@ -327,13 +135,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
             return t != null && t.TryGetComponent(out DupeLabelStyle tag) ? tag.Style : null;
         }
 
-        /// <summary>A square box for a game sprite, drawn by <see cref="DupeIcon"/> so the art itself (not its padded rect) fills it.</summary>
+        /// <summary>A square box for a game sprite, drawn by <see cref="UiIcon"/> so the art itself (not its padded rect) fills it.</summary>
         public static Image GameIcon(Transform parent, string name, float x, float y, float size)
         {
-            RectTransform rt = W.Rect(parent, name);
-            W.Place(rt, x, y, size, size);
+            RectTransform rt = UiKit.Rect(parent, name);
+            UiKit.Place(rt, x, y, size, size);
             rt.gameObject.AddComponent<CanvasRenderer>();
-            DupeIcon icon = rt.gameObject.AddComponent<DupeIcon>();
+            UiIcon icon = rt.gameObject.AddComponent<UiIcon>();
             icon.color = Color.white;
             icon.raycastTarget = false;
             return icon;
@@ -341,26 +149,26 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static RectTransform Box(Transform parent, string name, float x, float y, float w, float h, Color colour, Sprite sprite = null, bool raycast = false)
         {
-            RectTransform rt = W.Rect(parent, name);
-            W.Place(rt, x, y, w, h);
-            W.Image(rt, colour, sprite, raycast);
+            RectTransform rt = UiKit.Rect(parent, name);
+            UiKit.Place(rt, x, y, w, h);
+            UiKit.Image(rt, colour, sprite, raycast);
             return rt;
         }
 
         /// <summary>A bordered rounded panel: an outer border colour and an inner fill inset by <paramref name="border"/>.</summary>
         public static RectTransform Framed(Transform parent, string name, float x, float y, float w, float h, Color border, Color fill, float inset = 1f, bool raycast = true)
         {
-            RectTransform rt = Box(parent, name, x, y, w, h, border, BpGlyphs.Rounded, raycast);
-            RectTransform inner = W.Fill(rt, "Inner", inset, inset, inset, inset);
-            W.Image(inner, fill, BpGlyphs.Rounded, raycast);
+            RectTransform rt = Box(parent, name, x, y, w, h, border, UiGlyphs.Rounded, raycast);
+            RectTransform inner = UiKit.Fill(rt, "Inner", inset, inset, inset, inset);
+            UiKit.Image(inner, fill, UiGlyphs.Rounded, raycast);
             return rt;
         }
 
         /// <summary>A thin dotted line (the rename and points underline), tiled so the dots keep their size at any width.</summary>
         public static Image Dotted(Transform parent, string name)
         {
-            RectTransform rt = W.Rect(parent, name);
-            Image image = W.Image(rt, DupeColors.Underline, DotSprite());
+            RectTransform rt = UiKit.Rect(parent, name);
+            Image image = UiKit.Image(rt, DupeColors.Underline, DotSprite());
             image.type = Image.Type.Tiled;
             image.raycastTarget = false;
             return image;
@@ -424,7 +232,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             if (c != null)
             {
-                NcUi.Tip(c.gameObject, text);
+                UiKit.Tip(c.gameObject, text);
             }
         }
 
@@ -436,50 +244,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
     internal sealed class DupeLabelStyle : MonoBehaviour
     {
         public TextStyleSetting Style;
-    }
-
-    /// <summary>A reusable list of views: <see cref="Begin"/>, take with <see cref="Next"/>, <see cref="End"/> hides the rest.</summary>
-    internal sealed class DupePool<T> where T : Component
-    {
-        private readonly List<T> items = new List<T>();
-        private readonly Func<T> make;
-        private int used;
-
-        public DupePool(Func<T> make)
-        {
-            this.make = make;
-        }
-
-        public int Count => used;
-
-        public T this[int i] => items[i];
-
-        public void Begin() => used = 0;
-
-        public T Next()
-        {
-            if (used == items.Count)
-            {
-                items.Add(make());
-            }
-            T item = items[used++];
-            if (!item.gameObject.activeSelf)
-            {
-                item.gameObject.SetActive(true);
-            }
-            return item;
-        }
-
-        public void End()
-        {
-            for (int i = used; i < items.Count; i++)
-            {
-                if (items[i].gameObject.activeSelf)
-                {
-                    items[i].gameObject.SetActive(false);
-                }
-            }
-        }
     }
 
     /// <summary>
@@ -505,27 +269,27 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupeScroll Create(Transform parent, string name, float x, float y, float w, float h)
         {
-            RectTransform viewport = W.Rect(parent, name);
-            W.Place(viewport, x, y, w, h);
-            W.Image(viewport, Color.clear, null, true);
+            RectTransform viewport = UiKit.Rect(parent, name);
+            UiKit.Place(viewport, x, y, w, h);
+            UiKit.Image(viewport, Color.clear, null, true);
             viewport.gameObject.AddComponent<RectMask2D>();
             DupeScroll scroll = viewport.gameObject.AddComponent<DupeScroll>();
             scroll.Viewport = viewport;
-            RectTransform content = W.Rect(viewport, "Content");
-            W.Place(content, 0f, 0f, w, 10f);
+            RectTransform content = UiKit.Rect(viewport, "Content");
+            UiKit.Place(content, 0f, 0f, w, 10f);
             scroll.Content = content;
-            RectTransform track = W.Rect(viewport, "Track");
+            RectTransform track = UiKit.Rect(viewport, "Track");
             track.anchorMin = new Vector2(1f, 0f);
             track.anchorMax = new Vector2(1f, 1f);
             track.pivot = new Vector2(1f, 1f);
             track.offsetMin = new Vector2(-BarWidth, 0f);
             track.offsetMax = new Vector2(0f, 0f);
-            W.Image(track, DupeColors.ScrollTrack, BpGlyphs.Pill, true);
+            UiKit.Image(track, DupeColors.ScrollTrack, UiGlyphs.Pill, true);
             scroll.track = track;
-            RectTransform thumb = W.Rect(track, "Thumb");
-            W.Image(thumb, DupeColors.ScrollThumb, BpGlyphs.Pill, true);
+            RectTransform thumb = UiKit.Rect(track, "Thumb");
+            UiKit.Image(thumb, DupeColors.ScrollThumb, UiGlyphs.Pill, true);
             scroll.thumb = thumb;
-            BpPointer drag = thumb.gameObject.AddComponent<BpPointer>();
+            UiPointer drag = thumb.gameObject.AddComponent<UiPointer>();
             drag.BeginDrag = e =>
             {
                 scroll.dragStartOffset = scroll.offset;
@@ -539,7 +303,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public void Resize(float x, float y, float w, float h)
         {
-            W.Place(Viewport, x, y, w, h);
+            UiKit.Place(Viewport, x, y, w, h);
             Content.sizeDelta = new Vector2(w, Content.sizeDelta.y);
             SetOffset(offset);
         }
@@ -610,73 +374,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
         }
     }
 
-    /// <summary>
-    /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held. Runs per
-    /// frame only while the button is held.
-    /// </summary>
-    internal sealed class DupeRepeat : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
-    {
-        private const float Delay = 0.38f;
-        private const float Interval = 0.07f;
-        public Func<bool> Step;
-        public Func<bool> CanStep;
-        private float next;
-
-        private void Awake()
-        {
-            enabled = false;
-        }
-
-        public void OnPointerDown(PointerEventData e)
-        {
-            if (e.button != PointerEventData.InputButton.Left || (CanStep != null && !CanStep()))
-            {
-                return;
-            }
-            W.Click();
-            if (Fire())
-            {
-                next = Time.unscaledTime + Delay;
-                enabled = true;
-            }
-        }
-
-        public void OnPointerUp(PointerEventData e) => enabled = false;
-
-        public void OnPointerExit(PointerEventData e) => enabled = false;
-
-        private void OnDisable() => enabled = false;
-
-        private void Update()
-        {
-            if (Time.unscaledTime < next)
-            {
-                return;
-            }
-            next = Time.unscaledTime + Interval;
-            if (!Fire())
-            {
-                enabled = false;
-            }
-        }
-
-        private bool Fire()
-        {
-            try
-            {
-                return Step != null && Step();
-            }
-            catch (Exception ex)
-            {
-                Log.WarnOnce("DupeUi.Repeat", ex);
-                return false;
-            }
-        }
-
-        /// <summary>Test entry: one step, as a short press.</summary>
-        public bool Press() => (CanStep == null || CanStep()) && Fire();
-    }
-
     /// <summary>Pointer enter / exit / click as delegates (rows that light up and open things).</summary>
     internal sealed class DupeHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
@@ -725,7 +422,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             }
             try
             {
-                W.Click();
+                UiKit.Click();
                 Clicked();
             }
             catch (Exception ex)
@@ -753,7 +450,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public static RectTransform Create(RectTransform layer, string name, out float width)
         {
             width = WidthFor(layer);
-            RectTransform rt = W.Rect(layer, name);
+            RectTransform rt = UiKit.Rect(layer, name);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(width, Height);
             rt.anchoredPosition = Vector2.zero;
@@ -818,27 +515,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return null;
             }
-            RectTransform root = W.Fill(parent, name);
+            RectTransform root = UiKit.Fill(parent, name);
             root.SetAsLastSibling();
             return root;
-        }
-    }
-
-    /// <summary>Calls back when its rect changes size (the screen was resized or the UI scale changed).</summary>
-    internal sealed class DupeResize : UIBehaviour
-    {
-        public System.Action Changed;
-
-        protected override void OnRectTransformDimensionsChange()
-        {
-            try
-            {
-                Changed?.Invoke();
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("DupeUi.Resize", e);
-            }
         }
     }
 
@@ -895,7 +574,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             active = true;
             Input.gameObject.SetActive(true);
             Input.text = text ?? string.Empty;
-            BpDialog.Focus(Input, true);
+            UiKit.Focus(Input, true);
         }
 
         /// <summary>Ends the edit: <paramref name="keep"/> commits the text, else it reverts.</summary>

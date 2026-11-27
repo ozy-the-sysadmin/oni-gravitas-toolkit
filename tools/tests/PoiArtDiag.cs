@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
@@ -14,13 +15,13 @@ namespace ToolkitTests
         public static string Run(string arg)
         {
             StringBuilder o = new StringBuilder();
-            Sprite fallback = NcArt.Named("icon_asteroid_type");
+            Sprite fallback = UiArt.Named("icon_asteroid_type");
             if (arg == "aquatic")
             {
                 // Works with New colony off too (no service needed).
                 Sprite s = NcArt.MapObject("HarvestableSpacePOI_DLC5AquaticMixingField");
                 o.Append("aquatic mix sprite=").Append(s == null ? "null" : s.name).Append('\n');
-                bool own = s != null && s != NcArt.Named("unknown") && s != fallback;
+                bool own = s != null && s != UiArt.Named("unknown") && s != fallback;
                 return o.Append(own ? "RESULT PASS 1/1" : "RESULT FAIL 1/1 failed").ToString();
             }
             ColonySetup setup = NewColonyFeature.Service.CreateFromCurrentSettings();

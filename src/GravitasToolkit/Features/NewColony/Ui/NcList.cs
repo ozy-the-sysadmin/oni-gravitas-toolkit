@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
@@ -36,8 +37,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcList Create(NcWindow host, RectTransform parent, float x, float y, float w, float h)
         {
-            RectTransform rt = W.Rect(parent, "List");
-            W.Place(rt, x, y, w, h);
+            RectTransform rt = UiKit.Rect(parent, "List");
+            UiKit.Place(rt, x, y, w, h);
             NcList list = rt.gameObject.AddComponent<NcList>();
             list.host = host;
             list.width = w;
@@ -99,15 +100,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     LocText head = headUsed < heads.Count ? heads[headUsed] : NewHead();
                     headUsed++;
                     head.gameObject.SetActive(true);
-                    W.SetText(head, entry.Header.ToUpperInvariant());
-                    W.Place(head.rectTransform, 10f, entry.Y + 4f, width - 20f, 16f);
+                    UiKit.SetText(head, entry.Header.ToUpperInvariant());
+                    UiKit.Place(head.rectTransform, 10f, entry.Y + 4f, width - 20f, 16f);
                 }
                 else
                 {
                     NcRow row = rowUsed < rows.Count ? rows[rowUsed] : NewRow();
                     rowUsed++;
                     row.gameObject.SetActive(true);
-                    W.Place((RectTransform)row.transform, 4f, entry.Y, width - 14f, RowH - 2f);
+                    UiKit.Place((RectTransform)row.transform, 4f, entry.Y, width - 14f, RowH - 2f);
                     row.Bind(host, host.View, entry.Asteroid);
                 }
             }
@@ -123,7 +124,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private LocText NewHead()
         {
-            LocText head = NcUi.Text(scroll.Content, "Head", "", BpStyle.Body(11, NcColors.Caption, true));
+            LocText head = NcUi.Text(scroll.Content, "Head", "", UiText.Body(11, NcColors.Caption, true));
             heads.Add(head);
             return head;
         }
@@ -197,24 +198,24 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcRow Create(Transform parent, float w, float h)
         {
-            RectTransform rt = W.Rect(parent, "Row");
-            W.Place(rt, 0f, 0f, w, h);
+            RectTransform rt = UiKit.Rect(parent, "Row");
+            UiKit.Place(rt, 0f, 0f, w, h);
             NcRow row = rt.gameObject.AddComponent<NcRow>();
-            row.back = W.Image(rt, Color.clear, BpGlyphs.Rounded, true);
-            row.art = W.Icon(rt, "Art", null, Color.white, 6f, 4f, 30f);
-            row.nameText = NcUi.Text(rt, "Name", "", BpStyle.Body(13, NcColors.Text, true));
-            W.Place(row.nameText.rectTransform, 44f, 3f, w - 44f - 52f, 18f);
+            row.back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
+            row.art = UiKit.Icon(rt, "Art", null, Color.white, 6f, 4f, 30f);
+            row.nameText = NcUi.Text(rt, "Name", "", UiText.Body(13, NcColors.Text, true));
+            UiKit.Place(row.nameText.rectTransform, 44f, 3f, w - 44f - 52f, 18f);
             for (int i = 0; i < row.icons.Length; i++)
             {
-                Image icon = W.Icon(rt, "Trait", null, Color.white, 0f, 22f, 14f);
+                Image icon = UiKit.Icon(rt, "Trait", null, Color.white, 0f, 22f, 14f);
                 icon.raycastTarget = true;
                 row.icons[i] = icon;
             }
-            row.noTraits = NcUi.Text(rt, "None", NcText.NoTraits, BpStyle.Body(11, NcColors.Dim));
+            row.noTraits = NcUi.Text(rt, "None", NcText.NoTraits, UiText.Body(11, NcColors.Dim));
             row.noTraits.fontStyle = FontStyles.Italic;
             // As wide as its words (a translation may be longer than "No traits"), within the row.
-            W.Place(row.noTraits.rectTransform, 44f, 21f, Mathf.Min(Mathf.Max(60f, row.noTraits.preferredWidth + 2f), w - 44f - 60f), 15f);
-            row.reroll = NcUi.Inline(rt, "Reroll", NcGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollAsteroid(row.Asteroid), NcText.RerollTooltip);
+            UiKit.Place(row.noTraits.rectTransform, 44f, 21f, Mathf.Min(Mathf.Max(60f, row.noTraits.preferredWidth + 2f), w - 44f - 60f), 15f);
+            row.reroll = NcUi.Inline(rt, "Reroll", UiGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollAsteroid(row.Asteroid), NcText.RerollTooltip);
             row.remove = NcUi.Inline(rt, "Remove", NcGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemoveAsteroid(row.Asteroid), NcText.RemoveTooltip);
             row.remove.HoverColour = NcColors.Bad;
             return row;
@@ -226,7 +227,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Asteroid = index;
             AsteroidSetup asteroid = view.Setup.Asteroids[index];
             art.sprite = NcArt.World(owner.Service, asteroid.World);
-            W.SetText(nameText, view.Names[index]);
+            UiKit.SetText(nameText, view.Names[index]);
             int used = 0;
             float x = 44f;
             List<string> traits = asteroid.Traits;
@@ -238,7 +239,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             noTraits.gameObject.SetActive(traits.Count == 0);
             if (traits.Count == 0)
             {
-                x += W.TextWidth(noTraits) + 4f;
+                x += UiText.Width(noTraits) + 4f;
             }
             // Traits, then the asteroid's showers and landmarks after a plain gap (no divider line).
             if (view.Meteors[index] != null || view.LandmarkIcons[index].Count > 0)
@@ -263,7 +264,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bool start = asteroid.IsStart;
             remove.gameObject.SetActive(!start && hover);
             reroll.gameObject.SetActive(hover);
-            NcUi.Tip(remove.gameObject, view.RemoveTips[index]);
+            UiKit.Tip(remove.gameObject, view.RemoveTips[index]);
             back.color = hover ? NcColors.RowHover : Color.clear;
         }
 
@@ -278,7 +279,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 return x;
             }
             ((RectTransform)icon.transform).anchoredPosition = new Vector2(x, -22f);
-            NcUi.Tip(icon.gameObject, tooltip);
+            UiKit.Tip(icon.gameObject, tooltip);
             return x + 16f;
         }
 
@@ -311,7 +312,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             try
             {
-                W.Click();
+                UiKit.Click();
                 host.OpenAsteroid(Asteroid);
             }
             catch (Exception ex)

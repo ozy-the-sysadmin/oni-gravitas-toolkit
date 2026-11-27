@@ -1,6 +1,6 @@
 using System;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,10 +18,10 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// </summary>
     internal sealed class PerfOverlay : MonoBehaviour
     {
-        public static readonly Color Good = BpColors.Hex(0x7fd66b);
-        public static readonly Color Warn = BpColors.Hex(0xf0c64a);
-        public static readonly Color Bad = BpColors.Hex(0xef6b5b);
-        public static readonly Color Muted = BpColors.Hex(0xa3a9bd);
+        public static readonly Color Good = UiPalette.Hex(0x7fd66b);
+        public static readonly Color Warn = UiPalette.Hex(0xf0c64a);
+        public static readonly Color Bad = UiPalette.Hex(0xef6b5b);
+        public static readonly Color Muted = UiPalette.Hex(0xa3a9bd);
 
         public static PerfOverlay Current { get; private set; }
 
@@ -115,8 +115,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         private void Build()
         {
             Window = new PerfWindow(this, root);
-            RectTransform input = W.Rect(root, "Input");
-            W.Place(input, 0f, 0f, 0f, 0f);
+            RectTransform input = UiKit.Rect(root, "Input");
+            UiKit.Place(input, 0f, 0f, 0f, 0f);
             screen = input.gameObject.AddComponent<PerfScreen>();
             screen.Overlay = this;
             screen.ConsumeMouseScroll = false;

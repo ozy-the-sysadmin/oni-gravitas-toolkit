@@ -1,6 +1,6 @@
 using System;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -47,8 +47,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupePortrait Create(Transform parent, CharacterContainer card, bool figure = false)
         {
-            RectTransform box = W.Rect(parent, "Portrait");
-            Image plain = W.Image(box, DupeColors.PortraitBlue, figure ? BpGlyphs.Rounded : null);
+            RectTransform box = UiKit.Rect(parent, "Portrait");
+            Image plain = UiKit.Image(box, DupeColors.PortraitBlue, figure ? UiGlyphs.Rounded : null);
             // A stencil mask: the anims draw through KBatchedAnimCanvasRenderer, which is IMaskable (RectMask2D would not clip them).
             Mask mask = box.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = true;
@@ -57,7 +57,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public void Place(float x, float y, float w, float h)
         {
-            W.Place(box, x, y, w, h);
+            UiKit.Place(box, x, y, w, h);
             Frame();
         }
 
@@ -114,7 +114,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 return;
             }
             var body = (RectTransform)card.contentBody.transform;
-            frame = W.Rect(box, "Frame");
+            frame = UiKit.Rect(box, "Frame");
             frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
             frame.pivot = body.pivot;
             frame.sizeDelta = body.rect.size;

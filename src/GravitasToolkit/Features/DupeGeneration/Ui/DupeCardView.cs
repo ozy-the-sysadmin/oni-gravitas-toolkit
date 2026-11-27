@@ -1,6 +1,5 @@
-using System;
 using System.Collections.Generic;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,10 +27,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public DupePortrait Portrait;
         private Image portraitRule;
         private DupeScroll body;
-        private DupePool<RectTransform> sections;
-        private DupePool<LocText> labels;
-        private DupePool<DupeChosenRow> chosen;
-        private DupePool<DupePill> pills;
+        private UiPool<RectTransform> sections;
+        private UiPool<LocText> labels;
+        private UiPool<DupeChosenRow> chosen;
+        private UiPool<DupePill> pills;
 
         /// <summary>How far the card had to tighten (0 = the full card, 5 = no portrait).</summary>
         public int Level { get; private set; }
@@ -44,16 +43,16 @@ namespace GravitasToolkit.Features.Dupes.Ui
             Root = DupeUi.Framed(parent, "Card", 0f, 0f, 10f, 10f, DupeColors.CardBorder, DupeColors.CardBack, 2f, true);
             nameBar = DupeUi.Box(Root, "NameBar", 2f, 2f, 10f, NameH, DupeColors.CardPink);
             DupeUi.Box(nameBar, "Rule", 0f, NameH, 10f, 2f, DupeColors.CardBorder);
-            RectTransform nameRt = W.Rect(nameBar, "Name");
-            Image nameBack = W.Image(nameRt, Color.clear, BpGlyphs.Rounded, true);
+            RectTransform nameRt = UiKit.Rect(nameBar, "Name");
+            Image nameBack = UiKit.Image(nameRt, Color.clear, UiGlyphs.Rounded, true);
             NameArea = DupeClickArea.Attach(nameRt, nameBack);
             NameArea.HoverColour = DupeColors.NameHover;
             NameArea.Click = BeginRename;
             nameRt.GetComponent<DupeHover>().Hovered += over => underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
-            name = DupeUi.Styled(nameRt, "Text", "", DupeUi.Head(17, DupeColors.Text));
+            name = DupeUi.Styled(nameRt, "Text", "", UiText.Head(17, DupeColors.Text));
             underline = DupeUi.Dotted(nameRt, "Underline");
             NcTip(nameRt, T.ClickToRename);
-            NameField = DupeField.Create(nameBar, "", DupeUi.Head(17, DupeColors.Text), 6f, 3f, 100f, 22f, false, 24);
+            NameField = DupeField.Create(nameBar, "", UiText.Head(17, DupeColors.Text), 6f, 3f, 100f, 22f, false, 24);
             NameField.Committed = text =>
             {
                 if (!ed.Rename(text))
@@ -66,10 +65,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             portraitRule = DupeUi.Box(Root, "PortraitRule", 2f, 0f, 10f, 2f, DupeColors.CardBorder).GetComponent<Image>();
             body = DupeScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
             RectTransform content = body.Content;
-            sections = new DupePool<RectTransform>(() => DupeUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
-            labels = new DupePool<LocText>(() => DupeUi.Styled(content, "Line", "", DupeUi.Body(13, DupeColors.Text)));
-            chosen = new DupePool<DupeChosenRow>(() => DupeChosenRow.Create(content, ed));
-            pills = new DupePool<DupePill>(() => DupePill.Create(content));
+            sections = new UiPool<RectTransform>(() => DupeUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
+            labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Line", "", UiText.Body(13, DupeColors.Text)));
+            chosen = new UiPool<DupeChosenRow>(() => DupeChosenRow.Create(content, ed));
+            pills = new UiPool<DupePill>(() => DupePill.Create(content));
         }
 
         private static void NcTip(Component c, string text) => DupeUi.Tip(c, text);
@@ -88,7 +87,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             IDupeSession s = ed.Session;
             Root.gameObject.SetActive(true);
-            W.Place(Root, x, y, w, h);
+            UiKit.Place(Root, x, y, w, h);
             BindName(w);
             if (portraitOnly)
             {
@@ -125,7 +124,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 Portrait.Place(2f, top, w - 4f, port);
                 IDupeSession s = ed.Session;
                 Portrait.Show(s.State.Source, ed.CurrentOutfit(), s.Bionic);
-                W.Place(portraitRule.rectTransform, 2f, top + port, w - 4f, 2f);
+                UiKit.Place(portraitRule.rectTransform, 2f, top + port, w - 4f, 2f);
                 top += port + 2f;
             }
             return top;
@@ -133,14 +132,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         private void BindName(float w)
         {
-            W.Place(nameBar, 2f, 2f, w - 4f, NameH);
+            UiKit.Place(nameBar, 2f, 2f, w - 4f, NameH);
             ((RectTransform)nameBar.Find("Rule")).sizeDelta = new Vector2(w - 4f, 2f);
             string text = ed.Session.Name ?? string.Empty;
-            TextStyleSetting style = DupeUi.Head(17, DupeColors.Text);
-            W.SetText(name, text);
-            float tw = DupeUi.Width(text, style);
+            TextStyleSetting style = UiText.Head(17, DupeColors.Text);
+            UiKit.SetText(name, text);
+            float tw = UiText.Width(text, style);
             var nameRt = (RectTransform)NameArea.transform;
-            W.Place(nameRt, 5f, 2f, Mathf.Min(tw + 6f, w - 14f), NameH - 4f);
+            UiKit.Place(nameRt, 5f, 2f, Mathf.Min(tw + 6f, w - 14f), NameH - 4f);
             float baseline = DupeRow.Baseline(style, 0f, NameH - 4f);
             DupeUi.At(name, 3f, baseline, tw);
             // The underline is the text's own width: a hairline of dots under the name, stronger on hover, 2 units under the
@@ -151,8 +150,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 drawn = name.rectTransform.anchoredPosition.y * -1f - name.textInfo.lineInfo[0].baseline;
             }
-            W.Place(underline.rectTransform, 3f, drawn + 2f, tw, DupeUi.Hairline(underline));
-            W.Place((RectTransform)NameField.Input.transform, 4f, 3f, w - 14f, NameH - 6f);
+            UiKit.Place(underline.rectTransform, 3f, drawn + 2f, tw, DupeUi.Hairline(underline));
+            UiKit.Place((RectTransform)NameField.Input.transform, 4f, 3f, w - 14f, NameH - 6f);
             DupeUi.Show(NameArea, !NameField.Active);
         }
 
@@ -197,15 +196,15 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeUi.Restyle(t, style);
             t.richText = rich;
             t.textWrappingMode = TextWrappingModes.NoWrap;
-            W.SetText(t, text);
+            UiKit.SetText(t, text);
             DupeUi.Tip(t, null);
             t.raycastTarget = false;
             return t;
         }
 
-        private static TextStyleSetting HeadStyle(bool tight) => DupeUi.Head(tight ? 15 : 16, DupeColors.Text);
+        private static TextStyleSetting HeadStyle(bool tight) => UiText.Head(tight ? 15 : 16, DupeColors.Text);
 
-        private static TextStyleSetting RowStyle(bool tight) => DupeUi.Body(13, DupeColors.Text);
+        private static TextStyleSetting RowStyle(bool tight) => UiText.Body(13, DupeColors.Text);
 
         private static float RowH(bool tight) => tight ? 16f : 18f;
 
@@ -222,7 +221,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float tw = DupeUi.At(t, x + 8f, baseline);
             if (count != null)
             {
-                LocText c = Label(count, DupeUi.Head(13, DupeColors.Dim));
+                LocText c = Label(count, UiText.Head(13, DupeColors.Dim));
                 DupeUi.At(c, x + 8f + tw + 6f, baseline);
             }
             return y + padTop + lineH + (tight ? 2f : 3f);
@@ -231,7 +230,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private float EndSection(RectTransform box, float x, float top, float bottom, float w, bool tight)
         {
             float end = bottom + (tight ? 5f : 6f);
-            W.Place(box, x, top, w, end - top);
+            UiKit.Place(box, x, top, w, end - top);
             return end + (tight ? 4f : 5f);
         }
 
@@ -246,7 +245,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float lineH = RowH(tight);
             var seen = new HashSet<int>();
             TextStyleSetting row = RowStyle(tight);
-            TextStyleSetting val = DupeUi.Body(12, DupeColors.CardValue);
+            TextStyleSetting val = UiText.Body(12, DupeColors.CardValue);
             float colW = two ? (w - 16f - 12f) / 2f : w - 16f;
             for (int i = 0; i < list.Count; i++)
             {
@@ -264,7 +263,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 if (v.Length > 0)
                 {
                     LocText vt = Label(v, val);
-                    float vw = DupeUi.Width(v, val);
+                    float vw = UiText.Width(v, val);
                     DupeUi.At(vt, rx + colW - vw, baseline, vw);
                     if (two)
                     {
@@ -283,7 +282,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float top = y;
             y = SectionHead(x, y, w, titleText, null, tight, out RectTransform box);
             TextStyleSetting row = RowStyle(tight);
-            TextStyleSetting sub = DupeUi.Body(12, DupeColors.CardSub);
+            TextStyleSetting sub = UiText.Body(12, DupeColors.CardSub);
             float lineH = RowH(tight);
             bool many = traits.Count > 4;
             if (many)
@@ -293,7 +292,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 int col = 0;
                 foreach (DupeTraitInfo t in traits)
                 {
-                    float nw = DupeUi.Width(t.Name, row);
+                    float nw = UiText.Width(t.Name, row);
                     bool wide = nw > colW;
                     if (wide && col == 1)
                     {
@@ -357,9 +356,9 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 DupePill p = pills.Next();
                 float pw = p.Set(T.PillText(-s.TraitSurcharge), string.Format(T.Surcharge, DupeRules.GameMaxTraits));
                 float lineH = tight ? 18f : 20f;
-                float countEnd = x + 8f + DupeUi.Width(((string)T.Traits).ToUpperInvariant(), HeadStyle(tight)) + 6f
-                    + DupeUi.Width(string.Format(T.Count, s.State.Traits.Count, DupeRules.MaxTraits), DupeUi.Head(13, DupeColors.Dim)) + 8f;
-                W.Place((RectTransform)p.transform, countEnd, y - (tight ? 2f : 3f) - lineH + (lineH - DupePill.Height) / 2f, pw, DupePill.Height);
+                float countEnd = x + 8f + UiText.Width(((string)T.Traits).ToUpperInvariant(), HeadStyle(tight)) + 6f
+                    + UiText.Width(string.Format(T.Count, s.State.Traits.Count, DupeRules.MaxTraits), UiText.Head(13, DupeColors.Dim)) + 8f;
+                UiKit.Place((RectTransform)p.transform, countEnd, y - (tight ? 2f : 3f) - lineH + (lineH - DupePill.Height) / 2f, pw, DupePill.Height);
             }
             foreach (DupeTraitInfo t in s.State.Traits)
             {

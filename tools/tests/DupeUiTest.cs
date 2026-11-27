@@ -28,6 +28,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features;
 using GravitasToolkit.Features.Dupes;
 using GravitasToolkit.Features.Dupes.Ui;
@@ -425,10 +426,10 @@ namespace ToolkitTests
             Ed.SetPointsOpen(true);
             yield return Kit.Frames(1);
             r.Check(Ed.PointsMinus.gameObject.activeSelf && Ed.PointsPlus.gameObject.activeSelf, "the total's click shows − / +");
-            r.Check(Ed.PointsPlus.GetComponent<DupeRepeat>().Press(), "+ adds a point");
+            r.Check(Ed.PointsPlus.GetComponent<UiRepeat>().Press(), "+ adds a point");
             r.Equal(budget + 1, S.Budget, "budget + 1");
             r.Equal(DupeRules.AttributeCap, S.Cap, "added points lift the cap to 20");
-            r.Check(Ed.PointsMinus.GetComponent<DupeRepeat>().Press(), "− takes it back");
+            r.Check(Ed.PointsMinus.GetComponent<UiRepeat>().Press(), "− takes it back");
             r.Equal(budget, S.Budget, "budget back");
             Ed.TypePoints(99);
             r.Equal(DupeRules.MaxPoints, S.Budget, "typing is clamped to 40");
@@ -469,7 +470,7 @@ namespace ToolkitTests
             int level = S.Level(a);
             if (row0.Plus.gameObject.activeSelf && !row0.Plus.Disabled)
             {
-                row0.Plus.GetComponent<DupeRepeat>().Press();
+                row0.Plus.GetComponent<UiRepeat>().Press();
                 r.Equal(level + 1, S.Level(a), "+ on the row");
                 Ed.Undo();
             }

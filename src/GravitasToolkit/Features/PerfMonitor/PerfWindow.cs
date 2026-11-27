@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
@@ -30,12 +31,12 @@ namespace GravitasToolkit.Features.PerfMonitor
         private const float RowH = 23f;
         private const float Keep = 8f;
 
-        private static readonly Color Panel = BpColors.Hex(0x3a3f52);
-        internal static readonly Color Panel2 = BpColors.Hex(0x2f3445);
-        private static readonly Color PanelRule = BpColors.Hex(0x555b73);
-        private static readonly Color Head = BpColors.Hex(0x7b3b5e);
-        internal static readonly Color Accent = BpColors.Hex(0x62c8e8);
-        private static readonly Color Ink = BpColors.Hex(0xe9ebf2);
+        private static readonly Color Panel = UiPalette.Hex(0x3a3f52);
+        internal static readonly Color Panel2 = UiPalette.Hex(0x2f3445);
+        private static readonly Color PanelRule = UiPalette.Hex(0x555b73);
+        private static readonly Color Head = UiPalette.Hex(0x7b3b5e);
+        internal static readonly Color Accent = UiPalette.Hex(0x62c8e8);
+        private static readonly Color Ink = UiPalette.Hex(0xe9ebf2);
 
         private readonly PerfOverlay overlay;
         private readonly RectTransform win;
@@ -103,19 +104,19 @@ namespace GravitasToolkit.Features.PerfMonitor
         public PerfWindow(PerfOverlay overlay, RectTransform root)
         {
             this.overlay = overlay;
-            win = W.Rect(root, "PerfWindow");
-            W.Place(win, 0f, 0f, WinW, WinH);
+            win = UiKit.Rect(root, "PerfWindow");
+            UiKit.Place(win, 0f, 0f, WinW, WinH);
             group = win.gameObject.AddComponent<CanvasGroup>();
             // Border, then the panel: both catch the mouse so nothing reaches the world under the window.
-            W.Image(win, BpColors.Hex(0x232632), BpGlyphs.Rounded, true);
-            RectTransform inner = W.Fill(win, "Inner", 2f, 2f, 2f, 2f);
-            W.Image(inner, Panel, BpGlyphs.Rounded, true);
+            UiKit.Image(win, UiPalette.Hex(0x232632), UiGlyphs.Rounded, true);
+            RectTransform inner = UiKit.Fill(win, "Inner", 2f, 2f, 2f, 2f);
+            UiKit.Image(inner, Panel, UiGlyphs.Rounded, true);
             BuildTitle(inner);
             BuildTabs(inner);
             for (int i = 0; i < 3; i++)
             {
-                pages[i] = W.Rect(inner, "Page" + i);
-                W.Place(pages[i], 0f, BodyY, WinW - 4f, WinH - 4f - BodyY);
+                pages[i] = UiKit.Rect(inner, "Page" + i);
+                UiKit.Place(pages[i], 0f, BodyY, WinW - 4f, WinH - 4f - BodyY);
             }
             colonyPage = new PerfColonyPage(pages[0], WinW - 4f, WinH - 4f - BodyY);
             frame = new PerfFramePage(overlay, pages[1], WinH - 4f - BodyY);
@@ -128,10 +129,10 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private void BuildTitle(RectTransform inner)
         {
-            RectTransform bar = W.Rect(inner, "Title");
-            W.Place(bar, 0f, 0f, WinW - 4f, TitleH);
-            W.Image(bar, Head, BpGlyphs.Rounded, true);
-            BpPointer p = bar.gameObject.AddComponent<BpPointer>();
+            RectTransform bar = UiKit.Rect(inner, "Title");
+            UiKit.Place(bar, 0f, 0f, WinW - 4f, TitleH);
+            UiKit.Image(bar, Head, UiGlyphs.Rounded, true);
+            UiPointer p = bar.gameObject.AddComponent<UiPointer>();
             p.Down = e =>
             {
                 if (e.button == PointerEventData.InputButton.Left)
@@ -139,33 +140,33 @@ namespace GravitasToolkit.Features.PerfMonitor
                     overlay.BeginTitlePress();
                 }
             };
-            LocText title = W.Text(bar, "Text", PerfText.Title, BpStyle.Ui(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
-            W.Place(title.rectTransform, 12f, 0f, 300f, TitleH);
-            BpButton close = W.Button(bar, "Close", null, BpGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close);
+            LocText title = UiKit.Text(bar, "Text", PerfText.Title, UiText.Head(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
+            UiKit.Place(title.rectTransform, 12f, 0f, 300f, TitleH);
+            BpButton close = BpButton.Create(bar, "Close", null, BpGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close);
             close.Flat = true;
             close.Refresh();
         }
 
         private void BuildTabs(RectTransform inner)
         {
-            RectTransform bar = W.Rect(inner, "Tabs");
-            W.Place(bar, 0f, TitleH, WinW - 4f, TabsH);
-            W.Image(bar, Panel2, null, true);
-            W.Rule(bar, "Rule", 0f, TabsH - 1f, WinW - 4f, 1f, PanelRule);
+            RectTransform bar = UiKit.Rect(inner, "Tabs");
+            UiKit.Place(bar, 0f, TitleH, WinW - 4f, TabsH);
+            UiKit.Image(bar, Panel2, null, true);
+            UiKit.Rule(bar, "Rule", 0f, TabsH - 1f, WinW - 4f, 1f, PanelRule);
             string[] names = { PerfText.TabColony, PerfText.TabFrame, PerfText.TabHitches };
             float x = 6f;
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
                 float w = 104f;
-                BpButton b = W.Button(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15);
+                BpButton b = BpButton.Create(bar, "Tab" + i, names[i], null, x, 0f, w, TabsH - 1f, () => ClickTab(index), null, false, 15);
                 b.Flat = true;
-                b.FlatHover = BpColors.Hex(0x454b62);
-                b.OnColour = BpColors.Hex(0x3e4459);
+                b.FlatHover = UiPalette.Hex(0x454b62);
+                b.OnColour = UiPalette.Hex(0x3e4459);
                 b.Background.sprite = null;
                 b.Refresh();
                 tabs[i] = b;
-                underlines[i] = W.Rule(b.transform, "Underline", 6f, TabsH - 4f, w - 12f, 3f, Accent);
+                underlines[i] = UiKit.Rule(b.transform, "Underline", 6f, TabsH - 4f, w - 12f, 3f, Accent);
                 x += w + 2f;
             }
         }
@@ -191,15 +192,15 @@ namespace GravitasToolkit.Features.PerfMonitor
                 y -= 5f;
                 h += 10f;
             }
-            TextStyleSetting style = ui ? BpStyle.Ui(size, colour, bold) : BpStyle.Body(size, colour, bold);
+            TextStyleSetting style = ui ? UiText.Head(size, colour, bold) : UiText.Body(size, colour, bold);
             if (wrap)
             {
                 // The shared styles turn wrapping off, and LocText applies its style again when enabled.
                 style = UnityEngine.Object.Instantiate(style);
                 style.enableWordWrapping = true;
             }
-            LocText t = W.Text(parent, "T", text, style, align, wrap);
-            W.Place(t.rectTransform, x, y, w, h);
+            LocText t = UiKit.Text(parent, "T", text, style, align, wrap);
+            UiKit.Place(t.rectTransform, x, y, w, h);
             if (wrap)
             {
                 t.overflowMode = TextOverflowModes.Truncate;

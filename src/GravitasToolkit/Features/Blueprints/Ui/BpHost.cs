@@ -1,8 +1,7 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
-using TMPro;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -539,10 +538,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     return false;
                 }
-                root = W.Fill(canvas.transform, RootName);
+                root = UiKit.Fill(canvas.transform, RootName);
                 root.gameObject.AddComponent<BpRootBehaviour>();
-                RectTransform inputRt = W.Rect(root, "Input");
-                W.Place(inputRt, 0f, 0f, 0f, 0f);
+                RectTransform inputRt = UiKit.Rect(root, "Input");
+                UiKit.Place(inputRt, 0f, 0f, 0f, 0f);
                 input = inputRt.gameObject.AddComponent<BpInputScreen>();
                 input.Activate();
                 if (!libraryHooked)
@@ -755,7 +754,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public static bool PointerOverUi(Vector2 screen)
         {
-            return (selector != null && selector.Visible && W.Contains(selector.Panel, screen))
+            return (selector != null && selector.Visible && UiKit.Contains(selector.Panel, screen))
                 || (viewer != null && viewer.ContainsScreenPoint(screen))
                 || (menu != null && menu.IsOpen)
                 || (dialog != null && dialog.IsOpen);
@@ -836,8 +835,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     return;
                 }
-                RectTransform sep = W.Rect(row, "BlueprintsSeparator");
-                W.Image(sep, BpColors.Separator);
+                RectTransform sep = UiKit.Rect(row, "BlueprintsSeparator");
+                UiKit.Image(sep, BpColors.Separator);
                 LayoutElement sepLayout = sep.gameObject.AddComponent<LayoutElement>();
                 sepLayout.minWidth = sepLayout.preferredWidth = 1f;
                 sepLayout.minHeight = sepLayout.preferredHeight = 34f;
@@ -874,7 +873,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     toolbarToggle.soundPlayer.Enabled = false;
                 }
                 // Our own click handler: the KToggle keeps its look and sounds, we set its state.
-                BpPointer pointer = button.AddComponent<BpPointer>();
+                UiPointer pointer = button.AddComponent<UiPointer>();
                 pointer.Click = e =>
                 {
                     if (e.button == PointerEventData.InputButton.Left)
@@ -992,7 +991,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             rt.GetWorldCorners(corners);
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
-            Vector2 local = W.Local(root, screen);
+            Vector2 local = UiKit.Local(root, screen);
             return local.y;
         }
 
@@ -1001,7 +1000,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             rt.GetWorldCorners(corners);
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, corners[1]);
-            Vector2 local = W.Local(root, screen);
+            Vector2 local = UiKit.Local(root, screen);
             return local.y;
         }
     }

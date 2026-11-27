@@ -12,7 +12,7 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 | Path | What |
 |---|---|
 | `src/GravitasToolkit/GravitasToolkitMod.cs` | Entry point (`UserMod2`): options, hooks, `FeatureRegistry.InstallAll` |
-| `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `PrefabComponents`, `ConfigMigration`, `Log`, `Ticker`, `OptionsScreen/` |
+| `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `PrefabComponents`, `ConfigMigration`, `Log`, `Ticker`, `OptionsScreen/`, `Ui/` (UI kit shared by the windows drawn in code) |
 | `src/GravitasToolkit/Features/` | One file, or one folder, per feature |
 | `src/GravitasToolkit/ThirdParty/PLib/` | PLib (MIT) compiled in; do not edit except to fix a real bug |
 | `src/GravitasToolkit/previews/` | Help-pane screenshots, `<FeatureId>.png` |

@@ -13,6 +13,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Dupes;
 using GravitasToolkit.Features.Dupes.Ui;
 using TMPro;
@@ -400,8 +401,8 @@ namespace ToolkitTests
 
         private static void Fonts(Report r, DupeEditor ed, string where)
         {
-            TMPro.TMP_FontAsset body = DupeUi.Body(13, DupeColors.Text).sdfFont;
-            TMPro.TMP_FontAsset head = DupeUi.Head(13, DupeColors.Text).sdfFont;
+            TMPro.TMP_FontAsset body = UiText.Body(13, DupeColors.Text).sdfFont;
+            TMPro.TMP_FontAsset head = UiText.Head(13, DupeColors.Text).sdfFont;
             Transform toolbar = ed.transform.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Toolbar");
             if (toolbar == null)
             {

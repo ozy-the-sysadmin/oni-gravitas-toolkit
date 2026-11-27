@@ -1,7 +1,6 @@
 using System;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
-using GravitasToolkit.Features.NewColony.Ui;
+using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -229,14 +228,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
                 else
                 {
-                    NcUi.Tip(clone, T.Customize);
+                    UiKit.Tip(clone, T.Customize);
                 }
                 gear.onClick += OpenEditor;
             }
             if (titleText != null)
             {
-                nameClick = W.Rect(titleText.transform, "GravitasToolkitRename");
-                Image hit = W.Image(nameClick, Color.clear, null, true);
+                nameClick = UiKit.Rect(titleText.transform, "GravitasToolkitRename");
+                Image hit = UiKit.Image(nameClick, Color.clear, null, true);
                 nameClick.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
                 DupeHover hover = nameClick.gameObject.AddComponent<DupeHover>();
                 hover.Clicked = BeginRename;
@@ -247,10 +246,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
                         underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
                     }
                 };
-                NcUi.Tip(nameClick.gameObject, T.ClickToRename);
+                UiKit.Tip(nameClick.gameObject, T.ClickToRename);
                 underline = DupeUi.Dotted(titleText.transform, "GravitasToolkitUnderline");
                 underline.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-                titleText.gameObject.AddComponent<DupeResize>().Changed = PlaceName;
+                titleText.gameObject.AddComponent<UiResize>().Changed = PlaceName;
             }
             if (titleBar != null && titleBar.inputField != null)
             {
@@ -275,13 +274,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return;
             }
-            chip = W.Rect(portrait, "GravitasToolkitPoints");
+            chip = UiKit.Rect(portrait, "GravitasToolkitPoints");
             chip.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             chip.anchorMin = chip.anchorMax = chip.pivot = new Vector2(0f, 0f);
-            W.Image(chip, DupeColors.ChipBack, BpGlyphs.Pill, true);
-            RectTransform outline = W.Fill(chip, "Outline");
-            W.Image(outline, DupeColors.ChipOutline, BpGlyphs.Outline);
-            chipText = DupeUi.Styled(chip, "Text", "", DupeUi.Body(12, DupeColors.Text, true));
+            UiKit.Image(chip, DupeColors.ChipBack, UiGlyphs.Pill, true);
+            RectTransform outline = UiKit.Fill(chip, "Outline");
+            UiKit.Image(outline, DupeColors.ChipOutline, UiGlyphs.Outline);
+            chipText = DupeUi.Styled(chip, "Text", "", UiText.Body(12, DupeColors.Text, true));
             chip.gameObject.SetActive(false);
         }
 
@@ -298,13 +297,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 return;
             }
             string text = string.Format(T.PointsChip, budget);
-            W.SetText(chipText, text);
-            TextStyleSetting style = DupeUi.Body(12, DupeColors.Text, true);
-            float tw = DupeUi.Width(text, style);
+            UiKit.SetText(chipText, text);
+            TextStyleSetting style = UiText.Body(12, DupeColors.Text, true);
+            float tw = UiText.Width(text, style);
             chip.sizeDelta = new Vector2(tw + 14f, 20f);
             chip.anchoredPosition = new Vector2(5f, 5f);
             DupeUi.At(chipText, 7f, DupeRow.Baseline(style, 0f, 20f), tw);
-            NcUi.Tip(chip.gameObject, string.Format(T.PointsChanged, rolled));
+            UiKit.Tip(chip.gameObject, string.Format(T.PointsChanged, rolled));
         }
 
         /// <summary>The click target and the underline follow the name's own glyphs (from TMP's layout), so the underline is exactly as wide as the text.</summary>
@@ -372,7 +371,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             titleText.gameObject.SetActive(false);
             nameField.gameObject.SetActive(true);
             nameField.text = Card.stats.Name;
-            BpDialog.Focus(nameField, true);
+            UiKit.Focus(nameField, true);
             guard = DupeKeyGuard.Start(Card, () => FinishRename(false));
         }
 
@@ -492,22 +491,22 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return;
             }
-            button = W.Rect(bar, "GravitasToolkitChoosePackage");
+            button = UiKit.Rect(bar, "GravitasToolkitChoosePackage");
             button.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             button.anchorMin = button.anchorMax = new Vector2(1f, 0.5f);
             button.pivot = new Vector2(1f, 0.5f);
             button.sizeDelta = new Vector2(27f, 25f);
             button.anchoredPosition = new Vector2(-4f, 0f);
-            W.Image(button, DupeColors.CardBorder, BpGlyphs.Rounded, true);
-            RectTransform inner = W.Fill(button, "Inner", 1f, 1f, 1f, 1f);
-            Image back = W.Image(inner, DupeColors.CaretBack, BpGlyphs.Rounded, true);
-            W.Icon(button, "Caret", NcGlyphs.Caret, DupeColors.Caret, 8.5f, 7.5f, 10f);
+            UiKit.Image(button, DupeColors.CardBorder, UiGlyphs.Rounded, true);
+            RectTransform inner = UiKit.Fill(button, "Inner", 1f, 1f, 1f, 1f);
+            Image back = UiKit.Image(inner, DupeColors.CaretBack, UiGlyphs.Rounded, true);
+            UiKit.Icon(button, "Caret", UiGlyphs.Caret, DupeColors.Caret, 8.5f, 7.5f, 10f);
             DupeClickArea area = DupeClickArea.Attach(button, back);
             area.Rest = DupeColors.CaretBack;
             area.HoverColour = DupeColors.SortHover;
             area.Refresh();
             area.Click = () => DupeCarePackageWindow.Open(Card);
-            NcUi.Tip(button.gameObject, T.ChooseCarePackage);
+            UiKit.Tip(button.gameObject, T.ChooseCarePackage);
         }
     }
 }

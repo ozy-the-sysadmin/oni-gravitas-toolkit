@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
-using TMPro;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -53,9 +52,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcStarmap Create(NcWindow host, RectTransform parent, float x, float y, float w, float h)
         {
-            RectTransform rt = W.Rect(parent, "Starmap");
-            W.Place(rt, x, y, w, h);
-            W.Image(rt, NcColors.MapBack, BpGlyphs.Rounded, true);
+            RectTransform rt = UiKit.Rect(parent, "Starmap");
+            UiKit.Place(rt, x, y, w, h);
+            UiKit.Image(rt, NcColors.MapBack, UiGlyphs.Rounded, true);
             rt.gameObject.AddComponent<RectMask2D>();
             NcStarmap map = rt.gameObject.AddComponent<NcStarmap>();
             map.host = host;
@@ -66,17 +65,17 @@ namespace GravitasToolkit.Features.NewColony.Ui
             map.topLayer = Layer(rt, "Top");
             map.hoverRing = map.Ring(map.topLayer, "Hover", NcGlyphs.HexRing, NcColors.HexHover);
             map.targetRing = map.Ring(map.topLayer, "Target", NcGlyphs.HexRing, Color.white);
-            RectTransform g = W.Rect(map.topLayer, "Ghost");
-            map.ghost = W.Image(g, NcColors.Ghost);
+            RectTransform g = UiKit.Rect(map.topLayer, "Ghost");
+            map.ghost = UiKit.Image(g, NcColors.Ghost);
             map.ghost.preserveAspect = true;
             g.pivot = new Vector2(0.5f, 0.5f);
             g.gameObject.SetActive(false);
-            map.reasonBack = W.Rect(map.topLayer, "Reason");
-            W.Image(map.reasonBack, NcColors.Band, BpGlyphs.Rounded);
-            map.reason = NcUi.Text(map.reasonBack, "Text", "", BpStyle.Body(12, NcColors.Text));
-            W.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
+            map.reasonBack = UiKit.Rect(map.topLayer, "Reason");
+            UiKit.Image(map.reasonBack, NcColors.Band, UiGlyphs.Rounded);
+            map.reason = NcUi.Text(map.reasonBack, "Text", "", UiText.Body(12, NcColors.Text));
+            UiKit.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
             map.reasonBack.gameObject.SetActive(false);
-            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Enter = e => map.pointerInside = true;
             pointer.Exit = e => map.Leave();
             pointer.Click = map.ClickEmpty;
@@ -85,7 +84,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private static RectTransform Layer(RectTransform parent, string name)
         {
-            RectTransform rt = W.Rect(parent, name);
+            RectTransform rt = UiKit.Rect(parent, name);
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
@@ -96,9 +95,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private Image Ring(RectTransform parent, string name, Sprite sprite, Color colour)
         {
-            RectTransform rt = W.Rect(parent, name);
+            RectTransform rt = UiKit.Rect(parent, name);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            Image image = W.Image(rt, colour, sprite);
+            Image image = UiKit.Image(rt, colour, sprite);
             rt.gameObject.SetActive(false);
             return image;
         }
@@ -216,8 +215,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             else
             {
-                RectTransform rt = W.Rect(hexLayer, "Hex");
-                cell = W.Image(rt, NcColors.Hex, NcGlyphs.Hex);
+                RectTransform rt = UiKit.Rect(hexLayer, "Hex");
+                cell = UiKit.Image(rt, NcColors.Hex, NcGlyphs.Hex);
                 hexes.Add(cell);
             }
             hexUsed++;
@@ -234,9 +233,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             else
             {
-                RectTransform rt = W.Rect(objectLayer, "Object");
+                RectTransform rt = UiKit.Rect(objectLayer, "Object");
                 item = rt.gameObject.AddComponent<NcMapItem>();
-                item.Image = W.Image(rt, Color.white, null, true);
+                item.Image = UiKit.Image(rt, Color.white, null, true);
                 item.Image.preserveAspect = true;
                 item.Image.alphaHitTestMinimumThreshold = 0f;
                 items.Add(item);
@@ -269,8 +268,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 else
                 {
-                    RectTransform rt = W.Rect(markLayer, "Mark");
-                    mark = W.Image(rt, NcColors.SelectedLine, NcGlyphs.HexRing);
+                    RectTransform rt = UiKit.Rect(markLayer, "Mark");
+                    mark = UiKit.Image(rt, NcColors.SelectedLine, NcGlyphs.HexRing);
                     marks.Add(mark);
                 }
                 markUsed++;
@@ -409,7 +408,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             else if (e.button == PointerEventData.InputButton.Left)
             {
-                W.Click();
+                UiKit.Click();
                 if (item.IsPoi)
                 {
                     host.OpenPoi(item.Index);
@@ -478,8 +477,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             reasonBack.gameObject.SetActive(why != null && !same);
             if (why != null && !same)
             {
-                W.SetText(reason, why);
-                float w = Mathf.Min(320f, W.TextWidth(reason) + 14f);
+                UiKit.SetText(reason, why);
+                float w = Mathf.Min(320f, UiText.Width(reason) + 14f);
                 reasonBack.anchorMin = reasonBack.anchorMax = new Vector2(0.5f, 0.5f);
                 reasonBack.pivot = new Vector2(0f, 1f);
                 reasonBack.sizeDelta = new Vector2(w, 20f);
@@ -584,7 +583,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = centre;
             rt.sizeDelta = new Vector2(size, size);
-            NcUi.Tip(gameObject, tooltip);
+            UiKit.Tip(gameObject, tooltip);
         }
 
         public void OnPointerEnter(PointerEventData e) => Safe(() => map.ItemEnter(this));

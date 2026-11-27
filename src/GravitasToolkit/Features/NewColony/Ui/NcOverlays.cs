@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;
@@ -22,7 +23,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static RectTransform Create(Transform layer, string name)
         {
-            RectTransform rt = W.Rect(layer, name);
+            RectTransform rt = UiKit.Rect(layer, name);
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
@@ -105,10 +106,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcMenu Create(RectTransform layer)
         {
-            RectTransform rt = W.Fill(layer, "MenuLayer");
+            RectTransform rt = UiKit.Fill(layer, "MenuLayer");
             NcMenu menu = rt.gameObject.AddComponent<NcMenu>();
-            Image catcher = W.Image(rt, Color.clear, null, true);
-            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            Image catcher = UiKit.Image(rt, Color.clear, null, true);
+            UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Down = e => menu.Close();
             menu.stage = NcStage.Create(rt, "Stage");
             rt.gameObject.SetActive(false);
@@ -132,7 +133,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 y -= size.y;
             }
-            W.Place(panel, Mathf.Max(4f, x), Mathf.Max(4f, y), size.x, size.y);
+            UiKit.Place(panel, Mathf.Max(4f, x), Mathf.Max(4f, y), size.x, size.y);
         }
 
         /// <summary>Drops from a button, right-aligned to it.</summary>
@@ -148,7 +149,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 y = r.yMin - size.y - 3f;
             }
-            W.Place(panel, Mathf.Clamp(x, 4f, NcStage.Width - 4f - size.x), y, size.x, size.y);
+            UiKit.Place(panel, Mathf.Clamp(x, 4f, NcStage.Width - 4f - size.x), y, size.x, size.y);
         }
 
         public Vector2 StagePoint(Vector2 screen, Camera cam) => NcStage.FromScreen(stage, screen, cam);
@@ -161,10 +162,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Items.AddRange(items);
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
-            panel = W.Rect(stage, "Menu");
-            W.Image(panel, NcColors.Border, BpGlyphs.Rounded, true);
-            RectTransform inner = W.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
-            W.Image(inner, NcColors.MenuBack, BpGlyphs.Rounded, true);
+            panel = UiKit.Rect(stage, "Menu");
+            UiKit.Image(panel, NcColors.Border, UiGlyphs.Rounded, true);
+            RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
+            UiKit.Image(inner, NcColors.MenuBack, UiGlyphs.Rounded, true);
             bool icons = false;
             float maxW = 0f;
             foreach (NcMenuItem item in items)
@@ -172,7 +173,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 icons |= item.Icon != null || item.Radio.HasValue;
                 if (item.Label != null)
                 {
-                    maxW = Mathf.Max(maxW, NcUi.Measure(item.Label, BpStyle.Body(12, NcColors.Text)));
+                    maxW = Mathf.Max(maxW, UiText.Width(item.Label, UiText.Body(12, NcColors.Text)));
                 }
             }
             float textX = icons ? 28f : 12f;
@@ -182,7 +183,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 if (item.Label == null)
                 {
-                    W.Rule(inner, "Separator", 6f, y + 3f, width - 14f, 1f, NcColors.Separator);
+                    UiKit.Rule(inner, "Separator", 6f, y + 3f, width - 14f, 1f, NcColors.Separator);
                     y += 7f;
                     continue;
                 }
@@ -192,33 +193,33 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     y += 20f;
                     continue;
                 }
-                RectTransform row = W.Rect(inner, "Item");
-                W.Place(row, 3f, y, width - 8f, ItemH);
+                RectTransform row = UiKit.Rect(inner, "Item");
+                UiKit.Place(row, 3f, y, width - 8f, ItemH);
                 NcButton button = row.gameObject.AddComponent<NcButton>();
-                button.Background = W.Image(row, Color.clear, BpGlyphs.Rounded, true);
+                button.Background = UiKit.Image(row, Color.clear, UiGlyphs.Rounded, true);
                 button.Kind = NcKind.Flat;
                 NcMenuItem captured = item;
                 button.OnClick = () => Choose(captured, row);
                 if (item.Icon != null)
                 {
-                    W.Icon(row, "Icon", item.Icon, NcColors.Soft, 7f, (ItemH - 13f) / 2f, 13f);
+                    UiKit.Icon(row, "Icon", item.Icon, NcColors.Soft, 7f, (ItemH - 13f) / 2f, 13f);
                 }
                 else if (item.Radio.HasValue)
                 {
-                    RectTransform dot = W.Rect(row, "Radio");
-                    W.Place(dot, 8f, (ItemH - 11f) / 2f, 11f, 11f);
-                    W.Image(dot, NcColors.Dim, BpGlyphs.Ring);
+                    RectTransform dot = UiKit.Rect(row, "Radio");
+                    UiKit.Place(dot, 8f, (ItemH - 11f) / 2f, 11f, 11f);
+                    UiKit.Image(dot, NcColors.Dim, UiGlyphs.Ring);
                     if (item.Radio.Value)
                     {
-                        RectTransform fill = W.Rect(dot, "On");
-                        W.Place(fill, 3f, 3f, 5f, 5f);
-                        W.Image(fill, NcColors.Fill, BpGlyphs.Dot);
+                        RectTransform fill = UiKit.Rect(dot, "On");
+                        UiKit.Place(fill, 3f, 3f, 5f, 5f);
+                        UiKit.Image(fill, NcColors.Fill, UiGlyphs.Dot);
                     }
                 }
-                LocText label = NcUi.Text(row, "Label", item.Label, BpStyle.Body(12, item.Danger ? NcColors.DangerText : NcColors.Text));
-                W.Place(label.rectTransform, textX - 3f, 0f, maxW + 4f, ItemH);
+                LocText label = NcUi.Text(row, "Label", item.Label, UiText.Body(12, item.Danger ? NcColors.DangerText : NcColors.Text));
+                UiKit.Place(label.rectTransform, textX - 3f, 0f, maxW + 4f, ItemH);
                 button.Disabled = item.Disabled;
-                NcUi.Tip(row.gameObject, item.Tooltip);
+                UiKit.Tip(row.gameObject, item.Tooltip);
                 button.Refresh();
                 y += ItemH;
             }
@@ -277,11 +278,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 else if (child.name == "Label" && child.TryGetComponent(out LocText text))
                 {
-                    W.SetText(text, NcText.Copied);
+                    UiKit.SetText(text, NcText.Copied);
                     text.color = BpColors.Ok;
                 }
             }
-            W.Icon(row, "Done", NcGlyphs.Check, BpColors.Ok, 7f, (ItemH - 13f) / 2f, 13f);
+            UiKit.Icon(row, "Done", NcGlyphs.Check, BpColors.Ok, 7f, (ItemH - 13f) / 2f, 13f);
             StartCoroutine(CloseSoon(serial));
         }
 
@@ -302,7 +303,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (panel != null)
             {
-                NcUi.Destroy(panel);
+                UiKit.Destroy(panel);
                 panel = null;
             }
             Items.Clear();
@@ -344,11 +345,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcPopover Create(RectTransform layer)
         {
-            RectTransform rt = W.Fill(layer, "PopLayer");
+            RectTransform rt = UiKit.Fill(layer, "PopLayer");
             NcPopover pop = rt.gameObject.AddComponent<NcPopover>();
             Current = pop;
-            pop.catcher = W.Image(rt, Color.clear, null, true);
-            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            pop.catcher = UiKit.Image(rt, Color.clear, null, true);
+            UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Down = e => pop.Close();
             pop.stage = NcStage.Create(rt, "Stage");
             rt.gameObject.SetActive(false);
@@ -395,11 +396,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 Pin();
             }
             const float width = 400f;
-            panel = W.Rect(stage, "Popover");
-            W.Image(panel, NcColors.Border, BpGlyphs.Rounded, true);
+            panel = UiKit.Rect(stage, "Popover");
+            UiKit.Image(panel, NcColors.Border, UiGlyphs.Rounded, true);
             panel.gameObject.AddComponent<NcPopoverHover>().Panel = true;
-            RectTransform inner = W.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
-            W.Image(inner, NcColors.MenuBack, BpGlyphs.Rounded, true);
+            RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
+            UiKit.Image(inner, NcColors.MenuBack, UiGlyphs.Rounded, true);
             float y = 10f;
             NcUi.Wrapped(inner, intro, 12f, y, width - 24f, 12, NcColors.Soft, out float h);
             y += h + 6f;
@@ -407,25 +408,25 @@ namespace GravitasToolkit.Features.NewColony.Ui
             foreach (string[] row in rows)
             {
                 string name = levelName != null ? levelName(row[0]) : row[0];
-                labelW = Mathf.Max(labelW, NcUi.Measure(name, BpStyle.Body(12, NcColors.Text, true)));
+                labelW = Mathf.Max(labelW, UiText.Width(name, UiText.Body(12, NcColors.Text, true)));
             }
             labelW = Mathf.Min(labelW + 8f, 170f);
             bool markColumn = markedId != null;
-            float markW = markColumn ? NcUi.Measure(NcText.SurvivalMark, BpStyle.Body(10, NcColors.Faint)) + 8f : 0f;
+            float markW = markColumn ? UiText.Width(NcText.SurvivalMark, UiText.Body(10, NcColors.Faint)) + 8f : 0f;
             foreach (string[] row in rows)
             {
                 bool current = currentId != null && row[0] == currentId;
                 string name = levelName != null ? levelName(row[0]) : row[0];
                 float effectX = 12f + labelW + markW;
-                LocText effect = NcUi.Text(inner, "Effect", row[1], BpStyle.Body(12, NcColors.Dim), TextAlignmentOptions.TopLeft, true);
-                float eh = Mathf.Max(18f, W.WrappedHeight(effect, width - effectX - 12f));
+                LocText effect = NcUi.Text(inner, "Effect", row[1], UiText.Body(12, NcColors.Dim), TextAlignmentOptions.TopLeft, true);
+                float eh = Mathf.Max(18f, UiText.WrappedHeight(effect, width - effectX - 12f));
                 if (current)
                 {
                     NcUi.Panel(inner, "Current", 6f, y - 1f, width - 14f, eh + 2f, NcColors.Selected);
                     effect.transform.SetAsLastSibling();
                     effect.color = NcColors.Text;
                 }
-                W.Place(effect.rectTransform, effectX, y + 1f, width - effectX - 12f, eh);
+                UiKit.Place(effect.rectTransform, effectX, y + 1f, width - effectX - 12f, eh);
                 NcUi.Label(inner, name, 12f, y, labelW, 18f, 12, NcColors.Text, current);
                 if (markColumn && row[0] == markedId)
                 {
@@ -441,7 +442,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 py = Mathf.Max(6f, r.yMin - height - 6f);
             }
-            W.Place(panel, x, py, width, height);
+            UiKit.Place(panel, x, py, width, height);
         }
 
         private void Pin()
@@ -454,7 +455,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (panel != null)
             {
-                NcUi.Destroy(panel);
+                UiKit.Destroy(panel);
                 panel = null;
             }
             anchor = null;
@@ -575,10 +576,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static NcModal Create(RectTransform layer, string name)
         {
-            RectTransform rt = W.Fill(layer, name);
-            W.Image(rt, NcColors.Veil, null, true);
+            RectTransform rt = UiKit.Fill(layer, name);
+            UiKit.Image(rt, NcColors.Veil, null, true);
             NcModal modal = rt.gameObject.AddComponent<NcModal>();
-            BpPointer pointer = rt.gameObject.AddComponent<BpPointer>();
+            UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Click = e =>
             {
                 if (e.pointerPressRaycast.gameObject == rt.gameObject || e.pointerCurrentRaycast.gameObject == rt.gameObject)
@@ -587,37 +588,37 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
             };
             modal.stage = NcStage.Create(rt, "Stage");
-            modal.window = W.Rect(modal.stage, "Window");
-            W.Image(modal.window, NcColors.Border, BpGlyphs.Rounded, true);
-            RectTransform inner = W.Fill(modal.window, "Inner", 1f, 1f, 1f, 1f);
-            W.Image(inner, NcColors.Win, BpGlyphs.Rounded, true);
-            RectTransform bar = W.Rect(inner, "Title");
+            modal.window = UiKit.Rect(modal.stage, "Window");
+            UiKit.Image(modal.window, NcColors.Border, UiGlyphs.Rounded, true);
+            RectTransform inner = UiKit.Fill(modal.window, "Inner", 1f, 1f, 1f, 1f);
+            UiKit.Image(inner, NcColors.Win, UiGlyphs.Rounded, true);
+            RectTransform bar = UiKit.Rect(inner, "Title");
             bar.anchorMin = new Vector2(0f, 1f);
             bar.anchorMax = new Vector2(1f, 1f);
             bar.pivot = new Vector2(0f, 1f);
             bar.offsetMin = new Vector2(0f, -TitleH);
             bar.offsetMax = Vector2.zero;
-            W.Image(bar, NcColors.Title);
-            modal.title = NcUi.Text(bar, "Text", "", BpStyle.Ui(15, NcColors.Text, true));
+            UiKit.Image(bar, NcColors.Title);
+            modal.title = NcUi.Text(bar, "Text", "", UiText.Head(15, NcColors.Text, true));
             // No ✕ in the title: every sheet has Cancel or Back in its footer (and Esc).
-            W.Stretch(modal.title.rectTransform, 12f, 0f, 12f, 0f);
-            modal.Body = W.Rect(inner, "Body");
+            UiKit.Stretch(modal.title.rectTransform, 12f, 0f, 12f, 0f);
+            modal.Body = UiKit.Rect(inner, "Body");
             // The footer's background is a sibling, so clearing the footer's buttons never removes it.
-            RectTransform footBack = W.Rect(inner, "FooterBack");
+            RectTransform footBack = UiKit.Rect(inner, "FooterBack");
             footBack.anchorMin = new Vector2(0f, 0f);
             footBack.anchorMax = new Vector2(1f, 0f);
             footBack.pivot = new Vector2(0f, 0f);
             footBack.offsetMin = Vector2.zero;
             footBack.offsetMax = new Vector2(0f, FootH);
-            W.Image(footBack, NcColors.Footer);
-            RectTransform footRule = W.Rect(footBack, "Rule");
+            UiKit.Image(footBack, NcColors.Footer);
+            RectTransform footRule = UiKit.Rect(footBack, "Rule");
             footRule.anchorMin = new Vector2(0f, 1f);
             footRule.anchorMax = new Vector2(1f, 1f);
             footRule.pivot = new Vector2(0f, 1f);
             footRule.offsetMin = new Vector2(0f, -1f);
             footRule.offsetMax = Vector2.zero;
-            W.Image(footRule, NcColors.Border);
-            modal.Footer = W.Rect(inner, "Footer");
+            UiKit.Image(footRule, NcColors.Border);
+            modal.Footer = UiKit.Rect(inner, "Footer");
             rt.gameObject.SetActive(false);
             return modal;
         }
@@ -637,9 +638,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void Begin(string titleText, float width)
         {
             Width = width;
-            W.SetText(title, (titleText ?? "").ToUpperInvariant());
-            W.DestroyChildren(Body);
-            W.DestroyChildren(Footer);
+            UiKit.SetText(title, (titleText ?? "").ToUpperInvariant());
+            UiKit.DestroyChildren(Body);
+            UiKit.DestroyChildren(Footer);
             Buttons.Clear();
             message = null;
             leftCursor = Pad;
@@ -648,8 +649,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public void Close()
         {
-            W.DestroyChildren(Body);
-            W.DestroyChildren(Footer);
+            UiKit.DestroyChildren(Body);
+            UiKit.DestroyChildren(Footer);
             Buttons.Clear();
             Escape = null;
             Outside = null;
@@ -660,8 +661,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void Finish(float bodyHeight)
         {
             float height = TitleH + Pad + bodyHeight + 10f + FootH;
-            W.Place(window, (NcStage.Width - Width) / 2f, Mathf.Max(8f, (NcStage.Height - height) / 2f), Width, height);
-            W.Place(Body, Pad, TitleH + Pad, Width - 2f * Pad - 2f, bodyHeight);
+            UiKit.Place(window, (NcStage.Width - Width) / 2f, Mathf.Max(8f, (NcStage.Height - height) / 2f), Width, height);
+            UiKit.Place(Body, Pad, TitleH + Pad, Width - 2f * Pad - 2f, bodyHeight);
             Footer.anchorMin = new Vector2(0f, 0f);
             Footer.anchorMax = new Vector2(1f, 0f);
             Footer.pivot = new Vector2(0f, 0f);
@@ -672,7 +673,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public NcButton FooterButton(string label, NcKind kind, System.Action onClick, bool left, string tooltip = null)
         {
-            float w = Mathf.Max(72f, NcUi.Measure(label, BpStyle.Body(13, NcColors.Text, true)) + 28f);
+            float w = Mathf.Max(72f, UiText.Width(label, UiText.Body(13, NcColors.Text, true)) + 28f);
             float x = left ? leftCursor : Width - 2f - rightCursor - w;
             NcButton button = NcUi.Button(Footer, label, label, null, x, (FootH - 30f) / 2f, w, 30f, onClick, tooltip, kind, 13);
             if (left)
@@ -692,11 +693,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             if (message == null)
             {
-                message = NcUi.Text(Footer, "Message", "", BpStyle.Body(12, NcColors.Soft));
-                W.Place(message.rectTransform, leftCursor, 0f, Mathf.Max(40f, Width - leftCursor - rightCursor - 8f), FootH);
+                message = NcUi.Text(Footer, "Message", "", UiText.Body(12, NcColors.Soft));
+                UiKit.Place(message.rectTransform, leftCursor, 0f, Mathf.Max(40f, Width - leftCursor - rightCursor - 8f), FootH);
             }
-            W.SetText(message, text ?? string.Empty);
-            NcUi.Tip(message.gameObject, text);
+            UiKit.SetText(message, text ?? string.Empty);
+            UiKit.Tip(message.gameObject, text);
         }
 
         public string Message => message != null ? message.text : null;

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using GravitasToolkit.Core;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -38,14 +37,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupeTile Create(Transform parent, DupeEditor ed)
         {
-            RectTransform rt = W.Rect(parent, "Tile");
+            RectTransform rt = UiKit.Rect(parent, "Tile");
             DupeTile tile = rt.gameObject.AddComponent<DupeTile>();
-            tile.back = W.Image(rt, Color.clear, BpGlyphs.Rounded, true);
+            tile.back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             tile.group = rt.gameObject.AddComponent<CanvasGroup>();
             tile.area = DupeClickArea.Attach(rt, tile.back);
             tile.area.Click = () => ed.PickTrait(tile.Trait);
             tile.icon = DupeUi.GameIcon(rt, "Icon", 5f, 7f, 30f);
-            tile.nameText = DupeUi.Styled(rt, "Name", "", DupeUi.Body(13, DupeColors.Text, true));
+            tile.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(13, DupeColors.Text, true));
             tile.pill = DupePill.Create(rt);
             tile.chips = DupeChips.Create(rt);
             return tile;
@@ -62,33 +61,33 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return BindCompact(t, preview, displayName, w, underTierHeader);
             }
-            W.Place(icon.rectTransform, 5f, 7f, 30f, 30f);
+            UiKit.Place(icon.rectTransform, 5f, 7f, 30f, 30f);
             float tx = 42f;
             float full = w - tx - 6f;
             float beside = full - pillW - 6f;
-            W.SetText(nameText, displayName);
+            UiKit.SetText(nameText, displayName);
             // The pill always sits top right, so pills line up per grid column; the name takes the rest of the line, a size
             // smaller when needed. The grid picks a column count at which every name fits (NameFits); two lines only as a
             // last resort in a single column.
-            TextStyleSetting style = DupeUi.Body(13, DupeColors.Text, true);
-            TextStyleSetting use = DupeUi.Width(displayName, style) <= beside ? style : NameSmall;
+            TextStyleSetting style = UiText.Body(13, DupeColors.Text, true);
+            TextStyleSetting use = UiText.Width(displayName, style) <= beside ? style : NameSmall;
             DupeUi.Restyle(nameText, use);
             nameText.color = DupeUi.TraitColour(t);
             float nameH;
-            if (DupeUi.Width(displayName, use) <= beside)
+            if (UiText.Width(displayName, use) <= beside)
             {
                 nameText.textWrappingMode = TextWrappingModes.NoWrap;
-                DupeUi.At(nameText, tx, 3f + DupeUi.Metrics(style).x + 1f);
+                DupeUi.At(nameText, tx, 3f + UiText.Metrics(style).x + 1f);
                 nameH = 17f;
             }
             else
             {
-                nameH = DupeUi.Wrapped(nameText, tx, 3f + DupeUi.Metrics(style).x + 1f, beside);
+                nameH = DupeUi.Wrapped(nameText, tx, 3f + UiText.Metrics(style).x + 1f, beside);
             }
             float lineH = 20f;
             Vector3 used = chips.Bind(DupeEffects.Of(t), full, lineH, true, 7f);
             float chipsTop = 3f + Mathf.Max(17f, nameH) + 1f;
-            W.Place((RectTransform)chips.transform, tx, chipsTop, used.x, used.y);
+            UiKit.Place((RectTransform)chips.transform, tx, chipsTop, used.x, used.y);
             float h = Mathf.Max(MinHeight, chipsTop + used.y + 4f);
             pill.PlaceRight(w - 6f, 3f, 17f);
             ((RectTransform)transform).sizeDelta = new Vector2(w, h);
@@ -96,7 +95,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pill.SetInDimmed(!Allowed);
             area.Disabled = !Allowed;
             area.Refresh();
-            NcUi.Tip(gameObject, Allowed ? null : preview.Reason.ToString());
+            UiKit.Tip(gameObject, Allowed ? null : preview.Reason.ToString());
             return h;
         }
 
@@ -110,7 +109,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         /// <summary>The one-line tiles' name size for the whole grid: 13, or 12 when that is what makes every tile fit.</summary>
         public static int CompactSize = 13;
 
-        private static TextStyleSetting NameStyle => DupeUi.Body(CompactSize, DupeColors.Text, true);
+        private static TextStyleSetting NameStyle => UiText.Body(CompactSize, DupeColors.Text, true);
 
         /// <summary>
         /// Width a one-line tile needs for this trait (icon, name, chips, pill and paddings), measured with the same rules
@@ -124,20 +123,20 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 float c;
                 if (fx.Kind == DupeFx.TextKind)
                 {
-                    c = DupeUi.Width(fx.Text, DupeStyles.Fx);
+                    c = UiText.Width(fx.Text, DupeStyles.Fx);
                 }
                 else if (fx.Kind == DupeFx.PairKind)
                 {
-                    c = DupeUi.Width(DupeText.SignedNumber(fx.Amount), DupeStyles.Pair) + 3f + (fx.Icon != null ? 20f : 0f);
+                    c = UiText.Width(DupeText.SignedNumber(fx.Amount), DupeStyles.Pair) + 3f + (fx.Icon != null ? 20f : 0f);
                 }
                 else
                 {
-                    c = 12f + (fx.Icon != null ? 23f : 0f) + DupeUi.Width(fx.Text, DupeStyles.Fx);
+                    c = 12f + (fx.Icon != null ? 23f : 0f) + UiText.Width(fx.Text, DupeStyles.Fx);
                 }
                 chipsW += c + (chipsW > 0f ? ChipGap : 0f);
             }
-            float pillW = Mathf.Max(DupePill.MinWidth, DupeUi.Width(pillText, DupeStyles.Pill) + 12f);
-            return CompactTx + DupeUi.Width(displayName, NameStyle) + (chipsW > 0f ? CompactGap + chipsW : 0f) + 6f + pillW + 4f + 2f;
+            float pillW = Mathf.Max(DupePill.MinWidth, UiText.Width(pillText, DupeStyles.Pill) + 12f);
+            return CompactTx + UiText.Width(displayName, NameStyle) + (chipsW > 0f ? CompactGap + chipsW : 0f) + 6f + pillW + 4f + 2f;
         }
 
         private static readonly List<DupeFx> compactFx = new List<DupeFx>();
@@ -168,8 +167,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private float BindCompact(DupeTraitInfo t, DupePreview preview, string displayName, float w, bool underTierHeader)
         {
             float h = CompactHeight;
-            W.Place(icon.rectTransform, 6f, (h - 22f) / 2f, 22f, 22f);
-            W.SetText(nameText, displayName);
+            UiKit.Place(icon.rectTransform, 6f, (h - 22f) / 2f, 22f, 22f);
+            UiKit.SetText(nameText, displayName);
             DupeUi.Restyle(nameText, NameStyle);
             nameText.color = DupeUi.TraitColour(t);
             nameText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -179,24 +178,24 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float cx = CompactTx + nameW + CompactGap;
             float avail = w - 4f - pillW - 6f - cx;
             Vector3 used = chips.Bind(CompactEffects(t, underTierHeader), Mathf.Max(0f, avail), h, false, ChipGap, baseline);
-            W.Place((RectTransform)chips.transform, cx, 0f, used.x, h);
+            UiKit.Place((RectTransform)chips.transform, cx, 0f, used.x, h);
             pill.PlaceRight(w - 4f, 0f, h);
             ((RectTransform)transform).sizeDelta = new Vector2(w, h);
             group.alpha = Allowed ? 1f : 0.6f;
             pill.SetInDimmed(!Allowed);
             area.Disabled = !Allowed;
             area.Refresh();
-            NcUi.Tip(gameObject, Allowed ? null : preview.Reason.ToString());
+            UiKit.Tip(gameObject, Allowed ? null : preview.Reason.ToString());
             return h;
         }
 
-        private static TextStyleSetting NameSmall => DupeUi.Body(12, DupeColors.Text, true);
+        private static TextStyleSetting NameSmall => UiText.Body(12, DupeColors.Text, true);
 
         /// <summary>The name fits on one line beside its pill (at the smaller size) in a tile of width <paramref name="w"/>.</summary>
         public static bool NameFits(string displayName, string pillText, float w)
         {
-            float pillW = Mathf.Max(DupePill.MinWidth, DupeUi.Width(pillText, DupeStyles.Pill) + 12f);
-            return DupeUi.Width(displayName, NameSmall) <= w - 42f - 6f - pillW - 6f;
+            float pillW = Mathf.Max(DupePill.MinWidth, UiText.Width(pillText, DupeStyles.Pill) + 12f);
+            return UiText.Width(displayName, NameSmall) <= w - 42f - 6f - pillW - 6f;
         }
 
         private static string SurchargeTip(DupeTraitInfo t, int leftChange)
@@ -232,16 +231,16 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupeOptionRow Create(Transform parent, DupeEditor ed)
         {
-            RectTransform rt = W.Rect(parent, "Option");
+            RectTransform rt = UiKit.Rect(parent, "Option");
             DupeOptionRow row = rt.gameObject.AddComponent<DupeOptionRow>();
-            Image back = W.Image(rt, Color.clear, BpGlyphs.Rounded, true);
+            Image back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             row.group = rt.gameObject.AddComponent<CanvasGroup>();
             row.area = DupeClickArea.Attach(rt, back);
             row.area.Click = () => ed.PickInterest(row.Interest);
             row.icon = DupeUi.GameIcon(rt, "Icon", 6f, 4f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.attrIcon = DupeUi.GameIcon(rt, "AttrIcon", 0f, 6f, 18f);
-            row.attr = DupeUi.Styled(rt, "Attr", "", DupeUi.Body(12, DupeColors.Soft, true));
+            row.attr = DupeUi.Styled(rt, "Attr", "", UiText.Body(12, DupeColors.Soft, true));
             row.pill = DupePill.Create(rt);
             return row;
         }
@@ -251,16 +250,16 @@ namespace GravitasToolkit.Features.Dupes.Ui
             Interest = info;
             DupePreview p = s.PreviewAddInterest(info);
             Allowed = p.Allowed;
-            W.Place((RectTransform)transform, 0f, y, w, Height);
+            UiKit.Place((RectTransform)transform, 0f, y, w, Height);
             icon.sprite = DupeArt.Interest(info);
-            W.SetText(nameText, info.Name);
+            UiKit.SetText(nameText, info.Name);
             float baseline = DupeRow.Baseline(DupeStyles.RowName, 0f, Height);
             float x = 36f + DupeUi.At(nameText, 36f, baseline) + 8f;
             int a = info.MainAttribute;
             attrIcon.sprite = DupeArt.Attribute(s.Catalog, a);
-            W.Place(attrIcon.rectTransform, x, 6f, 18f, 18f);
+            UiKit.Place(attrIcon.rectTransform, x, 6f, 18f, 18f);
             // Each option shows its attribute's level after adding it (the base for the new count, the extra kept).
-            W.SetText(attr, string.Format(T.AttributeLevel, s.Catalog.Attributes[a].Name, s.LevelAfterAdding(info, a)));
+            UiKit.SetText(attr, string.Format(T.AttributeLevel, s.Catalog.Attributes[a].Name, s.LevelAfterAdding(info, a)));
             DupeUi.At(attr, x + 21f, baseline);
             bool showPill = s.State.Interests.Count < DupeRules.MaxInterests;
             DupeUi.Show(pill, showPill);
@@ -273,7 +272,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pill.SetInDimmed(!Allowed);
             area.Disabled = !Allowed;
             area.Refresh();
-            NcUi.Tip(gameObject, Allowed ? null : p.Reason.ToString());
+            UiKit.Tip(gameObject, Allowed ? null : p.Reason.ToString());
         }
 
         public void Press() => area.Press();
@@ -296,10 +295,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private Image filterIcon;
         private NcButton[] sortButtons;
         private DupeScroll chooserScroll;
-        private DupePool<DupeTile> tiles;
-        private DupePool<DupeOptionRow> options;
-        private DupePool<LocText> groupLabels;
-        private DupePool<RectTransform> groupRules;
+        private UiPool<DupeTile> tiles;
+        private UiPool<DupeOptionRow> options;
+        private UiPool<LocText> groupLabels;
+        private UiPool<RectTransform> groupRules;
         private bool settingFilter;
 
         /// <summary>The trait chooser's tab: positive (true) or negative traits.</summary>
@@ -432,7 +431,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             if (filterField != null && filterField.gameObject.activeInHierarchy && !filterField.isFocused)
             {
-                BpDialog.Focus(filterField, false);
+                UiKit.Focus(filterField, false);
                 filterField.caretPosition = filterField.text.Length;
             }
         }
@@ -476,8 +475,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 return;
             }
             chooserPanel = DupeUi.Framed(body, "Chooser", 0f, 0f, 10f, 10f, DupeColors.Black, DupeColors.Win, 1f, true);
-            chooserHead = W.Rect(chooserPanel, "Head");
-            chooserHeadBack = W.Image(chooserHead, DupeColors.SectionHead);
+            chooserHead = UiKit.Rect(chooserPanel, "Head");
+            chooserHeadBack = UiKit.Image(chooserHead, DupeColors.SectionHead);
             chooserTitle = DupeUi.Styled(chooserHead, "Title", ((string)T.AddInterestTitle).ToUpperInvariant(), DupeStyles.Title);
             tabPositive = TabButton(T.Positive, () => SetTab(true));
             tabNegative = TabButton(T.Negative, () => SetTab(false));
@@ -505,7 +504,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             });
             filterField.onSubmit.AddListener(v => SubmitFilter());
-            filterIcon = W.Icon(filterField.transform, "Search", BpGlyphs.Search, DupeColors.Dim, 7f, 4f, 14f);
+            filterIcon = UiKit.Icon(filterField.transform, "Search", UiGlyphs.Search, DupeColors.Dim, 7f, 4f, 14f);
             filterClear = NcUi.Inline(filterField.transform, "Clear", NcGlyphs.Close, 0f, 2f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
             sortButtons = new[]
             {
@@ -515,30 +514,30 @@ namespace GravitasToolkit.Features.Dupes.Ui
             };
             chooserScroll = DupeScroll.Create(chooserPanel, "List", 8f, 40f, 10f, 10f);
             RectTransform content = chooserScroll.Content;
-            tiles = new DupePool<DupeTile>(() => DupeTile.Create(content, this));
-            options = new DupePool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
-            groupLabels = new DupePool<LocText>(() => DupeUi.Styled(content, "Group", "", DupeUi.Head(13, DupeColors.Dim)));
-            groupRules = new DupePool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, DupeColors.Separator));
+            tiles = new UiPool<DupeTile>(() => DupeTile.Create(content, this));
+            options = new UiPool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
+            groupLabels = new UiPool<LocText>(() => DupeUi.Styled(content, "Group", "", UiText.Head(13, DupeColors.Dim)));
+            groupRules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, DupeColors.Separator));
         }
 
         private NcButton TabButton(string label, System.Action click)
         {
             NcButton b = NcUi.Button(chooserHead, label, null, null, 0f, 0f, 10f, 36f, click, null, NcKind.Flat);
-            LocText t = DupeUi.Styled(b.transform, "Label", label, DupeUi.Body(14, DupeColors.Dim));
+            LocText t = DupeUi.Styled(b.transform, "Label", label, UiText.Body(14, DupeColors.Dim));
             b.Label = t;
             return b;
         }
 
         private NcButton SortButton(string label, string tip, DupeSort sort)
         {
-            TextStyleSetting style = DupeUi.Body(12, DupeColors.Text, true);
-            float w = Mathf.Max(28f, DupeUi.Width(label, style) + 12f);
+            TextStyleSetting style = UiText.Body(12, DupeColors.Text, true);
+            float w = Mathf.Max(28f, UiText.Width(label, style) + 12f);
             NcButton b = NcUi.Button(chooserHead, "Sort" + sort, null, null, 0f, 0f, w, 22f, () => SetSort(sort), tip, NcKind.Blue);
             LocText t = DupeUi.Styled(b.transform, "Label", label, style);
-            DupeUi.At(t, (w - DupeUi.Width(label, style)) / 2f, DupeRow.Baseline(style, 0f, 22f));
+            DupeUi.At(t, (w - UiText.Width(label, style)) / 2f, DupeRow.Baseline(style, 0f, 22f));
             b.Label = t;
-            RectTransform outline = W.Fill(b.transform, "On");
-            W.Image(outline, DupeColors.PinkActive, BpGlyphs.Outline);
+            RectTransform outline = UiKit.Fill(b.transform, "On");
+            UiKit.Image(outline, DupeColors.PinkActive, UiGlyphs.Outline);
             return b;
         }
 
@@ -558,10 +557,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
         {
             EnsureChooser();
             chooserPanel.gameObject.SetActive(true);
-            W.Place(chooserPanel, x, y, w, h);
+            UiKit.Place(chooserPanel, x, y, w, h);
             bool traits = Chooser == TraitsChooser;
             float headH = traits ? 36f : 30f;
-            W.Place(chooserHead, 1f, 1f, w - 2f, headH);
+            UiKit.Place(chooserHead, 1f, 1f, w - 2f, headH);
             chooserHeadBack.color = traits ? DupeColors.ChooserHead : DupeColors.Pink;
             DupeUi.Show(chooserTitle, !traits);
             DupeUi.Show(tabPositive, traits);
@@ -578,12 +577,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 {
                     var rt = (RectTransform)sortButtons[i].transform;
                     float bw = rt.sizeDelta.x;
-                    W.Place(rt, right - bw, (headH - 22f) / 2f, bw, 22f);
+                    UiKit.Place(rt, right - bw, (headH - 22f) / 2f, bw, 22f);
                     bool on = (int)Sort == i;
                     sortButtons[i].On = on;
                     // The sort labels sit on the tabs' baseline (one line through the header).
                     LocText sl = sortButtons[i].Label;
-                    DupeUi.At(sl, sl.rectTransform.anchoredPosition.x, DupeRow.Baseline(DupeUi.Body(14, DupeColors.Dim), 0f, headH) - (headH - 22f) / 2f,
+                    DupeUi.At(sl, sl.rectTransform.anchoredPosition.x, DupeRow.Baseline(UiText.Body(14, DupeColors.Dim), 0f, headH) - (headH - 22f) / 2f,
                         sl.rectTransform.sizeDelta.x);
                     rt.Find("On").gameObject.SetActive(on);
                     right -= bw + 4f;
@@ -591,8 +590,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 right -= 4f;
             }
             float fw = Mathf.Clamp(right - 8f - (traits ? 220f : 180f), 64f, 170f);
-            W.Place((RectTransform)filterField.transform, right - fw, (headH - 22f) / 2f, fw, 22f);
-            W.Place((RectTransform)filterClear.transform, fw - 20f, 2f, 18f, 18f);
+            UiKit.Place((RectTransform)filterField.transform, right - fw, (headH - 22f) / 2f, fw, 22f);
+            UiKit.Place((RectTransform)filterClear.transform, fw - 20f, 2f, 18f, 18f);
             DupeUi.Show(filterClear, Filter.Length > 0);
             if (!traits)
             {
@@ -613,7 +612,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private void LayoutTabs(float headH, int positiveCount, int negativeCount, bool filtering)
         {
             float x = 4f;
-            TextStyleSetting style = DupeUi.Body(14, DupeColors.Dim);
+            TextStyleSetting style = UiText.Body(14, DupeColors.Dim);
             NcButton[] tabs = { tabPositive, tabNegative };
             string[] labels =
             {
@@ -623,10 +622,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             for (int i = 0; i < 2; i++)
             {
                 NcButton b = tabs[i];
-                W.SetText(b.Label, labels[i]);
-                float tw = DupeUi.Width(labels[i], style);
+                UiKit.SetText(b.Label, labels[i]);
+                float tw = UiText.Width(labels[i], style);
                 float bw = tw + 28f;
-                W.Place((RectTransform)b.transform, x, 0f, bw, headH);
+                UiKit.Place((RectTransform)b.transform, x, 0f, bw, headH);
                 DupeUi.At(b.Label, 14f, DupeRow.Baseline(style, 0f, headH), tw);
                 bool on = !filtering && (i == 0) == PositiveTab;
                 b.Label.color = on ? DupeColors.Text : DupeColors.Dim;
@@ -636,7 +635,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 b.Background.color = Color.clear;
                 if (on)
                 {
-                    W.Place(tabLine.rectTransform, x, headH - 2f, bw, 2f);
+                    UiKit.Place(tabLine.rectTransform, x, headH - 2f, bw, 2f);
                 }
                 x += bw;
             }
@@ -683,7 +682,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 if (pos.Count > 0 && neg.Count > 0)
                 {
                     RectTransform rule = groupRules.Next();
-                    W.Place(rule, 6f, y + 2f, w - 12f, 1f);
+                    UiKit.Place(rule, 6f, y + 2f, w - 12f, 1f);
                     y += 8f;
                 }
                 y = TileGrid(neg, y, w, cols, tileW, compact);
@@ -733,12 +732,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
             if (!first)
             {
                 RectTransform rule = groupRules.Next();
-                W.Place(rule, 4f, y + 6f, w - 8f, 1f);
+                UiKit.Place(rule, 4f, y + 6f, w - 8f, 1f);
                 y += 11f;
             }
             LocText label = groupLabels.Next();
-            W.SetText(label, text.ToUpperInvariant());
-            TextStyleSetting style = DupeUi.Head(13, DupeColors.Dim);
+            UiKit.SetText(label, text.ToUpperInvariant());
+            TextStyleSetting style = UiText.Head(13, DupeColors.Dim);
             DupeUi.At(label, 4f, DupeRow.Baseline(style, y, 18f));
             return y + 18f + 2f;
         }
@@ -786,7 +785,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                     DupeTraitInfo t = list[i];
                     DupeTile tile = tiles.Next();
                     float h = tile.Bind(t, s.PreviewAddTrait(t), DisplayName(t), tileW, compact, byType);
-                    W.Place((RectTransform)tile.transform, c * (tileW + TileGap), y, tileW, h);
+                    UiKit.Place((RectTransform)tile.transform, c * (tileW + TileGap), y, tileW, h);
                     rowH = Mathf.Max(rowH, h);
                     rowTiles.Add(tile);
                 }

@@ -85,8 +85,8 @@ Same rule as the go-app standard: verify against the running program, never with
 [ui-guidelines.md](ui-guidelines.md) holds the owner's rules; these are the general ones under them.
 
 - **Reuse before you draw.** The game's own prefabs, widgets, fonts, sprites, tooltips and colours first (clone the
-  game's element so it follows UI scale and theme); then the mod's kits (`NcKit`, `DupeKit`, `BpUi`, `W`). A second
-  hand-drawn copy of a widget a kit already has is a defect.
+  game's element so it follows UI scale and theme); then the mod's shared kit (`Core/Ui/`), then the windows' own kits
+  (`NcKit`, `DupeKit`, `BpUi`). A second hand-drawn copy of a widget a kit already has is a defect.
 - **Colours from one place.** No colour literal scattered in feature code: the game's own colours, or a named entry of
   the feature's palette.
 - Each window does its one task clearly for someone who uses it often. One bold thing per view, usually the primary

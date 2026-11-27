@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using T = GravitasToolkit.Features.Dupes.Ui.DupeText;
 
@@ -19,12 +19,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public DupeAddRow AddTraitRow { get; private set; }
         public DupeBionicRow BoosterRow { get; private set; }
         public DupeBionicRow BugRow { get; private set; }
-        private DupePool<DupeInterestRow> interestRows;
-        private DupePool<DupeTraitRow> traitRows;
+        private UiPool<DupeInterestRow> interestRows;
+        private UiPool<DupeTraitRow> traitRows;
         private DupeScroll traitScroll;
         private DupeSection chosenSection;
         private DupeScroll chosenScroll;
-        private DupePool<DupeChosenRow> chosenRows;
+        private UiPool<DupeChosenRow> chosenRows;
 
         /// <summary>The interest and trait rows currently shown (tests).</summary>
         public List<DupeInterestRow> InterestRows
@@ -281,7 +281,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 InterestsSection = DupeSection.Create(body, "Interests", T.Interests, () => Act(Session.RerollInterests()), T.RerollInterests);
                 RectTransform rowsParent = InterestsSection.Body;
-                interestRows = new DupePool<DupeInterestRow>(() => DupeInterestRow.Create(rowsParent, this));
+                interestRows = new UiPool<DupeInterestRow>(() => DupeInterestRow.Create(rowsParent, this));
                 AddInterestRow = DupeAddRow.Create(rowsParent, T.AddInterest, () => OpenChooser(InterestsChooser));
             }
             DupeUi.Show(InterestsSection, true);
@@ -321,7 +321,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 TraitsSection = DupeSection.Create(body, "Traits", T.Traits, () => Act(Session.RerollTraits()), T.RerollTraits);
                 traitScroll = DupeScroll.Create(TraitsSection.Body, "Rows", 0f, 0f, 10f, 10f);
                 RectTransform content = traitScroll.Content;
-                traitRows = new DupePool<DupeTraitRow>(() => DupeTraitRow.Create(content, this));
+                traitRows = new UiPool<DupeTraitRow>(() => DupeTraitRow.Create(content, this));
                 AddTraitRow = DupeAddRow.Create(TraitsSection.Body, T.AddTrait, () => OpenChooser(TraitsChooser));
             }
             DupeUi.Show(TraitsSection, true);
@@ -391,7 +391,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 chosenSection = DupeSection.Create(body, "Chosen", T.Traits, null, null);
                 chosenScroll = DupeScroll.Create(chosenSection.Body, "Rows", 0f, 0f, 10f, 10f);
                 RectTransform content = chosenScroll.Content;
-                chosenRows = new DupePool<DupeChosenRow>(() => DupeChosenRow.Create(content, this));
+                chosenRows = new UiPool<DupeChosenRow>(() => DupeChosenRow.Create(content, this));
             }
             DupeUi.Show(chosenSection, true);
             bool traits = Chooser == TraitsChooser;
