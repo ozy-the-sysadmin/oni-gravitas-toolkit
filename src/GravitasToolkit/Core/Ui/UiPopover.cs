@@ -118,49 +118,13 @@ namespace GravitasToolkit.Core.Ui
         public void Toggle(RectTransform button, string intro, string[][] rows, string currentId = null, string markedId = null,
             Func<string, string> levelName = null, string markText = null)
         {
-            if (panel != null && anchor == button)
+            RectTransform inner = Begin(button);
+            if (inner == null)
             {
-                if (hoverRequest)
-                {
-                    return;
-                }
-                if (!Pinned)
-                {
-                    Pin();
-                    return;
-                }
-                Close();
                 return;
             }
-            Close();
-            anchor = button;
-            overAnchor = hoverRequest;
-            overPanel = false;
-            grace.Reset();
-            gameObject.SetActive(true);
-            transform.SetAsLastSibling();
-            if (hoverRequest)
-            {
-                // Following the pointer: no full-screen catcher, which would take the pointer off the "?" at once.
-                Pinned = false;
-                catcher.raycastTarget = false;
-            }
-            else
-            {
-                Pin();
-            }
             const float width = PanelWidth;
-            panel = UiKit.Rect(space, "Panel");
-            UiKit.Panel(panel, UiPalette.Border, true);
-            UiPointer hover = panel.gameObject.AddComponent<UiPointer>();
-            hover.Hovered = over => overPanel = over;
-            RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
-            UiKit.Panel(inner, UiPalette.MenuBack, true);
-            float y = 10f;
-            LocText introText = UiKit.Text(inner, "Intro", intro, UiText.Body(12, UiPalette.Soft), TextAlignmentOptions.TopLeft, true);
-            float h = UiText.WrappedHeight(introText, width - 24f);
-            UiKit.Place(introText.rectTransform, 12f, y, width - 24f, h);
-            y += h + 6f;
+            float y = Intro(inner, intro);
             float labelW = 0f;
             foreach (string[] row in rows)
             {
@@ -194,13 +158,156 @@ namespace GravitasToolkit.Core.Ui
                 }
                 y += eh + 3f;
             }
-            float height = y + 8f;
+            Finish(button, y + 8f);
+        }
+
+        /// <summary>
+        /// Opens (or pins, or closes) a table popover: one row per part, one column per level (<paramref name="columns"/>,
+        /// values first). The <paramref name="currentColumn"/> is highlighted; <paramref name="markText"/> goes under the
+        /// heading of <paramref name="markedColumn"/>; <paramref name="after"/> is a line under the table.
+        /// </summary>
+        public void ToggleGrid(RectTransform button, string intro, string[] columns, string[][] rows, int currentColumn,
+            int markedColumn, string markText, string after)
+        {
+            RectTransform inner = Begin(button);
+            if (inner == null)
+            {
+                return;
+            }
+            const float width = PanelWidth;
+            const float rowH = 18f;
+            float y = Intro(inner, intro);
+            float[] columnW = new float[columns.Length];
+            float labelW = width - 24f;
+            for (int c = 0; c < columns.Length; c++)
+            {
+                columnW[c] = UiText.Width(columns[c], UiText.Body(12, UiPalette.Text, true));
+                foreach (string[] row in rows)
+                {
+                    if (c + 1 < row.Length)
+                    {
+                        columnW[c] = Mathf.Max(columnW[c], UiText.Width(row[c + 1], UiText.Body(12, UiPalette.Text)));
+                    }
+                }
+                columnW[c] += 14f;
+                labelW -= columnW[c];
+            }
+            float headH = markText != null ? rowH + 12f : rowH;
+            float[] rowHeights = new float[rows.Length];
+            float tableH = headH;
+            for (int r = 0; r < rows.Length; r++)
+            {
+                LocText part = UiKit.Text(inner, "Part", rows[r][0], UiText.Body(12, UiPalette.Soft), TextAlignmentOptions.TopLeft, true);
+                rowHeights[r] = Mathf.Max(rowH, UiText.WrappedHeight(part, labelW - 6f)) + 4f;
+                UiKit.Place(part.rectTransform, 12f, y + tableH + 2f, labelW - 6f, rowHeights[r]);
+                UiKit.Rule(inner, "Rule", 8f, y + tableH, width - 18f, 1f, UiPalette.Separator);
+                tableH += rowHeights[r];
+            }
+            float x = 12f + labelW;
+            for (int c = 0; c < columns.Length; c++)
+            {
+                float valueW = columnW[c];
+                bool current = c == currentColumn;
+                if (current)
+                {
+                    RectTransform band = UiKit.Rect(inner, "Current");
+                    UiKit.Place(band, x, y - 1f, valueW, tableH + 2f);
+                    UiKit.Panel(band, UiPalette.Selected);
+                }
+                LocText head = UiKit.Text(inner, "Level", columns[c], UiText.Body(12, UiPalette.Text, true), TextAlignmentOptions.TopRight);
+                UiKit.Place(head.rectTransform, x, y, valueW - 6f, rowH);
+                if (c == markedColumn && markText != null)
+                {
+                    LocText mark = UiKit.Text(inner, "Mark", markText, UiText.Body(10, UiPalette.Faint), TextAlignmentOptions.TopRight);
+                    UiKit.Place(mark.rectTransform, x, y + rowH - 2f, valueW - 6f, 14f);
+                }
+                float ry = y + headH;
+                for (int r = 0; r < rows.Length; r++)
+                {
+                    string value = c + 1 < rows[r].Length ? rows[r][c + 1] : string.Empty;
+                    LocText cell = UiKit.Text(inner, "Value", value, UiText.Body(12, current ? UiPalette.Text : UiPalette.Dim), TextAlignmentOptions.TopRight);
+                    UiKit.Place(cell.rectTransform, x, ry + 2f, valueW - 6f, rowH);
+                    ry += rowHeights[r];
+                }
+                x += valueW;
+            }
+            y += tableH + 6f;
+            if (!string.IsNullOrEmpty(after))
+            {
+                LocText note = UiKit.Text(inner, "After", after, UiText.Body(11, UiPalette.Dim), TextAlignmentOptions.TopLeft, true);
+                float h = UiText.WrappedHeight(note, width - 24f);
+                UiKit.Place(note.rectTransform, 12f, y, width - 24f, h);
+                y += h;
+            }
+            Finish(button, y + 8f);
+        }
+
+        /// <summary>
+        /// The opening rule shared by both kinds: the same "?" again pins, then closes (a hover request does nothing);
+        /// otherwise the panel is built anew for <paramref name="button"/>. Returns its content area, or null when
+        /// there is nothing to draw.
+        /// </summary>
+        private RectTransform Begin(RectTransform button)
+        {
+            if (panel != null && anchor == button)
+            {
+                if (!hoverRequest)
+                {
+                    if (Pinned)
+                    {
+                        Close();
+                    }
+                    else
+                    {
+                        Pin();
+                    }
+                }
+                return null;
+            }
+            Close();
+            anchor = button;
+            overAnchor = hoverRequest;
+            overPanel = false;
+            grace.Reset();
+            gameObject.SetActive(true);
+            transform.SetAsLastSibling();
+            if (hoverRequest)
+            {
+                // Following the pointer: no full-screen catcher, which would take the pointer off the "?" at once.
+                Pinned = false;
+                catcher.raycastTarget = false;
+            }
+            else
+            {
+                Pin();
+            }
+            panel = UiKit.Rect(space, "Panel");
+            UiKit.Panel(panel, UiPalette.Border, true);
+            UiPointer hover = panel.gameObject.AddComponent<UiPointer>();
+            hover.Hovered = over => overPanel = over;
+            RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
+            UiKit.Panel(inner, UiPalette.MenuBack, true);
+            return inner;
+        }
+
+        /// <summary>The intro sentence at the top; returns the y below it.</summary>
+        private static float Intro(RectTransform inner, string intro)
+        {
+            const float top = 10f;
+            LocText text = UiKit.Text(inner, "Intro", intro, UiText.Body(12, UiPalette.Soft), TextAlignmentOptions.TopLeft, true);
+            float h = UiText.WrappedHeight(text, PanelWidth - 24f);
+            UiKit.Place(text.rectTransform, 12f, top, PanelWidth - 24f, h);
+            return top + h + 6f;
+        }
+
+        /// <summary>Places the panel below its "?", above it when there is no room.</summary>
+        private void Finish(RectTransform button, float height)
+        {
+            const float width = PanelWidth;
             Rect r = UiStage.RectOf(space, button);
-            float spaceW = space.rect.width;
-            float spaceH = space.rect.height;
-            float x = Mathf.Clamp(r.center.x - width / 2f, 6f, spaceW - width - 6f);
+            float x = Mathf.Clamp(r.center.x - width / 2f, 6f, space.rect.width - width - 6f);
             float py = r.yMax + 6f;
-            if (py + height > spaceH - 6f)
+            if (py + height > space.rect.height - 6f)
             {
                 py = Mathf.Max(6f, r.yMin - height - 6f);
             }
