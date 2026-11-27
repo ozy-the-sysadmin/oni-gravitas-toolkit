@@ -53,6 +53,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         private float savedFlash;
         private float savedLineUntil;
         private bool wasRecording;
+        private int shownLeft = -1;
 
         public PerfFramePage(PerfOverlay overlay, RectTransform page, float pageH)
         {
@@ -242,11 +243,20 @@ namespace GravitasToolkit.Features.PerfMonitor
             string label;
             if (PerfRecord.Recording)
             {
-                label = F(PerfText.Recording, Mathf.CeilToInt(PerfRecord.Left));
                 wasRecording = true;
+                // Formatted once a second, when the count changes, not every frame.
+                int left = Mathf.CeilToInt(PerfRecord.Left);
+                if (left == shownLeft)
+                {
+                    return;
+                }
+                shownLeft = left;
+                label = F(PerfText.Recording, left);
+                record.On = true;
             }
             else
             {
+                shownLeft = -1;
                 if (wasRecording)
                 {
                     wasRecording = false;
@@ -257,9 +267,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                 }
                 label = savedFlash > 0f ? PerfText.Saved : PerfText.Record;
+                record.On = false;
             }
             record.SetLabel(label);
-            record.On = PerfRecord.Recording;
         }
 
         // ---- Texts ----
