@@ -196,24 +196,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
         }, 64);
 
-        public static Sprite Undo => Make("Undo", p =>
-        {
-            p.Arc(9f, 9f, 4.5f, -90f, 160f, 1.6f);
-            p.Poly(1.6f, 5.5f, 1.5f, 3f, 4.5f, 6.5f, 6.6f);
-        });
-
-        public static Sprite Redo => Make("Redo", p =>
-        {
-            p.Arc(7f, 9f, 4.5f, 20f, 270f, 1.6f);
-            p.Poly(1.6f, 10.5f, 1.5f, 13f, 4.5f, 9.5f, 6.6f);
-        });
-
-        public static Sprite Close => Make("Close", p =>
-        {
-            p.Line(4f, 4f, 12f, 12f, 1.8f);
-            p.Line(12f, 4f, 4f, 12f, 1.8f);
-        });
-
         public static Sprite Copy => Make("Copy", p =>
         {
             p.Poly(1.4f, 5.5f, 5.5f, 13.5f, 5.5f, 13.5f, 13.5f, 5.5f, 13.5f, 5.5f, 5.5f);
@@ -231,18 +213,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         {
             p.Poly(1.5f, 13f, 3f, 13f, 9f, 4f, 9f);
             p.Poly(1.5f, 7f, 5.5f, 3.5f, 9f, 7f, 12.5f);
-        });
-
-        public static Sprite Chevron => Make("Chevron", p => p.Poly(1.8f, 6f, 3.5f, 10.5f, 8f, 6f, 12.5f));
-
-        public static Sprite Check => Make("Check", p => p.Poly(2f, 3.2f, 8.5f, 6.6f, 11.8f, 12.8f, 4.2f));
-
-        public static Sprite Question => Make("Question", p =>
-        {
-            p.Ring(8f, 8f, 7f, 1.1f);
-            p.Arc(8f, 6.3f, 2.4f, 180f, 405f, 1.4f);
-            p.Line(9.7f, 8f, 8f, 9.6f, 1.4f);
-            p.Disc(8f, 12f, 0.9f);
         });
 
         public static Sprite Alert => Make("Alert", p =>
@@ -443,20 +413,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// <summary>Builders shared by the window and its modals (top-left placement, y down).</summary>
     internal static class NcUi
     {
-        /// <summary>The round "?" of a help popover.</summary>
-        public static UiInline HelpButton(Transform parent, float x, float y, System.Action<RectTransform> open)
-        {
-            // No tooltip: pointing at the "?" shows the explanation itself (the popover); a click pins it.
-            UiInline inline = null;
-            inline = UiInline.Create(parent, "Help", NcGlyphs.Question, x, y, () => open((RectTransform)inline.transform), null, 20f, 15f);
-            inline.gameObject.AddComponent<NcPopoverHover>().Open = open;
-            return inline;
-        }
-
         public static LocText Label(Transform parent, string text, float x, float y, float w, float h, int size, Color colour, bool bold = false,
             TextAlignmentOptions align = TextAlignmentOptions.Left, bool body = true)
         {
-            LocText t = Text(parent, "Text", text, body ? UiText.Body(size, colour, bold) : UiText.Head(size, colour, bold), align);
+            LocText t = UiKit.Text(parent, "Text", text, body ? UiText.Body(size, colour, bold) : UiText.Head(size, colour, bold), align);
             UiKit.Place(t.rectTransform, x, y, w, h);
             return t;
         }
@@ -466,32 +426,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return Label(parent, (text ?? "").ToUpperInvariant(), x, y, w, 16f, 11, UiPalette.Caption, true);
         }
 
-        /// <summary>
-        /// Every label of the window. Vertical centring is on the font's line box (Left/Center/Right), never on the glyphs'
-        /// own bounds (Midline*): with Midline a text with descenders ("Story traits") sits higher than one without, so
-        /// neighbouring labels do not share a baseline.
-        /// </summary>
-        public static LocText Text(Transform parent, string name, string text, TextStyleSetting style,
-            TextAlignmentOptions align = TextAlignmentOptions.Left, bool wrap = false)
-        {
-            return UiKit.Text(parent, name, text, style, LineAligned(align), wrap);
-        }
-
-        public static TextAlignmentOptions LineAligned(TextAlignmentOptions align)
-        {
-            switch (align)
-            {
-                case TextAlignmentOptions.MidlineLeft: return TextAlignmentOptions.Left;
-                case TextAlignmentOptions.Midline: return TextAlignmentOptions.Center;
-                case TextAlignmentOptions.MidlineRight: return TextAlignmentOptions.Right;
-                case TextAlignmentOptions.MidlineJustified: return TextAlignmentOptions.Justified;
-                default: return align;
-            }
-        }
-
         public static LocText Wrapped(Transform parent, string text, float x, float y, float w, int size, Color colour, out float height, bool italic = false)
         {
-            LocText t = NcUi.Text(parent, "Text", text, UiText.Body(size, colour), TextAlignmentOptions.TopLeft, true);
+            LocText t = UiKit.Text(parent, "Text", text, UiText.Body(size, colour), TextAlignmentOptions.TopLeft, true);
             if (italic)
             {
                 t.fontStyle = FontStyles.Italic;
@@ -523,7 +460,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform rt = UiKit.Rect(parent, "Check");
             UiKit.Place(rt, x, y, size, size);
             Image box = UiKit.Image(rt, on ? UiPalette.Fill : UiPalette.Dim, on ? UiGlyphs.Rounded : UiGlyphs.Box);
-            Image tick = UiKit.Icon(rt, "Tick", NcGlyphs.Check, UiPalette.SegOnText, 1f, 1f, size - 2f);
+            Image tick = UiKit.Icon(rt, "Tick", UiGlyphs.Check, UiPalette.SegOnText, 1f, 1f, size - 2f);
             tick.gameObject.SetActive(on);
             return new[] { box, tick };
         }
@@ -541,22 +478,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 UiKit.Icon(rt, "Icon", icon, iconTint, 6f, 3f, iw);
             }
-            LocText t = NcUi.Text(rt, "Label", text, UiText.Body(12, textColour));
+            LocText t = UiKit.Text(rt, "Label", text, UiText.Body(12, textColour));
             UiKit.Place(t.rectTransform, 8f + (icon != null ? iw + 4f : 0f), 0f, tw + 1f, h);
             UiKit.Tip(rt.gameObject, tooltip);
             back.raycastTarget = tooltip != null;
             return w;
-        }
-
-        /// <summary>− n + (two boxed buttons and a value), returns the value label.</summary>
-        public static LocText Stepper(Transform parent, float x, float y, int value, System.Action<int> changed, int min = 0, int max = 999)
-        {
-            UiButton minus = UiButton.Create(parent, "Minus", null, UiGlyphs.Minus, x, y + 2f, 18f, 18f, () => changed(Math.Max(min, value - 1)), NcText.RemoveOne);
-            LocText v = Label(parent, value.ToString(), x + 18f, y, 26f, 22f, 13, UiPalette.Text, true, TextAlignmentOptions.Center);
-            UiButton plus = UiButton.Create(parent, "Plus", null, UiGlyphs.Plus, x + 44f, y + 2f, 18f, 18f, () => changed(Math.Min(max, value + 1)), NcText.AddOne);
-            minus.Disabled = value <= min;
-            plus.Disabled = value >= max;
-            return v;
         }
     }
 }

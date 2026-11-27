@@ -102,7 +102,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform title = TopBand(inner, "Title", 0f, 28f, UiPalette.Pink);
             LocText titleText = UiKit.Text(title, "Text", ((string)T.SelectorTitle).ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
             UiKit.Stretch(titleText.rectTransform, 10f, 0f, 36f, 0f);
-            UiButton close = UiButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseSelector(), T.Close, UiButtonKind.Blue, 12);
+            UiButton close = UiButton.Create(title, "Close", null, UiGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseSelector(), T.Close, UiButtonKind.Blue, 12);
             AnchorRight((RectTransform)close.transform, 4f, 4f);
 
             // Command bar.
@@ -169,7 +169,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             statusAction.FlatHover = Color.clear;
             statusAction.Label.color = BpColors.Link;
             statusAction.Refresh();
-            statusClose = UiButton.Create(band, "Dismiss", null, BpGlyphs.Close, Width - 4f - 4f - 18f, 4f, 18f, 16f, BpHost.ClearStatus, T.StatusCloseTooltip, UiButtonKind.Blue, 12);
+            statusClose = UiButton.Create(band, "Dismiss", null, UiGlyphs.Close, Width - 4f - 4f - 18f, 4f, 18f, 16f, BpHost.ClearStatus, T.StatusCloseTooltip, UiButtonKind.Blue, 12);
             statusClose.Kind = UiButtonKind.Flat;
             statusClose.Refresh();
             RefreshStatus();
@@ -196,26 +196,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.SetText(statusAction.Label, BpHost.StatusActionLabel);
                 actionW = UiText.Width(statusAction.Label) + 10f;
                 UiKit.Place((RectTransform)statusAction.transform, right - actionW, 3f, actionW, 18f);
-                SetTooltip(statusAction.gameObject, BpHost.StatusIsUndo ? (string)T.UndoKeyTooltip : null);
+                UiKit.Tip(statusAction.gameObject, BpHost.StatusIsUndo ? (string)T.UndoKeyTooltip : null);
             }
             float textW = Mathf.Max(10f, right - actionW - 4f - 8f);
             UiKit.Place(statusText.rectTransform, 8f, 0f, textW, StatusHeight);
             // The full text on hover, for a message cut short by the sidebar's width.
             statusText.raycastTarget = any;
-            SetTooltip(statusText.gameObject, text);
-        }
-
-        private static void SetTooltip(GameObject go, string text)
-        {
-            if (string.IsNullOrEmpty(text))
-            {
-                if (go.TryGetComponent(out ToolTip tip))
-                {
-                    tip.ClearMultiStringTooltip();
-                }
-                return;
-            }
-            UiKit.Tooltip(go, text);
+            UiKit.Tip(statusText.gameObject, text);
         }
 
         private static RectTransform TopBand(RectTransform parent, string name, float y, float h, Color colour)
@@ -490,7 +477,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public void RowMenu(LibraryNode node, RectTransform moreButton, Vector2? screenPoint)
         {
-            BpMenu menu = BpHost.GetMenu();
+            UiMenu menu = BpHost.GetMenu();
             if (menu == null || node == null)
             {
                 return;
@@ -498,31 +485,31 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             focused = true;
             EndRename(true);
             BpHost.SelectedPath = node.RelativePath;
-            List<BpMenuItem> list = new List<BpMenuItem>();
+            List<UiMenuItem> list = new List<UiMenuItem>();
             if (node is LibraryEntry entry)
             {
-                list.Add(BpMenuItem.Of(T.MenuOpen, () => BpHost.OpenBlueprint(entry)));
-                list.Add(BpMenuItem.Of(T.MenuPlace, () => BpHost.OpenBlueprint(entry, true)));
-                list.Add(BpMenuItem.Separator);
-                list.Add(new BpMenuItem { Label = T.MenuCopyText, Confirm = () => BpLibraryOps.CopyText(entry), ConfirmLabel = T.Copied });
-                list.Add(BpMenuItem.Of(BlueprintLibrary.RevealLabel, () => BpLibraryOps.Reveal(entry), UiGlyphs.External));
-                list.Add(BpMenuItem.Separator);
-                list.Add(BpMenuItem.Of(T.MenuRename, () => StartRename(entry, false), null, T.KeyRename));
-                list.Add(BpMenuItem.Of(T.MenuMoveTo, () => BpDialogs.ShowMove(entry)));
-                list.Add(BpMenuItem.Of(T.MenuDuplicate, () => BpLibraryOps.Duplicate(entry)));
-                list.Add(BpMenuItem.Separator);
-                list.Add(BpMenuItem.Of(T.MenuDelete, () => BpLibraryOps.AskDelete(entry), null, T.KeyDelete, true));
+                list.Add(UiMenuItem.Of(T.MenuOpen, () => BpHost.OpenBlueprint(entry)));
+                list.Add(UiMenuItem.Of(T.MenuPlace, () => BpHost.OpenBlueprint(entry, true)));
+                list.Add(UiMenuItem.Separator);
+                list.Add(new UiMenuItem { Label = T.MenuCopyText, Confirm = () => BpLibraryOps.CopyText(entry), ConfirmLabel = T.Copied });
+                list.Add(UiMenuItem.Of(BlueprintLibrary.RevealLabel, () => BpLibraryOps.Reveal(entry), UiGlyphs.External));
+                list.Add(UiMenuItem.Separator);
+                list.Add(UiMenuItem.Of(T.MenuRename, () => StartRename(entry, false), null, T.KeyRename));
+                list.Add(UiMenuItem.Of(T.MenuMoveTo, () => BpDialogs.ShowMove(entry)));
+                list.Add(UiMenuItem.Of(T.MenuDuplicate, () => BpLibraryOps.Duplicate(entry)));
+                list.Add(UiMenuItem.Separator);
+                list.Add(UiMenuItem.Of(T.MenuDelete, () => BpLibraryOps.AskDelete(entry), null, T.KeyDelete, true));
             }
             else
             {
                 LibraryFolder folder = (LibraryFolder)node;
-                list.Add(BpMenuItem.Of(T.MenuNewFolderInside, () => NewFolder(folder)));
-                list.Add(BpMenuItem.Of(BlueprintLibrary.OpenFolderLabel, () => BpLibraryOps.Reveal(folder), UiGlyphs.External));
-                list.Add(BpMenuItem.Separator);
-                list.Add(BpMenuItem.Of(T.MenuRename, () => StartRename(folder, false), null, T.KeyRename));
-                list.Add(BpMenuItem.Of(T.MenuMoveTo, () => BpDialogs.ShowMove(folder)));
-                list.Add(BpMenuItem.Separator);
-                list.Add(BpMenuItem.Of(T.MenuDelete, () => BpLibraryOps.AskDelete(folder), null, T.KeyDelete, true));
+                list.Add(UiMenuItem.Of(T.MenuNewFolderInside, () => NewFolder(folder)));
+                list.Add(UiMenuItem.Of(BlueprintLibrary.OpenFolderLabel, () => BpLibraryOps.Reveal(folder), UiGlyphs.External));
+                list.Add(UiMenuItem.Separator);
+                list.Add(UiMenuItem.Of(T.MenuRename, () => StartRename(folder, false), null, T.KeyRename));
+                list.Add(UiMenuItem.Of(T.MenuMoveTo, () => BpDialogs.ShowMove(folder)));
+                list.Add(UiMenuItem.Separator);
+                list.Add(UiMenuItem.Of(T.MenuDelete, () => BpLibraryOps.AskDelete(folder), null, T.KeyDelete, true));
             }
             menuNode = node;
             RefreshRowStates();
@@ -543,37 +530,37 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void RootMenu(Vector2 screenPoint)
         {
-            BpMenu menu = BpHost.GetMenu();
+            UiMenu menu = BpHost.GetMenu();
             if (menu == null)
             {
                 return;
             }
             focused = true;
-            List<BpMenuItem> list = new List<BpMenuItem>
+            List<UiMenuItem> list = new List<UiMenuItem>
             {
-                BpMenuItem.Of(T.MenuNewFolder, () => NewFolder(BlueprintLibrary.Root)),
-                BpMenuItem.Of(T.MenuImport, () => BpDialogs.ShowImport(BlueprintLibrary.Root)),
-                BpMenuItem.Of(BlueprintLibrary.OpenFolderLabel, () => BpLibraryOps.Reveal(BlueprintLibrary.Root), UiGlyphs.External),
-                BpMenuItem.Separator,
+                UiMenuItem.Of(T.MenuNewFolder, () => NewFolder(BlueprintLibrary.Root)),
+                UiMenuItem.Of(T.MenuImport, () => BpDialogs.ShowImport(BlueprintLibrary.Root)),
+                UiMenuItem.Of(BlueprintLibrary.OpenFolderLabel, () => BpLibraryOps.Reveal(BlueprintLibrary.Root), UiGlyphs.External),
+                UiMenuItem.Separator,
             };
-            BpMenuItem sort = new BpMenuItem { Label = T.MenuSort, Submenu = true };
+            UiMenuItem sort = new UiMenuItem { Label = T.MenuSort, Submenu = true };
             sort.OnClick = () => menu.OpenSubmenu(menu.LastRow(3), SortItems());
             list.Add(sort);
             menu.ShowAt(RootPoint(screenPoint), list);
         }
 
-        private List<BpMenuItem> SortItems()
+        private List<UiMenuItem> SortItems()
         {
-            List<BpMenuItem> list = new List<BpMenuItem>(3);
+            List<UiMenuItem> list = new List<UiMenuItem>(3);
             AddSort(list, T.SortName, LibrarySort.Name);
             AddSort(list, T.SortDate, LibrarySort.Date);
             AddSort(list, T.SortSize, LibrarySort.Size);
             return list;
         }
 
-        private void AddSort(List<BpMenuItem> list, string label, LibrarySort sort)
+        private void AddSort(List<UiMenuItem> list, string label, LibrarySort sort)
         {
-            list.Add(new BpMenuItem
+            list.Add(new UiMenuItem
             {
                 Label = label,
                 Checked = BpHost.Sort == sort,
@@ -587,7 +574,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void SortMenu(RectTransform anchor, bool fromButton)
         {
-            BpMenu menu = BpHost.GetMenu();
+            UiMenu menu = BpHost.GetMenu();
             if (menu == null)
             {
                 return;
@@ -1213,15 +1200,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             nameText.fontStyle = folder ? FontStyles.Bold : FontStyles.Normal;
             UiKit.SetText(nameText, node.Name);
             UiKit.Place(nameText.rectTransform, nameX, 0f, Mathf.Max(20f, right - factW - 6f - nameX), 26f);
-            ToolTip tip = GetComponent<ToolTip>();
-            if (tooltip != null)
-            {
-                UiKit.Tooltip(gameObject, tooltip);
-            }
-            else if (tip != null)
-            {
-                tip.ClearMultiStringTooltip();
-            }
+            UiKit.Tip(gameObject, tooltip);
             RefreshState();
             if (owner.IsRenaming(node))
             {

@@ -43,7 +43,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private static BpInputScreen input;
         private static BpSelector selector;
         private static BpViewer viewer;
-        private static BpMenu menu;
+        private static UiMenu menu;
         private static BpDialog dialog;
         private static bool libraryHooked;
         private static bool failedOnce;
@@ -100,7 +100,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public static bool DialogOpen => dialog != null && dialog.IsOpen;
 
-        public static BpMenu Menu => menu;
+        public static UiMenu Menu => menu;
 
         public static BpDialog Dialog => dialog;
 
@@ -497,7 +497,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         public static bool UndoPending => StatusIsUndo && StatusAction != null;
 
-        public static BpMenu GetMenu()
+        public static UiMenu GetMenu()
         {
             if (!EnsureRoot())
             {
@@ -505,7 +505,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             if (menu == null)
             {
-                menu = BpMenu.Create(root);
+                menu = UiMenu.Create(root, false);
             }
             return menu;
         }
@@ -594,7 +594,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             menu = null;
             dialog = null;
             BpRenderer.ReleaseCache();
-            BpIcons.ReportMissing();
+            UiArt.ReportMissing();
         }
 
         /// <summary>Feature turned off: close everything, stop placing and capturing, remove the button.</summary>

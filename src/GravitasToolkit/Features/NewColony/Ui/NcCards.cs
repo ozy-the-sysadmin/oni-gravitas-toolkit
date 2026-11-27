@@ -16,6 +16,19 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// <summary>Tiles, detail strips and scroll areas shared by the pickers.</summary>
     internal static class NcTiles
     {
+        /// <summary>A tile's or row's hover colour, and an optional callback when the pointer comes over it.</summary>
+        public static void Hover(RectTransform rt, Image back, Color rest, System.Action hover = null)
+        {
+            rt.gameObject.AddComponent<UiPointer>().Hovered = over =>
+            {
+                back.color = over && rest != UiPalette.Selected ? NcColors.TileHover : rest;
+                if (over)
+                {
+                    hover?.Invoke();
+                }
+            };
+        }
+
         /// <summary>A tile: icon, label, optional check box; hover and selection looks; dimmed when unavailable.</summary>
         public static RectTransform Tile(Transform parent, float x, float y, float w, float h, Sprite icon, Color tint, string label, Color labelColour,
             bool selected, bool dim, System.Action click, System.Action hover, string tooltip, bool? check = null, bool vertical = false, float iconSize = 22f)
@@ -32,10 +45,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             button.Background = back;
             button.Kind = UiButtonKind.Flat;
             button.OnClick = dim ? null : click;
-            NcTileHover th = rt.gameObject.AddComponent<NcTileHover>();
-            th.Back = back;
-            th.Rest = selected ? UiPalette.Selected : NcColors.Tile;
-            th.Hover = hover;
+            Hover(rt, back, selected ? UiPalette.Selected : NcColors.Tile, hover);
             float alpha = dim ? 0.4f : 1f;
             if (vertical)
             {
@@ -46,7 +56,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 // Two lines at most: 11 px when 12 would need more, then an ellipsis (never spills out of the tile).
                 bool small = UiText.Width(label, UiText.Body(12, labelColour, true)) > 2f * (w - 12f);
-                LocText t = NcUi.Text(rt, "Label", label, UiText.Body(small ? 11 : 12, labelColour, true), TextAlignmentOptions.Top, true);
+                LocText t = UiKit.Text(rt, "Label", label, UiText.Body(small ? 11 : 12, labelColour, true), TextAlignmentOptions.Top, true);
                 t.overflowMode = TextOverflowModes.Ellipsis;
                 UiKit.Place(t.rectTransform, 4f, iconSize + 8f, w - 8f, h - iconSize - 10f);
                 t.alpha = alpha;
@@ -63,7 +73,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 float lw = w - tx - right;
                 // A name too long for one line wraps onto two at 11 px, which fits a 34-36 px tile.
                 bool twoLines = UiText.Width(label, UiText.Body(12, labelColour, true)) > lw;
-                LocText t = NcUi.Text(rt, "Label", label, UiText.Body(twoLines ? 11 : 12, labelColour, true), TextAlignmentOptions.MidlineLeft, true);
+                LocText t = UiKit.Text(rt, "Label", label, UiText.Body(twoLines ? 11 : 12, labelColour, true), TextAlignmentOptions.MidlineLeft, true);
                 t.overflowMode = TextOverflowModes.Ellipsis;
                 if (twoLines)
                 {
@@ -92,7 +102,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float w = UiText.Width(text, UiText.Body(10, UiPalette.Soft)) + 10f;
             UiKit.Place(rt, 4f, 4f, w, 15f);
             UiKit.Image(rt, UiPalette.Shade, UiGlyphs.Pill, true);
-            LocText t = NcUi.Text(rt, "Text", text, UiText.Body(10, UiPalette.Soft), TextAlignmentOptions.Center);
+            LocText t = UiKit.Text(rt, "Text", text, UiText.Body(10, UiPalette.Soft), TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
             UiKit.Tip(rt.gameObject, tooltip);
             return rt;
@@ -121,38 +131,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 return title;
             }
             return string.IsNullOrEmpty(title) ? body : title + "\n" + body;
-        }
-    }
-
-    /// <summary>Hover colour of a tile, and an optional hover callback.</summary>
-    internal sealed class NcTileHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-    {
-        public Image Back;
-        public Color Rest;
-        public System.Action Hover;
-
-        public void OnPointerEnter(PointerEventData e)
-        {
-            if (Back != null)
-            {
-                Back.color = Rest == UiPalette.Selected ? Rest : NcColors.TileHover;
-            }
-            try
-            {
-                Hover?.Invoke();
-            }
-            catch (Exception ex)
-            {
-                Log.WarnOnce("NewColony.Ui.TileHover", ex);
-            }
-        }
-
-        public void OnPointerExit(PointerEventData e)
-        {
-            if (Back != null)
-            {
-                Back.color = Rest;
-            }
         }
     }
 
@@ -191,7 +169,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             this.host = host;
         }
 
-        private NcModal M => host.Modal;
+        private UiSheet M => host.Modal;
 
         private IColonySetupService S => host.Service;
 
@@ -403,7 +381,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Place(area, 140f, 0f, w - 140f - 28f, RowH);
             area.gameObject.AddComponent<RectMask2D>();
             value(area, w - 140f - 28f);
-            UiKit.Icon(row, "Chevron", NcGlyphs.Chevron, UiPalette.Dim, w - 22f, (RowH - 12f) / 2f, 12f);
+            UiKit.Icon(row, "Chevron", UiGlyphs.ChevronRight, UiPalette.Dim, w - 22f, (RowH - 12f) / 2f, 12f);
             if (y > 77f)
             {
                 UiKit.Rule(row, "Line", 8f, 0f, w - 16f, 1f, UiPalette.Border);
@@ -807,7 +785,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 RebuildWorldTiles();
             });
             string filterLabel = dlcFilter == null ? T.AllContent : dlcFilter == "" ? T.BaseGame : ColonyCatalog.DlcTitle(dlcFilter);
-            UiButton filter = UiButton.Create(body, "Filter", filterLabel, UiGlyphs.Caret, 308f, y, 170f, 26f, null, null, UiButtonKind.Blue, 12);
+            UiButton filter = UiButton.Create(body, "Filter", filterLabel, UiGlyphs.ChevronDown, 308f, y, 170f, 26f, null, null, UiButtonKind.Blue, 12);
             filter.OnClick = () => FilterMenu(filter);
             UiButton.Create(body, "Random", T.Random, UiGlyphs.RollOne, w - 96f, y, 96f, 26f, PickRandom, null, UiButtonKind.Blue, 13);
             y += 36f;
@@ -876,20 +854,20 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void FilterMenu(UiButton anchor)
         {
-            List<NcMenuItem> items = new List<NcMenuItem>
+            List<UiMenuItem> items = new List<UiMenuItem>
             {
-                new NcMenuItem { Label = T.AllContent, Radio = dlcFilter == null, OnClick = () => SetFilter(null) },
-                new NcMenuItem { Label = T.BaseGame, Radio = dlcFilter == "", OnClick = () => SetFilter("") },
+                new UiMenuItem { Label = T.AllContent, Radio = dlcFilter == null, OnClick = () => SetFilter(null) },
+                new UiMenuItem { Label = T.BaseGame, Radio = dlcFilter == "", OnClick = () => SetFilter("") },
             };
             foreach (string dlc in new[] { DlcManager.DLC2_ID, DlcManager.DLC3_ID, DlcManager.DLC4_ID, DlcManager.DLC5_ID })
             {
                 if (DlcManager.IsContentSubscribed(dlc))
                 {
                     string id = dlc;
-                    items.Add(new NcMenuItem { Label = ColonyCatalog.DlcTitle(dlc), Radio = dlcFilter == dlc, OnClick = () => SetFilter(id) });
+                    items.Add(new UiMenuItem { Label = ColonyCatalog.DlcTitle(dlc), Radio = dlcFilter == dlc, OnClick = () => SetFilter(id) });
                 }
             }
-            host.Menu.ShowBelow((RectTransform)anchor.transform, items, true);
+            host.Menu.ShowBelow((RectTransform)anchor.transform, items, alignLeft: true);
         }
 
         private void SetFilter(string dlc)
@@ -1248,7 +1226,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcUi.Label(body, T.RowSize, 0f, 4f, 140f, 26f, 13, UiPalette.Text, true);
             const float valueW = 130f;
             LocText value = NcUi.Label(body, "", w - valueW - 26f, 4f, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
-            NcUi.HelpButton(body, w - 22f, 7f, b => host.Popover.Toggle(b, T.HelpSizeIntro, T.HelpSize));
+            host.Popover.HelpButton(body, w - 22f, 7f, b => host.Popover.Toggle(b, T.HelpSizeIntro, T.HelpSize));
             // One short line, its height reserved so the picker never changes size; the rest is behind "?".
             LocText warn = NcUi.Label(body, "", 150f, 36f, w - 150f, 20f, 12, UiPalette.Warn);
             void ShowValue(int percent)
@@ -1305,7 +1283,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 foreach (GeyserRow row in summary.Usually)
                 {
                     RectTransform line = UiKit.Rect(c, "Usually");
-                    LocText names = NcUi.Text(line, "Names", GeyserRowName(row), UiText.Body(12, UiPalette.Text, true), TextAlignmentOptions.MidlineLeft, true);
+                    LocText names = UiKit.Text(line, "Names", GeyserRowName(row), UiText.Body(12, UiPalette.Text, true), TextAlignmentOptions.MidlineLeft, true);
                     float nh = Mathf.Max(30f, UiText.WrappedHeight(names, cw - 44f - 80f) + 8f);
                     UiKit.Place(line, 0f, y, cw, nh);
                     UiKit.Image(line, NcColors.Row, UiGlyphs.Rounded);
@@ -1327,19 +1305,19 @@ namespace GravitasToolkit.Features.NewColony.Ui
             y += 8f;
             NcUi.Label(c, T.RandomGeysers, 0f, y, 120f, 22f, 13, UiPalette.Text);
             int random = summary.Random;
-            NcUi.Stepper(c, 124f, y, random, v =>
+            UiStepper.Create(c, 124f, y, random, v =>
             {
                 A.Geysers.Random = v == summary.RandomOwn ? (int?)null : v;
                 Changed();
                 ShowGeysers();
-            });
+            }, 0, 999, T.RemoveOne, T.AddOne);
             float nx = 124f + 70f;
             if (a.Geysers.Random != null)
             {
                 LocText normally = NcUi.Label(c, string.Format(T.NormallyFormat, summary.RandomOwn), nx, y, 100f, 22f, 12, UiPalette.Faint);
                 nx += UiText.Width(normally) + 6f;
             }
-            NcUi.HelpButton(c, nx, y + 1f, b => host.Popover.Toggle(b, T.HelpGeysersIntro, T.HelpGeysers));
+            host.Popover.HelpButton(c, nx, y + 1f, b => host.Popover.Toggle(b, T.HelpGeysersIntro, T.HelpGeysers));
             y += 30f;
             if (summary.MayNotFit)
             {
@@ -1371,8 +1349,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string key = row.Key;
                 bool added = row.Added;
                 int own = row.OwnCount;
-                NcUi.Stepper(line, cw - 100f, (h - 22f) / 2f, row.Count, v => SetGeyserCount(key, added, own, v));
-                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetGeyserCount(key, added, own, 0), T.RemoveAll);
+                UiStepper.Create(line, cw - 100f, (h - 22f) / 2f, row.Count, v => SetGeyserCount(key, added, own, v), 0, 999, T.RemoveOne, T.AddOne);
+                UiInline remove = UiInline.Create(line, "Remove", UiGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetGeyserCount(key, added, own, 0), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
             }
             else if (row.Count > 1)
@@ -1465,7 +1443,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 NcUi.Label(line, item.Value, 40f, 0f, w - 120f, h, 12, UiPalette.Text, true);
                 UiKit.Tip(line.gameObject, info != null ? UiText.Plain(info.Description) : null);
                 string id = item.Key;
-                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, w - 28f, (h - 22f) / 2f, () => RemoveLandmark(id), T.RemoveAll);
+                UiInline remove = UiInline.Create(line, "Remove", UiGlyphs.Close, w - 28f, (h - 22f) / 2f, () => RemoveLandmark(id), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
                 y += h + 4f;
             }

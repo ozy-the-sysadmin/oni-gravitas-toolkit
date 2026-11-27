@@ -142,7 +142,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             };
             LocText title = UiKit.Text(bar, "Text", PerfText.Title, UiText.Head(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
             UiKit.Place(title.rectTransform, 12f, 0f, 300f, TitleH);
-            UiButton close = UiButton.Create(bar, "Close", null, BpGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close, UiButtonKind.Blue, 12);
+            UiButton close = UiButton.Create(bar, "Close", null, UiGlyphs.Close, WinW - 4f - 32f, 5f, 24f, 24f, Close, PerfText.Close, UiButtonKind.Blue, 12);
             close.Kind = UiButtonKind.Flat;
             close.Refresh();
         }

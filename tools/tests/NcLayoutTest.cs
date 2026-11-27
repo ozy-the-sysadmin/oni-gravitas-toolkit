@@ -124,7 +124,7 @@ namespace ToolkitTests
 
         private static IEnumerator Help(Report r, NcWindow win)
         {
-            NcPopoverHover help = win.GetComponentsInChildren<NcPopoverHover>(true).FirstOrDefault(h => !h.Panel && h.isActiveAndEnabled);
+            UiInline help = win.GetComponentsInChildren<UiInline>(true).FirstOrDefault(h => h.name == "Help" && h.isActiveAndEnabled);
             if (!r.Require(help != null, "a \"?\" in the window")) yield break;
             PointerEventData e = new PointerEventData(UnityEngine.EventSystems.EventSystem.current);
             ExecuteEvents.Execute(help.gameObject, e, ExecuteEvents.pointerEnterHandler);

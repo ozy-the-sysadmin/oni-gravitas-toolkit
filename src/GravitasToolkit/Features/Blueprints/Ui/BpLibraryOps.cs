@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 
@@ -167,14 +168,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// <summary>A menu of folders (indented) under a button; <paramref name="exclude"/> and its subfolders are left out.</summary>
         public static void PickFolder(RectTransform anchor, LibraryFolder current, LibraryFolder exclude, System.Action<LibraryFolder> picked)
         {
-            BpMenu menu = BpHost.GetMenu();
+            UiMenu menu = BpHost.GetMenu();
             if (menu == null)
             {
                 return;
             }
             List<LibraryFolder> folders = new List<LibraryFolder>();
             AllFolders(BlueprintLibrary.Root, folders);
-            List<BpMenuItem> items = new List<BpMenuItem>();
+            List<UiMenuItem> items = new List<UiMenuItem>();
             foreach (LibraryFolder folder in folders)
             {
                 if (exclude != null && IsInside(exclude, folder))
@@ -182,7 +183,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     continue;
                 }
                 LibraryFolder captured = folder;
-                items.Add(new BpMenuItem
+                items.Add(new UiMenuItem
                 {
                     Label = new string(' ', 3 * folder.Depth) + FolderName(folder),
                     Checked = folder == current,

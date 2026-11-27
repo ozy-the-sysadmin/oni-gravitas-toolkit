@@ -48,10 +48,10 @@ namespace GravitasToolkit.Features.Dupes.Ui
             NameArea = DupeClickArea.Attach(nameRt, nameBack);
             NameArea.HoverColour = DupeColors.NameHover;
             NameArea.Click = BeginRename;
-            nameRt.GetComponent<DupeHover>().Hovered += over => underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
+            nameRt.GetComponent<UiPointer>().Hovered += over => underline.color = over ? DupeColors.UnderlineHover : DupeColors.Underline;
             name = DupeUi.Styled(nameRt, "Text", "", UiText.Head(17, UiPalette.Text));
             underline = DupeUi.Dotted(nameRt, "Underline");
-            NcTip(nameRt, T.ClickToRename);
+            UiKit.Tip(nameRt.gameObject, T.ClickToRename);
             NameField = UiField.Create(nameBar, "", UiText.Head(17, UiPalette.Text), 6f, 3f, 100f, 22f, false, 24);
             NameField.Committed = text =>
             {
@@ -71,7 +71,6 @@ namespace GravitasToolkit.Features.Dupes.Ui
             pills = new UiPool<DupePill>(() => DupePill.Create(content));
         }
 
-        private static void NcTip(Component c, string text) => DupeUi.Tip(c, text);
 
         public void BeginRename()
         {
@@ -197,7 +196,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             t.richText = rich;
             t.textWrappingMode = TextWrappingModes.NoWrap;
             UiKit.SetText(t, text);
-            DupeUi.Tip(t, null);
+            UiKit.Tip(t.gameObject, null);
             t.raycastTarget = false;
             return t;
         }
@@ -268,7 +267,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                     if (two)
                     {
                         vt.raycastTarget = true;
-                        DupeUi.Tip(vt, catalog.Attributes[a].Name);
+                        UiKit.Tip(vt.gameObject, catalog.Attributes[a].Name);
                     }
                 }
             }
@@ -303,7 +302,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                     n.color = DupeUi.TraitColour(t);
                     DupeUi.At(n, x + 8f + col * (colW + 8f), DupeRow.Baseline(row, y, lineH));
                     n.raycastTarget = true;
-                    DupeUi.Tip(n, DupeEffects.Summary(t));
+                    UiKit.Tip(n.gameObject, DupeEffects.Summary(t));
                     if (wide || col == 1)
                     {
                         col = 0;
@@ -330,7 +329,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                     if (level >= 2)
                     {
                         n.raycastTarget = true;
-                        DupeUi.Tip(n, DupeEffects.Summary(t));
+                        UiKit.Tip(n.gameObject, DupeEffects.Summary(t));
                         continue;
                     }
                     foreach (string line in DupeEffects.CardLines(t))

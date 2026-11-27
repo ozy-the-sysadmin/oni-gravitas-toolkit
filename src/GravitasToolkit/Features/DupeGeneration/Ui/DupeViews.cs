@@ -255,14 +255,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
         public System.Action Click;
         public bool Disabled;
         private bool open;
-        private DupeHover hover;
+        private UiPointer hover;
 
         public static DupeClickArea Attach(RectTransform rt, Image back, Image border = null)
         {
             DupeClickArea area = rt.gameObject.AddComponent<DupeClickArea>();
             area.Back = back;
             area.Border = border;
-            area.hover = rt.gameObject.AddComponent<DupeHover>();
+            area.hover = rt.gameObject.AddComponent<UiPointer>();
             area.hover.Hovered = over => area.Refresh();
             area.hover.Clicked = () =>
             {
@@ -394,7 +394,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.area.HoverColour = Color.clear;
             row.area.RestBorder = DupeColors.DashLine;
             row.area.Click = click;
-            rt.GetComponent<DupeHover>().Hovered += over => row.Hover(over);
+            rt.GetComponent<UiPointer>().Hovered += over => row.Hover(over);
             return row;
         }
 

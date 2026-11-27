@@ -247,7 +247,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float nh = UiText.WrappedHeight(name, ContentWidth - 4f);
             UiKit.Place(name.rectTransform, Pad + 2f, y + 2f, ContentWidth - 4f, nh);
             name.raycastTarget = true;
-            UiKit.Tooltip(name.gameObject, viewer.Entry.FullPath);
+            UiKit.Tip(name.gameObject, viewer.Entry.FullPath);
             y += nh + 6f;
             if (!string.IsNullOrEmpty(bp.Notes))
             {
@@ -318,7 +318,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 y = Bar(y, T.CantBuildYet, true) + 4f;
                 foreach (AvailabilityLine line in lines)
                 {
-                    Sprite icon = line.Kind == PartAvailability.Unresearched ? BpIcons.Lock : BpGlyphs.Question;
+                    Sprite icon = line.Kind == PartAvailability.Unresearched ? UiGlyphs.Lock : UiGlyphs.Question;
                     Image i = UiKit.Icon(content, "Icon", icon, line.Kind == PartAvailability.Unresearched ? UiPalette.WithAlpha(Color.white, 0.85f) : UiPalette.Warn, Pad + 4f, y + 3f, 12f);
                     i.preserveAspect = true;
                     y = Text(line.Text, UiText.Body(11, BpColors.WarnText), y + 1f, 20f, ContentWidth - 20f) + 4f;
@@ -362,7 +362,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(nominalInner, UiPalette.Well, UiGlyphs.Pill);
             LocText nominalText = UiKit.Text(nominal, "Text", T.Nominal, UiText.Body(10, UiPalette.Faint), TextAlignmentOptions.Center);
             UiKit.Stretch(nominalText.rectTransform);
-            UiKit.Tooltip(nominal.gameObject, T.NominalTooltip);
+            UiKit.Tip(nominal.gameObject, T.NominalTooltip);
             cy += 22f;
             if (power)
             {
@@ -519,7 +519,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(bar, BpColors.RowDrop);
             LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, UiPalette.Text));
             UiKit.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
-            UiButton clear = UiButton.Create(bar, "Clear", null, BpGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear, UiButtonKind.Blue, 12);
+            UiButton clear = UiButton.Create(bar, "Clear", null, UiGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear, UiButtonKind.Blue, 12);
             clear.Kind = UiButtonKind.Flat;
             clear.Refresh();
             float cy = 22f;
@@ -891,7 +891,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Panel(tickInner, ticked ? UiPalette.Pink : UiPalette.Well);
             if (ticked)
             {
-                UiKit.Image(UiKit.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, BpGlyphs.Check);
+                UiKit.Image(UiKit.Fill(tick, "Check", 1f, 1f, 1f, 1f), Color.white, UiGlyphs.Check);
             }
             tickButton.Kind = UiButtonKind.Flat;
             tickButton.FlatHover = ticked ? UiPalette.Pink : BpColors.Muted;
@@ -905,7 +905,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
                 Rebuild();
             };
-            UiKit.Tooltip(tick.gameObject, T.StepTickTooltip);
+            UiKit.Tip(tick.gameObject, T.StepTickTooltip);
             bool showIcon = r.MayShow && r.Availability != PartAvailability.ModMissing && r.Def != null && !r.Def.isUtility;
             Sprite icon = showIcon ? BpIcons.Building(r.Def, out Color _) : null;
             if (icon != null)
@@ -1042,7 +1042,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             float right = ContentWidth - 6f;
             if (manual)
             {
-                UiButton revert = UiButton.Create(rt, "Revert", null, BpGlyphs.Close, right - 14f, 7f, 14f, 14f, () =>
+                UiButton revert = UiButton.Create(rt, "Revert", null, UiGlyphs.Close, right - 14f, 7f, 14f, 14f, () =>
                 {
                     viewer.Materials.Swaps.Remove(row.Saved);
                     Rebuild();
@@ -1063,14 +1063,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText warn = UiKit.Text(rt, "Short", "!", UiText.Body(12, UiPalette.Warn, true), TextAlignmentOptions.Center);
                 UiKit.Place(warn.rectTransform, right - 10f, 0f, 10f, 28f);
                 warn.raycastTarget = true;
-                UiKit.Tooltip(warn.gameObject, string.Format(T.ShortTooltipFormat, Kg(have)));
+                UiKit.Tip(warn.gameObject, string.Format(T.ShortTooltipFormat, Kg(have)));
                 right -= 14f;
             }
             UiKit.Place(name.rectTransform, 25f, 0f, Mathf.Max(20f, right - 25f), 28f);
             string tip = manual ? string.Format(T.SwapManualTooltipFormat, savedName)
                 : auto || !row.Known ? string.Format(T.SwapAutoTooltipFormat, savedName, useName)
                 : string.Format(T.SwapClickTooltipFormat, Kg(have));
-            UiKit.Tooltip(rt.gameObject, tip);
+            UiKit.Tip(rt.gameObject, tip);
             button.Refresh();
             y += 28f;
             if (open)
@@ -1212,7 +1212,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 float wh = UiText.WrappedHeight(warn, ContentWidth - 20f);
                 UiKit.Place(warn.rectTransform, Pad + 18f, y, ContentWidth - 20f, wh);
                 warn.raycastTarget = true;
-                UiKit.Tooltip(warn.gameObject, string.Join("\n", lines.ToArray()));
+                UiKit.Tip(warn.gameObject, string.Join("\n", lines.ToArray()));
                 y += wh + 8f;
             }
 
@@ -1297,7 +1297,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             IBlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
             {
-                UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, BpGlyphs.Undo, Pad, y, 170f, 20f, () =>
+                UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, UiGlyphs.Undo, Pad, y, 170f, 20f, () =>
                 {
                     BlueprintPlacement.Placer?.UndoLast();
                     Rebuild();
@@ -1341,7 +1341,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             sw.Disabled = disabled;
             sw.On = on && !disabled;
             sw.Changed = changed;
-            UiKit.Tooltip(row.gameObject, tooltip);
+            UiKit.Tip(row.gameObject, tooltip);
             return cy + 28f;
         }
     }

@@ -114,7 +114,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 return null;
             }
-            RectTransform root = DupeStage.Layer(card, "GravitasToolkitDupeEditor");
+            RectTransform root = UiStage.Layer(card, "GravitasToolkitDupeEditor");
             if (root == null)
             {
                 return null;
@@ -164,13 +164,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 Destroy(stage.gameObject);
             }
             ForgetViews();
-            stage = DupeStage.Create(root, "Stage", out float stageW);
-            Scale = DupeStage.UserScale(root);
-            Vector2 size = DupeStage.WindowSize(stageW, Scale);
+            stage = UiStage.Create(root, "Stage");
+            float stageW = UiStage.Width(stage);
+            Scale = UiStage.UserScale(root);
+            Vector2 size = WindowSize(stageW, Scale);
             WinW = size.x;
             WinH = size.y;
             window = UiKit.Rect(stage, "Window");
-            UiKit.Place(window, (stageW - WinW * Scale) / 2f, (DupeStage.Height - WinH * Scale) / 2f, WinW, WinH);
+            UiKit.Place(window, (stageW - WinW * Scale) / 2f, (UiStage.Height - WinH * Scale) / 2f, WinW, WinH);
             window.localScale = new Vector3(Scale, Scale, 1f);
             UiKit.Image(window, UiPalette.Border, UiGlyphs.Rounded, true);
             inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
@@ -183,16 +184,24 @@ namespace GravitasToolkit.Features.Dupes.Ui
             BuildPopoverLayer();
         }
 
+        /// <summary>The window size: up to 980 × 640 units, smaller at a raised UI scale.</summary>
+        public static Vector2 WindowSize(float stageWidth, float uis)
+        {
+            float w = Mathf.Min(980f, Mathf.Floor((stageWidth - 16f) / uis));
+            float h = Mathf.Min(640f, Mathf.Floor((UiStage.Height - 16f) / uis));
+            return new Vector2(w, h);
+        }
+
         private void Rebuild()
         {
             if (stage == null || refreshing)
             {
                 return;
             }
-            float uis = DupeStage.UserScale(root);
-            float sw = DupeStage.WidthFor(root);
-            Vector2 size = DupeStage.WindowSize(sw, uis);
-            DupeStage.Fit(stage);
+            float uis = UiStage.UserScale(root);
+            float sw = UiStage.WidthFor(root);
+            Vector2 size = WindowSize(sw, uis);
+            UiStage.Fit(stage);
             if (Mathf.Approximately(uis, Scale) && Mathf.Approximately(size.x, WinW) && Mathf.Approximately(size.y, WinH)
                 && Mathf.Approximately(stage.sizeDelta.x, sw))
             {
@@ -230,8 +239,8 @@ namespace GravitasToolkit.Features.Dupes.Ui
             toolbar = DupeUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, UiPalette.Toolbar);
             DupeUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
-            UndoButton = UiButton.Create(toolbar, "Undo", null, NcGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
-            RedoButton = UiButton.Create(toolbar, "Redo", null, NcGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
+            UndoButton = UiButton.Create(toolbar, "Undo", null, UiGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
+            RedoButton = UiButton.Create(toolbar, "Redo", null, UiGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
             toolSeparator = DupeUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, UiPalette.Separator).GetComponent<Image>();
             pointsHead = DupeUi.Styled(toolbar, "Head", "", DupeStyles.Points);
             pointsLeft = DupeUi.Styled(toolbar, "Left", "", DupeStyles.PointsValue);
@@ -257,24 +266,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             };
             totalField.Cancelled = Refresh;
-            HelpButton = UiInline.Create(toolbar, "Help", NcGlyphs.Question, 0f, 12f, () => TogglePopover(DupePopoverKind.Breakdown, (RectTransform)HelpButton.transform, true),
-                null, 20f, 15f);
-            DupeHover help = HelpButton.gameObject.AddComponent<DupeHover>();
-            help.Hovered = over => HelpHover(over);
-            PointsMinus = Stepper(toolbar, "PointsMinus", UiGlyphs.Minus, () => StepPoints(-1));
-            PointsPlus = Stepper(toolbar, "PointsPlus", UiGlyphs.Plus, () => StepPoints(1));
+            HelpButton = UiInline.Help(toolbar, 0f, 12f, () => TogglePopover(DupePopoverKind.Breakdown, (RectTransform)HelpButton.transform, true), HelpHover);
+            PointsMinus = UiStepper.Button(toolbar, "PointsMinus", UiGlyphs.Minus, () => StepPoints(-1));
+            PointsPlus = UiStepper.Button(toolbar, "PointsPlus", UiGlyphs.Plus, () => StepPoints(1));
             RerollButton = DupeRow.TextButton(toolbar, "Reroll", ((string)T.Reroll).ToUpperInvariant(), UiButtonKind.Blue, () => RerollDuplicant(), 28f, out float rw, 0f, UiGlyphs.Roll, 14);
             UiKit.Place((RectTransform)RerollButton.transform, InnerW - 10f - rw, y, rw, 28f);
-        }
-
-        /// <summary>A − / + stepper button: one step on press, repeating while held.</summary>
-        public static UiButton Stepper(Transform parent, string name, Sprite glyph, Func<bool> step)
-        {
-            UiButton b = UiButton.Create(parent, name, null, glyph, 0f, 0f, 24f, 24f, null);
-            UiRepeat repeat = b.gameObject.AddComponent<UiRepeat>();
-            repeat.Step = step;
-            repeat.CanStep = () => !b.Disabled;
-            return b;
         }
 
         private void BindToolbar()

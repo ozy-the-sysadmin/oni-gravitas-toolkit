@@ -10,37 +10,29 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The modal frame of the dialogs: a dimming veil (blocks clicks to the world), a window with a pink
-    /// title bar and ✕, a body filled top-down by the caller and a footer of buttons. Escape runs Back. It does not
-    /// pause the game. One dialog at a time; <see cref="Rebuild"/> re-runs the current builder (state lives in the
-    /// builder's closure).
+    /// The dialogs' sheet (<see cref="UiSheet"/> in the Blueprints root): one dialog at a time, Escape runs Back, the game
+    /// is not paused. <see cref="Rebuild"/> re-runs the current builder (state lives in the builder's closure).
     /// </summary>
     internal sealed class BpDialog : MonoBehaviour
     {
-        public const float BodyPadX = 14f;
-        public const float BodyPadY = 12f;
-        private RectTransform rootRt;
-        private RectTransform window;
+        private UiSheet sheet;
         private System.Action<BpDialog> builder;
         private System.Action back;
         private System.Action libraryChanged;
-        private float width;
 
-        public RectTransform Body { get; private set; }
+        public RectTransform Body => sheet.Body;
 
-        public RectTransform Footer { get; private set; }
+        public RectTransform Footer => sheet.Footer;
 
         public bool IsOpen => builder != null;
 
-        public float BodyWidth => width - 2f * BodyPadX;
+        public float BodyWidth => sheet.BodyWidth;
 
         public static BpDialog Create(RectTransform root)
         {
-            RectTransform rt = UiKit.Fill(root, "Dialog");
-            UiKit.Image(rt, UiPalette.Veil, null, true);
-            BpDialog dialog = rt.gameObject.AddComponent<BpDialog>();
-            dialog.rootRt = root;
-            rt.gameObject.SetActive(false);
+            UiSheet sheet = UiSheet.Create(root, "Dialog", false);
+            BpDialog dialog = sheet.gameObject.AddComponent<BpDialog>();
+            dialog.sheet = sheet;
             return dialog;
         }
 
@@ -64,11 +56,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return;
             }
-            if (window != null)
-            {
-                Destroy(window.gameObject);
-                window = null;
-            }
             try
             {
                 builder(this);
@@ -85,12 +72,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             builder = null;
             back = null;
             libraryChanged = null;
-            if (window != null)
-            {
-                Destroy(window.gameObject);
-                window = null;
-            }
-            gameObject.SetActive(false);
+            sheet.Close();
             KScreenManager.Instance?.RefreshStack();
         }
 
@@ -120,72 +102,16 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             libraryChanged?.Invoke();
         }
 
-        /// <summary>Starts the window: title bar and an empty body. Finish with <see cref="Finish"/>.</summary>
-        public void Frame(string title, string subtitle, float dialogWidth)
-        {
-            width = dialogWidth;
-            window = UiKit.Rect(transform, "Window");
-            UiKit.Panel(window, Color.black, true);
-            RectTransform inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
-            UiKit.Panel(inner, UiPalette.Win, true);
-            RectTransform bar = UiKit.Rect(inner, "Title");
-            bar.anchorMin = new Vector2(0f, 1f);
-            bar.anchorMax = new Vector2(1f, 1f);
-            bar.pivot = new Vector2(0f, 1f);
-            bar.offsetMin = new Vector2(0f, -28f);
-            bar.offsetMax = Vector2.zero;
-            UiKit.Image(bar, UiPalette.Pink);
-            LocText titleText = UiKit.Text(bar, "Text", title.ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
-            UiKit.Stretch(titleText.rectTransform, 10f, 0f, 36f, 0f);
-            if (!string.IsNullOrEmpty(subtitle))
-            {
-                float tw = UiText.Width(titleText);
-                LocText sub = UiKit.Text(bar, "Sub", subtitle, UiText.Body(12, UiPalette.Text));
-                UiKit.Stretch(sub.rectTransform, 10f + tw + 8f, 0f, 36f, 0f);
-            }
-            UiButton close = UiButton.Create(bar, "Close", null, BpGlyphs.Close, 0f, 4f, 26f, 20f, Close, T.Close, UiButtonKind.Blue, 12);
-            RectTransform closeRt = (RectTransform)close.transform;
-            closeRt.anchorMin = new Vector2(1f, 1f);
-            closeRt.anchorMax = new Vector2(1f, 1f);
-            closeRt.pivot = new Vector2(1f, 1f);
-            closeRt.anchoredPosition = new Vector2(-4f, -4f);
-            Body = UiKit.Rect(inner, "Body");
-            Footer = UiKit.Rect(inner, "Footer");
-        }
+        /// <summary>Starts the dialog: title (and a subtitle after it), width, an empty body. Finish with <see cref="Finish"/>.</summary>
+        public void Frame(string title, string subtitle, float dialogWidth) => sheet.Begin(title, dialogWidth, subtitle);
 
-        /// <summary>Sizes and centres the window once the body is <paramref name="bodyHeight"/> tall.</summary>
-        public void Finish(float bodyHeight)
-        {
-            float height = 28f + BodyPadY + bodyHeight + BodyPadY + 38f + 4f;
-            float x = (rootRt.rect.width - width) / 2f;
-            float y = Mathf.Max(10f, (rootRt.rect.height - height) / 2f);
-            UiKit.Place(window, x, y, width, height);
-            UiKit.Place(Body, BodyPadX, 28f + BodyPadY, width - 4f - 2f * BodyPadX, bodyHeight);
-            Footer.anchorMin = new Vector2(0f, 0f);
-            Footer.anchorMax = new Vector2(1f, 0f);
-            Footer.pivot = new Vector2(0f, 0f);
-            Footer.offsetMin = Vector2.zero;
-            Footer.offsetMax = new Vector2(0f, 38f);
-            if (Footer.GetComponent<Image>() == null)
-            {
-                UiKit.Image(Footer, UiPalette.Footer);
-                UiKit.Rule(Footer, "Rule", 0f, 0f, width, 1f, Color.black);
-            }
-        }
+        /// <summary>Sizes and centres the dialog once the body is <paramref name="bodyHeight"/> tall.</summary>
+        public void Finish(float bodyHeight) => sheet.Finish(bodyHeight);
 
-        /// <summary>A footer button; left-aligned ones go from the left, the others from the right, in call order.</summary>
-        public UiButton FooterButton(string label, Sprite icon, System.Action onClick, bool pink, bool left, ref float cursor, string tooltip = null)
+        public UiButton FooterButton(string label, UiButtonKind kind, System.Action onClick, bool left, string tooltip = null, Sprite icon = null)
         {
-            LocText probe = UiKit.Text(Footer, "Probe", label, UiText.Head(14, UiPalette.Text));
-            float w = Mathf.Max(64f, UiText.Width(probe) + (icon != null ? 40f : 28f));
-            Destroy(probe.gameObject);
-            float x = left ? cursor : width - 4f - cursor - w;
-            UiButton button = UiButton.Create(Footer, label, label, icon, x, 7f, w, 24f, onClick, tooltip, pink ? UiButtonKind.Pink : UiButtonKind.Blue, 14);
-            cursor += w + 6f;
-            return button;
+            return sheet.FooterButton(label, kind, onClick, left, tooltip, icon);
         }
-
-        // ---- Field helpers ----------------------------------------------------------------------------
 
         /// <summary>A field caption (small caps, dim).</summary>
         public float Caption(string text, float y)
@@ -194,7 +120,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Place(caption.rectTransform, 0f, y, BodyWidth, 16f);
             return y + 18f;
         }
-
     }
 
     /// <summary>The Save, Import, Move to and Delete dialogs.</summary>
@@ -303,14 +228,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     y += 20f;
                 }
                 d.Finish(y);
-                float left = 8f;
-                d.FooterButton(T.Back, BpGlyphs.Undo, () =>
+                d.FooterButton(T.Back, UiButtonKind.Blue, () =>
                 {
                     d.Close();
                     BpHost.StartCapture();
-                }, false, true, ref left, T.BackTooltip);
-                float right = 8f;
-                UiButton save = d.FooterButton(T.Save, null, () =>
+                }, true, T.BackTooltip);
+                UiButton save = d.FooterButton(T.Save, UiButtonKind.Pink, () =>
                 {
                     Read();
                     if (Error() != null || included == 0)
@@ -334,9 +257,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     BpLibraryOps.SelectAndShow(entry);
                     LibraryEntry saved = entry;
                     BpHost.Status(string.Format(T.StatusSavedFormat, entry.Name), false, T.Open, () => BpHost.OpenBlueprint(saved));
-                }, true, false, ref right);
+                }, false);
                 save.Disabled = Error() != null || included == 0;
-                d.FooterButton(T.Cancel, null, d.Close, false, false, ref right);
+                d.FooterButton(T.Cancel, UiButtonKind.Blue, d.Close, false);
                 nameField.onValueChanged.AddListener(text =>
                 {
                     name = text;
@@ -383,7 +306,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(pill, BpColors.PillShade, UiGlyphs.Pill);
             number.rectTransform.SetParent(pill, false);
             UiKit.Stretch(number.rectTransform);
-            UiKit.Tooltip(rt.gameObject, string.Format(T.LayerChipTooltipFormat, BlueprintLayers.DisplayName(layer)));
+            UiKit.Tip(rt.gameObject, string.Format(T.LayerChipTooltipFormat, BlueprintLayers.DisplayName(layer)));
             button.Refresh();
             return width;
         }
@@ -437,8 +360,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText err = UiKit.Text(d.Body, "Error", error ?? string.Empty, UiText.Body(12, BpColors.BadText), TextAlignmentOptions.TopLeft, true);
                 UiKit.Place(err.rectTransform, 0f, 32f, w, 34f);
                 d.Finish(66f);
-                float left = 8f;
-                d.FooterButton(T.ImportOpenFolder, UiGlyphs.External, () =>
+                d.FooterButton(T.ImportOpenFolder, UiButtonKind.Blue, () =>
                 {
                     string refused = BpLibraryOps.TryReveal(dest);
                     if (refused != null)
@@ -447,9 +369,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                         error = refused;
                         d.Rebuild();
                     }
-                }, false, true, ref left, T.ImportOpenFolderTooltip);
-                float right = 8f;
-                d.FooterButton(T.ImportGo, null, () =>
+                }, true, T.ImportOpenFolderTooltip, UiGlyphs.External);
+                d.FooterButton(T.ImportGo, UiButtonKind.Pink, () =>
                 {
                     string source = pasted ?? (field != null ? field.text : text);
                     LibraryResult result = BlueprintLibrary.ImportText(source, dest, out LibraryEntry entry);
@@ -464,8 +385,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     BpLibraryOps.SelectAndShow(entry);
                     LibraryEntry imported = entry;
                     BpHost.Status(string.Format(T.StatusImportedFormat, entry.Name), false, T.Open, () => BpHost.OpenBlueprint(imported));
-                }, true, false, ref right);
-                d.FooterButton(T.Cancel, null, d.Close, false, false, ref right);
+                }, false);
+                d.FooterButton(T.Cancel, UiButtonKind.Blue, d.Close, false);
                 UiKit.Focus(field, false);
             }
 
@@ -550,10 +471,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText folderErrorText = UiKit.Text(d.Body, "FolderError", folderError ?? string.Empty, UiText.Body(11, BpColors.BadText));
                 UiKit.Place(folderErrorText.rectTransform, 238f, 268f, Mathf.Max(10f, w - 238f), 24f);
                 d.Finish(294f);
-                float left = 8f;
-                d.FooterButton(T.Back, BpGlyphs.Undo, d.Close, false, true, ref left);
-                float right = 8f;
-                UiButton go = d.FooterButton(T.MoveGo, null, () =>
+                d.FooterButton(T.Back, UiButtonKind.Blue, d.Close, true);
+                UiButton go = d.FooterButton(T.MoveGo, UiButtonKind.Pink, () =>
                 {
                     LibraryNode moving = BlueprintLibrary.Find(nodePath);
                     LibraryFolder target = selected;
@@ -562,7 +481,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     {
                         BpLibraryOps.Move(moving, target);
                     }
-                }, true, false, ref right);
+                }, false);
                 go.Disabled = selected == current.Parent;
             }
 
@@ -607,10 +526,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText noteText = UiKit.Text(note, "Text", T.DeleteFilesNote, UiText.Body(12, UiPalette.Soft));
                 UiKit.Stretch(noteText.rectTransform, 12f, 0f, 6f, 0f);
                 d.Finish(h + 40f);
-                float left = 8f;
-                d.FooterButton(T.Back, BpGlyphs.Undo, d.Close, false, true, ref left);
-                float right = 8f;
-                d.FooterButton(T.DeleteGo, null, () =>
+                d.FooterButton(T.Back, UiButtonKind.Blue, d.Close, true);
+                d.FooterButton(T.DeleteGo, UiButtonKind.Red, () =>
                 {
                     LibraryNode target = BlueprintLibrary.Find(path);
                     d.Close();
@@ -618,7 +535,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     {
                         BpLibraryOps.Delete(target);
                     }
-                }, true, false, ref right);
+                }, false);
             }
 
             dialog.Open(Build);

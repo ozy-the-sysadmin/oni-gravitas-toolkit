@@ -79,9 +79,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private LocText titleSub;
         public NcStarmap Map { get; private set; }
         public NcList List { get; private set; }
-        public NcModal Modal { get; private set; }
-        public NcMenu Menu { get; private set; }
-        public NcPopover Popover { get; private set; }
+        public UiSheet Modal { get; private set; }
+        public UiMenu Menu { get; private set; }
+        public UiPopover Popover { get; private set; }
         public NcCards Cards { get; private set; }
         public NcPanels Panels { get; private set; }
 
@@ -201,9 +201,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
             canvas = canvas != null ? canvas.rootCanvas : null;
             Cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             spacedOut = DlcManager.FeatureClusterSpaceEnabled();
-            stage = NcStage.Create(root, "Stage");
+            stage = UiStage.Create(root, "Stage");
+            Modal = UiSheet.Create(root, "Modal", true);
+            Menu = UiMenu.Create(root, true);
+            Popover = UiPopover.Create(root, true);
             window = UiKit.Rect(stage, "Window");
-            UiKit.Place(window, (NcStage.Width - WinW) / 2f, (NcStage.Height - WinH) / 2f, WinW, WinH);
+            UiKit.Place(window, (UiStage.Width(stage) - WinW) / 2f, (UiStage.Height - WinH) / 2f, WinW, WinH);
             UiKit.Image(window, UiPalette.Border, UiGlyphs.Rounded, true);
             RectTransform inner = UiKit.Fill(window, "Inner", 1f, 1f, 1f, 1f);
             UiKit.Image(inner, UiPalette.Win, UiGlyphs.Rounded, true);
@@ -214,9 +217,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
             BuildBand(Map.transform as RectTransform);
             BuildListPanel(inner, 8f + MapW + 4f, ContentY, WinW - MapW - 22f, contentH);
             BuildFooter(inner);
-            Modal = NcModal.Create(root, "Modal");
-            Menu = NcMenu.Create(root);
-            Popover = NcPopover.Create(root);
             Cards = new NcCards(this);
             Panels = new NcPanels(this);
             root.gameObject.AddComponent<UiResize>().Changed = Refit;
@@ -231,7 +231,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         internal void Refit()
         {
-            NcStage.Fit(stage);
+            UiStage.Fit(stage);
+            UiKit.Place(window, (UiStage.Width(stage) - WinW) / 2f, (UiStage.Height - WinH) / 2f, WinW, WinH);
             Modal?.Refit();
             Menu?.Refit();
             Popover?.Refit();
@@ -274,8 +275,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform bar = UiKit.Rect(inner, "Title");
             UiKit.Place(bar, 0f, 0f, WinW - 2f, 28f);
             UiKit.Image(bar, UiPalette.Pink);
-            LocText title = NcUi.Text(bar, "Text", ((string)T.Title).ToUpperInvariant(), UiText.Head(16, UiPalette.Text, true), TextAlignmentOptions.MidlineRight);
-            titleSub = NcUi.Text(bar, "Sub", "", UiText.Body(12, UiPalette.Soft, true));
+            LocText title = UiKit.Text(bar, "Text", ((string)T.Title).ToUpperInvariant(), UiText.Head(16, UiPalette.Text, true), TextAlignmentOptions.MidlineRight);
+            titleSub = UiKit.Text(bar, "Sub", "", UiText.Body(12, UiPalette.Soft, true));
             float tw = UiText.Width(title);
             UiKit.Place(title.rectTransform, (WinW - tw) / 2f - 40f, 0f, tw, 28f);
             UiKit.Place(titleSub.rectTransform, (WinW - tw) / 2f - 40f + tw + 8f, 0f, 260f, 28f);
@@ -299,9 +300,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             const float h = 28f;
             const float inGroup = 4f;
             float x = 8f;
-            UndoButton = UiButton.Create(bar, "Undo", null, NcGlyphs.Undo, x, y, h, h, Undo);
+            UndoButton = UiButton.Create(bar, "Undo", null, UiGlyphs.Undo, x, y, h, h, Undo);
             x += h + inGroup;
-            RedoButton = UiButton.Create(bar, "Redo", null, NcGlyphs.Redo, x, y, h, h, Redo);
+            RedoButton = UiButton.Create(bar, "Redo", null, UiGlyphs.Redo, x, y, h, h, Redo);
             x = ToolSeparator(bar, x + h);
             x = ToolLabel(bar, T.Seed, x, y, h);
             float seedW = UiText.Width("0000000000", UiText.Body(13, UiPalette.Text)) + 14f;
@@ -313,7 +314,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             x += seedW;
             RollButton = UiButton.Create(bar, "Roll", null, UiGlyphs.Roll, x, y, h, h, Roll);
             x += h;
-            rollCaret = UiButton.Create(bar, "RollMode", null, UiGlyphs.Caret, x, y, 14f, h, RollModeMenu, T.RollMode);
+            rollCaret = UiButton.Create(bar, "RollMode", null, UiGlyphs.ChevronDown, x, y, 14f, h, RollModeMenu, T.RollMode);
             x = ToolSeparator(bar, x + 14f);
             if (spacedOut)
             {
@@ -371,7 +372,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RectTransform pill = UiKit.Rect(button.transform, "Count");
             UiKit.Place(pill, lw + 14f, (h - pillH) / 2f, 24f, pillH);
             UiKit.Image(pill, UiPalette.Well, UiGlyphs.Pill);
-            count = NcUi.Text(pill, "N", "", UiText.Body(11, UiPalette.Text, true), TextAlignmentOptions.Center);
+            count = UiKit.Text(pill, "N", "", UiText.Body(11, UiPalette.Text, true), TextAlignmentOptions.Center);
             UiKit.Stretch(count.rectTransform);
             return button;
         }
@@ -386,13 +387,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
             band.offsetMax = new Vector2(-6f, -6f);
             UiKit.Image(band, NcColors.Band, UiGlyphs.Rounded, true);
             bandIcon = UiKit.Icon(band, "Icon", NcGlyphs.Alert, UiPalette.Bad, 8f, 8f, 10f);
-            bandText = NcUi.Text(band, "Text", "", UiText.Body(12, UiPalette.Text));
+            bandText = UiKit.Text(band, "Text", "", UiText.Body(12, UiPalette.Text));
             // A placeholder label: Button makes no label for an empty one, and the action's text is set per message.
             bandAction = UiButton.Create(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, UiButtonKind.Flat, 12, true);
             bandAction.Label.color = BpColors.Link;
             // Details of a message (what follows, the other problems) are behind "?", never in the line itself.
-            bandHelp = NcUi.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
-            UiInline close = UiInline.Create(band, "Dismiss", NcGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
+            bandHelp = Popover.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
+            UiInline close = UiInline.Create(band, "Dismiss", UiGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
@@ -439,7 +440,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 StyleSwitch = UiSegments.Create(foot, x, mid - 12f, 24f, new string[] { T.StyleSpacedOut, T.StyleClassic }, 0, null, FootFont);
                 StyleSwitch.Changed = i => ChangeStyle(i == 0 ? 2 : 1);
                 x += StyleSwitch.Width + 4f;
-                NcUi.HelpButton(foot, x, mid - 10f, b => Popover.Toggle(b, T.HelpStyleIntro, T.HelpStyle));
+                Popover.HelpButton(foot, x, mid - 10f, b => Popover.Toggle(b, T.HelpStyleIntro, T.HelpStyle));
                 x += 28f;
             }
             footLeftX = x;
@@ -989,11 +990,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void RollModeMenu()
         {
-            Menu.ShowBelow((RectTransform)rollCaret.transform, new List<NcMenuItem>
+            Menu.ShowBelow((RectTransform)rollCaret.transform, new List<UiMenuItem>
             {
-                new NcMenuItem { Label = T.RollSeedOnly, Radio = !RollAsteroids, OnClick = () => SetRollMode(false) },
-                new NcMenuItem { Label = T.RollSeedAndAsteroids, Radio = RollAsteroids, OnClick = () => SetRollMode(true), Disabled = !spacedOut, Tooltip = spacedOut ? null : (string)T.UnavailableInBaseGame },
-            }, true);
+                new UiMenuItem { Label = T.RollSeedOnly, Radio = !RollAsteroids, OnClick = () => SetRollMode(false) },
+                new UiMenuItem { Label = T.RollSeedAndAsteroids, Radio = RollAsteroids, OnClick = () => SetRollMode(true), Disabled = !spacedOut, Tooltip = spacedOut ? null : (string)T.UnavailableInBaseGame },
+            }, alignLeft: true);
         }
 
         public void SetRollMode(bool asteroids)
@@ -1009,11 +1010,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void MoreMenu()
         {
-            List<NcMenuItem> items = new List<NcMenuItem>
+            List<UiMenuItem> items = new List<UiMenuItem>
             {
-                new NcMenuItem { Label = T.CopyCode, Icon = NcGlyphs.Copy, Confirm = CopyCode },
-                NcMenuItem.Of(T.PasteCode, PasteCode, NcGlyphs.Paste),
-                NcMenuItem.Of(T.GameScreens, UseGameScreens, NcGlyphs.Return),
+                new UiMenuItem { Label = T.CopyCode, Icon = NcGlyphs.Copy, Confirm = CopyCode, ConfirmLabel = T.Copied },
+                UiMenuItem.Of(T.PasteCode, PasteCode, NcGlyphs.Paste),
+                UiMenuItem.Of(T.GameScreens, UseGameScreens, NcGlyphs.Return),
             };
             Menu.ShowBelow((RectTransform)MoreButton.transform, items);
         }
@@ -1228,14 +1229,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public void EmptyHexMenu(HexPos hex, Vector2 screen)
         {
-            List<NcMenuItem> items = new List<NcMenuItem>
+            List<UiMenuItem> items = new List<UiMenuItem>
             {
-                NcMenuItem.Title(T.AddHere),
-                NcMenuItem.Of(T.AddAsteroid, () => Cards.OpenAdd(hex)),
-                NcMenuItem.Of(T.AddPoi, () => Panels.OpenPoiChooser(hex)),
-                NcMenuItem.Of(T.AddTear, () => AddPoiAt(ColonyCatalog.TearPrefab, hex)),
+                UiMenuItem.Title(T.AddHere),
+                UiMenuItem.Of(T.AddAsteroid, () => Cards.OpenAdd(hex)),
+                UiMenuItem.Of(T.AddPoi, () => Panels.OpenPoiChooser(hex)),
+                UiMenuItem.Of(T.AddTear, () => AddPoiAt(ColonyCatalog.TearPrefab, hex)),
             };
-            Menu.ShowAt(Menu.StagePoint(screen, Cam), items);
+            Menu.ShowAt(Menu.Point(screen, Cam), items);
         }
 
         public void AddPoiAt(string type, HexPos? hex)
@@ -1265,7 +1266,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public void ObjectMenu(bool poi, int index, Vector2 screen)
         {
-            List<NcMenuItem> items = new List<NcMenuItem>();
+            List<UiMenuItem> items = new List<UiMenuItem>();
             if (poi)
             {
                 if (index >= Setup.Pois.Count)
@@ -1273,12 +1274,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     return;
                 }
                 PoiSetup p = Setup.Pois[index];
-                items.Add(NcMenuItem.Of(T.Open, () => OpenPoi(index)));
+                items.Add(UiMenuItem.Of(T.Open, () => OpenPoi(index)));
                 if (p.Pinned)
                 {
-                    items.Add(NcMenuItem.Of(T.Unpin, () => Edit(string.Format(T.StepUnpinFormat, PoiName(p.Type)), s => s.Pois[index].Pinned = false)));
+                    items.Add(UiMenuItem.Of(T.Unpin, () => Edit(string.Format(T.StepUnpinFormat, PoiName(p.Type)), s => s.Pois[index].Pinned = false)));
                 }
-                items.Add(NcMenuItem.Of(T.Remove, () => Edit(string.Format(T.StepRemoveFormat, PoiName(p.Type)), s => Service.RemovePoi(s, index), false), null, true));
+                items.Add(UiMenuItem.Of(T.Remove, () => Edit(string.Format(T.StepRemoveFormat, PoiName(p.Type)), s => Service.RemovePoi(s, index), false), null, danger: true));
             }
             else
             {
@@ -1287,18 +1288,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     return;
                 }
                 AsteroidSetup a = Setup.Asteroids[index];
-                items.Add(NcMenuItem.Of(T.Open, () => OpenAsteroid(index)));
-                items.Add(NcMenuItem.Of(T.Reroll, () => RerollAsteroid(index), UiGlyphs.RollOne));
+                items.Add(UiMenuItem.Of(T.Open, () => OpenAsteroid(index)));
+                items.Add(UiMenuItem.Of(T.Reroll, () => RerollAsteroid(index), UiGlyphs.RollOne));
                 if (a.Pinned)
                 {
-                    items.Add(NcMenuItem.Of(T.Unpin, () => Edit(string.Format(T.StepUnpinFormat, AsteroidName(Setup, index)), s => s.Asteroids[index].Pinned = false)));
+                    items.Add(UiMenuItem.Of(T.Unpin, () => Edit(string.Format(T.StepUnpinFormat, AsteroidName(Setup, index)), s => s.Asteroids[index].Pinned = false)));
                 }
                 if (!a.IsStart)
                 {
-                    items.Add(NcMenuItem.Of(T.Remove, () => RemoveAsteroid(index), NcGlyphs.Close, true));
+                    items.Add(UiMenuItem.Of(T.Remove, () => RemoveAsteroid(index), UiGlyphs.Close, danger: true));
                 }
             }
-            Menu.ShowAt(Menu.StagePoint(screen, Cam), items);
+            Menu.ShowAt(Menu.Point(screen, Cam), items);
         }
 
         // ------------------------------------------------------------------------------------------------

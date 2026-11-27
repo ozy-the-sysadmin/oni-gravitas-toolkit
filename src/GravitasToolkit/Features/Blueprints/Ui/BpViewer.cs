@@ -225,7 +225,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Image(warnBadge, BpColors.BadgeShade, UiGlyphs.Pill, true);
             warnText = UiKit.Text(warnBadge, "Text", string.Empty, UiText.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
             UiKit.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
-            UiButton close = UiButton.Create(title, "Close", null, BpGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close, UiButtonKind.Blue, 12);
+            UiButton close = UiButton.Create(title, "Close", null, UiGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close, UiButtonKind.Blue, 12);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
@@ -322,7 +322,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             Image gripImage = grip.GetComponent<Image>();
             gripImage.sprite = BpGlyphs.Grip;
             gripImage.color = BpColors.Muted;
-            UiKit.Tooltip(grip.gameObject, T.ResizeTooltip);
+            UiKit.Tip(grip.gameObject, T.ResizeTooltip);
         }
 
         private RectTransform Handle(string kind, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
@@ -370,10 +370,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 tick.sizeDelta = new Vector2(13f, 13f);
                 UiKit.Image(tick, UiPalette.Ok, UiGlyphs.Dot);
                 RectTransform mark = UiKit.Fill(tick, "Mark", 2f, 2f, 2f, 2f);
-                UiKit.Image(mark, BpColors.CheckMark, BpGlyphs.Check);
-                UiKit.Tooltip(tick.gameObject, T.LayerPlaced);
+                UiKit.Image(mark, BpColors.CheckMark, UiGlyphs.Check);
+                UiKit.Tip(tick.gameObject, T.LayerPlaced);
                 layerTicks.Add(tick.gameObject);
-                UiKit.Tooltip(button.gameObject, string.Empty);
                 SetLayerTooltip(button, layer, counts[(int)layer]);
             }
         }
@@ -381,7 +380,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private void SetLayerTooltip(UiButton button, BlueprintLayer layer, int count)
         {
             bool on = !AllSelected && BlueprintLayers.Contains(Selection, layer);
-            UiKit.Tooltip(button.gameObject, string.Format(T.LayerTooltipFormat, BlueprintLayers.DisplayName(layer), count, on ? T.LayerRemove : T.LayerAdd));
+            UiKit.Tip(button.gameObject, string.Format(T.LayerTooltipFormat, BlueprintLayers.DisplayName(layer), count, on ? T.LayerRemove : T.LayerAdd));
         }
 
         // ---- Geometry ----------------------------------------------------------------------------------------
@@ -449,7 +448,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 side.Layout(h);
             }
             sideHandleArrow.sprite = g.SideBarOpen ? UiGlyphs.ChevronRight : UiGlyphs.ChevronLeft;
-            UiKit.Tooltip(sideHandle.gameObject, g.SideBarOpen ? T.HideSideBar : T.ShowSideBar);
+            UiKit.Tip(sideHandle.gameObject, g.SideBarOpen ? T.HideSideBar : T.ShowSideBar);
             RefreshTitle();
             RefreshPlaceButton();
             if (refit)
@@ -702,7 +701,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     lines.Add(line.Text);
                 }
-                UiKit.Tooltip(warnBadge.gameObject, string.Format(T.WarnBadgeTooltipFormat, bad, string.Join("\n", lines.ToArray())));
+                UiKit.Tip(warnBadge.gameObject, string.Format(T.WarnBadgeTooltipFormat, bad, string.Join("\n", lines.ToArray())));
             }
         }
 
@@ -721,12 +720,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             if (AllSelected)
             {
                 placeButton.SetLabel(T.Place);
-                UiKit.Tooltip(placeButton.gameObject, T.PlaceAllTooltip);
+                UiKit.Tip(placeButton.gameObject, T.PlaceAllTooltip);
             }
             else
             {
                 placeButton.SetLabel(count == 1 ? T.PlaceOneLayer : string.Format(T.PlaceLayersFormat, count));
-                UiKit.Tooltip(placeButton.gameObject, string.Format(T.PlaceOnlyFormat, string.Join(", ", names.ToArray())));
+                UiKit.Tip(placeButton.gameObject, string.Format(T.PlaceOnlyFormat, string.Join(", ", names.ToArray())));
             }
         }
 

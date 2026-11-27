@@ -124,7 +124,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private LocText NewHead()
         {
-            LocText head = NcUi.Text(scroll.Content, "Head", "", UiText.Body(11, UiPalette.Caption, true));
+            LocText head = UiKit.Text(scroll.Content, "Head", "", UiText.Body(11, UiPalette.Caption, true));
             heads.Add(head);
             return head;
         }
@@ -203,7 +203,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcRow row = rt.gameObject.AddComponent<NcRow>();
             row.back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             row.art = UiKit.Icon(rt, "Art", null, Color.white, 6f, 4f, 30f);
-            row.nameText = NcUi.Text(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
+            row.nameText = UiKit.Text(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
             UiKit.Place(row.nameText.rectTransform, 44f, 3f, w - 44f - 52f, 18f);
             for (int i = 0; i < row.icons.Length; i++)
             {
@@ -211,12 +211,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 icon.raycastTarget = true;
                 row.icons[i] = icon;
             }
-            row.noTraits = NcUi.Text(rt, "None", NcText.NoTraits, UiText.Body(11, UiPalette.Dim));
+            row.noTraits = UiKit.Text(rt, "None", NcText.NoTraits, UiText.Body(11, UiPalette.Dim));
             row.noTraits.fontStyle = FontStyles.Italic;
             // As wide as its words (a translation may be longer than "No traits"), within the row.
             UiKit.Place(row.noTraits.rectTransform, 44f, 21f, Mathf.Min(Mathf.Max(60f, row.noTraits.preferredWidth + 2f), w - 44f - 60f), 15f);
             row.reroll = UiInline.Create(rt, "Reroll", UiGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollAsteroid(row.Asteroid), NcText.RerollTooltip);
-            row.remove = UiInline.Create(rt, "Remove", NcGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemoveAsteroid(row.Asteroid), NcText.RemoveTooltip);
+            row.remove = UiInline.Create(rt, "Remove", UiGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemoveAsteroid(row.Asteroid), NcText.RemoveTooltip);
             row.remove.HoverColour = UiPalette.Bad;
             return row;
         }

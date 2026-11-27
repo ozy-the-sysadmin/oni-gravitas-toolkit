@@ -87,19 +87,36 @@ namespace GravitasToolkit.Core.Ui
             return image;
         }
 
+        /// <summary>
+        /// A label (rich text off). Vertical centring is on the font's line box, never on the glyphs' own bounds: a
+        /// Midline alignment is turned into its line-box twin, since with Midline a text with descenders ("Story traits")
+        /// sits higher than one without, so neighbouring labels do not share a baseline.
+        /// </summary>
         public static LocText Text(Transform parent, string name, string text, TextStyleSetting style,
-            TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft, bool wrap = false)
+            TextAlignmentOptions align = TextAlignmentOptions.Left, bool wrap = false)
         {
             RectTransform rt = Rect(parent, name);
             rt.gameObject.AddComponent<CanvasRenderer>();
             LocText label = PUIElements.AddLocText(rt.gameObject, style);
-            label.alignment = align;
+            label.alignment = LineAligned(align);
             label.raycastTarget = false;
             label.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             label.overflowMode = wrap ? TextOverflowModes.Overflow : TextOverflowModes.Ellipsis;
             label.richText = false;
             label.SetText(text ?? string.Empty);
             return label;
+        }
+
+        private static TextAlignmentOptions LineAligned(TextAlignmentOptions align)
+        {
+            switch (align)
+            {
+                case TextAlignmentOptions.MidlineLeft: return TextAlignmentOptions.Left;
+                case TextAlignmentOptions.Midline: return TextAlignmentOptions.Center;
+                case TextAlignmentOptions.MidlineRight: return TextAlignmentOptions.Right;
+                case TextAlignmentOptions.MidlineJustified: return TextAlignmentOptions.Justified;
+                default: return align;
+            }
         }
 
         public static void SetText(LocText label, string text)
@@ -109,22 +126,6 @@ namespace GravitasToolkit.Core.Ui
             {
                 label.SetText(text);
             }
-        }
-
-        /// <summary>Sets the game's tooltip; an empty text leaves an existing tooltip as it is.</summary>
-        public static void Tooltip(GameObject go, string text)
-        {
-            if (string.IsNullOrEmpty(text))
-            {
-                return;
-            }
-            ToolTip existing = go.GetComponent<ToolTip>();
-            if (existing != null)
-            {
-                existing.SetSimpleTooltip(text);
-                return;
-            }
-            PUIElements.SetToolTip(go, text);
         }
 
         /// <summary>Sets the game's tooltip; an empty text clears an existing one.</summary>
@@ -139,7 +140,7 @@ namespace GravitasToolkit.Core.Ui
             {
                 if (existing != null)
                 {
-                    existing.SetSimpleTooltip(string.Empty);
+                    existing.ClearMultiStringTooltip();
                 }
                 return;
             }

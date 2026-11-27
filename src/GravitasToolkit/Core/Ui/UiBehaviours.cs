@@ -18,9 +18,36 @@ namespace GravitasToolkit.Core.Ui
         public System.Action<PointerEventData> EndDrag;
         public System.Action<PointerEventData> Scroll;
 
-        public void OnPointerEnter(PointerEventData e) => Run(Enter, e);
+        /// <summary>The pointer came over (true) or left (false), also when the object is hidden under it.</summary>
+        public System.Action<bool> Hovered;
 
-        public void OnPointerExit(PointerEventData e) => Run(Exit, e);
+        /// <summary>A left click, with the game's click sound.</summary>
+        public System.Action Clicked;
+
+        public bool Over { get; private set; }
+
+        public void OnPointerEnter(PointerEventData e)
+        {
+            Over = true;
+            Run(Enter, e);
+            Hover(true);
+        }
+
+        public void OnPointerExit(PointerEventData e)
+        {
+            Over = false;
+            Run(Exit, e);
+            Hover(false);
+        }
+
+        private void OnDisable()
+        {
+            if (Over)
+            {
+                Over = false;
+                Hover(false);
+            }
+        }
 
         public void OnPointerDown(PointerEventData e) => Run(Down, e);
 
@@ -29,7 +56,23 @@ namespace GravitasToolkit.Core.Ui
             // Implemented so the down/up pair stays on this object (uGUI sends click to the up target).
         }
 
-        public void OnPointerClick(PointerEventData e) => Run(Click, e);
+        public void OnPointerClick(PointerEventData e)
+        {
+            Run(Click, e);
+            if (Clicked != null && e.button == PointerEventData.InputButton.Left)
+            {
+                UiKit.Click();
+                Run(_ => Clicked(), e);
+            }
+        }
+
+        private void Hover(bool over)
+        {
+            if (Hovered != null)
+            {
+                Run(_ => Hovered(over), null);
+            }
+        }
 
         public void OnBeginDrag(PointerEventData e)
         {
@@ -98,8 +141,8 @@ namespace GravitasToolkit.Core.Ui
     }
 
     /// <summary>
-    /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held. Runs per
-    /// frame only while the button is held.
+    /// Hold-to-repeat for a stepper: one step on press, then after 0.38 s one every 0.07 s while held; <see cref="Released"/>
+    /// when the press ends after at least one step. Runs per frame only while the button is held.
     /// </summary>
     internal sealed class UiRepeat : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -107,7 +150,9 @@ namespace GravitasToolkit.Core.Ui
         private const float Interval = 0.07f;
         public Func<bool> Step;
         public Func<bool> CanStep;
+        public System.Action Released;
         private float next;
+        private bool stepped;
 
         private void Awake()
         {
@@ -123,16 +168,35 @@ namespace GravitasToolkit.Core.Ui
             UiKit.Click();
             if (Fire())
             {
+                stepped = true;
                 next = Time.unscaledTime + Delay;
                 enabled = true;
             }
         }
 
-        public void OnPointerUp(PointerEventData e) => enabled = false;
+        public void OnPointerUp(PointerEventData e) => End();
 
-        public void OnPointerExit(PointerEventData e) => enabled = false;
+        public void OnPointerExit(PointerEventData e) => End();
 
-        private void OnDisable() => enabled = false;
+        private void OnDisable() => End();
+
+        private void End()
+        {
+            enabled = false;
+            if (!stepped)
+            {
+                return;
+            }
+            stepped = false;
+            try
+            {
+                Released?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("Ui.RepeatRelease", ex);
+            }
+        }
 
         private void Update()
         {
@@ -161,7 +225,16 @@ namespace GravitasToolkit.Core.Ui
         }
 
         /// <summary>Test entry: one step, as a short press.</summary>
-        public bool Press() => (CanStep == null || CanStep()) && Fire();
+        public bool Press()
+        {
+            if ((CanStep != null && !CanStep()) || !Fire())
+            {
+                return false;
+            }
+            stepped = true;
+            End();
+            return true;
+        }
     }
 
     /// <summary>Calls back when its rect changes size (the screen was resized or the UI scale changed).</summary>

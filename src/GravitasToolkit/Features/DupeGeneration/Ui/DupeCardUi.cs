@@ -237,7 +237,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 nameClick = UiKit.Rect(titleText.transform, "GravitasToolkitRename");
                 Image hit = UiKit.Image(nameClick, Color.clear, null, true);
                 nameClick.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-                DupeHover hover = nameClick.gameObject.AddComponent<DupeHover>();
+                UiPointer hover = nameClick.gameObject.AddComponent<UiPointer>();
                 hover.Clicked = BeginRename;
                 hover.Hovered = over =>
                 {
@@ -421,7 +421,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
 
         public static DupeKeyGuard Start(Component near, System.Action escape)
         {
-            RectTransform root = DupeStage.Layer(near, "GravitasToolkitKeyGuard");
+            RectTransform root = UiStage.Layer(near, "GravitasToolkitKeyGuard");
             if (root == null)
             {
                 return null;
@@ -500,7 +500,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             UiKit.Image(button, DupeColors.CardBorder, UiGlyphs.Rounded, true);
             RectTransform inner = UiKit.Fill(button, "Inner", 1f, 1f, 1f, 1f);
             Image back = UiKit.Image(inner, DupeColors.CaretBack, UiGlyphs.Rounded, true);
-            UiKit.Icon(button, "Caret", UiGlyphs.Caret, DupeColors.Caret, 8.5f, 7.5f, 10f);
+            UiKit.Icon(button, "Caret", UiGlyphs.ChevronDown, DupeColors.Caret, 8.5f, 7.5f, 10f);
             DupeClickArea area = DupeClickArea.Attach(button, back);
             area.Rest = DupeColors.CaretBack;
             area.HoverColour = DupeColors.SortHover;

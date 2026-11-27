@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -106,6 +107,14 @@ namespace GravitasToolkit.Core.Ui
             inline.Refresh();
             return inline;
         }
+
+        /// <summary>The round "?" of a help popover: no tooltip (pointing at it shows the explanation itself).</summary>
+        public static UiInline Help(Transform parent, float x, float y, System.Action onClick, System.Action<bool> hovered)
+        {
+            UiInline inline = Create(parent, "Help", UiGlyphs.Question, x, y, onClick, null, 20f, 15f);
+            inline.gameObject.AddComponent<UiPointer>().Hovered = hovered;
+            return inline;
+        }
     }
 
     /// <summary>
@@ -177,7 +186,7 @@ namespace GravitasToolkit.Core.Ui
                     {
                         RectTransform notch = UiKit.Rect(rt, "Notch");
                         UiKit.Place(notch, 7f + railW * n / (s.steps - 1) - 2.5f, 15f, 5f, 4f);
-                        UiKit.Image(notch, UiPalette.Notch, UiGlyphs.Caret).preserveAspect = false;
+                        UiKit.Image(notch, UiPalette.Notch, UiGlyphs.ChevronDown).preserveAspect = false;
                         notch.localRotation = Quaternion.Euler(0f, 0f, 180f);
                     }
                 }

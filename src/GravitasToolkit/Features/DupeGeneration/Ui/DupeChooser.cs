@@ -505,7 +505,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             });
             filterField.onSubmit.AddListener(v => SubmitFilter());
             filterIcon = UiKit.Icon(filterField.transform, "Search", UiGlyphs.Search, UiPalette.Dim, 7f, 4f, 14f);
-            filterClear = UiInline.Create(filterField.transform, "Clear", NcGlyphs.Close, 0f, 2f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
+            filterClear = UiInline.Create(filterField.transform, "Clear", UiGlyphs.Close, 0f, 2f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
             sortButtons = new[]
             {
                 SortButton(T.SortType, T.SortTypeTip, DupeSort.Type),

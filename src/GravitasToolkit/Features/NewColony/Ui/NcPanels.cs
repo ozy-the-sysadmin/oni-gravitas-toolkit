@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             this.host = host;
         }
 
-        private NcModal M => host.Modal;
+        private UiSheet M => host.Modal;
 
         private IColonySetupService S => host.Service;
 
@@ -228,7 +228,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float x = 160f;
             float tw = w - x - 12f;
             LocText name = NcUi.Label(box, UiText.Plain(s.Name), x, 8f, tw - 30f, 22f, 15, UiPalette.Text, true);
-            Image info = UiKit.Icon(box, "Where", NcGlyphs.Question, UiPalette.Dim, x + Mathf.Min(tw - 30f, UiText.Width(name)) + 6f, 12f, 14f);
+            Image info = UiKit.Icon(box, "Where", UiGlyphs.Question, UiPalette.Dim, x + Mathf.Min(tw - 30f, UiText.Width(name)) + 6f, 12f, 14f);
             info.raycastTarget = true;
             UiKit.Tip(info.gameObject, T.StoryWhere);
             LocText desc = NcUi.Wrapped(box, UiText.FirstSentence(UiText.Plain(s.Description)), x, 32f, tw, 12, UiPalette.Soft, out float dh);
@@ -285,7 +285,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 S.SetDemoliorCycles(draft, DemoliorStops[v]);
                 UiKit.SetText(text, DemoliorText(DemoliorStops[v]));
             };
-            NcUi.HelpButton(box, x + w - 22f, y + 2f, b => host.Popover.Toggle(b, T.HelpDemoliorIntro, T.HelpDemolior));
+            host.Popover.HelpButton(box, x + w - 22f, y + 2f, b => host.Popover.Toggle(b, T.HelpDemoliorIntro, T.HelpDemolior));
         }
 
         private static int NearestStop(int cycles)
@@ -359,11 +359,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 RectTransform line = UiKit.Rect(c, "Poi");
                 UiKit.Place(line, 0f, y, cw, h);
                 UiKit.Image(line, NcColors.Row, UiGlyphs.Rounded, true);
-                NcTileHover hover = line.gameObject.AddComponent<NcTileHover>();
-                hover.Back = line.GetComponent<Image>();
-                hover.Rest = NcColors.Row;
                 string t = type;
-                hover.Hover = () => host.Map.Highlight(t);
+                NcTiles.Hover(line, line.GetComponent<Image>(), NcColors.Row, () => host.Map.Highlight(t));
                 PoiTypeInfo info = S.PoiType(type);
                 UiKit.Icon(line, "Icon", info != null ? PoiArt(info) : NcArt.MapObject(type), Color.white, 8f, (h - 24f) / 2f, 24f);
                 LocText name = NcUi.Label(line, host.PoiName(type), 40f, 0f, 250f, h, 12, UiPalette.Text, true);
@@ -386,8 +383,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     NcUi.Label(line, gives, 40f + UiText.Width(name) + 8f, 0f, cw - 40f - UiText.Width(name) - 8f - 130f, h, 11, UiPalette.Faint);
                 }
-                NcUi.Stepper(line, cw - 100f, (h - 22f) / 2f, counts[type], v => SetPoiCount(t, v), 0, 99);
-                UiInline remove = UiInline.Create(line, "Remove", NcGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetPoiCount(t, 0), T.RemoveAll);
+                UiStepper.Create(line, cw - 100f, (h - 22f) / 2f, counts[type], v => SetPoiCount(t, v), 0, 99, T.RemoveOne, T.AddOne);
+                UiInline remove = UiInline.Create(line, "Remove", UiGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetPoiCount(t, 0), T.RemoveAll);
                 remove.HoverColour = UiPalette.Bad;
                 y += h + 4f;
             }
@@ -581,7 +578,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcUi.Label(body, label, 0f, y, 120f, 24f, 12, UiPalette.Text, true);
             if (help)
             {
-                NcUi.HelpButton(body, UiText.Width(label, UiText.Body(12, UiPalette.Text, true)) + 6f, y + 2f, b => host.Popover.Toggle(b, T.HelpCapacityIntro, T.HelpCapacity));
+                host.Popover.HelpButton(body, UiText.Width(label, UiText.Body(12, UiPalette.Text, true)) + 6f, y + 2f, b => host.Popover.Toggle(b, T.HelpCapacityIntro, T.HelpCapacity));
             }
             float lo = Mathf.Max(step, Mathf.Floor(min * lowFactor / step) * step);
             float hi = Mathf.Ceil(max * highFactor / step) * step;
@@ -754,10 +751,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             if (intro != null)
             {
                 string id = s.Id;
-                NcUi.HelpButton(c, w - 22f, y + 4f, b =>
+                host.Popover.HelpButton(c, w - 22f, y + 4f, b =>
                 {
                     draft.GameSettings.TryGetValue(id, out string now);
-                    host.Popover.Toggle(b, intro, rows, now ?? s.DefaultLevel, s.DefaultLevel, lv => UiText.Plain(s.Levels.Find(l => l.Id == lv)?.Name ?? lv));
+                    host.Popover.Toggle(b, intro, rows, now ?? s.DefaultLevel, s.DefaultLevel, lv => UiText.Plain(s.Levels.Find(l => l.Id == lv)?.Name ?? lv), T.SurvivalMark);
                 });
             }
             y += h;
@@ -806,9 +803,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     RectTransform card = UiKit.Rect(c, "Pack");
                     UiKit.Place(card, x, py, pw, 44f);
                     UiKit.Image(card, NcColors.Tile, UiGlyphs.Rounded, true);
-                    NcTileHover hover = card.gameObject.AddComponent<NcTileHover>();
-                    hover.Back = card.GetComponent<Image>();
-                    hover.Rest = NcColors.Tile;
+                    NcTiles.Hover(card, card.GetComponent<Image>(), NcColors.Tile);
                     string tip = p.Unavailable ?? UiText.Plain(p.Tooltip);
                     UiKit.Tip(card.gameObject, NcTiles.Tip(UiText.Plain(p.Name), tip));
                     Sprite logo = UiArt.Named(DlcManager.GetDlcSmallLogo(p.Dlc));
@@ -849,7 +844,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcUi.Caption(c, caption, 2f, y, 120f);
             if (help)
             {
-                NcUi.HelpButton(c, UiText.Width(caption.ToUpperInvariant(), UiText.Head(11, UiPalette.Caption, true)) + 8f, y - 2f,
+                host.Popover.HelpButton(c, UiText.Width(caption.ToUpperInvariant(), UiText.Head(11, UiPalette.Caption, true)) + 8f, y - 2f,
                     b => host.Popover.Toggle(b, T.HelpMixingIntro, T.HelpMixing));
             }
             y += 20f;

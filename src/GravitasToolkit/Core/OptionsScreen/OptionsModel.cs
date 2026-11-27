@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 using PeterHan.PLib.Options;
+using GravitasToolkit.Core.Ui;
 
 namespace GravitasToolkit.Core
 {
@@ -386,7 +387,7 @@ namespace GravitasToolkit.Core
             string infoSummary = Translations.Feature(Id, "SUMMARY", Info?.Summary);
             Title = !string.IsNullOrEmpty(infoTitle) ? infoTitle : first != null ? first.Title : Id;
             Help = Master != null ? Master.Help : !string.IsNullOrEmpty(infoSummary) ? infoSummary : first?.Help ?? string.Empty;
-            Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : FirstSentence(Help);
+            Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : UiText.FirstSentence(Help);
             StringBuilder search = new StringBuilder(Title.Length + Help.Length + 64);
             search.Append(Title).Append('\n').Append(Summary).Append('\n').Append(Help);
             if (Master != null)
@@ -401,33 +402,6 @@ namespace GravitasToolkit.Core
                 search.Append('\n').Append(option.Title).Append('\n').Append(option.Help);
             }
             SearchText = search.ToString().ToLowerInvariant();
-        }
-
-        /// <summary>Up to the first full stop followed by a space; a stop inside "(...)" or after "e.g" does not end it.</summary>
-        internal static string FirstSentence(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-            {
-                return string.Empty;
-            }
-            int depth = 0;
-            for (int i = 0; i < text.Length - 1; i++)
-            {
-                char c = text[i];
-                if (c == '(')
-                {
-                    depth++;
-                }
-                else if (c == ')' && depth > 0)
-                {
-                    depth--;
-                }
-                else if (depth == 0 && (c == '.' || c == '!' || c == '?') && text[i + 1] == ' ' && !(i >= 2 && text[i - 1] == 'g' && text[i - 2] == '.'))
-                {
-                    return text.Substring(0, i + 1);
-                }
-            }
-            return text;
         }
     }
 

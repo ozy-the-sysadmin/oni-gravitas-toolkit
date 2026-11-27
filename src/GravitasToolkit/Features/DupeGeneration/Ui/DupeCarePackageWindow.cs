@@ -116,7 +116,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 return null;
             }
             Current?.Close();
-            RectTransform root = DupeStage.Layer(card, "GravitasToolkitCarePackages");
+            RectTransform root = UiStage.Layer(card, "GravitasToolkitCarePackages");
             if (root == null)
             {
                 return null;
@@ -172,13 +172,14 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 Destroy(stage.gameObject);
             }
-            stage = DupeStage.Create(root, "Stage", out float stageW);
-            float uis = DupeStage.UserScale(root);
-            Vector2 size = DupeStage.WindowSize(stageW, uis);
+            stage = UiStage.Create(root, "Stage");
+            float stageW = UiStage.Width(stage);
+            float uis = UiStage.UserScale(root);
+            Vector2 size = DupeEditor.WindowSize(stageW, uis);
             winW = size.x;
             winH = size.y;
             window = UiKit.Rect(stage, "Window");
-            UiKit.Place(window, (stageW - winW * uis) / 2f, (DupeStage.Height - winH * uis) / 2f, winW, winH);
+            UiKit.Place(window, (stageW - winW * uis) / 2f, (UiStage.Height - winH * uis) / 2f, winW, winH);
             window.localScale = new Vector3(uis, uis, 1f);
             UiKit.Image(window, UiPalette.Border, UiGlyphs.Rounded, true);
             RectTransform inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
@@ -191,7 +192,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             float tw = UiText.Width(titleText, DupeStyles.Title);
             DupeUi.At(title, (iw - tw) / 2f, DupeRow.Baseline(DupeStyles.Title, 0f, 28f), tw);
             // The chooser has no Cancel: ✕ (and Esc, and a click outside) leave it.
-            UiInline.Create(bar, "Close", NcGlyphs.Close, iw - 4f - 22f, 3f, Close, T.Close, 22f, 13f);
+            UiInline.Create(bar, "Close", UiGlyphs.Close, iw - 4f - 22f, 3f, Close, T.Close, 22f, 13f);
             filter = UiField.Plain(inner, Filter, T.Filter, 40, iw - 12f - 250f, 38f, 250f, 24f, null);
             filter.restoreOriginalTextOnEscape = false;
             if (filter.TryGetComponent(out Image border))
@@ -206,7 +207,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
                 }
             }
             UiKit.Icon(filter.transform, "Search", UiGlyphs.Search, UiPalette.Dim, 7f, 5f, 14f);
-            clear = UiInline.Create(filter.transform, "Clear", NcGlyphs.Close, 230f, 3f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
+            clear = UiInline.Create(filter.transform, "Clear", UiGlyphs.Close, 230f, 3f, () => SetFilter(string.Empty), T.Clear, 18f, 11f);
             filter.onValueChanged.AddListener(v =>
             {
                 if (v != Filter)

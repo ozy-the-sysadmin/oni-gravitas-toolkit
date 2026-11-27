@@ -169,7 +169,10 @@ namespace GravitasToolkit.Core.Ui
             return f;
         }
 
-        /// <summary>Up to the first ". ", line breaks turned into spaces.</summary>
+        /// <summary>
+        /// The first sentence: up to the first ". ", "! " or "? " outside parentheses (not the one of "e.g. "), line
+        /// breaks turned into spaces.
+        /// </summary>
         public static string FirstSentence(string text)
         {
             if (string.IsNullOrEmpty(text))
@@ -177,8 +180,24 @@ namespace GravitasToolkit.Core.Ui
                 return string.Empty;
             }
             text = text.Replace('\n', ' ').Trim();
-            int dot = text.IndexOf(". ", StringComparison.Ordinal);
-            return dot > 0 ? text.Substring(0, dot + 1) : text;
+            int depth = 0;
+            for (int i = 0; i < text.Length - 1; i++)
+            {
+                char c = text[i];
+                if (c == '(')
+                {
+                    depth++;
+                }
+                else if (c == ')' && depth > 0)
+                {
+                    depth--;
+                }
+                else if (depth == 0 && (c == '.' || c == '!' || c == '?') && text[i + 1] == ' ' && !(i >= 2 && text[i - 1] == 'g' && text[i - 2] == '.'))
+                {
+                    return text.Substring(0, i + 1);
+                }
+            }
+            return text;
         }
 
         /// <summary>Removes TMP/game markup from a game string (we draw text with rich text off).</summary>

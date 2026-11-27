@@ -322,22 +322,51 @@ namespace GravitasToolkit.Core.Ui
             p.Poly(1.4f, 11.5f, 9.5f, 11.5f, 13.5f, 2.5f, 13.5f, 2.5f, 4.5f, 6.5f, 4.5f);
         });
 
+        /// <summary>Filled triangles, as the game's own expand arrows.</summary>
         public static Sprite ChevronRight => Make("ChevronRight", p => p.Triangle(5f, 3f, 12f, 8f, 5f, 13f));
 
         public static Sprite ChevronDown => Make("ChevronDown", p => p.Triangle(3f, 5f, 13f, 5f, 8f, 12f));
 
         public static Sprite ChevronLeft => Make("ChevronLeft", p => p.Triangle(11f, 3f, 4f, 8f, 11f, 13f));
 
-        private static readonly float[] CaretPoints = { 4f, 6f, 12f, 6f, 8f, 11f };
-        private static readonly float[] LockBodyPoints = { 3.5f, 7.5f, 12.5f, 7.5f, 12.5f, 14f, 3.5f, 14f };
+        /// <summary>The game's close cross.</summary>
+        public static Sprite Close => UiArt.Named("cancel", Make("Close", p =>
+        {
+            p.Line(4f, 4f, 12f, 12f, 1.8f);
+            p.Line(12f, 4f, 4f, 12f, 1.8f);
+        }));
 
-        /// <summary>A small filled down-pointing triangle (drop-downs, notches).</summary>
-        public static Sprite Caret => Make("Caret", p => p.Fill(CaretPoints));
+        /// <summary>The game's check mark.</summary>
+        public static Sprite Check => UiArt.Named("overview_jobs_icon_checkmark", Make("Check", p => p.Poly(2f, 3.2f, 8.5f, 6.6f, 11.8f, 12.8f, 4.2f)));
 
-        public static Sprite Lock => Make("Lock", p =>
+        /// <summary>The game's circled question mark (the codex's tips).</summary>
+        public static Sprite Question => UiArt.Named("codexTipsAndInfo", Make("Question", p =>
+        {
+            p.Ring(8f, 8f, 7f, 1.1f);
+            p.Arc(8f, 6.3f, 2.4f, 180f, 405f, 1.4f);
+            p.Line(9.7f, 8f, 8f, 9.6f, 1.4f);
+            p.Disc(8f, 12f, 0.9f);
+        }));
+
+        /// <summary>The game's padlock.</summary>
+        public static Sprite Lock => UiArt.Named("lock", Make("Lock", p =>
         {
             p.Fill(LockBodyPoints);
             p.Arc(8f, 7.5f, 3.2f, 180f, 360f, 1.5f);
+        }));
+
+        private static readonly float[] LockBodyPoints = { 3.5f, 7.5f, 12.5f, 7.5f, 12.5f, 14f, 3.5f, 14f };
+
+        public static Sprite Undo => Make("Undo", p =>
+        {
+            p.Arc(9f, 9f, 4.5f, -90f, 160f, 1.6f);
+            p.Poly(1.6f, 5.5f, 1.5f, 3f, 4.5f, 6.5f, 6.6f);
+        });
+
+        public static Sprite Redo => Make("Redo", p =>
+        {
+            p.Arc(7f, 9f, 4.5f, 20f, 270f, 1.6f);
+            p.Poly(1.6f, 10.5f, 1.5f, 13f, 4.5f, 9.5f, 6.6f);
         });
 
         /// <summary>Two circling arrows around a free centre (new seed, reroll).</summary>

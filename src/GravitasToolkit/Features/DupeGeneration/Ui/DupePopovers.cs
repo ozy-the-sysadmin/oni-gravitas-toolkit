@@ -159,13 +159,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
     internal sealed partial class DupeEditor
     {
         private const float PopHeadH = 26f;
-        private const float HoverGrace = 0.15f;
         private RectTransform popLayer;
         private DupePopoverPanel popover;
         private DupePopoverKind popKind;
         private bool popHoverOnly;
         private bool overHelp;
-        private float leftHelpAt = -1f;
+        private readonly UiHoverGrace helpGrace = new UiHoverGrace();
 
         /// <summary>The open popover's kind (None when closed).</summary>
         public DupePopoverKind PopoverKind => popKind;
@@ -240,21 +239,12 @@ namespace GravitasToolkit.Features.Dupes.Ui
             {
                 TogglePopover(DupePopoverKind.Breakdown, (RectTransform)HelpButton.transform, false);
             }
-            leftHelpAt = over ? -1f : Time.unscaledTime;
         }
 
         /// <summary>A breakdown opened by pointing closes shortly after the pointer left both the "?" and the popover.</summary>
         private void LateUpdate()
         {
-            if (!popHoverOnly || popKind != DupePopoverKind.Breakdown || overHelp || popover.PointerOver)
-            {
-                return;
-            }
-            if (leftHelpAt < 0f)
-            {
-                leftHelpAt = Time.unscaledTime;
-            }
-            else if (Time.unscaledTime - leftHelpAt > HoverGrace)
+            if (popKind == DupePopoverKind.Breakdown && helpGrace.ShouldClose(!popHoverOnly, overHelp || popover.PointerOver))
             {
                 ClosePopover();
             }
@@ -398,7 +388,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
         private UiPool<DupeOutfitTile> outfits;
         private UiPool<LocText> labels;
         private UiPool<RectTransform> rules;
-        private DupeHover hover;
+        private UiPointer hover;
 
         public RectTransform Panel => frame;
 
@@ -436,11 +426,11 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupePopoverPanel p = frame.gameObject.AddComponent<DupePopoverPanel>();
             p.ed = ed;
             p.frame = frame;
-            p.hover = frame.gameObject.AddComponent<DupeHover>();
+            p.hover = frame.gameObject.AddComponent<UiPointer>();
             p.head = DupeUi.Box(frame, "Head", 2f, 2f, 10f, 26f, UiPalette.Pink);
             DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
             p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, UiPalette.Text));
-            p.close = UiInline.Create(p.head, "Close", NcGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
+            p.close = UiInline.Create(p.head, "Close", UiGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
             p.scroll = UiScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
             RectTransform content = p.scroll.Content;
             p.rows = new UiPool<DupeListRow>(() => DupeListRow.Create(content));

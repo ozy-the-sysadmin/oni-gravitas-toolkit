@@ -46,7 +46,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeInterestRow row = rt.gameObject.AddComponent<DupeInterestRow>();
             row.ed = ed;
             row.hoverBack = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
-            DupeHover hover = rt.gameObject.AddComponent<DupeHover>();
+            UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
             hover.Hovered = over => row.hoverBack.color = over ? DupeColors.RowHover : Color.clear;
             row.flash = UiKit.Image(UiKit.Fill(rt, "Flash"), Color.clear, UiGlyphs.Rounded);
             row.flash.raycastTarget = false;
@@ -54,19 +54,19 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.attrIcon = DupeUi.GameIcon(rt, "AttrIcon", 0f, 5f, 20f);
             row.attrName = DupeUi.Styled(rt, "AttrName", "", UiText.Body(13, UiPalette.Soft));
-            row.Minus = DupeEditor.Stepper(rt, "Minus", UiGlyphs.Minus, () => ed.Step(row.attribute, -1));
-            row.Plus = DupeEditor.Stepper(rt, "Plus", UiGlyphs.Plus, () => ed.Step(row.attribute, 1));
+            row.Minus = UiStepper.Button(rt, "Minus", UiGlyphs.Minus, () => ed.Step(row.attribute, -1));
+            row.Plus = UiStepper.Button(rt, "Plus", UiGlyphs.Plus, () => ed.Step(row.attribute, 1));
             row.valueBox = UiKit.Rect(rt, "Value");
             Image valueBack = UiKit.Image(row.valueBox, Color.clear, UiGlyphs.Rounded, true);
             row.valueBorder = UiKit.Image(UiKit.Fill(row.valueBox, "Border"), Color.clear, UiGlyphs.Outline);
             row.valueArea = DupeClickArea.Attach(row.valueBox, valueBack, row.valueBorder);
             row.valueArea.HoverColour = DupeColors.ValueHover;
             row.valueArea.Click = () => row.BeginTyping();
-            row.valueBox.GetComponent<DupeHover>().Hovered += over => row.valueBorder.color = over ? DupeColors.DashLine : Color.clear;
+            row.valueBox.GetComponent<UiPointer>().Hovered += over => row.valueBorder.color = over ? DupeColors.DashLine : Color.clear;
             row.value = DupeUi.Styled(row.valueBox, "Text", "", UiText.Body(14, UiPalette.Text, true));
             row.bonus = DupeUi.Styled(rt, "Bonus", "", UiText.Body(13, UiPalette.Dim));
             row.shared = DupeUi.Styled(rt, "Shared", T.Shared, UiText.Body(12, UiPalette.Dim));
-            row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => ed.RemoveInterest(row.interest), null, true);
+            row.Remove = DupeRow.Inline(rt, "Remove", UiGlyphs.Close, () => ed.RemoveInterest(row.interest), null, true);
             row.Field = UiField.Create(rt, "", UiText.Body(14, UiPalette.Text, true), 0f, 3f, 30f, 24f, true, 3, TextAlignmentOptions.Center);
             row.Field.Committed = text =>
             {
@@ -251,13 +251,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeTraitRow row = rt.gameObject.AddComponent<DupeTraitRow>();
             row.ed = ed;
             row.hoverBack = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
-            DupeHover hover = rt.gameObject.AddComponent<DupeHover>();
+            UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
             hover.Hovered = over => row.hoverBack.color = over ? DupeColors.RowHover : Color.clear;
             row.icon = DupeUi.GameIcon(rt, "Icon", 4f, 4f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.chips = DupeChips.Create(rt);
             row.pill = DupePill.Create(rt);
-            row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => ed.RemoveTrait(row.trait), null, true);
+            row.Remove = DupeRow.Inline(rt, "Remove", UiGlyphs.Close, () => ed.RemoveTrait(row.trait), null, true);
             row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, UiPalette.Dim, 0f, 8f, 14f);
             row.lockIcon.raycastTarget = true;
             return row;
@@ -327,13 +327,13 @@ namespace GravitasToolkit.Features.Dupes.Ui
             DupeChosenRow row = rt.gameObject.AddComponent<DupeChosenRow>();
             row.ed = ed;
             Image back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
-            DupeHover hover = rt.gameObject.AddComponent<DupeHover>();
+            UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
             hover.Hovered = over => back.color = over ? DupeColors.RowHover : Color.clear;
             row.icon = DupeUi.GameIcon(rt, "Icon", 2f, 3f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
             row.detail = DupeUi.Styled(rt, "Detail", "", UiText.Body(12, UiPalette.Dim));
             row.pill = DupePill.Create(rt);
-            row.Remove = DupeRow.Inline(rt, "Remove", NcGlyphs.Close, () => row.Clicked(), null, true);
+            row.Remove = DupeRow.Inline(rt, "Remove", UiGlyphs.Close, () => row.Clicked(), null, true);
             row.lockIcon = UiKit.Icon(rt, "Lock", UiGlyphs.Lock, UiPalette.Dim, 0f, 7f, 14f);
             row.lockIcon.raycastTarget = true;
             return row;
@@ -469,7 +469,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             slot.icon = DupeUi.GameIcon(rt, "Icon", 6f, 8f, 26f);
             slot.label = DupeUi.Styled(rt, "Label", labelText, UiText.Body(12, UiPalette.Dim));
             slot.value = DupeUi.Styled(rt, "Value", "", UiText.Body(13, UiPalette.Text, true));
-            slot.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, UiPalette.Dim, 0f, 0f, 10f);
+            slot.caret = UiKit.Icon(rt, "Caret", UiGlyphs.ChevronDown, UiPalette.Dim, 0f, 0f, 10f);
             slot.Reroll = DupeRow.Inline(rt, "Reroll", UiGlyphs.Roll, reroll, rerollTip);
             return slot;
         }
@@ -552,7 +552,7 @@ namespace GravitasToolkit.Features.Dupes.Ui
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.line = DupeUi.Styled(rt, "Line", "", DupeStyles.Fx);
             row.chips = DupeChips.Create(rt);
-            row.caret = UiKit.Icon(rt, "Caret", UiGlyphs.Caret, UiPalette.Dim, 0f, 0f, 10f);
+            row.caret = UiKit.Icon(rt, "Caret", UiGlyphs.ChevronDown, UiPalette.Dim, 0f, 0f, 10f);
             row.Reroll = DupeRow.Inline(rt, "Reroll", UiGlyphs.Roll, reroll, rerollTip);
             return row;
         }
