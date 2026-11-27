@@ -460,6 +460,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             catch (Exception)
             {
+                // An engine without Resolution.refreshRateRatio fails when ReadRefreshRatio is compiled: no rate known.
                 return 0f;
             }
         }

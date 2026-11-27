@@ -85,6 +85,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             catch (Exception)
             {
+                // The game's call goes through Steam's overlay on a Steam Deck, which can fail: the engine's own call then.
                 Application.OpenURL(url);
             }
         };

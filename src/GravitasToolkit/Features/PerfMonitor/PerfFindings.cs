@@ -137,14 +137,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 return;
             }
-            int interval = 1;
-            try
-            {
-                interval = SaveGame.Instance.AutoSaveCycleInterval;
-            }
-            catch (Exception)
-            {
-            }
+            int interval = SaveGame.Instance != null ? SaveGame.Instance.AutoSaveCycleInterval : 1;
             if (interval <= 0)
             {
                 // Autosave switched off since: nothing more to freeze.

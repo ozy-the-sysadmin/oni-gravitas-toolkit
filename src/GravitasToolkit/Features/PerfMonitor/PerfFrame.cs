@@ -1144,8 +1144,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.McCore", e);
             }
             return false;
         }

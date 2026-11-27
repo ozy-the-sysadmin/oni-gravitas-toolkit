@@ -146,8 +146,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     screen.Leave();
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.Remove", e);
             }
             if (Current == this)
             {
@@ -234,8 +235,9 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 now = ModalUp();
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.Modal", e);
                 now = false;
             }
             if (now == inert)
@@ -415,8 +417,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     m.PopScreen(this);
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.Leave", e);
             }
         }
     }

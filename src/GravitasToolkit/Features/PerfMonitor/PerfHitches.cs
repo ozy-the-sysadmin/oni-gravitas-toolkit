@@ -408,8 +408,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     gcPauseMs = lastGcPauseMs >= 0.0 ? total - lastGcPauseMs : 0.0;
                     lastGcPauseMs = total;
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
+                    Log.WarnOnce("PerfMonitor.GcPause", e);
                     pauseFn = null;
                 }
             }
@@ -592,15 +593,8 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         private static int ActiveWorld()
         {
-            try
-            {
-                ClusterManager cm = ClusterManager.Instance;
-                return cm != null ? cm.activeWorldId : -1;
-            }
-            catch (Exception)
-            {
-                return -1;
-            }
+            ClusterManager cm = ClusterManager.Instance;
+            return cm != null ? cm.activeWorldId : -1;
         }
 
         private static void CheckPauseFn()
@@ -618,8 +612,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     pauseFn = (Func<TimeSpan>)Delegate.CreateDelegate(typeof(Func<TimeSpan>), m);
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.GcPauseCheck", e);
                 pauseFn = null;
             }
         }

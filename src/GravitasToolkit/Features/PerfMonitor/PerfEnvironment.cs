@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using GravitasToolkit.Core;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.PerfMonitor
@@ -115,8 +116,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                     releaseVsyncOverride = fields.ToArray();
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
+                    Log.WarnOnce("PerfMonitor.MoonoVsyncFields", e);
                 }
             }
             try
@@ -130,8 +132,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.MoonoVsync", e);
             }
             return -1;
         }
@@ -151,7 +154,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
     }
 
-    /// <summary>The colony's size, counted on request (opening the window, the measuring pass), never per frame.</summary>
+    /// <summary>The colony's size, counted on request (opening the window, the measuring pass), never per frame. A count
+    /// that cannot be taken (a list the game has not made yet) stays -1, which the window shows as no number.</summary>
     internal struct PerfColonyCounts
     {
         public int Cycle, Duplicants, Critters, LooseItems, Buildings, Utilities, Asteroids;

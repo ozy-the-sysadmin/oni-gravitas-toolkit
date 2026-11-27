@@ -362,8 +362,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
                 return h.ToString("x8", CultureInfo.InvariantCulture);
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("PerfMonitor.ColonyKey", e);
                 return null;
             }
         }
@@ -567,6 +568,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             catch (Exception)
             {
+                // An engine that does not report process times: the window says "Not reported".
                 cpuFailed = true;
                 return -1;
             }

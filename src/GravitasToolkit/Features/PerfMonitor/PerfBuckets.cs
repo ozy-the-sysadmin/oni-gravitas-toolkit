@@ -332,6 +332,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             catch (Exception)
             {
+                // An entry whose object is already destroyed has no owner: it counts by its type alone.
                 return null;
             }
         }
@@ -466,8 +467,9 @@ namespace GravitasToolkit.Features.PerfMonitor
                         }
                     }
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
+                    Log.WarnOnce("PerfMonitor.ModTitles", e);
                 }
             }
             return modTitles.TryGetValue(a, out string found) ? found : n;
