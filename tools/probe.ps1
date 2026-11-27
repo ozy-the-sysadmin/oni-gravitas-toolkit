@@ -32,6 +32,9 @@ param(
   [switch]$KeepDialogs,
   [switch]$MainMenu,
   [switch]$WithoutGravitasToolkit,
+  # Background only: other mods of ours to build, deploy and enable beside GravitasToolkit (paths to their .csproj; the
+  # project's file name is the mod's staticID and assembly name). Remembered for later 'test' calls of the session.
+  [string[]]$ExtraMods = @(),
   [int]$TimeoutSec = 0,
   [string]$Since = '',
   [switch]$All,
@@ -270,6 +273,12 @@ function Get-OwnerState {
   $r += Listing 'TMPKLEI' (Join-Path ([IO.Path]::GetTempPath()) 'Klei')
   return $r
 }
+# Extra mods of this session (start -ExtraMods), from the state file: Name (staticID) and Dll.
+function Get-ExtraMods {
+  $f = "$state\extramods.txt"
+  if (-not (Test-Path $f)) { return @() }
+  return @(Get-Content $f | Where-Object { $_ -match '\|' } | ForEach-Object { $p = $_.Split('|'); [pscustomobject]@{ Name = $p[0]; Dll = $p[1] } })
+}
 function Write-BgModsJson {
   # Exactly our two Dev mods (ToolkitProbe first, so it loads before GravitasToolkit). Enabled in both game modes.
   $tkDlc = $(if ($WithoutGravitasToolkit) { '' } else { "`n        `"`",`n        `"$dlcKey`"`n      " })
@@ -278,7 +287,9 @@ function Write-BgModsJson {
     "    {`n      `"label`": {`n        `"distribution_platform`": 4,`n        `"id`": `"$id`",`n        `"title`": `"$title`",`n        `"version`": 1`n      },`n      `"status`": 1,`n      `"enabled`": false,`n      `"enabledForDlc`": [$dlcs],`n      `"crash_count`": 0,`n      `"reinstall_path`": null,`n      `"staticID`": `"$static`"`n    }"
   }
   $t = "{`n  `"version`": 1,`n  `"mods`": [`n" + (& $entry 'ToolkitProbe' 'ToolkitProbe (test harness)' 'ToolkitProbe' "`n        `"`",`n        `"$dlcKey`"`n      ") +
-       ",`n" + (& $entry 'GravitasToolkit' 'Gravitas Toolkit' 'GravitasToolkit' $tkDlc) + "`n  ]`n}"
+       ",`n" + (& $entry 'GravitasToolkit' 'Gravitas Toolkit' 'GravitasToolkit' $tkDlc)
+  foreach ($x in (Get-ExtraMods)) { $t += ",`n" + (& $entry $x.Name $x.Name $x.Name "`n        `"`",`n        `"$dlcKey`"`n      ") }
+  $t += "`n  ]`n}"
   Write-ModsJson $t
 }
 # kplayerprefs.yaml of the run home: no intro video, no patch notes, sound off, window size, game mode.
@@ -392,6 +403,18 @@ switch ($Action) {
         if ($LASTEXITCODE -ne 0) { throw 'ToolkitProbe build failed' }
         Write-Host ("built and deployed into the run home in {0:F0} s" -f ((Get-Date) - $t0).TotalSeconds)
       }
+      $extraLines = @()
+      foreach ($proj in $ExtraMods) {
+        $projPath = (Resolve-Path $proj).Path
+        $name = [IO.Path]::GetFileNameWithoutExtension($projPath)
+        if (-not $NoBuild) {
+          dotnet build $projPath -c Release -nologo -v q -p:Deploy=true "-p:OniUserDir=$doc" | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "$name build failed" }
+        }
+        if (-not (Test-Path "$devDir\$name\$name.dll")) { throw "$devDir\$name\$name.dll missing (run without -NoBuild)" }
+        $extraLines += "$name|$devDir\$name\$name.dll"
+      }
+      Set-Content "$state\extramods.txt" $extraLines -Encoding utf8
       foreach ($m in 'GravitasToolkit', 'ToolkitProbe') { if (-not (Test-Path "$devDir\$m\$m.dll")) { throw "$devDir\$m\$m.dll missing (run without -NoBuild)" } }
       Write-BgModsJson
       Write-BgPlayerPrefs
@@ -465,6 +488,7 @@ switch ($Action) {
           if (((Get-Date) - $launch).TotalSeconds -gt 40) {
             $need = $(if ($BaseGame) { '' } else { $dlcKey })
             $ours = @('ToolkitProbe'); if (-not $WithoutGravitasToolkit) { $ours += 'GravitasToolkit' }
+            $ours += @(Get-ExtraMods | ForEach-Object { $_.Name })
             $reset = $ours | Where-Object { $e = Get-Entry $_; -not $e -or -not (@($e.enabledForDlc) -contains $need) }
             if ($reset) { Write-Host "game reset enabledForDlc of: $($reset -join ', '); restarting"; $restart = $true; break }
           }
@@ -585,6 +609,9 @@ switch ($Action) {
     $tb = Get-Date
     $bArgs = @("$tools\tests\TestBuild.csproj", '-c', 'Release', '-nologo', '-v', 'q', "-p:TestFile=$file", "-p:TestAsm=$asm")
     if ($Background) { $bArgs += "-p:OniUserDir=$doc" }   # compile against the GravitasToolkit/ToolkitProbe deployed in the run home
+    # and against the extra mods of this session, publicized like GravitasToolkit (%3B: a ';' would end the -p value)
+    $extra = @(Get-ExtraMods)
+    if ($extra.Count) { $bArgs += "-p:ExtraRefs=$(($extra | ForEach-Object { $_.Dll }) -join '%3B')"; $bArgs += "-p:ExtraNames=$(($extra | ForEach-Object { $_.Name }) -join '%3B')" }
     $out = dotnet build @bArgs 2>&1
     if ($LASTEXITCODE -ne 0) { $out | Where-Object { $_ -match 'error' } | Select-Object -Unique | Out-Host; Write-Host 'BUILD FAILED'; exit 1 }
     $dll = "$tools\.testbuild\bin\$asm.dll"

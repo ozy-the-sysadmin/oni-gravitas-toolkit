@@ -40,9 +40,17 @@
     <DoNotPublicize Include="ToolkitProbe:System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(ExtraNames)' != ''">
+    <ExtraName Include="$(ExtraNames)" />
+    <Publicize Include="@(ExtraName)" />
+    <DoNotPublicize Include="@(ExtraName->'%(Identity):System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute')" />
+  </ItemGroup>
+
   <ItemGroup>
     <Reference Include="GravitasToolkit" HintPath="$(GravitasToolkitDll)" Private="false" />
     <Reference Include="ToolkitProbe" HintPath="$(ToolkitProbeDll)" Private="false" />
+    <!-- Other mods of ours deployed for the session (probe.ps1 start -ExtraMods): their DLL paths and assembly names. -->
+    <Reference Include="$(ExtraRefs)" Private="false" Condition="'$(ExtraRefs)' != ''" />
     <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="Assembly-CSharp-firstpass" HintPath="$(GameManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(GameManaged)\0Harmony.dll" Private="false" />
