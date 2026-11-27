@@ -503,21 +503,11 @@ namespace GravitasToolkit.Features.PerfMonitor
             if (busy) button = PerfText.MeasuringButton;
             UiKit.SetText(status, text);
             measure.SetLabel(button);
-            bool enabled = colony && !busy;
-            measure.Disabled = !enabled;
+            measure.Disabled = !colony || busy;
             // Nothing to measure on the main menu: no button there.
             if (measure.gameObject.activeSelf != colony)
             {
                 measure.gameObject.SetActive(colony);
-            }
-            if (measure.Label != null)
-            {
-                measure.Label.color = enabled ? UiPalette.Text : PerfPalette.Muted;
-                measure.Label.alpha = enabled ? 1f : 0.45f;
-            }
-            if (measure.Background != null)
-            {
-                measure.Background.canvasRenderer.SetAlpha(enabled ? 1f : 0.35f);
             }
         }
 

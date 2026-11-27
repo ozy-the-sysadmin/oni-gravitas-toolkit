@@ -357,8 +357,8 @@ namespace GravitasToolkit.Features.PerfMonitor
             else if (PerfRecord.SavedShown != null && Time.realtimeSinceStartup < savedLineUntil && !PerfRecord.Recording) foot = F(PerfText.SavedIn, PerfRecord.SavedShown);
             else foot = PerfRecord.CompareLine(rows, ready);
             UiKit.SetText(compare, foot);
-            SetEnabled(copy, colony);
-            SetEnabled(record, colony || PerfRecord.Recording);
+            copy.Disabled = !colony;
+            record.Disabled = !colony && !PerfRecord.Recording;
             RecordLabel();
         }
 
@@ -385,20 +385,6 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
             }
             return true;
-        }
-
-        private static void SetEnabled(UiButton b, bool on)
-        {
-            b.Disabled = !on;
-            if (b.Label != null)
-            {
-                b.Label.color = on ? UiPalette.Text : PerfPalette.Muted;
-                b.Label.alpha = on ? 1f : 0.45f;
-            }
-            if (b.Background != null)
-            {
-                b.Background.canvasRenderer.SetAlpha(on ? 1f : 0.35f);
-            }
         }
 
         /// <summary>Tests: what the tab shows.</summary>
