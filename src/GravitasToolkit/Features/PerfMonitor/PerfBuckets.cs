@@ -520,7 +520,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public static LocString OxygenBreather = "Breathing";
         public static LocString Clinic = "Clinics";
 
-        // Seen in the 8 largest parts of a group on McBenchU60 or the small test colony (B5_E1_SO).
         public static LocString CreatureCalorieMonitor = "Critters keeping track of their hunger";
         public static LocString CritterTemperatureMonitor = "Critters checking the temperature";
         public static LocString OvercrowdingMonitor = "Critters checking for overcrowding";

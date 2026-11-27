@@ -17,8 +17,8 @@ namespace GravitasToolkit.Features.PerfMonitor
         /// <summary>Groups of things the player has and could have fewer of (an estimate of the gain is shown for these).</summary>
         public static bool Removable(int g) => g <= Buildings;
 
-        /// <summary>Groups whose "if all gone" estimate is shown: not Duplicants (validated in game: removing them gives more
-        /// than their own work, as their animations, drawing and path finding are in other rows).</summary>
+        /// <summary>Groups whose "if all gone" estimate is shown: not Duplicants (removing them saves more than their own
+        /// work, as their animations, drawing and path finding are in other rows).</summary>
         public static bool GainShown(int g) => Removable(g) && g != Duplicants;
 
         /// <summary>Rows that are not split by what the colony has (shown last, in a fixed order).</summary>
@@ -72,9 +72,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         /// <summary>
         /// The frame rate if a share of a group's own measured work were gone and everything else stayed the same: one frame
-        /// minus that work. Checked in game (McBench copy, Moono, speed 3): removing all critters gave +10 to +15 fps where
-        /// this gave +12; removing half the Duplicants gave +9 to +12 where it gave +7 (their animations, drawing and path
-        /// finding are counted in other rows), so no figure is shown for Duplicants.
+        /// minus that work. How well it predicts: documentation/performance-monitor.md, "Measured".
         /// </summary>
         public double FpsWithout(PerfGroupCost g, double share)
         {

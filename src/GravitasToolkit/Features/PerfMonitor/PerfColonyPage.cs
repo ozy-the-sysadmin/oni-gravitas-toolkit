@@ -464,7 +464,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         /// <summary>Sets a wrapping text and turns wrapping on again: LocText puts its style back when it is enabled, which
-        /// switched wrapping off after the window was built a second time.</summary>
+        /// turns wrapping off when the window is built again.</summary>
         private void SetWrapped(LocText t, string text)
         {
             if (t.textWrappingMode != TextWrappingModes.Normal)

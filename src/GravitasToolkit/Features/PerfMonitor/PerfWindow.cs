@@ -180,7 +180,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             if (ui && !wrap)
             {
                 // The title font takes accented letters from a taller fallback font: a line with one (most translations)
-                // is higher than the box and was cut with an ellipsis. More room above and below, same middle.
+                // is higher than the box and would be cut with an ellipsis. More room above and below, same middle.
                 y -= 5f;
                 h += 10f;
             }

@@ -439,7 +439,7 @@ namespace GravitasToolkit.Features.PerfMonitor
 
             // The engine's frame time can reach us one frame after the work that made the frame long: the original Unity
             // player measures it between frames shown, so a save or clean-up in one callback interval shows up as a long
-            // frame in the next one (seen on the original player: an 8.4 s autosave frame named "Switching asteroid").
+            // frame in the next one.
             // So the save and the clean-up count for this interval and the one before; once a hitch takes them, they are
             // spent.
             double saveMsHere = saveMs;

@@ -565,8 +565,7 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         /// <summary>Methods never timed under Moono: a Moono tweak stands down for the session when another owner patches
-        /// them (seen: fast-conduit-sorts and direct-rail-bridges with ConduitFlow/SolidConduitFlow.Sim200ms). Kept as a fixed
-        /// list as well, in case Moono's own lists cannot be read.</summary>
+        /// them. Kept as a fixed list as well, in case Moono's own lists cannot be read.</summary>
         private static readonly string[] MoonoNever = { "ConduitFlow.Sim200ms", "SolidConduitFlow.Sim200ms", "LogicCircuitManager.RenderEveryTick" };
 
         private static long Key(MethodBase m)
