@@ -1,4 +1,4 @@
-﻿// WasteNot (batch 4). arg: ';'-separated steps. Cells as x,y.
+// WasteNot (batch 4). arg: ';'-separated steps. Cells as x,y.
 //   foods:<id,id,...>                          quality and rot data of food prefabs
 //   build:<x>,<y>:<Def>                        finished building (default materials)
 //   put:<x>,<y>:<FoodId>:<units>:<fresh%>      spawns a food stack with that freshness and stores it in the building at x,y
@@ -19,7 +19,7 @@ using System.Text;
 using Klei.AI;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class WasteNotTest
     {

@@ -1,11 +1,11 @@
 // Worked example: GravitasToolkit InstantSwitchToggle. Shift + left click on a Switch flips it without selecting it;
 // a plain click still selects it; while paused the shift-click queues a toggle that applies on unpause.
-// Run:  tools\probe.ps1 test tools\tests\InstantSwitchToggleTest.cs
+// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\InstantSwitchToggleTest.cs
 using System.Collections;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class InstantSwitchToggleTest
     {

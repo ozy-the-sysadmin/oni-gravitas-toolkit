@@ -5,7 +5,7 @@
 .EXAMPLE
   .\oscapture.ps1 -Count 40 -IntervalMs 2000 -Out out\load   # 40 captures, one every 2 s
   .\oscapture.ps1 -Count 1 -X 0 -Y 1100 -W 2560 -H 340      # one crop (client px)
-  Run it in the background while 'probe.ps1 start' loads a save. Captures show whatever is on screen at the
+  Run it in the background while 'oniprobe.ps1 start' loads a save. Captures show whatever is on screen at the
   game window's position (other windows on top are captured too). Waits up to -WaitSec for the game window.
 #>
 param([int]$Count = 30, [int]$IntervalMs = 2000, [string]$Out = "$PSScriptRoot\out\os", [int]$X = 0, [int]$Y = 0,

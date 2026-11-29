@@ -87,8 +87,8 @@ placeholders and tags kept) as `translations/en.po` into the run home's mod fold
 so the next start loads it like a real translation. It is test-only and never shipped.
 
 ```powershell
-.\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "write" -Background   # then stop, start
-.\probe.ps1 test tests\TranslationTest.cs ToolkitTests.TranslationTest.Run "check;options;ach;bp" -Background
+<toolbox>\harness\oniprobe.ps1 test tools\tests\TranslationTest.cs OniTests.TranslationTest.Run "write" -Background -Instance a   # then stop, start
+<toolbox>\harness\oniprobe.ps1 test tools\tests\TranslationTest.cs OniTests.TranslationTest.Run "check;options;ach;bp" -Background -Instance a
 # main menu: "nc"; colony start: "dupe"; colony: "perf" or "perf:measure" (performance monitor);
 # "scale:1.35" before a step for the large UI; "clean" at the end
 ```

@@ -31,13 +31,13 @@ using System.Text;
 using GravitasToolkit.Features;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using Klei.AI;
 using Klei.CustomSettings;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GermDifficultyTest
     {

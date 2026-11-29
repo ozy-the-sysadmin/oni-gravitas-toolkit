@@ -7,7 +7,7 @@ using System.Text;
 using GravitasToolkit.Core;
 using TMPro;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class OptionsTextFieldTest
     {

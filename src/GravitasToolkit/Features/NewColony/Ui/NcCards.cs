@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Klei.CustomSettings;
 using ProcGen;
 using GravitasToolkit.Core;
-using GravitasToolkit.Core.Ui;
 using GravitasToolkit.Features.Blueprints.Ui;
 using TMPro;
 using UnityEngine;

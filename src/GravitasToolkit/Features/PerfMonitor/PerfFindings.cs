@@ -89,7 +89,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
                 catch (Exception e)
                 {
-                    GravitasToolkit.Core.Log.WarnOnce("PerfMonitor.Finding." + rule.Id, e);
+                    OniKit.Log.WarnOnce("PerfMonitor.Finding." + rule.Id, e);
                 }
             }
         }

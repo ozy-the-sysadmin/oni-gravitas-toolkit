@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using GravitasToolkit.Core;
-using GravitasToolkit.Core.Ui;
 using Klei.AI;
 using UnityEngine;
 

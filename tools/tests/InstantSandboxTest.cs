@@ -1,4 +1,4 @@
-﻿// InstantSandbox: with sandbox and its Instant Build setting on, drags the ordinary tools with the virtual mouse and
+// InstantSandbox: with sandbox and its Instant Build setting on, drags the ordinary tools with the virtual mouse and
 // checks the result arrives at once (game paused, so no Duplicant can have done it).
 // arg: "on" | "off" (sandbox mode + Instant Build) | "dig" | "decon" | "mop" | "pipe" | "harvest"
 using System.Collections;
@@ -8,13 +8,13 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class InstantSandboxTest
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        static string Move(int c) { Vector2 p = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", Inv) + ":" + p.y.ToString("F1", Inv); }
+        static string Move(int c) { Vector2 p = OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", Inv) + ":" + p.y.ToString("F1", Inv); }
 
         static IEnumerator Drag(InterfaceTool tool, List<int> cells)
         {
@@ -26,7 +26,7 @@ namespace ToolkitTests
             var steps = new List<string> { Move(cells[0]), "wait:3", "down:Mouse0", "wait:3" };
             foreach (int c in cells.Skip(1)) { steps.Add(Move(c)); steps.Add("wait:3"); }
             steps.AddRange(new[] { "up:Mouse0", "wait:3", "release" });
-            yield return ToolkitProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
             SelectTool.Instance.Activate();
             yield return Kit.Frames(10);
         }

@@ -3,7 +3,7 @@
 //   room A y1..3 x1..30 (NoDrop: storage bin BIN at 28,1; sandstone dropped at 2,1)
 //   room B y1..7 x32..46 (battery BAT1 33,1 -> Incubator INC 35,1 [output 36,1 wired to enable 35,1];
 //                          Manual Generator MG 38,1 -> battery BAT2 41,1; Coal Generator CG 44,1)
-// Origin in %TEMP%\ToolkitProbe\b10lab.txt, objects in b10obj.txt (InstanceIDs), Duplicants in b10dupes.txt
+// Origin in the probe state folder (Kit.StateDir)\b10lab.txt, objects in b10obj.txt (InstanceIDs), Duplicants in b10dupes.txt
 // (H hauler room A, G generator runner room B, R rancher room B, B Bionic).
 // Steps:
 //   mccore | find | carve | dupes | where | opt:<Prop>=<v> | run:<s> | save:<name> | refill | shotprep:<what>
@@ -27,10 +27,10 @@ using Database;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B10Test
     {
@@ -212,7 +212,7 @@ namespace ToolkitTests
             StatusItemGroup g = sel == null ? null : sel.GetStatusItemGroup();
             if (g == null) return list;
             foreach (StatusItemGroup.Entry e in g)
-                if (all || e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + ToolkitProbe.Ui.StripTags(e.GetName()) + " || " + ToolkitProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
+                if (all || e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + OniProbe.Ui.StripTags(e.GetName()) + " || " + OniProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
             return list;
         }
 
@@ -853,7 +853,7 @@ namespace ToolkitTests
                     r.Check(pv?.outputPortInfo != null && pv.outputPortInfo.Any(pt => pt.id == IncubatorSignal.PortId), "preview prefab has the port");
                     var descs = new List<Descriptor>();
                     descs.AddRange(GameUtil.GetAllDescriptors(def.BuildingComplete));
-                    o.Append("  build-menu effects: ").Append(string.Join(" | ", descs.Select(d => ToolkitProbe.Ui.StripTags(d.text)))).Append('\n');
+                    o.Append("  build-menu effects: ").Append(string.Join(" | ", descs.Select(d => OniProbe.Ui.StripTags(d.text)))).Append('\n');
                     break;
                 }
                 case "build":
@@ -1011,8 +1011,8 @@ namespace ToolkitTests
             o.Append("  pod ").Append(pod).Append(" (world ").Append(tp.GetMyWorldId()).Append(") body: \"").Append(b.text.Replace("\n", " / ")).Append("\"\n");
             o.Append("  rect ").Append(K(rt.rect.width)).Append('x').Append(K(rt.rect.height)).Append(" preferred h ").Append(K(b.preferredHeight)).Append(" overflowing=").Append(b.isTextOverflowing).Append(" lines=").Append(b.textInfo.lineCount).Append('\n');
             RectTransform panel = (RectTransform)Imm.rejectConfirmationScreen.transform;
-            Rect pr = ToolkitProbe.Ui.ScreenRect(panel, panel.GetComponentInParent<Canvas>().rootCanvas);
-            Rect br = ToolkitProbe.Ui.ScreenRect(rt, rt.GetComponentInParent<Canvas>().rootCanvas);
+            Rect pr = OniProbe.Ui.ScreenRect(panel, panel.GetComponentInParent<Canvas>().rootCanvas);
+            Rect br = OniProbe.Ui.ScreenRect(rt, rt.GetComponentInParent<Canvas>().rootCanvas);
             o.Append("  dialog screen rect ").Append(pr).Append(" body screen rect ").Append(br).Append('\n');
         }
 
@@ -1466,14 +1466,14 @@ namespace ToolkitTests
         private static IEnumerator ClickEntry(Tech t, bool shift)
         {
             ResearchEntry e = Screen.entryMap[t];
-            if (shift) { ToolkitProbe.VirtualInput.KeyDown(KeyCode.LeftShift); yield return Kit.Frames(3); }
+            if (shift) { OniProbe.VirtualInput.KeyDown(KeyCode.LeftShift); yield return Kit.Frames(3); }
             GameObject target = e.toggle.gameObject;
             var ped = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = PointerEventData.InputButton.Left, clickCount = 1, pointerPress = target, rawPointerPress = target };
             ExecuteEvents.Execute(target, ped, ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(target, ped, ExecuteEvents.pointerUpHandler);
             ExecuteEvents.Execute(target, ped, ExecuteEvents.pointerClickHandler);
             yield return Kit.Frames(2);
-            if (shift) { ToolkitProbe.VirtualInput.KeyUp(KeyCode.LeftShift); yield return Kit.Frames(2); }
+            if (shift) { OniProbe.VirtualInput.KeyUp(KeyCode.LeftShift); yield return Kit.Frames(2); }
         }
 
         private static int MsgCount() { int n = 0; var ms = Messenger.Instance.Messages; for (int i = 0; i < ms.Count; i++) if (ms[i] is ResearchCompleteMessage) n++; return n; }
@@ -1507,7 +1507,7 @@ namespace ToolkitTests
         {
             ToolTip tt = Screen.entryMap[t].researchName.GetComponent<ToolTip>();
             var lines = new List<string>();
-            for (int i = 0; i < tt.multiStringCount; i++) lines.Add(ToolkitProbe.Ui.StripTags(tt.GetMultiString(i)).Replace("\n", " / ").Trim());
+            for (int i = 0; i < tt.multiStringCount; i++) lines.Add(OniProbe.Ui.StripTags(tt.GetMultiString(i)).Replace("\n", " / ").Trim());
             return string.Join(" || ", lines.Skip(1));
         }
 
@@ -1562,7 +1562,7 @@ namespace ToolkitTests
                     Screen.ZoomToTech(t.Id);
                     yield return Kit.RealSeconds(2f);
                     RectTransform rt = Screen.entryMap[t].toggle.rectTransform();
-                    Rect sr = ToolkitProbe.Ui.ScreenRect(rt, rt.GetComponentInParent<Canvas>().rootCanvas);
+                    Rect sr = OniProbe.Ui.ScreenRect(rt, rt.GetComponentInParent<Canvas>().rootCanvas);
                     o.Append("  ").Append(p[2]).Append('=').Append(t.Id).Append(" entry centre ").Append(Mathf.RoundToInt(sr.center.x)).Append(' ').Append(Mathf.RoundToInt(sr.center.y)).Append(" rect ").Append(sr).Append('\n');
                     File.WriteAllText(Path.Combine(Dir, "b10pos.txt"), Mathf.RoundToInt(sr.center.x) + " " + Mathf.RoundToInt(sr.center.y));
                     break;

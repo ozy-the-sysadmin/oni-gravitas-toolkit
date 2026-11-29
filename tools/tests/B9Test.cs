@@ -1,5 +1,5 @@
 // Batch 9 (2026-11-18): RemoteWork rework (stage 2) and MoreRooms round 2. arg: ';'-separated steps.
-// Three labs, cells written lab-relative x,y; origins in %TEMP%\ToolkitProbe\b9labs.txt, objects in b9obj.txt (InstanceIDs,
+// Three labs, cells written lab-relative x,y; origins in the probe state folder (Kit.StateDir)\b9labs.txt, objects in b9obj.txt (InstanceIDs,
 // survive save/load), Duplicants in b9dupes.txt (O operator, H hauler, M rooms tester, B Bionic).
 //   rw lab 64x21 (lab world): L0 y1..4 x1..62, L1 y6..9 x9..23 (+ sealed nook x26..28), L2 y11..14 x9..62,
 //      operator room y11..14 x1..7, L3 y16..19 x9..62, ladder x12 y1..19 through holes (12,5) (12,10) (12,15).
@@ -27,9 +27,9 @@ using Database;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B9Test
     {
@@ -262,7 +262,7 @@ namespace ToolkitTests
             StatusItemGroup g = sel == null ? null : sel.GetStatusItemGroup();
             if (g == null) return list;
             foreach (StatusItemGroup.Entry e in g)
-                if (all || e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + ToolkitProbe.Ui.StripTags(e.GetName()) + " || " + ToolkitProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
+                if (all || e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + OniProbe.Ui.StripTags(e.GetName()) + " || " + OniProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
             return list;
         }
 

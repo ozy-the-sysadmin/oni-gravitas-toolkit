@@ -1,4 +1,4 @@
-﻿// TubeCrossings (batch 4). arg: ';'-separated steps; cells as x,y.
+// TubeCrossings (batch 4). arg: ';'-separated steps; cells as x,y.
 //   paint:<rect>:<Element>                   sim-replace cells (Granite 1000 kg for walls, Oxygen for air)
 //   drag:<Def>:<x,y>-<x,y>[-<x,y>...]        real build-tool drag (UtilityBuildTool for tubes/wires, BuildTool otherwise)
 //                                            through the straight segments between the points, instant build on
@@ -20,7 +20,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class TubeTest
     {
@@ -76,7 +76,7 @@ namespace ToolkitTests
                         steps.Add("up:Mouse0");
                         steps.Add("wait:3");
                         steps.Add("release");
-                        yield return ToolkitProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
+                        yield return OniProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
                         SelectTool.Instance.Activate();
                         DebugHandler.InstantBuildMode = instant;
                         yield return Kit.Frames(5);
@@ -89,8 +89,8 @@ namespace ToolkitTests
                         int cell = Cell(p[2]);
                         bool place = def.IsValidPlaceLocation(null, cell, Orientation.Neutral, out string f1);
                         bool build = def.IsValidBuildLocation(null, cell, Orientation.Neutral, false, out string f2);
-                        o.Append("  place=").Append(place).Append(place ? "" : " (" + ToolkitProbe.Ui.StripTags(f1) + ")")
-                            .Append(" build=").Append(build).Append(build ? "" : " (" + ToolkitProbe.Ui.StripTags(f2) + ")").Append('\n');
+                        o.Append("  place=").Append(place).Append(place ? "" : " (" + OniProbe.Ui.StripTags(f1) + ")")
+                            .Append(" build=").Append(build).Append(build ? "" : " (" + OniProbe.Ui.StripTags(f2) + ")").Append('\n');
                         break;
                     }
                     case "hold":
@@ -104,7 +104,7 @@ namespace ToolkitTests
                         if (utility) UtilityBuildTool.Instance.Activate(def, def.DefaultElements().ToArray());
                         else BuildTool.Instance.Activate(def, def.DefaultElements().ToArray());
                         Vector2 t = Top(cell);
-                        yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "move:" + t.x.ToString("F1", Inv) + ":" + t.y.ToString("F1", Inv), "wait:10" }, new StringBuilder());
+                        yield return OniProbe.VirtualInput.RunSequence(new[] { "move:" + t.x.ToString("F1", Inv) + ":" + t.y.ToString("F1", Inv), "wait:10" }, new StringBuilder());
                         o.Append("  holding at screen ").Append(t).Append('\n');
                         break;
                     }
@@ -186,7 +186,7 @@ namespace ToolkitTests
                         break;
                     }
                     case "release":
-                        yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "release" }, new StringBuilder());
+                        yield return OniProbe.VirtualInput.RunSequence(new[] { "release" }, new StringBuilder());
                         SelectTool.Instance.Activate();
                         break;
                     case "cell":
@@ -283,7 +283,7 @@ namespace ToolkitTests
                 .Append(" conn=").Append(sys.GetConnections(cell, false)).Append(" net=").Append(net == null ? "none" : net.id.ToString()).Append('\n');
         }
 
-        private static Vector2 Top(int cell) => ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(cell));
+        private static Vector2 Top(int cell) => OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(cell));
 
         private static string XY(int cell) { Vector2I v = Grid.CellToXY(cell); return v.x + "," + v.y; }
 

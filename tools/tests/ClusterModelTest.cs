@@ -15,7 +15,7 @@ using System.Text;
 using Klei.CustomSettings;
 using GravitasToolkit.Features.NewColony;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class ClusterModelTest
     {

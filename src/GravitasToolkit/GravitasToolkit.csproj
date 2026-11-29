@@ -1,26 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The build against the game (net48, the game's assemblies, Publicizer, analyzers) and the shared kit (OniKit core
+       helpers, OniKit.Ui, PLib) come from the toolbox version named in Directory.Build.props (OniToolboxDir). Without
+       it the imports are skipped and Directory.Build.props stops the build with what to do. -->
+  <Import Project="$(OniToolboxDir)\kit\OniGame.props" Condition="Exists('$(OniToolboxDir)\kit\OniGame.props')" />
+  <Import Project="$(OniToolboxDir)\kit\OniKit.props" Condition="Exists('$(OniToolboxDir)\kit\OniKit.props')" />
+
   <PropertyGroup>
     <AssemblyName>GravitasToolkit</AssemblyName>
     <RootNamespace>GravitasToolkit</RootNamespace>
-    <Nullable>disable</Nullable>
     <!-- The loading screen draws into a GDI bitmap through a pointer. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- The SDK's recommended analyzer set; rules that do not fit a game mod are off in .editorconfig, with the reason. -->
-    <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" PrivateAssets="all" />
-    <Publicize Include="Assembly-CSharp;Assembly-CSharp-firstpass" />
-    <!-- Event vs backing-field clashes: publicizing makes an event's backing field public, and the compiler then sees
-         two members of that name. -->
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KButton.onClick" />
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KToggle.onValueChanged" />
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KSlider.onDrag" />
-    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnAdd" />
-    <DoNotPublicize Include="Assembly-CSharp:Components+Cmps`1.OnRemove" />
-    <DoNotPublicize Include="Assembly-CSharp:DiscoveredResources.OnDiscover" />
     <!-- QueueForSinks subclasses Reactable; overrides must keep the real (protected) accessibility. -->
     <DoNotPublicize Include="Assembly-CSharp:Reactable.InternalBegin" />
     <DoNotPublicize Include="Assembly-CSharp:Reactable.InternalEnd" />
@@ -28,48 +20,17 @@
     <!-- SuitTrashOutput has a KMonoBehaviour of its own; same reason. -->
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KMonoBehaviour.OnSpawn" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KMonoBehaviour.OnCleanUp" />
-    <!-- The embedded PLib UI overrides these protected virtuals as protected. -->
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KMonoBehaviour.OnPrefabInit" />
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KScreen.OnDeactivate" />
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KScreen.OnCleanUp" />
-    <DoNotPublicize Include="Assembly-CSharp-firstpass:KScreen.OnSpawn" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- PLib (Peter Han, MIT) Core, UI and Options compiled into GravitasToolkit.dll, so no extra DLL sits in the
-         mod folder (the game loads every DLL in the mod folder as a mod assembly). PLib's own
-         translations are embedded under the resource names PLib looks for. -->
-    <EmbeddedResource Include="ThirdParty\PLib\Core\translations\*.po" LogicalName="PeterHan.PLib.Core.PLibStrings.%(Filename)%(Extension)" />
-    <None Remove="ThirdParty\**\*.po" />
     <!-- The Sickness diagnostic's icon (owner's own art, approved for shipping), loaded into the game's sprites. -->
     <EmbeddedResource Include="Features\GermsAbsorbed\sickness_diagnostic.png" LogicalName="GravitasToolkit.Features.GermsAbsorbed.sickness_diagnostic.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Private=false: a game DLL copied into the mod folder would be loaded as a mod assembly. -->
-    <Reference Include="Assembly-CSharp" HintPath="$(GameManaged)\Assembly-CSharp.dll" Private="false" />
-    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(GameManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
-    <Reference Include="0Harmony" HintPath="$(GameManaged)\0Harmony.dll" Private="false" />
-    <Reference Include="Newtonsoft.Json" HintPath="$(GameManaged)\Newtonsoft.Json.dll" Private="false" />
-    <Reference Include="UnityEngine" HintPath="$(GameManaged)\UnityEngine.dll" Private="false" />
-    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManaged)\UnityEngine.CoreModule.dll" Private="false" />
-    <!-- Needed by the embedded PLib sources. -->
-    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameManaged)\UnityEngine.ImageConversionModule.dll" Private="false" />
-    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(GameManaged)\UnityEngine.IMGUIModule.dll" Private="false" />
-    <Reference Include="UnityEngine.UIModule" HintPath="$(GameManaged)\UnityEngine.UIModule.dll" Private="false" />
-    <Reference Include="UnityEngine.UI" HintPath="$(GameManaged)\UnityEngine.UI.dll" Private="false" />
-    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameManaged)\UnityEngine.TextRenderingModule.dll" Private="false" />
-    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(GameManaged)\UnityEngine.InputLegacyModule.dll" Private="false" />
-    <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(GameManaged)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(GameManaged)\Unity.TextMeshPro.dll" Private="false" />
-    <Reference Include="FMODUnity" HintPath="$(GameManaged)\FMODUnity.dll" Private="false" />
-    <Reference Include="com.rlabrecque.steamworks.net" HintPath="$(GameManaged)\com.rlabrecque.steamworks.net.dll" Private="false" />
-    <!-- No reference to the game's netstandard.dll: the net48 reference set already provides netstandard, and a
-         second copy breaks type identity. -->
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="mod.yaml;mod_info.yaml;THIRD-PARTY-NOTICES" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="mod.yaml;mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <!-- PLib's MIT notice travels with the mod. -->
+    <None Include="$(OniToolboxDir)\kit\THIRD-PARTY-NOTICES" Link="THIRD-PARTY-NOTICES" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <!-- Help-pane pictures, previews\<FeatureId>.png next to the DLL (OptionsScreen.Preview). Our own screenshots
          only, never extracted game art. -->

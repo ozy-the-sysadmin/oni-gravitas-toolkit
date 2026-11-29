@@ -1,4 +1,4 @@
-﻿// PipedSuperComputer: pipe ending at the port feeds Water and stops hand delivery; a pipe passing through is not
+// PipedSuperComputer: pipe ending at the port feeds Water and stops hand delivery; a pipe passing through is not
 // drained; wrong liquid -> status, not consumed; no pipe -> hand delivery. arg: building cell.
 using System.Collections;
 using System.Collections.Generic;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PipedScTest
     {

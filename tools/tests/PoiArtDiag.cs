@@ -3,12 +3,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PoiArtDiag
     {

@@ -1,4 +1,4 @@
-﻿// CritterInventory: compare the All Resources critter rows with an independent count of the world's critters.
+// CritterInventory: compare the All Resources critter rows with an independent count of the world's critters.
 // arg: "list" (rows vs truth), "search:<text>" (set the search box), "pin:<rowname>" (click a row), "cycle:<n>" (click the
 // first pinned panel row n times, report selections), "scroll" (scroll the list to the critter categories)
 using System.Collections;
@@ -8,7 +8,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class CritterInvTest
     {

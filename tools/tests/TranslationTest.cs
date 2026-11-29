@@ -37,7 +37,7 @@ using GravitasToolkit.Features.NewColony.Ui;
 using GravitasToolkit.Features.PerfMonitor;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class TranslationTest
     {
@@ -214,7 +214,7 @@ namespace ToolkitTests
             HashSet<string> set = new HashSet<string>();
             foreach (string text in Translations.English.Values)
             {
-                string t = ToolkitProbe.Ui.StripTags(text).Trim();
+                string t = OniProbe.Ui.StripTags(text).Trim();
                 if (t.Length >= 3 && t.IndexOf('{') < 0 && t.Any(char.IsLetter))
                 {
                     set.Add(t);
@@ -238,7 +238,7 @@ namespace ToolkitTests
             SortedSet<string> review = new SortedSet<string>();
             foreach (TMPro.TMP_Text tmp in root.GetComponentsInChildren<TMPro.TMP_Text>(false))
             {
-                string text = ToolkitProbe.Ui.StripTags(tmp.text);
+                string text = OniProbe.Ui.StripTags(tmp.text);
                 foreach (string line in text.Split('\n'))
                 {
                     string t = line.Trim();

@@ -1,4 +1,4 @@
-﻿// New colony window: real pointer paths without the OS mouse. Sends UGUI pointer events in-process (ExecuteEvents, the
+// New colony window: real pointer paths without the OS mouse. Sends UGUI pointer events in-process (ExecuteEvents, the
 // same calls the EventSystem makes) to the radius slider, a POI capacity slider and a starmap object, and checks the values,
 // the undo steps, the cursor and that the window never changes size. Needs the window open (NewColonyUiTest "open").
 // arg: ';'-separated steps: radius, map, poi, cursorpng:<dir> (writes the grabbing hand to <dir>\grab.png to look at).
@@ -9,11 +9,11 @@ using System.Linq;
 using System.Text;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class NewColonyPointerTest
     {

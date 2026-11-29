@@ -1,4 +1,4 @@
-﻿// New colony (option "ClusterSetup"): the main-menu entry and the window's exits. Replaces the test of the old
+// New colony (option "ClusterSetup"): the main-menu entry and the window's exits. Replaces the test of the old
 // Customize Cluster dialog (removed in stage A). Front end only. arg: ';'-separated steps.
 //   entry            New Game (MainMenu.NewGame) opens the New colony window instead of the game's setup screens; Cancel closes it
 //   escape           Esc on the window closes it
@@ -14,7 +14,7 @@ using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class ClusterSetupTest
     {

@@ -1,7 +1,7 @@
 // GravitasToolkit Blueprints, stage C (placement): builds a small blueprint from code (no UI, no library file), places it
 // near the camera through the placer the UI uses, and checks the orders the game got.
-// Run:  tools\probe.ps1 test tools\tests\BlueprintsPlacementTest.cs                                  (all parts)
-//       ... ToolkitTests.BlueprintsPlacementTest.Run place     (orders per layer, materials, rotation, joins, settings, undo)
+// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\BlueprintsPlacementTest.cs                                  (all parts)
+//       ... OniTests.BlueprintsPlacementTest.Run place     (orders per layer, materials, rotation, joins, settings, undo)
 //       ... Run mirror    (mirrored placement: joins and orientation follow BlueprintTransforms.Mirror, then undo)
 //       ... Run finish    (settings applied when a site finishes: FinishConstruction called directly on one site)
 //       ... Run instant   (debug instant build: parts built finished, settings applied after spawn; removed after)
@@ -14,7 +14,7 @@ using System.Text;
 using GravitasToolkit.Features.Blueprints;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class BlueprintsPlacementTest
     {

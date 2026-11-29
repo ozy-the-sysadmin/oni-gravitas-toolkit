@@ -1,4 +1,4 @@
-﻿// LogicLabels: spawns one of each kind of logic building that gets a label near a cell, sets distinctive settings,
+// LogicLabels: spawns one of each kind of logic building that gets a label near a cell, sets distinctive settings,
 // and lists the label texts drawn while the automation overlay is open.
 // arg: "spawn:<cell>" | "labels"
 using System.Collections;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class LogicLabelsTest
     {

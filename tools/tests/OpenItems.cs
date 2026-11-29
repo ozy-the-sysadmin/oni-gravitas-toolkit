@@ -26,7 +26,7 @@ using GravitasToolkit.Core;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class OpenItems
     {

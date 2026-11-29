@@ -1,6 +1,6 @@
 """Shrinks option preview pictures for shipping (src/GravitasToolkit/previews/<FeatureId>.png).
 
-Reads the 480x270 pictures that tests/PreviewShots.cs writes (ToolkitProbe's state folder, "previews"), turns each
+Reads the 480x270 pictures that tests/PreviewShots.cs writes (OniProbe's state folder, "previews"), turns each
 into a 256-colour palette PNG (no dithering: the pictures are interface and flat game art) and writes it to the
 target folder. Needs Pillow (`python -m pip install Pillow`, in a virtual environment of your choice).
 

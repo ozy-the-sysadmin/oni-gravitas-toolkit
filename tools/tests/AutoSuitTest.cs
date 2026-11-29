@@ -1,4 +1,4 @@
-﻿// AutoSuitDelivery probe. args:
+// AutoSuitDelivery probe. args:
 //  "state"            every dock on the active world: outfit, waiting, configured, wantsSuit, autoRequested, chore, status
 //  "empty:<cell>"     takes the suit out of that dock (drops it on the floor next to it), as if a Duplicant had taken it
 //  "wait:<cell>:<s>"  unpause, wait up to s real seconds for an automatic request on that dock, then for a suit to arrive
@@ -10,7 +10,7 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AutoSuitTest
     {

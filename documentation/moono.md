@@ -9,17 +9,17 @@ tests run while the owner uses the PC.
 
 ## How we use it
 
-`tools/probe.ps1 <action> -Background` (see [testing.md](testing.md)) starts the installed player: the newest
+`<toolbox>/harness/oniprobe.ps1 <action> -Background` (see [testing.md](testing.md)) starts the installed player: the newest
 `%LOCALAPPDATA%\oni-moono\versioned\player\<version>\OniMoono.exe` (the Steam Workshop install), started directly and
 not through the launcher beside it, so one process in one folder is tracked; if there is none,
 `%LOCALAPPDATA%\oni-moono\player\OniMoono.exe`. Override with `-MoonoExe`. Moono finds the Steam install itself and
 starts Steam silently if needed.
 
-Options passed (from `probe.ps1`):
+Options passed (from `oniprobe.ps1`):
 
 | Option | Why |
 |---|---|
-| `--run-home <tools/.runhome/home>` | Documents, LocalAppData, LocalLow and PlayerPrefs go into the run home: the owner's profile is never written |
+| `--run-home <.oniprobe/<instance>/home>` | Documents, LocalAppData, LocalLow and PlayerPrefs go into the run home: the owner's profile is never written |
 | `--no-focus` | Open the window without taking the focus |
 | `--game-tweak none` | The game's own code only, none of Moono's tweaks (default; `-GameTweak` changes it) |
 | `--splash none`, `--crash-dialog off`, `--no-tweaks-menu` | No dialogs that wait for a human |
@@ -40,7 +40,7 @@ Extra arguments: `-MoonoArgs @(...)`.
 - Screenshots: no `ScreenCapture.CaptureScreenshotAsTexture`; only `CaptureScreenshot(path)` (a file a few frames later).
 - Input: `Input.GetMouseButton*` are managed code here (patchable), unlike the original player.
 - Window: minimised, Moono keeps rendering (~56 fps) but ignores window-size changes; small-window runs need
-  `-NoMinimize`. A windowed size larger than the work area is maximised (and activated) by Moono; `probe.ps1` writes
+  `-NoMinimize`. A windowed size larger than the work area is maximised (and activated) by Moono; `oniprobe.ps1` writes
   `FullScreen: 1` for such sizes.
 - `--run-home` redirects `Application.temporaryCachePath` but not .NET's `Path.GetTempPath()`: `%TEMP%` files are
   shared with the owner's.

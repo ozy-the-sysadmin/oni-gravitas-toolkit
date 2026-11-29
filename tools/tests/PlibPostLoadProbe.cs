@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using HarmonyLib;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PlibPostLoadProbe
     {

@@ -1,4 +1,4 @@
-﻿// QueueForSinks: two germy Duplicants are sent through the same wash station, the second while the first is washing.
+// QueueForSinks: two germy Duplicants are sent through the same wash station, the second while the first is washing.
 // Watches the second one's reaction: a QueueForSinks wait, then washing (or walking past).
 // arg: "list" | "run:<sinkCell>[:<seconds>]"
 using System.Collections;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SinkQueueTest
     {

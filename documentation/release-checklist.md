@@ -16,7 +16,7 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
       repository root, shipped beside the DLL with `src/GravitasToolkit/THIRD-PARTY-NOTICES` for PLib.
 - [x] **Credits** (2026-11-29). Features built on another modder's idea carry `IdeaBy`/`IdeaMod` in `[FeatureInfo]`,
       shown in the options help pane; the table is in the root `README.md` and in the Workshop description.
-- [ ] **Workshop page.** `tools/workshop/publish.ps1` builds the committed tree, stages it with the build's deploy step
+- [ ] **Workshop page.** The toolbox's `oni-publishing` script (`<toolbox>/plugin/skills/oni-publishing/scripts/publish.ps1`, run from the repository root) builds the committed tree, stages it with the build's deploy step
       and uploads it with SteamCMD (downloaded into `tools/.steamcmd` on first use; the owner types the Steam password
       and Steam Guard code). The first upload creates the item **Private** and writes `tools/workshop/item-id.txt`
       (commit it); later uploads keep the visibility, title and description unless `-Visibility` or

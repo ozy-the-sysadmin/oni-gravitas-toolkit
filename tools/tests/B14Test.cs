@@ -1,7 +1,7 @@
 // Batch 14 (2026-11-19): Remote Worker ladder climbing, root cause and fix check. arg: ';'-separated steps.
 // Lab "rc" 32x19 (lab-relative x,y): L0 y1..4, L1 y6..7, L2 y9..12 (dock floor), L3 y14..17, floors y0/5/8/13, roof y18,
 // shaft x12 with holes (12,5) (12,8) (12,13) and a ladder x12 y1..14. T controller (4,9), D1 dock (9,9), C1 crusher L3 (26,14)
-// one floor up, C2 crusher L0 (26,1) two floors down, planter PB (10,9); wall x7 seals the operator room x1..6 on L2. Origin in %TEMP%\ToolkitProbe\b14lab.txt, objects in
+// one floor up, C2 crusher L0 (26,1) two floors down, planter PB (10,9); wall x7 seals the operator room x1..6 on L2. Origin in the probe state folder (Kit.StateDir)\b14lab.txt, objects in
 // b14obj.txt (delete it before a new launch), operator in b14dupes.txt.
 // Steps:
 //   find | carve | climbon (test-only: climbing grid without the mod's switch) | build | dupe | status | refill | run:<s>
@@ -9,7 +9,7 @@
 //   without its Pickupable faller) | job:<C1|C2>[:<max s>] | mid:<C1|C2> (run until mid-ladder, pause, camera) | save:<name>
 //   after (robot state after a load) | decon:<dy> (remove the ladder cell at robot cell + dy) | watch:<s> | reach | show
 //   farm (planter harvest, 2a) | grid (which grid / faller / watchdog the robot has)
-// Entry point: ToolkitTests.TestLab.Load <name> (in-session load of a ToolkitTest save; pause first).
+// Entry point: OniTests.TestLab.Load <name> (in-session load of a ToolkitTest save; pause first).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -21,9 +21,9 @@ using System.Text;
 using HarmonyLib;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B14Test
     {
@@ -409,7 +409,7 @@ namespace ToolkitTests
             }
             o.Append("  terminal dock=").Append(Term.CurrentDock == null ? "none" : Term.CurrentDock.GetProperName()).Append(' ').Append(Flags(Obj("T"))).Append('\n');
             var ks = Obj("D1").GetComponent<KSelectable>().GetStatusItemGroup();
-            if (ks != null) foreach (StatusItemGroup.Entry e in ks) o.Append("    ").Append(e.item.Id).Append(": ").Append(ToolkitProbe.Ui.StripTags(e.GetName())).Append(" || ").Append(ToolkitProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / ")).Append('\n');
+            if (ks != null) foreach (StatusItemGroup.Entry e in ks) o.Append("    ").Append(e.item.Id).Append(": ").Append(OniProbe.Ui.StripTags(e.GetName())).Append(" || ").Append(OniProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / ")).Append('\n');
         }
 
         // ================================================================== trace

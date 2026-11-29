@@ -25,7 +25,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class VsyncSettingTest
     {

@@ -5,7 +5,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class UiAt
     {
@@ -19,7 +19,7 @@ namespace ToolkitTests
                 if (!g.isActiveAndEnabled || g.canvas == null) continue;
                 if (!RectTransformUtility.RectangleContainsScreenPoint(g.rectTransform, pt, g.canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : g.canvas.worldCamera)) continue;
                 string text = g is TMPro.TMP_Text t ? " text=\"" + t.text + "\"" : "";
-                sb.Append(ToolkitProbe.Ui.Path(g.transform)).Append(" [").Append(g.GetType().Name).Append("] alpha=").Append(g.color.a.ToString("F2")).Append(text).Append('\n');
+                sb.Append(OniProbe.Ui.Path(g.transform)).Append(" [").Append(g.GetType().Name).Append("] alpha=").Append(g.color.a.ToString("F2")).Append(text).Append('\n');
             }
             return sb.Append("RESULT PASS 1/1").ToString();
         }

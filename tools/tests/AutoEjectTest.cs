@@ -1,4 +1,4 @@
-﻿// AutoEject (Neural Vacillator). arg:
+// AutoEject (Neural Vacillator). arg:
 //   "state"                 vacillators: cell, world, consumed, state; Duplicants per world
 //   "run:<cell>[:<seconds>]" charge the vacillator at cell if needed, assign the nearest Duplicant of its world,
 //                           unpause at speed 3 and watch the state machine until it is consumed (no button press)
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AutoEjectTest
     {

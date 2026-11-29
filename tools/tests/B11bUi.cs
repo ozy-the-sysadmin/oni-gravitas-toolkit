@@ -1,5 +1,5 @@
 // Batch 11b (2026-11-19): AchievementTracker (ach:*), RenameAsteroids (ren:*), PipPlantNotice (pip:*). arg: ';'-separated steps.
-// Entry points: ToolkitTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save in the same session).
+// Entry points: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save in the same session).
 // Steps:
 //   save:<name> (ToolkitTest\<name>.sav)  | opt:<Prop>=<v> | run:<s> (speed 3, real s) | pause | state
 //   ach:button   button in the row under the colony name, size vs the item-drop button, screen centre
@@ -29,10 +29,10 @@ using System.Reflection;
 using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 using UnityEngine.UI;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B11bUi
     {
@@ -214,7 +214,7 @@ namespace ToolkitTests
                     if (!r.Require(f.hud.Visible, "HUD list visible")) break;
                     Rect h = ScreenRect((RectTransform)f.hud.root.transform);
                     o.Append("  hud ").Append(R(h)).Append(" screen ").Append(Screen.width).Append('x').Append(Screen.height).Append('\n');
-                    foreach (LocText t in f.hud.root.GetComponentsInChildren<LocText>()) o.Append("   | ").Append(ToolkitProbe.Ui.StripTags(t.text)).Append('\n');
+                    foreach (LocText t in f.hud.root.GetComponentsInChildren<LocText>()) o.Append("   | ").Append(OniProbe.Ui.StripTags(t.text)).Append('\n');
                     var hits = new List<string>();
                     foreach (Graphic g in UnityEngine.Object.FindObjectsOfType<Graphic>())
                     {
@@ -287,7 +287,7 @@ namespace ToolkitTests
         private static string HudLine(AchievementTracker f)
         {
             if (!f.hud.Visible) return "(HUD hidden)";
-            return string.Join(" | ", f.hud.root.GetComponentsInChildren<LocText>().Select(t => ToolkitProbe.Ui.StripTags(t.text)).ToArray());
+            return string.Join(" | ", f.hud.root.GetComponentsInChildren<LocText>().Select(t => OniProbe.Ui.StripTags(t.text)).ToArray());
         }
 
         private static IEnumerator Earn(AchievementTracker f, AchievementTrackerData data, ColonyAchievementTracker tracker, StringBuilder o, Report r)

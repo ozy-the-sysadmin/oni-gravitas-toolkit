@@ -10,7 +10,7 @@ using Klei.AI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class DupeGenTest
     {
@@ -64,7 +64,7 @@ namespace ToolkitTests
                         var ev = new PointerEventData(Es()) { position = new Vector2(float.Parse(p[1]), Screen.height - float.Parse(p[2])) };
                         var hits = new System.Collections.Generic.List<RaycastResult>();
                         Es().RaycastAll(ev, hits);
-                        foreach (var h in hits.Take(4)) o.Append("  hit ").Append(ToolkitProbe.Ui.Path(h.gameObject.transform)).Append('\n');
+                        foreach (var h in hits.Take(4)) o.Append("  hit ").Append(OniProbe.Ui.Path(h.gameObject.transform)).Append('\n');
                         break;
                     }
                     case "pod":

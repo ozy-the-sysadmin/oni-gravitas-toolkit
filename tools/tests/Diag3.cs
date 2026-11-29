@@ -1,4 +1,4 @@
-﻿// Small diagnostics for batch 3. arg:
+// Small diagnostics for batch 3. arg:
 //   "status:<cell>[:<layer>]"  status items, descriptors and a few components of the object at the cell (layer: Building default)
 //   "run:<seconds>"            unpause at speed 3 for that many real seconds, then pause
 using System;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class Diag3
     {
@@ -38,7 +38,7 @@ namespace ToolkitTests
                 // and "selecttool").
                 BuildingDef def = Assets.GetBuildingDef(a[1]);
                 BuildTool.Instance.Activate(def, def.DefaultElements().ToArray());
-                ToolkitProbe.VirtualInput.MoveTo(ToolkitProbe.Coords.CellToScreen(Kit.CameraCell()));
+                OniProbe.VirtualInput.MoveTo(OniProbe.Coords.CellToScreen(Kit.CameraCell()));
                 yield return Kit.Frames(10);
                 r.Info("build tool active for " + a[1] + "; visualizer has RangeVisualizer=" + (BuildTool.Instance.visualizer != null && BuildTool.Instance.visualizer.GetComponent<RangeVisualizer>() != null));
             }

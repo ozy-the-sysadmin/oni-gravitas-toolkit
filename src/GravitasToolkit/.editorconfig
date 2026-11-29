@@ -22,8 +22,3 @@ dotnet_diagnostic.CA1859.severity = none
 dotnet_diagnostic.CA1708.severity = none
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1720.severity = none
-
-# PLib (MIT) is kept as upstream wrote it.
-[ThirdParty/**/*.cs]
-generated_code = true
-dotnet_analyzer_diagnostic.severity = none

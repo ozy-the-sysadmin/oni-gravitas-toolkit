@@ -3,7 +3,7 @@
 //   Gym G x1..14 y1..4 (MG1 3,1  MG2 7,1  FlowerVase 11,1  Battery BAT 13,1), Door 15,1, main room M x16..58 y1..7
 //   (Vacillators V1 19,1 / V2 25,1, Storage Bin SB 30,1, Smart Bin SM 32,1, Refrigerator FR 34,1 + DevGenerator DG 36,1,
 //    Automatic Dispenser OD 40,1, Gas Reservoir GR 46,1 + pipe stub, Ration Box RB 51,1, second bin SB2 53,1, Storage Tile ST 57,1).
-// Origin in %TEMP%\ToolkitProbe\b11lab.txt, objects in b11obj.txt (InstanceIDs, survive save/load), Duplicants in b11dupes.txt
+// Origin in the probe state folder (Kit.StateDir)\b11lab.txt, objects in b11obj.txt (InstanceIDs, survive save/load), Duplicants in b11dupes.txt
 // (E1 E2 E3 exercisers, H hauler). Schedules "B11 Exercise" (E1..E3) and "B11 Work" (H) are made by gym:sched.
 // Every step that touches the lab refuses to run without a found origin (no fallback).
 // Steps:
@@ -12,7 +12,7 @@
 //   gym:needs | gym:opt | gym:room | gym:dup | gym:savecheck | gym:verify
 //   vac:menu | vac:hold | vac:site | vac:build | vac:charge | vac:use | vac:finish | vac:full | vac:decon | vac:ruin | vac:keep
 //   sc:build | sc:solid3 | sc:meter | sc:fridge | sc:gas | sc:copy | sc:lower | sc:state | sc:after | sc:off | sc:save3
-// Entry points: ToolkitTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, same session).
+// Entry points: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, same session).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,9 +24,9 @@ using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B11Test
     {
@@ -82,7 +82,7 @@ namespace ToolkitTests
                         yield return RunFor(3f);
                         var tips = new List<string>();
                         StatusItemGroup g = d.GetComponent<KSelectable>().GetStatusItemGroup();
-                        foreach (StatusItemGroup.Entry en in g) tips.Add(en.item.Id + ": " + ToolkitProbe.Ui.StripTags(en.GetName()) + " || " + ToolkitProbe.Ui.StripTags(en.item.GetTooltip(en.data)).Replace("\n", " / "));
+                        foreach (StatusItemGroup.Entry en in g) tips.Add(en.item.Id + ": " + OniProbe.Ui.StripTags(en.GetName()) + " || " + OniProbe.Ui.StripTags(en.item.GetTooltip(en.data)).Replace("\n", " / "));
                         o.Append("  ").Append(string.Join("\n  ", tips.ToArray())).Append('\n');
                         o.Append("  boxNavState=").Append(RemoteWork.boxNavState).Append(" BoxReach=").Append(RemoteWork.BoxReach).Append(" ClimbingUnavailable=").Append(RemoteWork.ClimbingUnavailable).Append('\n');
                         r.Check(RemoteWork.ClimbingUnavailable && tips.Any(x => x.Contains("not available") || x.Contains("turned on")), "dock reach tooltip says climbing is turned on but not available");
@@ -211,7 +211,7 @@ namespace ToolkitTests
             KSelectable sel = go == null ? null : go.GetComponent<KSelectable>();
             StatusItemGroup g = sel == null ? null : sel.GetStatusItemGroup();
             if (g == null) return list;
-            foreach (StatusItemGroup.Entry e in g) list.Add(e.item.Id + ": " + ToolkitProbe.Ui.StripTags(e.GetName()));
+            foreach (StatusItemGroup.Entry e in g) list.Add(e.item.Id + ": " + OniProbe.Ui.StripTags(e.GetName()));
             return list;
         }
 
@@ -448,7 +448,7 @@ namespace ToolkitTests
                 {
                     Schedule ex = Sched(ExName);
                     if (!r.Require(ex != null, "schedule exists (gym:sched)")) yield break;
-                    string tip = ToolkitProbe.Ui.StripTags(GymSchedule.PaintButtonTooltip());
+                    string tip = OniProbe.Ui.StripTags(GymSchedule.PaintButtonTooltip());
                     o.Append("  paint tooltip: ").Append(tip.Replace("\n", " / ")).Append('\n');
                     bool noGym = ExerciseStation.InGym.Count == 0;
                     if (noGym) r.Check(tip.Contains("No Manual Generator stands in a Gym yet"), "no Gym: tooltip says no generator is in a Gym yet");
@@ -494,7 +494,7 @@ namespace ToolkitTests
                     r.Check(room != null && room.roomType == MoreRooms.Gym, "the lab room is a Gym");
                     r.Check(ExerciseStation.InGym.ContainsKey(MG("MG1")) && ExerciseStation.InGym.ContainsKey(MG("MG2")), "both generators listed in a Gym");
                     r.Check(MG("MG1").GetComponent<ExerciseStation>().Chore != null, "Exercise errand offered on MG1");
-                    string tip = ToolkitProbe.Ui.StripTags(GymSchedule.PaintButtonTooltip());
+                    string tip = OniProbe.Ui.StripTags(GymSchedule.PaintButtonTooltip());
                     o.Append("  paint tooltip now: ...").Append(tip.Substring(Math.Max(0, tip.Length - 60)).Replace("\n", " / ")).Append('\n');
                     // 1.9 (code check): the errand is for Duplicants only.
                     Chore ec = MG("MG1").GetComponent<ExerciseStation>().Chore;
@@ -524,11 +524,11 @@ namespace ToolkitTests
                         HierarchyReferences hr = ch.GetComponent<HierarchyReferences>();
                         LocText lab = hr != null && hr.HasReference("Label") ? hr.GetReference<LocText>("Label") : null;
                         UnityEngine.UI.Image icon = hr != null && hr.HasReference("Icon") ? hr.GetReference<UnityEngine.UI.Image>("Icon") : null;
-                        Rect rc = ToolkitProbe.Ui.ScreenRect(ch as RectTransform, ch.GetComponentInParent<Canvas>().rootCanvas);
+                        Rect rc = OniProbe.Ui.ScreenRect(ch as RectTransform, ch.GetComponentInParent<Canvas>().rootCanvas);
                         order.Add(ch.name + "[" + (lab == null ? "-" : lab.text) + "|" + (icon == null || icon.sprite == null ? "-" : icon.sprite.name) + "|x" + K(rc.x) + " w" + K(rc.width) + " txtW" + (lab == null ? "-" : K(lab.preferredWidth) + "/" + K(lab.rectTransform.rect.width)) + "]");
                     }
                     o.Append("  paint row: ").Append(string.Join(" ", order.ToArray())).Append('\n');
-                    Rect pr = ToolkitProbe.Ui.ScreenRect(parent as RectTransform, parent.GetComponentInParent<Canvas>().rootCanvas);
+                    Rect pr = OniProbe.Ui.ScreenRect(parent as RectTransform, parent.GetComponentInParent<Canvas>().rootCanvas);
                     o.Append("  row rect x").Append(K(pr.x)).Append(" w").Append(K(pr.width)).Append('\n');
                     int idx = btn.transform.GetSiblingIndex(), workIdx = entry.PaintButtonWorktime.transform.GetSiblingIndex();
                     r.Check(idx == workIdx + 1, "Exercise button right after Work", idx + " vs " + workIdx);
@@ -537,15 +537,15 @@ namespace ToolkitTests
                     r.Check(label == "Exercise", "label reads Exercise", label);
                     var icon2 = br.GetReference<UnityEngine.UI.Image>("Icon");
                     r.Check(icon2 != null && icon2.sprite != null && icon2.sprite.name == Db.Get().Attributes.Athletics.uiFullColourSprite, "Athletics icon", icon2?.sprite?.name);
-                    Rect brc = ToolkitProbe.Ui.ScreenRect(btn.transform as RectTransform, btn.GetComponentInParent<Canvas>().rootCanvas);
+                    Rect brc = OniProbe.Ui.ScreenRect(btn.transform as RectTransform, btn.GetComponentInParent<Canvas>().rootCanvas);
                     o.Append("  EXERCISE_BUTTON screen ").Append(K(brc.center.x)).Append(',').Append(K(brc.center.y)).Append('\n');
                     List<ScheduleBlockButton> blocks = entry.blockButtonsByTimetableRow[entry.timetableRows[0]];
                     for (int i = 0; i < blocks.Count; i++)
                     {
-                        Rect bb = ToolkitProbe.Ui.ScreenRect(blocks[i].transform as RectTransform, blocks[i].GetComponentInParent<Canvas>().rootCanvas);
+                        Rect bb = OniProbe.Ui.ScreenRect(blocks[i].transform as RectTransform, blocks[i].GetComponentInParent<Canvas>().rootCanvas);
                         if (i == 3 || i == 10 || i == 11 || i == 12 || i == 13) o.Append("  BLOCK ").Append(i).Append(" screen ").Append(K(bb.center.x)).Append(',').Append(K(bb.center.y)).Append('\n');
                     }
-                    string btip = blocks[3].toolTip != null && blocks[3].toolTip.multiStringCount > 0 ? ToolkitProbe.Ui.StripTags(blocks[3].toolTip.GetMultiString(0)) : "-";
+                    string btip = blocks[3].toolTip != null && blocks[3].toolTip.multiStringCount > 0 ? OniProbe.Ui.StripTags(blocks[3].toolTip.GetMultiString(0)) : "-";
                     o.Append("  block 3 tooltip: ").Append(btip.Replace("\n", " / ")).Append('\n');
                     r.Check(btip.Contains("train"), "Exercise block tooltip shows the description");
                     string note = entry.noteEntryRight == null ? "-" : entry.noteEntryRight.text;
@@ -907,7 +907,7 @@ namespace ToolkitTests
                     GameObject btn = entry != null && entry.paintButtons.TryGetValue(GymSchedule.ExerciseGroup.Id, out GameObject b0) ? b0 : null;
                     r.Check(btn != null && !btn.activeSelf, prop + " off: Exercise button hidden after reopening the screen");
                     var bb = entry?.blockButtonsByTimetableRow[entry.timetableRows[0]][0];
-                    string btip = bb?.toolTip != null && bb.toolTip.multiStringCount > 0 ? ToolkitProbe.Ui.StripTags(bb.toolTip.GetMultiString(0)) : "-";
+                    string btip = bb?.toolTip != null && bb.toolTip.multiStringCount > 0 ? OniProbe.Ui.StripTags(bb.toolTip.GetMultiString(0)) : "-";
                     o.Append("  block tooltip while off: ").Append(btip.Replace("\n", " / ")).Append('\n');
                     r.Check(btip.Contains("turned off"), prop + " off: Exercise block tooltip says the shift is off (Work)", btip);
                     ManagementMenu.Instance.CloseAll();
@@ -1017,7 +1017,7 @@ namespace ToolkitTests
                     r.Check(b == a + 1, "in the Stations menu right after the Skill Scrubber", a + "/" + b);
                     Tech tech = Db.Get().Techs.TryGet("MedicineIV");
                     r.Check(tech != null && tech.unlockedItemIDs.Contains(id), "unlocked by MedicineIV (" + tech?.Name + ")");
-                    o.Append("  name '").Append(ToolkitProbe.Ui.StripTags(def.Name)).Append("' desc '").Append(ToolkitProbe.Ui.StripTags(def.Desc)).Append("' effect '").Append(ToolkitProbe.Ui.StripTags(def.Effect).Replace("\n", " / ")).Append("'\n");
+                    o.Append("  name '").Append(OniProbe.Ui.StripTags(def.Name)).Append("' desc '").Append(OniProbe.Ui.StripTags(def.Desc)).Append("' effect '").Append(OniProbe.Ui.StripTags(def.Effect).Replace("\n", " / ")).Append("'\n");
                     o.Append("  size ").Append(def.WidthInCells).Append('x').Append(def.HeightInCells).Append(" materials ").Append(string.Join(",", def.MaterialCategory)).Append(" mass ").Append(string.Join(",", def.Mass.Select(K).ToArray())).Append(" show=").Append(def.ShowInBuildMenu).Append(" deprecated=").Append(def.Deprecated).Append('\n');
                     r.Check(!def.Name.Contains("MISSING") && !def.Desc.Contains("MISSING") && !def.Effect.Contains("MISSING") && def.Effect.Contains("charge"), "name/description/effect texts present");
                     r.Check(def.WidthInCells == 4 && def.HeightInCells == 3 && def.Mass.SequenceEqual(new[] { 800f, 400f, 100f }), "4x3, 800/400/100 kg");
@@ -1036,7 +1036,7 @@ namespace ToolkitTests
                     yield return Kit.Frames(5);
                     BuildTool.Instance.Activate(def, def.DefaultElements().ToArray());
                     Vector3 sp = Kit.ScreenOf(Grid.CellToPosCCC(cell, Grid.SceneLayer.Move));
-                    yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "move:" + K(sp.x) + ":" + K(sp.y), "wait:10" }, new StringBuilder());
+                    yield return OniProbe.VirtualInput.RunSequence(new[] { "move:" + K(sp.x) + ":" + K(sp.y), "wait:10" }, new StringBuilder());
                     o.Append("  holding the build tool at ").Append(K(sp.x)).Append(',').Append(K(sp.y)).Append(" (screenshot now, then vac:site)\n");
                     break;
                 }
@@ -1044,7 +1044,7 @@ namespace ToolkitTests
                 {
                     // Through PlayerController: deactivating the tool by itself left PlayerController calling BuildTool.OnMouseMove (NRE, crash screen).
                     PlayerController.Instance.ActivateTool(SelectTool.Instance);
-                    yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "release" }, new StringBuilder());
+                    yield return OniProbe.VirtualInput.RunSequence(new[] { "release" }, new StringBuilder());
                     BuildingDef def = Assets.GetBuildingDef(id);
                     GameObject site = def.TryPlace(null, Grid.CellToPosCBC(L(25, 1), Grid.SceneLayer.Building), Orientation.Neutral, def.DefaultElements().ToArray());
                     yield return Kit.Frames(10);

@@ -22,7 +22,7 @@ using GravitasToolkit.Features.DupeGeneration;
 using TUNING;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class DupeSpawnTest
     {

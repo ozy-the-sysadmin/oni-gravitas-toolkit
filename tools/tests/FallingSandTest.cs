@@ -1,4 +1,4 @@
-﻿// FallingSand (batch 4). arg: ';'-separated steps. Cells are given as x,y (world 0 grid coordinates).
+// FallingSand (batch 4). arg: ';'-separated steps. Cells are given as x,y (world 0 grid coordinates).
 //   paint:<x>,<y>[-<x2>,<y2>]:<Element>[:<kg>]   sim-replace a rectangle of cells (e.g. Sand 1000, Oxygen 1, Granite 1000)
 //   dig:<x>,<y>:<priority>                       a dig errand as the Dig tool places it (DigTool.PlaceDig + priority)
 //   cells:<x>,<y>[-<x2>,<y2>]                    element, mass, dig errand (+priority) per cell, top row first
@@ -15,7 +15,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class FallingSandTest
     {

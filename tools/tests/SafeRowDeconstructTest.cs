@@ -1,6 +1,6 @@
 // SafeRowDeconstruct (2026-11-25). Option set at run time (Options.Instance + FeatureRegistry.ApplyOptions, never written to
 // the file); left off at the end, as by default.
-// Entry points (ToolkitTests.SafeRowDeconstructTest.<Method> "<arg>"):
+// Entry points (OniTests.SafeRowDeconstructTest.<Method> "<arg>"):
 //   Run "setup"            carves a closed lab (26x12) away from the base: a granite ledge 4 wide and 6 high on the left, a pit
 //                          to the right of it. One Duplicant is moved onto the ledge, all its schedule blocks set to work.
 //                          Lab and Duplicant are written to saferow.txt in the state folder.
@@ -31,7 +31,7 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SafeRowDeconstructTest
     {

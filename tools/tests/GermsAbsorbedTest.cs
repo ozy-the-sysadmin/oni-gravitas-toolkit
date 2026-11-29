@@ -35,9 +35,9 @@ using GravitasToolkit.Features;
 using Klei.AI;
 using PeterHan.PLib.Options;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GermsAbsorbedTest
     {

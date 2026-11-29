@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class StuckRecoveryTest
     {

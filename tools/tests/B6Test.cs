@@ -1,6 +1,6 @@
 // Batch 6 (2026-11-18): BottlerAutoDrop, EfficientSupply, MoreRooms. arg: ';'-separated steps.
 // A "lab" is carved into the colony's world (62x11 cells: a corridor y1..3 and five rooms y5..8), see Layout below.
-// Lab-relative cells are written x,y. The lab origin and the test Duplicant are kept in %TEMP%\ToolkitProbe\b6lab.txt.
+// Lab-relative cells are written x,y. The lab origin and the test Duplicant are kept in the probe state folder (Kit.StateDir)\b6lab.txt.
 //   find | carve | dupe:<x,y> | run:<s> | save:<name> | opt:<Prop>=<v> | rooms | count | recount
 //   bad:setup | bad:fill[:<s>] | bad:menu:<g|l> | bad:click:<g|l>:<text> | bad:watch:<s>:<pump 0|1> | bad:empty
 //   bad:partial | bad:disabled:<g|l> | bad:copy | bad:state | bad:optcheck
@@ -18,9 +18,9 @@ using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B6Test
     {

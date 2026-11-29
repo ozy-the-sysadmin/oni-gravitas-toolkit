@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PatchOverlap
     {

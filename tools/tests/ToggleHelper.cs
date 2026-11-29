@@ -3,7 +3,7 @@
 using System;
 using System.Reflection;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class ToggleHelper
     {

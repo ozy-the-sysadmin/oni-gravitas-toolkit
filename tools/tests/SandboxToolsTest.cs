@@ -1,4 +1,4 @@
-﻿// SandboxTools. arg:
+// SandboxTools. arg:
 //   "destroyrow"            activates the sandbox Destroy tool; reports whether the "Destroy" choice row shows
 //   "filter:<n>"            sets the Destroy choice (0 Everything, 1 Elements, 2 Items, 3 Critters, 4 Buildings, ...)
 //   "paint:<n>"             spawns a ladder on a natural-floor cell with sand dropped on it and a solid cell next to it,
@@ -11,12 +11,12 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SandboxToolsTest
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        static string Move(int c) { Vector2 p = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", Inv) + ":" + p.y.ToString("F1", Inv); }
+        static string Move(int c) { Vector2 p = OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", Inv) + ":" + p.y.ToString("F1", Inv); }
 
         public static IEnumerator Run(string arg, StringBuilder output)
         {
@@ -54,7 +54,7 @@ namespace ToolkitTests
                 settings.SetIntSetting("SandboxTools.BrushSize", 1);
                 PlayerController.Instance.ActivateTool(SandboxDestroyerTool.instance);
                 yield return Kit.Frames(3);
-                yield return ToolkitProbe.VirtualInput.RunSequence(new[] { Move(ladderCell), "wait:3", "down:Mouse0", "wait:3", "up:Mouse0", "wait:3", "release" }, new StringBuilder());
+                yield return OniProbe.VirtualInput.RunSequence(new[] { Move(ladderCell), "wait:3", "down:Mouse0", "wait:3", "up:Mouse0", "wait:3", "release" }, new StringBuilder());
                 SelectTool.Instance.Activate();
                 settings.SetIntSetting("SandboxTools.BrushSize", brush);
                 Kit.Unpause(); yield return Kit.Frames(6); Kit.Pause();

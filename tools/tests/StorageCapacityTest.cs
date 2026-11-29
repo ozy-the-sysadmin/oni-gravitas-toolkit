@@ -3,7 +3,7 @@ using System.Text;
 using GravitasToolkit.Core;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     /// <summary>
     /// StorageCapacity: raises the solid and gas multipliers in-game, checks prefabs, built buildings, the

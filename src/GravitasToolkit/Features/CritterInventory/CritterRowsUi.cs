@@ -251,7 +251,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Core.Log.WarnOnce("CritterInventory.Unpin", e);
+                Log.WarnOnce("CritterInventory.Unpin", e);
             }
         }
 
@@ -281,7 +281,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Core.Log.WarnOnce("CritterInventory.Click", e);
+                Log.WarnOnce("CritterInventory.Click", e);
             }
         }
     }
@@ -577,7 +577,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Core.Log.WarnOnce("CritterInventory.TogglePin", e);
+                Log.WarnOnce("CritterInventory.TogglePin", e);
             }
         }
 

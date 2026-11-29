@@ -1,7 +1,7 @@
 // Batch 7 (2026-11-18): RoverRecharge, RobotBoosters, RemoteWork, BatchStyles, rocket-interior Power Banks, leftovers
 // (EfficientSupply loader + sweeper, MoreRooms legend). arg: ';'-separated steps. Cells are lab-relative x,y.
 // Lab 64x12 carved in granite: L1 robot bay x1..40 y1..4 (sandstone dig block x36..40, granite at 37,1), ES bay x42..62 y1..4,
-// L2 room A x1..9 y6..10 (controllers + operator), L2 room B x11..62 y6..10 (docks, crushers). State in %TEMP%\ToolkitProbe\b7lab.txt,
+// L2 room A x1..9 y6..10 (controllers + operator), L2 room B x11..62 y6..10 (docks, crushers). State in the probe state folder (Kit.StateDir)\b7lab.txt,
 // objects by KPrefabID.InstanceID in b7obj.txt (survive save/load). Small sealed rooms (L2 room A, a grounded rocket
 // interior) run out of oxygen within minutes of game time: refill (refill step) or keep runs short.
 // Instant-built "plastic" buildings default to Solid Visco-Gel, which melts at once at 293 K: Build() swaps in Polypropylene.
@@ -26,9 +26,9 @@ using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B7Test
     {
@@ -342,7 +342,7 @@ namespace ToolkitTests
             StatusItemGroup g = sel == null ? null : sel.GetStatusItemGroup();
             if (g == null) return list;
             foreach (StatusItemGroup.Entry e in g)
-                if (e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + ToolkitProbe.Ui.StripTags(e.GetName()) + " || " + ToolkitProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
+                if (e.item.Id.StartsWith("GravitasToolkit")) list.Add(e.item.Id + ": " + OniProbe.Ui.StripTags(e.GetName()) + " || " + OniProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / "));
             return list;
         }
 
@@ -1648,7 +1648,7 @@ namespace ToolkitTests
             list.Sort((a, b) => a.sortKey.CompareTo(b.sortKey));
             o.Append("  sorted by key: ").Append(string.Join(", ", list.Select(t => t.sortKey + ":" + t.Id))).Append('\n');
             List<LegendEntry> legend = new OverlayModes.Rooms().GetCustomLegendData();
-            o.Append("  legend as built: ").Append(string.Join(", ", legend.Take(6).Select(e => ToolkitProbe.Ui.StripTags(e.name.Split('\n')[0])))).Append('\n');
+            o.Append("  legend as built: ").Append(string.Join(", ", legend.Take(6).Select(e => OniProbe.Ui.StripTags(e.name.Split('\n')[0])))).Append('\n');
         }
 
         private static IEnumerator Smoke(float realSecs, StringBuilder o, Report r)

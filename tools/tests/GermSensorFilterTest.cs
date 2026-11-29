@@ -11,7 +11,7 @@
 //   loaded       after Load: lists kept, Slimelung still ignored, Food Poisoning still read
 //   shots:<name> the Germ Sensor selected, its side screens screenshot to <state>\germshots\<name>.png
 //   scale:<f>    sets the game's UI scale (every KCanvasScaler.SetUserScale; not saved)
-// Load: ToolkitTests.GermSensorFilterTest.Load (pause first).
+// Load: OniTests.GermSensorFilterTest.Load (pause first).
 using System;
 using System.Collections;
 using System.IO;
@@ -20,9 +20,9 @@ using System.Reflection;
 using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GermSensorFilterTest
     {

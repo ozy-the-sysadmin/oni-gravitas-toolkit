@@ -13,14 +13,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using GravitasToolkit.Features.DupeGeneration;
 using GravitasToolkit.Features.DupeGeneration.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class DupeLayoutTest
     {

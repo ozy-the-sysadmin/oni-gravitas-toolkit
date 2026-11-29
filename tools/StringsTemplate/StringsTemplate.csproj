@@ -3,6 +3,8 @@
        GravitasToolkit.dll. Developer tool, never shipped. Run:
          dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release
        It builds the mod first, then runs itself on the mod's DLL (documentation/translations.md). -->
+  <!-- GameManaged: the repository's _refs copy (Directory.Build.props), else the game found by the toolbox. -->
+  <Import Project="$(OniToolboxDir)\kit\OniGamePaths.props" Condition="Exists('$(OniToolboxDir)\kit\OniGamePaths.props')" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <!-- CoreCLR, not .NET Framework: the game's assemblies use default interface methods, which only it can load. -->

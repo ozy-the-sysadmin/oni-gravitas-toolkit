@@ -1,8 +1,8 @@
-﻿// PodTip: the ToolTip components on and around the pod care package card's reroll button.
+// PodTip: the ToolTip components on and around the pod care package card's reroll button.
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PodTip
     {
@@ -13,7 +13,7 @@ namespace ToolkitTests
             {
                 if (!(c is CarePackageContainer p)) continue;
                 var b = p.reshuffleButton;
-                sb.Append("button ").Append(ToolkitProbe.Ui.Path(b.transform)).Append('\n');
+                sb.Append("button ").Append(OniProbe.Ui.Path(b.transform)).Append('\n');
                 foreach (var t in b.GetComponentsInChildren<ToolTip>(true)) sb.Append(" child tip ").Append(t.name).Append(": ").Append(t.GetMultiString(0)).Append(" multi=").Append(t.multiStringCount).Append('\n');
                 foreach (var t in b.GetComponentsInParent<ToolTip>(true)) sb.Append(" parent tip ").Append(t.name).Append(": ").Append(t.GetMultiString(0)).Append('\n');
             }

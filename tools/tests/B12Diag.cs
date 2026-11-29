@@ -2,13 +2,13 @@
 // SaveLoader.Instance.saveManager (what makes Game.StopBE throw), and who destroys SaveLoadRoots while a scene change runs.
 // Steps (';'-separated):
 //   scan                 stale (destroyed but registered) SaveLoadRoots now, per list tag
-//   arm                  installs diagnostics that stay for the session (Harmony id ToolkitTests.B12Diag): App.LoadScene prefix (first)
+//   arm                  installs diagnostics that stay for the session (Harmony id OniTests.B12Diag): App.LoadScene prefix (first)
 //                        and a handler put FIRST in App.OnPreLoadScene, both log a scan with the frame number; KMonoBehaviour.OnDestroy
 //                        and TracesExtesions.DeleteObject prefixes log SaveLoadRoot destroys while KMonoBehaviour.isLoadingScene is
 //                        true (first 12, with stack); a watcher scans every 120 frames in a colony and logs new stale entries.
 //   disarm               removes all of it
 // (Batch 15: the PerfMonitor parts, step oldpath and the monitor state in log lines, went with the feature's removal.)
-// All log lines start with "[ToolkitProbe] B12DIAG".
+// All log lines start with "[OniProbe] B12DIAG".
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,11 +18,11 @@ using System.Text;
 using HarmonyLib;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B12Diag
     {
-        private const string HId = "ToolkitTests.B12Diag";
+        private const string HId = "OniTests.B12Diag";
 
         public static IEnumerator Run(string arg, StringBuilder o)
         {
@@ -48,7 +48,7 @@ namespace ToolkitTests
     /// <summary>Lives in the test assembly for the session; its static handlers outlive the test call.</summary>
     public static class DiagState
     {
-        private const string HId = "ToolkitTests.B12Diag";
+        private const string HId = "OniTests.B12Diag";
         private static Harmony harmony;
         private static bool armed;
         private static int destroyLogs;
@@ -96,7 +96,7 @@ namespace ToolkitTests
             }
         }
 
-        private static void Log(string s) => Debug.Log("[ToolkitProbe] B12DIAG " + s);
+        private static void Log(string s) => Debug.Log("[OniProbe] B12DIAG " + s);
 
         public static void Arm(StringBuilder o, Report r)
         {

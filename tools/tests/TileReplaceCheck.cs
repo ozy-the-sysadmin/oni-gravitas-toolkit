@@ -1,5 +1,5 @@
 // Base-game facts about tile replacement (2026-11-25, build-order research): no GravitasToolkit feature is involved.
-// Entry points (ToolkitTests.TileReplaceCheck.<Method> "<arg>"), in this order:
+// Entry points (OniTests.TileReplaceCheck.<Method> "<arg>"), in this order:
 //   Run "setup"   finds an empty place on the active world whose x/y line up with the 16x16 render chunks, carves a closed
 //                 lab (air, granite floor and walls) and in it builds, finished:
 //                   - A1: a Ladder, a Plastic Ladder (LadderFast) and a Fire Pole standing on the lab floor;
@@ -28,7 +28,7 @@ using System.Text;
 using Rendering;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class TileReplaceCheck
     {

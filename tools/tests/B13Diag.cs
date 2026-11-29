@@ -1,10 +1,10 @@
-﻿// Batch 13: small diagnostics. arg: "mgo" (outside wheel of the B11 lab: operational flags, circuit, chore).
+// Batch 13: small diagnostics. arg: "mgo" (outside wheel of the B11 lab: operational flags, circuit, chore).
 using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B13Diag
     {

@@ -1,7 +1,14 @@
 # Working on Gravitas Toolkit
 
 Instructions for a Claude session (or a human) working in this repository. Read this first; follow the links for detail.
-How the code, build, tests and UI should be, and how to review them: [standard.md](standard.md).
+How the code, build, tests and UI should be, and how to review them: [standard.md](standard.md), which points to the
+shared conventions in the toolbox. The ONI Modding Toolbox (https://github.com/ozy-the-sysadmin/oni-modding-toolbox)
+holds what our mods share: the build against the game and the kit (core helpers, UI kit, PLib), the test harness and
+its MCP server, and the Claude Code plugin with the skills `oni-modding`, `oni-testing` and `oni-publishing` (enabled
+for this repository in `.claude/settings.json`). This mod uses the version named by `OniToolboxVersion` in
+`Directory.Build.props` (and in `.mcp.json`); **`<toolbox>`** below is that version's read-only folder,
+`%LOCALAPPDATA%\oni-modding-toolbox\v<version>`. Fetching it, upgrading, trying a toolbox change: the `oni-modding`
+skill, `reference/toolbox-versions.md`.
 
 ## What this is
 
@@ -12,11 +19,11 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 | Path | What |
 |---|---|
 | `src/GravitasToolkit/GravitasToolkitMod.cs` | Entry point (`UserMod2`): options, hooks, `FeatureRegistry.InstallAll` |
-| `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `PrefabComponents`, `ConfigMigration`, `Log`, `Ticker`, `OptionsScreen/`, `Ui/` (UI kit shared by the windows drawn in code) |
+| `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `ConfigMigration`, `Translations`, `OptionsScreen/` |
+| `<toolbox>/kit/` | Compiled into the mod: `OniGame.props` (build against the game), `OniKit/` (`Log`, `Patching`, `Ticker`, `PrefabComponents`, `SaveBracket`, `KeyInput`, ...), `OniKit/Ui/` (UI kit shared by the windows drawn in code), PLib; `GlobalUsings.cs` brings both namespaces in. Change it in the toolbox, never in place here |
 | `src/GravitasToolkit/Features/` | One file, or one folder, per feature |
-| `src/GravitasToolkit/ThirdParty/PLib/` | PLib (MIT) compiled in; do not edit except to fix a real bug |
 | `src/GravitasToolkit/previews/` | Help-pane screenshots, `<FeatureId>.png` |
-| `tools/` | In-game test harness ([testing.md](testing.md), `tools/README.md`) |
+| `tools/` | Tests, translation template, preview and Workshop files ([testing.md](testing.md), `tools/README.md`); the harness is `<toolbox>/harness/`, configured by the root `oniprobe.json` |
 | `documentation/` | This folder ([README.md](README.md) is the index) |
 | `_previews/`, `_testshots/`, `_testbackup/` | Local only, git-ignored (mock-ups may contain extracted game art) |
 
@@ -75,14 +82,13 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - `-p:Deploy=true` also copies the mod into `<OniUserDir>\mods\Dev\GravitasToolkit` (default: the game's Documents folder,
   `%USERPROFILE%\Documents\Klei\OxygenNotIncluded`). That is the owner's real profile: do not deploy there unless asked.
   The test harness deploys into its own run home instead.
-- Test in the background only:
+- Test in the background only, with the `oniprobe` MCP tools (`start`, `test`, `screenshot`, `stop`) or:
 
 ```powershell
-cd tools
-.\probe.ps1 start -Background
-.\probe.ps1 test tests\<Id>Test.cs -Background
-.\probe.ps1 log -Background
-.\probe.ps1 stop -Background
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 test tools\tests\<Id>Test.cs -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 log -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
 ```
 
   Rules, switches and how to write a test: [testing.md](testing.md). What Moono is: [moono.md](moono.md).
@@ -115,8 +121,9 @@ cd tools
 - **UI.** HTML mock-up first, approved before building; minimal, values first, very little text. All rules:
   [ui-guidelines.md](ui-guidelines.md). Before showing UI work, review it as a new player and as a veteran and fix what
   you find.
-- **Testing.** Batch checks, few launches; background under Moono with the isolated run home only; never touch the
-  player's real profile, saves or other mods; check no game process runs first; one agent at a time. Looks and real-mouse
+- **Testing.** Batch checks, few launches; background under Moono in an instance's isolated run home only; never touch
+  the player's real profile, saves or other mods; never launch while the player's own game runs. Several instances may
+  run side by side (one per agent or task) within the harness's memory guard; stop what you start. Looks and real-mouse
   behaviour must be confirmed on the original player.
 - **Other mods.** Never depend on another mod, and do not discuss other Workshop mods' numeric ids with the owner.
   Listing a mod's `staticID` in `ConflictingMods` is fine even when that id is numeric (a Workshop mod without its
@@ -133,9 +140,10 @@ cd tools
 ## Where things are documented
 
 - This folder: [README.md](README.md) lists every file.
-- `tools/README.md`: the harness in full (commands, HTTP API, test files, traps).
-- The general ONI modding notes (game internals, pitfalls, recipes) are kept outside this repository and are never
-  cited: a comment states the fact itself (the constraint, in one sentence), or points to a file in this repository.
+- `<toolbox>/harness/README.md`: the harness in full (commands, HTTP API, instances, test files, traps).
+- The general ONI modding knowledge (game internals, pitfalls, recipes) is the toolbox's `oni-modding` skill
+  (`<toolbox>/plugin/skills/oni-modding/reference/`). A code comment states the fact itself (the constraint, in one
+  sentence), or points to a file in this repository.
 - Feature-level detail lives in each feature's class comment.
 
 ## Before you say done

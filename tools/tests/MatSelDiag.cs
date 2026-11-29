@@ -1,7 +1,7 @@
-﻿using System.Text;
+using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class MatSelDiag
     {
@@ -16,7 +16,7 @@ namespace ToolkitTests
                     + " hasDesc=" + s.HasCurrentSelectedElementADescription);
                 if (s.DescriptorsPanel != null)
                     foreach (var t in s.DescriptorsPanel.GetComponentsInChildren<TMPro.TMP_Text>(true))
-                        sb.AppendLine("   [" + (t.gameObject.activeInHierarchy ? "on" : "off") + "] " + ToolkitProbe.Ui.StripTags(t.text).Replace("\n", " | "));
+                        sb.AppendLine("   [" + (t.gameObject.activeInHierarchy ? "on" : "off") + "] " + OniProbe.Ui.StripTags(t.text).Replace("\n", " | "));
             }
             sb.AppendLine("RESULT PASS 1/1");
             return sb.ToString();

@@ -1,9 +1,9 @@
-﻿// StatusAt: "<cell>[:<layer>]" status items and Operational flags of the building at cell.
+// StatusAt: "<cell>[:<layer>]" status items and Operational flags of the building at cell.
 using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class StatusAt
     {

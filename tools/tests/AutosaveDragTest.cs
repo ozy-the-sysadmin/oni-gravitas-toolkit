@@ -1,4 +1,4 @@
-﻿// AutosaveDragFix. Starts a Dig drag with the virtual mouse, requests an autosave (Game.StartDelayedSave(isAutoSave:
+// AutosaveDragFix. Starts a Dig drag with the virtual mouse, requests an autosave (Game.StartDelayedSave(isAutoSave:
 // true), what GameClock.DoAutoSave calls) a few frames after the button went down, before the game counts it as a
 // drag, keeps dragging across 6 cells, releases. Reports how many cells got a dig order and when the save file appeared.
 // The save goes to save_files\ToolkitTest\auto_save\ToolkitTest_dragtest_<n>.sav (deleted by the caller afterwards).
@@ -10,7 +10,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AutosaveDragTest
     {
@@ -64,7 +64,7 @@ namespace ToolkitTests
             PlayerController.Instance.ActivateTool(DigTool.Instance);
             yield return Kit.Frames(3);
             var inv = CultureInfo.InvariantCulture;
-            string Move(int c) { Vector2 p = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", inv) + ":" + p.y.ToString("F1", inv); }
+            string Move(int c) { Vector2 p = OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(c)); return "move:" + p.x.ToString("F1", inv) + ":" + p.y.ToString("F1", inv); }
             // The game starts its save coroutine only when the save indicator's "working_pre" animation ends
             // (Game.activatePreCB). The test stands in for that callback so it decides when the coroutine starts:
             // "pre...": the save is requested before the button goes down, and gets going just after the press is seen
@@ -77,9 +77,9 @@ namespace ToolkitTests
             game.activatePreCB = cb => { if (pre) pending = cb; else cb(); };
             try
             {
-                yield return ToolkitProbe.VirtualInput.RunSequence(new[] { Move(lastCells[0]), "wait:3" }, new StringBuilder());
+                yield return OniProbe.VirtualInput.RunSequence(new[] { Move(lastCells[0]), "wait:3" }, new StringBuilder());
                 if (pre) game.StartDelayedSave(file, isAutoSave: true, updateSavePointer: false);
-                yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "down:Mouse0" }, new StringBuilder());
+                yield return OniProbe.VirtualInput.RunSequence(new[] { "down:Mouse0" }, new StringBuilder());
                 bool[] seen = new bool[1];
                 yield return Kit.Until(() => PlayerController.Instance.CanDrag(), 5f, seen);
                 r.Info("press seen=" + seen[0] + "; IsDragging=" + PlayerController.Instance.IsDragging() + " CanDrag=" + PlayerController.Instance.CanDrag());
@@ -93,9 +93,9 @@ namespace ToolkitTests
             float requested = Time.realtimeSinceStartup;
             var steps = new List<string>();
             for (int i = 1; i < 6; i++) { steps.Add(Move(lastCells[i])); steps.Add("waitms:150"); }
-            yield return ToolkitProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
             bool savedBeforeRelease = File.Exists(file);
-            yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "up:Mouse0", "wait:3", "release" }, new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(new[] { "up:Mouse0", "wait:3", "release" }, new StringBuilder());
             float released = Time.realtimeSinceStartup;
             yield return Kit.Frames(5);
             int marked = 0;

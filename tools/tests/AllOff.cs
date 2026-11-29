@@ -27,9 +27,9 @@ using HarmonyLib;
 using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AllOff
     {
@@ -294,7 +294,7 @@ namespace ToolkitTests
                 int allowed = id == "BuildableVacillator" ? 1 : 0;
                 r.Check(c <= allowed, "no patch from " + id + (allowed > 0 ? " beyond its keep-existing fix" : ""), c + " patches");
             }
-            byClass.TryGetValue("GravitasToolkit.Core.PrefabComponents", out int keepPatches);
+            byClass.TryGetValue("OniKit.PrefabComponents", out int keepPatches);
             r.Check(keepPatches == 2, "keep-saved-data patches installed (LoadInternal transpiler, SaveGame postfix)", keepPatches.ToString());
 
             // Prefabs and defs.

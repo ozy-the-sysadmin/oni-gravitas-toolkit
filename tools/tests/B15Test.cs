@@ -1,6 +1,6 @@
 // Batch 15 (2026-11-19): Pantry rot bonus as an OnDirty listener, GymSchedule/RobotBoosters save brackets on
 // SaveLoader.PrepSaveFile / Game.Save(BinaryWriter) with McCore's save paths, FpsCounter/PerfMonitor removal, Feature.cs.
-// arg: ';'-separated steps. State: %TEMP%\ToolkitProbe\b15.txt holds CELLS only (Pantry row origin, robot cell), never ids;
+// arg: ';'-separated steps. State: the probe state folder (Kit.StateDir)\b15.txt holds CELLS only (Pantry row origin, robot cell), never ids;
 // delete it before a new launch (pantry:find and gym:setup / rb:setup rewrite it).
 // Steps:
 //   feat                 feature list (count, names, on/off/broken/conflict), ApplyOptions without exception, GravitasToolkit patch owners
@@ -29,7 +29,7 @@
 //   failsave             PrepSaveFile called alone (a save that never reached Game.Save): leftover swap/move reported
 //   patches              GravitasToolkit-owned patches on PauseScreen.ConfigureButtonInfos / App.LoadScene, any GravitasToolkit.Perf* owner,
 //                        pause-menu button texts
-// Entry point: ToolkitTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, pause first).
+// Entry point: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, pause first).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -42,9 +42,9 @@ using HarmonyLib;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B15Test
     {
@@ -141,7 +141,7 @@ namespace ToolkitTests
             KSelectable sel = go == null ? null : go.GetComponent<KSelectable>();
             StatusItemGroup g = sel == null ? null : sel.GetStatusItemGroup();
             if (g == null) return list;
-            foreach (StatusItemGroup.Entry en in g) list.Add(ToolkitProbe.Ui.StripTags(en.GetName()));
+            foreach (StatusItemGroup.Entry en in g) list.Add(OniProbe.Ui.StripTags(en.GetName()));
             return list;
         }
 
@@ -439,7 +439,7 @@ namespace ToolkitTests
                     r.Check(c != null && Near(Delta(c), -0.85f) && PantryCount(c) == 1, "Ration Box (warm) in Pantry -0.85", c == null ? "no food" : K(Delta(c)));
                     r.Check(fl != null && Near(Delta(fl), -1f) && PantryCount(fl) == 0, "loose food on the Pantry floor -1.0, no modifier", fl == null ? "none" : K(Delta(fl)));
                     r.Check(a != null && (Db.Get().Amounts.Rot.Lookup(a).GetTooltip() ?? "").Contains("Pantry"), "rot tooltip has a Pantry line");
-                    if (a != null) o.Append("  tooltip F1: ").Append(ToolkitProbe.Ui.StripTags(Db.Get().Amounts.Rot.Lookup(a).GetTooltip()).Replace("\n", " / ")).Append('\n');
+                    if (a != null) o.Append("  tooltip F1: ").Append(OniProbe.Ui.StripTags(Db.Get().Amounts.Rot.Lookup(a).GetTooltip()).Replace("\n", " / ")).Append('\n');
                     break;
                 }
                 case "unpower":

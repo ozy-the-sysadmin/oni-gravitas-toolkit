@@ -1,100 +1,65 @@
 # Testing in the game
 
-The harness runs the mod inside the real game without a human: launch, load a test save, drive the game over a
-loopback HTTP server, run C# tests inside the game, take screenshots. Full reference: [`tools/README.md`](../tools/README.md)
-(commands, HTTP API, test files, known traps). This page is the short version and the rules.
+The toolbox's harness runs the mod inside the real game without a human: launch, load a test save, drive the game
+over a loopback HTTP server, run C# tests inside the game, take screenshots. It is part of this mod's toolbox version, `<toolbox>`
+(see [CLAUDE.md](CLAUDE.md)): the probe mod, the driver `<toolbox>\harness\oniprobe.ps1` and the test kit. Full reference
+(commands, HTTP API, writing tests, input simulation, known traps): `<toolbox>/harness/README.md`; the short version and the rules: the toolbox's
+`oni-testing` skill. This page holds what is particular to Gravitas Toolkit.
 
 | Part | What |
 |---|---|
-| `tools/probe.ps1` | Driver: `start`, `send`, `test`, `log`, `stop`, `restore`, `os` |
-| `tools/ToolkitProbe/` | Harness mod (staticID `ToolkitProbe`), never shipped, never referenced from `src/` |
-| `tools/tests/TestKit.cs` | Helpers compiled into every test (namespace `ToolkitTests`): `Report`, `Kit` |
-| `tools/tests/TestLab.cs` | Lab helpers compiled into every test: carve, run, spawn, build, set an option, load a save |
-| `tools/tests/TestBuild.csproj` | Builds one test file into a uniquely named DLL |
-| `tools/.runhome/` | Background run home (git-ignored) |
+| `oniprobe.json` | The harness's view of this mod: id, project, test saves `ToolkitTest`, default saves, the feature registry, `tools/tests/ModKit.cs` |
+| `.mcp.json` | Registers the `oniprobe` MCP server (tools `instances`, `start`, `test`, `send`, `log`, `screenshot`, `stop`) |
+| `tools/tests/` | The tests (namespace `OniTests`); `ModKit.cs`: `Kit.Feature(id)`, `Kit.GravitasToolkitConfig`, `TestLab.SetOpt("Prop=value", o)` |
+| `.oniprobe/<instance>/` | Each instance's run home, state and screenshots (git-ignored) |
 
 ## Rules
 
 - Batch your checks; launch as few times as you can.
-- Run the game only in the background under Moono with the isolated run home (`-Background`). Foreground runs on the
-  original player only in a block the owner grants.
+- Run the game only in the background under Moono, in an instance's isolated run home (`-Background`, or the MCP
+  tools, which always are). Foreground runs on the original player only in a block the owner grants.
 - Never touch the player's real profile, saves or other mods. Only saves from `save_files/ToolkitTest/` are loaded
-  (copies, inside the run home).
-- Before a launch: no game process may be running (`start -Background` refuses with exit 3 and lists them). If one
-  runs, the owner is playing or another agent holds the game: do offline work and report.
-- One agent uses the game at a time.
-- End every session with `stop -Background`; it reports leftover processes and the owner-profile difference (expect 0).
+  (copies, inside the run home). On a machine whose test saves sit in an older-named folder, set
+  `ONIPROBE_TEST_SAVES` to that folder's name for the session.
+- Several instances may run side by side (`-Instance a`, `b`, ...), one per agent or task, within the memory guard
+  (each game takes 6-7 GB; a start needs 10 GB free). A start is refused while the owner's own game runs.
+- End every session with `stop`; it reports leftover processes and the owner-profile difference (expect 0).
 - Moono is not the original player: looks and real-mouse behaviour must be confirmed there (below).
 
 ## A session
 
-Run from PowerShell 5.1 in `tools/`:
+With the MCP tools: `start` (instance `a`), `test` with `tools/tests/InstantSwitchToggleTest.cs`, `screenshot`, `stop`.
+From PowerShell 5.1 at the repository root:
 
 ```powershell
-.\probe.ps1 start -Background                      # build + deploy into the run home, launch Moono, load the default test save
-.\probe.ps1 send status -Background                # first line says background=True
-.\probe.ps1 test tests\InstantSwitchToggleTest.cs -Background   # exit 0 = RESULT PASS
-.\probe.ps1 log -Background                        # new [GravitasToolkit] / [ToolkitProbe] / [ERROR] / Exception lines
-.\probe.ps1 stop -Background
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a          # build + deploy into the run home, launch Moono, load the default test save
+<toolbox>\harness\oniprobe.ps1 test tools\tests\InstantSwitchToggleTest.cs -Background -Instance a   # exit 0 = RESULT PASS
+<toolbox>\harness\oniprobe.ps1 log -Background -Instance a            # new [GravitasToolkit] / [OniProbe] / [ERROR] / Exception lines
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 list                                   # every harness game on the machine, free memory
 ```
 
-Default save: `ToolkitTest.sav` when the test folder has it, else `B5_E1_SO.sav`, else the newest save there.
-Useful switches on `start -Background`: `-Save <file in ToolkitTest>` (e.g. `B5_E1_SO.sav`, a cycle-1 Ceres colony),
-`-MainMenu` (no save; for world generation and the Mods screen), `-NoBuild`, `-FreshSaves` (mirror the test saves again),
-`-WithoutGravitasToolkit` (mod disabled for this launch: "loads without the mod" checks; tests that reference the mod
-cannot run), `-BaseGame` (Spaced Out off), `-Width 1280 -Height 800 -NoMinimize` (small window; a minimised Moono
-ignores size changes), `-Headless` (no window, no screenshots).
+Default save: `ToolkitTest.sav` when the test folder has it, else `B5_E1_SO.sav`, else the newest save there. Useful
+switches on `start`: `-Save <file>` (e.g. `B5_E1_SO.sav`, a cycle-1 Ceres colony), `-MainMenu`, `-NoBuild`,
+`-FreshSaves`, `-WithoutMod` ("loads without the mod" checks; tests that reference the mod cannot run), `-BaseGame`,
+`-Width 1280 -Height 800 -NoMinimize` (a minimised Moono ignores size changes), `-Headless`, `-AllowOthers` (start
+beside a game that is not one of the harness's instances, e.g. another agent's older harness).
 
 Changing the mod needs `stop` then `start` (which rebuilds). Changing a test does not: run `test` again.
 
-## What background mode does
-
-- Snapshots the owner's profile, then fills `tools/.runhome/home`: copies of the test saves, both Dev mods built with
-  `-p:Deploy=true -p:OniUserDir=<run home's Klei folder>`, a `mods.json` enabling exactly those two, a
-  `kplayerprefs.yaml` with no intro, no patch notes, volume 0.
-- Starts Moono's player (`%LOCALAPPDATA%\oni-moono\player\OniMoono.exe`, or with the versioned install
-  `versioned\player\<version named in versioned\state\current>\OniMoono.exe`) through WMI (no foreground right) with
-  `--run-home --no-focus --game-tweak none --renderer vulkan --max-frame-rate 60 --crash-dialog off`, borderless
-  2560x1440. Details and the full argument list: [moono.md](moono.md).
-- Sends the window behind all others and minimises it; BelowNormal priority. Port 8771 (foreground uses 8770).
-- ToolkitProbe sees `toolkitprobe-background.cfg` (written only inside the run home), turns the game's
-  `sleepWhenOutOfFocus` off in memory every frame, sets `runInBackground`.
-- Player.log: `tools/.runhome/home/AppData/LocalLow/Klei/Oxygen Not Included/Player.log`.
-
 ## Writing a test
 
-One `.cs` file in `tools/tests/`, a `public static class` in namespace `ToolkitTests`, and either form:
-
-```csharp
-public static string Run(string arg)                                  // one frame
-public static IEnumerator Run(string arg, StringBuilder output)       // across frames; yield null = one frame
-```
+As in `<toolbox>/harness/README.md` ("Writing a test"), with this mod's helpers from `ModKit.cs`:
 
 ```csharp
 Report r = new Report("MyFeature", output);
 r.Check(Kit.Feature("MyFeature").Active, "feature active");
-// find or spawn, Kit.Focus, act (method calls or Kit.ClickWorld / Kit.PressKey), wait with Kit.GameSeconds / Kit.Until
-r.Equal(expected, actual, "what");                    // FAIL what -- got 5, want 6
-r.AtLeast(min, actual, "what"); r.Near(want, actual, tolerance, "what");
-r.Summary();                                          // always last: RESULT PASS n/n or RESULT FAIL k/n
+SetOpt("MyFeatureOption=false", output);   // using static OniTests.TestLab; nothing is written to disk
+r.Summary();
 ```
 
-- A check that compares values uses `Equal`, `AtLeast`, `AtMost` or `Near`, so a failure prints got and want. Many older
-  tests still pass a bare condition to `Check`; convert those when you touch the test.
-- Lab helpers live in `TestLab.cs`: add `using static ToolkitTests.TestLab;` and call `Carve`, `RunFor`, `RunUntil`,
-  `SetOpt("Prop=value", o)`, `Build`, `Spawn`, `SpawnKg`, `FillDupe`, `F`, `K`, `XY`. Keep in the test only what depends on
-  its own lab (origin, layout, object keys). `ToolkitTests.TestLab.Load <name>` loads another ToolkitTest save in the
-  same session (pause first).
-
-- Steps go in the argument (`"setup;run;check"` style); document them in the file's header comment.
-- Paths: `Kit.SaveDir`, `Kit.StateDir`, `Kit.GravitasToolkitConfig`, `Kit.PlayerLog`. Never hard-code a profile path.
-- Pipes, wires, rails: `yield return Kit.DragUtility(defId, cells)` (a real tool drag); never join spawned segments by hand.
-- Prefer method calls and `ui/click` to simulated input. UGUI pointer drags can be driven in-process with
-  `ExecuteEvents` (see `NewColonyPointerTest.cs`).
-- Restore what you change (options, windows, library roots) in `finally`.
-- Never `Debug.LogError` (the game opens its crash screen). Never start threads that touch the game.
-- Worked example: `tests/InstantSwitchToggleTest.cs`. Lab set-up steps from the command line: `tests/Lab1.cs`
-  (`carve:`, `powered:`, `unlock:`); option toggles at run time: `tests/ToggleHelper.cs`; all-off checks: `tests/AllOff.cs`.
+Worked example: `tools/tests/InstantSwitchToggleTest.cs`. Lab set-up from the command line: `tools/tests/Lab1.cs`;
+option toggles at run time: `tools/tests/ToggleHelper.cs`; all-off checks: `tools/tests/AllOff.cs`.
 
 ## Test list
 
@@ -119,14 +84,14 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 
 The help pane of the options screen shows `src/GravitasToolkit/previews/<FeatureId>.png` (480x270). `tests/PreviewShots.cs`
 builds one scene per feature in the loaded colony (its own carved stage, spawned buildings, the relevant side screen,
-overlay or window), frames it and writes a 480x270 picture to `tools/.runhome/probe/previews/`. To regenerate after a
+overlay or window), frames it and writes a 480x270 picture to `.oniprobe/<instance>/probe/previews/`. To regenerate after a
 UI change:
 
 ```powershell
-.\probe.ps1 start -Background                     # B5_E1_SO.sav (Spaced Out, all DLCs)
-.\probe.ps1 test tests\PreviewShots.cs ToolkitTests.PreviewShots.Run "SensorLimits,GeyserCalculator" -Background -TimeoutSec 320
-.\probe.ps1 stop -Background
-python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previews SensorLimits GeyserCalculator
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a -Save B5_E1_SO.sav     # Spaced Out, all DLCs
+<toolbox>\harness\oniprobe.ps1 test tools\tests\PreviewShots.cs OniTests.PreviewShots.Run "SensorLimits,GeyserCalculator" -Background -Instance a -TimeoutSec 320
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
+python tools\previews.py .oniprobe\a\probe\previews src\GravitasToolkit\previews SensorLimits GeyserCalculator
 ```
 
 - The argument lists scene ids (`list` prints them); about 15 scenes fit in one call. Look at every picture before
@@ -150,7 +115,7 @@ python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previ
   natively. Wait ~10 s (or for the "Saved to" log line). Never quit or load from a test while the game runs unpaused:
   pause first.
 - **Same-frame saves.** An object spawned and saved in the same frame is missing from the save. Wait a few frames.
-- **Screenshots through a file.** Moono has no `CaptureScreenshotAsTexture`; ToolkitProbe uses
+- **Screenshots through a file.** Moono has no `CaptureScreenshotAsTexture`; OniProbe uses
   `ScreenCapture.CaptureScreenshot(path)` and reads the PNG back. Works minimised and behind other windows. Look at every
   screenshot you take with the Read tool; do not report a look you did not see.
 - **UI scale.** Check windows at UI scale 100 % and 135 % and at 1280x800 (`-Width 1280 -Height 800 -NoMinimize`).
@@ -160,7 +125,7 @@ python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previ
 - **Young colonies** need set-up first: open air away from hot biomes, power, research, discovered materials (`Lab1.cs`).
 - **Stale ids.** Object ids saved in state files by an earlier launch point at other objects in the next one: delete
   those files before a new launch.
-- **Long replies**: pipe `probe.ps1 test` output to a file (`*> file`); PowerShell cuts long output.
+- **Long replies**: pipe `oniprobe.ps1 test` output to a file (`*> file`); PowerShell cuts long output.
 - **Moono's logo box.** At the main menu Moono draws a "Legally Required!" logo box over the bottom right, above every
   window (it is not part of the game's interface; `ui/find` cannot see it). Crop it out of main-menu pictures.
 - **Plastic buildings.** A building spawned with its def's first default material gets Visco-Gel for "plastic" (solid
@@ -176,5 +141,5 @@ python tools\previews.py tools\.runhome\probe\previews src\GravitasToolkit\previ
 - Timing and frame rate as the player feels them.
 
 Collect these into one short foreground block at the end of a piece of work and say how many minutes it needs.
-Foreground commands (`probe.ps1` without `-Background`, `os ...`) act on the owner's profile and desktop: use them only
+Foreground commands (`oniprobe.ps1` without `-Background`, `os ...`) act on the owner's profile and desktop: use them only
 in that block.

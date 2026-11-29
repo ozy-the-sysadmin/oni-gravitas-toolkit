@@ -81,7 +81,7 @@ namespace GravitasToolkit.Features
                 }
                 catch (Exception e)
                 {
-                    GravitasToolkit.Core.Log.WarnOnce("GermDifficulty.SickBody", e);
+                    OniKit.Log.WarnOnce("GermDifficulty.SickBody", e);
                 }
             }
         }

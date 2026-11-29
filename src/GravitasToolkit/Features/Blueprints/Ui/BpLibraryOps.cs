@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
-using GravitasToolkit.Core.Ui;
 using UnityEngine;
 using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 

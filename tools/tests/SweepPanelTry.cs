@@ -3,7 +3,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SweepPanelTry
     {

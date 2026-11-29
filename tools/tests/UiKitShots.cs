@@ -24,7 +24,7 @@ using GravitasToolkit.Features.NewColony.Ui;
 using GravitasToolkit.Features.PerfMonitor;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class UiKitShots
     {
