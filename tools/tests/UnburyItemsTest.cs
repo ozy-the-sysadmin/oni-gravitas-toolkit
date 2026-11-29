@@ -6,7 +6,7 @@
 //  4. with the option off, an item spawned in the Neutronium stays entombed there (base game), and turning the option
 //     on frees it (OnActiveChanged pass).
 // Leaves the test items in place (a few kg of Sandstone at the floor). Run:
-//   toolbox\harness\oniprobe.ps1 test tools\tests\UnburyItemsTest.cs
+//   <toolbox>\harness\oniprobe.ps1 test tools\tests\UnburyItemsTest.cs
 using System.Collections;
 using System.Text;
 using UnityEngine;

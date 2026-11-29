@@ -1,7 +1,7 @@
 // GravitasToolkit Blueprints, stage A (core, no UI): file format, share text, malformed input, library operations in a
 // temporary folder, and capture -> save -> load -> equality on a few buildings spawned next to the camera.
-// Run:  toolbox\harness\oniprobe.ps1 test tools\tests\BlueprintsTest.cs                       (all parts)
-//       toolbox\harness\oniprobe.ps1 test tools\tests\BlueprintsTest.cs OniTests.BlueprintsTest.Run format    (no colony changes)
+// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\BlueprintsTest.cs                       (all parts)
+//       <toolbox>\harness\oniprobe.ps1 test tools\tests\BlueprintsTest.cs OniTests.BlueprintsTest.Run format    (no colony changes)
 //       ... Run library   (temporary folder under %TEMP%; the real BlueprintLibrary is not touched)
 //       ... Run capture   (spawns 3 Tiles and a Signal Switch near the camera, captures them, removes them)
 // Never writes into Documents\Klei\OxygenNotIncluded\BlueprintLibrary.

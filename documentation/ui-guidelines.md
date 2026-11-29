@@ -2,7 +2,7 @@
 
 The rules for any window, panel or control our mods add (the shared kit, the process with its HTML mock-up first,
 tooltips, colours, fonts, the patterns of the big windows) are shared by our mods:
-`toolbox/plugin/skills/oni-modding/reference/ui-guidelines.md`. They come from the owner's reviews of this mod's New
+`<toolbox>/plugin/skills/oni-modding/reference/ui-guidelines.md`. They come from the owner's reviews of this mod's New
 colony and Duplicant customiser windows; change them there, in the toolbox.
 
 Particular to Gravitas Toolkit:

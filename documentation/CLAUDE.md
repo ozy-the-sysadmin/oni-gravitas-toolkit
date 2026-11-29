@@ -2,10 +2,13 @@
 
 Instructions for a Claude session (or a human) working in this repository. Read this first; follow the links for detail.
 How the code, build, tests and UI should be, and how to review them: [standard.md](standard.md), which points to the
-shared conventions in the toolbox. The toolbox (`toolbox/`, a git submodule: https://github.com/ozy-the-sysadmin/oni-modding-toolbox)
+shared conventions in the toolbox. The ONI Modding Toolbox (https://github.com/ozy-the-sysadmin/oni-modding-toolbox)
 holds what our mods share: the build against the game and the kit (core helpers, UI kit, PLib), the test harness and
 its MCP server, and the Claude Code plugin with the skills `oni-modding`, `oni-testing` and `oni-publishing` (enabled
-for this repository in `.claude/settings.json`). After cloning: `git submodule update --init`.
+for this repository in `.claude/settings.json`). This mod uses the version named by `OniToolboxVersion` in
+`Directory.Build.props` (and in `.mcp.json`); **`<toolbox>`** below is that version's read-only folder,
+`%LOCALAPPDATA%\oni-modding-toolbox\v<version>`. Fetching it, upgrading, trying a toolbox change: the `oni-modding`
+skill, `reference/toolbox-versions.md`.
 
 ## What this is
 
@@ -17,10 +20,10 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 |---|---|
 | `src/GravitasToolkit/GravitasToolkitMod.cs` | Entry point (`UserMod2`): options, hooks, `FeatureRegistry.InstallAll` |
 | `src/GravitasToolkit/Core/` | `Feature` base class, `FeatureRegistry`, `Options`, `FeatureInfo`, `ConfigMigration`, `Translations`, `OptionsScreen/` |
-| `toolbox/kit/` | Compiled into the mod: `OniGame.props` (build against the game), `OniKit/` (`Log`, `Patching`, `Ticker`, `PrefabComponents`, `SaveBracket`, `KeyInput`, ...), `OniKit/Ui/` (UI kit shared by the windows drawn in code), PLib; `GlobalUsings.cs` brings both namespaces in. Change it in the toolbox, never in place here |
+| `<toolbox>/kit/` | Compiled into the mod: `OniGame.props` (build against the game), `OniKit/` (`Log`, `Patching`, `Ticker`, `PrefabComponents`, `SaveBracket`, `KeyInput`, ...), `OniKit/Ui/` (UI kit shared by the windows drawn in code), PLib; `GlobalUsings.cs` brings both namespaces in. Change it in the toolbox, never in place here |
 | `src/GravitasToolkit/Features/` | One file, or one folder, per feature |
 | `src/GravitasToolkit/previews/` | Help-pane screenshots, `<FeatureId>.png` |
-| `tools/` | Tests, translation template, preview and Workshop files ([testing.md](testing.md), `tools/README.md`); the harness is `toolbox/harness/`, configured by the root `oniprobe.json` |
+| `tools/` | Tests, translation template, preview and Workshop files ([testing.md](testing.md), `tools/README.md`); the harness is `<toolbox>/harness/`, configured by the root `oniprobe.json` |
 | `documentation/` | This folder ([README.md](README.md) is the index) |
 | `_previews/`, `_testshots/`, `_testbackup/` | Local only, git-ignored (mock-ups may contain extracted game art) |
 
@@ -82,10 +85,10 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - Test in the background only, with the `oniprobe` MCP tools (`start`, `test`, `screenshot`, `stop`) or:
 
 ```powershell
-toolbox\harness\oniprobe.ps1 start -Background -Instance a
-toolbox\harness\oniprobe.ps1 test tools\tests\<Id>Test.cs -Background -Instance a
-toolbox\harness\oniprobe.ps1 log -Background -Instance a
-toolbox\harness\oniprobe.ps1 stop -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 test tools\tests\<Id>Test.cs -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 log -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
 ```
 
   Rules, switches and how to write a test: [testing.md](testing.md). What Moono is: [moono.md](moono.md).
@@ -137,9 +140,9 @@ toolbox\harness\oniprobe.ps1 stop -Background -Instance a
 ## Where things are documented
 
 - This folder: [README.md](README.md) lists every file.
-- `toolbox/harness/README.md`: the harness in full (commands, HTTP API, instances, test files, traps).
+- `<toolbox>/harness/README.md`: the harness in full (commands, HTTP API, instances, test files, traps).
 - The general ONI modding knowledge (game internals, pitfalls, recipes) is the toolbox's `oni-modding` skill
-  (`toolbox/plugin/skills/oni-modding/reference/`). A code comment states the fact itself (the constraint, in one
+  (`<toolbox>/plugin/skills/oni-modding/reference/`). A code comment states the fact itself (the constraint, in one
   sentence), or points to a file in this repository.
 - Feature-level detail lives in each feature's class comment.
 

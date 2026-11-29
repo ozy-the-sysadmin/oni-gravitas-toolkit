@@ -9,7 +9,7 @@ tests run while the owner uses the PC.
 
 ## How we use it
 
-`toolbox/harness/oniprobe.ps1 <action> -Background` (see [testing.md](testing.md)) starts the installed player: the newest
+`<toolbox>/harness/oniprobe.ps1 <action> -Background` (see [testing.md](testing.md)) starts the installed player: the newest
 `%LOCALAPPDATA%\oni-moono\versioned\player\<version>\OniMoono.exe` (the Steam Workshop install), started directly and
 not through the launcher beside it, so one process in one folder is tracked; if there is none,
 `%LOCALAPPDATA%\oni-moono\player\OniMoono.exe`. Override with `-MoonoExe`. Moono finds the Steam install itself and

@@ -1,7 +1,7 @@
 // NEVER COMPILED (written 2026-11-20 while the game was in use elsewhere): expect small fixes on its first build.
 // GravitasToolkit options screen (Core\OptionsScreen): model, window, search, edits, cancel/apply, pause-menu entry, fallback.
-// Run at the main menu:  toolbox\harness\oniprobe.ps1 start -MainMenu ; toolbox\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs
-// Run in a colony:       toolbox\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs OniTests.OptionsScreenTest.Run game
+// Run at the main menu:  <toolbox>\harness\oniprobe.ps1 start -MainMenu ; <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs
+// Run in a colony:       <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs OniTests.OptionsScreenTest.Run game
 // arg "shots" waits 15 s at each look-worthy moment for oniprobe.ps1 send "screenshot".
 // config.json is backed up first and restored at the end (bytes compared), so the owner's settings are untouched.
 using System;

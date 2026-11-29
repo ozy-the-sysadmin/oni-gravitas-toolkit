@@ -1,9 +1,9 @@
 # Testing in the game
 
 The toolbox's harness runs the mod inside the real game without a human: launch, load a test save, drive the game
-over a loopback HTTP server, run C# tests inside the game, take screenshots. It lives in the `toolbox/` submodule:
-the probe mod, the driver `toolbox/harness/oniprobe.ps1` and the test kit. Full reference (commands, HTTP API, writing
-tests, input simulation, known traps): `toolbox/harness/README.md`; the short version and the rules: the toolbox's
+over a loopback HTTP server, run C# tests inside the game, take screenshots. It is part of this mod's toolbox version, `<toolbox>`
+(see [CLAUDE.md](CLAUDE.md)): the probe mod, the driver `<toolbox>\harness\oniprobe.ps1` and the test kit. Full reference
+(commands, HTTP API, writing tests, input simulation, known traps): `<toolbox>/harness/README.md`; the short version and the rules: the toolbox's
 `oni-testing` skill. This page holds what is particular to Gravitas Toolkit.
 
 | Part | What |
@@ -32,11 +32,11 @@ With the MCP tools: `start` (instance `a`), `test` with `tools/tests/InstantSwit
 From PowerShell 5.1 at the repository root:
 
 ```powershell
-toolbox\harness\oniprobe.ps1 start -Background -Instance a          # build + deploy into the run home, launch Moono, load the default test save
-toolbox\harness\oniprobe.ps1 test tools\tests\InstantSwitchToggleTest.cs -Background -Instance a   # exit 0 = RESULT PASS
-toolbox\harness\oniprobe.ps1 log -Background -Instance a            # new [GravitasToolkit] / [OniProbe] / [ERROR] / Exception lines
-toolbox\harness\oniprobe.ps1 stop -Background -Instance a
-toolbox\harness\oniprobe.ps1 list                                   # every harness game on the machine, free memory
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a          # build + deploy into the run home, launch Moono, load the default test save
+<toolbox>\harness\oniprobe.ps1 test tools\tests\InstantSwitchToggleTest.cs -Background -Instance a   # exit 0 = RESULT PASS
+<toolbox>\harness\oniprobe.ps1 log -Background -Instance a            # new [GravitasToolkit] / [OniProbe] / [ERROR] / Exception lines
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 list                                   # every harness game on the machine, free memory
 ```
 
 Default save: `ToolkitTest.sav` when the test folder has it, else `B5_E1_SO.sav`, else the newest save there. Useful
@@ -49,7 +49,7 @@ Changing the mod needs `stop` then `start` (which rebuilds). Changing a test doe
 
 ## Writing a test
 
-As in `toolbox/harness/README.md` ("Writing a test"), with this mod's helpers from `ModKit.cs`:
+As in `<toolbox>/harness/README.md` ("Writing a test"), with this mod's helpers from `ModKit.cs`:
 
 ```csharp
 Report r = new Report("MyFeature", output);
@@ -88,9 +88,9 @@ overlay or window), frames it and writes a 480x270 picture to `.oniprobe/<instan
 UI change:
 
 ```powershell
-toolbox\harness\oniprobe.ps1 start -Background -Instance a -Save B5_E1_SO.sav     # Spaced Out, all DLCs
-toolbox\harness\oniprobe.ps1 test tools\tests\PreviewShots.cs OniTests.PreviewShots.Run "SensorLimits,GeyserCalculator" -Background -Instance a -TimeoutSec 320
-toolbox\harness\oniprobe.ps1 stop -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 start -Background -Instance a -Save B5_E1_SO.sav     # Spaced Out, all DLCs
+<toolbox>\harness\oniprobe.ps1 test tools\tests\PreviewShots.cs OniTests.PreviewShots.Run "SensorLimits,GeyserCalculator" -Background -Instance a -TimeoutSec 320
+<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
 python tools\previews.py .oniprobe\a\probe\previews src\GravitasToolkit\previews SensorLimits GeyserCalculator
 ```
 

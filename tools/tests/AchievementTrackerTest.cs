@@ -1,5 +1,5 @@
 // GravitasToolkit AchievementTracker: button, window, pins, HUD list, and that nothing about the achievements changes.
-// Run:  toolbox\harness\oniprobe.ps1 test tools\tests\AchievementTrackerTest.cs
+// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\AchievementTrackerTest.cs
 // Prints one line per achievement (state, closeness, main line): compare with the colony summary (pause menu).
 using System.Collections;
 using System.Collections.Generic;

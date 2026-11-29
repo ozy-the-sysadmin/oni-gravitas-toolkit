@@ -1,7 +1,7 @@
 # The standard
 
 How the code, build, tests and UI of this mod should be, and how to review them, is the shared standard of our mods:
-`toolbox/plugin/skills/oni-modding/reference/conventions.md` (lenses, code, build, tests, UI, measuring, reviewing,
+`<toolbox>/plugin/skills/oni-modding/reference/conventions.md` (lenses, code, build, tests, UI, measuring, reviewing,
 adding a feature, project rules, the done list). Change it there, in the toolbox, so every mod follows one text.
 
 Particular to Gravitas Toolkit:

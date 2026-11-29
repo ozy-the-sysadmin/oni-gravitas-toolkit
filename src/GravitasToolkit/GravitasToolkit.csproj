@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The build against the game (net48, the game's assemblies, Publicizer, analyzers) and the shared kit (OniKit core
-       helpers, OniKit.Ui, PLib) come from the toolbox submodule; see toolbox/kit/README.md. -->
-  <Import Project="..\..\toolbox\kit\OniGame.props" />
-  <Import Project="..\..\toolbox\kit\OniKit.props" />
+       helpers, OniKit.Ui, PLib) come from the toolbox version named in Directory.Build.props (OniToolboxDir). Without
+       it the imports are skipped and Directory.Build.props stops the build with what to do. -->
+  <Import Project="$(OniToolboxDir)\kit\OniGame.props" Condition="Exists('$(OniToolboxDir)\kit\OniGame.props')" />
+  <Import Project="$(OniToolboxDir)\kit\OniKit.props" Condition="Exists('$(OniToolboxDir)\kit\OniKit.props')" />
 
   <PropertyGroup>
     <AssemblyName>GravitasToolkit</AssemblyName>
@@ -29,7 +30,7 @@
   <ItemGroup>
     <None Include="mod.yaml;mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
     <!-- PLib's MIT notice travels with the mod. -->
-    <None Include="..\..\toolbox\kit\THIRD-PARTY-NOTICES" Link="THIRD-PARTY-NOTICES" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(OniToolboxDir)\kit\THIRD-PARTY-NOTICES" Link="THIRD-PARTY-NOTICES" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <!-- Help-pane pictures, previews\<FeatureId>.png next to the DLL (OptionsScreen.Preview). Our own screenshots
          only, never extracted game art. -->
