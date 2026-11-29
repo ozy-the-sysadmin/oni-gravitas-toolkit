@@ -18,7 +18,7 @@
     <!-- The ONI Modding Toolbox version this mod uses (the build against the game, the shared kit, the test harness, the
          MCP server). Each machine keeps a read-only copy of the tag; fetching, upgrading and trying a toolbox change are
          in the toolbox's oni-modding skill, reference/toolbox-versions.md. .mcp.json names the same version. -->
-    <OniToolboxVersion>0.2.0</OniToolboxVersion>
+    <OniToolboxVersion>0.2.1</OniToolboxVersion>
     <OniToolboxDir Condition="'$(OniToolboxDir)' == ''">$(LOCALAPPDATA)\oni-modding-toolbox\v$(OniToolboxVersion)</OniToolboxDir>
     <OniToolboxDir>$(OniToolboxDir.TrimEnd('\'))</OniToolboxDir>
     <!-- The kit's sources sit in the toolbox folder, outside this repository: map that path away too. -->
