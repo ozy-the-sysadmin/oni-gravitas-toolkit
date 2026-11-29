@@ -708,7 +708,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckPanels { get; set; } = true;
 
-        [Option("Steam Deck: interface size", "The interface size used on a Steam Deck. The game's own size setting comes back when this is set to Game's or the controls are turned off.", Interface)]
+        [Option("Steam Deck: interface size", "The interface size used on a Steam Deck in a colony; menus keep the game's size so they fit. The game's own size setting comes back when this is set to Game's or the controls are turned off.", Interface)]
         [JsonProperty]
         public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Large;
 

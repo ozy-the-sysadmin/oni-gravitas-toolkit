@@ -20,7 +20,8 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             get
             {
-                if (!SteamDeck.ActiveOnDeck)
+                // In a colony only: the main menu's button column is taller than 800 / 1.25 px.
+                if (!SteamDeck.ActiveOnDeck || Game.Instance == null)
                 {
                     return 0f;
                 }
@@ -46,7 +47,7 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>Applies the size to every canvas when it changed (feature or option toggled).</summary>
+        /// <summary>Applies the size to every canvas when it changed (feature or option toggled, colony entered or left).</summary>
         public static void Apply()
         {
             float size = Override;
@@ -68,6 +69,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public static void Tick()
         {
+            Apply();
             if (!SteamDeck.ActiveOnDeck || !Options.Instance.SteamDeckTouch || Input.touchCount < 2)
             {
                 pinching = false;
