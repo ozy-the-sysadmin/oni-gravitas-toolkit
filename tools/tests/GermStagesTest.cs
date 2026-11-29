@@ -36,9 +36,9 @@ using System.Text;
 using GravitasToolkit.Features;
 using Klei.AI;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GermStagesTest
     {

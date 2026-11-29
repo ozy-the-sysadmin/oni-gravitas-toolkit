@@ -373,7 +373,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Core.Log.WarnOnce("GermsAbsorbed.Puff", e);
+                Log.WarnOnce("GermsAbsorbed.Puff", e);
             }
         }
 
