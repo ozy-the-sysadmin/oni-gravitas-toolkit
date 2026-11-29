@@ -61,6 +61,7 @@
     <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(GameManaged)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
     <Reference Include="Unity.TextMeshPro" HintPath="$(GameManaged)\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="FMODUnity" HintPath="$(GameManaged)\FMODUnity.dll" Private="false" />
+    <Reference Include="com.rlabrecque.steamworks.net" HintPath="$(GameManaged)\com.rlabrecque.steamworks.net.dll" Private="false" />
     <!-- No reference to the game's netstandard.dll: the net48 reference set already provides netstandard, and a
          second copy breaks type identity. -->
   </ItemGroup>

@@ -674,6 +674,43 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool GermDifficulty { get; set; } = true;
 
+        // [SteamDeck]
+        [Option("Steam Deck controls", "On a Steam Deck: hold Copy Building, Dig or the Oxygen overlay button for a wheel of build categories, tools or overlays (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [JsonProperty]
+        public bool SteamDeck { get; set; } = true;
+
+        [Option("Steam Deck: also with a controller on PC", "Turns the Steam Deck controls on whenever a controller is used, not only on a Steam Deck. The interface size and touch stay Deck only.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckOnPc { get; set; }
+
+        [Option("Steam Deck: wheels", "Holding Copy Building, Dig or the Oxygen overlay button opens a wheel of build categories, tools or overlays.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckWheels { get; set; } = true;
+
+        [Option("Steam Deck: button bar", "When the bar at the bottom of the screen shows what the buttons do.", Interface)]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.HintBarMode SteamDeckHints { get; set; } = GravitasToolkit.Features.SteamDeck.HintBarMode.Always;
+
+        [Option("Steam Deck: area tools by two presses", "Dig, mop, sweep and the other area tools: press to set a corner, move, press again to confirm, instead of holding the button.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckTwoPress { get; set; } = true;
+
+        [Option("Steam Deck: cursor help", "How the cursor behaves over buttons.", Interface)]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
+
+        [Option("Steam Deck: camera stick in panels", "While the cursor is over the selected building's panel, the camera stick moves through its rows and changes the chosen one.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckPanels { get; set; } = true;
+
+        [Option("Steam Deck: interface size", "The interface size used on a Steam Deck. The game's own size setting comes back when this is set to Game's or the controls are turned off.", Interface)]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Large;
+
+        [Option("Steam Deck: touch", "On the Steam Deck's touchscreen: pinch to zoom and drag with two fingers to move the camera.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckTouch { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();
