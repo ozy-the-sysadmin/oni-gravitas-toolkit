@@ -6,7 +6,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// On a Steam Deck: the interface size chosen in the options, applied over the game's own setting without writing
     /// it (KCanvasScaler.SetUserScale is given the Deck size; the game's preference stays as the player set it, so it
-    /// comes back when the option is off), and two-finger zoom and pan on the touchscreen.
+    /// comes back when the option is off), the main menu's button column kept on screen, and two-finger zoom and pan on
+    /// the touchscreen.
     /// </summary>
     internal static class DeckScreen
     {
@@ -14,6 +15,13 @@ namespace GravitasToolkit.Features.SteamDeck
         private static bool pinching;
         private static float lastDistance;
         private static Vector2 lastMiddle;
+        private static float nextMenuCheck;
+        private static readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>Gap kept under the main menu's last button, in screen pixels.</summary>
+        private const float MenuMargin = 8f;
+        /// <summary>The main menu is never shrunk below this share of its size.</summary>
+        private const float MenuMinShrink = 0.6f;
 
         /// <summary>The Deck interface size in force (1 = 100 %), or 0 when the game's own setting applies.</summary>
         public static float Override
@@ -67,9 +75,56 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        /// <summary>
+        /// On a Deck, in the main menu: when the button column (Moono, other mods or a large interface size may lengthen
+        /// it) runs below the screen, shrinks the front end's canvas until the last button shows. The column hangs from
+        /// the top of the screen, so its extent scales with the canvas. That canvas is the menu's own and goes with it.
+        /// </summary>
+        private static void FitMainMenu()
+        {
+            if (!SteamDeck.ActiveOnDeck || Game.Instance != null || Time.unscaledTime < nextMenuCheck)
+            {
+                return;
+            }
+            nextMenuCheck = Time.unscaledTime + 0.5f;
+            MainMenu menu = MainMenu.Instance;
+            if (menu == null || !menu.isActiveAndEnabled || menu.buttonParent == null)
+            {
+                return;
+            }
+            Canvas canvas = menu.buttonParent.GetComponentInParent<Canvas>();
+            KCanvasScaler scaler = canvas == null ? null : canvas.rootCanvas.GetComponent<KCanvasScaler>();
+            if (scaler == null)
+            {
+                return;
+            }
+            Camera camera = canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            float bottom = float.MaxValue;
+            foreach (Transform child in menu.buttonParent.transform)
+            {
+                if (child.gameObject.activeSelf && child is RectTransform rt)
+                {
+                    rt.GetWorldCorners(corners);
+                    bottom = Mathf.Min(bottom, RectTransformUtility.WorldToScreenPoint(camera, corners[0]).y);
+                }
+            }
+            if (bottom >= MenuMargin || bottom == float.MaxValue)
+            {
+                return;
+            }
+            float own = KPlayerPrefs.HasKey(KCanvasScaler.UIScalePrefKey) ? KPlayerPrefs.GetFloat(KCanvasScaler.UIScalePrefKey) / 100f : 1f;
+            float extent = Screen.height - bottom;
+            float scale = Mathf.Max(scaler.GetUserScale() * (Screen.height - MenuMargin) / extent, own * MenuMinShrink);
+            if (scale < scaler.GetUserScale() - 0.001f)
+            {
+                scaler.SetUserScale(scale);
+            }
+        }
+
         public static void Tick()
         {
             Apply();
+            FitMainMenu();
             if (!SteamDeck.ActiveOnDeck || !Options.Instance.SteamDeckTouch || Input.touchCount < 2)
             {
                 pinching = false;
