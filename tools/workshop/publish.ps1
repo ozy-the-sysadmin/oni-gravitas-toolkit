@@ -91,7 +91,10 @@ if (-not $ChangeNote) {
 }
 
 function Format-VdfValue([string]$text) {
-    return '"' + $text.Replace('\', '\\').Replace('"', '\"') + '"'
+    # SteamCMD reads this file without escape sequences: a backslash is literal and \" would end the value, so a
+    # double quote inside a value becomes a typographic one.
+    $quoted = [regex]::Replace($text, '"([^"]*)"', ([char]0x201C + '$1' + [char]0x201D)).Replace('"', [string][char]0x201D)
+    return '"' + $quoted + '"'
 }
 
 $visibilityCode = @{ Public = '0'; FriendsOnly = '1'; Private = '2'; Unlisted = '3' }
