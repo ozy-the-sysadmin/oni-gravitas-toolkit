@@ -46,7 +46,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// Controller play shaped for the Steam Deck, on the game's own Steam Input layout. A mod cannot add Steam Input
     /// actions (the action manifest is the game's), so everything is built on the actions the layout already has:
-    ///  - Holding Copy Building, Dig or the Oxygen overlay opens a wheel (<see cref="DeckWheels"/>); a tap is replayed
+    ///  - On the official Deck layout, holding L5 (Copy Building), X (Dig), R5 (Rotate) or a D-pad direction opens a
+    ///    wheel of build categories, tools, overlays or management screens (<see cref="DeckWheels"/>); a tap is replayed
     ///    to the game unchanged.
     ///  - Area tools take two presses (<see cref="DeckInput"/>).
     ///  - A bar shows the layout's own glyphs for what the buttons do now (<see cref="DeckHints"/>).

@@ -2,8 +2,9 @@
 // events to the game's input handlers, and presses buttons through KInputController.QueueControllerEvent, the method
 // every Steam Input button goes through. The machine is treated as a Steam Deck (SteamDeck.ForceDeck).
 // Checks: a tap of Dig still digs; holding Dig opens the tool wheel, the stick picks, the release chooses; the bumpers
-// set the priority and B closes; area tools take two presses (and a cancel releases the first); the overlay wheel shows
-// an overlay; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
+// set the priority and B closes; area tools take two presses (and a cancel releases the first); holding Rotate (R5)
+// shows the overlay wheel (not while placing, where it rotates); a D-pad hold opens the management screens and a tap
+// still opens its own; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
 // not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back.
 // arg: "" = all checks; "shot:tools" | "shot:build" | "shot:grid" | "shot:area" = leave that open for a screenshot
 // (then run with "close").
@@ -54,6 +55,7 @@ namespace ToolkitTests
             yield return TapAndToolWheel(r);
             yield return AreaTwoPress(r);
             yield return OverlayWheel(r);
+            yield return MenuWheel(r);
             yield return BuildWheel(r);
             yield return OffAndNotDeck(r);
             yield return InterfaceSize(r);
@@ -247,22 +249,49 @@ namespace ToolkitTests
             SelectTool.Instance.Activate();
         }
 
+        private static IEnumerator MenuWheel(Report r)
+        {
+            ManagementMenu menu = ManagementMenu.Instance;
+            yield return Hold(global::Action.ManageSkills);
+            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.MenuWheel;
+            if (!r.Require(wheel != null, "hold of D-pad (Skills): menu wheel", "mode=" + DeckInput.Mode))
+            {
+                yield break;
+            }
+            r.Equal(STRINGS.UI.SKILLS.ToString(), wheel.View.HotItem?.Name, "menu wheel opens on the held direction");
+            int vitals = wheel.View.items.FindIndex(i => i.Name == STRINGS.UI.VITALS.ToString());
+            yield return Steer(vitals, wheel.View.items.Count);
+            yield return Tap(global::Action.MouseLeft);
+            yield return Press(global::Action.ManageSkills, false);
+            r.Check(menu.activeScreen != null && menu.activeScreen.toggleInfo == menu.vitalsInfo, "A on Vitals: Vitals screen open",
+                "active=" + menu.activeScreen?.toggleInfo?.text);
+            r.Check(DeckInput.Mode == null, "menu wheel closed after choosing");
+            yield return Tap(global::Action.ManageVitals);
+            r.Check(menu.activeScreen == null, "Vitals hotkey closes it again", "active=" + menu.activeScreen?.toggleInfo?.text);
+
+            yield return Tap(global::Action.ManagePriorities);
+            r.Check(menu.activeScreen != null && menu.activeScreen.toggleInfo == menu.jobsInfo, "tap of D-pad (Priorities): Priorities screen",
+                "active=" + menu.activeScreen?.toggleInfo?.text);
+            r.Check(DeckInput.Mode == null, "tap of D-pad: no wheel");
+            yield return Tap(global::Action.ManagePriorities);
+            r.Check(menu.activeScreen == null, "second tap closes it");
+        }
+
         private static IEnumerator OverlayWheel(Report r)
         {
-            yield return Hold(global::Action.Overlay1);
-            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.OverlayWheel, "hold of Oxygen overlay: overlay wheel", "mode=" + DeckInput.Mode);
+            yield return Hold(global::Action.RotateBuilding);
+            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.OverlayWheel, "hold of Rotate (R5): overlay wheel", "mode=" + DeckInput.Mode);
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "hold: no overlay shown yet");
             int count = OverlayMenu.Instance.overlayToggleInfos.Count(i => (i as OverlayMenu.OverlayToggleInfo)?.IsUnlocked() ?? true);
             yield return Steer(1, count);
             yield return Tap(global::Action.MouseLeft);
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "A on the second slice: Power overlay",
                 "mode=" + OverlayScreen.Instance.GetMode());
-            yield return Press(global::Action.Overlay1, false);
+            yield return Press(global::Action.RotateBuilding, false);
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "release after A: overlay stays");
             OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
-            yield return Tap(global::Action.Overlay1);
-            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Oxygen.ID, "tap of Oxygen overlay: Oxygen overlay");
-            OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
+            yield return Tap(global::Action.RotateBuilding);
+            r.Check(DeckInput.Mode == null && OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "tap of Rotate with nothing to rotate: nothing");
         }
 
         private static IEnumerator BuildWheel(Report r)
@@ -278,6 +307,9 @@ namespace ToolkitTests
             yield return Press(global::Action.CopyBuilding, false);
             string tool = ActiveTool;
             r.Check(tool == "BuildTool" || tool == "PrebuildTool", "placing a building", "tool=" + tool);
+            yield return Hold(global::Action.RotateBuilding);
+            r.Check(DeckInput.Mode == null, "hold of Rotate while placing: no wheel (it rotates)", "mode=" + DeckInput.Mode);
+            yield return Press(global::Action.RotateBuilding, false);
             r.Equal(1, DeckWheels.Recent.Count, "recent buildings");
             string first = DeckWheels.Recent.Count > 0 ? STRINGS.UI.StripLinkFormatting(DeckWheels.Recent[0].Name) : "";
             PlanScreen.Instance.CloseRecipe();
@@ -348,6 +380,12 @@ namespace ToolkitTests
                 case "grid":
                     yield return Hold(global::Action.CopyBuilding);
                     yield return Tap(global::Action.MouseLeft);
+                    break;
+                case "menus":
+                    yield return Hold(global::Action.ManageSkills);
+                    break;
+                case "overlays":
+                    yield return Hold(global::Action.RotateBuilding);
                     break;
                 case "area":
                     ResetTool();

@@ -114,7 +114,8 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 Add(global::Action.CopyBuilding, DeckText.HOLD_BUILD);
                 Add(global::Action.Dig, DeckText.HOLD_TOOLS);
-                Add(global::Action.Overlay1, DeckText.HOLD_OVERLAYS);
+                Add(global::Action.RotateBuilding, DeckText.HOLD_OVERLAYS);
+                Add(global::Action.ManageSkills, DeckText.HOLD_MENUS);
             }
         }
 

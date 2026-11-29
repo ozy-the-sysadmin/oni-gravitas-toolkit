@@ -26,8 +26,13 @@ namespace GravitasToolkit.Features.SteamDeck
                     return PlanScreen.Instance != null ? new BuildWheel(button, false, 0) : null;
                 case global::Action.Dig:
                     return ToolMenu.Instance != null ? new ToolWheel(button) : null;
-                case global::Action.Overlay1:
+                case global::Action.RotateBuilding:
                     return OverlayMenu.Instance != null && OverlayScreen.Instance != null ? new OverlayWheel(button) : null;
+                case global::Action.ManageSkills:
+                case global::Action.ManageResearch:
+                case global::Action.ManageStarmap:
+                case global::Action.ManagePriorities:
+                    return ManagementMenu.Instance != null ? new MenuWheel(button) : null;
                 default:
                     return null;
             }
@@ -373,6 +378,47 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
             DeckHints.Add(global::Action.MouseLeft, DeckText.SHOW);
+            DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
+        }
+    }
+
+    /// <summary>
+    /// The management screens (Vitals, Consumables, Schedule, Priorities, Skills, Research, Starmap, Report, Database) as
+    /// the game's top-right menu lists them; choosing one presses its hotkey, so locks and toggling stay the game's.
+    /// </summary>
+    internal sealed class MenuWheel : WheelMode
+    {
+        public MenuWheel(global::Action opener)
+            : base(opener, "Menus")
+        {
+            List<WheelItem> items = new List<WheelItem>();
+            int hot = 0;
+            foreach (KIconToggleMenu.ToggleInfo info in ManagementMenu.Instance.toggleInfo)
+            {
+                if (info.hotKey == global::Action.NumActions || info.toggle == null || !info.toggle.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                if (info.hotKey == opener)
+                {
+                    hot = items.Count;
+                }
+                global::Action hotkey = info.hotKey;
+                items.Add(new WheelItem
+                {
+                    Icon = Assets.GetSprite(info.icon),
+                    Name = info.text,
+                    Locked = !info.toggle.IsInteractable(),
+                    Choose = () => DeckInput.Tap(hotkey),
+                });
+            }
+            View.Show(items, hot);
+        }
+
+        public override void Hints()
+        {
+            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
+            DeckHints.Add(global::Action.MouseLeft, DeckText.OPEN);
             DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
         }
     }

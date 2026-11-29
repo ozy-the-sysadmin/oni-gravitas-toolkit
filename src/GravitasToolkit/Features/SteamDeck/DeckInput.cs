@@ -38,7 +38,8 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly global::Action[] modeButtons =
         {
             global::Action.MouseLeft, global::Action.MouseRight, global::Action.ZoomIn, global::Action.ZoomOut,
-            global::Action.CopyBuilding, global::Action.Dig, global::Action.Overlay1,
+            global::Action.CopyBuilding, global::Action.Dig, global::Action.RotateBuilding,
+            global::Action.ManageSkills, global::Action.ManageResearch, global::Action.ManageStarmap, global::Action.ManagePriorities,
         };
 
         private static bool areaStarted;
@@ -59,9 +60,42 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The first press of a two-press area tool was made; the next one confirms.</summary>
         public static bool AreaWaitsForConfirm => areaWaitsForConfirm;
 
+        /// <summary>
+        /// The buttons whose hold opens a wheel, on the game's official Steam Deck layout: L5 (Copy Building) builds,
+        /// X (Dig) tools, R5 (Rotate) overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
+        /// screens. Rotate is left to the game while a building is being placed, where it rotates.
+        /// </summary>
         public static bool IsWheelButton(global::Action action)
         {
-            return action == global::Action.CopyBuilding || action == global::Action.Dig || action == global::Action.Overlay1;
+            switch (action)
+            {
+                case global::Action.CopyBuilding:
+                case global::Action.Dig:
+                case global::Action.ManageSkills:
+                case global::Action.ManageResearch:
+                case global::Action.ManageStarmap:
+                case global::Action.ManagePriorities:
+                    return true;
+                case global::Action.RotateBuilding:
+                    return !Placing();
+                default:
+                    return false;
+            }
+        }
+
+        private static bool Placing()
+        {
+            InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
+            return tool is BuildTool || tool is PrebuildTool || tool is BaseUtilityBuildTool;
+        }
+
+        /// <summary>Gives the game a tap of an action this frame, as if its button had been pressed (a wheel choice).</summary>
+        public static void Tap(global::Action action)
+        {
+            if (pad != null)
+            {
+                Replay(action);
+            }
         }
 
         /// <summary>True when the event is swallowed.</summary>

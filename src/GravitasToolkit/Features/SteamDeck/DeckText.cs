@@ -6,6 +6,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString HOLD_BUILD = "Build";
         public static LocString HOLD_TOOLS = "Tools";
         public static LocString HOLD_OVERLAYS = "Overlays";
+        public static LocString HOLD_MENUS = "Menus";
 
         public static LocString PICK = "Pick";
         public static LocString OPEN = "Open";
