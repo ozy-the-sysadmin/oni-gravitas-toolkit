@@ -353,7 +353,7 @@ namespace ToolkitTests
             typeof(Options).GetProperty(prop).SetValue(Options.Instance, on);
         }
 
-        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter", "PollenMood" };
+        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter", "PollenMood", "GermsAbsorbed" };
 
         private static IEnumerator Live(Report r)
         {
@@ -381,6 +381,8 @@ namespace ToolkitTests
                 r.Check(Assets.GetPrefab(new Tag(LogicDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null
                     && Assets.GetPrefab(new Tag(GasConduitDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null, "germ sensor prefabs get the germ list");
                 r.Check(SmelledFlowersMorale() == 1f, "Smelled Flowers gets +1 morale", SmelledFlowersMorale().ToString());
+                r.Check(minionPrefab.GetComponent<GravitasToolkit.Features.AbsorbedGerms>() != null && dupes.All(d => d.GetComponent<GravitasToolkit.Features.AbsorbedGerms>() != null), "Minion prefab and every live Duplicant get AbsorbedGerms");
+                r.Check(ColonyDiagnosticUtility.Instance.GetDiagnostic(GravitasToolkit.Features.SicknessDiagnostic.DiagnosticId, ClusterManager.Instance.activeWorldId) != null, "the Sickness diagnostic joins the world");
                 foreach (string id in new[] { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID })
                 {
                     List<GameObject> built = Kit.Find(id);
@@ -404,6 +406,7 @@ namespace ToolkitTests
             }
             yield return Kit.Frames(3);
             r.Check(FeatureRegistry.All.All(f => !f.Active), "all inactive again");
+            r.Check(ColonyDiagnosticUtility.Instance.GetDiagnostic(GravitasToolkit.Features.SicknessDiagnostic.DiagnosticId, ClusterManager.Instance.activeWorldId) == null, "the Sickness diagnostic leaves the world again");
         }
     }
 }

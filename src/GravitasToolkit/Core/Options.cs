@@ -674,6 +674,11 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool GermDifficulty { get; set; } = true;
 
+        // [GermsAbsorbed]
+        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower and germs on the body are taken in too. Adds a Sickness diagnostic. Turned off, the game's roll returns at once; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
+        [JsonProperty]
+        public bool GermsAbsorbed { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

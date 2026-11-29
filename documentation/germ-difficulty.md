@@ -94,7 +94,7 @@ germs/kg, Hardy 120, Virulent 1,200 germs on the fruit.
   `SaveLoader.LoadFromWorldGen` prefix, before the game sends its first table. Leaving a colony restores the game's
   rules (scene load).
 - Live parts (D, F, irrigation, wading) read `GermDifficulty.Level`, the colony's level while active and Default
-  otherwise; the later Germs Absorbed feature reads the same property.
+  otherwise; Germs Absorbed ([germs-absorbed.md](germs-absorbed.md)) reads the same property.
 - World generation: a prefix on `OfflineWorldGen.DoWorldGenInitialize` (main thread) reads the chosen level into a
   static multiplier; a postfix on `TerrainCell.GetElementOverride` (generation thread) multiplies the germ amount of
   biome bands that set one.
@@ -108,7 +108,7 @@ none on the core germ methods. `Db.Initialize`, `CustomGameSettings.OnPrefabInit
 
 ## Not built here (later features)
 
-Germs Absorbed and its illness stages (including Scarred Lungs, now an after-effect of Slimelung's stage 2), Internal
+The illness stages of Germs Absorbed (including Scarred Lungs, now an after-effect of Slimelung's stage 2), Internal
 Contamination. They read `GermDifficulty.Level`.
 
 ## Tests

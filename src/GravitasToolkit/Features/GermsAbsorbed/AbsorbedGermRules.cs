@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using Klei.AI;
+using TUNING;
+
+namespace GravitasToolkit.Features
+{
+    /// <summary>A germ type whose absorption is tracked, with the numbers derived from its exposure entry.</summary>
+    internal sealed class AbsorbedGerm
+    {
+        /// <summary>Position in <see cref="AbsorbedGermRules.All"/>, the index of the per-germ arrays of the UI and components.</summary>
+        public int Index;
+        public byte DiseaseIndex;
+        public Disease Disease;
+        public ExposureType Exposure;
+        public Sickness Sickness;
+
+        /// <summary>The vanilla resistance rating the share curve starts from (r0 in the design).</summary>
+        public float BaseRating;
+
+        /// <summary>Germs absorbed that make a Duplicant sick at the Default level (two significant figures).</summary>
+        public float DefaultThreshold;
+
+        /// <summary>Caught by breathing: the hover card shows the inhaled rate.</summary>
+        public bool Inhaled;
+
+        /// <summary>Caught by eating or contact: germs on the body are taken in at Hardy and Virulent.</summary>
+        public bool FromSkin;
+
+        /// <summary>The key of this germ's line in the Details tab's immune system panel.</summary>
+        public string ImmuneLabelKey;
+
+        public HashedString Id => Disease.id;
+
+        /// <summary>The germ's name without the codex link the game wraps it in.</summary>
+        public string Name => STRINGS.UI.StripLinkFormatting(GermSensorFilter.GermName(Disease));
+
+        /// <summary>The illness's name without its codex link.</summary>
+        public string SicknessName => STRINGS.UI.StripLinkFormatting(Sickness.Name);
+
+        public float Threshold(GermLevel level) => AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
+
+        /// <summary>Germs of one meal, drink or tube ride (or of one standard breath) that are not absorbed.</summary>
+        public float Floor(GermLevel level) => Exposure.exposure_threshold * AbsorbedGermRules.FloorScale[(int)level];
+
+        /// <summary>The floor of a breath as a concentration: air at or below it gives nothing (Slimelung at Default: 5,000/kg).</summary>
+        public float FloorPerKg(GermLevel level) => Floor(level) * AbsorbedGermRules.BreathsPerSecond / AbsorbedGermRules.BaseBreathPerSecond;
+
+        /// <summary>Share of the germs taken in that is absorbed, for a Germ Resistance total: the ratio of the game's contraction chances.</summary>
+        public float Share(float resistance)
+        {
+            float baseChance = GermExposureMonitor.GetContractionChance(BaseRating);
+            return baseChance <= 0f ? 0f : GermExposureMonitor.GetContractionChance(BaseRating + resistance) / baseChance;
+        }
+    }
+
+    /// <summary>
+    /// The germs Germs Absorbed tracks and its numbers. Tracked: every germ with an exposure entry that names a sickness
+    /// and does not infect at once (base game: Food Poisoning, Slimelung, Zombie Spores; a germ another mod adds with such
+    /// an entry too), read from the game's tables after the database is built. Allergies and Smelled Flowers (infect at
+    /// once) and germs without a sickness keep the game's rules.
+    ///
+    /// The Default threshold makes a Duplicant who takes the game's reference dose every cycle fall sick, on average, as
+    /// late as the game's odds say (1 / chance cycles), given the clearance:
+    /// T = dose x (1 - (1 - q) ^ (1 / chance)) / q, q = average clearance per cycle, rounded to two figures. Reference
+    /// dose: inhaled 35 s (the game reaches its highest exposure tier in 35 s) in gas at 10,000 germs/kg; eaten one meal
+    /// of 4,000 germs. Hardy and Virulent scale it by Klei's steps of the Disease setting (about x2/3 and x1/2).
+    /// </summary>
+    internal static class AbsorbedGermRules
+    {
+        public const float ClearancePerCycle = 0.05f;
+        public const float AsleepClearance = 3f;
+        public const float DoctoredClearance = 5f;
+
+        /// <summary>Absorbed germs stop rising at three thresholds.</summary>
+        public const float CapInThresholds = 3f;
+
+        /// <summary>Status line while not sick: shown when germs were absorbed in this many seconds, or from half the threshold.</summary>
+        public const float RecentSeconds = 10f;
+        public const float StatusFromShare = 0.5f;
+
+        internal static readonly float[] ThresholdScale = { 1f, 2f / 3f, 0.5f };
+        internal static readonly float[] FloorScale = { 1f, 0.5f, 0.25f };
+
+        /// <summary>Share of a tracked germ on the body taken in per second (hand to mouth).</summary>
+        internal static readonly float[] SkinSharePerSecond = { 0f, 0.0001f, 0.0003f };
+
+        /// <summary>Breaths a second: the breather consumes air every 200 ms.</summary>
+        public const float BreathsPerSecond = 5f;
+
+        /// <summary>Air a Duplicant breathes a second at the base rate (kg).</summary>
+        public static float BaseBreathPerSecond => DUPLICANTSTATS.STANDARD.BaseStats.OXYGEN_USED_PER_SECOND;
+
+        private const float ReferenceSeconds = 35f;
+        private const float ReferenceGasGermsPerKg = 10000f;
+        private const float ReferenceMealGerms = 4000f;
+
+        /// <summary>The game's digestion rating bonus for the lowest exposure tier: one germy meal adds the tier-1 chance.</summary>
+        private const float DigestionTierBonus = 3f;
+
+        /// <summary>Average clearance per cycle on the default schedule (3 of 24 blocks asleep).</summary>
+        private const float AverageClearance = ClearancePerCycle * (21f + AsleepClearance * 3f) / 24f;
+
+        private static List<AbsorbedGerm> all;
+        private static AbsorbedGerm[] byDiseaseIndex;
+
+        /// <summary>The tracked germs, built from the database on first use in a session.</summary>
+        public static List<AbsorbedGerm> All
+        {
+            get
+            {
+                if (all == null)
+                {
+                    Build();
+                }
+                return all;
+            }
+        }
+
+        /// <summary>The tracked germ of a disease index, or null (index 255 or an untracked germ).</summary>
+        public static AbsorbedGerm ForIndex(byte diseaseIndex)
+        {
+            if (all == null)
+            {
+                Build();
+            }
+            return diseaseIndex < byDiseaseIndex.Length ? byDiseaseIndex[diseaseIndex] : null;
+        }
+
+        public static bool IsTracked(ExposureType exposure)
+        {
+            List<AbsorbedGerm> germs = All;
+            for (int i = 0; i < germs.Count; i++)
+            {
+                if (germs[i].Exposure == exposure)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static void Build()
+        {
+            Db db = Db.Get();
+            all = new List<AbsorbedGerm>();
+            byDiseaseIndex = new AbsorbedGerm[db.Diseases.Count];
+            foreach (ExposureType exposure in GERM_EXPOSURE.TYPES)
+            {
+                if (exposure == null || exposure.sickness_id == null || exposure.infect_immediately)
+                {
+                    continue;
+                }
+                Disease disease = db.Diseases.TryGet(exposure.germ_id);
+                Sickness sickness = db.Sicknesses.TryGet(exposure.sickness_id);
+                if (disease == null || sickness == null || sickness.infectionVectors == null)
+                {
+                    continue;
+                }
+                int diseaseIndex = db.Diseases.GetIndex(disease.id);
+                if (diseaseIndex < 0 || diseaseIndex >= byDiseaseIndex.Length || byDiseaseIndex[diseaseIndex] != null)
+                {
+                    continue;
+                }
+                List<Sickness.InfectionVector> vectors = sickness.infectionVectors;
+                bool inhaled = vectors.Contains(Sickness.InfectionVector.Inhalation);
+                bool eatenOnly = !inhaled && !vectors.Contains(Sickness.InfectionVector.Contact);
+                AbsorbedGerm germ = new AbsorbedGerm
+                {
+                    Index = all.Count,
+                    DiseaseIndex = (byte)diseaseIndex,
+                    Disease = disease,
+                    Exposure = exposure,
+                    Sickness = sickness,
+                    BaseRating = exposure.base_resistance + (eatenOnly ? DigestionTierBonus : 0f),
+                    Inhaled = inhaled,
+                    FromSkin = vectors.Contains(Sickness.InfectionVector.Digestion) || vectors.Contains(Sickness.InfectionVector.Contact),
+                    ImmuneLabelKey = "disease_" + disease.Id,
+                };
+                float floor = exposure.exposure_threshold;
+                float dose = eatenOnly
+                    ? ReferenceMealGerms - floor
+                    : ReferenceSeconds * (BaseBreathPerSecond * ReferenceGasGermsPerKg - BreathsPerSecond * floor);
+                float chance = GermExposureMonitor.GetContractionChance(germ.BaseRating);
+                germ.DefaultThreshold = TwoFigures(Math.Max(1f, dose)
+                    * (1f - (float)Math.Pow(1f - AverageClearance, 1f / Math.Max(chance, 0.001f))) / AverageClearance);
+                byDiseaseIndex[diseaseIndex] = germ;
+                all.Add(germ);
+            }
+            Log.Info("germs absorbed: " + all.Count + " germ types tracked");
+        }
+
+        /// <summary>Rounded to two significant figures, halves up.</summary>
+        internal static float TwoFigures(float value)
+        {
+            if (value <= 0f)
+            {
+                return 0f;
+            }
+            double step = Math.Pow(10.0, Math.Floor(Math.Log10(value)) - 1.0);
+            return (float)(Math.Round(value / step, MidpointRounding.AwayFromZero) * step);
+        }
+    }
+}
