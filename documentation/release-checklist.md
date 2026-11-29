@@ -11,8 +11,19 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
       by `tools/StringsTemplate`; checked with a pseudo-locale (`TranslationTest.cs`). The performance monitor followed
       the same day (`PERF_MONITOR`, `PERF_MONITOR.PARTS`; its report and log lines stay English). Left:
   - Look of a real translation on the original player (fonts of CJK and Cyrillic in the mod's windows).
-- [x] **Licence.** MIT (`LICENSE` at the repository root, shipped beside the DLL with
-      `src/GravitasToolkit/THIRD-PARTY-NOTICES` for PLib).
+- [x] **Licence.** MIT with an attribution condition (2026-11-29: works using substantial parts of the code credit
+      "Gravitas Toolkit by ozy-the-sysadmin" and the GitHub address where their users can see it). `LICENSE` at the
+      repository root, shipped beside the DLL with `src/GravitasToolkit/THIRD-PARTY-NOTICES` for PLib.
+- [x] **Credits** (2026-11-29). Features built on another modder's idea carry `IdeaBy`/`IdeaMod` in `[FeatureInfo]`,
+      shown in the options help pane; the table is in the root `README.md` and in the Workshop description.
+- [ ] **Workshop page.** `tools/workshop/publish.ps1` builds the committed tree, stages it with the build's deploy step
+      and uploads it with SteamCMD (downloaded into `tools/.steamcmd` on first use; the owner types the Steam password
+      and Steam Guard code). The first upload creates the item **Private** and writes `tools/workshop/item-id.txt`
+      (commit it); later uploads keep the visibility, title and description unless `-Visibility` or
+      `-UpdateDescription` is given. Page text: `tools/workshop/description.bbcode` (Steam markup, at most 8000
+      characters; regenerate its feature and credit lists when features change). Thumbnail: `tools/workshop/preview.png`
+      (512x512, a placeholder cut from the options screen). Release day: `-Visibility Public`. The GitHub repository is
+      private until it is recreated (see "No trace of the old name"); the license and the page link to it.
 - [x] **Workshop page name.** Checked 2026-11-26 (web search and a Workshop listing of 2026-11-16): no mod named
       "Gravitas Toolkit" or a close variant. Check once more on the day of publishing; the title is in `mod.yaml` and in
       `OptionsText.cs`.
