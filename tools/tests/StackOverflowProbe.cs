@@ -3,7 +3,7 @@
 // arg: "go"
 using System;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class StackOverflowProbe
     {

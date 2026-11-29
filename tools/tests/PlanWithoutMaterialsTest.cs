@@ -17,7 +17,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PlanWithoutMaterialsTest
     {
@@ -396,21 +396,21 @@ namespace ToolkitTests
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var steps = new List<string>();
-            Vector2 p0 = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(cells[0]));
+            Vector2 p0 = OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(cells[0]));
             steps.Add("move:" + p0.x.ToString("F1", inv) + ":" + p0.y.ToString("F1", inv));
             steps.Add("wait:3");
             steps.Add("down:Mouse0");
             steps.Add("wait:3");
             for (int i = 1; i < cells.Count; i++)
             {
-                Vector2 p = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.CellToScreen(cells[i]));
+                Vector2 p = OniProbe.Coords.ToTopLeft(OniProbe.Coords.CellToScreen(cells[i]));
                 steps.Add("move:" + p.x.ToString("F1", inv) + ":" + p.y.ToString("F1", inv));
                 steps.Add("wait:3");
             }
             steps.Add("up:Mouse0");
             steps.Add("wait:3");
             steps.Add("release");
-            yield return ToolkitProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(steps.ToArray(), new StringBuilder());
             yield return Kit.Frames(5);
         }
     }

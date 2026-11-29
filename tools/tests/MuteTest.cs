@@ -1,4 +1,4 @@
-﻿// MuteAlerts. arg:
+// MuteAlerts. arg:
 //   "list"            building types with something to mute (broken / notification / icon status items), counts
 //   "state:<PrefabId>" for that type: buildings, how many show a damage bar, world status icons registered, notifications
 //                      on screen that come from that type; muted rules
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class MuteTest
     {

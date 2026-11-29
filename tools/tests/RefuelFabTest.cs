@@ -1,4 +1,4 @@
-﻿// RefuelWhenDisabled on fabricators and generators. args (cell = building origin cell):
+// RefuelWhenDisabled on fabricators and generators. args (cell = building origin cell):
 //  "state:<cell>"            flags, queue, storage, fetches, chore, order
 //  "queue:<cell>:<idx>:<n>"  set recipe idx queue count to n (idx -1 lists recipes)
 //  "logic:<cell>:<0|1>"      set the automation flag (what a wire's signal sets)
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class RefuelFabTest
     {

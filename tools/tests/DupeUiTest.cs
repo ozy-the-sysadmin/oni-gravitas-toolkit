@@ -28,13 +28,13 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using GravitasToolkit.Features;
 using GravitasToolkit.Features.DupeGeneration;
 using GravitasToolkit.Features.DupeGeneration.Ui;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class DupeUiTest
     {

@@ -8,8 +8,10 @@ Work in progress: not released. Mod id (staticID) `GravitasToolkit`.
 ## Layout
 
 - `src/GravitasToolkit/` — the mod. `Core/` holds the feature base class, registry, options and options screen;
-  `Features/` holds one file or folder per feature; `ThirdParty/PLib/` is PLib (Peter Han, MIT), compiled in.
-- `tools/` — the in-game test harness (`probe.ps1`, `ToolkitProbe`, `tests/`). See `tools/README.md`.
+  `Features/` holds one file or folder per feature.
+- `toolbox/` — the ONI Modding Toolbox (git submodule): the build against the game and the shared kit compiled into
+  the mod (core helpers, UI kit, PLib by Peter Han, MIT), the test harness and its MCP server, the Claude Code skills.
+- `tools/` — in-game tests, translation template, preview and Workshop files. See `tools/README.md`.
 - `documentation/` — current documentation of the mod; start with `documentation/README.md`.
 
 ## Build

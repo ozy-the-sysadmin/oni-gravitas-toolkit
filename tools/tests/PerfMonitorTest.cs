@@ -25,13 +25,13 @@ using System.Text;
 using GravitasToolkit.Features.PerfMonitor;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PerfMonitorTest
     {
         static readonly CultureInfo C = CultureInfo.InvariantCulture;
         static System.Action slowHandler;
-        static EventInfo TickerEvent() => typeof(GravitasToolkit.Core.Ticker).GetEvent("Update", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+        static EventInfo TickerEvent() => typeof(OniKit.Ticker).GetEvent("Update", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
         static object feed;
         static MethodInfo fMoved, fDown, fUp, fKeyDown, fKeyUp, fScrolled;
         static Type fMods;
@@ -839,7 +839,7 @@ namespace ToolkitTests
                         int saves = PerfHitches.CauseTimes[(int)HitchCause.Saving];
                         string asDir = SaveLoader.GetActiveAutoSavePath();
                         r.Info("autosave into " + asDir);
-                        // ToolkitProbe switches the game's autosave off for test colonies; on for this one call only.
+                        // OniProbe switches the game's autosave off for test colonies; on for this one call only.
                         bool off = Klei.GenericGameSettings.instance.disableAutosave;
                         Klei.GenericGameSettings.instance.disableAutosave = false;
                         try { typeof(GameClock).GetMethod("DoAutoSave", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(GameClock.Instance, new object[] { GameClock.Instance.GetCycle() }); }
@@ -1220,10 +1220,10 @@ namespace ToolkitTests
                     case "foreign":
                     {
                         // Another mod's postfix on one timed method (Global.LateUpdate), on or off.
-                        var h = new HarmonyLib.Harmony("ToolkitTests.ForeignMod");
+                        var h = new HarmonyLib.Harmony("OniTests.ForeignMod");
                         MethodInfo target = typeof(Global).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                         if (v == "on") h.Patch(target, postfix: new HarmonyLib.HarmonyMethod(typeof(PerfMonitorTest).GetMethod(nameof(ForeignPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
-                        else h.Unpatch(target, HarmonyLib.HarmonyPatchType.All, "ToolkitTests.ForeignMod");
+                        else h.Unpatch(target, HarmonyLib.HarmonyPatchType.All, "OniTests.ForeignMod");
                         var info = HarmonyLib.Harmony.GetPatchInfo(target);
                         r.Info("foreign " + v + ": owners of Global.LateUpdate = " + (info == null ? "none" : string.Join(",", new System.Collections.Generic.List<string>(info.Owners).ToArray())) + " | " + PerfFrame.StateLine());
                         break;

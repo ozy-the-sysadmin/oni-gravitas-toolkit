@@ -3,7 +3,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PlibApplyLatest
     {

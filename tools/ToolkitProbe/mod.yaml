@@ -1,3 +1,0 @@
-title: "ToolkitProbe (test harness)"
-description: "Developer-only test harness for GravitasToolkit: loopback HTTP control server. Never ship."
-staticID: ToolkitProbe

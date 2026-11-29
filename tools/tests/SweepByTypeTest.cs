@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SweepByTypeTest
     {
@@ -19,7 +19,7 @@ namespace ToolkitTests
 
         static IEnumerator Drag(int from, int to)
         {
-            yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "cell:" + from, "wait:3", "down:Mouse0", "wait:3", "cell:" + to, "wait:5", "up:Mouse0", "wait:3", "release" }, new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(new[] { "cell:" + from, "wait:3", "down:Mouse0", "wait:3", "cell:" + to, "wait:5", "up:Mouse0", "wait:3", "release" }, new StringBuilder());
         }
 
         public static IEnumerator Run(string arg, StringBuilder output)

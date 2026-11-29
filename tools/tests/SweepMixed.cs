@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SweepMixed
     {

@@ -5,7 +5,7 @@ using System.IO;
 using UnityEngine;
 using GravitasToolkit.Features;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class BackwallIconPreview
     {

@@ -1,4 +1,4 @@
-﻿// GeyserCalculator. arg: "list" | "check:<index>" (index into Kit.Find of geysers; prints config, expected figures and the
+// GeyserCalculator. arg: "list" | "check:<index>" (index into Kit.Find of geysers; prints config, expected figures and the
 // descriptor lines; selects the geyser so the panel can be screenshotted)
 using System.Collections;
 using System.Collections.Generic;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GeyserTest
     {
@@ -37,7 +37,7 @@ namespace ToolkitTests
             r.Info("cross-check: eruptions per active period=" + (yon / iter).ToString("F2") + ", lifetime avg * year length=" + GameUtil.GetFormattedMass(avg * (yon + yoff)));
             var list = new List<Descriptor>();
             g.CollectDescriptors(g.gameObject, list);
-            foreach (var d in list) r.Info("desc: " + ToolkitProbe.Ui.StripTags(d.text));
+            foreach (var d in list) r.Info("desc: " + OniProbe.Ui.StripTags(d.text));
             Kit.Focus(g.gameObject, 10f);
             Kit.Select(g.gameObject);
             yield return Kit.Frames(10);

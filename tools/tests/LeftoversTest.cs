@@ -26,9 +26,9 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class LeftoversTest
     {

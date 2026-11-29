@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class MatNoEffects
     {

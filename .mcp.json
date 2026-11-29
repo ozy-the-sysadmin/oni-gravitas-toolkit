@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "oniprobe": {
+      "command": "toolbox\\mcp\\oniprobe-mcp.cmd"
+    }
+  }
+}

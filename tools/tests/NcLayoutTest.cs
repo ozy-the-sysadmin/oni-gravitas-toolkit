@@ -14,11 +14,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using GravitasToolkit.Features.NewColony.Ui;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class NcLayoutTest
     {

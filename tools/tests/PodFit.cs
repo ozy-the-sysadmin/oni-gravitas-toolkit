@@ -1,7 +1,7 @@
 // PodFit: what DupeGeneration.FitScale sees for the open pod.
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PodFit
     {

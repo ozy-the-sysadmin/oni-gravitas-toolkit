@@ -1,5 +1,5 @@
 // Batch 11a: references no GravitasToolkit type, so it runs with or without the mod.
-//   dump:<tag>   component lists and capacities of the nine storage prefabs -> %TEMP%\ToolkitProbe\b11dump_<tag>.txt
+//   dump:<tag>   component lists and capacities of the nine storage prefabs -> the probe state folder (Kit.StateDir)\b11dump_<tag>.txt
 //   check        a colony saved with Exercise hours, a built Vacillator and 3x storage, loaded WITHOUT the mod:
 //                schedules, Duplicant assignments, the B11 lab's storages (b11obj.txt instance ids), Vacillators.
 //   run:<s>      run the game that long (speed 3), paused after.
@@ -12,7 +12,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B11NoMod
     {
@@ -97,7 +97,7 @@ namespace ToolkitTests
         {
             var list = new List<string>();
             StatusItemGroup g = go?.GetComponent<KSelectable>()?.GetStatusItemGroup();
-            if (g != null) foreach (StatusItemGroup.Entry e in g) list.Add(e.item.Id + ": " + ToolkitProbe.Ui.StripTags(e.GetName()));
+            if (g != null) foreach (StatusItemGroup.Entry e in g) list.Add(e.item.Id + ": " + OniProbe.Ui.StripTags(e.GetName()));
             return string.Join(" | ", list.ToArray());
         }
 

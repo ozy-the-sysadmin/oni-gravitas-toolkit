@@ -1,4 +1,4 @@
-﻿// BetterAirFilters. args:
+// BetterAirFilters. args:
 //  "tool"            build tool on Deodorizer: CanRotate, permitted rotations, TryRotate sequence
 //  "build:<cell>"    near cell: build one Deodorizer in each orientation where valid; prints cells
 //  "run:<c1,c2,..>"  feed polluted oxygen at those Deodorizers for a while, report consumption, sand, delivery
@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AirFilterTest
     {

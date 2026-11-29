@@ -7,11 +7,11 @@
 //     added, puts back a hair (and the matching hat hair) and drops the dangling reference;
 //  5. a personality id that does not exist is replaced by a base-game personality of the same model.
 // Nothing in the colony is changed: the repair runs on copies.
-// Run:  tools\probe.ps1 test tools\tests\HairstyleContentTest.cs
+// Run:  toolbox\harness\oniprobe.ps1 test tools\tests\HairstyleContentTest.cs
 using System.Collections.Generic;
 using GravitasToolkit.Features;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class HairstyleContentTest
     {

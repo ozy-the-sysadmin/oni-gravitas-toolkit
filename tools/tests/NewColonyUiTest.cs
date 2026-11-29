@@ -20,12 +20,12 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Klei.CustomSettings;
-using GravitasToolkit.Core.Ui;
+using OniKit.Ui;
 using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class NewColonyUiTest
     {

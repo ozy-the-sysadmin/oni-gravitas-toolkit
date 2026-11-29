@@ -1,8 +1,8 @@
 // GravitasToolkit Blueprints, stage B (UI): opens the selector through the toolbar entry point, runs library operations
 // through the UI layer (BpLibraryOps, the same calls the menus make) in a TEMPORARY library folder, opens a blueprint
 // in the viewer, switches layers and tabs, and reads the UI state back.
-// Run:  tools\probe.ps1 test tools\tests\BlueprintsUiTest.cs
-//       tools\probe.ps1 test tools\tests\BlueprintsUiTest.cs ToolkitTests.BlueprintsUiTest.Run selector   (selector only)
+// Run:  toolbox\harness\oniprobe.ps1 test tools\tests\BlueprintsUiTest.cs
+//       toolbox\harness\oniprobe.ps1 test tools\tests\BlueprintsUiTest.cs OniTests.BlueprintsUiTest.Run selector   (selector only)
 //       ... Run viewer    (viewer only)
 // Never writes into Documents\Klei\OxygenNotIncluded\BlueprintLibrary (UseRootForTests points it at %TEMP%).
 // The viewer's saved geometry (Options.BlueprintsWindow) is restored at the end.
@@ -15,7 +15,7 @@ using GravitasToolkit.Features.Blueprints;
 using GravitasToolkit.Features.Blueprints.Ui;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class BlueprintsUiTest
     {

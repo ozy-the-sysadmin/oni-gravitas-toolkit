@@ -26,3 +26,5 @@ _refs/
 # Empty stray files at the root
 /DupeEditSession.cs
 /MaterialFinder.cs
+# Test harness instances: run homes, state and screenshots (toolbox/harness/oniprobe.ps1)
+.oniprobe/

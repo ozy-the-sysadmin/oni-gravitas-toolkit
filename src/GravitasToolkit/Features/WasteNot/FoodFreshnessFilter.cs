@@ -96,7 +96,7 @@ namespace GravitasToolkit.Features
             }
             catch (Exception e)
             {
-                Core.Log.WarnOnce("WasteNot.CopySettings", e);
+                Log.WarnOnce("WasteNot.CopySettings", e);
             }
         }
 

@@ -8,7 +8,7 @@ using System.Text;
 using UnityEngine;
 using Ports = GravitasToolkit.Features.SweepyDockPorts.Ports;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SweepyDockPortsTest
     {

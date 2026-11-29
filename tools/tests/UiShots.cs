@@ -1,4 +1,4 @@
-// Leaves GravitasToolkit windows open for `probe.ps1 send screenshot` (test session 1, 2026-11-22). ';'-separated steps:
+// Leaves GravitasToolkit windows open for `oniprobe.ps1 send screenshot` (test session 1, 2026-11-22). ';'-separated steps:
 //   bp:setup:<x0>,<y0>,<x1>,<y1>  temporary library (Kit.StateDir\bpshots), a capture of that area of world 0 saved as
 //                                 "Base/Start room", a small sample "Lock" at the top, selector shown with Base expanded
 //   bp:view                       opens "Base/Start room" in the viewer       bp:tab:<steps|mats|place|details>
@@ -14,7 +14,7 @@ using GravitasToolkit.Core;
 using GravitasToolkit.Features.Blueprints;
 using GravitasToolkit.Features.Blueprints.Ui;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class UiShots
     {

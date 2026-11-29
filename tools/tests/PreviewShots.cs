@@ -1,8 +1,8 @@
 // Option preview pictures (src/GravitasToolkit/previews/<FeatureId>.png, 480x270): builds a small scene per feature in the
 // loaded colony, frames it and writes the picture. Run in the background on B5_E1_SO.sav (Spaced Out, all DLCs):
-//   .\probe.ps1 test tests\PreviewShots.cs ToolkitTests.PreviewShots.Run "<ids>" -Background -TimeoutSec 320
-// arg: ','-separated feature ids (scene names below), or "list". Pictures go to <ToolkitProbe state folder>\previews
-// (tools\.runhome\probe\previews in background mode); copy the good ones to src\GravitasToolkit\previews and shrink them
+//   toolbox\harness\oniprobe.ps1 test tools\tests\PreviewShots.cs OniTests.PreviewShots.Run "<ids>" -Background -TimeoutSec 320
+// arg: ','-separated feature ids (scene names below), or "list". Pictures go to <OniProbe state folder>\previews
+// (.oniprobe\<instance>\probe\previews in background mode); copy the good ones to src\GravitasToolkit\previews and shrink them
 // with tools\previews.py. Each scene carves its own stage (open air, granite floor and walls) on a grid of stages away
 // from the start base, so scenes do not see each other. The colony is never saved.
 // Some scenes need options that are off by default and restart-required (NoManualDelivery): set them in the run home's
@@ -18,7 +18,7 @@ using System.Text;
 using GravitasToolkit.Core;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class PreviewShots
     {
@@ -419,14 +419,14 @@ namespace ToolkitTests
             int x = Mathf.Clamp(Mathf.RoundToInt(c.AnchorRight ? f.xMax - pad + 4f - iw : cx - iw / 2f), 0, Screen.width - iw);
             int y = Mathf.Clamp(Mathf.RoundToInt(c.AnchorBottom ? f.yMax - pad + 6f - ih : cy - ih / 2f), 0, Screen.height - ih);
             string path = Path.Combine(OutDir, c.Id + ".png");
-            ToolkitProbe.Req req = new ToolkitProbe.Req();
+            OniProbe.Req req = new OniProbe.Req();
             req.Q["path"] = path;
             req.Q["x"] = x.ToString(Inv);
             req.Q["y"] = y.ToString(Inv);
             req.Q["w"] = iw.ToString(Inv);
             req.Q["h"] = ih.ToString(Inv);
             req.Q["maxw"] = OutW.ToString(Inv);
-            yield return ToolkitProbe.Shots.Take(req);
+            yield return OniProbe.Shots.Take(req);
             string reply = req.response ?? "";
             c.O.Append("  frame ").Append(R(c.Frame.Value)).Append(" crop ").Append(x).Append(',').Append(y).Append(' ').Append(iw).Append('x').Append(ih).Append('\n');
             c.R.Check(reply.StartsWith("ok"), c.Id + ": picture written", reply.Split('\n')[0]);
@@ -586,7 +586,7 @@ namespace ToolkitTests
             if (root == null) return list;
             foreach (TMPro.TMP_Text t in root.GetComponentsInChildren<TMPro.TMP_Text>(false))
             {
-                if (t.isActiveAndEnabled && match(ToolkitProbe.Ui.StripTags(t.text)))
+                if (t.isActiveAndEnabled && match(OniProbe.Ui.StripTags(t.text)))
                 {
                     list.Add(UiRect(t.transform));
                 }
@@ -600,7 +600,7 @@ namespace ToolkitTests
             if (root == null) return null;
             foreach (TMPro.TMP_Text t in root.GetComponentsInChildren<TMPro.TMP_Text>(false))
             {
-                if (t.isActiveAndEnabled && ToolkitProbe.Ui.StripTags(t.text).IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (t.isActiveAndEnabled && OniProbe.Ui.StripTags(t.text).IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Transform b = t.transform;
                     KButton kb = t.GetComponentInParent<KButton>();
@@ -1087,7 +1087,7 @@ namespace ToolkitTests
             c.O.Append("  on the cell: ").Append(string.Join(", ", here.ToArray())).Append('\n');
             yield return Cam(CellPos(Grid.OffsetCell(cell, 4, -1)), 4f);
             yield return Kit.HoverAt(pos + new Vector3(0f, 0.08f, 0f), 15);
-            c.Undo.Add(ToolkitProbe.VirtualInput.ReleaseAll);
+            c.Undo.Add(OniProbe.VirtualInput.ReleaseAll);
             c.O.Append("  card: ").Append(Kit.HoverText().Replace("\n", " / ")).Append('\n');
             Rect cr = CellRect(cell);
             c.Add(Grow(cr, 60f, 60f));

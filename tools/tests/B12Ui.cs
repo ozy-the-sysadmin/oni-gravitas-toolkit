@@ -15,7 +15,7 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B12Ui
     {
@@ -114,7 +114,7 @@ namespace ToolkitTests
             card = Kit.HoverText();
             o.Append("  hover card: ").Append((card ?? "").Replace("\n", " / ")).Append('\n');
             r.Check(card != null && card.Contains(name), "hover card names the asteroid with its custom name", "name=" + name);
-            ToolkitProbe.VirtualInput.ReleaseMouse();
+            OniProbe.VirtualInput.ReleaseMouse();
         }
 
         private static void Rooms(StringBuilder o)

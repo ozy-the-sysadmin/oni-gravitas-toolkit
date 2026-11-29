@@ -3,7 +3,7 @@
 // Lab 64x12 carved in granite, drywall + air (B7 recipe): room 1 x1..30 y1..4 = gas line (Canister Filler -> sweeper A1 ->
 // loader LG -> rail -> Conveyor Chute -> sweeper A2 -> Canister Emptier); room 2 x1..30 y6..10 = liquid line (Bottle Filler ->
 // A3 -> loader LL -> rail -> Conveyor Receptacle -> A4 -> Bottle Emptier); room 3 x32..62 y1..4 = loader delivery bay (Job 2);
-// room 4 x32..62 y6..10 = Duplicant parking. State in %TEMP%\ToolkitProbe\b8lab.txt, objects in b8obj.txt.
+// room 4 x32..62 y6..10 = Duplicant parking. State in the probe state folder (Kit.StateDir)\b8lab.txt, objects in b8obj.txt.
 //   find | carve | dupes | run:<s> | opt:<Prop>=<v> | save:<name> | where
 //   j1:setup | j1:check | j1:chain:<g|l>[:<maxGameS>] | j1:railshot:<g|l> | j1:safety | j1:off | j1:dupe | j1:state | j1:stop
 //   j2:setup | j2:auto[:<s>] | j2:loader:<s>:<topup>:<on|off>
@@ -18,9 +18,9 @@ using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B8Test
     {

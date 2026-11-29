@@ -23,7 +23,7 @@ using System.Text;
 using Klei.AI;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class BionicStressTest
     {
@@ -601,15 +601,15 @@ namespace ToolkitTests
         {
             string dir = Path.Combine(Kit.StateDir, "bionicstress");
             Directory.CreateDirectory(dir);
-            Vector2 c = ToolkitProbe.Coords.ToTopLeft(ToolkitProbe.Coords.WorldToScreen(dupe.transform.position + new Vector3(0f, 0.8f, 0f)));
-            var req = new ToolkitProbe.Req();
+            Vector2 c = OniProbe.Coords.ToTopLeft(OniProbe.Coords.WorldToScreen(dupe.transform.position + new Vector3(0f, 0.8f, 0f)));
+            var req = new OniProbe.Req();
             req.Q["path"] = Path.Combine(dir, name + ".png");
             req.Q["x"] = ((int)c.x - 300).ToString(Inv);
             req.Q["y"] = ((int)c.y - 250).ToString(Inv);
             req.Q["w"] = "600";
             req.Q["h"] = "500";
             req.Q["maxw"] = "0";
-            yield return ToolkitProbe.Shots.Take(req);
+            yield return OniProbe.Shots.Take(req);
             r.Info(name + ": screenshot " + req.Q["path"]);
         }
 

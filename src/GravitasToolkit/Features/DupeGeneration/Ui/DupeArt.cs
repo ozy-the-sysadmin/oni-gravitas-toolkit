@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Database;
 using Klei.AI;
 using GravitasToolkit.Core;
-using GravitasToolkit.Core.Ui;
 using STRINGS;
 using UnityEngine;
 

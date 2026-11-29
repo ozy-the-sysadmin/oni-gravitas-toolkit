@@ -1,4 +1,4 @@
-﻿// WrangleAndCarry. args:
+// WrangleAndCarry. args:
 //  "setup:<nearCell>"            builds a Critter Drop-Off accepting Hatch near the cell (prints its cell)
 //  "wrangle:<dropCell>:<prefab>:<seconds>"  spawns a wild critter of that prefab 3 cells from the drop-off, marks it
 //                                 for wrangling, runs at speed 3, reports who wrangled, who carried, where it ended
@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class WrangleTest
     {
@@ -64,7 +64,7 @@ namespace ToolkitTests
                 float oldMax = ucc.UserMaxCapacity;
                 ucc.UserMaxCapacity = Mathf.Max(0f, ucc.AmountStored - 1f);
                 pu.GetComponent<Prioritizable>().SetMasterPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, 9));
-                var h = new HarmonyLib.Harmony("ToolkitTests.WrangleProbe");
+                var h = new HarmonyLib.Harmony("OniTests.WrangleProbe");
                 probeLog.Clear(); lastWrangled = null; lastWrangler = null;
                 h.Patch(HarmonyLib.AccessTools.Method(typeof(Baggable), nameof(Baggable.SetWrangled)),
                     postfix: new HarmonyLib.HarmonyMethod(typeof(WrangleTest), nameof(ProbeSetWrangled)));
@@ -104,7 +104,7 @@ namespace ToolkitTests
                     yield return null;
                 }
                 Kit.Pause();
-                h.UnpatchAll("ToolkitTests.WrangleProbe");
+                h.UnpatchAll("OniTests.WrangleProbe");
                 foreach (string l in probeLog) r.Info("probe: " + l);
                 foreach (string l in evlog) r.Info("ev: " + l);
                 ucc.UserMaxCapacity = oldMax;

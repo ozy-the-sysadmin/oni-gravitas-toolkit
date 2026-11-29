@@ -1,4 +1,4 @@
-﻿// DebrisCard. arg:
+// DebrisCard. arg:
 //   "spawn:<cell>"   drops 3 piles of Sand, 2 of Dirt, 1 Algae, 2 seeds (countable) and 1 Copper Ore on the cell
 //   "hover:<cell>"   hovers the cell (virtual mouse stays there), prints the hover card text
 //   "click:<cell>:<n>" clicks the cell n times, printing the selection after each click
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class DebrisTest
     {
@@ -73,7 +73,7 @@ namespace ToolkitTests
             }
             else if (a[0] == "hover")
             {
-                ToolkitProbe.VirtualInput.MoveTo(ToolkitProbe.Coords.WorldToScreen(mid));
+                OniProbe.VirtualInput.MoveTo(OniProbe.Coords.WorldToScreen(mid));
                 yield return Kit.Frames(10);
                 r.Info(Kit.HoverText());
             }
@@ -88,7 +88,7 @@ namespace ToolkitTests
                     PrimaryElement pe = s != null ? s.GetComponent<PrimaryElement>() : null;
                     r.Info("click " + (i + 1) + ": " + (s != null ? s.name + " mass=" + (pe != null ? pe.Mass.ToString("F1") : "?") : "none"));
                 }
-                ToolkitProbe.VirtualInput.MoveTo(ToolkitProbe.Coords.WorldToScreen(mid));
+                OniProbe.VirtualInput.MoveTo(OniProbe.Coords.WorldToScreen(mid));
                 yield return Kit.Frames(6);
             }
             r.Summary();

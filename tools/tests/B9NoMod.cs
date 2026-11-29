@@ -1,4 +1,4 @@
-// Batch 9: the B9 save loaded with `probe.ps1 start -WithoutGravitasToolkit`. References no GravitasToolkit type.
+// Batch 9: the B9 save loaded with `oniprobe.ps1 start -WithoutGravitasToolkit`. References no GravitasToolkit type.
 //   look | job:<s> (off-world job at C4 through the off-world-linked controller, D4's pipes fed)
 using System;
 using System.Collections;
@@ -9,7 +9,7 @@ using System.Text;
 using Klei.AI;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B9NoMod
     {

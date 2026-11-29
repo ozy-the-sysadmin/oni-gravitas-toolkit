@@ -1,0 +1,3 @@
+[submodule "toolbox"]
+	path = toolbox
+	url = git@github.com:ozy-the-sysadmin/oni-modding-toolbox.git

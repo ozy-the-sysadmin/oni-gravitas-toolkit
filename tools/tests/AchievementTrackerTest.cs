@@ -1,5 +1,5 @@
 // GravitasToolkit AchievementTracker: button, window, pins, HUD list, and that nothing about the achievements changes.
-// Run:  tools\probe.ps1 test tools\tests\AchievementTrackerTest.cs
+// Run:  toolbox\harness\oniprobe.ps1 test tools\tests\AchievementTrackerTest.cs
 // Prints one line per achievement (state, closeness, main line): compare with the colony summary (pause menu).
 using System.Collections;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class AchievementTrackerTest
     {
@@ -62,7 +62,7 @@ namespace ToolkitTests
                         "state of " + info.Id + " matches the game", info.State + " vs " + status.success + "/" + status.failed);
                 }
             }
-            // With the argument "shots", time to take: probe.ps1 send "screenshot" (from a second shell).
+            // With the argument "shots", time to take: oniprobe.ps1 send "screenshot" (from a second shell).
             if (arg == "shots") { yield return Kit.RealSeconds(15f); }
 
             // 3. Pin one: the HUD list shows it.
@@ -72,7 +72,7 @@ namespace ToolkitTests
                 feature.OnWindowPinsChanged();
                 yield return Kit.RealSeconds(2f);
                 r.Check(feature.hud.Visible, "HUD list visible with a pin", "");
-                // With "shots": probe.ps1 send "screenshot?x=900&y=0&w=760&h=300&maxw=0" (top centre).
+                // With "shots": oniprobe.ps1 send "screenshot?x=900&y=0&w=760&h=300&maxw=0" (top centre).
                 if (arg == "shots") { yield return Kit.RealSeconds(15f); }
             }
 

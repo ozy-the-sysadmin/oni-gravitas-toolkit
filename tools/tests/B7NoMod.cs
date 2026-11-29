@@ -10,7 +10,7 @@ using System.Text;
 using Klei.AI;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B7NoMod
     {

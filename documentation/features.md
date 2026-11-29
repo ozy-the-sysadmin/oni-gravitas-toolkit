@@ -115,7 +115,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | AutosaveDragTest | orig |
-| `DraggableUI` | ALT+drag moves interface panels. | on | no | panel offsets in the options file | `probe.ps1 os drag` (no test file) | orig |
+| `DraggableUI` | ALT+drag moves interface panels. | on | no | panel offsets in the options file | `oniprobe.ps1 os drag` (no test file) | orig |
 | `LoadingLines`, `LoadingToy` (feature `LoadingScreen`) | Lines about the Duplicants while loading; a Duplicant to play with (Windows). | both on | no | load times in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
 | `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |

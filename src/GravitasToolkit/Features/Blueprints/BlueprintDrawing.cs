@@ -366,7 +366,7 @@ namespace GravitasToolkit.Features.Blueprints
                 }
                 catch (Exception e)
                 {
-                    GravitasToolkit.Core.Log.WarnOnce("Blueprints.Atlas." + atlas.name, e);
+                    OniKit.Log.WarnOnce("Blueprints.Atlas." + atlas.name, e);
                     masks = Array.Empty<int>();
                 }
                 atlasMasks[atlas] = masks;

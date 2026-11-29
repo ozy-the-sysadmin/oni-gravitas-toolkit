@@ -22,9 +22,9 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 using UnityEngine.UI;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class GermOverlayFilterTest
     {
@@ -180,9 +180,9 @@ namespace ToolkitTests
             Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
             Vector2 b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-            Vector2 p = ToolkitProbe.Coords.ToTopLeft(new Vector3(a.x + (b.x - a.x) * 0.6f, (a.y + b.y) / 2f, 0f));
+            Vector2 p = OniProbe.Coords.ToTopLeft(new Vector3(a.x + (b.x - a.x) * 0.6f, (a.y + b.y) / 2f, 0f));
             string at = p.x.ToString("F1", Inv) + ":" + p.y.ToString("F1", Inv);
-            yield return ToolkitProbe.VirtualInput.RunSequence(new[] { "move:" + at, "wait:3", "click:Mouse0", "wait:2", "release" }, new StringBuilder());
+            yield return OniProbe.VirtualInput.RunSequence(new[] { "move:" + at, "wait:3", "click:Mouse0", "wait:2", "release" }, new StringBuilder());
             yield return Kit.Frames(3);
         }
 

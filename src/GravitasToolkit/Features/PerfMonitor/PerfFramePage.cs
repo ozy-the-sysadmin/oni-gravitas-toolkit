@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using GravitasToolkit.Core;
-using GravitasToolkit.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

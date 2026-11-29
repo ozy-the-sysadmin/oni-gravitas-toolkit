@@ -13,9 +13,9 @@ using System.Linq;
 using System.Text;
 using GravitasToolkit.Features.SteamDeck;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SteamDeckTest
     {

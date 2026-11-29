@@ -2,7 +2,7 @@
 using System.Linq;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class Probe4
     {

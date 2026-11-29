@@ -1,4 +1,4 @@
-﻿// SuitTrashOutput: a worn-out suit converted next to a dock goes onto the dock's outputs, with what it held.
+// SuitTrashOutput: a worn-out suit converted next to a dock goes onto the dock's outputs, with what it held.
 // args:
 //   "<dockCell>"      rail only (no pipes on the fluid outputs): worn Atmo Suit AND its oxygen canister reach a
 //                     receptacle on the rail (the fallback that keeps rail-only setups working).
@@ -18,7 +18,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SuitTrashTest
     {

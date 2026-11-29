@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "oni-modding-toolbox": {
+      "source": { "source": "github", "repo": "ozy-the-sysadmin/oni-modding-toolbox" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "oni-modding@oni-modding-toolbox": true
+  }
+}

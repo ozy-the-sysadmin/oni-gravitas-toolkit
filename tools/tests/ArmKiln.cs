@@ -1,5 +1,5 @@
-﻿using System.Collections; using System.Linq; using System.Text; using UnityEngine;
-namespace ToolkitTests { public static class ArmKiln { public static IEnumerator Run(string a, StringBuilder o){ var r=new Report("ArmKiln",o);
+using System.Collections; using System.Linq; using System.Text; using UnityEngine;
+namespace OniTests { public static class ArmKiln { public static IEnumerator Run(string a, StringBuilder o){ var r=new Report("ArmKiln",o);
  var kiln=Grid.Objects[71540,(int)ObjectLayer.Building]; var fab=kiln.GetComponent<ComplexFabricator>();
  kiln.GetComponent<Automatable>().SetAutomationOnly(true);
  fab.SetRecipeQueueCount(fab.GetRecipes()[3], 1);

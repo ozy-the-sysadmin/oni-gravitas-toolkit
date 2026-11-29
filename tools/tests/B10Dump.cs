@@ -1,5 +1,5 @@
 // Batch 10, section 8: "all options off" vs "no mod". References no GravitasToolkit type, so it runs in both launches.
-//   dump:<label>   writes %TEMP%\ToolkitProbe\b10dump_<label>.txt (sorted lines, diff them outside the game)
+//   dump:<label>   writes the probe state folder (Kit.StateDir)\b10dump_<label>.txt (sorted lines, diff them outside the game)
 //   rqopen         opens the Research screen once and counts ResearchEntry.QueueStateChanged calls
 //   nomod:main     after loading B10_main.sav without the mod: Incubator ports, lab state, effects
 //   nomod:rq       after loading B10_rq.sav without the mod: research target
@@ -13,9 +13,9 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
-using static ToolkitTests.TestLab;
+using static OniTests.TestLab;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class B10Dump
     {

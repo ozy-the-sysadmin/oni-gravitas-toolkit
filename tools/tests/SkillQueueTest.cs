@@ -1,4 +1,4 @@
-﻿// SkillQueue in-game test. arg:
+// SkillQueue in-game test. arg:
 //   "" (default)  queue logic through the real SkillWidget pointer handlers with a virtual Shift held:
 //                 Shift+click queues skill + missing prereqs, Shift+click removes, plain click unchanged,
 //                 skill point gain learns the first learnable, reset spends on the queue, notifications.
@@ -14,7 +14,7 @@ using Database;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class SkillQueueTest
     {
@@ -56,13 +56,13 @@ namespace ToolkitTests
 
         static IEnumerator Click(SkillWidget w, bool shift)
         {
-            if (shift) ToolkitProbe.VirtualInput.KeyDown(KeyCode.LeftShift);
+            if (shift) OniProbe.VirtualInput.KeyDown(KeyCode.LeftShift);
             yield return Kit.Frames(3);
             var ped = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = PointerEventData.InputButton.Left };
             ExecuteEvents.Execute(w.gameObject, ped, ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(w.gameObject, ped, ExecuteEvents.pointerUpHandler);
             ExecuteEvents.Execute(w.gameObject, ped, ExecuteEvents.pointerClickHandler);
-            if (shift) ToolkitProbe.VirtualInput.KeyUp(KeyCode.LeftShift);
+            if (shift) OniProbe.VirtualInput.KeyUp(KeyCode.LeftShift);
             yield return Kit.Frames(3);
         }
 

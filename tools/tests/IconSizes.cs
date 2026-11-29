@@ -1,7 +1,7 @@
-﻿using System.Text;
+using System.Text;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class IconSizes
     {

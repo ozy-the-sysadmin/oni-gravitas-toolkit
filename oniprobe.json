@@ -1,0 +1,10 @@
+{
+  "modId": "GravitasToolkit",
+  "title": "Gravitas Toolkit",
+  "project": "src/GravitasToolkit/GravitasToolkit.csproj",
+  "testSaves": "ToolkitTest",
+  "logTag": "GravitasToolkit",
+  "featureRegistry": "GravitasToolkit.Core.FeatureRegistry",
+  "defaultSaves": ["ToolkitTest.sav", "B5_E1_SO.sav"],
+  "testKit": ["tools/tests/ModKit.cs"]
+}

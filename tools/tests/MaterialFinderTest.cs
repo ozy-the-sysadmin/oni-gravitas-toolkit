@@ -16,7 +16,7 @@ using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
 
-namespace ToolkitTests
+namespace OniTests
 {
     public static class MaterialFinderTest
     {
