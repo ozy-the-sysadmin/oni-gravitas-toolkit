@@ -87,7 +87,9 @@ namespace GravitasToolkit.Features
                 {
                     row.ShownAmount = shown;
                     row.ShownThreshold = threshold;
-                    row.Text.SetText(string.Format(T.RowValue, target.RowName(germ), AbsorbedGerms.Short(shown), AbsorbedGerms.Short(threshold)));
+                    row.Text.SetText(threshold > 0
+                        ? string.Format(T.RowValue, target.RowName(germ), AbsorbedGerms.Short(shown), AbsorbedGerms.Short(threshold))
+                        : string.Format(T.RowValueNoThreshold, target.RowName(germ), AbsorbedGerms.Short(shown)));
                 }
                 SetTrend(row, target.NetRate(germ));
             }
@@ -175,7 +177,7 @@ namespace GravitasToolkit.Features
             }
             byte disease = Grid.DiseaseIdx[cell];
             AbsorbedGerm germ = AbsorbedGermRules.ForIndex(disease);
-            if (germ == null || !germ.Inhaled)
+            if (germ == null || !germ.Inhaled || !germ.TrackedAt(GermDifficulty.Level))
             {
                 return;
             }

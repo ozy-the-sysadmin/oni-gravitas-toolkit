@@ -67,5 +67,14 @@ namespace GravitasToolkit.Features
         public static LocString NotificationTip = "These Duplicants are getting sicker:";
         public static LocString NotificationCountdown = "{0}: {1}";
 
+        public static LocString ContaminationName = "Internal Contamination";
+        public static LocString ContaminationStatus = "{0}: +{1}";
+        public static LocString ContaminationNotificationTip = "These Duplicants are irradiated from the inside:";
+        public static LocString TipRads = "Irradiating: +{0}";
+        public static LocString TipRadiationResistance = "{0}: -{1}";
+        public static LocString TipMarrow = "If it reaches Extreme: {0}, {1}";
+        public static LocString RowValueNoThreshold = "{0}: {1}";
+        public static LocString AfterIrradiatedMarrow = "Irradiated Marrow";
+        public static LocString AfterIrradiatedMarrowTip = "Radioactive Contaminants damaged this Duplicant's bone marrow: lower maximum health.";
     }
 }

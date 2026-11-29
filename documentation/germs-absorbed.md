@@ -5,7 +5,8 @@ visible, dose-driven amount in place of the game's hidden contraction roll. Incl
 Code: `src/GravitasToolkit/Features/GermsAbsorbed.cs` (feature, patches), `Features/GermsAbsorbed/` (`AbsorbedGermRules`
 numbers, `AbsorbedGerms` per-Duplicant component, `AbsorbedGermsUi` rows, immune panel and hover line,
 `SicknessDiagnostic`, texts, the diagnostic's icon). Verified against the decompiled U60 game (build 763796). Illness
-stages 2-4, death and after-effects: [illness-stages.md](illness-stages.md). Internal Contamination comes later.
+stages 2-4, death and after-effects: [illness-stages.md](illness-stages.md). Radiation germs (Spaced Out, Hardy and
+Virulent): [internal-contamination.md](internal-contamination.md).
 
 ## What the game does (and what this replaces)
 
@@ -28,7 +29,8 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 
 - **Tracked germs**: every `TUNING.GERM_EXPOSURE.TYPES` entry with a sickness that does not infect at once, read from the
   database (base game: Food Poisoning, Slimelung, Zombie Spores; a modded germ with such an entry too). Allergies,
-  Smelled Flowers and germs without a sickness (radiation germs) keep the game's rules.
+  Smelled Flowers and germs without a sickness keep the game's rules, except radiation germs at Hardy and Virulent,
+  tracked as a contaminant ([internal-contamination.md](internal-contamination.md)).
 - **Thresholds** come from the game's own odds: `T = dose x (1 - (1 - q) ^ (1 / chance)) / q`, `q` = 6.25 % (average
   clearance on the default schedule), two significant figures, then x2/3 (Hardy) and x1/2 (Virulent). Reference dose:
   inhaled 35 s at 10,000 germs/kg (17,500 Slimelung), eaten one meal of 4,000 germs (3,900 Food Poisoning). A modded

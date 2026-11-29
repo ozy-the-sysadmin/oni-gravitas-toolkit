@@ -102,6 +102,12 @@ namespace GravitasToolkit.Features
         /// </summary>
         internal static ChoreType TranceChore { get; private set; }
 
+        /// <summary>
+        /// Internal Contamination's after-effect, max health -20 for 10 cycles; registered only where the game has
+        /// radiation (Spaced Out), null elsewhere.
+        /// </summary>
+        internal static Effect IrradiatedMarrow { get; private set; }
+
         /// <summary>The sleep of a trance: the trait's "Narcoleptic Nap" effect, hidden, so it adds no status line either.</summary>
         internal static Effect TranceSleep { get; private set; }
 
@@ -161,6 +167,11 @@ namespace GravitasToolkit.Features
                 Mod(stamina, quarterStaminaPerSecond, T.AfterFungalFatigue), Mod(a.Learning.Id, -2f, T.AfterFungalFatigue));
             bySickness[ZombieSicknessId] = zombie;
             BuildTrance();
+            if (DlcManager.FeatureRadiationEnabled())
+            {
+                IrradiatedMarrow = AfterEffect("IrradiatedMarrow", T.AfterIrradiatedMarrow, T.AfterIrradiatedMarrowTip,
+                    Mod(Db.Get().Amounts.HitPoints.maxAttribute.Id, -20f, T.AfterIrradiatedMarrow));
+            }
 
             IllnessStages other = new IllnessStages();
             other.Stages[2] = new IllnessStage(T.StageSevere);

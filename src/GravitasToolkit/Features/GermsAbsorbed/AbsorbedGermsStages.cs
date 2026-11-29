@@ -79,6 +79,10 @@ namespace GravitasToolkit.Features
         internal float Threshold(AbsorbedGerm germ)
         {
             float threshold = germ.Threshold(GermDifficulty.Level);
+            if (germ.Contaminant != null)
+            {
+                return threshold;
+            }
             IllnessStages stages = germ.Stages;
             if (stages.AfterEffect != null && stages.AfterThresholdScale != 1f && effects != null && effects.HasEffect(stages.AfterEffect.IdHash))
             {
@@ -774,6 +778,7 @@ namespace GravitasToolkit.Features
                 foreach (GermState state in states)
                 {
                     LeaveStages(state);
+                    StopContamination(state);
                 }
             }
             SetShambling(false);

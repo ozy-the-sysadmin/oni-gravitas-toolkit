@@ -172,7 +172,8 @@ namespace OniTests
             List<string> ids = AbsorbedGermRules.All.Select(g => g.Disease.Id).ToList();
             r.Info("tracked: " + string.Join(", ", ids.ToArray()));
             r.Check(ids.Contains("SlimeLung") && ids.Contains("FoodPoisoning") && ids.Contains("ZombieSpores"), "Slimelung, Food Poisoning, Zombie Spores tracked");
-            r.Check(!ids.Contains("PollenGerms") && !ids.Contains("RadiationSickness"), "Allergies, Smelled Flowers and radiation germs keep the game's rules");
+            r.Check(!ids.Contains("PollenGerms"), "Allergies and Smelled Flowers keep the game's rules");
+            r.Check(AbsorbedGermRules.All.Where(g => g.Disease.Id == "RadiationSickness").All(g => g.Contaminant != null && g.Sickness == null), "radiation germs, where they exist, only as a contaminant (InternalContaminationTest)");
             float[][] want = { new[] { 120000f, 80000f, 60000f }, new[] { 36000f, 24000f, 18000f }, new[] { 47000f, 31000f, 24000f } };
             string[] germs = { "SlimeLung", "FoodPoisoning", "ZombieSpores" };
             for (int i = 0; i < 3; i++)
