@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features
     /// sandbox again. Because sandboxEnabled is also what the game reads to withhold achievements,
     /// locking again makes the colony eligible for them once more; that is intended.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Sandbox, "sprite:lock|sprite:icon_category_misc")]
+    [FeatureInfo(FeatureCategory.Sandbox, "sprite:lock|sprite:icon_category_misc", IdeaBy = "蓝翡翠", IdeaMod = "Remove Sandbox Lock Mode")]
     internal sealed class SandboxUnlock : Feature
     {
         private static SandboxUnlock instance;

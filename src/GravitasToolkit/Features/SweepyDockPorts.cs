@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features
     /// ports stop at once and the dock's items are marked for sweeping again.
     /// </summary>
     [FeatureInfo(FeatureCategory.Robots, "building:SweepBotStation|building:SweepBot|sprite:overlay_conveyor", Tags = FeatureTags.ChangesBalance,
-        Summary = "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves the dock by rail and pipe.")]
+        Summary = "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves the dock by rail and pipe.", IdeaBy = "Yeetmaster", IdeaMod = "Sweepy Dock Output Ports")]
     internal sealed class SweepyDockPorts : Feature
     {
         /// <summary>Port positions relative to the dock's origin, its bottom-left cell (the dock is 2x2 and its

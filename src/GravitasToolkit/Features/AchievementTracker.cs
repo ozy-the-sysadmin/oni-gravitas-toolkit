@@ -66,7 +66,7 @@ namespace GravitasToolkit.Features
     /// tick only then, and even then refreshes once a second (not while paused, when nothing changes). Pins are
     /// colony data (AchievementTrackerData on the SaveGame object, added only while the option is on).
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:ic_checklist", Tags = FeatureTags.SavedWithColony, Summary = "Adds a button under the colony name that shows this colony's achievements, how far along each one is, and lets you pin the ones you are going for.")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:ic_checklist", Tags = FeatureTags.SavedWithColony, Summary = "Adds a button under the colony name that shows this colony's achievements, how far along each one is, and lets you pin the ones you are going for.", IdeaBy = "SamLogan", IdeaMod = "Achievements Tracker")]
     internal sealed class AchievementTracker : Feature
     {
         /// <summary>Seconds between refreshes: the game's own tracker visits each achievement about this often.</summary>

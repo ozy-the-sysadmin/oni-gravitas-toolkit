@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features
     /// selecting it. It behaves like the side screen's button: at once while the game runs, and as a
     /// pending toggle (applied on unpause) while paused.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Automation, "building:LogicSwitch")]
+    [FeatureInfo(FeatureCategory.Automation, "building:LogicSwitch", IdeaBy = "StuffyDoll", IdeaMod = "Instant Switch Toggle")]
     internal sealed class InstantSwitchToggle : Feature
     {
         private const string ClickSound = "HUD_Click";

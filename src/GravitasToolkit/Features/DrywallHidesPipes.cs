@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features
     /// still behind automation gates and every ordinary building. Nothing but the drawing depth changes;
     /// the building's object layer, and so everything gameplay, is untouched.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:ExteriorWall|sprite:overlay_liquidvent")]
+    [FeatureInfo(FeatureCategory.Buildings, "building:ExteriorWall|sprite:overlay_liquidvent", IdeaBy = "Skyrunner", IdeaMod = "Drywall Hides Pipes")]
     internal sealed class DrywallHidesPipes : Feature
     {
         private const string DrywallId = "ExteriorWall";

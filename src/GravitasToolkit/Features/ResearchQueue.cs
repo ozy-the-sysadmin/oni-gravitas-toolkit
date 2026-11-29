@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features
     /// Nothing runs per frame. The screen is refreshed when the queue changes while it is shown, or when it is
     /// next opened.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree.", IdeaBy = "Peter Han", IdeaMod = "Research Queue")]
     internal sealed class ResearchQueue : Feature
     {
         private static LocString QueuedTooltip = "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it.";

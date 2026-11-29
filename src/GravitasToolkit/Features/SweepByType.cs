@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// for a Storage Bin. That screen reads and writes its state through a TreeFilterable target; for
     /// the copy, a few of its methods are redirected to this feature's filter instead.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_store")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_store", IdeaBy = "Peter Han", IdeaMod = "Sweep By Type")]
     internal sealed class SweepByType : Feature
     {
         private static LocString PanelTitle = "Sweep filter";

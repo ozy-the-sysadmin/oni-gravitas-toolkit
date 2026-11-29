@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features
     /// tables, and pins are kept in this mod's own saved component, so WorldInventory and everything
     /// that reads it are untouched.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:codexIconCritters")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:codexIconCritters", IdeaBy = "Peter Han", IdeaMod = "Critter Inventory")]
     internal sealed class CritterInventory : Feature
     {
         private static CritterInventory instance;

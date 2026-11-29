@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.NewColony
     /// no generation hook acts (they only act on an armed setup). Option id stays "ClusterSetup".
     /// Also hosts the Demolior scenario story trait, as the earlier Customize Cluster feature did.
     /// </summary>
-    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.")]
+    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.", IdeaBy = "Sgt_Imalas", IdeaMod = "Cluster Generation Manager")]
     internal sealed class NewColonyFeature : ScenarioTraitHost
     {
         private static NewColonyFeature instance;

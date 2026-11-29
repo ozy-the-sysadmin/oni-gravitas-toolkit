@@ -49,7 +49,9 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
    (`dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release`). Plain wording, short.
    Details: [translations.md](translations.md).
 5. **Other mods.** If a Workshop mod does the same job, list its `staticID` in `ConflictingMods`; the feature then stands
-   down while that mod is enabled. Never depend on another mod.
+   down while that mod is enabled. Never depend on another mod. When the feature re-implements a Workshop mod's idea,
+   credit it: `IdeaBy = "<author>"`, `IdeaMod = "<mod title>"` in `[FeatureInfo]` (author and title as on the Workshop;
+   Peter Han for his mods), and add the row to the Credits table in the root `README.md`.
 6. **Saved data.** Per-object or per-colony data: a `KMonoBehaviour` with `[SerializationConfig(MemberSerialization.OptIn)]`
    and `[Serialize]` fields, placed with `PrefabComponents.AddOrKeep<T>` / `KeepOnSaveGame<T>()` and `Attach` when turned
    on in game, so an off option adds nothing to a colony that never used it and keeps what one that did has. Settings
@@ -123,7 +125,10 @@ cd tools
   ([performance-monitor.md](performance-monitor.md)). It only measures and displays: it must never change what the
   game or other mods do.
 - **Nothing personal** in the repository: no owner name, no local absolute paths (use repo-relative paths,
-  `%USERPROFILE%`, "the game's install folder"). The build is deterministic and maps source paths away.
+  `%USERPROFILE%`, "the game's install folder"). The build is deterministic and maps source paths away. The one
+  exception is the project's public GitHub name and address, which `LICENSE` and `README.md` must carry.
+- **License.** MIT with an attribution condition (`LICENSE`): works using substantial parts of our code must credit
+  "Gravitas Toolkit by ozy-the-sysadmin" and the GitHub address where their users can see it.
 
 ## Where things are documented
 

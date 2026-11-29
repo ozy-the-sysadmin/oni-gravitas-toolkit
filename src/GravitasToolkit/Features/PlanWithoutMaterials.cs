@@ -30,7 +30,7 @@ namespace GravitasToolkit.Features
     /// when an order is placed without enough material. Sandbox and debug instant-build are untouched.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:Tile",
-        Summary = "Place build orders before the material is in stock.")]
+        Summary = "Place build orders before the material is in stock.", IdeaBy = "Cairath", IdeaMod = "Plan Buildings Without Materials")]
     internal sealed class PlanWithoutMaterials : Feature
     {
         private static PlanWithoutMaterials instance;

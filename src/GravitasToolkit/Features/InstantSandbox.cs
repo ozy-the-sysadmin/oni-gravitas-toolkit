@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features
     ///    duration of that one call and lowered again in a finalizer.
     ///  - Harvest: plants that are ready are harvested when marked.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Sandbox, "sprite:action_speed_up|sprite:icon_action_dig")]
+    [FeatureInfo(FeatureCategory.Sandbox, "sprite:action_speed_up|sprite:icon_action_dig", IdeaBy = "evan", IdeaMod = "Instant Sandbox")]
     internal sealed class InstantSandbox : Feature
     {
         private static InstantSandbox instance;

@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features
     /// without the mod: LogicPorts ignores saved output values when the building has no output port.
     /// The toggle takes effect after a restart.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Automation, "building:EggIncubator")]
+    [FeatureInfo(FeatureCategory.Automation, "building:EggIncubator", IdeaBy = "菜刀轮椅杀人魔", IdeaMod = "Smart Egg Incubator")]
     internal sealed class IncubatorSignal : Feature
     {
         private static LocString PortName = "Lullaby Wanted";

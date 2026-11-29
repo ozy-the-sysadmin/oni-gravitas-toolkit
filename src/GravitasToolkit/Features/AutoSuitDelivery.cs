@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features
     /// Nothing about a request is saved in the game's own state, so turning the option off or removing
     /// the mod leaves ordinary empty docks behind.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "sprite:overlay_suit|building:SuitLocker")]
+    [FeatureInfo(FeatureCategory.Storage, "sprite:overlay_suit|building:SuitLocker", IdeaBy = "llunak", IdeaMod = "Auto Suit Delivery")]
     internal sealed class AutoSuitDelivery : Feature
     {
         internal static LocString RequestedTooltipExtra = "Requested automatically because this dock has been empty for a while. A Duplicant returning a suit can still dock it here.";

@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features
     /// each state that makes the same call the button makes. State machines are rebuilt on every game
     /// load, so the action is added in a postfix on InitializeStates and checks the toggle when it runs.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:WarpPortal|building:GeneShuffler")]
+    [FeatureInfo(FeatureCategory.Buildings, "building:WarpPortal|building:GeneShuffler", IdeaBy = "Peter Han", IdeaMod = "Auto-Eject")]
     internal sealed class AutoEject : Feature
     {
         private static AutoEject instance;

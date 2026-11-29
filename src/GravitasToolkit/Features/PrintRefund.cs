@@ -22,7 +22,7 @@ namespace GravitasToolkit.Features
     /// after it. A new offer only appears when the countdown reaches zero, so rejects cannot stack, and
     /// the countdown is only ever lowered to (interval * (1 - refund)), never below.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "building:Headquarters", Tags = FeatureTags.ChangesBalance)]
+    [FeatureInfo(FeatureCategory.Duplicants, "building:Headquarters", Tags = FeatureTags.ChangesBalance, IdeaBy = "Skyrunner", IdeaMod = "Raincheck")]
     internal sealed class PrintRefund : Feature
     {
         // Player-facing text, appended to the game's "Reject All Printables?" confirmation body.

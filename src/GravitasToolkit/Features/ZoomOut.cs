@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features
     /// hard-coded 20 back, so the feature works on the setter instead of writing the field once:
     /// it remembers what the game asked for and applies the larger of that and the user's limit.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:zoom_out|sprite:action_follow_cam")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:zoom_out|sprite:action_follow_cam", IdeaBy = "Cairath", IdeaMod = "Bigger Camera Zoom Out")]
     internal sealed class ZoomOut : Feature
     {
         private static ZoomOut instance;

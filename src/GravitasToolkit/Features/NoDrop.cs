@@ -37,7 +37,7 @@ namespace GravitasToolkit.Features
     /// not a short interruption, and a record never outlives <see cref="RecordLifetimeSeconds"/>.
     /// Duplicants only (Bionic ones included): robots drop through RobotAi and are not touched.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "sprite:icon_errand_storage")]
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:icon_errand_storage", IdeaBy = "Ony", IdeaMod = "No Drop")]
     internal sealed class NoDrop : Feature
     {
         /// <summary>

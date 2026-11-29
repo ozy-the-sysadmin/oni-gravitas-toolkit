@@ -1252,7 +1252,7 @@ namespace GravitasToolkit.Core
                 helpTitle.SetText(entry.Title);
                 helpSubtitle.SetText(T.CategoryName(entry.Category));
                 helpBody.SetText(string.IsNullOrEmpty(entry.Help) ? entry.Summary : entry.Help);
-                helpNote.SetText(entry.RestartRequired ? T.ChipRestartTooltip : " ");
+                helpNote.SetText(FeatureNote(entry));
                 picture = Preview(entry.Id);
             }
             else
@@ -1269,6 +1269,18 @@ namespace GravitasToolkit.Core
                 helpScroll.verticalNormalizedPosition = 1f;
             }
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
+        }
+
+        /// <summary>Under a feature's help: the restart note, and who had the idea when it comes from a Workshop mod.</summary>
+        private static string FeatureNote(FeatureEntry entry)
+        {
+            string restart = entry.RestartRequired ? (string)T.ChipRestartTooltip : null;
+            string idea = string.IsNullOrEmpty(entry.Info?.IdeaBy) ? null : string.Format(T.HelpIdeaFrom, entry.Info.IdeaBy, entry.Info.IdeaMod);
+            if (restart != null && idea != null)
+            {
+                return restart + "\n" + idea;
+            }
+            return restart ?? idea ?? " ";
         }
 
         private string OptionNote(OptionEntry option)

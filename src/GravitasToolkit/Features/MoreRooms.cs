@@ -154,7 +154,7 @@ namespace GravitasToolkit.Features
     /// mod is gone. Room types are registered at start-up (the Db is built once); switching a room off
     /// at run time makes its constraint fail, and the affected rooms are re-evaluated at once.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym, Service Bay), each with its own bonus.")]
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym, Service Bay), each with its own bonus.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
     internal sealed partial class MoreRooms : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------

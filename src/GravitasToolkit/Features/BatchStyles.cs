@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features
     /// (BuildingFacade.currentFacade, saved by the game), so nothing of the mod is in the save.
     /// Large batches are confirmed first and are applied over several frames.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "sprite:SupplyClosetIcons_Blueprint|sprite:icon_inventory_buildings")]
+    [FeatureInfo(FeatureCategory.Buildings, "sprite:SupplyClosetIcons_Blueprint|sprite:icon_inventory_buildings", IdeaBy = "TetsuRemo", IdeaMod = "Batch Modify Styles")]
     internal sealed class BatchStyles : Feature
     {
         private static LocString AllLabel = "Apply to All ({0})";

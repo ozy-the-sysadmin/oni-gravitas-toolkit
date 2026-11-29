@@ -109,6 +109,8 @@ namespace GravitasToolkit.Core
             + "<b>Saved with colony</b>: it keeps data in your save.\n"
             + "<b>Changes balance</b>: it makes the game easier or harder than the base game.";
         public static LocString HelpNeedsRestart = "Changing it needs a restart.";
+        /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
+        public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";
 
         public static LocString StatusNone = "No unsaved changes.";
         /// <summary>{0} number of changed settings.</summary>

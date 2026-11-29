@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features
     ///    whichever is less). Smart Storage Bins (automation), food storages and every building that uses
     ///    what it is given are not affected.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "sprite:icon_archetype_storage|sprite:icon_errand_supply", Summary = "A Duplicant on a supply errand also picks up more of the same material lying near the first stack, so fewer trips carry crumbs.")]
+    [FeatureInfo(FeatureCategory.Storage, "sprite:icon_archetype_storage|sprite:icon_errand_supply", Summary = "A Duplicant on a supply errand also picks up more of the same material lying near the first stack, so fewer trips carry crumbs.", IdeaBy = "Peter Han", IdeaMod = "Efficient Supply")]
     internal sealed class EfficientSupply : Feature
     {
         /// <summary>The game's own limit of stacks in one trip (FetchAreaChore's gathering visitor).</summary>

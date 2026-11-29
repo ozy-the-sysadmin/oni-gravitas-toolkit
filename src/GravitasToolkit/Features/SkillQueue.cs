@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features
     /// Bionic Duplicants use the same skill points for their own tree; a skill is only queueable for the
     /// model it belongs to.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "sprite:codexIconSkills", Tags = FeatureTags.SavedWithColony)]
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:codexIconSkills", Tags = FeatureTags.SavedWithColony, IdeaBy = "Sgt_Imalas", IdeaMod = "Skill Queue")]
     internal sealed class SkillQueue : Feature
     {
         private static LocString LearnedOneTitle = "{0} learned {1}";

@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features
     /// "radius"; it is shown here as the cells within that distance of the sample cell, which is an
     /// approximation.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:ic_range|sprite:space_scanner_range")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:ic_range|sprite:space_scanner_range", IdeaBy = "Peter Han", IdeaMod = "Show Building Ranges")]
     internal sealed class BuildingRanges : Feature
     {
         /// <summary>RangeVisualizer's occlusion texture is 64 cells wide; the box must fit in it.</summary>

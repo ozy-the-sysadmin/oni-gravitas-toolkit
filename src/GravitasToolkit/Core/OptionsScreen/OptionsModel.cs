@@ -390,6 +390,10 @@ namespace GravitasToolkit.Core
             Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : UiText.FirstSentence(Help);
             StringBuilder search = new StringBuilder(Title.Length + Help.Length + 64);
             search.Append(Title).Append('\n').Append(Summary).Append('\n').Append(Help);
+            if (!string.IsNullOrEmpty(Info?.IdeaBy))
+            {
+                search.Append('\n').Append(Info.IdeaBy).Append('\n').Append(Info.IdeaMod);
+            }
             if (Master != null)
             {
                 Master.MakeLabel(Title);

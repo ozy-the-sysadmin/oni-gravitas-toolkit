@@ -7924,6 +7924,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HEADING_SEARCH"
 msgid "Search results for \"{0}\": {1} features, from every tab"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDEA_FROM
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDEA_FROM"
+msgid "From an idea by {0} ({1})."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDLE_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDLE_TEXT"
 msgid "Point at a feature or a setting to read about it here. Click a feature to show its settings.\n\n<b>Restart needed</b>: some changes apply after the game restarts.\n<b>Saved with colony</b>: it keeps data in your save.\n<b>Changes balance</b>: it makes the game easier or harder than the base game."

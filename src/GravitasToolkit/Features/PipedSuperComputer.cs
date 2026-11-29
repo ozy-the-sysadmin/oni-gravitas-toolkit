@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features
     /// building's own storage, and the stand-down state is recomputed on load. A save made with the
     /// feature loads cleanly without the mod. The toggle takes effect after a restart.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:AdvancedResearchCenter", Tags = FeatureTags.ChangesBalance)]
+    [FeatureInfo(FeatureCategory.Buildings, "building:AdvancedResearchCenter", Tags = FeatureTags.ChangesBalance, IdeaBy = "Matze149", IdeaMod = "Piped Super Computer")]
     internal sealed class PipedSuperComputer : Feature
     {
         /// <summary>Port position relative to the building's origin (bottom middle cell). The power input is at (0, 0).</summary>
