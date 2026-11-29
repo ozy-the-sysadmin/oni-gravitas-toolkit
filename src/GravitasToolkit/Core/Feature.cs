@@ -186,6 +186,15 @@ namespace GravitasToolkit.Core
             }
         }
 
+        /// <summary>A transpiler for a part of the feature that can fail alone, as <see cref="PatchPart(MethodBase, string, string, string, ref bool)"/>.</summary>
+        protected void TranspilerPart(MethodBase target, string transpiler, string targetName, ref bool partBroken)
+        {
+            if (!partBroken && !Patching.TryPatch(harmony, target, targetName, GetType(), Id + ": a part stays off", transpiler: transpiler))
+            {
+                partBroken = true;
+            }
+        }
+
         /// <summary>Runs <paramref name="before"/> while the save body is written and <paramref name="after"/> once it is (<see cref="SaveBracket"/>).</summary>
         protected void BracketSave(System.Action before, System.Action after)
         {
