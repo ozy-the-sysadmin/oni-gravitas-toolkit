@@ -4,8 +4,8 @@ Each Duplicant absorbs the germs it takes in, per germ type, and falls sick when
 visible, dose-driven amount in place of the game's hidden contraction roll. Includes the "Sickness" colony diagnostic.
 Code: `src/GravitasToolkit/Features/GermsAbsorbed.cs` (feature, patches), `Features/GermsAbsorbed/` (`AbsorbedGermRules`
 numbers, `AbsorbedGerms` per-Duplicant component, `AbsorbedGermsUi` rows, immune panel and hover line,
-`SicknessDiagnostic`, texts, the diagnostic's icon). Verified against the decompiled U60 game (build 763796). This first
-build is stage 1 only: illness stages 2-4, after-effects and Internal Contamination come later.
+`SicknessDiagnostic`, texts, the diagnostic's icon). Verified against the decompiled U60 game (build 763796). Illness
+stages 2-4, death and after-effects: [illness-stages.md](illness-stages.md). Internal Contamination comes later.
 
 ## What the game does (and what this replaces)
 
@@ -66,12 +66,13 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 (`Features/GermsAbsorbed/sickness_diagnostic.png`, 128 px, embedded in the DLL, loaded into the game's sprites as
 `GravitasToolkit_SicknessDiagnostic`; the game's `crew_state_sick` if it cannot be loaded). Value: the number of
 Duplicants on the world sick with a tracked illness (Radiation Sickness, Allergies and Sunburn are not counted).
-Opinion of the sickest: Concern (yellow) for a minor illness, Bad (red) for a major one (Zombie Spores); stages 3 and 4
-(Bad, Duplicant threatening) are already in the evaluation, which reads a stage of 1 until stages exist. Tooltip: one
-line per illness, worst stage first, then by count ("• Slimelung: **2**"), then "• Sick on waking: **1**" (a line only,
+Opinion of the sickest: Concern (yellow) for a minor illness at stage 1-2, Bad (red) for a major one (Zombie Spores) or
+at stage 3, Duplicant threatening at stage 4. Tooltip: one line per illness, worst stage first, then by count
+("• Slimelung: **2**", from stage 2 with the stage's name, at stage 4 with the shortest time left: see
+[illness-stages.md](illness-stages.md)), then "• Sick on waking: **1**" (a line only,
 never an alert), or "• No sickness". One criterion, "Check sick". A click selects the sick Duplicants in turn, worst
 first. Display: alert only (the game's default for a new diagnostic). Evaluated every 4 s with the game's diagnostics,
-one pass over the world's Duplicants; the message is rebuilt only when a count changes.
+one pass over the world's Duplicants; the message is rebuilt only when a count, a stage or a countdown changes.
 
 Registered by a postfix on `ColonyDiagnosticUtility.AddWorld` (diagnostic, display setting, criteria list) and a
 non-skipping prefix on `ColonyDiagnosticScreen.SpawnTrackerLines` (the game's sort by name places the row). The value
@@ -91,8 +92,9 @@ diagnostic leaves every world, the sidebar and See All rows go; the display choi
 | Immune panel "Immune System" | "IMMUNE SYSTEM" | The game writes its panel titles in capitals. |
 | Germ names | plain in rows, status, tooltips and the diagnostic; with the game's codex link in the immune panel | The immune panel's other lines (Floral Scent) keep the game's link style. |
 
-Not built here (later): illness stages 2-4, growth while sick, after-effects, the stage names in the diagnostic and
-Vitals screen, Internal Contamination (radiation germs are not tracked), Weak Stomach.
+Built later in [illness-stages.md](illness-stages.md): stages 2-4, growth while sick, after-effects (Weak Stomach among
+them), stage names in the diagnostic. Not built yet: the stage in the Vitals screen, Internal Contamination (radiation
+germs are not tracked).
 
 ## Saves and options
 

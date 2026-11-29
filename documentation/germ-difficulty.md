@@ -108,8 +108,8 @@ none on the core germ methods. `Db.Initialize`, `CustomGameSettings.OnPrefabInit
 
 ## Not built here (later features)
 
-The illness stages of Germs Absorbed (including Scarred Lungs, now an after-effect of Slimelung's stage 2), Internal
-Contamination. They read `GermDifficulty.Level`.
+Internal Contamination. The illness stages of Germs Absorbed are built ([illness-stages.md](illness-stages.md)) and
+read `GermDifficulty.Level`.
 
 ## Tests
 

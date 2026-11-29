@@ -28,6 +28,12 @@ namespace GravitasToolkit.Features
     /// in the base game. The first stage of every illness is the game's own. The level is the colony's Germs setting
     /// (<see cref="GermDifficulty.Level"/>, Default when that feature is off).
     ///
+    /// Untreated, an illness grows through named stages (<see cref="IllnessStageTable"/>, the course in
+    /// AbsorbedGermsStages): none on Default, up to stage 2 on Hardy, up to stage 4 and death on Virulent (Food Poisoning
+    /// stops at 3 and never kills). Stages bring attribute penalties and symptoms, never refused work; doctoring stops the
+    /// symptoms and brings the germs down; a cure after stage 2 leaves an after-effect for 10 or 20 cycles. At stage 3-4
+    /// untreated the game's recovery is held (a non-skipping prefix records it, a postfix on the cure speed reads it).
+    ///
     /// Patches: the game's exposure monitor keeps working for every germ it does not track (Allergies, Smelled Flowers,
     /// germs without a sickness); for tracked ones a postfix on its trait gate keeps it from reaching Contact or Exposed,
     /// postfixes on its breath and injection callbacks do the intake, and a non-skipping prefix on its wake-up check
@@ -42,7 +48,7 @@ namespace GravitasToolkit.Features
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:crew_state_sick|sprite:overlay_disease",
         Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony,
-        Summary = "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick.")]
+        Summary = "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick, and on harder Germs levels an untreated illness gets worse.")]
     internal sealed class GermsAbsorbed : Feature
     {
         private static GermsAbsorbed instance;
@@ -69,6 +75,12 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(BaseMinionConfig), nameof(BaseMinionConfig.BaseMinion)), nameof(AddComponent_Postfix), "BaseMinionConfig.BaseMinion");
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)), nameof(AddComponent_Postfix), "StoredMinionConfig.CreatePrefab");
+            Postfix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Postfix), "Db.Initialize");
+            Type progress = typeof(SicknessInstance.StatesInstance);
+            Prefix(AccessTools.Method(progress, nameof(SicknessInstance.StatesInstance.UpdateProgress)), nameof(UpdateProgress_Prefix), "SicknessInstance.StatesInstance.UpdateProgress");
+            Postfix(AccessTools.Method(progress, nameof(SicknessInstance.StatesInstance.UpdateProgress)), nameof(UpdateProgress_Postfix), "SicknessInstance.StatesInstance.UpdateProgress");
+            Postfix(AccessTools.PropertyGetter(typeof(SicknessInstance), nameof(SicknessInstance.TotalCureSpeedMultiplier)), nameof(TotalCureSpeedMultiplier_Postfix), "SicknessInstance.TotalCureSpeedMultiplier");
+            Postfix(AccessTools.Method(typeof(StaminaMonitor.Instance), nameof(StaminaMonitor.Instance.ShouldExitSleep)), nameof(ShouldExitSleep_Postfix), "StaminaMonitor.Instance.ShouldExitSleep");
             Type monitor = typeof(GermExposureMonitor.Instance);
             Postfix(AccessTools.Method(monitor, "IsExposureValidForTraits"), nameof(IsExposureValidForTraits_Postfix), "GermExposureMonitor.Instance.IsExposureValidForTraits");
             Postfix(AccessTools.Method(monitor, nameof(GermExposureMonitor.Instance.InjectDisease)), nameof(InjectDisease_Postfix), "GermExposureMonitor.Instance.InjectDisease");
@@ -146,6 +158,78 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("GermsAbsorbed.Prefab", e);
+            }
+        }
+
+        // ---- Illness stages ---------------------------------------------------------------------------
+
+        /// <summary>Stage and after-effects join the game's effects whether the option is on or not (a saved after-effect keeps running out).</summary>
+        private static void Db_Initialize_Postfix()
+        {
+            try
+            {
+                IllnessStageTable.Build();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GermsAbsorbed.Db", e);
+            }
+        }
+
+        /// <summary>Set while the game advances the recovery of an illness held at stage 3-4 untreated.</summary>
+        private static bool holdingRecovery;
+
+        /// <summary>Records whether this tick's recovery is held; never skips the game's method.</summary>
+        private static void UpdateProgress_Prefix(SicknessInstance.StatesInstance __instance)
+        {
+            holdingRecovery = false;
+            if (!On)
+            {
+                return;
+            }
+            try
+            {
+                AbsorbedGerms germs = __instance.master.gameObject.GetComponent<AbsorbedGerms>();
+                holdingRecovery = germs != null && germs.HoldsRecovery(__instance.master.Sickness);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GermsAbsorbed.Hold", e);
+            }
+        }
+
+        private static void UpdateProgress_Postfix()
+        {
+            holdingRecovery = false;
+        }
+
+        /// <summary>No recovery while held: only treatment saves a Duplicant at stage 3 or 4.</summary>
+        private static void TotalCureSpeedMultiplier_Postfix(ref float __result)
+        {
+            if (holdingRecovery)
+            {
+                __result = 0f;
+            }
+        }
+
+        /// <summary>A Duplicant in a spore trance stays asleep until the trance ends, as the game keeps a narcoleptic one asleep.</summary>
+        private static void ShouldExitSleep_Postfix(StaminaMonitor.Instance __instance, ref bool __result)
+        {
+            if (!__result || !On)
+            {
+                return;
+            }
+            try
+            {
+                AbsorbedGerms germs = __instance.GetComponent<AbsorbedGerms>();
+                if (germs != null && germs.InTrance)
+                {
+                    __result = false;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GermsAbsorbed.Trance", e);
             }
         }
 

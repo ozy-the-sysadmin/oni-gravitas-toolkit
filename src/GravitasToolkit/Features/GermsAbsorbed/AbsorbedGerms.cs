@@ -22,7 +22,7 @@ namespace GravitasToolkit.Features
     /// The type name (namespace + class) is the key of the saved data; do not rename or move it.
     /// </summary>
     [SerializationConfig(MemberSerialization.OptIn)]
-    public sealed class AbsorbedGerms : KMonoBehaviour, ISim1000ms, StoredMinionIdentity.IStoredMinionExtension
+    public sealed partial class AbsorbedGerms : KMonoBehaviour, ISim1000ms, StoredMinionIdentity.IStoredMinionExtension
     {
         private const float EventShownSeconds = 120f;
 
@@ -55,6 +55,27 @@ namespace GravitasToolkit.Features
             public long ImmuneKey = -1;
             public string ImmuneText;
             public string ImmuneTooltip;
+
+            // The illness's stage and what it shows (AbsorbedGermsStages).
+            public int Stage;
+            public float SecondsToDeath = -1f;
+            public float NextPuff;
+            public float NextVomit;
+            public Reactable Puff;
+            public IllnessStage PuffStage;
+            public Action<GameObject> OnPuffed;
+            public Chore Vomit;
+            public Notification Note;
+            public StatusItem Hooked;
+            public Func<string, object, string> HookedName;
+            public Func<string, object, string> HookedTooltip;
+            public Func<string, object, string> NameCallback;
+            public Func<string, object, string> TooltipCallback;
+            public string StageTitle;
+            public int TitleKey = -1;
+            public int StageTooltipKey = -1;
+            public string StageTooltipGame;
+            public string StageTooltip;
         }
 
         private static readonly Action<object, object> OnCuredDelegate = (component, data) => ((AbsorbedGerms)component).OnCured(data);
@@ -109,6 +130,7 @@ namespace GravitasToolkit.Features
             germResistance = Db.Get().Attributes.GermResistance.Lookup(gameObject);
             doctored = Db.Get().Attributes.DoctoredLevel.Lookup(gameObject);
             airConsumption = Db.Get().Attributes.AirConsumptionRate.Lookup(gameObject);
+            BindStages();
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
             states = new GermState[germs.Count];
             for (int i = 0; i < germs.Count; i++)
@@ -154,7 +176,7 @@ namespace GravitasToolkit.Features
         /// <summary>Past the threshold, not sick yet: the next wake-up makes the Duplicant sick.</summary>
         internal bool SickOnWaking(AbsorbedGerm germ)
         {
-            return Amount(germ) >= germ.Threshold(GermDifficulty.Level) && !IsSick(germ) && CanAbsorb(germ);
+            return Amount(germ) >= Threshold(germ) && !IsSick(germ) && CanAbsorb(germ);
         }
 
         internal float ClearanceMultiplier(AbsorbedGerm germ)
@@ -170,7 +192,7 @@ namespace GravitasToolkit.Features
             return prefabId != null && prefabId.HasTag(GameTags.Asleep) ? AbsorbedGermRules.AsleepClearance : 1f;
         }
 
-        /// <summary>Germs a second, intake less clearance.</summary>
+        /// <summary>Germs a second, intake and growth less clearance.</summary>
         internal float NetRate(AbsorbedGerm germ)
         {
             if (!Bind())
@@ -179,7 +201,7 @@ namespace GravitasToolkit.Features
             }
             GermState state = states[germ.Index];
             float clearing = Amount(germ) * AbsorbedGermRules.ClearancePerCycle * ClearanceMultiplier(germ) / Constants.SECONDS_PER_CYCLE;
-            return state.BreathingRate + state.SkinRate - clearing;
+            return state.BreathingRate + state.SkinRate + GrowthRate(germ) - clearing;
         }
 
         // ---- Intake ---------------------------------------------------------------------------------
@@ -227,7 +249,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             float before = Amount(germ);
-            float cap = germ.Threshold(GermDifficulty.Level) * AbsorbedGermRules.CapInThresholds;
+            float cap = Threshold(germ) * AbsorbedGermRules.CapInThresholds;
             amounts[germ.Id] = Math.Min(before + germs, Math.Max(before, cap));
             GermState state = states[germ.Index];
             float now = GameClock.Instance.GetTime();
@@ -258,6 +280,15 @@ namespace GravitasToolkit.Features
             }
             try
             {
+                if (prefabId.HasTag(GameTags.Dead))
+                {
+                    if (!died)
+                    {
+                        died = true;
+                        StopStages();
+                    }
+                    return;
+                }
                 if (!normalized)
                 {
                     Normalize();
@@ -265,7 +296,7 @@ namespace GravitasToolkit.Features
                 GermLevel level = GermDifficulty.Level;
                 float now = GameClock.Instance.GetTime();
                 List<AbsorbedGerm> germs = AbsorbedGermRules.All;
-                for (int i = 0; i < germs.Count; i++)
+                for (int i = 0; i < germs.Count && !died; i++)
                 {
                     AbsorbedGerm germ = germs[i];
                     GermState state = states[i];
@@ -273,7 +304,12 @@ namespace GravitasToolkit.Features
                     state.BreathingThisSecond = 0f;
                     TakeFromSkin(germ, state, level, dt);
                     Clear(germ, dt, ClearanceMultiplier(germ));
-                    UpdateStatus(germ, state, level, now);
+                    Course(germ, state, level, dt, now);
+                    UpdateStatus(germ, state, now);
+                }
+                if (!died)
+                {
+                    Behaviours(now);
                 }
             }
             catch (Exception e)
@@ -319,10 +355,10 @@ namespace GravitasToolkit.Features
             SetAmount(germ, amount * (float)Math.Exp(-AbsorbedGermRules.ClearancePerCycle * multiplier * seconds / Constants.SECONDS_PER_CYCLE));
         }
 
-        private void UpdateStatus(AbsorbedGerm germ, GermState state, GermLevel level, float now)
+        private void UpdateStatus(AbsorbedGerm germ, GermState state, float now)
         {
             float amount = Amount(germ);
-            float threshold = germ.Threshold(level);
+            float threshold = Threshold(germ);
             bool show = amount >= 1f && !IsSick(germ)
                 && (now - state.LastIntake <= AbsorbedGermRules.RecentSeconds || amount >= threshold * AbsorbedGermRules.StatusFromShare);
             if (show)
@@ -400,7 +436,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Turned off: status lines go; the amounts stay, unused.</summary>
+        /// <summary>Turned off: status lines and everything a stage shows or does go; the amounts and stage counts stay, unused.</summary>
         internal void Stop()
         {
             normalized = false;
@@ -415,6 +451,20 @@ namespace GravitasToolkit.Features
                     state.Status = selectable.RemoveStatusItem(state.Status);
                 }
             }
+            StopStages();
+        }
+
+        protected override void OnCleanUp()
+        {
+            try
+            {
+                StopStages();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GermsAbsorbed.CleanUp", e);
+            }
+            base.OnCleanUp();
         }
 
         // ---- Falling sick and recovering -----------------------------------------------------------
@@ -466,6 +516,7 @@ namespace GravitasToolkit.Features
                 {
                     amounts.Remove(germs[i].Id);
                     states[i].StatusPercent = -1;
+                    OnStagesCured(germs[i], states[i]);
                 }
             }
         }
@@ -489,15 +540,19 @@ namespace GravitasToolkit.Features
             GermLevel level = GermDifficulty.Level;
             float now = GameClock.Instance.GetTime();
             float amount = Amount(germ);
-            float threshold = germ.Threshold(level);
+            float threshold = Threshold(germ);
             float resistance = Resistance;
             float multiplier = ClearanceMultiplier(germ);
+            float growth = GrowthRate(germ) * Constants.SECONDS_PER_CYCLE;
+            int highest = HighestStage(germ, level);
             bool recentEvent = now - state.LastEventTime <= EventShownSeconds;
             bool waking = SickOnWaking(germ);
             long key = Shown(amount);
             key = key * 31 + (long)threshold;
             key = key * 31 + Mathf.RoundToInt(state.BreathingRate);
             key = key * 31 + Mathf.RoundToInt(state.SkinRate);
+            key = key * 31 + Mathf.RoundToInt(growth);
+            key = key * 8 + highest;
             key = key * 31 + (recentEvent ? Mathf.RoundToInt(state.LastEvent) + 1 : 0);
             key = key * 31 + (int)multiplier;
             key = key * 31 + Mathf.RoundToInt(resistance * 100f);
@@ -521,6 +576,10 @@ namespace GravitasToolkit.Features
             {
                 text.Append('\n').AppendFormat(T.TipEvent, STRINGS.UI.StripLinkFormatting(state.LastEventSource.ProperName()), state.LastEvent);
             }
+            if (growth >= 0.5f)
+            {
+                text.Append('\n').AppendFormat(T.TipGrowing, growth);
+            }
             if (multiplier > 0f)
             {
                 int percent = Mathf.RoundToInt(AbsorbedGermRules.ClearancePerCycle * multiplier * 100f);
@@ -536,6 +595,11 @@ namespace GravitasToolkit.Features
             if (waking)
             {
                 text.Append('\n').Append(T.TipSickOnWaking);
+            }
+            for (int stage = 2; stage <= Math.Min(highest, 3); stage++)
+            {
+                float at = threshold * (stage == 2 ? AbsorbedGermRules.Stage2At : AbsorbedGermRules.Stage3At);
+                text.Append('\n').AppendFormat(T.TipStageAt, germ.Stages.Stage(stage)?.Name, at);
             }
             if (withClick && state.HasSource)
             {
@@ -555,7 +619,7 @@ namespace GravitasToolkit.Features
                 return "";
             }
             GermState state = states[germ.Index];
-            float threshold = germ.Threshold(GermDifficulty.Level);
+            float threshold = Threshold(germ);
             float resistance = Resistance;
             float share = CanAbsorb(germ) ? germ.Share(resistance) : 0f;
             long key = (long)threshold * 1000 + Mathf.RoundToInt(share * 100f) * 2 + (resistance != 0f ? 1 : 0);
@@ -580,7 +644,10 @@ namespace GravitasToolkit.Features
         {
             if (destination != null)
             {
-                destination.gameObject.AddOrGet<AbsorbedGerms>().amounts = new Dictionary<HashedString, float>(amounts);
+                AbsorbedGerms copy = destination.gameObject.AddOrGet<AbsorbedGerms>();
+                copy.amounts = new Dictionary<HashedString, float>(amounts);
+                copy.peaks = new Dictionary<HashedString, int>(peaks);
+                copy.untreated = new Dictionary<HashedString, float>(untreated);
             }
         }
 
@@ -590,6 +657,8 @@ namespace GravitasToolkit.Features
             if (stored != null && stored.amounts != null)
             {
                 amounts = new Dictionary<HashedString, float>(stored.amounts);
+                peaks = new Dictionary<HashedString, int>(stored.peaks ?? new Dictionary<HashedString, int>());
+                untreated = new Dictionary<HashedString, float>(stored.untreated ?? new Dictionary<HashedString, float>());
             }
         }
 

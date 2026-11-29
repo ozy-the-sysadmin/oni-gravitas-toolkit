@@ -1,0 +1,163 @@
+# Illness stages (part of option `GermsAbsorbed`)
+
+An untreated illness caught through Germs Absorbed ([germs-absorbed.md](germs-absorbed.md)) gets worse in named stages,
+can kill on Virulent, and leaves an after-effect once cured. Part of the `GermsAbsorbed` option: it needs no option of
+its own because the colony's Germs level ([germ-difficulty.md](germ-difficulty.md)) already decides it, and Default
+(also the level whenever `GermDifficulty` is off) never leaves stage 1, the game's own illness. Code:
+`src/GravitasToolkit/Features/GermsAbsorbed/IllnessStages.cs` (data, effects), `AbsorbedGermsStages.cs` (the course on
+each Duplicant), `GermsAbsorbed.cs` (patches), `SicknessDiagnostic.cs` (stage lines). Verified against the decompiled
+U60 game (build 763796).
+
+## The ladder
+
+| # | Stage | From | Left |
+|---|---|---|---|
+| 1 | the game's illness, unchanged on every level | waking up past the threshold `T` | cured |
+| 2 | per illness (generic "Severe") | absorbed `A >= 1.5 T` | `A < 1.5 T` |
+| 3 | per illness (generic "Critical") | `A >= 2 T` | `A < 2 T` |
+| 4 | per illness (generic "Dying") | 1 cycle at stage 3-4 untreated | doctored |
+| - | death, the game's "Succumbed to Disease" (`Deaths.FatalDisease`) | 3 cycles at stage 3-4 untreated | |
+
+| | Default | Hardy | Virulent |
+|---|---|---|---|
+| Highest stage | 1 | 2 | 4 (Food Poisoning 3, never lethal) |
+| Growth while sick and not doctored, a share of `T` a cycle | none | 10 %, up to 1.5 `T` | 20 %, up to 2 `T` |
+| Zombie Spores growth | none | half (5 %) | double (40 %) |
+
+- **Treatment** is being doctored (`DoctoredLevel > 0`, the game's `IsDoctored`): growth stops, the clearance runs at x5
+  (25 %/cycle, `A(t) = A0 e^(-0.25 t)`), the stage falls with `A`, the death count is back to 0 at once and every
+  symptom stops. Medicine ends the illness (`A` = 0).
+- **No natural recovery at stages 3-4 untreated**: the game's `percentRecovered` waits. A non-skipping prefix on
+  `SicknessInstance.StatesInstance.UpdateProgress` records whether this tick is held, a postfix on the
+  `TotalCureSpeedMultiplier` getter then answers 0; the time shown elsewhere is the game's own.
+- **Death**: `DeathMonitor.Instance.Kill(Db.Get().Deaths.FatalDisease)`, what the game's own unused `fatality_pre`
+  state does (`Klei.AI/SicknessInstance.cs`). The shared `Sickness.fatalityDuration` is not set: it would count from
+  infection and add the game's death line to every case.
+- **Saved** per germ id (`AbsorbedGerms`): the peak stage and the seconds untreated at stage 3-4. Not saved: stage
+  effects, notifications, trances, coughs (applied again from the saved values after a load).
+
+## Stages per illness
+
+Values are the stage's own, on top of the game's illness (Slimelung Athletics -3, Zombie Spores -10 on 11 attributes).
+
+| Illness | 2 | 3 | 4 | After the cure |
+|---|---|---|---|---|
+| Slimelung | **Clogged Lungs**: Athletics -1, Breath -0.25 x the breath rate (-1.36 %/s in all), an extra cough every 20 s (one every 10 s with the game's) | **Drowning in Slime**: Athletics -7 (-10 in all), Breath -0.75 x (-1.82 %/s), coughs as 2 | **Choking**: as 3 | **Scarred Lungs**: oxygen use +0.025 kg/s, Athletics -1 |
+| Food Poisoning | **Dysentery**: Bladder +1/3 %/s (+400 %/cycle in all), vomits every 200 s | **Dehydrated**: as 2, Stamina -25 %/cycle, Athletics -10, vomits every 120 s | none | **Weak Stomach**: Food Poisoning at half the threshold |
+| Zombie Spores | **Fungal Fog**: shambles, Athletics -5 | **Spore Trance**: as 2, a trance every 150-300 s | **Overgrown**: as 2, a trance every 120-180 s, a puff of 1,000 spores every 60 s | **Fungal Fatigue**: Stamina -25 %/cycle, Learning -2 |
+| Another mod's germ | **Severe**: Athletics -4, Stamina -25 %/cycle | **Critical**: Athletics -10, the other 10 attributes -5 | **Dying**: as 3 | none |
+
+After-effects last 10 cycles after peaking at stage 2, 20 after stage 3 or 4 (`Effects.Add(..., should_save: true)`,
+then the instance's time). No stage refuses work (owner): penalties and symptoms only; the chore groups a Duplicant is
+permitted are unchanged at every stage.
+
+Stage effects are hidden `Effect`s (`show_in_ui` false), registered in the game's effects at database start whether the
+option is on or not, added unsaved. Their modifiers read the stage's name when shown, so the attribute tooltips say
+"Drowning in Slime: -7". After-effects are visible effects with the game's countdown.
+
+### Symptoms
+
+- **Coughs and puffs**: the game's cough emote (Zombie Spores: the small cough) as a reactable; when it ends the germs
+  come out where the Duplicant stands: Slimelung as the game's cough (0.1 kg Polluted Oxygen, 1,000 germs, into an
+  airtight suit when worn), Zombie Spores 1,000 spores into the cell's gas (`SimMessages.ModifyDiseaseOnCell`; an airtight
+  suit keeps them in). Not while asleep or without air.
+- **Vomits**: the game's `VomitChore` (Polluted Water, no germs), as Radiation Sickness's; not while asleep.
+- **Shambling**: an anim override above the spore walk (priority 11 over the illness's 10), for now the base game's
+  `anim_loco_wounded_kanim`, behind `ShambleWalk()` so a custom zombie walk can replace it.
+- **Spore Trance**: the Narcolepsy trait's pieces (`Narcolepsy.cs`): a `SleepChore` of chore type `Narcolepsy` on a
+  sleep locator in the Duplicant's own cell, sleep effect `NarcolepticSleep`, the `Narcolepsy` urge, and the "Spore
+  Trance" status while asleep. The trait's `IsOkayTimeToSleep` precondition (it asks the trait's component) is taken off
+  our chore. Not the `Narcolepsy` component itself: its timings are shared statics and it would touch a Duplicant with
+  the trait. A trance lasts 30-60 s once asleep, the next comes 150-300 s (stage 4: 120-180 s) after the last ended.
+  Guard rails, checked before and every second during a trance: on a floor, ladder or pole (not in a tube or flying),
+  breathable air, no liquid at the feet or face, between the Duplicant's own scalding and freezing thresholds (the
+  game's `ScaldingMonitor`, 345 K / 183 K without gear), not carrying a Duplicant, not doctored.
+
+## What the player sees
+
+| Place | Stage 2-3 | Stage 4 |
+|---|---|---|
+| Status line (the game's own illness line) | "Slimelung: Clogged Lungs" | "Slimelung: Choking, 1.4 cycles" |
+| Its tooltip, above the game's | "Stage 2 of 4: Clogged Lungs", the stage's changes and symptoms, at stage 3-4 untreated "Fatal if untreated in" and "Sick Bay assignment required for recovery" (the game's texts; the frozen "Time to recovery" is left out), "After recovery: Scarred Lungs, 10 cycles" | same |
+| Notification (left) | "Slimelung: Clogged Lungs", yellow (red for Zombie Spores); stage 3 red; both expire like the game's | red, stays until treated, death or option off; tooltip "These Duplicants are getting sicker:" and one line per Duplicant with the time left |
+| Sickness diagnostic | "• Slimelung: **1**, Drowning in Slime"; yellow at stages 1-2 of a minor illness, red at stage 3 or for Zombie Spores; lines by worst stage, then major before minor, then count | "• Slimelung: **1**, Choking, **1.4 cycles**", Duplicant threatening |
+| Condition row tooltip | Virulent Slimelung: "Growing: +12,000/cycle", "Clogged Lungs at 90,000", "Drowning in Slime at 120,000" (only the stages the level reaches) | |
+| Attribute tooltips | the stage's name on its modifiers | |
+
+The status line is the game's: from stage 2 our callbacks replace its name and tooltip callbacks, and the game's are put
+back at stage 1, on cure and when the option goes off. No icon over the head (owner).
+
+## Option off, saves
+
+- Turned off in a session: stage effects, notifications, status texts, coughs, vomits not yet started, shambling and
+  trances end; the peak and the death count stay frozen in the save; the game's recovery runs again. After-effects
+  already applied run out. Turned on again, the stage comes back from the amount.
+- Off at load: nothing is applied; the saved values stay inert; after-effects keep running out (their effects are
+  registered regardless).
+- Without the mod: the component is skipped by the loader, after-effects are dropped by the game's own check
+  (`Effects.OnSpawn`), nothing of a stage was saved by the game.
+
+## Differences from the design (`absorbed.md` section 5 and the owner decisions)
+
+| Design | As built | Why |
+|---|---|---|
+| Our own status item replaces the game's from stage 2 | the game's status item renamed through its callbacks | Same text and tooltip, no add/remove of the game's item (which its state machine owns); stage 1 untouched |
+| Stage effects and refused chore groups (5.3) | penalties only, no refusal | Owner decision 6 |
+| Drowning in Slime Athletics -6 in all | -10 in all; Dehydrated Athletics -10 | Owner decision 6 ("about -10 Athletics at stage 3") |
+| Fungal Fog Athletics -5, Learning -10 | Athletics -5 only (the slower shamble) | Owner decision 8: zombie stages through behaviour, not raw penalties |
+| Stage walks for every illness (section 6) | shamble for Zombie Spores only; Slimelung and Food Poisoning keep the game's walk | In this build's scope; the walk is data (`IllnessStage.Shamble`) |
+| Vitals screen Disease column rewritten | not built | Not in this build's scope; the status line and diagnostic carry the stage |
+| Spore Trance every 150-300 s at stages 3-4 | stage 3 150-300 s, stage 4 120-180 s | Owner decision 8: "more frequent trances" at stage 4, with at least 2 minutes between two |
+
+Symptoms that wait on the game: coughs and spore puffs go through the game's reaction system (a Duplicant reacts while
+moving, and not during a higher-priority errand such as a player's Move To), exactly as the game's own Slimelung cough;
+measured, they keep pace with it. A vomit due while the last one still runs follows it 10 s later.
+
+## Tests
+
+`tools/tests/GermStagesTest.cs` (steps in its header), `GermStagesNoMod.cs`, `AllOff.cs`, and the diagnostic order in
+`GermsAbsorbedTest.cs`. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs), 9 launches, final build: all steps
+pass (`lab;ladder;timeline:Virulent;treat;effects;after;notes;diag;toggle` 168/168, the others in their own runs).
+
+| Check | Got | Want |
+|---|---|---|
+| Stage at 1 / 1.49 / 1.5 / 1.99 / 2 / 2.5 `T`, 3 levels x 3 illnesses | Default 1 everywhere; Hardy 1 1 2 2 2 2; Virulent 1 1 2 2 3 3 | same |
+| Growth over a cycle untreated, in `T`: Default / Hardy / Virulent | 0 / 0.1 / 0.2; Zombie Spores 0 / 0.05 / 0.4 | same |
+| Hardy, 4,000 s from 1.45 `T` | stops at 1.500 `T`, stage 2, still 2 after 2 more cycles | cap 1.5, stage 2 |
+| Virulent Slimelung at 2 `T` | stage 3 at 599 s, 4 at 600 s, then 1,200 s to death | same |
+| Virulent Food Poisoning at 2 `T`, 2,000 s | stage 3, no death count, alive | never lethal |
+| Timeline Virulent from `T` (cycles to stage 2 / 3 / 4) | Slimelung 2.50 / 5.00 / 6.00; Food Poisoning 2.50 / 5.00 / never; Zombie Spores 1.25 / 2.50 / 3.50 | design 7.2 |
+| Timeline Hardy | stage 2 at 5.00 (Slimelung, Food Poisoning), 10.00 (Zombie Spores, half rate); never 3 | same |
+| Death untreated, Virulent, from falling sick | Slimelung 8.00 cycles, Zombie Spores 5.50; the game's "Succumbed to Disease", then dying | 8.0 / 5.5 |
+| Doctored from 2 `T` | below 1.5 `T` after 1.152 cycles, below `T` after 2.773; death count 0 at once; stage 4 left at once | 1.151 / 2.773 |
+| The game's recovery over 30 s | stage 3 untreated +0; stage 2 untreated +0.0045; stage 3 doctored +0.0135 | held / runs / runs |
+| Stage effects against stage 1 | Slimelung Athletics -1 / -7 / -7, Breath -0.227 / -0.682 / -0.682 %/s; Food Poisoning Bladder +0.333 %/s, stage 3 Stamina -0.0417 /s and Athletics -10; Zombie Spores Athletics -5 | table above |
+| Chore groups permitted at every stage of every illness | unchanged (16 groups) | no refused work |
+| Attribute tooltip at stage 3 | "Drowning in Slime: -7" under the game's "Slimelung: -3" | stage name |
+| After-effect after peak 1 / 2 / 3, three illnesses | none / 6,000 s / 12,000 s; Scarred Lungs `AirConsumptionRate` +0.025, Athletics -1; Fungal Fatigue Stamina -0.04167/s, Learning -2; Weak Stomach: Food Poisoning threshold 18,000 -> 9,000, Slimelung unchanged | 0 / 10 / 20 cycles |
+| Notifications, Slimelung stage 2 / 3 / 4 | "Slimelung: Clogged Lungs" BadMinor expiring; "Drowning in Slime" Bad expiring; "Choking" Bad, not expiring; cleared when doctored; Zombie Spores stage 2 Bad; gone on cure | same |
+| Status line and tooltip | "Slimelung: Choking, 2.0 cycles"; "Stage 4 of 4: Choking", the stage's changes, "Fatal if untreated in", "Sick Bay assignment required", "After recovery: Scarred Lungs, 20.0 cycles"; back to the game's own line at stage 1 | same |
+| Diagnostic | Food Poisoning stage 1-2 Concern; Slimelung stage 3 Bad, red; lines "Slimelung: 1, Drowning in Slime" / "Zombie Spores: 1, Fungal Fog" / "Food Poisoning: 1, Dysentery"; stage 4 Duplicant threatening, "Choking, 2.0 cycles", the dying Duplicant first in the click order | same |
+| Shamble | stage 2: wounded walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
+| Spore Trance | asleep on the spot with "Spore Trance" status; 41.9 s and 58.6 s long; next one 158.6 s and 278.1 s later; a doctor ends it at once; 1 trance in a 280 s run (2.1 a cycle) | 30-60 s, 150-300 s, 2-4 a cycle |
+| Guard rails | no trance in carbon dioxide, oxygen at 420 K or 130 K, water at the feet, carrying a Duplicant; a due trance waits | none |
+| Spore puff | 1,000 spores where the Duplicant stands; 2 puffs in 130 s at stage 4 | 1,000, every 60 s |
+| 1,000 spores after 60 s | oxygen 0 (they die below 250/kg); a chlorine-filled chamber still held 361, all of it in the carbon dioxide left at its floor, where Zombie Spores do not die | |
+| Coughs, Slimelung stage 2, 240 s | 10 extra, 7 of the game's own | keep pace |
+| Vomits | stage 3: at 61 s and 182 s (every 120 s); stage 2: at 101 s (every 200 s) | design |
+| Option off in the session (stage 3) | effect, notification and status hook gone, death count frozen, the game's recovery runs; back on: effect and notification back | same |
+| Save at stage 3 (301 s untreated), Food Poisoning stage 2, Scarred Lungs; load on | peak 3 and 301 s kept, stage 3 effect, notification and stage 2 effect applied again, count runs on, Scarred Lungs kept (9,000 s) | same |
+| Same save, option off at load | nothing applied, count frozen at 301, the game's recovery runs, Scarred Lungs runs out | same |
+| Same save without the mod | no component, after-effects dropped, illnesses kept as the game's with its own status line, no warning in the log | loads clean |
+| `AllOff` `Audit ""` / `live` | 29/29 / 48/48 | all pass |
+
+Screenshots (local, `_testshots/germs/stages/`): notifications, status line and diagnostic at 100 % and 135 % and
+1280x800, a Duplicant in a trance (135 %), a shambling one.
+
+## Only the original player can confirm
+
+- The tooltips' look (status line and diagnostic): in the background a tooltip is drawn wherever the virtual mouse is.
+- The wounded walk as a shamble, and the trance pose, on a Duplicant walking through a real base.
+- The base game without Spaced Out: `anim_loco_wounded_kanim` is base-game content (the game's `WoundMonitor` uses it
+  without a DLC check), not launched here.
+- A Virulent colony played for some cycles: whether the stages feel fair, especially Zombie Spores.

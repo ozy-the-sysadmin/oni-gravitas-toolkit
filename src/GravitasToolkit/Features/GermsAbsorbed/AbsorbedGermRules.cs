@@ -39,7 +39,10 @@ namespace GravitasToolkit.Features
         /// <summary>The illness's name without its codex link.</summary>
         public string SicknessName => STRINGS.UI.StripLinkFormatting(Sickness.Name);
 
-        public float Threshold(GermLevel level) => AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
+        /// <summary>The illness's stages (its own, or the generic ones of a germ from another mod).</summary>
+        public IllnessStages Stages => IllnessStageTable.For(Sickness);
+
+        public float Threshold(GermLevel level) =>AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
 
         /// <summary>Germs of one meal, drink or tube ride (or of one standard breath) that are not absorbed.</summary>
         public float Floor(GermLevel level) => Exposure.exposure_threshold * AbsorbedGermRules.FloorScale[(int)level];
@@ -85,6 +88,23 @@ namespace GravitasToolkit.Features
 
         /// <summary>Share of a tracked germ on the body taken in per second (hand to mouth).</summary>
         internal static readonly float[] SkinSharePerSecond = { 0f, 0.0001f, 0.0003f };
+
+        /// <summary>The highest illness stage at each level: Default keeps the game's illness, Hardy stops at 2.</summary>
+        internal static readonly int[] HighestStage = { 1, 2, 4 };
+
+        /// <summary>While sick and not doctored, absorbed germs grow by this share of the threshold a cycle...</summary>
+        internal static readonly float[] GrowthPerCycle = { 0f, 0.1f, 0.2f };
+
+        /// <summary>...up to this many thresholds (growth alone reaches stage 2 on Hardy and stage 3 on Virulent).</summary>
+        internal static readonly float[] GrowthCap = { 1f, 1.5f, 2f };
+
+        /// <summary>Absorbed germs, in thresholds, from which stage 2 and stage 3 begin.</summary>
+        public const float Stage2At = 1.5f;
+        public const float Stage3At = 2f;
+
+        /// <summary>Seconds at stage 3 or 4 without treatment before stage 4, and before death (a lethal illness).</summary>
+        public const float Stage4After = Constants.SECONDS_PER_CYCLE;
+        public const float DeathAfter = 3f * Constants.SECONDS_PER_CYCLE;
 
         /// <summary>Breaths a second: the breather consumes air every 200 ms.</summary>
         public const float BreathsPerSecond = 5f;

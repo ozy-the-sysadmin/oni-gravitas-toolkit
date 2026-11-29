@@ -73,7 +73,6 @@ namespace GravitasToolkit.Features
         {
             target = GermsAbsorbed.On && selected != null ? selected.GetComponent<AbsorbedGerms>() : null;
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
-            GermLevel level = GermDifficulty.Level;
             for (int i = 0; i < rows.Count && i < germs.Count; i++)
             {
                 Row row = rows[i];
@@ -89,7 +88,7 @@ namespace GravitasToolkit.Features
                     continue;
                 }
                 int shown = AbsorbedGerms.Shown(amount);
-                int threshold = (int)germ.Threshold(level);
+                int threshold = (int)target.Threshold(germ);
                 if (shown != row.ShownAmount || threshold != row.ShownThreshold)
                 {
                     row.ShownAmount = shown;
