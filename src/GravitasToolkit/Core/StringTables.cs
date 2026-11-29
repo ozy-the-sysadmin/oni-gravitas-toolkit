@@ -46,6 +46,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature), "DUPE_GENERATION"),
             T(typeof(FilterableCompost), "FILTERABLE_COMPOST"),
             T(typeof(GermDifficultyText), "GERM_DIFFICULTY"),
+            T(typeof(GermsAbsorbedText), "GERMS_ABSORBED"),
             T(typeof(GermOverlayFilter), "GERM_OVERLAY_FILTER"),
             T(typeof(GermSensorFilter), "GERM_SENSOR_FILTER"),
             T(typeof(GeyserCalculator), "GEYSER_CALCULATOR"),

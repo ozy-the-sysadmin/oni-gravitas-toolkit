@@ -674,6 +674,11 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool GermDifficulty { get; set; } = true;
 
+        // [GermsAbsorbed]
+        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower and germs on the body are taken in too. Adds a Sickness diagnostic. Turned off, the game's roll returns at once; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
+        [JsonProperty]
+        public bool GermsAbsorbed { get; set; } = true;
+
         // [SteamDeck]
         [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold L5 for a wheel of build categories, X for tools, R5 for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
         [JsonProperty]

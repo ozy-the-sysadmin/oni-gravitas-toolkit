@@ -16,6 +16,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [duplicant-customiser.md](duplicant-customiser.md) | Design of the Duplicant customiser and Printing Pod options (`DupeGeneration`) |
 | [blueprints.md](blueprints.md) | Design of Blueprints (capture, library, file format, placement) |
 | [germ-difficulty.md](germ-difficulty.md) | The Germs world setting: levels, how a level is applied, saves (`GermDifficulty`) |
+| [germs-absorbed.md](germs-absorbed.md) | Germs Absorbed and the Sickness diagnostic as built: intake, thresholds, clearance, UI, saves, tests (`GermsAbsorbed`) |
 | [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
 | [performance-monitor.md](performance-monitor.md) | Frame rate meter and Performance window (`PerfMonitor`) |
 | [release-checklist.md](release-checklist.md) | What is left before publishing |

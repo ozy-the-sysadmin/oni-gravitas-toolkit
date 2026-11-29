@@ -2834,6 +2834,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY"
 msgid "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY"
+msgid "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GERM_DIFFICULTY.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GERM_DIFFICULTY.SUMMARY"
 msgid "A Germs setting for new colonies: Hardy and Virulent make germs live longer and spread further, and untreated sickness last longer."
@@ -2992,6 +2997,126 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP"
 msgid "Stop marking {0} for compost automatically. Stacks already marked stay marked."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK"
+msgid "Check sick"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_ILLNESS
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_ILLNESS"
+msgid "    • {0}: <b>{1}</b>"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NAME"
+msgid "Sickness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NONE"
+msgid "    • No sickness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_WAKING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_WAKING"
+msgid "    • Sick on waking: <b>{0}</b>"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_LINE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_LINE"
+msgid "    • {0}: {1:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_LINE_SHARE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_LINE_SHARE"
+msgid "    • {0}: {1:N0} · ×{2:0.00}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TIP_SHARE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TIP_SHARE"
+msgid "Share absorbed: {0}%"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TIP_SICK_AT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TIP_SICK_AT"
+msgid "Sick at: {0:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.IMMUNE_TITLE"
+msgid "IMMUNE SYSTEM"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED"
+msgid "Inhaled: +{0:N0}/s"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME"
+msgid "Absorbed {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE"
+msgid "{0}: {1:N0} / {2:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE"
+msgid "{0}: {1}%"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_BREATHING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_BREATHING"
+msgid "Breathing: +{0:N0}/s"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING"
+msgid "Clearing: -{0}%/cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING_ASLEEP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING_ASLEEP"
+msgid "Clearing, asleep: -{0}%/cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING_DOCTORED
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLEARING_DOCTORED"
+msgid "Clearing, doctored: -{0}%/cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLICK"
+msgid "<i>Click to jump to the last exposure location</i>"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT"
+msgid "{0}: +{1:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_RESISTANCE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_RESISTANCE"
+msgid "{0} {1}: ×{2:0.00}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SICK_ON_WAKING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SICK_ON_WAKING"
+msgid "Sick on waking"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN"
+msgid "Skin: +{0:N0}/s"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VALUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VALUE"
+msgid "{0:N0} / {1:N0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.CYCLES_FORMAT
@@ -6707,6 +6832,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP"
 msgid "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME"
+msgid "Germs Absorbed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP"
+msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower and germs on the body are taken in too. Adds a Sickness diagnostic. Turned off, the game's roll returns at once; absorbed amounts stay in the save, unused, until it is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME

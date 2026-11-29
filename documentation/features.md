@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (75), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (77), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -20,6 +20,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
+| `GermsAbsorbed` | Each Duplicant absorbs the germs it breathes, eats, drinks and takes in from a tube ride (and, at Hardy and Virulent, from its skin), per germ type, shown as "Absorbed Slimelung: 74,000 / 120,000" in its vitals, a status line and the immune system panel; clears 5 %/cycle (x3 asleep, x5 doctored); past the threshold it wakes up sick. Replaces the game's pooled contraction roll for Food Poisoning, Slimelung, Zombie Spores (and any modded germ with a sickness); a "Sickness" colony diagnostic; "Inhaled" line on the germ overlay's hover card. Thresholds per Germs level. See [germs-absorbed.md](germs-absorbed.md). | on | no | `AbsorbedGerms` (amounts by germ id) on each Duplicant; the diagnostic's display choice in the game's settings | GermsAbsorbedTest, GermsAbsorbedNoMod, AllOff `live` | Moono (2026-11-29) |
 | `PollenMood` | Floral Scent's own "Smelled Flowers" effect (Duplicants without Allergies, 0.3 cycles, refreshed while near pollen) also gives +1 morale. Toggling applies to Duplicants under the effect at once. | **off** | no | nothing | PollenMoodTest, AllOff `live` | Moono (2026-11-26) |
 | `BionicStressReactions` | New Bionics roll Stunner, Destructive or Vomiter, and one of four Overjoyed responses; Bionic vomit and tears are gunk from the tank. See [bionic-reactions.md](bionic-reactions.md). | on | no | traits only (game data) | BionicStressTest | Moono |
 | `DupeGeneration` (mode `Never` / `ColonyStart` / …) + `DupeGenerationPoints`, `…CarePackages`, `…PodReroll`, `…PodDuplicants`, `…PodCarePackages` | Customize button on Duplicant cards; Printing Pod reroll, counts and care-package chooser. See [duplicant-customiser.md](duplicant-customiser.md). | ColonyStart; points on; pod options off / 0 | no | nothing (printed Duplicants are ordinary) | DupeModelTest, DupeUiTest, DupeLayoutTest, DupeSpawnTest, DupeGenTest, OpenItems `pod` | Moono (pod counts 2026-11-26) |

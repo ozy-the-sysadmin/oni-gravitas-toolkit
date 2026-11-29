@@ -41,6 +41,8 @@
          translations are embedded under the resource names PLib looks for. -->
     <EmbeddedResource Include="ThirdParty\PLib\Core\translations\*.po" LogicalName="PeterHan.PLib.Core.PLibStrings.%(Filename)%(Extension)" />
     <None Remove="ThirdParty\**\*.po" />
+    <!-- The Sickness diagnostic's icon (owner's own art, approved for shipping), loaded into the game's sprites. -->
+    <EmbeddedResource Include="Features\GermsAbsorbed\sickness_diagnostic.png" LogicalName="GravitasToolkit.Features.GermsAbsorbed.sickness_diagnostic.png" />
   </ItemGroup>
 
   <ItemGroup>

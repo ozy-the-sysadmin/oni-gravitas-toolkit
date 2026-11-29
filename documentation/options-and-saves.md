@@ -60,8 +60,8 @@ Result:
 - A colony that did keeps the data, inert, on exactly the objects that had it, and saves it again.
 - A save loaded without the mod: the game skips unknown component blocks and unknown building ids with a warning, no error.
 
-Features using it: SkillQueue, AutoSuitDelivery, BottlerAutoDrop, WasteNot (freshness slider), RenameAsteroids, GermSensorFilter
-(prefab components); ResearchQueue, CritterInventory, AchievementTracker, FilterableCompost, GymSchedule (colony-wide).
+Features using it: SkillQueue, AutoSuitDelivery, BottlerAutoDrop, WasteNot (freshness slider), RenameAsteroids, GermSensorFilter,
+GermsAbsorbed (prefab components); ResearchQueue, CritterInventory, AchievementTracker, FilterableCompost, GymSchedule (colony-wide).
 
 Hidden buildings: BuildableBackwall and BuildableVacillator always register their building defs, hidden (no build menu,
 no research, no codex) when the option is off, so built ones and orders still load and work.
