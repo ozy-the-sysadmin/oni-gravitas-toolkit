@@ -75,6 +75,13 @@ namespace GravitasToolkit.Core
         /// <summary>One sentence for the card, when the first sentence of the main option's description does not read
         /// well on its own.</summary>
         public string Summary { get; set; }
+
+        /// <summary>Author of the Workshop mod whose idea this feature re-implements (shown in the help pane and README);
+        /// null for an idea of our own. Never translated.</summary>
+        public string IdeaBy { get; set; }
+
+        /// <summary>Title of that Workshop mod, as its page names it. Never translated.</summary>
+        public string IdeaMod { get; set; }
     }
 
     /// <summary>

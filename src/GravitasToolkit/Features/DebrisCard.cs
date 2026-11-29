@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features
     ///
     /// With fewer than two loose items under the cursor nothing changes.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:icon_errand_tidy")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:icon_errand_tidy", IdeaBy = "Aze", IdeaMod = "Better Info Cards")]
     internal sealed class DebrisCard : Feature
     {
         private const int MaxRows = 14;

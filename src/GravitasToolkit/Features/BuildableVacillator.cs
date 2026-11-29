@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features
     /// the game skips the unknown prefab on load (a warning in the log): built Vacillators and
     /// construction sites disappear with their materials and charge.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:GeneShuffler", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance)]
+    [FeatureInfo(FeatureCategory.Buildings, "building:GeneShuffler", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance, IdeaBy = "Sanchozz", IdeaMod = "Buildable Neural Vacillator")]
     internal sealed class BuildableVacillator : Feature
     {
         // The name and description are the game's own (localised) text for the ruin; only the effect line is ours.

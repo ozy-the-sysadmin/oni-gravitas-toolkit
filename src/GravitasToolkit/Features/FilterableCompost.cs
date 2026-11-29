@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features
     ///    cancelled, mutant seeds and stacks marked for moving are left alone.
     /// Turning the option off stops the marking; marked stacks stay marked and the choice is kept.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:Compost", Tags = FeatureTags.SavedWithColony)]
+    [FeatureInfo(FeatureCategory.Storage, "building:Compost", Tags = FeatureTags.SavedWithColony, IdeaBy = "Sanchozz", IdeaMod = "Filterable Auto-Compost")]
     internal sealed class FilterableCompost : Feature
     {
         private const string ButtonIcon = "action_compost";

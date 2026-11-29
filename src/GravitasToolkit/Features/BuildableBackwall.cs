@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features
     /// With the option off the building stays registered but hidden (no menu entry, no research item),
     /// so existing orders still load and finish; a colony without any sees nothing of it.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_category_base", Tags = FeatureTags.AddsBuildings)]
+    [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_category_base", Tags = FeatureTags.AddsBuildings, IdeaBy = "Bossie5000", IdeaMod = "Natural Backwall")]
     internal sealed class BuildableBackwall : Feature
     {
         private static LocString NameText = "Natural Backwall";

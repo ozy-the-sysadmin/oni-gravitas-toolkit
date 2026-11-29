@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// Nothing is saved; the layer exists only while the option is on.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:status_item_entombed|sprite:icon_action_dig",
-        Summary = "An entombed Duplicant is moved back to a spot it stood on moments ago instead of into a nearby pocket.")]
+        Summary = "An entombed Duplicant is moved back to a spot it stood on moments ago instead of into a nearby pocket.", IdeaBy = "Peter Han", IdeaMod = "AI Improvements")]
     internal sealed class StuckRecovery : Feature
     {
         /// <summary>Spots remembered per Duplicant. A walking Duplicant writes about two a second, so this covers the

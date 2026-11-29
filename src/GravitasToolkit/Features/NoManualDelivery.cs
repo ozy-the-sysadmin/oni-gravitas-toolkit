@@ -42,7 +42,7 @@ namespace GravitasToolkit.Features
     /// reloaded), and the side screen is hidden. All the game's checks read Automatable.GetAutomationOnly, so a
     /// ticked box is exactly the game without the component.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:SolidTransferArm", Tags = FeatureTags.SavedWithColony)]
+    [FeatureInfo(FeatureCategory.Storage, "building:SolidTransferArm", Tags = FeatureTags.SavedWithColony, IdeaBy = "Sanchozz", IdeaMod = "No Manual Delivery")]
     internal sealed class NoManualDelivery : Feature
     {
         private static LocString SideScreenTitle = "Deliveries";

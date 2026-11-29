@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features
     /// worker threads, so it only reads an array that the mode fills on the main thread. All five are made only
     /// when the option is on as the colony loads, so turning it on or off takes effect at the next load.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:overlay_farming")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:overlay_farming", IdeaBy = "Peter Han", IdeaMod = "Pip Plant Overlay")]
     internal sealed class PipPlantOverlay : Feature
     {
         public static readonly HashedString ModeId = new HashedString("GravitasToolkitPipPlant");

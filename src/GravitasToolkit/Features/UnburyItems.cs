@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features
     /// Nothing is saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.Storage, "sprite:status_item_entombed|sprite:icon_errand_tidy",
-        Summary = "Items stuck inside Neutronium, where they could never be dug out, are moved to the nearest cell that is not Neutronium.")]
+        Summary = "Items stuck inside Neutronium, where they could never be dug out, are moved to the nearest cell that is not Neutronium.", IdeaBy = "Sgt_Imalas", IdeaMod = "Bury Me Not!")]
     internal sealed class UnburyItems : Feature
     {
         /// <summary>Furthest a buried item is moved, in cells on either axis. Items reach Neutronium by a cell or two (a

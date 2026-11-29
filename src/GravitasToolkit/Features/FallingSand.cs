@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features
     ///     in the cell, or the cell has become a tile.
     /// Nothing is saved: material in mid-air when the colony is saved lands without an errand.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "sprite:icon_action_dig", Summary = "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands.")]
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:icon_action_dig", Summary = "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands.", IdeaBy = "Peter Han", IdeaMod = "Falling Sand")]
     internal sealed class FallingSand : Feature
     {
         /// <summary>How long a dug cell, or a cell that started falling from one, sets off tagging.</summary>

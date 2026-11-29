@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features
     /// lets the delivery replace it, so a hold of a few frames is what makes the carry reliable. All limits count
     /// rendered frames, which is also what the brain scheduler counts, so game speed does not change them.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "building:CritterDropOff")]
+    [FeatureInfo(FeatureCategory.Duplicants, "building:CritterDropOff", IdeaBy = "Sanchozz", IdeaMod = "Wrangle & Carry")]
     internal sealed class WrangleAndCarry : Feature
     {
         /// <summary>Longest wait, empty-handed, for the critter to become deliverable (about a quarter second).</summary>

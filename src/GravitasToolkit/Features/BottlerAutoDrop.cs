@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features
     /// building that is switched off, stays in the building as usual (Empty Storage still works).
     /// A container a Duplicant has already reserved or is collecting is left to that Duplicant.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:LiquidBottler", Tags = FeatureTags.SavedWithColony)]
+    [FeatureInfo(FeatureCategory.Storage, "building:LiquidBottler", Tags = FeatureTags.SavedWithColony, IdeaBy = "Luigeras", IdeaMod = "Auto Drop Gas Bottler Filler and Liquid Filler")]
     internal sealed class BottlerAutoDrop : Feature
     {
         // Like the game's own toggles (Enable/Disable Auto-Bottle on the emptiers), the button names what pressing it does.

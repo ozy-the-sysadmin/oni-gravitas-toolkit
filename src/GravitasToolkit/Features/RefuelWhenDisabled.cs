@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features
     ///     for "functional" changes, to cancel requests when a switched-off fabricator is then broken,
     ///     entombed or disabled.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "sprite:icon_errand_supply")]
+    [FeatureInfo(FeatureCategory.Storage, "sprite:icon_errand_supply", IdeaBy = "Sanchozz", IdeaMod = "No Manual Delivery")]
     internal sealed class RefuelWhenDisabled : Feature
     {
         private const string UnpauseReason = "GravitasToolkit: refuel while switched off";

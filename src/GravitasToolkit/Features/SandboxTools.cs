@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features
     ///    none of the game's categories. The game builds the list from every prefab that matches one
     ///    of its category filters; the feature adds three categories and the prefabs they bring in.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Sandbox, "sprite:brush|sprite:icon_action_deconstruct")]
+    [FeatureInfo(FeatureCategory.Sandbox, "sprite:brush|sprite:icon_action_deconstruct", IdeaBy = "Peter Han", IdeaMod = "Sandbox Tools")]
     internal sealed class SandboxTools : Feature
     {
         private const string FilterPrefsKey = "GravitasToolkit.SandboxDestroyFilter";

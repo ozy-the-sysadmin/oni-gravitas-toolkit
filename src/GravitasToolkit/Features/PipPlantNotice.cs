@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     ///
     /// Nothing is saved: notifications are not serialized (Notifier is SkipSaveFileSerialization).
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "building:Squirrel|sprite:overlay_farming")]
+    [FeatureInfo(FeatureCategory.Information, "building:Squirrel|sprite:overlay_farming", IdeaBy = "Sgt_Imalas", IdeaMod = "Pip Planting Notification")]
     internal sealed class PipPlantNotice : Feature
     {
         private static LocString Title = "Pip Planted a Seed";

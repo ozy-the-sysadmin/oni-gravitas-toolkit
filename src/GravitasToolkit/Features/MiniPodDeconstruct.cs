@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features
     /// The feature re-allows it for the Mini-Pod only. The building is already in the build menu and
     /// limited to one per asteroid, so it can be rebuilt elsewhere once the old one is gone.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:ExobaseHeadquarters|sprite:icon_action_deconstruct", Dlc = FeatureDlc.SpacedOut)]
+    [FeatureInfo(FeatureCategory.Buildings, "building:ExobaseHeadquarters|sprite:icon_action_deconstruct", Dlc = FeatureDlc.SpacedOut, IdeaBy = "Xengulai", IdeaMod = "Deconstructable Mini-Pod")]
     internal sealed class MiniPodDeconstruct : Feature
     {
         private const string MiniPodId = "ExobaseHeadquarters";

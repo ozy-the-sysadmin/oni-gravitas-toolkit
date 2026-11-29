@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     /// generation when the colony will not have Frosty Planet content or when a world of the cluster
     /// already places the heat pump (every Ceres cluster), so a cluster never gets two.
     /// </summary>
-    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:geothermalplant|sprite:codexIconStoryTraits", Dlc = FeatureDlc.FrostyPlanet)]
+    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:geothermalplant|sprite:codexIconStoryTraits", Dlc = FeatureDlc.FrostyPlanet, IdeaBy = "Sgt_Imalas", IdeaMod = "Geothermal Story Trait")]
     internal sealed class GeothermalStoryTrait : ScenarioTraitHost
     {
         /// <summary>Texts under the keys the trait's YAML names (STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.&lt;trait&gt;): NAME,

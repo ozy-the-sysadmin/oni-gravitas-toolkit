@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features
     /// the kept selection and the building-specific line is never stale. Toggling the option re-describes the
     /// selectors that are open, and button tooltips are rebuilt on every ConfigureScreen.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:ui_element_poperties|sprite:icon_thermal_conductivity")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:ui_element_poperties|sprite:icon_thermal_conductivity", IdeaBy = "mesi", IdeaMod = "Material Selection Properties")]
     internal sealed class MaterialProperties : Feature
     {
         private static LocString BuiltConductivityTooltip = "\n\nBuilt as {0}, its conductivity is {1}";

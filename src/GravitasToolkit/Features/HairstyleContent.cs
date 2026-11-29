@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// When Dupery itself is enabled, the whole feature stands down so nothing is registered twice.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:dreamIcon_Abe|sprite:codexIconDupes|sprite:ui_duplicant_minion_selection",
-        Summary = "Hairstyle and Duplicant mods made for Dupery work without Dupery.")]
+        Summary = "Hairstyle and Duplicant mods made for Dupery work without Dupery.", IdeaBy = "Sgt_Imalas", IdeaMod = "Dupery Fixed")]
     internal sealed class HairstyleContent : Feature
     {
         /// <summary>Default staticIDs (Workshop id + ".Steam") of Dupery, whose mod.yaml sets none, and of its

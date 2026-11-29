@@ -1,0 +1,246 @@
+using System;
+using HarmonyLib;
+using GravitasToolkit.Core;
+using Steamworks;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace GravitasToolkit.Features.SteamDeck
+{
+    public enum HintBarMode
+    {
+        [PeterHan.PLib.Options.Option("Off", "No bar.")]
+        Off,
+
+        [PeterHan.PLib.Options.Option("In wheels and tools", "Only while a wheel, a two-press tool or a panel is in use.")]
+        InMenus,
+
+        [PeterHan.PLib.Options.Option("Always", "Also while playing, faded, with the three held buttons.")]
+        Always,
+    }
+
+    public enum CursorHelpMode
+    {
+        [PeterHan.PLib.Options.Option("Off", "The game's cursor.")]
+        Off,
+
+        [PeterHan.PLib.Options.Option("Slow", "The cursor slows over buttons.")]
+        Slow,
+
+        [PeterHan.PLib.Options.Option("Slow and snap", "The cursor slows over buttons and settles on the one it rests on.")]
+        SlowAndSnap,
+    }
+
+    public enum DeckUiSize
+    {
+        [PeterHan.PLib.Options.Option("Game's", "The size set in the game's options.")]
+        Game,
+
+        [PeterHan.PLib.Options.Option("125 %", "Larger text and buttons for the 7-inch screen.")]
+        Large,
+
+        [PeterHan.PLib.Options.Option("140 %", "Larger still; some wide windows may need scrolling.")]
+        Larger,
+    }
+
+    /// <summary>
+    /// Controller play shaped for the Steam Deck, on the game's own Steam Input layout. A mod cannot add Steam Input
+    /// actions (the action manifest is the game's), so everything is built on the actions the layout already has:
+    ///  - On the official Deck layout, holding L5 (Copy Building), X (Dig), R5 (Rotate) or a D-pad direction opens a
+    ///    wheel of build categories, tools, overlays or management screens (<see cref="DeckWheels"/>); a tap is replayed
+    ///    to the game unchanged.
+    ///  - Area tools take two presses (<see cref="DeckInput"/>).
+    ///  - A bar shows the layout's own glyphs for what the buttons do now (<see cref="DeckHints"/>).
+    ///  - The virtual cursor slows over buttons (<see cref="DeckCursor"/>); the camera stick walks the details panel
+    ///    (<see cref="DeckPanel"/>).
+    ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
+    /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
+    /// </summary>
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a button bar for playing on a Steam Deck.")]
+    internal sealed class SteamDeck : Feature
+    {
+        private static SteamDeck instance;
+        private static bool? onDeck;
+
+        public SteamDeck()
+        {
+            instance = this;
+        }
+
+        public override string Id => "SteamDeck";
+
+        public override bool IsWanted(Options options) => options.SteamDeck;
+
+        /// <summary>True when the game runs on a Steam Deck (asked of Steam once).</summary>
+        public static bool OnDeck
+        {
+            get
+            {
+                if (onDeck == null)
+                {
+                    try
+                    {
+                        onDeck = DistributionPlatform.Initialized && SteamUtils.IsSteamRunningOnSteamDeck();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.WarnOnce("SteamDeck.OnDeck", e);
+                        onDeck = false;
+                    }
+                }
+                return onDeck.Value;
+            }
+        }
+
+        /// <summary>Test entry: behave as on a Deck (null = ask Steam).</summary>
+        internal static void ForceDeck(bool? deck)
+        {
+            onDeck = deck;
+        }
+
+        /// <summary>The feature is on and this machine is one it serves (a Deck, or any machine with the PC option).</summary>
+        public static bool Serves => instance != null && instance.Active && (OnDeck || Options.Instance.SteamDeckOnPc);
+
+        /// <summary>Serves and the player is using the controller right now.</summary>
+        public static bool Engaged => Serves && KInputManager.currentControllerIsGamepad;
+
+        /// <summary>The feature is on and the game runs on a Steam Deck (interface size, touch).</summary>
+        public static bool ActiveOnDeck => instance != null && instance.Active && OnDeck;
+
+        protected override void InstallPatches()
+        {
+            Prefix(AccessTools.Method(typeof(KInputController), nameof(KInputController.QueueControllerEvent)),
+                nameof(QueueControllerEvent_Prefix), "KInputController.QueueControllerEvent");
+            Postfix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.GetSteamCursorMovement)),
+                nameof(GetSteamCursorMovement_Postfix), "SteamInputInterpreter.GetSteamCursorMovement");
+            Postfix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.GetSteamCameraMovement)),
+                nameof(GetSteamCameraMovement_Postfix), "SteamInputInterpreter.GetSteamCameraMovement");
+            Prefix(AccessTools.Method(typeof(VirtualInputModule), nameof(VirtualInputModule.UpdateModule)),
+                nameof(UpdateModule_Prefix), "VirtualInputModule.UpdateModule");
+            Prefix(AccessTools.Method(typeof(KCanvasScaler), nameof(KCanvasScaler.SetUserScale)),
+                nameof(SetUserScale_Prefix), "KCanvasScaler.SetUserScale");
+            Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.OnSelectBuilding)),
+                nameof(OnSelectBuilding_Postfix), "PlanScreen.OnSelectBuilding");
+            Ticker.Start();
+            Ticker.Update += Tick;
+            ForgetOnSceneLoad(Forget);
+        }
+
+        protected override void OnActiveChanged()
+        {
+            if (!Active)
+            {
+                Forget();
+            }
+            DeckScreen.Apply();
+        }
+
+        public override void OnOptionsChanged()
+        {
+            DeckScreen.Apply();
+            DeckHints.Refresh();
+        }
+
+        private static void Tick()
+        {
+            if (instance == null || !instance.Active)
+            {
+                return;
+            }
+            DeckScreen.Tick();
+            if (Serves)
+            {
+                DeckInput.Tick();
+                DeckPanel.Tick();
+            }
+            DeckHints.Tick();
+        }
+
+        private static void Forget()
+        {
+            DeckInput.Close();
+            DeckPanel.Forget();
+            DeckHints.Forget();
+            DeckWheels.ForgetRecent();
+        }
+
+        private static void SetUserScale_Prefix(ref float scale)
+        {
+            try
+            {
+                DeckScreen.ReplaceScale(ref scale);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.SetUserScale", e);
+            }
+        }
+
+        private static void OnSelectBuilding_Postfix(BuildingDef def)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    DeckWheels.Remember(def);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.OnSelectBuilding", e);
+            }
+        }
+
+        private static bool QueueControllerEvent_Prefix(KInputController __instance, global::Action action, bool is_down)
+        {
+            try
+            {
+                if (!Serves || !__instance.IsGamepad || !KInputManager.isFocused)
+                {
+                    return true;
+                }
+                return !DeckInput.Filter(__instance, action, is_down);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.QueueControllerEvent", e);
+                return true;
+            }
+        }
+
+        private static void GetSteamCursorMovement_Postfix(ref Vector2 __result)
+        {
+            if (DeckInput.HoldsCursor)
+            {
+                __result = Vector2.zero;
+            }
+        }
+
+        private static void GetSteamCameraMovement_Postfix(ref Vector2 __result)
+        {
+            if (DeckInput.HoldsCursor || DeckPanel.HoldsCamera)
+            {
+                __result = Vector2.zero;
+            }
+        }
+
+        private static void UpdateModule_Prefix(VirtualInputModule __instance)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    DeckCursor.BeforeMove(__instance);
+                }
+                else
+                {
+                    DeckCursor.Reset(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.UpdateModule", e);
+            }
+        }
+    }
+}

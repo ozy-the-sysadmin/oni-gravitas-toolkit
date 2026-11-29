@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features
     ///  2. Makes a cancelled pipe/wire drag drop its half-drawn path. DragTool.CancelDragging, which is
     ///     also called on camera jumps and loss of focus, leaves that path behind in the base game.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:iconSave|sprite:icon_mouse_left")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:iconSave|sprite:icon_mouse_left", IdeaBy = "Zonkeeh", IdeaMod = "Autosave Drag Fix")]
     internal sealed class AutosaveDragFix : Feature
     {
         /// <summary>Longest the autosave is held back for one gesture, in real seconds.</summary>

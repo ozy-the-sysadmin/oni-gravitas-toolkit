@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features
     /// The feature makes that check answer "fine". The same loop then clears an alert already on screen
     /// within a second, so the toggle works live in both directions without touching the UI.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:iconWarning")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:iconWarning", IdeaBy = "Cairath", IdeaMod = "No 'Long Commutes'")]
     internal sealed class NoLongCommutes : Feature
     {
         private static NoLongCommutes instance;

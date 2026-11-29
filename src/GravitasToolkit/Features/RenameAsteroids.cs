@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// Two readers use the name as a file name (timelapse screenshots, the retired-colony folder migration); they
     /// keep the game's name so a typed name never ends up in a path.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_asteroid_type", Tags = FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Summary = "Select an asteroid on the starmap and click the pencil beside its name to rename it.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_asteroid_type", Tags = FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Summary = "Select an asteroid on the starmap and click the pencil beside its name to rename it.", IdeaBy = "asquared31415", IdeaMod = "Rename Asteroids")]
     internal sealed class RenameAsteroids : Feature
     {
         /// <summary>

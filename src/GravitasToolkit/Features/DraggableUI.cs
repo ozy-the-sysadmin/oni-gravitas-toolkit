@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features
     /// notices when a panel has settled somewhere other than where it left it, takes that as the
     /// game's new base position, and applies the offset again.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:drag-reorder-256|sprite:icon_gear")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:drag-reorder-256|sprite:icon_gear", IdeaBy = "Swistak", IdeaMod = "DraggableUI")]
     internal sealed class DraggableUI : Feature
     {
         /// <summary>Frames between checks that remembered panels are still where they should be.</summary>

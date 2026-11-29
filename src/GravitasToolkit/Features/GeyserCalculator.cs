@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features
     /// The texts are cached and rebuilt only when the geyser's numbers change (a Geotuner changes them),
     /// because the panel asks for descriptors repeatedly while it is open.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:codexIconGeysers")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:codexIconGeysers", IdeaBy = "mesi", IdeaMod = "Automatic Geyser Calculation")]
     internal sealed class GeyserCalculator : Feature
     {
         private static LocString EruptionText = "Per eruption: {0}";

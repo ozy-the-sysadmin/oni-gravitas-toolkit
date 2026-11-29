@@ -22,3 +22,76 @@ Needs the .NET 10 SDK (`global.json` names 10.0.404 or a later feature band). Th
 uses a reference copy in `_refs\managed-764025` (local, git-ignored) when there is one, else the default Steam
 install's `OxygenNotIncluded_Data\Managed` (see `Directory.Build.props`).
 `-p:Deploy=true` also copies the mod into `Documents\Klei\OxygenNotIncluded\mods\Dev\GravitasToolkit`.
+
+## Credits
+
+Many features re-implement, with our own code, an idea first made by another modder on the Steam Workshop. The options
+screen names the mod under each of those features' help. Thank you to all of them:
+
+| Feature | Workshop mod | Author |
+|---|---|---|
+| Achievement tracker | Achievements Tracker | SamLogan |
+| Apply blueprints in bulk | Batch Modify Styles | TetsuRemo |
+| Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
+| Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |
+| Auto-drop from Canister and Bottle Fillers | Auto Drop Gas Bottler Filler and Liquid Filler | Luigeras |
+| Automatic suit delivery | Auto Suit Delivery | llunak |
+| Automation-only deliveries | No Manual Delivery | Sanchozz |
+| Autosave waits for drags | Autosave Drag Fix | Zonkeeh |
+| Buildable natural backwall | Natural Backwall | Bossie5000 |
+| Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
+| Critter inventory | Critter Inventory | Peter Han |
+| Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
+| Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
+| Dig falling sand again | Falling Sand | Peter Han |
+| Drywall hides pipes | Drywall Hides Pipes | Skyrunner |
+| Duplicant editing | DGSM - Duplicants Generation Settings Manager | Ony |
+| Entombed Duplicants step back | AI Improvements | Peter Han |
+| Filterable auto-compost | Filterable Auto-Compost | Sanchozz |
+| Food freshness | Waste Not, Want Not | Peter Han |
+| Free items stuck in Neutronium | Bury Me Not! | Sgt_Imalas |
+| Fuller supply trips | Efficient Supply | Peter Han |
+| Geothermal story trait | Geothermal Story Trait | Sgt_Imalas |
+| Geyser figures | Automatic Geyser Calculation | mesi |
+| Grouped debris card | Better Info Cards | Aze |
+| Hairstyle and Duplicant mods without Dupery | Dupery Fixed | Sgt_Imalas |
+| Hide the Long Commutes alert | No 'Long Commutes' | Cairath |
+| Higher sensor thresholds | No Sensor Limits | Peter Han |
+| Incubator lullaby signal | Smart Egg Incubator | 菜刀轮椅杀人魔 |
+| Instant switch toggle | Instant Switch Toggle | StuffyDoll |
+| Instant tools in sandbox | Instant Sandbox | evan |
+| Keep loads through short stops | No Drop | Ony |
+| Material properties when choosing a material | Material Selection Properties | mesi |
+| More room types | Rooms Expanded | pether.pg |
+| More space POI information | Space POI Additional Info | That Arousing Platypus Elder God |
+| Movable panels | DraggableUI | Swistak |
+| Mute alerts by building type | Suppress Notifications | Aze |
+| New colony | Cluster Generation Manager | Sgt_Imalas |
+| Pip planting notice | Pip Planting Notification | Sgt_Imalas |
+| Pip planting overlay | Pip Plant Overlay | Peter Han |
+| Piped Soda Fountain | Piped Soda Fountain | cybran704 |
+| Piped Super Computer | Piped Super Computer | Matze149 |
+| Plan without materials | Plan Buildings Without Materials | Cairath |
+| Printing Pod: refund on Reject All | Raincheck | Skyrunner |
+| Queue for wash stations | Queue for Sinks | Peter Han |
+| Rename asteroids | Rename Asteroids | asquared31415 |
+| Research queue | Research Queue | Peter Han |
+| Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
+| Sandbox tool additions | Sandbox Tools | Peter Han |
+| Settings in the automation overlay | Better Automation Overlay | Aze |
+| Show building ranges | Show Building Ranges | Peter Han |
+| Skill queue | Skill Queue | Sgt_Imalas |
+| Supply buildings that are switched off | No Manual Delivery | Sanchozz |
+| Sweep by type | Sweep By Type | Peter Han |
+| Sweepy's Dock outputs | Sweepy Dock Output Ports | Yeetmaster |
+| Wrangle and carry | Wrangle & Carry | Sanchozz |
+| Zoom out further | Bigger Camera Zoom Out | Cairath |
+
+The other features are our own ideas. PLib (Peter Han, MIT) is compiled in; its notice is in
+`src/GravitasToolkit/THIRD-PARTY-NOTICES`.
+
+## License
+
+MIT with one added condition: a mod or other work that uses substantial parts of this code must credit
+"Gravitas Toolkit by ozy-the-sysadmin, https://github.com/ozy-the-sysadmin/oni-gravitas-toolkit" where its users can
+see it. The full text is in `LICENSE`.

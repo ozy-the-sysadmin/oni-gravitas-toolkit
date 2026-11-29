@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features
     /// runs out. When the wait ends the game polls again in the same cell and the Duplicant washes
     /// normally. Other chores can still interrupt the wait, as with a checkpoint.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "building:WashBasin")]
+    [FeatureInfo(FeatureCategory.Duplicants, "building:WashBasin", IdeaBy = "Peter Han", IdeaMod = "Queue for Sinks")]
     internal sealed class QueueForSinks : Feature
     {
         /// <summary>Longest a Duplicant waits for one station, in game seconds.</summary>

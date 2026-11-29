@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// from a pool each frame and the unused ones hidden, the way the game's suit overlay does it, and
     /// a label's text is rebuilt only when the setting behind it changes.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Automation, "sprite:overlay_logic")]
+    [FeatureInfo(FeatureCategory.Automation, "sprite:overlay_logic", IdeaBy = "Aze", IdeaMod = "Better Automation Overlay")]
     internal sealed class LogicLabels : Feature
     {
         /// <summary>Where the label sits above the building's origin cell, in cells.</summary>

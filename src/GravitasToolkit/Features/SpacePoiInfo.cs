@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features
     /// (SimpleInfoScreen.Sim4000ms); texts are rebuilt only when the numbers change. A POI can only be
     /// selected once its hex is revealed; the rows are also withheld while the hex is not revealed.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:ic_artifacts", Dlc = FeatureDlc.SpacedOut, Summary = "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element.")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:ic_artifacts", Dlc = FeatureDlc.SpacedOut, Summary = "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element.", IdeaBy = "That Arousing Platypus Elder God", IdeaMod = "Space POI Additional Info")]
     internal sealed class SpacePoiInfo : Feature
     {
         private static LocString MaxMassLabel = "Maximum Mass";

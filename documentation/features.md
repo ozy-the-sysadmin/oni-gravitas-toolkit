@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (76), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (77), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -122,6 +122,7 @@ Columns:
 | `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest, TranslationTest `perf` | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |
 | `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui, OpenItems `rename` | orig, Moono (with a rocket 2026-11-26) |
 | `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
+| `SteamDeck` + 7 `SteamDeck*` sub-options | On a Steam Deck (or any controller with `SteamDeckOnPc`), on the game's own Steam Input layout: official Deck layout: hold L5 (Copy Building) / X (Dig) / R5 (Rotate, not while placing) / a D-pad direction for a wheel of build categories (then a grid; R1 = the last 8 buildings) / tools (bumpers set priority) / overlays / management screens, a tap is replayed; area tools by two presses; a button bar with the layout's glyphs; cursor slows (or snaps) over buttons; the camera stick walks the details panel; Deck interface size (125 %) over the game's without writing it; two-finger zoom and pan. See the class comment in `Features/SteamDeck/SteamDeck.cs`. | on | no | nothing (recent buildings per session) | SteamDeckTest, AllOff | Moono with a simulated pad (2026-11-29); real Deck, glyphs, sticks, touch: owner |
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
 | `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |

@@ -88,6 +88,7 @@ namespace GravitasToolkit.Core
             new PollenMood(),
             new GermDifficulty(),
             new GermsAbsorbed(),
+            new GravitasToolkit.Features.SteamDeck.SteamDeck(),
         };
 
         public static IReadOnlyList<Feature> All => features;

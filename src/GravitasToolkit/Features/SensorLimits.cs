@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features
     /// Temperature sensors are left alone: their vanilla limit (9999 K) already covers every
     /// temperature the simulation can hold.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Automation, "building:LogicTemperatureSensor|sprite:icon_category_automation")]
+    [FeatureInfo(FeatureCategory.Automation, "building:LogicTemperatureSensor|sprite:icon_category_automation", IdeaBy = "Peter Han", IdeaMod = "No Sensor Limits")]
     internal sealed class SensorLimits : Feature
     {
         private static SensorLimits instance;

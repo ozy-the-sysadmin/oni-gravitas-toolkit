@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features
     ///    gathering extra loose items of the same kind nearby; the feature removes those from its list.
     ///    Food already inside is kept; it is not dropped, so it never loops between storages.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:Refrigerator", Tags = FeatureTags.SavedWithColony, Title = "Food freshness", Summary = "Duplicants eat the oldest food first, and food storages can refuse food below a chosen freshness.")]
+    [FeatureInfo(FeatureCategory.Storage, "building:Refrigerator", Tags = FeatureTags.SavedWithColony, Title = "Food freshness", Summary = "Duplicants eat the oldest food first, and food storages can refuse food below a chosen freshness.", IdeaBy = "Peter Han", IdeaMod = "Waste Not, Want Not")]
     internal sealed class WasteNot : Feature
     {
         // Player-visible text (STRINGS.GRAVITASTOOLKIT.WASTE_NOT).

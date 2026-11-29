@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features
     ///    removal already tolerates an icon that was never registered.
     ///  - BuildingHP.SMInstance.ShowProgressBar creates the damage bar; it is forced to "hide".
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:notification_exclamation")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:notification_exclamation", IdeaBy = "Aze", IdeaMod = "Suppress Notifications")]
     internal sealed class MuteAlerts : Feature
     {
         private const string ButtonIcon = "action_building_disabled";

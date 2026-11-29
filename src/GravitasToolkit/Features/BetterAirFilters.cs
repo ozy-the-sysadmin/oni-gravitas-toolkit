@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// is then OnFloor and the saved orientation is skipped, so a Deodorizer on a wall or ceiling loads
     /// upright, shows "Missing foundation" and stops until it is rebuilt on a floor.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:AirFilter")]
+    [FeatureInfo(FeatureCategory.Buildings, "building:AirFilter", IdeaBy = "Jarodamus Prime", IdeaMod = "Better Air Filters")]
     internal sealed class BetterAirFilters : Feature
     {
         private static BetterAirFilters instance;
