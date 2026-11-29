@@ -67,7 +67,7 @@ namespace GravitasToolkit.Features
     /// |---|---|---|---|---|
     /// | Slimelung | Clogged Lungs: Athletics -1, Breath -0.25 x the breath rate, coughs twice as often | Drowning in Slime: Athletics -7 (-10 in all), Breath -0.75 x | Choking: as 3 | Scarred Lungs: oxygen +0.025 kg/s, Athletics -1 |
     /// | Food Poisoning | Dysentery: Bladder +1/3 %/s (+400 %/cycle in all), vomits every 200 s | Dehydrated: as 2, Stamina -25 %/cycle, Athletics -10, vomits every 120 s | none: never lethal | Weak Stomach: sick at half the threshold |
-    /// | Zombie Spores | Fungal Fog: shambles, Athletics -5 | Spore Trance: as 2, a trance every 150-300 s | Overgrown: as 2, a trance every 120-180 s, 1,000 spores every 60 s | Fungal Fatigue: Stamina -25 %/cycle, Learning -2 |
+    /// | Zombie Spores | Fungal Fog: shambles, Athletics -5 | Spore Trance: as 2, a trance every 150-300 s | Overgrown: as 2, a trance every 120-180 s, 250 spores every 30 s (in a room at 1.8 kg a cell that is under the 250/kg Zombie Spores need, so a puff dies out in about 90 s; in chlorine half go every 10 s) | Fungal Fatigue: Stamina -25 %/cycle, Learning -2 |
     /// | any other | Severe: Athletics -4, Stamina -25 %/cycle | Critical: Athletics -10, the other 10 attributes of Zombie Spores -5 | Dying: as 3 | none |
     ///
     /// Zombie Spores grows at half rate on Hardy and twice on Virulent. No stage refuses work.
@@ -87,12 +87,23 @@ namespace GravitasToolkit.Features
         public const float AfterLong = 20f * Constants.SECONDS_PER_CYCLE;
 
         private const string EffectPrefix = "GravitasToolkit_";
+        private const string TranceChoreId = "GravitasToolkitSporeTrance";
+        private const string NarcolepticSleepId = "NarcolepticSleep";
 
         private static readonly Dictionary<string, IllnessStages> bySickness = new Dictionary<string, IllnessStages>();
         private static IllnessStages generic;
 
         /// <summary>Every after-effect, for the tests and the immune panel.</summary>
         internal static readonly List<Effect> AfterEffects = new List<Effect>();
+
+        /// <summary>
+        /// The errand of a trance, "Spore Trance": the Narcolepsy trait's chore type under its own name, with its urge and
+        /// priorities, and no status line of its own (the illness's line already reads "Zombie Spores: Spore Trance").
+        /// </summary>
+        internal static ChoreType TranceChore { get; private set; }
+
+        /// <summary>The sleep of a trance: the trait's "Narcoleptic Nap" effect, hidden, so it adds no status line either.</summary>
+        internal static Effect TranceSleep { get; private set; }
 
         /// <summary>The stages of a sickness: its own, or the generic ones.</summary>
         public static IllnessStages For(Sickness sickness)
@@ -144,11 +155,12 @@ namespace GravitasToolkit.Features
             zombie.Stages[2].Effect = StageEffect("ZombieSickness2", T.StageZombie2, Mod(a.Athletics.Id, -5f, T.StageZombie2));
             zombie.Stages[3] = new IllnessStage(T.StageZombie3) { Shamble = true, TranceMin = 150f, TranceMax = 300f };
             zombie.Stages[3].Effect = StageEffect("ZombieSickness3", T.StageZombie3, Mod(a.Athletics.Id, -5f, T.StageZombie3));
-            zombie.Stages[4] = Puffs(new IllnessStage(T.StageZombie4) { Shamble = true, TranceMin = 120f, TranceMax = 180f }, SimHashes.Vacuum, 0f, 1000, 60f, small: true);
+            zombie.Stages[4] = Puffs(new IllnessStage(T.StageZombie4) { Shamble = true, TranceMin = 120f, TranceMax = 180f }, SimHashes.Vacuum, 0f, 250, 30f, small: true);
             zombie.Stages[4].Effect = StageEffect("ZombieSickness4", T.StageZombie4, Mod(a.Athletics.Id, -5f, T.StageZombie4));
             zombie.AfterEffect = AfterEffect("FungalFatigue", T.AfterFungalFatigue, T.AfterFungalFatigueTip,
                 Mod(stamina, quarterStaminaPerSecond, T.AfterFungalFatigue), Mod(a.Learning.Id, -2f, T.AfterFungalFatigue));
             bySickness[ZombieSicknessId] = zombie;
+            BuildTrance();
 
             IllnessStages other = new IllnessStages();
             other.Stages[2] = new IllnessStage(T.StageSevere);
@@ -156,6 +168,33 @@ namespace GravitasToolkit.Features
             other.Stages[3] = new IllnessStage(T.StageCritical) { Effect = CriticalEffect("GenericSickness3", T.StageCritical, a) };
             other.Stages[4] = new IllnessStage(T.StageDying) { Effect = CriticalEffect("GenericSickness4", T.StageDying, a) };
             generic = other;
+        }
+
+        private static void BuildTrance()
+        {
+            ChoreType narcolepsy = Db.Get().ChoreTypes.Narcolepsy;
+            TranceChore = Db.Get().ChoreTypes.TryGet(TranceChoreId);
+            if (TranceChore == null)
+            {
+                TranceChore = new ChoreType(TranceChoreId, Db.Get().ChoreTypes, System.Array.Empty<string>(), narcolepsy.urge?.Id, T.StageZombie3, "", "",
+                    narcolepsy.interruptExclusion, narcolepsy.priority, narcolepsy.explicitPriority)
+                {
+                    interruptPriority = narcolepsy.interruptPriority,
+                };
+                // A chore sets its type's status item as the Duplicant's main line when it starts; none clears that line.
+                TranceChore.statusItem = null;
+            }
+            Effect nap = Db.Get().effects.TryGet(NarcolepticSleepId);
+            List<AttributeModifier> modifiers = new List<AttributeModifier>();
+            if (nap != null)
+            {
+                foreach (AttributeModifier modifier in nap.SelfModifiers)
+                {
+                    modifiers.Add(new AttributeModifier(modifier.AttributeId, modifier.Value, () => T.StageZombie3, modifier.IsMultiplier));
+                }
+            }
+            TranceSleep = Register(new Effect(EffectPrefix + "SporeTranceSleep", T.StageZombie3, "", 0f, show_in_ui: false, trigger_floating_text: false, is_bad: false),
+                modifiers.ToArray());
         }
 
         private static IllnessStage Puffs(IllnessStage stage, SimHashes element, float kg, int germs, float every, bool small)

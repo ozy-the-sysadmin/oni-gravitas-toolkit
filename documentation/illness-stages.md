@@ -44,7 +44,7 @@ Values are the stage's own, on top of the game's illness (Slimelung Athletics -3
 |---|---|---|---|---|
 | Slimelung | **Clogged Lungs**: Athletics -1, Breath -0.25 x the breath rate (-1.36 %/s in all), an extra cough every 20 s (one every 10 s with the game's) | **Drowning in Slime**: Athletics -7 (-10 in all), Breath -0.75 x (-1.82 %/s), coughs as 2 | **Choking**: as 3 | **Scarred Lungs**: oxygen use +0.025 kg/s, Athletics -1 |
 | Food Poisoning | **Dysentery**: Bladder +1/3 %/s (+400 %/cycle in all), vomits every 200 s | **Dehydrated**: as 2, Stamina -25 %/cycle, Athletics -10, vomits every 120 s | none | **Weak Stomach**: Food Poisoning at half the threshold |
-| Zombie Spores | **Fungal Fog**: shambles, Athletics -5 | **Spore Trance**: as 2, a trance every 150-300 s | **Overgrown**: as 2, a trance every 120-180 s, a puff of 1,000 spores every 60 s | **Fungal Fatigue**: Stamina -25 %/cycle, Learning -2 |
+| Zombie Spores | **Fungal Fog**: shambles, Athletics -5 | **Spore Trance**: as 2, a trance every 150-300 s | **Overgrown**: as 2, a trance every 120-180 s, a puff of 250 spores every 30 s | **Fungal Fatigue**: Stamina -25 %/cycle, Learning -2 |
 | Another mod's germ | **Severe**: Athletics -4, Stamina -25 %/cycle | **Critical**: Athletics -10, the other 10 attributes -5 | **Dying**: as 3 | none |
 
 After-effects last 10 cycles after peaking at stage 2, 20 after stage 3 or 4 (`Effects.Add(..., should_save: true)`,
@@ -59,14 +59,18 @@ option is on or not, added unsaved. Their modifiers read the stage's name when s
 
 - **Coughs and puffs**: the game's cough emote (Zombie Spores: the small cough) as a reactable; when it ends the germs
   come out where the Duplicant stands: Slimelung as the game's cough (0.1 kg Polluted Oxygen, 1,000 germs, into an
-  airtight suit when worn), Zombie Spores 1,000 spores into the cell's gas (`SimMessages.ModifyDiseaseOnCell`; an airtight
+  airtight suit when worn), Zombie Spores 250 spores into the cell's gas (`SimMessages.ModifyDiseaseOnCell`; an airtight
   suit keeps them in). Not while asleep or without air.
 - **Vomits**: the game's `VomitChore` (Polluted Water, no germs), as Radiation Sickness's; not while asleep.
 - **Shambling**: an anim override above the spore walk (priority 11 over the illness's 10), for now the base game's
   `anim_loco_wounded_kanim`, behind `ShambleWalk()` so a custom zombie walk can replace it.
-- **Spore Trance**: the Narcolepsy trait's pieces (`Narcolepsy.cs`): a `SleepChore` of chore type `Narcolepsy` on a
-  sleep locator in the Duplicant's own cell, sleep effect `NarcolepticSleep`, the `Narcolepsy` urge, and the "Spore
-  Trance" status while asleep. The trait's `IsOkayTimeToSleep` precondition (it asks the trait's component) is taken off
+- **Spore Trance**: the Narcolepsy trait's pieces (`Narcolepsy.cs`): a `SleepChore` on a sleep locator in the
+  Duplicant's own cell, with the `Narcolepsy` urge. Its chore type is our own, `GravitasToolkitSporeTrance`, made at
+  database start from the game's `Narcolepsy` (same urge, priorities, interrupt priority) under the name "Spore
+  Trance", so the errand reads "Spore Trance"; its status item is null, so the chore sets no line of its own (a chore
+  puts its type's status item in the Duplicant's main status slot when it starts, `StandardChoreBase.Begin`). The sleep
+  effect is our hidden copy of the game's `NarcolepticSleep` ("Narcoleptic Nap", same modifiers, named "Spore Trance"
+  in attribute tooltips). So the only status line naming it is the illness's own, "Zombie Spores: Spore Trance". The trait's `IsOkayTimeToSleep` precondition (it asks the trait's component) is taken off
   our chore. Not the `Narcolepsy` component itself: its timings are shared statics and it would touch a Duplicant with
   the trait. A trance lasts 30-60 s once asleep, the next comes 150-300 s (stage 4: 120-180 s) after the last ended.
   Guard rails, checked before and every second during a trance: on a floor, ladder or pole (not in a tube or flying),
@@ -108,6 +112,7 @@ back at stage 1, on cure and when the option goes off. No icon over the head (ow
 | Stage walks for every illness (section 6) | shamble for Zombie Spores only; Slimelung and Food Poisoning keep the game's walk | In this build's scope; the walk is data (`IllnessStage.Shamble`) |
 | Vitals screen Disease column rewritten | not built | Not in this build's scope; the status line and diagnostic carry the stage |
 | Spore Trance every 150-300 s at stages 3-4 | stage 3 150-300 s, stage 4 120-180 s | Owner decision 8: "more frequent trances" at stage 4, with at least 2 minutes between two |
+| Overgrown: puffs of spores, "small enough that a Sick Bay with a sanitiser or chlorine keeps them in check" | 250 spores every 30 s (first build: 1,000 every 60 s) | Measured (below): 1,000 spores in a room at 1.8 kg a cell stay above the 250/kg Zombie Spores need in gas and barely decay (half-life 12,000 s), so puffs piled up in a normal Sick Bay; 250 die out in about 90 s there, and chlorine halves them every 10 s. A sanitiser cleans the Duplicant, not the air: it does nothing against puffs. Puffs stop while the Duplicant is doctored anyway |
 
 Symptoms that wait on the game: coughs and spore puffs go through the game's reaction system (a Duplicant reacts while
 moving, and not during a higher-priority errand such as a player's Move To), exactly as the game's own Slimelung cough;
@@ -118,6 +123,8 @@ measured, they keep pace with it. A vomit due while the last one still runs foll
 `tools/tests/GermStagesTest.cs` (steps in its header), `GermStagesNoMod.cs`, `AllOff.cs`, and the diagnostic order in
 `GermsAbsorbedTest.cs`. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs), 9 launches, final build: all steps
 pass (`lab;ladder;timeline:Virulent;treat;effects;after;notes;diag;toggle` 168/168, the others in their own runs).
+Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/33, `spores` measured, the regression
+`lab;ladder;treat;effects;after;notes;diag;toggle` 159/159; base game below.
 
 | Check | Got | Want |
 |---|---|---|
@@ -139,10 +146,11 @@ pass (`lab;ladder;timeline:Virulent;treat;effects;after;notes;diag;toggle` 168/1
 | Status line and tooltip | "Slimelung: Choking, 2.0 cycles"; "Stage 4 of 4: Choking", the stage's changes, "Fatal if untreated in", "Sick Bay assignment required", "After recovery: Scarred Lungs, 20.0 cycles"; back to the game's own line at stage 1 | same |
 | Diagnostic | Food Poisoning stage 1-2 Concern; Slimelung stage 3 Bad, red; lines "Slimelung: 1, Drowning in Slime" / "Zombie Spores: 1, Fungal Fog" / "Food Poisoning: 1, Dysentery"; stage 4 Duplicant threatening, "Choking, 2.0 cycles", the dying Duplicant first in the click order | same |
 | Shamble | stage 2: wounded walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
-| Spore Trance | asleep on the spot with "Spore Trance" status; 41.9 s and 58.6 s long; next one 158.6 s and 278.1 s later; a doctor ends it at once; 1 trance in a 280 s run (2.1 a cycle) | 30-60 s, 150-300 s, 2-4 a cycle |
+| Spore Trance: status lines and errand | one line names it, the illness's "Zombie Spores: Spore Trance"; no "Narcoleptic Nap" (effect) or "Narcoleptic napping" (errand status) line; errand "Spore Trance" (type `GravitasToolkitSporeTrance`); the hidden sleep effect on, not the game's `NarcolepticSleep` | one line, errand "Spore Trance" |
+| Spore Trance | asleep on the spot; 41.9 s and 58.6 s long; next one 158.6 s and 278.1 s later; a doctor ends it at once; 1 trance in a 280 s run (2.1 a cycle) | 30-60 s, 150-300 s, 2-4 a cycle |
 | Guard rails | no trance in carbon dioxide, oxygen at 420 K or 130 K, water at the feet, carrying a Duplicant; a due trance waits | none |
-| Spore puff | 1,000 spores where the Duplicant stands; 2 puffs in 130 s at stage 4 | 1,000, every 60 s |
-| 1,000 spores after 60 s | oxygen 0 (they die below 250/kg); a chlorine-filled chamber still held 361, all of it in the carbon dioxide left at its floor, where Zombie Spores do not die | |
+| Spore puff | 250 spores where the Duplicant stands; 4 puffs in 130 s at stage 4 | 250, every 30 s |
+| Spores in a sealed chamber of one gas only (every cell replaced), 300 K, 280 s watched | chlorine 1.8 kg a cell, 1,000 spores: half gone after 10.2 s, below 10 after 175 s; oxygen 1.8 kg, 1,000: 984 left at 280 s (never half); oxygen 10 kg, 1,000: half after 188 s, 253 left at 280 s; oxygen 1.8 kg, 250: half after 47 s, below 10 after 90 s | chlorine keeps puffs in check (the game's 10 s half-life); a puff in normal air fades |
 | Coughs, Slimelung stage 2, 240 s | 10 extra, 7 of the game's own | keep pace |
 | Vomits | stage 3: at 61 s and 182 s (every 120 s); stage 2: at 101 s (every 200 s) | design |
 | Option off in the session (stage 3) | effect, notification and status hook gone, death count frozen, the game's recovery runs; back on: effect and notification back | same |
@@ -151,13 +159,17 @@ pass (`lab;ladder;timeline:Virulent;treat;effects;after;notes;diag;toggle` 168/1
 | Same save without the mod | no component, after-effects dropped, illnesses kept as the game's with its own status line, no warning in the log | loads clean |
 | `AllOff` `Audit ""` / `live` | 29/29 / 48/48 | all pass |
 
+Base game without Spaced Out (`-BaseGame`, a Sandstone colony generated in the launch; the test saves are Spaced Out
+saves): `ladder` passes, `zombie` passes up to the carrying check (the colony has two standard Duplicants, the step
+needs three), the wounded-walk shamble at stage 2 (priority 11), Spore Trance with its single status line, no
+"Missing anims" warning and no error or exception in the log.
+
 Screenshots (local, `_testshots/germs/stages/`): notifications, status line and diagnostic at 100 % and 135 % and
-1280x800, a Duplicant in a trance (135 %), a shambling one.
+1280x800, a Duplicant in a trance (135 %), a shambling one; `_testshots/germs/polish/`: the errand "Spore Trance",
+the short rows at 100 %, 135 % and 1280x800, a shambling Duplicant in the base game.
 
 ## Only the original player can confirm
 
 - The tooltips' look (status line and diagnostic): in the background a tooltip is drawn wherever the virtual mouse is.
 - The wounded walk as a shamble, and the trance pose, on a Duplicant walking through a real base.
-- The base game without Spaced Out: `anim_loco_wounded_kanim` is base-game content (the game's `WoundMonitor` uses it
-  without a DLC check), not launched here.
 - A Virulent colony played for some cycles: whether the stages feel fair, especially Zombie Spores.

@@ -130,11 +130,11 @@ namespace OniTests
         private static void CureAll(MinionIdentity m)
         {
             Sicknesses s = m.GetSicknesses();
-            foreach (AbsorbedGerm g in AbsorbedGermRules.All) s.Get(g.Sickness.Id)?.Cure();
+            foreach (AbsorbedGerm g in AbsorbedGermRules.All) if (g.Sickness != null) s.Get(g.Sickness.Id)?.Cure();
             foreach (AbsorbedGerm g in AbsorbedGermRules.All) m.GetComponent<AbsorbedGerms>()?.SetAmount(g, 0f);
             Effects fx = m.GetComponent<Effects>();
             foreach (AbsorbedGerm g in AbsorbedGermRules.All)
-                if (g.Exposure.excluded_effects != null) foreach (string e in g.Exposure.excluded_effects) fx.Remove(e);
+                if (g.Exposure?.excluded_effects != null) foreach (string e in g.Exposure.excluded_effects) fx.Remove(e);
         }
 
         private static void ReadLab()
@@ -532,7 +532,14 @@ namespace OniTests
                 {
                     List<string> texts = rows.GetComponentsInChildren<LocText>(false).Select(t => t.text).Where(t => t.StartsWith(a.RowName(Germ("SlimeLung"))) || t.StartsWith(a.RowName(Germ("FoodPoisoning")))).ToList();
                     r.Info("rows: " + string.Join(" | ", texts.ToArray()));
-                    r.Check(texts.Contains(string.Format(GermsAbsorbedText.RowValue, a.RowName(Germ("SlimeLung")), 74000, 120000)), "row Absorbed Slimelung: 74,000 / 120,000");
+                    r.Check(texts.Contains(a.RowName(Germ("SlimeLung")) + ": 74k / 120k"), "row Absorbed Slimelung: 74k / 120k", string.Join(" | ", texts.ToArray()));
+                    float[] values = { 0f, 999f, 1000f, 7449f, 9960f, 74000f, 120000f, 999400f, 1240000f, 12000000f };
+                    r.Equal("0 999 1k 7.4k 10k 74k 120k 999k 1.2M 12M", string.Join(" ", values.Select(v => AbsorbedGerms.Short(v)).ToArray()), "short values");
+                    LocText ours = rows.GetComponentsInChildren<LocText>(false).First(t => t.text.StartsWith(a.RowName(Germ("SlimeLung"))));
+                    MinionVitalsPanel panel = rows.GetComponent<MinionVitalsPanel>();
+                    LocText game = panel.amountsLines.Select(l => l.go.GetComponentInChildren<LocText>()).FirstOrDefault(t => t != null && t.isActiveAndEnabled);
+                    r.Equal(game != null ? game.fontSize : -1f, ours.fontSize, "row text at the panel's own size (no shrink)");
+                    r.Check(a.Tooltip(Germ("SlimeLung"), false).Contains("74,000"), "full value in the tooltip");
                     r.Info("tooltip: " + a.Tooltip(Germ("SlimeLung"), false).Replace("\n", " | "));
                     // Scroll the Details screen so the Condition rows show (the Status panel above is long).
                     UnityEngine.UI.ScrollRect sr = rows.GetComponentInParent<UnityEngine.UI.ScrollRect>();

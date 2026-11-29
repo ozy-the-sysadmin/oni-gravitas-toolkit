@@ -45,7 +45,6 @@ namespace GravitasToolkit.Features
         private static readonly StringBuilder stageText = new StringBuilder();
         private static readonly Predicate<Chore.PreconditionInstance> IsSleepTime = p => p.condition.id == SleepChore.IsOkayTimeToSleep.id;
         private static readonly Func<List<Notification>, object, string> NotificationTooltip = StageNotificationTooltip;
-        private static StatusItem tranceStatus;
         private static KAnimFile shambleWalk;
 
         private Effects effects;
@@ -568,15 +567,18 @@ namespace GravitasToolkit.Features
             return true;
         }
 
-        /// <summary>Asleep where it stands: the Narcolepsy trait's chore on a locator in its own cell, with no time-to-sleep check.</summary>
+        /// <summary>
+        /// Asleep where it stands: the Narcolepsy trait's chore, as the errand "Spore Trance", on a locator in its own cell,
+        /// with no time-to-sleep check. No status line besides the illness's own.
+        /// </summary>
         private void StartTrance(float now)
         {
             int cell = Grid.PosToCell(gameObject);
             Sleepable bed = ChoreHelpers.CreateSleepLocator(Grid.CellToPosCBC(cell, Grid.SceneLayer.Move)).GetComponent<Sleepable>();
-            bed.effectName = "NarcolepticSleep";
+            bed.effectName = IllnessStageTable.TranceSleep.Id;
             bed.stretchOnWake = false;
             consumer.AddUrge(Db.Get().Urges.Narcolepsy);
-            trance = new SleepChore(Db.Get().ChoreTypes.Narcolepsy, this, bed.gameObject, bedIsLocator: true, isInterruptable: false, new[] { TranceStatus });
+            trance = new SleepChore(IllnessStageTable.TranceChore, this, bed.gameObject, bedIsLocator: true, isInterruptable: false);
             trance.preconditions.RemoveAll(IsSleepTime);
             if (onTranceExit == null)
             {
@@ -608,25 +610,6 @@ namespace GravitasToolkit.Features
             if (consumer != null && (narcolepsy == null || !narcolepsy.IsNarcolepsing()))
             {
                 consumer.RemoveUrge(Db.Get().Urges.Narcolepsy);
-            }
-        }
-
-        private static StatusItem TranceStatus
-        {
-            get
-            {
-                if (tranceStatus == null)
-                {
-                    tranceStatus = new StatusItem("GravitasToolkitSporeTrance", "", "", "", StatusItem.IconType.Info,
-                        NotificationType.BadMinor, allow_multiples: false, OverlayModes.None.ID)
-                    {
-                        resolveStringCallback = (str, data) => T.TranceStatus,
-                        resolveTooltipCallback = (str, data) => T.TranceStatusTip,
-                        resolveStringCallback_shouldStillCallIfDataIsNull = true,
-                        resolveTooltipCallback_shouldStillCallIfDataIsNull = true,
-                    };
-                }
-                return tranceStatus;
             }
         }
 

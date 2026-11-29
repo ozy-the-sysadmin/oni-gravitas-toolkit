@@ -6,19 +6,17 @@ using T = GravitasToolkit.Features.GermsAbsorbedText;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The "Absorbed Slimelung: 74,000 / 120,000" rows of the Condition panel, one per tracked germ, after Absorbed Rad
-    /// Dose (or the last amount when radiation is off). Made from the panel's own line prefab when the panel is built;
-    /// hidden below 1 germ, while the feature is off and for anything but a Duplicant. Text set only when a shown figure
-    /// changes; tooltip from <see cref="AbsorbedGerms.Tooltip"/>.
+    /// The "Absorbed Slimelung: 74k / 120k" rows of the Condition panel, one per tracked germ, after Absorbed Rad Dose (or
+    /// the last amount when radiation is off), in the panel's own text size: values are short, the tooltip has them in
+    /// full. Made from the panel's own line prefab when the panel is built; hidden below 1 germ, while the feature is off
+    /// and for anything but a Duplicant. Text set only when a shown figure changes; tooltip from
+    /// <see cref="AbsorbedGerms.Tooltip"/>.
     /// </summary>
     internal sealed class AbsorbedVitalsRows : MonoBehaviour
     {
         private const string IconSprite = "ui_icon_immunelevel";
         private const float TrendFast = 50f;
         private const float TrendSlow = 0.5f;
-
-        /// <summary>A long row first shrinks its text down to this share of the panel's size, then wraps.</summary>
-        private const float MinFontShare = 0.85f;
 
         private sealed class Row
         {
@@ -28,8 +26,6 @@ namespace GravitasToolkit.Features
             public int ShownAmount = -1;
             public int ShownThreshold = -1;
             public Sprite ShownTrend;
-            public float BaseSize;
-            public bool NeedsFit;
         }
 
         private readonly List<Row> rows = new List<Row>();
@@ -56,13 +52,11 @@ namespace GravitasToolkit.Features
                 ToolTip tip = go.GetComponent<ToolTip>();
                 tip.refreshWhileHovering = true;
                 tip.OnToolTip = () => target != null ? target.Tooltip(germ, withClick: false) : "";
-                LocText text = go.GetComponentInChildren<LocText>();
                 rows.Add(new Row
                 {
                     Go = go,
-                    Text = text,
+                    Text = go.GetComponentInChildren<LocText>(),
                     Trend = go.GetComponentInChildren<ValueTrendImageToggle>(),
-                    BaseSize = text.fontSize,
                 });
                 go.SetActive(false);
             }
@@ -93,32 +87,9 @@ namespace GravitasToolkit.Features
                 {
                     row.ShownAmount = shown;
                     row.ShownThreshold = threshold;
-                    row.Text.SetText(string.Format(T.RowValue, target.RowName(germ), shown, threshold));
-                    row.NeedsFit = true;
-                }
-                if (row.NeedsFit)
-                {
-                    Fit(row);
+                    row.Text.SetText(string.Format(T.RowValue, target.RowName(germ), AbsorbedGerms.Short(shown), AbsorbedGerms.Short(threshold)));
                 }
                 SetTrend(row, target.NetRate(germ));
-            }
-        }
-
-        /// <summary>Text wider than the row shrinks (at most to <see cref="MinFontShare"/>) before it wraps; once the row has its width.</summary>
-        private static void Fit(Row row)
-        {
-            LocText text = row.Text;
-            float width = text.rectTransform.rect.width;
-            if (width <= 0f)
-            {
-                return;
-            }
-            row.NeedsFit = false;
-            text.fontSize = row.BaseSize;
-            float needed = text.GetPreferredValues(text.text, float.PositiveInfinity, float.PositiveInfinity).x;
-            if (needed > width)
-            {
-                text.fontSize = Mathf.Max(row.BaseSize * MinFontShare, row.BaseSize * width / needed);
             }
         }
 

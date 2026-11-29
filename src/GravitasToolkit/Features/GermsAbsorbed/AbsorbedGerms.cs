@@ -529,6 +529,23 @@ namespace GravitasToolkit.Features
             return amount < 1000f ? Mathf.RoundToInt(amount) : Mathf.RoundToInt(amount / 100f) * 100;
         }
 
+        /// <summary>
+        /// A germ count in a few characters, as the game shortens large figures: exact below 1,000, "7.4k" below 10,000,
+        /// "74k" below a million, then "1.2M" / "12M".
+        /// </summary>
+        internal static string Short(float amount)
+        {
+            if (amount < 999.5f)
+            {
+                return Mathf.RoundToInt(amount).ToString("N0");
+            }
+            if (amount < 999500f)
+            {
+                return string.Format(T.Thousands, (amount / 1000f).ToString(amount < 9950f ? "0.#" : "0"));
+            }
+            return string.Format(T.Millions, (amount / 1000000f).ToString(amount < 9950000f ? "0.#" : "0"));
+        }
+
         /// <summary>The tooltip of the row and the status line; rebuilt only when a figure in it changes.</summary>
         internal string Tooltip(AbsorbedGerm germ, bool withClick)
         {
