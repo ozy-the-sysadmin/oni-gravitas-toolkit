@@ -2836,7 +2836,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY"
-msgid "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick."
+msgid "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick, and on harder Germs levels an untreated illness gets worse."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GERM_DIFFICULTY.SUMMARY
@@ -2999,9 +2999,44 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.STOP_TOOLTIP"
 msgid "Stop marking {0} for compost automatically. Stacks already marked stay marked."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_FUNGAL_FATIGUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_FUNGAL_FATIGUE"
+msgid "Fungal Fatigue"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_FUNGAL_FATIGUE_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_FUNGAL_FATIGUE_TIP"
+msgid "Worn out by Zombie Spores: this Duplicant tires faster and learns slower."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_SCARRED_LUNGS
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_SCARRED_LUNGS"
+msgid "Scarred Lungs"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_SCARRED_LUNGS_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_SCARRED_LUNGS_TIP"
+msgid "Slimelung left scars: this Duplicant uses more oxygen and moves slower."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_WEAK_STOMACH
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_WEAK_STOMACH"
+msgid "Weak Stomach"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_WEAK_STOMACH_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.AFTER_WEAK_STOMACH_TIP"
+msgid "Food Poisoning comes back at half the usual germs."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK"
 msgid "Check sick"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_COUNTDOWN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_COUNTDOWN"
+msgid ", <b>{0}</b>"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_ILLNESS
@@ -3017,6 +3052,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NONE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_NONE"
 msgid "    • No sickness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_STAGE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_STAGE"
+msgid ", {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_WAKING
@@ -3054,6 +3094,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED"
 msgid "Inhaled: +{0:N0}/s"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_COUNTDOWN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_COUNTDOWN"
+msgid "{0}: {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_TIP"
+msgid "These Duplicants are getting sicker:"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME"
 msgid "Absorbed {0}"
@@ -3064,9 +3114,79 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE"
 msgid "{0}: {1:N0} / {2:N0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_CRITICAL
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_CRITICAL"
+msgid "Critical"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_DYING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_DYING"
+msgid "Dying"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_FOOD2
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_FOOD2"
+msgid "Dysentery"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_FOOD3
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_FOOD3"
+msgid "Dehydrated"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SEVERE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SEVERE"
+msgid "Severe"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME2
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME2"
+msgid "Clogged Lungs"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME3
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME3"
+msgid "Drowning in Slime"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME4
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_SLIME4"
+msgid "Choking"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE2
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE2"
+msgid "Fungal Fog"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE3
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE3"
+msgid "Spore Trance"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE4
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STAGE_ZOMBIE4"
+msgid "Overgrown"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE"
 msgid "{0}: {1}%"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE"
+msgid "{0}: {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE_COUNTDOWN
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE_COUNTDOWN"
+msgid "{0}: {1}, {2}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_AFTER
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_AFTER"
+msgid "After recovery: {0}, {1}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_BREATHING
@@ -3094,14 +3214,39 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CLICK"
 msgid "<i>Click to jump to the last exposure location</i>"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH"
+msgid "    • Coughs twice as often"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT"
 msgid "{0}: +{1:N0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_GROWING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_GROWING"
+msgid "Growing: +{0:N0}/cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_MODIFIER
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_MODIFIER"
+msgid "    • {0}: {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_PUFF
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_PUFF"
+msgid "    • Puffs out spores"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_RESISTANCE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_RESISTANCE"
 msgid "{0} {1}: ×{2:0.00}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SHAMBLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SHAMBLE"
+msgid "    • Shambles"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SICK_ON_WAKING
@@ -3114,9 +3259,39 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN"
 msgid "Skin: +{0:N0}/s"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE"
+msgid "<b>Stage {0} of {1}: {2}</b>"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE_AT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE_AT"
+msgid "{0} at {1:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_TRANCE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_TRANCE"
+msgid "    • Falls into a trance every few minutes"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VALUE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VALUE"
 msgid "{0:N0} / {1:N0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VOMIT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_VOMIT"
+msgid "    • Vomits {0} times a cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TRANCE_STATUS
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TRANCE_STATUS"
+msgid "Spore Trance"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TRANCE_STATUS_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TRANCE_STATUS_TIP"
+msgid "This Duplicant froze in a trance: the spores in their head took over for a moment."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERM_DIFFICULTY.CYCLES_FORMAT
@@ -6841,7 +7016,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP"
-msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower and germs on the body are taken in too. Adds a Sickness diagnostic. Turned off, the game's roll returns at once; absorbed amounts stay in the save, unused, until it is back on."
+msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower, germs on the body are taken in too, and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME

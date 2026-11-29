@@ -13,12 +13,14 @@ namespace GravitasToolkit.Features
     /// "Sickness" in the game's Diagnostics list: the number of Duplicants on the world sick with an illness that Germs
     /// Absorbed tracks (not Radiation Sickness, which has its own diagnostic, nor Allergies or Sunburn). Opinion of the
     /// sickest: Concern (yellow) for a minor illness, Bad (red) for a major one or from stage 3, Duplicant threatening at
-    /// stage 4. Tooltip: one line per illness, worst first, then "Sick on waking" (a line only, never an alert). A click
-    /// selects the sick Duplicants in turn, worst first. Shown on alert only by default, as any new diagnostic.
+    /// stage 4. Tooltip: one line per illness, worst stage first (then major before minor, then by count), with its worst stage's name and, at stage 4, the shortest time
+    /// left ("Slimelung: 1, Choking, 1.4 cycles"), then "Sick on waking" (a line only, never an alert). A click selects
+    /// the sick Duplicants in turn, worst first. Shown on alert only by default, as any new diagnostic.
     ///
     /// Evaluated with the game's diagnostics every 4 s in one pass over the world's Duplicants; the tooltip text is
-    /// rebuilt only when a count changes. Added to every world while the feature is on (and taken off when it is
-    /// turned off); the player's display choice stays in the save under <see cref="DiagnosticId"/>, unused without it.
+    /// rebuilt only when a count, a worst stage or a countdown's tenth of a cycle changes. Added to every world while the
+    /// feature is on (and taken off when it is turned off); the player's display choice stays in the save under
+    /// <see cref="DiagnosticId"/>, unused without it.
     /// </summary>
     internal sealed class SicknessDiagnostic : ColonyDiagnostic
     {
@@ -37,6 +39,9 @@ namespace GravitasToolkit.Features
         private readonly int[] worst;
         private readonly int[] shownCounts;
         private readonly int[] shownWorst;
+        private readonly float[] countdown;
+        private readonly int[] shownCountdown;
+        private readonly int[] shownTenths;
         private int shownWaking = -1;
         private int sick;
         private int shownValue = -1;
@@ -57,6 +62,9 @@ namespace GravitasToolkit.Features
             worst = new int[n];
             shownCounts = new int[n];
             shownWorst = new int[n];
+            countdown = new float[n];
+            shownCountdown = new int[n];
+            shownTenths = new int[n];
             AddCriterion(CriterionId, new DiagnosticCriterion(T.DiagnosticCheckSick, CheckSick));
         }
 
@@ -80,12 +88,6 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>
-        /// Stage of a Duplicant's illness. Only stage 1 (the game's own sickness) exists so far; the opinion, the lines and
-        /// the click order already sort by stage.
-        /// </summary>
-        private static int Stage() => 1;
-
         private static DiagnosticResult.Opinion OpinionFor(AbsorbedGerm germ, int stage)
         {
             if (stage >= 4)
@@ -102,6 +104,10 @@ namespace GravitasToolkit.Features
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
             Array.Clear(counts, 0, counts.Length);
             Array.Clear(worst, 0, worst.Length);
+            for (int i = 0; i < countdown.Length; i++)
+            {
+                countdown[i] = -1f;
+            }
             clickThrough.Clear();
             clickRank.Clear();
             sick = 0;
@@ -121,9 +127,14 @@ namespace GravitasToolkit.Features
                     AbsorbedGerm germ = germs[i];
                     if (sicknesses != null && sicknesses.Has(germ.Sickness))
                     {
-                        int stage = Stage();
+                        int stage = absorbed != null ? Math.Max(1, absorbed.Stage(germ)) : 1;
                         counts[i]++;
                         worst[i] = Math.Max(worst[i], stage);
+                        float death = stage >= 4 ? absorbed.SecondsToDeath(germ) : -1f;
+                        if (death >= 0f && (countdown[i] < 0f || death < countdown[i]))
+                        {
+                            countdown[i] = death;
+                        }
                         DiagnosticResult.Opinion opinion = OpinionFor(germ, stage);
                         if (opinion < result.opinion)
                         {
@@ -157,15 +168,20 @@ namespace GravitasToolkit.Features
             return result;
         }
 
-        /// <summary>The tooltip lines; rebuilt only when a count or a worst stage changed.</summary>
+        /// <summary>The tooltip lines; rebuilt only when a count, a worst stage or a countdown changed.</summary>
         private string Message(int waking)
         {
-            if (message != null && waking == shownWaking && Same(counts, shownCounts) && Same(worst, shownWorst))
+            for (int i = 0; i < countdown.Length; i++)
+            {
+                shownTenths[i] = countdown[i] >= 0f ? Mathf.CeilToInt(countdown[i] / Constants.SECONDS_PER_CYCLE * 10f) : -1;
+            }
+            if (message != null && waking == shownWaking && Same(counts, shownCounts) && Same(worst, shownWorst) && Same(shownTenths, shownCountdown))
             {
                 return message;
             }
             Array.Copy(counts, shownCounts, counts.Length);
             Array.Copy(worst, shownWorst, worst.Length);
+            Array.Copy(shownTenths, shownCountdown, shownTenths.Length);
             shownWaking = waking;
             lines.Clear();
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
@@ -177,12 +193,22 @@ namespace GravitasToolkit.Features
                 }
             }
             lines.Sort((a, b) => worst[a.Index] != worst[b.Index] ? worst[b.Index].CompareTo(worst[a.Index])
+                : a.Sickness.severity != b.Sickness.severity ? b.Sickness.severity.CompareTo(a.Sickness.severity)
                 : counts[a.Index] != counts[b.Index] ? counts[b.Index].CompareTo(counts[a.Index])
                 : string.Compare(a.SicknessName, b.SicknessName, StringComparison.CurrentCulture));
             text.Clear();
             foreach (AbsorbedGerm germ in lines)
             {
                 Line().AppendFormat(T.DiagnosticIllness, germ.SicknessName, counts[germ.Index]);
+                IllnessStage stage = germ.Stages.Stage(worst[germ.Index]);
+                if (stage != null)
+                {
+                    text.AppendFormat(T.DiagnosticStage, stage.Name);
+                }
+                if (countdown[germ.Index] >= 0f)
+                {
+                    text.AppendFormat(T.DiagnosticCountdown, GameUtil.GetFormattedCycles(countdown[germ.Index]));
+                }
             }
             if (waking > 0)
             {

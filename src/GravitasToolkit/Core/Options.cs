@@ -675,7 +675,7 @@ namespace GravitasToolkit.Core
         public bool GermDifficulty { get; set; } = true;
 
         // [GermsAbsorbed]
-        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower and germs on the body are taken in too. Adds a Sickness diagnostic. Turned off, the game's roll returns at once; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
+        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower, germs on the body are taken in too, and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
         [JsonProperty]
         public bool GermsAbsorbed { get; set; } = true;
 

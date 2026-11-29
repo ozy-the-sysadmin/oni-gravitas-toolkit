@@ -28,5 +28,43 @@ namespace GravitasToolkit.Features
         public static LocString DiagnosticIllness = "    • {0}: <b>{1}</b>";
         public static LocString DiagnosticWaking = "    • Sick on waking: <b>{0}</b>";
         public static LocString DiagnosticNone = "    • No sickness";
+        public static LocString DiagnosticStage = ", {0}";
+        public static LocString DiagnosticCountdown = ", <b>{0}</b>";
+
+        public static LocString StageSlime2 = "Clogged Lungs";
+        public static LocString StageSlime3 = "Drowning in Slime";
+        public static LocString StageSlime4 = "Choking";
+        public static LocString StageFood2 = "Dysentery";
+        public static LocString StageFood3 = "Dehydrated";
+        public static LocString StageZombie2 = "Fungal Fog";
+        public static LocString StageZombie3 = "Spore Trance";
+        public static LocString StageZombie4 = "Overgrown";
+        public static LocString StageSevere = "Severe";
+        public static LocString StageCritical = "Critical";
+        public static LocString StageDying = "Dying";
+
+        public static LocString AfterScarredLungs = "Scarred Lungs";
+        public static LocString AfterScarredLungsTip = "Slimelung left scars: this Duplicant uses more oxygen and moves slower.";
+        public static LocString AfterWeakStomach = "Weak Stomach";
+        public static LocString AfterWeakStomachTip = "Food Poisoning comes back at half the usual germs.";
+        public static LocString AfterFungalFatigue = "Fungal Fatigue";
+        public static LocString AfterFungalFatigueTip = "Worn out by Zombie Spores: this Duplicant tires faster and learns slower.";
+
+        public static LocString StatusStage = "{0}: {1}";
+        public static LocString StatusStageCountdown = "{0}: {1}, {2}";
+        public static LocString TipStage = "<b>Stage {0} of {1}: {2}</b>";
+        public static LocString TipModifier = "    • {0}: {1}";
+        public static LocString TipCough = "    • Coughs twice as often";
+        public static LocString TipPuff = "    • Puffs out spores";
+        public static LocString TipVomit = "    • Vomits {0} times a cycle";
+        public static LocString TipShamble = "    • Shambles";
+        public static LocString TipTrance = "    • Falls into a trance every few minutes";
+        public static LocString TipAfter = "After recovery: {0}, {1}";
+        public static LocString TipGrowing = "Growing: +{0:N0}/cycle";
+        public static LocString TipStageAt = "{0} at {1:N0}";
+        public static LocString NotificationTip = "These Duplicants are getting sicker:";
+        public static LocString NotificationCountdown = "{0}: {1}";
+        public static LocString TranceStatus = "Spore Trance";
+        public static LocString TranceStatusTip = "This Duplicant froze in a trance: the spores in their head took over for a moment.";
     }
 }

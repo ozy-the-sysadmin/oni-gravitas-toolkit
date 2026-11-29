@@ -453,10 +453,10 @@ namespace OniTests
             r.Equal(ColonyDiagnostic.DiagnosticResult.Opinion.Bad, res.opinion, "Zombie Spores (major): Bad");
             r.Equal(Constants.NEGATIVE_COLOR, d.colors[res.opinion], "Bad: red");
             r.Equal("2", d.ValueText, "two sick: value");
-            string want = string.Format(GermsAbsorbedText.DiagnosticIllness, Germ("SlimeLung").SicknessName, 1) + "\n"
-                + string.Format(GermsAbsorbedText.DiagnosticIllness, Germ("ZombieSpores").SicknessName, 1) + "\n"
+            string want = string.Format(GermsAbsorbedText.DiagnosticIllness, Germ("ZombieSpores").SicknessName, 1) + "\n"
+                + string.Format(GermsAbsorbedText.DiagnosticIllness, Germ("SlimeLung").SicknessName, 1) + "\n"
                 + string.Format(GermsAbsorbedText.DiagnosticWaking, 1);
-            r.Equal(want, res.Message, "message: one line per illness, then sick on waking");
+            r.Equal(want, res.Message, "message: one line per illness (major first at the same stage), then sick on waking");
             List<GameObject> order = d.aggregatedUniqueClickThroughObjects;
             r.Check(order.Count == 2 && order[0] == dupes[1].gameObject && order[1] == dupes[0].gameObject, "click order: sickest first", order.Count + " objects");
 
