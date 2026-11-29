@@ -6,15 +6,24 @@ using TUNING;
 
 namespace GravitasToolkit.Features
 {
-    /// <summary>A germ type whose absorption is tracked, with the numbers derived from its exposure entry.</summary>
+    /// <summary>
+    /// A germ type whose absorption is tracked: an illness germ, with the numbers derived from its exposure entry, or a
+    /// contaminant (<see cref="Contaminant"/>, no illness: radiation germs), with the numbers of its data entry.
+    /// </summary>
     internal sealed class AbsorbedGerm
     {
         /// <summary>Position in <see cref="AbsorbedGermRules.All"/>, the index of the per-germ arrays of the UI and components.</summary>
         public int Index;
         public byte DiseaseIndex;
         public Disease Disease;
+        /// <summary>The game's exposure entry; may be null for a contaminant.</summary>
         public ExposureType Exposure;
+
+        /// <summary>The illness it causes; null for a contaminant.</summary>
         public Sickness Sickness;
+
+        /// <summary>Set for a germ that makes no illness but harms once absorbed (Internal Contamination).</summary>
+        public Contaminant Contaminant;
 
         /// <summary>The vanilla resistance rating the share curve starts from (r0 in the design).</summary>
         public float BaseRating;
@@ -36,16 +45,30 @@ namespace GravitasToolkit.Features
         /// <summary>The germ's name without the codex link the game wraps it in.</summary>
         public string Name => STRINGS.UI.StripLinkFormatting(GermSensorFilter.GermName(Disease));
 
-        /// <summary>The illness's name without its codex link.</summary>
-        public string SicknessName => STRINGS.UI.StripLinkFormatting(Sickness.Name);
+        /// <summary>The illness's name without its codex link (a contaminant's condition: "Internal Contamination").</summary>
+        public string SicknessName => Sickness != null ? STRINGS.UI.StripLinkFormatting(Sickness.Name) : Contaminant.Name;
+
+        /// <summary>The illness's severity; a contaminant counts as major.</summary>
+        public Sickness.Severity Severity => Sickness != null ? Sickness.severity : Sickness.Severity.Major;
+
+        /// <summary>Absorbed at this level: an illness germ always, a contaminant only where its data gives a threshold.</summary>
+        public bool TrackedAt(GermLevel level) => Contaminant == null || Contaminant.Threshold[(int)level] > 0f;
+
+        /// <summary>Taken in through this way: an illness's own vectors; a contaminant by any.</summary>
+        public bool Takes(Sickness.InfectionVector vector) => Sickness == null || Sickness.infectionVectors.Contains(vector);
 
         /// <summary>The illness's stages (its own, or the generic ones of a germ from another mod).</summary>
         public IllnessStages Stages => IllnessStageTable.For(Sickness);
 
-        public float Threshold(GermLevel level) =>AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
+        /// <summary>The level's threshold: sick from it (an illness), contaminated from it (a contaminant; 0 where not tracked).</summary>
+        public float Threshold(GermLevel level) => Contaminant != null ? Contaminant.Threshold[(int)level]
+            : AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
+
+        /// <summary>Absorbed germs stop rising there: 3 thresholds, a contaminant where it adds its most rads.</summary>
+        public float Cap(GermLevel level, float threshold) => Contaminant != null ? Contaminant.Cap(level) : threshold * AbsorbedGermRules.CapInThresholds;
 
         /// <summary>Germs of one meal, drink or tube ride (or of one standard breath) that are not absorbed.</summary>
-        public float Floor(GermLevel level) => Exposure.exposure_threshold * AbsorbedGermRules.FloorScale[(int)level];
+        public float Floor(GermLevel level) => (Contaminant != null ? Contaminant.FloorGerms : Exposure.exposure_threshold) * AbsorbedGermRules.FloorScale[(int)level];
 
         /// <summary>The floor of a breath as a concentration: air at or below it gives nothing (Slimelung at Default: 5,000/kg).</summary>
         public float FloorPerKg(GermLevel level) => Floor(level) * AbsorbedGermRules.BreathsPerSecond / AbsorbedGermRules.BaseBreathPerSecond;
@@ -53,6 +76,11 @@ namespace GravitasToolkit.Features
         /// <summary>Share of the germs taken in that is absorbed, for a Germ Resistance total: the ratio of the game's contraction chances.</summary>
         public float Share(float resistance)
         {
+            if (Contaminant != null)
+            {
+                // Not a pathogen: the immune system does not stop it (Radiation Resistance acts on its rads instead).
+                return 1f;
+            }
             float baseChance = GermExposureMonitor.GetContractionChance(BaseRating);
             return baseChance <= 0f ? 0f : GermExposureMonitor.GetContractionChance(BaseRating + resistance) / baseChance;
         }
@@ -61,8 +89,10 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// The germs Germs Absorbed tracks and its numbers. Tracked: every germ with an exposure entry that names a sickness
     /// and does not infect at once (base game: Food Poisoning, Slimelung, Zombie Spores; a germ another mod adds with such
-    /// an entry too), read from the game's tables after the database is built. Allergies and Smelled Flowers (infect at
-    /// once) and germs without a sickness keep the game's rules.
+    /// an entry too), read from the game's tables after the database is built; then the contaminants of
+    /// <see cref="Contaminant.All"/> present in the game (radiation germs with Spaced Out: Internal Contamination, Hardy
+    /// and Virulent only). Allergies and Smelled Flowers (infect at once) and other germs without a sickness keep the
+    /// game's rules.
     ///
     /// The Default threshold makes a Duplicant who takes the game's reference dose every cycle fall sick, on average, as
     /// late as the game's odds say (1 / chance cycles), given the clearance:
@@ -151,9 +181,10 @@ namespace GravitasToolkit.Features
         public static bool IsTracked(ExposureType exposure)
         {
             List<AbsorbedGerm> germs = All;
+            GermLevel level = GermDifficulty.Level;
             for (int i = 0; i < germs.Count; i++)
             {
-                if (germs[i].Exposure == exposure)
+                if (germs[i].Exposure == exposure && germs[i].TrackedAt(level))
                 {
                     return true;
                 }
@@ -208,7 +239,43 @@ namespace GravitasToolkit.Features
                 byDiseaseIndex[diseaseIndex] = germ;
                 all.Add(germ);
             }
+            foreach (Contaminant contaminant in Contaminant.All)
+            {
+                Disease disease = db.Diseases.TryGet(contaminant.GermId);
+                int diseaseIndex = disease != null ? db.Diseases.GetIndex(disease.id) : -1;
+                if (diseaseIndex < 0 || diseaseIndex >= byDiseaseIndex.Length || byDiseaseIndex[diseaseIndex] != null || !contaminant.Available())
+                {
+                    // Absent (radiation off, no Spaced Out), or another mod gave the germ an illness, which then wins.
+                    continue;
+                }
+                AbsorbedGerm germ = new AbsorbedGerm
+                {
+                    Index = all.Count,
+                    DiseaseIndex = (byte)diseaseIndex,
+                    Disease = disease,
+                    Exposure = FindExposure(disease.Id),
+                    Contaminant = contaminant,
+                    Inhaled = true,
+                    FromSkin = true,
+                    ImmuneLabelKey = "disease_" + disease.Id,
+                };
+                byDiseaseIndex[diseaseIndex] = germ;
+                all.Add(germ);
+            }
             Log.Info("germs absorbed: " + all.Count + " germ types tracked");
+        }
+
+        /// <summary>The game's exposure entry of a germ, if it has one (radiation germs have one with no illness).</summary>
+        private static ExposureType FindExposure(string germId)
+        {
+            foreach (ExposureType exposure in GERM_EXPOSURE.TYPES)
+            {
+                if (exposure != null && exposure.germ_id == germId)
+                {
+                    return exposure;
+                }
+            }
+            return null;
         }
 
         /// <summary>Rounded to two significant figures, halves up.</summary>

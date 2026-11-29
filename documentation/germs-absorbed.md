@@ -5,7 +5,8 @@ visible, dose-driven amount in place of the game's hidden contraction roll. Incl
 Code: `src/GravitasToolkit/Features/GermsAbsorbed.cs` (feature, patches), `Features/GermsAbsorbed/` (`AbsorbedGermRules`
 numbers, `AbsorbedGerms` per-Duplicant component, `AbsorbedGermsUi` rows, immune panel and hover line,
 `SicknessDiagnostic`, texts, the diagnostic's icon). Verified against the decompiled U60 game (build 763796). Illness
-stages 2-4, death and after-effects: [illness-stages.md](illness-stages.md). Internal Contamination comes later.
+stages 2-4, death and after-effects: [illness-stages.md](illness-stages.md). Radiation germs (Spaced Out, Hardy and
+Virulent): [internal-contamination.md](internal-contamination.md).
 
 ## What the game does (and what this replaces)
 
@@ -28,7 +29,8 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 
 - **Tracked germs**: every `TUNING.GERM_EXPOSURE.TYPES` entry with a sickness that does not infect at once, read from the
   database (base game: Food Poisoning, Slimelung, Zombie Spores; a modded germ with such an entry too). Allergies,
-  Smelled Flowers and germs without a sickness (radiation germs) keep the game's rules.
+  Smelled Flowers and germs without a sickness keep the game's rules, except radiation germs at Hardy and Virulent,
+  tracked as a contaminant ([internal-contamination.md](internal-contamination.md)).
 - **Thresholds** come from the game's own odds: `T = dose x (1 - (1 - q) ^ (1 / chance)) / q`, `q` = 6.25 % (average
   clearance on the default schedule), two significant figures, then x2/3 (Hardy) and x1/2 (Virulent). Reference dose:
   inhaled 35 s at 10,000 germs/kg (17,500 Slimelung), eaten one meal of 4,000 germs (3,900 Food Poisoning). A modded
@@ -53,7 +55,7 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 
 | Place | Content |
 |---|---|
-| Condition panel (Status tab) | "Absorbed Slimelung: 74,000 / 120,000" after Absorbed Rad Dose, one row per tracked germ at 1 germ or more, the game's germ icon (`ui_icon_immunelevel`) and trend arrow (net intake less clearance); a row too wide for the panel shrinks its text to at most 85 % before wrapping |
+| Condition panel (Status tab) | "Absorbed Slimelung: 74k / 120k" after Absorbed Rad Dose, one row per tracked germ at 1 germ or more, the game's germ icon (`ui_icon_immunelevel`) and trend arrow (net intake less clearance); values short (exact below 1,000, then "7.4k", "74k", "1.2M"), full in the tooltip, so the row keeps the panel's own text size (owner decision 11) |
 | Row and status tooltip | name, value / threshold, then only what applies: Breathing +n/s, Skin +n/s, the last meal/drink/ride "Mush Bar: +3,900" (120 s), Clearing -5/-15/-25 %/cycle, "Germ Resistance +1: ×0.64", "Sick on waking"; the status line adds "Click to jump to the last exposure location" |
 | Status line | "Absorbed Slimelung: 62%" while germs came in during the last 10 s or from half the threshold, not while sick with it; a click centres the camera on the last intake and opens the germ overlay (as the game's exposure lines) |
 | Details tab | the panel titled "IMMUNE SYSTEM" (the game's "CONTRACTION RATES" while off): "• Slimelung: 120,000", with " · ×0.64" when Germ Resistance is not 0 (×0.00 when immune); tooltip "Sick at", "Share absorbed" |
@@ -87,7 +89,7 @@ diagnostic leaves every world, the sidebar and See All rows go; the display choi
 | Breath intake `count - floor` per breath | breath counted as a standard breath at its concentration; the floor of a breath is a concentration (5,000 Slimelung/kg at Default) | Measured in game: in Polluted Oxygen the game's "Yucky Lungs" effect raises air use to 0.13 kg/s, so the per-breath formula gave 27,450 in 35 s at 10,000/kg instead of the calibrated 17,500 (+57 %); the game's own exposure counts seconds in germy air, not air volume. The floor per breath also made intake depend on the sim step's length. As built: 17,044 measured with Yucky Lungs, 17,500 expected at exactly 10,000/kg. The design's numbers and thresholds are unchanged. |
 | Contracted set when `A` passes `T`, a postfix on `RefreshStatusItems` removes the game's Exposure line | Contracted set right before the game's wake-up check (non-skipping prefix on `OnSleepFinished`) | Same result (sick on waking, the game's source text), no game status line to hide, no add/remove churn while breathing; the RefreshStatusItems patch is not needed. Turned off while asleep past the threshold: wakes up well (the game's roll resumes). |
 | Intake through `InjectDisease` only | breaths through a postfix on `OnAirConsumed` (it has the breath's mass), meals, drinks and rides through `InjectDisease` | The mass is needed for the concentration above. |
-| Rows "Absorbed Slimelung: 74,000 / 120,000" on one line (mock-up panel 360 px) | text shrinks to fit (down to 85 %), then wraps | The game's panel is narrower; the UI rules say tighten first, then two lines. |
+| Rows "Absorbed Slimelung: 74,000 / 120,000" on one line (mock-up panel 360 px) | short values, "74k / 120k", at the panel's own text size | The game's panel is narrower; owner decision 11 (no shrinking text). |
 | Status "62 %" | "62%" | The game's percent format in the same panel (Stress: 8%). |
 | Immune panel "Immune System" | "IMMUNE SYSTEM" | The game writes its panel titles in capitals. |
 | Germ names | plain in rows, status, tooltips and the diagnostic; with the game's codex link in the immune panel | The immune panel's other lines (Floral Scent) keep the game's link style. |
@@ -132,6 +134,7 @@ germs are not tracked).
 | Load with the option off | amounts kept inert where saved, not on the Minion prefab, no diagnostic, the game's Contact path | same |
 | Load without the mod, then save | no component, no diagnostic, See All without the row, the game's Contact path, no warning in the log | same |
 | `AllOff` `Audit ""` / `live` | 29/29 / 48/48 | all pass |
+| Condition rows, short values (2026-11-29) | "Absorbed Slimelung: 74k / 120k", "Absorbed Food Poisoning: 3.9k / 36k" at the panel's own text size; 0 / 999 / 1,000 / 7,449 / 9,960 / 74,000 / 999,400 / 1,240,000 / 12,000,000 shown 0 / 999 / 1k / 7.4k / 10k / 74k / 999k / 1.2M / 12M; tooltip "74,000 / 120,000" | game-style short values, full in the tooltip |
 
 Screenshots (local, `_testshots/germs/absorbed/`): Condition rows, immune panel, hover card and the diagnostic with its
 tooltip at 100 %, 135 % and 1280x800; a row tooltip at 135 %.

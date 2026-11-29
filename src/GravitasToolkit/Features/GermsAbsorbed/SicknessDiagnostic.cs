@@ -11,9 +11,10 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// "Sickness" in the game's Diagnostics list: the number of Duplicants on the world sick with an illness that Germs
-    /// Absorbed tracks (not Radiation Sickness, which has its own diagnostic, nor Allergies or Sunburn). Opinion of the
-    /// sickest: Concern (yellow) for a minor illness, Bad (red) for a major one or from stage 3, Duplicant threatening at
-    /// stage 4. Tooltip: one line per illness, worst stage first (then major before minor, then by count), with its worst stage's name and, at stage 4, the shortest time
+    /// Absorbed tracks or with Internal Contamination (not the game's own Radiation Sickness, which has its own diagnostic,
+    /// nor Allergies or Sunburn). Opinion of the sickest: Concern (yellow) for a minor illness, Bad (red) for a major one or
+    /// from stage 3, Duplicant threatening at stage 4; Internal Contamination by the game's radiation stage it is at
+    /// (Concern, Bad from Extreme, threatening at Deadly), its line naming that stage. Tooltip: one line per illness, worst stage first (then major before minor, then by count), with its worst stage's name and, at stage 4, the shortest time
     /// left ("Slimelung: 1, Choking, 1.4 cycles"), then "Sick on waking" (a line only, never an alert). A click selects
     /// the sick Duplicants in turn, worst first. Shown on alert only by default, as any new diagnostic.
     ///
@@ -94,7 +95,12 @@ namespace GravitasToolkit.Features
             {
                 return DiagnosticResult.Opinion.DuplicantThreatening;
             }
-            return stage >= 3 || germ.Sickness.severity > Sickness.Severity.Minor ? DiagnosticResult.Opinion.Bad : DiagnosticResult.Opinion.Concern;
+            if (germ.Contaminant != null)
+            {
+                // Its stages are the game's radiation sickness: Bad from Extreme.
+                return stage >= 3 ? DiagnosticResult.Opinion.Bad : DiagnosticResult.Opinion.Concern;
+            }
+            return stage >= 3 || germ.Severity > Sickness.Severity.Minor ? DiagnosticResult.Opinion.Bad : DiagnosticResult.Opinion.Concern;
         }
 
         private DiagnosticResult CheckSick()
@@ -125,7 +131,22 @@ namespace GravitasToolkit.Features
                 for (int i = 0; i < germs.Count; i++)
                 {
                     AbsorbedGerm germ = germs[i];
-                    if (sicknesses != null && sicknesses.Has(germ.Sickness))
+                    if (germ.Contaminant != null)
+                    {
+                        if (absorbed != null && absorbed.Contaminated(germ))
+                        {
+                            int stage = absorbed.RadiationStage();
+                            counts[i]++;
+                            worst[i] = Math.Max(worst[i], stage);
+                            DiagnosticResult.Opinion opinion = OpinionFor(germ, stage);
+                            if (opinion < result.opinion)
+                            {
+                                result.opinion = opinion;
+                            }
+                            rank = Math.Max(rank, stage * 2 + 1);
+                        }
+                    }
+                    else if (sicknesses != null && sicknesses.Has(germ.Sickness))
                     {
                         int stage = absorbed != null ? Math.Max(1, absorbed.Stage(germ)) : 1;
                         counts[i]++;
@@ -140,7 +161,7 @@ namespace GravitasToolkit.Features
                         {
                             result.opinion = opinion;
                         }
-                        rank = Math.Max(rank, stage * 2 + (germ.Sickness.severity > Sickness.Severity.Minor ? 1 : 0));
+                        rank = Math.Max(rank, stage * 2 + (germ.Severity > Sickness.Severity.Minor ? 1 : 0));
                     }
                     else if (absorbed != null && absorbed.SickOnWaking(germ))
                     {
@@ -193,17 +214,26 @@ namespace GravitasToolkit.Features
                 }
             }
             lines.Sort((a, b) => worst[a.Index] != worst[b.Index] ? worst[b.Index].CompareTo(worst[a.Index])
-                : a.Sickness.severity != b.Sickness.severity ? b.Sickness.severity.CompareTo(a.Sickness.severity)
+                : a.Severity != b.Severity ? b.Severity.CompareTo(a.Severity)
                 : counts[a.Index] != counts[b.Index] ? counts[b.Index].CompareTo(counts[a.Index])
                 : string.Compare(a.SicknessName, b.SicknessName, StringComparison.CurrentCulture));
             text.Clear();
             foreach (AbsorbedGerm germ in lines)
             {
                 Line().AppendFormat(T.DiagnosticIllness, germ.SicknessName, counts[germ.Index]);
-                IllnessStage stage = germ.Stages.Stage(worst[germ.Index]);
+                string stage;
+                if (germ.Contaminant != null)
+                {
+                    stage = AbsorbedGerms.RadiationStageName(worst[germ.Index]);
+                }
+                else
+                {
+                    IllnessStage illness = germ.Stages.Stage(worst[germ.Index]);
+                    stage = illness != null ? (string)illness.Name : null;
+                }
                 if (stage != null)
                 {
-                    text.AppendFormat(T.DiagnosticStage, stage.Name);
+                    text.AppendFormat(T.DiagnosticStage, stage);
                 }
                 if (countdown[germ.Index] >= 0f)
                 {

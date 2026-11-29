@@ -76,6 +76,12 @@ namespace GravitasToolkit.Features
             public int StageTooltipKey = -1;
             public string StageTooltipGame;
             public string StageTooltip;
+
+            // Internal Contamination (a contaminant germ): its status line and the radiation stage it is at.
+            public Guid Contamination;
+            public string ContaminationText;
+            public int ContaminationShown = -1;
+            public int RadStage;
         }
 
         private static readonly Action<object, object> OnCuredDelegate = (component, data) => ((AbsorbedGerms)component).OnCured(data);
@@ -131,6 +137,7 @@ namespace GravitasToolkit.Features
             doctored = Db.Get().Attributes.DoctoredLevel.Lookup(gameObject);
             airConsumption = Db.Get().Attributes.AirConsumptionRate.Lookup(gameObject);
             BindStages();
+            BindContamination();
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
             states = new GermState[germs.Count];
             for (int i = 0; i < germs.Count; i++)
@@ -165,18 +172,29 @@ namespace GravitasToolkit.Features
 
         private float Resistance => germResistance != null ? germResistance.GetTotalValue() : 0f;
 
-        internal bool IsSick(AbsorbedGerm germ) => sicknesses != null && sicknesses.Has(germ.Sickness);
+        internal bool IsSick(AbsorbedGerm germ) => sicknesses != null && germ.Sickness != null && sicknesses.Has(germ.Sickness);
 
-        /// <summary>The game's own gates: innate immunity, required and excluded traits, the recovery effects.</summary>
+        /// <summary>
+        /// The game's own gates: innate immunity, required and excluded traits, the recovery effects. A contaminant: the
+        /// colony's level tracks it and the Duplicant has the game's radiation.
+        /// </summary>
         internal bool CanAbsorb(AbsorbedGerm germ)
         {
-            return Bind() && !monitor.IsImmuneToDisease(germ.Exposure.sickness_id) && GermsAbsorbed.ValidForTraits(monitor, germ.Exposure);
+            if (!Bind())
+            {
+                return false;
+            }
+            if (germ.Contaminant != null)
+            {
+                return CanBeContaminated && germ.TrackedAt(GermDifficulty.Level);
+            }
+            return !monitor.IsImmuneToDisease(germ.Exposure.sickness_id) && GermsAbsorbed.ValidForTraits(monitor, germ.Exposure);
         }
 
-        /// <summary>Past the threshold, not sick yet: the next wake-up makes the Duplicant sick.</summary>
+        /// <summary>Past the threshold, not sick yet: the next wake-up makes the Duplicant sick (never for a contaminant).</summary>
         internal bool SickOnWaking(AbsorbedGerm germ)
         {
-            return Amount(germ) >= Threshold(germ) && !IsSick(germ) && CanAbsorb(germ);
+            return germ.Sickness != null && Amount(germ) >= Threshold(germ) && !IsSick(germ) && CanAbsorb(germ);
         }
 
         internal float ClearanceMultiplier(AbsorbedGerm germ)
@@ -209,7 +227,7 @@ namespace GravitasToolkit.Features
         /// <summary>One meal, drink or tube ride of a tracked germ, as the game's exposure monitor saw it.</summary>
         internal void OnInjected(AbsorbedGerm germ, int count, Tag source, Sickness.InfectionVector vector)
         {
-            if (!Bind() || !germ.Sickness.infectionVectors.Contains(vector) || !CanAbsorb(germ))
+            if (!Bind() || !germ.Takes(vector) || !CanAbsorb(germ))
             {
                 return;
             }
@@ -228,7 +246,7 @@ namespace GravitasToolkit.Features
         /// </summary>
         internal void OnBreath(AbsorbedGerm germ, float kg, int count, Tag source)
         {
-            if (kg <= 0f || !Bind() || !germ.Sickness.infectionVectors.Contains(Sickness.InfectionVector.Inhalation) || !CanAbsorb(germ))
+            if (kg <= 0f || !Bind() || !germ.Takes(Sickness.InfectionVector.Inhalation) || !CanAbsorb(germ))
             {
                 return;
             }
@@ -249,7 +267,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             float before = Amount(germ);
-            float cap = Threshold(germ) * AbsorbedGermRules.CapInThresholds;
+            float cap = germ.Cap(GermDifficulty.Level, Threshold(germ));
             amounts[germ.Id] = Math.Min(before + germs, Math.Max(before, cap));
             GermState state = states[germ.Index];
             float now = GameClock.Instance.GetTime();
@@ -304,7 +322,14 @@ namespace GravitasToolkit.Features
                     state.BreathingThisSecond = 0f;
                     TakeFromSkin(germ, state, level, dt);
                     Clear(germ, dt, ClearanceMultiplier(germ));
-                    Course(germ, state, level, dt, now);
+                    if (germ.Contaminant != null)
+                    {
+                        Contaminate(germ, state, dt);
+                    }
+                    else
+                    {
+                        Course(germ, state, level, dt, now);
+                    }
                     UpdateStatus(germ, state, now);
                 }
                 if (!died)
@@ -359,7 +384,7 @@ namespace GravitasToolkit.Features
         {
             float amount = Amount(germ);
             float threshold = Threshold(germ);
-            bool show = amount >= 1f && !IsSick(germ)
+            bool show = amount >= 1f && threshold > 0f && !IsSick(germ) && state.Contamination == Guid.Empty
                 && (now - state.LastIntake <= AbsorbedGermRules.RecentSeconds || amount >= threshold * AbsorbedGermRules.StatusFromShare);
             if (show)
             {
@@ -427,6 +452,10 @@ namespace GravitasToolkit.Features
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
             for (int i = 0; i < germs.Count; i++)
             {
+                if (germs[i].Exposure == null)
+                {
+                    continue;
+                }
                 string id = germs[i].Exposure.germ_id;
                 GermExposureMonitor.ExposureState current = monitor.GetExposureState(id);
                 if (current == GermExposureMonitor.ExposureState.Contact || current == GermExposureMonitor.ExposureState.Exposed)
@@ -529,6 +558,23 @@ namespace GravitasToolkit.Features
             return amount < 1000f ? Mathf.RoundToInt(amount) : Mathf.RoundToInt(amount / 100f) * 100;
         }
 
+        /// <summary>
+        /// A germ count in a few characters, as the game shortens large figures: exact below 1,000, "7.4k" below 10,000,
+        /// "74k" below a million, then "1.2M" / "12M".
+        /// </summary>
+        internal static string Short(float amount)
+        {
+            if (amount < 999.5f)
+            {
+                return Mathf.RoundToInt(amount).ToString("N0");
+            }
+            if (amount < 999500f)
+            {
+                return string.Format(T.Thousands, (amount / 1000f).ToString(amount < 9950f ? "0.#" : "0"));
+            }
+            return string.Format(T.Millions, (amount / 1000000f).ToString(amount < 9950000f ? "0.#" : "0"));
+        }
+
         /// <summary>The tooltip of the row and the status line; rebuilt only when a figure in it changes.</summary>
         internal string Tooltip(AbsorbedGerm germ, bool withClick)
         {
@@ -544,9 +590,10 @@ namespace GravitasToolkit.Features
             float resistance = Resistance;
             float multiplier = ClearanceMultiplier(germ);
             float growth = GrowthRate(germ) * Constants.SECONDS_PER_CYCLE;
-            int highest = HighestStage(germ, level);
+            int highest = germ.Contaminant != null ? 0 : HighestStage(germ, level);
             bool recentEvent = now - state.LastEventTime <= EventShownSeconds;
             bool waking = SickOnWaking(germ);
+            bool contaminant = germ.Contaminant != null;
             long key = Shown(amount);
             key = key * 31 + (long)threshold;
             key = key * 31 + Mathf.RoundToInt(state.BreathingRate);
@@ -557,13 +604,33 @@ namespace GravitasToolkit.Features
             key = key * 31 + (int)multiplier;
             key = key * 31 + Mathf.RoundToInt(resistance * 100f);
             key = key * 4 + (waking ? 2 : 0) + (withClick && state.HasSource ? 1 : 0);
+            if (contaminant)
+            {
+                key = key * 1009 + Mathf.RoundToInt(RadsPerCycle(germ));
+                key = key * 5 + state.RadStage;
+            }
             if (key == state.TooltipKey && state.Tooltip != null)
             {
                 return state.Tooltip;
             }
             text.Clear();
-            text.Append("<b>").Append(RowName(state)).Append("</b>\n");
-            text.AppendFormat(T.TipValue, Shown(amount), threshold);
+            if (contaminant && state.Contamination != Guid.Empty)
+            {
+                // Contaminated, the line is the condition's: its name heads the tooltip, the germs' name follows.
+                text.Append("<b>").Append(germ.SicknessName).Append("</b>\n").Append(RowName(state)).Append(": ");
+            }
+            else
+            {
+                text.Append("<b>").Append(RowName(state)).Append("</b>\n");
+            }
+            if (threshold > 0f)
+            {
+                text.AppendFormat(T.TipValue, Shown(amount), threshold);
+            }
+            else
+            {
+                text.Append(Shown(amount).ToString("N0"));
+            }
             if (state.BreathingRate >= 0.5f)
             {
                 text.Append('\n').AppendFormat(T.TipBreathing, state.BreathingRate);
@@ -587,7 +654,7 @@ namespace GravitasToolkit.Features
                     : multiplier >= AbsorbedGermRules.AsleepClearance ? T.TipClearingAsleep : T.TipClearing;
                 text.Append('\n').AppendFormat(clearing, percent);
             }
-            if (resistance != 0f)
+            if (resistance != 0f && !contaminant)
             {
                 text.Append('\n').AppendFormat(T.TipResistance, Db.Get().Attributes.GermResistance.Name,
                     GameUtil.AddPositiveSign(GameUtil.GetFormattedSimple(resistance), resistance > 0f), germ.Share(resistance));
@@ -596,7 +663,11 @@ namespace GravitasToolkit.Features
             {
                 text.Append('\n').Append(T.TipSickOnWaking);
             }
-            for (int stage = 2; stage <= Math.Min(highest, 3); stage++)
+            if (contaminant)
+            {
+                AppendContamination(text, germ);
+            }
+            for (int stage = 2; stage <= Math.Min(highest, 3) && !contaminant; stage++)
             {
                 float at = threshold * (stage == 2 ? AbsorbedGermRules.Stage2At : AbsorbedGermRules.Stage3At);
                 text.Append('\n').AppendFormat(T.TipStageAt, germ.Stages.Stage(stage)?.Name, at);

@@ -4,7 +4,9 @@ namespace GravitasToolkit.Features
     internal static class GermsAbsorbedText
     {
         public static LocString RowName = "Absorbed {0}";
-        public static LocString RowValue = "{0}: {1:N0} / {2:N0}";
+        public static LocString RowValue = "{0}: {1} / {2}";
+        public static LocString Thousands = "{0}k";
+        public static LocString Millions = "{0}M";
         public static LocString StatusLine = "{0}: {1}%";
         public static LocString TipValue = "{0:N0} / {1:N0}";
         public static LocString TipBreathing = "Breathing: +{0:N0}/s";
@@ -64,7 +66,15 @@ namespace GravitasToolkit.Features
         public static LocString TipStageAt = "{0} at {1:N0}";
         public static LocString NotificationTip = "These Duplicants are getting sicker:";
         public static LocString NotificationCountdown = "{0}: {1}";
-        public static LocString TranceStatus = "Spore Trance";
-        public static LocString TranceStatusTip = "This Duplicant froze in a trance: the spores in their head took over for a moment.";
+
+        public static LocString ContaminationName = "Internal Contamination";
+        public static LocString ContaminationStatus = "{0}: +{1}";
+        public static LocString ContaminationNotificationTip = "These Duplicants are irradiated from the inside:";
+        public static LocString TipRads = "Irradiating: +{0}";
+        public static LocString TipRadiationResistance = "{0}: -{1}";
+        public static LocString TipMarrow = "If it reaches Extreme: {0}, {1}";
+        public static LocString RowValueNoThreshold = "{0}: {1}";
+        public static LocString AfterIrradiatedMarrow = "Irradiated Marrow";
+        public static LocString AfterIrradiatedMarrowTip = "Radioactive Contaminants damaged this Duplicant's bone marrow: lower maximum health.";
     }
 }

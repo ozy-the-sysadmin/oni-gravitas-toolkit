@@ -15,8 +15,9 @@
 //   zombie         Virulent Zombie Spores in game: shambling at stage 2 and off when doctored; a trance at stage 3 (on the
 //                  spot, status, length, next one), ended by a doctor; guard rails (CO2, hot, cold, water, carrying)
 //   trances:<s>    s game seconds at stage 3 untreated: number, lengths and gaps of the trances
-//   puffs          a stage-4 spore puff (germ count in the cell), puffs over 130 s at stage 4, spores in oxygen and in
-//                  chlorine after 60 s
+//   puffs          a stage-4 spore puff (germ count in the cell), puffs over 130 s at stage 4
+//   spores         one puff's spores in chambers of pure chlorine and oxygen (1.8 and 10 kg a cell), 300 K, 600 s: seconds
+//                  to half and to below 10 (changes chambers B-E: run lab again after)
 //   coughs         Slimelung stage 2 over 120 s: extra coughs and their Polluted Oxygen
 //   vomits         Food Poisoning stage 3 over 400 s and stage 2 over 300 s: vomits
 //   toggle         option off with a stage-3 Duplicant: effects, notification, status hook gone, count frozen, recovery
@@ -83,6 +84,7 @@ namespace OniTests
                         case "zombie": body = Zombie(r); break;
                         case "trances": body = Trances(r, F(p[1])); break;
                         case "puffs": body = Puffs(r); break;
+                        case "spores": body = Spores(r); break;
                         case "coughs": body = Coughs(r); break;
                         case "vomits": body = Vomits(r, int.Parse(p[1])); break;
                         case "toggle": body = Toggle(r); break;
@@ -134,12 +136,12 @@ namespace OniTests
         private static void CureAll(MinionIdentity m)
         {
             Sicknesses s = m.GetSicknesses();
-            foreach (AbsorbedGerm g in AbsorbedGermRules.All) s.Get(g.Sickness.Id)?.Cure();
+            foreach (AbsorbedGerm g in AbsorbedGermRules.All) if (g.Sickness != null) s.Get(g.Sickness.Id)?.Cure();
             AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
             foreach (AbsorbedGerm g in AbsorbedGermRules.All) a?.SetAmount(g, 0f);
             Effects fx = m.GetComponent<Effects>();
             foreach (AbsorbedGerm g in AbsorbedGermRules.All)
-                if (g.Exposure.excluded_effects != null) foreach (string e in g.Exposure.excluded_effects) fx.Remove(e);
+                if (g.Exposure?.excluded_effects != null) foreach (string e in g.Exposure.excluded_effects) fx.Remove(e);
             foreach (Effect e in IllnessStageTable.AfterEffects) fx.Remove(e);
             a?.peaks.Clear();
             a?.untreated.Clear();
@@ -601,15 +603,24 @@ namespace OniTests
             r.Check(!a.InTrance, "stage 2: no trance");
 
             a = Sick(m, Zomb, 2f);
-            int cell = Grid.PosToCell(m);
             a.nextTrance = GameClock.Instance.GetTime() + 1f;
             bool[] ok = { false };
             yield return RunUntil(() => a.InTrance && m.HasTag(GameTags.Asleep), 30f, ok, () => a.untreated.Clear());
             if (r.Check(ok[0], "stage 3: falls into a trance (asleep)"))
             {
-                r.Check(Kit.StatusItems(m.gameObject).Any(s => s.StartsWith("GravitasToolkitSporeTrance")), "status: Spore Trance", string.Join(" | ", Kit.StatusItems(m.gameObject).ToArray()));
-                r.Equal(cell, Grid.PosToCell(m), "on the spot");
+                List<string> lines = Kit.StatusItems(m.gameObject);
+                string all = string.Join(" | ", lines.ToArray());
+                r.Info("status lines in a trance: " + all);
+                r.Equal(1, lines.Count(s => s.Contains(GermsAbsorbedText.StageZombie3)), "one status line reads Spore Trance (the illness's): " + all);
+                r.Check(!all.Contains(STRINGS.DUPLICANTS.MODIFIERS.NARCOLEPTICSLEEP.NAME) && !all.Contains(STRINGS.DUPLICANTS.CHORES.NARCOLEPSY.STATUS), "no Narcoleptic Nap line", all);
+                Chore errand = m.GetComponent<ChoreDriver>().GetCurrentChore();
+                r.Equal(GermsAbsorbedText.StageZombie3 + "|" + GermsAbsorbedText.StageZombie3, errand != null ? errand.choreType.Name + "|" + errand.GetReportName() : "none", "errand (type " + (errand != null ? errand.choreType.Id : "") + ")");
+                Effects fx = m.GetComponent<Effects>();
+                r.Check(fx.HasEffect(IllnessStageTable.TranceSleep.Id) && !fx.HasEffect("NarcolepticSleep"), "the trance's own hidden sleep effect");
+                int asleepAt = Grid.PosToCell(m);
                 float t0 = GameClock.Instance.GetTime();
+                yield return RunFor(5f, 1, () => a.untreated.Clear());
+                r.Equal(asleepAt, Grid.PosToCell(m), "stays on the spot while in the trance");
                 yield return RunUntil(() => !m.HasTag(GameTags.Asleep), 90f, ok, () => a.untreated.Clear());
                 float length = GameClock.Instance.GetTime() - t0;
                 r.Check(ok[0] && length >= 29f && length <= 62f, "trance length 30-60 s", K(length));
@@ -719,7 +730,7 @@ namespace OniTests
             a.Emit(Zomb, four);
             yield return RunFor(0.5f, 1);
             float after = GermsAround(cell, idx);
-            r.Near(1000f, after - before, 60f, "one puff: 1,000 spores where it stands");
+            r.Near(250f, after - before, 20f, "one puff: 250 spores where it stands");
             int puffs = 0;
             bool had = false;
             float t0 = GameClock.Instance.GetTime();
@@ -732,29 +743,68 @@ namespace OniTests
                 had = has;
             });
             r.Info("puffs over " + K(GameClock.Instance.GetTime() - t0) + " s: " + puffs);
-            r.Check(puffs >= 2 && puffs <= 3, "a puff every 60 s", puffs.ToString());
+            r.Check(puffs >= 4 && puffs <= 5, "a puff every 30 s", puffs.ToString());
             CureAll(m);
-            // Spores in a Sick Bay: 1,000 in oxygen and in chlorine, 60 s later.
-            for (int x = 6; x <= 7; x++)
-                for (int y = 1; y <= 3; y++)
-                    SimMessages.ReplaceAndDisplaceElement(Q(x, y), SimHashes.ChlorineGas, CellEventLogger.Instance.SandBoxTool, 2f, 300f);
-            yield return RunFor(2f);
-            SimMessages.ModifyDiseaseOnCell(Q(2, 2), idx, 1000);
-            SimMessages.ModifyDiseaseOnCell(Q(6, 2), idx, 1000);
-            yield return RunFor(60f, 3);
-            float inO2 = 0f, inCl = 0f;
-            for (int y = 1; y <= 3; y++)
-            {
-                for (int x = 1; x <= 4; x++) if (Grid.DiseaseIdx[Q(x, y)] == idx) inO2 += Grid.DiseaseCount[Q(x, y)];
-                for (int x = 6; x <= 7; x++) if (Grid.DiseaseIdx[Q(x, y)] == idx) inCl += Grid.DiseaseCount[Q(x, y)];
-            }
-            r.Info("1,000 spores after 60 s: oxygen " + K(inO2) + ", chlorine " + K(inCl) + " (cells " + Grid.Element[Q(2, 2)].id + ", " + Grid.Element[Q(6, 2)].id + ")");
-            r.AtMost(500f, inO2, "a puff fades in oxygen within a minute (below 250/kg the spores die)");
-
-            for (int x = 6; x <= 7; x++)
-                for (int y = 1; y <= 3; y++)
-                    SimMessages.ReplaceAndDisplaceElement(Q(x, y), SimHashes.CarbonDioxide, CellEventLogger.Instance.SandBoxTool, 2f, 300f);
             SetLevel(GermLevel.Default);
+        }
+
+        /// <summary>
+        /// One puff's spores, side by side in four sealed chambers each filled with one gas only (every cell replaced,
+        /// nothing left at the floor), 300 K, 600 game seconds: 1,000 in chlorine, in oxygen at 1.8 kg a cell (Sick Bay
+        /// pressure) and at 10 kg, and 250 in oxygen at 1.8 kg. Seconds to half and to below 10 spores. The chambers are
+        /// changed: run "lab" again before "zombie".
+        /// </summary>
+        private static IEnumerator Spores(Report r)
+        {
+            byte idx = Zomb.DiseaseIndex;
+            int[] left = { 6, 9, 12, 15 };
+            SimHashes[] gas = { SimHashes.ChlorineGas, SimHashes.Oxygen, SimHashes.Oxygen, SimHashes.Oxygen };
+            float[] kg = { 1.8f, 1.8f, 10f, 1.8f };
+            int[] size = { 1000, 1000, 1000, 250 };
+            for (int c = 0; c < 4; c++)
+                for (int x = left[c]; x <= left[c] + 1; x++)
+                    for (int y = 1; y <= 3; y++)
+                        SimMessages.ReplaceElement(Q(x, y), gas[c], CellEventLogger.Instance.SandBoxTool, kg[c], 300f);
+            yield return RunFor(2f);
+            Func<int, float> total = c =>
+            {
+                float sum = 0f;
+                for (int x = left[c]; x <= left[c] + 1; x++)
+                    for (int y = 1; y <= 3; y++)
+                        if (Grid.DiseaseIdx[Q(x, y)] == idx) sum += Grid.DiseaseCount[Q(x, y)];
+                return sum;
+            };
+            string[] name = new string[4];
+            for (int c = 0; c < 4; c++)
+            {
+                bool pure = true;
+                for (int x = left[c]; x <= left[c] + 1; x++)
+                    for (int y = 1; y <= 3; y++)
+                        pure &= Grid.Element[Q(x, y)].id == gas[c] && Grid.DiseaseIdx[Q(x, y)] == byte.MaxValue && Math.Abs(Grid.Mass[Q(x, y)] - kg[c]) < 0.2f;
+                name[c] = size[c] + " spores in " + gas[c] + " at " + K(kg[c]) + " kg/cell";
+                r.Check(pure, name[c] + ": every cell of the chamber that gas and mass, no germs");
+                SimMessages.ModifyDiseaseOnCell(Q(left[c], 1), idx, size[c]);
+            }
+            yield return RunFor(0.5f, 1);
+            float t0 = GameClock.Instance.GetTime();
+            float[] start = new float[4], half = { -1f, -1f, -1f, -1f }, gone = { -1f, -1f, -1f, -1f };
+            for (int c = 0; c < 4; c++) start[c] = total(c);
+            yield return RunFor(600f, 3, () =>
+            {
+                float t = GameClock.Instance.GetTime() - t0;
+                for (int c = 0; c < 4; c++)
+                {
+                    float now = total(c);
+                    if (half[c] < 0f && now <= start[c] / 2f) half[c] = t;
+                    if (gone[c] < 0f && now < 10f) gone[c] = t;
+                }
+            });
+            float span = GameClock.Instance.GetTime() - t0;
+            for (int c = 0; c < 4; c++)
+                r.Info(name[c] + ": " + K(start[c]) + " at the start, half gone after " + (half[c] < 0f ? "never" : K(half[c]) + " s")
+                    + ", below 10 after " + (gone[c] < 0f ? "never (" + K(total(c)) + " left at " + K(span) + " s)" : K(gone[c]) + " s"));
+            r.Check(half[0] >= 0f && half[0] <= 15f, name[0] + ": half gone within 15 s (the game's 10 s half-life in chlorine)", K(half[0]));
+            r.Check(gone[3] >= 0f && gone[3] <= 120f, name[3] + " (a puff): below 10 within 2 minutes", K(gone[3]));
         }
 
         private static IEnumerator Coughs(Report r)

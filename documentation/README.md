@@ -18,6 +18,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [germ-difficulty.md](germ-difficulty.md) | The Germs world setting: levels, how a level is applied, saves (`GermDifficulty`) |
 | [germs-absorbed.md](germs-absorbed.md) | Germs Absorbed and the Sickness diagnostic as built: intake, thresholds, clearance, UI, saves, tests (`GermsAbsorbed`) |
 | [illness-stages.md](illness-stages.md) | Illness stages 2-4, death and after-effects of Germs Absorbed: ladder, stages per illness, symptoms, UI, saves, tests |
+| [internal-contamination.md](internal-contamination.md) | Internal Contamination (radiation germs, Spaced Out): threshold, rads, treatment, Irradiated Marrow, UI, saves, tests |
 | [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
 | [performance-monitor.md](performance-monitor.md) | Frame rate meter and Performance window (`PerfMonitor`) |
 | [release-checklist.md](release-checklist.md) | What is left before publishing |

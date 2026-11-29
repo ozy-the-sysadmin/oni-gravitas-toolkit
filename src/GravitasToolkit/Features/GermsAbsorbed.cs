@@ -34,6 +34,10 @@ namespace GravitasToolkit.Features
     /// symptoms and brings the germs down; a cure after stage 2 leaves an after-effect for 10 or 20 cycles. At stage 3-4
     /// untreated the game's recovery is held (a non-skipping prefix records it, a postfix on the cure speed reads it).
     ///
+    /// Radiation germs (Spaced Out) make no illness; at Hardy and Virulent they are absorbed too, and past a threshold the
+    /// Duplicant has Internal Contamination: the absorbed germs add rads, so the game's radiation sickness does the harm
+    /// (<see cref="Contaminant"/>, documentation/internal-contamination.md).
+    ///
     /// Patches: the game's exposure monitor keeps working for every germ it does not track (Allergies, Smelled Flowers,
     /// germs without a sickness); for tracked ones a postfix on its trait gate keeps it from reaching Contact or Exposed,
     /// postfixes on its breath and injection callbacks do the intake, and a non-skipping prefix on its wake-up check
