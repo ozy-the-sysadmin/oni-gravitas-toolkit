@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The zombie walk of Zombie Spores stages 2-4 (approved preview: arms held out rigid, the glove drooping, a fixed zombie face;
+    /// The zombie walk of Zombie Spores stages 2-4 (approved preview: arms held out rigid, the glove along the forearm, a fixed zombie face;
     /// stage 4 adds a sickly tint on the skin and on the game's spore head effect, which covers the face, and spots on the head).
     ///
     /// Built once at load from the game's own walk (anim_loco_new_kanim floor_floor_1_0_pre/loop/pst), so outfits, suits
@@ -15,7 +15,7 @@ namespace GravitasToolkit.Features
     /// before any batch is made. A shambling Duplicant gets one as an anim override (priority 11, over the wounded,
     /// radiation and cold walks).
     ///
-    /// The hand is the game's own glove, frame 1 (open), carried by the straightened forearm and drooped at the wrist, so
+    /// The hand is the game's own glove, frame 1 (open), carried by the straightened forearm and turned at the wrist to lie along it, so
     /// every glove (outfit, suit, bionic) keeps its own drawing through the game's symbol overrides. New art (eyes, mouth,
     /// spots, from the mod's embedded PNGs) is drawn through three symbol frames this class adds to the group: appended
     /// instances, reached through frame numbers past the end of snapto_mouth (mouth and eyes: an eyes element at frame 29
@@ -43,9 +43,9 @@ namespace GravitasToolkit.Features
         private const float FrontShoulder = 10f, BackShoulder = -10f, ShoulderLift = -1f;
         private const float Settle = 0.3f;
 
-        /// <summary>The open glove frame; its drawing lies about Align degrees above the walk's fist line, Droop below that.</summary>
+        /// <summary>The open glove frame; its drawing lies about Align degrees above the walk's fist line.</summary>
         private const int OpenHand = 1;
-        private const float Align = 50f, Droop = 15f;
+        private const float Align = 50f;
         private const int BlendIn = 14, BlendOut = 16;
         private const float PstFrameRate = 22.5f;
         private static readonly Color Sick = new Color(0.68f, 0.78f, 0.46f);
@@ -387,7 +387,7 @@ namespace GravitasToolkit.Features
                 float k = Mathf.Min(1f, w / Settle);
                 float[] arms = Rot(Identity, a - Ang(r.Wrist), sh);
                 // Targets: the rigid arm's parts, and the game's glove carried by the straight forearm as the walk
-                // carries it, turned at the wrist (its pivot) to lie along the forearm and droop, swaying with the bob.
+                // carries it, turned at the wrist (its pivot) to lie along the forearm, swaying with the bob.
                 for (int p = 0; p < Chain.Length; p++)
                 {
                     chainAt[p] = Nth(el, Chain[p], arm);
@@ -397,7 +397,7 @@ namespace GravitasToolkit.Features
                 float[] hz = chainOurs[HandLink];
                 if (hz != null)
                 {
-                    float d = w * (Align + Droop + SwayHand * Mathf.Sin(2f * phase + arm)) * Mathf.Deg2Rad;
+                    float d = w * (Align + SwayHand * Mathf.Sin(2f * phase + arm)) * Mathf.Deg2Rad;
                     chainOurs[HandLink] = Rot(hz, d, Pos(hz));
                 }
                 // While settling each part blends relative to its parent (upper arm, forearm), so the elbow, cuffs and

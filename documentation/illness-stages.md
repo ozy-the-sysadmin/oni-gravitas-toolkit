@@ -65,7 +65,7 @@ option is on or not, added unsaved. Their modifiers read the stage's name when s
 - **Shambling**: an anim override above the spore walk (priority 11 over the illness's 10), the zombie walk
   (`ZombieWalk.cs`; approved preview `_previews/art/zombie-walk/`, local): built at load from the game's own walk
   (`anim_loco_new_kanim` floor walk) with the arms held out rigid, the game's own glove (frame 1, open) carried by the
-  straight forearm, turned 50 deg to lie along it and drooped 15 deg at the wrist (so every outfit glove, suit and
+  straight forearm, turned 50 deg at the wrist to point straight along it (so every outfit glove, suit and
   bionic hand keeps its own drawing), a fixed zombie face, and at stage 4 an olive tint (skin symbols at 70 % of
   0.68/0.78/0.46; the game's spore head effect, a pale mask over the face, at 0.74/0.51/0.09, measured in game so a
   tan face reads as the preview's olive) with spots on the head. Mouth sets drawn with more than a mouth (mouth_008,
