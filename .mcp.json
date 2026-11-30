@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "oniprobe": {
-      "command": "${LOCALAPPDATA}\\oni-modding-toolbox\\v0.3.0\\mcp\\oniprobe-mcp.cmd"
+      "command": "${LOCALAPPDATA}\\oni-modding-toolbox\\v0.4.0\\mcp\\oniprobe-mcp.cmd"
     }
   }
 }
