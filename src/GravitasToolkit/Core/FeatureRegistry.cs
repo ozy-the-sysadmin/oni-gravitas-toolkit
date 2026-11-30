@@ -89,6 +89,7 @@ namespace GravitasToolkit.Core
             new GermDifficulty(),
             new GermsAbsorbed(),
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),
+            new ModCleanup(),
         };
 
         public static IReadOnlyList<Feature> All => features;

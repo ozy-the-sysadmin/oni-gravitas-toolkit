@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using HarmonyLib;
+using GravitasToolkit.Core;
+using KMod;
+using Steamworks;
+
+namespace GravitasToolkit.Features
+{
+    /// <summary>
+    /// A Workshop mod the player is no longer subscribed to always leaves the game's mod list.
+    ///
+    /// The game removes an unsubscribed mod only when its uninstall succeeds: the mod's code must not be loaded and its
+    /// copy in mods\Steam\&lt;id&gt; must be deleted (KMod.Mod.Uninstall). A mod whose code was loaded is marked
+    /// UninstallPending and retried at the next start, before mods load (KMod.Manager.Load); when the folder cannot be
+    /// deleted then either, the entry stays pending for good, listed, unremovable from the Mods screen (the Workshop
+    /// button no longer applies, the player being unsubscribed).
+    ///
+    /// Here, each time Steam reports subscriptions (KMod.Steam.UpdateMods), and when the game quits: every Steam entry
+    /// the player is not subscribed to (asked of the Steam client, item by item) and every pending uninstall is ended.
+    /// An entry whose code is not loaded is removed with its folder; a loaded one is switched off and removed when the
+    /// game quits. A folder that cannot be deleted never keeps an entry: the entry goes, and the folder, now a
+    /// mods\Steam folder with no entry and no subscription, is retried each time. Nothing is done while Steam is not
+    /// running (subscriptions unknown). Off: the game's own behaviour.
+    /// </summary>
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
+        Summary = "Workshop mods you unsubscribe from always leave the Mods screen.")]
+    internal sealed class ModCleanup : Feature
+    {
+        private static ModCleanup instance;
+        private static bool quitHooked;
+
+        public ModCleanup()
+        {
+            instance = this;
+        }
+
+        public override string Id => "ModCleanup";
+
+        public override bool IsWanted(Options options) => options.ModCleanup;
+
+        protected override void InstallPatches()
+        {
+            Postfix(AccessTools.Method(typeof(Steam), nameof(Steam.UpdateMods)), nameof(UpdateMods_Postfix), "KMod.Steam.UpdateMods");
+            if (!quitHooked)
+            {
+                quitHooked = true;
+                UnityEngine.Application.quitting += OnQuitting;
+            }
+        }
+
+        protected override void OnActiveChanged()
+        {
+            if (Active)
+            {
+                Run(quitting: false);
+            }
+        }
+
+        private static void UpdateMods_Postfix()
+        {
+            try
+            {
+                if (instance != null && instance.Active)
+                {
+                    Run(quitting: false);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ModCleanup.UpdateMods", e);
+            }
+        }
+
+        private static void OnQuitting()
+        {
+            try
+            {
+                if (instance != null && instance.Active)
+                {
+                    Run(quitting: true);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ModCleanup.Quit", e);
+            }
+        }
+
+        /// <summary>The Workshop items the Steam client says the player is subscribed to (empty when Steam is not running).</summary>
+        internal static List<string> SubscribedIds()
+        {
+            List<string> ids = new List<string>();
+            if (!SteamManager.Initialized)
+            {
+                return ids;
+            }
+            uint count = SteamUGC.GetNumSubscribedItems();
+            PublishedFileId_t[] items = new PublishedFileId_t[count];
+            count = SteamUGC.GetSubscribedItems(items, count);
+            for (int i = 0; i < count; i++)
+            {
+                ids.Add(items[i].m_PublishedFileId.ToString());
+            }
+            return ids;
+        }
+
+        /// <summary>The Steam client's answer for an item, or null when Steam is not running.</summary>
+        internal static bool? Subscribed(string id)
+        {
+            if (!SteamManager.Initialized || !ulong.TryParse(id, out ulong n))
+            {
+                return null;
+            }
+            uint state = SteamUGC.GetItemState(new PublishedFileId_t(n));
+            return (state & (uint)EItemState.k_EItemStateSubscribed) != 0;
+        }
+
+        /// <summary>Ends every stale Steam entry it can; with <paramref name="quitting"/>, loaded ones too.</summary>
+        internal static int Run(bool quitting)
+        {
+            Manager manager = Global.Instance?.modManager;
+            if (manager == null || !SteamManager.Initialized)
+            {
+                return 0;
+            }
+            int removed = 0;
+            bool changed = false;
+            for (int i = manager.mods.Count - 1; i >= 0; i--)
+            {
+                Mod mod = manager.mods[i];
+                if (mod.label.distribution_platform != Label.DistributionPlatform.Steam)
+                {
+                    continue;
+                }
+                bool pending = mod.status == Mod.Status.UninstallPending;
+                bool? subscribed = Subscribed(mod.label.id);
+                if (subscribed != false && !pending)
+                {
+                    continue;
+                }
+                if (subscribed == true && pending)
+                {
+                    // Resubscribed while an uninstall was pending: the game's own update path takes it from here.
+                    continue;
+                }
+                if (mod.loaded_content != 0 && !quitting)
+                {
+                    if (mod.IsEnabledForActiveDlc() || mod.status != Mod.Status.UninstallPending)
+                    {
+                        mod.SetEnabledForActiveDlc(false);
+                        mod.status = Mod.Status.UninstallPending;
+                        changed = true;
+                        Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is no longer subscribed; its code is loaded, so it leaves the list when the game quits");
+                    }
+                    continue;
+                }
+                bool deleted = DeleteFolder(mod.label.install_path);
+                manager.mods.RemoveAt(i);
+                changed = true;
+                removed++;
+                Log.Info("mod cleanup: removed '" + mod.title + "' (" + mod.label.id + ") from the mod list" +
+                    (deleted ? "" : "; its folder could not be deleted yet and is retried later: " + mod.label.install_path));
+            }
+            removed += DeleteOrphanFolders(manager);
+            if (changed)
+            {
+                manager.Save();
+            }
+            return removed;
+        }
+
+        /// <summary>mods\Steam folders with no list entry and no subscription: what a failed deletion left.</summary>
+        private static int DeleteOrphanFolders(Manager manager)
+        {
+            string root = Path.Combine(Manager.GetDirectory(), "Steam");
+            if (!System.IO.Directory.Exists(root))
+            {
+                return 0;
+            }
+            HashSet<string> listed = new HashSet<string>();
+            foreach (Mod mod in manager.mods)
+            {
+                if (mod.label.distribution_platform == Label.DistributionPlatform.Steam)
+                {
+                    listed.Add(mod.label.id);
+                }
+            }
+            int n = 0;
+            foreach (string folder in System.IO.Directory.GetDirectories(root))
+            {
+                string id = Path.GetFileName(folder);
+                if (!listed.Contains(id) && Subscribed(id) == false && DeleteFolder(folder))
+                {
+                    n++;
+                    Log.Info("mod cleanup: deleted the leftover folder of unsubscribed mod " + id);
+                }
+            }
+            return n;
+        }
+
+        /// <summary>Deletes a folder, read-only files included; true when it is gone. Never shows the game's IO dialog.</summary>
+        private static bool DeleteFolder(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !System.IO.Directory.Exists(path))
+            {
+                return true;
+            }
+            try
+            {
+                foreach (string file in System.IO.Directory.GetFiles(path, "*", SearchOption.AllDirectories))
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                }
+                System.IO.Directory.Delete(path, true);
+                return true;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+    }
+}
