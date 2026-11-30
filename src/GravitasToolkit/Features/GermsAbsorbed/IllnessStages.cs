@@ -25,6 +25,9 @@ namespace GravitasToolkit.Features
 
         public bool Shamble;
 
+        /// <summary>The shambling look of the last Zombie Spores stage: sickly skin and spots (<see cref="ZombieWalk"/>).</summary>
+        public bool Overgrown;
+
         /// <summary>Seconds from the end of one trance to the next (0: no trance).</summary>
         public float TranceMin;
         public float TranceMax;
@@ -161,7 +164,7 @@ namespace GravitasToolkit.Features
             zombie.Stages[2].Effect = StageEffect("ZombieSickness2", T.StageZombie2, Mod(a.Athletics.Id, -5f, T.StageZombie2));
             zombie.Stages[3] = new IllnessStage(T.StageZombie3) { Shamble = true, TranceMin = 150f, TranceMax = 300f };
             zombie.Stages[3].Effect = StageEffect("ZombieSickness3", T.StageZombie3, Mod(a.Athletics.Id, -5f, T.StageZombie3));
-            zombie.Stages[4] = Puffs(new IllnessStage(T.StageZombie4) { Shamble = true, TranceMin = 120f, TranceMax = 180f }, SimHashes.Vacuum, 0f, 250, 30f, small: true);
+            zombie.Stages[4] = Puffs(new IllnessStage(T.StageZombie4) { Shamble = true, Overgrown = true, TranceMin = 120f, TranceMax = 180f }, SimHashes.Vacuum, 0f, 250, 30f, small: true);
             zombie.Stages[4].Effect = StageEffect("ZombieSickness4", T.StageZombie4, Mod(a.Athletics.Id, -5f, T.StageZombie4));
             zombie.AfterEffect = AfterEffect("FungalFatigue", T.AfterFungalFatigue, T.AfterFungalFatigueTip,
                 Mod(stamina, quarterStaminaPerSecond, T.AfterFungalFatigue), Mod(a.Learning.Id, -2f, T.AfterFungalFatigue));

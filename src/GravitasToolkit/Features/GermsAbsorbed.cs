@@ -63,6 +63,7 @@ namespace GravitasToolkit.Features
         private static readonly List<Tag> componentPrefabs = new List<Tag>();
 
         private bool hoverLineBroken;
+        private bool zombieWalkBroken;
 
         public GermsAbsorbed()
         {
@@ -98,7 +99,12 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(AllDiagnosticsScreen), nameof(AllDiagnosticsScreen.RefreshRows)), nameof(RefreshRows_Postfix), "AllDiagnosticsScreen.RefreshRows");
             TranspilerPart(AccessTools.Method(typeof(SelectToolHoverTextCard), nameof(SelectToolHoverTextCard.UpdateHoverElements)),
                 nameof(UpdateHoverElements_Transpiler), "SelectToolHoverTextCard.UpdateHoverElements", ref hoverLineBroken);
+            PatchPart(AccessTools.Method(typeof(KAnimGroupFile), nameof(KAnimGroupFile.LoadAll)), null, nameof(LoadAll_Postfix), "KAnimGroupFile.LoadAll", ref zombieWalkBroken);
+            PatchPart(AccessTools.Method(typeof(SymbolOverrideController), nameof(SymbolOverrideController.ApplyOverrides)), null, nameof(ApplyOverrides_Postfix),
+                "SymbolOverrideController.ApplyOverrides", ref zombieWalkBroken);
+            PatchPart(AccessTools.Method(typeof(Navigator), nameof(Navigator.Stop)), nameof(Stop_Prefix), nameof(Stop_Postfix), "Navigator.Stop", ref zombieWalkBroken);
             ForgetOnSceneLoad(AbsorbedGermsUi.Forget);
+            ForgetOnSceneLoad(ZombieWalk.Forget);
         }
 
         protected override void OnActiveChanged()
@@ -164,6 +170,17 @@ namespace GravitasToolkit.Features
                 Log.WarnOnce("GermsAbsorbed.Prefab", e);
             }
         }
+
+        // ---- The zombie walk (ZombieWalk) -------------------------------------------------------------
+
+        /// <summary>Built whether the option is on or not (inert data), so it can be turned on in game.</summary>
+        private static void LoadAll_Postfix() => ZombieWalk.OnAnimsLoaded();
+
+        private static void ApplyOverrides_Postfix(SymbolOverrideController __instance) => ZombieWalk.AfterOverrides(__instance);
+
+        private static void Stop_Prefix(Navigator __instance, bool play_idle, out bool __state) => ZombieWalk.BeforeStop(__instance, play_idle, out __state);
+
+        private static void Stop_Postfix(Navigator __instance, bool __state) => ZombieWalk.AfterStop(__instance, __state);
 
         // ---- Illness stages ---------------------------------------------------------------------------
 

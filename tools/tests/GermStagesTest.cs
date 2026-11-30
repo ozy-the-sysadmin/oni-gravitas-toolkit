@@ -579,7 +579,7 @@ namespace OniTests
         // ---- Zombie Spores behaviours -----------------------------------------------------------------
 
         private static bool HasShamble(MinionIdentity m) =>
-            m.GetComponent<KAnimControllerBase>().overrideAnimFiles.Any(o => o.file != null && o.file.name == "anim_loco_wounded_kanim" && o.priority == 11f);
+            m.GetComponent<KAnimControllerBase>().overrideAnimFiles.Any(o => o.file != null && o.file.name == ZombieWalk.WalkFile && o.priority == 11f);
 
         private static IEnumerator Zombie(Report r)
         {
@@ -592,7 +592,7 @@ namespace OniTests
             AbsorbedGerms a = Sick(m, Zomb, 1f);
             r.Check(!HasShamble(m), "stage 1: no shamble");
             a = Sick(m, Zomb, 1.6f);
-            r.Check(HasShamble(m) && a.Shambling, "stage 2: shambling walk (wounded, priority 11 over the spore walk)");
+            r.Check(HasShamble(m) && a.Shambling, "stage 2: shambling walk (the zombie walk, priority 11 over the spore walk)");
             AttributeModifier doc = Doctor(m);
             a.Sim1000ms(1f);
             r.Check(!HasShamble(m), "doctored: shamble off");
