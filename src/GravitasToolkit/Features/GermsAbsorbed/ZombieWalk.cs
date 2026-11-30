@@ -509,19 +509,19 @@ namespace GravitasToolkit.Features
             }
             Texture2D texture = Atlas();
             int atlasIdx = texture != null ? AtlasIndex(batch, soc, anim, texture) : -1;
-            if (atlasIdx < 0)
-            {
-                return;
-            }
+            Accessorizer accessorizer = soc.GetComponent<Accessorizer>();
             for (int p = 0; p < partFrames.Length; p++)
             {
                 KAnim.Build.SymbolFrameInstance part = partFrames[p];
                 part.buildImageIdx = atlasIdx;
+                // Without a texture slot for our parts (a Duplicant already showing many outfit pieces), or for a mouth
+                // set drawn with more than a mouth, the Duplicant's own Zombie face; no spots then.
+                bool own = atlasIdx < 0 || (p == (int)Part.Mouth && OwnMouthSets.Contains(Set(accessorizer, Db.Get().AccessorySlots.Mouth)?.hash ?? default));
+                if (own && !OwnFace(p, accessorizer, soc, batch, anim, out part))
+                {
+                    part = default;
+                }
                 anim.SetSymbolOverride(instances[p], ref part);
-            }
-            if (OwnMouth(soc, batch, anim, out KAnim.Build.SymbolFrameInstance mouth))
-            {
-                anim.SetSymbolOverride(instances[(int)Part.Mouth], ref mouth);
             }
         }
 
@@ -530,56 +530,60 @@ namespace GravitasToolkit.Features
         /// facial-hair symbol exists to draw over ours, so such a Duplicant keeps its own set's Zombie face mouth.
         /// </summary>
         private static readonly HashSet<KAnimHashedString> OwnMouthSets = new HashSet<KAnimHashedString> { "mouth_006", "mouth_008" };
-        private static int zombieMouthFrame = -2;
+        private static readonly int[] zombieFaceFrames = { -2, -2 };
 
-        private static bool OwnMouth(SymbolOverrideController soc, KAnimBatch batch, KBatchedAnimController anim, out KAnim.Build.SymbolFrameInstance mouth)
+        private static KAnim.Build.Symbol Set(Accessorizer accessorizer, AccessorySlot slot) =>
+            accessorizer != null ? accessorizer.GetAccessory(slot)?.symbol : null;
+
+        /// <summary>The Duplicant's own eyes or mouth of the game's Zombie face for one of our parts (none for the spots).</summary>
+        private static bool OwnFace(int p, Accessorizer accessorizer, SymbolOverrideController soc, KAnimBatch batch, KBatchedAnimController anim,
+            out KAnim.Build.SymbolFrameInstance face)
         {
-            mouth = default;
-            Accessorizer accessorizer = soc.GetComponent<Accessorizer>();
-            Accessory accessory = accessorizer != null ? accessorizer.GetAccessory(Db.Get().AccessorySlots.Mouth) : null;
-            KAnim.Build.Symbol set = accessory?.symbol;
-            if (set == null || !OwnMouthSets.Contains(set.hash))
+            face = default;
+            if (p == (int)Part.Zits)
             {
                 return false;
             }
-            int frame = ZombieMouthFrame();
-            if (frame < 0 || frame >= set.numFrames)
+            bool eyes = p == (int)Part.Eyes;
+            KAnim.Build.Symbol set = Set(accessorizer, eyes ? Db.Get().AccessorySlots.Eyes : Db.Get().AccessorySlots.Mouth);
+            int frame = ZombieFaceFrame(eyes ? Eyes : Mouth, eyes ? 0 : 1);
+            if (set == null || frame < 0 || frame >= set.numFrames)
             {
                 return false;
             }
             KBatchGroupData data = KAnimBatchManager.Instance().GetBatchGroupData(set.build.batchTag);
-            mouth = data.symbolFrameInstances[set.firstFrameIdx + frame];
-            mouth.buildImageIdx = AtlasIndex(batch, soc, anim, set.build.GetTexture(0));
-            return mouth.buildImageIdx >= 0;
+            face = data.symbolFrameInstances[set.firstFrameIdx + frame];
+            face.buildImageIdx = AtlasIndex(batch, soc, anim, set.build.GetTexture(0));
+            return face.buildImageIdx >= 0;
         }
 
-        /// <summary>The mouth frame of the game's Zombie face (its anim in head_master_swap_kanim, read as FaceGraph reads it), or -1.</summary>
-        private static int ZombieMouthFrame()
+        /// <summary>The frame of a face symbol in the game's Zombie face (its anim in head_master_swap_kanim, read as FaceGraph reads it), or -1.</summary>
+        private static int ZombieFaceFrame(KAnimHashedString symbol, int cache)
         {
-            if (zombieMouthFrame != -2)
+            if (zombieFaceFrames[cache] != -2)
             {
-                return zombieMouthFrame;
+                return zombieFaceFrames[cache];
             }
-            zombieMouthFrame = -1;
+            zombieFaceFrames[cache] = -1;
             KAnimFileData shapes = Assets.GetAnim("head_master_swap_kanim").GetData();
             KBatchGroupData g = KAnimBatchManager.Instance().GetBatchGroupData(shapes.animBatchTag);
-            KAnim.Anim face = null;
-            for (int i = 0; i < shapes.animCount && face == null; i++)
+            KAnim.Anim zombie = null;
+            for (int i = 0; i < shapes.animCount && zombie == null; i++)
             {
-                if (shapes.GetAnim(i).hash == Db.Get().Faces.Zombie.hash) face = shapes.GetAnim(i);
+                if (shapes.GetAnim(i).hash == Db.Get().Faces.Zombie.hash) zombie = shapes.GetAnim(i);
             }
-            if (face != null && g.TryGetFrame(face.firstFrameIdx, out KAnim.Anim.Frame f))
+            if (zombie != null && g.TryGetFrame(zombie.firstFrameIdx, out KAnim.Anim.Frame f))
             {
                 for (int e = 0; e < f.numElements; e++)
                 {
-                    if (g.GetFrameElement(f.firstElementIdx + e).symbol == Mouth)
+                    if (g.GetFrameElement(f.firstElementIdx + e).symbol == symbol)
                     {
-                        zombieMouthFrame = g.GetFrameElement(f.firstElementIdx + e).frame;
+                        zombieFaceFrames[cache] = g.GetFrameElement(f.firstElementIdx + e).frame;
                         break;
                     }
                 }
             }
-            return zombieMouthFrame;
+            return zombieFaceFrames[cache];
         }
 
         /// <summary>The atlas index of a texture for this Duplicant: the batch's, else its own list (added when there is room).</summary>

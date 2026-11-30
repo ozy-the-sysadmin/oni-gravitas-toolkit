@@ -13,6 +13,8 @@
 //   only:<i>       frames Duplicant i alone (camera)
 //   walk:<i>       Duplicant i walks 6 cells: anims seen (pre then loop), and after the stop our pst then the game's next anim
 //   hover          the jet-suited Duplicant's flight anim is the game's
+//   full           Duplicant 2 (stage 4) in four outfit pieces of different sets and an Atmo Suit helmet's worth of
+//                  extra textures until no texture slot is left for our parts: its own Zombie face drawn, no spots
 //   tints          tint and visibility of the head symbols and the head overrides, per Duplicant
 //   tint:<sym>:<r>:<g>:<b>  sets a symbol tint on Duplicant 2 (tuning the stage-4 colour against the preview)
 //   off / on       option off: walk, look, tint gone from every Duplicant; on: back at the next tick
@@ -70,6 +72,7 @@ namespace OniTests
                         case "walk": body = Walk(r, Row()[int.Parse(p[1])]); break;
                         case "hover": Hover(r); break;
                         case "tints": Tints(r); break;
+                        case "full": body = Full(r); break;
                         case "tint":
                             {
                                 KBatchedAnimController tc = Row()[2].GetComponent<KBatchedAnimController>();
@@ -413,6 +416,49 @@ namespace OniTests
             r.Check(pre >= 0 && loop > pre, "zombie pre then loop");
             r.Check(pst > loop, "our pst after the loop when the walk stops");
             r.Check(pst >= 0 && pst < seen.Count - 1 && !seen[pst + 1].StartsWith("gt_zombie"), "after the pst, the game's next anim (the idle, or a chore's that cuts it)", pst >= 0 && pst < seen.Count - 1 ? seen[pst + 1] : "");
+        }
+
+        private static IEnumerator Full(Report r)
+        {
+            MinionIdentity m = Row()[2];
+            KBatchedAnimController c = m.GetComponent<KBatchedAnimController>();
+            SymbolOverrideController soc = m.GetComponent<SymbolOverrideController>();
+            int max = KAnimBatchManager.MaxAtlasesByMaterialType[(int)c.materialType];
+            // Outfit pieces, each from its own build, until the Duplicant's textures leave no slot for ours.
+            List<ClothingItemResource> worn = new List<ClothingItemResource>();
+            foreach (PermitCategory cat in new[] { PermitCategory.DupeTops, PermitCategory.DupeBottoms, PermitCategory.DupeGloves, PermitCategory.DupeShoes })
+            {
+                foreach (ClothingItemResource item in Db.Get().Permits.ClothingItems.resources.Where(x => x.Category == cat).Take(1))
+                    worn.Add(item);
+            }
+            m.GetComponent<WearableAccessorizer>().ApplyClothingItems(ClothingOutfitUtility.OutfitType.Clothing, worn);
+            yield return Kit.Frames(3);
+            // Fill the rest with textures of other clothing builds, as overrides of unused symbols at a low priority.
+            int extra = 0;
+            foreach (ClothingItemResource item in Db.Get().Permits.ClothingItems.resources.Where(x => !worn.Contains(x)))
+            {
+                if (soc.GetAtlasList().GetAtlasIdx(OurAtlas()) < 0 || extra >= 15) break;
+                KAnim.Build b = item.AnimFile?.GetData().build;
+                if (b == null || b.symbols.Length == 0) continue;
+                soc.AddSymbolOverride(new HashedString("gt_test_filler_" + extra), b.symbols[0], -5);
+                extra++;
+                soc.MarkDirty();
+                yield return Kit.Frames(2);
+            }
+            yield return Kit.Frames(3);
+            KBatchGroupData g = KAnimBatchManager.Instance().GetBatchGroupData(c.batchGroupID);
+            KAnim.Build.Symbol mouth = g.GetSymbol(new KAnimHashedString("snapto_mouth"));
+            Vector2 eyesBox = c.symbolOverrideInfoGpuData.symbolOverrideInfos[mouth.frameLookup[56]].bboxMin;
+            Vector2 mouthBox = c.symbolOverrideInfoGpuData.symbolOverrideInfos[mouth.frameLookup[55]].bboxMin;
+            var zits = c.symbolOverrideInfoGpuData.symbolOverrideInfos[g.GetSymbol(new KAnimHashedString("snapto_headshape")).frameLookup[4]];
+            r.Info($"{m.name}: atlases batch {c.GetBatch().atlases.Count} + own {soc.GetAtlasList().Count} of {max}; ours in list {soc.GetAtlasList().GetAtlasIdx(OurAtlas()) >= 0}; eyes box {eyesBox}, mouth box {mouthBox}, spots box {zits.bboxMin}-{zits.bboxMax}");
+            r.Check(soc.GetAtlasList().GetAtlasIdx(OurAtlas()) < 0, "no slot left for our parts");
+            r.Check(eyesBox != new Vector2(-56f, 14f) && eyesBox != Vector2.zero, "eyes: the Duplicant's own (Zombie face)", eyesBox.ToString());
+            r.Check(mouthBox != new Vector2(-77f, -16f) && mouthBox != Vector2.zero, "mouth: the Duplicant's own (Zombie face)", mouthBox.ToString());
+            r.Check(zits.bboxMin == Vector2.zero && zits.bboxMax == Vector2.zero, "no spots (empty)");
+            for (int i = 0; i < extra; i++) soc.RemoveSymbolOverride(new HashedString("gt_test_filler_" + i), -5);
+            m.GetComponent<WearableAccessorizer>().ClearClothingItems();
+            yield return Kit.Frames(3);
         }
 
         private static void Tints(Report r)
