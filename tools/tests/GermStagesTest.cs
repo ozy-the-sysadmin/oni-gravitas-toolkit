@@ -856,20 +856,24 @@ namespace OniTests
                 Chore lastChore = null;
                 float t0 = GameClock.Instance.GetTime();
                 ChoreDriver driver = m.GetComponent<ChoreDriver>();
+                // The amount is held where it was set: untreated it grows, and could reach the next stage mid-run.
+                float held = a.Threshold(Food) * c.At;
+                int stageAtStart = a.Stage(Food);
                 yield return RunFor(c.Span, 3, () =>
                 {
                     Keep(m);
+                    a.SetAmount(Food, held);
                     bool now = driver.GetCurrentChore() is VomitChore;
                     if (now && !was) { vomits++; times.Append(K(GameClock.Instance.GetTime() - t0)).Append(' '); }
                     if (State(a, Food).Vomit != lastChore) { lastChore = State(a, Food).Vomit; times.Append("(new ").Append(K(GameClock.Instance.GetTime() - t0)).Append(") "); }
                     was = now;
                 });
                 r.Info("vomits at " + times + "s; pending chore " + (State(a, Food).Vomit != null ? State(a, Food).Vomit.GetType().Name + " driver " + (State(a, Food).Vomit.driver != null) : "none") + "; current " + driver.GetCurrentChore()?.choreType.Id);
-                float period = Food.Stages.Stage(a.Stage(Food)).VomitEvery;
+                float period = Food.Stages.Stage(stageAtStart).VomitEvery;
                 float span = GameClock.Instance.GetTime() - t0;
                 int want = span < period / 2f ? 0 : (int)((span - period / 2f) / period) + 1;
                 r.Check(vomits == want || vomits == want - 1 && span - period / 2f - (want - 1) * period < 15f,
-                    "Food Poisoning stage " + a.Stage(Food) + ": vomits in " + K(span) + " s (one every " + period + " s, the first after half of it)", vomits + ", want " + want);
+                    "Food Poisoning stage " + stageAtStart + ": vomits in " + K(span) + " s (one every " + period + " s, the first after half of it)", vomits + ", want " + want);
             }
             CureAll(m);
             SetLevel(GermLevel.Default);
