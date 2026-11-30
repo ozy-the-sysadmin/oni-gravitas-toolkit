@@ -68,7 +68,9 @@ option is on or not, added unsaved. Their modifiers read the stage's name when s
   straight forearm, turned 50 deg to lie along it and drooped 15 deg at the wrist (so every outfit glove, suit and
   bionic hand keeps its own drawing), a fixed zombie face, and at stage 4 an olive tint (skin symbols at 70 % of
   0.68/0.78/0.46; the game's spore head effect, a pale mask over the face, at 0.74/0.51/0.09, measured in game so a
-  tan face reads as the preview's olive) with spots on the head. The art (eyes, mouth, spots) is three embedded PNGs
+  tan face reads as the preview's olive) with spots on the head. Mouth sets drawn with more than a mouth (mouth_008,
+  Higby's mustache; mouth_006, a bionic's screen mouth) keep their own Zombie face mouth. While the arms rise and lower,
+  each arm part blends relative to its parent (upper arm, forearm), so the glove and cuffs stay on the arm. The art (eyes, mouth, spots) is three embedded PNGs
   packed into one texture at first use and drawn through three symbol frames the mod appends to the Duplicant anim group
   (frames past the end of `snapto_mouth` and `snapto_headshape`), filled per Duplicant after the game's own symbol
   overrides. Start: the pre is the game's 4 frames plus one loop (20 frames), the arms rising

@@ -62,8 +62,14 @@ namespace GravitasToolkit.Features
             Pivot = "snapto_pivot", Eyes = "snapto_eyes", Mouth = "snapto_mouth", Head = "snapto_headshape",
             HeadFx = "snapto_headfx";
         private static readonly float[] Identity = { 1f, 0f, 0f, 0f, 1f, 0f };
-        private static readonly KAnimHashedString[] Arm = { Upper, Sleeve, Lower, LowerSleeve, Cuff };
         private static readonly KAnimHashedString[] RigParts = { Upper, Sleeve, Lower, LowerSleeve, Cuff, Hand };
+
+        /// <summary>The arm as a chain, parents first: each part's parent in <see cref="ChainParent"/> (-1 for the upper arm).</summary>
+        private static readonly KAnimHashedString[] Chain = { Upper, Lower, Sleeve, LowerSleeve, Cuff, Hand };
+        private static readonly int[] ChainParent = { -1, 0, 0, 1, 1, 1 };
+        private const int HandLink = 5;
+        private static readonly int[] chainAt = new int[6];
+        private static readonly float[][] chainGame = new float[6][], chainOurs = new float[6][];
         /// <summary>Tinted at stage 4 with the sick colour: the skin.</summary>
         private static readonly KAnimHashedString[] Skin = { Head, Lower, Upper, LegSkin };
 
@@ -380,19 +386,38 @@ namespace GravitasToolkit.Features
                 // Below Settle each part moves onto the game's own part, so the game's arm takes over where ours is.
                 float k = Mathf.Min(1f, w / Settle);
                 float[] arms = Rot(Identity, a - Ang(r.Wrist), sh);
-                foreach (KAnimHashedString s in Arm)
+                // Targets: the rigid arm's parts, and the game's glove carried by the straight forearm as the walk
+                // carries it, turned at the wrist (its pivot) to lie along the forearm and droop, swaying with the bob.
+                for (int p = 0; p < Chain.Length; p++)
                 {
-                    int i = Nth(el, s, arm);
-                    if (i < 0 || !r.Parts.TryGetValue(s, out float[] part)) continue;
-                    el[i].M = Blend(el[i].M, Mul(arms, part), k);
-                    if (k > 0.5f) el[i].Frame = 0;
+                    chainAt[p] = Nth(el, Chain[p], arm);
+                    chainGame[p] = chainAt[p] >= 0 ? el[chainAt[p]].M : null;
+                    chainOurs[p] = chainAt[p] >= 0 && r.Parts.TryGetValue(Chain[p], out float[] part) ? Mul(arms, part) : null;
                 }
-                // The game's own glove, carried by the straight forearm as the walk carries it, turned at the wrist (its
-                // pivot) to lie along the forearm and droop, swaying a little with the bob; it settles like the arm parts.
-                float[] hz = Mul(arms, r.Parts[Hand]);
-                float d = w * (Align + Droop + SwayHand * Mathf.Sin(2f * phase + arm)) * Mathf.Deg2Rad;
-                el[ha].M = Blend(el[ha].M, Rot(hz, d, Pos(hz)), k);
-                if (k > 0.5f) el[ha].Frame = OpenHand;
+                float[] hz = chainOurs[HandLink];
+                if (hz != null)
+                {
+                    float d = w * (Align + Droop + SwayHand * Mathf.Sin(2f * phase + arm)) * Mathf.Deg2Rad;
+                    chainOurs[HandLink] = Rot(hz, d, Pos(hz));
+                }
+                // While settling each part blends relative to its parent (upper arm, forearm), so the elbow, cuffs and
+                // glove stay on the arm while it turns; the upper arm blends on its own.
+                for (int p = 0; p < Chain.Length; p++)
+                {
+                    int i = chainAt[p];
+                    if (i < 0 || chainOurs[p] == null) continue;
+                    int q = ChainParent[p];
+                    if (q < 0 || chainAt[q] < 0 || chainOurs[q] == null)
+                    {
+                        el[i].M = Blend(chainGame[p], chainOurs[p], k);
+                    }
+                    else
+                    {
+                        float[] rel = Blend(Mul(Invert(chainGame[q]), chainGame[p]), Mul(Invert(chainOurs[q]), chainOurs[p]), k);
+                        el[i].M = Mul(el[chainAt[q]].M, rel);
+                    }
+                    if (k > 0.5f) el[i].Frame = p == HandLink ? OpenHand : 0;
+                }
             }
             // Lean: everything but the legs turns forward about the hips (the middle of the leg pivots).
             Vector2 hip = Vector2.zero;
@@ -494,6 +519,67 @@ namespace GravitasToolkit.Features
                 part.buildImageIdx = atlasIdx;
                 anim.SetSymbolOverride(instances[p], ref part);
             }
+            if (OwnMouth(soc, batch, anim, out KAnim.Build.SymbolFrameInstance mouth))
+            {
+                anim.SetSymbolOverride(instances[(int)Part.Mouth], ref mouth);
+            }
+        }
+
+        /// <summary>
+        /// Mouth sets drawn with more than a mouth (mouth_008: Higby's mustache; mouth_006: a bionic's screen mouth). No
+        /// facial-hair symbol exists to draw over ours, so such a Duplicant keeps its own set's Zombie face mouth.
+        /// </summary>
+        private static readonly HashSet<KAnimHashedString> OwnMouthSets = new HashSet<KAnimHashedString> { "mouth_006", "mouth_008" };
+        private static int zombieMouthFrame = -2;
+
+        private static bool OwnMouth(SymbolOverrideController soc, KAnimBatch batch, KBatchedAnimController anim, out KAnim.Build.SymbolFrameInstance mouth)
+        {
+            mouth = default;
+            Accessorizer accessorizer = soc.GetComponent<Accessorizer>();
+            Accessory accessory = accessorizer != null ? accessorizer.GetAccessory(Db.Get().AccessorySlots.Mouth) : null;
+            KAnim.Build.Symbol set = accessory?.symbol;
+            if (set == null || !OwnMouthSets.Contains(set.hash))
+            {
+                return false;
+            }
+            int frame = ZombieMouthFrame();
+            if (frame < 0 || frame >= set.numFrames)
+            {
+                return false;
+            }
+            KBatchGroupData data = KAnimBatchManager.Instance().GetBatchGroupData(set.build.batchTag);
+            mouth = data.symbolFrameInstances[set.firstFrameIdx + frame];
+            mouth.buildImageIdx = AtlasIndex(batch, soc, anim, set.build.GetTexture(0));
+            return mouth.buildImageIdx >= 0;
+        }
+
+        /// <summary>The mouth frame of the game's Zombie face (its anim in head_master_swap_kanim, read as FaceGraph reads it), or -1.</summary>
+        private static int ZombieMouthFrame()
+        {
+            if (zombieMouthFrame != -2)
+            {
+                return zombieMouthFrame;
+            }
+            zombieMouthFrame = -1;
+            KAnimFileData shapes = Assets.GetAnim("head_master_swap_kanim").GetData();
+            KBatchGroupData g = KAnimBatchManager.Instance().GetBatchGroupData(shapes.animBatchTag);
+            KAnim.Anim face = null;
+            for (int i = 0; i < shapes.animCount && face == null; i++)
+            {
+                if (shapes.GetAnim(i).hash == Db.Get().Faces.Zombie.hash) face = shapes.GetAnim(i);
+            }
+            if (face != null && g.TryGetFrame(face.firstFrameIdx, out KAnim.Anim.Frame f))
+            {
+                for (int e = 0; e < f.numElements; e++)
+                {
+                    if (g.GetFrameElement(f.firstElementIdx + e).symbol == Mouth)
+                    {
+                        zombieMouthFrame = g.GetFrameElement(f.firstElementIdx + e).frame;
+                        break;
+                    }
+                }
+            }
+            return zombieMouthFrame;
         }
 
         /// <summary>The atlas index of a texture for this Duplicant: the batch's, else its own list (added when there is room).</summary>

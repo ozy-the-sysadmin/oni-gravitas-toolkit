@@ -8,6 +8,7 @@
 //                  it cannot fall sick); checks overrides, tint, that the worn glove has its own frame 1, atlas count
 //   pose:<a>:<f>   every Duplicant in a row playing anim a (pre, loop, pst) at frame f, paused, framed for a screenshot
 //   seq:<a>:<f0>   Duplicant i plays anim a at frame f0 + i (consecutive frames across the row)
+//   frames:<a>:<dir>  every frame of anim a for the whole row, one screenshot each in dir (plus each Duplicant's screen box)
 //   flip:<0|1>     faces every Duplicant left (1) or right (0)
 //   only:<i>       frames Duplicant i alone (camera)
 //   walk:<i>       Duplicant i walks 6 cells: anims seen (pre then loop), and after the stop our pst then the game's next anim
@@ -62,6 +63,7 @@ namespace OniTests
                         case "dress": body = Dress(r); break;
                         case "pose": body = Pose(r, p[1], int.Parse(p[2]), 0); break;
                         case "seq": body = Pose(r, p[1], int.Parse(p[2]), 1); break;
+                        case "frames": body = Frames(r, p[1], step.Substring(p[0].Length + p[1].Length + 2)); break;
                         case "flip": foreach (MinionIdentity m in Row()) m.GetComponent<Facing>().SetFacing(p[1] == "1"); body = Kit.Frames(3); break;
                         case "cam": camSize = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture); break;
                         case "only": Frame(Row()[int.Parse(p[1])], camSize); body = Kit.Frames(3); break;
@@ -310,6 +312,14 @@ namespace OniTests
                 KAnim.Build.Symbol src = hand.sourceSymbol;
                 r.Check(src.numFrames > 1 && src.frameLookup != null && src.frameLookup.Length > 1 && src.frameLookup[1] == src.firstFrameIdx + 1,
                     m.name + ": hand override " + src.build.name + " has its own frame 1 (open)", "frames " + src.numFrames);
+                // The mouth: ours (its box starts at -77, -16), or for a mouth set drawn with more than a mouth (Higby's
+                // mustache, a bionic's screen) that set's own Zombie face mouth.
+                KAnim.Build.Symbol mouthSet = m.GetComponent<Accessorizer>().GetAccessory(Db.Get().AccessorySlots.Mouth).symbol;
+                int mouthInst = g.GetSymbol(new KAnimHashedString("snapto_mouth")).frameLookup[55];
+                Vector2 got = c.symbolOverrideInfoGpuData.symbolOverrideInfos[mouthInst].bboxMin;
+                bool own = H(mouthSet.hash) == "mouth_008" || H(mouthSet.hash) == "mouth_006";
+                Vector2 want = own ? KAnimBatchManager.Instance().GetBatchGroupData(mouthSet.build.batchTag).symbolFrameInstances[mouthSet.firstFrameIdx + 23].bboxMin : new Vector2(-77f, -16f);
+                r.Equal(want, got, m.name + ": mouth (" + H(mouthSet.hash) + (own ? ", own Zombie mouth)" : ", ours)"));
                 KAnimBatch batch = c.GetBatch();
                 r.Info($"{m.name}: hand from {hand.sourceSymbol.build.name} p{hand.priority}; atlases batch {batch?.atlases.Count} + own {soc.GetAtlasList().Count} (max {KAnimBatchManager.MaxAtlasesByMaterialType[(int)c.materialType]}); own has ours {soc.GetAtlasList().GetAtlasIdx(OurAtlas()) >= 0}");
             }
@@ -318,6 +328,33 @@ namespace OniTests
         private static Texture2D OurAtlas() => Resources.FindObjectsOfTypeAll<Texture2D>().FirstOrDefault(t => t.name == "gt_zombie_parts");
 
         // ---- poses ----------------------------------------------------------------------------------------
+
+        /// <summary>Every frame of anim a for the whole row, one screenshot each in dir, and each Duplicant's screen box.</summary>
+        private static IEnumerator Frames(Report r, string anim, string dir)
+        {
+            Directory.CreateDirectory(dir);
+            Type capture = Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule");
+            int n = Zombie(false).GetData().GetAnim("floor_floor_1_0_" + anim).numFrames;
+            StringBuilder boxes = new StringBuilder();
+            for (int f = 0; f < n; f++)
+            {
+                StringBuilder quiet = new StringBuilder();
+                yield return Pose(new Report("pose", quiet), anim, f, 0);
+                if (f == 0)
+                {
+                    foreach (MinionIdentity m in Row())
+                    {
+                        Vector3 a = Camera.main.WorldToScreenPoint(m.transform.GetPosition() + new Vector3(-0.9f, -0.1f, 0f));
+                        Vector3 b = Camera.main.WorldToScreenPoint(m.transform.GetPosition() + new Vector3(0.9f, 2.0f, 0f));
+                        boxes.Append(m.name).Append(',').Append((int)a.x).Append(',').Append(Screen.height - (int)b.y).Append(',').Append((int)(b.x - a.x)).Append(',').Append((int)(b.y - a.y)).Append('\n');
+                    }
+                    File.WriteAllText(Path.Combine(dir, anim + "_boxes.txt"), boxes.ToString());
+                }
+                capture.GetMethod("CaptureScreenshot", new[] { typeof(string) }).Invoke(null, new object[] { Path.Combine(dir, anim + "_" + f.ToString("00") + ".png") });
+                yield return Kit.Frames(6);
+            }
+            r.Info($"{n} frames of {anim} written to {dir}");
+        }
 
         private static IEnumerator Pose(Report r, string anim, int frame, int step)
         {
