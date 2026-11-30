@@ -370,7 +370,11 @@ namespace OniTests
                 float dt = GameClock.Instance.GetTime() - g0;
                 float got = body.DiseaseCount;
                 r.Info("patient body " + got + " after " + K(dt) + " s");
-                r.Near(2000f * Mathf.Pow(2f, dt / 300f), got, 2000f * Mathf.Pow(2f, dt / 300f) * 0.04f, "patient's germs double every 300 s");
+                // With GermsAbsorbed on, the patient also takes in a share of the germs on its body every second (0.01 % at
+                // Hardy, 0.03 % at Virulent), so the body keeps less than the doubling alone gives.
+                float skin = GermsAbsorbed.On ? AbsorbedGermRules.SkinSharePerSecond[(int)level] : 0f;
+                float wantGrown = 2000f * Mathf.Pow(2f, dt / 300f) * Mathf.Exp(-skin * dt);
+                r.Near(wantGrown, got, wantGrown * 0.04f, "patient's germs double every 300 s" + (skin > 0f ? " (less what its skin takes in)" : ""));
                 ClearGerms(body);
                 body.AddDisease(food, (int)cap - 20, "test");
                 Refill(patient);

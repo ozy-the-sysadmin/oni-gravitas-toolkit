@@ -122,7 +122,7 @@ read `GermDifficulty.Level`.
 | Food Poisoning doubling on food spawned before the level was set | 12,143 s (12,000) | 6,017.7 (6,000) | 3,007.3 (3,000) |
 | Untreated recovery factor Minor / Major; doctored | 1 / 1; 1 | 0.5 / 0.75; 1 | 0.333 / 0.667; 1 |
 | Food Poisoning stamina on a patient per cycle | -30 | -40 | -50 |
-| Patient's body: seed after 8 s; growth over 120 s from 2,000; cap | 0; none | 1,009; 2,622 (2,639); 3,000 | 1,009; 2,622; 12,000 |
+| Patient's body: seed after 8 s; growth over 120 s from 2,000; cap | 0; none | 1,009; 2,622 (2,639); 3,000 | 1,009; 2,530 (2,546: 2,639 less the 0.03 %/s its skin takes in with GermsAbsorbed on, 2026-11-30); 12,000 |
 | Item picked up by the patient at the cap | | 150 (5 %) | 600 |
 | Harvest germs, Bristle Blossom, water at 950 germs/kg | 0 | 114 (114) | 1,140 (1,140) |
 | Wading, 8 s in Polluted Water at 2,000 germs/kg | 0 | 0 | 18,004 (16,066 ± 20 %) |
