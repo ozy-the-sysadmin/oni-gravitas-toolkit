@@ -25,7 +25,7 @@
   <ItemGroup>
     <!-- The Sickness diagnostic's icon (owner's own art, approved for shipping), loaded into the game's sprites. -->
     <EmbeddedResource Include="Features\GermsAbsorbed\sickness_diagnostic.png" LogicalName="GravitasToolkit.Features.GermsAbsorbed.sickness_diagnostic.png" />
-    <!-- The zombie walk's hand, face and spots (edited game art made with Gemini, approved for shipping by the owner). -->
+    <!-- The zombie walk's face and spots (edited game art made with Gemini, approved for shipping by the owner). -->
     <EmbeddedResource Include="Features\GermsAbsorbed\zombie_*.png" LogicalName="GravitasToolkit.Features.GermsAbsorbed.%(Filename)%(Extension)" />
   </ItemGroup>
 

@@ -3,15 +3,17 @@
 //   check          the built files (pre 20 / loop 16 / pst 16 frames, the stage-4 file one element more), the four added
 //                  symbol frames (past every frame the game's anims use), the eyes element hidden, no eyes frame >= 29
 //   lab            carves a corridor left of the Printing Pod, spawns Duplicants up to 8 (one bionic when the DLC is on)
-//   dress          the variants, by Duplicant: 0 default glove stage 2, 1 outfit glove stage 3, 2 default glove stage 4,
+//   dress          the variants, by Duplicant: 0 neutronium gloves stage 2, 1 gold gloves stage 3, 2 default glove stage 4,
 //                  3 Atmo Suit, 4 Lead Suit, 5 Jet Suit, 6 Oxygen Mask (stage 2), 7 bionic (look applied directly when
-//                  it cannot fall sick); checks overrides, tint, hand source, atlas count
+//                  it cannot fall sick); checks overrides, tint, that the worn glove has its own frame 1, atlas count
 //   pose:<a>:<f>   every Duplicant in a row playing anim a (pre, loop, pst) at frame f, paused, framed for a screenshot
 //   seq:<a>:<f0>   Duplicant i plays anim a at frame f0 + i (consecutive frames across the row)
 //   flip:<0|1>     faces every Duplicant left (1) or right (0)
 //   only:<i>       frames Duplicant i alone (camera)
 //   walk:<i>       Duplicant i walks 6 cells: anims seen (pre then loop), and after the stop our pst then the game's next anim
 //   hover          the jet-suited Duplicant's flight anim is the game's
+//   tints          tint and visibility of the head symbols and the head overrides, per Duplicant
+//   tint:<sym>:<r>:<g>:<b>  sets a symbol tint on Duplicant 2 (tuning the stage-4 colour against the preview)
 //   off / on       option off: walk, look, tint gone from every Duplicant; on: back at the next tick
 //   reset          cures everyone, level Default
 using System;
@@ -66,6 +68,13 @@ namespace OniTests
                         case "walk": body = Walk(r, Row()[int.Parse(p[1])]); break;
                         case "hover": Hover(r); break;
                         case "tints": Tints(r); break;
+                        case "tint":
+                            {
+                                KBatchedAnimController tc = Row()[2].GetComponent<KBatchedAnimController>();
+                                tc.SetSymbolTint(new KAnimHashedString(p[1]), new Color(float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture)));
+                                body = Kit.Frames(3);
+                                break;
+                            }
                         case "off": body = Toggle(r, false); break;
                         case "on": body = Toggle(r, true); break;
                         case "reset": Reset(); break;
@@ -158,7 +167,7 @@ namespace OniTests
                 KAnim.Anim loop = d.GetAnim("floor_floor_1_0_loop");
                 int n = g.animFrames[loop.firstFrameIdx].numElements;
                 r.Equal(over ? 38 : 37, n, d.name + ": elements of a loop frame (game 36 + our eyes" + (over ? " + spots)" : ")"));
-                bool eyesHidden = true, sideways = false;
+                bool eyesHidden = true, sideways = false, openHand = true;
                 for (int f = 0; f < loop.numFrames; f++)
                 {
                     KAnim.Anim.Frame fr = g.animFrames[loop.firstFrameIdx + f];
@@ -166,20 +175,22 @@ namespace OniTests
                     {
                         KAnim.Anim.FrameElement el = g.frameElements[fr.firstElementIdx + e];
                         if (H(el.symbol) == "snapto_eyes") { eyesHidden &= el.multAlpha == 0f; sideways |= el.frame >= 29; }
+                        if (H(el.symbol) == "hand_paint") openHand &= el.frame == 1;
                     }
                 }
                 r.Check(eyesHidden && !sideways, d.name + ": game's eyes element hidden, never a sideways eyes frame");
+                r.Check(openHand, d.name + ": both hands on glove frame 1 (open) in every loop frame");
             }
-            foreach (string s in new[] { "hand_paint", "snapto_mouth", "snapto_headshape" })
+            foreach (string s in new[] { "snapto_mouth", "snapto_headshape" })
             {
                 KAnim.Build.Symbol sym = g.GetSymbol(new KAnimHashedString(s));
                 int last = sym.frameLookup[sym.frameLookup.Length - 1];
                 r.Info($"{s}: lookup {sym.frameLookup.Length}, numFrames {sym.numFrames}, last frame -> instance {last} of {g.symbolFrameInstances.Count}");
-                r.Check(last >= g.symbolFrameInstances.Count - 4, s + ": added frame reaches an appended instance");
+                r.Check(last >= g.symbolFrameInstances.Count - 3, s + ": added frame reaches an appended instance");
             }
             // No game anim uses the added frames.
-            int[] added = { 64, 55, 56, 4 };
-            string[] syms = { "hand_paint", "snapto_mouth", "snapto_mouth", "snapto_headshape" };
+            int[] added = { 55, 56, 4 };
+            string[] syms = { "snapto_mouth", "snapto_mouth", "snapto_headshape" };
             int uses = 0;
             foreach (KAnim.Anim a in g.anims)
             {
@@ -246,11 +257,10 @@ namespace OniTests
                 CureAll(m);
                 WearableAccessorizer wa = m.GetComponent<WearableAccessorizer>();
                 wa.ClearClothingItems();
-                if (i == 1)
-                {
-                    ClothingItemResource glove = Db.Get().Permits.ClothingItems.resources.First(c => c.Category == PermitCategory.DupeGloves && c.animFilename == "gloves_basic_gold_kanim");
-                    wa.ApplyClothingItems(ClothingOutfitUtility.OutfitType.Clothing, new[] { glove });
-                }
+                string gloveAnim = i == 0 ? "gloves_neutronium_kanim" : i == 1 ? "gloves_basic_gold_kanim" : null;
+                ClothingItemResource glove = gloveAnim == null ? null
+                    : Db.Get().Permits.ClothingItems.resources.FirstOrDefault(c => c.Category == PermitCategory.DupeGloves && c.animFilename == gloveAnim);
+                if (glove != null) wa.ApplyClothingItems(ClothingOutfitUtility.OutfitType.Clothing, new[] { glove });
                 if (suits[i] != null) spawned[i] = Spawn(suits[i], Grid.PosToCell(m));
             }
             // A suit equipped in the frame it spawns gets its tank's events twice (the game asserts): wait first.
@@ -296,6 +306,10 @@ namespace OniTests
                 Color tint = c.symbolInstanceGpuData.symbolInstances[g.GetSymbol(new KAnimHashedString("snapto_headshape")).symbolIndexInSourceBuild].color;
                 r.Check(overgrown ? tint.g < 0.95f && tint.r < 0.8f : tint == Color.white, m.name + ": skin tint " + tint);
                 SymbolOverrideController.SymbolEntry hand = soc.symbolOverrides.Where(e => e.targetSymbol == new HashedString("hand_paint")).OrderByDescending(e => e.priority).First();
+                // The override maps the body's frame instances by position: frame 1 must be the source's frame 1.
+                KAnim.Build.Symbol src = hand.sourceSymbol;
+                r.Check(src.numFrames > 1 && src.frameLookup != null && src.frameLookup.Length > 1 && src.frameLookup[1] == src.firstFrameIdx + 1,
+                    m.name + ": hand override " + src.build.name + " has its own frame 1 (open)", "frames " + src.numFrames);
                 KAnimBatch batch = c.GetBatch();
                 r.Info($"{m.name}: hand from {hand.sourceSymbol.build.name} p{hand.priority}; atlases batch {batch?.atlases.Count} + own {soc.GetAtlasList().Count} (max {KAnimBatchManager.MaxAtlasesByMaterialType[(int)c.materialType]}); own has ours {soc.GetAtlasList().GetAtlasIdx(OurAtlas()) >= 0}");
             }
@@ -333,8 +347,10 @@ namespace OniTests
         private static IEnumerator Walk(Report r, MinionIdentity m)
         {
             Place(m, Q(2, 1));
-            yield return RunFor(0.5f, 1);
             KBatchedAnimController c = m.GetComponent<KBatchedAnimController>();
+            // From a standstill (a posed Duplicant would still be in the loop, which the game continues without a pre).
+            c.Play("idle_default", KAnim.PlayMode.Loop);
+            yield return RunFor(0.5f, 1);
             List<string> seen = new List<string>();
             m.GetSMI<MoveToLocationMonitor.Instance>().MoveToLocation(Q(8, 1));
             Kit.Unpause();

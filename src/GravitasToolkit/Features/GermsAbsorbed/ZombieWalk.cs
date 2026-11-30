@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The zombie walk of Zombie Spores stages 2-4 (approved preview: arms held out rigid, a limp hand, a fixed zombie face;
+    /// The zombie walk of Zombie Spores stages 2-4 (approved preview: arms held out rigid, the glove drooping, a fixed zombie face;
     /// stage 4 adds a sickly tint on the skin and on the game's spore head effect, which covers the face, and spots on the head).
     ///
     /// Built once at load from the game's own walk (anim_loco_new_kanim floor_floor_1_0_pre/loop/pst), so outfits, suits
@@ -15,13 +15,14 @@ namespace GravitasToolkit.Features
     /// before any batch is made. A shambling Duplicant gets one as an anim override (priority 11, over the wounded,
     /// radiation and cold walks).
     ///
-    /// New art (hand, eyes, mouth, spots, from the mod's embedded PNGs) is drawn through four symbol frames this class adds
-    /// to the group: appended instances, reached through frame numbers past the end of hand_paint, snapto_mouth (mouth
-    /// and eyes: an eyes element at frame 29 or above would switch the game's face to its sideways shapes) and
-    /// snapto_headshape, so no anim of the game uses them. Each takes the tint and visibility of its own body symbol and
-    /// draws nothing until a per-Duplicant override fills it, written after the game's own overrides
-    /// (<see cref="SymbolOverrideController.ApplyOverrides"/>), the way the game's faces are. The hand is ours only on the
-    /// default glove; an outfit glove or a suit keeps its own hand, its hanging frame <see cref="HangingHand"/>.
+    /// The hand is the game's own glove, frame 1 (open), carried by the straightened forearm and drooped at the wrist, so
+    /// every glove (outfit, suit, bionic) keeps its own drawing through the game's symbol overrides. New art (eyes, mouth,
+    /// spots, from the mod's embedded PNGs) is drawn through three symbol frames this class adds to the group: appended
+    /// instances, reached through frame numbers past the end of snapto_mouth (mouth and eyes: an eyes element at frame 29
+    /// or above would switch the game's face to its sideways shapes) and snapto_headshape, so no anim of the game uses
+    /// them. Each takes the tint and visibility of its own body symbol and draws nothing until a per-Duplicant override
+    /// fills it, written after the game's own overrides (<see cref="SymbolOverrideController.ApplyOverrides"/>), the way
+    /// the game's faces are.
     ///
     /// Start: the pre is the game's 4 frames plus one loop (20 frames), the arms rising over its first 14, so the queued
     /// loop goes on where it ended; movement never waits for an anim. Stop: the game never plays the walk's pst (a stop
@@ -40,15 +41,21 @@ namespace GravitasToolkit.Features
         // The approved preview's numbers (_previews/art/zombie-walk/job.js).
         private const float Lean = 14f, NearUp = 2f, FarUp = 5f, SwayHand = 2.5f;
         private const float FrontShoulder = 10f, BackShoulder = -10f, ShoulderLift = -1f;
-        private const float Settle = 0.3f, Limp = 0.8f, HandSwap = 0.3f;
-        private const int OpenFrom = 30, OpenTo = 40;
+        private const float Settle = 0.3f;
+
+        /// <summary>The open glove frame; its drawing lies about Align degrees above the walk's fist line, Droop below that.</summary>
+        private const int OpenHand = 1;
+        private const float Align = 50f, Droop = 15f;
         private const int BlendIn = 14, BlendOut = 16;
         private const float PstFrameRate = 22.5f;
-        private static readonly Color Sick = new Color(0.66f, 0.8f, 0.68f);
+        private static readonly Color Sick = new Color(0.68f, 0.78f, 0.46f);
         private const float SickStrength = 0.7f;
 
-        /// <summary>The glove frame an outfit glove or a suit shows on the zombie arm: a limp hand hanging.</summary>
-        internal const int HangingHand = 40;
+        /// <summary>
+        /// The game's Zombie Spores head effect lays a pale cyan mask over the face, which the skin tint alone leaves grey-green;
+        /// this tint on it, measured in game, gives a tan face the preview's olive (about 162, 140, 65).
+        /// </summary>
+        private static readonly Color MaskTint = new Color(0.74f, 0.51f, 0.09f);
 
         private static readonly KAnimHashedString Hand = "hand_paint", Cuff = "cuff", LowerSleeve = "arm_lower_sleeve",
             Lower = "arm_lower", Sleeve = "arm_sleeve", Upper = "arm_upper", Leg = "leg", LegSkin = "leg_skin", Foot = "foot",
@@ -56,16 +63,16 @@ namespace GravitasToolkit.Features
             HeadFx = "snapto_headfx";
         private static readonly float[] Identity = { 1f, 0f, 0f, 0f, 1f, 0f };
         private static readonly KAnimHashedString[] Arm = { Upper, Sleeve, Lower, LowerSleeve, Cuff };
-        /// <summary>Tinted at stage 4: the skin, and the head effect, the game's pale spore mask over the face.</summary>
-        private static readonly KAnimHashedString[] Skin = { Head, HeadFx, Lower, Upper, LegSkin };
+        private static readonly KAnimHashedString[] RigParts = { Upper, Sleeve, Lower, LowerSleeve, Cuff, Hand };
+        /// <summary>Tinted at stage 4 with the sick colour: the skin.</summary>
+        private static readonly KAnimHashedString[] Skin = { Head, Lower, Upper, LegSkin };
 
-        private enum Part { Hand, Eyes, Mouth, Zits }
-        private static readonly string[] PartResources = { "zombie_hand.png", "zombie_eyes.png", "zombie_mouth.png", "zombie_zits.png" };
+        private enum Part { Eyes, Mouth, Zits }
+        private static readonly string[] PartResources = { "zombie_eyes.png", "zombie_mouth.png", "zombie_zits.png" };
 
         /// <summary>Each part's box in its symbol's space (x0, y0, x1, y1; y down), as cut for the preview.</summary>
         private static readonly float[][] PartBoxes =
         {
-            new[] { -23f, -18f, 20f, 44f },
             new[] { -56f, 14f, 42f, 34f },
             new[] { -77f, -16f, 37f, 48f },
             new[] { -89.5f, -140.513f, 72.5f, 19.488f },
@@ -75,12 +82,12 @@ namespace GravitasToolkit.Features
         private static KBatchGroupData group;
 
         /// <summary>The added symbol frame instances (index in the group) and the frame numbers that reach them.</summary>
-        private static readonly int[] instances = { -1, -1, -1, -1 };
-        private static readonly int[] frames = new int[4];
+        private static readonly int[] instances = { -1, -1, -1 };
+        private static readonly int[] frames = new int[3];
 
         private static Texture2D atlas;
         private static bool atlasFailed, atlasFull;
-        private static readonly KAnim.Build.SymbolFrameInstance[] partFrames = new KAnim.Build.SymbolFrameInstance[4];
+        private static readonly KAnim.Build.SymbolFrameInstance[] partFrames = new KAnim.Build.SymbolFrameInstance[3];
 
         /// <summary>Duplicants wearing the zombie look: the overgrown flag (spots) by their override controller.</summary>
         private static readonly Dictionary<SymbolOverrideController, bool> looks = new Dictionary<SymbolOverrideController, bool>();
@@ -124,7 +131,6 @@ namespace GravitasToolkit.Features
             }
             group = g;
             Rig rig = new Rig(Elements(g, loop, 0));
-            frames[(int)Part.Hand] = AddFrame(g, hand, hand, out instances[(int)Part.Hand]);
             frames[(int)Part.Mouth] = AddFrame(g, mouth, mouth, out instances[(int)Part.Mouth]);
             frames[(int)Part.Eyes] = AddFrame(g, mouth, eyes, out instances[(int)Part.Eyes]);
             frames[(int)Part.Zits] = AddFrame(g, head, head, out instances[(int)Part.Zits]);
@@ -345,7 +351,7 @@ namespace GravitasToolkit.Features
                 float[] iu = Invert(mu);
                 Vector2 elbow = Pos(ml), wrist = Pos(mh);
                 float u = Ang(elbow - Pos(mu)), f = Ang(wrist - elbow);
-                foreach (KAnimHashedString s in Arm)
+                foreach (KAnimHashedString s in RigParts)
                 {
                     int i = Nth(f0, s, 0);
                     if (i < 0) continue;
@@ -364,8 +370,8 @@ namespace GravitasToolkit.Features
             float w = Ease(weight);
             for (int arm = 0; arm < 2; arm++)
             {
-                int up = Nth(el, Upper, arm), ha = Nth(el, Hand, arm), lo = Nth(el, Lower, arm);
-                if (up < 0 || ha < 0 || lo < 0 || w <= 0f) continue;
+                int up = Nth(el, Upper, arm), ha = Nth(el, Hand, arm);
+                if (up < 0 || ha < 0 || w <= 0f) continue;
                 float[] mu = el[up].M;
                 // Where each shoulder sits when the arms are out; the shift follows w^3 so a rising arm keeps its shoulder.
                 float ws = w * w * w;
@@ -374,7 +380,6 @@ namespace GravitasToolkit.Features
                 // Below Settle each part moves onto the game's own part, so the game's arm takes over where ours is.
                 float k = Mathf.Min(1f, w / Settle);
                 float[] arms = Rot(Identity, a - Ang(r.Wrist), sh);
-                float vf = Ang(Pos(el[ha].M) - Pos(el[lo].M));
                 foreach (KAnimHashedString s in Arm)
                 {
                     int i = Nth(el, s, arm);
@@ -382,21 +387,12 @@ namespace GravitasToolkit.Features
                     el[i].M = Blend(el[i].M, Mul(arms, part), k);
                     if (k > 0.5f) el[i].Frame = 0;
                 }
-                Vector2 wz = Apply(arms, r.Wrist), wh = Pos(el[ha].M);
-                Vector2 wb = wh + (wz - wh) * k;
-                if (w < HandSwap)
-                {
-                    // The walk's own glove, turned by how far our forearm points from the game's, its pivot on our wrist.
-                    float dd = Ang(wb - Pos(el[lo].M)) - vf, c0 = Mathf.Cos(dd), s0 = Mathf.Sin(dd);
-                    float[] m = el[ha].M;
-                    el[ha].M = new[] { c0 * m[0] - s0 * m[3], c0 * m[1] - s0 * m[4], wb.x, s0 * m[0] + c0 * m[3], s0 * m[1] + c0 * m[4], wb.y };
-                    continue;
-                }
-                float h = w * (target + SwayHand * Mathf.Deg2Rad * Mathf.Sin(2f * phase + arm));
-                el[ha].M = new[] { Mathf.Cos(h), -Mathf.Sin(h), wb.x, Mathf.Sin(h), Mathf.Cos(h), wb.y };
-                el[ha].Frame = w < Limp
-                    ? OpenFrom + (int)Math.Floor((w - HandSwap) / (Limp - HandSwap) * (OpenTo - OpenFrom) + 0.5f)
-                    : frames[(int)Part.Hand];
+                // The game's own glove, carried by the straight forearm as the walk carries it, turned at the wrist (its
+                // pivot) to lie along the forearm and droop, swaying a little with the bob; it settles like the arm parts.
+                float[] hz = Mul(arms, r.Parts[Hand]);
+                float d = w * (Align + Droop + SwayHand * Mathf.Sin(2f * phase + arm)) * Mathf.Deg2Rad;
+                el[ha].M = Blend(el[ha].M, Rot(hz, d, Pos(hz)), k);
+                if (k > 0.5f) el[ha].Frame = OpenHand;
             }
             // Lean: everything but the legs turns forward about the hips (the middle of the leg pivots).
             Vector2 hip = Vector2.zero;
@@ -457,6 +453,7 @@ namespace GravitasToolkit.Features
             {
                 anim.SetSymbolTint(s, tint);
             }
+            anim.SetSymbolTint(HeadFx, on && overgrownLook ? MaskTint : Color.white);
             soc.MarkDirty();
         }
 
@@ -487,67 +484,16 @@ namespace GravitasToolkit.Features
             }
             Texture2D texture = Atlas();
             int atlasIdx = texture != null ? AtlasIndex(batch, soc, anim, texture) : -1;
-            if (atlasIdx >= 0)
-            {
-                for (int p = (int)Part.Eyes; p <= (int)Part.Zits; p++)
-                {
-                    KAnim.Build.SymbolFrameInstance part = partFrames[p];
-                    part.buildImageIdx = atlasIdx;
-                    anim.SetSymbolOverride(instances[p], ref part);
-                }
-            }
-            KAnim.Build.SymbolFrameInstance hand;
-            if (atlasIdx >= 0 && DefaultGlove(soc))
-            {
-                hand = partFrames[(int)Part.Hand];
-                hand.buildImageIdx = atlasIdx;
-            }
-            else if (!GloveHand(soc, batch, anim, out hand))
+            if (atlasIdx < 0)
             {
                 return;
             }
-            anim.SetSymbolOverride(instances[(int)Part.Hand], ref hand);
-        }
-
-        /// <summary>The default glove: no clothing or suit overrides the hand (only the body's own, priority 0 or less).</summary>
-        private static bool DefaultGlove(SymbolOverrideController soc)
-        {
-            HashedString hand = new HashedString(Hand.HashValue);
-            foreach (SymbolOverrideController.SymbolEntry entry in soc.symbolOverrides)
+            for (int p = 0; p < partFrames.Length; p++)
             {
-                if (entry.targetSymbol == hand && entry.priority > 0) return false;
+                KAnim.Build.SymbolFrameInstance part = partFrames[p];
+                part.buildImageIdx = atlasIdx;
+                anim.SetSymbolOverride(instances[p], ref part);
             }
-            return true;
-        }
-
-        /// <summary>The hanging frame of the hand the Duplicant wears (its glove, suit or body), with its atlas for this Duplicant.</summary>
-        private static bool GloveHand(SymbolOverrideController soc, KAnimBatch batch, KBatchedAnimController anim, out KAnim.Build.SymbolFrameInstance hand)
-        {
-            HashedString target = new HashedString(Hand.HashValue);
-            KAnim.Build.Symbol source = null;
-            int best = int.MinValue;
-            foreach (SymbolOverrideController.SymbolEntry entry in soc.symbolOverrides)
-            {
-                if (entry.targetSymbol == target && entry.sourceSymbol != null && entry.priority >= best)
-                {
-                    best = entry.priority;
-                    source = entry.sourceSymbol;
-                }
-            }
-            if (source == null)
-            {
-                source = group.GetSymbol(Hand);
-            }
-            KBatchGroupData data = KAnimBatchManager.Instance().GetBatchGroupData(source.build.batchTag);
-            int idx = source.GetFrameIdx(HangingHand);
-            hand = default;
-            if (data == null || idx < 0 || idx >= data.symbolFrameInstances.Count)
-            {
-                return false;
-            }
-            hand = data.symbolFrameInstances[idx];
-            hand.buildImageIdx = AtlasIndex(batch, soc, anim, source.build.GetTexture(0));
-            return hand.buildImageIdx >= 0;
         }
 
         /// <summary>The atlas index of a texture for this Duplicant: the batch's, else its own list (added when there is room).</summary>
