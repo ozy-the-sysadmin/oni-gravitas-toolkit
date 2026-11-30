@@ -375,7 +375,8 @@ namespace OniTests
                 body.AddDisease(food, (int)cap - 20, "test");
                 Refill(patient);
                 yield return RunFor(12f, 3);
-                r.Equal((int)cap, body.DiseaseCount, "patient's body capped at " + WantCapPerKg[l] + "/kg");
+                // The body's own germs die off a little between two growth ticks, so the count sits at or just under the cap.
+                r.Near(cap, body.DiseaseCount, cap * 0.01f, "patient's body capped at " + WantCapPerKg[l] + "/kg");
                 PrimaryElement item = Spawn("MushBar", PatientCell).GetComponent<PrimaryElement>();
                 ClearGerms(item);
                 int before = body.DiseaseCount;

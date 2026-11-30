@@ -19,7 +19,7 @@
 //   spores         one puff's spores in chambers of pure chlorine and oxygen (1.8 and 10 kg a cell), 300 K, 600 s: seconds
 //                  to half and to below 10 (changes chambers B-E: run lab again after)
 //   coughs         Slimelung stage 2 over 120 s: extra coughs and their Polluted Oxygen
-//   vomits         Food Poisoning stage 3 over 400 s and stage 2 over 300 s: vomits
+//   vomits:<s>     Food Poisoning stage s (3: over 400 s, 2: over 300 s): vomits
 //   toggle         option off with a stage-3 Duplicant: effects, notification, status hook gone, count frozen, recovery
 //                  running; on again: back
 //   save:<n>       stage 3 Slimelung (300 s untreated), Food Poisoning stage 2, Scarred Lungs; saves ToolkitTest\<n>.sav
