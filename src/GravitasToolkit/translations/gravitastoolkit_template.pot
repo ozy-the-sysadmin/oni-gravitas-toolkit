@@ -2829,6 +2829,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EFFICIENT_SUPPLY.SUMMARY"
 msgid "A Duplicant on a supply errand also picks up more of the same material lying near the first stack, so fewer trips carry crumbs."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY"
+msgid "32 new Duplicants, each with a new hairstyle."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY"
 msgid "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands."
@@ -7027,6 +7032,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.EFFICIENT_SUPPLY_DETOUR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EFFICIENT_SUPPLY_DETOUR.TOOLTIP"
 msgid "How many tiles from the first stack a Duplicant may look for more of the same material. The base game looks about 3 tiles around it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.NAME"
+msgid "Extra Duplicants"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.TOOLTIP"
+msgid "Adds 32 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FALLING_SAND.NAME

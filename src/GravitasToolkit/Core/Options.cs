@@ -611,6 +611,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool HairstyleContent { get; set; } = true;
 
+        // [ExtraDuplicants]
+        [Option("Extra Duplicants", "Adds 32 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are.", Duplicants)]
+        [JsonProperty]
+        public bool ExtraDuplicants { get; set; } = true;
+
         // [StuckRecovery]
         [Option("Entombed Duplicants step back", "When a Duplicant is entombed (sand, debris or a new tile fills its cell), it is moved back to a spot it stood on moments ago, at most 4 tiles away, instead of to the nearest open cell, which can be a sealed pocket on the other side of a wall. A Duplicant whose floor disappears under it steps back the way it came, when that is one of the moves the game allows, instead of to whichever side the game tries first. Spots that are still open and connected to the rest of the colony come first; if none is left, the game's own rescue applies. Spots are remembered only while the game runs, so just after loading the game's own rescue applies until the Duplicant has moved. Rovers and Biobots are not affected.", Duplicants)]
         [JsonProperty]

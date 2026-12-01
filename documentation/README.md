@@ -7,6 +7,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [CLAUDE.md](CLAUDE.md) | How to create and edit features: layout, feature pattern, build, test, git, project rules, done checklist |
 | [standard.md](standard.md) | How code, build, tests and UI should be; how to review them |
 | [features.md](features.md) | Every feature: option id, what it does, default, restart, saved data, tests, test status |
+| [extra-duplicants.md](extra-duplicants.md) | Extra Duplicants: hair art pipeline (Gemini sheets, PSD fitting, kanims), the two hair layers and their rules, personalities, save safety |
 | [options-and-saves.md](options-and-saves.md) | Option life cycle, off = base game, keeping saved data while off, options file and its migration, options screen |
 | [testing.md](testing.md) | The in-game harness in background mode, writing a test, test list, lessons learnt |
 | [moono.md](moono.md) | Moono as a test bench: options used, differences from the original player, version in use, known issues |

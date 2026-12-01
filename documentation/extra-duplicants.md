@@ -1,0 +1,76 @@
+# Extra Duplicants
+
+32 new Duplicants shipped with the mod, one per new hairstyle. Option `ExtraDuplicants`, on by default, live (no
+restart). Code: `src/GravitasToolkit/Features/ExtraDuplicants/`; data: `src/GravitasToolkit/duplicants/extra_duplicants.json`
+and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKanim/`; test: `tools/tests/ExtraDuplicantsTest.cs`.
+
+## What the player gets
+
+- The Printing Pod, a new colony and the Duplicant browser can offer the 32 personalities (names, one-sentence bios in
+  Klei's style, gender, personality type, stress and joy reactions, head/skin 1-5, eyes 1-6, mouth = head), each with its
+  own hairstyle in its own colour.
+- Off: they are no longer offered (`Personality.Disabled`); Duplicants already in a colony keep their look.
+- Everything is registered at every start (through `HairstyleContentLoader.LoadBuiltIn`, independent of
+  `HairstyleContent` and of Dupery, which reads only files named `*personalities.json`), so a colony that has them loads.
+
+## Two hair layers
+
+The game draws a hairstyle as one symbol (`snapto_hair`, frames 0 front three-quarter, 1 back, 2 profile) over the head
+and body, so long hair would cover the shirt. Each new hairstyle is therefore split:
+
+| View (snapto_hair frame) | Game hair layer (`hair_gt_<style>`) | Second layer (`gt_hairlayer`, `HairLayer`) |
+|---|---|---|
+| Front (0) | hair over the head | the rest, **behind the whole body** |
+| Back (1) | empty | the whole hairstyle, **in front of the whole Duplicant** |
+| Profile (2) | empty | the whole hairstyle, **in front of the Duplicant** |
+
+"Over the head" (front split, `PsdTool.OverHead`): a hair pixel on the head's outline dilated by 5 units (so the head's
+own contour never shows between the parts; those pixels are in both parts), except in the middle of the face (the head
+eroded by 12 units) below the mouth line (y 80 in hair space) when it is not an unbroken vertical run from the hair at
+that line: a beard band goes behind, a lock falling over the face stays. In the PSDs the owner can override the split
+per style ("Hair front (over body)" / "Hair front (behind body)").
+
+`HairLayer` is an effect sprite on a `KBatchedAnimTracker` that follows `snapto_hair` (or `snapto_hat_hair` under a hat;
+hidden when neither shows), plays `<style>_front|back|profile` from the frame of snapto_hair in the body's current frame,
+and sits at depth +0.004 (behind) or -0.004 (in front). Known limits: in profile it is in front of the near arm too (one
+depth per layer); portraits in menus draw only the game layer (front part over the head); the hat versions reuse the
+front art.
+
+Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until
+its symbol overrides were re-applied after the load (`HairLayer` re-applies them 3, 30, 90 and 240 frames after it
+starts). The Bio tab reads `STRINGS.DUPLICANTS.PERSONALITIES.<ID>.DESC` from the string table, so the loader registers
+every content personality's name and bio there (this also fixed other mods' Duplicants).
+
+## Save safety
+
+The game cannot spawn a Duplicant whose personality or hairstyle it does not know. Around every save
+(`ExtraDuplicantSaves`, save bracket) each of these Duplicants (live or stored) is written as a base-game stand-in of
+the same model and gender (fixed per personality) with that Duplicant's hairstyle, and its real identity goes into
+`ExtraDuplicantIdentity` (declared optional on the Minion and StoredMinion prefabs). Loaded with the mod, the component
+restores personality, name key and hair before anything spawns; without the mod the game skips it and the Duplicant is a
+base-game one that keeps its name. Tested 2026-11-30: reload with the mod restores; load without the mod: 0 errors.
+
+## Art pipeline
+
+Local job folder (git-ignored): `_previews/art/hair-triples/`.
+
+1. Gemini fills a template of triples (front, back, profile per hairstyle) on a darker-green Duplicant silhouette with
+   the chin dashed (`make-long-triples.ps1`, `hair-long.png`); `art.ps1 cut` cuts it.
+2. `fix-fringe.ps1`: the cutter's green-spill removal and Gemini's JPEG leave olive edge pixels; they take the colour of
+   the nearest clean pixel.
+3. The owner fits each kept hairstyle in a layered PSD (`make-psd.ps1`, `PsdTool.cs`): bald Duplicant in the three
+   poses drawn in hair space, the game's own layering shown on top ("Body over hair", "In front of all hair"), a red
+   guide of the climbing hands. `PsdTool.ReadBack` reads the hair layers back.
+4. `layer-split.ps1` + `pad-fronts.ps1` make the front split; `recolor.ps1` makes palette colour variants (greyscale
+   lightness mapped to 3 tones; accessories would need their own layer; colours are shelved except A3 blue, B6 black,
+   E6 blonde).
+5. `overview.html` and `personalities.html` preview everything animated from the game's exported frames.
+6. `tools/HairKanim/hair-kanim.ps1 -Source _previews/art/hair-triples` writes the two kanims (style list and colour
+   choices in `tools/HairKanim/hairstyles.json`).
+
+## Follow-ups
+
+- Personality names and bios are English only, in the JSON; translation keys could come from a `strings` table.
+- The atlas of the second layer is 2048x4096 at 1 px per anim unit; halving it (the game's own atlases are 0.5) would
+  save memory.
+- A hairdresser (change a Duplicant's hairstyle) and hair colour variants are ideas the owner raised, not built.

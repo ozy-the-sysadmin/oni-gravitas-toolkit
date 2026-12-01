@@ -75,6 +75,7 @@ namespace GravitasToolkit.Core
             new PipedSodaFountain(),
             new SweepyDockPorts(),
             new HairstyleContent(),
+            new ExtraDuplicants(),
             new StuckRecovery(),
             new UnburyItems(),
             new GravitasToolkit.Features.Blueprints.BlueprintsFeature(),

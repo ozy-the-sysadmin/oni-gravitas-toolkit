@@ -31,12 +31,16 @@ namespace GravitasToolkit.Features
         private const string AnimFolder = "anim";
         private const string DuperyOnlyAnimFolder = "dupery_anims";
 
-        /// <summary>A registered personality and whether its JSON lets the Printing Pod offer it.</summary>
+        /// <summary>A registered personality, whether its JSON lets the Printing Pod offer it, and whether it comes
+        /// from this mod's own pack (Extra Duplicants) rather than another mod.</summary>
         private struct Registered
         {
             public Personality Personality;
             public bool Printable;
+            public bool BuiltIn;
         }
+
+        private static bool externalLoaded, builtInLoaded;
 
         private struct SymbolSource
         {
@@ -68,6 +72,19 @@ namespace GravitasToolkit.Features
             return false;
         }
 
+        /// <summary>One of this mod's own personalities (Extra Duplicants).</summary>
+        internal static bool IsBuiltIn(Personality personality)
+        {
+            for (int i = 0; i < registered.Count; i++)
+            {
+                if (registered[i].Personality == personality)
+                {
+                    return registered[i].BuiltIn;
+                }
+            }
+            return false;
+        }
+
         internal static bool TryGetHairOverride(Personality personality, out HashedString hair)
         {
             if (hairOverrides.Count == 0)
@@ -78,24 +95,61 @@ namespace GravitasToolkit.Features
             return hairOverrides.TryGetValue(personality, out hair);
         }
 
-        /// <summary>Offers the content personalities for new Duplicants, or hides them (they stay registered).</summary>
+        /// <summary>Offers the other mods' personalities for new Duplicants, or hides them (they stay registered).</summary>
         internal static void SetOffered(bool offered)
+        {
+            SetOffered(offered, builtIn: false);
+        }
+
+        /// <summary>Offers this mod's own personalities (Extra Duplicants), or hides them (they stay registered).</summary>
+        internal static void SetBuiltInOffered(bool offered)
+        {
+            SetOffered(offered, builtIn: true);
+        }
+
+        private static void SetOffered(bool offered, bool builtIn)
         {
             foreach (Registered entry in registered)
             {
-                entry.Personality.Disabled = !(offered && entry.Printable);
+                if (entry.BuiltIn == builtIn)
+                {
+                    entry.Personality.Disabled = !(offered && entry.Printable);
+                }
             }
         }
 
+        /// <summary>The other enabled mods' content, once per process.</summary>
         internal static void LoadAll()
         {
-            if (Packs.Count > 0 || registered.Count > 0)
+            if (externalLoaded)
             {
                 // Db.Initialize runs once per process; never register twice.
                 return;
             }
+            externalLoaded = true;
             List<ContentPack> packs = FindPacks();
             Packs = packs;
+            Load(packs, builtIn: false);
+        }
+
+        /// <summary>
+        /// This mod's own pack (Extra Duplicants): its anims under <paramref name="root"/>\anim and the personalities
+        /// in <paramref name="file"/>, a name Dupery does not read (it reads any "*personalities.json").
+        /// </summary>
+        internal static ContentPack LoadBuiltIn(string title, string root, string file)
+        {
+            if (builtInLoaded)
+            {
+                return null;
+            }
+            builtInLoaded = true;
+            var pack = new ContentPack(title, null, root, file, true);
+            Load(new List<ContentPack> { pack }, builtIn: true);
+            return pack;
+        }
+
+        private static void Load(List<ContentPack> packs, bool builtIn)
+        {
             if (packs.Count == 0)
             {
                 return;
@@ -107,7 +161,8 @@ namespace GravitasToolkit.Features
                 foreach (HairstyleContentPersonalities.Result result in personalities.Read(pack))
                 {
                     Db.Get().Personalities.Add(result.Personality);
-                    registered.Add(new Registered { Personality = result.Personality, Printable = result.Printable });
+                    AddStrings(result.Personality);
+                    registered.Add(new Registered { Personality = result.Personality, Printable = result.Printable, BuiltIn = builtIn });
                     if (result.HairOverride.IsValid)
                     {
                         hairOverrides[result.Personality] = result.HairOverride;
@@ -121,6 +176,17 @@ namespace GravitasToolkit.Features
                 Log.Info("Duplicant content mod '" + pack.Title + "': " + pack.HairstyleCount + " hairstyle(s), "
                     + pack.PersonalityCount + " personality(ies)");
             }
+        }
+
+        /// <summary>
+        /// The Duplicant's Bio tab reads the description from the string table by key
+        /// (MinionPersonalityPanel: STRINGS.DUPLICANTS.PERSONALITIES.&lt;nameStringKey&gt;.DESC), not from the personality.
+        /// </summary>
+        private static void AddStrings(Personality personality)
+        {
+            string key = "STRINGS.DUPLICANTS.PERSONALITIES." + personality.nameStringKey.ToUpperInvariant();
+            Strings.Add(key + ".NAME", personality.Name);
+            Strings.Add(key + ".DESC", personality.unformattedDescription ?? string.Empty);
         }
 
         private static List<ContentPack> FindPacks()
