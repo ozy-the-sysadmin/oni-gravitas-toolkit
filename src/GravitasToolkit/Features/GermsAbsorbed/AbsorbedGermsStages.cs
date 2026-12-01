@@ -54,6 +54,7 @@ namespace GravitasToolkit.Features
         private Storage carried;
         private KAnimControllerBase anim;
         private bool shambling;
+        private bool shamblingOvergrown;
         private bool died;
 
         private SleepChore trance;
@@ -425,15 +426,16 @@ namespace GravitasToolkit.Features
 
         // ---- Shambling and trances (one per Duplicant, from the worst illness that has them) ---------
 
-        /// <summary>The walk of a shambling Duplicant: for now the base game's wounded walk.</summary>
-        private static KAnimFile ShambleWalk()
+        /// <summary>The walk of a shambling Duplicant: the zombie walk, or the base game's wounded walk if it could not be built.</summary>
+        private static KAnimFile ShambleWalk(bool overgrownLook)
         {
-            return shambleWalk != null ? shambleWalk : shambleWalk = Assets.GetAnim("anim_loco_wounded_kanim");
+            KAnimFile zombie = ZombieWalk.File(overgrownLook);
+            return zombie != null ? zombie : shambleWalk != null ? shambleWalk : shambleWalk = Assets.GetAnim("anim_loco_wounded_kanim");
         }
 
         private void Behaviours(float now)
         {
-            bool shamble = false;
+            bool shamble = false, overgrownLook = false;
             IllnessStage tranceStage = null;
             if (!IsDoctored && !died)
             {
@@ -445,31 +447,47 @@ namespace GravitasToolkit.Features
                         continue;
                     }
                     shamble |= stage.Shamble;
+                    overgrownLook |= stage.Overgrown;
                     if (stage.TranceMax > 0f && (tranceStage == null || stage.TranceMax < tranceStage.TranceMax))
                     {
                         tranceStage = stage;
                     }
                 }
             }
-            SetShambling(shamble);
+            SetShambling(shamble, overgrownLook);
             Trance(tranceStage, now);
         }
 
-        private void SetShambling(bool on)
+        /// <summary>The walk override (and with the zombie walk, its look) on or off; nothing of it is saved.</summary>
+        private void SetShambling(bool on, bool overgrownLook = false)
         {
-            KAnimFile walk = on || shambling ? ShambleWalk() : null;
-            if (on == shambling || walk == null || anim == null)
+            overgrownLook &= on;
+            if ((on == shambling && overgrownLook == shamblingOvergrown) || anim == null)
             {
                 return;
             }
-            shambling = on;
-            if (on)
+            if (shambling)
             {
-                anim.AddAnimOverrides(walk, ShamblePriority);
+                KAnimFile old = ShambleWalk(shamblingOvergrown);
+                anim.RemoveAnimOverrides(old);
+                if (anim is KBatchedAnimController worn && old == ZombieWalk.File(shamblingOvergrown))
+                {
+                    ZombieWalk.SetLook(worn, false, false);
+                }
             }
-            else
+            shambling = false;
+            shamblingOvergrown = false;
+            KAnimFile walk = on ? ShambleWalk(overgrownLook) : null;
+            if (walk == null)
             {
-                anim.RemoveAnimOverrides(walk);
+                return;
+            }
+            shambling = true;
+            shamblingOvergrown = overgrownLook;
+            anim.AddAnimOverrides(walk, ShamblePriority);
+            if (anim is KBatchedAnimController zombie && walk == ZombieWalk.File(overgrownLook))
+            {
+                ZombieWalk.SetLook(zombie, true, overgrownLook);
             }
         }
 

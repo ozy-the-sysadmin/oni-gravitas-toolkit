@@ -62,8 +62,23 @@ option is on or not, added unsaved. Their modifiers read the stage's name when s
   airtight suit when worn), Zombie Spores 250 spores into the cell's gas (`SimMessages.ModifyDiseaseOnCell`; an airtight
   suit keeps them in). Not while asleep or without air.
 - **Vomits**: the game's `VomitChore` (Polluted Water, no germs), as Radiation Sickness's; not while asleep.
-- **Shambling**: an anim override above the spore walk (priority 11 over the illness's 10), for now the base game's
-  `anim_loco_wounded_kanim`, behind `ShambleWalk()` so a custom zombie walk can replace it.
+- **Shambling**: an anim override above the spore walk (priority 11 over the illness's 10), the zombie walk
+  (`ZombieWalk.cs`; approved preview `_previews/art/zombie-walk/`, local): built at load from the game's own walk
+  (`anim_loco_new_kanim` floor walk) with the arms held out rigid, the game's own glove (frame 1, open) carried by the
+  straight forearm, turned 50 deg at the wrist to point straight along it (so every outfit glove, suit and
+  bionic hand keeps its own drawing), a fixed zombie face, and at stage 4 an olive tint (skin symbols at 70 % of
+  0.68/0.78/0.46; the game's spore head effect, a pale mask over the face, at 0.74/0.51/0.09, measured in game so a
+  tan face reads as the preview's olive) with spots on the head. Mouth sets drawn with more than a mouth (mouth_008,
+  Higby's mustache; mouth_006, a bionic's screen mouth) keep their own Zombie face mouth. A Duplicant whose textures
+  leave none of the 13 slots for ours (many outfit pieces at once) shows its own Zombie face, without spots. While the
+  arms rise and lower, each arm part blends relative to its parent (upper arm, forearm), so the glove and cuffs stay
+  on the arm. The art (eyes, mouth, spots) is three embedded PNGs packed into one texture at first use and drawn
+  through three symbol frames the mod appends to the Duplicant anim group (frames past the end of `snapto_mouth` and
+  `snapto_headshape`), filled per Duplicant after the game's own symbol overrides. Start: the pre is the game's 4
+  frames plus one loop (20 frames), the arms rising over 14; stop: the game never plays the walk's pst (it cuts to the
+  idle), so a `Navigator.Stop` postfix plays ours (16 frames at 22.5 a second, arms lowering) before the idle; a
+  chore that plays its own anim cuts it. Steps, ladders, poles, tubes and the jet suit's flight keep the game's anims.
+  Nothing is saved; if the walk cannot be built, the base game's wounded walk is used.
 - **Spore Trance**: the Narcolepsy trait's pieces (`Narcolepsy.cs`): a `SleepChore` on a sleep locator in the
   Duplicant's own cell, with the `Narcolepsy` urge. Its chore type is our own, `GravitasToolkitSporeTrance`, made at
   database start from the game's `Narcolepsy` (same urge, priorities, interrupt priority) under the name "Spore
@@ -145,7 +160,8 @@ Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/3
 | Notifications, Slimelung stage 2 / 3 / 4 | "Slimelung: Clogged Lungs" BadMinor expiring; "Drowning in Slime" Bad expiring; "Choking" Bad, not expiring; cleared when doctored; Zombie Spores stage 2 Bad; gone on cure | same |
 | Status line and tooltip | "Slimelung: Choking, 2.0 cycles"; "Stage 4 of 4: Choking", the stage's changes, "Fatal if untreated in", "Sick Bay assignment required", "After recovery: Scarred Lungs, 20.0 cycles"; back to the game's own line at stage 1 | same |
 | Diagnostic | Food Poisoning stage 1-2 Concern; Slimelung stage 3 Bad, red; lines "Slimelung: 1, Drowning in Slime" / "Zombie Spores: 1, Fungal Fog" / "Food Poisoning: 1, Dysentery"; stage 4 Duplicant threatening, "Choking, 2.0 cycles", the dying Duplicant first in the click order | same |
-| Shamble | stage 2: wounded walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
+| Shamble | stage 2: the zombie walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
+| Zombie walk (`ZombieWalkTest` `check;lab;dress;full;walk;hover;off;on`, 2026-11-30) | pre 20 / loop 16 / pst 16 frames, stage-4 file one element more; both hands on glove frame 1 in every loop frame; added frames reached by no game anim; stage 4 skin tint 0.78/0.85/0.62; every worn hand (default, neutronium and gold gloves, Kai's body, Atmo, Lead, Jet suits, bionic) has its own frame 1 in its override; a real walk plays pre, loop, then our pst after the stop, then the game's next anim; jet suit flight the game's; option off: game walk and skin on all, on: back; 4-7 of 13 texture slots per Duplicant; mouth_008 / mouth_006 keep their own Zombie mouth; no slot left (11 + 2 of 13): own Zombie eyes and mouth, no spots | as designed |
 | Spore Trance: status lines and errand | one line names it, the illness's "Zombie Spores: Spore Trance"; no "Narcoleptic Nap" (effect) or "Narcoleptic napping" (errand status) line; errand "Spore Trance" (type `GravitasToolkitSporeTrance`); the hidden sleep effect on, not the game's `NarcolepticSleep` | one line, errand "Spore Trance" |
 | Spore Trance | asleep on the spot; 41.9 s and 58.6 s long; next one 158.6 s and 278.1 s later; a doctor ends it at once; 1 trance in a 280 s run (2.1 a cycle) | 30-60 s, 150-300 s, 2-4 a cycle |
 | Guard rails | no trance in carbon dioxide, oxygen at 420 K or 130 K, water at the feet, carrying a Duplicant; a due trance waits | none |
@@ -171,5 +187,6 @@ the short rows at 100 %, 135 % and 1280x800, a shambling Duplicant in the base g
 ## Only the original player can confirm
 
 - The tooltips' look (status line and diagnostic): in the background a tooltip is drawn wherever the virtual mouse is.
-- The wounded walk as a shamble, and the trance pose, on a Duplicant walking through a real base.
+- The zombie walk on a Duplicant walking through a real base (its pace, the arms rising and lowering, the face, stage 4's
+  tint and spots at normal zoom), and the trance pose.
 - A Virulent colony played for some cycles: whether the stages feel fair, especially Zombie Spores.
