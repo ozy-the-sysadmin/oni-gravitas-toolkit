@@ -60,10 +60,10 @@ namespace OniTests
                 if (g == null) continue;
                 var man = g.GetComponent<ManualGenerator>();
                 Room room = Game.Instance.roomProber.GetRoomOfGameObject(g);
-                o.Append(k).Append(" room=").Append(room?.roomType?.Id).Append(" boosted=").Append(GravitasToolkit.Features.MoreRooms.GymGenerator.Boosted.Contains(man))
-                 .Append(" bonusOn=").Append(g.GetComponent<GravitasToolkit.Features.MoreRooms.GymGenerator>()?.bonusOn).Append(" status=").Append(string.Join("|", Kit.StatusItems(g))).Append('\n');
+                o.Append(k).Append(" room=").Append(room?.roomType?.Id).Append(" boosted=").Append(GravitasToolkit.Features.GymSchedule.GymGenerator.Boosted.Contains(man))
+                 .Append(" bonusOn=").Append(g.GetComponent<GravitasToolkit.Features.GymSchedule.GymGenerator>()?.bonusOn).Append(" status=").Append(string.Join("|", Kit.StatusItems(g))).Append('\n');
             }
-            o.Append("Boosted total=").Append(GravitasToolkit.Features.MoreRooms.GymGenerator.Boosted.Count).Append('\n');
+            o.Append("Boosted total=").Append(GravitasToolkit.Features.GymSchedule.GymGenerator.Boosted.Count).Append('\n');
             foreach (string k in new[] { "MGO", "MG1" })
             {
                 GameObject g = Get(k);

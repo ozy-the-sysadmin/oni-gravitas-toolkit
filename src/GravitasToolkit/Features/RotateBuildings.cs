@@ -41,8 +41,8 @@ namespace GravitasToolkit.Features
 
         private static readonly HashSet<string> excludedIds = new HashSet<string>
         {
-            // Ladders and the Printing Pods: nothing to gain, much that assumes their usual shape.
-            "Ladder", "LadderFast", "FirePole", "Headquarters", "HijackedHeadquarters", "ExobaseHeadquarters",
+            // The Printing Pods: nothing to gain, much that assumes their usual shape (ladders: any def with a Ladder).
+            "Headquarters", "HijackedHeadquarters", "ExobaseHeadquarters",
             // Secondary pipe ports used unrotated by their dispensers and consumers.
             "RailGun", "RailGunPayloadOpener", "WarpConduitSender", "WarpConduitReceiver",
             // Sky, depth or range checks on fixed columns.
@@ -91,7 +91,7 @@ namespace GravitasToolkit.Features
         {
             if (def.PermittedRotations != PermittedRotations.Unrotatable || def.IsFoundation || def.isUtility || def.isKAnimTile
                 || def.ObjectLayer != ObjectLayer.Building || def.AttachmentSlotTag.IsValid || excludedIds.Contains(def.PrefabID)
-                || template.GetDef<ChainedBuilding.Def>() != null)
+                || template.GetDef<ChainedBuilding.Def>() != null || template.GetComponent<Ladder>() != null)
             {
                 return null;
             }

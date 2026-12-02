@@ -69,7 +69,7 @@ namespace OniTests
             foreach (string id in new[] { "LogicSwitch", "LogicTemperatureSensor", "GasVent", "LiquidVent" })
                 r.Equal("R360", Assets.GetBuildingDef(id).PermittedRotations.ToString(), id);
             foreach (string id in new[] { "Tile", "Door", "Ladder", "FirePole", "Wire", "GasConduit", "TravelTube", "ExteriorWall", "ThermalBlock", "LaunchPad", "ModularLaunchpadPortGas", "Headquarters",
-                "RailGun", "WarpConduitSender", "LiquidPumpingStation", "SweepBotStation", "WaterCooler", "ItemPedestal", "DevLifeSupport" })
+                "RailGun", "WarpConduitSender", "LiquidPumpingStation", "SweepBotStation", "WaterCooler", "ItemPedestal", "DevLifeSupport", "LadderFast", "GravitasToolkit_SteelLadder" })
             {
                 BuildingDef d = Assets.GetBuildingDef(id);
                 if (d != null) r.Check(!changed.Contains(id), id + " left alone", d.PermittedRotations.ToString());

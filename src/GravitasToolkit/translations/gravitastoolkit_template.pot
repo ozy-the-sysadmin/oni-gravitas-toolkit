@@ -1999,6 +1999,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.DEBRIS_CARD.TITLE_TEXT"
 msgid "DEBRIS"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT"
+msgid "Unprotect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP"
+msgid "Let any storage collect the items this dispenser drops, as normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT"
+msgid "Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser may collect the items it drops\n\nDuplicants and Auto-Sweepers stop carrying them back in, but still use them for building, cooking and other errands"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME"
+msgid "Drops Protected"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser collects the items it drops"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP"
 msgid "Reroll for a different care package"
@@ -2804,6 +2834,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ACHIEVEMENT_TRACKER.SUMMARY"
 msgid "Adds a button under the colony name that shows this colony's achievements, how far along each one is, and lets you pin the ones you are going for."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.ALL_SKINS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ALL_SKINS.SUMMARY"
+msgid "Every building and Duplicant skin can be used without owning it. Your Supply Closet and drops are unchanged."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY"
 msgid "Save areas of your colony as blueprint files, organise and share them, and place them as build orders."
@@ -2861,7 +2896,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY"
-msgid "Adds an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it."
+msgid "Adds a Gym room and an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.HAIRSTYLE_CONTENT.SUMMARY
@@ -2891,7 +2926,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY"
-msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym, Service Bay), each with its own bonus."
+msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.PLAN_WITHOUT_MATERIALS.SUMMARY
@@ -2952,6 +2987,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.STEAM_DECK.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.STEAM_DECK.SUMMARY"
 msgid "Wheels, two-press tools and a button bar for playing on a Steam Deck."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.STEEL_LADDER.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.STEEL_LADDER.SUMMARY"
+msgid "A fast Steel Ladder with the look of the Gravitas ruins."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.STORAGE_CAPACITY.SUMMARY
@@ -3614,6 +3654,41 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_COUNT_LINE"
 msgid "Manual Generators in Gyms: {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION"
+msgid "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT"
+msgid "- Athletics training bonus"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_DESCRIPTION"
+msgid "Requires two or more Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_NAME"
+msgid "Two Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_NAME"
+msgid "Gym"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_STATUS_TOOLTIP"
+msgid "This generator is in a Gym\n\nDuplicants running it gain {0} more Athletics experience"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP"
+msgid "Duplicants running Manual Generators in a Gym gain Athletics faster"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.IN_GYM_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.IN_GYM_DESCRIPTION"
 msgid "Must be in a Gym"
@@ -3629,9 +3704,19 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_GYM_LINE"
 msgid "No Manual Generator stands in a Gym yet: Exercise shifts are Work shifts until one does."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_DESCRIPTION"
+msgid "Cannot contain generators other than Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_NAME"
+msgid "No other generators"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE"
-msgid "Exercise shifts or the Gym room are turned off in the mod options: this shift is a Work shift."
+msgid "Exercise shifts are turned off in the mod options: this shift is a Work shift."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.INCUBATOR_SIGNAL.GREEN_SIGNAL
@@ -4109,41 +4194,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GALLERY_TOOLTIP"
 msgid "Passing through a Gallery will raise the Morale of Duplicants. It does not add to a Park or Nature Reserve bonus"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_DESCRIPTION"
-msgid "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_EFFECT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_EFFECT"
-msgid "- Athletics training bonus"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_DESCRIPTION"
-msgid "Requires two or more Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_NAME"
-msgid "Two Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_NAME"
-msgid "Gym"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_STATUS_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_STATUS_TOOLTIP"
-msgid "This generator is in a Gym\n\nDuplicants running it gain {0} more Athletics experience"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_TOOLTIP"
-msgid "Duplicants running Manual Generators in a Gym gain Athletics faster"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_DESCRIPTION"
 msgid "Requires two or more Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers"
@@ -4262,16 +4312,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_GENERATORS_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_GENERATORS_NAME"
 msgid "No generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_DESCRIPTION"
-msgid "Cannot contain generators other than Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_NAME"
-msgid "No other generators"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_TOILETS_DESCRIPTION
@@ -4654,14 +4694,9 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GENERATION_FAILED_NO_REASON"
 msgid "the game gave no reason"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_IMPERATIVE_LOST
-msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_IMPERATIVE_LOST"
-msgid "No Geothermal Heat Pump"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_DETAIL
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_DETAIL"
-msgid "The Geothermal Heat Pump option puts it back in this cluster (its victory needs it)."
+msgid "The Geothermal Heat Pump story trait puts it back in this cluster (its victory needs it)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_FORMAT
@@ -6706,7 +6741,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT"
-msgid "Allow Duplicant Deliveries"
+msgid "Allow Manual Deliveries"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TOOLTIP
@@ -6726,7 +6761,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP"
-msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Duplicant Deliveries in its side screen to change this."
+msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Manual Deliveries in its side screen to change this."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.NAME
@@ -6737,6 +6772,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.TOOLTIP"
 msgid "Adds a button under the colony name (top left) that opens this colony's achievements: which are earned, how far along the others are (each requirement's progress as the colony summary words it, with a bar where it has numbers), and which can no longer be earned in this colony. Tick Pin on the ones you are going for to keep their progress in a small list at the top centre of the screen; a pinned achievement that is earned shows it for a few seconds and leaves the list, one that becomes impossible stays marked until unpinned. It only reads the game's own achievement tracking and never changes it. Pins are saved with the colony and kept while this option is off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME"
+msgid "All skins"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.TOOLTIP"
+msgid "Every building, clothing and artwork skin can be picked without owning it. Your Supply Closet, owned counts and drops are not changed. Skins from a DLC or cosmetic pack you do not own stay unavailable. Off, skins already in use stay; new choices are limited to the ones you own again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR.NAME
@@ -6899,6 +6944,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_VACILLATOR.TOOLTIP"
 msgid "Adds the Neural Vacillator to the Stations menu, next to the Skill Scrubber, researched with Micro-Targeted Medicine (Steel, Plastic and Diamond). It is built empty and needs a Vacillator Recharge before each use; recharges still come only from where the game gives them (Starmap missions, or the Artifact Analysis Station in Spaced Out). Each use gives the Duplicant one of four traits (Regenerative, Deep Diver's Lungs, Sunny Disposition, Beefsteak) they do not have yet; a Duplicant who has all four gains nothing and the charge is kept. Deconstructing a charged one drops its recharge. Vacillators found on the map are unchanged. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ones already built keep working. A colony loaded without this mod loses its built Vacillators, with their materials and charges."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.NAME"
+msgid "Buildable Wood Pile"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.TOOLTIP"
+msgid "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.NAME"
 msgid "Show building ranges"
@@ -6926,7 +6981,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP"
-msgid "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds a Demolior story trait. Takes effect after a restart."
+msgid "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTER_INVENTORY.NAME
@@ -6939,6 +6994,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTER_INVENTORY.TOOLTIP"
 msgid "Adds tame and wild critters of the current asteroid, by kind, to the All Resources window. Click a kind there to pin it to the resources panel; click it in the panel to select its critters one after another."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.NAME"
+msgid "Darkness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP"
+msgid "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.NAME"
+msgid "Darkness: Duplicant light range (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP"
+msgid "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME"
+msgid "Darkness strength (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP"
+msgid "How dark a cell with no light gets: 0 is the normal view, 100 is black. Lit cells brighten with their light up to 1000 lux."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.NAME"
 msgid "Grouped debris card"
@@ -6947,6 +7032,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP"
 msgid "Shows the loose items on a tile as one list grouped by kind. Clicking steps through kinds, and the selected kind's totals appear beside the list."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME"
+msgid "Automatic Dispenser: Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP"
+msgid "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME
@@ -7089,16 +7184,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP"
 msgid "Adds an Auto-Compost button to compostable items and a checklist to the Compost building. Items of the checked kinds (seeds, shells, foods...) are marked for compost whenever they are found lying on the floor. The choice is saved with each colony and kept while this is off; turning this off stops the marking and leaves marked items as they are."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.NAME"
-msgid "Geothermal story trait"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP"
-msgid "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME"
 msgid "Germs Absorbed"
@@ -7156,7 +7241,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP"
-msgid "Needs the Gym room (More room types and Room: Gym on). Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Exercise shifts Work shifts and hides the button."
+msgid "Adds the Gym room: two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles; Duplicants running its generators gain 25% more Athletics experience. Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Gyms ordinary rooms, Exercise shifts Work shifts, and hides the button."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.NAME
@@ -7309,16 +7394,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP"
 msgid "Two or more finished sculptures or paintings, no industrial machinery, 12 to 64 tiles. Duplicants passing through get +3 Morale for 0.4 cycles, like a Park; it replaces a Park bonus rather than adding to it, and never replaces a Nature Reserve's."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.NAME"
-msgid "Room: Gym"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.TOOLTIP"
-msgid "Two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles. Duplicants running its generators gain 25% more Athletics experience."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME"
 msgid "Room: Locker Room"
@@ -7436,7 +7511,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP"
-msgid "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
+msgid "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME
@@ -7989,6 +8064,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP"
 msgid "Holding Copy Building (L5), Dig (X), Rotate (R5, except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME"
+msgid "Steel Ladder"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP"
+msgid "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.NAME"
 msgid "Storage capacity"
@@ -8097,6 +8182,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNBURY_ITEMS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNBURY_ITEMS.TOOLTIP"
 msgid "A loose item (debris, an egg, a seed, an artifact, a dead Duplicant) that ends up inside Neutronium, which can never be dug, is moved to the nearest cell that is not Neutronium, at most 4 tiles away on the same asteroid, preferring the cell it came from and then the cells above. If that cell is ordinary rock, the item is buried there as usual and can be dug out; it is never carried past diggable rock. Items already stuck are moved when a colony loads or this option is turned on. Items deeper than 4 tiles, stored or carried items, and living Duplicants, critters and robots are not affected. Nothing is saved."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.NAME"
+msgid "Rates per second and per cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP"
+msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME
@@ -11587,6 +11682,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.USE
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.USE"
 msgid "Use"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.DESC_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.DESC_TEXT"
+msgid "Steel ladders are sturdy, fast to climb and pleasant to look at."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.EFFECT_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.EFFECT_TEXT"
+msgid "Greatly increases Duplicant climbing speed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.NAME_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.NAME_TEXT"
+msgid "Steel Ladder"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.DEMOLIOR.DESCRIPTION

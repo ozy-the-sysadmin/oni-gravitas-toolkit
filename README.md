@@ -35,16 +35,20 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Feature | Workshop mod | Author |
 |---|---|---|
 | Achievement tracker | Achievements Tracker | SamLogan |
+| All skins | Unlock All Blueprints (GitHub) | nuzkito |
 | Apply blueprints in bulk | Batch Modify Styles | TetsuRemo |
 | Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
 | Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |
 | Auto-drop from Canister and Bottle Fillers | Auto Drop Gas Bottler Filler and Liquid Filler | Luigeras |
+| Automatic Dispenser: Protect Drops | No More Dispenser Loops | Thunderoux |
 | Automatic suit delivery | Auto Suit Delivery | llunak |
 | Automation-only deliveries | No Manual Delivery | Sanchozz |
 | Autosave waits for drags | Autosave Drag Fix | Zonkeeh |
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
+| Buildable Wood Pile | Wood Pile Reconstructible | DarkRoku12 |
 | Critter inventory | Critter Inventory | Peter Han |
+| Darkness | Darkness Not Excluded | Nevir |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
 | Dig falling sand again | Falling Sand | Peter Han |
@@ -55,7 +59,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Food freshness | Waste Not, Want Not | Peter Han |
 | Free items stuck in Neutronium | Bury Me Not! | Sgt_Imalas |
 | Fuller supply trips | Efficient Supply | Peter Han |
-| Geothermal story trait | Geothermal Story Trait | Sgt_Imalas |
+| New colony: Geothermal Heat Pump story trait | Geothermal Story Trait | Sgt_Imalas |
 | Geyser figures | Automatic Geyser Calculation | mesi |
 | Grouped debris card | Better Info Cards | Aze |
 | Hairstyle and Duplicant mods without Dupery | Dupery Fixed | Sgt_Imalas |
@@ -78,15 +82,17 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Plan without materials | Plan Buildings Without Materials | Cairath |
 | Printing Pod: refund on Reject All | Raincheck | Skyrunner |
 | Queue for wash stations | Queue for Sinks | Peter Han |
-| Rotate buildings | Rotate Buildings | Xengulai |
+| Rates per second and per cycle | Unified Rate Formatting | Sgt_Imalas |
 | Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Research queue | Research Queue | Peter Han |
+| Rotate buildings | Rotate Buildings | Xengulai |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
 | Sandbox tool additions | Sandbox Tools | Peter Han |
 | Settings in the automation overlay | Better Automation Overlay | Aze |
 | Show building ranges | Show Building Ranges | Peter Han |
 | Skill queue | Skill Queue | Sgt_Imalas |
+| Steel Ladder | Steel Ladder | Cairath |
 | Supply buildings that are switched off | No Manual Delivery | Sanchozz |
 | Sweep by type | Sweep By Type | Peter Han |
 | Sweepy's Dock outputs | Sweepy Dock Output Ports | Yeetmaster |

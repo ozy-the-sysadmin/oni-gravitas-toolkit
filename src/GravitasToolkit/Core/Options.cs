@@ -51,7 +51,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildableBackwall { get; set; } = true;
 
-        [Option("Automation-only deliveries", "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
+        [Option("Automation-only deliveries", "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool NoManualDelivery { get; set; } = false;
@@ -119,6 +119,26 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
 
+        // [UnifiedRates]
+        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once.", Interface)]
+        [JsonProperty]
+        public bool UnifiedRates { get; set; } = true;
+
+        // [Darkness]
+        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once.", Interface)]
+        [JsonProperty]
+        public bool Darkness { get; set; } = false;
+
+        [Option("Darkness strength (%)", "How dark a cell with no light gets: 0 is the normal view, 100 is black. Lit cells brighten with their light up to 1000 lux.", Interface)]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int DarknessStrength { get; set; } = 70;
+
+        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off.", Interface)]
+        [Limit(0, 200)]
+        [JsonProperty]
+        public int DarknessDupeLightRange { get; set; } = 100;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]
@@ -180,6 +200,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool ClassicMagma { get; set; } = false;
 
+        // [AllSkins]
+        [Option("All skins", "Every building, clothing and artwork skin can be picked without owning it. Your Supply Closet, owned counts and drops are not changed. Skins from a DLC or cosmetic pack you do not own stay unavailable. Off, skins already in use stay; new choices are limited to the ones you own again.", Interface)]
+        [JsonProperty]
+        public bool AllSkins { get; set; } = false;
+
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
         [JsonProperty]
@@ -230,12 +255,6 @@ namespace GravitasToolkit.Core
         [Option("Critter inventory", "Adds tame and wild critters of the current asteroid, by kind, to the All Resources window. Click a kind there to pin it to the resources panel; click it in the panel to select its critters one after another.", Interface)]
         [JsonProperty]
         public bool CritterInventory { get; set; } = true;
-
-        // [GeothermalStoryTrait]
-        [Option("Geothermal story trait", "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart.", "World generation")]
-        [JsonProperty]
-        [RestartRequired]
-        public bool GeothermalStoryTrait { get; set; } = true;
 
         // [PipedSuperComputer]
         [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
@@ -311,7 +330,7 @@ namespace GravitasToolkit.Core
         public bool WasteNotFreshness { get; set; } = true;
 
         // [ClusterSetup]
-        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds a Demolior story trait. Takes effect after a restart.", "World generation")]
+        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;
@@ -333,6 +352,11 @@ namespace GravitasToolkit.Core
         [Option("Auto-drop from Canister and Bottle Fillers", "Adds an Enable Auto-Drop button to the Canister Filler and the Bottle Filler. With it on, each canister or bottle is dropped on the floor as soon as it is full and the building starts the next one, instead of holding it until a Duplicant collects it. A partly filled one stays in the building. Off for each building until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and stops the dropping; each building's setting is kept.", Buildings)]
         [JsonProperty]
         public bool BottlerAutoDrop { get; set; } = true;
+
+        // [DispenserDropGuard]
+        [Option("Automatic Dispenser: Protect Drops", "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept.", Buildings)]
+        [JsonProperty]
+        public bool DispenserDropGuard { get; set; } = true;
 
         // [BottleTransport]
         [Option("Auto-Sweepers carry bottles and canisters", "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas (dropped by a filler with Auto-Drop, mopped up, or emptied out of a building) and deliver them like any material: to Conveyor Loaders, Canister and Bottle Emptiers, and buildings in reach that take that liquid or gas by delivery. Conveyor Loaders list liquids and gases in their filter; rails carry them in packets of up to 20 kg and a Conveyor Chute drops them as bottles. Sweepers never take a container out of a filler, a Pitcher Pump, an emptier or a Duplicant's hands, and loaders never ask for one held by a filler or pump. As for any material, Duplicants supply a Conveyor Loader only when its Allow Manual Use box is ticked. Turning this off stops the sweepers at once; the Conveyor Loader filter changes after a restart. A colony loaded without this option drops the bottles held in its Conveyor Loaders beside them.", Buildings)]
@@ -405,11 +429,6 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsBathhouse { get; set; } = true;
-
-        [Option("Room: Gym", "Two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles. Duplicants running its generators gain 25% more Athletics experience.", "Rooms")]
-        [JsonProperty]
-        [RestartRequired]
-        public bool MoreRoomsGym { get; set; } = true;
 
         [Option("Room: Service Bay", "Bionic Booster Pack only. A Lubrication Station, a decor building, no industrial machinery, 12 to 64 tiles. A Bionic Duplicant lubricated there gets +2 Morale for 8 cycles (they never get a Mess Hall bonus). A Gunk Extractor may stand in it but gives no Washroom bonus there.", "Rooms")]
         [JsonProperty]
@@ -589,7 +608,7 @@ namespace GravitasToolkit.Core
         public bool BuildableVacillator { get; set; } = true;
 
         // [GymSchedule]
-        [Option("Exercise shifts", "Needs the Gym room (More room types and Room: Gym on). Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Exercise shifts Work shifts and hides the button.", Duplicants)]
+        [Option("Exercise shifts", "Adds the Gym room: two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles; Duplicants running its generators gain 25% more Athletics experience. Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Gyms ordinary rooms, Exercise shifts Work shifts, and hides the button.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool GymSchedule { get; set; } = true;
@@ -733,6 +752,18 @@ namespace GravitasToolkit.Core
         [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. Turning it off gives back the game's own behaviour.", Interface)]
         [JsonProperty]
         public bool ModCleanup { get; set; } = true;
+
+        // [SteelLadder]
+        [Option("Steel Ladder", "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool SteelLadder { get; set; } = true;
+
+        // [BuildableWoodPile]
+        [Option("Buildable Wood Pile", "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BuildableWoodPile { get; set; } = true;
 
         public IEnumerable<IOptionsEntry> CreateOptions()
         {

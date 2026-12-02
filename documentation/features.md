@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (78), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (87), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -47,6 +47,8 @@ Columns:
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | BlueprintsTest, BlueprintsPlacementTest, BlueprintsUiTest, UiShots | Moono |
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
+| `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
+| `BuildableWoodPile` | Frosty Planet's Wood Pile in the Base menu after the Storage Bin, researched with Refined Renovations; the game's building unchanged. | on | yes | none (vanilla prefab) | BuildableWoodPileTest | Moono |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |
@@ -69,8 +71,8 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `GymSchedule` | An Exercise shift: Duplicants run Manual Generators in a Gym. Needs `MoreRoomsGym`. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
-| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…Gym`, `…ServiceBay` | Eleven new room types with bonuses. | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
+| `GymSchedule` | The Gym room (Athletics bonus on Manual Generators) and an Exercise shift: Duplicants run Manual Generators in a Gym. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
+| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay` | Ten new room types with bonuses (the Gym is `GymSchedule`'s). | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
 
 ## Robots & remote work
 
@@ -87,10 +89,11 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait. | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | AutoSuitTest | orig |
 | `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | B6 `bad:*` | orig |
+| `DispenserDropGuard` | Protect Drops button on the Automatic Dispenser: only higher-priority storage (and Sweepys from a higher-priority dock) collect what it drops. | on | no | `DispenserDropGuardSetting` on dispensers | `DispenserDropGuardTest` | Moono |
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | on | yes | bottles held in Conveyor Loaders (game storage) | B8 `j1:*` | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | B6/B7 `es:*`, B8 `j2:*` | orig |
 | `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | FilterableCompostTest, CompostDiscoverTest, CompostToggleTest | orig |
-| `NoManualDelivery` | "Allow Duplicant Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | NmdTest, NmdList, ArmKiln, B10 `nmd:run` | orig |
+| `NoManualDelivery` | "Allow Manual Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | NmdTest, NmdList, ArmKiln, B10 `nmd:run` | orig |
 | `RefuelWhenDisabled` | Duplicants keep supplying buildings that are switched off. | on | no | nothing | RefuelFabTest | orig |
 | `StorageCapacity` + `…Solid`, `…Food`, `…Liquid`, `…Gas` (1×) | Storage capacity multipliers; 1 = base game. | on | no | nothing | StorageCapacityTest, B11 `sc:*` | orig |
 | `UnburyItems` | Items stuck in Neutronium move to the nearest free cell (max 4). | on | no | nothing | UnburyItemsTest | Moono |
@@ -129,16 +132,18 @@ Columns:
 | `ModCleanup` | A Workshop mod the player is no longer subscribed to (asked of the Steam client item by item) always leaves the mod list with its `modsSteam<id>` folder: at each Steam subscription report and when the game quits. Not loaded: removed at once; loaded: switched off, removed at quit; a folder that cannot be deleted never keeps the entry (the orphan folder is retried). Nothing while Steam is not running. The game keeps such entries `UninstallPending` for good when the folder deletion fails (seen on the Steam Deck). See `Features/ModCleanup.cs`. | on | no | nothing | ModCleanupTest, AllOff | Moono, fake entries + the account's 5 real subscriptions untouched (2026-11-29); a real stuck entry on the Deck: owner |
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
 | `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
+| `UnifiedRates` | Rates both ways: "1.2 kg/s (720 kg/cycle)", "(1.2 kg/s) 720 kg/cycle" (per second first). Transpiler on the full AppendValue of the Mass, Units, Calories and Rads formatter structs, so every text reaches it (GameUtil and direct KleiStringBuilder uses: geysers, Ice Liquefier, building effects); KleiStringBuilder only by reflection (netstandard 2.1 ref struct). Units under 0.01/s get four decimals. Hard-coded texts (radiation overlay "Rads per cycle") unchanged. Live toggle. | on | no | nothing | UnifiedRatesTest | Moono (2026-12-02) |
+| `Darkness` + `DarknessStrength` (0-100 %, 70) + `DarknessDupeLightRange` (0-200 %, 100) | Darkens cells by how little light they get: a black layer drawn by the world camera in front of the scene, alpha = strength x (1 - sqrt(lux / 1000)), one texel per cell, visible cells rewritten each frame. Each Duplicant carries a light seen only in the darkness (about 5 cells at 100 %, walls stop it; never in `Grid.LightCount`, so no gameplay effect). Lamps' glow, selection and placement stay bright; not drawn in overlays. Visual only. Live toggle, strength and range. | off, 70, 100 | no | nothing | DarknessTest | Moono (2026-12-02) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
 | `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
+| `AllSkins` | Every skin (building, clothing, atmo/jet suit, artwork, joy response, monument) can be chosen without owning it: a postfix makes `PermitResource.IsUnlocked` true except for "coming soon" skins (`UniversalLocked`). Owned counts, Supply Closet, printing and drops untouched (`PermitItems.GetOwnedCount`). DLC and cosmetic-pack skins not owned never reach the database. Off: skins in use stay. | **off** | no | nothing | AllSkinsTest, AllOff | Moono (2026-12-02) |
 
 ## World generation
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds a Demolior story trait. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_Cycles_<n>` when used | NewColonyUiTest, NewColonyPointerTest, ClusterSetupTest, ColonyGenTest, ClusterModelTest, NcLayoutTest | Moono; first look on the original player 2026-11-23 |
+| `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds the Demolior and Geothermal Heat Pump story traits. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_GeothermalHeatPump` / `GravitasToolkit_Cycles_<n>` when used | NewColonyUiTest, NewColonyPointerTest, ClusterSetupTest, ColonyGenTest, ClusterModelTest, NcLayoutTest, OpenItems `geo:*` | Moono; first look on the original player 2026-11-23 |
 | `GermDifficulty` | A "Germs" game setting for new colonies (game's settings screen after Disease, New colony World group): Default (base game), Hardy, Virulent change Slimelung's life in oxygen and liquids, food germ growth, untreated recovery, Food Poisoning length and stamina, germs grown by a Food Poisoning patient's body, germy irrigation on harvests, wading (Virulent) and biome germs at generation. See [germ-difficulty.md](germ-difficulty.md). | on | yes | the level in the game's settings dictionary when not Default; nothing at Default | GermDifficultyTest, GermDifficultyNoMod, AllOff | Moono (2026-11-30) |
-| `GeothermalStoryTrait` | Geothermal Heat Pump as a story trait on any cluster (Frosty Planet Pack). | on | yes | story trait in the colony's settings | ClusterSetupTest, OpenItems `geo:*` | orig; off + Ceres replaced: Moono (2026-11-26) |
 
 ## Sandbox
 

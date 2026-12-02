@@ -754,13 +754,13 @@ namespace OniTests
         private static IEnumerator Geo(string[] p, StringBuilder o, Report r)
         {
             var S = GravitasToolkit.Features.NewColony.NewColonyFeature.Service;
-            bool traitOn = Kit.Feature("GeothermalStoryTrait").Active;
+            bool traitOn = Kit.Feature("ClusterSetup").Active; // the Geothermal Heat Pump trait is part of New colony
             switch (p[1])
             {
                 case "setup":
                 {
                     if (!r.Require(S != null && MainMenu.Instance != null, "New colony at the main menu")) yield break;
-                    o.Append("  GeothermalStoryTrait active: ").Append(traitOn).Append(", Spaced Out: ").Append(DlcManager.FeatureClusterSpaceEnabled()).Append('\n');
+                    o.Append("  New colony (Geothermal trait) active: ").Append(traitOn).Append(", Spaced Out: ").Append(DlcManager.FeatureClusterSpaceEnabled()).Append('\n');
                     GravitasToolkit.Features.NewColony.Ui.NcWindow.Current?.Close();
                     yield return Kit.Frames(2);
                     GravitasToolkit.Features.NewColony.NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());
@@ -817,14 +817,23 @@ namespace OniTests
                 case "check":
                 {
                     if (!r.Require(Game.Instance != null, "in the new colony")) yield break;
-                    int pumps = 0;
+                    // World generation objects spawn when their cells are revealed: count the spawned and the pending ones.
+                    int pumps = 0, vents = 0;
                     foreach (KPrefabID k in UnityEngine.Object.FindObjectsByType<KPrefabID>(FindObjectsSortMode.None))
                     {
-                        if (k != null && k.PrefabTag.Name.IndexOf("GeothermalController", StringComparison.Ordinal) >= 0) pumps++;
+                        if (k != null && k.PrefabTag.Name == "GeothermalControllerEntity") pumps++;
+                        if (k != null && k.PrefabTag.Name == "GeothermalVentEntity") vents++;
+                    }
+                    var spawner = UnityEngine.Object.FindAnyObjectByType<WorldGenSpawner>();
+                    var pending = HarmonyLib.Traverse.Create(spawner).Field("spawnInfos").GetValue() as TemplateClasses.Prefab[];
+                    if (pending != null)
+                    {
+                        pumps += pending.Count(x => x.id == "GeothermalControllerEntity");
+                        vents += pending.Count(x => x.id == "GeothermalVentEntity");
                     }
                     string stories = string.Join(", ", ClusterManager.Instance.WorldContainers.SelectMany(w => w.StoryTraitIds ?? new List<string>()).Distinct().ToArray());
-                    o.Append("  worlds ").Append(ClusterManager.Instance.WorldContainers.Count()).Append(", heat pumps ").Append(pumps).Append(", story traits: ").Append(stories).Append('\n');
-                    if (traitOn) r.Check(pumps > 0 || stories.Contains("Geothermal"), "option on: the story trait placed a heat pump");
+                    o.Append("  worlds ").Append(ClusterManager.Instance.WorldContainers.Count()).Append(", heat pumps ").Append(pumps).Append(", vents ").Append(vents).Append(", story traits: ").Append(stories).Append('\n');
+                    if (traitOn) r.Check(pumps > 0 && vents > 0 && stories.Contains("GravitasToolkit_Geothermal"), "option on: the story trait placed a heat pump and its vents");
                     else r.Check(pumps == 0 && !stories.Contains("GravitasToolkit_Geothermal"), "option off: no heat pump, no mod story trait");
                     r.Check(Components.LiveMinionIdentities.Count > 0, "the colony runs (Duplicants alive)");
                     break;
