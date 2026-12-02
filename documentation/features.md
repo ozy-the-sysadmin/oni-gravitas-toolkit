@@ -117,7 +117,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | AutosaveDragTest | orig |
 | `DraggableUI` | ALT+drag moves interface panels. | on | no | panel offsets in the options file | `oniprobe.ps1 os drag` (no test file) | orig |
-| `LoadingLines`, `LoadingToy` (feature `LoadingScreen`) | Lines about the Duplicants while loading; a Duplicant to play with (Windows). | both on | no | load times in the options file | none (`oscapture.ps1`) | orig |
+| `LoadingScreen` | Lines about the Duplicants while loading; on Windows they change during the load, with a progress bar. | on | no | load times in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
 | `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |
 | `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest, TranslationTest `perf` | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |

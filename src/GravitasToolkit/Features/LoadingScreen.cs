@@ -11,8 +11,8 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// A livelier loading screen: lines about the Duplicants instead of "Loading...", a progress bar,
-    /// and (on Windows) a Duplicant and some toys to pick up and throw while the colony loads.
+    /// A livelier loading screen: lines about the Duplicants instead of "Loading...", and (on Windows)
+    /// lines that change during the load, with a progress bar.
     ///
     /// The difficulty: the game loads a colony in one long stretch on its main thread. From the frame
     /// after "Loading..." appears until the colony is nearly ready, Unity neither draws nor reads
@@ -21,30 +21,28 @@ namespace GravitasToolkit.Features
     ///  - Everywhere: the game's own text is replaced by one line, chosen when the load begins.
     ///  - On Windows: a window that belongs to a thread of ours is laid exactly over the game window
     ///    (see NativeOverlay). It first shows a copy of what was on screen, so nothing appears to
-    ///    change, and then animates on its own: the lines rotate, the bar advances, the Duplicant
-    ///    reacts to the mouse. Everything it draws was copied from the game beforehand (the screen,
-    ///    the font, the Duplicant's animations, the hand cursor), because that thread may not touch Unity.
+    ///    change, and then animates on its own: the lines rotate and the bar advances. Everything it
+    ///    draws was copied from the game beforehand (the screen, the font), because that thread may
+    ///    not touch Unity.
     ///
     /// The bar cannot know real progress (there are no frames in which to measure any). It runs on
     /// time against how long the same save took last time, which the feature records after each load.
     ///
     /// Sequence, all on the main thread unless said otherwise:
-    ///   LoadingOverlay.Load      -> choose lines, copy font and Duplicants, hold the load back
+    ///   LoadingOverlay.Load      -> choose lines, copy the font, hold the load back
     ///   end of the next frame    -> copy the screen, start the overlay thread, release the load once
     ///                               its window is up (or put the game's text back if it failed)
     ///   App.LoadScene / DoLoad   -> learn what is loading, refine the expected duration
     ///   every frame afterwards   -> once the game runs smoothly again, close the overlay
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:ONI_mini_logo", Title = "Loading screen", Summary = "Replaces the plain loading screen with lines about the colony's Duplicants and, on Windows, a Duplicant to play with.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:ONI_mini_logo", Title = "Loading screen", Summary = "Replaces the plain loading screen with lines about the colony's Duplicants and a progress bar.")]
     internal sealed class LoadingScreen : Feature
     {
         private const int LineCount = 14;
-        private const int ToyCount = 3;
         /// <summary>Frames the load may be held back while the screen is copied and the window comes up, whatever happens.</summary>
         private const int MaxHoldFrames = 30;
         /// <summary>Of those, frames to wait for the window to appear before giving up on it.</summary>
         private const int MaxShowFrames = 20;
-        private const string HandCursorTexture = "cursor_hand";
         /// <summary>A frame shorter than this counts as the game running normally.</summary>
         private const float SmoothFrameSeconds = 0.3f;
         private const int SmoothFramesToClose = 3;
@@ -53,14 +51,6 @@ namespace GravitasToolkit.Features
         private static LoadingScreen instance;
 
         private readonly System.Random random = new System.Random();
-        private readonly SpriteReader sprites = new SpriteReader();
-        /// <summary>Duplicant art by personality id; copying it takes a moment, so it is kept for later loads.</summary>
-        private readonly Dictionary<string, DupeArt> artCache = new Dictionary<string, DupeArt>();
-        /// <summary>The game's hand cursor, copied once; null if it could not be read.</summary>
-        private Bitmap32 handCursor;
-        private bool handCursorRead;
-        /// <summary>Once the player has picked something up, the hint is not shown again this session.</summary>
-        private bool playerHasGrabbed;
 
         // The load in progress.
         private NativeOverlay overlay;
@@ -81,7 +71,7 @@ namespace GravitasToolkit.Features
 
         public override string Id => "LoadingScreen";
 
-        public override bool IsWanted(Options options) => options.LoadingLines || options.LoadingToy;
+        public override bool IsWanted(Options options) => options.LoadingScreen;
 
         protected override void InstallPatches()
         {
@@ -175,18 +165,14 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            Options options = Options.Instance;
-            List<LoadingLines.Person> people = LoadingLines.FindPeople();
-            List<string> lines = options.LoadingLines
-                ? LoadingLines.Build(random, people, LineCount)
-                : new List<string> { STRINGS.UI.FRONTEND.LOADING };
+            List<string> lines = LoadingLines.Build(random, LoadingLines.FindPeople(), LineCount);
 
             // The fallback, and what the text measurements below are taken from.
             string fallback = lines[0];
             text.SetText(fallback);
 
             IntPtr window = IntPtr.Zero;
-            if (Application.platform == RuntimePlatform.WindowsPlayer && (options.LoadingToy || options.LoadingLines))
+            if (Application.platform == RuntimePlatform.WindowsPlayer)
             {
                 window = NativeOverlay.FindGameWindow();
             }
@@ -195,22 +181,11 @@ namespace GravitasToolkit.Features
                 return; // one fixed line is all that can be done
             }
 
-            LoadingScene next = new LoadingScene();
-            if (options.LoadingToy)
-            {
-                ChooseDupeAndToys(people, next);
-            }
-
-            // The game's font, with every character the lines and the name need.
-            List<string> written = new List<string>(lines) { LoadingScene.Hint };
-            if (next.Dupe != null)
-            {
-                written.Add(next.Dupe.Name);
-            }
+            // The game's font, with every character the lines need.
             FontSnapshot font = null;
             try
             {
-                font = FontSnapshot.Capture(text.font, written);
+                font = FontSnapshot.Capture(text.font, lines);
             }
             catch (Exception e)
             {
@@ -219,25 +194,16 @@ namespace GravitasToolkit.Features
             if (font != null)
             {
                 lines.RemoveAll(line => !font.CanDraw(line));
-                if (lines.Count == 0)
-                {
-                    font = null;
-                }
             }
-            if (font == null && next.Dupe == null)
+            if (font == null || lines.Count == 0)
             {
                 return; // nothing the window could add
             }
-            next.Font = font;
-            next.Lines = lines;
+            LoadingScene next = new LoadingScene { Font = font, Lines = lines };
             MeasureText(text, next);
-            if (font != null)
-            {
-                // The window writes the lines itself; the game's text must not show through underneath.
-                text.SetText(string.Empty);
-            }
+            // The window writes the lines itself; the game's text must not show through underneath.
+            text.SetText(string.Empty);
             next.ExpectedSeconds = Expected(SaveLoader.GetActiveSaveFilePath(), 25f);
-            next.ShowHint = !playerHasGrabbed;
 
             holding = true;
             holdFrames = 0;
@@ -258,7 +224,7 @@ namespace GravitasToolkit.Features
                 next.Background = TextureReader.ToBitmap(shot.GetPixels32(), width, height, true);
                 UnityEngine.Object.Destroy(shot);
 
-                started = new NativeOverlay(window, next) { HandCursorImage = next.Dupe != null ? handCursor : null };
+                started = new NativeOverlay(window, next);
                 started.Start();
             }
             catch (Exception e)
@@ -298,67 +264,6 @@ namespace GravitasToolkit.Features
                 yield return null; // one frame to draw it
             }
             holding = false;
-        }
-
-        /// <summary>One Duplicant (from the colony when one is loaded, else from the game's cast) and its toys.</summary>
-        private void ChooseDupeAndToys(List<LoadingLines.Person> people, LoadingScene target)
-        {
-            try
-            {
-                List<LoadingLines.Person> candidates = people.FindAll(person =>
-                    person.Personality != null && person.Personality.model == GameTags.Minions.Models.Standard);
-                // A few tries: a Duplicant whose art cannot be copied is skipped.
-                for (int attempt = 0; attempt < 4 && target.Dupe == null && candidates.Count > 0; attempt++)
-                {
-                    LoadingLines.Person person = candidates[random.Next(candidates.Count)];
-                    string id = person.Personality.Id;
-                    if (!artCache.TryGetValue(id, out DupeArt art))
-                    {
-                        art = DupeArt.Capture(person.Name, person.Personality, sprites);
-                        artCache[id] = art; // also remembers a failure, so it is not retried every load
-                    }
-                    if (art != null)
-                    {
-                        art.Name = person.Name;
-                        target.Dupe = art;
-                    }
-                }
-                if (target.Dupe != null)
-                {
-                    target.Toys = ToyArt.Capture(sprites, random, ToyCount);
-                    ReadHandCursor();
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("LoadingScreen.Cast", e);
-            }
-            finally
-            {
-                sprites.Release();
-            }
-        }
-
-        /// <summary>The picture the game uses for its hand cursor, for the window to show over things that can be picked up.</summary>
-        private void ReadHandCursor()
-        {
-            if (handCursorRead)
-            {
-                return;
-            }
-            handCursorRead = true;
-            try
-            {
-                Texture2D texture = Assets.GetTexture(HandCursorTexture);
-                if (texture != null && texture.width <= 256 && texture.height <= 256)
-                {
-                    handCursor = TextureReader.Read(texture);
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("LoadingScreen.HandCursor", e); // the window falls back to the system's hand
-            }
         }
 
         /// <summary>Where the game drew its loading text, so the window writes in the same place and size.</summary>
@@ -445,7 +350,6 @@ namespace GravitasToolkit.Features
         private void Finish(float seconds)
         {
             scene.Finishing = true;
-            playerHasGrabbed |= scene.Grabbed;
             overlay.Close();
             // The thread fades the window out and ends by itself; stop watching it.
             overlay = null;

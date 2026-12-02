@@ -36,7 +36,7 @@ namespace OniTests
             List<FeatureEntry> other = model.Features.Where(f => f.Category == FeatureCategory.Other).ToList();
             r.Check(other.Count == 0, "no option or feature under Other", string.Join(",", other.Select(f => f.Id)));
             List<string> masterless = model.Features.Where(f => f.Master == null).Select(f => f.Id).ToList();
-            r.Info("features without one on/off option: " + string.Join(",", masterless) + " (expected DupeGeneration, LoadingScreen, WasteNot)");
+            r.Info("features without one on/off option: " + string.Join(",", masterless) + " (expected DupeGeneration, WasteNot)");
             foreach (FeatureEntry f in model.Features)
             {
                 r.Info(f.Category + " | " + f.Id + " | " + f.Title + " | restart=" + f.RestartRequired + " | tags=" + f.Tags + " | dlc=" + f.Dlc

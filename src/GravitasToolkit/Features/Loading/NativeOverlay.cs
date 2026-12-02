@@ -14,18 +14,7 @@ namespace GravitasToolkit.Features.Loading
         void Begin(Canvas canvas);
 
         /// <summary>Once per frame. Restore and redraw whatever changed; the canvas tracks the dirty area.</summary>
-        void Frame(Canvas canvas, float dt, ref PointerState pointer);
-    }
-
-    internal struct PointerState
-    {
-        public int X, Y;
-        public bool Inside;
-        public bool Down;
-        /// <summary>True for the one frame in which the button went down / came up.</summary>
-        public bool Pressed, Released;
-        /// <summary>Set by the scene: the pointer is over something that can be picked up.</summary>
-        public bool Hand;
+        void Frame(Canvas canvas, float dt);
     }
 
     /// <summary>
@@ -33,13 +22,12 @@ namespace GravitasToolkit.Features.Loading
     ///
     /// Why: while a colony loads, the game's main thread does not return to Unity for many seconds, so
     /// Unity can neither draw nor read input. A Win32 window belongs to the thread that created it;
-    /// one created on another thread keeps receiving the mouse and repainting whatever the main thread
+    /// one created on another thread keeps repainting whatever the main thread
     /// is doing.
     ///
     /// The window must have NO owner or parent. A cross-thread owner or parent makes Windows attach the
-    /// two threads' input queues, and input is then handed out strictly in order: as soon as anything
-    /// is queued for the game's frozen thread (a key press, or the raw mouse input Unity registers
-    /// for), the overlay receives no mouse message until the load is over. So the window is a
+    /// two threads' input queues, and the overlay then stalls with the game's frozen thread (its cursor
+    /// among others) until the load is over. So the window is a
     /// top-most tool window that never activates, and it hides itself while another program is in the
     /// foreground (it would otherwise float above it).
     ///
@@ -62,16 +50,10 @@ namespace GravitasToolkit.Features.Loading
         private volatile bool shown;
         private volatile bool finished;
 
-        /// <summary>The game's hand cursor (straight from its texture), or null for the system hand. Set before <see cref="Start"/>.</summary>
-        public Bitmap32 HandCursorImage;
-
         // Owned by the overlay thread.
-        private PointerState pointer;
         private bool repaintAll;
-        private bool trackingLeave;
-        private IntPtr arrowCursor, handCursor;
-        private bool ownArrow, ownHand;
-        private bool cursorIsHand;
+        private IntPtr arrowCursor;
+        private bool ownArrow;
         private WndProc wndProc; // kept referenced: the window class holds only a native pointer to it
         private uint processId;
         private IntPtr lastForeground;
@@ -142,7 +124,7 @@ namespace GravitasToolkit.Features.Loading
                 }
                 POINT origin = default;
                 ClientToScreen(game, ref origin);
-                CreateCursors();
+                CreateCursor();
 
                 wndProc = WindowProc;
                 WNDCLASSEX classInfo = new WNDCLASSEX
@@ -198,8 +180,6 @@ namespace GravitasToolkit.Features.Loading
                 long last = 0, closeStart = -1, nextForegroundCheck = ForegroundCheckMs;
                 while (true)
                 {
-                    pointer.Pressed = false;
-                    pointer.Released = false;
                     // Bounded, so that a message that keeps coming back can never stall the frame loop.
                     for (int i = 0; i < MaxMessagesPerFrame && PeekMessage(out MSG message, IntPtr.Zero, 0, 0, PM_REMOVE); i++)
                     {
@@ -233,22 +213,10 @@ namespace GravitasToolkit.Features.Loading
                             visible = wanted;
                             ShowWindow(hwnd, visible ? SW_SHOWNOACTIVATE : SW_HIDE);
                             repaintAll = visible;
-                            if (!visible)
-                            {
-                                ReleasePointer();
-                            }
                         }
                     }
 
-                    scene.Frame(canvas, dt, ref pointer);
-                    if (pointer.Hand != cursorIsHand)
-                    {
-                        cursorIsHand = pointer.Hand;
-                        if (pointer.Inside || pointer.Down)
-                        {
-                            SetCursor(cursorIsHand ? handCursor : arrowCursor);
-                        }
-                    }
+                    scene.Frame(canvas, dt);
                     if (visible)
                     {
                         if (repaintAll)
@@ -285,7 +253,6 @@ namespace GravitasToolkit.Features.Loading
                     if (hwnd != IntPtr.Zero) DestroyWindow(hwnd);
                     if (registered) UnregisterClass(windowClass, module);
                     if (ownArrow) DestroyCursor(arrowCursor);
-                    if (ownHand) DestroyIcon(handCursor);
                 }
                 catch (Exception e)
                 {
@@ -315,8 +282,8 @@ namespace GravitasToolkit.Features.Loading
             }
         }
 
-        /// <summary>The arrow is a copy of whatever cursor the game shows now; the hand is the game's hand picture.</summary>
-        private void CreateCursors()
+        /// <summary>A copy of whatever cursor the game shows now, so the cursor does not change over the window.</summary>
+        private void CreateCursor()
         {
             CURSORINFO info = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
             if (GetCursorInfo(ref info) && info.hCursor != IntPtr.Zero)
@@ -328,61 +295,6 @@ namespace GravitasToolkit.Features.Loading
             if (!ownArrow)
             {
                 arrowCursor = LoadCursor(IntPtr.Zero, (IntPtr)IDC_ARROW);
-            }
-            if (HandCursorImage != null)
-            {
-                handCursor = CreateCursor(HandCursorImage);
-                ownHand = handCursor != IntPtr.Zero;
-            }
-            if (!ownHand)
-            {
-                handCursor = LoadCursor(IntPtr.Zero, (IntPtr)IDC_HAND);
-            }
-        }
-
-        /// <summary>A cursor from a premultiplied image, hot spot at the top-left like the game's.</summary>
-        private static IntPtr CreateCursor(Bitmap32 image)
-        {
-            IntPtr color = IntPtr.Zero, mask = IntPtr.Zero;
-            try
-            {
-                BITMAPINFOHEADER header = new BITMAPINFOHEADER
-                {
-                    biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
-                    biWidth = image.Width,
-                    biHeight = -image.Height,
-                    biPlanes = 1,
-                    biBitCount = 32,
-                };
-                color = CreateDIBSection(IntPtr.Zero, ref header, 0, out IntPtr bits, IntPtr.Zero, 0);
-                if (color == IntPtr.Zero || bits == IntPtr.Zero)
-                {
-                    return IntPtr.Zero;
-                }
-                int count = image.Width * image.Height;
-                int[] straight = new int[count];
-                for (int i = 0; i < count; i++)
-                {
-                    uint c = image.Pixels[i];
-                    uint a = c >> 24;
-                    if (a == 0)
-                    {
-                        continue;
-                    }
-                    uint r = Math.Min(255u, ((c >> 16) & 0xFF) * 255 / a);
-                    uint g = Math.Min(255u, ((c >> 8) & 0xFF) * 255 / a);
-                    uint b = Math.Min(255u, (c & 0xFF) * 255 / a);
-                    straight[i] = (int)((a << 24) | (r << 16) | (g << 8) | b);
-                }
-                Marshal.Copy(straight, 0, bits, count);
-                mask = CreateBitmap(image.Width, image.Height, 1, 1, IntPtr.Zero);
-                ICONINFO icon = new ICONINFO { fIcon = false, xHotspot = 0, yHotspot = 0, hbmMask = mask, hbmColor = color };
-                return CreateIconIndirect(ref icon);
-            }
-            finally
-            {
-                if (color != IntPtr.Zero) DeleteObject(color);
-                if (mask != IntPtr.Zero) DeleteObject(mask);
             }
         }
 
@@ -412,16 +324,6 @@ namespace GravitasToolkit.Features.Loading
             return foregroundOurs && !IsIconic(game);
         }
 
-        private void ReleasePointer()
-        {
-            if (pointer.Down)
-            {
-                pointer.Down = false;
-                pointer.Released = true;
-            }
-            pointer.Inside = false;
-        }
-
         private IntPtr WindowProc(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam)
         {
             try
@@ -442,47 +344,10 @@ namespace GravitasToolkit.Features.Loading
                     case WM_SETCURSOR:
                         if (((long)lParam & 0xFFFF) == HTCLIENT)
                         {
-                            SetCursor(cursorIsHand ? handCursor : arrowCursor);
+                            SetCursor(arrowCursor);
                             return (IntPtr)1;
                         }
                         break;
-                    case WM_MOUSEMOVE:
-                        SetPointer(lParam);
-                        if (!trackingLeave)
-                        {
-                            TRACKMOUSEEVENT track = new TRACKMOUSEEVENT { cbSize = Marshal.SizeOf<TRACKMOUSEEVENT>(), dwFlags = TME_LEAVE, hwndTrack = hwnd };
-                            trackingLeave = TrackMouseEvent(ref track);
-                        }
-                        return IntPtr.Zero;
-                    case WM_MOUSELEAVE:
-                        trackingLeave = false;
-                        if (!pointer.Down)
-                        {
-                            pointer.Inside = false;
-                        }
-                        return IntPtr.Zero;
-                    case WM_LBUTTONDOWN:
-                        SetPointer(lParam);
-                        pointer.Down = true;
-                        pointer.Pressed = true;
-                        SetCapture(hwnd); // keep receiving the drag outside the window
-                        return IntPtr.Zero;
-                    case WM_LBUTTONUP:
-                        SetPointer(lParam);
-                        if (pointer.Down)
-                        {
-                            pointer.Down = false;
-                            pointer.Released = true;
-                        }
-                        ReleaseCapture();
-                        return IntPtr.Zero;
-                    case WM_CAPTURECHANGED:
-                        if (pointer.Down)
-                        {
-                            pointer.Down = false;
-                            pointer.Released = true;
-                        }
-                        return IntPtr.Zero;
                 }
             }
             catch (Exception e)
@@ -490,13 +355,6 @@ namespace GravitasToolkit.Features.Loading
                 Log.WarnOnce("NativeOverlay.WindowProc", e);
             }
             return DefWindowProc(hwnd, message, wParam, lParam);
-        }
-
-        private void SetPointer(IntPtr lParam)
-        {
-            pointer.X = (short)((long)lParam & 0xFFFF);
-            pointer.Y = (short)(((long)lParam >> 16) & 0xFFFF);
-            pointer.Inside = true;
         }
 
         #region Win32
@@ -512,20 +370,13 @@ namespace GravitasToolkit.Features.Loading
         private const int PM_REMOVE = 1;
         private const int SRCCOPY = 0x00CC0020;
         private const int IDC_ARROW = 32512;
-        private const int IDC_HAND = 32649;
         private const uint IMAGE_CURSOR = 2;
         private const int MA_NOACTIVATE = 3;
         private const int HTCLIENT = 1;
-        private const uint TME_LEAVE = 0x2;
         private const uint WM_PAINT = 0x000F;
         private const uint WM_ERASEBKGND = 0x0014;
         private const uint WM_SETCURSOR = 0x0020;
         private const uint WM_MOUSEACTIVATE = 0x0021;
-        private const uint WM_MOUSEMOVE = 0x0200;
-        private const uint WM_LBUTTONDOWN = 0x0201;
-        private const uint WM_LBUTTONUP = 0x0202;
-        private const uint WM_CAPTURECHANGED = 0x0215;
-        private const uint WM_MOUSELEAVE = 0x02A3;
 
         private delegate IntPtr WndProc(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
         private delegate bool EnumThreadWndProc(IntPtr hwnd, IntPtr lParam);
@@ -585,23 +436,6 @@ namespace GravitasToolkit.Features.Loading
             public POINT ptScreenPos;
         }
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct ICONINFO
-        {
-            public bool fIcon;
-            public int xHotspot, yHotspot;
-            public IntPtr hbmMask, hbmColor;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct TRACKMOUSEEVENT
-        {
-            public int cbSize;
-            public uint dwFlags;
-            public IntPtr hwndTrack;
-            public uint dwHoverTime;
-        }
-
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern ushort RegisterClassEx(ref WNDCLASSEX windowClass);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -634,12 +468,6 @@ namespace GravitasToolkit.Features.Loading
         [DllImport("user32.dll")]
         private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
         [DllImport("user32.dll")]
-        private static extern IntPtr SetCapture(IntPtr hwnd);
-        [DllImport("user32.dll")]
-        private static extern bool ReleaseCapture();
-        [DllImport("user32.dll")]
-        private static extern bool TrackMouseEvent(ref TRACKMOUSEEVENT track);
-        [DllImport("user32.dll")]
         private static extern IntPtr LoadCursor(IntPtr instance, IntPtr name);
         [DllImport("user32.dll")]
         private static extern IntPtr SetCursor(IntPtr cursor);
@@ -647,10 +475,6 @@ namespace GravitasToolkit.Features.Loading
         private static extern bool GetCursorInfo(ref CURSORINFO info);
         [DllImport("user32.dll")]
         private static extern IntPtr CopyImage(IntPtr image, uint type, int width, int height, uint flags);
-        [DllImport("user32.dll")]
-        private static extern IntPtr CreateIconIndirect(ref ICONINFO info);
-        [DllImport("user32.dll")]
-        private static extern bool DestroyIcon(IntPtr icon);
         [DllImport("user32.dll")]
         private static extern bool DestroyCursor(IntPtr cursor);
         [DllImport("user32.dll")]
@@ -683,8 +507,6 @@ namespace GravitasToolkit.Features.Loading
         private static extern bool DeleteDC(IntPtr dc);
         [DllImport("gdi32.dll")]
         private static extern IntPtr CreateDIBSection(IntPtr dc, ref BITMAPINFOHEADER info, uint usage, out IntPtr bits, IntPtr section, uint offset);
-        [DllImport("gdi32.dll")]
-        private static extern IntPtr CreateBitmap(int width, int height, uint planes, uint bitsPerPixel, IntPtr bits);
         [DllImport("gdi32.dll")]
         private static extern IntPtr SelectObject(IntPtr dc, IntPtr obj);
         [DllImport("gdi32.dll")]
