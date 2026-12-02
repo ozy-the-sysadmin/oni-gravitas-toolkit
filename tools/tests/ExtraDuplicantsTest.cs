@@ -8,6 +8,7 @@
 //   save=<name>    saves the colony as <test saves>\<name>.sav (the save bracket writes base-game stand-ins);
 //   verify         after a load: every Duplicant with one of these personalities wears its own hair and has the layer;
 //   nolayer, refresh  diagnosis: remove the layers / re-apply the symbol overrides of these Duplicants;
+//   uidupes        the main menu's Duplicants (UIDupeRandomizer) never pick these personalities; other picks still can.
 //   clear          removes the Duplicants with these personalities.
 // Save safety: spawn and save=X, start with -Save X.sav (verify), then with -Save X.sav -WithoutMod (expect 0 errors).
 // Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\ExtraDuplicantsTest.cs -Arg "check;spawn=0-7"
@@ -43,6 +44,10 @@ namespace OniTests
                 if (step == "check")
                 {
                     Check(r, feature, ours);
+                }
+                else if (step == "uidupes")
+                {
+                    UiDupes(r, ours);
                 }
                 else if (step.StartsWith("spawn="))
                 {
@@ -136,6 +141,50 @@ namespace OniTests
                 }
             }
             return list;
+        }
+
+        private static void UiDupes(Report r, List<Personality> ours)
+        {
+            var flag = HarmonyLib.AccessTools.Field(typeof(ExtraDuplicants), "pickingForUi");
+            var personalities = Db.Get().Personalities;
+            int plain = 0, ui = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                if (ours.Contains(personalities.GetRandom(true, false)))
+                {
+                    plain++;
+                }
+            }
+            flag.SetValue(null, true);
+            try
+            {
+                for (int i = 0; i < 400; i++)
+                {
+                    if (ours.Contains(personalities.GetRandom(true, false)))
+                    {
+                        ui++;
+                    }
+                }
+            }
+            finally
+            {
+                flag.SetValue(null, false);
+            }
+            r.Check(plain > 0, "other picks still choose these personalities", plain + "/400");
+            r.Equal(0, ui, "main-menu picks of these personalities");
+            var go = new GameObject("gt_test_uidupes");
+            go.SetActive(false);
+            try
+            {
+                var rnd = go.AddComponent<UIDupeRandomizer>();
+                rnd.anims = new[] { new UIDupeRandomizer.AnimChoice { minions = new List<KBatchedAnimController>() } };
+                HarmonyLib.AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody").Invoke(rnd, new object[] { 0 });
+                r.Check(!(bool)flag.GetValue(null), "flag cleared after GetNewBody");
+            }
+            finally
+            {
+                Object.Destroy(go);
+            }
         }
 
         private static void Check(Report r, GravitasToolkit.Core.Feature feature, List<Personality> ours)
