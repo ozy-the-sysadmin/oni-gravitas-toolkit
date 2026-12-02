@@ -94,6 +94,7 @@ namespace GravitasToolkit.Core
             new ModCleanup(),
             new SandboxDebug(),
             new ClassicMagma(),
+            new DispenserDropGuard(),
         };
 
         public static IReadOnlyList<Feature> All => features;

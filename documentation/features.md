@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (77), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (78), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -86,6 +86,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait. | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | AutoSuitTest | orig |
 | `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | B6 `bad:*` | orig |
+| `DispenserDropGuard` | Protect Drops button on the Automatic Dispenser: only higher-priority storage (and Sweepys from a higher-priority dock) collect what it drops. | on | no | `DispenserDropGuardSetting` on dispensers | `DispenserDropGuardTest` | Moono |
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | on | yes | bottles held in Conveyor Loaders (game storage) | B8 `j1:*` | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | B6/B7 `es:*`, B8 `j2:*` | orig |
 | `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | FilterableCompostTest, CompostDiscoverTest, CompostToggleTest | orig |
