@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features
     /// only turn a yes into a no for a storage errand (StorageFetch, FoodFetch). Auto-Sweepers pick up
     /// in SweepStates.TryStore, compared with the priority of their dock.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:ObjectDispenser", Tags = FeatureTags.SavedWithColony)]
+    [FeatureInfo(FeatureCategory.Storage, "building:ObjectDispenser", Tags = FeatureTags.SavedWithColony, IdeaBy = "Thunderoux", IdeaMod = "No More Dispenser Loops")]
     internal sealed class DispenserDropGuard : Feature
     {
         // Like the game's own toggles, the button names what pressing it does.
@@ -62,6 +62,8 @@ namespace GravitasToolkit.Features
         public override string Id => "DispenserDropGuard";
 
         public override bool IsWanted(Options options) => options.DispenserDropGuard;
+
+        public override string[] ConflictingMods => new[] { "3846784537.Steam" };
 
         internal static bool IsActive => instance != null && instance.Active;
 
