@@ -1,0 +1,76 @@
+# Seasonal content (design)
+
+Status: design, not built. Pilot season: Christmas.
+
+Around real-world holidays the colony gets themed content: building skins, decor, artworks and a few decor buildings.
+Each piece belongs to a season and can only be placed or chosen while that season is on. Off season nothing new can
+be placed, but whatever was built or skinned in season stays exactly as it was.
+
+## Seasons
+
+A season is a date window on the player's clock, checked when a picker or the build menu opens (no per-frame work).
+
+| Season | Window | Notes |
+|---|---|---|
+| Christmas / winter | 1 Dec - 6 Jan | Pilot |
+| Lunar New Year | New Year's day -7 to +15 | Date from `ChineseLunisolarCalendar` |
+| Easter / spring | Easter Sunday -14 to +7 | Date from the Gregorian Easter computation |
+| Halloween | 15 Oct - 7 Nov | |
+
+Every season has an option "<Season>: all year" (off by default). On, that season's content is available every day.
+Adding a season means: one window function, one "all year" option, its content list, its strings.
+
+## Content types
+
+| Type | How it enters the game | Off season |
+|---|---|---|
+| Building skin | `BuildingFacadeResource` added to `Db.Permits.BuildingFacades` for a vanilla building | Not offered in the skin panel, build menu or Copy Blueprint; placed skins stay |
+| Decor as a skin | Same, on a vanilla decor building (ceiling light, flower pot, pedestal...) | Same |
+| Artwork | `ArtableInfo` for a canvas or sculpture: an artist may pick it in season | Artists do not pick it; finished artworks stay |
+| Decor building | New `BuildingDef` in the Furniture/Decor menu | Hidden from the build menu, not placeable; built ones stay and work |
+
+Skins and artworks are permits: availability is the permit's `IsUnlocked()`, answered false off season. This check
+runs before the All skins feature's answer, so All skins does not unlock a seasonal item off season (the per-season
+"all year" option does). Our own Blueprints and Batch styles features must also not place a seasonal skin off season.
+
+## Art
+
+All art is Gemini edits of the game's own art (see the `oni-art` skill):
+
+- **Skins** keep the vanilla building's animation data. At load we build a new `KAnimFile` from the vanilla anim's
+  `animBytes` and `buildBytes` plus our edited texture (`KAnimFile.Mod`). The edited sheet keeps every piece at the
+  same place and size, so all the building's animations (idle, working, damaged) keep working. Only our PNG ships.
+  To make the edit, we render the building assembled, Gemini repaints it, and we cut the pieces back into the
+  atlas layout.
+- **Artworks** are a single static image per artwork, sized like the vanilla stage of that canvas or sculpture.
+- **Decor buildings** get their own kanim; anything that moves (twinkling lights) gets an animated HTML preview first.
+
+## Saves and options
+
+- Two features, both `[RestartRequired]` (permits and buildings are registered while the game loads):
+  - `SeasonalSkins`: skins and artworks. Saved data: only the game's own `BuildingFacade.currentFacade` / artable
+    stage id. With the feature off or the mod removed, the game finds no such skin and shows the default look; the id
+    stays in the save and the skin comes back when the feature is on again.
+  - `SeasonalDecor`: the decor buildings (`AddsBuildings`, `SavedWithColony`). Off at load: still registered through
+    `KeepWhileOff()` so existing ones load, but never offered. A save must still load without the mod (to verify: the
+    game skipping unknown prefabs).
+- Balance: decor values in line with the vanilla building they resemble (a decor building near a Great sculpture).
+
+## Christmas pilot
+
+One item per content type, to prove the whole chain before making the full set:
+
+| # | Type | Vanilla base | Idea |
+|---|---|---|---|
+| 1 | Building skin | Comfy Bed (`LuxuryBed`) | Red and green quilt, stocking at the foot |
+| 2 | Decor as a skin | Ceiling Light (`CeilingLight`) | Shade wrapped in holly with a red bow |
+| 3 | Artwork | Ice Sculpture (`IceSculpture`) | Snowman |
+| 4 | Decor building | new, 2x3 | Holiday tree with twinkling lights |
+
+Later for Christmas: Mess Table (holiday cloth), Lamp (candy cane), Pneumatic Door (wreath), Water Cooler, Canvas
+(holiday card), Sculpture (gingerbread house), a gift pile and a garland decor building.
+
+## Open questions
+
+- Holiday tree: needs power for the lights, or lit at no cost?
+- Artworks: one quality level each (Great), or an ugly/okay version too, like vanilla?
