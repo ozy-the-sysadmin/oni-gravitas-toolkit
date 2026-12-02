@@ -47,6 +47,7 @@ Columns:
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
+| `BuildableWoodPile` | Frosty Planet's Wood Pile in the Base menu after the Storage Bin, researched with Refined Renovations; the game's building unchanged. | on | yes | none (vanilla prefab) | BuildableWoodPileTest | Moono |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |

@@ -45,6 +45,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Autosave waits for drags | Autosave Drag Fix | Zonkeeh |
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
+| Buildable Wood Pile | Wood Pile Reconstructible | DarkRoku12 |
 | Critter inventory | Critter Inventory | Peter Han |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |

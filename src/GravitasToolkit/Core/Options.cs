@@ -729,6 +729,12 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool SteelLadder { get; set; } = true;
 
+        // [BuildableWoodPile]
+        [Option("Buildable Wood Pile", "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BuildableWoodPile { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

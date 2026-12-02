@@ -95,6 +95,7 @@ namespace GravitasToolkit.Core
             new ClassicMagma(),
             new AllSkins(),
             new SteelLadder(),
+            new BuildableWoodPile(),
         };
 
         public static IReadOnlyList<Feature> All => features;
