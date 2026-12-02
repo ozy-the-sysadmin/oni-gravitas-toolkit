@@ -86,6 +86,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Settings in the automation overlay | Better Automation Overlay | Aze |
 | Show building ranges | Show Building Ranges | Peter Han |
 | Skill queue | Skill Queue | Sgt_Imalas |
+| Steel Ladder | Steel Ladder | Cairath |
 | Supply buildings that are switched off | No Manual Delivery | Sanchozz |
 | Sweep by type | Sweep By Type | Peter Han |
 | Sweepy's Dock outputs | Sweepy Dock Output Ports | Yeetmaster |
