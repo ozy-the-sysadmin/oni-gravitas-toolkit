@@ -37,7 +37,7 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
       New colony and Duplicant windows, Blueprints windows, options screen, loading screen overlay, tooltips and hover,
       real mouse and keyboard; UI scale 100 % and 135 %, and 1280x800. List of items per feature: the "Needs the original
       player" notes in [testing.md](testing.md) and the design files. Also:
-  - [ ] The Exercise block's tooltip after toggling the gym option or the Gym.
+  - [ ] The Exercise block's tooltip after toggling Exercise shifts.
   - [ ] A Duplicant on a Gym wheel shows "Exercising".
   - [ ] The Compost and robot Config side screens look as before.
   - [ ] The loading-screen overlay shows and hides when switching windows.

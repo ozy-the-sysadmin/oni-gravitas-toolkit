@@ -189,7 +189,7 @@ namespace OniTests
             }
             o.Append("  rooms: ").Append(string.Join(" ", d.Select(kv => kv.Key + "=" + kv.Value))).Append('\n');
             // Which rooms are of a mod type, with their contents (to judge whether existing bases get sensible labels).
-            foreach (Room room in Game.Instance.roomProber.rooms.Where(x => x.roomType is MoreRooms.ModRoomType).Take(40))
+            foreach (Room room in Game.Instance.roomProber.rooms.Where(x => x.roomType is ModRoomType).Take(40))
             {
                 o.Append("    ").Append(room.roomType.Id).Append(" world ").Append(Grid.WorldIdx[Grid.XYToCell(room.cavity.minX, room.cavity.minY)]).Append(" at ").Append(room.cavity.minX).Append(',').Append(room.cavity.minY)
                     .Append(" cells=").Append(room.cavity.NumCells).Append(" buildings=").Append(string.Join(",", room.buildings.Where(b => b != null).GroupBy(b => b.PrefabID().Name).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : "")))).Append('\n');
@@ -1613,7 +1613,7 @@ namespace OniTests
             {
                 case "build":
                 {
-                    r.Check(MoreRooms.Museum != null && MoreRooms.Pantry != null && MoreRooms.Substation != null && MoreRooms.LockerRoom != null && MoreRooms.MudRoom != null && MoreRooms.Bathhouse != null && MoreRooms.Gym != null && MoreRooms.ServiceBay != null,
+                    r.Check(MoreRooms.Museum != null && MoreRooms.Pantry != null && MoreRooms.Substation != null && MoreRooms.LockerRoom != null && MoreRooms.MudRoom != null && MoreRooms.Bathhouse != null && GymSchedule.Gym != null && MoreRooms.ServiceBay != null,
                         "all eight new room types registered (Gym and Service Bay need the options on at start-up)");
                     // 0 Museum: four sculptures, two masterpieces.
                     for (int k = 0; k < 4; k++) Finish(B("A" + k, "SmallSculpture", 0, k * 2, o), k < 2 ? ArtableStatuses.ArtableStatusType.LookingGreat : ArtableStatuses.ArtableStatusType.LookingOkay);
@@ -1673,7 +1673,7 @@ namespace OniTests
                 }
                 case "why":
                 {
-                    var types = new[] { MoreRooms.Museum, MoreRooms.Pantry, MoreRooms.Substation, MoreRooms.LockerRoom, MoreRooms.MudRoom, MoreRooms.Bathhouse, MoreRooms.Gym, MoreRooms.ServiceBay, MoreRooms.PrivateWashroom };
+                    var types = new[] { MoreRooms.Museum, MoreRooms.Pantry, MoreRooms.Substation, MoreRooms.LockerRoom, MoreRooms.MudRoom, MoreRooms.Bathhouse, GymSchedule.Gym, MoreRooms.ServiceBay, MoreRooms.PrivateWashroom };
                     for (int i = 5; i < 9; i++)
                     {
                         Room room = Game.Instance.roomProber.GetCavityForCell(RoomCell(i)).room;
@@ -1990,7 +1990,7 @@ namespace OniTests
                         return d;
                     };
                     var on1 = snap();
-                    var contents = Game.Instance.roomProber.rooms.Where(x => x.roomType is MoreRooms.ModRoomType).ToDictionary(key, x => string.Join(",", x.buildings.Where(b => b != null).GroupBy(b => b.PrefabID().Name).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : ""))));
+                    var contents = Game.Instance.roomProber.rooms.Where(x => x.roomType is ModRoomType).ToDictionary(key, x => string.Join(",", x.buildings.Where(b => b != null).GroupBy(b => b.PrefabID().Name).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : ""))));
                     SetOpt("MoreRooms=false", null); yield return Kit.Frames(3);
                     var off = snap();
                     SetOpt("MoreRooms=true", null); yield return Kit.Frames(3);
@@ -2138,7 +2138,7 @@ namespace OniTests
                 }
                 case "opts":
                 {
-                    string[] opts = { "MoreRoomsMuseum", "MoreRoomsPantry", "MoreRoomsSubstation", "MoreRoomsLockerRoom", "MoreRoomsMudRoom", "MoreRoomsBathhouse", "MoreRoomsGym", "MoreRoomsServiceBay", "MoreRoomsPrivateWashroom" };
+                    string[] opts = { "MoreRoomsMuseum", "MoreRoomsPantry", "MoreRoomsSubstation", "MoreRoomsLockerRoom", "MoreRoomsMudRoom", "MoreRoomsBathhouse", "GymSchedule", "MoreRoomsServiceBay", "MoreRoomsPrivateWashroom" };
                     for (int i = 0; i < 9; i++)
                     {
                         string before = RoomAt(RoomCell(i));
@@ -2158,7 +2158,8 @@ namespace OniTests
                     SetOpt("MoreRooms=false", null);
                     yield return Kit.Frames(3);
                     o.Append("  master off: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append("; leak ").Append(K(Obj("BA1").GetComponent<Battery>().joulesLostPerSecond)).Append('\n');
-                    r.Check(Enumerable.Range(0, 9).All(i => !RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")), "master off: no mod rooms");
+                    r.Check(Enumerable.Range(0, 9).All(i => i == 6 ? RoomAt(RoomCell(i)) == "GravitasToolkit_Gym" : !RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")),
+                        "master off: no More room types rooms; the Gym stays (Exercise shifts)");
                     SetOpt("MoreRooms=true", null);
                     yield return Kit.Frames(3);
                     o.Append("  master on: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append('\n');

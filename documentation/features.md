@@ -68,8 +68,8 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `GymSchedule` | An Exercise shift: Duplicants run Manual Generators in a Gym. Needs `MoreRoomsGym`. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
-| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…Gym`, `…ServiceBay` | Eleven new room types with bonuses. | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
+| `GymSchedule` | The Gym room (Athletics bonus on Manual Generators) and an Exercise shift: Duplicants run Manual Generators in a Gym. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
+| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay` | Ten new room types with bonuses (the Gym is `GymSchedule`'s). | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
 
 ## Robots & remote work
 
@@ -89,7 +89,7 @@ Columns:
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | on | yes | bottles held in Conveyor Loaders (game storage) | B8 `j1:*` | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | B6/B7 `es:*`, B8 `j2:*` | orig |
 | `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | FilterableCompostTest, CompostDiscoverTest, CompostToggleTest | orig |
-| `NoManualDelivery` | "Allow Duplicant Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | NmdTest, NmdList, ArmKiln, B10 `nmd:run` | orig |
+| `NoManualDelivery` | "Allow Manual Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | NmdTest, NmdList, ArmKiln, B10 `nmd:run` | orig |
 | `RefuelWhenDisabled` | Duplicants keep supplying buildings that are switched off. | on | no | nothing | RefuelFabTest | orig |
 | `StorageCapacity` + `…Solid`, `…Food`, `…Liquid`, `…Gas` (1×) | Storage capacity multipliers; 1 = base game. | on | no | nothing | StorageCapacityTest, B11 `sc:*` | orig |
 | `UnburyItems` | Items stuck in Neutronium move to the nearest free cell (max 4). | on | no | nothing | UnburyItemsTest | Moono |

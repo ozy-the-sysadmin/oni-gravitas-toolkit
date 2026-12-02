@@ -2861,7 +2861,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GYM_SCHEDULE.SUMMARY"
-msgid "Adds an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it."
+msgid "Adds a Gym room and an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.HAIRSTYLE_CONTENT.SUMMARY
@@ -2891,7 +2891,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY"
-msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym, Service Bay), each with its own bonus."
+msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.PLAN_WITHOUT_MATERIALS.SUMMARY
@@ -3614,6 +3614,41 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_COUNT_LINE"
 msgid "Manual Generators in Gyms: {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION"
+msgid "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT"
+msgid "- Athletics training bonus"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_DESCRIPTION"
+msgid "Requires two or more Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_NAME"
+msgid "Two Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_NAME"
+msgid "Gym"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_STATUS_TOOLTIP"
+msgid "This generator is in a Gym\n\nDuplicants running it gain {0} more Athletics experience"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP"
+msgid "Duplicants running Manual Generators in a Gym gain Athletics faster"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.IN_GYM_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.IN_GYM_DESCRIPTION"
 msgid "Must be in a Gym"
@@ -3629,9 +3664,19 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_GYM_LINE"
 msgid "No Manual Generator stands in a Gym yet: Exercise shifts are Work shifts until one does."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_DESCRIPTION"
+msgid "Cannot contain generators other than Manual Generators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.NO_OTHER_GENERATORS_NAME"
+msgid "No other generators"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE"
-msgid "Exercise shifts or the Gym room are turned off in the mod options: this shift is a Work shift."
+msgid "Exercise shifts are turned off in the mod options: this shift is a Work shift."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.INCUBATOR_SIGNAL.GREEN_SIGNAL
@@ -4109,41 +4154,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GALLERY_TOOLTIP"
 msgid "Passing through a Gallery will raise the Morale of Duplicants. It does not add to a Park or Nature Reserve bonus"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_DESCRIPTION"
-msgid "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_EFFECT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_EFFECT"
-msgid "- Athletics training bonus"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_DESCRIPTION"
-msgid "Requires two or more Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_GENERATORS_NAME"
-msgid "Two Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_NAME"
-msgid "Gym"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_STATUS_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_STATUS_TOOLTIP"
-msgid "This generator is in a Gym\n\nDuplicants running it gain {0} more Athletics experience"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.GYM_TOOLTIP"
-msgid "Duplicants running Manual Generators in a Gym gain Athletics faster"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_DESCRIPTION"
 msgid "Requires two or more Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers"
@@ -4262,16 +4272,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_GENERATORS_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_GENERATORS_NAME"
 msgid "No generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_DESCRIPTION
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_DESCRIPTION"
-msgid "Cannot contain generators other than Manual Generators"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_OTHER_GENERATORS_NAME"
-msgid "No other generators"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.NO_TOILETS_DESCRIPTION
@@ -6701,7 +6701,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT"
-msgid "Allow Duplicant Deliveries"
+msgid "Allow Manual Deliveries"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TOOLTIP
@@ -6721,7 +6721,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP"
-msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Duplicant Deliveries in its side screen to change this."
+msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Manual Deliveries in its side screen to change this."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.NAME
@@ -7141,7 +7141,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP"
-msgid "Needs the Gym room (More room types and Room: Gym on). Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Exercise shifts Work shifts and hides the button."
+msgid "Adds the Gym room: two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles; Duplicants running its generators gain 25% more Athletics experience. Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Gyms ordinary rooms, Exercise shifts Work shifts, and hides the button."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.NAME
@@ -7294,16 +7294,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP"
 msgid "Two or more finished sculptures or paintings, no industrial machinery, 12 to 64 tiles. Duplicants passing through get +3 Morale for 0.4 cycles, like a Park; it replaces a Park bonus rather than adding to it, and never replaces a Nature Reserve's."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.NAME"
-msgid "Room: Gym"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GYM.TOOLTIP"
-msgid "Two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles. Duplicants running its generators gain 25% more Athletics experience."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME"
 msgid "Room: Locker Room"
@@ -7421,7 +7411,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP"
-msgid "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
+msgid "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME
