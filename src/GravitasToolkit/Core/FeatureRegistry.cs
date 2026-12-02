@@ -83,6 +83,7 @@ namespace GravitasToolkit.Core
             new PlanWithoutMaterials(),
             new SafeRowDeconstruct(),
             new GravitasToolkit.Features.PerfMonitor.PerfMonitorFeature(),
+            new RealTimeClock(),
             new VsyncSetting(),
             new GermOverlayFilter(),
             new GermSensorFilter(),
@@ -91,6 +92,8 @@ namespace GravitasToolkit.Core
             new GermsAbsorbed(),
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),
             new ModCleanup(),
+            new SandboxDebug(),
+            new ClassicMagma(),
         };
 
         public static IReadOnlyList<Feature> All => features;

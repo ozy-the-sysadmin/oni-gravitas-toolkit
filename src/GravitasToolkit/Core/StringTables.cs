@@ -38,6 +38,7 @@ namespace GravitasToolkit.Core
             T(typeof(AutoSuitDelivery), "AUTO_SUIT_DELIVERY"),
             T(typeof(BatchStyles), "BATCH_STYLES"),
             T(typeof(BottlerAutoDrop), "BOTTLER_AUTO_DROP"),
+            T(typeof(QueueForSinks), "QUEUE_FOR_SINKS"),
             T(typeof(BuildableBackwall), "BUILDABLE_BACKWALL"),
             T(typeof(BuildableVacillator), "BUILDABLE_VACILLATOR"),
             T(typeof(CritterText), "CRITTER_INVENTORY"),
@@ -67,12 +68,14 @@ namespace GravitasToolkit.Core
             T(typeof(RobotBoosters), "ROBOT_BOOSTERS"),
             T(typeof(RoverRecharge), "ROVER_RECHARGE"),
             T(typeof(SafeRowDeconstruct), "SAFE_ROW_DECONSTRUCT"),
+            T(typeof(SandboxDebug), "SANDBOX_DEBUG"),
             T(typeof(SandboxTools), "SANDBOX_TOOLS"),
             T(typeof(SkillQueue), "SKILL_QUEUE"),
             T(typeof(SpacePoiInfo), "SPACE_POI_INFO"),
             T(typeof(GravitasToolkit.Features.SteamDeck.DeckText), "STEAM_DECK"),
             T(typeof(SweepByType), "SWEEP_BY_TYPE"),
             T(typeof(VsyncSetting), "VSYNC_SETTING"),
+            T(typeof(ClockText), "REAL_TIME_CLOCK"),
             T(typeof(WasteNot), "WASTE_NOT"),
         };
 

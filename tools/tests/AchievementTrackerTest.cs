@@ -4,9 +4,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace OniTests
 {
@@ -64,6 +66,43 @@ namespace OniTests
             }
             // With the argument "shots", time to take: oniprobe.ps1 send "screenshot" (from a second shell).
             if (arg == "shots") { yield return Kit.RealSeconds(15f); }
+
+            // 2b. The trophy button, the tabs, lists in columns, earned rows that open, the remembered position.
+            Image buttonImage = row.Find("GravitasToolkitAchievementTrackerButton").GetComponentsInChildren<Image>(true)
+                .FirstOrDefault(i => i.sprite != null && i.sprite.name.Contains("AchievementTrophy"));
+            r.Check(buttonImage != null, "button shows the trophy", "");
+            AchievementTrackerWindow window = feature.window;
+            r.Check(window.segments != null && window.segmentTabs.Count >= 4, "tabs built", "tabs=" + window.segmentTabs.Count);
+            window.segments.Click(window.segmentTabs.IndexOf(AchievementTrackerWindow.Tab.InProgress));
+            window.Refresh();
+            yield return Kit.Frames(3);
+            var critters = window.rows.FirstOrDefault(x => x.Info.Id == "TameAllBasicCritters");
+            if (critters != null && critters.Info.State == AchievementState.InProgress)
+            {
+                r.Check(critters.LinesRoot.transform.Find("Grid") != null, "critters laid out in columns", "");
+            }
+            var earnedRow = window.rows.FirstOrDefault(x => x.Info.State == AchievementState.Earned && x.Info.LineCount > 0);
+            if (earnedRow != null)
+            {
+                window.segments.Click(window.segmentTabs.IndexOf(AchievementTrackerWindow.Tab.Earned));
+                yield return Kit.Frames(2);
+                r.Equal(0, earnedRow.Lines.Count, "earned row closed: no lines");
+                window.ToggleExpanded(earnedRow);
+                yield return Kit.Frames(2);
+                r.Check(earnedRow.Lines.Count > 0 && earnedRow.Lines.All(l => earnedRow.Info.Line(l.Index).Status == ProgressLine.StatusDone),
+                    "earned row opened: its requirements, all met", "lines=" + earnedRow.Lines.Count);
+                window.ToggleExpanded(earnedRow);
+                window.segments.Click(window.segmentTabs.IndexOf(AchievementTrackerWindow.Tab.InProgress));
+            }
+            // Sideways: at a large UI scale on a small screen the window is as tall as the screen and is kept on it.
+            Vector2 moved = window.dialogRect.anchoredPosition + new Vector2(-80f, 0f);
+            window.dialogRect.anchoredPosition = moved;
+            feature.ToggleWindow();
+            yield return Kit.Frames(3);
+            feature.ToggleWindow();
+            yield return Kit.RealSeconds(1.5f);
+            r.Check(feature.window != null && (feature.window.dialogRect.anchoredPosition - moved).sqrMagnitude < 1f,
+                "reopens where it was left", feature.window != null ? feature.window.dialogRect.anchoredPosition.ToString() : "closed");
 
             // 3. Pin one: the HUD list shows it.
             if (firstInProgress != null)

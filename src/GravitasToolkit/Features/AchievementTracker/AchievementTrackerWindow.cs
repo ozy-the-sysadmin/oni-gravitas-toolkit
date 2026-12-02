@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using PeterHan.PLib.Core;
 using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
@@ -12,22 +11,35 @@ using T = GravitasToolkit.Features.AchievementTrackerText;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The achievement list: one row per achievement of this game, with its icon, name, state, each
-    /// requirement's progress as the colony summary words it (with a bar where it has numbers), and a Pin box.
-    /// In progress first (pinned ones on top, then the closest), then earned, then no longer possible, then
-    /// the ones this colony cannot have. Rows are built once when the window opens and updated in place from
-    /// the feature's once-a-second refresh; the order is redone only when a state, a pin or a filter changes,
-    /// so rows do not jump while being read. The game keeps running while it is open.
+    /// The achievement list: tabs (in progress, earned, lost, all, and not available when there are any) over one
+    /// row per achievement with its icon, name, percentage and pin, then each requirement as the colony summary
+    /// words it with a tick, a ring or a cross and, where it has numbers, a bar in a right-hand column. Runs of
+    /// short lines without numbers (critters to tame, mutants to analyse) are laid out in columns. Earned and lost
+    /// rows are one line until clicked open. Rows are built once when the window opens and updated in place from
+    /// the feature's once-a-second refresh; a row's lines are rebuilt only when their shape changes, and the order
+    /// only when a state, a pin or the tab changes, so rows do not jump while being read. The window can be
+    /// dragged by its title and reopens where it was left until the colony is left. The game keeps running.
     /// </summary>
     internal sealed class AchievementTrackerWindow
     {
-        private static readonly Vector2 DialogSize = new Vector2(700f, 620f);
+        private static readonly Vector2 DialogSize = new Vector2(700f, 640f);
         private static readonly Vector2 DialogMaxSize = new Vector2(700f, 760f);
-        private static readonly Vector2 IconSize = new Vector2(36f, 36f);
-        private static readonly Vector2 StatusSize = new Vector2(14f, 14f);
-        private const float BarWidth = 90f;
-        private const float BarHeight = 8f;
-        private const int WrapChars = 70;
+        private const float IconSize = 32f;
+        private const float MarkSize = 14f;
+        private const float CellSize = 22f;
+        private const float ValueWidth = 44f;
+        private const float AccentWidth = 3f;
+        private const float ScreenMargin = 40f;
+        /// <summary>Requirement text column: the row's width less icon, mark, bar and the pin column.</summary>
+        private const float TextWidth = 420f;
+        private const float BarWidth = 110f;
+        private const float BarHeight = 6f;
+        private const float BarGap = 10f;
+        private const float DetailIndent = 20f;
+        /// <summary>Width the columns of a laid-out list share (mark column to bar column's end).</summary>
+        private const float GridWidth = MarkSize + 6f + TextWidth + BarGap + BarWidth;
+        /// <summary>At least this many short lines in a row are laid out in columns.</summary>
+        private const int GridMinLines = 4;
         /// <summary>A running deadline at or under this many cycles is shown in the warning colour.</summary>
         private const int DeadlineWarnCycles = 10;
 
@@ -38,52 +50,83 @@ namespace GravitasToolkit.Features
         internal static readonly Color BarBackColour = new Color(0f, 0f, 0f, 0.4f);
         internal static readonly string EarnedHex = "#" + ColorUtility.ToHtmlStringRGB(EarnedColour);
         internal static readonly string FailedHex = "#" + ColorUtility.ToHtmlStringRGB(global::Constants.NEGATIVE_COLOR);
-        private static readonly string WarningHex = "#" + ColorUtility.ToHtmlStringRGB(global::Constants.WARNING_COLOR);
-        private static readonly string GreyHex = "#" + ColorUtility.ToHtmlStringRGB(NotEarnedColour);
-        private static readonly Color RowBackColour = new Color(0f, 0f, 0f, 0.18f);
+        private static readonly Color RowBackColour = new Color(1f, 1f, 1f, 0.04f);
+        private static readonly Color RowHoverColour = new Color(1f, 1f, 1f, 0.08f);
+        private static readonly Color PillColour = new Color(0.29f, 0.196f, 0.25f);
+        private static readonly Color PillTextColour = new Color(0.906f, 0.765f, 0.835f);
 
-        // Filters: kept for the session, a viewing convenience.
-        private static bool hideEarned;
-        private static bool pinnedOnly;
-        private static bool showUnavailable;
+        private enum Tab
+        {
+            InProgress,
+            Earned,
+            Lost,
+            All,
+            Unavailable,
+        }
 
-        private static TextStyleSetting titleStyle;
+        // Kept for the session: a viewing convenience.
+        private static Tab tab = Tab.InProgress;
+        private static readonly HashSet<string> expanded = new HashSet<string>();
+        private static Vector2? lastPosition;
+
+        private static TextStyleSetting nameStyle;
         private static TextStyleSetting lineStyle;
+        private static TextStyleSetting valueStyle;
+        private static TextStyleSetting pillStyle;
 
         private sealed class LineUi
         {
-            public GameObject Root;
-            public Image Status;
+            public int Index;
+            public bool Short;
+            public Image Mark;
+            public LocText Text;
+            public LayoutElement TextSize;
+            public float TextWidth;
             public Image BarBack;
             public RectTransform BarFill;
             public Image BarFillImage;
-            public LocText Text;
-            public string LastText;
+            public string LastRaw;
+            public int LastStatus = -1;
+            public Color LastColour;
         }
 
         private sealed class Row
         {
             public AchievementInfo Info;
             public GameObject Root;
+            public Image Back;
+            public GameObject Accent;
             public Image Icon;
-            public LocText Title;
+            public LocText Name;
+            public GameObject Pill;
+            public LocText Value;
             public GameObject LinesRoot;
-            public GameObject Pin;
+            public UiInline Pin;
+            public UiInline Chevron;
+            public bool Hovered;
             public readonly List<LineUi> Lines = new List<LineUi>();
-            public string LastTitle;
+            public string LastValue;
             public int ShownVersion = -1;
             public AchievementState ShownState;
             public bool ShownPinned;
+            public bool ShownExpanded;
+            public Tab ShownTab;
+            public long ShownShape = -1;
         }
 
         private readonly List<Row> rows = new List<Row>();
         private readonly List<Row> sortScratch = new List<Row>();
+        private readonly List<int> visibleScratch = new List<int>();
         private readonly System.Action onClosed;
         private readonly System.Action onPinsChanged;
         private KScreen screen;
+        private RectTransform dialogRect;
         private GameObject content;
-        private LocText summary;
-        private string lastSummary;
+        private GameObject tabsHost;
+        private UiSegments segments;
+        private readonly List<Tab> segmentTabs = new List<Tab>();
+        private string lastCounts;
+        private GameObject empty;
         private bool orderDirty = true;
 
         private AchievementTrackerWindow(System.Action onClosed, System.Action onPinsChanged)
@@ -108,6 +151,32 @@ namespace GravitasToolkit.Features
             }
         }
 
+        // Glyph outlines in the painter's 16-unit box, y down.
+        private static readonly float[] TrophyCup = { 4f, 2f, 12f, 2f, 11.6f, 6.4f, 10.2f, 8.4f, 8f, 9.2f, 5.8f, 8.4f, 4.4f, 6.4f };
+        private static readonly float[] PinHead = { 5.5f, 1.5f, 10.5f, 1.5f, 10f, 6.8f, 6f, 6.8f };
+        private static readonly float[] PinCollar = { 6f, 6.8f, 10f, 6.8f, 12.2f, 9f, 3.8f, 9f };
+
+        /// <summary>A trophy, drawn: the game has no sprite for one.</summary>
+        internal static Sprite TrophyGlyph => UiGlyphs.Make("AchievementTrophy", p =>
+        {
+            p.Fill(TrophyCup);
+            p.Arc(4.2f, 4.6f, 1.9f, 90f, 270f, 1.3f);
+            p.Arc(11.8f, 4.6f, 1.9f, -90f, 90f, 1.3f);
+            p.Box(7.2f, 9f, 8.8f, 12.2f);
+            p.Box(5f, 12f, 11f, 13.3f);
+            p.Box(4.3f, 13.2f, 11.7f, 14.8f);
+        });
+
+        private static Sprite PinGlyph => UiGlyphs.Make("AchievementPin", p =>
+        {
+            p.Fill(PinHead);
+            p.Fill(PinCollar);
+            p.Box(7.4f, 9f, 8.6f, 14.8f);
+        });
+
+        /// <summary>An open requirement: a small ring (the game has a tick and a cross, nothing for "not yet").</summary>
+        private static Sprite RingGlyph => UiGlyphs.Make("AchievementRing", p => p.Ring(8f, 8f, 4.2f, 1.8f));
+
         /// <summary>Builds and shows the window, or returns null when it cannot be built.</summary>
         public static AchievementTrackerWindow Open(System.Action onClosed, System.Action onPinsChanged)
         {
@@ -125,12 +194,20 @@ namespace GravitasToolkit.Features
             return window.IsOpen ? window : null;
         }
 
+        /// <summary>A new colony: the window opens centred again and earned rows closed.</summary>
+        public static void ForgetColony()
+        {
+            lastPosition = null;
+            expanded.Clear();
+        }
+
         public void Close()
         {
             KScreen open = screen;
-            screen = null;
             if (open != null)
             {
+                RememberPosition();
+                screen = null;
                 // Runs DialogClosed, which reports to the feature.
                 open.Deactivate();
             }
@@ -162,10 +239,12 @@ namespace GravitasToolkit.Features
 
         private void Build()
         {
-            if (titleStyle == null)
+            if (nameStyle == null)
             {
-                titleStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16);
-                lineStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 14);
+                nameStyle = UiText.Head(16, Color.white);
+                lineStyle = UiText.Body(14, Color.white);
+                valueStyle = UiText.Body(14, Color.white, true);
+                pillStyle = UiText.Body(11, PillTextColour);
             }
             PDialog dialog = new PDialog("GravitasToolkitAchievementTracker")
             {
@@ -176,27 +255,32 @@ namespace GravitasToolkit.Features
                 SortKey = 100f,
                 DialogBackColor = PUITuning.Colors.OptionsBackground,
                 RoundToNearestEven = true,
+                Draggable = true,
                 DialogClosed = Closed,
             };
+            // Never taller than the screen (large UI scale on a small screen): the title bar must stay reachable.
+            float room = dialog.Parent != null ? dialog.Parent.rectTransform().rect.height - ScreenMargin : DialogMaxSize.y;
+            dialog.Size = new Vector2(DialogSize.x, Mathf.Min(DialogSize.y, room));
+            dialog.MaxSize = new Vector2(DialogMaxSize.x, Mathf.Min(DialogMaxSize.y, room));
             dialog.Body.Spacing = 6;
             dialog.Body.Alignment = TextAnchor.UpperLeft;
             string block = AchievementProgress.PlatformBlockReason();
             if (block != null)
             {
-                dialog.Body.AddChild(Label("Platform", Wrap(string.Format(T.PlatformBlockedFormat, block)), null, WarningHex));
+                dialog.Body.AddChild(new PPanel("Platform").AddOnRealize(go =>
+                {
+                    LocText text = TextCell(go.transform, GridWidth + IconSize, out LayoutElement size);
+                    text.color = global::Constants.WARNING_COLOR;
+                    SetWrapped(text, size, GridWidth + IconSize, string.Format(T.PlatformBlockedFormat, block));
+                }));
             }
-            PPanel filters = new PPanel("Filters") { Direction = PanelDirection.Horizontal, Spacing = 16, Alignment = TextAnchor.MiddleLeft };
-            filters.AddChild(Filter("HideEarned", T.FilterHideEarned, T.FilterHideEarnedTooltip, () => hideEarned, value => hideEarned = value));
-            filters.AddChild(Filter("PinnedOnly", T.FilterPinnedOnly, T.FilterPinnedOnlyTooltip, () => pinnedOnly, value => pinnedOnly = value));
-            filters.AddChild(Filter("ShowUnavailable", T.FilterShowUnavailable, T.FilterShowUnavailableTooltip, () => showUnavailable, value => showUnavailable = value));
-            dialog.Body.AddChild(filters);
-            dialog.Body.AddChild(new PLabel("Summary")
+            dialog.Body.AddChild(new PPanel("Tabs") { FlexSize = Vector2.right }.AddOnRealize(go =>
             {
-                Text = " ",
-                DynamicSize = true,
-                TextAlignment = TextAnchor.MiddleLeft,
-                TextStyle = PUITuning.Fonts.UILightStyle,
-            }.AddOnRealize(go => summary = go.GetComponentInChildren<LocText>()));
+                tabsHost = go;
+                LayoutElement size = go.AddOrGet<LayoutElement>();
+                size.minHeight = 26f;
+                size.preferredHeight = 26f;
+            }));
             PPanel list = new PPanel("Achievements")
             {
                 Direction = PanelDirection.Vertical,
@@ -205,6 +289,12 @@ namespace GravitasToolkit.Features
                 FlexSize = Vector2.right,
                 Margin = new RectOffset(2, 10, 2, 2),
             }.AddOnRealize(BuildRows);
+            list.AddChild(new PLabel("Empty")
+            {
+                Text = T.Empty,
+                TextStyle = UiText.Body(14, UiPalette.Dim),
+                Margin = new RectOffset(0, 0, 24, 0),
+            }.AddOnRealize(go => empty = go));
             dialog.Body.AddChild(new PScrollPane("Scroll")
             {
                 ScrollHorizontal = false,
@@ -213,16 +303,51 @@ namespace GravitasToolkit.Features
                 FlexSize = Vector2.one,
                 TrackSize = 8,
                 AlwaysShowHorizontal = false,
-                AlwaysShowVertical = false,
+                AlwaysShowVertical = true,
             });
             GameObject go = dialog.Build();
+            dialogRect = go.rectTransform();
             if (go.TryGetComponent(out KScreen built))
             {
                 screen = built;
                 // The wheel scrolls the list, not the camera behind it.
                 built.ConsumeMouseScroll = true;
                 built.Activate();
+                RestorePosition();
             }
+        }
+
+        private void RememberPosition()
+        {
+            if (dialogRect != null)
+            {
+                lastPosition = dialogRect.anchoredPosition;
+            }
+        }
+
+        /// <summary>Back where it was left, kept inside the screen (the UI scale may have changed since).</summary>
+        private void RestorePosition()
+        {
+            if (lastPosition == null || dialogRect == null || !(dialogRect.parent is RectTransform parent))
+            {
+                return;
+            }
+            dialogRect.anchoredPosition = lastPosition.Value;
+            Vector3[] corners = new Vector3[4];
+            dialogRect.GetWorldCorners(corners);
+            Vector2 min = parent.InverseTransformPoint(corners[0]);
+            Vector2 max = parent.InverseTransformPoint(corners[2]);
+            Rect bounds = parent.rect;
+            Vector2 shift = Vector2.zero;
+            if (max.x - min.x <= bounds.width)
+            {
+                shift.x = Mathf.Clamp(0f, bounds.xMin - min.x, bounds.xMax - max.x);
+            }
+            if (max.y - min.y <= bounds.height)
+            {
+                shift.y = Mathf.Clamp(0f, bounds.yMin - min.y, bounds.yMax - max.y);
+            }
+            dialogRect.anchoredPosition += shift;
         }
 
         private void BuildRows(GameObject list)
@@ -234,6 +359,7 @@ namespace GravitasToolkit.Features
                 AchievementProgress.Update(info);
                 Row row = new Row { Info = info };
                 RowSpec(row).Build().SetParent(list);
+                FinishRow(row);
                 rows.Add(row);
             }
             // Filled now, so the dialog measures real text.
@@ -248,36 +374,110 @@ namespace GravitasToolkit.Features
             {
                 Direction = PanelDirection.Horizontal,
                 Alignment = TextAnchor.UpperLeft,
-                Spacing = 8,
-                Margin = new RectOffset(6, 6, 4, 4),
+                Spacing = 10,
+                Margin = new RectOffset(6, 4, 5, 6),
                 BackColor = RowBackColour,
                 FlexSize = Vector2.right,
             };
             Sprite icon = info.Icon != null ? info.Icon : PUITuning.Images.Checked;
-            panel.AddChild(new PLabel("Icon") { Sprite = icon, SpriteSize = IconSize, ToolTip = tooltip }
+            panel.AddChild(new PLabel("Icon") { Sprite = icon, SpriteSize = new Vector2(IconSize, IconSize), ToolTip = tooltip }
                 .AddOnRealize(go => row.Icon = go.GetComponentInChildren<Image>()));
-            PPanel column = new PPanel("Info") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 2, FlexSize = Vector2.right };
-            column.AddChild(new PLabel("Title")
+            PPanel column = new PPanel("Info") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 3, FlexSize = Vector2.right };
+            PPanel head = new PPanel("Head") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8, FlexSize = Vector2.right };
+            PPanel title = new PPanel("Title") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8, FlexSize = Vector2.right };
+            title.AddChild(new PLabel("Name")
             {
-                Text = " ",
-                DynamicSize = true,
+                Text = info.Achievement.Name,
+                TextStyle = nameStyle,
                 TextAlignment = TextAnchor.MiddleLeft,
-                TextStyle = titleStyle,
                 ToolTip = tooltip,
-            }.AddOnRealize(go => row.Title = LeftAligned(go)));
-            column.AddChild(new PPanel("Lines") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 1 }
+            }.AddOnRealize(go => row.Name = go.GetComponentInChildren<LocText>()));
+            if (info.Achievement.isVictoryCondition)
+            {
+                title.AddChild(new PLabel("Imperative")
+                {
+                    Text = T.Imperative,
+                    TextStyle = pillStyle,
+                    BackColor = PillColour,
+                    Margin = new RectOffset(6, 6, 1, 1),
+                }.AddOnRealize(go =>
+                {
+                    row.Pill = go;
+                    if (go.TryGetComponent(out Image back))
+                    {
+                        back.sprite = UiGlyphs.Pill;
+                        back.type = Image.Type.Sliced;
+                    }
+                }));
+            }
+            head.AddChild(title);
+            head.AddChild(new PLabel("Value") { Text = " ", TextStyle = valueStyle, TextAlignment = TextAnchor.MiddleRight, DynamicSize = true }
+                .AddOnRealize(go =>
+                {
+                    row.Value = go.GetComponentInChildren<LocText>();
+                    // Percentages of every row end at the same x, before the pin.
+                    go.AddOrGet<LayoutElement>().minWidth = ValueWidth;
+                }));
+            head.AddChild(new PPanel("Control").AddOnRealize(go =>
+            {
+                LayoutElement size = go.AddOrGet<LayoutElement>();
+                size.minWidth = size.preferredWidth = CellSize;
+                size.minHeight = size.preferredHeight = CellSize;
+                row.Pin = UiInline.Create(go.transform, "Pin", PinGlyph, 0f, 0f, () => PinClicked(row), T.PinTooltip, CellSize, 15f);
+                row.Chevron = UiInline.Create(go.transform, "Expand", UiGlyphs.ChevronRight, 0f, 0f, () => ToggleExpanded(row), T.ShowRequirements, CellSize, 13f);
+                // Placed by hand inside the cell, not by the panel's layout.
+                row.Pin.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                row.Chevron.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            }));
+            column.AddChild(head);
+            column.AddChild(new PPanel("Lines") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 3 }
                 .AddOnRealize(go => row.LinesRoot = go));
             panel.AddChild(column);
-            panel.AddChild(new PCheckBox("Pin")
-            {
-                Text = T.Pin,
-                ToolTip = T.PinTooltip,
-                TextStyle = PUITuning.Fonts.UILightStyle,
-                InitialState = IsPinned(info.Id) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED,
-                OnChecked = (source, state) => PinClicked(row, source, state),
-            }.AddOnRealize(go => row.Pin = go));
             panel.AddOnRealize(go => row.Root = go);
             return panel;
+        }
+
+        /// <summary>Row hover (shows the pin) and click (opens an earned or lost row).</summary>
+        private void FinishRow(Row row)
+        {
+            if (row.Root == null)
+            {
+                return;
+            }
+            row.Root.TryGetComponent(out row.Back);
+            // A pinned row is marked by a bar down its left edge.
+            GameObject accent = new GameObject("Pinned", typeof(RectTransform));
+            accent.layer = row.Root.layer;
+            accent.transform.SetParent(row.Root.transform, false);
+            accent.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform accentRect = (RectTransform)accent.transform;
+            accentRect.anchorMin = Vector2.zero;
+            accentRect.anchorMax = new Vector2(0f, 1f);
+            accentRect.pivot = new Vector2(0f, 0.5f);
+            accentRect.sizeDelta = new Vector2(AccentWidth, 0f);
+            accentRect.anchoredPosition = Vector2.zero;
+            Image accentImage = accent.AddComponent<Image>();
+            accentImage.color = UiPalette.BlueActive;
+            accentImage.raycastTarget = false;
+            row.Accent = accent;
+            accent.SetActive(false);
+            UiPointer pointer = row.Root.AddComponent<UiPointer>();
+            pointer.Hovered = over =>
+            {
+                row.Hovered = over;
+                if (row.Back != null)
+                {
+                    row.Back.color = over ? RowHoverColour : RowBackColour;
+                }
+                UpdateControl(row);
+            };
+            pointer.Click = e =>
+            {
+                if (e.button == UnityEngine.EventSystems.PointerEventData.InputButton.Left && CanExpand(row.Info))
+                {
+                    ToggleExpanded(row);
+                }
+            };
         }
 
         private static string Tooltip(AchievementInfo info)
@@ -290,81 +490,223 @@ namespace GravitasToolkit.Features
             return tooltip;
         }
 
-        private PCheckBox Filter(string name, string text, string tooltip, Func<bool> get, Action<bool> set)
+        /// <summary>
+        /// A label of fixed width whose text wraps inside it. Its height is set from the text (<see cref="SetWrapped"/>):
+        /// a wrapping text's preferred height depends on a width the panels only give it after measuring it.
+        /// </summary>
+        private static LocText TextCell(Transform parent, float width, out LayoutElement size)
         {
-            return new PCheckBox(name)
-            {
-                Text = text,
-                ToolTip = tooltip,
-                TextStyle = PUITuning.Fonts.UILightStyle,
-                InitialState = get() ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED,
-                OnChecked = (source, state) =>
-                {
-                    bool now = state != PCheckBox.STATE_CHECKED;
-                    set(now);
-                    PCheckBox.SetCheckState(source, now ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED);
-                    orderDirty = true;
-                    UpdateRows();
-                },
-            };
+            LocText text = UiKit.Text(parent, "Text", string.Empty, lineStyle, TMPro.TextAlignmentOptions.TopLeft, true);
+            // The game's requirement texts carry links and colours.
+            text.richText = true;
+            size = text.gameObject.AddComponent<LayoutElement>();
+            size.layoutPriority = 2;
+            size.minWidth = size.preferredWidth = width;
+            return text;
         }
 
-        private static PLabel Label(string name, string text, string tooltip, string colourHex)
+        private static void SetWrapped(LocText text, LayoutElement size, float width, string value)
         {
-            return new PLabel(name)
-            {
-                Text = colourHex != null ? "<color=" + colourHex + ">" + text + "</color>" : text,
-                ToolTip = tooltip,
-                TextStyle = PUITuning.Fonts.UILightStyle,
-                TextAlignment = TextAnchor.MiddleLeft,
-            }.AddOnRealize(go => LeftAligned(go));
+            text.SetText(string.IsNullOrEmpty(value) ? " " : value);
+            size.minHeight = size.preferredHeight = UiText.WrappedHeight(text, width);
         }
 
-        /// <summary>Every line of a label flush left, not centred under the first (PLib centres label text).</summary>
-        private static LocText LeftAligned(GameObject label)
+        // ---- Lines ------------------------------------------------------------------------------------
+
+        private static bool CanExpand(AchievementInfo info)
         {
-            LocText locText = label.GetComponentInChildren<LocText>();
-            if (locText != null)
+            return (info.State == AchievementState.Earned || info.State == AchievementState.Failed) && info.LineCount > 0;
+        }
+
+        /// <summary>Which of the achievement's lines this row shows now.</summary>
+        private void VisibleLines(Row row, List<int> result)
+        {
+            result.Clear();
+            AchievementInfo info = row.Info;
+            bool open = row.ShownExpanded;
+            switch (info.State)
             {
-                locText.alignment = TMPro.TextAlignmentOptions.TopLeft;
+                case AchievementState.Unavailable:
+                    return;
+                case AchievementState.Earned:
+                    if (!open)
+                    {
+                        return;
+                    }
+                    break;
+                case AchievementState.Failed:
+                    if (!open)
+                    {
+                        ProgressLine main = info.MainLine();
+                        for (int i = 0; i < info.LineCount; i++)
+                        {
+                            if (info.Line(i) == main)
+                            {
+                                result.Add(i);
+                            }
+                        }
+                        return;
+                    }
+                    break;
             }
-            return locText;
+            for (int i = 0; i < info.LineCount; i++)
+            {
+                result.Add(i);
+            }
         }
 
-        private LineUi BuildLine(GameObject parent)
+        /// <summary>Columns for the run of lines starting at <paramref name="from"/> (0: not a laid-out list), and its length.</summary>
+        private static int GridColumns(AchievementInfo info, List<int> visible, int from, out int length)
         {
-            LineUi ui = new LineUi();
-            Sprite sprite = AchievementProgress.SuccessSprite != null ? AchievementProgress.SuccessSprite : PUITuning.Images.Checked;
-            ui.Root = new PPanel("Line") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 6 }
-                .AddChild(new PLabel("Status") { Sprite = sprite, SpriteSize = StatusSize }
-                    .AddOnRealize(go => ui.Status = go.GetComponentInChildren<Image>()))
-                .AddChild(new PLabel("Text") { Text = " ", DynamicSize = true, TextAlignment = TextAnchor.MiddleLeft, TextStyle = lineStyle }
-                    .AddOnRealize(go => ui.Text = LeftAligned(go)))
+            ProgressLine first = info.Line(visible[from]);
+            length = 0;
+            float widest = 0f;
+            for (int k = from; k < visible.Count; k++)
+            {
+                ProgressLine line = info.Line(visible[k]);
+                if (line.Detail != first.Detail || line.HasNumbers || line.Deadline || line.Text.IndexOf('\n') >= 0)
+                {
+                    break;
+                }
+                widest = Mathf.Max(widest, UiText.Width(UiText.Plain(ShortText(line)), lineStyle));
+                length++;
+            }
+            if (length < GridMinLines)
+            {
+                return 0;
+            }
+            float room = GridWidth - (first.Detail ? DetailIndent : 0f);
+            for (int columns = 3; columns >= 2; columns--)
+            {
+                if (MarkSize + 6f + widest + 12f <= room / columns)
+                {
+                    return columns;
+                }
+            }
+            return 0;
+        }
+
+        private static string ShortText(ProgressLine line)
+        {
+            return string.IsNullOrEmpty(line.Short) ? line.Text : line.Short;
+        }
+
+        /// <summary>Rebuilds a row's lines for the lines it shows now.</summary>
+        private void BuildLines(Row row, List<int> visible)
+        {
+            row.Lines.Clear();
+            Transform root = row.LinesRoot.transform;
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                // Out of the layout now; destroyed at the end of the frame.
+                Transform child = root.GetChild(i);
+                child.SetParent(null, false);
+                UnityEngine.Object.Destroy(child.gameObject);
+            }
+            AchievementInfo info = row.Info;
+            int at = 0;
+            while (at < visible.Count)
+            {
+                int columns = GridColumns(info, visible, at, out int length);
+                if (columns == 0)
+                {
+                    BuildLine(row, visible[at]);
+                    at++;
+                    continue;
+                }
+                BuildGrid(row, visible, at, length, columns);
+                at += length;
+            }
+        }
+
+        private void BuildLine(Row row, int index)
+        {
+            ProgressLine line = row.Info.Line(index);
+            LineUi ui = new LineUi { Index = index };
+            float indent = line.Detail ? DetailIndent : 0f;
+            GameObject go = new PPanel("Line")
+            {
+                Direction = PanelDirection.Horizontal,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 6,
+                Margin = new RectOffset((int)indent, (int)(BarGap + BarWidth), 0, 0),
+            }
+                .AddChild(Mark(ui))
                 .Build();
-            // The bar sits between the tick and the text, so texts line up whether or not a line has numbers.
-            GameObject bar = new GameObject("Bar", typeof(RectTransform));
-            bar.layer = ui.Root.layer;
-            bar.transform.SetParent(ui.Root.transform, false);
-            bar.transform.SetSiblingIndex(1);
-            LayoutElement size = bar.AddComponent<LayoutElement>();
-            size.minWidth = BarWidth;
-            size.preferredWidth = BarWidth;
-            size.minHeight = BarHeight;
-            size.preferredHeight = BarHeight;
-            ui.BarBack = bar.AddComponent<Image>();
-            ui.BarBack.raycastTarget = false;
-            GameObject fill = new GameObject("Fill", typeof(RectTransform));
-            fill.layer = bar.layer;
-            fill.transform.SetParent(bar.transform, false);
-            ui.BarFill = (RectTransform)fill.transform;
-            ui.BarFill.anchorMin = Vector2.zero;
-            ui.BarFill.anchorMax = new Vector2(0f, 1f);
-            ui.BarFill.offsetMin = Vector2.zero;
-            ui.BarFill.offsetMax = Vector2.zero;
-            ui.BarFillImage = fill.AddComponent<Image>();
-            ui.BarFillImage.raycastTarget = false;
-            ui.Root.SetParent(parent);
-            return ui;
+            ui.TextWidth = TextWidth - indent;
+            ui.Text = TextCell(go.transform, ui.TextWidth, out ui.TextSize);
+            if (line.HasNumbers)
+            {
+                // At the line's bottom right, under the pin column's left edge: bars line up from row to row.
+                GameObject bar = new GameObject("Bar", typeof(RectTransform));
+                bar.layer = go.layer;
+                bar.transform.SetParent(go.transform, false);
+                bar.AddComponent<LayoutElement>().ignoreLayout = true;
+                RectTransform rt = (RectTransform)bar.transform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+                rt.sizeDelta = new Vector2(BarWidth, BarHeight);
+                rt.anchoredPosition = new Vector2(0f, 5f);
+                ui.BarBack = bar.AddComponent<Image>();
+                ui.BarBack.color = BarBackColour;
+                ui.BarBack.raycastTarget = false;
+                GameObject fill = new GameObject("Fill", typeof(RectTransform));
+                fill.layer = bar.layer;
+                fill.transform.SetParent(bar.transform, false);
+                ui.BarFill = (RectTransform)fill.transform;
+                ui.BarFill.anchorMin = Vector2.zero;
+                ui.BarFill.anchorMax = new Vector2(0f, 1f);
+                ui.BarFill.offsetMin = Vector2.zero;
+                ui.BarFill.offsetMax = Vector2.zero;
+                ui.BarFillImage = fill.AddComponent<Image>();
+                ui.BarFillImage.raycastTarget = false;
+            }
+            go.SetParent(row.LinesRoot);
+            row.Lines.Add(ui);
+        }
+
+        private void BuildGrid(Row row, List<int> visible, int from, int length, int columns)
+        {
+            bool detail = row.Info.Line(visible[from]).Detail;
+            float indent = detail ? DetailIndent : 0f;
+            float width = (GridWidth - indent) / columns;
+            PPanel grid = new PPanel("Grid")
+            {
+                Direction = PanelDirection.Horizontal,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 0,
+                Margin = new RectOffset((int)indent, 0, 0, 0),
+            };
+            // Filled column by column, so the list reads downwards as before.
+            int perColumn = (length + columns - 1) / columns;
+            for (int c = 0; c < columns; c++)
+            {
+                PPanel column = new PPanel("Column") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 1 };
+                for (int k = c * perColumn; k < Math.Min(length, (c + 1) * perColumn); k++)
+                {
+                    LineUi ui = new LineUi { Index = visible[from + k], Short = true };
+                    column.AddChild(new PPanel("Item") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.UpperLeft, Spacing = 6 }
+                        .AddChild(Mark(ui))
+                        .AddOnRealize(item =>
+                        {
+                            ui.TextWidth = width - MarkSize - 6f;
+                            ui.Text = TextCell(item.transform, ui.TextWidth, out ui.TextSize);
+                        }));
+                    row.Lines.Add(ui);
+                }
+                column.AddOnRealize(go =>
+                {
+                    LayoutElement size = go.AddOrGet<LayoutElement>();
+                    size.minWidth = size.preferredWidth = width;
+                });
+                grid.AddChild(column);
+            }
+            grid.Build().SetParent(row.LinesRoot);
+        }
+
+        private static PLabel Mark(LineUi ui)
+        {
+            return new PLabel("Mark") { Sprite = RingGlyph, SpriteSize = new Vector2(MarkSize, MarkSize), Margin = new RectOffset(0, 0, 2, 0) }
+                .AddOnRealize(go => ui.Mark = go.GetComponentInChildren<Image>());
         }
 
         // ---- Updating ---------------------------------------------------------------------------------
@@ -375,7 +717,7 @@ namespace GravitasToolkit.Features
             return data != null && data.IsPinned(id);
         }
 
-        private void PinClicked(Row row, GameObject source, int state)
+        private void PinClicked(Row row)
         {
             try
             {
@@ -384,9 +726,7 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                bool pin = state != PCheckBox.STATE_CHECKED;
-                data.SetPinned(row.Info.Id, pin);
-                PCheckBox.SetCheckState(source, pin ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED);
+                data.SetPinned(row.Info.Id, !data.IsPinned(row.Info.Id));
                 orderDirty = true;
                 onPinsChanged?.Invoke();
                 UpdateRows();
@@ -397,13 +737,47 @@ namespace GravitasToolkit.Features
             }
         }
 
+        private void ToggleExpanded(Row row)
+        {
+            try
+            {
+                string id = row.Info.Id;
+                if (!expanded.Remove(id))
+                {
+                    expanded.Add(id);
+                }
+                UpdateRows();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("AchievementTracker.Expand", e);
+            }
+        }
+
+        private void OnTab(int index)
+        {
+            try
+            {
+                if (index >= 0 && index < segmentTabs.Count)
+                {
+                    tab = segmentTabs[index];
+                    orderDirty = true;
+                    UpdateRows();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("AchievementTracker.Tab", e);
+            }
+        }
+
         private void UpdateRows()
         {
             AchievementProgress.BeginPass();
             int earned = 0;
             int inProgress = 0;
             int failed = 0;
-            int total = 0;
+            int unavailable = 0;
             bool layoutChanged = false;
             foreach (Row row in rows)
             {
@@ -414,39 +788,32 @@ namespace GravitasToolkit.Features
                 AchievementInfo info = row.Info;
                 AchievementProgress.Update(info);
                 bool pinned = IsPinned(info.Id);
+                bool open = expanded.Contains(info.Id);
                 if (info.State != row.ShownState || pinned != row.ShownPinned)
                 {
                     orderDirty = true;
                 }
-                if (row.ShownVersion != info.Version || pinned != row.ShownPinned)
+                if (row.ShownVersion != info.Version || pinned != row.ShownPinned || open != row.ShownExpanded || tab != row.ShownTab)
                 {
-                    layoutChanged |= UpdateRow(row, pinned);
+                    layoutChanged |= UpdateRow(row, pinned, open);
                 }
                 switch (info.State)
                 {
                     case AchievementState.Earned:
                         earned++;
-                        total++;
                         break;
                     case AchievementState.InProgress:
                         inProgress++;
-                        total++;
                         break;
                     case AchievementState.Failed:
                         failed++;
-                        total++;
+                        break;
+                    default:
+                        unavailable++;
                         break;
                 }
             }
-            if (summary != null)
-            {
-                string text = string.Format(T.SummaryFormat, earned, total, inProgress, failed);
-                if (text != lastSummary)
-                {
-                    lastSummary = text;
-                    summary.SetText(text);
-                }
-            }
+            UpdateTabs(inProgress, earned, failed, unavailable);
             if (orderDirty)
             {
                 orderDirty = false;
@@ -459,131 +826,234 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Redraws one row; true when lines were added or hidden.</summary>
-        private bool UpdateRow(Row row, bool pinned)
+        /// <summary>The tabs, rebuilt only when a count changes (labels carry the counts).</summary>
+        private void UpdateTabs(int inProgress, int earned, int failed, int unavailable)
+        {
+            if (tabsHost == null)
+            {
+                return;
+            }
+            string counts = inProgress + "/" + earned + "/" + failed + "/" + unavailable;
+            if (counts == lastCounts && segments != null)
+            {
+                return;
+            }
+            lastCounts = counts;
+            if (tab == Tab.Unavailable && unavailable == 0)
+            {
+                tab = Tab.InProgress;
+                orderDirty = true;
+            }
+            segmentTabs.Clear();
+            segmentTabs.Add(Tab.InProgress);
+            segmentTabs.Add(Tab.Earned);
+            segmentTabs.Add(Tab.Lost);
+            segmentTabs.Add(Tab.All);
+            if (unavailable > 0)
+            {
+                segmentTabs.Add(Tab.Unavailable);
+            }
+            string[] labels = new string[segmentTabs.Count];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                switch (segmentTabs[i])
+                {
+                    case Tab.InProgress:
+                        labels[i] = string.Format(T.TabFormat, T.TabInProgress, inProgress);
+                        break;
+                    case Tab.Earned:
+                        labels[i] = string.Format(T.TabFormat, T.TabEarned, earned);
+                        break;
+                    case Tab.Lost:
+                        labels[i] = string.Format(T.TabFormat, T.TabLost, failed);
+                        break;
+                    case Tab.All:
+                        labels[i] = string.Format(T.TabFormat, T.TabAll, inProgress + earned + failed);
+                        break;
+                    default:
+                        labels[i] = string.Format(T.TabFormat, T.TabUnavailable, unavailable);
+                        break;
+                }
+            }
+            if (segments != null)
+            {
+                UnityEngine.Object.Destroy(segments.gameObject);
+            }
+            segments = UiSegments.Create(tabsHost.transform, 0f, 0f, 26f, labels, segmentTabs.IndexOf(tab), null, 14);
+            segments.Changed = OnTab;
+            segments.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        }
+
+        /// <summary>Redraws one row; true when its size may have changed.</summary>
+        private bool UpdateRow(Row row, bool pinned, bool open)
         {
             AchievementInfo info = row.Info;
+            bool layoutChanged = info.State != row.ShownState || open != row.ShownExpanded;
             row.ShownVersion = info.Version;
             row.ShownState = info.State;
             row.ShownPinned = pinned;
-            bool layoutChanged = false;
+            row.ShownExpanded = open;
+            row.ShownTab = tab;
 
             if (row.Icon != null)
             {
                 row.Icon.color = IconColour(info.State);
             }
-            string title = "<b>" + info.Achievement.Name + "</b>   " + StateText(info);
-            if (row.Title != null && title != row.LastTitle)
+            string value = ValueText(info);
+            if (row.Value != null && value != row.LastValue)
             {
-                row.LastTitle = title;
-                row.Title.SetText(title);
+                row.LastValue = value;
+                row.Value.SetText(value);
+                layoutChanged = true;
+            }
+            UpdateControl(row);
+            if (row.Accent != null && row.Accent.activeSelf != pinned)
+            {
+                row.Accent.SetActive(pinned);
             }
 
-            int count = info.State == AchievementState.Unavailable ? 0 : info.LineCount;
-            for (int i = 0; i < count; i++)
+            if (row.LinesRoot != null)
             {
-                if (i == row.Lines.Count)
+                VisibleLines(row, visibleScratch);
+                long shape = Shape(row.Info, visibleScratch);
+                if (shape != row.ShownShape)
                 {
-                    if (row.LinesRoot == null)
-                    {
-                        break;
-                    }
-                    row.Lines.Add(BuildLine(row.LinesRoot));
+                    row.ShownShape = shape;
+                    BuildLines(row, visibleScratch);
                     layoutChanged = true;
                 }
-                LineUi ui = row.Lines[i];
-                if (!ui.Root.activeSelf)
+                foreach (LineUi ui in row.Lines)
                 {
-                    ui.Root.SetActive(true);
-                    layoutChanged = true;
+                    layoutChanged |= FillLine(ui, info.Line(ui.Index), info.State);
                 }
-                FillLine(ui, info.Line(i), info.State);
-            }
-            for (int i = count; i < row.Lines.Count; i++)
-            {
-                if (row.Lines[i].Root.activeSelf)
-                {
-                    row.Lines[i].Root.SetActive(false);
-                    layoutChanged = true;
-                }
-            }
-
-            if (row.Pin != null)
-            {
-                // Pinning an earned or lost achievement has no use; a pinned one can always be unpinned.
-                bool canPin = pinned || info.State == AchievementState.InProgress;
-                if (row.Pin.activeSelf != canPin)
-                {
-                    row.Pin.SetActive(canPin);
-                    layoutChanged = true;
-                }
-                PCheckBox.SetCheckState(row.Pin, pinned ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED);
             }
             return layoutChanged;
         }
 
-        private static string StateText(AchievementInfo info)
+        /// <summary>What decides the lines' layout: which lines show, and for each whether it is detail and has a bar.</summary>
+        private static long Shape(AchievementInfo info, List<int> visible)
         {
-            string prefix = info.Achievement.isVictoryCondition ? string.Format(T.ImperativePrefixFormat, T.Imperative) : string.Empty;
+            long shape = visible.Count;
+            foreach (int index in visible)
+            {
+                ProgressLine line = info.Line(index);
+                shape = shape * 31 + index * 8 + (line.Detail ? 4 : 0) + (line.HasNumbers ? 2 : 0) + (line.Deadline ? 1 : 0);
+            }
+            return shape;
+        }
+
+        private static string ValueText(AchievementInfo info)
+        {
             switch (info.State)
             {
+                case AchievementState.InProgress:
+                    return string.Format(T.PercentFormat, Mathf.FloorToInt(info.Fraction * 100f));
                 case AchievementState.Earned:
-                    return "<color=" + EarnedHex + ">" + prefix + T.StateEarned + "</color>";
+                    return tab == Tab.All ? "<color=" + EarnedHex + ">" + T.StateEarned + "</color>" : " ";
                 case AchievementState.Failed:
-                    return "<color=" + FailedHex + ">" + prefix + T.StateFailed + "</color>";
-                case AchievementState.Unavailable:
-                    return "<color=" + GreyHex + ">" + prefix + string.Format(T.StateUnavailableReasonFormat, info.UnavailableReason) + "</color>";
+                    return tab == Tab.All ? "<color=" + FailedHex + ">" + T.StateLost + "</color>" : " ";
                 default:
-                    return prefix + string.Format(T.StateInProgressFormat, Mathf.FloorToInt(info.Fraction * 100f));
+                    return "<color=#" + ColorUtility.ToHtmlStringRGB(UiPalette.Dim) + ">" + info.UnavailableReason + "</color>";
             }
         }
 
-        private static void FillLine(LineUi ui, ProgressLine line, AchievementState state)
+        /// <summary>Pin for an achievement in progress (shown on hover or when pinned), chevron for earned and lost ones.</summary>
+        private static void UpdateControl(Row row)
         {
-            if (ui.Status != null)
+            AchievementInfo info = row.Info;
+            if (row.Pin != null)
+            {
+                // A pinned achievement can always be unpinned, whatever its state.
+                bool canPin = row.ShownPinned || info.State == AchievementState.InProgress;
+                bool show = canPin && (row.Hovered || row.ShownPinned);
+                if (row.Pin.gameObject.activeSelf != show)
+                {
+                    row.Pin.gameObject.SetActive(show);
+                }
+                row.Pin.Rest = row.ShownPinned ? Color.white : UiPalette.Faint;
+                row.Pin.Refresh();
+                UiKit.Tip(row.Pin.gameObject, row.ShownPinned ? T.UnpinTooltip : T.PinTooltip);
+            }
+            if (row.Chevron != null)
+            {
+                bool show = !(row.Pin != null && row.Pin.gameObject.activeSelf) && CanExpand(info);
+                if (row.Chevron.gameObject.activeSelf != show)
+                {
+                    row.Chevron.gameObject.SetActive(show);
+                }
+                if (show && row.Chevron.IconImage != null)
+                {
+                    row.Chevron.IconImage.sprite = row.ShownExpanded ? UiGlyphs.ChevronDown : UiGlyphs.ChevronRight;
+                    UiKit.Tip(row.Chevron.gameObject, row.ShownExpanded ? T.HideRequirements : T.ShowRequirements);
+                }
+            }
+        }
+
+        /// <summary>Fills one line; true when its text changed (its height may have).</summary>
+        private static bool FillLine(LineUi ui, ProgressLine line, AchievementState state)
+        {
+            if (ui.Mark != null && line.Status != ui.LastStatus)
             {
                 switch (line.Status)
                 {
                     // Pure green and red, as the game's own AchievementWidget tints these two icons.
                     case ProgressLine.StatusDone:
-                        ui.Status.enabled = true;
-                        ui.Status.sprite = AchievementProgress.SuccessSprite;
-                        ui.Status.color = Color.green;
+                        ui.Mark.sprite = AchievementProgress.SuccessSprite;
+                        ui.Mark.color = Color.green;
                         break;
                     case ProgressLine.StatusFailed:
-                        ui.Status.enabled = true;
-                        ui.Status.sprite = AchievementProgress.FailureSprite;
-                        ui.Status.color = Color.red;
+                        ui.Mark.sprite = AchievementProgress.FailureSprite;
+                        ui.Mark.color = Color.red;
                         break;
                     default:
-                        ui.Status.enabled = false;
+                        ui.Mark.sprite = RingGlyph;
+                        ui.Mark.color = UiPalette.Faint;
                         break;
                 }
             }
-            bool bar = line.HasNumbers;
-            ui.BarBack.color = bar ? BarBackColour : Color.clear;
-            ui.BarFill.gameObject.SetActive(bar);
-            if (bar)
+            ui.LastStatus = line.Status;
+            if (ui.BarFill != null)
             {
                 ui.BarFill.anchorMax = new Vector2(line.Fraction, 1f);
                 ui.BarFillImage.color = line.Status == ProgressLine.StatusFailed || state == AchievementState.Failed
                     ? global::Constants.NEGATIVE_COLOR
                     : BarColour;
             }
-            string text = Wrap(line.Text);
-            if (line.Detail)
+            Color colour;
+            if (line.Status == ProgressLine.StatusFailed)
             {
-                text = "  " + text;
+                colour = global::Constants.NEGATIVE_COLOR;
             }
-            if (line.Deadline && line.Status != ProgressLine.StatusFailed && state == AchievementState.InProgress && line.CyclesLeft <= DeadlineWarnCycles)
+            else if (line.Deadline && state == AchievementState.InProgress && line.CyclesLeft <= DeadlineWarnCycles)
             {
-                text = "<color=" + WarningHex + ">" + text + "</color>";
+                colour = global::Constants.WARNING_COLOR;
             }
-            if (ui.Text != null && text != ui.LastText)
+            else if (line.Status == ProgressLine.StatusDone && state != AchievementState.Earned)
             {
-                ui.LastText = text;
-                ui.Text.SetText(text);
+                // Met requirements recede while the rest is still to do.
+                colour = UiPalette.Dim;
             }
+            else
+            {
+                colour = UiPalette.Soft;
+            }
+            if (ui.Text == null)
+            {
+                return false;
+            }
+            if (colour != ui.LastColour)
+            {
+                ui.LastColour = colour;
+                ui.Text.color = colour;
+            }
+            string raw = ui.Short ? ShortText(line) : line.Text;
+            if (raw == ui.LastRaw)
+            {
+                return false;
+            }
+            ui.LastRaw = raw;
+            SetWrapped(ui.Text, ui.TextSize, ui.TextWidth, raw);
+            return true;
         }
 
         private void ApplyOrder()
@@ -597,31 +1067,44 @@ namespace GravitasToolkit.Features
                 }
             }
             sortScratch.Sort(Compare);
+            int shown = 0;
             for (int i = 0; i < sortScratch.Count; i++)
             {
                 Row row = sortScratch[i];
                 row.Root.transform.SetSiblingIndex(i);
                 bool visible = IsVisible(row);
+                if (visible)
+                {
+                    shown++;
+                }
                 if (row.Root.activeSelf != visible)
                 {
                     row.Root.SetActive(visible);
                 }
             }
             sortScratch.Clear();
+            if (empty != null)
+            {
+                empty.SetActive(shown == 0);
+                empty.transform.SetAsFirstSibling();
+            }
         }
 
         private static bool IsVisible(Row row)
         {
-            AchievementInfo info = row.Info;
-            if (pinnedOnly && !row.ShownPinned)
+            switch (tab)
             {
-                return false;
+                case Tab.InProgress:
+                    return row.Info.State == AchievementState.InProgress;
+                case Tab.Earned:
+                    return row.Info.State == AchievementState.Earned;
+                case Tab.Lost:
+                    return row.Info.State == AchievementState.Failed;
+                case Tab.Unavailable:
+                    return row.Info.State == AchievementState.Unavailable;
+                default:
+                    return row.Info.State != AchievementState.Unavailable;
             }
-            if (hideEarned && info.State == AchievementState.Earned)
-            {
-                return false;
-            }
-            return showUnavailable || info.State != AchievementState.Unavailable;
         }
 
         private static int Rank(Row row)
@@ -662,9 +1145,13 @@ namespace GravitasToolkit.Features
 
         private void Closed(string key)
         {
+            RememberPosition();
             screen = null;
+            dialogRect = null;
             content = null;
-            summary = null;
+            tabsHost = null;
+            segments = null;
+            empty = null;
             rows.Clear();
             try
             {
@@ -674,59 +1161,6 @@ namespace GravitasToolkit.Features
             {
                 Log.WarnOnce("AchievementTracker.WindowClosed", e);
             }
-        }
-
-        /// <summary>
-        /// PLib labels do not wrap and the window has a fixed width: long texts get line breaks at word
-        /// boundaries. Texts with markup are left alone.
-        /// </summary>
-        private static string Wrap(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-            {
-                return " ";
-            }
-            if (text.IndexOf('<') >= 0)
-            {
-                return text;
-            }
-            bool tooLong = false;
-            int lineStart = 0;
-            for (int i = 0; i <= text.Length; i++)
-            {
-                if (i == text.Length || text[i] == '\n')
-                {
-                    tooLong |= i - lineStart > WrapChars;
-                    lineStart = i + 1;
-                }
-            }
-            if (!tooLong)
-            {
-                return text;
-            }
-            StringBuilder result = new StringBuilder(text.Length + 8);
-            foreach (string paragraph in text.Split('\n'))
-            {
-                if (result.Length > 0)
-                {
-                    result.Append('\n');
-                }
-                int start = result.Length;
-                foreach (string word in paragraph.Split(' '))
-                {
-                    if (result.Length > start && result.Length - start + 1 + word.Length > WrapChars)
-                    {
-                        result.Append('\n');
-                        start = result.Length;
-                    }
-                    else if (result.Length > start)
-                    {
-                        result.Append(' ');
-                    }
-                    result.Append(word);
-                }
-            }
-            return result.ToString();
         }
     }
 }

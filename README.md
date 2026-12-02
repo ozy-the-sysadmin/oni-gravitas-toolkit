@@ -78,6 +78,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Plan without materials | Plan Buildings Without Materials | Cairath |
 | Printing Pod: refund on Reject All | Raincheck | Skyrunner |
 | Queue for wash stations | Queue for Sinks | Peter Han |
+| Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Research queue | Research Queue | Peter Han |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
