@@ -47,6 +47,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
 | Critter inventory | Critter Inventory | Peter Han |
+| Darkness | Darkness Not Excluded | Nevir |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
 | Dig falling sand again | Falling Sand | Peter Han |
@@ -80,6 +81,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Plan without materials | Plan Buildings Without Materials | Cairath |
 | Printing Pod: refund on Reject All | Raincheck | Skyrunner |
 | Queue for wash stations | Queue for Sinks | Peter Han |
+| Rates per second and per cycle | Unified Rate Formatting | Sgt_Imalas |
 | Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Research queue | Research Queue | Peter Han |
