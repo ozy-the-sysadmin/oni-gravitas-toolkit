@@ -180,6 +180,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool ClassicMagma { get; set; } = false;
 
+        // [AllSkins]
+        [Option("All skins", "Every building, clothing and artwork skin can be picked without owning it. Your Supply Closet, owned counts and drops are not changed. Skins from a DLC or cosmetic pack you do not own stay unavailable. Off, skins already in use stay; new choices are limited to the ones you own again.", Interface)]
+        [JsonProperty]
+        public bool AllSkins { get; set; } = false;
+
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
         [JsonProperty]

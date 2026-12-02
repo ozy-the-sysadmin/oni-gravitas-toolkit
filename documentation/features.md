@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (79), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (83), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -131,6 +131,7 @@ Columns:
 | `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
 | `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
+| `AllSkins` | Every skin (building, clothing, atmo/jet suit, artwork, joy response, monument) can be chosen without owning it: a postfix makes `PermitResource.IsUnlocked` true except for "coming soon" skins (`UniversalLocked`). Owned counts, Supply Closet, printing and drops untouched (`PermitItems.GetOwnedCount`). DLC and cosmetic-pack skins not owned never reach the database. Off: skins in use stay. | **off** | no | nothing | AllSkinsTest, AllOff | Moono (2026-12-02) |
 
 ## World generation
 

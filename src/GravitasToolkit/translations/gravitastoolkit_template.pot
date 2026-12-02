@@ -2804,6 +2804,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ACHIEVEMENT_TRACKER.SUMMARY"
 msgid "Adds a button under the colony name that shows this colony's achievements, how far along each one is, and lets you pin the ones you are going for."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.ALL_SKINS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ALL_SKINS.SUMMARY"
+msgid "Every building and Duplicant skin can be used without owning it. Your Supply Closet and drops are unchanged."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY"
 msgid "Save areas of your colony as blueprint files, organise and share them, and place them as build orders."
@@ -6737,6 +6742,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.TOOLTIP"
 msgid "Adds a button under the colony name (top left) that opens this colony's achievements: which are earned, how far along the others are (each requirement's progress as the colony summary words it, with a bar where it has numbers), and which can no longer be earned in this colony. Tick Pin on the ones you are going for to keep their progress in a small list at the top centre of the screen; a pinned achievement that is earned shows it for a few seconds and leaves the list, one that becomes impossible stays marked until unpinned. It only reads the game's own achievement tracking and never changes it. Pins are saved with the colony and kept while this option is off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME"
+msgid "All skins"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.TOOLTIP"
+msgid "Every building, clothing and artwork skin can be picked without owning it. Your Supply Closet, owned counts and drops are not changed. Skins from a DLC or cosmetic pack you do not own stay unavailable. Off, skins already in use stay; new choices are limited to the ones you own again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR.NAME
