@@ -67,13 +67,28 @@ One item per content type, to prove the whole chain before making the full set:
 | 1 | Building skin | Comfy Bed (`LuxuryBed`) | Gingerbread house, open at the front, red mattress inside |
 | 2 | Decor as a skin | Ceiling Light (`CeilingLight`) | Bulb as a striped Christmas bauble (red and gold; glowing when lit) |
 | 3 | Artwork | Ice Sculpture (`IceSculpture`) | Snowman: okay (arms, small hat) and ugly (squat pile) |
-| 4 | Decor building | new, 2x3 | Holiday tree with twinkling lights; needs power, unlit without it |
+| 4 | Decor building | new, 2x3 | Holiday tree: a lit meeting spot where Duplicants chat in downtime |
 
 Approved art (2026-12-02, chosen in the in-game mock-up): bed = Gemini variant B shifted 60 anim units right of the
 bed's origin so the sleeper's head is inside the doorway (the art overhangs the 4-tile footprint by about a third of a tile
 on the right, and is about 2.8 tiles tall); light = variant D; snowman okay = S3, ugly = S7. A skin may have any shape
 as long as the surface the Duplicant lies on stays where the sleep animation puts it (the sleeper is drawn in front of
 the bed, at the bed's origin).
+
+The holiday tree (owner, 2026-12-02):
+
+- A gathering point like the Printing Pod's when there is no Recreation room: the game's `SocialGatheringPoint`, up to
+  four Duplicants chatting during downtime, two on each side (the game's `anim_generic_convo_kanim`). Works in any
+  room; not a Recreation building.
+- A conversation there gives `Festive Spirit`, as strong as the Water Cooler's `Socialized` (values to be read from
+  the game's data), only when Duplicants actually talked.
+- A light source like the Floor Lamp: 1000 lux, a 4-tile circle, `LIGHT_YELLOW`; 10 W. The light is steady (it counts
+  for lit workspaces); only the bulbs twinkle, in three groups plus the star. Unpowered: bulbs dark, no light, nobody
+  gathers; it stays as decoration.
+- Placeable only in the season unless the `all year` option is on; built trees stay.
+- Art: one of the game's own trees, never an Earth tree. Chosen: design C, a snow-capped Arbor Tree in a scrap-metal
+  pot with string lights, baubles and a star, about 3.5 tiles wide and 4 tall. Gemini's sheet came back small (976 px
+  wide), so the final art is one more generation of C alone, drawn large.
 
 Later for Christmas: Mess Table (holiday cloth), Lamp (candy cane), Pneumatic Door (wreath), Water Cooler, Canvas
 (holiday card), Sculpture (gingerbread house), a gift pile and a garland decor building.
