@@ -119,6 +119,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
 
+        // [UnifiedRates]
+        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once.", Interface)]
+        [JsonProperty]
+        public bool UnifiedRates { get; set; } = true;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]
