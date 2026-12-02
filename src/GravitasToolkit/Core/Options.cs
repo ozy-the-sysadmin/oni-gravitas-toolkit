@@ -191,6 +191,11 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BetterAirFilters { get; set; } = true;
 
+        // [RotateBuildings]
+        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are.", Buildings)]
+        [JsonProperty]
+        public bool RotateBuildings { get; set; } = true;
+
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
         [JsonProperty]

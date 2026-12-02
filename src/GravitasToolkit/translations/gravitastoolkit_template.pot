@@ -7799,6 +7799,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS_BATTERY_DRAIN.TOOLTIP"
 msgid "How much faster a robot's battery runs down while it has a booster. Boosters cost Bionic Duplicants no power in this version of the game, so the default is 0. At 25 a Rover or Biobot lasts 8 cycles instead of 10, and a Flydo's Power Bank 20% less long. Rovers can be recharged only with the option Rovers take Power Banks; a Biobot cannot be recharged."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME"
+msgid "Rotate buildings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP"
+msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.NAME"
 msgid "Rovers take Power Banks"

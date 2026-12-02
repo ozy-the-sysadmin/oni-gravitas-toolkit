@@ -320,10 +320,12 @@ namespace OniTests
             List<string> saveOptional = OptionalNames(SaveGame.Instance.gameObject);
             r.Check(saveOptional.Contains(typeof(GravitasToolkit.Features.ResearchQueueData).ToString())
                 && saveOptional.Contains(typeof(GravitasToolkit.Features.GymScheduleData).ToString()), "SaveGame keeps saved ResearchQueueData and GymScheduleData", string.Join(",", saveOptional));
+            // RotateBuildings makes defs mirrorable whatever its option (only its build tool follows the option), so a
+            // Deodorizer without BetterAirFilters is FlipH on the floor; BetterAirFilters' own change is R360 on any side.
             BuildingDef air = Assets.GetBuildingDef(AirFilterConfig.ID);
-            r.Check(air != null && air.PermittedRotations == PermittedRotations.Unrotatable && air.BuildLocationRule == BuildLocationRule.OnFloor
-                && air.BuildingComplete.GetComponent<Rotatable>() == null, "Deodorizer as in the base game",
-                air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
+            r.Check(air != null && air.PermittedRotations != PermittedRotations.R360 && air.BuildLocationRule == BuildLocationRule.OnFloor,
+                "Deodorizer floor-only as in the base game", air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
+            r.Check(!Kit.Feature("RotateBuildings").Active, "RotateBuildings' build tool held back (defs keep their mirror so saved orientations load)");
 
             r.Check(SmelledFlowersMorale() == 0f, "Smelled Flowers as in the base game (no morale)", SmelledFlowersMorale().ToString());
 

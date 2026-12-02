@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (77), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (78), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -43,6 +43,7 @@ Columns:
 | `AutoEject` | Neural Vacillator and Teleporter finish without the button press. | on | no | nothing | AutoEjectTest, TeleporterTest | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | B7 `bs:*` | orig |
 | `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | AirFilterTest | orig, Moono |
+| `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone. Defs always carry the rotation (a save keeps mirrored buildings with the option off); the option gates only the build tool. | on | no | orientation of mirrored or turned buildings (the game's `Rotatable`) | RotateBuildingsTest, AllOff | Moono (2026-12-02) |
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | BlueprintsTest, BlueprintsPlacementTest, BlueprintsUiTest, UiShots | Moono |
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
@@ -151,7 +152,7 @@ Columns:
 ## Conflicts with other mods
 
 `ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
-(log line `feature '<id>' stands down`). Twenty features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
+(log line `feature '<id>' stands down`). Twenty-one features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
 CritterInventory, DebrisCard, DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
-MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
+MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
 Read the list in each feature's file.
