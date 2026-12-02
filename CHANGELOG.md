@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.1.2 - 2026-12-02
+
+### Fixed
+- Extra Duplicants show their whole hairstyle on the Printing Pod and new-colony cards.
+
 ## v0.1.1 - 2026-12-02
 
 ### Fixed
