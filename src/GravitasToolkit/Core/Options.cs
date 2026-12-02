@@ -51,7 +51,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildableBackwall { get; set; } = true;
 
-        [Option("Automation-only deliveries", "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
+        [Option("Automation-only deliveries", "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool NoManualDelivery { get; set; } = false;

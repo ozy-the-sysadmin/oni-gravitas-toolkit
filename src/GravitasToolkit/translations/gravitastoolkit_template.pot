@@ -6686,7 +6686,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TEXT"
-msgid "Allow Duplicant Deliveries"
+msgid "Allow Manual Deliveries"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.CHECKBOX_TOOLTIP
@@ -6706,7 +6706,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.NO_MANUAL_DELIVERY.STATUS_TOOLTIP"
-msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Duplicant Deliveries in its side screen to change this."
+msgid "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Manual Deliveries in its side screen to change this."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER.NAME
@@ -7396,7 +7396,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP"
-msgid "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
+msgid "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME

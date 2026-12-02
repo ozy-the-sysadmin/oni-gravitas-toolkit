@@ -1,5 +1,5 @@
 // NoManualDelivery behaviour. args:
-//  "set:<cell>:<0|1>"   tick (1) / untick (0) Allow Duplicant Deliveries through the side screen's toggle
+//  "set:<cell>:<0|1>"   tick (1) / untick (0) Allow Manual Deliveries through the side screen's toggle
 //  "ui:<cell>"          select, report side-screen title, checkbox label, tooltip, status items
 using System.Collections;
 using System.Linq;
