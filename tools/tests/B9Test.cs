@@ -2158,7 +2158,8 @@ namespace OniTests
                     SetOpt("MoreRooms=false", null);
                     yield return Kit.Frames(3);
                     o.Append("  master off: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append("; leak ").Append(K(Obj("BA1").GetComponent<Battery>().joulesLostPerSecond)).Append('\n');
-                    r.Check(Enumerable.Range(0, 9).All(i => !RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")), "master off: no mod rooms");
+                    r.Check(Enumerable.Range(0, 9).All(i => i == 6 ? RoomAt(RoomCell(i)) == "GravitasToolkit_Gym" : !RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")),
+                        "master off: no More room types rooms; the Gym stays (Exercise shifts)");
                     SetOpt("MoreRooms=true", null);
                     yield return Kit.Frames(3);
                     o.Append("  master on: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append('\n');
