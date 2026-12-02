@@ -38,6 +38,7 @@ namespace GravitasToolkit.Core
             T(typeof(AutoSuitDelivery), "AUTO_SUIT_DELIVERY"),
             T(typeof(BatchStyles), "BATCH_STYLES"),
             T(typeof(BottlerAutoDrop), "BOTTLER_AUTO_DROP"),
+            T(typeof(QueueForSinks), "QUEUE_FOR_SINKS"),
             T(typeof(BuildableBackwall), "BUILDABLE_BACKWALL"),
             T(typeof(BuildableVacillator), "BUILDABLE_VACILLATOR"),
             T(typeof(CritterText), "CRITTER_INVENTORY"),
