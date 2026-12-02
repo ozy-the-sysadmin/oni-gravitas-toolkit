@@ -68,8 +68,8 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `GymSchedule` | An Exercise shift: Duplicants run Manual Generators in a Gym. Needs `MoreRoomsGym`. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
-| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…Gym`, `…ServiceBay` | Eleven new room types with bonuses. | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
+| `GymSchedule` | The Gym room (Athletics bonus on Manual Generators) and an Exercise shift: Duplicants run Manual Generators in a Gym. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
+| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay` | Ten new room types with bonuses (the Gym is `GymSchedule`'s). | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
 
 ## Robots & remote work
 
