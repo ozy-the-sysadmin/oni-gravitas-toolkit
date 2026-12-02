@@ -95,6 +95,8 @@ namespace GravitasToolkit.Core
             new ClassicMagma(),
             new AllSkins(),
             new SteelLadder(),
+            new UnifiedRates(),
+            new Darkness(),
             new BuildableWoodPile(),
         };
 
