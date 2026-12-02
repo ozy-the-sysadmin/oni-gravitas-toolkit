@@ -44,7 +44,6 @@ namespace GravitasToolkit.Core
             new PipedSuperComputer(),
             new AutoSuitDelivery(),
             new SpacePoiInfo(),
-            new GeothermalStoryTrait(),
             new FallingSand(),
             new GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature(),
             new TubeCrossings(),

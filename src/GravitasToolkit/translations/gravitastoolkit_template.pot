@@ -4659,14 +4659,9 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GENERATION_FAILED_NO_REASON"
 msgid "the game gave no reason"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_IMPERATIVE_LOST
-msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_IMPERATIVE_LOST"
-msgid "No Geothermal Heat Pump"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_DETAIL
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_DETAIL"
-msgid "The Geothermal Heat Pump option puts it back in this cluster (its victory needs it)."
+msgid "The Geothermal Heat Pump story trait puts it back in this cluster (its victory needs it)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.GEOTHERMAL_STAYS_FORMAT
@@ -6941,7 +6936,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP"
-msgid "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds a Demolior story trait. Takes effect after a restart."
+msgid "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTER_INVENTORY.NAME
@@ -7102,16 +7097,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP"
 msgid "Adds an Auto-Compost button to compostable items and a checklist to the Compost building. Items of the checked kinds (seeds, shells, foods...) are marked for compost whenever they are found lying on the floor. The choice is saved with each colony and kept while this is off; turning this off stops the marking and leaves marked items as they are."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.NAME"
-msgid "Geothermal story trait"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEOTHERMAL_STORY_TRAIT.TOOLTIP"
-msgid "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME

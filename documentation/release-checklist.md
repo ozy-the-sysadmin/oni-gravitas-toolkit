@@ -42,8 +42,7 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
   - [ ] The Compost and robot Config side screens look as before.
   - [ ] The loading-screen overlay shows and hides when switching windows.
 - [ ] **Open test items.** Run under Moono on 2026-11-26 (`tests/OpenItems.cs`), all passing after two fixes:
-  - [x] GeothermalStoryTrait off with Ceres replaced: the New colony window warns "No Geothermal Heat Pump" (victory
-        lost); the colony generates and runs without a heat pump or the mod's trait. With the option on: no warning.
+  - [x] Ceres replaced in New colony: no victory warning (the Geothermal Heat Pump story trait puts the plant back).
   - [x] AchievementTracker at 1280x800: the window fits; the pinned list (top centre) runs under the left end of the
         Overlays bar when a line is long. Click-through, so nothing is blocked; the look is for the owner to judge.
   - [x] A base-game colony generated, saved and loaded again from within the colony (1280x800): no feature broken, no
