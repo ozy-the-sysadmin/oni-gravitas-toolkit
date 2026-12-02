@@ -14,6 +14,7 @@ namespace GravitasToolkit
             // No base.OnLoad: nothing is patched by attribute. Each feature applies its own patches
             // and fails on its own if a target is missing.
             Log.Tag = "GravitasToolkit";
+            Log.Info("version " + ModVersion.Current);
             try
             {
                 PeterHan.PLib.Core.PUtil.InitLibrary(false);

@@ -69,6 +69,8 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
    game member against the decompiled game, not memory.
 9. **Test and document.** A test in `tools/tests/<Id>Test.cs`; a row in [features.md](features.md); a design file for a
    big feature.
+10. **Change note.** Anything a player would notice adds `changes/<topic>.<kind>.md` (kind `new`, `changed`, `fixed`)
+   in the same commit: one plain line for players ([changes/README.md](../changes/README.md)).
 
 ## Build, install, test
 
@@ -106,6 +108,15 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - One topic per commit. Message: a short summary line, a body saying what and why. End it with the attribution lines
   your harness gives you.
 - Push only when the owner or your brief says so.
+
+## Versions and releases
+
+- Nobody types a version: the build takes it from git tags (`0.3.0` at tag `v0.3.0`, `0.3.1-dev.7+<hash>` after it)
+  and writes it into the DLL and the shipped `mod_info.yaml`; the log's first line names it.
+- Every push to main carries the change notes of what it changes for players (step 10 above).
+- Every Workshop upload is a release, made only with the toolbox's `oni-publishing` script: it picks the version,
+  writes [CHANGELOG.md](../CHANGELOG.md), tags `v<version>`, uploads and pushes. Never move or delete a release tag.
+- What is new on main since the last release: `<toolbox>\plugin\skills\oni-publishing\scripts\whats-new.ps1`.
 
 ## Project rules
 
@@ -158,5 +169,6 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - [ ] Screenshots you mention were looked at; UI checked at 100 % and 135 % and 1280x800.
 - [ ] What needs the original player is listed for the owner.
 - [ ] [features.md](features.md) and the design file updated (status, tests, defaults).
+- [ ] A player-visible change has its note in `changes/`.
 - [ ] No owner name or local path in anything you wrote.
 - [ ] Committed with explicit paths; fetched and merged before any push.
