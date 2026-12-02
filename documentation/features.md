@@ -129,6 +129,7 @@ Columns:
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
 | `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
+| `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
 
 ## World generation
 

@@ -2814,6 +2814,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.BOTTLE_TRANSPORT.SUMMARY"
 msgid "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas and deliver them like any material."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.CLASSIC_MAGMA.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.CLASSIC_MAGMA.SUMMARY"
+msgid "Draws magma as a smooth glowing liquid, as before U59, instead of the cracked-crust texture."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.CLUSTER_SETUP.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.CLUSTER_SETUP.SUMMARY"
 msgid "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings."
@@ -6902,6 +6907,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.TOOLTIP"
 msgid "Shows the area a selected or placed building acts on: pumps and other buildings that draw gas or liquid, the Liquid Tepidizer, cooling fans."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLASSIC_MAGMA.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLASSIC_MAGMA.NAME"
+msgid "Classic magma"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLASSIC_MAGMA.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLASSIC_MAGMA.TOOLTIP"
+msgid "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Off, magma looks as the game draws it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.NAME

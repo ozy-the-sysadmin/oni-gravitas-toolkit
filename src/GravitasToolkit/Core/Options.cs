@@ -175,6 +175,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SandboxDebug { get; set; } = true;
 
+        // [ClassicMagma]
+        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Off, magma looks as the game draws it.", Interface)]
+        [JsonProperty]
+        public bool ClassicMagma { get; set; } = false;
+
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
         [JsonProperty]
