@@ -1,10 +1,12 @@
 // Darkness: a black layer over the world, darker where less light falls.
-// arg: steps separated by ';' (default "off;on;cells;overlay;strength;offagain")
+// arg: steps separated by ';' (default "off;on;cells;overlay;strength;dupes;offagain")
 //   off       option off: no texture is built
 //   on        option on: the feature is active and its texture covers the grid (shot)
 //   cells     an unlit visible cell is dark at the set strength, a cell in full light is clear
 //   overlay   in an overlay the layer is not drawn (the texture stops updating; shot)
 //   strength  strength 0 skips drawing; 100 makes an unlit cell black (shot)
+//   dupes     a Duplicant lights the cells around its head in the darkness only (Grid.LightCount unchanged); 0 % range
+//             turns that off, 200 % reaches further (shot)
 //   offagain  option off stops the frame callback
 using System.Collections;
 using System.Text;
@@ -46,9 +48,10 @@ namespace OniTests
             Options opts = Options.Instance;
             bool was = opts.Darkness;
             int wasStrength = opts.DarknessStrength;
+            int wasRange = opts.DarknessDupeLightRange;
             try
             {
-                foreach (string step in (string.IsNullOrEmpty(arg) ? "off;on;cells;overlay;strength;offagain" : arg).Split(';'))
+                foreach (string step in (string.IsNullOrEmpty(arg) ? "off;on;cells;overlay;strength;dupes;offagain" : arg).Split(';'))
                 {
                     switch (step)
                     {
@@ -60,6 +63,7 @@ namespace OniTests
                             break;
                         case "on":
                             TestLab.SetOpt("DarknessStrength=70", o);
+                            TestLab.SetOpt("DarknessDupeLightRange=0", o);
                             TestLab.SetOpt("Darkness=True", o);
                             yield return Kit.Frames(5);
                             r.Check(F.Active, "active");
@@ -111,6 +115,36 @@ namespace OniTests
                             yield return Kit.Frames(3);
                             break;
                         }
+                        case "dupes":
+                        {
+                            MinionIdentity dupe = Components.LiveMinionIdentities.Items[0];
+                            int head = Grid.CellAbove(Grid.PosToCell(dupe));
+                            Grid.CellToXY(head, out int hx, out int hy);
+                            int far = Grid.XYToCell(hx + 8, hy);
+                            int[] before = (int[])Grid.LightCount.Clone();
+                            yield return Kit.Frames(2);
+                            byte headOff = Alpha(head);
+                            TestLab.SetOpt("DarknessDupeLightRange=100", o);
+                            yield return Kit.Frames(3);
+                            byte headOn = Alpha(head);
+                            r.Info("head cell " + head + " lux " + Grid.LightIntensity[head] + ": alpha " + headOff + " -> " + headOn);
+                            if (Grid.LightIntensity[head] < 1000) r.Check(headOn < headOff, "Duplicant lights its head cell");
+                            bool farOpen = !Grid.Solid[Grid.XYToCell(hx + 1, hy)];
+                            byte farAt100 = Alpha(far);
+                            TestLab.SetOpt("DarknessDupeLightRange=200", o);
+                            yield return Kit.Frames(3);
+                            r.Info("8 cells right: alpha " + farAt100 + " at 100 %, " + Alpha(far) + " at 200 %, open beside " + farOpen);
+                            r.Check(Alpha(far) <= farAt100, "200 % reaches at least as far");
+                            int changed = 0;
+                            for (int i = 0; i < before.Length; i++) if (before[i] != Grid.LightCount[i]) changed++;
+                            r.Equal(0, changed, "game light grid untouched");
+                            TestLab.SetOpt("DarknessDupeLightRange=0", o);
+                            yield return Kit.Frames(3);
+                            r.Equal((int)headOff, (int)Alpha(head), "0 % range: no Duplicant light");
+                            TestLab.SetOpt("DarknessDupeLightRange=100", o);
+                            yield return Kit.Frames(3);
+                            break;
+                        }
                         case "offagain":
                         {
                             TestLab.SetOpt("Darkness=False", o);
@@ -129,6 +163,7 @@ namespace OniTests
             {
                 TestLab.SetOpt("Darkness=" + was, o);
                 TestLab.SetOpt("DarknessStrength=" + wasStrength, o);
+                TestLab.SetOpt("DarknessDupeLightRange=" + wasRange, o);
             }
             r.Summary();
         }

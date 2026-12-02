@@ -15,6 +15,9 @@ namespace GravitasToolkit.Features
     /// plus the share of the world's sunlight the cell gets), computed here with the active world's sunlight read once
     /// per frame. Only the visible cells are rewritten each frame. The overlay cameras (selection, placement, tool
     /// previews) and the light buffer's glow come after the world camera, so they stay bright.
+    /// Each Duplicant also carries a light seen only here (added to the cell lux of this texture, never to Grid.LightCount,
+    /// so plants, Lit Workspace and other lux readers are unaffected): a disc around the head, open cells on the straight
+    /// line from the head required, its reach scaled by the range option.
     /// Drawn only without an overlay: overlays dim the world themselves and must stay readable.
     /// Purely visual: nothing patched, nothing saved.
     /// </summary>
@@ -26,8 +29,27 @@ namespace GravitasToolkit.Features
         /// <summary>Cells drawn beyond the screen's edge, so filtering at the border reads fresh values.</summary>
         private const int Padding = 2;
 
+        /// <summary>Reach of a Duplicant's own light, in cells from its head.</summary>
+        private const int DupeRadius = 5;
+        /// <summary>A Duplicant's light at its head; it falls off like a building light's (falloff rate 0.5).</summary>
+        private const int DupeLux = 600;
+
         /// <summary>Alpha by lux from 0 to FullLux, for the current strength.</summary>
         private readonly byte[] alphaByLux = new byte[FullLux + 1];
+
+        // A Duplicant's light, as cells around the head: offset, lux there, and the cells between that must be open.
+        private int[] rayDx;
+        private int[] rayDy;
+        private int[] rayLux;
+        private int[] pathStart;
+        private int[] pathDx;
+        private int[] pathDy;
+
+        /// <summary>Light from Duplicants this frame, by cell; only the darkness reads it.</summary>
+        private int[] dupeLux;
+        private int dupeRadius;
+        /// <summary>The cells of <see cref="dupeLux"/> set this frame, cleared after use.</summary>
+        private readonly System.Collections.Generic.List<int> lit = new System.Collections.Generic.List<int>(1024);
 
         /// <summary>The camera that draws the world: baseCamera's MultipleRenderTarget copy, made a frame after it.</summary>
         private Camera worldCamera;
@@ -76,6 +98,99 @@ namespace GravitasToolkit.Features
                 float lit = Mathf.Sqrt(lux / (float)FullLux);
                 alphaByLux[lux] = (byte)Mathf.RoundToInt(255f * strength * (1f - lit));
             }
+            BuildRays(Mathf.RoundToInt(DupeRadius * Mathf.Clamp(Options.Instance.DarknessDupeLightRange, 0, 200) / 100f));
+        }
+
+        /// <summary>
+        /// The cells a Duplicant's light reaches within <paramref name="radius"/> (a disc), with the lux at each, falling
+        /// off with distance like a building light (lux / (0.5 x distance)) stretched to the radius, and for each the
+        /// cells on the straight line from the head, which must not be solid for the light to get there.
+        /// </summary>
+        private void BuildRays(int radius)
+        {
+            var dx = new System.Collections.Generic.List<int>();
+            var dy = new System.Collections.Generic.List<int>();
+            var lux = new System.Collections.Generic.List<int>();
+            var start = new System.Collections.Generic.List<int>();
+            var px = new System.Collections.Generic.List<int>();
+            var py = new System.Collections.Generic.List<int>();
+            for (int y = -radius; y <= radius && radius > 0; y++)
+            {
+                for (int x = -radius; x <= radius; x++)
+                {
+                    float distance = Mathf.Sqrt(x * x + y * y);
+                    if (distance > radius + 0.5f)
+                    {
+                        continue;
+                    }
+                    dx.Add(x);
+                    dy.Add(y);
+                    lux.Add(Mathf.RoundToInt(DupeLux / Mathf.Max(1f, 0.5f * distance * DupeRadius / radius)));
+                    start.Add(px.Count);
+                    int steps = Mathf.Max(Mathf.Abs(x), Mathf.Abs(y));
+                    for (int i = 1; i < steps; i++)
+                    {
+                        px.Add(Mathf.RoundToInt(x * i / (float)steps));
+                        py.Add(Mathf.RoundToInt(y * i / (float)steps));
+                    }
+                }
+            }
+            start.Add(px.Count);
+            rayDx = dx.ToArray();
+            rayDy = dy.ToArray();
+            rayLux = lux.ToArray();
+            pathStart = start.ToArray();
+            pathDx = px.ToArray();
+            pathDy = py.ToArray();
+            dupeRadius = radius;
+        }
+
+        /// <summary>Adds each Duplicant's light to <see cref="dupeLux"/> for the cells of the given area it reaches.</summary>
+        private void AddDupeLights(int x0, int y0, int x1, int y1)
+        {
+            System.Collections.Generic.List<MinionIdentity> dupes = Components.LiveMinionIdentities.Items;
+            for (int d = 0; d < dupes.Count; d++)
+            {
+                MinionIdentity dupe = dupes[d];
+                if (dupe == null)
+                {
+                    continue;
+                }
+                int head = Grid.CellAbove(Grid.PosToCell(dupe));
+                if (!Grid.IsValidCell(head))
+                {
+                    continue;
+                }
+                Grid.CellToXY(head, out int hx, out int hy);
+                if (hx < x0 - dupeRadius || hx >= x1 + dupeRadius || hy < y0 - dupeRadius || hy >= y1 + dupeRadius)
+                {
+                    continue;
+                }
+                for (int r = 0; r < rayDx.Length; r++)
+                {
+                    int tx = hx + rayDx[r];
+                    int ty = hy + rayDy[r];
+                    if (tx < x0 || tx >= x1 || ty < y0 || ty >= y1)
+                    {
+                        continue;
+                    }
+                    bool open = true;
+                    for (int p = pathStart[r]; p < pathStart[r + 1] && open; p++)
+                    {
+                        open = !Grid.Solid[(hy + pathDy[p]) * width + hx + pathDx[p]];
+                    }
+                    if (!open)
+                    {
+                        continue;
+                    }
+                    int cell = ty * width + tx;
+                    if (dupeLux[cell] == 0)
+                    {
+                        lit.Add(cell);
+                    }
+                    dupeLux[cell] += rayLux[r];
+                }
+            }
         }
 
         private void Release()
@@ -91,6 +206,8 @@ namespace GravitasToolkit.Features
             texture = null;
             mesh = null;
             worldCamera = null;
+            dupeLux = null;
+            lit.Clear();
             width = 0;
             height = 0;
         }
@@ -136,6 +253,7 @@ namespace GravitasToolkit.Features
             Release();
             width = Grid.WidthInCells;
             height = Grid.HeightInCells;
+            dupeLux = new int[width * height];
             texture = new Texture2D(width, height, TextureFormat.Alpha8, false)
             {
                 name = "GravitasToolkitDarkness",
@@ -188,15 +306,24 @@ namespace GravitasToolkit.Features
             float sunPerExposure = (world != null ? world.currentSunlightIntensity : Game.Instance.currentFallbackSunlightIntensity) / 255f;
             NativeArray<byte> pixels = texture.GetRawTextureData<byte>();
             int[] lightCount = Grid.LightCount;
+            if (dupeRadius > 0)
+            {
+                AddDupeLights(x0, y0, x1, y1);
+            }
             for (int y = y0; y < y1; y++)
             {
                 int cell = y * width + x0;
                 for (int x = x0; x < x1; x++, cell++)
                 {
-                    int lux = (int)(Grid.ExposedToSunlight[cell] * sunPerExposure) + lightCount[cell];
+                    int lux = (int)(Grid.ExposedToSunlight[cell] * sunPerExposure) + lightCount[cell] + dupeLux[cell];
                     pixels[cell] = lux >= FullLux ? (byte)0 : alphaByLux[lux < 0 ? 0 : lux];
                 }
             }
+            for (int i = 0; i < lit.Count; i++)
+            {
+                dupeLux[lit[i]] = 0;
+            }
+            lit.Clear();
             texture.Apply(false);
         }
     }

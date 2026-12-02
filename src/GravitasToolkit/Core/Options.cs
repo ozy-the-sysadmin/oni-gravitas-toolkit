@@ -125,6 +125,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public int DarknessStrength { get; set; } = 70;
 
+        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off.", Interface)]
+        [Limit(0, 200)]
+        [JsonProperty]
+        public int DarknessDupeLightRange { get; set; } = 100;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]
