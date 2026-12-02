@@ -40,6 +40,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
 | Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |
 | Auto-drop from Canister and Bottle Fillers | Auto Drop Gas Bottler Filler and Liquid Filler | Luigeras |
+| Automatic Dispenser: Protect Drops | No More Dispenser Loops | Thunderoux |
 | Automatic suit delivery | Auto Suit Delivery | llunak |
 | Automation-only deliveries | No Manual Delivery | Sanchozz |
 | Autosave waits for drags | Autosave Drag Fix | Zonkeeh |

@@ -1999,6 +1999,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.DEBRIS_CARD.TITLE_TEXT"
 msgid "DEBRIS"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT"
+msgid "Unprotect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP"
+msgid "Let any storage collect the items this dispenser drops, as normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT"
+msgid "Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser may collect the items it drops\n\nDuplicants and Auto-Sweepers stop carrying them back in, but still use them for building, cooking and other errands"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME"
+msgid "Drops Protected"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser collects the items it drops"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP"
 msgid "Reroll for a different care package"
@@ -6962,6 +6992,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP"
 msgid "Shows the loose items on a tile as one list grouped by kind. Clicking steps through kinds, and the selected kind's totals appear beside the list."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME"
+msgid "Automatic Dispenser: Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP"
+msgid "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME

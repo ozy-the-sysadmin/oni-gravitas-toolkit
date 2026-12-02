@@ -97,6 +97,7 @@ namespace GravitasToolkit.Core
             new SteelLadder(),
             new UnifiedRates(),
             new Darkness(),
+            new DispenserDropGuard(),
             new BuildableWoodPile(),
         };
 
