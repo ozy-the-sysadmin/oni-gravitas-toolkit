@@ -67,6 +67,7 @@ namespace GravitasToolkit.Core
             T(typeof(RobotBoosters), "ROBOT_BOOSTERS"),
             T(typeof(RoverRecharge), "ROVER_RECHARGE"),
             T(typeof(SafeRowDeconstruct), "SAFE_ROW_DECONSTRUCT"),
+            T(typeof(SandboxDebug), "SANDBOX_DEBUG"),
             T(typeof(SandboxTools), "SANDBOX_TOOLS"),
             T(typeof(SkillQueue), "SKILL_QUEUE"),
             T(typeof(SpacePoiInfo), "SPACE_POI_INFO"),

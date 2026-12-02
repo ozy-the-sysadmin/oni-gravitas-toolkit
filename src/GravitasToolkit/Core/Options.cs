@@ -157,6 +157,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SandboxUnlock { get; set; } = true;
 
+        // [SandboxDebug]
+        [Option("Debug button in sandbox", "With sandbox unlocked, a Debug button beside the Sandbox button turns the game's debug keys and developer tools on or off. It is off whenever a colony loads.", Sandbox)]
+        [JsonProperty]
+        public bool SandboxDebug { get; set; } = true;
+
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
         [JsonProperty]

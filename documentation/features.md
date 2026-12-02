@@ -144,6 +144,7 @@ Columns:
 | `InstantSandbox` | Dig, deconstruct, mop and harvest act at once with Instant Build. | on | no | nothing | InstantSandboxTest | orig, Moono |
 | `SandboxTools` | Destroy-tool filter and more Spawner items. | on | no | filter choice in the game's player prefs (`GravitasToolkit.SandboxDestroyFilter`) | SandboxToolsTest | orig, Moono |
 | `SandboxUnlock` | The sandbox button also turns sandbox off again. | on | no | nothing | none | orig |
+| `SandboxDebug` | A DEBUG button beside SANDBOX turns the game's debug mode (developer keys, Ctrl+` tools) on and off; off on every colony load, on sandbox lock and on leaving. | on | no | nothing | SandboxDebugTest, AllOff | Moono |
 
 ## Conflicts with other mods
 
