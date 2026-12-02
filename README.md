@@ -35,6 +35,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Feature | Workshop mod | Author |
 |---|---|---|
 | Achievement tracker | Achievements Tracker | SamLogan |
+| All skins | Unlock All Blueprints (GitHub) | nuzkito |
 | Apply blueprints in bulk | Batch Modify Styles | TetsuRemo |
 | Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
 | Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |
@@ -55,7 +56,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Food freshness | Waste Not, Want Not | Peter Han |
 | Free items stuck in Neutronium | Bury Me Not! | Sgt_Imalas |
 | Fuller supply trips | Efficient Supply | Peter Han |
-| Geothermal story trait | Geothermal Story Trait | Sgt_Imalas |
+| New colony: Geothermal Heat Pump story trait | Geothermal Story Trait | Sgt_Imalas |
 | Geyser figures | Automatic Geyser Calculation | mesi |
 | Grouped debris card | Better Info Cards | Aze |
 | Hairstyle and Duplicant mods without Dupery | Dupery Fixed | Sgt_Imalas |
@@ -87,6 +88,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Settings in the automation overlay | Better Automation Overlay | Aze |
 | Show building ranges | Show Building Ranges | Peter Han |
 | Skill queue | Skill Queue | Sgt_Imalas |
+| Steel Ladder | Steel Ladder | Cairath |
 | Supply buildings that are switched off | No Manual Delivery | Sanchozz |
 | Sweep by type | Sweep By Type | Peter Han |
 | Sweepy's Dock outputs | Sweepy Dock Output Ports | Yeetmaster |

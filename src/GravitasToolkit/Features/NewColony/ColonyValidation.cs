@@ -296,13 +296,10 @@ namespace GravitasToolkit.Features.NewColony
             }
             if (tags.Contains(ColonyCatalog.GeothermalImperativeTag))
             {
-                if (setup.RemoveGeothermal && GeothermalTraitOn())
+                // The Geothermal Heat Pump story trait puts the plant back wherever the cluster's victory needs it.
+                if (setup.RemoveGeothermal)
                 {
                     add(ProblemSeverity.Info, "GeothermalStays", ColonyText.GeothermalStaysFormat, -1, -1, ColonyText.GeothermalStaysDetail);
-                }
-                else if (setup.RemoveGeothermal || (!ColonyLandmarks.SetupHasGeothermal(setup) && !GeothermalTraitOn()))
-                {
-                    add(ProblemSeverity.Warning, "GeothermalImperative", ColonyText.GeothermalImperativeLost, -1, -1, ColonyText.VictoryLost);
                 }
             }
             if (tags.Contains(ColonyCatalog.DemoliorImperativeTag) && !demolior)
@@ -321,18 +318,6 @@ namespace GravitasToolkit.Features.NewColony
                 }
             }
             return id;
-        }
-
-        private static bool GeothermalTraitOn()
-        {
-            foreach (GravitasToolkit.Core.Feature feature in GravitasToolkit.Core.FeatureRegistry.All)
-            {
-                if (feature.Id == "GeothermalStoryTrait")
-                {
-                    return feature.Active;
-                }
-            }
-            return false;
         }
 
         /// <summary>Demolior will come: an asteroid or the cluster brings it and it is not left out, or its story is ticked; and the setting is not Off.</summary>

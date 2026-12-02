@@ -97,7 +97,7 @@ python tools\previews.py .oniprobe\a\probe\previews src\GravitasToolkit\previews
 - The argument lists scene ids (`list` prints them); about 15 scenes fit in one call. Look at every picture before
   copying it.
 - `ZoomOut` must be the first scene of a session (later scenes carve stages that would show); it was taken in a freshly
-  generated colony. `ClusterSetup` and `GeothermalStoryTrait` run at the main menu (`start -MainMenu`).
+  generated colony. `ClusterSetup` runs at the main menu (`start -MainMenu`).
 - `NoManualDelivery` needs the option on at launch (set it in the run home's `config.json`); the other scenes turn it
   off for their own picture.
 - `tools/previews.py` (Pillow) turns each picture into a 256-colour PNG without metadata, about a third of the size.
