@@ -297,7 +297,7 @@ namespace OniTests
                         {
                             r.Check(O == null, "window and its canvas gone", State());
                             bool left = false;
-                            foreach (Transform t in Calories().transform.parent) if (t.name.StartsWith("GravitasToolkit", StringComparison.Ordinal)) left = true;
+                            foreach (Transform t in Calories().transform.parent.GetComponentsInChildren<Transform>(true)) if (t.name == "GravitasToolkitFrameRate") left = true;
                             r.Check(!left, "nothing of the feature left in the meter row");
                             r.Check(!PerfFrame.Live && !PerfScan.Busy, "no timers left", PerfFrame.StateLine());
                         }
@@ -361,13 +361,16 @@ namespace OniTests
                         if (!r.Require(M != null && cal != null, "meter and calories entry found", State())) break;
                         Transform row = cal.transform.parent;
                         bool spare = M.InSpareRow;
-                        r.Check(M.transform.parent == row || spare, "meter in the game's meter row, or the row below it when the management buttons leave no room",
-                            "parent " + M.transform.parent.name + ", meter row " + row.name);
+                        // The mod's entries (this meter first, then the clock) share a group at the end of the row.
+                        Transform group = M.transform.parent;
+                        r.Check(group.parent == row || spare, "meter's group in the game's meter row, or the row below it when the management buttons leave no room",
+                            "group " + group.name + " in " + group.parent.name + ", meter row " + row.name);
                         r.Info(spare ? "in the row below the meters (no room in the meter row)" : "in the meter row");
-                        if (spare) row = M.transform.parent;
+                        if (spare) row = group.parent;
                         int last = -1;
                         for (int i = 0; i < row.childCount; i++) if (row.GetChild(i).gameObject.activeSelf) last = i;
-                        r.Check(last == M.transform.GetSiblingIndex(), "meter is the row's last shown entry", "index " + M.transform.GetSiblingIndex() + ", last shown " + last);
+                        r.Check(last == group.GetSiblingIndex() && M.transform.GetSiblingIndex() == 0, "meter first in the row's last shown entry, the mod's group",
+                            "group index " + group.GetSiblingIndex() + ", last shown " + last + ", meter in group " + M.transform.GetSiblingIndex());
                         LocText mine = M.GetComponentInChildren<LocText>(), theirs = cal.Label;
                         r.Check(mine.font == theirs.font && Mathf.Abs(mine.fontSize - theirs.fontSize) < 0.01f && mine.color == theirs.color && mine.fontStyle == theirs.fontStyle,
                             "number in the calories font, size, colour and style",

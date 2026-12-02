@@ -17,9 +17,11 @@ Last updated 2026-11-26. Tags: [orig] seen on the original player, [moono] seen 
   the sparkline is left out. Icon: the game's `icon_clock` sprite tinted like the meter icons (fallback
   `OverviewUI_reports_icon`, else no icon). No colour rule: the game colours the calories sparkline, not its number.
   The number changes with each reading (twice a second) and only when it differs; "– FPS" before the first reading.
-- Where the game's management buttons leave no room at the end of the row (1920x1080 at 135 %, where they already
-  cover the calories; 1280x800 at 135 % with the bionic batteries entry), the meter moves to the end of the row below
-  (speed controls, red alert) and back when there is room; checked with each reading.
+- The meter is the first of the mod's entries in a group at the end of the row (`Features/ColonyMeters`: `MeterEntry`,
+  `MeterGroup`); the real-time clock (`RealTimeClock`) follows it. Where the game's management buttons leave no room at
+  the end of the row (1920x1080 at 135 %, where they already cover the calories; 1280x800 at 135 % with the bionic
+  batteries entry), the group moves to the end of the row below (speed controls, red alert) and back when there is
+  room; checked twice a second.
 - Hover: the game's tooltip, as the calories entry's: "Frame rate: 60 FPS", "Average frame: 16.7 ms", "Slowest 1 frame
   in 100: n FPS" (last 2 min, once 20 s of play are counted), "Click for the Performance window".
 - Click: opens or closes the Performance window, just below the top bar under the meter (Escape closes it; it takes the

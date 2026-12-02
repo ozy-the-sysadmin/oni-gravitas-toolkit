@@ -73,6 +73,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.SteamDeck.DeckText), "STEAM_DECK"),
             T(typeof(SweepByType), "SWEEP_BY_TYPE"),
             T(typeof(VsyncSetting), "VSYNC_SETTING"),
+            T(typeof(ClockText), "REAL_TIME_CLOCK"),
             T(typeof(WasteNot), "WASTE_NOT"),
         };
 

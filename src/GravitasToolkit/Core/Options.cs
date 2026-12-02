@@ -106,6 +106,15 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public float[] PerfMonitorWindowPlace { get; set; }
 
+        // [RealTimeClock]
+        [Option("Real-time clock", "Shows your computer's time at the end of the colony meters at the top of the screen, after the frame rate. Its tooltip gives the time played this session and in the colony. Turning it off removes the clock at once.", Interface)]
+        [JsonProperty]
+        public bool RealTimeClock { get; set; } = true;
+
+        [Option("Clock format", "How the clock writes the time.", Interface)]
+        [JsonProperty]
+        public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]
@@ -717,5 +726,18 @@ namespace GravitasToolkit.Core
             Instance = this;
             FeatureRegistry.ApplyOptions();
         }
+    }
+
+    /// <summary>How the real-time clock writes the time.</summary>
+    public enum ClockFormat
+    {
+        [Option("17:20")]
+        TwentyFourHour,
+
+        [Option("5:20 PM")]
+        TwelveHour,
+
+        [Option("17h20")]
+        HourLetter,
     }
 }
