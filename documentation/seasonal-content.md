@@ -42,8 +42,10 @@ All art is Gemini edits of the game's own art (see the `oni-art` skill):
   same place and size, so all the building's animations (idle, working, damaged) keep working. Only our PNG ships.
   To make the edit, we render the building assembled, Gemini repaints it, and we cut the pieces back into the
   atlas layout.
-- **Artworks** are a single static image per artwork, sized like the vanilla stage of that canvas or sculpture.
-- **Decor buildings** get their own kanim; anything that moves (twinkling lights) gets an animated HTML preview first.
+- **Artworks** come in every quality the vanilla canvas or sculpture has (great, okay, ugly), one static image each,
+  sized like the vanilla stage; all qualities of one artwork in one generation.
+- **Decor buildings** get their own kanim. Every frame of an animation (the tree's light blinking) is drawn in one
+  generation, on one sheet, so the frames match; an animated HTML preview is approved before it goes in.
 
 ## Saves and options
 
@@ -62,15 +64,16 @@ One item per content type, to prove the whole chain before making the full set:
 
 | # | Type | Vanilla base | Idea |
 |---|---|---|---|
-| 1 | Building skin | Comfy Bed (`LuxuryBed`) | Red and green quilt, stocking at the foot |
-| 2 | Decor as a skin | Ceiling Light (`CeilingLight`) | Shade wrapped in holly with a red bow |
-| 3 | Artwork | Ice Sculpture (`IceSculpture`) | Snowman |
-| 4 | Decor building | new, 2x3 | Holiday tree with twinkling lights |
+| 1 | Building skin | Comfy Bed (`LuxuryBed`) | Gingerbread house, open at the front, red mattress inside |
+| 2 | Decor as a skin | Ceiling Light (`CeilingLight`) | Bulb as a striped Christmas bauble (red and gold; glowing when lit) |
+| 3 | Artwork | Ice Sculpture (`IceSculpture`) | Snowman: okay (arms, small hat) and ugly (squat pile) |
+| 4 | Decor building | new, 2x3 | Holiday tree with twinkling lights; needs power, unlit without it |
+
+Approved art (2026-12-02, chosen in the in-game mock-up): bed = Gemini variant B shifted 60 anim units right of the
+bed's origin so the sleeper's head is inside the doorway (the art overhangs the 4-tile footprint by about a third of a tile
+on the right, and is about 2.8 tiles tall); light = variant D; snowman okay = S3, ugly = S7. A skin may have any shape
+as long as the surface the Duplicant lies on stays where the sleep animation puts it (the sleeper is drawn in front of
+the bed, at the bed's origin).
 
 Later for Christmas: Mess Table (holiday cloth), Lamp (candy cane), Pneumatic Door (wreath), Water Cooler, Canvas
 (holiday card), Sculpture (gingerbread house), a gift pile and a garland decor building.
-
-## Open questions
-
-- Holiday tree: needs power for the lights, or lit at no cost?
-- Artworks: one quality level each (Great), or an ugly/okay version too, like vanilla?
