@@ -96,6 +96,7 @@ namespace GravitasToolkit.Core
             new AllSkins(),
             new SteelLadder(),
             new UnifiedRates(),
+            new Darkness(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -124,6 +124,21 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool UnifiedRates { get; set; } = true;
 
+        // [Darkness]
+        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once.", Interface)]
+        [JsonProperty]
+        public bool Darkness { get; set; } = false;
+
+        [Option("Darkness strength (%)", "How dark a cell with no light gets: 0 is the normal view, 100 is black. Lit cells brighten with their light up to 1000 lux.", Interface)]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int DarknessStrength { get; set; } = 70;
+
+        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off.", Interface)]
+        [Limit(0, 200)]
+        [JsonProperty]
+        public int DarknessDupeLightRange { get; set; } = 100;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]

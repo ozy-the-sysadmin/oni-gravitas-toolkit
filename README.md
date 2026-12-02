@@ -46,6 +46,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
 | Critter inventory | Critter Inventory | Peter Han |
+| Darkness | Darkness Not Excluded | Nevir |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
 | Dig falling sand again | Falling Sand | Peter Han |
