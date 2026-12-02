@@ -35,6 +35,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Feature | Workshop mod | Author |
 |---|---|---|
 | Achievement tracker | Achievements Tracker | SamLogan |
+| All skins | Unlock All Blueprints (GitHub) | nuzkito |
 | Apply blueprints in bulk | Batch Modify Styles | TetsuRemo |
 | Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
 | Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |

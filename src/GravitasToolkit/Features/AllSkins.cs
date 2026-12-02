@@ -16,7 +16,8 @@ namespace GravitasToolkit.Features
     /// Nothing is saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "building:ClothingFabricator|sprite:icon_category_misc",
-        Summary = "Every building and Duplicant skin can be used without owning it. Your Supply Closet and drops are unchanged.")]
+        Summary = "Every building and Duplicant skin can be used without owning it. Your Supply Closet and drops are unchanged.",
+        IdeaBy = "nuzkito", IdeaMod = "Unlock All Blueprints")]
     internal sealed class AllSkins : Feature
     {
         private static AllSkins instance;
@@ -27,6 +28,8 @@ namespace GravitasToolkit.Features
         }
 
         public override string Id => "AllSkins";
+
+        public override string[] ConflictingMods => new[] { "unlock-all-blueprints" };
 
         public override bool IsWanted(Options options) => options.AllSkins;
 
