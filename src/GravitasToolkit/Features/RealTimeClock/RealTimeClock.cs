@@ -10,7 +10,8 @@ namespace GravitasToolkit.Features
     /// removed at once when it is turned off. Reads the clock only; nothing is saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_schedule|sprite:icon_clock",
-        Summary = "Shows your computer's time next to the frame rate at the top of the screen.")]
+        Summary = "Shows your computer's time next to the frame rate at the top of the screen.",
+        IdeaBy = "nidaren", IdeaMod = "Real Time Clock")]
     internal sealed class RealTimeClock : Feature
     {
         private static RealTimeClock instance;

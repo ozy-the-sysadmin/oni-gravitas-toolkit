@@ -4,7 +4,6 @@ using Database;
 using HarmonyLib;
 using Klei.AI;
 using GravitasToolkit.Core;
-using STRINGS;
 using UnityEngine;
 
 namespace GravitasToolkit.Features
@@ -113,17 +112,6 @@ namespace GravitasToolkit.Features
         public const int BathhouseMinSize = 12;
         public const int BathhouseMaxSize = 64;
 
-        // ---- Gym: manual generators in a room of their own --------------------------------------------
-        /// <summary>
-        /// Extra Athletics experience while running a Manual Generator there, as a share of what it gives already
-        /// (ATTRIBUTE_LEVELING.ALL_DAY_EXPERIENCE = 1.25). Vanilla experience multipliers range 1.25 (all-day jobs) to 4
-        /// (part-day jobs): +25% keeps the generator an all-day job.
-        /// </summary>
-        public const float GymAthleticsBonus = 0.25f;
-        public const int GymMinGenerators = 2;
-        public const int GymMinSize = 12;
-        public const int GymMaxSize = 64;
-
         // ---- Service Bay (Bionic Booster Pack): Klei's unused Bionic room category ----------------------
         /// <summary>
         /// Morale after being lubricated at its Lubrication Station. Bionic Duplicants never eat, so never get a Mess Hall's
@@ -139,22 +127,16 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// Adds room types to the game's room system. Each is a RoomType in Db.RoomTypes, so the room overlay, its
     /// legend, the room criteria panel and the codex show them like the game's own rooms. The first three
-    /// (Workshop, Gallery, Private Washroom) are here; the others are in Features\MoreRooms\.
-    ///
-    /// Vanilla rooms are never taken over. The game picks a room's type in RoomTypes.GetRoomType: the first
-    /// fully satisfied type that is not "ambiguous" with another (HasAmbiguousRoomType). These types are
-    /// registered after the game's own, and a prefix on HasAmbiguousRoomType makes them (a) never make a
-    /// vanilla type ambiguous and (b) step aside whenever the primary building of any vanilla type is in
-    /// the cavity. So a cavity the game recognises keeps its type; only a Miscellaneous Room can become
-    /// one of these. The one deliberate exception is the Private Washroom, an upgrade of the Washroom and
-    /// Latrine, the way the game's Private Bedroom upgrades the Luxury Barracks.
+    /// (Workshop, Gallery, Private Washroom) are here; the others are in Features\MoreRooms\. How they fit the
+    /// game's room selection, and how they are switched at run time: ModRooms. The Gym belongs to GymSchedule.
+    /// The Private Washroom upgrades the Washroom and Latrine, the way the game's Private Bedroom upgrades the
+    /// Luxury Barracks.
     ///
     /// Nothing is saved: rooms are recomputed by the game, the components added to buildings are not
     /// serialised, and morale effects stored on Duplicants are skipped by Effects.OnDeserialized when the
-    /// mod is gone. Room types are registered at start-up (the Db is built once); switching a room off
-    /// at run time makes its constraint fail, and the affected rooms are re-evaluated at once.
+    /// mod is gone.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym, Service Bay), each with its own bonus.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
     internal sealed partial class MoreRooms : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------
@@ -206,7 +188,6 @@ namespace GravitasToolkit.Features
         internal static ModRoomType Workshop;
         internal static ModRoomType Gallery;
         internal static ModRoomType PrivateWashroom;
-        private static readonly List<ModRoomType> registered = new List<ModRoomType>();
 
         public MoreRooms()
         {
@@ -217,131 +198,33 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.MoreRooms;
 
-        /// <summary>A RoomType of this feature: marks it for the ambiguity prefix and holds its switch.</summary>
-        internal sealed class ModRoomType : RoomType
-        {
-            /// <summary>Types this one upgrades (vanilla or this mod's): they give way to it when it is fully satisfied.</summary>
-            public readonly RoomType[] upgradeOf;
-            /// <summary>
-            /// Between two unrelated types of this mod, a higher rank wins when it is fully met; between equal ranks the first
-            /// registered that is fully met wins (RoomTypes.GetRoomType order). 0: Gallery (art is decor in many rooms);
-            /// 1: the purpose rooms; 2: Museum (a deliberate art hall that nothing of this mod takes over).
-            /// </summary>
-            public readonly int rank;
-            public readonly Func<Options, bool> optionFlag;
-            public bool enabled;
-            /// <summary>The legend shows this type right after the first of these that is listed (the legend sort is by sortKey alone).</summary>
-            public RoomType[] legendAfter;
-            /// <summary>Optional: true when this type need not step aside for that vanilla type in this room.</summary>
-            public Func<Room, RoomType, bool> ignoresVanilla;
-            /// <summary>DLC that must be active in the current save for the legend to list this type, or null.</summary>
-            public string requiredDlc;
-
-            public ModRoomType(string id, string name, string description, string tooltip, string effect, RoomTypeCategory category,
-                RoomConstraints.Constraint primary, RoomConstraints.Constraint[] additional, string[] effects, int sortKey,
-                RoomType[] upgradeOf, int rank, Func<Options, bool> optionFlag)
-                : base(id, name, description, tooltip, effect, category, primary, additional,
-                    new RoomDetails.Detail[] { RoomDetails.SIZE, RoomDetails.BUILDING_COUNT },
-                    0, null, false, false, effects, sortKey)
-            {
-                this.upgradeOf = upgradeOf == null ? null : Array.FindAll(upgradeOf, t => t != null);
-                this.rank = rank;
-                this.optionFlag = optionFlag;
-            }
-
-            public bool Upgrades(RoomType other)
-            {
-                return upgradeOf != null && Array.IndexOf(upgradeOf, other) >= 0;
-            }
-        }
-
         protected override void InstallPatches()
         {
+            ModRooms.Install(this);
             Postfix(AccessTools.Constructor(typeof(RoomTypes), new[] { typeof(ResourceSet) }),
                 nameof(RoomTypes_Ctor_Postfix), "RoomTypes(ResourceSet)");
-            Prefix(AccessTools.Method(typeof(RoomTypes), nameof(RoomTypes.HasAmbiguousRoomType)),
-                nameof(HasAmbiguousRoomType_Prefix), "RoomTypes.HasAmbiguousRoomType");
             Postfix(AccessTools.Method(typeof(BuildingConfigManager), nameof(BuildingConfigManager.RegisterBuilding)),
                 nameof(RegisterBuilding_Postfix), "BuildingConfigManager.RegisterBuilding");
             Postfix(AccessTools.Method(typeof(BuildRoomType), nameof(BuildRoomType.Success)),
                 nameof(BuildRoomType_Success_Postfix), "BuildRoomType.Success");
-            Postfix(AccessTools.Method(typeof(OverlayModes.Rooms), nameof(OverlayModes.Rooms.GetCustomLegendData)),
-                nameof(RoomsLegend_Postfix), "OverlayModes.Rooms.GetCustomLegendData");
             InstallBonusPatches();
-            ForgetOnSceneLoad(() =>
-            {
-                GymGenerator.Boosted.Clear();
-                PantryFood.Attached.Clear();
-            });
-        }
-
-        /// <summary>
-        /// The Rooms overlay legend sorts room types by sortKey with List.Sort, which is not stable and does not group by
-        /// category: moves each of these types right after its anchor, and drops types whose DLC is not active in this save.
-        /// </summary>
-        private static void RoomsLegend_Postfix(List<LegendEntry> __result)
-        {
-            try
-            {
-                if (__result == null)
-                {
-                    return;
-                }
-                foreach (ModRoomType type in registered)
-                {
-                    int from = FindLegendEntry(__result, type);
-                    if (from < 0)
-                    {
-                        continue;
-                    }
-                    LegendEntry entry = __result[from];
-                    __result.RemoveAt(from);
-                    if (type.requiredDlc != null && !Game.IsDlcActiveForCurrentSave(type.requiredDlc))
-                    {
-                        continue;
-                    }
-                    int after = -1;
-                    if (type.legendAfter != null)
-                    {
-                        foreach (RoomType anchor in type.legendAfter)
-                        {
-                            if (anchor != null && (after = FindLegendEntry(__result, anchor)) >= 0)
-                            {
-                                break;
-                            }
-                        }
-                    }
-                    __result.Insert(after < 0 ? Math.Min(from, __result.Count) : after + 1, entry);
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("MoreRooms.Legend", e);
-            }
-        }
-
-        private static int FindLegendEntry(List<LegendEntry> entries, RoomType type)
-        {
-            string prefix = type.Name + "\n";
-            for (int i = 0; i < entries.Count; i++)
-            {
-                LegendEntry e = entries[i];
-                if (e != null && e.name != null && e.name.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    return i;
-                }
-            }
-            return -1;
+            ForgetOnSceneLoad(() => PantryFood.Attached.Clear());
         }
 
         protected override void OnActiveChanged()
         {
-            RefreshEnabled();
+            ModRooms.RefreshEnabled();
         }
 
         public override void OnOptionsChanged()
         {
-            RefreshEnabled();
+            ModRooms.RefreshEnabled();
+        }
+
+        /// <summary>A room's switch: this feature active and the room's own option on.</summary>
+        private static Func<bool> On(Func<Options, bool> option)
+        {
+            return () => instance.Active && Options.Instance != null && option(Options.Instance);
         }
 
         // ---- Registration -----------------------------------------------------------------------------
@@ -350,7 +233,6 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                registered.Clear();
                 Workshop = Gallery = PrivateWashroom = null;
                 ClearNewRooms();
                 Options options = Options.Instance;
@@ -361,29 +243,29 @@ namespace GravitasToolkit.Features
                 RoomTypeCategories categories = Db.Get().RoomTypeCategories;
                 if (options.MoreRoomsWorkshop)
                 {
-                    Workshop = Register(__instance, new ModRoomType(WorkshopId, WorkshopName, WorkshopDescription, WorkshopTooltip, WorkshopEffect,
+                    Workshop = ModRooms.Register(__instance, new ModRoomType(WorkshopId, WorkshopName, WorkshopDescription, WorkshopTooltip, WorkshopEffect,
                         categories.Industrial,
                         new RoomConstraints.Constraint(bc => Workshop.enabled && bc.HasTag(WorkshopStationTag), null,
                             MoreRoomsTuning.WorkshopMinStations, WorkshopStationsName, WorkshopStationsDescription),
-                        new[] { MinSize(MoreRoomsTuning.WorkshopMinSize), MaxSize(MoreRoomsTuning.WorkshopMaxSize) },
-                        null, 16, null, 1, o => o.MoreRoomsWorkshop));
+                        new[] { ModRooms.MinSize(MoreRoomsTuning.WorkshopMinSize), ModRooms.MaxSize(MoreRoomsTuning.WorkshopMaxSize) },
+                        null, 16, null, 1, On(o => o.MoreRoomsWorkshop)));
                 }
                 if (options.MoreRoomsGallery)
                 {
                     Effect effect = MoraleEffect(GalleryEffectId, GalleryEffectName, GalleryEffectTooltip,
                         MoreRoomsTuning.GalleryMorale, MoreRoomsTuning.GalleryDurationCycles, ParkStompGroup, 0);
-                    Gallery = Register(__instance, new ModRoomType(GalleryId, GalleryName, GalleryDescription, GalleryTooltip, GalleryEffect,
+                    Gallery = ModRooms.Register(__instance, new ModRoomType(GalleryId, GalleryName, GalleryDescription, GalleryTooltip, GalleryEffect,
                         categories.Recreation,
                         new RoomConstraints.Constraint(bc => Gallery.enabled && bc.HasTag(ArtworkTag) && bc.HasTag(GameTags.Decoration), null,
                             MoreRoomsTuning.GalleryMinArtworks, GalleryArtworksName, GalleryArtworksDescription),
-                        new[] { RoomConstraints.NO_INDUSTRIAL_MACHINERY, MinSize(MoreRoomsTuning.GalleryMinSize), MaxSize(MoreRoomsTuning.GalleryMaxSize) },
-                        new[] { effect.Id }, 21, null, 0, o => o.MoreRoomsGallery));
+                        new[] { RoomConstraints.NO_INDUSTRIAL_MACHINERY, ModRooms.MinSize(MoreRoomsTuning.GalleryMinSize), ModRooms.MaxSize(MoreRoomsTuning.GalleryMaxSize) },
+                        new[] { effect.Id }, 21, null, 0, On(o => o.MoreRoomsGallery)));
                 }
                 if (options.MoreRoomsPrivateWashroom)
                 {
                     Effect effect = MoraleEffect(PrivateWashroomEffectId, PrivateWashroomEffectName, PrivateWashroomEffectTooltip,
                         MoreRoomsTuning.PrivateWashroomMorale, MoreRoomsTuning.PrivateWashroomDurationCycles, BathroomStompGroup, 0);
-                    PrivateWashroom = Register(__instance, new ModRoomType(PrivateWashroomId, PrivateWashroomName, PrivateWashroomDescription,
+                    PrivateWashroom = ModRooms.Register(__instance, new ModRoomType(PrivateWashroomId, PrivateWashroomName, PrivateWashroomDescription,
                         PrivateWashroomTooltip, PrivateWashroomEffect, categories.Bathroom,
                         new RoomConstraints.Constraint(
                             bc => PrivateWashroom.enabled && bc.HasTag(RoomConstraints.ConstraintTags.FlushToiletType),
@@ -394,29 +276,18 @@ namespace GravitasToolkit.Features
                             RoomConstraints.NO_INDUSTRIAL_MACHINERY,
                             RoomConstraints.DECORATIVE_ITEM,
                             RoomConstraints.IS_BACKWALLED,
-                            MinSize(MoreRoomsTuning.PrivateWashroomMinSize),
-                            MaxSize(MoreRoomsTuning.PrivateWashroomMaxSize),
+                            ModRooms.MinSize(MoreRoomsTuning.PrivateWashroomMinSize),
+                            ModRooms.MaxSize(MoreRoomsTuning.PrivateWashroomMaxSize),
                         },
-                        new[] { effect.Id }, 2, new[] { __instance.Latrine, __instance.PlumbedBathroom }, 1, o => o.MoreRoomsPrivateWashroom));
+                        new[] { effect.Id }, 2, new[] { __instance.Latrine, __instance.PlumbedBathroom }, 1, On(o => o.MoreRoomsPrivateWashroom)));
                     PrivateWashroom.legendAfter = new[] { __instance.PlumbedBathroom };
                 }
                 RegisterNewRooms(__instance, options, categories);
-                foreach (ModRoomType type in registered)
-                {
-                    type.enabled = type.optionFlag(options);
-                }
             }
             catch (Exception e)
             {
                 Log.WarnOnce("MoreRooms.Register", e);
             }
-        }
-
-        private static ModRoomType Register(RoomTypes types, ModRoomType type)
-        {
-            types.Add(type);
-            registered.Add(type);
-            return type;
         }
 
         private static Effect MoraleEffect(string id, string name, string tooltip, float morale, float cycles, string stompGroup, int stompPriority)
@@ -427,18 +298,6 @@ namespace GravitasToolkit.Features
             effect.Add(new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, morale, name));
             Db.Get().effects.Add(effect);
             return effect;
-        }
-
-        private static RoomConstraints.Constraint MinSize(int cells)
-        {
-            return new RoomConstraints.Constraint(null, room => room.cavity.NumCells >= cells, 1,
-                string.Format(ROOMS.CRITERIA.MINIMUM_SIZE.NAME, cells), string.Format(ROOMS.CRITERIA.MINIMUM_SIZE.DESCRIPTION, cells));
-        }
-
-        private static RoomConstraints.Constraint MaxSize(int cells)
-        {
-            return new RoomConstraints.Constraint(null, room => room.cavity.NumCells <= cells, 1,
-                string.Format(ROOMS.CRITERIA.MAXIMUM_SIZE.NAME, cells), string.Format(ROOMS.CRITERIA.MAXIMUM_SIZE.DESCRIPTION, cells));
         }
 
         // Exactly one toilet of any kind (an Outhouse beside a Lavatory spoils it).
@@ -455,58 +314,6 @@ namespace GravitasToolkit.Features
                 }
             }
             return toilets == 1;
-        }
-
-        // ---- Room type selection ----------------------------------------------------------------------
-
-        private static bool HasAmbiguousRoomType_Prefix(Room room, RoomType suspected_type, RoomType potential_type, ref bool __result)
-        {
-            ModRoomType potential = potential_type as ModRoomType;
-            ModRoomType suspected = suspected_type as ModRoomType;
-            if (potential == null && suspected == null)
-            {
-                return true;
-            }
-            try
-            {
-                if (suspected == null)
-                {
-                    // A vanilla type only gives way to an upgrade of itself.
-                    __result = potential.Upgrades(suspected_type)
-                        && potential.isSatisfactory(room) == RoomType.RoomIdentificationResult.all_satisfied;
-                }
-                else if (potential == null)
-                {
-                    // One of ours steps aside for any vanilla type whose primary building is present (Neutral never counts).
-                    __result = potential_type != Db.Get().RoomTypes.Neutral
-                        && !suspected.Upgrades(potential_type)
-                        && (suspected.ignoresVanilla == null || !suspected.ignoresVanilla(room, potential_type))
-                        && potential_type.isSatisfactory(room) != RoomType.RoomIdentificationResult.primary_unsatisfied;
-                }
-                else if (potential.Upgrades(suspected))
-                {
-                    // Our own upgrades (Museum over Gallery, Bathhouse over Mud Room) win only when fully met.
-                    __result = potential.isSatisfactory(room) == RoomType.RoomIdentificationResult.all_satisfied;
-                }
-                else if (suspected.Upgrades(potential))
-                {
-                    __result = false;
-                }
-                else
-                {
-                    // A higher rank wins only when it is fully met, so a room never drops to Miscellaneous because a
-                    // few buildings of another type stand in it (two Refrigerators in a Gallery keep it a Gallery
-                    // unless it also makes a whole Pantry).
-                    __result = potential.rank > suspected.rank
-                        && potential.isSatisfactory(room) == RoomType.RoomIdentificationResult.all_satisfied;
-                }
-                return false;
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("MoreRooms.HasAmbiguousRoomType", e);
-                return true;
-            }
         }
 
         // The "Get a Room" achievement asks for a Washroom; a Private Washroom is one.
@@ -530,47 +337,6 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("MoreRooms.BuildRoomType", e);
-            }
-        }
-
-        // ---- Switching rooms on and off at run time ---------------------------------------------------
-
-        private void RefreshEnabled()
-        {
-            Options options = Options.Instance;
-            bool changed = false;
-            foreach (ModRoomType type in registered)
-            {
-                bool enabled = Active && options != null && type.optionFlag(options);
-                changed |= enabled != type.enabled;
-                type.enabled = enabled;
-            }
-            if (changed)
-            {
-                ReevaluateRooms();
-            }
-        }
-
-        /// <summary>Re-types every room whose type can change with these switches. One-off, on an options change.</summary>
-        private static void ReevaluateRooms()
-        {
-            if (Game.Instance == null || Game.Instance.roomProber == null)
-            {
-                return;
-            }
-            RoomTypes types = Db.Get().RoomTypes;
-            List<CavityInfo> cavities = new List<CavityInfo>();
-            foreach (Room room in Game.Instance.roomProber.rooms)
-            {
-                RoomType type = room.roomType;
-                if (type == types.Neutral || type is ModRoomType || type == types.Latrine || type == types.PlumbedBathroom)
-                {
-                    cavities.Add(room.cavity);
-                }
-            }
-            foreach (CavityInfo cavity in cavities)
-            {
-                Game.Instance.roomProber.UpdateRoom(cavity);
             }
         }
 

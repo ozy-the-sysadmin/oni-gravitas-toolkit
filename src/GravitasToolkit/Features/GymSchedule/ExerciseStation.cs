@@ -89,7 +89,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                bool now = room != null && MoreRooms.Gym != null && room.roomType == MoreRooms.Gym;
+                bool now = room != null && GymSchedule.Gym != null && room.roomType == GymSchedule.Gym;
                 if (now != inGym)
                 {
                     inGym = now;

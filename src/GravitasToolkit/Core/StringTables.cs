@@ -42,6 +42,7 @@ namespace GravitasToolkit.Core
             T(typeof(QueueForSinks), "QUEUE_FOR_SINKS"),
             T(typeof(BuildableBackwall), "BUILDABLE_BACKWALL"),
             T(typeof(BuildableVacillator), "BUILDABLE_VACILLATOR"),
+            T(typeof(SteelLadder), "STEEL_LADDER"),
             T(typeof(CritterText), "CRITTER_INVENTORY"),
             T(typeof(DebrisCard), "DEBRIS_CARD"),
             T(typeof(GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature), "DUPE_GENERATION"),

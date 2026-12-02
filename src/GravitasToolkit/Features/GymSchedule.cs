@@ -10,9 +10,9 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// An Exercise shift for the Schedule screen. During it a Duplicant trains on a free Manual Generator in a Gym
-    /// (MoreRooms) until the shift ends, whatever the batteries' charge; with no free, reachable Gym generator the
-    /// shift is a Work shift.
+    /// An Exercise shift for the Schedule screen, and the Gym room it is spent in (GymRoom.cs). During the shift a
+    /// Duplicant trains on a free Manual Generator in a Gym until the shift ends, whatever the batteries' charge; with
+    /// no free, reachable Gym generator the shift is a Work shift.
     ///
     /// How it fits the game's schedule system (U60):
     /// - A new ScheduleBlockType "Exercise" and a ScheduleGroup allowing {Exercise, Work}. The type is needed: the
@@ -33,11 +33,11 @@ namespace GravitasToolkit.Features
     /// GymScheduleData (on the SaveGame object) lists them; a prefix on ScheduleManager.OnSpawn turns them back.
     /// Without the mod the save loads with those hours as Work hours.
     ///
-    /// Everything that changes the game is registered at start-up only when this option, More room types and the
-    /// Gym were on; otherwise a save's GymScheduleData is only kept, unread, so a colony's Exercise hours come back later.
+    /// Everything that changes the game is registered at start-up only when this option was on; otherwise a save's
+    /// GymScheduleData is only kept, unread, so a colony's Exercise hours come back later.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:mod_athletics|sprite:icon_category_morale|building:ManualGenerator", Tags = FeatureTags.SavedWithColony, Summary = "Adds an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it.")]
-    internal sealed class GymSchedule : Feature
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:mod_athletics|sprite:icon_category_morale|building:ManualGenerator", Tags = FeatureTags.SavedWithColony, Summary = "Adds a Gym room and an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it.")]
+    internal sealed partial class GymSchedule : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------
         internal static LocString ExerciseName = "Exercise";
@@ -47,7 +47,7 @@ namespace GravitasToolkit.Features
         private static LocString NotificationTooltipFormat = "During {0} shifts my Duplicants train on Manual Generators in a Gym, or work when none is free.";
         private static LocString NoGymLine = "No Manual Generator stands in a Gym yet: Exercise shifts are Work shifts until one does.";
         private static LocString GymCountLine = "Manual Generators in Gyms: {0}";
-        private static LocString OffLine = "Exercise shifts or the Gym room are turned off in the mod options: this shift is a Work shift.";
+        private static LocString OffLine = "Exercise shifts are turned off in the mod options: this shift is a Work shift.";
         private static LocString ChoreName = "Exercise";
         private static LocString ChoreStatus = "Exercising";
         private static LocString ChoreTooltip = "This Duplicant is training on a Manual Generator in a Gym";
@@ -64,7 +64,7 @@ namespace GravitasToolkit.Features
         private static readonly Color ExerciseColor = new Color(0.69f, 0.49f, 0.85f);
 
         private static GymSchedule instance;
-        /// <summary>The option, More room types and the Gym were all on when the feature was installed (start-up).</summary>
+        /// <summary>The option was on when the feature was installed (start-up).</summary>
         private static bool wantedAtLoad;
 
         internal static ScheduleBlockType ExerciseBlockType;
@@ -116,10 +116,10 @@ namespace GravitasToolkit.Features
         /// <summary>The Exercise shift exists in this session.</summary>
         internal static bool Registered => ExerciseBlockType != null && ExerciseGroup != null && ExerciseChoreType != null;
 
-        /// <summary>Exercise shifts can be painted and do something: registered, option on, Gym room on.</summary>
+        /// <summary>Exercise shifts can be painted and do something: registered, option on, Gym room registered.</summary>
         internal static bool Offered()
         {
-            return Registered && instance != null && instance.Active && MoreRooms.Gym != null && MoreRooms.Gym.enabled;
+            return Registered && instance != null && instance.Active && Gym != null && Gym.enabled;
         }
 
         protected override void InstallPatches()
@@ -127,12 +127,15 @@ namespace GravitasToolkit.Features
             // A colony's Exercise hours are kept while the shift is not offered (only if its save has some).
             KeepWhileOff();
 
-            Options options = Options.Instance;
-            wantedAtLoad = Wanted && options != null && options.MoreRooms && options.MoreRoomsGym;
+            wantedAtLoad = Wanted;
             if (!wantedAtLoad)
             {
                 return;
             }
+
+            ModRooms.Install(this);
+            Postfix(AccessTools.Constructor(typeof(RoomTypes), new[] { typeof(ResourceSet) }),
+                nameof(RoomTypes_Ctor_Postfix), "RoomTypes(ResourceSet)");
 
             Postfix(AccessTools.Method(typeof(SaveGame), nameof(SaveGame.OnPrefabInit)),
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
@@ -179,17 +182,20 @@ namespace GravitasToolkit.Features
         {
             ExerciseStation.All.Clear();
             ExerciseStation.InGym.Clear();
+            GymGenerator.Boosted.Clear();
             swappedForSave.Clear();
         }
 
         protected override void OnActiveChanged()
         {
+            // The Gym first: the stations read the rooms.
+            ModRooms.RefreshEnabled();
             RefreshStations();
         }
 
         public override void OnOptionsChanged()
         {
-            // MoreRooms is earlier in the registry: the Gym's switch and the rooms are already up to date here.
+            ModRooms.RefreshEnabled();
             RefreshStations();
         }
 
@@ -280,6 +286,10 @@ namespace GravitasToolkit.Features
                 if (Registered && go != null)
                 {
                     go.AddOrGet<ExerciseStation>();
+                }
+                if (Gym != null && go != null)
+                {
+                    go.AddOrGet<GymGenerator>();
                 }
             }
             catch (Exception e)
@@ -394,15 +404,19 @@ namespace GravitasToolkit.Features
 
         // ---- The wheel ---------------------------------------------------------------------------------
 
-        /// <summary>The game ends a run once the batteries are full; an Exercise run lasts until the shift ends.</summary>
-        private static void OnWorkTick_Postfix(ManualGenerator __instance, WorkerBase worker, ref bool __result)
+        /// <summary>
+        /// The Gym's Athletics bonus; and the game ends a run once the batteries are full, while an Exercise run lasts
+        /// until the shift ends.
+        /// </summary>
+        private static void OnWorkTick_Postfix(ManualGenerator __instance, WorkerBase worker, float dt, ref bool __result)
         {
-            if (ExerciseStation.InGym.Count == 0)
+            if (ExerciseStation.InGym.Count == 0 && GymGenerator.Boosted.Count == 0)
             {
                 return;
             }
             try
             {
+                AddGymExperience(__instance, worker, dt);
                 if (ExerciseStation.InGym.TryGetValue(__instance, out ExerciseStation station)
                     && station.IsExercising(worker, out bool keepGoing))
                 {

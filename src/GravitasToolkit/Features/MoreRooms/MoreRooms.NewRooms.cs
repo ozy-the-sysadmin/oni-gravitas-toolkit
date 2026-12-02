@@ -4,13 +4,12 @@ using Database;
 using HarmonyLib;
 using Klei.AI;
 using GravitasToolkit.Core;
-using TUNING;
 using UnityEngine;
 
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The second set of rooms: Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Gym and Service Bay.
+    /// The second set of rooms: Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse and Service Bay.
     /// Each rewards something the game already measures elsewhere (morale, rot rate, battery leak, suit wear, work
     /// speed, attribute experience), by a bounded amount, and only for buildings or Duplicants in that room.
     /// Every bonus is driven by the game's room events (UpdateRoom on the room's buildings) or by the moment of use
@@ -79,16 +78,6 @@ namespace GravitasToolkit.Features
         private static LocString BathhouseEffectName = "Bathhouse";
         private static LocString BathhouseEffectTooltip = "This Duplicant showered in a Bathhouse";
 
-        private static LocString GymName = "Gym";
-        private static LocString GymDescription = "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster.";
-        private static LocString GymTooltip = "Duplicants running Manual Generators in a Gym gain Athletics faster";
-        private static LocString GymEffect = "- Athletics training bonus";
-        private static LocString GymGeneratorsName = "Two Manual Generators";
-        private static LocString GymGeneratorsDescription = "Requires two or more Manual Generators";
-        private static LocString NoOtherGeneratorsName = "No other generators";
-        private static LocString NoOtherGeneratorsDescription = "Cannot contain generators other than Manual Generators";
-        private static LocString GymStatusTooltip = "This generator is in a Gym\n\nDuplicants running it gain {0} more Athletics experience";
-
         private static LocString ServiceBayName = "Service Bay";
         private static LocString ServiceBayDescription = "A clean, quiet bay for the upkeep of Bionic Duplicants.\n\nBionic Duplicants lubricated at a Service Bay's Lubrication Station gain Morale.";
         private static LocString ServiceBayTooltip = "Bionic Duplicants lubricated at a Service Bay's Lubrication Station gain Morale. A Gunk Extractor here gives no Washroom bonus";
@@ -103,7 +92,6 @@ namespace GravitasToolkit.Features
         private const string LockerRoomId = "GravitasToolkit_LockerRoom";
         private const string MudRoomId = "GravitasToolkit_MudRoom";
         private const string BathhouseId = "GravitasToolkit_Bathhouse";
-        private const string GymId = "GravitasToolkit_Gym";
         private const string ServiceBayId = "GravitasToolkit_ServiceBay";
         private const string MuseumEffectId = "GravitasToolkit_RoomMuseum";
         private const string BathhouseEffectId = "GravitasToolkit_RoomBathhouse";
@@ -117,8 +105,6 @@ namespace GravitasToolkit.Features
         internal static readonly Tag MasterpieceTag = TagManager.Create("GravitasToolkit_Masterpiece");
         internal static readonly Tag PantryStorageTag = TagManager.Create("GravitasToolkit_PantryStorage");
         internal static readonly Tag SubstationBatteryTag = TagManager.Create("GravitasToolkit_SubstationBattery");
-        internal static readonly Tag OtherGeneratorTag = TagManager.Create("GravitasToolkit_Generator");
-        internal static readonly Tag ManualGeneratorTag = TagManager.Create("GravitasToolkit_ManualGenerator");
         internal static readonly Tag SuitDockTag = TagManager.Create("GravitasToolkit_SuitDock");
         internal static readonly Tag CheckpointTag = TagManager.Create("GravitasToolkit_Checkpoint");
         internal static readonly Tag HandWashTag = TagManager.Create("GravitasToolkit_HandWash");
@@ -130,14 +116,13 @@ namespace GravitasToolkit.Features
         internal static ModRoomType LockerRoom;
         internal static ModRoomType MudRoom;
         internal static ModRoomType Bathhouse;
-        internal static ModRoomType Gym;
         internal static ModRoomType ServiceBay;
 
         private static AttributeModifier pantryRotModifier;
 
         private static void ClearNewRooms()
         {
-            Museum = Pantry = Substation = LockerRoom = MudRoom = Bathhouse = Gym = ServiceBay = null;
+            Museum = Pantry = Substation = LockerRoom = MudRoom = Bathhouse = ServiceBay = null;
             pantryRotModifier = null;
         }
 
@@ -149,118 +134,103 @@ namespace GravitasToolkit.Features
             {
                 Effect effect = MoraleEffect(MuseumEffectId, MuseumEffectName, MuseumEffectTooltip, MoreRoomsTuning.MuseumMorale,
                     MoreRoomsTuning.MuseumDurationCycles, ParkStompGroup, MoreRoomsTuning.MuseumStompPriority);
-                Museum = Register(types, new ModRoomType(MuseumId, MuseumName, MuseumDescription, MuseumTooltip, MuseumEffect,
+                Museum = ModRooms.Register(types, new ModRoomType(MuseumId, MuseumName, MuseumDescription, MuseumTooltip, MuseumEffect,
                     categories.Recreation,
                     new RoomConstraints.Constraint(bc => Museum.enabled && bc.HasTag(ArtworkTag) && bc.HasTag(GameTags.Decoration), null,
                         MoreRoomsTuning.MuseumMinArtworks, MuseumArtworksName, MuseumArtworksDescription),
                     new[]
                     {
-                        HasTagCount(MasterpieceTag, MoreRoomsTuning.MuseumMinMasterpieces, MuseumMasterpiecesName, MuseumMasterpiecesDescription),
+                        ModRooms.HasTagCount(MasterpieceTag, MoreRoomsTuning.MuseumMinMasterpieces, MuseumMasterpiecesName, MuseumMasterpiecesDescription),
                         RoomConstraints.NO_INDUSTRIAL_MACHINERY,
-                        MinSize(MoreRoomsTuning.MuseumMinSize),
-                        MaxSize(MoreRoomsTuning.MuseumMaxSize),
+                        ModRooms.MinSize(MoreRoomsTuning.MuseumMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.MuseumMaxSize),
                     },
-                    new[] { effect.Id }, 22, new RoomType[] { Gallery }, 2, o => o.MoreRoomsMuseum));
+                    new[] { effect.Id }, 22, new RoomType[] { Gallery }, 2, On(o => o.MoreRoomsMuseum)));
                 Museum.legendAfter = new RoomType[] { Gallery, types.NatureReserve };
             }
             if (options.MoreRoomsPantry)
             {
                 pantryRotModifier = new AttributeModifier(Db.Get().Amounts.Rot.deltaAttribute.Id, MoreRoomsTuning.PantryRotReduction, PantryModifierName, true);
-                Pantry = Register(types, new ModRoomType(PantryId, PantryName, PantryDescription, PantryTooltip, PantryEffect,
+                Pantry = ModRooms.Register(types, new ModRoomType(PantryId, PantryName, PantryDescription, PantryTooltip, PantryEffect,
                     categories.Food,
                     new RoomConstraints.Constraint(bc => Pantry.enabled && bc.HasTag(PantryStorageTag), null,
                         MoreRoomsTuning.PantryMinStorages, PantryStoragesName, PantryStoragesDescription),
                     new[]
                     {
-                        NoneWithTag(RoomConstraints.ConstraintTags.CookTop, NoCookingName, NoCookingDescription),
+                        ModRooms.NoneWithTag(RoomConstraints.ConstraintTags.CookTop, NoCookingName, NoCookingDescription),
                         RoomConstraints.NO_INDUSTRIAL_MACHINERY,
-                        MinSize(MoreRoomsTuning.PantryMinSize),
-                        MaxSize(MoreRoomsTuning.PantryMaxSize),
+                        ModRooms.MinSize(MoreRoomsTuning.PantryMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.PantryMaxSize),
                     },
-                    null, 23, null, 1, o => o.MoreRoomsPantry));
+                    null, 23, null, 1, On(o => o.MoreRoomsPantry)));
                 Pantry.legendAfter = new RoomType[] { types.Kitchen };
             }
             if (options.MoreRoomsSubstation)
             {
-                Substation = Register(types, new ModRoomType(SubstationId, SubstationName, SubstationDescription, SubstationTooltip, SubstationEffect,
+                Substation = ModRooms.Register(types, new ModRoomType(SubstationId, SubstationName, SubstationDescription, SubstationTooltip, SubstationEffect,
                     categories.Industrial,
                     new RoomConstraints.Constraint(bc => Substation.enabled && bc.HasTag(SubstationBatteryTag), null,
                         MoreRoomsTuning.SubstationMinBatteries, SubstationBatteriesName, SubstationBatteriesDescription),
                     new[]
                     {
-                        new RoomConstraints.Constraint(null, room => !AnyWithTag(room, OtherGeneratorTag) && !AnyWithTag(room, ManualGeneratorTag), 1,
+                        new RoomConstraints.Constraint(null, room => !ModRooms.AnyWithTag(room, ModRooms.OtherGeneratorTag)
+                            && !ModRooms.AnyWithTag(room, ModRooms.ManualGeneratorTag), 1,
                             NoGeneratorsName, NoGeneratorsDescription),
-                        MinSize(MoreRoomsTuning.SubstationMinSize),
-                        MaxSize(MoreRoomsTuning.SubstationMaxSize),
+                        ModRooms.MinSize(MoreRoomsTuning.SubstationMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.SubstationMaxSize),
                     },
-                    null, 24, null, 1, o => o.MoreRoomsSubstation));
+                    null, 24, null, 1, On(o => o.MoreRoomsSubstation)), countsGenerators: true);
                 Substation.legendAfter = new RoomType[] { types.PowerPlant };
             }
             if (options.MoreRoomsLockerRoom)
             {
-                LockerRoom = Register(types, new ModRoomType(LockerRoomId, LockerRoomName, LockerRoomDescription, LockerRoomTooltip, LockerRoomEffect,
+                LockerRoom = ModRooms.Register(types, new ModRoomType(LockerRoomId, LockerRoomName, LockerRoomDescription, LockerRoomTooltip, LockerRoomEffect,
                     categories.Industrial,
                     new RoomConstraints.Constraint(bc => LockerRoom.enabled && bc.HasTag(SuitDockTag), null,
                         MoreRoomsTuning.LockerRoomMinDocks, SuitDocksName, SuitDocksDescription),
                     new[]
                     {
-                        HasTagCount(CheckpointTag, 1, CheckpointName, CheckpointDescription),
-                        MinSize(MoreRoomsTuning.LockerRoomMinSize),
-                        MaxSize(MoreRoomsTuning.LockerRoomMaxSize),
+                        ModRooms.HasTagCount(CheckpointTag, 1, CheckpointName, CheckpointDescription),
+                        ModRooms.MinSize(MoreRoomsTuning.LockerRoomMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.LockerRoomMaxSize),
                     },
-                    null, 25, null, 1, o => o.MoreRoomsLockerRoom));
+                    null, 25, null, 1, On(o => o.MoreRoomsLockerRoom)));
                 LockerRoom.legendAfter = new RoomType[] { Workshop, Substation, types.PowerPlant };
             }
             if (options.MoreRoomsMudRoom)
             {
-                MudRoom = Register(types, new ModRoomType(MudRoomId, MudRoomName, MudRoomDescription, MudRoomTooltip, MudRoomEffect,
+                MudRoom = ModRooms.Register(types, new ModRoomType(MudRoomId, MudRoomName, MudRoomDescription, MudRoomTooltip, MudRoomEffect,
                     categories.Bathroom,
                     new RoomConstraints.Constraint(bc => MudRoom.enabled && bc.HasTag(HandWashTag), null,
                         MoreRoomsTuning.MudRoomMinWashStations, HandWashName, HandWashDescription),
                     new[]
                     {
-                        NoneWithTag(RoomConstraints.ConstraintTags.ToiletType, NoToiletsName, NoToiletsDescription),
-                        MinSize(MoreRoomsTuning.MudRoomMinSize),
-                        MaxSize(MoreRoomsTuning.MudRoomMaxSize),
+                        ModRooms.NoneWithTag(RoomConstraints.ConstraintTags.ToiletType, NoToiletsName, NoToiletsDescription),
+                        ModRooms.MinSize(MoreRoomsTuning.MudRoomMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.MudRoomMaxSize),
                     },
-                    null, 26, null, 1, o => o.MoreRoomsMudRoom));
+                    null, 26, null, 1, On(o => o.MoreRoomsMudRoom)));
                 MudRoom.legendAfter = new RoomType[] { PrivateWashroom, types.PlumbedBathroom };
             }
             if (options.MoreRoomsBathhouse)
             {
                 Effect effect = MoraleEffect(BathhouseEffectId, BathhouseEffectName, BathhouseEffectTooltip, MoreRoomsTuning.BathhouseMorale,
                     MoreRoomsTuning.BathhouseDurationCycles, BathhouseStompGroup, 0);
-                Bathhouse = Register(types, new ModRoomType(BathhouseId, BathhouseName, BathhouseDescription, BathhouseTooltip, BathhouseEffect,
+                Bathhouse = ModRooms.Register(types, new ModRoomType(BathhouseId, BathhouseName, BathhouseDescription, BathhouseTooltip, BathhouseEffect,
                     categories.Bathroom,
                     new RoomConstraints.Constraint(bc => Bathhouse.enabled && bc.HasTag(ShowerTag), null,
                         MoreRoomsTuning.BathhouseMinShowers, ShowersName, ShowersDescription),
                     new[]
                     {
-                        NoneWithTag(RoomConstraints.ConstraintTags.ToiletType, NoToiletsName, NoToiletsDescription),
+                        ModRooms.NoneWithTag(RoomConstraints.ConstraintTags.ToiletType, NoToiletsName, NoToiletsDescription),
                         RoomConstraints.DECORATIVE_ITEM,
                         RoomConstraints.IS_BACKWALLED,
                         RoomConstraints.NO_INDUSTRIAL_MACHINERY,
-                        MinSize(MoreRoomsTuning.BathhouseMinSize),
-                        MaxSize(MoreRoomsTuning.BathhouseMaxSize),
+                        ModRooms.MinSize(MoreRoomsTuning.BathhouseMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.BathhouseMaxSize),
                     },
-                    new[] { effect.Id }, 27, new RoomType[] { MudRoom }, 1, o => o.MoreRoomsBathhouse));
+                    new[] { effect.Id }, 27, new RoomType[] { MudRoom }, 1, On(o => o.MoreRoomsBathhouse)));
                 Bathhouse.legendAfter = new RoomType[] { MudRoom, PrivateWashroom, types.PlumbedBathroom };
-            }
-            if (options.MoreRoomsGym)
-            {
-                Gym = Register(types, new ModRoomType(GymId, GymName, GymDescription, GymTooltip, GymEffect,
-                    categories.Recreation,
-                    new RoomConstraints.Constraint(bc => Gym.enabled && bc.HasTag(ManualGeneratorTag), null,
-                        MoreRoomsTuning.GymMinGenerators, GymGeneratorsName, GymGeneratorsDescription),
-                    new[]
-                    {
-                        NoneWithTag(OtherGeneratorTag, NoOtherGeneratorsName, NoOtherGeneratorsDescription),
-                        RoomConstraints.DECORATIVE_ITEM,
-                        MinSize(MoreRoomsTuning.GymMinSize),
-                        MaxSize(MoreRoomsTuning.GymMaxSize),
-                    },
-                    null, 28, null, 1, o => o.MoreRoomsGym));
-                Gym.legendAfter = new RoomType[] { types.RecRoom };
             }
             // Klei's Bionic room category exists only while the Bionic Booster Pack is subscribed.
             if (options.MoreRoomsServiceBay && DlcManager.IsContentSubscribed(DlcManager.DLC3_ID) && categories.Bionic != null)
@@ -268,7 +238,7 @@ namespace GravitasToolkit.Features
                 Effect effect = MoraleEffect(ServiceBayEffectId, ServiceBayEffectName, ServiceBayEffectTooltip, MoreRoomsTuning.ServiceBayMorale,
                     MoreRoomsTuning.ServiceBayDurationCycles, ServiceBayStompGroup, 0);
                 RoomConstraints.Constraint lubrication = RoomConstraints.BIONIC_LUBRICATION;
-                ServiceBay = Register(types, new ModRoomType(ServiceBayId, ServiceBayName, ServiceBayDescription, ServiceBayTooltip, ServiceBayEffect,
+                ServiceBay = ModRooms.Register(types, new ModRoomType(ServiceBayId, ServiceBayName, ServiceBayDescription, ServiceBayTooltip, ServiceBayEffect,
                     categories.Bionic,
                     // OilChangerWorkableUse calls TriggerRoomEffects with the Lubrication Station: no caller of our own needed.
                     new RoomConstraints.Constraint(bc => ServiceBay.enabled && lubrication.building_criteria(bc), null, 1,
@@ -277,38 +247,14 @@ namespace GravitasToolkit.Features
                     {
                         RoomConstraints.DECORATIVE_ITEM,
                         RoomConstraints.NO_INDUSTRIAL_MACHINERY,
-                        MinSize(MoreRoomsTuning.ServiceBayMinSize),
-                        MaxSize(MoreRoomsTuning.ServiceBayMaxSize),
+                        ModRooms.MinSize(MoreRoomsTuning.ServiceBayMinSize),
+                        ModRooms.MaxSize(MoreRoomsTuning.ServiceBayMaxSize),
                     },
-                    new[] { effect.Id }, 29, null, 1, o => o.MoreRoomsServiceBay));
+                    new[] { effect.Id }, 29, null, 1, On(o => o.MoreRoomsServiceBay)));
                 ServiceBay.legendAfter = new RoomType[] { Bathhouse, MudRoom, PrivateWashroom, types.PlumbedBathroom };
                 ServiceBay.requiredDlc = DlcManager.DLC3_ID;
                 ServiceBay.ignoresVanilla = OnlyGunkExtractors;
             }
-        }
-
-        private static RoomConstraints.Constraint HasTagCount(Tag tag, int count, string name, string description)
-        {
-            return new RoomConstraints.Constraint(bc => bc.HasTag(tag), null, count, name, description);
-        }
-
-        private static RoomConstraints.Constraint NoneWithTag(Tag tag, string name, string description)
-        {
-            return new RoomConstraints.Constraint(null, room => !AnyWithTag(room, tag), 1, name, description);
-        }
-
-        private static bool AnyWithTag(Room room, Tag tag)
-        {
-            List<KPrefabID> buildings = room.buildings;
-            for (int i = 0; i < buildings.Count; i++)
-            {
-                KPrefabID building = buildings[i];
-                if (building != null && building.HasTag(tag))
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         /// <summary>
@@ -350,21 +296,6 @@ namespace GravitasToolkit.Features
                 go.AddTag(SubstationBatteryTag);
                 go.AddOrGet<SubstationBattery>();
             }
-            if (Substation != null || Gym != null)
-            {
-                if (go.GetComponent<ManualGenerator>() != null)
-                {
-                    go.AddTag(ManualGeneratorTag);
-                    if (Gym != null)
-                    {
-                        go.AddOrGet<GymGenerator>();
-                    }
-                }
-                else if (go.GetComponent<Generator>() != null && go.GetComponent<ElectrobankDischarger>() == null)
-                {
-                    go.AddTag(OtherGeneratorTag);
-                }
-            }
             if (LockerRoom != null)
             {
                 if (go.GetComponent<SuitLocker>() != null)
@@ -402,8 +333,6 @@ namespace GravitasToolkit.Features
                 nameof(RefreshDecorTag_Postfix), "Artable.RefreshDecorTag");
             Prefix(AccessTools.Method(typeof(Equipment), nameof(Equipment.Unequip), new[] { typeof(Equippable) }),
                 nameof(Unequip_Prefix), "Equipment.Unequip");
-            Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnWorkTick)),
-                nameof(ManualGeneratorWorkTick_Postfix), "ManualGenerator.OnWorkTick");
             Postfix(AccessTools.Method(typeof(Shower), nameof(Shower.OnCompleteWork)),
                 nameof(ShowerComplete_Postfix), "Shower.OnCompleteWork");
         }
@@ -491,32 +420,6 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Extra Athletics experience for running a Manual Generator in a Gym, on top of the generator's own.</summary>
-        private static void ManualGeneratorWorkTick_Postfix(ManualGenerator __instance, WorkerBase worker, float dt)
-        {
-            if (Gym == null || !Gym.enabled || GymGenerator.Boosted.Count == 0 || worker == null)
-            {
-                return;
-            }
-            try
-            {
-                if (!GymGenerator.Boosted.Contains(__instance))
-                {
-                    return;
-                }
-                AttributeLevels levels = worker.GetComponent<AttributeLevels>();
-                if (levels != null)
-                {
-                    levels.AddExperience(Db.Get().Attributes.Athletics.Id, dt,
-                        DUPLICANTSTATS.ATTRIBUTE_LEVELING.ALL_DAY_EXPERIENCE * MoreRoomsTuning.GymAthleticsBonus);
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("MoreRooms.Gym", e);
-            }
-        }
-
         /// <summary>The Bathhouse bonus, given when a shower in one is finished (the Shower adds its own Showered effect).</summary>
         private static void ShowerComplete_Postfix(Shower __instance, WorkerBase worker)
         {
@@ -540,100 +443,6 @@ namespace GravitasToolkit.Features
         }
 
         // ---- Components: a bonus on a building while it stands in a given room ---------------------------
-
-        private static StatusItem MakeStatusItem(string id, string name, string tooltip)
-        {
-            return new StatusItem(id, name, tooltip, "", StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID, 129022, false);
-        }
-
-        /// <summary>
-        /// Applies a bonus while the building stands in one of the given room types, driven by the game's UpdateRoom
-        /// event (sent to every building of a room when it is created, re-typed or removed). Not saved.
-        /// </summary>
-        [SkipSaveFileSerialization]
-        internal abstract class RoomBonusBuilding : KMonoBehaviour
-        {
-            private static readonly Action<object, object> OnUpdateRoom = (component, data) => ((RoomBonusBuilding)component).UpdateRoom(data as Room);
-
-            private bool bonusOn;
-            private Guid statusHandle;
-
-            protected override void OnSpawn()
-            {
-                base.OnSpawn();
-                try
-                {
-                    if (Init())
-                    {
-                        Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
-                    }
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("MoreRooms.BonusSpawn", e);
-                }
-            }
-
-            protected override void OnCleanUp()
-            {
-                try
-                {
-                    Set(false, null);
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("MoreRooms.BonusCleanUp", e);
-                }
-                base.OnCleanUp();
-            }
-
-            /// <summary>Finds the components it works on; false when this building cannot take the bonus.</summary>
-            protected abstract bool Init();
-
-            protected abstract bool IsBonusRoom(ModRoomType type);
-
-            protected abstract void Apply(bool on);
-
-            protected abstract StatusItem GetStatusItem(ModRoomType type);
-
-            private void UpdateRoom(Room room)
-            {
-                try
-                {
-                    ModRoomType type = room == null ? null : room.roomType as ModRoomType;
-                    bool on = type != null && type.enabled && IsBonusRoom(type);
-                    Set(on, type);
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("MoreRooms.BonusRoom", e);
-                }
-            }
-
-            private void Set(bool on, ModRoomType type)
-            {
-                if (on == bonusOn)
-                {
-                    return;
-                }
-                bonusOn = on;
-                Apply(on);
-                KSelectable selectable = GetComponent<KSelectable>();
-                if (selectable == null)
-                {
-                    return;
-                }
-                if (statusHandle != Guid.Empty)
-                {
-                    selectable.RemoveStatusItem(statusHandle);
-                    statusHandle = Guid.Empty;
-                }
-                if (on)
-                {
-                    statusHandle = selectable.AddStatusItem(GetStatusItem(type), this);
-                }
-            }
-        }
 
         /// <summary>
         /// While a Refrigerator or Ration Box stands in a Pantry, every food item stored in it carries the Pantry rot
@@ -718,7 +527,7 @@ namespace GravitasToolkit.Features
 
             protected override StatusItem GetStatusItem(ModRoomType type)
             {
-                return statusItem ?? (statusItem = MakeStatusItem("GravitasToolkit_PantryBonus", PantryName,
+                return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_PantryBonus", PantryName,
                     string.Format(PantryStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.PantryRotReduction * 100f))));
             }
         }
@@ -864,7 +673,7 @@ namespace GravitasToolkit.Features
 
             protected override StatusItem GetStatusItem(ModRoomType type)
             {
-                return statusItem ?? (statusItem = MakeStatusItem("GravitasToolkit_SubstationBonus", SubstationName,
+                return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_SubstationBonus", SubstationName,
                     string.Format(SubstationStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.SubstationLeakReduction * 100f))));
             }
         }
@@ -907,46 +716,11 @@ namespace GravitasToolkit.Features
                 string percent = GameUtil.GetFormattedPercent(MoreRoomsTuning.MudRoomWashSpeedBonus * 100f);
                 if (type == Bathhouse)
                 {
-                    return bathhouseStatus ?? (bathhouseStatus = MakeStatusItem("GravitasToolkit_BathhouseWashBonus", BathhouseName,
+                    return bathhouseStatus ?? (bathhouseStatus = ModRooms.MakeStatusItem("GravitasToolkit_BathhouseWashBonus", BathhouseName,
                         string.Format(WashStatusTooltip, percent, BathhouseName)));
                 }
-                return mudRoomStatus ?? (mudRoomStatus = MakeStatusItem("GravitasToolkit_MudRoomBonus", MudRoomName,
+                return mudRoomStatus ?? (mudRoomStatus = ModRooms.MakeStatusItem("GravitasToolkit_MudRoomBonus", MudRoomName,
                     string.Format(WashStatusTooltip, percent, MudRoomName)));
-            }
-        }
-
-        /// <summary>Lists Manual Generators in a Gym for the experience postfix.</summary>
-        [SkipSaveFileSerialization]
-        internal sealed class GymGenerator : RoomBonusBuilding
-        {
-            internal static readonly HashSet<ManualGenerator> Boosted = new HashSet<ManualGenerator>();
-            private static StatusItem statusItem;
-            private ManualGenerator generator;
-
-            protected override bool Init()
-            {
-                generator = GetComponent<ManualGenerator>();
-                return generator != null;
-            }
-
-            protected override bool IsBonusRoom(ModRoomType type) => type == Gym;
-
-            protected override void Apply(bool on)
-            {
-                if (on)
-                {
-                    Boosted.Add(generator);
-                }
-                else
-                {
-                    Boosted.Remove(generator);
-                }
-            }
-
-            protected override StatusItem GetStatusItem(ModRoomType type)
-            {
-                return statusItem ?? (statusItem = MakeStatusItem("GravitasToolkit_GymBonus", GymName,
-                    string.Format(GymStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.GymAthleticsBonus * 100f))));
             }
         }
     }

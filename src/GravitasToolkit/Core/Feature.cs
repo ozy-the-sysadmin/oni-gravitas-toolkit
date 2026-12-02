@@ -204,10 +204,20 @@ namespace GravitasToolkit.Core
             }
         }
 
-        private void Apply(MethodBase target, string targetName,
-            string prefix = null, string postfix = null, string finalizer = null, string transpiler = null)
+        /// <summary>
+        /// A patch whose methods live on <paramref name="owner"/>, a helper shared by several features (ModRooms); a
+        /// failure marks this feature broken. Returns whether it applied.
+        /// </summary>
+        internal bool PatchShared(Type owner, MethodBase target, string targetName, string prefix = null, string postfix = null)
         {
-            if (!Broken && !Patching.TryPatch(harmony, target, targetName, GetType(), OffOnThisBuild, prefix, postfix, finalizer, transpiler))
+            Apply(target, targetName, prefix, postfix, owner: owner);
+            return !Broken;
+        }
+
+        private void Apply(MethodBase target, string targetName,
+            string prefix = null, string postfix = null, string finalizer = null, string transpiler = null, Type owner = null)
+        {
+            if (!Broken && !Patching.TryPatch(harmony, target, targetName, owner ?? GetType(), OffOnThisBuild, prefix, postfix, finalizer, transpiler))
             {
                 Broken = true;
             }
@@ -215,7 +225,7 @@ namespace GravitasToolkit.Core
 
         private string OffOnThisBuild => "feature '" + Id + "' is off on this game build";
 
-        private void MarkBroken(string reason)
+        internal void MarkBroken(string reason)
         {
             Broken = true;
             Log.Warn(OffOnThisBuild + ": " + reason);
