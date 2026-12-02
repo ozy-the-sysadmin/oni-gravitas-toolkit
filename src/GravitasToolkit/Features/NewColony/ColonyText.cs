@@ -95,10 +95,9 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString StoryUnavailableFormat = "{0}: {1}";
         public static LocString MinnowLost = "No Minnow's sites on the start";
         public static LocString VictoryLost = "This cluster's victory cannot be completed.";
-        public static LocString GeothermalImperativeLost = "No Geothermal Heat Pump";
         public static LocString DemoliorImperativeLost = "Demolior is off";
         public static LocString GeothermalStaysFormat = "Geothermal Heat Pump stays";
-        public static LocString GeothermalStaysDetail = "The Geothermal Heat Pump option puts it back in this cluster (its victory needs it).";
+        public static LocString GeothermalStaysDetail = "The Geothermal Heat Pump story trait puts it back in this cluster (its victory needs it).";
         public static LocString GeysersMayNotFitFormat = "{0}: some geysers may not fit";
         public static LocString GeysersMayNotFitDetail = "Those that find no room are left out.";
         public static LocString TraitMissingFormat = "{0}: trait {1} is missing";

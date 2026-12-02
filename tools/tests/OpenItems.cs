@@ -754,13 +754,13 @@ namespace OniTests
         private static IEnumerator Geo(string[] p, StringBuilder o, Report r)
         {
             var S = GravitasToolkit.Features.NewColony.NewColonyFeature.Service;
-            bool traitOn = Kit.Feature("GeothermalStoryTrait").Active;
+            bool traitOn = Kit.Feature("ClusterSetup").Active; // the Geothermal Heat Pump trait is part of New colony
             switch (p[1])
             {
                 case "setup":
                 {
                     if (!r.Require(S != null && MainMenu.Instance != null, "New colony at the main menu")) yield break;
-                    o.Append("  GeothermalStoryTrait active: ").Append(traitOn).Append(", Spaced Out: ").Append(DlcManager.FeatureClusterSpaceEnabled()).Append('\n');
+                    o.Append("  New colony (Geothermal trait) active: ").Append(traitOn).Append(", Spaced Out: ").Append(DlcManager.FeatureClusterSpaceEnabled()).Append('\n');
                     GravitasToolkit.Features.NewColony.Ui.NcWindow.Current?.Close();
                     yield return Kit.Frames(2);
                     GravitasToolkit.Features.NewColony.NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());

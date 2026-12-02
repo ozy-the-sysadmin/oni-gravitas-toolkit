@@ -55,7 +55,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Food freshness | Waste Not, Want Not | Peter Han |
 | Free items stuck in Neutronium | Bury Me Not! | Sgt_Imalas |
 | Fuller supply trips | Efficient Supply | Peter Han |
-| Geothermal story trait | Geothermal Story Trait | Sgt_Imalas |
+| New colony: Geothermal Heat Pump story trait | Geothermal Story Trait | Sgt_Imalas |
 | Geyser figures | Automatic Geyser Calculation | mesi |
 | Grouped debris card | Better Info Cards | Aze |
 | Hairstyle and Duplicant mods without Dupery | Dupery Fixed | Sgt_Imalas |

@@ -1,7 +1,7 @@
 # New colony (option `ClusterSetup`)
 
 Code: `src/GravitasToolkit/Features/NewColony/` (model, service, generation patches) and `NewColony/Ui/` (the window).
-`Features/ClusterSetup/` keeps the Demolior story trait and a small read-only facade used by `GeothermalStoryTrait`.
+`Features/ClusterSetup/` keeps the Demolior and Geothermal Heat Pump story traits and a small read-only facade they use.
 Feature id `ClusterSetup`, category World generation, `[RestartRequired]`, default on.
 
 ## Purpose

@@ -10,16 +10,15 @@ namespace GravitasToolkit.Features
     /// their quest) as a story trait in the new-game screen, so it can be generated on clusters other
     /// than Ceres. The trait reuses the game's own DLC2 templates, so the mod ships no data files.
     ///
-    /// The story trait machinery (registration, screen rules, non-fatal placement, notice) is shared
-    /// with other scenario traits: see <see cref="ScenarioTraitHost"/>. This class only describes the
-    /// set-piece.
+    /// Offered while New colony is on (NewColonyFeature registers it). The story trait machinery
+    /// (registration, screen rules, non-fatal placement, notice) is shared with other scenario traits: see
+    /// <see cref="ScenarioTraitHost"/>. This class only describes the set-piece.
     ///
     /// Without the Frosty Planet Pack enabled nothing is registered. The trait is dropped at
     /// generation when the colony will not have Frosty Planet content or when a world of the cluster
     /// already places the heat pump (every Ceres cluster), so a cluster never gets two.
     /// </summary>
-    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:geothermalplant|sprite:codexIconStoryTraits", Dlc = FeatureDlc.FrostyPlanet, IdeaBy = "Sgt_Imalas", IdeaMod = "Geothermal Story Trait")]
-    internal sealed class GeothermalStoryTrait : ScenarioTraitHost
+    internal static class GeothermalStoryTrait
     {
         /// <summary>Texts under the keys the trait's YAML names (STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.&lt;trait&gt;): NAME,
         /// DESCRIPTION, DESCRIPTION_SHORT (the base-game destination screen's tooltip), then the not-placed notice.</summary>
@@ -139,21 +138,9 @@ namespace GravitasToolkit.Features
             "        maxDistance: 1\n" +
             "        ignoreIfMissingTag: true\n";
 
-        private static GeothermalStoryTrait instance;
-
-        public GeothermalStoryTrait()
+        public static ScenarioStoryTrait Create(Func<bool> ownerActive)
         {
-            instance = this;
-        }
-
-        public override string Id => "GeothermalStoryTrait";
-
-        public override bool IsWanted(Options options) => options.GeothermalStoryTrait;
-
-        protected override void InstallPatches()
-        {
-            InstallScenarioHost();
-            RegisterScenarioTrait(new ScenarioStoryTrait
+            return new ScenarioStoryTrait
             {
                 LogName = "GeothermalStoryTrait",
                 StoryId = StoryId,
@@ -169,7 +156,7 @@ namespace GravitasToolkit.Features
                 GameSpriteName = GameSpriteName,
                 NotPlacedTitle = () => Text.NotPlacedTitle,
                 NotPlacedTooltip = () => Text.NotPlacedTooltip,
-                OwnerActive = () => instance != null && instance.Active,
+                OwnerActive = ownerActive,
                 LayoutHasIt = LayoutHasPlant,
                 ClusterHasIt = ClusterHasController,
                 ClusterHasItReason = "the cluster already has a Geothermal Heat Pump",
@@ -177,7 +164,7 @@ namespace GravitasToolkit.Features
                 ForceFor = cluster => cluster.clusterLayout?.clusterTags != null && cluster.clusterLayout.clusterTags.Contains(GeothermalClusterTag)
                     && !ClusterHasController(cluster),
                 LayoutForces = LayoutForcesPlant,
-            });
+            };
         }
 
         /// <summary>For the screen summary: a Ceres cluster whose asteroids, as chosen in Customize Cluster, no longer bring the plant.</summary>
