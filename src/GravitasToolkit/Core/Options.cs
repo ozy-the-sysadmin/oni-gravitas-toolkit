@@ -115,6 +115,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
 
+        // [Darkness]
+        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once.", Interface)]
+        [JsonProperty]
+        public bool Darkness { get; set; } = false;
+
+        [Option("Darkness strength (%)", "How dark a cell with no light gets: 0 is the normal view, 100 is black. Lit cells brighten with their light up to 1000 lux.", Interface)]
+        [Limit(0, 100)]
+        [JsonProperty]
+        public int DarknessStrength { get; set; } = 70;
+
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
         [JsonProperty]

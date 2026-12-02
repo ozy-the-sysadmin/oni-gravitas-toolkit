@@ -93,6 +93,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),
             new ModCleanup(),
             new SandboxDebug(),
+            new Darkness(),
         };
 
         public static IReadOnlyList<Feature> All => features;
