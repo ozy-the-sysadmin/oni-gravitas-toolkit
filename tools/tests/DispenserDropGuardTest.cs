@@ -194,6 +194,11 @@ namespace OniTests
                 // Sweepy set down on the drop and made to look for something to sweep there (its "pause" state does that
                 // on every cell it reaches): with its dock at the dispenser's priority it leaves the drop; above, it takes it.
                 GameObject sweepy = dock != null ? dock.GetComponent<SweepBotStation>().sweepBot?.Get()?.gameObject : null;
+                // Between sweeps (unloading, bored, charging) it has no sweeping state: wait for the next one.
+                if (sweepy != null)
+                {
+                    yield return TestLab.RunUntil(() => sweepy.GetSMI<SweepStates.Instance>() != null, 60f, new bool[1]);
+                }
                 var sweeping = sweepy != null ? sweepy.GetSMI<SweepStates.Instance>() : null;
                 r.Info("Sweepy " + (sweepy != null ? "at " + Grid.PosToCell(sweepy) : "missing") + ", sweeping " + (sweeping != null));
                 if (r.Require(sweeping != null, "Sweepy is sweeping"))
