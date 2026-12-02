@@ -2934,6 +2934,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SAFE_ROW_DECONSTRUCT.SUMMARY"
 msgid "Rows held at one end are taken apart from the far end, so Duplicants keep their way back."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY"
+msgid "A Debug button beside Sandbox turns the game's debug keys on and off."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
@@ -7789,6 +7794,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SAFE_ROW_DECONSTRUCT.TOOLTIP"
 msgid "A row of tiles or ladders held at one end only is taken apart from its far end, and Duplicants never stand on the part still to go, so they keep their way back. Slower when several Duplicants share such a row."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_DEBUG.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_DEBUG.NAME"
+msgid "Debug button in sandbox"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_DEBUG.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_DEBUG.TOOLTIP"
+msgid "With sandbox unlocked, a Debug button beside the Sandbox button turns the game's debug keys and developer tools on or off. It is off whenever a colony loads."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_TOOLS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_TOOLS.NAME"
 msgid "Sandbox tool additions"
@@ -11157,6 +11172,46 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SAFE_ROW_DECONSTRUCT.WAIT_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SAFE_ROW_DECONSTRUCT.WAIT_TEXT"
 msgid "Another Duplicant is working further out on this row"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_DEV_TOOLS
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_DEV_TOOLS"
+msgid "{0} Developer tools"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_DISCOVER
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_DISCOVER"
+msgid "{0} Discover all elements"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_INSTANT_BUILD
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_INSTANT_BUILD"
+msgid "{0} Instant build"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_SUPER_SPEED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_SUPER_SPEED"
+msgid "{0} Super speed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_TELEPORT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.KEY_TELEPORT"
+msgid "{0} Move the selection to the cursor"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.LABEL"
+msgid "DEBUG"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.TOOLTIP_OFF
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.TOOLTIP_OFF"
+msgid "Debug mode is off. Click to turn on the game's developer keys."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.TOOLTIP_ON
+msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_DEBUG.TOOLTIP_ON"
+msgid "Debug mode is on. Click to turn it off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ARTIFACTS_NAME
