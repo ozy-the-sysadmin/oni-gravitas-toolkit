@@ -2959,6 +2959,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.STEAM_DECK.SUMMARY"
 msgid "Wheels, two-press tools and a button bar for playing on a Steam Deck."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.STEEL_LADDER.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.STEEL_LADDER.SUMMARY"
+msgid "A fast Steel Ladder with the look of the Gravitas ruins."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.STORAGE_CAPACITY.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.STORAGE_CAPACITY.SUMMARY"
 msgid "Multiplies how much storage buildings hold, with one multiplier per kind of storage."
@@ -7969,6 +7974,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP"
 msgid "Holding Copy Building (L5), Dig (X), Rotate (R5, except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME"
+msgid "Steel Ladder"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP"
+msgid "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.NAME"
 msgid "Storage capacity"
@@ -11567,6 +11582,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.USE
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.USE"
 msgid "Use"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.DESC_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.DESC_TEXT"
+msgid "Steel ladders are sturdy, fast to climb and pleasant to look at."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.EFFECT_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.EFFECT_TEXT"
+msgid "Greatly increases Duplicant climbing speed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.NAME_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEEL_LADDER.NAME_TEXT"
+msgid "Steel Ladder"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.DEMOLIOR.DESCRIPTION

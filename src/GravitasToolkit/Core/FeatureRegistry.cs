@@ -94,6 +94,7 @@ namespace GravitasToolkit.Core
             new SandboxDebug(),
             new ClassicMagma(),
             new AllSkins(),
+            new SteelLadder(),
         };
 
         public static IReadOnlyList<Feature> All => features;
