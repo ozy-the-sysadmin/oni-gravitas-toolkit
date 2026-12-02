@@ -8,7 +8,7 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// Gives buildings that Duplicants supply by hand (generators, refineries and other fabricators,
-    /// farm plots, critter and fish feeders...) an "Allow Duplicant Deliveries" checkbox. Unticked, only
+    /// farm plots, critter and fish feeders...) an "Allow Manual Deliveries" checkbox. Unticked, only
     /// Auto-Sweepers deliver to the building.
     ///
     /// The game already has this switch: the Automatable component, used by the Conveyor Loader and
@@ -46,10 +46,10 @@ namespace GravitasToolkit.Features
     internal sealed class NoManualDelivery : Feature
     {
         private static LocString SideScreenTitle = "Deliveries";
-        private static LocString CheckboxText = "Allow Duplicant Deliveries";
+        private static LocString CheckboxText = "Allow Manual Deliveries";
         private static LocString CheckboxTooltip = "Duplicants bring this building the materials it uses.\n\nUntick to have only Auto-Sweepers deliver here. Duplicants still operate it, empty it and plant in it.";
         private static LocString StatusName = "Automation-Only Deliveries";
-        private static LocString StatusTooltip = "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Duplicant Deliveries in its side screen to change this.";
+        private static LocString StatusTooltip = "Duplicants do not bring materials to this building; only Auto-Sweepers in range deliver here.\n\nTick Allow Manual Deliveries in its side screen to change this.";
 
         /// <summary>Buildings with a hand delivery that is not a supply the player would automate.</summary>
         private static readonly HashSet<string> ExcludedPrefabs = new HashSet<string>

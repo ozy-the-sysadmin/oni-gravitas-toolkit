@@ -51,7 +51,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildableBackwall { get; set; } = true;
 
-        [Option("Automation-only deliveries", "Adds an Allow Duplicant Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
+        [Option("Automation-only deliveries", "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand (generators, fabricators, farm plots, feeders). Unticked, only Auto-Sweepers bring the building its materials; Duplicants still operate it, empty it and plant in it. Turning this on takes effect after a restart. Turning it off takes effect at once: Duplicants deliver to every building again, and a colony saved while it is off forgets which boxes were unticked.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool NoManualDelivery { get; set; } = false;
@@ -226,12 +226,6 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool CritterInventory { get; set; } = true;
 
-        // [GeothermalStoryTrait]
-        [Option("Geothermal story trait", "Adds the Frosty Planet Pack's Geothermal Heat Pump, with its Geo Vents, to the story traits of the new game screen, so it can be generated on clusters other than Ceres. Needs the Frosty Planet Pack enabled for the colony; never added to a cluster that already has the heat pump, and never ticked by the random story choice. If it fits on no asteroid, the colony is generated without it. Only affects newly generated worlds; showing or hiding the trait takes effect after a restart.", "World generation")]
-        [JsonProperty]
-        [RestartRequired]
-        public bool GeothermalStoryTrait { get; set; } = true;
-
         // [PipedSuperComputer]
         [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
         [JsonProperty]
@@ -306,7 +300,7 @@ namespace GravitasToolkit.Core
         public bool WasteNotFreshness { get; set; } = true;
 
         // [ClusterSetup]
-        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds a Demolior story trait. Takes effect after a restart.", "World generation")]
+        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;
@@ -400,11 +394,6 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsBathhouse { get; set; } = true;
-
-        [Option("Room: Gym", "Two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles. Duplicants running its generators gain 25% more Athletics experience.", "Rooms")]
-        [JsonProperty]
-        [RestartRequired]
-        public bool MoreRoomsGym { get; set; } = true;
 
         [Option("Room: Service Bay", "Bionic Booster Pack only. A Lubrication Station, a decor building, no industrial machinery, 12 to 64 tiles. A Bionic Duplicant lubricated there gets +2 Morale for 8 cycles (they never get a Mess Hall bonus). A Gunk Extractor may stand in it but gives no Washroom bonus there.", "Rooms")]
         [JsonProperty]
@@ -584,7 +573,7 @@ namespace GravitasToolkit.Core
         public bool BuildableVacillator { get; set; } = true;
 
         // [GymSchedule]
-        [Option("Exercise shifts", "Needs the Gym room (More room types and Room: Gym on). Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Exercise shifts Work shifts and hides the button.", Duplicants)]
+        [Option("Exercise shifts", "Adds the Gym room: two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles; Duplicants running its generators gain 25% more Athletics experience. Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Gyms ordinary rooms, Exercise shifts Work shifts, and hides the button.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool GymSchedule { get; set; } = true;

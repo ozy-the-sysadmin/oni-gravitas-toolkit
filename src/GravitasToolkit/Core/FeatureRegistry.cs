@@ -44,7 +44,6 @@ namespace GravitasToolkit.Core
             new PipedSuperComputer(),
             new AutoSuitDelivery(),
             new SpacePoiInfo(),
-            new GeothermalStoryTrait(),
             new FallingSand(),
             new GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature(),
             new TubeCrossings(),
@@ -68,7 +67,7 @@ namespace GravitasToolkit.Core
             new StorageCapacity(),
             new RenameAsteroids(),
             new BuildableVacillator(),
-            // Keep after MoreRooms (Gym room) and AthleticGenerator: all three patch ManualGenerator.
+            // Keep after MoreRooms (its room types come before the Gym in the game's list) and AthleticGenerator (both patch ManualGenerator).
             new GymSchedule(),
             new AchievementTracker(),
             new PipPlantNotice(),

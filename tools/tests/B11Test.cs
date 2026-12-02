@@ -427,7 +427,7 @@ namespace OniTests
                 {
                     var f = Kit.Feature("GymSchedule");
                     o.Append("  GymSchedule active=").Append(f?.Active).Append(" registered=").Append(GymSchedule.Registered).Append(" offered=").Append(GymSchedule.Offered())
-                     .Append(" wantedAtLoad=").Append(GymSchedule.wantedAtLoad).Append(" Gym=").Append(MoreRooms.Gym != null && MoreRooms.Gym.enabled).Append(" stations=").Append(ExerciseStation.All.Count).Append(" inGym=").Append(ExerciseStation.InGym.Count).Append('\n');
+                     .Append(" wantedAtLoad=").Append(GymSchedule.wantedAtLoad).Append(" Gym=").Append(GymSchedule.Gym != null && GymSchedule.Gym.enabled).Append(" stations=").Append(ExerciseStation.All.Count).Append(" inGym=").Append(ExerciseStation.InGym.Count).Append('\n');
                     foreach (var kv in ExerciseStation.InGym) o.Append("    in a Gym: world ").Append(kv.Key.GetMyWorldId()).Append(" cell ").Append(Grid.PosToCell(kv.Key)).Append('\n');
                     o.Append("  exercise blocks in colony: ").Append(ExerciseCount()).Append("; GymScheduleData ").Append(GymScheduleData.Instance == null ? "missing" : GymScheduleData.Instance.Count.ToString()).Append('\n');
                     r.Check(GymSchedule.Registered && GymSchedule.Offered(), "Exercise shift registered and offered");
@@ -488,10 +488,10 @@ namespace OniTests
                     yield return RunFor(2f);
                     Room room = Game.Instance.roomProber.GetRoomOfGameObject(Obj("MG1"));
                     o.Append("  room at MG1: ").Append(room == null ? "none" : room.roomType.Id + " cells=" + room.cavity.NumCells).Append("; ").Append(WheelLine()).Append('\n');
-                    if (room != null && room.roomType != MoreRooms.Gym)
-                        foreach (RoomConstraints.Constraint c in new[] { MoreRooms.Gym.primary_constraint }.Concat(MoreRooms.Gym.additional_constraints ?? new RoomConstraints.Constraint[0]))
+                    if (room != null && room.roomType != GymSchedule.Gym)
+                        foreach (RoomConstraints.Constraint c in new[] { GymSchedule.Gym.primary_constraint }.Concat(GymSchedule.Gym.additional_constraints ?? new RoomConstraints.Constraint[0]))
                             o.Append("    Gym criterion ").Append(c.name).Append(" = ").Append(c.isSatisfied(room)).Append('\n');
-                    r.Check(room != null && room.roomType == MoreRooms.Gym, "the lab room is a Gym");
+                    r.Check(room != null && room.roomType == GymSchedule.Gym, "the lab room is a Gym");
                     r.Check(ExerciseStation.InGym.ContainsKey(MG("MG1")) && ExerciseStation.InGym.ContainsKey(MG("MG2")), "both generators listed in a Gym");
                     r.Check(MG("MG1").GetComponent<ExerciseStation>().Chore != null, "Exercise errand offered on MG1");
                     string tip = OniProbe.Ui.StripTags(GymSchedule.PaintButtonTooltip());
@@ -738,12 +738,12 @@ namespace OniTests
                     {
                         KPrefabID k = g.GetComponent<KPrefabID>();
                         if (k == null) continue;
-                        if (brk) k.AddTag(MoreRooms.OtherGeneratorTag); else k.RemoveTag(MoreRooms.OtherGeneratorTag);
+                        if (brk) k.AddTag(ModRooms.OtherGeneratorTag); else k.RemoveTag(ModRooms.OtherGeneratorTag);
                         Game.Instance.roomProber.TriggerBuildingChangedEvent(Grid.PosToCell(g), k);
                         n++;
                     }
                     yield return RunFor(2f, 2, TopBattery);
-                    int gyms = Game.Instance.roomProber.rooms.Count(x => x.roomType == MoreRooms.Gym);
+                    int gyms = Game.Instance.roomProber.rooms.Count(x => x.roomType == GymSchedule.Gym);
                     o.Append("  ").Append(p[1]).Append(": ").Append(n).Append(" generators; Gym rooms ").Append(gyms).Append("; stations in a Gym ").Append(ExerciseStation.InGym.Count).Append('\n');
                     if (brk) r.Check(gyms == 0 && ExerciseStation.InGym.Count == 0, "no Gym left in the colony");
                     else r.Check(ExerciseStation.InGym.Count > 0, "Gyms back");
@@ -887,13 +887,13 @@ namespace OniTests
                 case "opt":
                 case "room":
                 {
-                    // 1.7: option (gym:opt) or the Gym room (gym:room) off in game, mid-run.
+                    // 1.7: the option off in game, mid-run (gym:room is the same since the Gym belongs to the option).
                     Schedule ex = Sched(ExName);
                     if (!r.Require(ex != null && MG("MG1") != null, "schedule and Gym exist")) yield break;
                     SetAll(ex, GymSchedule.ExerciseGroup);
                     yield return RunUntil(() => MG("MG1").worker != null || MG("MG2").worker != null, 60f, ok, () => { TopBattery(); foreach (string d in new[] { "E1", "E2", "E3" }) FillDupe(Dupe(d)); });
                     if (!r.Check(ok[0], "someone exercising before the switch")) yield break;
-                    string prop = p[1] == "opt" ? "GymSchedule" : "MoreRoomsGym";
+                    string prop = "GymSchedule";
                     SetOpt(prop + "=False", o);
                     float t0 = Now;
                     yield return RunUntil(() => MG("MG1").worker == null && MG("MG2").worker == null, 40f, ok, () => { TopBattery(); foreach (string d in new[] { "E1", "E2", "E3" }) FillDupe(Dupe(d)); });
@@ -1586,8 +1586,8 @@ namespace OniTests
             }
             o.Append("  static fields checked ").Append(checkedFields).Append(", destroyed objects held: ").Append(dead).Append(bad.Count > 0 ? " in " + string.Join(", ", bad.ToArray()) : "").Append('\n');
             r.Check(dead == 0, "no GravitasToolkit static list holds a destroyed object after the second load", string.Join(", ", bad.ToArray()));
-            int gymBad = MoreRooms.GymGenerator.Boosted.Count(g => g == null || !(Game.Instance.roomProber.GetRoomOfGameObject(g.gameObject)?.roomType == MoreRooms.Gym));
-            o.Append("  Gym bonus generators ").Append(MoreRooms.GymGenerator.Boosted.Count).Append(", not in a Gym ").Append(gymBad).Append("; ExerciseStation.InGym ").Append(ExerciseStation.InGym.Count).Append(" All ").Append(ExerciseStation.All.Count).Append('\n');
+            int gymBad = GymSchedule.GymGenerator.Boosted.Count(g => g == null || !(Game.Instance.roomProber.GetRoomOfGameObject(g.gameObject)?.roomType == GymSchedule.Gym));
+            o.Append("  Gym bonus generators ").Append(GymSchedule.GymGenerator.Boosted.Count).Append(", not in a Gym ").Append(gymBad).Append("; ExerciseStation.InGym ").Append(ExerciseStation.InGym.Count).Append(" All ").Append(ExerciseStation.All.Count).Append('\n');
             r.Check(gymBad == 0, "Gym bonus only on generators in a Gym in this colony");
             Exception ex = null;
             try { GravitasToolkit.Core.FeatureRegistry.ApplyOptions(); } catch (Exception e) { ex = e; }

@@ -74,7 +74,6 @@ namespace OniTests
             { "SandboxUnlock", SandboxUnlock },
             { "NoManualDelivery", NoManualDelivery },
             { "ClusterSetup", ClusterSetup },
-            { "GeothermalStoryTrait", GeothermalStoryTrait },
             { "GermOverlayFilter", GermOverlayFilter },
             { "GermSensorFilter", GermSensorFilter },
         };
@@ -1553,7 +1552,7 @@ namespace OniTests
 
         // ---------------------------------------------------------------- main menu (start -MainMenu)
 
-        private static readonly HashSet<string> MainMenuScenes = new HashSet<string> { "ClusterSetup", "GeothermalStoryTrait" };
+        private static readonly HashSet<string> MainMenuScenes = new HashSet<string> { "ClusterSetup" };
 
         private static IEnumerator OpenNewColony(Ctx c)
         {
@@ -1577,24 +1576,6 @@ namespace OniTests
             Rect wr = UiRect(win.window);
             c.Add(Rect.MinMaxRect(wr.xMin, wr.yMin, wr.xMax, wr.yMax - wr.height * 0.14f));
             c.Pad = 8f;
-            c.MinWidth = 0;
-        }
-
-        private static IEnumerator GeothermalStoryTrait(Ctx c)
-        {
-            yield return OpenNewColony(c);
-            var win = GravitasToolkit.Features.NewColony.Ui.NcWindow.Current;
-            var S = GravitasToolkit.Features.NewColony.NewColonyFeature.Service;
-            if (!c.R.Check(win != null, "New colony window open")) yield break;
-            win.StoryButton.Press();
-            yield return Kit.Frames(5);
-            var story = S.Stories(win.Panels.Draft).FirstOrDefault(s => s.Id.IndexOf("Geothermal", StringComparison.OrdinalIgnoreCase) >= 0);
-            c.O.Append("  stories: ").Append(string.Join(", ", S.Stories(win.Panels.Draft).Select(s => s.Id + (s.Unavailable != null ? " (unavailable)" : "")).ToArray())).Append('\n');
-            if (!c.R.Check(story != null, "Geothermal Heat Pump in the story traits")) yield break;
-            if (!win.Panels.Draft.Stories.Contains(story.Id) && story.Unavailable == null) win.Panels.ToggleStory(story.Id);
-            win.Panels.SelectStory(story.Id);
-            yield return Kit.Frames(10);
-            c.Add(UiRect(win.Modal.window));
             c.MinWidth = 0;
         }
 
