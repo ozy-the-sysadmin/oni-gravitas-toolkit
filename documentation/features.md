@@ -99,7 +99,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `AchievementTracker` | Achievement window and pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | orig; 1280x800: Moono (2026-11-26) |
+| `AchievementTracker` | Trophy button; movable achievement window with tabs (in progress, earned, lost, all, not available), earned and lost rows that open on click; pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | window redesign: Moono 2560x1440, 1280x800 at 100 % and 135 % (2026-12-02); looks and real mouse on orig pending |
 | `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
 | `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | CritterInvTest, CritterInvDyn | orig, Moono |
 | `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | DebrisTest | orig |

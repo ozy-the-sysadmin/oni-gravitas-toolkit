@@ -12,30 +12,30 @@ namespace GravitasToolkit.Features
     /// <summary>Player-visible text of the achievement tracker (STRINGS.GRAVITASTOOLKIT.ACHIEVEMENT_TRACKER).</summary>
     internal static class AchievementTrackerText
     {
-        public static LocString ButtonTooltip = "<b>Achievements</b>\nThis colony's achievements: what is earned, how far along the rest are, and which can no longer be earned here. Pin the ones you are going for to keep them on screen.";
+        public static LocString ButtonTooltip = "Achievements";
         public static LocString WindowTitle = "Achievements";
-        public static LocString FilterHideEarned = "Hide earned";
-        public static LocString FilterHideEarnedTooltip = "Leave out the achievements this colony has already earned.";
-        public static LocString FilterPinnedOnly = "Pinned only";
-        public static LocString FilterPinnedOnlyTooltip = "Show only the pinned achievements.";
-        public static LocString FilterShowUnavailable = "Show unavailable";
-        public static LocString FilterShowUnavailableTooltip = "Also list achievements this colony cannot have: those of a DLC it does not use, or of a story its cluster does not have.";
-        public static LocString SummaryFormat = "Earned {0} of {1}  ·  in progress {2}  ·  no longer possible {3}";
+        /// <summary>{0}: the tab's name, {1}: how many achievements it lists.</summary>
+        public static LocString TabFormat = "{0}  {1}";
+        public static LocString TabInProgress = "In progress";
+        public static LocString TabEarned = "Earned";
+        public static LocString TabLost = "Lost";
+        public static LocString TabAll = "All";
+        public static LocString TabUnavailable = "Not available";
+        public static LocString Empty = "None";
         public static LocString PlatformBlockedFormat = "Platform achievements cannot be unlocked in this colony because {0}. Progress is still tracked and shown here.";
         public static LocString ReasonSandbox = "sandbox mode is enabled";
         public static LocString ReasonDebug = "debug tools were used";
         public static LocString ReasonInstantBuild = "instant build mode is on";
-        public static LocString Pin = "Pin";
-        public static LocString PinTooltip = "Show this achievement's progress at the top of the screen. Saved with the colony.";
+        public static LocString PinTooltip = "Pin to screen";
+        public static LocString UnpinTooltip = "Unpin";
+        public static LocString ShowRequirements = "Show requirements";
+        public static LocString HideRequirements = "Hide requirements";
         public static LocString Imperative = "Imperative";
-        public static LocString StateInProgressFormat = "In progress · {0}%";
-        public static LocString StateEarned = "Earned in this colony";
+        public static LocString PercentFormat = "{0}%";
+        public static LocString StateEarned = "Earned";
+        public static LocString StateLost = "Lost";
         public static LocString StateEarnedHud = "Earned!";
         public static LocString StateFailed = "No longer possible in this colony";
-        /// <summary>{0}: why (UnavailableDisabled, UnavailableDlcFormat...).</summary>
-        public static LocString StateUnavailableReasonFormat = "Not available: {0}";
-        /// <summary>{0}: <see cref="Imperative"/>, before the state.</summary>
-        public static LocString ImperativePrefixFormat = "{0} · ";
         public static LocString FailedNoReason = "A requirement can no longer be met.";
         public static LocString UnavailableDisabled = "disabled";
         public static LocString UnavailableDlcFormat = "needs {0} in this colony";
@@ -174,6 +174,7 @@ namespace GravitasToolkit.Features
                 // The window and the list were children of the colony's canvas and go with it; deactivating a
                 // screen while the scene is torn down is not safe, so only the references are dropped.
                 self.window = null;
+                AchievementTrackerWindow.ForgetColony();
                 self.hud.Destroy();
                 self.earnedAt.Clear();
                 AchievementProgress.Reset();
@@ -357,10 +358,9 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            Sprite sprite = Assets.GetSprite("ic_checklist");
             GameObject go = new PButton(ButtonName)
             {
-                Sprite = sprite != null ? sprite : PUITuning.Images.Checked,
+                Sprite = AchievementTrackerWindow.TrophyGlyph,
                 SpriteSize = ButtonIconSize,
                 Margin = new RectOffset(4, 4, 4, 4),
                 ToolTip = AchievementTrackerText.ButtonTooltip,
