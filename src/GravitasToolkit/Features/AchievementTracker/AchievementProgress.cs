@@ -26,6 +26,8 @@ namespace GravitasToolkit.Features
 
         public int Status;
         public string Text;
+        /// <summary>The text in a list laid out in columns, where the requirement above already says what it is (a critter's name), or null.</summary>
+        public string Short;
         public bool HasNumbers;
         public float Current;
         public float Target;
@@ -52,6 +54,7 @@ namespace GravitasToolkit.Features
         {
             Status = StatusNone;
             Text = string.Empty;
+            Short = null;
             HasNumbers = false;
             Current = 0f;
             Target = 0f;
@@ -559,7 +562,9 @@ namespace GravitasToolkit.Features
                 ProgressLine line = info.NextLine();
                 line.Detail = true;
                 line.Status = done ? ProgressLine.StatusDone : ProgressLine.StatusNone;
-                line.Text = string.Format(COLONY_ACHIEVEMENTS.MISC_REQUIREMENTS.STATUS.TAME_A_CRITTER, GameTagExtensions.ProperName(pair.Key.Name));
+                string name = GameTagExtensions.ProperName(pair.Key.Name);
+                line.Text = string.Format(COLONY_ACHIEVEMENTS.MISC_REQUIREMENTS.STATUS.TAME_A_CRITTER, name);
+                line.Short = name;
             }
             int needed = critters.allRequired ? total : Math.Min(1, total);
             tamed = Math.Min(tamed, needed);

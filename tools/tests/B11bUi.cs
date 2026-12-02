@@ -169,8 +169,7 @@ namespace OniTests
                     if (!r.Require(f.window != null && f.window.IsOpen, "window open for ach:rows")) break;
                     f.window.Refresh();
                     var shown = f.window.rows.Where(x => x.Root != null && x.Root.activeSelf).OrderBy(x => x.Root.transform.GetSiblingIndex()).ToList();
-                    o.Append("  visible rows ").Append(shown.Count).Append(" of ").Append(f.window.rows.Count).Append(" filters hideEarned=").Append(AchievementTrackerWindow.hideEarned)
-                        .Append(" pinnedOnly=").Append(AchievementTrackerWindow.pinnedOnly).Append(" showUnavailable=").Append(AchievementTrackerWindow.showUnavailable).Append('\n');
+                    o.Append("  visible rows ").Append(shown.Count).Append(" of ").Append(f.window.rows.Count).Append(" tab=").Append(AchievementTrackerWindow.tab).Append('\n');
                     int prevRank = -1; float prevFrac = 2f; bool orderOk = true;
                     for (int i = 0; i < shown.Count; i++)
                     {

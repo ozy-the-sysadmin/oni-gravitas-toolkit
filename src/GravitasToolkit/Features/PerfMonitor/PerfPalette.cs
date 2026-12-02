@@ -5,9 +5,6 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// <summary>Colours only the frame rate meter and the Performance window draw (the shared ones are in <see cref="UiPalette"/>).</summary>
     internal static class PerfPalette
     {
-        /// <summary>The fill colour of the game's meter icons, for the white clock sprite.</summary>
-        public static readonly Color MeterIcon = new Color(0.78f, 0.8f, 0.87f, 1f);
-
         public static readonly Color Good = UiPalette.Hex(0x7fd66b);
         public static readonly Color Warn = UiPalette.Hex(0xf0c64a);
         public static readonly Color Bad = UiPalette.Hex(0xef6b5b);

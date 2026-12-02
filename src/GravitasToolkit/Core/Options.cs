@@ -56,9 +56,13 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool NoManualDelivery { get; set; } = false;
 
-        [Option("Queue for wash stations", "A Duplicant passing a wash station or Ore Scrubber that is in use waits for it instead of walking past.", Buildings)]
+        [Option("Queue for wash stations", "A Duplicant passing a wash station or Ore Scrubber that is in use waits for it instead of walking past. Turning it off stops the waiting at once; each station's Enable Queue setting is kept.", Buildings)]
         [JsonProperty]
         public bool QueueForSinks { get; set; } = true;
+
+        [Option("Queue mode", "Manual: Duplicants wait only at stations where Enable Queue was pressed; each station starts with it off. Always: they wait at every busy wash station, and each station keeps its setting for when you switch back.", Buildings)]
+        [JsonProperty]
+        public SinkQueueMode QueueForSinksMode { get; set; } = SinkQueueMode.Manual;
 
         [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart.", Buildings)]
         [JsonProperty]
@@ -105,6 +109,15 @@ namespace GravitasToolkit.Core
         /// <summary>The window's top left as fractions of the screen; null = below the meter. Edited by dragging.</summary>
         [JsonProperty]
         public float[] PerfMonitorWindowPlace { get; set; }
+
+        // [RealTimeClock]
+        [Option("Real-time clock", "Shows your computer's time at the end of the colony meters at the top of the screen, after the frame rate. Its tooltip gives the time played this session and in the colony. Turning it off removes the clock at once.", Interface)]
+        [JsonProperty]
+        public bool RealTimeClock { get; set; } = true;
+
+        [Option("Clock format", "How the clock writes the time.", Interface)]
+        [JsonProperty]
+        public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
 
         // [VsyncSetting]
         [Option("Vertical sync setting", "Adds a Vertical Sync toggle to the game's Graphics options. Until you use it, the game's own vertical sync is left as it is; once set, your choice is applied each time the game starts. Turning this off removes the toggle and gives back the game's own vertical sync.", Interface)]
@@ -156,6 +169,16 @@ namespace GravitasToolkit.Core
         [Option("Sandbox can be locked again", "The sandbox button in the game options also turns sandbox back off for the colony.", Sandbox)]
         [JsonProperty]
         public bool SandboxUnlock { get; set; } = true;
+
+        // [SandboxDebug]
+        [Option("Debug button in sandbox", "With sandbox unlocked, a Debug button beside the Sandbox button turns the game's debug keys and developer tools on or off. It is off whenever a colony loads.", Sandbox)]
+        [JsonProperty]
+        public bool SandboxDebug { get; set; } = true;
+
+        // [ClassicMagma]
+        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Off, magma looks as the game draws it.", Interface)]
+        [JsonProperty]
+        public bool ClassicMagma { get; set; } = false;
 
         // [SweepByType]
         [Option("Sweep by type", "While the Sweep tool is selected, a panel lists the discovered kinds of items by category. A drag marks only the ticked kinds. Everything is ticked at first, so the tool works as usual until you narrow it. The choice lasts until the game is closed.", Interface)]
@@ -711,5 +734,28 @@ namespace GravitasToolkit.Core
             Instance = this;
             FeatureRegistry.ApplyOptions();
         }
+    }
+
+    /// <summary>How the real-time clock writes the time.</summary>
+    public enum ClockFormat
+    {
+        [Option("17:20")]
+        TwentyFourHour,
+
+        [Option("5:20 PM")]
+        TwelveHour,
+
+        [Option("17h20")]
+        HourLetter,
+    }
+
+    /// <summary>Where Duplicants queue for a busy wash station.</summary>
+    public enum SinkQueueMode
+    {
+        [Option("Manual", "Duplicants wait only at stations where Enable Queue was pressed")]
+        Manual,
+
+        [Option("Always", "Duplicants wait at every busy wash station")]
+        Always,
     }
 }

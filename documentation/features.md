@@ -29,7 +29,7 @@ Columns:
 | `ExtraDuplicants` | 32 new Duplicants (personality, bio, face, skin) each with a new hairstyle; long hair on a second hair layer (behind the body from the front, frontmost when climbing, over the body in profile). Saves write base-game stand-ins, so a colony loads without the mod. See [extra-duplicants.md](extra-duplicants.md). | on | no | `ExtraDuplicantIdentity` on Duplicants (real identity; declared optional) | ExtraDuplicantsTest, AllOff | Moono (2026-11-30): registration, printing, layers in 3 views, save/reload, load without the mod (0 errors), paused load |
 | `NoDrop` | A carrying Duplicant keeps its load through short interruptions (emotes, breath). | on | no | nothing | B10 `nd:*` | orig |
 | `PrintRefund` + `PrintRefundPercent` (30) | Reject All at the Printing Pod refunds part of the wait. | on | no | nothing | B10 `pr:*` | orig |
-| `QueueForSinks` | Duplicants wait for a busy wash station instead of walking past. | on | no | nothing | SinkQueueTest | orig |
+| `QueueForSinks` + `QueueForSinksMode` (Manual / Always) | Duplicants wait for a busy wash station instead of walking past. Manual: only at stations whose Enable Queue button was pressed (off for each new station; "Queue Enabled" in its status; copied with Copy Settings); Always: at every station. | on, Manual | no | `SinkQueueSwitch` on wash stations, added only while on in Manual mode | SinkQueueTest (`make;mode;queue;ui;run;save;has`), AllOff | orig; modes: Moono (2026-12-02) |
 | `SafeRowDeconstruct` | A horizontal row of tiles or ladders held at one end only, over open space, is deconstructed from its far end; Duplicants work it from the held side and never stand on the part still to go; one Duplicant at a time on such a row. Rows held at both ends or neither: base game. Building, vertical shafts, bends and digging not covered. | **off** | no | nothing (ranks rebuilt from the orders after a load) | SafeRowDeconstructTest | Moono |
 | `SkillQueue` | Shift+click skills to queue them; learned when points allow. | on | no | `SkillQueueList` on Duplicants | SkillQueueTest, SkillQueueMulti | orig, Moono |
 | `StuckRecovery` | An entombed Duplicant steps back to a recent spot (max 4 tiles) instead of a sealed pocket. | on | no | nothing (spots kept in memory) | StuckRecoveryTest | Moono |
@@ -99,7 +99,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `AchievementTracker` | Achievement window and pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | orig; 1280x800: Moono (2026-11-26) |
+| `AchievementTracker` | Trophy button; movable achievement window with tabs (in progress, earned, lost, all, not available), earned and lost rows that open on click; pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | AchievementTrackerTest, B11bUi `ach:*` | window redesign: Moono 2560x1440, 1280x800 at 100 % and 135 % (2026-12-02); looks and real mouse on orig pending |
 | `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
 | `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | CritterInvTest, CritterInvDyn | orig, Moono |
 | `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | DebrisTest | orig |
@@ -121,6 +121,7 @@ Columns:
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | MuteTest | orig |
 | `NoLongCommutes` | Hides the Long Commutes alert. | on | no | nothing | CommuteTest | orig |
 | `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | PerfMonitorTest, TranslationTest `perf` | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |
+| `RealTimeClock` + `RealTimeClockFormat` (17:20 / 5:20 PM / 17h20) | The computer's time after the frame rate meter in the colony meters (both in one group, `Features/ColonyMeters`, so they move to the row below together), with the frame rate meter's circle and two hands at the same time; tooltip: time, played this session, played in this colony (the game's own `GameClock` count, as in the cycle counter's hover). Live toggle and format. | on, 17:20 | no | nothing | RealTimeClockTest, PerfMonitorTest `meterrow`, AllOff | Moono (2026-12-02) |
 | `RenameAsteroids` | Rename asteroids on the starmap (Spaced Out). | on | no | `AsteroidNameHolder` on asteroids | B11bUi `ren:*`, B12Ui, OpenItems `rename` | orig, Moono (with a rocket 2026-11-26) |
 | `ResearchQueue` | Shift+click to queue research across the tree. | on | no | `ResearchQueueData` on the colony | B10 `rq:*` | orig |
 | `SteamDeck` + 7 `SteamDeck*` sub-options | On a Steam Deck (or any controller with `SteamDeckOnPc`), on the game's own Steam Input layout: official Deck layout: hold L5 (Copy Building) / X (Dig) / R5 (Rotate, not while placing) / a D-pad direction for a wheel of build categories (then a grid; R1 = the last 8 buildings) / tools (bumpers set priority) / overlays / management screens, a tap is replayed; area tools by two presses; a button bar with the layout's glyphs; cursor slows (or snaps) over buttons; the camera stick walks the details panel; Deck interface size (125 %) in a colony over the game's without writing it (menus keep the game's size; a main-menu column too long for the screen is shrunk to fit); two-finger zoom and pan. See the class comment in `Features/SteamDeck/SteamDeck.cs`. | on | no | nothing (recent buildings per session) | SteamDeckTest, SteamDeckMenuTest, AllOff | Moono with a simulated pad (2026-11-29); real Deck, glyphs, sticks, touch: owner |
@@ -128,6 +129,7 @@ Columns:
 | `SweepByType` | Sweep tool filtered by item kind. | on | no | nothing (lasts until the game closes) | SweepByTypeTest | orig, Moono |
 | `VsyncSetting` | Vertical Sync toggle in the game's Graphics options, on its own row, a copy of the Low Resolution Textures row; applied at once and at each start once used. Off: no toggle, the game's own value back. | on | no | the choice (`VsyncSettingOn`) in the options file, nothing until first used | VsyncSettingTest, PerfMonitorTest `vsyncgame` | Moono (2026-11-26) |
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
+| `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
 
 ## World generation
 
@@ -143,6 +145,7 @@ Columns:
 | `InstantSandbox` | Dig, deconstruct, mop and harvest act at once with Instant Build. | on | no | nothing | InstantSandboxTest | orig, Moono |
 | `SandboxTools` | Destroy-tool filter and more Spawner items. | on | no | filter choice in the game's player prefs (`GravitasToolkit.SandboxDestroyFilter`) | SandboxToolsTest | orig, Moono |
 | `SandboxUnlock` | The sandbox button also turns sandbox off again. | on | no | nothing | none | orig |
+| `SandboxDebug` | A DEBUG button beside SANDBOX turns the game's debug mode (developer keys, Ctrl+` tools) on and off; off on every colony load, on sandbox lock and on leaving. | on | no | nothing | SandboxDebugTest, AllOff | Moono |
 
 ## Conflicts with other mods
 
