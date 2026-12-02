@@ -58,11 +58,6 @@ namespace GravitasToolkit.Features.Loading
             }
             return bitmap;
         }
-
-        public static Bitmap32 Read(Texture texture)
-        {
-            return ToBitmap(ReadPixels(texture, false), texture.width, texture.height, false);
-        }
     }
 
     /// <summary>

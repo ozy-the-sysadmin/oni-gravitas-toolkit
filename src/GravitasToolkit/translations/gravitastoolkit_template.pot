@@ -2861,7 +2861,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY"
-msgid "Replaces the plain loading screen with lines about the colony's Duplicants and, on Windows, a Duplicant to play with."
+msgid "Replaces the plain loading screen with lines about the colony's Duplicants and a progress bar."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.TITLE
@@ -3892,11 +3892,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.LOADING_SCREEN.LINES.STRESS_UGLY_CRIER2
 msgctxt "STRINGS.GRAVITASTOOLKIT.LOADING_SCREEN.LINES.STRESS_UGLY_CRIER2"
 msgid "Telling {0} everything is fine. Mostly"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.LOADING_SCREEN.SCENE.HINT
-msgctxt "STRINGS.GRAVITASTOOLKIT.LOADING_SCREEN.SCENE.HINT"
-msgid "Grab the Duplicant with the mouse"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.LOGIC_LABELS.BIT_FORMAT
@@ -7174,24 +7169,14 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP"
 msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_LINES.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_LINES.NAME"
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME"
 msgid "Loading screen messages"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_LINES.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_LINES.TOOLTIP"
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.TOOLTIP"
 msgid "Replaces \"Loading...\" with lines about the Duplicants. On Windows the lines change during the load, with a progress bar that learns how long each colony takes."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_TOY.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_TOY.NAME"
-msgid "Duplicant on the loading screen"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_TOY.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_TOY.TOOLTIP"
-msgid "While a colony loads, one of its Duplicants plays with a few toys at the bottom of the screen. Grab and throw it or the toys with the mouse, click it to make it jump, or click the ground to call it over. Windows only."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS.NAME

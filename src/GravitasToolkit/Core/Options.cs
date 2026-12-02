@@ -5,19 +5,6 @@ using PeterHan.PLib.Options;
 namespace GravitasToolkit.Core
 {
     /// <summary>
-    /// Leaves an option out of the dialog on Linux and macOS, for features that only exist on Windows.
-    /// The value stays in the file, so a config shared between machines is not disturbed.
-    /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Property)]
-    public sealed class WindowsOnlyAttribute : System.Attribute, IRequireFilter
-    {
-        public bool Filter()
-        {
-            return UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsPlayer;
-        }
-    }
-
-    /// <summary>
     /// User settings, through PLib Options, shown by GravitasToolkit's options screen (Core\OptionsScreen, from the Mods
     /// screen's Options button and the pause menu; PLib's own dialog if the screen cannot be built). Stored under
     /// mods\config\ so a Workshop update, which replaces the mod folder, does not wipe it.
@@ -132,14 +119,7 @@ namespace GravitasToolkit.Core
 
         [Option("Loading screen messages", "Replaces \"Loading...\" with lines about the Duplicants. On Windows the lines change during the load, with a progress bar that learns how long each colony takes.", Interface)]
         [JsonProperty]
-        [FeatureOption("LoadingScreen")]
-        public bool LoadingLines { get; set; } = true;
-
-        [WindowsOnly]
-        [Option("Duplicant on the loading screen", "While a colony loads, one of its Duplicants plays with a few toys at the bottom of the screen. Grab and throw it or the toys with the mouse, click it to make it jump, or click the ground to call it over. Windows only.", Interface)]
-        [JsonProperty]
-        [FeatureOption("LoadingScreen")]
-        public bool LoadingToy { get; set; } = true;
+        public bool LoadingScreen { get; set; } = true;
 
         /// <summary>How long each save took to load last time, in seconds, by file path. Feeds the loading progress bar.</summary>
         [JsonProperty]

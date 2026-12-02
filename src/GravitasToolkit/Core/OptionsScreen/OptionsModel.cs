@@ -324,7 +324,7 @@ namespace GravitasToolkit.Core
 
         public string Help { get; private set; }
 
-        /// <summary>The bool option that turns the feature on and off, or null when its settings decide (LoadingScreen).</summary>
+        /// <summary>The bool option that turns the feature on and off, or null when its settings decide (DupeGeneration).</summary>
         public OptionEntry Master { get; set; }
 
         /// <summary>The other options, in Options.cs order.</summary>

@@ -147,15 +147,6 @@ namespace GravitasToolkit.Features.Loading
             }
         }
 
-        /// <summary>Makes what is currently drawn part of the background (used once, for the fixed scenery).</summary>
-        public void CommitToBackground()
-        {
-            fixed (uint* dst = background)
-            {
-                Buffer.MemoryCopy(front, dst, (long)background.Length * 4, (long)background.Length * 4);
-            }
-        }
-
         /// <summary>Puts the background back over a rectangle and marks it dirty.</summary>
         public void Restore(int x0, int y0, int x1, int y1)
         {
@@ -181,37 +172,6 @@ namespace GravitasToolkit.Features.Loading
         public void RestoreAll()
         {
             Restore(0, 0, Width, Height);
-        }
-
-        /// <summary>Blends a colour (straight alpha 0..255 in the top byte) over a rectangle.</summary>
-        public void FillRect(int x0, int y0, int x1, int y1, uint argb)
-        {
-            if (x0 < 0) x0 = 0;
-            if (y0 < 0) y0 = 0;
-            if (x1 > Width) x1 = Width;
-            if (y1 > Height) y1 = Height;
-            if (x1 <= x0 || y1 <= y0)
-            {
-                return;
-            }
-            uint a = argb >> 24;
-            uint pr = ((argb >> 16) & 0xFF) * a / 255;
-            uint pg = ((argb >> 8) & 0xFF) * a / 255;
-            uint pb = (argb & 0xFF) * a / 255;
-            uint inv = 255 - a;
-            for (int y = y0; y < y1; y++)
-            {
-                uint* p = front + y * Width + x0;
-                for (int x = x0; x < x1; x++, p++)
-                {
-                    uint d = *p;
-                    uint r = pr + (((d >> 16) & 0xFF) * inv + 127) / 255;
-                    uint g = pg + (((d >> 8) & 0xFF) * inv + 127) / 255;
-                    uint b = pb + ((d & 0xFF) * inv + 127) / 255;
-                    *p = 0xFF000000 | (r << 16) | (g << 8) | b;
-                }
-            }
-            MarkDirty(x0, y0, x1, y1);
         }
 
         /// <summary>A horizontal bar with rounded ends, anti-aliased.</summary>
@@ -254,106 +214,6 @@ namespace GravitasToolkit.Features.Loading
                 }
             }
             MarkDirty(ix0, iy0, ix1, iy1);
-        }
-
-        /// <summary>
-        /// Draws a rectangle of an image through an affine transform, with bilinear filtering.
-        /// A point (u, v) of the source rectangle, in source pixels from its top-left corner, lands at
-        /// screen (m00*u + m01*v + tx, m10*u + m11*v + ty).
-        /// <paramref name="tint"/> is a straight-alpha colour multiplier (0xAARRGGBB; 0xFFFFFFFF = unchanged).
-        /// </summary>
-        public void DrawImage(Bitmap32 image, int srcX, int srcY, int srcW, int srcH,
-            float m00, float m01, float m10, float m11, float tx, float ty, uint tint)
-        {
-            if (image == null || srcW <= 0 || srcH <= 0)
-            {
-                return;
-            }
-            float det = m00 * m11 - m01 * m10;
-            if (det > -1e-6f && det < 1e-6f)
-            {
-                return;
-            }
-            // Screen bounds of the four corners.
-            float ax = tx, ay = ty;
-            float bx = m00 * srcW + tx, by = m10 * srcW + ty;
-            float cx = m01 * srcH + tx, cy = m11 * srcH + ty;
-            float dx = bx + cx - tx, dy = by + cy - ty;
-            int x0 = Math.Max(0, (int)Math.Floor(Math.Min(Math.Min(ax, bx), Math.Min(cx, dx))));
-            int y0 = Math.Max(0, (int)Math.Floor(Math.Min(Math.Min(ay, by), Math.Min(cy, dy))));
-            int x1 = Math.Min(Width, (int)Math.Ceiling(Math.Max(Math.Max(ax, bx), Math.Max(cx, dx))));
-            int y1 = Math.Min(Height, (int)Math.Ceiling(Math.Max(Math.Max(ay, by), Math.Max(cy, dy))));
-            if (x1 <= x0 || y1 <= y0)
-            {
-                return;
-            }
-            // Inverse: screen -> source.
-            float i00 = m11 / det, i01 = -m01 / det;
-            float i10 = -m10 / det, i11 = m00 / det;
-
-            uint ta = tint >> 24, tr = (tint >> 16) & 0xFF, tg = (tint >> 8) & 0xFF, tb = tint & 0xFF;
-            bool tinted = tint != 0xFFFFFFFF;
-            int maxX = srcW - 1, maxY = srcH - 1;
-            int stride = image.Width;
-
-            fixed (uint* src = image.Pixels)
-            {
-                uint* origin = src + srcY * stride + srcX;
-                for (int y = y0; y < y1; y++)
-                {
-                    float sy0 = y + 0.5f - ty;
-                    uint* p = front + y * Width + x0;
-                    for (int x = x0; x < x1; x++, p++)
-                    {
-                        float sx0 = x + 0.5f - tx;
-                        float u = i00 * sx0 + i01 * sy0 - 0.5f;
-                        float v = i10 * sx0 + i11 * sy0 - 0.5f;
-                        if (u < -0.5f || v < -0.5f || u > maxX + 0.5f || v > maxY + 0.5f)
-                        {
-                            continue;
-                        }
-                        if (u < 0f) u = 0f; else if (u > maxX) u = maxX;
-                        if (v < 0f) v = 0f; else if (v > maxY) v = maxY;
-                        int iu = (int)u, iv = (int)v;
-                        uint fu = (uint)((u - iu) * 256f), fv = (uint)((v - iv) * 256f);
-                        int iu1 = iu < maxX ? iu + 1 : iu;
-                        int iv1 = iv < maxY ? iv + 1 : iv;
-                        uint c00 = origin[iv * stride + iu], c10 = origin[iv * stride + iu1];
-                        uint c01 = origin[iv1 * stride + iu], c11 = origin[iv1 * stride + iu1];
-                        if ((c00 | c10 | c01 | c11) >> 24 == 0)
-                        {
-                            continue;
-                        }
-                        uint w00 = (256 - fu) * (256 - fv), w10 = fu * (256 - fv), w01 = (256 - fu) * fv, w11 = fu * fv;
-                        uint a = ((c00 >> 24) * w00 + (c10 >> 24) * w10 + (c01 >> 24) * w01 + (c11 >> 24) * w11) >> 16;
-                        if (a == 0)
-                        {
-                            continue;
-                        }
-                        uint r = (((c00 >> 16) & 0xFF) * w00 + ((c10 >> 16) & 0xFF) * w10 + ((c01 >> 16) & 0xFF) * w01 + ((c11 >> 16) & 0xFF) * w11) >> 16;
-                        uint g = (((c00 >> 8) & 0xFF) * w00 + ((c10 >> 8) & 0xFF) * w10 + ((c01 >> 8) & 0xFF) * w01 + ((c11 >> 8) & 0xFF) * w11) >> 16;
-                        uint b = ((c00 & 0xFF) * w00 + (c10 & 0xFF) * w10 + (c01 & 0xFF) * w01 + (c11 & 0xFF) * w11) >> 16;
-                        if (tinted)
-                        {
-                            // Premultiplied source: colour scales by tint colour and tint alpha, alpha by tint alpha.
-                            r = r * tr * ta / 65025;
-                            g = g * tg * ta / 65025;
-                            b = b * tb * ta / 65025;
-                            a = a * ta / 255;
-                        }
-                        uint inv = 255 - a;
-                        uint d = *p;
-                        r += (((d >> 16) & 0xFF) * inv + 127) / 255;
-                        g += (((d >> 8) & 0xFF) * inv + 127) / 255;
-                        b += ((d & 0xFF) * inv + 127) / 255;
-                        if (r > 255) r = 255;
-                        if (g > 255) g = 255;
-                        if (b > 255) b = 255;
-                        *p = 0xFF000000 | (r << 16) | (g << 8) | b;
-                    }
-                }
-            }
-            MarkDirty(x0, y0, x1, y1);
         }
 
         /// <summary>
