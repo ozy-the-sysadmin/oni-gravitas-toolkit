@@ -29,6 +29,7 @@ namespace GravitasToolkit.Features
         private KBatchedAnimController layer;
         private KBatchedAnimTracker tracker;
         private int shownView = -1;
+        private bool ui;
         private KAnimHashedString trackedSymbol;
         private string[] animNames;
 
@@ -74,15 +75,48 @@ namespace GravitasToolkit.Features
                 enabled = false;
                 return;
             }
-            layer = FXHelpers.CreateEffect(LayerAnim, transform.GetPosition(), transform, false, Grid.SceneLayer.Move);
+            ui = body.materialType == KAnimBatchGroup.MaterialType.UI;
+            layer = ui ? CreateUiLayer() : FXHelpers.CreateEffect(LayerAnim, transform.GetPosition(), transform, false, Grid.SceneLayer.Move);
             layer.name = "gt_hairlayer";
             tracker = layer.gameObject.AddComponent<KBatchedAnimTracker>();
             tracker.symbol = SnapHair;
             tracker.synchronizeEnabledState = false;
             tracker.fadeOut = false;
+            if (ui)
+            {
+                tracker.SetAnimControllers(layer, body);
+            }
             trackedSymbol = SnapHair;
             layer.enabled = false;
+        }
 
+        /// <summary>
+        /// A Duplicant drawn in a UI canvas (Printing Pod and new-colony cards) needs a UI anim beside it: a world effect is
+        /// never drawn there, and a canvas draws in sibling order, so the layer is the body's sibling, placed before or
+        /// after it.
+        /// </summary>
+        private KBatchedAnimController CreateUiLayer()
+        {
+            var go = new GameObject(LayerAnim, typeof(RectTransform));
+            go.SetActive(false);
+            var rt = (RectTransform)go.transform;
+            var bodyRt = (RectTransform)transform;
+            rt.SetParent(bodyRt.parent, false);
+            rt.anchorMin = bodyRt.anchorMin;
+            rt.anchorMax = bodyRt.anchorMax;
+            rt.pivot = bodyRt.pivot;
+            rt.anchoredPosition = bodyRt.anchoredPosition;
+            rt.sizeDelta = bodyRt.sizeDelta;
+            rt.localScale = bodyRt.localScale;
+            go.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+            var anim = go.AddComponent<KBatchedAnimController>();
+            anim.materialType = KAnimBatchGroup.MaterialType.UI;
+            anim.animScale = body.animScale;
+            anim.setScaleFromAnim = body.setScaleFromAnim;
+            anim.animOverrideSize = body.animOverrideSize;
+            anim.AnimFiles = new[] { Assets.GetAnim(LayerAnim) };
+            go.SetActive(true);
+            return anim;
         }
 
         private void OnDestroy()
@@ -130,14 +164,31 @@ namespace GravitasToolkit.Features
                 {
                     shownView = view;
                     layer.Play(animNames[view], KAnim.PlayMode.Loop);
-                    Vector3 p = layer.transform.GetPosition();
-                    p.z = transform.GetPosition().z + (view == 0 ? Behind : InFront);
-                    layer.transform.SetPosition(p);
+                    if (!ui)
+                    {
+                        Vector3 p = layer.transform.GetPosition();
+                        p.z = transform.GetPosition().z + (view == 0 ? Behind : InFront);
+                        layer.transform.SetPosition(p);
+                    }
+                }
+                if (ui)
+                {
+                    PlaceInCanvas(view == 0);
                 }
             }
             catch (System.Exception e)
             {
                 Log.WarnOnce("ExtraDuplicants.HairLayer.Update", e);
+            }
+        }
+
+        /// <summary>Behind or in front of the body in its canvas, which draws children in order.</summary>
+        private void PlaceInCanvas(bool behind)
+        {
+            int bodyIdx = transform.GetSiblingIndex(), layerIdx = layer.transform.GetSiblingIndex();
+            if (behind ? layerIdx != bodyIdx - 1 : layerIdx != bodyIdx + 1)
+            {
+                layer.transform.SetSiblingIndex(behind ? (layerIdx < bodyIdx ? bodyIdx - 1 : bodyIdx) : (layerIdx > bodyIdx ? bodyIdx + 1 : bodyIdx));
             }
         }
 

@@ -33,7 +33,7 @@ per style ("Hair front (over body)" / "Hair front (behind body)").
 `HairLayer` is an effect sprite on a `KBatchedAnimTracker` that follows `snapto_hair` (or `snapto_hat_hair` under a hat;
 hidden when neither shows), plays `<style>_front|back|profile` from the frame of snapto_hair in the body's current frame,
 and sits at depth +0.004 (behind) or -0.004 (in front). Known limits: in profile it is in front of the near arm too (one
-depth per layer); portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since their Duplicants turn and would show no hair; the hat versions reuse the
+depth per layer); the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before or after it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since their Duplicants turn and would show no hair; the hat versions reuse the
 front art.
 
 Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until
