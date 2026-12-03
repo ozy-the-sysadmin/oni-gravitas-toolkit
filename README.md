@@ -87,6 +87,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Rates per second and per cycle | Unified Rate Formatting | Sgt_Imalas |
 | Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
+| Replace power bridges | ReplaceWireBridges | yalpgg |
 | Research queue | Research Queue | Peter Han |
 | Rotate buildings | Rotate Buildings | Xengulai |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |

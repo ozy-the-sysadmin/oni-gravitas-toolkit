@@ -331,6 +331,10 @@ namespace OniTests
             r.Check(air != null && air.PermittedRotations != PermittedRotations.R360 && air.BuildLocationRule == BuildLocationRule.OnFloor,
                 "Deodorizer floor-only as in the base game", air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
             r.Check(!Kit.Feature("RotateBuildings").Active, "RotateBuildings' build tool held back (defs keep their mirror so saved orientations load)");
+            BuildingDef wireBridge = Assets.GetBuildingDef(WireBridgeConfig.ID);
+            BuildingDef tile = Assets.GetBuildingDef(TileConfig.ID);
+            r.Check(wireBridge != null && wireBridge.ReplacementLayer == ObjectLayer.NumLayers && tile != null
+                && !tile.ReplacementTags.Contains(WireBridgeHighWattageConfig.ID), "power bridges not replaceable, as in the base game (ReplacePowerBridges)");
 
             r.Check(SmelledFlowersMorale() == 0f, "Smelled Flowers as in the base game (no morale)", SmelledFlowersMorale().ToString());
 
