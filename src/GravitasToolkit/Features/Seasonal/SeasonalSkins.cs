@@ -8,20 +8,19 @@ using UnityEngine;
 namespace GravitasToolkit.Features.Seasonal
 {
     /// <summary>
-    /// Seasonal skins and artworks (documentation/seasonal-content.md). Christmas: a gingerbread house Comfy Bed, a
-    /// striped bauble Ceiling Light, and two Ice Sculpture artworks (a snowman, okay quality; a lumpy snow pile, ugly).
+    /// The seasonal skins and artworks of <see cref="HolidayDecorations"/>, which installs these patches whatever its
+    /// option. Christmas: a gingerbread house Comfy Bed, a striped bauble Ceiling Light, and two Ice Sculpture artworks
+    /// (a snowman, okay quality; a lumpy snow pile, ugly).
     ///
     /// They are the game's own permits (BuildingFacadeInfo, ArtableInfo), added to the game's blueprint list before the
-    /// database reads it, whatever the option, so skins and artworks already in a colony keep their look with the option
-    /// off. A permit is available (PermitResource.IsUnlocked) only while the option is on and its season is on: the
-    /// skin picker, the artists' choice of artwork, Batch styles and Blueprints all ask it. This postfix runs after the
-    /// All skins one (registry order), so All skins does not unlock them off season. Off or off season, the Supply
-    /// Closet does not list them. Saved data: only the game's own facade and artwork ids; without the mod a skinned
-    /// building shows its default look (the id stays) and an artwork goes back to an unsculpted block.
+    /// database reads it, so skins and artworks already in a colony keep their look with the option off. A permit is
+    /// available (PermitResource.IsUnlocked) only while the option is on and its season is on: the skin picker, the
+    /// artists' choice of artwork, Batch styles and Blueprints all ask it. This postfix runs after the All skins one
+    /// (registry order), so All skins does not unlock them off season. Off or off season, the Supply Closet does not
+    /// list them. Saved data: only the game's own facade and artwork ids; without the mod a skinned building shows its
+    /// default look (the id stays) and an artwork goes back to an unsculpted block.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "building:LuxuryBed",
-        Summary = "Christmas skins and artworks in season: a gingerbread bed, a bauble light, snowman ice sculptures.")]
-    internal sealed class SeasonalSkins : Feature
+    internal static class SeasonalSkins
     {
         private static LocString BedName = "Gingerbread House";
         private static LocString BedDesc = "A gingerbread house with a comfy red mattress inside.";
@@ -47,30 +46,21 @@ namespace GravitasToolkit.Features.Seasonal
             { SnowPileId, "IceSculpture_Bad" },
         };
 
-        private static SeasonalSkins instance;
         private static bool added;
 
-        public SeasonalSkins()
+        internal static void Install(Feature feature)
         {
-            instance = this;
+            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(Db), nameof(Db.Initialize)), "Db.Initialize",
+                prefix: nameof(Db_Initialize_Prefix));
+            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(PermitResource), nameof(PermitResource.IsUnlocked)),
+                "PermitResource.IsUnlocked", postfix: nameof(IsUnlocked_Postfix));
+            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(InventoryOrganization), nameof(InventoryOrganization.Initialize)),
+                "InventoryOrganization.Initialize", postfix: nameof(InventoryOrganization_Initialize_Postfix));
+            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(KleiInventoryScreen), "RefreshGallery"),
+                "KleiInventoryScreen.RefreshGallery", postfix: nameof(RefreshGallery_Postfix));
         }
 
-        public override string Id => "SeasonalSkins";
-
-        public override bool IsWanted(Options options) => options.SeasonalSkins;
-
-        protected override void InstallPatches()
-        {
-            Prefix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Prefix), "Db.Initialize");
-            Postfix(AccessTools.Method(typeof(PermitResource), nameof(PermitResource.IsUnlocked)),
-                nameof(IsUnlocked_Postfix), "PermitResource.IsUnlocked");
-            Postfix(AccessTools.Method(typeof(InventoryOrganization), nameof(InventoryOrganization.Initialize)),
-                nameof(InventoryOrganization_Initialize_Postfix), "InventoryOrganization.Initialize");
-            Postfix(AccessTools.Method(typeof(KleiInventoryScreen), "RefreshGallery"),
-                nameof(RefreshGallery_Postfix), "KleiInventoryScreen.RefreshGallery");
-        }
-
-        private static bool Offered => instance.Active && Seasons.Christmas;
+        private static bool Offered => HolidayDecorations.ChristmasOffered;
 
         /// <summary>Whatever the option: skins and artworks in a save keep their look.</summary>
         private static void Db_Initialize_Prefix()

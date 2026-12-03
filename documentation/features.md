@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (85), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (84), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -47,7 +47,7 @@ Columns:
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
-| `SeasonalDecor` | Holiday Tree (Furniture, after the Floor Lamp, Interior Decor), Christmas season only (1 Dec - 6 Jan, or `SeasonalChristmasAllYear`): 2x3, 10 W, lights like a Floor Lamp (1000 lux, 4 tiles), twinkling bulbs; up to four Duplicants chat beside it in downtime and get Festive Spirit (a copy of Socialized). | on | yes | built `GravitasToolkit_HolidayTree` buildings; Duplicants' Festive Spirit effect | SeasonalDecorTest (lab, chat) | Moono |
+| `HolidayDecorations` | Holiday decorations, offered only in their season (Christmas: 1 Dec - 6 Jan, or `SeasonalChristmasAllYear`). Holiday Tree (Furniture, after the Floor Lamp, Interior Decor): 2x3, 10 W, lights like a Floor Lamp (1000 lux, 4 tiles), twinkling bulbs; up to four Duplicants chat beside it in downtime and get Festive Spirit (a copy of Socialized). Skins and artworks (`SeasonalSkins` helper): Comfy Bed "Gingerbread House", Ceiling Light "Bauble Light", Ice Sculpture "Snowman" (okay) and "Snow Pile" (ugly), game permits registered whatever the option, `IsUnlocked` false off or off season (after All skins), hidden from the Supply Closet then. What was built, skinned or carved stays. | on | yes | built `GravitasToolkit_HolidayTree` buildings; Festive Spirit; the game's own facade and artwork ids (without the mod: default look, artworks back to unsculpted) | HolidayTreeTest (lab, chat), SeasonalSkinsTest (lab, sleep), AllOff | Moono (2026-12-03) |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |
@@ -135,7 +135,6 @@ Columns:
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
 | `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
 | `AllSkins` | Every skin (building, clothing, atmo/jet suit, artwork, joy response, monument) can be chosen without owning it: a postfix makes `PermitResource.IsUnlocked` true except for "coming soon" skins (`UniversalLocked`). Owned counts, Supply Closet, printing and drops untouched (`PermitItems.GetOwnedCount`). DLC and cosmetic-pack skins not owned never reach the database. Off: skins in use stay. | **off** | no | nothing | AllSkinsTest, AllOff | Moono (2026-12-02) |
-| `SeasonalSkins` | Christmas skins and artworks, Christmas season only (or `SeasonalChristmasAllYear`): Comfy Bed "Gingerbread House", Ceiling Light "Bauble Light", Ice Sculpture artworks "Snowman" (okay) and "Snow Pile" (ugly). Game permits added to the blueprint list at `Db.Initialize` whatever the option; `PermitResource.IsUnlocked` false off season or off (after All skins), hidden from the Supply Closet then. Placed ones stay. | on | no | only the game's own facade and artwork ids; without the mod: default look, artworks back to unsculpted | SeasonalSkinsTest (lab, sleep), AllOff | Moono (2026-12-03) |
 
 ## World generation
 

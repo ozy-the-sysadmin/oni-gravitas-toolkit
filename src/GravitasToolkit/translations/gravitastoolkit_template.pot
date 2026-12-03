@@ -2874,6 +2874,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.HAIRSTYLE_CONTENT.SUMMARY"
 msgid "Hairstyle and Duplicant mods made for Dupery work without Dupery."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.HOLIDAY_DECORATIONS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.HOLIDAY_DECORATIONS.SUMMARY"
+msgid "Christmas in season: a Holiday Tree where Duplicants gather, a gingerbread bed, a bauble light, snowman ice sculptures."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY"
 msgid "Replaces the plain loading screen with lines about the colony's Duplicants and a progress bar."
@@ -2947,16 +2952,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY"
 msgid "A Debug button beside Sandbox turns the game's debug keys on and off."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_DECOR.SUMMARY
-msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_DECOR.SUMMARY"
-msgid "A Holiday Tree to build in the Christmas season: a light where Duplicants gather to chat."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_SKINS.SUMMARY
-msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_SKINS.SUMMARY"
-msgid "Christmas skins and artworks in season: a gingerbread bed, a bauble light, snowman ice sculptures."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
@@ -3697,6 +3692,31 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE"
 msgid "Exercise shifts are turned off in the mod options: this shift is a Work shift."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME"
+msgid "Festive Spirit"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_TOOLTIP"
+msgid "This Duplicant had a nice chat by the Holiday Tree."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_DESC"
+msgid "Duplicants gather around its twinkling lights to chat in their downtime."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_EFFECT"
+msgid "Provides light when powered, and a place where up to four Duplicants socialize during Downtime. Available in the Christmas season."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_NAME"
+msgid "Holiday Tree"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.INCUBATOR_SIGNAL.GREEN_SIGNAL
@@ -7214,6 +7234,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.TOOLTIP"
 msgid "Lets the Workshop's hairstyle and custom Duplicant mods made for Dupery work without Dupery: their hairstyles are added to the game and their Duplicants can be printed and chosen for a new colony, with their own names, traits and looks. Only enabled mods are read, when the game starts; a mod with mistakes in its file is listed in the game log and its faulty entries are left out. Turned off, those Duplicants are no longer offered, but ones already in a colony keep their looks while the hairstyle mod stays enabled. If a hairstyle mod is removed, its Duplicants in a colony get a base-game look and personality when the colony loads instead of the game crashing. Does nothing while Dupery or Dupery Fixed is enabled, which load these mods themselves."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME"
+msgid "Holiday decorations"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.TOOLTIP"
+msgid "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.INCUBATOR_SIGNAL.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INCUBATOR_SIGNAL.NAME"
 msgid "Incubator lullaby signal"
@@ -7891,27 +7921,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP"
-msgid "Offers the Christmas decor, skins and artworks every day of the year, not only from 1 December to 6 January."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.NAME"
-msgid "Seasonal decor buildings"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP"
-msgid "Adds decor buildings to build in their season. Christmas (1 December to 6 January): the Holiday Tree, in Furniture after the Floor Lamp and researched with it. Powered, it lights its surroundings like a Floor Lamp, and up to four Duplicants gather beside it to chat during Downtime, which gives them Festive Spirit (as good as the Water Cooler's Socialized). Turning this on takes effect after a restart. Off, or off season, it leaves the build menu; trees already built stay and keep working. A colony loaded without this mod loses its Holiday Trees, with their materials."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.NAME"
-msgid "Seasonal skins and artworks"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.TOOLTIP"
-msgid "Adds skins and artworks to pick in their season. Christmas (1 December to 6 January): a gingerbread house Comfy Bed, a bauble Ceiling Light, and snowman Ice Sculptures that artists may carve. Off, or off season, they are not offered; beds, lights and sculptures that have them keep them. A colony loaded without this mod shows those beds and lights in their usual look, and the snowmen become uncarved blocks again."
+msgid "Offers the Christmas decorations every day of the year, not only from 1 December to 6 January."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SENSOR_LIMITS.NAME
@@ -11432,31 +11442,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL"
 msgid "Destroy"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_NAME"
-msgid "Festive Spirit"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_TOOLTIP"
-msgid "This Duplicant had a nice chat by the Holiday Tree."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_DESC
-msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_DESC"
-msgid "Duplicants gather around its twinkling lights to chat in their downtime."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_EFFECT
-msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_EFFECT"
-msgid "Provides light when powered, and a place where up to four Duplicants socialize during Downtime. Available in the Christmas season."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME"
-msgid "Holiday Tree"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_DESC

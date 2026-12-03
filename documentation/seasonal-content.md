@@ -1,7 +1,8 @@
 # Seasonal content (design)
 
-Status: Christmas pilot built and tested in game: the season check (`Features/Seasonal/Seasons.cs`), the Holiday Tree
-(`SeasonalDecor`) and the bed and light skins and snowman artworks (`SeasonalSkins`).
+Status: Christmas pilot built and tested in game, all behind one option, "Holiday decorations" (`HolidayDecorations`):
+the season check (`Features/Seasonal/Seasons.cs`), the Holiday Tree (`HolidayDecorations.cs`) and the bed and light
+skins and snowman artworks (`SeasonalSkins.cs`, a helper whose patches the feature installs).
 
 Around real-world holidays the colony gets themed content: building skins, decor, artworks and a few decor buildings.
 Each piece belongs to a season and can only be placed or chosen while that season is on. Off season nothing new can
@@ -48,14 +49,15 @@ All art is Gemini edits of the game's own art (see the `oni-art` skill):
 
 ## Saves and options
 
-- Two features:
-  - `SeasonalSkins`: skins and artworks, a live toggle (no restart). The permits are added to the game's blueprint
-    list (`Db.Initialize` prefix) whatever the option, so placed skins and artworks keep their look with it off; only
-    `IsUnlocked` changes (false off or off season, checked after All skins), and the Supply Closet hides them then.
+- One feature, `HolidayDecorations`, `[RestartRequired]` (new buildings). Off at load it installs only what keeps a
+  save's content (`KeepWhileOff`): the decor building defs, Festive Spirit, and the skin and artwork permits.
+  - Skins and artworks: the permits are added to the game's blueprint list (`Db.Initialize` prefix) whatever the
+    option, so placed skins and artworks keep their look with it off; only `IsUnlocked` changes (false off or off
+    season, checked after All skins), and the Supply Closet hides them then.
     Saved data: only the game's own `BuildingFacade.currentFacade` / artable stage id. Without the mod a skinned
     building shows its default look (the id stays, the skin comes back with the mod); an artwork's unknown stage is
     reset by the game to an unsculpted block (`Artable.OnDeserialized`, a warning, no error). Tested.
-  - `SeasonalDecor`: the decor buildings (`AddsBuildings`, `SavedWithColony`). Off at load: still registered through
+  - Decor buildings (`AddsBuildings`, `SavedWithColony`). Off at load: still registered through
     `KeepWhileOff()` so existing ones load, but never offered. A save must still load without the mod (to verify: the
     game skipping unknown prefabs).
 - Balance: decor values in line with the vanilla building they resemble (a decor building near a Great sculpture).

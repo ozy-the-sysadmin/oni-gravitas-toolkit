@@ -1,4 +1,4 @@
-// SeasonalSkins: the Christmas bed and light skins and the two snowman artworks are registered with the game (facades on
+// HolidayDecorations, skins and artworks: the Christmas bed and light skins and the two snowman artworks are registered with the game (facades on
 // their buildings, artwork stages of the Ice Sculpture with their decor and quality), their kanims carry the vanilla
 // anims' names, and they are filed with their vanilla siblings in the Supply Closet. Available only with the option on
 // and in season: off, off season (the season's cached answer forced), or off season with All skins on, they are
@@ -34,7 +34,7 @@ namespace OniTests
                 r.Summary();
                 yield break;
             }
-            GravitasToolkit.Core.Feature feature = Kit.Feature("SeasonalSkins");
+            GravitasToolkit.Core.Feature feature = Kit.Feature("HolidayDecorations");
             if (!r.Require(feature != null && !feature.Broken, "feature installed")) { r.Summary(); yield break; }
             r.Check(feature.Active, "feature active");
 
@@ -72,11 +72,11 @@ namespace OniTests
             SetOpt("SeasonalChristmasAllYear=False", output);
             SetOpt("AllSkins=False", output);
             r.Check(ours.All(p => p.IsUnlocked()), "on, in season: available");
-            SetOpt("SeasonalSkins=False", output);
+            SetOpt("HolidayDecorations=False", output);
             r.Check(ours.All(p => !p.IsUnlocked()), "off: locked");
             PermitResource vanilla = Db.GetBuildingFacades().resources.First(f => f.Rarity == PermitRarity.Universal && !ours.Contains(f));
             r.Check(vanilla.IsUnlocked(), "off: vanilla universal skins untouched", vanilla.Id);
-            SetOpt("SeasonalSkins=True", output);
+            SetOpt("HolidayDecorations=True", output);
             ForceSeason(false);
             r.Check(ours.All(p => !p.IsUnlocked()), "off season: locked");
             SetOpt("AllSkins=True", output);
@@ -161,7 +161,7 @@ namespace OniTests
         /// <summary>Forces the season's cached answer for a minute (null: forget it).</summary>
         private static void ForceSeason(bool? on)
         {
-            System.Type seasons = typeof(GravitasToolkit.Features.Seasonal.SeasonalDecor).Assembly.GetType("GravitasToolkit.Features.Seasonal.Seasons");
+            System.Type seasons = typeof(GravitasToolkit.Features.Seasonal.HolidayDecorations).Assembly.GetType("GravitasToolkit.Features.Seasonal.Seasons");
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
             seasons.GetField("checkedAt", flags).SetValue(null, on.HasValue ? System.DateTime.Now : System.DateTime.MinValue);
             seasons.GetField("christmasDate", flags).SetValue(null, on ?? false);

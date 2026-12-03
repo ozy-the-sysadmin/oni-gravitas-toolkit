@@ -1,4 +1,4 @@
-// SeasonalDecor: the Holiday Tree is registered with its kanim (off, on looping, place, ui), in Furniture after the
+// HolidayDecorations, the Holiday Tree: is registered with its kanim (off, on looping, place, ui), in Furniture after the
 // Floor Lamp and researched with it, offered only in the Christmas season; Festive Spirit copies Socialized. Built in a
 // lab and powered, it lights like a Floor Lamp (1000 lux, 4 tiles) and plays its twinkle; three Duplicants on a
 // Recreation schedule gather and chat beside it and get Festive Spirit. Unpowered: dark, no light.
@@ -17,11 +17,11 @@ using UnityEngine;
 
 namespace OniTests
 {
-    public static class SeasonalDecorTest
+    public static class HolidayTreeTest
     {
         public static IEnumerator Run(string arg, StringBuilder output)
         {
-            Report r = new Report("SeasonalDecor", output);
+            Report r = new Report("HolidayTree", output);
             string[] parts = arg.Split('|');
             arg = parts[0];
             if (parts.Length > 1 && parts[1] == "chat")
@@ -33,7 +33,7 @@ namespace OniTests
             const string id = HolidayTreeConfig.ID;
             BuildingDef def = Assets.GetBuildingDef(id);
             if (!r.Require(def != null, "def registered")) { r.Summary(); yield break; }
-            r.Check(Kit.Feature("SeasonalDecor").Active, "feature active");
+            r.Check(Kit.Feature("HolidayDecorations").Active, "feature active");
             r.Equal("Holiday Tree", STRINGS.UI.StripLinkFormatting(def.Name), "name");
             r.Equal(2, def.WidthInCells, "width");
             r.Equal(3, def.HeightInCells, "height");
@@ -69,7 +69,7 @@ namespace OniTests
             foreach (string need in new[] { "off", "on", "place", "ui" }) r.Check(anims.ContainsKey(need), "anim has " + need);
             r.Check(anims.TryGetValue("on", out int onFrames) && onFrames > 100, "twinkle has its frames", onFrames.ToString());
 
-            Effect spirit = Db.Get().effects.TryGet(SeasonalDecor.FestiveSpirit), social = Db.Get().effects.TryGet("Socialized");
+            Effect spirit = Db.Get().effects.TryGet(HolidayDecorations.FestiveSpirit), social = Db.Get().effects.TryGet("Socialized");
             if (r.Require(spirit != null && social != null, "Festive Spirit and Socialized exist"))
             {
                 r.Equal(social.duration, spirit.duration, "same duration");
@@ -151,7 +151,7 @@ namespace OniTests
             foreach (MinionIdentity d in dupes)
             {
                 Db.Get().Amounts.Stamina.Lookup(d).SetValue(100f);
-                d.GetComponent<Effects>().Remove(SeasonalDecor.FestiveSpirit);
+                d.GetComponent<Effects>().Remove(HolidayDecorations.FestiveSpirit);
             }
             Schedule schedule = ScheduleManager.Instance.GetSchedules()[0];
             for (int b = 0; b < schedule.GetBlocks().Count; b++) schedule.SetBlockGroup(b, Db.Get().ScheduleGroups.Recreation);
@@ -165,7 +165,7 @@ namespace OniTests
                 foreach (MinionIdentity d in dupes)
                 {
                     chatted |= d.GetComponent<KSelectable>().HasStatusItem(Db.Get().DuplicantStatusItems.Socializing);
-                    gotSpirit |= d.GetComponent<Effects>().HasEffect(SeasonalDecor.FestiveSpirit);
+                    gotSpirit |= d.GetComponent<Effects>().HasEffect(HolidayDecorations.FestiveSpirit);
                 }
             }, 2);
             r.Info($"ran {GameClock.Instance.GetTime() - t0:0} game s");

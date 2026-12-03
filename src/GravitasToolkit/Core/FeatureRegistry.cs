@@ -97,8 +97,7 @@ namespace GravitasToolkit.Core
             new SteelLadder(),
             new UnifiedRates(),
             new Darkness(),
-            new GravitasToolkit.Features.Seasonal.SeasonalDecor(),
-            new GravitasToolkit.Features.Seasonal.SeasonalSkins(),
+            new GravitasToolkit.Features.Seasonal.HolidayDecorations(),
         };
 
         public static IReadOnlyList<Feature> All => features;

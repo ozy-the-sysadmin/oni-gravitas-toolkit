@@ -749,21 +749,16 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool SteelLadder { get; set; } = true;
 
-        // [SeasonalDecor]
-        [Option("Seasonal decor buildings", "Adds decor buildings to build in their season. Christmas (1 December to 6 January): the Holiday Tree, in Furniture after the Floor Lamp and researched with it. Powered, it lights its surroundings like a Floor Lamp, and up to four Duplicants gather beside it to chat during Downtime, which gives them Festive Spirit (as good as the Water Cooler's Socialized). Turning this on takes effect after a restart. Off, or off season, it leaves the build menu; trees already built stay and keep working. A colony loaded without this mod loses its Holiday Trees, with their materials.", Buildings)]
+        // [HolidayDecorations]
+        [Option("Holiday decorations", "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool SeasonalDecor { get; set; } = true;
+        public bool HolidayDecorations { get; set; } = true;
 
-        [Option("Christmas all year", "Offers the Christmas decor, skins and artworks every day of the year, not only from 1 December to 6 January.", Buildings)]
+        [Option("Christmas all year", "Offers the Christmas decorations every day of the year, not only from 1 December to 6 January.", Buildings)]
         [JsonProperty]
-        [FeatureOption("SeasonalDecor")]
+        [FeatureOption("HolidayDecorations")]
         public bool SeasonalChristmasAllYear { get; set; } = false;
-
-        // [SeasonalSkins]
-        [Option("Seasonal skins and artworks", "Adds skins and artworks to pick in their season. Christmas (1 December to 6 January): a gingerbread house Comfy Bed, a bauble Ceiling Light, and snowman Ice Sculptures that artists may carve. Off, or off season, they are not offered; beds, lights and sculptures that have them keep them. A colony loaded without this mod shows those beds and lights in their usual look, and the snowmen become uncarved blocks again.", Interface)]
-        [JsonProperty]
-        public bool SeasonalSkins { get; set; } = true;
 
         public IEnumerable<IOptionsEntry> CreateOptions()
         {

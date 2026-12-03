@@ -9,7 +9,9 @@ using UnityEngine;
 namespace GravitasToolkit.Features.Seasonal
 {
     /// <summary>
-    /// Seasonal decor buildings (documentation/seasonal-content.md). Christmas: the Holiday Tree, a snow-capped Arbor
+    /// Holiday decorations (documentation/seasonal-content.md): seasonal decor buildings, skins and artworks, offered
+    /// in their season (or all year with the season's option); what was built or skinned stays. The skins and
+    /// artworks are <see cref="SeasonalSkins"/>, whose patches this feature installs. Christmas: the Holiday Tree, a snow-capped Arbor
     /// Tree in a Flower Pot with string lights, 2x3. Powered (10 W) it lights like a Floor Lamp (1000 lux, 4 tiles) and
     /// its bulbs twinkle; it is a gathering point like the Printing Pod's: up to four Duplicants chat beside it in
     /// downtime, and a conversation gives Festive Spirit, a copy of the Water Cooler's Socialized. Unpowered it is
@@ -20,8 +22,8 @@ namespace GravitasToolkit.Features.Seasonal
     /// Festive Spirit load with the option off; without the mod the game skips the unknown building.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:" + HolidayTreeConfig.ID + "|building:FloorLamp", Tags = FeatureTags.AddsBuildings,
-        Summary = "A Holiday Tree to build in the Christmas season: a light where Duplicants gather to chat.")]
-    internal sealed class SeasonalDecor : Feature
+        Summary = "Christmas in season: a Holiday Tree where Duplicants gather, a gingerbread bed, a bauble light, snowman ice sculptures.")]
+    internal sealed class HolidayDecorations : Feature
     {
         private static LocString TreeName = "Holiday Tree";
         private static LocString TreeDesc = "Duplicants gather around its twinkling lights to chat in their downtime.";
@@ -35,17 +37,17 @@ namespace GravitasToolkit.Features.Seasonal
         private const string PlanNeighbour = FloorLampConfig.ID;
         private const string PlanSubcategoryFallback = "lights";
 
-        private static SeasonalDecor instance;
+        private static HolidayDecorations instance;
         private static bool addedAtStart;
 
-        public SeasonalDecor()
+        public HolidayDecorations()
         {
             instance = this;
         }
 
-        public override string Id => "SeasonalDecor";
+        public override string Id => "HolidayDecorations";
 
-        public override bool IsWanted(Options options) => options.SeasonalDecor;
+        public override bool IsWanted(Options options) => options.HolidayDecorations;
 
         protected override void InstallPatches()
         {
@@ -56,11 +58,15 @@ namespace GravitasToolkit.Features.Seasonal
             KeepWhileOff();
         }
 
-        /// <summary>Whatever the option: Duplicants may have Festive Spirit in a save.</summary>
+        /// <summary>Whatever the option: a save may hold Duplicants' Festive Spirit, building skins and artworks.</summary>
         protected override void KeepWhileOff()
         {
             Postfix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Postfix), "Db.Initialize");
+            SeasonalSkins.Install(this);
         }
+
+        /// <summary>Christmas content is offered now: the option is on and it is the season.</summary>
+        internal static bool ChristmasOffered => instance != null && instance.Active && Seasons.Christmas;
 
         protected override void OnActiveChanged()
         {
@@ -104,7 +110,7 @@ namespace GravitasToolkit.Features.Seasonal
             }
             catch (Exception e)
             {
-                Log.WarnOnce("SeasonalDecor.PlanScreen", e);
+                Log.WarnOnce("HolidayDecorations.PlanScreen", e);
             }
         }
 
@@ -131,7 +137,7 @@ namespace GravitasToolkit.Features.Seasonal
             }
             catch (Exception e)
             {
-                Log.WarnOnce("SeasonalDecor.Db", e);
+                Log.WarnOnce("HolidayDecorations.Db", e);
             }
         }
 
@@ -146,7 +152,7 @@ namespace GravitasToolkit.Features.Seasonal
             Effect socialized = effects.TryGet(SocializedEffect);
             if (socialized == null)
             {
-                Log.Warn("SeasonalDecor: the game has no Socialized effect, Festive Spirit not added");
+                Log.Warn("HolidayDecorations: the game has no Socialized effect, Festive Spirit not added");
                 return;
             }
             var spirit = new Effect(FestiveSpirit, SpiritName, SpiritTooltip, socialized.duration, socialized.showInUI,
@@ -170,7 +176,7 @@ namespace GravitasToolkit.Features.Seasonal
             }
             catch (Exception e)
             {
-                Log.WarnOnce("SeasonalDecor.ShowInMenu", e);
+                Log.WarnOnce("HolidayDecorations.ShowInMenu", e);
             }
         }
     }
@@ -190,7 +196,7 @@ namespace GravitasToolkit.Features.Seasonal
         /// <summary>Registered whatever the option, so trees a colony already has still load; off at start-up it is only hidden.</summary>
         public override BuildingDef CreateBuildingDef()
         {
-            SeasonalDecor.AddStrings();
+            HolidayDecorations.AddStrings();
             BuildingDef def = BuildingTemplates.CreateBuildingDef(ID, 2, 3, Anim, 30, 30f,
                 TUNING.BUILDINGS.CONSTRUCTION_MASS_KG.TIER2, MATERIALS.ALL_METALS, 800f, BuildLocationRule.OnFloor,
                 TUNING.BUILDINGS.DECOR.BONUS.TIER2, NOISE_POLLUTION.NONE);
@@ -199,7 +205,7 @@ namespace GravitasToolkit.Features.Seasonal
             def.SelfHeatKilowattsWhenActive = 0.5f;
             def.ViewMode = OverlayModes.Light.ID;
             def.AudioCategory = "Metal";
-            def.ShowInBuildMenu = SeasonalDecor.ShowInBuildMenu;
+            def.ShowInBuildMenu = HolidayDecorations.ShowInBuildMenu;
             return def;
         }
 
@@ -219,7 +225,7 @@ namespace GravitasToolkit.Features.Seasonal
             point.choreOffsets = new[] { new CellOffset(-1, 0), new CellOffset(2, 0), new CellOffset(-2, 0), new CellOffset(3, 0) };
             point.choreCount = 4;
             point.basePriority = RELAXATION.PRIORITY.TIER1;
-            point.socialEffect = SeasonalDecor.FestiveSpirit;
+            point.socialEffect = HolidayDecorations.FestiveSpirit;
         }
 
         public override void DoPostConfigureComplete(GameObject go)
