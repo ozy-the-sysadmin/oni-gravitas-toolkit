@@ -89,7 +89,7 @@ namespace OniTests
         private const string CompostKind = "PrickleFlowerSeed";
         private const string AsteroidName = "Kept Rock";
         private const float Freshness = 40f;
-        private static readonly string[] SeedBuildings = { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID, GasBottlerConfig.ID };
+        private static readonly string[] SeedBuildings = { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID, GasBottlerConfig.ID, ObjectDispenserConfig.ID };
         private static string SeedFile => Path.Combine(Kit.StateDir, "alloff-keep.txt");
 
         /// <summary>"Load AllOffKeep" / "Load AllOffKeep2": loads a save written by Seed or Kept, in this session.</summary>
@@ -138,6 +138,8 @@ namespace OniTests
                     if (checkpoint != null) checkpoint.autoDeliver = false;
                     GravitasToolkit.Features.BottlerAutoDropper dropper = b.GetComponent<GravitasToolkit.Features.BottlerAutoDropper>();
                     if (dropper != null) dropper.autoDrop = true;
+                    GravitasToolkit.Features.DispenserDropGuardSetting guard = b.GetComponent<GravitasToolkit.Features.DispenserDropGuardSetting>();
+                    if (guard != null) guard.protectDrops = true;
                     lines.Add("building|" + id + "|" + Kit.Cell(b));
                 }
                 if (DlcManager.FeatureClusterSpaceEnabled())
@@ -232,8 +234,9 @@ namespace OniTests
                     var dock = b.GetComponent<GravitasToolkit.Features.AutoSuitDock>();
                     var cp = b.GetComponent<GravitasToolkit.Features.AutoSuitCheckpoint>();
                     var drop = b.GetComponent<GravitasToolkit.Features.BottlerAutoDropper>();
+                    var guard = b.GetComponent<GravitasToolkit.Features.DispenserDropGuardSetting>();
                     bool kept = (f != null && f.GetSliderValue(0) == Freshness) || (dock != null && !dock.wantsSuit)
-                        || (cp != null && !cp.autoDeliver) || (drop != null && drop.autoDrop);
+                        || (cp != null && !cp.autoDeliver) || (drop != null && drop.autoDrop) || (guard != null && guard.protectDrops);
                     r.Check(kept, p[1] + " setting kept", Leftovers(b).Count + " GravitasToolkit components");
                     if (f != null) r.Check(on == (f.GetSliderMax(0) > 0f), "freshness slider " + (on ? "shown" : "hidden") + " on " + p[1]);
                 }
@@ -322,10 +325,12 @@ namespace OniTests
             List<string> saveOptional = OptionalNames(SaveGame.Instance.gameObject);
             r.Check(saveOptional.Contains(typeof(GravitasToolkit.Features.ResearchQueueData).ToString())
                 && saveOptional.Contains(typeof(GravitasToolkit.Features.GymScheduleData).ToString()), "SaveGame keeps saved ResearchQueueData and GymScheduleData", string.Join(",", saveOptional));
+            // RotateBuildings makes defs mirrorable whatever its option (only its build tool follows the option), so a
+            // Deodorizer without BetterAirFilters is FlipH on the floor; BetterAirFilters' own change is R360 on any side.
             BuildingDef air = Assets.GetBuildingDef(AirFilterConfig.ID);
-            r.Check(air != null && air.PermittedRotations == PermittedRotations.Unrotatable && air.BuildLocationRule == BuildLocationRule.OnFloor
-                && air.BuildingComplete.GetComponent<Rotatable>() == null, "Deodorizer as in the base game",
-                air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
+            r.Check(air != null && air.PermittedRotations != PermittedRotations.R360 && air.BuildLocationRule == BuildLocationRule.OnFloor,
+                "Deodorizer floor-only as in the base game", air == null ? "no def" : air.PermittedRotations + " " + air.BuildLocationRule);
+            r.Check(!Kit.Feature("RotateBuildings").Active, "RotateBuildings' build tool held back (defs keep their mirror so saved orientations load)");
 
             r.Check(SmelledFlowersMorale() == 0f, "Smelled Flowers as in the base game (no morale)", SmelledFlowersMorale().ToString());
 
@@ -355,7 +360,7 @@ namespace OniTests
             typeof(Options).GetProperty(prop).SetValue(Options.Instance, on);
         }
 
-        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter", "PollenMood", "GermsAbsorbed" };
+        private static readonly string[] LiveProps = { "SkillQueue", "ResearchQueue", "CritterInventory", "AchievementTracker", "FilterableCompost", "WasteNotFreshness", "AutoSuitDelivery", "BottlerAutoDrop", "DispenserDropGuard", "RenameAsteroids", "BetterAirFilters", "RobotBoosters", "GermOverlayFilter", "GermSensorFilter", "PollenMood", "GermsAbsorbed" };
 
         private static IEnumerator Live(Report r)
         {
@@ -380,12 +385,13 @@ namespace OniTests
                 r.Check(Assets.GetPrefab(new Tag(SuitLockerConfig.ID)).GetComponent<GravitasToolkit.Features.AutoSuitDock>() != null
                     && Assets.GetPrefab(new Tag(SuitMarkerConfig.ID)).GetComponent<GravitasToolkit.Features.AutoSuitCheckpoint>() != null, "suit dock and checkpoint prefabs get their parts");
                 r.Check(Assets.GetPrefab(new Tag(LiquidBottlerConfig.ID)).GetComponent<GravitasToolkit.Features.BottlerAutoDropper>() != null, "Bottle Filler prefab gets the auto-dropper");
+                r.Check(Assets.GetPrefab(new Tag(ObjectDispenserConfig.ID)).GetComponent<GravitasToolkit.Features.DispenserDropGuardSetting>() != null, "Automatic Dispenser prefab gets Protect Drops");
                 r.Check(Assets.GetPrefab(new Tag(LogicDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null
                     && Assets.GetPrefab(new Tag(GasConduitDiseaseSensorConfig.ID)).GetComponent<GravitasToolkit.Features.GermSensorExclusions>() != null, "germ sensor prefabs get the germ list");
                 r.Check(SmelledFlowersMorale() == 1f, "Smelled Flowers gets +1 morale", SmelledFlowersMorale().ToString());
                 r.Check(minionPrefab.GetComponent<GravitasToolkit.Features.AbsorbedGerms>() != null && dupes.All(d => d.GetComponent<GravitasToolkit.Features.AbsorbedGerms>() != null), "Minion prefab and every live Duplicant get AbsorbedGerms");
                 r.Check(ColonyDiagnosticUtility.Instance.GetDiagnostic(GravitasToolkit.Features.SicknessDiagnostic.DiagnosticId, ClusterManager.Instance.activeWorldId) != null, "the Sickness diagnostic joins the world");
-                foreach (string id in new[] { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID })
+                foreach (string id in new[] { RationBoxConfig.ID, RefrigeratorConfig.ID, SuitLockerConfig.ID, SuitMarkerConfig.ID, LiquidBottlerConfig.ID, ObjectDispenserConfig.ID })
                 {
                     List<GameObject> built = Kit.Find(id);
                     if (built.Count > 0)

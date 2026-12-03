@@ -1999,6 +1999,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.DEBRIS_CARD.TITLE_TEXT"
 msgid "DEBRIS"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TEXT"
+msgid "Unprotect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.DISABLE_TOOLTIP"
+msgid "Let any storage collect the items this dispenser drops, as normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TEXT"
+msgid "Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.ENABLE_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser may collect the items it drops\n\nDuplicants and Auto-Sweepers stop carrying them back in, but still use them for building, cooking and other errands"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_NAME"
+msgid "Drops Protected"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.DISPENSER_DROP_GUARD.STATUS_TOOLTIP"
+msgid "Only storage with a higher priority than this dispenser collects the items it drops"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_GENERATION.CARE_PACKAGE_REROLL_TOOLTIP"
 msgid "Reroll for a different care package"
@@ -6944,6 +6974,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_VACILLATOR.TOOLTIP"
 msgid "Adds the Neural Vacillator to the Stations menu, next to the Skill Scrubber, researched with Micro-Targeted Medicine (Steel, Plastic and Diamond). It is built empty and needs a Vacillator Recharge before each use; recharges still come only from where the game gives them (Starmap missions, or the Artifact Analysis Station in Spaced Out). Each use gives the Duplicant one of four traits (Regenerative, Deep Diver's Lungs, Sunny Disposition, Beefsteak) they do not have yet; a Duplicant who has all four gains nothing and the charge is kept. Deconstructing a charged one drops its recharge. Vacillators found on the map are unchanged. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ones already built keep working. A colony loaded without this mod loses its built Vacillators, with their materials and charges."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.NAME"
+msgid "Buildable Wood Pile"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDABLE_WOOD_PILE.TOOLTIP"
+msgid "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.NAME"
 msgid "Show building ranges"
@@ -7022,6 +7062,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP"
 msgid "Shows the loose items on a tile as one list grouped by kind. Clicking steps through kinds, and the selected kind's totals appear beside the list."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.NAME"
+msgid "Automatic Dispenser: Protect Drops"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP"
+msgid "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME
@@ -7862,6 +7912,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS_BATTERY_DRAIN.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS_BATTERY_DRAIN.TOOLTIP"
 msgid "How much faster a robot's battery runs down while it has a booster. Boosters cost Bionic Duplicants no power in this version of the game, so the default is 0. At 25 a Rover or Biobot lasts 8 cycles instead of 10, and a Flydo's Power Bank 20% less long. Rovers can be recharged only with the option Rovers take Power Banks; a Biobot cannot be recharged."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME"
+msgid "Rotate buildings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP"
+msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.NAME

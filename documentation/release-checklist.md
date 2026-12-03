@@ -1,6 +1,7 @@
 # Release checklist
 
-Not released. Planned release: after the game's U60 update leaves testing. `mod_info.yaml`: version `0.0.1`,
+Not released. Planned release (1.0.0): after the game's U60 update leaves testing. Test builds on the Workshop are
+private releases 0.x ([CHANGELOG.md](../CHANGELOG.md)); the version comes from git tags. `mod_info.yaml`:
 `minimumSupportedBuild: 763325`; `mod.yaml`: staticID `GravitasToolkit`.
 
 ## To do before publishing
@@ -16,11 +17,10 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
       repository root, shipped beside the DLL with `src/GravitasToolkit/THIRD-PARTY-NOTICES` for PLib.
 - [x] **Credits** (2026-11-29). Features built on another modder's idea carry `IdeaBy`/`IdeaMod` in `[FeatureInfo]`,
       shown in the options help pane; the table is in the root `README.md` and in the Workshop description.
-- [ ] **Workshop page.** The toolbox's `oni-publishing` script (`<toolbox>/plugin/skills/oni-publishing/scripts/publish.ps1`, run from the repository root) builds the committed tree, stages it with the build's deploy step
-      and uploads it with SteamCMD (downloaded into `tools/.steamcmd` on first use; the owner types the Steam password
-      and Steam Guard code). The first upload creates the item **Private** and writes `tools/workshop/item-id.txt`
-      (commit it); later uploads keep the visibility, title and description unless `-Visibility` or
-      `-UpdateDescription` is given. Page text: `tools/workshop/description.bbcode` (Steam markup, at most 8000
+- [ ] **Workshop page.** Item `tools/workshop/item-id.txt`, Private. Every upload is a release made with the toolbox's
+      `oni-publishing` script from a clean checkout of `origin/main`: next version from the notes in `changes/`,
+      `CHANGELOG.md`, tag, upload as one zip, push. Uploads keep the visibility, title and description unless
+      `-Visibility` or `-UpdateDescription` is given. Page text: `tools/workshop/description.bbcode` (Steam markup, at most 8000
       characters; regenerate its feature and credit lists when features change). Thumbnail: `tools/workshop/preview.png`
       (512x512, a placeholder cut from the options screen). Release day: `-Visibility Public`. The GitHub repository is
       private until it is recreated (see "No trace of the old name"); the license and the page link to it.
@@ -70,7 +70,8 @@ Not released. Planned release: after the game's U60 update leaves testing. `mod_
 - [x] **Build check** (2026-11-26). `dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release` with
       0 warnings, 0 errors; the DLL contains no local path (deterministic build, `PathMap`; check with a search for
       `Users\` in the DLL). Repeat on the build that is published.
-- [x] **Version** `0.0.1` in `mod_info.yaml`. Check `minimumSupportedBuild` against the build released.
+- [ ] **Version.** Release day: `-Bump major -Visibility Public` gives 1.0.0. Check `minimumSupportedBuild` against the
+      build released.
 
 ## Done
 

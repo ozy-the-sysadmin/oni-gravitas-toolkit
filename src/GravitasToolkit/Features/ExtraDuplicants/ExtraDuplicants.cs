@@ -49,6 +49,12 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
             BracketSave(ExtraDuplicantSaves.BeforeSave, ExtraDuplicantSaves.AfterSave);
+            Prefix(AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody"),
+                nameof(GetNewBody_Prefix), "UIDupeRandomizer.GetNewBody");
+            Finalizer(AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody"),
+                nameof(GetNewBody_Finalizer), "UIDupeRandomizer.GetNewBody");
+            Postfix(AccessTools.Method(typeof(Database.Personalities), nameof(Database.Personalities.GetRandom), new[] { typeof(bool), typeof(bool) }),
+                nameof(GetRandom_Postfix), "Personalities.GetRandom");
         }
 
         protected override void OnActiveChanged()
@@ -77,6 +83,45 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("ExtraDuplicants.Load", e);
+            }
+        }
+
+        /// <summary>
+        /// The Duplicants of the main menu and the item-drop screen (UIDupeRandomizer) are UI anims with symbol overrides
+        /// only: they cannot carry the second hair layer, so ours would show half a hairstyle, or none when turned. They
+        /// pick another personality there.
+        /// </summary>
+        private static bool pickingForUi;
+
+        private static void GetNewBody_Prefix()
+        {
+            pickingForUi = true;
+        }
+
+        private static void GetNewBody_Finalizer()
+        {
+            pickingForUi = false;
+        }
+
+        private static void GetRandom_Postfix(Database.Personalities __instance, bool onlyEnabledMinions, bool onlyStartingMinions,
+            ref Personality __result)
+        {
+            try
+            {
+                if (!pickingForUi || __result == null || !HairstyleContentLoader.IsBuiltIn(__result))
+                {
+                    return;
+                }
+                var others = __instance.GetAll(onlyEnabledMinions, onlyStartingMinions);
+                others.RemoveAll(HairstyleContentLoader.IsBuiltIn);
+                if (others.Count > 0)
+                {
+                    __result = others[UnityEngine.Random.Range(0, others.Count)];
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.UiDupe", e);
             }
         }
 

@@ -8,6 +8,9 @@
 //   save=<name>    saves the colony as <test saves>\<name>.sav (the save bracket writes base-game stand-ins);
 //   verify         after a load: every Duplicant with one of these personalities wears its own hair and has the layer;
 //   nolayer, refresh  diagnosis: remove the layers / re-apply the symbol overrides of these Duplicants;
+//   uidupes        the main menu's Duplicants (UIDupeRandomizer) never pick these personalities; other picks still can.
+//   pod=<from>-<to>  opens the Printing Pod screen and shows these personalities on its Duplicant cards; checks each
+//                  card has the second hair layer as a UI anim beside the body, drawn behind it (front view).
 //   clear          removes the Duplicants with these personalities.
 // Save safety: spawn and save=X, start with -Save X.sav (verify), then with -Save X.sav -WithoutMod (expect 0 errors).
 // Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\ExtraDuplicantsTest.cs -Arg "check;spawn=0-7"
@@ -43,6 +46,19 @@ namespace OniTests
                 if (step == "check")
                 {
                     Check(r, feature, ours);
+                }
+                else if (step.StartsWith("pod="))
+                {
+                    string[] range = step.Substring(4).Split('-');
+                    IEnumerator e = Pod(r, ours, int.Parse(range[0]), int.Parse(range[1]));
+                    while (e.MoveNext())
+                    {
+                        yield return e.Current;
+                    }
+                }
+                else if (step == "uidupes")
+                {
+                    UiDupes(r, ours);
                 }
                 else if (step.StartsWith("spawn="))
                 {
@@ -136,6 +152,87 @@ namespace OniTests
                 }
             }
             return list;
+        }
+
+        private static IEnumerator Pod(Report r, List<Personality> ours, int from, int to)
+        {
+            if (!r.Require(Components.Telepads.Count > 0, "a Printing Pod"))
+            {
+                yield break;
+            }
+            ImmigrantScreen.InitializeImmigrantScreen(Components.Telepads[0]);
+            yield return Kit.Frames(15);
+            List<CharacterContainer> cards = CharacterContainer.containers == null ? new List<CharacterContainer>()
+                : CharacterContainer.containers.Where(c => c != null && c.isActiveAndEnabled).ToList();
+            if (!r.Require(cards.Count > 0, "Duplicant cards on the pod screen", cards.Count.ToString()))
+            {
+                yield break;
+            }
+            int n = Mathf.Min(cards.Count, to - from + 1);
+            for (int i = 0; i < n; i++)
+            {
+                cards[i].SetMinion(new MinionStartingStats(ours[from + i]));
+            }
+            yield return Kit.Frames(30);
+            for (int i = 0; i < n; i++)
+            {
+                HairLayer hl = cards[i].GetComponentInChildren<HairLayer>();
+                string who = ours[from + i].Id;
+                if (!r.Check(hl != null, who + ": card body has the hair layer"))
+                {
+                    continue;
+                }
+                Transform layer = hl.transform.parent.Find("gt_hairlayer");
+                KBatchedAnimController anim = layer != null ? layer.GetComponent<KBatchedAnimController>() : null;
+                r.Check(anim != null && anim.materialType == KAnimBatchGroup.MaterialType.UI, who + ": layer is a UI anim beside the body");
+                r.Check(anim != null && anim.enabled && anim.CurrentAnim != null, who + ": layer shows", anim?.CurrentAnim?.name);
+                r.Check(layer != null && layer.GetSiblingIndex() == hl.transform.GetSiblingIndex() - 1, who + ": layer behind the body (front view)",
+                    layer == null ? "" : layer.GetSiblingIndex() + " vs " + hl.transform.GetSiblingIndex());
+            }
+        }
+
+        private static void UiDupes(Report r, List<Personality> ours)
+        {
+            var flag = HarmonyLib.AccessTools.Field(typeof(ExtraDuplicants), "pickingForUi");
+            var personalities = Db.Get().Personalities;
+            int plain = 0, ui = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                if (ours.Contains(personalities.GetRandom(true, false)))
+                {
+                    plain++;
+                }
+            }
+            flag.SetValue(null, true);
+            try
+            {
+                for (int i = 0; i < 400; i++)
+                {
+                    if (ours.Contains(personalities.GetRandom(true, false)))
+                    {
+                        ui++;
+                    }
+                }
+            }
+            finally
+            {
+                flag.SetValue(null, false);
+            }
+            r.Check(plain > 0, "other picks still choose these personalities", plain + "/400");
+            r.Equal(0, ui, "main-menu picks of these personalities");
+            var go = new GameObject("gt_test_uidupes");
+            go.SetActive(false);
+            try
+            {
+                var rnd = go.AddComponent<UIDupeRandomizer>();
+                rnd.anims = new[] { new UIDupeRandomizer.AnimChoice { minions = new List<KBatchedAnimController>() } };
+                HarmonyLib.AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody").Invoke(rnd, new object[] { 0 });
+                r.Check(!(bool)flag.GetValue(null), "flag cleared after GetNewBody");
+            }
+            finally
+            {
+                Object.Destroy(go);
+            }
         }
 
         private static void Check(Report r, GravitasToolkit.Core.Feature feature, List<Personality> ours)

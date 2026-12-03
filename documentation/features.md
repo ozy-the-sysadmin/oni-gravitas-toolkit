@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (84), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (88), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -43,10 +43,12 @@ Columns:
 | `AutoEject` | Neural Vacillator and Teleporter finish without the button press. | on | no | nothing | AutoEjectTest, TeleporterTest | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | B7 `bs:*` | orig |
 | `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | AirFilterTest | orig, Moono |
+| `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs always carry the rotation (a save keeps mirrored buildings with the option off); the option gates only the build tool. | on | no | orientation of mirrored or turned buildings (the game's `Rotatable`) | RotateBuildingsTest, AllOff | Moono (2026-12-02) |
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | BlueprintsTest, BlueprintsPlacementTest, BlueprintsUiTest, UiShots | Moono |
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
+| `BuildableWoodPile` | Frosty Planet's Wood Pile in the Base menu after the Storage Bin, researched with Refined Renovations; the game's building unchanged. | on | yes | none (vanilla prefab) | BuildableWoodPileTest | Moono |
 | `HolidayDecorations` | Holiday decorations, offered only in their season (Christmas: 1 Dec - 6 Jan, or `SeasonalChristmasAllYear`). Holiday Tree (Furniture, after the Floor Lamp, Interior Decor): 2x3, 10 W, lights like a Floor Lamp (1000 lux, 4 tiles), twinkling bulbs; up to four Duplicants chat beside it in downtime and get Festive Spirit (a copy of Socialized). Skins and artworks (`SeasonalSkins` helper): Comfy Bed "Gingerbread House", Ceiling Light "Bauble Light", Ice Sculpture "Snowman" (okay) and "Snow Pile" (ugly), game permits registered whatever the option, `IsUnlocked` false off or off season (after All skins), hidden from the Supply Closet then. What was built, skinned or carved stays. | on | yes | built `GravitasToolkit_HolidayTree` buildings; Festive Spirit; the game's own facade and artwork ids (without the mod: default look, artworks back to unsculpted) | HolidayTreeTest (lab, chat), SeasonalSkinsTest (lab, sleep), AllOff | Moono (2026-12-03) |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
@@ -88,6 +90,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait. | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | AutoSuitTest | orig |
 | `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | B6 `bad:*` | orig |
+| `DispenserDropGuard` | Protect Drops button on the Automatic Dispenser: only higher-priority storage (and Sweepys from a higher-priority dock) collect what it drops. | on | no | `DispenserDropGuardSetting` on dispensers | `DispenserDropGuardTest` | Moono |
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | on | yes | bottles held in Conveyor Loaders (game storage) | B8 `j1:*` | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | B6/B7 `es:*`, B8 `j2:*` | orig |
 | `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | FilterableCompostTest, CompostDiscoverTest, CompostToggleTest | orig |
@@ -155,7 +158,7 @@ Columns:
 ## Conflicts with other mods
 
 `ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
-(log line `feature '<id>' stands down`). Twenty features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
+(log line `feature '<id>' stands down`). Twenty-one features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
 CritterInventory, DebrisCard, DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
-MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
+MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
 Read the list in each feature's file.

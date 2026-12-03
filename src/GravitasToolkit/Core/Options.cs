@@ -216,6 +216,11 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BetterAirFilters { get; set; } = true;
 
+        // [RotateBuildings]
+        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are.", Buildings)]
+        [JsonProperty]
+        public bool RotateBuildings { get; set; } = true;
+
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
         [JsonProperty]
@@ -347,6 +352,11 @@ namespace GravitasToolkit.Core
         [Option("Auto-drop from Canister and Bottle Fillers", "Adds an Enable Auto-Drop button to the Canister Filler and the Bottle Filler. With it on, each canister or bottle is dropped on the floor as soon as it is full and the building starts the next one, instead of holding it until a Duplicant collects it. A partly filled one stays in the building. Off for each building until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and stops the dropping; each building's setting is kept.", Buildings)]
         [JsonProperty]
         public bool BottlerAutoDrop { get; set; } = true;
+
+        // [DispenserDropGuard]
+        [Option("Automatic Dispenser: Protect Drops", "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept.", Buildings)]
+        [JsonProperty]
+        public bool DispenserDropGuard { get; set; } = true;
 
         // [BottleTransport]
         [Option("Auto-Sweepers carry bottles and canisters", "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas (dropped by a filler with Auto-Drop, mopped up, or emptied out of a building) and deliver them like any material: to Conveyor Loaders, Canister and Bottle Emptiers, and buildings in reach that take that liquid or gas by delivery. Conveyor Loaders list liquids and gases in their filter; rails carry them in packets of up to 20 kg and a Conveyor Chute drops them as bottles. Sweepers never take a container out of a filler, a Pitcher Pump, an emptier or a Duplicant's hands, and loaders never ask for one held by a filler or pump. As for any material, Duplicants supply a Conveyor Loader only when its Allow Manual Use box is ticked. Turning this off stops the sweepers at once; the Conveyor Loader filter changes after a restart. A colony loaded without this option drops the bottles held in its Conveyor Loaders beside them.", Buildings)]
@@ -748,6 +758,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool SteelLadder { get; set; } = true;
+
+        // [BuildableWoodPile]
+        [Option("Buildable Wood Pile", "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BuildableWoodPile { get; set; } = true;
 
         // [HolidayDecorations]
         [Option("Holiday decorations", "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again.", Buildings)]

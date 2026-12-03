@@ -40,11 +40,13 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Athletic Manual Generator | Athletic Manual Generator | Sanchozz |
 | Auto-complete Vacillator and Teleporter | Auto-Eject | Peter Han |
 | Auto-drop from Canister and Bottle Fillers | Auto Drop Gas Bottler Filler and Liquid Filler | Luigeras |
+| Automatic Dispenser: Protect Drops | No More Dispenser Loops | Thunderoux |
 | Automatic suit delivery | Auto Suit Delivery | llunak |
 | Automation-only deliveries | No Manual Delivery | Sanchozz |
 | Autosave waits for drags | Autosave Drag Fix | Zonkeeh |
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
+| Buildable Wood Pile | Wood Pile Reconstructible | DarkRoku12 |
 | Critter inventory | Critter Inventory | Peter Han |
 | Darkness | Darkness Not Excluded | Nevir |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
@@ -84,6 +86,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Research queue | Research Queue | Peter Han |
+| Rotate buildings | Rotate Buildings | Xengulai |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
 | Sandbox tool additions | Sandbox Tools | Peter Han |
 | Settings in the automation overlay | Better Automation Overlay | Aze |
