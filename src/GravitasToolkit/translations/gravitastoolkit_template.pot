@@ -2931,7 +2931,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.MORE_ROOMS.SUMMARY"
-msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus."
+msgid "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus, and small bonuses for the Hospital, Kitchen and Greenhouse."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.PLAN_WITHOUT_MATERIALS.SUMMARY
@@ -4232,6 +4232,46 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HAND_WASH_NAME"
 msgid "Two wash stations"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_CARE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_CARE_NAME"
+msgid "Hospital care"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_CARE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_CARE_TOOLTIP"
+msgid "This Duplicant is recovering on a cot in a Hospital\n\nHealth is restored faster"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_COT_STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_COT_STATUS_NAME"
+msgid "Hospital"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_COT_STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_COT_STATUS_TOOLTIP"
+msgid "This cot is in a Hospital\n\nPatients on it heal about {0} faster"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_DOCTOR_STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_DOCTOR_STATUS_NAME"
+msgid "Hospital"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_DOCTOR_STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.HOSPITAL_DOCTOR_STATUS_TOOLTIP"
+msgid "This station is in a Hospital\n\nDoctors treat patients here {0} faster"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.KITCHEN_STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.KITCHEN_STATUS_NAME"
+msgid "Kitchen"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.KITCHEN_STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.KITCHEN_STATUS_TOOLTIP"
+msgid "This station is in a Kitchen\n\nDuplicants cooking here work {0} faster"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MORE_ROOMS.LOCKER_ROOM_DESCRIPTION
@@ -7432,6 +7472,36 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP"
 msgid "Two or more finished sculptures or paintings, no industrial machinery, 12 to 64 tiles. Duplicants passing through get +3 Morale for 0.4 cycles, like a Park; it replaces a Park bonus rather than adding to it, and never replaces a Nature Reserve's."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.NAME"
+msgid "Better Greenhouse"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.TOOLTIP"
+msgid "Farm Station fertilizer given to a plant in a Greenhouse lasts 25% longer. Fertilizer already given keeps its time when turned off. Takes effect at once. Needs More room types on when the game started."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.NAME"
+msgid "Better Hospital"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.TOOLTIP"
+msgid "In a Hospital, a patient on a Triage Cot heals about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster. Takes effect at once. Needs More room types on when the game started."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.NAME"
+msgid "Better Kitchen"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.TOOLTIP"
+msgid "Cooking stations in a Kitchen work 10% faster, like science buildings in a Laboratory. Takes effect at once. Needs More room types on when the game started."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME

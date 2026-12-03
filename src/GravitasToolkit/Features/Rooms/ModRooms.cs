@@ -344,16 +344,32 @@ namespace GravitasToolkit.Features
     }
 
     /// <summary>
-    /// Applies a bonus while the building stands in one of the given room types, driven by the game's UpdateRoom
-    /// event (sent to every building of a room when it is created, re-typed or removed). Not saved.
+    /// Applies a bonus while the building stands in one of the given room types (this mod's or the game's), driven by
+    /// the game's UpdateRoom event (sent to every building of a room when it is created, re-typed or removed). A bonus
+    /// in a game room has no room switch to re-type the room, so it sets FollowsOptions and is refreshed through
+    /// RefreshOptionBonuses when its option changes. Not saved.
     /// </summary>
     [SkipSaveFileSerialization]
     internal abstract class RoomBonusBuilding : KMonoBehaviour
     {
         private static readonly Action<object, object> OnUpdateRoom = (component, data) => ((RoomBonusBuilding)component).UpdateRoom(data as Room);
 
+        private static readonly HashSet<RoomBonusBuilding> followingOptions = new HashSet<RoomBonusBuilding>();
+
         private bool bonusOn;
         private Guid statusHandle;
+
+        /// <summary>The bonus has a switch of its own besides the room type (a bonus in a game room).</summary>
+        protected virtual bool FollowsOptions => false;
+
+        /// <summary>Re-evaluates every bonus that follows an option; call when options change.</summary>
+        internal static void RefreshOptionBonuses()
+        {
+            foreach (RoomBonusBuilding building in followingOptions)
+            {
+                building.Refresh();
+            }
+        }
 
         protected override void OnSpawn()
         {
@@ -363,6 +379,10 @@ namespace GravitasToolkit.Features
                 if (Init())
                 {
                     Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
+                    if (FollowsOptions)
+                    {
+                        followingOptions.Add(this);
+                    }
                 }
             }
             catch (Exception e)
@@ -373,6 +393,7 @@ namespace GravitasToolkit.Features
 
         protected override void OnCleanUp()
         {
+            followingOptions.Remove(this);
             try
             {
                 Set(false, null);
@@ -387,18 +408,27 @@ namespace GravitasToolkit.Features
         /// <summary>Finds the components it works on; false when this building cannot take the bonus.</summary>
         protected abstract bool Init();
 
-        protected abstract bool IsBonusRoom(ModRoomType type);
+        /// <summary>A type of this mod counts only while it is enabled; the caller need not check that.</summary>
+        protected abstract bool IsBonusRoom(RoomType type);
 
         protected abstract void Apply(bool on);
 
-        protected abstract StatusItem GetStatusItem(ModRoomType type);
+        protected abstract StatusItem GetStatusItem(RoomType type);
+
+        private void Refresh()
+        {
+            if (Game.Instance != null && Game.Instance.roomProber != null)
+            {
+                UpdateRoom(Game.Instance.roomProber.GetRoomOfGameObject(gameObject));
+            }
+        }
 
         private void UpdateRoom(Room room)
         {
             try
             {
-                ModRoomType type = room == null ? null : room.roomType as ModRoomType;
-                bool on = type != null && type.enabled && IsBonusRoom(type);
+                RoomType type = room?.roomType;
+                bool on = type != null && (!(type is ModRoomType modType) || modType.enabled) && IsBonusRoom(type);
                 Set(on, type);
             }
             catch (Exception e)
@@ -407,7 +437,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private void Set(bool on, ModRoomType type)
+        private void Set(bool on, RoomType type)
         {
             if (on == bonusOn)
             {
@@ -428,6 +458,31 @@ namespace GravitasToolkit.Features
             if (on)
             {
                 statusHandle = selectable.AddStatusItem(GetStatusItem(type), this);
+            }
+        }
+    }
+    /// <summary>A room bonus that speeds up the building's work through the game's Workable efficiency boosts, which are not saved.</summary>
+    [SkipSaveFileSerialization]
+    internal abstract class EfficiencyRoomBonus : RoomBonusBuilding
+    {
+        protected Workable workable;
+
+        /// <summary>Provider id of the boost on the Workable: unique per bonus; instance ids of support buildings never take these values in practice.</summary>
+        protected abstract int BoostProviderId { get; }
+
+        protected abstract string BoostName { get; }
+
+        protected abstract float Bonus { get; }
+
+        protected override void Apply(bool on)
+        {
+            if (on)
+            {
+                workable.AddEfficiencyBoost(BoostProviderId, BoostName, Bonus);
+            }
+            else
+            {
+                workable.RemoveEfficiencyBoost(BoostProviderId);
             }
         }
     }

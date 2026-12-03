@@ -435,6 +435,18 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool MoreRoomsServiceBay { get; set; } = true;
 
+        [Option("Better Hospital", "In a Hospital, a patient on a Triage Cot heals about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
+        [JsonProperty]
+        public bool MoreRoomsHospitalBonus { get; set; } = true;
+
+        [Option("Better Kitchen", "Cooking stations in a Kitchen work 10% faster, like science buildings in a Laboratory. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
+        [JsonProperty]
+        public bool MoreRoomsKitchenBonus { get; set; } = true;
+
+        [Option("Better Greenhouse", "Farm Station fertilizer given to a plant in a Greenhouse lasts 25% longer. Fertilizer already given keeps its time when turned off. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
+        [JsonProperty]
+        public bool MoreRoomsGreenhouseBonus { get; set; } = true;
+
         // [BatchStyles]
         [Option("Apply blueprints in bulk", "Adds Apply to All and Apply to Room buttons under Copy Blueprint in a building's Blueprint tab. They give the building's current blueprint to every building of the same type on the asteroid, or in the same room, construction sites included. Only blueprints you own can be applied. The skins are saved by the game itself, so saves load without this mod.", Buildings)]
         [JsonProperty]

@@ -73,7 +73,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `GymSchedule` | The Gym room (Athletics bonus on Manual Generators) and an Exercise shift: Duplicants run Manual Generators in a Gym. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | B11 `gym:*`, B15 `gym:*` | orig |
-| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay` | Ten new room types with bonuses (the Gym is `GymSchedule`'s). | all on | yes (each) | nothing (room types are recomputed) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*` | orig |
+| `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay`, `…HospitalBonus`, `…KitchenBonus`, `…GreenhouseBonus` | Ten new room types with bonuses (the Gym is `GymSchedule`'s); small bonuses in the game's Hospital (Triage Cot healing, doctor speed), Kitchen (cooking speed) and Greenhouse (fertilizer time), live. | all on | yes (each room type; the three bonuses no) | nothing (room types are recomputed; longer fertilizer is a plain saved time) | B6 `mr:*`, B9 `mr:*`, B12Ui, B15 `pantry:*`, GameRoomBonusTest | orig |
 
 ## Robots & remote work
 

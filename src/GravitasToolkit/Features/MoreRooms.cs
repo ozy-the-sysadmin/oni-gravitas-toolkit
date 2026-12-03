@@ -122,6 +122,21 @@ namespace GravitasToolkit.Features
         public const float ServiceBayDurationCycles = 8f;
         public const int ServiceBayMinSize = 12;
         public const int ServiceBayMaxSize = 64;
+
+        // ---- Bonuses in the game's own rooms -----------------------------------------------------------
+        /// <summary>
+        /// Health per second added for a patient on a Triage Cot in a Hospital. Triage Cot: +0.083 HP/s (50 per cycle),
+        /// +0.125 HP/s (75 per cycle) once a doctor has treated the patient; this adds 15 per cycle, 30% or 20% faster.
+        /// </summary>
+        public const float HospitalHealBonus = 0.025f;
+        /// <summary>The share shown to the player for HospitalHealBonus (between the untreated and treated rates).</summary>
+        public const float HospitalHealShare = 0.25f;
+        /// <summary>Added to the work efficiency of doctors at a Sick Bay or Disease Clinic in a Hospital (Disease Clinic: 60 s to 48 s).</summary>
+        public const float HospitalDoctorSpeedBonus = 0.25f;
+        /// <summary>Added to the work efficiency of Duplicant-operated cooking stations in a Kitchen. Laboratory: +0.10 for science buildings.</summary>
+        public const float KitchenCookingSpeedBonus = 0.10f;
+        /// <summary>Share added to the duration of Farm Station fertilizer given to a plant in a Greenhouse.</summary>
+        public const float GreenhouseFertilizerBonus = 0.25f;
     }
 
     /// <summary>
@@ -136,7 +151,7 @@ namespace GravitasToolkit.Features
     /// serialised, and morale effects stored on Duplicants are skipped by Effects.OnDeserialized when the
     /// mod is gone.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus, and small bonuses for the Hospital, Kitchen and Greenhouse.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
     internal sealed partial class MoreRooms : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------
@@ -208,17 +223,20 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(BuildRoomType), nameof(BuildRoomType.Success)),
                 nameof(BuildRoomType_Success_Postfix), "BuildRoomType.Success");
             InstallBonusPatches();
+            InstallGameRoomPatches();
             ForgetOnSceneLoad(() => PantryFood.Attached.Clear());
         }
 
         protected override void OnActiveChanged()
         {
             ModRooms.RefreshEnabled();
+            RoomBonusBuilding.RefreshOptionBonuses();
         }
 
         public override void OnOptionsChanged()
         {
             ModRooms.RefreshEnabled();
+            RoomBonusBuilding.RefreshOptionBonuses();
         }
 
         /// <summary>A room's switch: this feature active and the room's own option on.</summary>
@@ -240,6 +258,7 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
+                RegisterGameRoomEffects();
                 RoomTypeCategories categories = Db.Get().RoomTypeCategories;
                 if (options.MoreRoomsWorkshop)
                 {
@@ -361,6 +380,7 @@ namespace GravitasToolkit.Features
                     go.AddOrGet<WorkshopStation>();
                 }
                 PrepareNewRoomBuilding(go);
+                PrepareGameRoomBuilding(go);
             }
             catch (Exception e)
             {
@@ -409,99 +429,39 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// Marks a Duplicant-operated fabrication station for the Workshop and applies the Workshop's work
-        /// efficiency bonus while the station stands in one. Uses the game's own Workable efficiency boosts,
-        /// which are not saved.
+        /// efficiency bonus while the station stands in one.
         /// </summary>
         [SkipSaveFileSerialization]
-        internal sealed class WorkshopStation : KMonoBehaviour
+        internal sealed class WorkshopStation : EfficiencyRoomBonus
         {
-            /// <summary>Provider id of the boost on the Workable; instance ids of support buildings never take this value in practice.</summary>
-            private const int BoostProviderId = 0x51C07A01;
-
             private static StatusItem statusItem;
 
-            private static readonly Action<object, object> OnUpdateRoom = (component, data) => ((WorkshopStation)component).UpdateRoom(data as Room);
+            protected override int BoostProviderId => 0x51C07A01;
 
-            private Workable workable;
-            private bool boosted;
-            private Guid statusHandle;
+            protected override string BoostName => WorkshopName;
 
-            protected override void OnSpawn()
+            protected override float Bonus => MoreRoomsTuning.WorkshopEfficiencyBonus;
+
+            protected override bool Init()
             {
-                base.OnSpawn();
-                try
+                // Decided at spawn, not on the prefab: subclasses set their chore type in OnPrefabInit, the Egg Cracker in OnSpawn.
+                ComplexFabricator fabricator = GetComponent<ComplexFabricator>();
+                workable = GetComponent<ComplexFabricatorWorkable>();
+                if (fabricator == null || workable == null || !fabricator.duplicantOperated
+                    || fabricator.choreType != Db.Get().ChoreTypes.Fabricate || GetComponent<EggCracker>() != null)
                 {
-                    // Decided here, not on the prefab: subclasses set their chore type in OnPrefabInit, the Egg Cracker in OnSpawn.
-                    ComplexFabricator fabricator = GetComponent<ComplexFabricator>();
-                    workable = GetComponent<ComplexFabricatorWorkable>();
-                    if (fabricator == null || workable == null || !fabricator.duplicantOperated
-                        || fabricator.choreType != Db.Get().ChoreTypes.Fabricate || GetComponent<EggCracker>() != null)
-                    {
-                        return;
-                    }
-                    GetComponent<KPrefabID>().AddTag(WorkshopStationTag);
-                    Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
+                    return false;
                 }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("MoreRooms.WorkshopSpawn", e);
-                }
+                GetComponent<KPrefabID>().AddTag(WorkshopStationTag);
+                return true;
             }
 
-            protected override void OnCleanUp()
-            {
-                SetBoost(false);
-                base.OnCleanUp();
-            }
+            protected override bool IsBonusRoom(RoomType type) => type == Workshop;
 
-            private void UpdateRoom(Room room)
+            protected override StatusItem GetStatusItem(RoomType type)
             {
-                try
-                {
-                    SetBoost(room != null && Workshop != null && Workshop.enabled && room.roomType == Workshop);
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("MoreRooms.WorkshopRoom", e);
-                }
-            }
-
-            private void SetBoost(bool on)
-            {
-                if (on == boosted || workable == null)
-                {
-                    return;
-                }
-                boosted = on;
-                KSelectable selectable = GetComponent<KSelectable>();
-                if (on)
-                {
-                    workable.AddEfficiencyBoost(BoostProviderId, WorkshopName, MoreRoomsTuning.WorkshopEfficiencyBonus);
-                    if (selectable != null)
-                    {
-                        statusHandle = selectable.AddStatusItem(GetStatusItem(), this);
-                    }
-                }
-                else
-                {
-                    workable.RemoveEfficiencyBoost(BoostProviderId);
-                    if (selectable != null && statusHandle != Guid.Empty)
-                    {
-                        selectable.RemoveStatusItem(statusHandle);
-                    }
-                    statusHandle = Guid.Empty;
-                }
-            }
-
-            private static StatusItem GetStatusItem()
-            {
-                if (statusItem == null)
-                {
-                    string tooltip = string.Format(WorkshopStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.WorkshopEfficiencyBonus * 100f));
-                    statusItem = new StatusItem("GravitasToolkit_WorkshopBonus", WorkshopStatusName, tooltip, "", StatusItem.IconType.Info,
-                        NotificationType.Neutral, false, OverlayModes.None.ID, 129022, false);
-                }
-                return statusItem;
+                return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_WorkshopBonus", WorkshopStatusName,
+                    string.Format(WorkshopStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.WorkshopEfficiencyBonus * 100f))));
             }
         }
     }

@@ -92,7 +92,7 @@ namespace GravitasToolkit.Features
                 return generator != null;
             }
 
-            protected override bool IsBonusRoom(ModRoomType type) => type == Gym;
+            protected override bool IsBonusRoom(RoomType type) => type == Gym;
 
             protected override void Apply(bool on)
             {
@@ -106,7 +106,7 @@ namespace GravitasToolkit.Features
                 }
             }
 
-            protected override StatusItem GetStatusItem(ModRoomType type)
+            protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_GymBonus", GymName,
                     string.Format(GymStatusTooltip, GameUtil.GetFormattedPercent(GymAthleticsBonus * 100f))));

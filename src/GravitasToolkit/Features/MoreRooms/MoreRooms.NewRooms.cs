@@ -464,7 +464,7 @@ namespace GravitasToolkit.Features
                 return storages.Length > 0;
             }
 
-            protected override bool IsBonusRoom(ModRoomType type) => type == Pantry;
+            protected override bool IsBonusRoom(RoomType type) => type == Pantry;
 
             protected override void Apply(bool on)
             {
@@ -525,7 +525,7 @@ namespace GravitasToolkit.Features
                 }
             }
 
-            protected override StatusItem GetStatusItem(ModRoomType type)
+            protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_PantryBonus", PantryName,
                     string.Format(PantryStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.PantryRotReduction * 100f))));
@@ -664,14 +664,14 @@ namespace GravitasToolkit.Features
                 return true;
             }
 
-            protected override bool IsBonusRoom(ModRoomType type) => type == Substation;
+            protected override bool IsBonusRoom(RoomType type) => type == Substation;
 
             protected override void Apply(bool on)
             {
                 battery.joulesLostPerSecond = on ? baseLeak * (1f - MoreRoomsTuning.SubstationLeakReduction) : baseLeak;
             }
 
-            protected override StatusItem GetStatusItem(ModRoomType type)
+            protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_SubstationBonus", SubstationName,
                     string.Format(SubstationStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.SubstationLeakReduction * 100f))));
@@ -680,12 +680,16 @@ namespace GravitasToolkit.Features
 
         /// <summary>Speeds up a hand-wash station or Ore Scrubber in a Mud Room or Bathhouse, through the game's unsaved Workable efficiency boosts.</summary>
         [SkipSaveFileSerialization]
-        internal sealed class WashStationBonus : RoomBonusBuilding
+        internal sealed class WashStationBonus : EfficiencyRoomBonus
         {
-            private const int BoostProviderId = 0x51C07A02;
             private static StatusItem mudRoomStatus;
             private static StatusItem bathhouseStatus;
-            private Workable workable;
+
+            protected override int BoostProviderId => 0x51C07A02;
+
+            protected override string BoostName => MudRoomName;
+
+            protected override float Bonus => MoreRoomsTuning.MudRoomWashSpeedBonus;
 
             protected override bool Init()
             {
@@ -697,21 +701,9 @@ namespace GravitasToolkit.Features
                 return workable != null;
             }
 
-            protected override bool IsBonusRoom(ModRoomType type) => type == MudRoom || type == Bathhouse;
+            protected override bool IsBonusRoom(RoomType type) => type == MudRoom || type == Bathhouse;
 
-            protected override void Apply(bool on)
-            {
-                if (on)
-                {
-                    workable.AddEfficiencyBoost(BoostProviderId, MudRoomName, MoreRoomsTuning.MudRoomWashSpeedBonus);
-                }
-                else
-                {
-                    workable.RemoveEfficiencyBoost(BoostProviderId);
-                }
-            }
-
-            protected override StatusItem GetStatusItem(ModRoomType type)
+            protected override StatusItem GetStatusItem(RoomType type)
             {
                 string percent = GameUtil.GetFormattedPercent(MoreRoomsTuning.MudRoomWashSpeedBonus * 100f);
                 if (type == Bathhouse)
