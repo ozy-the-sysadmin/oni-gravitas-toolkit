@@ -749,6 +749,17 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool SteelLadder { get; set; } = true;
 
+        // [SeasonalDecor]
+        [Option("Seasonal decor buildings", "Adds decor buildings to build in their season. Christmas (1 December to 6 January): the Holiday Tree, in Furniture after the Floor Lamp and researched with it. Powered, it lights its surroundings like a Floor Lamp, and up to four Duplicants gather beside it to chat during Downtime, which gives them Festive Spirit (as good as the Water Cooler's Socialized). Turning this on takes effect after a restart. Off, or off season, it leaves the build menu; trees already built stay and keep working. A colony loaded without this mod loses its Holiday Trees, with their materials.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool SeasonalDecor { get; set; } = true;
+
+        [Option("Christmas all year", "Offers the Christmas content every day of the year, not only from 1 December to 6 January.", Buildings)]
+        [JsonProperty]
+        [FeatureOption("SeasonalDecor")]
+        public bool SeasonalChristmasAllYear { get; set; } = false;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

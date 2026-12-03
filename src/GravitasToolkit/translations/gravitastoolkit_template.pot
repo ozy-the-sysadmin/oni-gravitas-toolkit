@@ -2949,6 +2949,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY"
 msgid "A Debug button beside Sandbox turns the game's debug keys on and off."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_DECOR.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_DECOR.SUMMARY"
+msgid "A Holiday Tree to build in the Christmas season: a light where Duplicants gather to chat."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
@@ -6954,6 +6959,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTER_INVENTORY.TOOLTIP"
 msgid "Adds tame and wild critters of the current asteroid, by kind, to the All Resources window. Click a kind there to pin it to the resources panel; click it in the panel to select its critters one after another."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.NAME"
+msgid "Darkness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP"
+msgid "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.NAME"
+msgid "Darkness: Duplicant light range (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP"
+msgid "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME"
+msgid "Darkness strength (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP"
+msgid "How dark a cell with no light gets: 0 is the normal view, 100 is black. Lit cells brighten with their light up to 1000 lux."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.NAME"
 msgid "Grouped debris card"
@@ -7844,6 +7879,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_UNLOCK.TOOLTIP"
 msgid "The sandbox button in the game options also turns sandbox back off for the colony."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.NAME"
+msgid "Christmas all year"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP"
+msgid "Offers the Christmas content every day of the year, not only from 1 December to 6 January."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.NAME"
+msgid "Seasonal decor buildings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP"
+msgid "Adds decor buildings to build in their season. Christmas (1 December to 6 January): the Holiday Tree, in Furniture after the Floor Lamp and researched with it. Powered, it lights its surroundings like a Floor Lamp, and up to four Duplicants gather beside it to chat during Downtime, which gives them Festive Spirit (as good as the Water Cooler's Socialized). Turning this on takes effect after a restart. Off, or off season, it leaves the build menu; trees already built stay and keep working. A colony loaded without this mod loses its Holiday Trees, with their materials."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SENSOR_LIMITS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SENSOR_LIMITS.NAME"
 msgid "Higher sensor thresholds"
@@ -8092,6 +8147,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNBURY_ITEMS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNBURY_ITEMS.TOOLTIP"
 msgid "A loose item (debris, an egg, a seed, an artifact, a dead Duplicant) that ends up inside Neutronium, which can never be dug, is moved to the nearest cell that is not Neutronium, at most 4 tiles away on the same asteroid, preferring the cell it came from and then the cells above. If that cell is ordinary rock, the item is buried there as usual and can be dug out; it is never carried past diggable rock. Items already stuck are moved when a colony loads or this option is turned on. Items deeper than 4 tiles, stored or carried items, and living Duplicants, critters and robots are not affected. Nothing is saved."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.NAME"
+msgid "Rates per second and per cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP"
+msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME
@@ -11352,6 +11417,31 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL"
 msgid "Destroy"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_NAME"
+msgid "Festive Spirit"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.SPIRIT_TOOLTIP"
+msgid "This Duplicant had a nice chat by the Holiday Tree."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_DESC"
+msgid "Duplicants gather around its twinkling lights to chat in their downtime."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_EFFECT"
+msgid "Provides light when powered, and a place where up to four Duplicants socialize during Downtime. Available in the Christmas season."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME"
+msgid "Holiday Tree"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP

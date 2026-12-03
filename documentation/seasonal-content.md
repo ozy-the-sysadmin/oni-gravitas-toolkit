@@ -1,6 +1,7 @@
 # Seasonal content (design)
 
-Status: design, not built. Pilot season: Christmas.
+Status: Christmas pilot in progress. Built: the season check (`Features/Seasonal/Seasons.cs`) and the Holiday Tree
+(`SeasonalDecor`, tested in game). Not built yet: the bed and light skins and the snowman artworks (`SeasonalSkins`).
 
 Around real-world holidays the colony gets themed content: building skins, decor, artworks and a few decor buildings.
 Each piece belongs to a season and can only be placed or chosen while that season is on. Off season nothing new can
@@ -86,6 +87,9 @@ The holiday tree (owner, 2026-12-02):
   for lit workspaces); only the bulbs twinkle, in three groups plus the star. Unpowered: bulbs dark, no light, nobody
   gathers; it stays as decoration.
 - Placeable only in the season unless the `all year` option is on; built trees stay.
+- Kanim `gt_holidaytree` (committed) is written by `tools/SeasonalArt/holiday_tree.py` from the local cut: symbols
+  `tree` (the dim drawing), `bulbs_a/b/c`, `star`; anims `off`, `on` (198 frames, a 6.6 s loop: groups fade on 2.2,
+  3.3 and 6.6 s rhythms, the star breathes), `place`, `ui`. The light's centre is the tree's right cell.
 - Art: one of the game's own trees, never an Earth tree. Chosen: design C, a snow-capped Arbor Tree with string
   lights, baubles and a star. Approved 2026-12-03: it stands in the game's Flower Pot at the Flower Pot's own size
   (1.17 tiles wide), the tree enlarged so the whole is about 2.7 tiles wide and 4.4 tall. Gemini's drawn pots (rounded

@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (83), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (84), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -47,6 +47,7 @@ Columns:
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
+| `SeasonalDecor` | Holiday Tree (Furniture, after the Floor Lamp, Interior Decor), Christmas season only (1 Dec - 6 Jan, or `SeasonalChristmasAllYear`): 2x3, 10 W, lights like a Floor Lamp (1000 lux, 4 tiles), twinkling bulbs; up to four Duplicants chat beside it in downtime and get Festive Spirit (a copy of Socialized). | on | yes | built `GravitasToolkit_HolidayTree` buildings; Duplicants' Festive Spirit effect | SeasonalDecorTest (lab, chat) | Moono |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |
