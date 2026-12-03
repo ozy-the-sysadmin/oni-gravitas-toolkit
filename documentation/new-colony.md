@@ -184,7 +184,7 @@ during a session: generation is disarmed at once.
 |---|---|---|
 | `ClusterModelTest.cs` | model, operations, code round trip, predicted hexes, `colony` check | Moono |
 | `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono 2026-12-03: entry, escape, gamescreens, start:123 pass |
-| `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128 |
+| `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128; 2026-12-03 ui (toolbar start, Reroll, sliders, a story on, a pack off through their windows) 141/141, cap (30 asteroids, radius 20) 279/279 |
 | `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 202/202 (Spaced Out, 2026-12-03, Reroll and start button), 109/109 (base game, before the 2026-12-03 layout) |
 | `NewColonyPointerTest.cs` | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding applies a waiting value; starmap drag; capacity slider | Moono 2026-12-03: 102/102 |
 | `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-03: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
