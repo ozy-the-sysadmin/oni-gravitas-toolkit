@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.BuildableWoodPile;
 
-        public override string[] ConflictingMods => new[] { "3535712801" };
+        public override string[] ConflictingMods => new[] { "3535712801.Steam", "3535712801" };
 
         protected override void InstallPatches()
         {
