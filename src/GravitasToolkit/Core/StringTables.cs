@@ -43,6 +43,7 @@ namespace GravitasToolkit.Core
             T(typeof(BuildableVacillator), "BUILDABLE_VACILLATOR"),
             T(typeof(SteelLadder), "STEEL_LADDER"),
             T(typeof(GravitasToolkit.Features.Seasonal.SeasonalDecor), "SEASONAL_DECOR"),
+            T(typeof(GravitasToolkit.Features.Seasonal.SeasonalSkins), "SEASONAL_SKINS"),
             T(typeof(CritterText), "CRITTER_INVENTORY"),
             T(typeof(DebrisCard), "DEBRIS_CARD"),
             T(typeof(GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature), "DUPE_GENERATION"),

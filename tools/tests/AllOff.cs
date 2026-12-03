@@ -290,8 +290,9 @@ namespace OniTests
             {
                 string cls = FeatureRegistry.All.First(f => f.Id == id).GetType().FullName;
                 byClass.TryGetValue(cls, out int c);
-                // BuildableVacillator keeps its ActivateChore fix for Vacillators already built (acts on those only).
-                int allowed = id == "BuildableVacillator" ? 1 : 0;
+                // BuildableVacillator keeps its ActivateChore fix for Vacillators already built (acts on those only);
+                // SeasonalDecor registers Festive Spirit (Db.Initialize), which Duplicants in a save may have.
+                int allowed = id == "BuildableVacillator" || id == "SeasonalDecor" ? 1 : 0;
                 r.Check(c <= allowed, "no patch from " + id + (allowed > 0 ? " beyond its keep-existing fix" : ""), c + " patches");
             }
             byClass.TryGetValue("OniKit.PrefabComponents", out int keepPatches);

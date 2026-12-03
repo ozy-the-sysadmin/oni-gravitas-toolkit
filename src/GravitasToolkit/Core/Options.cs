@@ -755,10 +755,15 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool SeasonalDecor { get; set; } = true;
 
-        [Option("Christmas all year", "Offers the Christmas content every day of the year, not only from 1 December to 6 January.", Buildings)]
+        [Option("Christmas all year", "Offers the Christmas decor, skins and artworks every day of the year, not only from 1 December to 6 January.", Buildings)]
         [JsonProperty]
         [FeatureOption("SeasonalDecor")]
         public bool SeasonalChristmasAllYear { get; set; } = false;
+
+        // [SeasonalSkins]
+        [Option("Seasonal skins and artworks", "Adds skins and artworks to pick in their season. Christmas (1 December to 6 January): a gingerbread house Comfy Bed, a bauble Ceiling Light, and snowman Ice Sculptures that artists may carve. Off, or off season, they are not offered; beds, lights and sculptures that have them keep them. A colony loaded without this mod shows those beds and lights in their usual look, and the snowmen become uncarved blocks again.", Interface)]
+        [JsonProperty]
+        public bool SeasonalSkins { get; set; } = true;
 
         public IEnumerable<IOptionsEntry> CreateOptions()
         {

@@ -98,6 +98,7 @@ namespace GravitasToolkit.Core
             new UnifiedRates(),
             new Darkness(),
             new GravitasToolkit.Features.Seasonal.SeasonalDecor(),
+            new GravitasToolkit.Features.Seasonal.SeasonalSkins(),
         };
 
         public static IReadOnlyList<Feature> All => features;

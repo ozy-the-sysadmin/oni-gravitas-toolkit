@@ -2954,6 +2954,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_DECOR.SUMMARY"
 msgid "A Holiday Tree to build in the Christmas season: a light where Duplicants gather to chat."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_SKINS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SEASONAL_SKINS.SUMMARY"
+msgid "Christmas skins and artworks in season: a gingerbread bed, a bauble light, snowman ice sculptures."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
@@ -7886,7 +7891,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP"
-msgid "Offers the Christmas content every day of the year, not only from 1 December to 6 January."
+msgid "Offers the Christmas decor, skins and artworks every day of the year, not only from 1 December to 6 January."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.NAME
@@ -7897,6 +7902,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_DECOR.TOOLTIP"
 msgid "Adds decor buildings to build in their season. Christmas (1 December to 6 January): the Holiday Tree, in Furniture after the Floor Lamp and researched with it. Powered, it lights its surroundings like a Floor Lamp, and up to four Duplicants gather beside it to chat during Downtime, which gives them Festive Spirit (as good as the Water Cooler's Socialized). Turning this on takes effect after a restart. Off, or off season, it leaves the build menu; trees already built stay and keep working. A colony loaded without this mod loses its Holiday Trees, with their materials."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.NAME"
+msgid "Seasonal skins and artworks"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_SKINS.TOOLTIP"
+msgid "Adds skins and artworks to pick in their season. Christmas (1 December to 6 January): a gingerbread house Comfy Bed, a bauble Ceiling Light, and snowman Ice Sculptures that artists may carve. Off, or off season, they are not offered; beds, lights and sculptures that have them keep them. A colony loaded without this mod shows those beds and lights in their usual look, and the snowmen become uncarved blocks again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SENSOR_LIMITS.NAME
@@ -11442,6 +11457,46 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_DECOR.TREE_NAME"
 msgid "Holiday Tree"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_DESC"
+msgid "A gingerbread house with a comfy red mattress inside."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_NAME"
+msgid "Gingerbread House"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_DESC"
+msgid "A striped holiday bauble that glows when lit."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_NAME"
+msgid "Bauble Light"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_DESC"
+msgid "A cheerful snowman with a scarf, a carrot nose and a small hat."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_NAME"
+msgid "Snowman"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_DESC"
+msgid "It was meant to be a snowman."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_NAME"
+msgid "Snow Pile"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP

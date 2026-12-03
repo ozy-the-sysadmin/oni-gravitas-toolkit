@@ -1,7 +1,7 @@
 # Seasonal content (design)
 
-Status: Christmas pilot in progress. Built: the season check (`Features/Seasonal/Seasons.cs`) and the Holiday Tree
-(`SeasonalDecor`, tested in game). Not built yet: the bed and light skins and the snowman artworks (`SeasonalSkins`).
+Status: Christmas pilot built and tested in game: the season check (`Features/Seasonal/Seasons.cs`), the Holiday Tree
+(`SeasonalDecor`) and the bed and light skins and snowman artworks (`SeasonalSkins`).
 
 Around real-world holidays the colony gets themed content: building skins, decor, artworks and a few decor buildings.
 Each piece belongs to a season and can only be placed or chosen while that season is on. Off season nothing new can
@@ -38,11 +38,9 @@ runs before the All skins feature's answer, so All skins does not unlock a seaso
 
 All art is Gemini edits of the game's own art (see the `oni-art` skill):
 
-- **Skins** keep the vanilla building's animation data. At load we build a new `KAnimFile` from the vanilla anim's
-  `animBytes` and `buildBytes` plus our edited texture (`KAnimFile.Mod`). The edited sheet keeps every piece at the
-  same place and size, so all the building's animations (idle, working, damaged) keep working. Only our PNG ships.
-  To make the edit, we render the building assembled, Gemini repaints it, and we cut the pieces back into the
-  atlas layout.
+- **Skins** may change the building's shape, as Klei's own do; only where the Duplicant uses it stays put. Each skin
+  is its own kanim with every anim name of the vanilla building (the game swaps the anim file and plays the same
+  names), placed in anim units against the vanilla render; a static building needs one image per state.
 - **Artworks** come in every quality the vanilla canvas or sculpture has (great, okay, ugly), one static image each,
   sized like the vanilla stage; all qualities of one artwork in one generation.
 - **Decor buildings** get their own kanim. Every frame of an animation (the tree's light blinking) is drawn in one
@@ -50,10 +48,13 @@ All art is Gemini edits of the game's own art (see the `oni-art` skill):
 
 ## Saves and options
 
-- Two features, both `[RestartRequired]` (permits and buildings are registered while the game loads):
-  - `SeasonalSkins`: skins and artworks. Saved data: only the game's own `BuildingFacade.currentFacade` / artable
-    stage id. With the feature off or the mod removed, the game finds no such skin and shows the default look; the id
-    stays in the save and the skin comes back when the feature is on again.
+- Two features:
+  - `SeasonalSkins`: skins and artworks, a live toggle (no restart). The permits are added to the game's blueprint
+    list (`Db.Initialize` prefix) whatever the option, so placed skins and artworks keep their look with it off; only
+    `IsUnlocked` changes (false off or off season, checked after All skins), and the Supply Closet hides them then.
+    Saved data: only the game's own `BuildingFacade.currentFacade` / artable stage id. Without the mod a skinned
+    building shows its default look (the id stays, the skin comes back with the mod); an artwork's unknown stage is
+    reset by the game to an unsculpted block (`Artable.OnDeserialized`, a warning, no error). Tested.
   - `SeasonalDecor`: the decor buildings (`AddsBuildings`, `SavedWithColony`). Off at load: still registered through
     `KeepWhileOff()` so existing ones load, but never offered. A save must still load without the mod (to verify: the
     game skipping unknown prefabs).
@@ -95,6 +96,11 @@ The holiday tree (owner, 2026-12-02):
   (1.17 tiles wide), the tree enlarged so the whole is about 2.7 tiles wide and 4.4 tall. Gemini's drawn pots (rounded
   bottoms) were rejected; the shipped art is the owner's hand edit of the tree set in the Flower Pot. Twinkle: 24
   string-light bulbs in three groups plus the star; the baubles and the caps' paint marks do not light up.
+
+The skins and artworks are written by `tools/SeasonalArt/skins.py` from the approved Gemini sheets (local art job):
+`gt_xmas_bed` (one static `bed` symbol in every Comfy Bed anim), `gt_xmas_light` (`lit` in `on` and `ui`, `unlit` in
+`off` and `place`), `gt_xmas_snowman` / `gt_xmas_snowpile` (one static symbol; anim `snowman` / `snowpile`, `ui`,
+`place`). A Duplicant sleeps inside the gingerbread house's doorway, on its mattress (checked in game).
 
 Later for Christmas: Mess Table (holiday cloth), Lamp (candy cane), Pneumatic Door (wreath), Water Cooler, Canvas
 (holiday card), Sculpture (gingerbread house), a gift pile and a garland decor building.

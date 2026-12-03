@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (84), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (85), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -135,6 +135,7 @@ Columns:
 | `ZoomOut` + `ZoomOutMax` (100) | Camera zooms out further. | on | no | nothing | none | orig |
 | `ClassicMagma` | Magma drawn as before U59 (smooth glowing liquid, orange to red, no cracked-crust texture): magma's substance texture set to None before the sim element table is sent, the table re-sent on a live toggle. Molten metals unchanged. | **off** | no | nothing | ClassicMagmaTest, AllOff | Moono (2026-12-02) |
 | `AllSkins` | Every skin (building, clothing, atmo/jet suit, artwork, joy response, monument) can be chosen without owning it: a postfix makes `PermitResource.IsUnlocked` true except for "coming soon" skins (`UniversalLocked`). Owned counts, Supply Closet, printing and drops untouched (`PermitItems.GetOwnedCount`). DLC and cosmetic-pack skins not owned never reach the database. Off: skins in use stay. | **off** | no | nothing | AllSkinsTest, AllOff | Moono (2026-12-02) |
+| `SeasonalSkins` | Christmas skins and artworks, Christmas season only (or `SeasonalChristmasAllYear`): Comfy Bed "Gingerbread House", Ceiling Light "Bauble Light", Ice Sculpture artworks "Snowman" (okay) and "Snow Pile" (ugly). Game permits added to the blueprint list at `Db.Initialize` whatever the option; `PermitResource.IsUnlocked` false off season or off (after All skins), hidden from the Supply Closet then. Placed ones stay. | on | no | only the game's own facade and artwork ids; without the mod: default look, artworks back to unsculpted | SeasonalSkinsTest (lab, sleep), AllOff | Moono (2026-12-03) |
 
 ## World generation
 
