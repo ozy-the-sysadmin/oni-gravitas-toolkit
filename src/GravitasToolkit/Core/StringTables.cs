@@ -71,6 +71,7 @@ namespace GravitasToolkit.Core
             T(typeof(RemoteWork), "REMOTE_WORK"),
             T(typeof(ResearchQueue), "RESEARCH_QUEUE"),
             T(typeof(RobotBoosters), "ROBOT_BOOSTERS"),
+            T(typeof(RocketNotices), "ROCKET_NOTICES"),
             T(typeof(RoverRecharge), "ROVER_RECHARGE"),
             T(typeof(SafeRowDeconstruct), "SAFE_ROW_DECONSTRUCT"),
             T(typeof(SandboxDebug), "SANDBOX_DEBUG"),

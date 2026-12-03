@@ -645,6 +645,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PipPlantNoticeSound { get; set; } = true;
 
+        // [RocketNotices]
+        [Option("Rocket notices", "Spaced Out: when a rocket reaches a destination where it stays in space (a space POI or an empty hex), a notice appears at the top left. A second one says when nothing on the rocket can collect any more (Drillcone out of diamond, POI depleted, cargo bays full, nothing left in the hex) and goes away when it collects again or leaves. No sound. Clicking a notice selects the rocket. Rockets on a round trip get none. Turning this off removes the notices.", Interface)]
+        [JsonProperty]
+        public bool RocketNotices { get; set; } = true;
+
         // [SweepyDockPorts]
         [Option("Sweepy's Dock outputs", "Adds two outputs to Sweepy's Dock, on its top row: a conveyor output (right) for the debris Sweepy sweeps and a liquid output (left) for the liquid it mops. With a rail or pipe on an output, what it carries leaves the dock by itself while the dock has power, Duplicants no longer empty that part by hand, and Sweepy keeps working instead of waiting at a full dock. A blocked rail or pipe backs up into the dock, as for any building. With nothing on an output, Duplicants empty the dock as in the base game. Takes effect after a restart; a colony loaded without it keeps its docks, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]

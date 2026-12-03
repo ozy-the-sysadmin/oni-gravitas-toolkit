@@ -2974,6 +2974,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROBOT_BOOSTERS.SUMMARY"
 msgid "Rovers, Biobots and Flydos take one Bionic booster each, chosen in their Config tab."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_NOTICES.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_NOTICES.SUMMARY"
+msgid "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY"
 msgid "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one."
@@ -8119,6 +8124,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS_BATTERY_DRAIN.TOOLTIP"
 msgid "How much faster a robot's battery runs down while it has a booster. Boosters cost Bionic Duplicants no power in this version of the game, so the default is 0. At 25 a Rover or Biobot lasts 8 cycles instead of 10, and a Flydo's Power Bank 20% less long. Rovers can be recharged only with the option Rovers take Power Banks; a Biobot cannot be recharged."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.NAME"
+msgid "Rocket notices"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP"
+msgid "Spaced Out: when a rocket reaches a destination where it stays in space (a space POI or an empty hex), a notice appears at the top left. A second one says when nothing on the rocket can collect any more (Drillcone out of diamond, POI depleted, cargo bays full, nothing left in the hex) and goes away when it collects again or leaves. No sound. Clicking a notice selects the rocket. Rockets on a round trip get none. Turning this off removes the notices."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME"
 msgid "Rotate buildings"
@@ -11577,6 +11592,61 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.ROBOT_BOOSTERS.STATUS_INSTALLED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.ROBOT_BOOSTERS.STATUS_INSTALLED_TOOLTIP"
 msgid "This robot has {Booster} installed\n\n{Effects}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.ARRIVED
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.ARRIVED"
+msgid "{0} arrived at {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.CLICK_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.CLICK_HINT"
+msgid "Click to select the rocket."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.IDLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.IDLE"
+msgid "{0} is idle at {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.IDLE_HEADER
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.IDLE_HEADER"
+msgid "Nothing on this rocket can collect any more:"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_ARTIFACT_FULL
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_ARTIFACT_FULL"
+msgid "The artifact module already holds an artifact."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_CARGO_FULL
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_CARGO_FULL"
+msgid "The cargo bays are full."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_HEX_EMPTY
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_HEX_EMPTY"
+msgid "Nothing is left in this hex for the cargo bays."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_LINE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_LINE"
+msgid "\n    • {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_NOTHING_HERE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_NOTHING_HERE"
+msgid "There is nothing here to collect."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_NO_DIAMOND
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_NO_DIAMOND"
+msgid "The Drillcone is out of diamond."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_POI_DEPLETED
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.REASON_POI_DEPLETED"
+msgid "{0} is depleted until it refills."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.ROVER_RECHARGE.DISABLE_TEXT

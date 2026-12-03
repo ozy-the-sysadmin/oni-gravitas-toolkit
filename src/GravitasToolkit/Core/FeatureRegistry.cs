@@ -103,6 +103,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Seasonal.HolidayDecorations(),
             new CrittersFallThroughOpenDoors(),
             new ReplacePowerBridges(),
+            new RocketNotices(),
         };
 
         public static IReadOnlyList<Feature> All => features;

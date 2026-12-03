@@ -89,6 +89,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Replace power bridges | ReplaceWireBridges | yalpgg |
 | Research queue | Research Queue | Peter Han |
+| Rocket notices | Rocket Idle Notifier | Antisfera |
 | Rotate buildings | Rotate Buildings | Xengulai |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
 | Sandbox tool additions | Sandbox Tools | Peter Han |

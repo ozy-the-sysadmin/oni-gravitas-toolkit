@@ -116,6 +116,7 @@ Columns:
 | `MaterialProperties` | Conductivity, heat capacity, melting point where a material is chosen. | on | no | nothing | MatPropToggle, MatSelDiag | orig |
 | `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | B11bUi `pip:*`, B12Ui, OpenItems `pips:*` | orig; several Pips: Moono (2026-11-26) |
 | `PipPlantOverlay` | Overlay of where a Pip can plant. | on | no | nothing | screenshots only | orig |
+| `RocketNotices` | Spaced Out: quiet notice (no sound, no slide-in, plain text) when a rocket reaches a destination in space (POI or empty hex), then "idle" when nothing on it can collect any more, with the reasons in the tooltip; the idle one clears when collecting resumes or the rocket leaves; click selects the rocket. None for round-trip rockets. | on | no | nothing (rebuilt on load) | RocketNoticesTest `run`, `after`, `save` + `loaded` | Moono (2026-12-03); sound and look on orig pending |
 | `SpacePoiInfo` | More information on space POIs (Spaced Out). | on | no | nothing | SpacePoiTest | orig |
 
 ## Interface & controls
