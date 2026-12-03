@@ -2884,6 +2884,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY"
 msgid "Sand, regolith or snow that falls when a Duplicant digs beneath it is marked for digging where it lands."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.FOOD_STORAGE_DEFAULTS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.FOOD_STORAGE_DEFAULTS.SUMMARY"
+msgid "A new Ration Box takes only food that never spoils, a new Refrigerator only food that does."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.GERMS_ABSORBED.SUMMARY"
 msgid "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick, and on harder Germs levels an untreated illness gets worse."
@@ -7332,6 +7337,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP"
 msgid "Adds an Auto-Compost button to compostable items and a checklist to the Compost building. Items of the checked kinds (seeds, shells, foods...) are marked for compost whenever they are found lying on the floor. The choice is saved with each colony and kept while this is off; turning this off stops the marking and leaves marked items as they are."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.FOOD_STORAGE_DEFAULTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FOOD_STORAGE_DEFAULTS.NAME"
+msgid "Sorted food storage filters"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.FOOD_STORAGE_DEFAULTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FOOD_STORAGE_DEFAULTS.TOOLTIP"
+msgid "A newly built Ration Box accepts only the discovered foods that never spoil (such as Nutrient Bars and Muckroot) and medicine; a newly built Refrigerator or Mini Fridge accepts only the foods that spoil. Food discovered later goes to the same side, as long as you have not changed that storage's filter. Only storages built after this option is on are set; existing ones, and ones given settings with Copy Settings or a blueprint, keep their own filter. Turning this off stops both; filters already set are kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.NAME
