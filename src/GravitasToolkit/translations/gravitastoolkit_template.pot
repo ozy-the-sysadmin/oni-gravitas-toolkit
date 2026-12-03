@@ -2894,6 +2894,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.CLUSTER_SETUP.SUMMARY"
 msgid "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.CRITTERS_FALL_THROUGH_OPEN_DOORS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.CRITTERS_FALL_THROUGH_OPEN_DOORS.SUMMARY"
+msgid "Critters fall through doors that are set to Open, and no longer walk or climb on them."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.DISCORD_STATUS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.DISCORD_STATUS.SUMMARY"
 msgid "Shows your colony in your Discord status, for your friends to see."
@@ -7222,6 +7227,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP_MOST_ASTEROIDS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP_MOST_ASTEROIDS.TOOLTIP"
 msgid "The highest number the New colony window's asteroid slider offers. Every asteroid is a whole world to generate and simulate: far above 30 the game may run out of memory or slow to a crawl. The game itself cannot place more than 239."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTERS_FALL_THROUGH_OPEN_DOORS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTERS_FALL_THROUGH_OPEN_DOORS.NAME"
+msgid "Critters fall through open doors"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTERS_FALL_THROUGH_OPEN_DOORS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTERS_FALL_THROUGH_OPEN_DOORS.TOOLTIP"
+msgid "A door set to Open is no longer ground for critters: a critter standing on it falls through, critters no longer walk onto it, and Dreckos and Pips no longer cling to it. Duplicants, and doors that are closed, on Auto or locked, are unchanged. Takes effect at once; turned off, open doors carry critters again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CRITTER_INVENTORY.NAME

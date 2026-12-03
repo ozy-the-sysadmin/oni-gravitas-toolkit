@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (90), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (93), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -162,9 +162,9 @@ Columns:
 ## Conflicts with other mods
 
 `ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
-(log line `feature '<id>' stands down`). Twenty-eight features declare one: AllSkins, AutoEject, AutosaveDragFix,
-BuildableWoodPile, BuildingRanges, CritterInventory, CrittersFallThroughOpenDoors, Darkness, DebrisCard, DispenserDropGuard,
-DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct, MuteAlerts, NoManualDelivery,
-PipPlantOverlay, PlanWithoutMaterials, QueueForSinks, RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType,
-UnifiedRates, ZoomOut.
+(log line `feature '<id>' stands down`). Thirty-one features declare one: AllSkins, AutoEject, AutosaveDragFix,
+BuildableWoodPile, BuildingRanges, CritterInventory, CrittersFallThroughOpenDoors, Darkness, DebrisCard, DiscordStatus,
+DispenserDropGuard, DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
+MuteAlerts, NoManualDelivery, PipPlantOverlay, PlanWithoutMaterials, QueueForSinks, ReplacePowerBridges, RocketNotices,
+RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, UnifiedRates, ZoomOut.
 Read the list in each feature's file.
