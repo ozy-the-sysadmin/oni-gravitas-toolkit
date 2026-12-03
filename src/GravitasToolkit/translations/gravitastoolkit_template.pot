@@ -7251,7 +7251,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.TOOLTIP"
-msgid "Draws Drywall in front of pipes, conveyor rails and wires. Overlays still show them."
+msgid "Draws Drywall in front of pipes, conveyor rails and wires. Overlays still show them. Sticker Bombs, food splats, sleeping slugs plugged into a wire or pipe, and the launch pad tower are drawn in front of the Drywall. Turned off, everything goes back to the game's own depth."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION.NAME

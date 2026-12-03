@@ -54,6 +54,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
 | Dig falling sand again | Falling Sand | Peter Han |
 | Drywall hides pipes | Drywall Hides Pipes | Skyrunner |
+| Drywall hides pipes | Drywall Not Hide Sticker And PlugSlug | Rafael Pierangeli |
 | Duplicant editing | DGSM - Duplicants Generation Settings Manager | Ony |
 | Entombed Duplicants step back | AI Improvements | Peter Han |
 | Filterable auto-compost | Filterable Auto-Compost | Sanchozz |
