@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (93), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (94), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
