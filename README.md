@@ -86,6 +86,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Real-time clock | Real Time Clock | nidaren |
 | Rename asteroids | Rename Asteroids | asquared31415 |
 | Research queue | Research Queue | Peter Han |
+| Rocket notices | Rocket Idle Notifier | Antisfera |
 | Rotate buildings | Rotate Buildings | Xengulai |
 | Sandbox can be locked again | Remove Sandbox Lock Mode | 蓝翡翠 |
 | Sandbox tool additions | Sandbox Tools | Peter Han |
