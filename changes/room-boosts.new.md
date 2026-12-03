@@ -1,1 +1,0 @@
-Better Hospital, Kitchen and Greenhouse: Triage Cots in a Hospital heal faster and its doctors work faster, Kitchen cooking stations work faster, and Farm Station fertilizer lasts longer in a Greenhouse.

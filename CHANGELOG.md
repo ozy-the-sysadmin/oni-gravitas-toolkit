@@ -2,6 +2,23 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.4.0 - 2026-12-03
+
+### New
+- Critters fall through doors set to Open, no longer walk onto them, and no longer cling under them.
+- Discord status (off by default): show your colony, cycle, Duplicants and time played in Discord.
+- New Ration Boxes start with only the foods that never spoil ticked, and new Refrigerators with only the foods that spoil.
+- The options window can show all features or only those on, off or edited, with a count on each button, and remembers your choice. The "Changed from default" tab is now the Edited button.
+- Build a wire bridge or joint plate over another to replace it, and a tile over a joint plate.
+- Spaced Out: a quiet notice when a rocket arrives in space and when it has nothing left to collect.
+- Better Hospital, Kitchen and Greenhouse: Triage Cots in a Hospital heal faster and its doctors work faster, Kitchen cooking stations work faster, and Farm Station fertilizer lasts longer in a Greenhouse.
+
+### Changed
+- Drywall that hides pipes no longer hides Sticker Bombs, food splats, sleeping Plug Slugs or the launch pad tower.
+
+### Fixed
+- Buildable Wood Pile now steps aside when the Wood Pile Reconstructible mod is enabled.
+
 ## v0.3.0 - 2026-12-03
 
 ### New
