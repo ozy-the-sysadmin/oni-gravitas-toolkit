@@ -91,8 +91,9 @@ Last measured (2026-11-22, Moono, test session 2): `Audit ""` 28/28 on a never-u
 - PLib options, `[ConfigFile(IndentOutput: true, SharedConfigLocation: true)]`: stored in
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
-- Only `[JsonProperty]` members are written. Some are edited by using the game, not in the options screen:
-  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`.
+- Only `[JsonProperty]` members are written. Some are edited by using the game, not as options:
+  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
+  `OptionsShowFilter` (the options screen's list filter).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
   It is written only once the toggle is used (null is not written).
@@ -114,7 +115,11 @@ button in the pause menu (`OptionsScreenHooks`); PLib's own dialog opens if the 
   its property name, or the one named by `[FeatureOption("Id")]`.
 - Card category, icon, chips (Adds buildings, Changes balance, Saved with colony, DLC), title and summary come from
   `[FeatureInfo]` on the feature class. "Restart needed" comes from `[RestartRequired]`.
-- Tabs per category, "All features", "Changed from default", search over names, descriptions and setting names.
+- Tabs per category and "All features"; search over names, descriptions and setting names, in every tab.
+- All / On / Off / Edited buttons over the list, each with its count over the tab or the search: On and Off follow the
+  feature's on/off state (sub-options are not filtered), Edited lists features with any setting changed from its default.
+  The list is computed when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the
+  player's `OptionsShowFilter`, written at once, apart from Apply and Cancel.
 - Every string of the screen is in `OptionsText.cs`; feature texts come from the `[Option]` attributes.
 - Previews in the help pane: `src/GravitasToolkit/previews/<FeatureId>.png` (our own screenshots only).
 - Tests: `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` (open with `UiShots opt:open`, expand a card with

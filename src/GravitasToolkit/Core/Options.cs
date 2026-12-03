@@ -820,11 +820,17 @@ namespace GravitasToolkit.Core
         [Option("Critters fall through open doors", "A door set to Open is no longer ground for critters: a critter standing on it falls through, critters no longer walk onto it, and Dreckos and Pips no longer cling to it. Duplicants, and doors that are closed, on Auto or locked, are unchanged. Takes effect at once; turned off, open doors carry critters again.", Buildings)]
         [JsonProperty]
         public bool CrittersFallThroughOpenDoors { get; set; } = true;
+
         // [ReplacePowerBridges]
         [Option("Replace power bridges", "Build a wire bridge over another wire bridge, or a joint plate over another joint plate, to replace it, as with tiles and wires; a tile can replace a joint plate too. The new one must face the same way. With the Power overlay on, Deconstruct and Cancel also take joint plates, and act on a joint plate only in its own cell, not in its connector cells. Turning this on takes effect after a restart. Unfinished replacements are not kept in saves: after loading they are gone and what was delivered to them lies on the floor. Turned off, nothing new can be replaced; replacements already ordered still finish.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool ReplacePowerBridges { get; set; } = true;
+
+        /// <summary>Which features the options window lists: all, only those on, off or changed from their defaults. Set
+        /// with the window's All / On / Off / Edited buttons and written at once, apart from Apply.</summary>
+        [JsonProperty]
+        public OptionsListFilter OptionsShowFilter { get; set; } = OptionsListFilter.All;
 
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
@@ -860,5 +866,14 @@ namespace GravitasToolkit.Core
 
         [Option("Always", "Duplicants wait at every busy wash station")]
         Always,
+    }
+
+    /// <summary>Which features the options window lists. Values are saved as numbers: add new ones at the end.</summary>
+    public enum OptionsListFilter
+    {
+        All,
+        On,
+        Off,
+        Edited,
     }
 }
