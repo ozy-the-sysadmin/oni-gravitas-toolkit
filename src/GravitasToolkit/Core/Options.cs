@@ -119,6 +119,23 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public ClockFormat RealTimeClockFormat { get; set; } = ClockFormat.TwentyFourHour;
 
+        // [DiscordStatus]
+        [Option("Discord status", "Shows your colony in your Discord status, where your friends can see it: the colony's name and cycle, its Duplicants and the time played, as chosen below; \"In the main menu\" outside a colony. Needs the Discord app running on this computer. Turning it off clears the status at once.", Interface)]
+        [JsonProperty]
+        public bool DiscordStatus { get; set; } = false;
+
+        [Option("Discord: colony and cycle", "Shows the colony's name and the cycle, e.g. \"Slushino colony\", \"Cycle 152\".", Interface)]
+        [JsonProperty]
+        public bool DiscordStatusColony { get; set; } = true;
+
+        [Option("Discord: Duplicants", "Shows how many Duplicants the colony has.", Interface)]
+        [JsonProperty]
+        public bool DiscordStatusDuplicants { get; set; } = true;
+
+        [Option("Discord: time played", "Shows how long you have been playing since the colony was loaded.", Interface)]
+        [JsonProperty]
+        public bool DiscordStatusTime { get; set; } = true;
+
         // [UnifiedRates]
         [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once.", Interface)]
         [JsonProperty]
