@@ -4,7 +4,8 @@
 //   start:<scenario>[:<clusterId>@<seed>]   main menu: New Game, the scenario's set-up replaces the window's, Start
 //       scenarios: plain (no change), mix (swap, move, duplicate, resize, geysers, traits, showers, light, POIs, radius,
 //       Demolior time), landmarks (Tear opener and teleporter far end moved, a duplicate of the start world),
-//       classic#<n> (the n-th Classic cluster, chosen traits, game settings changed), fail (start asteroid at 25 %)
+//       classic#<n> (the n-th Classic cluster, chosen traits, game settings changed), fail (start asteroid at 25 %),
+//       ui (through the window's controls: toolbar start, Reroll, sliders, a story on, a pack off), cap (asteroids at the cap)
 //   wait[:<s>]       waits for Duplicant selection or the generation error dialog (whose text is printed and confirmed)
 //   embark:<name>    Duplicant selection: save path ToolkitTest\<name>.sav, Embark; waits for the colony
 //   verify           compares the colony with the last started set-up (hexes, worlds, sizes, traits, showers, light,
@@ -323,6 +324,76 @@ namespace OniTests
             return s;
         }
 
+        /// <summary>
+        /// The window's own controls, as a player uses them: the toolbar's starting asteroid (Folia's), Reroll, the radius
+        /// slider (+3, counts following per ring) then a few more points of interest, a story trait on, a pack off.
+        /// </summary>
+        private static ColonySetup UiEdits(Report r, NcWindow win)
+        {
+            if (!DlcManager.FeatureClusterSpaceEnabled())
+            {
+                r.Check(false, "ui scenario needs Spaced Out");
+                return null;
+            }
+            ClusterInfo now = S.Cluster(win.Setup.ClusterId);
+            ClusterInfo other = S.Cluster("expansion1::clusters/ForestStartCluster")
+                ?? S.Clusters().FirstOrDefault(c => c.Id != now.Id && c.Category == now.Category && c.FixedSeed == -1);
+            win.Cards.OpenStartPicker();
+            win.Cards.PickCluster(other.Id);
+            r.Equal(other.Id, win.Setup.ClusterId, "toolbar start: " + other.Id);
+            int seed = win.Setup.Seed;
+            win.RerollAll();
+            r.Check(win.Setup.Seed != seed, "Reroll: seed " + seed + " -> " + win.Setup.Seed);
+            r.Info("after Reroll: " + Join(win.Setup.Asteroids.Select(a => a.World)));
+
+            int radius = win.Setup.Radius;
+            win.Counts.Show();
+            win.Counts.SetPending("radius", radius + 3);
+            int asteroids = win.Counts.PendingOf("asteroids");
+            int pois = win.Counts.PendingOf("pois") + 4;
+            win.Counts.SetPending("pois", pois);
+            win.Counts.Apply();
+            r.Equal(radius + 3, win.Setup.Radius, "sliders: radius");
+            r.Equal(asteroids, win.Setup.Asteroids.Count, "sliders: asteroids followed the radius");
+            r.Equal(pois, S.MapPoiCount(win.Setup), "sliders: points of interest");
+
+            StoryInfo story = S.Stories(win.Setup).FirstOrDefault(st => st.Unavailable == null && !st.ClusterBrings && !win.Setup.Stories.Contains(st.Id)
+                && !st.Id.Contains("Demolior"));
+            if (story != null)
+            {
+                win.StoriesButton.Press();
+                win.Panels.ToggleStory(story.Id);
+                win.Modal.Buttons[NcText.Ok].Press();
+                r.Check(win.Setup.Stories.Contains(story.Id), "story trait on through its window: " + story.Id);
+            }
+            // A pack off through the Content window: OK takes that pack's asteroids and stories with it.
+            SettingInfo pack = S.MixingSettings(win.Setup).FirstOrDefault(m => m.Kind == SettingKind.ContentPack && m.Unavailable == null
+                && win.Setup.Mixing.TryGetValue(m.Id, out string level) && level == ColonyCatalog.Enabled);
+            if (pack != null)
+            {
+                int before = win.Setup.Asteroids.Count;
+                win.ContentButton.Press();
+                win.Panels.SetPack(pack.Id, false);
+                win.Panels.ApplyContent();
+                r.Info("pack off: " + pack.Id + ", asteroids " + before + " -> " + win.Setup.Asteroids.Count + "; band: " + win.BandText);
+                r.Check(!S.Validate(win.Setup).Exists(p => p.Severity == ProblemSeverity.Error), "no error after the pack went off");
+            }
+            r.Info("toolbar: " + win.StartAsteroidButton.Label.text + ", stories [" + Join(win.Setup.Stories) + "]");
+            return win.Setup;
+        }
+
+        /// <summary>The asteroid slider at its cap (the option, 30 by default) and a radius to hold them.</summary>
+        private static ColonySetup Cap(Report r, NcWindow win)
+        {
+            win.Counts.Show();
+            win.Counts.SetPending("radius", Math.Min(win.Counts.MaxOf("radius"), 20));
+            win.Counts.SetPending("asteroids", win.Counts.MaxOf("asteroids"));
+            win.Counts.Apply();
+            r.Equal(NcCounts.MostAsteroids, win.Setup.Asteroids.Count, "asteroids at the cap");
+            r.Info("radius " + win.Setup.Radius + ", " + win.Setup.Asteroids.Count + " asteroids, " + S.MapPoiCount(win.Setup) + " points of interest");
+            return win.Setup;
+        }
+
         // ------------------------------------------------------------------------------------------------
         // Start, wait, embark
         // ------------------------------------------------------------------------------------------------
@@ -350,12 +421,16 @@ namespace OniTests
             {
                 yield break;
             }
-            ColonySetup setup = Build(r, scenario, spec);
+            bool throughWindow = scenario == "ui" || scenario == "cap";
+            ColonySetup setup = scenario == "ui" ? UiEdits(r, win) : scenario == "cap" ? Cap(r, win) : Build(r, scenario, spec);
             if (setup == null)
             {
                 yield break;
             }
-            win.Replace("test " + scenario, setup);
+            if (!throughWindow)
+            {
+                win.Replace("test " + scenario, setup);
+            }
             yield return Kit.Frames(2);
             r.Info("cluster " + setup.ClusterId + " seed " + setup.Seed + " radius " + setup.Radius + ", " + setup.Asteroids.Count + " asteroids, " + setup.Pois.Count + " POIs, changes " + S.ChangeCount(setup));
             foreach (SetupProblem p in S.Validate(setup))

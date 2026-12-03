@@ -335,6 +335,12 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;
 
+        [Option("New colony: most asteroids", "The highest number the New colony window's asteroid slider offers. Every asteroid is a whole world to generate and simulate: far above 30 the game may run out of memory or slow to a crawl. The game itself cannot place more than 239.", "World generation")]
+        [Limit(10, 239)]
+        [JsonProperty]
+        [FeatureOption("ClusterSetup")]
+        public int ClusterSetupMostAsteroids { get; set; } = 30;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]

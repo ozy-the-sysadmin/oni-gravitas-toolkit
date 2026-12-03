@@ -77,6 +77,21 @@ namespace GravitasToolkit.Features.NewColony
         /// <summary>Keeps the start; replaces the outer asteroids by a random set sized to the radius (count scaled by hex area).</summary>
         void NewAsteroidSet(ColonySetup setup, System.Random random);
 
+        /// <summary>A new seed, new outer asteroids and new points of interest around the same start, at the same radius and counts.</summary>
+        void RerollAll(ColonySetup setup, System.Random random);
+
+        /// <summary>Adds random asteroids or removes some (outer rings first, edited ones last, never the start) to reach <paramref name="count"/>.</summary>
+        void SetAsteroidCount(ColonySetup setup, int count, System.Random random);
+
+        /// <summary>Adds points of interest (the seed's removed ones first, then random) or removes some (farthest first, edited ones and Tears last).</summary>
+        void SetPoiCount(ColonySetup setup, int count, System.Random random);
+
+        /// <summary>Points of interest that stay starmap objects (not those that become an artifact at the start).</summary>
+        int MapPoiCount(ColonySetup setup);
+
+        /// <summary>The most asteroids and map points of interest the starmap holds at the setup's radius.</summary>
+        void CountRanges(ColonySetup setup, out int maxAsteroids, out int maxPois);
+
         /// <summary>A trait set drawn by the game's rules for this asteroid with <paramref name="random"/> (for "reroll traits"); not applied.</summary>
         List<string> RandomTraits(ColonySetup setup, int index, System.Random random);
 
@@ -101,6 +116,9 @@ namespace GravitasToolkit.Features.NewColony
         int AddPoi(ColonySetup setup, string type, HexPos? at);
 
         void RemovePoi(ColonySetup setup, int index);
+
+        /// <summary>Another random map type for a point of interest, on its hex (types not yet on the map first). False when there is none.</summary>
+        bool RerollPoi(ColonySetup setup, int index, System.Random random);
 
         // ---- catalog (only content of owned and enabled DLC; "Unavailable" texts explain the colony-level gaps) ----
 

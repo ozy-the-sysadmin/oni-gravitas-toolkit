@@ -316,13 +316,76 @@ namespace GravitasToolkit.Features.NewColony
                 return false;
             }
             AsteroidSetup asteroid = setup.Asteroids[index];
-            string world = Pick(setup, Pool(setup, asteroid.IsStart), random, asteroid.World);
+            List<string> pool = Pool(setup, asteroid.IsStart);
+            if (KeepsTeleporterHere(setup, index))
+            {
+                // The teleporter's asteroid with no other one to take it natively: a world that places it by itself.
+                List<string> warp = pool.FindAll(PlacesTeleporter);
+                if (warp.Exists(w => w != asteroid.World))
+                {
+                    pool = warp;
+                }
+            }
+            string world = Pick(setup, pool, random, asteroid.World);
             if (world == null)
             {
                 return false;
             }
             SetWorld(setup, index, world);
+            PreferNativeTeleporter(setup);
             return true;
+        }
+
+        private static bool KeepsTeleporterHere(ColonySetup setup, int index)
+        {
+            if (!ColonyLandmarks.Effective(setup, index).Contains(ColonyLandmarks.Teleporter))
+            {
+                return false;
+            }
+            for (int j = 0; j < setup.Asteroids.Count; j++)
+            {
+                if (j != index && !setup.Asteroids[j].IsStart && PlacesTeleporter(setup.Asteroids[j].World))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool PlacesTeleporter(string world) => ColonyLandmarks.OwnLandmarks(ColonyCatalog.WorldData(world)).Contains(ColonyLandmarks.Teleporter);
+
+        /// <summary>
+        /// After a random draw: a teleporter far end on an asteroid that would need a moved copy (which may not fit) goes
+        /// to an asteroid of the set that places one by itself, when there is one.
+        /// </summary>
+        private static void PreferNativeTeleporter(ColonySetup setup)
+        {
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                List<string> held = ColonyLandmarks.Effective(setup, i);
+                if (!held.Contains(ColonyLandmarks.Teleporter) || ColonyLandmarks.Native(setup, i).Contains(ColonyLandmarks.Teleporter))
+                {
+                    continue;
+                }
+                for (int j = 0; j < setup.Asteroids.Count; j++)
+                {
+                    if (j == i || setup.Asteroids[j].IsStart || !ColonyLandmarks.Native(setup, j).Contains(ColonyLandmarks.Teleporter)
+                        || ColonyLandmarks.Unavailable(setup, j, ColonyLandmarks.Teleporter) != null)
+                    {
+                        continue;
+                    }
+                    List<string> target = ColonyLandmarks.Effective(setup, j);
+                    if (target.Contains(ColonyLandmarks.Teleporter))
+                    {
+                        continue;
+                    }
+                    held.Remove(ColonyLandmarks.Teleporter);
+                    setup.Asteroids[i].Landmarks = held;
+                    target.Add(ColonyLandmarks.Teleporter);
+                    setup.Asteroids[j].Landmarks = target;
+                    break;
+                }
+            }
         }
 
         public static int Add(ColonySetup setup, string world, HexPos? at)
@@ -386,14 +449,39 @@ namespace GravitasToolkit.Features.NewColony
                 list.Add(id);
                 setup.Asteroids[best].Landmarks = list;
             }
+            PreferNativeTeleporter(setup);
         }
 
         /// <summary>
-        /// Keeps the start; the outer asteroids become a random set whose count is the cluster's own outer count
-        /// scaled by hex area (radius vs own radius), lowered until the game's own rules give each a hex.
+        /// The toolbar's Reroll: a new seed, new outer asteroids and new points of interest around the same starting asteroid,
+        /// at the same radius and the same counts. The start keeps what the player set on it; settings, stories and content stay.
+        /// </summary>
+        public static void RerollAll(ColonySetup setup, System.Random random)
+        {
+            int asteroids = setup.Asteroids.Count;
+            int pois = MapPoiCount(setup);
+            setup.Seed = RandomSeed(setup.ClusterId, random);
+            // The new seed's own points of interest, then as many as before.
+            setup.Pois = new List<PoiSetup>();
+            setup.RemovedPois.Clear();
+            Refresh(setup);
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                NewSet(setup, random, asteroids - 1);
+                if (setup.Asteroids.Count != asteroids)
+                {
+                    SetAsteroidCount(setup, asteroids, random);
+                }
+            }
+            SetPoiCount(setup, pois, random);
+        }
+
+        /// <summary>
+        /// Keeps the start; the outer asteroids become a random set of <paramref name="outer"/> (default: the cluster's own
+        /// outer count scaled by hex area, radius vs own radius), lowered until the game's own rules give each a hex.
         /// Drawn asteroids take the cluster's own outer slots first (their rings), extras are added.
         /// </summary>
-        public static void NewSet(ColonySetup setup, System.Random random)
+        public static void NewSet(ColonySetup setup, System.Random random, int outer = -1)
         {
             ClusterLayout layout = ColonyCatalog.Layout(setup.ClusterId);
             if (layout == null || setup.StartIndex < 0)
@@ -414,7 +502,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
             }
             int ownRadius = Math.Max(1, layout.numRings);
-            int wanted = (int)Math.Round(ownOuter.Count * (double)ColonyStarmap.HexCount(setup.Radius) / ColonyStarmap.HexCount(ownRadius));
+            int wanted = outer >= 0 ? outer : (int)Math.Round(ownOuter.Count * (double)ColonyStarmap.HexCount(setup.Radius) / ColonyStarmap.HexCount(ownRadius));
             wanted = Math.Max(0, Math.Min(wanted, ColonyCatalog.MaxAsteroids - 1));
             // Shuffled rounds over the pool: every asteroid once before any repeats.
             List<string> drawn = new List<string>();
@@ -430,6 +518,17 @@ namespace GravitasToolkit.Features.NewColony
                 round.RemoveAt(k);
             }
             List<WorldPlacement> slots = ColonyStarmap.BasePlacements(setup);
+            // A set that keeps the teleporter draws a world that places it by itself (as every shipped cluster does), in the
+            // teleporter's own slot when the set reaches it: a moved far end may not fit.
+            if (drawn.Count > 0 && HadTeleporter(setup) && !drawn.Exists(PlacesTeleporter))
+            {
+                List<string> warp = pool.FindAll(PlacesTeleporter);
+                if (warp.Count > 0)
+                {
+                    int at = ownOuter.FindIndex(s => s < slots.Count && ColonyLandmarks.SlotLandmarks(slots[s]).Contains(ColonyLandmarks.Teleporter));
+                    drawn[at >= 0 && at < drawn.Count ? at : 0] = warp[random.Next(warp.Count)];
+                }
+            }
             AsteroidSetup start = setup.Asteroids[setup.StartIndex];
             for (int count = drawn.Count; count >= 0; count--)
             {
@@ -480,11 +579,215 @@ namespace GravitasToolkit.Features.NewColony
                     carried.Add(ColonyLandmarks.Teleporter);
                 }
                 Rehome(trial, carried, start.Hex);
+                PreferNativeTeleporter(trial);
                 Refresh(trial);
                 setup.Asteroids = trial.Asteroids;
                 setup.Pois = trial.Pois;
                 return;
             }
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Counts (the toolbar's sliders)
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Points of interest that stay starmap objects (Russell's Teapot turns into its artifact at the start).</summary>
+        public static int MapPoiCount(ColonySetup setup)
+        {
+            int n = 0;
+            foreach (PoiSetup poi in setup.Pois)
+            {
+                if (ColonyCatalog.PoiType(poi.Type)?.BecomesArtifact == null)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /// <summary>The most asteroids and map points of interest the starmap holds: one hex each, asteroids within the game's limit.</summary>
+        public static void CountRanges(ColonySetup setup, out int maxAsteroids, out int maxPois)
+        {
+            int hexes = ColonyStarmap.HexCount(setup.Radius);
+            int pois = setup.Pois.Count;
+            maxAsteroids = Math.Max(1, Math.Min(ColonyCatalog.MaxAsteroids, hexes - pois));
+            maxPois = Math.Max(0, hexes - setup.Asteroids.Count - (pois - MapPoiCount(setup)));
+        }
+
+        private static bool Edited(AsteroidSetup a) =>
+            a.Pinned || a.TraitsChosen || a.SizePercent != 100 || a.Seasons != null || a.Sunlight != null || a.Radiation != null
+            || a.NorthernLights != null || !a.Geysers.IsEmpty;
+
+        private static bool Edited(PoiSetup p) => p.Pinned || p.CapacityKg != null || p.RefillCycles != null || (p.Source >= 0 && p.TypeChosen);
+
+        /// <summary>
+        /// Adds random asteroids (worlds not yet in the cluster first) or removes asteroids until the setup has
+        /// <paramref name="count"/>. Removal takes the outer rings first, those the player edited last, never the start;
+        /// the landmarks of removed asteroids move to the nearest one that can carry them.
+        /// </summary>
+        public static void SetAsteroidCount(ColonySetup setup, int count, System.Random random)
+        {
+            if (setup.StartIndex < 0)
+            {
+                return;
+            }
+            count = Math.Max(1, Math.Min(count, ColonyCatalog.MaxAsteroids));
+            List<string> pool = Pool(setup, false);
+            while (setup.Asteroids.Count < count && pool.Count > 0)
+            {
+                setup.Asteroids.Add(new AsteroidSetup { World = Pick(setup, pool, random, null), Source = -1, WorldChosen = true });
+            }
+            int extra = setup.Asteroids.Count - count;
+            if (extra > 0)
+            {
+                List<int> order = new List<int>();
+                for (int i = 0; i < setup.Asteroids.Count; i++)
+                {
+                    if (!setup.Asteroids[i].IsStart)
+                    {
+                        order.Add(i);
+                    }
+                }
+                order.Sort((a, b) =>
+                {
+                    AsteroidSetup x = setup.Asteroids[a], y = setup.Asteroids[b];
+                    int c = Edited(x).CompareTo(Edited(y));
+                    if (c == 0)
+                    {
+                        c = y.Hex.Ring.CompareTo(x.Hex.Ring);
+                    }
+                    return c != 0 ? c : b.CompareTo(a);
+                });
+                List<int> gone = order.GetRange(0, Math.Min(extra, order.Count));
+                gone.Sort();
+                List<KeyValuePair<string, HexPos>> carried = new List<KeyValuePair<string, HexPos>>();
+                foreach (int i in gone)
+                {
+                    foreach (string id in ColonyLandmarks.Effective(setup, i))
+                    {
+                        carried.Add(new KeyValuePair<string, HexPos>(id, setup.Asteroids[i].Hex));
+                    }
+                }
+                for (int k = gone.Count - 1; k >= 0; k--)
+                {
+                    setup.Asteroids.RemoveAt(gone[k]);
+                }
+                foreach (KeyValuePair<string, HexPos> landmark in carried)
+                {
+                    // The teleporter is one pair: it moves once, whatever the number of far ends removed.
+                    if (landmark.Key != ColonyLandmarks.Teleporter || !HadLandmark(setup, landmark.Key))
+                    {
+                        Rehome(setup, new List<string> { landmark.Key }, landmark.Value);
+                    }
+                }
+            }
+            Refresh(setup);
+        }
+
+        private static bool HadLandmark(ColonySetup setup, string id)
+        {
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                if (ColonyLandmarks.Effective(setup, i).Contains(id))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Adds or removes map points of interest until the setup has <paramref name="count"/>. Adding brings back the
+        /// seed's removed ones first, then random types (those not yet on the map first) on random free hexes. Removal
+        /// takes the farthest first, those the player edited and Temporal Tears last.
+        /// </summary>
+        public static void SetPoiCount(ColonySetup setup, int count, System.Random random)
+        {
+            count = Math.Max(0, count);
+            if (MapPoiCount(setup) < count && setup.RemovedPois.Count > 0)
+            {
+                List<int> removed = new List<int>(setup.RemovedPois);
+                removed.Sort();
+                for (int k = 0; k < removed.Count && k < count - MapPoiCount(setup); k++)
+                {
+                    setup.RemovedPois.Remove(removed[k]);
+                }
+                Refresh(setup);
+            }
+            int missing = count - MapPoiCount(setup);
+            if (missing > 0)
+            {
+                List<PoiTypeInfo> types = ColonyCatalog.PoiTypes(setup).FindAll(t => !t.IsTear && t.BecomesArtifact == null);
+                HashSet<HexPos> taken = Taken(setup, -1, -1);
+                List<HexPos> free = new List<HexPos>();
+                for (int q = -(setup.Radius - 1); q <= setup.Radius - 1; q++)
+                {
+                    for (int r = -(setup.Radius - 1); r <= setup.Radius - 1; r++)
+                    {
+                        HexPos hex = new HexPos(q, r);
+                        if (ColonyStarmap.OnMap(hex, setup.Radius) && !taken.Contains(hex))
+                        {
+                            free.Add(hex);
+                        }
+                    }
+                }
+                HashSet<string> present = new HashSet<string>();
+                foreach (PoiSetup poi in setup.Pois)
+                {
+                    present.Add(poi.Type);
+                }
+                for (int k = 0; k < missing && free.Count > 0 && types.Count > 0; k++)
+                {
+                    List<PoiTypeInfo> fresh = types.FindAll(t => !present.Contains(t.Id));
+                    // Artifact points of interest are one of a kind in the game's clusters: only fields repeat.
+                    List<PoiTypeInfo> from = fresh.Count > 0 ? fresh : types.FindAll(t => t.IsHarvestable);
+                    if (from.Count == 0)
+                    {
+                        break;
+                    }
+                    PoiTypeInfo type = from[random.Next(from.Count)];
+                    int at = random.Next(free.Count);
+                    setup.Pois.Add(new PoiSetup { Type = type.Id, Hex = free[at], Source = -1, TypeChosen = true });
+                    free[at] = free[free.Count - 1];
+                    free.RemoveAt(free.Count - 1);
+                    present.Add(type.Id);
+                }
+            }
+            int extra = MapPoiCount(setup) - count;
+            if (extra > 0)
+            {
+                List<int> order = new List<int>();
+                for (int i = 0; i < setup.Pois.Count; i++)
+                {
+                    if (ColonyCatalog.PoiType(setup.Pois[i].Type)?.BecomesArtifact == null)
+                    {
+                        order.Add(i);
+                    }
+                }
+                int Rank(PoiSetup p) => (p.Type == ColonyCatalog.TearPrefab ? 2 : 0) + (Edited(p) ? 1 : 0);
+                order.Sort((a, b) =>
+                {
+                    PoiSetup x = setup.Pois[a], y = setup.Pois[b];
+                    int c = Rank(x).CompareTo(Rank(y));
+                    if (c == 0)
+                    {
+                        c = y.Hex.Ring.CompareTo(x.Hex.Ring);
+                    }
+                    return c != 0 ? c : b.CompareTo(a);
+                });
+                List<int> gone = order.GetRange(0, Math.Min(extra, order.Count));
+                gone.Sort();
+                for (int k = gone.Count - 1; k >= 0; k--)
+                {
+                    PoiSetup poi = setup.Pois[gone[k]];
+                    if (poi.Source >= 0)
+                    {
+                        setup.RemovedPois.Add(poi.Source);
+                    }
+                    setup.Pois.RemoveAt(gone[k]);
+                }
+            }
+            Refresh(setup);
         }
 
         private static bool HadTeleporter(ColonySetup setup)
@@ -538,6 +841,40 @@ namespace GravitasToolkit.Features.NewColony
             }
             setup.Pois.RemoveAt(index);
             Refresh(setup);
+        }
+
+        /// <summary>
+        /// Another map type for a point of interest, on its hex: types not yet on the map first, else another field (artifact
+        /// points of interest are one of a kind). Its capacity and refill go back to the game's roll.
+        /// </summary>
+        public static bool RerollPoi(ColonySetup setup, int index, System.Random random)
+        {
+            if (index < 0 || index >= setup.Pois.Count)
+            {
+                return false;
+            }
+            PoiSetup poi = setup.Pois[index];
+            List<PoiTypeInfo> types = ColonyCatalog.PoiTypes(setup).FindAll(t => !t.IsTear && t.BecomesArtifact == null && t.Id != poi.Type);
+            HashSet<string> present = new HashSet<string>();
+            foreach (PoiSetup p in setup.Pois)
+            {
+                present.Add(p.Type);
+            }
+            List<PoiTypeInfo> from = types.FindAll(t => !present.Contains(t.Id));
+            if (from.Count == 0)
+            {
+                from = types.FindAll(t => t.IsHarvestable);
+            }
+            if (from.Count == 0)
+            {
+                return false;
+            }
+            poi.Type = from[random.Next(from.Count)].Id;
+            poi.TypeChosen = true;
+            poi.CapacityKg = null;
+            poi.RefillCycles = null;
+            Refresh(setup);
+            return true;
         }
 
         public static HashSet<HexPos> Taken(ColonySetup setup, int exceptAsteroid, int exceptPoi)

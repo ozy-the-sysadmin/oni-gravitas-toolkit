@@ -11,8 +11,8 @@ using T = GravitasToolkit.Features.NewColony.Ui.NcText;
 namespace GravitasToolkit.Features.NewColony.Ui
 {
     /// <summary>
-    /// The window's other modals, each on a draft applied by OK as one undo step: story traits, points of interest (list,
-    /// chooser, card), game settings, content and mixing.
+    /// The window's other modals. Story traits, the point of interest card, game settings, content and mixing each edit a
+    /// draft that OK applies as one undo step; asteroid size and the point of interest chooser apply at once.
     /// </summary>
     internal sealed class NcPanels
     {
@@ -68,6 +68,41 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         // ------------------------------------------------------------------------------------------------
+        // Asteroid size (Spaced Out or Classic)
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>The two kinds of cluster side by side; a click switches at once (one undo step) and closes.</summary>
+        public void OpenStyle()
+        {
+            ClusterInfo cluster = S.Cluster(host.Setup.ClusterId);
+            int current = cluster != null ? cluster.Category : -1;
+            Open("style", T.AsteroidSize, 380f);
+            RectTransform body = M.Body;
+            float w = M.BodyWidth;
+            LocText intro = NcUi.Label(body, T.HelpStyleIntro, 0f, 0f, w - 28f, 22f, 12, UiPalette.Soft);
+            host.Popover.HelpButton(body, Mathf.Min(UiText.Width(intro) + 6f, w - 22f), 1f, b => host.Popover.Toggle(b, T.HelpStyleIntro, T.HelpStyle));
+            float tw = (w - 8f) / 2f;
+            const float th = 116f;
+            StyleTile(body, 0f, 30f, tw, th, 2, current, T.StyleSpacedOut, "SpacedOutClusterCategory", T.HelpStyle1);
+            StyleTile(body, tw + 8f, 30f, tw, th, 1, current, T.StyleClassic, "VanillaClusterCategory", T.HelpStyle2);
+            M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
+            M.Finish(30f + th);
+        }
+
+        private void StyleTile(RectTransform body, float x, float y, float w, float h, int category, int current, string label, string art, string tooltip)
+        {
+            NcTiles.Tile(body, x, y, w, h, UiArt.Named(art), Color.white, label, UiPalette.Text, category == current, false, () => ChooseStyle(category),
+                null, tooltip, null, true, 76f);
+        }
+
+        /// <summary>Switches to the style's first cluster (tests: 2 = Spaced Out, 1 = Classic).</summary>
+        public void ChooseStyle(int category)
+        {
+            Cancel();
+            host.ChangeStyle(category);
+        }
+
+        // ------------------------------------------------------------------------------------------------
         // Story traits
         // ------------------------------------------------------------------------------------------------
 
@@ -80,13 +115,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private static bool IsDemolior(StoryInfo s) => s.SetPiece && s.Id.IndexOf("Demolior", StringComparison.Ordinal) >= 0;
 
-        private bool StoryOn(StoryInfo s)
+        /// <summary>The story is part of the colony: ticked, or brought by the cluster and kept.</summary>
+        internal static bool StoryOn(ColonySetup setup, StoryInfo s)
         {
             if (s.SetPiece && s.ClusterBrings)
             {
-                return IsDemolior(s) ? !draft.RemoveDemolior : !draft.RemoveGeothermal;
+                return IsDemolior(s) ? !setup.RemoveDemolior : !setup.RemoveGeothermal;
             }
-            return draft.Stories.Contains(s.Id);
+            return setup.Stories.Contains(s.Id);
         }
 
         public void ToggleStory(string id)
@@ -176,7 +212,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 StoryInfo s = stories[i];
                 float x = (i % cols) * (tw + 6f);
                 float ty = y + (i / cols) * (th + 6f);
-                bool on = StoryOn(s);
+                bool on = StoryOn(draft, s);
                 bool keep = s.SetPiece && s.ClusterBrings;
                 string id = s.Id;
                 RectTransform tile = NcTiles.Tile(body, x, ty, tw, th, UiArt.Named(s.Icon) ?? UiArt.Named("codexIconStoryTraits"), Color.white, UiText.Plain(s.Name), UiPalette.Text,
@@ -238,7 +274,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 NcUi.Label(box, state, x, ly, tw, 18f, 12, UiPalette.Dim).fontStyle = FontStyles.Italic;
             }
-            if (IsDemolior(s) && StoryOn(s))
+            if (IsDemolior(s) && StoryOn(draft, s))
             {
                 DemoliorRow(box, x, h - 34f, tw);
             }
@@ -316,120 +352,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         // ------------------------------------------------------------------------------------------------
-        // Points of interest: list, chooser, card
+        // Points of interest: chooser, card
         // ------------------------------------------------------------------------------------------------
 
-        public void OpenPoiList()
+        /// <summary>The chooser of a point of interest type, from the list's "+ Add" (a free hex) or the starmap's "Add here"; applies at once.</summary>
+        public void OpenPoiChooser(HexPos? at)
         {
+            poiAt = at;
             draft = host.Setup.Clone();
-            Open("pois", T.Pois, 640f);
-            ShowPoiList();
-        }
-
-        private void ShowPoiList()
-        {
-            View = "pois";
-            M.Begin(T.Pois, 640f);
-            M.Escape = Cancel;
-            M.Outside = Cancel;
+            Open("poiadd", T.AddPoiTitle, 640f);
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            const float listH = 400f;
-            UiScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
-            RectTransform c = scroll.Content;
-            float cw = w - 10f;
-            NcUi.Caption(c, T.InClusterHeader, 2f, 0f, cw);
-            float y = 20f;
-            List<string> types = new List<string>();
-            Dictionary<string, int> counts = new Dictionary<string, int>();
-            foreach (PoiSetup p in draft.Pois)
-            {
-                counts.TryGetValue(p.Type, out int n);
-                if (n == 0)
-                {
-                    types.Add(p.Type);
-                }
-                counts[p.Type] = n + 1;
-            }
-            types.Sort((a, b) => string.Compare(host.PoiName(a), host.PoiName(b), StringComparison.CurrentCultureIgnoreCase));
-            foreach (string type in types)
-            {
-                const float h = 36f;
-                RectTransform line = UiKit.Rect(c, "Poi");
-                UiKit.Place(line, 0f, y, cw, h);
-                UiKit.Image(line, NcColors.Row, UiGlyphs.Rounded, true);
-                string t = type;
-                NcTiles.Hover(line, line.GetComponent<Image>(), NcColors.Row, () => host.Map.Highlight(t));
-                PoiTypeInfo info = S.PoiType(type);
-                UiKit.Icon(line, "Icon", info != null ? PoiArt(info) : NcArt.MapObject(type), Color.white, 8f, (h - 24f) / 2f, 24f);
-                LocText name = NcUi.Label(line, host.PoiName(type), 40f, 0f, 250f, h, 12, UiPalette.Text, true);
-                string gives = null;
-                if (info != null && info.Elements.Count > 0)
-                {
-                    List<string> names = new List<string>();
-                    foreach (KeyValuePair<string, float> e in info.Elements)
-                    {
-                        names.Add(UiText.Plain(e.Key));
-                    }
-                    gives = string.Join(", ", names.ToArray());
-                }
-                else if (info?.BecomesArtifact != null)
-                {
-                    gives = T.ArtifactNote;
-                    UiKit.Tip(line.gameObject, PoiGives(info));
-                }
-                if (gives != null)
-                {
-                    NcUi.Label(line, gives, 40f + UiText.Width(name) + 8f, 0f, cw - 40f - UiText.Width(name) - 8f - 130f, h, 11, UiPalette.Faint);
-                }
-                UiStepper.Create(line, cw - 100f, (h - 22f) / 2f, counts[type], v => SetPoiCount(t, v), 0, 99, T.RemoveOne, T.AddOne);
-                UiInline remove = UiInline.Create(line, "Remove", UiGlyphs.Close, cw - 28f, (h - 22f) / 2f, () => SetPoiCount(t, 0), T.RemoveAll);
-                remove.HoverColour = UiPalette.Bad;
-                y += h + 4f;
-            }
-            y += 4f;
-            UiButton.Create(c, "AddPoi", T.AddPoiButton, null, 0f, y, UiText.Width(T.AddPoiButton, UiText.Body(13, UiPalette.Text)) + 26f, 26f, () => ShowPoiChooser(false), null, UiButtonKind.Blue, 13);
-            y += 34f;
-            scroll.ContentHeight = y;
-            OkCancel(T.StepPois);
-            M.Finish(listH);
-        }
-
-        public void SetPoiCount(string type, int count)
-        {
-            int have = draft.Pois.FindAll(p => p.Type == type).Count;
-            while (have > count)
-            {
-                // The last one the player added, else the last seeded one.
-                int remove = draft.Pois.FindLastIndex(p => p.Type == type && p.Source < 0);
-                if (remove < 0)
-                {
-                    remove = draft.Pois.FindLastIndex(p => p.Type == type);
-                }
-                if (remove < 0)
-                {
-                    break;
-                }
-                S.RemovePoi(draft, remove);
-                have--;
-            }
-            while (have < count)
-            {
-                S.AddPoi(draft, type, null);
-                have++;
-            }
-            S.Refresh(draft);
-            ShowPoiList();
-        }
-
-        /// <summary>The chooser of a point of interest type: from the list (adds to the draft) or from "Add here" (applies at once).</summary>
-        private void ShowPoiChooser(bool direct)
-        {
-            View = "poiadd";
-            M.Begin(T.AddPoiTitle, 640f);
-            RectTransform body = M.Body;
-            float w = M.BodyWidth;
-            List<PoiTypeInfo> types = S.PoiTypes(direct ? host.Setup : draft);
+            List<PoiTypeInfo> types = S.PoiTypes(host.Setup);
             const int cols = 4;
             float tw = (w - 10f - (cols - 1) * 6f) / cols;
             const float th = 36f;
@@ -440,37 +374,41 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 PoiTypeInfo t = types[i];
                 string id = t.Id;
                 NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, PoiArt(t), Color.white, PoiLabel(t), UiPalette.Text,
-                    false, false, () => ChoosePoi(id, direct), null, PoiGives(t), null, false, 24f);
+                    false, false, () => ChoosePoi(id), null, PoiGives(t), null, false, 24f);
             }
             scroll.ContentHeight = ((types.Count + cols - 1) / cols) * (th + 6f);
-            System.Action back = direct ? (System.Action)Cancel : ShowPoiList;
-            M.FooterButton(T.Back, UiButtonKind.Pink, back, false);
-            M.Escape = back;
-            M.Outside = Cancel;
+            M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
             M.Finish(gridH);
         }
 
-        /// <summary>From the starmap's "Add here".</summary>
-        public void OpenPoiChooser(HexPos at)
+        public void ChoosePoi(string type)
         {
-            poiAt = at;
-            draft = host.Setup.Clone();
-            Open("poiadd", T.AddPoiTitle, 640f);
-            ShowPoiChooser(true);
+            HexPos? at = poiAt;
+            Cancel();
+            host.AddPoiAt(type, at);
         }
 
-        public void ChoosePoi(string type, bool direct)
+        /// <summary>What a list row says under the name: the elements it gives, "artifact", or the Tear's ring.</summary>
+        internal static string PoiShort(PoiTypeInfo info, PoiSetup poi)
         {
-            if (direct)
+            if (info == null)
             {
-                HexPos? at = poiAt;
-                Cancel();
-                host.AddPoiAt(type, at);
-                return;
+                return string.Empty;
             }
-            S.AddPoi(draft, type, null);
-            S.Refresh(draft);
-            ShowPoiList();
+            if (info.IsTear)
+            {
+                return string.Format(T.RingFormat, poi.Hex.Ring);
+            }
+            if (info.Elements.Count > 0)
+            {
+                List<string> names = new List<string>();
+                foreach (KeyValuePair<string, float> e in info.Elements)
+                {
+                    names.Add(UiText.Plain(e.Key));
+                }
+                return string.Join(", ", names.ToArray());
+            }
+            return info.BecomesArtifact != null || info.IsArtifact ? (string)T.ArtifactNote : string.Empty;
         }
 
         /// <summary>A point of interest that turns into its artifact at the start is shown as that artifact (it is no starmap object in the colony).</summary>

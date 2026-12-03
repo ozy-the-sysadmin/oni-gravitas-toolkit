@@ -7,7 +7,7 @@
 //   help           pointing at a "?" opens its popover, leaving closes it, a click pins it, a second click closes it
 //   stepper        the geysers sheet's random-geysers stepper: + steps and the sheet keeps it, holding + repeats in place and
 //                  commits once on release, a click on the number types it (put back to its value at the end)
-//   view:<name>    shows a sheet for a screenshot: card, size, showers, traits, geysers, lmadd, settings, content, stories, pois, poicard
+//   view:<name>    shows a sheet for a screenshot: card, size, showers, traits, geysers, lmadd, settings, content, stories, style, poiadd, poicard
 //   shut           closes any sheet; close closes the window
 using System.Collections;
 using System.Collections.Generic;
@@ -94,7 +94,8 @@ namespace OniTests
                 case "settings": win.Panels.OpenGameSettings(); break;
                 case "content": win.Panels.OpenContent(); break;
                 case "stories": win.Panels.OpenStories(); break;
-                case "pois": win.Panels.OpenPoiList(); break;
+                case "style": win.Panels.OpenStyle(); break;
+                case "poiadd": win.Panels.OpenPoiChooser(null); break;
                 case "poicard": win.Panels.OpenPoiCard(win.Setup.Pois.FindIndex(p => p.Type.StartsWith("HarvestableSpacePOI_"))); break;
                 default:
                     win.Cards.OpenAsteroid(start);
@@ -168,6 +169,9 @@ namespace OniTests
 
         private static IEnumerator Help(Report r, NcWindow win)
         {
+            // The game settings sheet has a "?" on every setting.
+            win.Panels.OpenGameSettings();
+            yield return Kit.Frames(2);
             UiInline help = win.GetComponentsInChildren<UiInline>(true).FirstOrDefault(h => h.name == "Help" && h.isActiveAndEnabled);
             if (!r.Require(help != null, "a \"?\" in the window")) yield break;
             PointerEventData e = new PointerEventData(UnityEngine.EventSystems.EventSystem.current);
@@ -188,6 +192,7 @@ namespace OniTests
             help.GetComponent<UiInline>().OnClick?.Invoke();
             yield return Kit.Frames(2);
             r.Check(!win.Popover.IsOpen, "a second click closes it");
+            win.Panels.Cancel();
         }
     }
 }

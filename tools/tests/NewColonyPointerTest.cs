@@ -1,7 +1,8 @@
 // New colony window: real pointer paths without the OS mouse. Sends UGUI pointer events in-process (ExecuteEvents, the
-// same calls the EventSystem makes) to the radius slider, a POI capacity slider and a starmap object, and checks the values,
-// the undo steps, the cursor and that the window never changes size. Needs the window open (NewColonyUiTest "open").
-// arg: ';'-separated steps: radius, map, poi, cursorpng:<dir> (writes the grabbing hand to <dir>\grab.png to look at).
+// same calls the EventSystem makes) to the count chip and its sliders and Apply, a POI capacity slider and a starmap object,
+// and checks the values, the undo steps, the folding, the cursor and that the window never changes size. Needs the window
+// open (NewColonyUiTest "open").
+// arg: ';'-separated steps: radius (the three count sliders and Apply), map, poi, cursorpng:<dir> (writes the grabbing hand to <dir>\grab.png to look at).
 using System;
 using System.Collections;
 using System.IO;
@@ -129,11 +130,60 @@ namespace OniTests
             }
             int steps = Win.History.UndoCount;
             int radius = Win.Setup.Radius;
-            yield return Slide(r, Win.RadiusSlider, "radius", 0.3f, 0.9f, () => Win.Setup.Radius);
-            r.Equal(steps + 1, Win.History.UndoCount, "radius drag is one undo step");
+            int asteroids = Win.Setup.Asteroids.Count;
+            int pois = Win.Service.MapPoiCount(Win.Setup);
+            NcCounts counts = Win.Counts;
+            GameObject chip = counts.gameObject;
+            PointerEventData hover = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = ScreenRect((RectTransform)chip.transform).center };
+            r.Check(!counts.Expanded, "count chip folded at first");
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerEnterHandler);
+            yield return null;
+            r.Check(counts.Expanded, "the pointer over the chip unfolds the sliders");
+            yield return Slide(r, counts.Slider("radius"), "radius", 0.3f, 0.9f, () => counts.PendingOf("radius"));
+            yield return Slide(r, counts.Slider("asteroids"), "asteroids", 0.05f, 0.2f, () => counts.PendingOf("asteroids"));
+            yield return Slide(r, counts.Slider("pois"), "points of interest", 0.05f, 0.3f, () => counts.PendingOf("pois"));
+            r.Equal(radius, Win.Setup.Radius, "dragging changes nothing before Apply");
+            r.Equal(steps, Win.History.UndoCount, "no undo step before Apply");
+            int wantRadius = counts.PendingOf("radius");
+            int wantAsteroids = counts.PendingOf("asteroids");
+            int wantPois = counts.PendingOf("pois");
+            GameObject apply = counts.ApplyButton.gameObject;
+            PointerEventData click = Press(apply, ScreenRect((RectTransform)apply.transform).center);
+            ExecuteEvents.Execute(apply, click, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(apply, click, ExecuteEvents.pointerClickHandler);
+            yield return null;
+            r.Equal(steps + 1, Win.History.UndoCount, "Apply is one undo step");
+            r.Equal(wantRadius, Win.Setup.Radius, "Apply: the radius");
+            r.Equal(wantAsteroids, Win.Setup.Asteroids.Count, "Apply: the asteroids");
+            r.Equal(wantPois, Win.Service.MapPoiCount(Win.Setup), "Apply: the points of interest");
             r.Equal(ColonyStarmap.HexCount(Win.Setup.Radius), Win.Map.VisibleHexes, "map drawn at the new radius");
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerExitHandler);
+            // The background game runs at a few frames a second: a frame may already be past the fold delay.
+            r.Check(counts.Expanded, "still open right after the pointer leaves");
+            float until = Time.unscaledTime + 1f;
+            while (counts.Expanded && Time.unscaledTime < until)
+            {
+                yield return null;
+            }
+            r.Check(!counts.Expanded, "folds a moment after the pointer leaves");
+            // A value left waiting is applied when the panel folds.
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerEnterHandler);
+            yield return null;
+            yield return Slide(r, counts.Slider("pois"), "points of interest again", 0.3f, 0.1f, () => counts.PendingOf("pois"));
+            int waiting = counts.PendingOf("pois");
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerExitHandler);
+            until = Time.unscaledTime + 1f;
+            while (counts.Expanded && Time.unscaledTime < until)
+            {
+                yield return null;
+            }
+            r.Equal(waiting, Win.Service.MapPoiCount(Win.Setup), "folding applied the waiting value");
+            r.Equal(steps + 2, Win.History.UndoCount, "as one more undo step");
+            Win.Undo();
             Win.Undo();
             r.Equal(radius, Win.Setup.Radius, "undo restores the radius");
+            r.Equal(asteroids, Win.Setup.Asteroids.Count, "undo restores the asteroids");
+            r.Equal(pois, Win.Service.MapPoiCount(Win.Setup), "undo restores the points of interest");
         }
 
         private static IEnumerator Poi(Report r)

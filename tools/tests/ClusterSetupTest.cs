@@ -121,8 +121,16 @@ namespace OniTests
             }
             if (!string.IsNullOrEmpty(code))
             {
-                win.SubmitSeed(code);
-                r.Check(!win.History.CanUndo || win.History.UndoLabel == NcText.StepCode || win.Setup.Seed.ToString() == code, "code applied", win.Setup.ClusterId + " seed " + win.Setup.Seed);
+                // A seed number or a settings code, as a preset import would take it.
+                if (int.TryParse(code, out int seedNumber))
+                {
+                    win.Edit("seed", s => win.Service.SetSeed(s, seedNumber), false);
+                }
+                else if (win.Service.TryParseCode(code, out ColonySetup parsed, out _))
+                {
+                    win.Replace("code", parsed);
+                }
+                r.Check(win.History.CanUndo, "code applied", win.Setup.ClusterId + " seed " + win.Setup.Seed);
             }
             string cluster = win.Setup.ClusterId;
             int seed = win.Setup.Seed;
@@ -136,7 +144,8 @@ namespace OniTests
             r.Check(UnityEngine.Object.FindObjectOfType<WorldGenScreen>() != null, "world generation screen shown");
             r.Info("generating " + cluster + " seed " + seed);
             bool[] done = { false };
-            yield return Kit.Until(() => UnityEngine.Object.FindObjectOfType<MinionSelectScreen>() != null || ColonyGeneration.LastStartFailed
+            // LastStartFailed holds from Start until the colony loads: only the main menu coming back means a failure.
+            yield return Kit.Until(() => UnityEngine.Object.FindObjectOfType<MinionSelectScreen>() != null
                 || (MainMenu.Instance != null && UnityEngine.Object.FindObjectOfType<WorldGenScreen>() == null), 600f, done);
             r.Check(done[0], "generation finished within 10 minutes");
             r.Check(UnityEngine.Object.FindObjectOfType<MinionSelectScreen>() != null, "Duplicant selection reached",

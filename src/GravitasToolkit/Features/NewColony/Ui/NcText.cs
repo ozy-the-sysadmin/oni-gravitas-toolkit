@@ -14,24 +14,53 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString RedoFormat = "Redo {0} · Ctrl+Y";
         public static LocString NothingToUndo = "Nothing to undo";
         public static LocString NothingToRedo = "Nothing to redo";
-        public static LocString Seed = "Seed";
-        public static LocString SeedTooltip = "World seed. Type one and press Enter, or paste a settings code.";
-        public static LocString SeedInvalid = "Not a seed or a settings code.";
-        public static LocString Roll = "New seed";
-        public static LocString RollAsteroids = "New seed and a new set of asteroids";
         public static LocString RollFixed = "This destination's seed cannot change.";
-        public static LocString RollMode = "Roll mode";
-        public static LocString RollSeedOnly = "Seed only";
-        public static LocString RollSeedAndAsteroids = "Seed and asteroids";
-        public static LocString Radius = "Radius";
+        public static LocString RerollAllTooltip = "New asteroids and points of interest around your starting asteroid. The starting asteroid and the sizes stay.";
+        public static LocString StartAsteroidTooltip = "The asteroid your colony starts on. Choose another one; it stays through Reroll.";
+        public static LocString StoriesOnFormat = "Story traits: {0}";
+        public static LocString StoriesNone = "No story traits";
+        public static LocString PacksOnFormat = "Packs: {0}";
+        public static LocString PacksNone = "No packs";
+        public static LocString StarmapRadius = "Starmap radius";
         public static LocString RadiusOwnFormat = "This cluster's own: {0}";
-        public static LocString NewSet = "New set of asteroids";
+        public static LocString Apply = "Apply";
+        public static LocString Default = "Default";
+        public static LocString DefaultTooltipFormat = "Back to the cluster's own sizes: radius {0}, {1} asteroids, {2} points of interest";
         public static LocString StoryTraits = "Story traits";
         public static LocString Pois = "Points of interest";
+        public static LocString AsteroidSize = "Asteroid size";
+        public static LocString Settings = "Settings";
+
+        // Presets
+        public static LocString Presets = "Presets";
+        public static LocString PresetsSaved = "Saved";
+        public static LocString PresetSave = "Save this setup…";
+        public static LocString PresetImport = "Import…";
+        public static LocString PresetOpenFolder = "Open folder";
+        public static LocString PresetOpenFolderTooltip = "Preset files put in this folder appear in the list";
+        public static LocString PresetAsteroidsFormat = "{0} asteroids";
+        public static LocString PresetUnreadable = "Not a settings code";
+        public static LocString PresetCopyTooltip = "Copy its settings code";
+        public static LocString PresetRenameTooltip = "Rename";
+        public static LocString PresetDeleteTooltip = "Delete";
+        public static LocString PresetSaveTitle = "Save preset";
+        public static LocString PresetRenameTitle = "Rename preset";
+        public static LocString PresetImportTitle = "Import preset";
+        public static LocString PresetName = "Name";
+        public static LocString PresetReplaces = "Replaces the preset with this name.";
+        public static LocString PresetNameTaken = "A preset already has this name.";
+        public static LocString PresetImportPlaceholder = "Paste a preset or a settings code";
+        public static LocString PresetSummaryFormat = "{0} · {1} asteroids · {2} points of interest";
+        public static LocString PresetImportedName = "Imported preset";
+        public static LocString Save = "Save";
+        public static LocString Rename = "Rename";
+        public static LocString Import = "Import";
+        public static LocString Paste = "Paste";
+        public static LocString PresetSavedFormat = "Saved the preset {0}.";
+        public static LocString PresetDeletedFormat = "Deleted the preset {0}.";
+        public static LocString PresetFailed = "The preset file could not be written.";
         public static LocString More = "More";
-        public static LocString CopyCode = "Copy settings code";
         public static LocString Copied = "Copied";
-        public static LocString PasteCode = "Paste settings code";
         public static LocString GameScreens = "Use the game's setup screens";
         public static LocString Cancel = "Cancel";
         public static LocString Start = "Start";
@@ -43,26 +72,20 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString StyleClassic = "Classic";
         public static LocString GameSettings = "Game settings";
         public static LocString Content = "Content";
-        public static LocString PacksOne = "1 pack";
-        public static LocString PacksFormat = "{0} packs";
-        public static LocString RemixedFormat = "{0} remixed";
         public static LocString Survival = "Survival";
         public static LocString NoSweat = "No Sweat";
         public static LocString Custom = "Custom";
         public static LocString MoreProblemsFormat = "+{0}";
         public static LocString Dismiss = "Dismiss";
         public static LocString LastStartFailed = "The last generation failed";
-        public static LocString CodeApplied = "Settings code applied.";
-        public static LocString ClipboardEmpty = "The clipboard holds no settings code.";
         public static LocString UnavailableInBaseGame = "The base game has no starmap.";
 
         // Undo step names ("Undo <step>")
-        public static LocString StepSeedFormat = "seed {0}";
-        public static LocString StepRoll = "new seed";
-        public static LocString StepRollSet = "new seed and asteroids";
+        public static LocString StepRerollAll = "reroll";
         public static LocString StepRadiusFormat = "radius {0}";
-        public static LocString StepNewSet = "new set of asteroids";
-        public static LocString StepCode = "settings code";
+        public static LocString StepAsteroidsFormat = "{0} asteroids";
+        public static LocString StepPoiCountFormat = "{0} points of interest";
+        public static LocString StepPresetFormat = "preset {0}";
         public static LocString StepReset = "reset";
         public static LocString StepMoveFormat = "move {0}";
         public static LocString StepAddFormat = "add {0}";
@@ -95,6 +118,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString AddRandom = "Add random";
         public static LocString AddRandomNone = "No asteroid can be added.";
         public static LocString RerollTooltip = "Reroll asteroid";
+        public static LocString RerollPoiTooltip = "Another point of interest";
+        public static LocString PoiNearby = "Nearby";
+        public static LocString PoiDistant = "Distant";
+        public static LocString RingFormat = "Ring {0}";
+        public static LocString AddRandomPoiNone = "No point of interest can be added.";
         public static LocString RemoveTooltip = "Remove";
         public static LocString RemoveCarriesFormat = "Remove · {0} moves to the nearest asteroid";
         public static LocString CopyFormat = "{0} ({1})";
@@ -136,8 +164,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString TitleFormat = "{0} · {1}";
         public static LocString PickStart = "Starting asteroid";
         public static LocString PickSwap = "Swap";
-        public static LocString WholeCluster = "Whole cluster";
-        public static LocString StartOnly = "Starting asteroid only";
         public static LocString Search = "Search";
         public static LocString AllContent = "All content";
         public static LocString BaseGame = "Base game";
@@ -205,8 +231,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         // Points of interest
         public static LocString PoiTitle = "Point of interest";
-        public static LocString InClusterHeader = "In this cluster";
-        public static LocString AddPoiButton = "+ Add a point of interest";
         public static LocString AddPoiTitle = "Add a point of interest";
         public static LocString RingSeedFormat = "Ring {0} · placed by the seed";
         public static LocString RingPinnedFormat = "Ring {0} · placed here by you";
@@ -220,7 +244,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString ElementShareFormat = "{0} {1:0} %";
         public static LocString TearOpenedBy = "Opened by the Temporal Tear Opener.";
         public static LocString BecomesArtifactFormat = "Left in its hex by {0} when the colony starts; no point of interest remains.";
-        public static LocString ArtifactNote = "artifact";
+        public static LocString ArtifactNote = "Artifact";
 
         // Game settings and content
         public static LocString Duplicants = "Duplicants";

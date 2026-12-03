@@ -20,6 +20,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static readonly Color Hex = UiPalette.Hex(0x2a2e3f);
         public static readonly Color HexHover = UiPalette.Hex(0xb9bdd0);
         public static readonly Color Band = new Color(0.07f, 0.075f, 0.1f, 0.92f);
+        public static readonly Color Overlay = UiPalette.Hex(0x232631);
         public static readonly Color Ghost = new Color(1f, 1f, 1f, 0.75f);
     }
 
@@ -201,17 +202,27 @@ namespace GravitasToolkit.Features.NewColony.Ui
             p.Poly(1.4f, 2.5f, 10.5f, 2.5f, 2.5f, 10.5f, 2.5f);
         });
 
-        public static Sprite Paste => Make("Paste", p =>
+        /// <summary>An open box (content packs).</summary>
+        public static Sprite Box => Make("Box", p =>
         {
-            p.Line(8f, 2f, 8f, 10f, 1.5f);
-            p.Poly(1.5f, 4.5f, 7f, 8f, 10.5f, 11.5f, 7f);
-            p.Line(3f, 13.5f, 13f, 13.5f, 1.5f);
+            p.Poly(1.4f, 2.5f, 4.5f, 8f, 2f, 13.5f, 4.5f, 13.5f, 11.5f, 8f, 14f, 2.5f, 11.5f, 2.5f, 4.5f);
+            p.Poly(1.4f, 2.5f, 4.5f, 8f, 7f, 13.5f, 4.5f);
+            p.Line(8f, 7f, 8f, 14f, 1.4f);
         });
 
         public static Sprite Return => Make("Return", p =>
         {
             p.Poly(1.5f, 13f, 3f, 13f, 9f, 4f, 9f);
             p.Poly(1.5f, 7f, 5.5f, 3.5f, 9f, 7f, 12.5f);
+        });
+
+        /// <summary>A filled triangle pointing up, as the kit's ChevronDown (a list that opens upwards).</summary>
+        public static Sprite ChevronUp => Make("ChevronUp", p => p.Triangle(3f, 11f, 13f, 11f, 8f, 4f));
+
+        public static Sprite Rename => Make("Rename", p =>
+        {
+            p.Poly(1.4f, 3f, 13f, 3f, 10.5f, 10.5f, 3f, 13f, 5.5f, 5.5f, 13f, 3f, 13f);
+            p.Line(8.8f, 4.7f, 11.3f, 7.2f, 1.2f);
         });
 
         public static Sprite Alert => Make("Alert", p =>

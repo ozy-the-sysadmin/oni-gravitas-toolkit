@@ -151,7 +151,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private bool adding;
         private HexPos? addAt;
         private ColonySetup snapshot;
-        private int pickMode;
+        /// <summary>The starting-asteroid choice opened from the toolbar: a pick applies at once and closes.</summary>
+        private bool startOnly;
         private string search = string.Empty;
         private string dlcFilter;
 
@@ -185,12 +186,31 @@ namespace GravitasToolkit.Features.NewColony.Ui
             draft = host.Setup.Clone();
             index = asteroid;
             adding = false;
-            pickMode = 0;
+            startOnly = false;
             addAt = null;
             M.Open(Name, CardW);
             M.Escape = Cancel;
             M.Outside = Cancel;
             ShowCard();
+        }
+
+        /// <summary>The toolbar's starting asteroid: the choice of the game's starting asteroids (one per cluster).</summary>
+        public void OpenStartPicker()
+        {
+            draft = host.Setup.Clone();
+            index = draft.StartIndex;
+            if (index < 0)
+            {
+                return;
+            }
+            adding = false;
+            startOnly = true;
+            addAt = null;
+            M.Open(T.PickStart, CardW);
+            M.Escape = Cancel;
+            M.Outside = Cancel;
+            snapshot = draft.Clone();
+            ShowPicker();
         }
 
         /// <summary>The add flow: the picker first, then the new asteroid's card with Add.</summary>
@@ -199,6 +219,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             draft = host.Setup.Clone();
             index = -1;
             adding = true;
+            startOnly = false;
             addAt = at;
             M.Open(T.AddTitle, CardW);
             M.Escape = Cancel;
@@ -706,27 +727,25 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float w = M.BodyWidth;
             float y = 0f;
             const float gridH = 270f;
+            // The start comes with its cluster: one tile per starting asteroid of the game's clusters, which sets the sizes too.
             if (start)
-            {
-                UiSegments seg = UiSegments.Create(body, 0f, 0f, 24f, new string[] { T.WholeCluster, T.StartOnly }, pickMode == 0 ? 0 : 1);
-                seg.Changed = i =>
-                {
-                    pickMode = i;
-                    ShowPicker();
-                };
-                y = 34f;
-            }
-            bool clusters = start && pickMode == 0;
-            if (clusters)
             {
                 ClusterGrid(body, y, w, gridH);
             }
             else
             {
-                WorldGrid(body, y, w, gridH, start);
+                WorldGrid(body, y, w, gridH, false);
             }
-            float total = y + (clusters ? 0f : 36f) + gridH;
-            if (!adding || index >= 0)
+            float total = y + (start ? 0f : 36f) + gridH;
+            if (startOnly)
+            {
+                M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
+                M.Escape = Cancel;
+                M.Outside = Cancel;
+                M.Finish(total);
+                return;
+            }
+            if (!start && (!adding || index >= 0))
             {
                 string own = start ? S.Cluster(draft.ClusterId)?.StartWorld : SlotWorld();
                 M.FooterButton(T.ResetSetting, UiButtonKind.Red, () =>
@@ -771,6 +790,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 draft = S.ChangeCluster(draft, id);
                 index = Math.Max(0, draft.StartIndex);
+            }
+            if (startOnly)
+            {
+                Apply();
+                return;
             }
             ShowCard();
         }
