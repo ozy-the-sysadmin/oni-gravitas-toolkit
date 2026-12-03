@@ -52,6 +52,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Darkness | Darkness Not Excluded | Nevir |
 | Deconstructable Mini-Pod | Deconstructable Mini-Pod | Xengulai |
 | Deodorizers on walls and ceilings | Better Air Filters | Jarodamus Prime |
+| Discord status | Discord Rich Presence | Pholith |
 | Dig falling sand again | Falling Sand | Peter Han |
 | Drywall hides pipes | Drywall Hides Pipes | Skyrunner |
 | Drywall hides pipes | Drywall Not Hide Sticker And PlugSlug | Rafael Pierangeli |

@@ -104,6 +104,7 @@ namespace GravitasToolkit.Core
             new CrittersFallThroughOpenDoors(),
             new ReplacePowerBridges(),
             new RocketNotices(),
+            new GravitasToolkit.Features.Discord.DiscordStatus(),
         };
 
         public static IReadOnlyList<Feature> All => features;

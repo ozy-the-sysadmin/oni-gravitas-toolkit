@@ -48,6 +48,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.Seasonal.SeasonalSkins), "SEASONAL_SKINS"),
             T(typeof(CritterText), "CRITTER_INVENTORY"),
             T(typeof(DebrisCard), "DEBRIS_CARD"),
+            T(typeof(GravitasToolkit.Features.Discord.DiscordStatus), "DISCORD_STATUS"),
             T(typeof(GravitasToolkit.Features.DupeGeneration.DupeGenerationFeature), "DUPE_GENERATION"),
             T(typeof(FilterableCompost), "FILTERABLE_COMPOST"),
             T(typeof(GermDifficultyText), "GERM_DIFFICULTY"),
