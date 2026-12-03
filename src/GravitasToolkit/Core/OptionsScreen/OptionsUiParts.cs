@@ -168,7 +168,6 @@ namespace GravitasToolkit.Core
         public const string Generic = "sprite:unknown|sprite:icon_categories_placeholder|sprite:icon_category_misc";
 
         public const string AllTab = "sprite:listIcon|sprite:ONI_mini_logo";
-        public const string ChangedTab = "sprite:icon_pencil|sprite:icon_priority_up";
 
         private static readonly HashSet<string> missing = new HashSet<string>();
         private static readonly HashSet<string> reported = new HashSet<string>();

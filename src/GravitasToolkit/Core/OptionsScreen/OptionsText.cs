@@ -23,12 +23,8 @@ namespace GravitasToolkit.Core
 
         public static LocString TabAll = "All features";
         public static LocString TabAllTooltip = "Every feature of Gravitas Toolkit.";
-        public static LocString TabChanged = "Changed from default";
-        public static LocString TabChangedTooltip = "Features with a setting that differs from its default value.";
         /// <summary>The tab's count cell: {0} features on, {1} features in the tab.</summary>
         public static LocString TabCountFormat = "{0}/{1}";
-        /// <summary>The Changed tab's count cell: {0} features changed.</summary>
-        public static LocString TabChangedCountFormat = "{0}";
         /// <summary>Tab tooltip after the full name, for category tabs.</summary>
         public static LocString TabCountTooltip = "The count is features on / features in the tab.";
 
@@ -64,9 +60,24 @@ namespace GravitasToolkit.Core
 
         /// <summary>{0} the search text, {1} number of features found.</summary>
         public static LocString HeadingSearch = "Search results for \"{0}\": {1} features, from every tab";
-        public static LocString HeadingChanged = "Features changed from their defaults";
         public static LocString EmptySearch = "No feature or setting matches the search.";
-        public static LocString EmptyChanged = "Nothing here: every setting has its default value.";
+
+        public static LocString ShowAll = "All";
+        public static LocString ShowAllTooltip = "Show every feature.";
+        public static LocString ShowOn = "On";
+        public static LocString ShowOnTooltip = "Show only the features that are on.";
+        public static LocString ShowOff = "Off";
+        public static LocString ShowOffTooltip = "Show only the features that are off.";
+        public static LocString ShowEdited = "Edited";
+        public static LocString ShowEditedTooltip = "Show only the features with a setting changed from its default.";
+        /// <summary>{0} the search text, {1} features shown, {2} features found.</summary>
+        public static LocString HeadingSearchFiltered = "Search results for \"{0}\": {1} of {2} features, from every tab";
+        public static LocString EmptyAllOn = "Every feature in this tab is on.";
+        public static LocString EmptyAllOff = "Every feature in this tab is off.";
+        public static LocString EmptySearchOn = "No feature that is on matches the search.";
+        public static LocString EmptySearchOff = "No feature that is off matches the search.";
+        public static LocString EmptyEdited = "No feature in this tab is changed from its default.";
+        public static LocString EmptySearchEdited = "No feature changed from its default matches the search.";
 
         public static LocString ChipRestart = "Restart needed";
         public static LocString ChipRestartTooltip = "Some changes to this feature take effect only after the game is restarted.";

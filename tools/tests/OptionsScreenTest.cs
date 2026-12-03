@@ -1,5 +1,5 @@
-// NEVER COMPILED (written 2026-11-20 while the game was in use elsewhere): expect small fixes on its first build.
-// GravitasToolkit options screen (Core\OptionsScreen): model, window, search, edits, cancel/apply, pause-menu entry, fallback.
+// GravitasToolkit options screen (Core\OptionsScreen): model, window, search, edits, cancel/apply, pause-menu entry, fallback,
+// the All / On / Off / Edited filter (lists, counts, search, edits that move nothing, saved at once).
 // Run at the main menu:  <toolbox>\harness\oniprobe.ps1 start -MainMenu ; <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs
 // Run in a colony:       <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs OniTests.OptionsScreenTest.Run game
 // arg "shots" waits 15 s at each look-worthy moment for oniprobe.ps1 send "screenshot".
@@ -157,8 +157,101 @@ namespace OniTests
             if (plib != null && plib.TryGetComponent(out KScreen plibScreen)) plibScreen.Deactivate();
             yield return Kit.Frames(2);
 
+            // 10. All / On / Off / Edited: what each lists, counts, search, edits that move nothing, saved at once.
+            yield return Filters(r, path);
+
             Restore(path, original, r);
             r.Summary();
+        }
+
+        private static IEnumerator Filters(Report r, string path)
+        {
+            OptionsScreenHooks.Open();
+            yield return Kit.Frames(5);
+            OptionsScreen screen = OptionsScreen.current;
+            if (!r.Require(screen != null, "screen open for the filters", ""))
+            {
+                yield break;
+            }
+            Options working = screen.model.Working;
+            r.Check(screen.tabs.All(t => t.IsAll || t.Cards.Count > 0) && screen.tabs.Count(t => t.IsAll) == 1, "tabs: All features and categories only", "");
+            RectTransform filterRow = (RectTransform)screen.filterButtons[0].transform.parent;
+            Vector3[] corners = new Vector3[4];
+            filterRow.GetWorldCorners(corners);
+            float filterRight = corners[2].x;
+            ((RectTransform)screen.cardScroll.transform).GetWorldCorners(corners);
+            float scale = filterRow.lossyScale.x;
+            r.Check(Mathf.Abs(filterRight - corners[2].x) / scale <= 2f, "filter buttons end where the card list ends", (filterRight - corners[2].x) / scale + " units");
+
+            screen.SelectTab(screen.tabs[0]);
+            foreach (OptionsListFilter f in new[] { OptionsListFilter.All, OptionsListFilter.On, OptionsListFilter.Off, OptionsListFilter.Edited })
+            {
+                screen.SetFilter(f);
+                yield return Kit.Frames(2);
+                List<FeatureEntry> want = screen.cards.Select(c => c.Entry).Where(e => f == OptionsListFilter.All
+                    || (f == OptionsListFilter.On && e.IsWanted(working)) || (f == OptionsListFilter.Off && !e.IsWanted(working))
+                    || (f == OptionsListFilter.Edited && e.IsChanged(working))).ToList();
+                List<FeatureEntry> shown = screen.cards.Where(c => c.Root.activeSelf).Select(c => c.Entry).ToList();
+                r.Check(want.Count == shown.Count && want.All(shown.Contains), f + " lists the right cards", shown.Count + " of " + want.Count);
+                r.Check(screen.filterLabels[(int)f].text.Contains(want.Count.ToString()), f + " button counts " + want.Count, screen.filterLabels[(int)f].text);
+                r.Check(screen.emptyNote.activeSelf == (want.Count == 0), f + " empty note only when nothing is listed", "");
+                r.Equal(f, Options.Instance.OptionsShowFilter, f + " saved in the running options");
+                Options onDisk = POptions.ReadSettings(path, typeof(Options)) as Options;
+                r.Equal(f, onDisk?.OptionsShowFilter ?? OptionsListFilter.All, f + " written to config.json at once");
+            }
+
+            // A card edited while listed stays until the list is filtered again; the counts follow at once.
+            screen.SetFilter(OptionsListFilter.On);
+            OptionsScreen.Card edited = screen.cards.First(c => c.Root.activeSelf && c.Entry.Master != null && !c.Entry.IsChanged(working));
+            string onBefore = screen.filterLabels[(int)OptionsListFilter.On].text;
+            edited.Entry.Master.Set(working, false);
+            screen.OnValueChanged(edited, edited.Entry.Master);
+            yield return Kit.Frames(2);
+            r.Check(edited.Root.activeSelf, "a card turned off under On stays listed", edited.Entry.Id);
+            r.Check(screen.filterLabels[(int)OptionsListFilter.On].text != onBefore, "On count follows the edit", onBefore + " -> " + screen.filterLabels[(int)OptionsListFilter.On].text);
+            screen.SetFilter(OptionsListFilter.On);
+            r.Check(!edited.Root.activeSelf, "and leaves when the list is filtered again", "");
+            screen.SetFilter(OptionsListFilter.Edited);
+            r.Check(edited.Root.activeSelf, "Edited lists the card just changed", "");
+            edited.Entry.Master.Set(working, true);
+            screen.OnValueChanged(edited, edited.Entry.Master);
+            r.Check(edited.Root.activeSelf, "a card set back to its default stays listed under Edited", "");
+
+            // Inside a tab and with search.
+            OptionsScreen.Tab allOnTab = screen.tabs.FirstOrDefault(t => !t.IsAll && t.Cards.All(c => c.Entry.IsWanted(working)));
+            if (allOnTab != null)
+            {
+                screen.SetFilter(OptionsListFilter.Off);
+                screen.SelectTab(allOnTab);
+                yield return Kit.Frames(2);
+                r.Check(screen.emptyNote.activeSelf && screen.emptyText.text == OptionsText.EmptyAllOn, "Off in a tab with every feature on says so", allOnTab.Name + ": " + screen.emptyText.text);
+            }
+            OptionsScreen.Tab category = screen.tabs.First(t => !t.IsAll && t.Cards.Any(c => c.Entry.IsWanted(working)));
+            screen.SetFilter(OptionsListFilter.On);
+            screen.SelectTab(category);
+            yield return Kit.Frames(2);
+            r.Check(screen.cards.Where(c => c.Root.activeSelf).All(c => c.Entry.Category == category.Category && c.Entry.IsWanted(working)), "On inside a tab: only its features that are on", category.Name);
+            screen.search.text = "dupli";
+            yield return Kit.Frames(2);
+            List<OptionsScreen.Card> found = screen.cards.Where(c => c.Entry.SearchText.Contains("dupli")).ToList();
+            List<OptionsScreen.Card> listed = screen.cards.Where(c => c.Root.activeSelf).ToList();
+            r.Check(listed.Count == found.Count(c => c.Entry.IsWanted(working)) && listed.All(found.Contains), "search and On together, from every tab", listed.Count + " of " + found.Count);
+            r.Check(listed.Count == found.Count || screen.heading.text.Contains(" of "), "heading says how many of the found are listed", screen.heading.text);
+            screen.search.text = string.Empty;
+            yield return Kit.Frames(2);
+
+            // Remembered: the next window opens on the last choice, after Cancel too.
+            screen.SetFilter(OptionsListFilter.Edited);
+            screen.screen.Deactivate();
+            yield return Kit.Frames(3);
+            OptionsScreenHooks.Open();
+            yield return Kit.Frames(5);
+            screen = OptionsScreen.current;
+            r.Equal(OptionsListFilter.Edited, screen.filter, "the window reopens on the saved filter");
+            r.Check(screen.cards.Where(c => c.Root.activeSelf).All(c => c.Entry.IsChanged(screen.model.Working)), "and lists with it", "");
+            screen.SetFilter(OptionsListFilter.All);
+            screen.screen.Deactivate();
+            yield return Kit.Frames(3);
         }
 
         private static bool Throw() => throw new InvalidOperationException("test: forced failure");

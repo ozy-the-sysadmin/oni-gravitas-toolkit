@@ -782,6 +782,11 @@ namespace GravitasToolkit.Core
         [FeatureOption("HolidayDecorations")]
         public bool SeasonalChristmasAllYear { get; set; } = false;
 
+        /// <summary>Which features the options window lists: all, only those on, off or changed from their defaults. Set
+        /// with the window's All / On / Off / Edited buttons and written at once, apart from Apply.</summary>
+        [JsonProperty]
+        public OptionsListFilter OptionsShowFilter { get; set; } = OptionsListFilter.All;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();
@@ -816,5 +821,14 @@ namespace GravitasToolkit.Core
 
         [Option("Always", "Duplicants wait at every busy wash station")]
         Always,
+    }
+
+    /// <summary>Which features the options window lists. Values are saved as numbers: add new ones at the end.</summary>
+    public enum OptionsListFilter
+    {
+        All,
+        On,
+        Off,
+        Edited,
     }
 }
