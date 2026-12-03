@@ -819,6 +819,40 @@ namespace GravitasToolkit.Features.NewColony
             Refresh(setup);
         }
 
+        /// <summary>
+        /// Another map type for a point of interest, on its hex: types not yet on the map first, else another field (artifact
+        /// points of interest are one of a kind). Its capacity and refill go back to the game's roll.
+        /// </summary>
+        public static bool RerollPoi(ColonySetup setup, int index, System.Random random)
+        {
+            if (index < 0 || index >= setup.Pois.Count)
+            {
+                return false;
+            }
+            PoiSetup poi = setup.Pois[index];
+            List<PoiTypeInfo> types = ColonyCatalog.PoiTypes(setup).FindAll(t => !t.IsTear && t.BecomesArtifact == null && t.Id != poi.Type);
+            HashSet<string> present = new HashSet<string>();
+            foreach (PoiSetup p in setup.Pois)
+            {
+                present.Add(p.Type);
+            }
+            List<PoiTypeInfo> from = types.FindAll(t => !present.Contains(t.Id));
+            if (from.Count == 0)
+            {
+                from = types.FindAll(t => t.IsHarvestable);
+            }
+            if (from.Count == 0)
+            {
+                return false;
+            }
+            poi.Type = from[random.Next(from.Count)].Id;
+            poi.TypeChosen = true;
+            poi.CapacityKg = null;
+            poi.RefillCycles = null;
+            Refresh(setup);
+            return true;
+        }
+
         public static HashSet<HexPos> Taken(ColonySetup setup, int exceptAsteroid, int exceptPoi)
         {
             HashSet<HexPos> taken = new HashSet<HexPos>();

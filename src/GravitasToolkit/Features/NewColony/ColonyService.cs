@@ -119,6 +119,8 @@ namespace GravitasToolkit.Features.NewColony
 
         public void RemovePoi(ColonySetup setup, int index) => ColonyReader.RemovePoi(setup, index);
 
+        public bool RerollPoi(ColonySetup setup, int index, System.Random random) => ColonyReader.RerollPoi(setup, index, random);
+
         public List<ClusterInfo> Clusters()
         {
             List<ClusterInfo> result = new List<ClusterInfo>();

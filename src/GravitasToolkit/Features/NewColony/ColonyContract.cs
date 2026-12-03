@@ -114,6 +114,9 @@ namespace GravitasToolkit.Features.NewColony
 
         void RemovePoi(ColonySetup setup, int index);
 
+        /// <summary>Another random map type for a point of interest, on its hex (types not yet on the map first). False when there is none.</summary>
+        bool RerollPoi(ColonySetup setup, int index, System.Random random);
+
         // ---- catalog (only content of owned and enabled DLC; "Unavailable" texts explain the colony-level gaps) ----
 
         List<ClusterInfo> Clusters();

@@ -10,19 +10,21 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.NewColony.Ui
 {
     /// <summary>
-    /// The asteroid list: Starting / Nearby / Distant, one row per asteroid (art, name, the world traits it will have,
-    /// a meteor icon when it gets showers, the Tear opener and teleporter). Rows are pooled and bound only while visible.
-    /// Hover shows the bare reroll and remove icons; a click opens the asteroid's card.
+    /// The list beside the starmap, under two tabs. Asteroids: Starting / Nearby / Distant, one row per asteroid (art, name,
+    /// the world traits it will have, a meteor icon when it gets showers, the Tear opener and teleporter). Points of
+    /// interest: Nearby / Distant, one row each with what it gives. Rows are pooled and bound only while visible. Hover
+    /// shows the bare reroll and remove icons; a click opens the object's card.
     /// </summary>
     internal sealed class NcList : MonoBehaviour
     {
         private const float RowH = 40f;
         private const float HeadH = 22f;
+        private const float TabsH = 36f;
 
         private struct Entry
         {
             public string Header;
-            public int Asteroid;
+            public int Index;
             public float Y;
             public float H;
         }
@@ -31,8 +33,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private UiScroll scroll;
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<NcRow> rows = new List<NcRow>();
+        private readonly List<NcPoiRow> poiRows = new List<NcPoiRow>();
         private readonly List<LocText> heads = new List<LocText>();
+        private readonly NcTab[] tabs = new NcTab[2];
         private float width;
+
+        /// <summary>The points of interest tab is shown.</summary>
+        public bool ShowsPois { get; private set; }
 
         public static NcList Create(NcWindow host, RectTransform parent, float x, float y, float w, float h)
         {
@@ -41,19 +48,53 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcList list = rt.gameObject.AddComponent<NcList>();
             list.host = host;
             list.width = w;
-            list.scroll = UiScroll.Create(rt, "Scroll");
+            float tabW = (w - 16f) / 2f;
+            list.tabs[0] = NcTab.Create(rt, 8f, 8f, tabW, UiArt.Named("ic_asteroid"), NcText.Asteroids, () => list.ShowTab(false));
+            list.tabs[1] = NcTab.Create(rt, 8f + tabW + 1f, 8f, tabW - 1f, UiArt.Named("ic_asteroid_resource_white"), NcText.Pois, () => list.ShowTab(true));
+            RectTransform body = UiKit.Rect(rt, "Body");
+            UiKit.Place(body, 0f, TabsH, w, h - TabsH);
+            list.scroll = UiScroll.Create(body, "Scroll");
             list.scroll.Scrolled = list.Bind;
             return list;
+        }
+
+        /// <summary>Switches tab (a click on a tab, or on an object of the other kind on the map).</summary>
+        public void ShowTab(bool pois)
+        {
+            if (ShowsPois == pois)
+            {
+                return;
+            }
+            ShowsPois = pois;
+            // The other tab's entries go first: the scroll rebinds the rows.
+            entries.Clear();
+            scroll.SetOffset(0f);
+            host.TabChanged();
+            if (host.View != null)
+            {
+                Show(host.View);
+            }
         }
 
         /// <summary>Rebuilds the entries from the view (on any change) and rebinds the visible rows.</summary>
         public void Show(NcView view)
         {
+            tabs[0].Show(!ShowsPois, view.Setup.Asteroids.Count);
+            // The count the slider sets (a point of interest that becomes an artifact is listed, not counted).
+            tabs[1].Show(ShowsPois, host.Service.MapPoiCount(view.Setup));
             entries.Clear();
             float y = 6f;
-            AddGroup(view, 0, NcText.Starting, ref y);
-            AddGroup(view, 1, NcText.Nearby, ref y);
-            AddGroup(view, 2, NcText.Distant, ref y);
+            if (ShowsPois)
+            {
+                AddPois(view, true, NcText.PoiNearby, ref y);
+                AddPois(view, false, NcText.PoiDistant, ref y);
+            }
+            else
+            {
+                AddGroup(view, 0, NcText.Starting, ref y);
+                AddGroup(view, 1, NcText.Nearby, ref y);
+                AddGroup(view, 2, NcText.Distant, ref y);
+            }
             scroll.ContentHeight = y + 4f;
             Bind();
         }
@@ -69,11 +110,42 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 if (!any)
                 {
-                    entries.Add(new Entry { Header = header, Asteroid = -1, Y = y, H = HeadH });
+                    entries.Add(new Entry { Header = header, Index = -1, Y = y, H = HeadH });
                     y += HeadH;
                     any = true;
                 }
-                entries.Add(new Entry { Asteroid = i, Y = y, H = RowH });
+                entries.Add(new Entry { Index = i, Y = y, H = RowH });
+                y += RowH;
+            }
+        }
+
+        /// <summary>Nearby: within the inner half of the map's rings. Nearest first.</summary>
+        private void AddPois(NcView view, bool nearby, string header, ref float y)
+        {
+            List<PoiSetup> pois = view.Setup.Pois;
+            int radius = view.Setup.Radius;
+            List<int> order = new List<int>();
+            for (int i = 0; i < pois.Count; i++)
+            {
+                if (pois[i].Hex.Ring * 2 <= radius == nearby)
+                {
+                    order.Add(i);
+                }
+            }
+            if (order.Count == 0)
+            {
+                return;
+            }
+            order.Sort((a, b) =>
+            {
+                int c = pois[a].Hex.Ring.CompareTo(pois[b].Hex.Ring);
+                return c != 0 ? c : a.CompareTo(b);
+            });
+            entries.Add(new Entry { Header = header, Index = -1, Y = y, H = HeadH });
+            y += HeadH;
+            foreach (int i in order)
+            {
+                entries.Add(new Entry { Index = i, Y = y, H = RowH });
                 y += RowH;
             }
         }
@@ -87,6 +159,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float top = scroll.Offset;
             float bottom = top + scroll.ViewHeight;
             int rowUsed = 0;
+            int poiUsed = 0;
             int headUsed = 0;
             foreach (Entry entry in entries)
             {
@@ -102,18 +175,30 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     UiKit.SetText(head, entry.Header.ToUpperInvariant());
                     UiKit.Place(head.rectTransform, 10f, entry.Y + 4f, width - 20f, 16f);
                 }
+                else if (ShowsPois)
+                {
+                    NcPoiRow row = poiUsed < poiRows.Count ? poiRows[poiUsed] : NewPoiRow();
+                    poiUsed++;
+                    row.gameObject.SetActive(true);
+                    UiKit.Place((RectTransform)row.transform, 4f, entry.Y, width - 14f, RowH - 2f);
+                    row.Bind(host, host.View, entry.Index);
+                }
                 else
                 {
                     NcRow row = rowUsed < rows.Count ? rows[rowUsed] : NewRow();
                     rowUsed++;
                     row.gameObject.SetActive(true);
                     UiKit.Place((RectTransform)row.transform, 4f, entry.Y, width - 14f, RowH - 2f);
-                    row.Bind(host, host.View, entry.Asteroid);
+                    row.Bind(host, host.View, entry.Index);
                 }
             }
             for (int i = rowUsed; i < rows.Count; i++)
             {
                 rows[i].gameObject.SetActive(false);
+            }
+            for (int i = poiUsed; i < poiRows.Count; i++)
+            {
+                poiRows[i].gameObject.SetActive(false);
             }
             for (int i = headUsed; i < heads.Count; i++)
             {
@@ -135,46 +220,98 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return row;
         }
 
-        /// <summary>The bound row of an asteroid (scrolls it into view), for tests.</summary>
-        public NcRow RowOf(int asteroid)
+        private NcPoiRow NewPoiRow()
+        {
+            NcPoiRow row = NcPoiRow.Create(scroll.Content, width - 14f, RowH - 2f);
+            poiRows.Add(row);
+            return row;
+        }
+
+        /// <summary>Scrolls an object's entry into view and binds it.</summary>
+        private void Reveal(int index)
         {
             foreach (Entry entry in entries)
             {
-                if (entry.Asteroid == asteroid)
+                if (entry.Header == null && entry.Index == index)
                 {
                     scroll.Reveal(entry.Y, entry.Y + entry.H);
                     Bind();
-                    break;
+                    return;
                 }
             }
-            foreach (NcRow row in rows)
-            {
-                if (row.gameObject.activeSelf && row.Asteroid == asteroid)
-                {
-                    return row;
-                }
-            }
-            return null;
         }
 
-        public int BoundRows
+        /// <summary>The bound row of an asteroid (switches tab, scrolls it into view).</summary>
+        public NcRow RowOf(int asteroid)
         {
-            get
+            ShowTab(false);
+            Reveal(asteroid);
+            return rows.Find(row => row.gameObject.activeSelf && row.Asteroid == asteroid);
+        }
+
+        /// <summary>The bound row of a point of interest (switches tab, scrolls it into view).</summary>
+        public NcPoiRow PoiRowOf(int poi)
+        {
+            ShowTab(true);
+            Reveal(poi);
+            return poiRows.Find(row => row.gameObject.activeSelf && row.Poi == poi);
+        }
+
+        /// <summary>A tab (tests): 0 asteroids, 1 points of interest.</summary>
+        public NcTab Tab(int index) => tabs[index];
+
+        public int BoundRows => rows.FindAll(row => row.gameObject.activeSelf).Count + poiRows.FindAll(row => row.gameObject.activeSelf).Count;
+    }
+
+    /// <summary>One of the list's two tabs: the game's icon, the words and the count; light when selected, as a segmented choice.</summary>
+    internal sealed class NcTab : MonoBehaviour
+    {
+        private UiButton button;
+        private Image icon;
+        private LocText label;
+        private LocText count;
+        private float width;
+
+        public UiButton Button => button;
+
+        public string Count => count.text;
+
+        public static NcTab Create(Transform parent, float x, float y, float w, Sprite sprite, string text, System.Action click)
+        {
+            UiButton button = UiButton.Create(parent, "Tab", null, null, x, y, w, 24f, click, null, UiButtonKind.Blue);
+            NcTab tab = button.gameObject.AddComponent<NcTab>();
+            tab.button = button;
+            tab.width = w;
+            tab.icon = UiKit.Icon(button.transform, "Icon", sprite, UiPalette.Text, 0f, 5f, 14f);
+            tab.label = NcUi.Label(button.transform, text, 0f, 0f, 10f, 24f, 12, UiPalette.Text);
+            tab.count = NcUi.Label(button.transform, "", 0f, 0f, 10f, 24f, 12, UiPalette.Text, true);
+            return tab;
+        }
+
+        public void Show(bool on, int n)
+        {
+            UiKit.SetText(count, n.ToString());
+            float lw = UiText.Width(label);
+            float cw = UiText.Width(count);
+            float x = Mathf.Max(4f, (width - (14f + 6f + lw + 5f + cw)) / 2f);
+            ((RectTransform)icon.transform).anchoredPosition = new Vector2(x, -5f);
+            UiKit.Place(label.rectTransform, x + 20f, 0f, lw + 1f, 24f);
+            UiKit.Place(count.rectTransform, x + 20f + lw + 5f, 0f, cw + 1f, 24f);
+            button.enabled = true;
+            button.Refresh();
+            if (on)
             {
-                int n = 0;
-                foreach (NcRow row in rows)
-                {
-                    if (row.gameObject.activeSelf)
-                    {
-                        n++;
-                    }
-                }
-                return n;
+                button.Background.color = UiPalette.SegOn;
             }
+            Color text = on ? UiPalette.SegOnText : UiPalette.Text;
+            icon.color = text;
+            label.color = text;
+            count.color = text;
+            button.enabled = !on;
         }
     }
 
-    /// <summary>One pooled list row.</summary>
+    /// <summary>One pooled asteroid row.</summary>
     internal sealed class NcRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         private Image back;
@@ -317,6 +454,116 @@ namespace GravitasToolkit.Features.NewColony.Ui
             catch (Exception ex)
             {
                 Log.WarnOnce("NewColony.Ui.Row", ex);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One pooled point of interest row: art, name, what it gives. Hover lights it on the map and shows reroll (not on a
+    /// Temporal Tear or a point of interest that becomes an artifact) and remove; a click opens its card.
+    /// </summary>
+    internal sealed class NcPoiRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    {
+        private Image back;
+        private Image art;
+        private LocText nameText;
+        private LocText gives;
+        private UiInline reroll;
+        private UiInline remove;
+        private NcWindow host;
+        private bool hover;
+        private bool rerollable;
+        private float width;
+
+        public int Poi { get; private set; } = -1;
+
+        public UiInline RerollButton => reroll;
+
+        public UiInline RemoveButton => remove;
+
+        public string NameText => nameText.text;
+
+        public string GivesText => gives.text;
+
+        public static NcPoiRow Create(Transform parent, float w, float h)
+        {
+            RectTransform rt = UiKit.Rect(parent, "PoiRow");
+            UiKit.Place(rt, 0f, 0f, w, h);
+            NcPoiRow row = rt.gameObject.AddComponent<NcPoiRow>();
+            row.width = w;
+            row.back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
+            row.art = UiKit.Icon(rt, "Art", null, Color.white, 7f, 5f, 28f);
+            row.nameText = UiKit.Text(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
+            row.gives = UiKit.Text(rt, "Gives", "", UiText.Body(11, UiPalette.Dim));
+            row.gives.fontStyle = FontStyles.Italic;
+            row.gives.overflowMode = TextOverflowModes.Ellipsis;
+            row.reroll = UiInline.Create(rt, "Reroll", UiGlyphs.RollOne, w - 50f, (h - 22f) / 2f, () => row.host?.RerollPoi(row.Poi), NcText.RerollPoiTooltip);
+            row.remove = UiInline.Create(rt, "Remove", UiGlyphs.Close, w - 26f, (h - 22f) / 2f, () => row.host?.RemovePoi(row.Poi), NcText.RemoveTooltip);
+            row.remove.HoverColour = UiPalette.Bad;
+            return row;
+        }
+
+        public void Bind(NcWindow owner, NcView view, int index)
+        {
+            host = owner;
+            Poi = index;
+            PoiSetup poi = view.Setup.Pois[index];
+            PoiTypeInfo info = owner.Service.PoiType(poi.Type);
+            art.sprite = info != null ? NcPanels.PoiArt(info) : NcArt.MapObject(poi.Type);
+            UiKit.SetText(nameText, owner.PoiName(poi.Type));
+            UiKit.SetText(gives, NcPanels.PoiShort(info, poi));
+            rerollable = info != null && !info.IsTear && info.BecomesArtifact == null;
+            Layout();
+        }
+
+        private void Layout()
+        {
+            float right = hover ? width - (rerollable ? 54f : 30f) : width - 6f;
+            UiKit.Place(nameText.rectTransform, 44f, 3f, right - 44f, 18f);
+            UiKit.Place(gives.rectTransform, 44f, 20f, right - 44f, 15f);
+            back.color = hover ? NcColors.RowHover : Color.clear;
+            reroll.gameObject.SetActive(hover && rerollable);
+            remove.gameObject.SetActive(hover);
+        }
+
+        public void OnPointerEnter(PointerEventData e)
+        {
+            hover = true;
+            Layout();
+            Highlight();
+            host?.SetCursor(true);
+        }
+
+        public void OnPointerExit(PointerEventData e)
+        {
+            hover = false;
+            Layout();
+            host?.Map.Highlight(null);
+            host?.SetCursor(false);
+        }
+
+        private void Highlight()
+        {
+            if (host != null && host.View != null && Poi >= 0 && Poi < host.View.Setup.Pois.Count)
+            {
+                host.Map.Highlight(host.View.Setup.Pois[Poi].Type);
+            }
+        }
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.button != PointerEventData.InputButton.Left || host == null)
+            {
+                return;
+            }
+            try
+            {
+                UiKit.Click();
+                host.OpenPoi(Poi);
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("NewColony.Ui.PoiRow", ex);
             }
         }
     }

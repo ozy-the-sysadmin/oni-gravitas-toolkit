@@ -1,9 +1,10 @@
-// New colony: the toolbar's count sliders and the footer's presets. Main menu only (Spaced Out). arg: ';'-separated steps.
+// New colony: the count sliders over the starmap and the footer's presets. Main menu only (Spaced Out). arg: ';'-separated steps.
 //   open      opens the window (New Game)
 //   sliders   asteroid and point of interest counts: reach the value, keep the start, landmarks and the Tear, one undo step each,
-//             stable while dragged back and forth, edited asteroids removed last; radius through the same path
+//             edited asteroids removed last; radius through the same path; values wait for Apply, one step for all three
 //   presets   save, list, load (seed kept), rename, delete with Undo, import; files in a temporary folder
-//   shots     screenshots: toolbar, presets list, save, import (to <Kit.StateDir>\ncshots)
+//   shots     screenshots: count panel open and waiting, point of interest tab, More menu, asteroid size, presets list,
+//             save, import (to <Kit.StateDir>\ncshots)
 //   close     closes the window
 using System;
 using System.Collections;
@@ -16,6 +17,7 @@ using GravitasToolkit.Features.NewColony;
 using GravitasToolkit.Features.NewColony.Ui;
 using OniKit.Ui;
 using TMPro;
+using UnityEngine.EventSystems;
 
 namespace OniTests
 {
@@ -80,9 +82,16 @@ namespace OniTests
             return all;
         }
 
+        /// <summary>A slider released on a value, then Apply.</summary>
+        private static void Set(string which, int value)
+        {
+            Win.Counts.SetPending(which, value);
+            Win.Counts.Apply();
+        }
+
         private static void Sliders(Report r)
         {
-            if (!r.Require(Win != null && Win.AsteroidSlider != null && Win.PoiSlider != null, "three sliders")) return;
+            if (!r.Require(Win != null && Win.Counts != null && Win.Counts.Slider("asteroids") != null && Win.Counts.Slider("pois") != null, "three sliders")) return;
             ColonySetup own = Win.Setup.Clone();
             int ownAsteroids = own.Asteroids.Count;
             int ownPois = S.MapPoiCount(own);
@@ -92,11 +101,11 @@ namespace OniTests
 
             // More asteroids, then fewer, then back.
             int steps = Win.History.UndoCount;
-            Win.SetSliderValue("asteroids", ownAsteroids + 6);
+            Set("asteroids", ownAsteroids + 6);
             r.Equal(ownAsteroids + 6, Count("asteroids"), "asteroids: six added");
             r.Equal(steps + 1, Win.History.UndoCount, "asteroids: one undo step");
             r.Check(!S.Validate(Win.Setup).Exists(p => p.Code == "HexTaken" || p.Code == "OffMap"), "asteroids: added ones on free hexes");
-            Win.SetSliderValue("asteroids", 3);
+            Set("asteroids", 3);
             r.Equal(3, Count("asteroids"), "asteroids: down to three");
             r.Check(Win.Setup.StartIndex >= 0 && Win.Setup.Asteroids[Win.Setup.StartIndex].World == own.Asteroids[own.StartIndex].World, "asteroids: the start stays");
             List<string> kept = AllLandmarks(Win.Setup);
@@ -108,7 +117,7 @@ namespace OniTests
                         "asteroids: " + id + " moved to a remaining asteroid");
                 }
             }
-            Win.SetSliderValue("asteroids", 1);
+            Set("asteroids", 1);
             r.Equal(1, Count("asteroids"), "asteroids: the start alone");
             Win.Undo();
             Win.Undo();
@@ -119,16 +128,16 @@ namespace OniTests
             int edited = Win.Setup.Asteroids.FindIndex(a => !a.IsStart);
             string editedWorld = Win.Setup.Asteroids[edited].World;
             Win.Edit("size", s => s.Asteroids[edited].SizePercent = 90);
-            Win.SetSliderValue("asteroids", 2);
+            Set("asteroids", 2);
             r.Check(Win.Setup.Asteroids.Exists(a => !a.IsStart && a.World == editedWorld && a.SizePercent == 90), "asteroids: the edited one is kept");
             Win.Undo();
             Win.Undo();
 
             // Points of interest.
-            Win.SetSliderValue("pois", 5);
+            Set("pois", 5);
             r.Equal(5, Count("pois"), "points of interest: down to five");
             r.Check(tears == 0 || Win.Setup.Pois.Count(p => p.Type == "TemporalTear") >= 1, "points of interest: the Tear stays");
-            Win.SetSliderValue("pois", ownPois + 20);
+            Set("pois", ownPois + 20);
             r.Equal(ownPois + 20, Count("pois"), "points of interest: back up and twenty more");
             r.Check(Win.Setup.RemovedPois.Count == 0, "points of interest: the seed's removed ones came back first");
             r.Check(!S.Validate(Win.Setup).Exists(p => p.Severity == ProblemSeverity.Error), "points of interest: no error");
@@ -138,9 +147,25 @@ namespace OniTests
             Win.Undo();
             r.Equal(ownPois, Count("pois"), "points of interest: undone");
 
-            // The same drag value twice gives the same set (one draw per drag), and the radius goes through the same path.
-            Win.SetSliderValue("radius", own.Radius + 4);
+            // The radius goes through the same path.
+            Set("radius", own.Radius + 4);
             r.Equal(own.Radius + 4, Win.Setup.Radius, "radius: through the shared slider");
+            Win.Undo();
+
+            // Several sliders waiting: nothing changes until Apply, which is one undo step for all of them.
+            steps = Win.History.UndoCount;
+            Win.Counts.SetPending("radius", own.Radius + 2);
+            Win.Counts.SetPending("asteroids", ownAsteroids + 3);
+            Win.Counts.SetPending("pois", ownPois + 4);
+            r.Equal(own.Radius, Win.Setup.Radius, "waiting: radius unchanged");
+            r.Equal(ownAsteroids, Count("asteroids"), "waiting: asteroids unchanged");
+            r.Check(Win.Counts.Pending && Win.Counts.ApplyButton != null && !Win.Counts.ApplyButton.Disabled, "waiting: Apply enabled");
+            Win.Counts.ApplyButton.Press();
+            r.Equal(own.Radius + 2, Win.Setup.Radius, "Apply: radius");
+            r.Equal(ownAsteroids + 3, Count("asteroids"), "Apply: asteroids");
+            r.Equal(ownPois + 4, Count("pois"), "Apply: points of interest");
+            r.Equal(steps + 1, Win.History.UndoCount, "Apply: one undo step for the three");
+            r.Check(!Win.Counts.Pending && Win.Counts.ApplyButton.Disabled, "applied: nothing waits, Apply disabled");
             Win.Undo();
             r.Equal(0, S.ChangeCount(Win.Setup), "everything undone: no changes");
         }
@@ -158,7 +183,7 @@ namespace OniTests
 
             // Save the current setup with a changed seed and two more asteroids.
             Win.SubmitSeed("123456");
-            Win.SetSliderValue("asteroids", Win.Setup.Asteroids.Count + 2);
+            Set("asteroids", Win.Setup.Asteroids.Count + 2);
             string code = S.ToCode(Win.Setup);
             int asteroidCount = Win.Setup.Asteroids.Count;
             Win.Presets.ShowSave();
@@ -255,6 +280,24 @@ namespace OniTests
             ColonyPresets.Save("Chaos 20 rings", S.ToCode(Win.Setup));
             ColonyPresets.Save("Ceres start, slow Demolior", S.ToCode(Win.Setup));
             yield return Shot(r, "sp-main");
+            // The pointer stays over the chip (as a player's would) while the open panel is shot.
+            PointerEventData hover = new PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            ExecuteEvents.Execute(Win.Counts.gameObject, hover, ExecuteEvents.pointerEnterHandler);
+            Win.Counts.SetPending("pois", S.MapPoiCount(Win.Setup) + 10);
+            yield return Shot(r, "sp-counts-open");
+            ExecuteEvents.Execute(Win.Counts.gameObject, hover, ExecuteEvents.pointerExitHandler);
+            Win.Counts.Expand(false);
+            yield return Shot(r, "sp-counts-waiting");
+            Win.Counts.Revert();
+            Win.List.ShowTab(true);
+            yield return Shot(r, "sp-poi-tab");
+            Win.List.ShowTab(false);
+            Win.MoreButton.Press();
+            yield return Shot(r, "sp-more");
+            Win.Menu.Close();
+            Win.Panels.OpenStyle();
+            yield return Shot(r, "sp-style");
+            Win.Panels.Cancel();
             Win.Presets.Open();
             yield return Shot(r, "sp-presets");
             Win.Presets.Close();
