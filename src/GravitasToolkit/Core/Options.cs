@@ -794,6 +794,11 @@ namespace GravitasToolkit.Core
         [FeatureOption("HolidayDecorations")]
         public bool SeasonalChristmasAllYear { get; set; } = false;
 
+        // [CrittersFallThroughOpenDoors]
+        [Option("Critters fall through open doors", "A door set to Open is no longer ground for critters: a critter standing on it falls through, critters no longer walk onto it, and Dreckos and Pips no longer cling to it. Duplicants, and doors that are closed, on Auto or locked, are unchanged. Takes effect at once; turned off, open doors carry critters again.", Buildings)]
+        [JsonProperty]
+        public bool CrittersFallThroughOpenDoors { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();
