@@ -5,6 +5,7 @@
 //   start:<code>                parses a settings code (ours or the game's) and starts world generation with it (front end).
 //   startedit[:<clusterId>@<seed>] a customised setup (copy added, asteroid swapped and pinned, size 90%, traits chosen, radius +2,
 //                               a POI with capacity, Demolior 350 cycles) is started; then use "colony" in the new colony.
+//   teleporter[:<clusterId>@<seed>] 40 new sets and 40 rerolls of the teleporter's asteroid: kept, and no avoidable TeleporterMoved.
 //   colony                      new colony: compares the generated cluster with the last started setup (hexes, worlds, traits,
 //                               seasons, fixed traits, POIs and their capacity/refill, sizes, Demolior time).
 using System;
@@ -39,6 +40,7 @@ namespace OniTests
                         case "start": StartCode(r, rest); break;
                         case "startedit": StartEdited(r, rest); break;
                         case "colony": Colony(r); break;
+                        case "teleporter": Teleporter(r, rest); break;
                         default: r.Check(false, "unknown step " + name); break;
                     }
                 }
@@ -170,6 +172,55 @@ namespace OniTests
             GeyserSummary g = S.Geysers(setup, setup.StartIndex);
             r.Info("start geysers: guaranteed " + g.Guaranteed.Count + " usually " + g.Usually.Count + " random " + g.Random);
             foreach (ChangeLine line in S.Changes(setup)) r.Info("change: " + line);
+        }
+
+        static bool Moved(ColonySetup setup) => S.Validate(setup).Exists(p => p.Code == "TeleporterMoved");
+
+        static bool HasTeleporter(ColonySetup setup)
+        {
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                if (S.LandmarksOf(setup, i).Contains("Teleporter")) return true;
+            }
+            return false;
+        }
+
+        // New sets and rerolls of the teleporter's asteroid keep the teleporter and put it on a world that places it by itself.
+        static void Teleporter(Report r, string spec)
+        {
+            ColonySetup fresh = Setup(r, spec);
+            if (!r.Require(HasTeleporter(fresh), "cluster has a teleporter")) return;
+            int setsMoved = 0, setsLost = 0;
+            for (int k = 1; k <= 40; k++)
+            {
+                ColonySetup setup = fresh.Clone();
+                S.NewAsteroidSet(setup, new Random(k));
+                if (!HasTeleporter(setup)) setsLost++;
+                else if (Moved(setup))
+                {
+                    setsMoved++;
+                    Positions(r, setup);
+                }
+            }
+            r.Equal(0, setsLost, "new sets keep the teleporter");
+            r.Equal(0, setsMoved, "new sets: no TeleporterMoved warning");
+            int rerollsMoved = 0, rerollsAvoidable = 0;
+            for (int k = 1; k <= 40; k++)
+            {
+                ColonySetup setup = fresh.Clone();
+                int holder = Enumerable.Range(0, setup.Asteroids.Count).First(i => S.LandmarksOf(setup, i).Contains("Teleporter"));
+                S.RerollAsteroid(setup, holder, new Random(k));
+                if (!Moved(setup)) continue;
+                rerollsMoved++;
+                // A warning is right only when no other outer asteroid places the teleporter by itself.
+                if (setup.Asteroids.Exists(a => !a.IsStart && a.World != setup.Asteroids[holder].World
+                    && ProcGen.SettingsCache.worlds.GetWorldData(a.World)?.startingBaseTemplate?.Contains("warpworld") == true))
+                {
+                    rerollsAvoidable++;
+                }
+            }
+            r.Equal(0, rerollsAvoidable, "rerolls: no avoidable TeleporterMoved warning");
+            r.Equal(0, rerollsMoved, "rerolls of the teleporter's asteroid draw a world that places it");
         }
 
         static ProcGen.ClusterLayout SettingsCacheLayout(string id) =>

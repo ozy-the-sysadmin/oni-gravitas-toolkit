@@ -316,13 +316,76 @@ namespace GravitasToolkit.Features.NewColony
                 return false;
             }
             AsteroidSetup asteroid = setup.Asteroids[index];
-            string world = Pick(setup, Pool(setup, asteroid.IsStart), random, asteroid.World);
+            List<string> pool = Pool(setup, asteroid.IsStart);
+            if (KeepsTeleporterHere(setup, index))
+            {
+                // The teleporter's asteroid with no other one to take it natively: a world that places it by itself.
+                List<string> warp = pool.FindAll(PlacesTeleporter);
+                if (warp.Exists(w => w != asteroid.World))
+                {
+                    pool = warp;
+                }
+            }
+            string world = Pick(setup, pool, random, asteroid.World);
             if (world == null)
             {
                 return false;
             }
             SetWorld(setup, index, world);
+            PreferNativeTeleporter(setup);
             return true;
+        }
+
+        private static bool KeepsTeleporterHere(ColonySetup setup, int index)
+        {
+            if (!ColonyLandmarks.Effective(setup, index).Contains(ColonyLandmarks.Teleporter))
+            {
+                return false;
+            }
+            for (int j = 0; j < setup.Asteroids.Count; j++)
+            {
+                if (j != index && !setup.Asteroids[j].IsStart && PlacesTeleporter(setup.Asteroids[j].World))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool PlacesTeleporter(string world) => ColonyLandmarks.OwnLandmarks(ColonyCatalog.WorldData(world)).Contains(ColonyLandmarks.Teleporter);
+
+        /// <summary>
+        /// After a random draw: a teleporter far end on an asteroid that would need a moved copy (which may not fit) goes
+        /// to an asteroid of the set that places one by itself, when there is one.
+        /// </summary>
+        private static void PreferNativeTeleporter(ColonySetup setup)
+        {
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                List<string> held = ColonyLandmarks.Effective(setup, i);
+                if (!held.Contains(ColonyLandmarks.Teleporter) || ColonyLandmarks.Native(setup, i).Contains(ColonyLandmarks.Teleporter))
+                {
+                    continue;
+                }
+                for (int j = 0; j < setup.Asteroids.Count; j++)
+                {
+                    if (j == i || setup.Asteroids[j].IsStart || !ColonyLandmarks.Native(setup, j).Contains(ColonyLandmarks.Teleporter)
+                        || ColonyLandmarks.Unavailable(setup, j, ColonyLandmarks.Teleporter) != null)
+                    {
+                        continue;
+                    }
+                    List<string> target = ColonyLandmarks.Effective(setup, j);
+                    if (target.Contains(ColonyLandmarks.Teleporter))
+                    {
+                        continue;
+                    }
+                    held.Remove(ColonyLandmarks.Teleporter);
+                    setup.Asteroids[i].Landmarks = held;
+                    target.Add(ColonyLandmarks.Teleporter);
+                    setup.Asteroids[j].Landmarks = target;
+                    break;
+                }
+            }
         }
 
         public static int Add(ColonySetup setup, string world, HexPos? at)
@@ -386,6 +449,7 @@ namespace GravitasToolkit.Features.NewColony
                 list.Add(id);
                 setup.Asteroids[best].Landmarks = list;
             }
+            PreferNativeTeleporter(setup);
         }
 
         /// <summary>
@@ -430,6 +494,17 @@ namespace GravitasToolkit.Features.NewColony
                 round.RemoveAt(k);
             }
             List<WorldPlacement> slots = ColonyStarmap.BasePlacements(setup);
+            // A set that keeps the teleporter draws a world that places it by itself (as every shipped cluster does), in the
+            // teleporter's own slot when the set reaches it: a moved far end may not fit.
+            if (drawn.Count > 0 && HadTeleporter(setup) && !drawn.Exists(PlacesTeleporter))
+            {
+                List<string> warp = pool.FindAll(PlacesTeleporter);
+                if (warp.Count > 0)
+                {
+                    int at = ownOuter.FindIndex(s => s < slots.Count && ColonyLandmarks.SlotLandmarks(slots[s]).Contains(ColonyLandmarks.Teleporter));
+                    drawn[at >= 0 && at < drawn.Count ? at : 0] = warp[random.Next(warp.Count)];
+                }
+            }
             AsteroidSetup start = setup.Asteroids[setup.StartIndex];
             for (int count = drawn.Count; count >= 0; count--)
             {
@@ -480,6 +555,7 @@ namespace GravitasToolkit.Features.NewColony
                     carried.Add(ColonyLandmarks.Teleporter);
                 }
                 Rehome(trial, carried, start.Hex);
+                PreferNativeTeleporter(trial);
                 Refresh(trial);
                 setup.Asteroids = trial.Asteroids;
                 setup.Pois = trial.Pois;

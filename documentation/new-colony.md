@@ -70,6 +70,9 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 - The same asteroid may appear more than once (the game copes; the old limit was the model's).
 - Landmarks (Tear opener, teleporter ends, gift shop, Experiment 52B) are movable; nothing locks an asteroid.
   owner: "i removed the asteroid with the tear opener and can't add the trait back"
+- The teleporter far end prefers a world that places it by itself (a moved copy may not fit): a new set draws one, a
+  reroll of its asteroid draws one, and a removal or a draw moves it to one already in the set.
+  owner: "I'm often getting the warning 'Teleporter on Irradiated Forest Asteroid may not fit'"
 - One source of truth per fact: the overview never shows what the settings will prevent.
   owner: "if I disable teleporters, will the ui show no teleporter landmark?"
 - No floating toasts; messages go in the band.
