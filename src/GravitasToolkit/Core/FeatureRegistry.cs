@@ -105,6 +105,7 @@ namespace GravitasToolkit.Core
             new ReplacePowerBridges(),
             new RocketNotices(),
             new GravitasToolkit.Features.Discord.DiscordStatus(),
+            new FoodStorageDefaults(),
         };
 
         public static IReadOnlyList<Feature> All => features;

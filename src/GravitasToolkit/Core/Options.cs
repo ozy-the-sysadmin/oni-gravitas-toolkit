@@ -631,6 +631,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public float StorageCapacityGas { get; set; } = 1f;
 
+        // [FoodStorageDefaults]
+        [Option("Sorted food storage filters", "A newly built Ration Box accepts only the discovered foods that never spoil (such as Nutrient Bars and Muckroot) and medicine; a newly built Refrigerator or Mini Fridge accepts only the foods that spoil. Food discovered later goes to the same side, as long as you have not changed that storage's filter. Only storages built after this option is on are set; existing ones, and ones given settings with Copy Settings or a blueprint, keep their own filter. Turning this off stops both; filters already set are kept.", Buildings)]
+        [JsonProperty]
+        public bool FoodStorageDefaults { get; set; } = true;
+
         // [RenameAsteroids]
         [Option("Rename asteroids", "Spaced Out: select an asteroid on the starmap and click the pencil beside its name to rename it, as for a rocket. The name is shown everywhere the asteroid is named. Clear the name to get the game's name back. Only asteroids whose real name is shown can be renamed; rocket interiors keep the game's naming. Names are saved with the colony; while this option is off, or without this mod, the game's names are shown, and they come back when it is on again.", Interface)]
         [JsonProperty]
