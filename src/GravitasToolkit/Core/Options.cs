@@ -776,6 +776,12 @@ namespace GravitasToolkit.Core
         [FeatureOption("HolidayDecorations")]
         public bool SeasonalChristmasAllYear { get; set; } = false;
 
+        // [ReplacePowerBridges]
+        [Option("Replace power bridges", "Build a wire bridge over another wire bridge, or a joint plate over another joint plate, to replace it, as with tiles and wires; a tile can replace a joint plate too. The new one must face the same way. With the Power overlay on, Deconstruct and Cancel also take joint plates, and act on a joint plate only in its own cell, not in its connector cells. Turning this on takes effect after a restart. Unfinished replacements are not kept in saves: after loading they are gone and what was delivered to them lies on the floor. Turned off, nothing new can be replaced; replacements already ordered still finish.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool ReplacePowerBridges { get; set; } = true;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

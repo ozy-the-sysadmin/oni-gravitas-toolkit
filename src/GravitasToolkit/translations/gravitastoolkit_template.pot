@@ -2959,6 +2959,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.RENAME_ASTEROIDS.SUMMARY"
 msgid "Select an asteroid on the starmap and click the pencil beside its name to rename it."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.REPLACE_POWER_BRIDGES.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.REPLACE_POWER_BRIDGES.SUMMARY"
+msgid "Build a power bridge or joint plate over another to replace it."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY"
 msgid "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree."
@@ -7884,6 +7889,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RENAME_ASTEROIDS.TOOLTIP"
 msgid "Spaced Out: select an asteroid on the starmap and click the pencil beside its name to rename it, as for a rocket. The name is shown everywhere the asteroid is named. Clear the name to get the game's name back. Only asteroids whose real name is shown can be renamed; rocket interiors keep the game's naming. Names are saved with the colony; while this option is off, or without this mod, the game's names are shown, and they come back when it is on again."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.REPLACE_POWER_BRIDGES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REPLACE_POWER_BRIDGES.NAME"
+msgid "Replace power bridges"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.REPLACE_POWER_BRIDGES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REPLACE_POWER_BRIDGES.TOOLTIP"
+msgid "Build a wire bridge over another wire bridge, or a joint plate over another joint plate, to replace it, as with tiles and wires; a tile can replace a joint plate too. The new one must face the same way. With the Power overlay on, Deconstruct and Cancel also take joint plates, and act on a joint plate only in its own cell, not in its connector cells. Turning this on takes effect after a restart. Unfinished replacements are not kept in saves: after loading they are gone and what was delivered to them lies on the floor. Turned off, nothing new can be replaced; replacements already ordered still finish."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.NAME"
 msgid "Research queue"
@@ -11292,6 +11307,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.SWITCH_TARGETS_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.SWITCH_TARGETS_TEXT"
 msgid ", flips switches and enables or disables buildings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.REPLACE_POWER_BRIDGES.ORIENTATION_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.REPLACE_POWER_BRIDGES.ORIENTATION_TEXT"
+msgid "Can only replace a bridge facing the same way"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP
