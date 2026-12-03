@@ -14,19 +14,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString RedoFormat = "Redo {0} · Ctrl+Y";
         public static LocString NothingToUndo = "Nothing to undo";
         public static LocString NothingToRedo = "Nothing to redo";
-        public static LocString Seed = "Seed";
-        public static LocString SeedTooltip = "World seed. Type one and press Enter, or paste a settings code.";
-        public static LocString SeedInvalid = "Not a seed or a settings code.";
-        public static LocString Roll = "New seed";
-        public static LocString RollAsteroids = "New seed and a new set of asteroids";
         public static LocString RollFixed = "This destination's seed cannot change.";
-        public static LocString RollMode = "Roll mode";
-        public static LocString RollSeedOnly = "Seed only";
-        public static LocString RollSeedAndAsteroids = "Seed and asteroids";
+        public static LocString RerollAllTooltip = "New asteroids and points of interest around your starting asteroid. The starting asteroid and the sizes stay.";
+        public static LocString StartAsteroidTooltip = "The asteroid your colony starts on. Choose another one; it stays through Reroll.";
+        public static LocString StoriesOnFormat = "Story traits: {0}";
+        public static LocString StoriesNone = "No story traits";
+        public static LocString PacksOnFormat = "Packs: {0}";
+        public static LocString PacksNone = "No packs";
         public static LocString StarmapRadius = "Starmap radius";
         public static LocString RadiusOwnFormat = "This cluster's own: {0}";
         public static LocString Apply = "Apply";
-        public static LocString CountsPending = "Not applied yet · Esc drops it";
+        public static LocString Default = "Default";
+        public static LocString DefaultTooltipFormat = "Back to the cluster's own sizes: radius {0}, {1} asteroids, {2} points of interest";
         public static LocString StoryTraits = "Story traits";
         public static LocString Pois = "Points of interest";
         public static LocString AsteroidSize = "Asteroid size";
@@ -82,14 +81,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString UnavailableInBaseGame = "The base game has no starmap.";
 
         // Undo step names ("Undo <step>")
-        public static LocString StepSeedFormat = "seed {0}";
-        public static LocString StepRoll = "new seed";
-        public static LocString StepRollSet = "new seed and asteroids";
+        public static LocString StepRerollAll = "reroll";
         public static LocString StepRadiusFormat = "radius {0}";
         public static LocString StepAsteroidsFormat = "{0} asteroids";
         public static LocString StepPoiCountFormat = "{0} points of interest";
         public static LocString StepPresetFormat = "preset {0}";
-        public static LocString StepCode = "settings code";
         public static LocString StepReset = "reset";
         public static LocString StepMoveFormat = "move {0}";
         public static LocString StepAddFormat = "add {0}";
@@ -168,8 +164,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString TitleFormat = "{0} · {1}";
         public static LocString PickStart = "Starting asteroid";
         public static LocString PickSwap = "Swap";
-        public static LocString WholeCluster = "Whole cluster";
-        public static LocString StartOnly = "Starting asteroid only";
         public static LocString Search = "Search";
         public static LocString AllContent = "All content";
         public static LocString BaseGame = "Base game";

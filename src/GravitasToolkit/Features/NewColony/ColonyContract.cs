@@ -77,6 +77,9 @@ namespace GravitasToolkit.Features.NewColony
         /// <summary>Keeps the start; replaces the outer asteroids by a random set sized to the radius (count scaled by hex area).</summary>
         void NewAsteroidSet(ColonySetup setup, System.Random random);
 
+        /// <summary>A new seed, new outer asteroids and new points of interest around the same start, at the same radius and counts.</summary>
+        void RerollAll(ColonySetup setup, System.Random random);
+
         /// <summary>Adds random asteroids or removes some (outer rings first, edited ones last, never the start) to reach <paramref name="count"/>.</summary>
         void SetAsteroidCount(ColonySetup setup, int count, System.Random random);
 

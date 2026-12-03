@@ -3,7 +3,7 @@
 // are written in-process to <Kit.StateDir>\ncshots\<name>.png (ScreenCapture.CaptureScreenshot, by reflection).
 // arg: ';'-separated steps (default "all"):
 //   open        opens the window on a fresh setup (as New Game does)
-//   toolbar     undo/redo, seed field (number, garbage, settings code), roll (both modes), count sliders waiting for Apply and Esc, More menu
+//   toolbar     undo/redo, Reroll, the starting asteroid button, count sliders waiting for Apply and Esc, More menu
 //   map         drag an asteroid and a point of interest, refused drop, "Add here" (Temporal Tear), object menu (unpin, remove)
 //   list        row reroll, row remove (landmark message), + Add flow, Add random, lazy rows
 //   card        asteroid card and every picker: asteroid (random, whole cluster), size, traits, showers, light, geysers, landmarks
@@ -169,7 +169,9 @@ namespace OniTests
             r.Equal(0, S.ChangeCount(Setup), "no changes at start");
             r.Check(!Win.ResetButton.gameObject.activeSelf, "Reset hidden with no change");
             r.Check(!Win.StartButton.Disabled, "Start enabled (no error)");
-            r.Equal(Setup.Seed.ToString(), Win.SeedField.text, "seed field shows the seed");
+            r.Check(Win.StartAsteroidButton != null && Win.StartAsteroidButton.Label.text == Win.AsteroidName(Setup, Setup.StartIndex), "toolbar names the starting asteroid",
+                Win.StartAsteroidButton?.Label?.text);
+            r.Check(Win.StoriesButton != null && Win.ContentButton != null && Win.RerollButton != null, "toolbar: story traits, content, Reroll");
             if (DlcManager.FeatureClusterSpaceEnabled())
             {
                 r.Equal(ColonyStarmap.HexCount(Setup.Radius), Win.Map.VisibleHexes, "one pooled hex per starmap hex");
@@ -181,44 +183,61 @@ namespace OniTests
         private static IEnumerator Toolbar(Report r)
         {
             int seed = Setup.Seed;
-            Win.Roll();
+            int asteroids = Setup.Asteroids.Count;
+            int pois = S.MapPoiCount(Setup);
+            int radius0 = Setup.Radius;
+            string startWorld = Setup.Asteroids[Setup.StartIndex].World;
+            List<string> worlds = Setup.Asteroids.Select(a => a.World).ToList();
+            List<string> poiTypes = Setup.Pois.Select(p => p.Type + p.Hex).ToList();
+            Win.RerollButton.Press();
             yield return null;
             bool fixedSeed = S.Cluster(Setup.ClusterId)?.FixedSeed != -1;
-            r.Check(fixedSeed || Setup.Seed != seed, "roll: new seed");
-            r.Check(Win.History.CanUndo && !Win.UndoButton.Disabled, "roll is an undo step");
+            r.Check(fixedSeed || Setup.Seed != seed, "Reroll: new seed");
+            r.Equal(startWorld, Setup.Asteroids[Setup.StartIndex].World, "Reroll keeps the starting asteroid");
+            r.Equal(radius0, Setup.Radius, "Reroll keeps the radius");
+            r.Equal(asteroids, Setup.Asteroids.Count, "Reroll keeps the asteroid count");
+            r.Equal(pois, S.MapPoiCount(Setup), "Reroll keeps the point of interest count");
+            if (DlcManager.FeatureClusterSpaceEnabled() && !fixedSeed)
+            {
+                r.Check(!worlds.SequenceEqual(Setup.Asteroids.Select(a => a.World)), "Reroll draws other asteroids");
+                r.Check(!poiTypes.SequenceEqual(Setup.Pois.Select(p => p.Type + p.Hex)), "Reroll draws other points of interest");
+            }
+            r.Check(Win.History.CanUndo && !Win.UndoButton.Disabled, "Reroll is an undo step");
             Win.Undo();
             r.Equal(seed, Setup.Seed, "undo restores the seed");
+            r.Check(worlds.SequenceEqual(Setup.Asteroids.Select(a => a.World)), "undo restores the asteroids");
             r.Check(Win.History.CanRedo, "redo available");
             Win.Redo();
-            r.Check(fixedSeed || Setup.Seed != seed, "redo re-applies the roll");
+            r.Check(fixedSeed || Setup.Seed != seed, "redo re-applies the reroll");
             Win.Undo();
 
-            Win.SubmitSeed("12345");
-            r.Check(fixedSeed || Setup.Seed == 12345, "typed seed applied");
-            int before = Win.History.UndoCount;
-            Win.SubmitSeed("not a seed");
-            r.Equal(before, Win.History.UndoCount, "garbage seed: no step");
-            r.Check(Win.SeedField.GetComponent<UnityEngine.UI.Image>().color == UiPalette.Bad, "garbage seed: field red");
-
-            string code = S.ToCode(Setup);
-            Win.Undo();
-            Win.SubmitSeed(code);
-            r.Equal(code, S.ToCode(Setup), "settings code typed in the seed field applied");
+            // The starting asteroid's choice from the toolbar: a pick applies at once.
+            Win.StartAsteroidButton.Press();
+            yield return null;
+            r.Equal("pick", Win.Cards.View, "the start button opens the starting asteroid choice");
+            yield return Shot(r, "picker-start-toolbar");
+            ClusterInfo another = S.Clusters().FirstOrDefault(c => c.Id != Setup.ClusterId && c.Category == S.Cluster(Setup.ClusterId).Category);
+            if (another != null)
+            {
+                Win.Cards.PickCluster(another.Id);
+                r.Check(!Win.Modal.IsOpen, "a pick closes the choice");
+                r.Equal(another.Id, Setup.ClusterId, "the pick sets that cluster's start");
+                r.Equal(S.Cluster(another.Id).StartWorld, Setup.Asteroids[Setup.StartIndex].World, "its starting asteroid");
+                r.Equal(Win.AsteroidName(Setup, Setup.StartIndex), Win.StartAsteroidButton.Label.text, "the toolbar names the new start");
+                Win.Undo();
+            }
+            else
+            {
+                Win.Cards.Cancel();
+            }
+            NoModal(r, "start choice");
 
             if (DlcManager.FeatureClusterSpaceEnabled())
             {
-                List<string> worlds = Setup.Asteroids.Select(a => a.World).ToList();
-                Win.SetRollMode(true);
-                r.Check(Win.RollButton.On, "roll mode: seed and asteroids (button marked)");
-                Win.Roll();
-                r.Check(!worlds.SequenceEqual(Setup.Asteroids.Select(a => a.World)), "roll with asteroids draws a new set");
-                Win.Undo();
-                Win.SetRollMode(false);
-                r.Check(!Win.RollButton.On, "roll mode back to seed only");
-
                 int radius = Setup.Radius;
                 int steps = Win.History.UndoCount;
                 UiSlider slider = Win.Counts.Slider("radius");
+                Win.Counts.Expand(true);
                 slider.Drag(Math.Min(slider.Steps - 1, slider.Value + 2));
                 r.Equal(radius, Setup.Radius, "radius slider: nothing changes before Apply");
                 r.Check(Win.Counts.Pending, "radius slider: a value waits for Apply");
@@ -236,8 +255,8 @@ namespace OniTests
 
             Win.MoreButton.Press();
             yield return null;
-            int menuItems = DlcManager.FeatureClusterSpaceEnabled() ? 6 : 5;
-            r.Check(Win.Menu.IsOpen && Win.Menu.Items.Count == menuItems, "More menu: four windows, a line, the game's screens", Win.Menu.Items.Count.ToString());
+            int menuItems = DlcManager.FeatureClusterSpaceEnabled() ? 4 : 3;
+            r.Check(Win.Menu.IsOpen && Win.Menu.Items.Count == menuItems, "More menu: asteroid size and settings, a line, the game's screens", Win.Menu.Items.Count.ToString());
             yield return Shot(r, "menu-more");
             Win.Menu.Close();
             Win.ResetAll();
@@ -516,7 +535,8 @@ namespace OniTests
         private static IEnumerator Panels(Report r)
         {
             // Story traits.
-            MenuItem(NcText.StoryTraits);
+            r.Check(!Win.MoreItems().Any(i => i.Label == NcText.StoryTraits || i.Label == NcText.Content), "story traits and content left the ⋯ menu");
+            Win.StoriesButton.Press();
             yield return null;
             r.Equal("stories", Win.Panels.View, "story traits modal");
             yield return Shot(r, "stories");
@@ -627,7 +647,7 @@ namespace OniTests
             Win.Undo();
 
             // Content and mixing.
-            MenuItem(NcText.Content);
+            Win.ContentButton.Press();
             yield return null;
             r.Equal("content", Win.Panels.View, "content modal");
             yield return Shot(r, "content");
@@ -713,9 +733,6 @@ namespace OniTests
         private static IEnumerator Shots(Report r)
         {
             yield return Shot(r, "main");
-            Win.SetRollMode(true);
-            yield return Shot(r, "main-rollmode");
-            Win.SetRollMode(false);
         }
 
         private static IEnumerator Close(Report r)

@@ -115,13 +115,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private static bool IsDemolior(StoryInfo s) => s.SetPiece && s.Id.IndexOf("Demolior", StringComparison.Ordinal) >= 0;
 
-        private bool StoryOn(StoryInfo s)
+        /// <summary>The story is part of the colony: ticked, or brought by the cluster and kept.</summary>
+        internal static bool StoryOn(ColonySetup setup, StoryInfo s)
         {
             if (s.SetPiece && s.ClusterBrings)
             {
-                return IsDemolior(s) ? !draft.RemoveDemolior : !draft.RemoveGeothermal;
+                return IsDemolior(s) ? !setup.RemoveDemolior : !setup.RemoveGeothermal;
             }
-            return draft.Stories.Contains(s.Id);
+            return setup.Stories.Contains(s.Id);
         }
 
         public void ToggleStory(string id)
@@ -211,7 +212,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 StoryInfo s = stories[i];
                 float x = (i % cols) * (tw + 6f);
                 float ty = y + (i / cols) * (th + 6f);
-                bool on = StoryOn(s);
+                bool on = StoryOn(draft, s);
                 bool keep = s.SetPiece && s.ClusterBrings;
                 string id = s.Id;
                 RectTransform tile = NcTiles.Tile(body, x, ty, tw, th, UiArt.Named(s.Icon) ?? UiArt.Named("codexIconStoryTraits"), Color.white, UiText.Plain(s.Name), UiPalette.Text,
@@ -273,7 +274,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 NcUi.Label(box, state, x, ly, tw, 18f, 12, UiPalette.Dim).fontStyle = FontStyles.Italic;
             }
-            if (IsDemolior(s) && StoryOn(s))
+            if (IsDemolior(s) && StoryOn(draft, s))
             {
                 DemoliorRow(box, x, h - 34f, tw);
             }

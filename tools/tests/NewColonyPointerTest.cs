@@ -166,6 +166,20 @@ namespace OniTests
                 yield return null;
             }
             r.Check(!counts.Expanded, "folds a moment after the pointer leaves");
+            // A value left waiting is applied when the panel folds.
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerEnterHandler);
+            yield return null;
+            yield return Slide(r, counts.Slider("pois"), "points of interest again", 0.3f, 0.1f, () => counts.PendingOf("pois"));
+            int waiting = counts.PendingOf("pois");
+            ExecuteEvents.Execute(chip, hover, ExecuteEvents.pointerExitHandler);
+            until = Time.unscaledTime + 1f;
+            while (counts.Expanded && Time.unscaledTime < until)
+            {
+                yield return null;
+            }
+            r.Equal(waiting, Win.Service.MapPoiCount(Win.Setup), "folding applied the waiting value");
+            r.Equal(steps + 2, Win.History.UndoCount, "as one more undo step");
+            Win.Undo();
             Win.Undo();
             r.Equal(radius, Win.Setup.Radius, "undo restores the radius");
             r.Equal(asteroids, Win.Setup.Asteroids.Count, "undo restores the asteroids");

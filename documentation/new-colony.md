@@ -12,16 +12,20 @@ loads without the mod.
 
 ## What the player sees
 
-- **Toolbar**: undo/redo; seed field with a roll button and a ▾ mode menu ("Seed only" / "Seed and asteroids": a new
-  set of asteroids comes from the roll); a "⋯" More menu: Asteroid size (Spaced Out or Classic, Spaced Out only),
-  Settings, Story traits, Content, then "Use the game's setup screens". Each item opens its window; no values in the menu.
-  Settings codes travel through presets and the seed field (no copy/paste items).
+- **Toolbar**: undo/redo; the starting asteroid (its starmap picture and name: a click opens the choice of the game's
+  clusters, one tile per starting asteroid; a pick sets that cluster and applies at once); story traits (the icons of
+  those on); content (the small logos of the packs on, the word "Content" when none is); Reroll (new seed, new outer
+  asteroids and points of interest around the same start; radius, counts, settings, stories and content stay; disabled
+  on a cluster with a fixed seed); a "⋯" More menu: Asteroid size (Spaced Out only), Settings, then "Use the game's
+  setup screens". No seed field: seeds and codes travel through presets.
 - **Count sliders** (`NcCounts`, Spaced Out only): a chip over the map's top-left corner with the game's starmap, asteroid
   and asteroid-field icons and the three counts. Under the pointer it unfolds into Starmap radius, Asteroids, Points of
-  interest and Apply; it folds 0.3 s after the pointer leaves, never during a drag. The sliders only set values waiting
-  for Apply (a pink dot on the chip says some wait; Esc drops them); Apply is one undo step for all three, radius first.
-  The other two ranges follow the waiting radius. Wide ranges follow a square curve so the usual small counts get most of
-  the track; the tooltip gives the cluster's own count. Asteroids: added ones are random worlds on free hexes; removal
+  interest, Default and Apply; it folds 0.3 s after the pointer leaves, never during a drag. The sliders set values
+  waiting for Apply (Esc over the open sliders drops them; folding applies them); Apply is one undo step for all three,
+  radius first. Moving the radius scales the two counts per ring at the setup's own density (the game's clusters have
+  about 0.75 asteroids per ring); a count tuned by hand sets that density. Caps: asteroids at the "New colony: most
+  asteroids" option (default 30, 10-239), points of interest at 200. Default puts back the cluster's own sizes. Linear
+  tracks; the tooltip gives the cluster's own count. Asteroids: added ones are random worlds on free hexes; removal
   takes unedited outer asteroids first, never the start, and moves their landmarks. Points of interest: the seed's removed
   ones come back first, then random harvestable types (no Tear, no artifact); removal keeps edited ones and the Tear to
   the last.
@@ -55,13 +59,14 @@ loads without the mod.
 - "No change" = `ChangeCount == 0`. Seed and cluster are not changes. Generation is armed only when the setup differs
   from the game's own; settings, stories and mixing are always written to `CustomGameSettings`.
 - Undo/redo: `ColonySetupHistory`, deep snapshots with labels. A sheet edits a clone; OK is one step.
-- Settings code: `GT1z.` + base64url(deflate(JSON)) of the choices only (`GT1j.` uncompressed fallback). The seed field
+- Settings code: `GT1z.` + base64url(deflate(JSON)) of the choices only (`GT1j.` uncompressed fallback). Preset import
   also accepts the game's own coordinate (`ColonyCode`).
 
 | Number | Value | Where |
 |---|---|---|
 | Starmap radius | 2 to 40 rings (the window's limit, not the game's) | `ColonyStarmap.MinRadius/MaxRadius` |
-| Asteroids | at most 239 | `ColonyCatalog.MaxAsteroids` |
+| Asteroids | at most 239 (the game's); slider up to the option, default 30 | `ColonyCatalog.MaxAsteroids`, `NcCounts.MostAsteroids` |
+| Points of interest | slider up to 200 | `NcCounts.MostPois` |
 | Size warning | below 80 % (90 % for worlds under 20,000 cells) | `ColonyValidation.SafeMinPercent*` |
 | Size info | above 130 %: coarse biomes, slower colony | `CoarsePercent` |
 | Story traits warning | more than 5 | `ColonyValidation` |
@@ -103,12 +108,22 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 - The count sliders sit over the map's top-left corner, small until pointed at, and apply on one Apply button.
   owner: "they should be on the top left on top of the map" ... "smaller ... then it expands on hover" ... "there should
   just be one button to apply all the settings at the bottom of the sliders"
-- No "new set of asteroids" button: a new set comes from the seed roll. owner: "we should just make it work through
-  renewing the seed"
+- No seed field: one Reroll for everything around the start, and Default beside the sliders for a vanilla-like cluster.
+  owner: "we don't really care about seeds for real. Especially with presets. We should just have a button to reroll
+  everything while keeping the slider values and one button next to the sliders to reset them to default"
+- The starting asteroid is chosen in the toolbar and stays through rerolls; all imports go through presets.
+  owner: "the starting asteroid should prob be something stable through rerolls, selected at the top bar. Yes, all
+  imports should use presets now"
+- The radius carries the counts at vanilla density, per ring. owner: "changing the radius should real time scale the
+  number of planetoids and POI" ... "Density should stay the same as vanilla"
+- Caps of 30 asteroids (a mod option) and 200 points of interest. owner: "We should avoid going past 30 asteroids, but
+  maybe this could be a mod option" ... "30 and 200 as caps should be fine"
+- The sliders are open only under the pointer; folding applies. owner: "window should only be open on hover"
 - Points of interest are edited in the same list as asteroids; the separate points of interest window is gone.
   owner: "when we want to edit POI it should use that same panel"
-- Asteroid size, settings, story traits and content in the ⋯ menu, which only opens windows; no copy/paste of settings
-  codes (presets do it). owner: "settings and story traits should probably be in the burger" ... "Spaced out classic
+- Asteroid size and settings in the ⋯ menu, which only opens windows; no copy/paste of settings codes (presets do it).
+  Story traits and content came back to the toolbar as icons. owner: "i think we can put the story traits back next to
+  that terrania button" ... "Yes I'd just show the dlc logos". Earlier: owner: "settings and story traits should probably be in the burger" ... "Spaced out classic
   should go to the burger as well. And we don't need the values inside the drop down"; "Space put or classic should be
   asteroid size. Game settings should just be settings"
 - The game's own icons next to the words on the sliders and list tabs; "?" kept for help.
@@ -168,12 +183,12 @@ during a session: generation is disarmed at once.
 | File | Covers | Status |
 |---|---|---|
 | `ClusterModelTest.cs` | model, operations, code round trip, predicted hexes, `colony` check | Moono |
-| `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono, 7/7 |
+| `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono 2026-12-03: entry, escape, gamescreens, start:123 pass |
 | `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128 |
-| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 192/192 (Spaced Out, 2026-12-03), 109/109 (base game, before the 2026-12-03 layout) |
-| `NewColonyPointerTest.cs` | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding; starmap drag; capacity slider | Moono 2026-12-03: radius 60/60, map and poi pass |
+| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 202/202 (Spaced Out, 2026-12-03, Reroll and start button), 109/109 (base game, before the 2026-12-03 layout) |
+| `NewColonyPointerTest.cs` | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding applies a waiting value; starmap drag; capacity slider | Moono 2026-12-03: 102/102 |
 | `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-03: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
-| `NcSlidersPresetsTest.cs` | asteroid and point of interest counts (landmarks, edited kept, undo), Apply of three waiting values as one step, presets save/load/rename/delete/import in a temp folder, screenshots | Moono 2026-12-03: 71/71 |
+| `NcSlidersPresetsTest.cs` | asteroid and point of interest counts (landmarks, edited kept, undo), Apply of three waiting values as one step, per-ring scaling, caps, Default, folding applies, presets save/load/rename/delete/import in a temp folder, screenshots | Moono 2026-12-03: 84/84 |
 | `AllOff.cs` | option off leaves nothing patched | Moono, pass |
 
 Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens

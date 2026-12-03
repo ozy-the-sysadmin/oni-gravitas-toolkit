@@ -453,11 +453,35 @@ namespace GravitasToolkit.Features.NewColony
         }
 
         /// <summary>
-        /// Keeps the start; the outer asteroids become a random set whose count is the cluster's own outer count
-        /// scaled by hex area (radius vs own radius), lowered until the game's own rules give each a hex.
+        /// The toolbar's Reroll: a new seed, new outer asteroids and new points of interest around the same starting asteroid,
+        /// at the same radius and the same counts. The start keeps what the player set on it; settings, stories and content stay.
+        /// </summary>
+        public static void RerollAll(ColonySetup setup, System.Random random)
+        {
+            int asteroids = setup.Asteroids.Count;
+            int pois = MapPoiCount(setup);
+            setup.Seed = RandomSeed(setup.ClusterId, random);
+            // The new seed's own points of interest, then as many as before.
+            setup.Pois = new List<PoiSetup>();
+            setup.RemovedPois.Clear();
+            Refresh(setup);
+            if (DlcManager.FeatureClusterSpaceEnabled())
+            {
+                NewSet(setup, random, asteroids - 1);
+                if (setup.Asteroids.Count != asteroids)
+                {
+                    SetAsteroidCount(setup, asteroids, random);
+                }
+            }
+            SetPoiCount(setup, pois, random);
+        }
+
+        /// <summary>
+        /// Keeps the start; the outer asteroids become a random set of <paramref name="outer"/> (default: the cluster's own
+        /// outer count scaled by hex area, radius vs own radius), lowered until the game's own rules give each a hex.
         /// Drawn asteroids take the cluster's own outer slots first (their rings), extras are added.
         /// </summary>
-        public static void NewSet(ColonySetup setup, System.Random random)
+        public static void NewSet(ColonySetup setup, System.Random random, int outer = -1)
         {
             ClusterLayout layout = ColonyCatalog.Layout(setup.ClusterId);
             if (layout == null || setup.StartIndex < 0)
@@ -478,7 +502,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
             }
             int ownRadius = Math.Max(1, layout.numRings);
-            int wanted = (int)Math.Round(ownOuter.Count * (double)ColonyStarmap.HexCount(setup.Radius) / ColonyStarmap.HexCount(ownRadius));
+            int wanted = outer >= 0 ? outer : (int)Math.Round(ownOuter.Count * (double)ColonyStarmap.HexCount(setup.Radius) / ColonyStarmap.HexCount(ownRadius));
             wanted = Math.Max(0, Math.Min(wanted, ColonyCatalog.MaxAsteroids - 1));
             // Shuffled rounds over the pool: every asteroid once before any repeats.
             List<string> drawn = new List<string>();

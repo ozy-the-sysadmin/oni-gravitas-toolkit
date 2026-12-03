@@ -63,9 +63,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>The open window, or null.</summary>
         public static NcWindow Current { get; private set; }
 
-        /// <summary>"Seed and asteroids" roll mode, kept for the session.</summary>
-        public static bool RollAsteroids;
-
         public IColonySetupService Service { get; private set; }
         public ColonySetup Setup { get; private set; }
         public NcView View { get; private set; }
@@ -93,11 +90,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Toolbar.
         public UiButton UndoButton { get; private set; }
         public UiButton RedoButton { get; private set; }
-        public TMP_InputField SeedField { get; private set; }
-        private Image seedBorder;
-        public UiButton RollButton { get; private set; }
-        private UiButton rollCaret;
         public UiButton MoreButton { get; private set; }
+        public UiButton StartAsteroidButton { get; private set; }
+        public UiButton StoriesButton { get; private set; }
+        public UiButton ContentButton { get; private set; }
+        public UiButton RerollButton { get; private set; }
+        private RectTransform toolGroup;
+        private float toolGroupX;
+        private string toolGroupKey;
 
         /// <summary>The count sliders over the starmap (Spaced Out only; null in the base game).</summary>
         public NcCounts Counts { get; private set; }
@@ -299,27 +299,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UndoButton = UiButton.Create(bar, "Undo", null, UiGlyphs.Undo, x, y, h, h, Undo);
             x += h + inGroup;
             RedoButton = UiButton.Create(bar, "Redo", null, UiGlyphs.Redo, x, y, h, h, Redo);
-            x = ToolSeparator(bar, x + h);
-            x = ToolLabel(bar, T.Seed, x, y, h);
-            float seedW = UiText.Width("0000000000", UiText.Body(13, UiPalette.Text)) + 14f;
-            SeedField = UiField.Plain(bar, "", "", 200, x, y, seedW, h, T.SeedTooltip);
-            seedBorder = SeedField.GetComponent<Image>();
-            SeedField.onSubmit.AddListener(SeedSubmitted);
-            SeedField.onDeselect.AddListener(_ => ShowSeed());
-            SeedField.onValueChanged.AddListener(_ => SetSeedInvalid(false));
-            x += seedW;
-            RollButton = UiButton.Create(bar, "Roll", null, UiGlyphs.Roll, x, y, h, h, Roll);
-            x += h;
-            rollCaret = UiButton.Create(bar, "RollMode", null, UiGlyphs.ChevronDown, x, y, 14f, h, RollModeMenu, T.RollMode);
+            toolGroupX = ToolSeparator(bar, x + h);
+            // The starting asteroid, story traits, content and Reroll: rebuilt when what they show changes (ShowToolGroup).
+            toolGroup = UiKit.Rect(bar, "Colony");
+            UiKit.Place(toolGroup, 0f, 0f, WinW - 2f - 8f - h - 8f, ToolH);
             MoreButton = UiButton.Create(bar, "More", null, UiGlyphs.More, WinW - 2f - 8f - h, y, h, h, MoreMenu, T.More);
-        }
-
-        /// <summary>A toolbar label sized to its text; returns where the next control starts.</summary>
-        private static float ToolLabel(Transform parent, string text, float x, float y, float h)
-        {
-            float w = UiText.Width(text, UiText.Body(13, UiPalette.Dim));
-            NcUi.Label(parent, text, x, y, w, h, 13, UiPalette.Dim);
-            return x + w + 6f;
         }
 
         /// <summary>A separator 8 px after <paramref name="x"/>; returns where the next group starts.</summary>
@@ -441,13 +425,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UndoButton.SetTooltip(History.CanUndo ? string.Format(T.UndoFormat, History.UndoLabel) : T.NothingToUndo);
             RedoButton.Disabled = !History.CanRedo;
             RedoButton.SetTooltip(History.CanRedo ? string.Format(T.RedoFormat, History.RedoLabel) : T.NothingToRedo);
-            ShowSeed();
-            bool fixedSeed = cluster != null && cluster.FixedSeed != -1;
-            RollButton.Disabled = fixedSeed;
-            rollCaret.Disabled = fixedSeed;
-            RollButton.IconImage.sprite = RollAsteroids ? UiGlyphs.RollSet : UiGlyphs.Roll;
-            RollButton.On = RollAsteroids && !fixedSeed;
-            RollButton.SetTooltip(fixedSeed ? T.RollFixed : RollAsteroids ? T.RollAsteroids : T.Roll);
+            ShowToolGroup(cluster);
             Counts?.Show();
             Map.Show(Setup, Service);
             List.Show(View);
@@ -461,21 +439,113 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RefreshBand();
         }
 
-        private void ShowSeed()
+        /// <summary>
+        /// The toolbar after undo and redo: the starting asteroid (its picture and name), the story traits that are on (their
+        /// icons), the packs that are on (their logos), then Reroll. Remade only when one of these changes.
+        /// </summary>
+        private void ShowToolGroup(ClusterInfo cluster)
         {
-            if (SeedField != null && !SeedField.isFocused)
+            AsteroidSetup start = Setup.StartIndex >= 0 ? Setup.Asteroids[Setup.StartIndex] : null;
+            List<StoryInfo> stories = Service.Stories(Setup).FindAll(st => st.Unavailable == null && NcPanels.StoryOn(Setup, st));
+            List<SettingInfo> packs = Service.MixingSettings(Setup).FindAll(m => m.Kind == SettingKind.ContentPack
+                && (m.Unavailable != null || (Setup.Mixing.TryGetValue(m.Id, out string level) && level == ColonyCatalog.Enabled)));
+            bool fixedSeed = cluster != null && cluster.FixedSeed != -1;
+            string startName = start != null ? AsteroidName(Setup, Setup.StartIndex) : "";
+            string key = startName + "|" + start?.World + "|" + string.Join(",", stories.ConvertAll(st => st.Id).ToArray()) + "|"
+                + string.Join(",", packs.ConvertAll(m => m.Id).ToArray()) + "|" + fixedSeed;
+            if (key == toolGroupKey)
             {
-                SeedField.text = Setup.Seed.ToString();
-                SetSeedInvalid(false);
+                return;
             }
+            toolGroupKey = key;
+            UiKit.DestroyChildren(toolGroup);
+            const float y = 8f;
+            const float h = 28f;
+            const int font = 13;
+            float x = toolGroupX;
+
+            // Starting asteroid: picture and name; opens the choice of starting asteroids.
+            Sprite art = start != null ? NcArt.World(Service, start.World) : null;
+            float nameW = Mathf.Min(150f, UiText.Width(startName, UiButton.LabelStyle(font)));
+            float w = 4f + 24f + 6f + nameW + 12f;
+            StartAsteroidButton = UiButton.Create(toolGroup, "StartAsteroid", null, null, x, y, w, h, () => Cards.OpenStartPicker(), T.StartAsteroidTooltip);
+            if (art != null)
+            {
+                StartAsteroidButton.IconImage = UiKit.Icon(StartAsteroidButton.transform, "Art", art, Color.white, 4f, 2f, 24f);
+                StartAsteroidButton.IconImage.preserveAspect = true;
+            }
+            StartAsteroidButton.Label = UiKit.Text(StartAsteroidButton.transform, "Label", startName, UiButton.LabelStyle(font), TextAlignmentOptions.Left);
+            UiKit.Place(StartAsteroidButton.Label.rectTransform, 34f, 0f, nameW + 4f, h);
+            StartAsteroidButton.Refresh();
+            x += w + 6f;
+
+            // Story traits: the icons of those on (the story trait icon dimmed when none is).
+            List<Sprite> storyIcons = stories.ConvertAll(st => UiArt.Named(st.Icon) ?? UiArt.Named("codexIconStoryTraits"));
+            string storyNames = string.Join(", ", stories.ConvertAll(st => UiText.Plain(st.Name)).ToArray());
+            StoriesButton = IconRow(x, y, h, "Stories", storyIcons, 20f, 3f, () => Panels.OpenStories(),
+                stories.Count > 0 ? string.Format(T.StoriesOnFormat, storyNames) : (string)T.StoriesNone, UiArt.Named("StoryTraitsHeaderIcon"), out w);
+            x += w + 6f;
+
+            // Content: the logos of the packs that are on (the word Content when none is).
+            List<Sprite> logos = new List<Sprite>();
+            foreach (SettingInfo pack in packs)
+            {
+                Sprite logo = UiArt.Named(DlcManager.GetDlcSmallLogo(pack.Dlc));
+                if (logo != null)
+                {
+                    logos.Add(logo);
+                }
+            }
+            string packNames = string.Join(", ", packs.ConvertAll(m => UiText.Plain(m.Name)).ToArray());
+            string contentTip = packs.Count > 0 ? string.Format(T.PacksOnFormat, packNames) : (string)T.PacksNone;
+            if (logos.Count > 0)
+            {
+                ContentButton = IconRow(x, y, h, "Content", logos, 20f, 6f, () => Panels.OpenContent(), contentTip, null, out w);
+            }
+            else
+            {
+                w = UiButton.WidthFor(T.Content, font, 0f, true);
+                ContentButton = UiButton.Create(toolGroup, "Content", T.Content, NcGlyphs.Box, x, y, w, h, () => Panels.OpenContent(), contentTip, UiButtonKind.Blue, font);
+            }
+            x += w;
+
+            x = ToolSeparator(toolGroup, x);
+            w = UiButton.WidthFor(T.Reroll, font, 0f, true);
+            RerollButton = UiButton.Create(toolGroup, "Reroll", T.Reroll, UiGlyphs.Roll, x, y, w, h, RerollAll, fixedSeed ? (string)T.RollFixed : T.RerollAllTooltip, UiButtonKind.Blue, font);
+            RerollButton.Disabled = fixedSeed;
         }
 
-        private void SetSeedInvalid(bool invalid)
+        /// <summary>A button showing a row of pictures (each <paramref name="size"/> high, its own width); <paramref name="empty"/> dimmed when there are none.</summary>
+        private UiButton IconRow(float x, float y, float h, string name, List<Sprite> icons, float size, float gap, System.Action click, string tip, Sprite empty, out float w)
         {
-            if (seedBorder != null)
+            List<float> widths = new List<float>();
+            foreach (Sprite icon in icons)
             {
-                seedBorder.color = invalid ? UiPalette.Bad : UiPalette.FieldBorder;
+                widths.Add(icon != null && icon.rect.height > 0f ? Mathf.Min(size * 3f, size * icon.rect.width / icon.rect.height) : size);
             }
+            w = 14f;
+            for (int i = 0; i < widths.Count; i++)
+            {
+                w += widths[i] + (i > 0 ? gap : 0f);
+            }
+            if (icons.Count == 0)
+            {
+                w = 14f + size;
+            }
+            UiButton button = UiButton.Create(toolGroup, name, null, null, x, y, w, h, click, tip);
+            float ix = 7f;
+            for (int i = 0; i < icons.Count; i++)
+            {
+                Image img = UiKit.Icon(button.transform, "Icon", icons[i], Color.white, ix, (h - size) / 2f, size);
+                img.rectTransform.sizeDelta = new Vector2(widths[i], size);
+                img.preserveAspect = true;
+                ix += widths[i] + gap;
+            }
+            if (icons.Count == 0 && empty != null)
+            {
+                UiKit.Icon(button.transform, "Icon", empty, new Color(1f, 1f, 1f, 0.4f), 7f, (h - size) / 2f, size).preserveAspect = true;
+            }
+            return button;
         }
 
         private NcView ComputeView(ColonySetup setup)
@@ -771,67 +841,30 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Toolbar actions
         // ------------------------------------------------------------------------------------------------
 
-        private void SeedSubmitted(string text)
+        /// <summary>New asteroids and points of interest around the same start (Classic: the seed only); sizes, settings, stories and content stay.</summary>
+        public void RerollAll()
         {
-            text = (text ?? string.Empty).Trim();
-            if (text.Length == 0)
+            ClusterInfo cluster = Service.Cluster(Setup.ClusterId);
+            if (cluster != null && cluster.FixedSeed != -1)
             {
-                ShowSeed();
                 return;
             }
-            if (int.TryParse(text, out int seed))
+            ColonySetup trial = Setup.Clone();
+            try
             {
-                ClusterInfo cluster = Service.Cluster(Setup.ClusterId);
-                if (seed != Setup.Seed && (cluster == null || cluster.FixedSeed == -1))
-                {
-                    Edit(string.Format(T.StepSeedFormat, seed), s => Service.SetSeed(s, seed), false);
-                }
-                ShowSeed();
+                Service.RerollAll(trial, Random);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("NewColony.Ui.Reroll", e);
                 return;
             }
-            if (Service.TryParseCode(text, out ColonySetup parsed, out string error))
-            {
-                Replace(T.StepCode, parsed);
-                return;
-            }
-            SetSeedInvalid(true);
-            UiKit.Tip(SeedField.gameObject, error ?? T.SeedInvalid);
-        }
-
-        /// <summary>Types a seed or code into the field and submits it (tests).</summary>
-        public void SubmitSeed(string text) => SeedSubmitted(text);
-
-        public void Roll()
-        {
-            bool asteroids = RollAsteroids;
-            Edit(asteroids ? T.StepRollSet : T.StepRoll, s =>
-            {
-                Service.SetSeed(s, Service.RandomSeed(s));
-                if (asteroids && spacedOut)
-                {
-                    Service.NewAsteroidSet(s, Random);
-                }
-            }, false);
-        }
-
-        private void RollModeMenu()
-        {
-            Menu.ShowBelow((RectTransform)rollCaret.transform, new List<UiMenuItem>
-            {
-                new UiMenuItem { Label = T.RollSeedOnly, Radio = !RollAsteroids, OnClick = () => SetRollMode(false) },
-                new UiMenuItem { Label = T.RollSeedAndAsteroids, Radio = RollAsteroids, OnClick = () => SetRollMode(true), Disabled = !spacedOut, Tooltip = spacedOut ? null : (string)T.UnavailableInBaseGame },
-            }, alignLeft: true);
-        }
-
-        public void SetRollMode(bool asteroids)
-        {
-            RollAsteroids = asteroids;
-            Redraw();
+            Replace(T.StepRerollAll, trial);
         }
 
         /// <summary>
         /// The More menu: each item opens its window (asteroid size in Spaced Out only), then the game's own screens.
-        /// Settings codes travel through presets and the seed field.
+        /// Settings codes travel through presets.
         /// </summary>
         public List<UiMenuItem> MoreItems()
         {
@@ -841,8 +874,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 items.Add(UiMenuItem.Of(T.AsteroidSize, () => Panels.OpenStyle(), UiArt.Named("icon_asteroid_type")));
             }
             items.Add(UiMenuItem.Of(T.Settings, () => Panels.OpenGameSettings(), UiArt.Named("icon_gear")));
-            items.Add(UiMenuItem.Of(T.StoryTraits, () => Panels.OpenStories(), UiArt.Named("StoryTraitsHeaderIcon")));
-            items.Add(UiMenuItem.Of(T.Content, () => Panels.OpenContent(), NcGlyphs.Box));
             items.Add(UiMenuItem.Separator);
             items.Add(UiMenuItem.Of(T.GameScreens, UseGameScreens, NcGlyphs.Return));
             return items;
@@ -1202,14 +1233,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 Modal.Escape?.Invoke();
             }
-            else if (SeedField != null && SeedField.isFocused)
+            else if (Counts == null || !Counts.Expanded || !Counts.Revert())
             {
-                SeedField.DeactivateInputField();
-                ShowSeed();
-            }
-            else if (Counts == null || !Counts.Revert())
-            {
-                // Esc first drops the count sliders' values not applied yet, then closes.
+                // Esc over the open sliders first drops their values not applied yet, then closes.
                 Close();
             }
         }

@@ -55,6 +55,8 @@ namespace GravitasToolkit.Features.NewColony
 
         public void NewAsteroidSet(ColonySetup setup, System.Random random) => ColonyReader.NewSet(setup, random);
 
+        public void RerollAll(ColonySetup setup, System.Random random) => ColonyReader.RerollAll(setup, random);
+
         public void SetAsteroidCount(ColonySetup setup, int count, System.Random random) => ColonyReader.SetAsteroidCount(setup, count, random);
 
         public void SetPoiCount(ColonySetup setup, int count, System.Random random) => ColonyReader.SetPoiCount(setup, count, random);

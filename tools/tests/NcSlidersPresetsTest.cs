@@ -168,7 +168,51 @@ namespace OniTests
             r.Check(!Win.Counts.Pending && Win.Counts.ApplyButton.Disabled, "applied: nothing waits, Apply disabled");
             Win.Undo();
             r.Equal(0, S.ChangeCount(Win.Setup), "everything undone: no changes");
+
+            // The radius carries the counts at the number per ring the setup has (as the game's clusters do).
+            Win.Counts.SetPending("radius", own.Radius * 2);
+            int scaledAsteroids = Math.Min(NcCounts.MostAsteroids, (int)Math.Round((double)ownAsteroids / own.Radius * own.Radius * 2));
+            int scaledPois = Math.Min(NcCounts.MostPois, (int)Math.Round((double)ownPois / own.Radius * own.Radius * 2));
+            r.Equal(scaledAsteroids, Win.Counts.PendingOf("asteroids"), "radius doubled: asteroids follow per ring");
+            r.Equal(scaledPois, Win.Counts.PendingOf("pois"), "radius doubled: points of interest follow per ring");
+            Win.Counts.SetPending("asteroids", ownAsteroids + 1);
+            Win.Counts.SetPending("radius", own.Radius * 2 + 2);
+            r.Equal((int)Math.Round((double)(ownAsteroids + 1) / (own.Radius * 2) * (own.Radius * 2 + 2)), Win.Counts.PendingOf("asteroids"),
+                "a tuned count: the radius keeps it per ring");
+            Win.Counts.Revert();
+
+            // Caps: 30 asteroids (the option), 200 points of interest, whatever the starmap holds.
+            Win.Counts.SetPending("radius", Win.Counts.MaxOf("radius"));
+            r.Equal(NcCounts.MostAsteroids, Win.Counts.MaxOf("asteroids"), "asteroid slider stops at the option's cap");
+            r.Equal(NcCounts.MostPois, Win.Counts.MaxOf("pois"), "point of interest slider stops at 200");
+            r.Check(Win.Counts.PendingOf("asteroids") <= NcCounts.MostAsteroids && Win.Counts.PendingOf("pois") <= NcCounts.MostPois, "the radius stops the counts at their caps",
+                Win.Counts.PendingOf("asteroids") + ", " + Win.Counts.PendingOf("pois"));
+            Win.Counts.Revert();
+
+            // Default: the cluster's own sizes for this seed.
+            r.Check(Win.Counts.DefaultButton.Disabled, "Default disabled at the cluster's own sizes");
+            Set("asteroids", ownAsteroids + 2);
+            r.Check(!Win.Counts.DefaultButton.Disabled, "Default enabled once changed");
+            Win.Counts.DefaultButton.Press();
+            r.Equal(ownAsteroids, Win.Counts.PendingOf("asteroids"), "Default: own asteroid count pending");
+            r.Equal(own.Radius, Win.Counts.PendingOf("radius"), "Default: own radius pending");
+            Win.Counts.Apply();
+            r.Equal(ownAsteroids, Count("asteroids"), "Default then Apply: own count");
+            Win.Undo();
+            Win.Undo();
+
+            // Folding applies what waits: nothing stays pending out of sight.
+            steps = Win.History.UndoCount;
+            Win.Counts.Expand(true);
+            Win.Counts.SetPending("pois", ownPois + 3);
+            Win.Counts.Expand(false);
+            r.Equal(ownPois + 3, Count("pois"), "folding applies the waiting value");
+            r.Equal(steps + 1, Win.History.UndoCount, "folding: one undo step");
+            Win.Undo();
+            r.Equal(0, S.ChangeCount(Win.Setup), "all undone again");
         }
+
+        private static void SetSeed(int seed) => Win.Edit("seed " + seed, s => S.SetSeed(s, seed), false);
 
         private static TMP_InputField Field(int index) => Win.Modal.Body.GetComponentsInChildren<TMP_InputField>()[index];
 
@@ -182,7 +226,7 @@ namespace OniTests
             Win.Presets.Close();
 
             // Save the current setup with a changed seed and two more asteroids.
-            Win.SubmitSeed("123456");
+            SetSeed(123456);
             Set("asteroids", Win.Setup.Asteroids.Count + 2);
             string code = S.ToCode(Win.Setup);
             int asteroidCount = Win.Setup.Asteroids.Count;
@@ -200,7 +244,7 @@ namespace OniTests
             r.Check(Win.BandText != null && Win.BandText.Contains("My_ test_"), "band says it was saved", Win.BandText);
 
             // Load it after changing the setup: the seed and the asteroids come back.
-            Win.SubmitSeed("42");
+            SetSeed(42);
             Win.Presets.Open();
             yield return Kit.Frames(2);
             r.Equal(1, Win.Presets.Listed.Count, "one preset listed");
@@ -239,7 +283,7 @@ namespace OniTests
             r.Check(File.Exists(preset.Path), "Undo brings the file back");
 
             // Import a code: saved under its name and loaded.
-            Win.SubmitSeed("777");
+            SetSeed(777);
             Win.Presets.ShowImport(code);
             yield return Kit.Frames(2);
             Field(1).text = "Shared";
@@ -283,12 +327,11 @@ namespace OniTests
             // The pointer stays over the chip (as a player's would) while the open panel is shot.
             PointerEventData hover = new PointerEventData(UnityEngine.EventSystems.EventSystem.current);
             ExecuteEvents.Execute(Win.Counts.gameObject, hover, ExecuteEvents.pointerEnterHandler);
-            Win.Counts.SetPending("pois", S.MapPoiCount(Win.Setup) + 10);
+            Win.Counts.SetPending("radius", Win.Setup.Radius + 4);
             yield return Shot(r, "sp-counts-open");
+            Win.Counts.Revert();
             ExecuteEvents.Execute(Win.Counts.gameObject, hover, ExecuteEvents.pointerExitHandler);
             Win.Counts.Expand(false);
-            yield return Shot(r, "sp-counts-waiting");
-            Win.Counts.Revert();
             Win.List.ShowTab(true);
             yield return Shot(r, "sp-poi-tab");
             Win.List.ShowTab(false);
