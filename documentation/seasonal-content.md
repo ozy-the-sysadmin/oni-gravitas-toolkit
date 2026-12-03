@@ -86,9 +86,11 @@ The holiday tree (owner, 2026-12-02):
   for lit workspaces); only the bulbs twinkle, in three groups plus the star. Unpowered: bulbs dark, no light, nobody
   gathers; it stays as decoration.
 - Placeable only in the season unless the `all year` option is on; built trees stay.
-- Art: one of the game's own trees, never an Earth tree. Chosen: design C, a snow-capped Arbor Tree in a scrap-metal
-  pot with string lights, baubles and a star, about 3.5 tiles wide and 4 tall. Gemini's sheet came back small (976 px
-  wide), so the final art is one more generation of C alone, drawn large.
+- Art: one of the game's own trees, never an Earth tree. Chosen: design C, a snow-capped Arbor Tree with string
+  lights, baubles and a star. Approved 2026-12-03: it stands in the game's Flower Pot at the Flower Pot's own size
+  (1.17 tiles wide), the tree enlarged so the whole is about 2.7 tiles wide and 4.4 tall. Gemini's drawn pots (rounded
+  bottoms) were rejected; the shipped art is the owner's hand edit of the tree set in the Flower Pot. Twinkle: 24
+  string-light bulbs in three groups plus the star; the baubles and the caps' paint marks do not light up.
 
 Later for Christmas: Mess Table (holiday cloth), Lamp (candy cane), Pneumatic Door (wreath), Water Cooler, Canvas
 (holiday card), Sculpture (gingerbread house), a gift pile and a garland decor building.
