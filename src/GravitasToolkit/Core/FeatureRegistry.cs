@@ -100,6 +100,7 @@ namespace GravitasToolkit.Core
             new DispenserDropGuard(),
             new BuildableWoodPile(),
             new RotateBuildings(),
+            new GravitasToolkit.Features.Seasonal.HolidayDecorations(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -771,6 +771,17 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildableWoodPile { get; set; } = true;
 
+        // [HolidayDecorations]
+        [Option("Holiday decorations", "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool HolidayDecorations { get; set; } = true;
+
+        [Option("Christmas all year", "Offers the Christmas decorations every day of the year, not only from 1 December to 6 January.", Buildings)]
+        [JsonProperty]
+        [FeatureOption("HolidayDecorations")]
+        public bool SeasonalChristmasAllYear { get; set; } = false;
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

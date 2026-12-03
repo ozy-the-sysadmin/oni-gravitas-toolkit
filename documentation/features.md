@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (87), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (88), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -49,6 +49,7 @@ Columns:
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
 | `BuildableWoodPile` | Frosty Planet's Wood Pile in the Base menu after the Storage Bin, researched with Refined Renovations; the game's building unchanged. | on | yes | none (vanilla prefab) | BuildableWoodPileTest | Moono |
+| `HolidayDecorations` | Holiday decorations, offered only in their season (Christmas: 1 Dec - 6 Jan, or `SeasonalChristmasAllYear`). Holiday Tree (Furniture, after the Floor Lamp, Interior Decor): 2x3, 10 W, lights like a Floor Lamp (1000 lux, 4 tiles), twinkling bulbs; up to four Duplicants chat beside it in downtime and get Festive Spirit (a copy of Socialized). Skins and artworks (`SeasonalSkins` helper): Comfy Bed "Gingerbread House", Ceiling Light "Bauble Light", Ice Sculpture "Snowman" (okay) and "Snow Pile" (ugly), game permits registered whatever the option, `IsUnlocked` false off or off season (after All skins), hidden from the Supply Closet then. What was built, skinned or carved stays. | on | yes | built `GravitasToolkit_HolidayTree` buildings; Festive Spirit; the game's own facade and artwork ids (without the mod: default look, artworks back to unsculpted) | HolidayTreeTest (lab, chat), SeasonalSkinsTest (lab, sleep), AllOff | Moono (2026-12-03) |
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires. | on | no | nothing | DrywallTest | orig |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | MiniPodTest | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | PipedSodaTest | Moono |

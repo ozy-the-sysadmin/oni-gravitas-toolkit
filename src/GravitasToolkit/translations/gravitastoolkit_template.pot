@@ -2904,6 +2904,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.HAIRSTYLE_CONTENT.SUMMARY"
 msgid "Hairstyle and Duplicant mods made for Dupery work without Dupery."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.HOLIDAY_DECORATIONS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.HOLIDAY_DECORATIONS.SUMMARY"
+msgid "Christmas in season: a Holiday Tree where Duplicants gather, a gingerbread bed, a bauble light, snowman ice sculptures."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.LOADING_SCREEN.SUMMARY"
 msgid "Replaces the plain loading screen with lines about the colony's Duplicants and a progress bar."
@@ -3717,6 +3722,31 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE"
 msgid "Exercise shifts are turned off in the mod options: this shift is a Work shift."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME"
+msgid "Festive Spirit"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_TOOLTIP"
+msgid "This Duplicant had a nice chat by the Holiday Tree."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_DESC"
+msgid "Duplicants gather around its twinkling lights to chat in their downtime."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_EFFECT"
+msgid "Provides light when powered, and a place where up to four Duplicants socialize during Downtime. Available in the Christmas season."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.TREE_NAME"
+msgid "Holiday Tree"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.INCUBATOR_SIGNAL.GREEN_SIGNAL
@@ -7374,6 +7404,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.TOOLTIP"
 msgid "Lets the Workshop's hairstyle and custom Duplicant mods made for Dupery work without Dupery: their hairstyles are added to the game and their Duplicants can be printed and chosen for a new colony, with their own names, traits and looks. Only enabled mods are read, when the game starts; a mod with mistakes in its file is listed in the game log and its faulty entries are left out. Turned off, those Duplicants are no longer offered, but ones already in a colony keep their looks while the hairstyle mod stays enabled. If a hairstyle mod is removed, its Duplicants in a colony get a base-game look and personality when the colony loads instead of the game crashing. Does nothing while Dupery or Dupery Fixed is enabled, which load these mods themselves."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME"
+msgid "Holiday decorations"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.TOOLTIP"
+msgid "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.INCUBATOR_SIGNAL.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INCUBATOR_SIGNAL.NAME"
 msgid "Incubator lullaby signal"
@@ -8052,6 +8092,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_UNLOCK.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SANDBOX_UNLOCK.TOOLTIP"
 msgid "The sandbox button in the game options also turns sandbox back off for the colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.NAME"
+msgid "Christmas all year"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SEASONAL_CHRISTMAS_ALL_YEAR.TOOLTIP"
+msgid "Offers the Christmas decorations every day of the year, not only from 1 December to 6 January."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SENSOR_LIMITS.NAME
@@ -11572,6 +11622,46 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS.ROW_LABEL"
 msgid "Destroy"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_DESC"
+msgid "A gingerbread house with a comfy red mattress inside."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.BED_NAME"
+msgid "Gingerbread House"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_DESC"
+msgid "A striped holiday bauble that glows when lit."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.LIGHT_NAME"
+msgid "Bauble Light"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_DESC"
+msgid "A cheerful snowman with a scarf, a carrot nose and a small hat."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOWMAN_NAME"
+msgid "Snowman"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_DESC"
+msgid "It was meant to be a snowman."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SEASONAL_SKINS.SNOW_PILE_NAME"
+msgid "Snow Pile"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP
