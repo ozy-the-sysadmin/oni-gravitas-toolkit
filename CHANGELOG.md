@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.3.0 - 2026-12-03
+
+### New
+- New colony: sliders over the starmap for its size, the number of asteroids and the number of points of interest, with Default and one Apply; a larger starmap brings more asteroids and points of interest at the game's own density, up to 30 asteroids (a mod option) and 200 points of interest; the toolbar shows the starting asteroid, the story traits and the content packs that are on, and a Reroll for everything around the start; points of interest listed beside the asteroids; presets you can save, copy as a code, import and share as files.
+
+### Fixed
+- New colony: a new set of asteroids, a reroll or a removal keeps the teleporter on an asteroid that has room for it, so "Teleporter may not fit" no longer appears for no reason.
+
 ## v0.2.0 - 2026-12-03
 
 ### New
