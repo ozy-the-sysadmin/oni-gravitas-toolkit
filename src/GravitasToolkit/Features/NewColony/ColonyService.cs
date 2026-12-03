@@ -55,6 +55,14 @@ namespace GravitasToolkit.Features.NewColony
 
         public void NewAsteroidSet(ColonySetup setup, System.Random random) => ColonyReader.NewSet(setup, random);
 
+        public void SetAsteroidCount(ColonySetup setup, int count, System.Random random) => ColonyReader.SetAsteroidCount(setup, count, random);
+
+        public void SetPoiCount(ColonySetup setup, int count, System.Random random) => ColonyReader.SetPoiCount(setup, count, random);
+
+        public int MapPoiCount(ColonySetup setup) => ColonyReader.MapPoiCount(setup);
+
+        public void CountRanges(ColonySetup setup, out int maxAsteroids, out int maxPois) => ColonyReader.CountRanges(setup, out maxAsteroids, out maxPois);
+
         public List<string> RandomTraits(ColonySetup setup, int index, System.Random random)
         {
             if (index < 0 || index >= setup.Asteroids.Count)

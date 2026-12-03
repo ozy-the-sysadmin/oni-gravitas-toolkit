@@ -563,6 +563,209 @@ namespace GravitasToolkit.Features.NewColony
             }
         }
 
+        // ------------------------------------------------------------------------------------------------
+        // Counts (the toolbar's sliders)
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Points of interest that stay starmap objects (Russell's Teapot turns into its artifact at the start).</summary>
+        public static int MapPoiCount(ColonySetup setup)
+        {
+            int n = 0;
+            foreach (PoiSetup poi in setup.Pois)
+            {
+                if (ColonyCatalog.PoiType(poi.Type)?.BecomesArtifact == null)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /// <summary>The most asteroids and map points of interest the starmap holds: one hex each, asteroids within the game's limit.</summary>
+        public static void CountRanges(ColonySetup setup, out int maxAsteroids, out int maxPois)
+        {
+            int hexes = ColonyStarmap.HexCount(setup.Radius);
+            int pois = setup.Pois.Count;
+            maxAsteroids = Math.Max(1, Math.Min(ColonyCatalog.MaxAsteroids, hexes - pois));
+            maxPois = Math.Max(0, hexes - setup.Asteroids.Count - (pois - MapPoiCount(setup)));
+        }
+
+        private static bool Edited(AsteroidSetup a) =>
+            a.Pinned || a.TraitsChosen || a.SizePercent != 100 || a.Seasons != null || a.Sunlight != null || a.Radiation != null
+            || a.NorthernLights != null || !a.Geysers.IsEmpty;
+
+        private static bool Edited(PoiSetup p) => p.Pinned || p.CapacityKg != null || p.RefillCycles != null || (p.Source >= 0 && p.TypeChosen);
+
+        /// <summary>
+        /// Adds random asteroids (worlds not yet in the cluster first) or removes asteroids until the setup has
+        /// <paramref name="count"/>. Removal takes the outer rings first, those the player edited last, never the start;
+        /// the landmarks of removed asteroids move to the nearest one that can carry them.
+        /// </summary>
+        public static void SetAsteroidCount(ColonySetup setup, int count, System.Random random)
+        {
+            if (setup.StartIndex < 0)
+            {
+                return;
+            }
+            count = Math.Max(1, Math.Min(count, ColonyCatalog.MaxAsteroids));
+            List<string> pool = Pool(setup, false);
+            while (setup.Asteroids.Count < count && pool.Count > 0)
+            {
+                setup.Asteroids.Add(new AsteroidSetup { World = Pick(setup, pool, random, null), Source = -1, WorldChosen = true });
+            }
+            int extra = setup.Asteroids.Count - count;
+            if (extra > 0)
+            {
+                List<int> order = new List<int>();
+                for (int i = 0; i < setup.Asteroids.Count; i++)
+                {
+                    if (!setup.Asteroids[i].IsStart)
+                    {
+                        order.Add(i);
+                    }
+                }
+                order.Sort((a, b) =>
+                {
+                    AsteroidSetup x = setup.Asteroids[a], y = setup.Asteroids[b];
+                    int c = Edited(x).CompareTo(Edited(y));
+                    if (c == 0)
+                    {
+                        c = y.Hex.Ring.CompareTo(x.Hex.Ring);
+                    }
+                    return c != 0 ? c : b.CompareTo(a);
+                });
+                List<int> gone = order.GetRange(0, Math.Min(extra, order.Count));
+                gone.Sort();
+                List<KeyValuePair<string, HexPos>> carried = new List<KeyValuePair<string, HexPos>>();
+                foreach (int i in gone)
+                {
+                    foreach (string id in ColonyLandmarks.Effective(setup, i))
+                    {
+                        carried.Add(new KeyValuePair<string, HexPos>(id, setup.Asteroids[i].Hex));
+                    }
+                }
+                for (int k = gone.Count - 1; k >= 0; k--)
+                {
+                    setup.Asteroids.RemoveAt(gone[k]);
+                }
+                foreach (KeyValuePair<string, HexPos> landmark in carried)
+                {
+                    // The teleporter is one pair: it moves once, whatever the number of far ends removed.
+                    if (landmark.Key != ColonyLandmarks.Teleporter || !HadLandmark(setup, landmark.Key))
+                    {
+                        Rehome(setup, new List<string> { landmark.Key }, landmark.Value);
+                    }
+                }
+            }
+            Refresh(setup);
+        }
+
+        private static bool HadLandmark(ColonySetup setup, string id)
+        {
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                if (ColonyLandmarks.Effective(setup, i).Contains(id))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Adds or removes map points of interest until the setup has <paramref name="count"/>. Adding brings back the
+        /// seed's removed ones first, then random types (those not yet on the map first) on random free hexes. Removal
+        /// takes the farthest first, those the player edited and Temporal Tears last.
+        /// </summary>
+        public static void SetPoiCount(ColonySetup setup, int count, System.Random random)
+        {
+            count = Math.Max(0, count);
+            if (MapPoiCount(setup) < count && setup.RemovedPois.Count > 0)
+            {
+                List<int> removed = new List<int>(setup.RemovedPois);
+                removed.Sort();
+                for (int k = 0; k < removed.Count && k < count - MapPoiCount(setup); k++)
+                {
+                    setup.RemovedPois.Remove(removed[k]);
+                }
+                Refresh(setup);
+            }
+            int missing = count - MapPoiCount(setup);
+            if (missing > 0)
+            {
+                List<PoiTypeInfo> types = ColonyCatalog.PoiTypes(setup).FindAll(t => !t.IsTear && t.BecomesArtifact == null);
+                HashSet<HexPos> taken = Taken(setup, -1, -1);
+                List<HexPos> free = new List<HexPos>();
+                for (int q = -(setup.Radius - 1); q <= setup.Radius - 1; q++)
+                {
+                    for (int r = -(setup.Radius - 1); r <= setup.Radius - 1; r++)
+                    {
+                        HexPos hex = new HexPos(q, r);
+                        if (ColonyStarmap.OnMap(hex, setup.Radius) && !taken.Contains(hex))
+                        {
+                            free.Add(hex);
+                        }
+                    }
+                }
+                HashSet<string> present = new HashSet<string>();
+                foreach (PoiSetup poi in setup.Pois)
+                {
+                    present.Add(poi.Type);
+                }
+                for (int k = 0; k < missing && free.Count > 0 && types.Count > 0; k++)
+                {
+                    List<PoiTypeInfo> fresh = types.FindAll(t => !present.Contains(t.Id));
+                    // Artifact points of interest are one of a kind in the game's clusters: only fields repeat.
+                    List<PoiTypeInfo> from = fresh.Count > 0 ? fresh : types.FindAll(t => t.IsHarvestable);
+                    if (from.Count == 0)
+                    {
+                        break;
+                    }
+                    PoiTypeInfo type = from[random.Next(from.Count)];
+                    int at = random.Next(free.Count);
+                    setup.Pois.Add(new PoiSetup { Type = type.Id, Hex = free[at], Source = -1, TypeChosen = true });
+                    free[at] = free[free.Count - 1];
+                    free.RemoveAt(free.Count - 1);
+                    present.Add(type.Id);
+                }
+            }
+            int extra = MapPoiCount(setup) - count;
+            if (extra > 0)
+            {
+                List<int> order = new List<int>();
+                for (int i = 0; i < setup.Pois.Count; i++)
+                {
+                    if (ColonyCatalog.PoiType(setup.Pois[i].Type)?.BecomesArtifact == null)
+                    {
+                        order.Add(i);
+                    }
+                }
+                int Rank(PoiSetup p) => (p.Type == ColonyCatalog.TearPrefab ? 2 : 0) + (Edited(p) ? 1 : 0);
+                order.Sort((a, b) =>
+                {
+                    PoiSetup x = setup.Pois[a], y = setup.Pois[b];
+                    int c = Rank(x).CompareTo(Rank(y));
+                    if (c == 0)
+                    {
+                        c = y.Hex.Ring.CompareTo(x.Hex.Ring);
+                    }
+                    return c != 0 ? c : b.CompareTo(a);
+                });
+                List<int> gone = order.GetRange(0, Math.Min(extra, order.Count));
+                gone.Sort();
+                for (int k = gone.Count - 1; k >= 0; k--)
+                {
+                    PoiSetup poi = setup.Pois[gone[k]];
+                    if (poi.Source >= 0)
+                    {
+                        setup.RemovedPois.Add(poi.Source);
+                    }
+                    setup.Pois.RemoveAt(gone[k]);
+                }
+            }
+            Refresh(setup);
+        }
+
         private static bool HadTeleporter(ColonySetup setup)
         {
             for (int i = 0; i < setup.Asteroids.Count; i++)

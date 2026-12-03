@@ -12,9 +12,14 @@ loads without the mod.
 
 ## What the player sees
 
-- **Toolbar**: seed field with a roll button and a ▾ mode menu ("Seed only" / "Seed and asteroids"); Radius slider with a
-  "new set of asteroids" button; Story traits (count + icons); Points of interest (count); undo/redo; a "⋯" More menu
-  (holds "Use the game's setup screens").
+- **Toolbar**: undo/redo; seed field with a roll button and a ▾ mode menu ("Seed only" / "Seed and asteroids"); three
+  sliders: Starmap (radius), Asteroids (with the "new set of asteroids" button), Points of interest (the words open the
+  list); a "⋯" More menu (holds "Use the game's setup screens"). A slider drag is one undo step; while dragging, each
+  value is applied to the setup from before the drag with one random draw, so going back and forth is stable. Wide ranges
+  follow a square curve so the usual small counts get most of the track; the tooltip gives the cluster's own count.
+  Asteroids: added ones are random worlds on free hexes; removal takes unedited outer asteroids first, never the start,
+  and moves their landmarks. Points of interest: the seed's removed ones come back first, then random harvestable types
+  (no Tear, no artifact); removal keeps edited ones and the Tear to the last.
 - **Starmap** (honeycomb): drag asteroids and POIs; click an empty hex for "Add here" (asteroid, POI, Temporal Tear);
   right-click for the object menu. A one-line band at the top of the map shows the first error or warning, or a message
   the player did not ask for (landmarks moved, a pack turned off removed things, last generation failed). Detail behind "?".
@@ -23,7 +28,12 @@ loads without the mod.
   landmarks. Each opens a chooser with Back / Done / Reset.
 - **Sheets**: story traits (incl. Demolior time), points of interest (list, chooser, card with capacity/refill), game
   settings (presets, "?" per row), content & mixing (modelled on the game's Mixing panel).
-- **Footer**: style (Classic / Spaced Out), "n changes", Reset, Cancel, Start. Start is disabled while any Error exists.
+- **Footer**: style (Classic / Spaced Out), Game settings, Content, Story traits (count), Reset, Presets ▴, Cancel, Start.
+  Start is disabled while any Error exists.
+- **Presets** (`ColonyPresets`, `NcPresets`): a list opening upward from the footer; a click loads one (its seed too).
+  Hover gives Copy (settings code to the clipboard), Rename, Delete (Undo in the band). Save this setup…, Import… (paste a
+  code, see what it holds, name it) and Open folder. Each preset is a `.txt` file holding the settings code in
+  `<game's Documents folder>\ColonyPresets\`, like blueprints, so files can be shared as they are.
 
 ## Model
 
@@ -33,7 +43,7 @@ loads without the mod.
 - "No change" = `ChangeCount == 0`. Seed and cluster are not changes. Generation is armed only when the setup differs
   from the game's own; settings, stories and mixing are always written to `CustomGameSettings`.
 - Undo/redo: `ColonySetupHistory`, deep snapshots with labels. A sheet edits a clone; OK is one step.
-- Settings code: `QC1z.` + base64url(deflate(JSON)) of the choices only (`QC1j.` uncompressed fallback). The seed field
+- Settings code: `GT1z.` + base64url(deflate(JSON)) of the choices only (`GT1j.` uncompressed fallback). The seed field
   also accepts the game's own coordinate (`ColonyCode`).
 
 | Number | Value | Where |
@@ -73,6 +83,11 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 - The teleporter far end prefers a world that places it by itself (a moved copy may not fit): a new set draws one, a
   reroll of its asteroid draws one, and a removal or a draw moves it to one already in the set.
   owner: "I'm often getting the warning 'Teleporter on Irradiated Forest Asteroid may not fit'"
+- Simple sliders for starmap size, asteroid count and point of interest count; single asteroids and points of interest
+  stay editable. owner: "i want simple sliders for the number of planetoids and POI"
+- Presets saved as files in a folder, exported to the clipboard or a file, imported.
+  owner: "i want to be able to save presets, export them to clipboard/file and import them" ... "same as blueprint"
+- Loading a preset keeps the preset's seed; Story traits moved to the footer. owner: "Yes keep the seed. Yes fine to move things around"
 - One source of truth per fact: the overview never shows what the settings will prevent.
   owner: "if I disable teleporters, will the ui show no teleporter landmark?"
 - No floating toasts; messages go in the band.
@@ -130,9 +145,10 @@ during a session: generation is disarmed at once.
 | `ClusterModelTest.cs` | model, operations, code round trip, predicted hexes, `colony` check | Moono |
 | `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono, 7/7 |
 | `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128 |
-| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 182/182 (Spaced Out), 109/109 (base game) |
-| `NewColonyPointerTest.cs` | in-process pointer drags of sliders and starmap objects, undo steps, stable size | Moono: 45/45 |
-| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-11-26: 21/21 at 2560x1440 and 1280x800, 100 % and 135 % |
+| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 176/176 (Spaced Out, 2026-12-02), 109/109 (base game) |
+| `NewColonyPointerTest.cs` | in-process pointer drags of sliders and starmap objects, undo steps, stable size | Moono 2026-12-02: 78/78 (radius, asteroid and point of interest sliders) |
+| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-02: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
+| `NcSlidersPresetsTest.cs` | asteroid and point of interest counts (landmarks, edited kept, undo), presets save/load/rename/delete/import in a temp folder | Moono 2026-12-02: 54/54 |
 | `AllOff.cs` | option off leaves nothing patched | Moono, pass |
 
 Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens

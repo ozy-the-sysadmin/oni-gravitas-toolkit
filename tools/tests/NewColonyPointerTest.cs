@@ -1,7 +1,7 @@
 // New colony window: real pointer paths without the OS mouse. Sends UGUI pointer events in-process (ExecuteEvents, the
 // same calls the EventSystem makes) to the radius slider, a POI capacity slider and a starmap object, and checks the values,
 // the undo steps, the cursor and that the window never changes size. Needs the window open (NewColonyUiTest "open").
-// arg: ';'-separated steps: radius, map, poi, cursorpng:<dir> (writes the grabbing hand to <dir>\grab.png to look at).
+// arg: ';'-separated steps: radius (also the asteroid and point of interest sliders), map, poi, cursorpng:<dir> (writes the grabbing hand to <dir>\grab.png to look at).
 using System;
 using System.Collections;
 using System.IO;
@@ -132,6 +132,16 @@ namespace OniTests
             yield return Slide(r, Win.RadiusSlider, "radius", 0.3f, 0.9f, () => Win.Setup.Radius);
             r.Equal(steps + 1, Win.History.UndoCount, "radius drag is one undo step");
             r.Equal(ColonyStarmap.HexCount(Win.Setup.Radius), Win.Map.VisibleHexes, "map drawn at the new radius");
+            int asteroids = Win.Setup.Asteroids.Count;
+            yield return Slide(r, Win.AsteroidSlider, "asteroids", 0.05f, 0.2f, () => Win.Setup.Asteroids.Count);
+            r.Equal(steps + 2, Win.History.UndoCount, "asteroid drag is one undo step");
+            int pois = Win.Service.MapPoiCount(Win.Setup);
+            yield return Slide(r, Win.PoiSlider, "points of interest", 0.05f, 0.3f, () => Win.Service.MapPoiCount(Win.Setup));
+            r.Equal(steps + 3, Win.History.UndoCount, "point of interest drag is one undo step");
+            Win.Undo();
+            r.Equal(pois, Win.Service.MapPoiCount(Win.Setup), "undo restores the points of interest");
+            Win.Undo();
+            r.Equal(asteroids, Win.Setup.Asteroids.Count, "undo restores the asteroids");
             Win.Undo();
             r.Equal(radius, Win.Setup.Radius, "undo restores the radius");
         }

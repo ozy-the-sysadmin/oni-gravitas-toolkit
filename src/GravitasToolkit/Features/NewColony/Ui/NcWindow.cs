@@ -83,6 +83,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public UiPopover Popover { get; private set; }
         public NcCards Cards { get; private set; }
         public NcPanels Panels { get; private set; }
+        public NcPresets Presets { get; private set; }
+
+        /// <summary>The window's frame (the presets list is drawn in it).</summary>
+        public RectTransform WindowRect => window;
 
         // Toolbar.
         public UiButton UndoButton { get; private set; }
@@ -91,20 +95,55 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private Image seedBorder;
         public UiButton RollButton { get; private set; }
         private UiButton rollCaret;
-        private RectTransform radiusWell;
-        public UiSlider RadiusSlider { get; private set; }
-        private LocText radiusValue;
-        private int radiusMin = -1;
-        private int radiusMax = -1;
-        private int radiusOwn = -1;
-        private ColonySetup radiusBefore;
+        private ToolSlider radius;
+        private ToolSlider asteroids;
+        private ToolSlider pois;
+        public UiSlider RadiusSlider => radius?.Slider;
+        public UiSlider AsteroidSlider => asteroids?.Slider;
+        public UiSlider PoiSlider => pois?.Slider;
         public UiButton NewSetButton { get; private set; }
-        public UiButton StoryButton { get; private set; }
-        private LocText storyCount;
         public UiButton PoiButton { get; private set; }
-        private LocText poiCount;
         public UiButton MoreButton { get; private set; }
-        private RectTransform radiusGroup;
+
+        /// <summary>
+        /// A toolbar slider (starmap radius, asteroid count, point of interest count) in its well, the value at its right.
+        /// While dragged it applies its value to a copy of the setup from before the drag (one random draw per drag, so
+        /// going back and forth is stable); the release is one undo step.
+        /// </summary>
+        private sealed class ToolSlider
+        {
+            public RectTransform Well;
+            public UiSlider Slider;
+            public LocText Value;
+            public float Width;
+            public int Min = -1;
+            public int Max = -1;
+            public int Own = -2;
+            public Func<ColonySetup, int> Read;
+            public Action<ColonySetup, int, System.Random> Apply;
+            public Func<int, string> Step;
+            public string Tooltip;
+            public ColonySetup Before;
+            public int DragSeed;
+
+            /// <summary>Wide ranges (hundreds of points of interest) follow a square curve, so the usual small values get most of the track.</summary>
+            private bool Curved => Max - Min > CurveAbove;
+
+            public int ValueAt(int step)
+            {
+                if (!Curved)
+                {
+                    return Min + step;
+                }
+                double t = (double)step / (Max - Min);
+                return Min + (int)Math.Round((Max - Min) * t * t);
+            }
+
+            public int StepOf(int value) =>
+                Curved ? (int)Math.Round(Math.Sqrt((double)(value - Min) / (Max - Min)) * (Max - Min)) : value - Min;
+        }
+
+        private const int CurveAbove = 40;
 
         // Footer.
         public UiSegments StyleSwitch { get; private set; }
@@ -218,6 +257,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             BuildFooter(inner);
             Cards = new NcCards(this);
             Panels = new NcPanels(this);
+            Presets = new NcPresets(this);
             root.gameObject.AddComponent<UiResize>().Changed = Refit;
             // Only a generation that reported an error is a failure; a start left at Duplicant selection just reopens on its setup.
             if (service.LastStartFailed && service.LastFailure != null)
@@ -317,32 +357,60 @@ namespace GravitasToolkit.Features.NewColony.Ui
             x = ToolSeparator(bar, x + 14f);
             if (spacedOut)
             {
-                radiusGroup = UiKit.Rect(bar, "RadiusGroup");
-                float gx = ToolLabel(radiusGroup, T.Radius, 0f, y, h);
-                radiusWell = UiKit.Rect(radiusGroup, "Well");
-                UiKit.Place(radiusWell, gx, y, 136f, h);
-                UiKit.Image(radiusWell, UiPalette.Well, UiGlyphs.Rounded, true);
-                radiusValue = NcUi.Label(radiusWell, "", 104f, 0f, 28f, h, 13, UiPalette.Text, true, TextAlignmentOptions.Right);
-                gx += 136f;
-                NewSetButton = UiButton.Create(radiusGroup, "NewSet", null, UiGlyphs.RollSet, gx, y, h, h, NewSet, T.NewSet);
-                gx += h;
-                UiKit.Place(radiusGroup, x, 0f, gx, ToolH);
-                x = ToolSeparator(bar, x + gx);
-            }
-            // The two count buttons take what is left before "More"; longer labels (translations) step down to 11 px.
-            float room = WinW - 2f - 8f - h - 8f - x;
-            int labelSize = 13;
-            while (labelSize > 11 && CountButtonWidth(T.StoryTraits, labelSize) + (spacedOut ? inGroup + CountButtonWidth(T.Pois, labelSize) : 0f) > room)
-            {
-                labelSize--;
-            }
-            StoryButton = CountButton(bar, T.StoryTraits, x, y, h, () => Panels.OpenStories(), null, out storyCount, labelSize);
-            x += ((RectTransform)StoryButton.transform).sizeDelta.x + inGroup;
-            if (spacedOut)
-            {
-                PoiButton = CountButton(bar, T.Pois, x, y, h, () => Panels.OpenPoiList(), null, out poiCount, labelSize);
+                // Three sliders share what is left before "More": Starmap, Asteroids (with a new set), Points of interest
+                // (its words open the list).
+                float poiWordsW = UiText.Width(T.Pois, UiText.Body(13, UiPalette.Dim)) + 12f;
+                float fixedW = ToolLabelWidth(T.Starmap) + ToolLabelWidth(T.Asteroids) + h + poiWordsW + 2f * 17f;
+                float room = WinW - 2f - 8f - h - 8f - x;
+                float wellW = Mathf.Clamp((room - fixedW) / 3f, 72f, 136f);
+                radius = new ToolSlider
+                {
+                    Read = s => s.Radius,
+                    Apply = (s, v, random) =>
+                    {
+                        s.Radius = v;
+                        Service.Refresh(s);
+                    },
+                    Step = v => string.Format(T.StepRadiusFormat, v),
+                    Tooltip = T.StarmapTooltip,
+                };
+                x = ToolLabel(bar, T.Starmap, x, y, h);
+                x = SliderWell(bar, radius, x, y, h, wellW);
+                x = ToolSeparator(bar, x);
+                asteroids = new ToolSlider
+                {
+                    Read = s => s.Asteroids.Count,
+                    Apply = (s, v, random) => Service.SetAsteroidCount(s, v, random),
+                    Step = v => string.Format(T.StepAsteroidsFormat, v),
+                };
+                x = ToolLabel(bar, T.Asteroids, x, y, h);
+                x = SliderWell(bar, asteroids, x, y, h, wellW);
+                NewSetButton = UiButton.Create(bar, "NewSet", null, UiGlyphs.RollSet, x, y, h, h, NewSet, T.NewSet);
+                x = ToolSeparator(bar, x + h);
+                pois = new ToolSlider
+                {
+                    Read = s => Service.MapPoiCount(s),
+                    Apply = (s, v, random) => Service.SetPoiCount(s, v, random),
+                    Step = v => string.Format(T.StepPoiCountFormat, v),
+                };
+                PoiButton = UiButton.Create(bar, "Pois", null, null, x - 6f, y, poiWordsW, h, () => Panels.OpenPoiList(), T.PoisOpen, UiButtonKind.Flat);
+                NcUi.Label(PoiButton.transform, T.Pois, 6f, 0f, poiWordsW - 12f, h, 13, UiPalette.Dim);
+                x = SliderWell(bar, pois, x - 6f + poiWordsW, y, h, wellW);
             }
             MoreButton = UiButton.Create(bar, "More", null, UiGlyphs.More, WinW - 2f - 8f - h, y, h, h, MoreMenu, T.More);
+        }
+
+        private static float ToolLabelWidth(string text) => UiText.Width(text, UiText.Body(13, UiPalette.Dim)) + 6f;
+
+        /// <summary>A slider's well (its slider is made by <see cref="ShowSlider"/> once its range is known); returns its right edge.</summary>
+        private static float SliderWell(Transform bar, ToolSlider slider, float x, float y, float h, float w)
+        {
+            slider.Well = UiKit.Rect(bar, "Well");
+            slider.Width = w;
+            UiKit.Place(slider.Well, x, y, w, h);
+            UiKit.Image(slider.Well, UiPalette.Well, UiGlyphs.Rounded, true);
+            slider.Value = NcUi.Label(slider.Well, "", w - 36f, 0f, 32f, h, 13, UiPalette.Text, true, TextAlignmentOptions.Right);
+            return x + w;
         }
 
         /// <summary>A toolbar label sized to its text; returns where the next control starts.</summary>
@@ -359,23 +427,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Rule(bar, "Sep", x + 8f, 12f, 1f, 20f, UiPalette.Separator);
             return x + 17f;
         }
-        private static float CountButtonWidth(string label, int fontSize) => UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim)) + 16f + 30f;
-
-        private UiButton CountButton(Transform parent, string label, float x, float y, float h, System.Action onClick, string tooltip, out LocText count, int fontSize = 13)
-        {
-            float lw = UiText.Width(label, UiText.Body(fontSize, UiPalette.Dim));
-            const float pillH = 18f;
-            float w = lw + 16f + 30f;
-            UiButton button = UiButton.Create(parent, label, null, null, x, y, w, h, onClick, tooltip, UiButtonKind.Flat);
-            NcUi.Label(button.transform, label, 8f, 0f, lw + 2f, h, fontSize, UiPalette.Dim);
-            RectTransform pill = UiKit.Rect(button.transform, "Count");
-            UiKit.Place(pill, lw + 14f, (h - pillH) / 2f, 24f, pillH);
-            UiKit.Image(pill, UiPalette.Well, UiGlyphs.Pill);
-            count = UiKit.Text(pill, "N", "", UiText.Body(11, UiPalette.Text, true), TextAlignmentOptions.Center);
-            UiKit.Stretch(count.rectTransform);
-            return button;
-        }
-
         private void BuildBand(RectTransform mapRt)
         {
             band = UiKit.Rect(mapRt, "Band");
@@ -445,6 +496,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             footLeftX = x;
             SettingsButton = ValueButton(foot, T.GameSettings, () => Panels.OpenGameSettings(), out settingsLabel, out settingsValue);
             ContentButton = ValueButton(foot, T.Content, () => Panels.OpenContent(), out contentLabel, out contentValue);
+            StoryButton = ValueButton(foot, T.StoryTraits, () => Panels.OpenStories(), out storyLabel, out storyCount);
+            PresetsButton = UiButton.Create(foot, "Presets", null, null, 0f, 0f, 10f, FootButtonH, () => Presets.Toggle(), null, UiButtonKind.Blue);
+            presetsLabel = NcUi.Label(PresetsButton.transform, T.Presets, 10f, 0f, 10f, FootButtonH, FootFont, UiPalette.Text);
+            // The list opens upwards: the caret points up.
+            presetsCaret = UiKit.Icon(PresetsButton.transform, "Caret", NcGlyphs.ChevronUp, UiPalette.Soft, 0f, (FootButtonH - 9f) / 2f, 9f);
             StartButton = UiButton.Create(foot, "Start", T.Start, null, 0f, 0f, 10f, FootButtonH, StartColony, null, UiButtonKind.Pink, FootFont);
             cancelButton = UiButton.Create(foot, "Cancel", T.Cancel, null, 0f, 0f, 10f, FootButtonH, Close, null, UiButtonKind.Blue, FootFont);
             ResetButton = UiButton.Create(foot, "Reset", T.Reset, null, 0f, 0f, 10f, FootButtonH, ResetAll, T.ResetAllTooltip, UiButtonKind.Red, FootFont);
@@ -454,6 +510,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private LocText settingsLabel;
         private LocText contentLabel;
+        public UiButton StoryButton { get; private set; }
+        private LocText storyLabel;
+        private LocText storyCount;
+        public UiButton PresetsButton { get; private set; }
+        private LocText presetsLabel;
+        private Image presetsCaret;
 
         private UiButton ValueButton(Transform parent, string label, System.Action onClick, out LocText labelText, out LocText value)
         {
@@ -473,10 +535,17 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float y = (FootH - FootButtonH) / 2f;
             float x = footLeftX;
             x = PlaceValue(SettingsButton, settingsLabel, settingsValue, x, y) + 8f;
-            x = PlaceValue(ContentButton, contentLabel, contentValue, x, y) + 12f;
+            x = PlaceValue(ContentButton, contentLabel, contentValue, x, y) + 8f;
+            x = PlaceValue(StoryButton, storyLabel, storyCount, x, y) + 12f;
             float right = WinW - 2f - 10f;
             right = PlaceFromRight(StartButton, right, y) - 8f;
-            right = PlaceFromRight(cancelButton, right, y) - 16f;
+            right = PlaceFromRight(cancelButton, right, y) - 12f;
+            float lw = UiText.Width(presetsLabel);
+            float pw = 10f + lw + 6f + 9f + 10f;
+            UiKit.Place(presetsLabel.rectTransform, 10f, 0f, lw + 2f, FootButtonH);
+            UiKit.Place(presetsCaret.rectTransform, 10f + lw + 6f, (FootButtonH - 9f) / 2f, 9f, 9f);
+            UiKit.Place((RectTransform)PresetsButton.transform, right - pw, y, pw, FootButtonH);
+            right -= pw + 16f;
             if (ResetButton.gameObject.activeSelf)
             {
                 right = PlaceFromRight(ResetButton, right, y) - 8f;
@@ -524,8 +593,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             RollButton.SetTooltip(fixedSeed ? T.RollFixed : RollAsteroids ? T.RollAsteroids : T.Roll);
             if (spacedOut)
             {
-                ShowRadius(cluster);
-                UiKit.SetText(poiCount, MapPoiCount().ToString());
+                ShowSliders(cluster);
             }
             UiKit.SetText(storyCount, Setup.Stories.Count.ToString());
             Map.Show(Setup, Service);
@@ -596,59 +664,108 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
         }
 
-        private void ShowRadius(ClusterInfo cluster)
+        private void ShowSliders(ClusterInfo cluster)
         {
-            Service.RadiusRange(Setup, out int min, out int max);
-            max = Math.Max(max, Setup.Radius);
-            min = Math.Min(min, Setup.Radius);
-            int own = cluster != null ? cluster.Radius : -1;
-            if (RadiusSlider == null || min != radiusMin || max != radiusMax || own != radiusOwn)
+            Service.RadiusRange(Setup, out int minRadius, out int maxRadius);
+            Service.CountRanges(Setup, out int maxAsteroids, out int maxPois);
+            string ownKey = Setup.ClusterId + "@" + Setup.Seed;
+            if (ownKey != ownCountsKey)
             {
-                if (RadiusSlider != null)
+                ColonySetup own = Service.Baseline(Setup);
+                ownCountsKey = ownKey;
+                ownAsteroids = own.Asteroids.Count;
+                ownPois = Service.MapPoiCount(own);
+            }
+            ShowSlider(radius, minRadius, maxRadius, cluster != null ? cluster.Radius : -1);
+            ShowSlider(asteroids, 1, maxAsteroids, ownAsteroids);
+            ShowSlider(pois, 0, maxPois, ownPois);
+        }
+
+        private string ownCountsKey;
+        private int ownAsteroids;
+        private int ownPois;
+
+        /// <summary>Remakes the slider when its range changed (the kit's slider has fixed steps), else moves it.</summary>
+        private void ShowSlider(ToolSlider slider, int min, int max, int own)
+        {
+            int value = slider.Read(Setup);
+            min = Math.Min(min, value);
+            max = Math.Max(max, value);
+            if (slider.Slider == null || min != slider.Min || max != slider.Max || own != slider.Own)
+            {
+                if (slider.Slider != null)
                 {
-                    UiKit.Destroy(RadiusSlider.transform);
+                    UiKit.Destroy(slider.Slider.transform);
                 }
-                radiusMin = min;
-                radiusMax = max;
-                radiusOwn = own;
-                // No notch on this small track (it read as a stray stub at the left): the cluster's own radius is in the tooltip.
-                RadiusSlider = UiSlider.Create(radiusWell, 4f, 4f, 100f, max - min + 1, Setup.Radius - min, null, true);
-                RadiusSlider.Changed = RadiusChanged;
-                RadiusSlider.Committed = RadiusCommitted;
-                UiKit.Tip(RadiusSlider.gameObject, own > 0 ? string.Format(T.RadiusOwnFormat, own) : null);
+                slider.Min = min;
+                slider.Max = max;
+                slider.Own = own;
+                // No notch on these small tracks (one read as a stray stub at the left): the cluster's own value is in the tooltip.
+                slider.Slider = UiSlider.Create(slider.Well, 4f, 4f, slider.Width - 40f, max - min + 1, slider.StepOf(value), null, max - min <= CurveAbove);
+                slider.Slider.Changed = step => SliderChanged(slider, slider.ValueAt(step));
+                slider.Slider.Committed = (before, after) => SliderCommitted(slider);
+                string ownText = own >= 0 ? string.Format(T.RadiusOwnFormat, own) : null;
+                UiKit.Tip(slider.Slider.gameObject, slider.Tooltip != null && ownText != null ? slider.Tooltip + "\n" + ownText : slider.Tooltip ?? ownText);
             }
             else
             {
-                RadiusSlider.SetValue(Setup.Radius - min);
+                slider.Slider.SetValue(slider.StepOf(value));
             }
-            UiKit.SetText(radiusValue, Setup.Radius.ToString());
+            UiKit.SetText(slider.Value, value.ToString());
         }
 
-        private void RadiusChanged(int value)
+        private void SliderChanged(ToolSlider slider, int value)
         {
-            if (radiusBefore == null)
+            if (slider.Before == null)
             {
-                radiusBefore = Setup.Clone();
+                slider.Before = Setup.Clone();
+                slider.DragSeed = Random.Next();
             }
-            Setup.Radius = radiusMin + value;
-            Service.Refresh(Setup);
-            UiKit.SetText(radiusValue, Setup.Radius.ToString());
+            else if (slider.Read(Setup) == value)
+            {
+                return;
+            }
+            transient = null;
+            try
+            {
+                ColonySetup next = slider.Before.Clone();
+                slider.Apply(next, value, new System.Random(slider.DragSeed));
+                Setup = next;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("NewColony.Ui.Slider", e);
+                return;
+            }
+            UiKit.SetText(slider.Value, value.ToString());
             View = ComputeView(Setup);
             Map.Show(Setup, Service);
             List.Show(View);
             RefreshBand();
         }
 
-        private void RadiusCommitted(int before, int after)
+        private void SliderCommitted(ToolSlider slider)
         {
-            ColonySetup snapshot = radiusBefore;
-            radiusBefore = null;
-            if (snapshot != null && snapshot.Radius != Setup.Radius)
+            ColonySetup snapshot = slider.Before;
+            slider.Before = null;
+            if (snapshot != null && slider.Read(snapshot) != slider.Read(Setup))
             {
                 transient = null;
-                History.Push(string.Format(T.StepRadiusFormat, Setup.Radius), snapshot);
+                History.Push(slider.Step(slider.Read(Setup)), snapshot);
             }
             Redraw();
+        }
+
+        /// <summary>Sets a slider as a drag released on <paramref name="value"/> would (tests).</summary>
+        public void SetSliderValue(string which, int value)
+        {
+            ToolSlider slider = which == "radius" ? radius : which == "asteroids" ? asteroids : which == "pois" ? pois : null;
+            if (slider?.Slider == null)
+            {
+                return;
+            }
+            SliderChanged(slider, Math.Max(slider.Min, Math.Min(slider.Max, value)));
+            SliderCommitted(slider);
         }
 
         private NcView ComputeView(ColonySetup setup)
@@ -1249,20 +1366,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return info != null ? NcPanels.PoiLabel(info) : type;
         }
 
-        /// <summary>Points of interest that stay starmap objects (Russell's Teapot turns into its artifact at the start).</summary>
-        private int MapPoiCount()
-        {
-            int n = 0;
-            foreach (PoiSetup p in Setup.Pois)
-            {
-                if (Service.PoiType(p.Type)?.BecomesArtifact == null)
-                {
-                    n++;
-                }
-            }
-            return n;
-        }
-
         public void ObjectMenu(bool poi, int index, Vector2 screen)
         {
             List<UiMenuItem> items = new List<UiMenuItem>();
@@ -1350,6 +1453,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 Menu.Close();
             }
+            else if (Presets.IsOpen)
+            {
+                Presets.Close();
+            }
             else if (Map.Dragging)
             {
                 Map.CancelDrag();
@@ -1371,7 +1478,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Update()
         {
-            if (!Input.anyKeyDown || Modal == null || Modal.IsOpen || Menu.IsOpen || KeyInput.TextFieldFocused())
+            if (!Input.anyKeyDown || Modal == null || Modal.IsOpen || Menu.IsOpen || Presets.IsOpen || KeyInput.TextFieldFocused())
             {
                 return;
             }

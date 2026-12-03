@@ -214,6 +214,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
             p.Poly(1.5f, 7f, 5.5f, 3.5f, 9f, 7f, 12.5f);
         });
 
+        /// <summary>A filled triangle pointing up, as the kit's ChevronDown (a list that opens upwards).</summary>
+        public static Sprite ChevronUp => Make("ChevronUp", p => p.Triangle(3f, 11f, 13f, 11f, 8f, 4f));
+
+        public static Sprite Rename => Make("Rename", p =>
+        {
+            p.Poly(1.4f, 3f, 13f, 3f, 10.5f, 10.5f, 3f, 13f, 5.5f, 5.5f, 13f, 3f, 13f);
+            p.Line(8.8f, 4.7f, 11.3f, 7.2f, 1.2f);
+        });
+
         public static Sprite Alert => Make("Alert", p =>
         {
             p.Disc(8f, 8f, 7f);
