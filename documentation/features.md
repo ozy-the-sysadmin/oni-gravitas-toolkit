@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (88), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (90), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -46,6 +46,7 @@ Columns:
 | `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs always carry the rotation (a save keeps mirrored buildings with the option off); the option gates only the build tool. | on | no | orientation of mirrored or turned buildings (the game's `Rotatable`) | RotateBuildingsTest, AllOff | Moono (2026-12-02) |
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | BlueprintsTest, BlueprintsPlacementTest, BlueprintsUiTest, UiShots | Moono |
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | BackwallBuildTest, KeepOffTest | orig, Moono |
+| `CrittersFallThroughOpenDoors` | A door set to Open is no longer a floor or ceiling for critters (critter nav grids only: `FloorValidator` with `isDupe` false, `CeilingValidator`), once the door is open in the sim: a critter on it falls through, critters do not walk onto it, Dreckos and Pips do not cling under it. Closed, Auto and locked doors, Duplicants and rovers unchanged; Sweepys (baby walker grid) fall like critters. Live toggle re-validates every door cell. | on | no | nothing | CrittersFallThroughOpenDoorsTest, AllOff | Moono (2026-12-03) |
 | `BuildableVacillator` | Buildable Neural Vacillator (Stations menu). | on | yes | built `GravitasToolkit_GeneShuffler` buildings | B11 `vac:*`, KeepOffTest | orig, Moono |
 | `SteelLadder` | Steel Ladder (Base menu, Home Luxuries): 50 kg Steel, climb ×1.5, decor +5 r1, Gravitas ruin look. | on | yes | built `GravitasToolkit_SteelLadder` buildings | SteelLadderTest (save: loads all-off and without the mod), AllOff | Moono |
 | `BuildableWoodPile` | Frosty Planet's Wood Pile in the Base menu after the Storage Bin, researched with Refined Renovations; the game's building unchanged. | on | yes | none (vanilla prefab) | BuildableWoodPileTest | Moono |
@@ -158,7 +159,9 @@ Columns:
 ## Conflicts with other mods
 
 `ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
-(log line `feature '<id>' stands down`). Twenty-one features declare one: AutoEject, AutosaveDragFix, BuildingRanges,
-CritterInventory, DebrisCard, DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
-MuteAlerts, NoManualDelivery, PipPlantOverlay, QueueForSinks, RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, ZoomOut.
+(log line `feature '<id>' stands down`). Twenty-eight features declare one: AllSkins, AutoEject, AutosaveDragFix,
+BuildableWoodPile, BuildingRanges, CritterInventory, CrittersFallThroughOpenDoors, Darkness, DebrisCard, DispenserDropGuard,
+DraggableUI, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct, MuteAlerts, NoManualDelivery,
+PipPlantOverlay, PlanWithoutMaterials, QueueForSinks, RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType,
+UnifiedRates, ZoomOut.
 Read the list in each feature's file.
