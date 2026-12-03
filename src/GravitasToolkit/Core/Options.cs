@@ -73,7 +73,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool MiniPodDeconstruct { get; set; } = true;
 
-        [Option("Drywall hides pipes", "Draws Drywall in front of pipes, conveyor rails and wires. Overlays still show them.", Buildings)]
+        [Option("Drywall hides pipes", "Draws Drywall in front of pipes, conveyor rails and wires. Overlays still show them. Sticker Bombs, food splats, sleeping slugs plugged into a wire or pipe, and the launch pad tower are drawn in front of the Drywall. Turned off, everything goes back to the game's own depth.", Buildings)]
         [JsonProperty]
         public bool DrywallHidesPipes { get; set; } = true;
 
