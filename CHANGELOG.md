@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.4.2 - 2026-12-04
+
+### Fixed
+- Steam Deck: the button bar no longer covers the Duplicant pick, the pause menu or other dialogs, and shows each button's own glyph instead of A for all of them.
+- The new Duplicants' faces match their gender the way the game's own do: women have the game's female eyes, and long-haired Rory, Ayo, Wren and Sunny are now women.
+
 ## v0.4.1 - 2026-12-04
 
 ### Fixed
