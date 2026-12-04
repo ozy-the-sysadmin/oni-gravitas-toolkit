@@ -28,7 +28,11 @@ namespace GravitasToolkit.Features
     /// the next start keeps the path of the file to install (KMod.Mod.reinstall_path). Steam stores a single-file
     /// item as &lt;content handle&gt;_legacy.bin, a new name with each upload; a path to an older upload's file (seen
     /// on the Steam Deck, with an update tool rewriting the item) makes the next start switch the mod off or ask for
-    /// a restart again. Such a path is pointed at the file Steam has for the item's current upload.
+    /// a restart again. Such a path is pointed at the file Steam has for the item's current upload. The file is then
+    /// copied to mods\&lt;id&gt;.reinstall.gravitastoolkit.zip and the path pointed at the copy: the given file can still
+    /// vanish before the next start (Steam's next upload; Mod Updater deletes its own download, mods\&lt;id&gt;.zip, as soon
+    /// as Steam reports the item), and the game would then switch the mod off. A copy no pending reinstall names (the
+    /// game used it) is deleted each time this runs.
     /// Off: the game's own behaviour.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
@@ -144,7 +148,12 @@ namespace GravitasToolkit.Features
         internal static int Run(bool quitting)
         {
             Manager manager = Global.Instance?.modManager;
-            if (manager == null || !SteamManager.Initialized)
+            if (manager == null)
+            {
+                return 0;
+            }
+            DeleteUsedCopies(manager);
+            if (!SteamManager.Initialized)
             {
                 return 0;
             }
@@ -194,7 +203,10 @@ namespace GravitasToolkit.Features
             return removed;
         }
 
-        /// <summary>Points every pending Workshop reinstall at the file of the item's current upload; returns how many moved.</summary>
+        /// <summary>
+        /// Points every pending Workshop reinstall at the file of the item's current upload, then at a copy of it kept in
+        /// the mods folder (<see cref="KeptCopy"/>); returns how many were moved to a newer upload.
+        /// </summary>
         internal static int RepairReinstallPaths(Manager manager)
         {
             int moved = 0;
@@ -206,16 +218,94 @@ namespace GravitasToolkit.Features
                 {
                     continue;
                 }
-                string current = CurrentUploadFile(mod.label.id, Path.GetDirectoryName(path), path);
+                string kept = KeptCopy(mod.label.id);
+                string current = string.Equals(path, kept, StringComparison.Ordinal)
+                    ? null
+                    : CurrentUploadFile(mod.label.id, Path.GetDirectoryName(path), path);
                 if (current != null && !string.Equals(current, path, StringComparison.Ordinal))
                 {
                     Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is reinstalled from " + Path.GetFileName(current) +
                         ", the current upload, not " + Path.GetFileName(path));
+                    path = current;
                     mod.reinstall_path = current;
                     moved++;
                 }
+                if (!string.Equals(path, kept, StringComparison.Ordinal) && Keep(path, kept))
+                {
+                    Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is reinstalled at the next start from a copy of " +
+                        Path.GetFileName(path) + " that no other program deletes");
+                    mod.reinstall_path = kept;
+                }
             }
             return moved;
+        }
+
+        /// <summary>
+        /// Where a pending reinstall's file is copied. The file the game is given can be deleted before the next start
+        /// (Steam replaces an item's file with each upload; Mod Updater deletes its download, mods\&lt;id&gt;.zip, once
+        /// Steam reports the item), and the game then switches the mod off (KMod.Manager.LoadModDBAndInitialize).
+        /// </summary>
+        internal static string KeptCopy(string id) => Path.Combine(Manager.GetDirectory(), id + KeptSuffix);
+
+        private const string KeptSuffix = ".reinstall.gravitastoolkit.zip";
+
+        /// <summary>Copies <paramref name="file"/> to <paramref name="kept"/>; false when it is missing or cannot be copied.</summary>
+        private static bool Keep(string file, string kept)
+        {
+            if (!File.Exists(file))
+            {
+                return false;
+            }
+            string temp = kept + ".tmp";
+            try
+            {
+                File.Copy(file, temp, true);
+                if (File.Exists(kept))
+                {
+                    File.Delete(kept);
+                }
+                File.Move(temp, kept);
+                return true;
+            }
+            catch (IOException e)
+            {
+                Log.WarnOnce("ModCleanup.Keep", e);
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Log.WarnOnce("ModCleanup.Keep", e);
+            }
+            return false;
+        }
+
+        /// <summary>Deletes the kept copies no pending reinstall names any more (the game used them at this start).</summary>
+        internal static int DeleteUsedCopies(Manager manager)
+        {
+            string root = Manager.GetDirectory();
+            if (!System.IO.Directory.Exists(root))
+            {
+                return 0;
+            }
+            int n = 0;
+            foreach (string file in System.IO.Directory.GetFiles(root, "*" + KeptSuffix + "*"))
+            {
+                if (manager.mods.Exists(m => string.Equals(m.reinstall_path, file, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+                try
+                {
+                    File.Delete(file);
+                    n++;
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
+            return n;
         }
 
         /// <summary>

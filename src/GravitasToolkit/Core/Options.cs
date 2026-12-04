@@ -794,7 +794,7 @@ namespace GravitasToolkit.Core
         public bool SteamDeckTouch { get; set; } = true;
 
         // [ModCleanup]
-        [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. Turning it off gives back the game's own behaviour.", Interface)]
+        [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. It also keeps a copy of every Workshop mod update waiting for the next start, so the game never switches a mod off because Steam or Mod Updater deleted that file. Turning it off gives back the game's own behaviour.", Interface)]
         [JsonProperty]
         public bool ModCleanup { get; set; } = true;
 

@@ -42,6 +42,12 @@ namespace OniTests
             Report r = new Report("ModCleanup", output);
             Manager manager = Global.Instance.modManager;
             r.Check(SteamManager.Initialized, "Steam is running");
+            bool wasOn = GravitasToolkit.Core.Options.Instance.ModCleanup;
+            if (!Kit.Feature("ModCleanup").Active)
+            {
+                GravitasToolkit.Core.Options.Instance.ModCleanup = true;
+                GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
+            }
             r.Check(Kit.Feature("ModCleanup").Active, "feature active");
             string mj = Path.Combine(Manager.GetDirectory(), "mods.json");
             r.Check(mj.Replace('\\', '/').Contains("/.oniprobe/"), "working in a run home", mj);
@@ -126,13 +132,31 @@ namespace OniTests
             Mod folderItem = Add(manager, Locked, Mod.Status.ReinstallPending);
             folderItem.reinstall_path = folderItem.label.install_path;
             int moved = ModCleanup.RepairReinstallPaths(manager);
-            r.Equal(Path.GetFullPath(current), Path.GetFullPath(gone.reinstall_path), "reinstall from a missing file: moved to the folder's only file");
-            r.Equal(current, present.reinstall_path, "reinstall from an existing file, no Steam details: unchanged");
+            r.Equal(1, moved, "one path moved to the current upload");
+            r.Equal(ModCleanup.KeptCopy(Stale), gone.reinstall_path, "reinstall from a missing file: the folder's only file, kept as a copy");
+            r.Check(File.Exists(ModCleanup.KeptCopy(Stale)) && File.ReadAllText(ModCleanup.KeptCopy(Stale)) == "zip", "copy holds the current upload");
+            r.Equal(ModCleanup.KeptCopy(Pending), present.reinstall_path, "reinstall from an existing file: kept as a copy");
             r.Equal(folderItem.label.install_path, folderItem.reinstall_path, "reinstall from a folder: unchanged");
-            r.Equal(1, moved, "one path moved");
-            gone.reinstall_path = Path.Combine(uploads, "111_legacy.bin");
+
+            // Mod Updater's case: its download is deleted after the game was told to reinstall from it.
+            string download = Path.Combine(uploads, Pending + ".zip");
+            File.WriteAllText(download, "updater");
+            present.reinstall_path = download;
             manager.Save();
-            r.Equal(Path.GetFullPath(current), Path.GetFullPath(gone.reinstall_path), "the game's own save repairs it too");
+            File.Delete(download);
+            r.Equal(ModCleanup.KeptCopy(Pending), present.reinstall_path, "the game's own save keeps a copy");
+            r.Check(File.Exists(present.reinstall_path) && File.ReadAllText(present.reinstall_path) == "updater",
+                "download deleted afterwards: the reinstall file is still there");
+            manager.Save();
+            r.Equal("updater", File.ReadAllText(present.reinstall_path), "a later save leaves the copy as it is");
+
+            // After the game used them (it clears the paths at start), the copies go.
+            ModCleanup.Run(quitting: false);
+            r.Check(File.Exists(ModCleanup.KeptCopy(Pending)), "copy still named: kept");
+            gone.reinstall_path = null;
+            present.reinstall_path = null;
+            ModCleanup.Run(quitting: false);
+            r.Check(!File.Exists(ModCleanup.KeptCopy(Stale)) && !File.Exists(ModCleanup.KeptCopy(Pending)), "used copies deleted");
 
             // With Steam's details (a real single-file subscription): the current upload's file wins over an old one still there.
             bool ruleChecked = false;
@@ -181,6 +205,11 @@ namespace OniTests
                 Directory.Delete(kept.label.install_path, true);
             }
             manager.Save();
+            if (!wasOn)
+            {
+                GravitasToolkit.Core.Options.Instance.ModCleanup = false;
+                GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
+            }
             r.Summary();
         }
     }
