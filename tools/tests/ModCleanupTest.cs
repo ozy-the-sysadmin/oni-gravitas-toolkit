@@ -91,9 +91,9 @@ namespace OniTests
                 r.Check(!Listed(manager, Stale), "unsubscribed, not loaded: removed from the list");
                 r.Check(!Directory.Exists(stale.label.install_path), "unsubscribed, not loaded: folder deleted");
                 r.Check(!Listed(manager, Pending), "stuck pending uninstall: removed");
-                r.Check(Listed(manager, Loaded), "loaded: kept until quit");
-                r.Equal(Mod.Status.UninstallPending, loaded.status, "loaded: marked pending");
-                r.Check(!loaded.IsEnabledForActiveDlc(), "loaded: switched off");
+                r.Check(Listed(manager, Loaded), "loaded: kept");
+                r.Equal(Mod.Status.Installed, loaded.status, "loaded: never marked here (only the game's own unsubscribe does)");
+                r.Check(loaded.IsEnabledForActiveDlc(), "loaded: never switched off here");
                 r.Check(!Listed(manager, Locked), "folder cannot be deleted: entry removed anyway");
                 r.Check(Directory.Exists(locked.label.install_path), "locked folder still there (set-up)");
                 if (kept != null)
@@ -116,9 +116,14 @@ namespace OniTests
             ModCleanup.Run(quitting: false);
             r.Check(!Directory.Exists(locked.label.install_path), "leftover folder deleted on a later run");
 
-            loaded.loaded_content = 0;
             ModCleanup.Run(quitting: true);
-            r.Check(!Listed(manager, Loaded), "loaded: removed when the game quits");
+            r.Check(Listed(manager, Loaded), "loaded, not marked by the game: kept when the game quits");
+            loaded.status = Mod.Status.UninstallPending;
+            loaded.SetEnabledForActiveDlc(false);
+            ModCleanup.Run(quitting: false);
+            r.Check(Listed(manager, Loaded), "loaded, marked by the game: kept while running");
+            ModCleanup.Run(quitting: true);
+            r.Check(!Listed(manager, Loaded), "loaded, marked by the game: removed when the game quits");
 
             // Pending reinstalls whose file is an older upload's.
             string uploads = Path.Combine(Manager.GetDirectory(), "cleanup-test-uploads");

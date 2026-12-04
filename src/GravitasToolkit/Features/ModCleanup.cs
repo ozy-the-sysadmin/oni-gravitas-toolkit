@@ -17,12 +17,13 @@ namespace GravitasToolkit.Features
     /// deleted then either, the entry stays pending for good, listed, unremovable from the Mods screen (the Workshop
     /// button no longer applies, the player being unsubscribed).
     ///
-    /// Here, each time Steam reports subscriptions (KMod.Steam.UpdateMods), and when the game quits: every Steam entry
-    /// the player is not subscribed to (asked of the Steam client, item by item) and every pending uninstall is ended.
-    /// An entry whose code is not loaded is removed with its folder; a loaded one is switched off and removed when the
-    /// game quits. A folder that cannot be deleted never keeps an entry: the entry goes, and the folder, now a
-    /// mods\Steam folder with no entry and no subscription, is retried each time. Nothing is done while Steam is not
-    /// running (subscriptions unknown).
+    /// Here, each time Steam reports subscriptions (KMod.Steam.UpdateMods), and when the game quits: a Steam entry is
+    /// ended only when Steam is signed in and both its subscription list and the item's own state leave it out. Steam
+    /// answers "not subscribed" for a while when the account is busy elsewhere (seen on the Steam Deck while the PC
+    /// used the account), so a mod whose code is loaded is never switched off here: only the game's own unsubscribe
+    /// does that (it marks the entry UninstallPending), and such an entry is removed when the game quits. An entry
+    /// whose code is not loaded is removed with its folder. A folder that cannot be deleted never keeps an entry: the
+    /// entry goes, and the folder, now a mods\Steam folder with no entry and no subscription, is retried each time.
     ///
     /// Also, each time the game writes its mod list (KMod.Manager.Save): a Workshop mod waiting to be reinstalled at
     /// the next start keeps the path of the file to install (KMod.Mod.reinstall_path). Steam stores a single-file
@@ -144,7 +145,25 @@ namespace GravitasToolkit.Features
             return (state & (uint)EItemState.k_EItemStateSubscribed) != 0;
         }
 
-        /// <summary>Ends every stale Steam entry it can; with <paramref name="quitting"/>, loaded ones too.</summary>
+        /// <summary>
+        /// The subscriptions, when Steam can be trusted with them: running, signed in, and listing at least one item (a
+        /// list entry exists only for an item once subscribed). Null otherwise: nothing is ended then.
+        /// </summary>
+        private static HashSet<string> KnownSubscriptions()
+        {
+            if (!SteamManager.Initialized || !SteamUser.BLoggedOn())
+            {
+                return null;
+            }
+            List<string> ids = SubscribedIds();
+            return ids.Count > 0 ? new HashSet<string>(ids) : null;
+        }
+
+        /// <summary>Not subscribed by both of Steam's answers: the subscription list and the item's own state.</summary>
+        private static bool Unsubscribed(HashSet<string> subscriptions, string id) =>
+            !subscriptions.Contains(id) && Subscribed(id) == false;
+
+        /// <summary>Ends every stale Steam entry it can; with <paramref name="quitting"/>, loaded ones the game marked too.</summary>
         internal static int Run(bool quitting)
         {
             Manager manager = Global.Instance?.modManager;
@@ -153,7 +172,8 @@ namespace GravitasToolkit.Features
                 return 0;
             }
             DeleteUsedCopies(manager);
-            if (!SteamManager.Initialized)
+            HashSet<string> subscriptions = KnownSubscriptions();
+            if (subscriptions == null)
             {
                 return 0;
             }
@@ -162,30 +182,14 @@ namespace GravitasToolkit.Features
             for (int i = manager.mods.Count - 1; i >= 0; i--)
             {
                 Mod mod = manager.mods[i];
-                if (mod.label.distribution_platform != Label.DistributionPlatform.Steam)
+                if (mod.label.distribution_platform != Label.DistributionPlatform.Steam ||
+                    !Unsubscribed(subscriptions, mod.label.id))
                 {
                     continue;
                 }
-                bool pending = mod.status == Mod.Status.UninstallPending;
-                bool? subscribed = Subscribed(mod.label.id);
-                if (subscribed != false && !pending)
+                if (mod.loaded_content != 0 && (!quitting || mod.status != Mod.Status.UninstallPending))
                 {
-                    continue;
-                }
-                if (subscribed == true && pending)
-                {
-                    // Resubscribed while an uninstall was pending: the game's own update path takes it from here.
-                    continue;
-                }
-                if (mod.loaded_content != 0 && !quitting)
-                {
-                    if (mod.IsEnabledForActiveDlc() || mod.status != Mod.Status.UninstallPending)
-                    {
-                        mod.SetEnabledForActiveDlc(false);
-                        mod.status = Mod.Status.UninstallPending;
-                        changed = true;
-                        Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is no longer subscribed; its code is loaded, so it leaves the list when the game quits");
-                    }
+                    // Running code: the game's own unsubscribe switches it off and marks it; it goes when the game quits.
                     continue;
                 }
                 bool deleted = DeleteFolder(mod.label.install_path);
@@ -195,7 +199,7 @@ namespace GravitasToolkit.Features
                 Log.Info("mod cleanup: removed '" + mod.title + "' (" + mod.label.id + ") from the mod list" +
                     (deleted ? "" : "; its folder could not be deleted yet and is retried later: " + mod.label.install_path));
             }
-            removed += DeleteOrphanFolders(manager);
+            removed += DeleteOrphanFolders(manager, subscriptions);
             if (changed)
             {
                 manager.Save();
@@ -342,7 +346,7 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>mods\Steam folders with no list entry and no subscription: what a failed deletion left.</summary>
-        private static int DeleteOrphanFolders(Manager manager)
+        private static int DeleteOrphanFolders(Manager manager, HashSet<string> subscriptions)
         {
             string root = Path.Combine(Manager.GetDirectory(), "Steam");
             if (!System.IO.Directory.Exists(root))
@@ -361,7 +365,7 @@ namespace GravitasToolkit.Features
             foreach (string folder in System.IO.Directory.GetDirectories(root))
             {
                 string id = Path.GetFileName(folder);
-                if (!listed.Contains(id) && Subscribed(id) == false && DeleteFolder(folder))
+                if (!listed.Contains(id) && Unsubscribed(subscriptions, id) && DeleteFolder(folder))
                 {
                     n++;
                     Log.Info("mod cleanup: deleted the leftover folder of unsubscribed mod " + id);
