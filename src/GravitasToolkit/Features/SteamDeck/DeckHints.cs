@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Text;
 using GravitasToolkit.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +11,9 @@ namespace GravitasToolkit.Features.SteamDeck
     /// The bar at the bottom of the screen that says what the buttons do right now, with the layout's own glyphs (the
     /// game's TMP sprite sheets, as its tooltips show them). One label on the overlay canvas, rebuilt only when what it
     /// says changes.
+    /// Every sprite of the game's controller sheets points at the sheet's first glyph (the Deck's A), so the game's
+    /// <c>&lt;sprite="Sheet" index=N&gt;</c> draws that glyph for any N. The bar names a repaired copy of the sheet instead,
+    /// whose sprite N draws glyph N (glyph N of the sheet is the cell of Resources sprite N).
     /// </summary>
     internal static class DeckHints
     {
@@ -22,6 +27,10 @@ namespace GravitasToolkit.Features.SteamDeck
         private static object shownFor;
         private static bool dirty = true;
         private static bool failed;
+
+        private const string SpriteTag = "<sprite=\"";
+        private const string SheetPrefix = "GravitasToolkit";
+        private static readonly Dictionary<string, bool> repairedSheets = new Dictionary<string, bool>();
 
         /// <summary>The bar's current text (rich text with glyphs), for tests.</summary>
         internal static string Shown => root != null && root.activeSelf && label != null ? label.text : string.Empty;
@@ -65,7 +74,9 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             faded = false;
             HintBarMode setting = Options.Instance.SteamDeckHints;
-            if (setting == HintBarMode.Off || !SteamDeck.Engaged || Game.Instance == null)
+            // The bar sits on the overlay canvas, above the game's screens: it never covers a modal one (Duplicant
+            // pick, pause menu, Printing Pod, dialogs). The wheels are drawn by the mod, not as screens.
+            if (setting == HintBarMode.Off || !SteamDeck.Engaged || Game.Instance == null || ModalScreens.AnyShown())
             {
                 return null;
             }
@@ -137,11 +148,66 @@ namespace GravitasToolkit.Features.SteamDeck
                 string glyph = steam.GetActionGlyph(action);
                 if (!string.IsNullOrEmpty(glyph))
                 {
-                    return glyph;
+                    return Repaired(glyph);
                 }
             }
             KKeyCode key = GameUtil.ActionToBinding(action).mKeyCode;
             return key == KKeyCode.None ? "[" + action + "]" : "[" + GameUtil.GetKeycodeLocalized(key) + "]";
+        }
+
+        /// <summary>The game's glyph tag, pointed at the repaired copy of its sheet when there is one.</summary>
+        internal static string Repaired(string glyph)
+        {
+            if (!glyph.StartsWith(SpriteTag, System.StringComparison.Ordinal))
+            {
+                return glyph;
+            }
+            int end = glyph.IndexOf('"', SpriteTag.Length);
+            if (end < 0)
+            {
+                return glyph;
+            }
+            string sheet = glyph.Substring(SpriteTag.Length, end - SpriteTag.Length);
+            return RepairSheet(sheet) ? SpriteTag + SheetPrefix + sheet + glyph.Substring(end) : glyph;
+        }
+
+        /// <summary>
+        /// Makes, once per sheet, a copy whose sprite i uses glyph i, registered with TMP under the prefixed name (the
+        /// game's own sheet is left as it is). False when the sheet is not shaped as expected.
+        /// </summary>
+        private static bool RepairSheet(string sheet)
+        {
+            if (repairedSheets.TryGetValue(sheet, out bool done))
+            {
+                return done;
+            }
+            done = false;
+            try
+            {
+                TMP_SpriteAsset source = Resources.Load<TMP_SpriteAsset>(TMP_Settings.defaultSpriteAssetPath + sheet);
+                if (source != null && source.spriteCharacterTable.Count == source.spriteGlyphTable.Count)
+                {
+                    TMP_SpriteAsset copy = Object.Instantiate(source);
+                    copy.name = SheetPrefix + sheet;
+                    copy.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    List<TMP_SpriteCharacter> sprites = copy.spriteCharacterTable;
+                    for (int i = 0; i < sprites.Count; i++)
+                    {
+                        sprites[i].glyphIndex = (uint)i;
+                    }
+                    copy.UpdateLookupTables();
+                    int hash = TMP_TextUtilities.GetHashCode(copy.name);
+                    copy.hashCode = hash;
+                    MaterialReferenceManager.AddSpriteAsset(hash, copy);
+                    done = true;
+                }
+            }
+            catch (System.Exception e)
+            {
+                Log.WarnOnce("SteamDeck.GlyphSheet", e);
+            }
+            repairedSheets[sheet] = done;
+            return done;
         }
 
         private static bool EnsureBuilt()

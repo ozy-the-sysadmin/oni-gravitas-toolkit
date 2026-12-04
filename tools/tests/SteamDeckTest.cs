@@ -5,7 +5,9 @@
 // set the priority and B closes; area tools take two presses (and a cancel releases the first); holding Rotate (R5)
 // shows the overlay wheel (not while placing, where it rotates); a D-pad hold opens the management screens and a tap
 // still opens its own; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
-// not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back.
+// not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back; the bar
+// hides while a modal screen (the pause menu) is open; its controller glyphs come from a repaired sheet that draws each
+// glyph (the game's draws the first one for every index).
 // arg: "" = all checks; "shot:tools" | "shot:build" | "shot:grid" | "shot:area" = leave that open for a screenshot
 // (then run with "close").
 using System.Collections;
@@ -59,6 +61,8 @@ namespace OniTests
             yield return BuildWheel(r);
             yield return OffAndNotDeck(r);
             yield return InterfaceSize(r);
+            yield return ModalHidesBar(r);
+            yield return GlyphSheet(r);
             Restore();
             r.Summary();
         }
@@ -363,6 +367,67 @@ namespace OniTests
             yield return Kit.Frames(2);
             r.Near(game, scaler.GetUserScale(), 0.001f, "feature off: game's size back");
             SetOpt("SteamDeck=true", null);
+        }
+
+        private static IEnumerator ModalHidesBar(Report r)
+        {
+            ResetTool();
+            DeckInput.Close();
+            yield return Kit.Frames(2);
+            string idle = Bar();
+            r.Check(idle.Contains(DeckText.HOLD_TOOLS), "idle bar shown in play", "bar='" + idle + "'");
+            PauseScreen.Instance.Show(true);
+            yield return Kit.Frames(2);
+            try
+            {
+                r.Equal(string.Empty, Bar(), "pause menu open: no bar over it");
+            }
+            finally
+            {
+                PauseScreen.Instance.Show(false);
+                Kit.Pause();
+            }
+            yield return Kit.Frames(2);
+            string back = Bar();
+            r.Check(back.Contains(DeckText.HOLD_TOOLS), "pause menu closed: bar back", "bar='" + back + "'");
+        }
+
+        /// <summary>The game's controller sheets draw their first glyph for every index; the bar's copy draws each one.</summary>
+        private static IEnumerator GlyphSheet(Report r)
+        {
+            string tag = DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=42>");
+            r.Equal("<sprite=\"GravitasToolkitSteamDeckSheet\" index=42>", tag, "Deck glyph tag points at the repaired sheet");
+            LocText model = Object.FindObjectOfType<LocText>();
+            GameObject probe = Object.Instantiate(model.gameObject, GameScreenManager.Instance.ssOverlayCanvas.transform, false);
+            probe.SetActive(true);
+            LocText text = probe.GetComponent<LocText>();
+            text.key = string.Empty;
+            text.richText = true;
+            yield return null;
+            try
+            {
+                string first = SpriteUv(text, DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=0>"));
+                string l5 = SpriteUv(text, tag);
+                string x = SpriteUv(text, DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=2>"));
+                r.Check(first != null && l5 != null && x != null, "repaired sheet draws sprites", first + " | " + l5 + " | " + x);
+                r.Check(first != l5 && first != x && l5 != x, "repaired sheet: each index its own glyph", first + " | " + l5 + " | " + x);
+            }
+            finally
+            {
+                Object.Destroy(probe);
+            }
+        }
+
+        private static string SpriteUv(LocText text, string tag)
+        {
+            text.text = tag;
+            text.ForceMeshUpdate();
+            TMPro.TMP_TextInfo info = text.textInfo;
+            if (info.characterCount < 1 || info.characterInfo[0].elementType != TMPro.TMP_TextElementType.Sprite)
+            {
+                return null;
+            }
+            return info.characterInfo[0].vertex_BL.uv + "-" + info.characterInfo[0].vertex_TR.uv;
         }
 
         private static IEnumerator Shot(string what, Report r)

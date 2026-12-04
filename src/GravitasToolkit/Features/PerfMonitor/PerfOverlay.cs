@@ -207,32 +207,12 @@ namespace GravitasToolkit.Features.PerfMonitor
             Window.OnScreenChanged();
         }
 
-        /// <summary>Whether one of the game's modal screens is up (pause menu, options, save and mod dialogs).</summary>
-        private bool ModalUp()
-        {
-            KScreenManager m = KScreenManager.Instance;
-            if (m == null || m.screenStack == null)
-            {
-                return false;
-            }
-            var stack = m.screenStack;
-            for (int i = stack.Count - 1; i >= 0; i--)
-            {
-                KScreen s = stack[i];
-                if (s != null && s != screen && s.IsModal() && s.IsScreenActive())
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         private void UpdateInert()
         {
             bool now;
             try
             {
-                now = ModalUp();
+                now = ModalScreens.AnyShown(screen);
             }
             catch (Exception e)
             {
