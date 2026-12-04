@@ -9,6 +9,8 @@ and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKa
 - The Printing Pod, a new colony and the Duplicant browser can offer the 32 personalities (names, one-sentence bios in
   Klei's style, gender, personality type, stress and joy reactions, head/skin 1-5, eyes 1-6, mouth = head), each with its
   own hairstyle in its own colour.
+- Faces follow Klei's own split: women always have eyes 2 or 4 (the lashed ones), men 1, 3, 5 or 6; long hair goes to
+  women (the owner wants the game's stereotypes kept). A Duplicant already in a colony keeps the eyes it was printed with.
 - Off: they are no longer offered (`Personality.Disabled`); Duplicants already in a colony keep their look.
 - Everything is registered at every start (through `HairstyleContentLoader.LoadBuiltIn`, independent of
   `HairstyleContent` and of Dupery, which reads only files named `*personalities.json`), so a colony that has them loads.

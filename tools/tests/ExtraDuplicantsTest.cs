@@ -247,6 +247,12 @@ namespace OniTests
                     p.Id + " has its hair and hat hair", hair);
                 r.Check(slots.HeadShape.Lookup(body.headShape) != null && slots.Eyes.Lookup(body.eyes) != null
                     && slots.Mouth.Lookup(body.mouth) != null, p.Id + " has head, eyes and mouth");
+                // Klei's split: female eyes are 2 and 4, male eyes 1, 3, 5 and 6.
+                bool femaleEyes = p.eyes == 2 || p.eyes == 4;
+                if (p.genderStringKey == "FEMALE" || p.genderStringKey == "MALE")
+                {
+                    r.Check(femaleEyes == (p.genderStringKey == "FEMALE"), p.Id + " has eyes of its gender", p.genderStringKey + " eyes " + p.eyes);
+                }
                 r.Check(p.Disabled == !feature.Active, p.Id + " offered while the option is on", "disabled=" + p.Disabled);
             }
             r.Info(string.Join(", ", ours.Select(p => p.Name + " (" + p.genderStringKey + ", " + p.personalityType + ")")));
