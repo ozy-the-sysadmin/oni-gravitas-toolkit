@@ -64,7 +64,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             applied = size;
-            float scale = KPlayerPrefs.HasKey(KCanvasScaler.UIScalePrefKey) ? KPlayerPrefs.GetFloat(KCanvasScaler.UIScalePrefKey) / 100f : 1f;
+            float scale = OwnScale();
             foreach (KCanvasScaler scaler in Object.FindObjectsByType<KCanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 scaler.SetUserScale(scale);
@@ -82,7 +82,8 @@ namespace GravitasToolkit.Features.SteamDeck
         /// </summary>
         private static void FitMainMenu()
         {
-            if (!SteamDeck.ActiveOnDeck || Game.Instance != null || Time.unscaledTime < nextMenuCheck)
+            // The mod's own main menu, when shown, keeps itself on screen and hides the game's column.
+            if (!SteamDeck.ActiveOnDeck || Game.Instance != null || DeckMainMenu.Shown || Time.unscaledTime < nextMenuCheck)
             {
                 return;
             }
@@ -112,12 +113,33 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return;
             }
-            float own = KPlayerPrefs.HasKey(KCanvasScaler.UIScalePrefKey) ? KPlayerPrefs.GetFloat(KCanvasScaler.UIScalePrefKey) / 100f : 1f;
+            float own = OwnScale();
             float extent = Screen.height - bottom;
             float scale = Mathf.Max(scaler.GetUserScale() * (Screen.height - MenuMargin) / extent, own * MenuMinShrink);
             if (scale < scaler.GetUserScale() - 0.001f)
             {
                 scaler.SetUserScale(scale);
+            }
+        }
+
+        /// <summary>The interface size the player set in the game's options (1 = 100 %).</summary>
+        private static float OwnScale()
+        {
+            return KPlayerPrefs.HasKey(KCanvasScaler.UIScalePrefKey) ? KPlayerPrefs.GetFloat(KCanvasScaler.UIScalePrefKey) / 100f : 1f;
+        }
+
+        /// <summary>
+        /// Gives the main menu's canvas back the player's size when <see cref="FitMainMenu"/> shrank it for the game's
+        /// column: the mod's own main menu hides that column and fits itself.
+        /// </summary>
+        public static void UndoMenuFit(MainMenu menu)
+        {
+            Canvas canvas = menu.buttonParent.GetComponentInParent<Canvas>();
+            KCanvasScaler scaler = canvas == null ? null : canvas.rootCanvas.GetComponent<KCanvasScaler>();
+            float own = OwnScale();
+            if (SteamDeck.ActiveOnDeck && scaler != null && scaler.GetUserScale() < own - 0.001f)
+            {
+                scaler.SetUserScale(own);
             }
         }
 

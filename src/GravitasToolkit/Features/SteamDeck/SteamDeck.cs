@@ -54,6 +54,7 @@ namespace GravitasToolkit.Features.SteamDeck
     ///  - The virtual cursor slows over buttons (<see cref="DeckCursor"/>); the camera stick walks the details panel
     ///    (<see cref="DeckPanel"/>).
     ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
+    ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a button bar for playing on a Steam Deck.")]
@@ -121,6 +122,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(SetUserScale_Prefix), "KCanvasScaler.SetUserScale");
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.OnSelectBuilding)),
                 nameof(OnSelectBuilding_Postfix), "PlanScreen.OnSelectBuilding");
+            Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.RefreshResumeButton)),
+                nameof(RefreshResumeButton_Postfix), "MainMenu.RefreshResumeButton");
             Ticker.Start();
             Ticker.Update += Tick;
             ForgetOnSceneLoad(Forget);
@@ -131,6 +134,7 @@ namespace GravitasToolkit.Features.SteamDeck
             if (!Active)
             {
                 Forget();
+                DeckMainMenu.Hide();
             }
             DeckScreen.Apply();
         }
@@ -154,6 +158,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckPanel.Tick();
             }
             DeckHints.Tick();
+            DeckMainMenu.Tick();
         }
 
         private static void Forget()
@@ -188,6 +193,18 @@ namespace GravitasToolkit.Features.SteamDeck
             catch (Exception e)
             {
                 Log.WarnOnce("SteamDeck.OnSelectBuilding", e);
+            }
+        }
+
+        private static void RefreshResumeButton_Postfix()
+        {
+            try
+            {
+                DeckMainMenu.Refresh();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.RefreshResumeButton", e);
             }
         }
 

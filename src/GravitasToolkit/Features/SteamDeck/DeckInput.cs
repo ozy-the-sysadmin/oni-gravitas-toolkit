@@ -119,6 +119,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 swallowUp[(int)action] = false;
                 return true;
             }
+            if (DeckMainMenu.OnButton(action, down))
+            {
+                return true;
+            }
             if (mode != null)
             {
                 if (mode.OnButton(action, down))

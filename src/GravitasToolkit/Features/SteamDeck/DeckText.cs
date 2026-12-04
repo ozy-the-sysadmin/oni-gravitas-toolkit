@@ -34,5 +34,17 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString NO_RECENT = "Nothing built yet";
         public static LocString PRIORITY = "Priority {0}";
         public static LocString NORMAL_VIEW = "Shown: choose again to hide";
+
+        /// <summary>Main menu: under New Game when there is no colony to resume.</summary>
+        public static LocString MENU_NEW_COLONY = "Start a new colony";
+        /// <summary>Main menu: the game's resume line ({0}, colony and cycle) and the colony's Duplicants.</summary>
+        public static LocString MENU_DUPLICANTS = "{0}, {1} Duplicants";
+        public static LocString MENU_ONE_DUPLICANT = "{0}, 1 Duplicant";
+        /// <summary>Main menu tiles: short names of the game's Colony Summaries, Supply Closet and Translations.</summary>
+        public static LocString MENU_SUMMARIES = "SUMMARIES";
+        public static LocString MENU_CLOSET = "CLOSET";
+        public static LocString MENU_LANGUAGE = "LANGUAGE";
+        /// <summary>Main menu: the Language tile's icon (the game has none for languages).</summary>
+        public static LocString MENU_LANGUAGE_ICON = "A文";
     }
 }

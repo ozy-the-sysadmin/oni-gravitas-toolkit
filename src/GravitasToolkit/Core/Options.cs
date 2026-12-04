@@ -793,6 +793,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckTouch { get; set; } = true;
 
+        [Option("Steam Deck: main menu", "The main menu as large buttons for thumbs and the D-pad: Resume first, then New Game and Load Game, then small tiles; the news sits in the corner. Each button opens the game's own screen. Off, or with a mouse on a PC, it is the game's menu.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckMainMenu { get; set; } = true;
+
         // [ModCleanup]
         [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. It also keeps a copy of every Workshop mod update waiting for the next start, so the game never switches a mod off because Steam or Mod Updater deleted that file. Turning it off gives back the game's own behaviour.", Interface)]
         [JsonProperty]

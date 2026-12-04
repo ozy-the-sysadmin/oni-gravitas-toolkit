@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace OniTests
 {
-    /// <summary>Main menu on a Deck with a too-long column (two extra buttons, 150 %): it is shrunk until the last button shows. Start with -MainMenu -Width 1280 -Height 800 -NoMinimize.</summary>
+    /// <summary>Main menu on a Deck with a too-long column (two extra buttons, 150 %): it is shrunk until the last button shows. Start with -MainMenu -Width 1280 -Height 800 -NoMinimize.
+    /// The game's column only: the mod's own Deck menu (SteamDeckMainMenu) is off for this test.</summary>
     public static class SteamDeckMenuTest
     {
         private static float Bottom(MainMenu menu, out int count)
@@ -32,6 +33,8 @@ namespace OniTests
             Report r = new Report("SteamDeckMenuTest", output);
             MainMenu menu = MainMenu.Instance;
             KCanvasScaler scaler = menu.buttonParent.GetComponentInParent<Canvas>().rootCanvas.GetComponent<KCanvasScaler>();
+            TestLab.SetOpt("SteamDeck=true", output);
+            TestLab.SetOpt("SteamDeckMainMenu=false", output);
             SteamDeck.ForceDeck(false);
             for (int i = 0; i < 2; i++)
             {
@@ -48,6 +51,11 @@ namespace OniTests
             output.AppendLine($"Deck: last bottom {after:F0} px, scale {scaler.GetUserScale():F2}");
             r.AtLeast(0f, after, "Deck: last button on screen");
             r.AtMost(40f, after, "Deck: shrunk only as needed");
+            TestLab.SetOpt("SteamDeckMainMenu=true", output);
+            yield return Kit.Frames(3);
+            float own = KPlayerPrefs.HasKey(KCanvasScaler.UIScalePrefKey) ? KPlayerPrefs.GetFloat(KCanvasScaler.UIScalePrefKey) / 100f : 1f;
+            r.Check(DeckMainMenu.Shown, "the mod's Deck menu on: shown");
+            r.Near(own, scaler.GetUserScale(), 0.01f, "the mod's Deck menu on: the player's own size back");
             r.Summary();
         }
     }
