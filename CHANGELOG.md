@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.4.1 - 2026-12-04
+
+### Fixed
+- Mod cleanup: a Workshop mod update no longer leaves the game asking for a restart at every start, or switching the mod off, when Steam renamed the mod's file.
+
 ## v0.4.0 - 2026-12-03
 
 ### New
