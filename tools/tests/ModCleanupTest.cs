@@ -114,6 +114,60 @@ namespace OniTests
             ModCleanup.Run(quitting: true);
             r.Check(!Listed(manager, Loaded), "loaded: removed when the game quits");
 
+            // Pending reinstalls whose file is an older upload's.
+            string uploads = Path.Combine(Manager.GetDirectory(), "cleanup-test-uploads");
+            Directory.CreateDirectory(uploads);
+            string current = Path.Combine(uploads, "222_legacy.bin");
+            File.WriteAllText(current, "zip");
+            Mod gone = Add(manager, Stale, Mod.Status.ReinstallPending);
+            gone.reinstall_path = Path.Combine(uploads, "111_legacy.bin");
+            Mod present = Add(manager, Pending, Mod.Status.ReinstallPending);
+            present.reinstall_path = current;
+            Mod folderItem = Add(manager, Locked, Mod.Status.ReinstallPending);
+            folderItem.reinstall_path = folderItem.label.install_path;
+            int moved = ModCleanup.RepairReinstallPaths(manager);
+            r.Equal(Path.GetFullPath(current), Path.GetFullPath(gone.reinstall_path), "reinstall from a missing file: moved to the folder's only file");
+            r.Equal(current, present.reinstall_path, "reinstall from an existing file, no Steam details: unchanged");
+            r.Equal(folderItem.label.install_path, folderItem.reinstall_path, "reinstall from a folder: unchanged");
+            r.Equal(1, moved, "one path moved");
+            gone.reinstall_path = Path.Combine(uploads, "111_legacy.bin");
+            manager.Save();
+            r.Equal(Path.GetFullPath(current), Path.GetFullPath(gone.reinstall_path), "the game's own save repairs it too");
+
+            // With Steam's details (a real single-file subscription): the current upload's file wins over an old one still there.
+            bool ruleChecked = false;
+            foreach (string id in subs)
+            {
+                string name = ModCleanup.CurrentUploadName(ulong.Parse(id));
+                if (name == null)
+                {
+                    continue;
+                }
+                string both = Path.Combine(uploads, id);
+                Directory.CreateDirectory(both);
+                string old = Path.Combine(both, "111_legacy.bin");
+                File.WriteAllText(old, "old");
+                r.Check(ModCleanup.CurrentUploadFile(id, both, old) == null, "current upload not downloaded yet: no change", id);
+                File.WriteAllText(Path.Combine(both, name), "zip");
+                r.Check(ModCleanup.CurrentUploadFile(id, both, old) == Path.Combine(both, name), "old upload's file still there: the current upload's file wins", id + " " + name);
+                ruleChecked = true;
+                break;
+            }
+            if (!ruleChecked)
+            {
+                // A run home loads no Workshop mod, so Steam's item details are only there in a player's own game.
+                output.AppendLine("  (no Steam item details in this game: current-upload rule not checked)");
+            }
+            manager.mods.RemoveAll(m => m.title.StartsWith("Cleanup test", StringComparison.Ordinal));
+            Directory.Delete(uploads, true);
+            foreach (Mod made in new[] { gone, present, folderItem })
+            {
+                if (made != null && Directory.Exists(made.label.install_path))
+                {
+                    Directory.Delete(made.label.install_path, true);
+                }
+            }
+
             // Restore: the fake subscribed entry and anything left.
             foreach (string id in new[] { keep, Stale, Pending, Loaded, Locked })
             {

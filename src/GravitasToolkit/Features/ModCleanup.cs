@@ -22,7 +22,14 @@ namespace GravitasToolkit.Features
     /// An entry whose code is not loaded is removed with its folder; a loaded one is switched off and removed when the
     /// game quits. A folder that cannot be deleted never keeps an entry: the entry goes, and the folder, now a
     /// mods\Steam folder with no entry and no subscription, is retried each time. Nothing is done while Steam is not
-    /// running (subscriptions unknown). Off: the game's own behaviour.
+    /// running (subscriptions unknown).
+    ///
+    /// Also, each time the game writes its mod list (KMod.Manager.Save): a Workshop mod waiting to be reinstalled at
+    /// the next start keeps the path of the file to install (KMod.Mod.reinstall_path). Steam stores a single-file
+    /// item as &lt;content handle&gt;_legacy.bin, a new name with each upload; a path to an older upload's file (seen
+    /// on the Steam Deck, with an update tool rewriting the item) makes the next start switch the mod off or ask for
+    /// a restart again. Such a path is pointed at the file Steam has for the item's current upload.
+    /// Off: the game's own behaviour.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
         Summary = "Workshop mods you unsubscribe from always leave the Mods screen.")]
@@ -43,6 +50,7 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             Postfix(AccessTools.Method(typeof(Steam), nameof(Steam.UpdateMods)), nameof(UpdateMods_Postfix), "KMod.Steam.UpdateMods");
+            Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Save)), nameof(Save_Prefix), "KMod.Manager.Save");
             if (!quitHooked)
             {
                 quitHooked = true;
@@ -70,6 +78,21 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("ModCleanup.UpdateMods", e);
+            }
+        }
+
+        private static void Save_Prefix(Manager __instance)
+        {
+            try
+            {
+                if (instance != null && instance.Active)
+                {
+                    RepairReinstallPaths(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ModCleanup.Save", e);
             }
         }
 
@@ -169,6 +192,63 @@ namespace GravitasToolkit.Features
                 manager.Save();
             }
             return removed;
+        }
+
+        /// <summary>Points every pending Workshop reinstall at the file of the item's current upload; returns how many moved.</summary>
+        internal static int RepairReinstallPaths(Manager manager)
+        {
+            int moved = 0;
+            foreach (Mod mod in manager.mods)
+            {
+                string path = mod.reinstall_path;
+                if (mod.label.distribution_platform != Label.DistributionPlatform.Steam || string.IsNullOrEmpty(path) ||
+                    System.IO.Directory.Exists(path))
+                {
+                    continue;
+                }
+                string current = CurrentUploadFile(mod.label.id, Path.GetDirectoryName(path), path);
+                if (current != null && !string.Equals(current, path, StringComparison.Ordinal))
+                {
+                    Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is reinstalled from " + Path.GetFileName(current) +
+                        ", the current upload, not " + Path.GetFileName(path));
+                    mod.reinstall_path = current;
+                    moved++;
+                }
+            }
+            return moved;
+        }
+
+        /// <summary>
+        /// The file Steam keeps for a single-file item's current upload in <paramref name="folder"/>; null when unknown
+        /// or absent. Without Steam's details for the item: the folder's only file, when <paramref name="given"/> is gone.
+        /// </summary>
+        internal static string CurrentUploadFile(string id, string folder, string given)
+        {
+            if (string.IsNullOrEmpty(folder) || !System.IO.Directory.Exists(folder) || !ulong.TryParse(id, out ulong n))
+            {
+                return null;
+            }
+            string name = CurrentUploadName(n);
+            if (name != null)
+            {
+                string file = Path.Combine(folder, name);
+                return File.Exists(file) ? file : null;
+            }
+            if (File.Exists(given))
+            {
+                return null;
+            }
+            string[] files = System.IO.Directory.GetFiles(folder);
+            return files.Length == 1 ? files[0] : null;
+        }
+
+        /// <summary>The name Steam gives a single-file item's current upload, from the item's details; null when not known.</summary>
+        internal static string CurrentUploadName(ulong id)
+        {
+            SteamUGCService.Mod steamMod = SteamUGCService.Instance != null ? SteamUGCService.Instance.FindMod(new PublishedFileId_t(id)) : null;
+            return steamMod != null && steamMod.fileContentHandle != UGCHandle_t.Invalid && steamMod.fileContentHandle.m_UGCHandle != 0
+                ? steamMod.fileContentHandle.m_UGCHandle + "_legacy.bin"
+                : null;
         }
 
         /// <summary>mods\Steam folders with no list entry and no subscription: what a failed deletion left.</summary>
