@@ -15,6 +15,7 @@ using HarmonyLib;
 using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace OniTests
 {
@@ -144,6 +145,19 @@ namespace OniTests
             {
                 PauseScreen.Instance.ConfigureButtonInfos();
                 r.Check(PauseScreen.Instance.buttons.Any(b => b.text == OptionsText.PauseMenuButton), "pause menu has the GravitasToolkit button", "");
+                // At 100 % and 125 % UI scale (KCanvasScaler.SetUserScale, as the Graphics options do, without saving it).
+                KCanvasScaler[] scalers = UnityEngine.Object.FindObjectsByType<KCanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                float[] userScales = scalers.Select(c => c.GetUserScale()).ToArray();
+                foreach (float scale in new[] { 1f, 1.25f })
+                {
+                    foreach (KCanvasScaler scaler in scalers) scaler.SetUserScale(scale);
+                    ScreenResize.Instance.TriggerResize();
+                    yield return Kit.Frames(3);
+                    r.Info("UI scale " + scale);
+                    yield return OverPauseMenu(r, shots);
+                }
+                for (int i = 0; i < scalers.Length; i++) scalers[i].SetUserScale(userScales[i]);
+                ScreenResize.Instance.TriggerResize();
             }
 
             // 9. Fallback: the model throws, PLib's dialog opens instead and a warning is logged.
@@ -252,6 +266,102 @@ namespace OniTests
             screen.SetFilter(OptionsListFilter.All);
             screen.screen.Deactivate();
             yield return Kit.Frames(3);
+        }
+
+        /// <summary>
+        /// Opened from the pause menu, the window is on top (a raycast at its centre hits it) and the pause menu hides as for
+        /// the game's own Options screen; Escape and Cancel close it back to a usable pause menu; Escape then closes that.
+        /// </summary>
+        private static IEnumerator OverPauseMenu(Report r, bool shots)
+        {
+            PauseScreen pause = PauseScreen.Instance;
+            pause.Show(true);
+            yield return Kit.Frames(5);
+            // The pause menu sits under a canvas of its own with a higher sorting order than PDialog's default parent: a
+            // window put there draws under the pause menu whatever its KScreen sort key (which orders input only).
+            Canvas defaultCanvas = PDialogParentCanvas();
+            Canvas pauseCanvas = pause.GetComponentInParent<Canvas>(true);
+            r.Info("pause menu under " + pauseCanvas.name + " (sorting order " + pauseCanvas.sortingOrder + "), PDialog's default parent "
+                + (defaultCanvas != null ? defaultCanvas.name + " (sorting order " + defaultCanvas.sortingOrder + ")" : "-"));
+            KButtonMenu.ButtonInfo ours = pause.buttons.FirstOrDefault(b => b.text == OptionsText.PauseMenuButton);
+            foreach (string closeWith in new[] { "Escape", "cancel" })
+            {
+                if (!r.Require(ours != null && pause.gameObject.activeSelf, "pause menu shown with our button (" + closeWith + ")", ""))
+                {
+                    yield break;
+                }
+                ours.onClick();
+                yield return Kit.Frames(5);
+                OptionsScreen screen = OptionsScreen.current;
+                if (!r.Require(screen != null && screen.screen != null, "opened from the pause menu (" + closeWith + ")", ""))
+                {
+                    yield break;
+                }
+                GameObject window = screen.screen.gameObject;
+                r.Check(window.transform.parent == pause.transform.parent, "window beside the pause menu, as the game's Options", window.transform.parent?.name);
+                r.Check(pause.panelRoot.transform.localScale == Vector3.zero, "pause menu panel hidden while ours is open", pause.panelRoot.transform.localScale.ToString());
+                GameObject hit = TopAt((RectTransform)window.transform);
+                r.Check(hit != null && hit.transform.IsChildOf(window.transform), "raycast at the window's centre hits it", hit != null ? PathOf(hit) : "nothing");
+                r.Check(KScreenManager.Instance.screenStack.LastOrDefault() == screen.screen, "ours tops the screen stack (gets keys first)", "");
+                if (shots) yield return Kit.RealSeconds(15f);
+                if (closeWith == "Escape")
+                {
+                    yield return PressFocused("Escape");
+                }
+                else
+                {
+                    ClickDialogButton(window, closeWith);
+                }
+                yield return Kit.Frames(5);
+                r.Check(OptionsScreen.current == null, "closed with " + closeWith, "");
+                r.Check(pause.gameObject.activeSelf, "pause menu still open after " + closeWith, "");
+                r.Check(pause.panelRoot.transform.localScale == Vector3.one, "pause menu panel shown again after " + closeWith, pause.panelRoot.transform.localScale.ToString());
+                r.Check(pause.childDialog == null, "pause menu has no child left after " + closeWith, "");
+                GameObject pauseHit = TopAt((RectTransform)pause.panelRoot.transform);
+                r.Check(pauseHit != null && pauseHit.transform.IsChildOf(pause.transform), "raycast at the pause menu hits it after " + closeWith, pauseHit != null ? PathOf(pauseHit) : "nothing");
+            }
+            yield return PressFocused("Escape");
+            yield return Kit.Frames(5);
+            r.Check(!pause.gameObject.activeSelf, "Escape then closes the pause menu", "");
+            if (pause.gameObject.activeSelf) pause.Show(false);
+        }
+
+        /// <summary>
+        /// Kit.PressKey with KInputManager told it has focus from the first frame: the harness forces focus only from
+        /// its own Update, after the game's input has read the frame the key went down, so an unfocused game misses it.
+        /// </summary>
+        private static IEnumerator PressFocused(string key)
+        {
+            bool had = KInputManager.hasFocus;
+            KInputManager.hasFocus = true;
+            yield return Kit.Frames(1);
+            yield return Kit.PressKey(key);
+            yield return Kit.Frames(2);
+            KInputManager.hasFocus = had;
+        }
+
+        private static string PathOf(GameObject go)
+        {
+            string path = go.name;
+            for (Transform t = go.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+            return path;
+        }
+
+        private static Canvas PDialogParentCanvas()
+        {
+            GameObject parent = PeterHan.PLib.UI.PDialog.GetParentObject();
+            return parent != null ? parent.GetComponentInParent<Canvas>(true) : null;
+        }
+
+        /// <summary>The topmost UI object under the centre of a rectangle, as the EventSystem sees it.</summary>
+        private static GameObject TopAt(RectTransform rect)
+        {
+            Canvas root = rect.GetComponentInParent<Canvas>(true).rootCanvas;
+            Camera camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            Vector2 point = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+            List<RaycastResult> results = new List<RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = point }, results);
+            return results.Count > 0 ? results[0].gameObject : null;
         }
 
         private static bool Throw() => throw new InvalidOperationException("test: forced failure");

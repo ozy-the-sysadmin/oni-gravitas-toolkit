@@ -127,6 +127,8 @@ namespace GravitasToolkit.Core
 
         private readonly OptionsModel model;
         private readonly bool inGame;
+        /// <summary>Where the window and its restart prompt open: the pause menu's own parent when opened from it.</summary>
+        private readonly GameObject parent;
         private readonly bool showHelpPane;
         private readonly Vector2 size;
         private readonly List<Tab> tabs = new List<Tab>();
@@ -165,10 +167,11 @@ namespace GravitasToolkit.Core
         private FeatureEntry selectedFeature;
         private object helpShown;
 
-        private OptionsScreen(OptionsModel model, bool inGame, Vector2 size)
+        private OptionsScreen(OptionsModel model, bool inGame, GameObject parent, Vector2 size)
         {
             this.model = model;
             this.inGame = inGame;
+            this.parent = parent;
             this.size = size;
             showHelpPane = size.x >= HelpPaneMinWindowWidth;
             OptionsListFilter saved = Options.Instance.OptionsShowFilter;
@@ -191,15 +194,27 @@ namespace GravitasToolkit.Core
                 // Destroyed without closing (a scene change): forget it.
                 current = null;
             }
-            GameObject parent = PDialog.GetParentObject();
+            // Opened from the pause menu, the window goes where the game's own Options screen goes: beside the pause menu
+            // (its parent canvas sorts above PDialog's default parent, so a window there draws under the pause menu whatever its
+            // sort key), with the pause menu hidden until it closes.
+            PauseScreen pause = PauseScreen.Instance;
+            if (pause == null || !pause.gameObject.activeSelf || pause.transform.parent == null)
+            {
+                pause = null;
+            }
+            GameObject parent = pause != null ? pause.transform.parent.gameObject : PDialog.GetParentObject();
             OptionsScreen window = null;
             try
             {
                 EnsureStyles();
                 OptionsModel model = OptionsModel.Load();
-                window = new OptionsScreen(model, Game.Instance != null, WindowSize(parent));
+                window = new OptionsScreen(model, Game.Instance != null, parent, WindowSize(parent));
                 current = window;
                 window.Build(parent);
+                if (pause != null)
+                {
+                    window.OpenAsChildOf(pause);
+                }
                 return true;
             }
             catch (Exception e)
@@ -281,6 +296,18 @@ namespace GravitasToolkit.Core
             {
                 Log.WarnOnce("OptionsScreen.DestroyPartial", e);
             }
+        }
+
+        /// <summary>
+        /// What <see cref="KModalButtonMenu.ActivateChildScreen"/> does for the pause menu's Options screen: the pause menu
+        /// hides its panel and shows it again when the child triggers <see cref="GameHashes.Close"/> (see <see cref="Closed"/>).
+        /// </summary>
+        private void OpenAsChildOf(PauseScreen pause)
+        {
+            GameObject child = screen.gameObject;
+            pause.childDialog = child;
+            child.Subscribe((int)GameHashes.Close, pause.Unhide);
+            pause.Hide();
         }
 
         // ---- Building -------------------------------------------------------------------------------------
@@ -1486,7 +1513,13 @@ namespace GravitasToolkit.Core
         private void Closed(string key)
         {
             current = null;
+            KScreen closing = screen;
             screen = null;
+            if (closing != null)
+            {
+                // As a KModalScreen does when it closes: a pause menu that opened this window shows itself again.
+                Guard("Close", () => closing.Trigger((int)GameHashes.Close));
+            }
             bool restart = false;
             try
             {
@@ -1502,15 +1535,15 @@ namespace GravitasToolkit.Core
             DestroyPreviews();
             if (restart)
             {
-                PromptForRestart(inGame);
+                PromptForRestart(inGame, parent);
             }
         }
 
         /// <summary>The prompt PLib's options dialog shows; in a colony it also says that the colony is not saved.</summary>
-        private static void PromptForRestart(bool inGame)
+        private static void PromptForRestart(bool inGame, GameObject parent)
         {
             string message = (string)PLibStrings.RESTART_REQUIRED + (inGame ? T.RestartInGameWarning : string.Empty);
-            PUIElements.ShowConfirmDialog(null, message, SaveAndRestart, null, PLibStrings.RESTART_OK, PLibStrings.RESTART_CANCEL);
+            PUIElements.ShowConfirmDialog(parent, message, SaveAndRestart, null, PLibStrings.RESTART_OK, PLibStrings.RESTART_CANCEL);
         }
 
         private static void SaveAndRestart()
