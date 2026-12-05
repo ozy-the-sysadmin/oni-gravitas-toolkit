@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.5.0 - 2026-12-05
+
+### New
+- Steam Deck: a main menu for thumbs and the D-pad, with a big Resume card, large New Game and Load Game buttons and small tiles for the rest.
+
+### Fixed
+- With the Bionic Booster Pack, the Database opens again with More Rooms on: its list was empty because the Service Bay's room category had no name.
+- On a Steam Deck, Duplicant selection keeps the game's size so Embark shows, and wide windows (Priorities, Schedule, Consumables, Load) shrink to fit the screen.
+- Mod cleanup no longer switches off a running Workshop mod when Steam briefly says you are not subscribed (it happened on the Steam Deck while the account was in use on another computer).
+- Mod cleanup: a Workshop mod (any of them) no longer comes back switched off after an update, when Steam or Mod Updater deleted the update's file before the game restarted.
+- The Gravitas Toolkit options window opened from the pause menu now shows in front of it instead of behind it.
+
 ## v0.4.2 - 2026-12-04
 
 ### Fixed
