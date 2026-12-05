@@ -6,11 +6,14 @@
 //   room:<prefab>        rooms containing a building of that prefab: room type per instance (first 10)
 //   rooms                count of rooms by type
 //   fridge:pantry        selects a fridge inside a Pantry (MoreRooms) and lists its side screens (WasteNot freshness slider)
+//   codex                opens the Database for the first time: no exception, every entry and sub-entry named, a list
+//                        button per entry, the Service Bay (MoreRooms) under a named Bionic room category; closes it
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using GravitasToolkit.Features;
 using UnityEngine;
@@ -55,6 +58,7 @@ namespace OniTests
                         break;
                     }
                     case "fridge:pantry": e = FridgeInPantry(o, r); break;
+                    case "codex": e = Codex(o, r); break;
                     default:
                         if (p[0] == "room") RoomsWith(p[1], o);
                         else r.Check(false, "known step " + step);
@@ -138,6 +142,34 @@ namespace OniTests
                 o.Append("  ").Append(prefab).Append(" cell ").Append(Kit.Cell(go)).Append(" room=").Append(room?.roomType?.Id ?? "-").Append('\n');
                 if (++n >= 10) break;
             }
+        }
+
+        // The room list's category entry takes its name from the RoomTypeCategory; an empty one makes CategorizeEntries throw.
+        private static IEnumerator Codex(StringBuilder o, Report r)
+        {
+            Exception thrown = null;
+            try { ManagementMenu.Instance.ToggleCodex(); } catch (Exception ex) { thrown = ex; }
+            yield return Kit.Frames(5);
+            r.Check(thrown == null, "Database opens without exception " + thrown);
+            int unnamed = 0;
+            foreach (KeyValuePair<string, CodexEntry> kv in CodexCache.entries)
+            {
+                if (string.IsNullOrEmpty(kv.Value.name)) { unnamed++; o.Append("  unnamed entry ").Append(kv.Key).Append('\n'); }
+                foreach (SubEntry s in kv.Value.subEntries)
+                    if (string.IsNullOrEmpty(s.name)) { unnamed++; o.Append("  unnamed sub-entry ").Append(s.id).Append(" in ").Append(kv.Key).Append('\n'); }
+            }
+            r.Equal(0, unnamed, "every Database entry and sub-entry named");
+            int buttons = ((IDictionary)typeof(CodexScreen).GetField("entryButtons", BindingFlags.NonPublic | BindingFlags.Instance)
+                .GetValue(ManagementMenu.Instance.codexScreen)).Count;
+            r.Equal(CodexCache.entries.Count, buttons, "a list button per Database entry");
+            if (MoreRooms.ServiceBay != null && Game.IsDlcActiveForCurrentSave(DlcManager.DLC3_ID))
+            {
+                r.Check(CodexCache.entries.TryGetValue("ROOMSBIONIC", out CodexEntry bionic) && !string.IsNullOrEmpty(bionic.name)
+                    && bionic.subEntries.Any(s => s.id == MoreRooms.ServiceBay.Id), "Service Bay listed under a named Bionic category");
+            }
+            else o.Append("  no Service Bay in this game: Bionic category not checked\n");
+            ManagementMenu.Instance.CloseAll();
+            yield return Kit.Frames(2);
         }
 
         private static IEnumerator FridgeInPantry(StringBuilder o, Report r)

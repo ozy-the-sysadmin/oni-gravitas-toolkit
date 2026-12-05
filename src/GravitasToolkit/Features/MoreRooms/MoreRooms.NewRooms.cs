@@ -84,6 +84,7 @@ namespace GravitasToolkit.Features
         private static LocString ServiceBayEffect = "- Morale bonus for Bionic Duplicants";
         private static LocString ServiceBayEffectName = "Service Bay";
         private static LocString ServiceBayEffectTooltip = "This Duplicant was serviced in a Service Bay";
+        private static LocString BionicCategoryName = "Bionic Upkeep";
 
         // ---- Ids ------------------------------------------------------------------------------------
         private const string MuseumId = "GravitasToolkit_Museum";
@@ -254,6 +255,11 @@ namespace GravitasToolkit.Features
                 ServiceBay.legendAfter = new RoomType[] { Bathhouse, MudRoom, PrivateWashroom, types.PlumbedBathroom };
                 ServiceBay.requiredDlc = DlcManager.DLC3_ID;
                 ServiceBay.ignoresVanilla = OnlyGunkExtractors;
+                // Klei's Bionic category has an empty name (no game room uses it); the Database's room list needs one.
+                if (string.IsNullOrEmpty(categories.Bionic.Name))
+                {
+                    categories.Bionic.Name = BionicCategoryName;
+                }
             }
         }
 
