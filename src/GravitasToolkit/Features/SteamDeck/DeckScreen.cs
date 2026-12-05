@@ -22,6 +22,8 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly List<KScreen> open = new List<KScreen>();
         /// <summary>Windows shrunk to fit, with the scale they had before.</summary>
         private static readonly List<KeyValuePair<RectTransform, Vector3>> fitted = new List<KeyValuePair<RectTransform, Vector3>>();
+        /// <summary>Windows made shorter to end above the tool bar, with the size they had before.</summary>
+        private static readonly List<KeyValuePair<RectTransform, Vector2>> shortened = new List<KeyValuePair<RectTransform, Vector2>>();
         /// <summary>
         /// Frames at which the open screens are measured again, or -1: once the layout has settled (it does at the end of
         /// a frame), and once more later for tables that fill in over a few frames (a table screen shows at scale 0 until
@@ -196,6 +198,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             fitted.RemoveAll(f => f.Key == null);
+            shortened.RemoveAll(f => f.Key == null);
             for (int i = open.Count - 1; i >= 0; i--)
             {
                 KScreen screen = open[i];
@@ -205,7 +208,11 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
                 else if (screen.isActiveAndEnabled && screen.IsScreenActive() && screen.transform is RectTransform root)
                 {
-                    if (root.anchorMin == root.anchorMax)
+                    if (screen is AllResourcesScreen || screen is AllDiagnosticsScreen)
+                    {
+                        AboveToolBar(root);
+                    }
+                    else if (root.anchorMin == root.anchorMax)
                     {
                         Fit(root);
                     }
@@ -263,6 +270,39 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>
+        /// The pinned resources' and diagnostics' "See all" windows hang from the top right and are as tall as the side
+        /// panel: at the Deck size they reach the bottom of the screen, under the tool bar. Made shorter (their list
+        /// scrolls) so they end above it, keeping the larger text.
+        /// </summary>
+        private static void AboveToolBar(RectTransform window)
+        {
+            int index = shortened.FindIndex(f => f.Key == window);
+            Vector2 original = index >= 0 ? shortened[index].Value : window.sizeDelta;
+            window.sizeDelta = original;
+            ToolMenu tools = ToolMenu.Instance;
+            if (tools == null || !(tools.transform is RectTransform bar) || window.lossyScale.y <= 0f)
+            {
+                return;
+            }
+            bar.GetWorldCorners(corners);
+            float floor = corners[1].y + WindowMargin;
+            window.GetWorldCorners(corners);
+            float cut = (floor - corners[0].y) / window.lossyScale.y;
+            if (cut > 0.5f && cut < original.y * (1f - WindowMinShrink))
+            {
+                window.sizeDelta = new Vector2(original.x, original.y - cut);
+                if (index < 0)
+                {
+                    shortened.Add(new KeyValuePair<RectTransform, Vector2>(window, original));
+                }
+            }
+            else if (index >= 0)
+            {
+                shortened.RemoveAt(index);
+            }
+        }
+
+        /// <summary>
         /// When one side, <paramref name="extent"/> from the pivot, runs past the screen's edge <paramref name="room"/>
         /// away, the scale that brings it back inside the margin. A screen that exactly fills the screen (the skills
         /// screen, the starmap) is left alone.
@@ -283,6 +323,14 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
             }
             fitted.Clear();
+            foreach (KeyValuePair<RectTransform, Vector2> s in shortened)
+            {
+                if (s.Key != null)
+                {
+                    s.Key.sizeDelta = s.Value;
+                }
+            }
+            shortened.Clear();
         }
 
         /// <summary>Feature off or colony left: windows back to their own scale, nothing kept.</summary>
@@ -295,7 +343,7 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>Test entry: the windows shrunk to fit now.</summary>
-        internal static int FittedCount => fitted.Count;
+        internal static int FittedCount => fitted.Count + shortened.Count;
 
         public static void Tick()
         {

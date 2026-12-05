@@ -2,7 +2,8 @@
 // start -Width 1280 -Height 800 -NoMinimize. The machine is treated as a Steam Deck (SteamDeck.ForceDeck).
 // Checks: at the Deck sizes 140 % and 125 %, Priorities, Schedule, Consumables and the Load screen opened from the pause
 // menu show their title bar and close button fully on screen; the game's size back (option or feature off) gives the
-// windows their own scale back; before the colony has started (Duplicant selection) the game's own size applies.
+// windows their own scale back; the pinned resources' and diagnostics' "See all" windows end above the tool bar at the Deck
+// size and get their own height back at the game's size; before the colony has started (Duplicant selection) the game's own size applies.
 // arg: "" = all checks; "shot:jobs" | "shot:schedule" | "shot:consumables" | "shot:load" = leave that open for a
 // screenshot (then run with "close"); "deck" = treat the machine as a Deck at 125 % (run on the main menu before a new
 // game); "select" = on the real Duplicant selection of a new game (after "deck", then ClusterSetupTest "start"): the
@@ -74,6 +75,7 @@ namespace OniTests
                 }
             }
             yield return Undo(r);
+            yield return SeeAll(r);
             yield return NotStarted(r);
             Restore();
             r.Summary();
@@ -212,6 +214,33 @@ namespace OniTests
             yield return CloseAll();
             SteamDeck.ForceDeck(true);
             yield return Kit.Frames(3);
+        }
+
+        /// <summary>The "See all" windows hang from the top right as tall as the side panel: at the Deck size they end above the tool bar.</summary>
+        private static IEnumerator SeeAll(Report r)
+        {
+            SetOpt("SteamDeckUiSize=Large", null);
+            yield return Kit.Frames(3);
+            float bar = ScreenRect((RectTransform)ToolMenu.Instance.transform).yMax;
+            foreach (ShowOptimizedKScreen screen in new ShowOptimizedKScreen[] { AllResourcesScreen.Instance, AllDiagnosticsScreen.Instance })
+            {
+                string name = screen.GetType().Name;
+                RectTransform window = (RectTransform)screen.transform;
+                screen.Show(true);
+                yield return Kit.Frames(25);
+                Rect at = ScreenRect(window);
+                r.Info($"{name}: {at}, tool bar top {bar:F1}");
+                r.Check(at.yMin >= bar, name + ": ends above the tool bar", at.ToString());
+                r.Check(Inside(at), name + ": fully on screen", at.ToString());
+                SetOpt("SteamDeckUiSize=Game", null);
+                yield return Kit.Frames(4);
+                float own = window.sizeDelta.y;
+                SetOpt("SteamDeckUiSize=Large", null);
+                yield return Kit.Frames(25);
+                r.Check(window.sizeDelta.y < own - 1f, name + ": shorter at the Deck size than its own", window.sizeDelta.y + " vs " + own);
+                screen.Show(false);
+                yield return Kit.Frames(2);
+            }
         }
 
         /// <summary>The new game's Duplicant selection: the game's own size, Embark and Back on screen.</summary>

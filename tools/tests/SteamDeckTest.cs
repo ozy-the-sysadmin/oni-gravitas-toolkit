@@ -6,7 +6,8 @@
 // shows the overlay wheel (not while placing, where it rotates); a D-pad hold opens the management screens and a tap
 // still opens its own; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
 // not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back; the bar
-// hides while a modal screen (the pause menu) is open; its controller glyphs come from a repaired sheet that draws each
+// hides while a modal screen (the pause menu) is open, and no wheel opens there (a D-pad hold over Priorities still opens the
+// screens' wheel, Rotate there does not; a wheel open when the pause menu comes up closes); its controller glyphs come from a repaired sheet that draws each
 // glyph (the game's draws the first one for every index).
 // arg: "" = all checks; "shot:tools" | "shot:build" | "shot:grid" | "shot:area" = leave that open for a screenshot
 // (then run with "close").
@@ -34,6 +35,8 @@ namespace OniTests
                 yield break;
             }
             SteamDeck.ForceDeck(true);
+            SetOpt("SteamDeckWheels=true", null);
+            SetOpt("SteamDeckTwoPress=true", null);
             if (!r.Require(PrepareVirtualCursor(), "the game's virtual cursor found"))
             {
                 r.Summary();
@@ -62,6 +65,7 @@ namespace OniTests
             yield return OffAndNotDeck(r);
             yield return InterfaceSize(r);
             yield return ModalHidesBar(r);
+            yield return NoWheelOverScreens(r);
             yield return GlyphSheet(r);
             Restore();
             r.Summary();
@@ -186,6 +190,8 @@ namespace OniTests
         private static IEnumerator TapAndToolWheel(Report r)
         {
             ResetTool();
+            // A tap must end within the hold time: the first frames after the tool change are slow in a large colony.
+            yield return Kit.Frames(10);
             yield return Tap(global::Action.Dig);
             r.Equal("DigTool", ActiveTool, "tap of Dig: active tool");
             r.Check(DeckInput.Mode == null, "tap of Dig: no wheel");
@@ -390,6 +396,91 @@ namespace OniTests
             yield return Kit.Frames(2);
             string back = Bar();
             r.Check(back.Contains(DeckText.HOLD_TOOLS), "pause menu closed: bar back", "bar='" + back + "'");
+        }
+
+        /// <summary>
+        /// No wheel over the pause menu (the hold is the game's press); over a management screen only the D-pad's screen
+        /// wheel; a wheel open when a modal screen comes up closes.
+        /// </summary>
+        private static IEnumerator NoWheelOverScreens(Report r)
+        {
+            ResetTool();
+            DeckInput.Close();
+            PauseScreen.Instance.Show(true);
+            yield return Kit.Frames(2);
+            try
+            {
+                yield return Hold(global::Action.ManageSkills);
+                r.Check(DeckInput.Mode == null, "pause menu: D-pad hold opens no wheel", "mode=" + DeckInput.Mode);
+                yield return Press(global::Action.ManageSkills, false);
+                yield return Hold(global::Action.Dig);
+                r.Check(DeckInput.Mode == null, "pause menu: Dig hold opens no wheel", "mode=" + DeckInput.Mode);
+                r.Equal(global::Action.NumActions, DeckInput.Held, "pause menu: the press was not held back");
+                yield return Press(global::Action.Dig, false);
+            }
+            finally
+            {
+                PauseScreen.Instance.Show(false);
+                Kit.Pause();
+            }
+            yield return Kit.Frames(2);
+            ResetTool();
+
+            if (r.Require(GravitasToolkit.Core.OptionsScreen.Show(), "the mod's options window opens"))
+            {
+                yield return Kit.Frames(5);
+                try
+                {
+                    yield return Hold(global::Action.CopyBuilding);
+                    r.Check(DeckInput.Mode == null, "mod's options window: Copy Building hold opens no wheel", "mode=" + DeckInput.Mode);
+                    yield return Press(global::Action.CopyBuilding, false);
+                }
+                finally
+                {
+                    GravitasToolkit.Core.OptionsScreen.current?.screen?.Deactivate();
+                }
+                yield return Kit.Frames(3);
+                r.Check(!GravitasToolkit.Core.OptionsScreen.IsOpen, "mod's options window closed");
+            }
+            ResetTool();
+
+            ManagementMenu menu = ManagementMenu.Instance;
+            menu.OpenPriorities();
+            yield return Kit.Frames(3);
+            yield return Hold(global::Action.RotateBuilding);
+            r.Check(DeckInput.Mode == null, "Priorities open: Rotate hold opens no overlay wheel", "mode=" + DeckInput.Mode);
+            yield return Press(global::Action.RotateBuilding, false);
+            yield return Hold(global::Action.ManageSkills);
+            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.MenuWheel;
+            r.Check(wheel != null, "Priorities open: D-pad hold opens the screens' wheel", "mode=" + DeckInput.Mode);
+            if (wheel != null)
+            {
+                int schedule = wheel.View.items.FindIndex(i => i.Name == STRINGS.UI.SCHEDULE.ToString());
+                yield return Steer(schedule, wheel.View.items.Count);
+                yield return Tap(global::Action.MouseLeft);
+            }
+            yield return Press(global::Action.ManageSkills, false);
+            r.Check(menu.activeScreen != null && menu.activeScreen.toggleInfo == menu.scheduleInfo, "screens' wheel over Priorities: Schedule shown",
+                "active=" + menu.activeScreen?.toggleInfo?.text);
+            menu.CloseAll();
+            yield return Kit.Frames(2);
+
+            yield return Hold(global::Action.Dig);
+            r.Check(DeckInput.Mode is ToolWheel, "tool wheel open before the pause menu", "mode=" + DeckInput.Mode);
+            PauseScreen.Instance.Show(true);
+            yield return Kit.Frames(2);
+            try
+            {
+                r.Check(DeckInput.Mode == null, "pause menu shown over a wheel: the wheel closes", "mode=" + DeckInput.Mode);
+            }
+            finally
+            {
+                PauseScreen.Instance.Show(false);
+                Kit.Pause();
+            }
+            yield return Press(global::Action.Dig, false);
+            r.Equal("SelectTool", ActiveTool, "the closed wheel's release chose nothing");
+            ResetTool();
         }
 
         /// <summary>The game's controller sheets draw their first glyph for every index; the bar's copy draws each one.</summary>

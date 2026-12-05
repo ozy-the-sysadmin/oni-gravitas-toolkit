@@ -2,7 +2,10 @@ using System.Collections.Generic;
 
 namespace GravitasToolkit.Core
 {
-    /// <summary>The game's modal screens (pause menu, Duplicant pick, Printing Pod, dialogs) as KScreenManager stacks them.</summary>
+    /// <summary>
+    /// The game's modal screens (pause menu, Duplicant pick, Printing Pod, dialogs) as KScreenManager stacks them, and the
+    /// mod's options window (a PLib dialog, which does not count itself as modal).
+    /// </summary>
     internal static class ModalScreens
     {
         /// <summary>
@@ -11,6 +14,10 @@ namespace GravitasToolkit.Core
         /// </summary>
         public static bool AnyShown(KScreen except = null)
         {
+            if (OptionsScreen.IsOpen)
+            {
+                return true;
+            }
             KScreenManager manager = KScreenManager.Instance;
             List<KScreen> stack = manager != null ? manager.screenStack : null;
             if (stack == null)

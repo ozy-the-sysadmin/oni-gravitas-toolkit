@@ -180,7 +180,7 @@ namespace GravitasToolkit.Core
             previewDir = string.IsNullOrEmpty(modDir) ? null : Path.Combine(modDir, "previews");
         }
 
-        public static bool IsOpen => current != null;
+        public static bool IsOpen => current != null && current.screen != null;
 
         /// <summary>Builds and shows the window. False when it could not be built (the caller falls back to PLib's dialog).</summary>
         public static bool Show()

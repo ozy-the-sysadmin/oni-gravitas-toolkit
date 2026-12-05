@@ -84,6 +84,26 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        /// <summary>
+        /// A wheel may open now: none over a modal screen (the pause menu, dialogs, options, load and save, the mod's own
+        /// windows) or a Blueprints menu or dialog, and over a management screen only the D-pad's, which switches screens.
+        /// </summary>
+        private static bool WheelAllowed(bool menuWheel)
+        {
+            if (ModalScreens.AnyShown() || Features.Blueprints.Ui.BpHost.WantsKeysFirst)
+            {
+                return false;
+            }
+            ManagementMenu menu = ManagementMenu.Instance;
+            return menu == null || menu.activeScreen == null || menuWheel;
+        }
+
+        private static bool IsMenuButton(global::Action action)
+        {
+            return action == global::Action.ManageSkills || action == global::Action.ManageResearch
+                || action == global::Action.ManageStarmap || action == global::Action.ManagePriorities;
+        }
+
         private static bool Placing()
         {
             InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
@@ -136,7 +156,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
                 return false;
             }
-            if (Options.Instance.SteamDeckWheels && IsWheelButton(action))
+            if (Options.Instance.SteamDeckWheels && IsWheelButton(action) && (!down || WheelAllowed(IsMenuButton(action))))
             {
                 if (down)
                 {
@@ -210,7 +230,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 global::Action action = held;
                 held = global::Action.NumActions;
-                IDeckMode wheel = DeckWheels.ForButton(action);
+                IDeckMode wheel = WheelAllowed(IsMenuButton(action)) ? DeckWheels.ForButton(action) : null;
                 if (wheel != null)
                 {
                     Open(wheel);
@@ -229,6 +249,11 @@ namespace GravitasToolkit.Features.SteamDeck
                     areaWaitsForConfirm = false;
                     pad?.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyUp, global::Action.MouseLeft));
                 }
+            }
+            if (mode != null && !WheelAllowed(mode is MenuWheel))
+            {
+                // A dialog or the pause menu came up over the wheel.
+                Open(null);
             }
             mode?.Tick(Stick());
         }
