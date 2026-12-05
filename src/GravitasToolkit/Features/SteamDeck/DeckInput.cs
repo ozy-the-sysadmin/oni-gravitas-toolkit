@@ -61,8 +61,9 @@ namespace GravitasToolkit.Features.SteamDeck
         public static bool AreaWaitsForConfirm => areaWaitsForConfirm;
 
         /// <summary>
-        /// The buttons whose hold opens a wheel, on the game's official Steam Deck layout: L5 (Copy Building) builds,
-        /// X (Dig) tools, R5 (Rotate) overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
+        /// The actions whose hold opens a wheel, whichever button Steam's layout sends them from (the default Deck layout:
+        /// an upper back button for Copy Building and Rotate, X for Dig): Copy Building builds, Dig tools, Rotate
+        /// overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
         /// screens. Rotate is left to the game while a building is being placed, where it rotates.
         /// </summary>
         public static bool IsWheelButton(global::Action action)

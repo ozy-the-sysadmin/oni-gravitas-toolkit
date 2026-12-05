@@ -757,7 +757,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold L5 for a wheel of build categories, X for tools, R5 for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -765,7 +765,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckOnPc { get; set; }
 
-        [Option("Steam Deck: wheels", "Holding Copy Building (L5), Dig (X), Rotate (R5, except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did.", Interface)]
+        [Option("Steam Deck: wheels", "Holding Copy Building, Dig, Rotate (except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did.", Interface)]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 

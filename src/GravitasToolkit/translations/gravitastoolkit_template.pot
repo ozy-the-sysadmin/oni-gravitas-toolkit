@@ -8366,7 +8366,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP"
-msgid "On a Steam Deck, with the game's official layout: hold L5 for a wheel of build categories, X for tools, R5 for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
+msgid "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME
@@ -8456,7 +8456,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP"
-msgid "Holding Copy Building (L5), Dig (X), Rotate (R5, except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did."
+msgid "Holding Copy Building, Dig, Rotate (except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME
