@@ -122,6 +122,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(SetUserScale_Prefix), "KCanvasScaler.SetUserScale");
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.OnSelectBuilding)),
                 nameof(OnSelectBuilding_Postfix), "PlanScreen.OnSelectBuilding");
+            Postfix(AccessTools.Method(typeof(KScreen), nameof(KScreen.OnShow)),
+                nameof(OnShow_Postfix), "KScreen.OnShow");
             Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.RefreshResumeButton)),
                 nameof(RefreshResumeButton_Postfix), "MainMenu.RefreshResumeButton");
             Ticker.Start();
@@ -163,6 +165,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void Forget()
         {
+            DeckScreen.Forget();
             DeckInput.Close();
             DeckPanel.Forget();
             DeckHints.Forget();
@@ -193,6 +196,21 @@ namespace GravitasToolkit.Features.SteamDeck
             catch (Exception e)
             {
                 Log.WarnOnce("SteamDeck.OnSelectBuilding", e);
+            }
+        }
+
+        private static void OnShow_Postfix(KScreen __instance, bool show)
+        {
+            try
+            {
+                if (instance.Active)
+                {
+                    DeckScreen.ScreenShown(__instance, show);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.OnShow", e);
             }
         }
 

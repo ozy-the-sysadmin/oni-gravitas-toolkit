@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GravitasToolkit.Core;
 using UnityEngine;
 
@@ -6,8 +7,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// On a Steam Deck: the interface size chosen in the options, applied over the game's own setting without writing
     /// it (KCanvasScaler.SetUserScale is given the Deck size; the game's preference stays as the player set it, so it
-    /// comes back when the option is off), the main menu's button column kept on screen, and two-finger zoom and pan on
-    /// the touchscreen.
+    /// comes back when the option is off), the main menu's button column kept on screen, windows wider or taller than the
+    /// screen at that size shrunk to fit, and two-finger zoom and pan on the touchscreen.
     /// </summary>
     internal static class DeckScreen
     {
@@ -17,19 +18,34 @@ namespace GravitasToolkit.Features.SteamDeck
         private static Vector2 lastMiddle;
         private static float nextMenuCheck;
         private static readonly Vector3[] corners = new Vector3[4];
+        /// <summary>Screens shown while the Deck size may apply, in the order they were shown.</summary>
+        private static readonly List<KScreen> open = new List<KScreen>();
+        /// <summary>Windows shrunk to fit, with the scale they had before.</summary>
+        private static readonly List<KeyValuePair<RectTransform, Vector3>> fitted = new List<KeyValuePair<RectTransform, Vector3>>();
+        /// <summary>
+        /// Frames at which the open screens are measured again, or -1: once the layout has settled (it does at the end of
+        /// a frame), and once more later for tables that fill in over a few frames (a table screen shows at scale 0 until
+        /// its first update).
+        /// </summary>
+        private static int fitFrame = -1, lateFitFrame = -1;
 
         /// <summary>Gap kept under the main menu's last button, in screen pixels.</summary>
         private const float MenuMargin = 8f;
         /// <summary>The main menu is never shrunk below this share of its size.</summary>
         private const float MenuMinShrink = 0.6f;
+        /// <summary>Gap kept between a shrunk window and the screen's edge, in screen pixels.</summary>
+        private const float WindowMargin = 4f;
+        /// <summary>A window is never shrunk below this share of its size.</summary>
+        private const float WindowMinShrink = 0.5f;
 
         /// <summary>The Deck interface size in force (1 = 100 %), or 0 when the game's own setting applies.</summary>
         public static float Override
         {
             get
             {
-                // In a colony only: the main menu's button column is taller than 800 / 1.25 px.
-                if (!SteamDeck.ActiveOnDeck || Game.Instance == null)
+                // In a started colony only: the main menu's button column and the Duplicant selection that starts a
+                // colony (Game.GameStarted is set when it closes, or at once for a loaded save) are taller than 800 / 1.25 px.
+                if (!SteamDeck.ActiveOnDeck || Game.Instance == null || !Game.Instance.GameStarted())
                 {
                     return 0f;
                 }
@@ -64,6 +80,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             applied = size;
+            Unfit();
+            MeasureSoon();
             float scale = OwnScale();
             foreach (KCanvasScaler scaler in Object.FindObjectsByType<KCanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
@@ -143,10 +161,156 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        /// <summary>Postfix of KScreen.OnShow, which every screen's own OnShow calls: notes the screens open on a Deck.</summary>
+        public static void ScreenShown(KScreen screen, bool show)
+        {
+            if (!show)
+            {
+                open.Remove(screen);
+            }
+            else if (SteamDeck.ActiveOnDeck)
+            {
+                if (!open.Contains(screen))
+                {
+                    open.Add(screen);
+                }
+                MeasureSoon();
+            }
+        }
+
+        private static void MeasureSoon()
+        {
+            fitFrame = Time.frameCount + 2;
+            lateFitFrame = Time.frameCount + 20;
+        }
+
+        /// <summary>
+        /// At the Deck size, shrinks each open window that runs off the screen about its own pivot until it fits (wide
+        /// tables and the Load screen are laid out for the game's own size). The window is the screen itself when it hangs
+        /// from a point (the management screens), or a modal screen's panels when the screen covers the whole canvas.
+        /// </summary>
+        private static void FitOpen()
+        {
+            if (Override <= 0f)
+            {
+                return;
+            }
+            fitted.RemoveAll(f => f.Key == null);
+            for (int i = open.Count - 1; i >= 0; i--)
+            {
+                KScreen screen = open[i];
+                if (screen == null)
+                {
+                    open.RemoveAt(i);
+                }
+                else if (screen.isActiveAndEnabled && screen.IsScreenActive() && screen.transform is RectTransform root)
+                {
+                    if (root.anchorMin == root.anchorMax)
+                    {
+                        Fit(root);
+                    }
+                    else if (screen.IsModal())
+                    {
+                        foreach (Transform child in root)
+                        {
+                            if (child.gameObject.activeSelf && child is RectTransform panel && panel.anchorMin == panel.anchorMax)
+                            {
+                                Fit(panel);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void Fit(RectTransform window)
+        {
+            int index = fitted.Count - 1;
+            while (index >= 0 && fitted[index].Key != window)
+            {
+                index--;
+            }
+            Vector3 original = index >= 0 ? fitted[index].Value : window.localScale;
+            window.localScale = original;
+            Canvas canvas = window.GetComponentInParent<Canvas>();
+            if (canvas == null || original.x <= 0f)
+            {
+                return;
+            }
+            Canvas rootCanvas = canvas.rootCanvas;
+            Camera camera = rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
+            window.GetWorldCorners(corners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+            Vector2 pivot = RectTransformUtility.WorldToScreenPoint(camera, window.position);
+            float k = 1f;
+            k = Shrink(k, pivot.x, pivot.x - min.x);
+            k = Shrink(k, Screen.width - pivot.x, max.x - pivot.x);
+            k = Shrink(k, pivot.y, pivot.y - min.y);
+            k = Shrink(k, Screen.height - pivot.y, max.y - pivot.y);
+            if (k < 0.999f)
+            {
+                window.localScale = original * Mathf.Max(k, WindowMinShrink);
+                if (index < 0)
+                {
+                    fitted.Add(new KeyValuePair<RectTransform, Vector3>(window, original));
+                }
+            }
+            else if (index >= 0)
+            {
+                fitted.RemoveAt(index);
+            }
+        }
+
+        /// <summary>
+        /// When one side, <paramref name="extent"/> from the pivot, runs past the screen's edge <paramref name="room"/>
+        /// away, the scale that brings it back inside the margin. A screen that exactly fills the screen (the skills
+        /// screen, the starmap) is left alone.
+        /// </summary>
+        private static float Shrink(float k, float room, float extent)
+        {
+            return extent > room + 0.5f ? Mathf.Min(k, Mathf.Max(room - WindowMargin, 0f) / extent) : k;
+        }
+
+        /// <summary>Gives every shrunk window its own scale back.</summary>
+        private static void Unfit()
+        {
+            foreach (KeyValuePair<RectTransform, Vector3> f in fitted)
+            {
+                if (f.Key != null)
+                {
+                    f.Key.localScale = f.Value;
+                }
+            }
+            fitted.Clear();
+        }
+
+        /// <summary>Feature off or colony left: windows back to their own scale, nothing kept.</summary>
+        public static void Forget()
+        {
+            Unfit();
+            open.Clear();
+            fitFrame = -1;
+            lateFitFrame = -1;
+        }
+
+        /// <summary>Test entry: the windows shrunk to fit now.</summary>
+        internal static int FittedCount => fitted.Count;
+
         public static void Tick()
         {
             Apply();
             FitMainMenu();
+            if (fitFrame >= 0 && Time.frameCount >= fitFrame)
+            {
+                fitFrame = -1;
+                FitOpen();
+            }
+            if (lateFitFrame >= 0 && Time.frameCount >= lateFitFrame)
+            {
+                lateFitFrame = -1;
+                FitOpen();
+            }
             if (!SteamDeck.ActiveOnDeck || !Options.Instance.SteamDeckTouch || Input.touchCount < 2)
             {
                 pinching = false;
