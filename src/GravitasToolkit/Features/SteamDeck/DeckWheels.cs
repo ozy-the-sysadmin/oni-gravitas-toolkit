@@ -14,8 +14,9 @@ namespace GravitasToolkit.Features.SteamDeck
     {
         private const int RecentCount = 8;
 
-        /// <summary>The buildings the player last picked, newest first (this session only).</summary>
+        /// <summary>The buildings the player last picked, newest first (this session only), and the skin each was picked with.</summary>
         private static readonly List<BuildingDef> recent = new List<BuildingDef>(RecentCount);
+        private static readonly Dictionary<BuildingDef, string> facades = new Dictionary<BuildingDef, string>();
 
         /// <summary>
         /// The wheel for a held button, or null when its menu is not there (the tap is then given back).
@@ -26,7 +27,7 @@ namespace GravitasToolkit.Features.SteamDeck
             switch (button)
             {
                 case global::Action.ManageResources:
-                    return PlanScreen.Instance != null ? new BuildWheel(button, false, 0) : null;
+                    return PlanScreen.Instance != null ? new BuildWheel(button, tapped) : null;
                 case global::Action.Dig:
                     return ToolMenu.Instance != null ? new ToolWheel(button, tapped) : null;
                 case global::Action.RotateBuilding:
@@ -41,12 +42,13 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        public static void Remember(BuildingDef def)
+        public static void Remember(BuildingDef def, string facade)
         {
             if (def == null)
             {
                 return;
             }
+            facades[def] = facade;
             recent.Remove(def);
             recent.Insert(0, def);
             if (recent.Count > RecentCount)
@@ -58,6 +60,26 @@ namespace GravitasToolkit.Features.SteamDeck
         public static void ForgetRecent()
         {
             recent.Clear();
+            facades.Clear();
+        }
+
+        /// <summary>The skin the building was last picked with (null: the game's choice).</summary>
+        public static string Facade(BuildingDef def)
+        {
+            return def != null && facades.TryGetValue(def, out string facade) ? facade : null;
+        }
+
+        /// <summary>The newest building picked that the menu still shows, other than <paramref name="except"/>, or null.</summary>
+        public static BuildingDef LastShown(BuildingDef except = null)
+        {
+            foreach (BuildingDef def in recent)
+            {
+                if (def != except && Shown(def))
+                {
+                    return def;
+                }
+            }
+            return null;
         }
 
         internal static IReadOnlyList<BuildingDef> Recent => recent;
@@ -166,6 +188,47 @@ namespace GravitasToolkit.Features.SteamDeck
         {
         }
 
+        /// <summary>A pick that moves to another ring instead of closing (All; a category); true when it did.</summary>
+        protected virtual bool Enter(WheelItem item)
+        {
+            if (!item.IsAll)
+            {
+                return false;
+            }
+            GoTo(1, -1);
+            return true;
+        }
+
+        /// <summary>B: one level back; false closes the wheel.</summary>
+        protected virtual bool StepBack()
+        {
+            if (Level == 0)
+            {
+                return false;
+            }
+            GoTo(0, -2);
+            return true;
+        }
+
+        /// <summary>Y with <paramref name="aimed"/> (null: nothing aimed): a favourite by default.</summary>
+        protected virtual void OnY(WheelItem aimed)
+        {
+            if (aimed != null && !aimed.IsAll)
+            {
+                ToggleFavourite(aimed);
+                View.Refresh();
+            }
+        }
+
+        /// <summary>A button no wheel uses; true when this wheel takes it.</summary>
+        protected virtual bool OtherButton(global::Action action, bool down)
+        {
+            return false;
+        }
+
+        /// <summary>The opener released with nothing aimed keeps the wheel open (as tapped) instead of doing the centre.</summary>
+        protected virtual bool CentreReleaseKeepsOpen => false;
+
         /// <summary>Shows a level and its hub; the hub follows every change of aim.</summary>
         protected void Show(List<WheelItem> items, float radius, int hot)
         {
@@ -179,6 +242,7 @@ namespace GravitasToolkit.Features.SteamDeck
             View.SetHub(Hub(View.HotItem));
         }
 
+        /// <summary>Shows another level (0: the first ring); every level past the first counts as tapped.</summary>
         protected void GoTo(int level, int hot)
         {
             Level = level;
@@ -233,12 +297,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.BuildingCancel:
                     if (down)
                     {
-                        WheelItem item = View.HotItem;
-                        if (item != null && !item.IsAll)
-                        {
-                            ToggleFavourite(item);
-                            View.Refresh();
-                        }
+                        OnY(View.HotItem);
                     }
                     return true;
                 case global::Action.ManageSkills:
@@ -251,7 +310,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     }
                     return true;
                 default:
-                    return false;
+                    return OtherButton(action, down);
             }
         }
 
@@ -268,12 +327,10 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private void Back()
         {
-            if (Level > 0)
+            if (!StepBack())
             {
-                GoTo(0, -2);
-                return;
+                DeckInput.Open(null);
             }
-            DeckInput.Open(null);
         }
 
         private void Moved(bool pad)
@@ -351,6 +408,11 @@ namespace GravitasToolkit.Features.SteamDeck
             WheelItem item = View.HotItem;
             if (item == null)
             {
+                if (ChosenByRelease && CentreReleaseKeepsOpen)
+                {
+                    tapped = true;
+                    return;
+                }
                 if (!HasCentre)
                 {
                     if (ChosenByRelease)
@@ -368,9 +430,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckWheels.PlaySound("Negative");
                 return;
             }
-            if (item.IsAll)
+            if (Enter(item))
             {
-                GoTo(1, -1);
                 DeckWheels.PlaySound("HUD_Click");
                 return;
             }

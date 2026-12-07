@@ -74,7 +74,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         internal static Tab Situation()
         {
             IDeckMode mode = DeckInput.Mode;
-            if (mode is WheelMode || mode is BuildGrid)
+            if (mode is WheelMode)
             {
                 return Tab.Wheel;
             }

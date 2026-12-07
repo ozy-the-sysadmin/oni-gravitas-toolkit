@@ -59,7 +59,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// The actions whose hold opens a wheel, whichever button Steam's layout sends them from (the default Deck layout:
-        /// an upper back button for Copy Building and Rotate, X for Dig): Copy Building builds, Dig tools, Rotate
+        /// an upper back button for Copy Building and Rotate, X for Dig): L5 (Manage Resources) builds, Dig tools, Rotate
         /// overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
         /// screens. Rotate is left to the game while a building is being placed, where it rotates.
         /// </summary>
@@ -290,13 +290,22 @@ namespace GravitasToolkit.Features.SteamDeck
             switch (action)
             {
                 case global::Action.ManageResources:
-                    // L5 tap: the last building in hand at once, with its last materials; nothing built yet: the wheel.
-                    BuildingDef last = DeckWheels.Recent.Count > 0 ? DeckWheels.Recent[0] : null;
-                    if (last != null && PlanScreen.Instance != null && !Placing() && DeckWheels.Shown(last))
+                    // L5 tap: the last building in hand at once (its skin too; a selection closes first). With a tool
+                    // or a building in hand, or nothing built yet: the Build wheel.
+                    if (PlanScreen.Instance == null || !WheelAllowed(false))
                     {
-                        PlanScreen.Instance.CopyBuildingOrder(last, null);
+                        return;
                     }
-                    else if (WheelAllowed(false) && DeckWheels.ForButton(action) is IDeckMode wheel)
+                    BuildingDef last = DeckWheels.LastShown();
+                    if (last != null && !Placing() && Hud.DeckHud.ToolInHand == null)
+                    {
+                        if (SelectTool.Instance != null && SelectTool.Instance.selected != null)
+                        {
+                            SelectTool.Instance.Select(null, true);
+                        }
+                        PlanScreen.Instance.CopyBuildingOrder(last, DeckWheels.Facade(last));
+                    }
+                    else if (DeckWheels.ForButton(action, tapped: true) is IDeckMode wheel)
                     {
                         Open(wheel);
                     }

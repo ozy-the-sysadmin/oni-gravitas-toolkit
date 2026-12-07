@@ -1,8 +1,8 @@
 # Steam Deck: compact interface and controls page
 
 Design of the Steam Deck redesign (feature `SteamDeck`, `src/GravitasToolkit/Features/SteamDeck/`). Built in six steps
-from an approved mock-up; built so far: step 1 (the compact interface) and step 5 (the shared wheel, overlay and tool
-favourites, the screens wheel). Steps 2, 3, 4 and 6 (cursor and lines, Build wheel, building wheel and bumpers,
+from an approved mock-up; built so far: step 1 (the compact interface), step 3 (the Build wheel) and step 5 (the shared wheel,
+overlay and tool favourites, the screens wheel). Steps 2, 4 and 6 (cursor and lines, building wheel and bumpers,
 material cards) are specified in the mock-up's review folder and not built yet.
 
 ## Principles
@@ -42,7 +42,10 @@ material cards) are specified in the mock-up's review folder and not built yet.
 | Screens | ScreensWheel | D-pad hold. The screens at fixed angles (the D-pad's four where its taps go), Options for the pause menu, news dots; a modded screen takes the widest gap. No centre |
 | Favourites | DeckFavourites, DeckFavouriteList | Player settings (SteamDeckOverlayFavourites, SteamDeckToolFavourites), written when a wheel whose favourites changed closes. Y on the first ring dims a slot in place (Y again puts it back); in All it adds at the end. Six at most: the slot shakes |
 
-The build wheel still uses the old category grid and recent ring on the new view until step 3.
+| Build | BuildWheel | L5 hold, or an L5 tap with a tool or a building in hand (with nothing in hand the tap takes the last building at once, with its skin). Every build category in its place, locked ones greyed; a category's ring holds up to eight buildings (seven and More). A release in the centre keeps it open. With a tool in hand the centre is the last building, while placing the one before (A takes it). Y searches by name (nothing typed: the last eight). L1 / R1 the construction priority, R4 tap the overlay swap with the wheel kept |
+
+Search uses Steam's modal keyboard (DeckKeyboard) and shows the results once it closes; the mock-up's floating keyboard
+with live results is not built (its buttons and dismissal must first be checked on a real Deck).
 
 ## Controls page
 

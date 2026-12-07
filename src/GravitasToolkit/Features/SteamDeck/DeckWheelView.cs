@@ -42,8 +42,9 @@ namespace GravitasToolkit.Features.SteamDeck
         public string Big;
         public string Sub;
         public string Tap;
-        /// <summary>Glyphs drawn after the sub line (L1 R1 for a value, Y for favourites).</summary>
+        /// <summary>Glyphs drawn after the sub line (L1 R1 for a value, Y for favourites) and after the last line.</summary>
         public global::Action[] SubKeys;
+        public global::Action[] TapKeys;
 
     }
 
@@ -81,7 +82,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private readonly RectTransform slotLayer;
         private readonly Image hubIcon;
         private readonly LocText crumb, big, sub, tap;
-        private readonly RectTransform subKeys;
+        private readonly RectTransform lineKeys;
         private readonly WheelAnim anim;
         private readonly List<Slot> slots = new List<Slot>();
         private List<WheelItem> items;
@@ -162,8 +163,8 @@ namespace GravitasToolkit.Features.SteamDeck
             big = HubLine(hub, "Big", true, 20, Color.white);
             sub = HubLine(hub, "Sub", false, 14, HubGrey);
             tap = HubLine(hub, "Tap", false, 14, Hud.DeckLook.Grey4);
-            subKeys = UiKit.Rect(hub, "SubKeys");
-            Centred(subKeys, Vector2.zero, Vector2.zero);
+            lineKeys = UiKit.Rect(hub, "Keys");
+            Centred(lineKeys, Vector2.zero, Vector2.zero);
             anim = root.AddComponent<WheelAnim>();
         }
 
@@ -486,34 +487,37 @@ namespace GravitasToolkit.Features.SteamDeck
             bool sameCrumb = string.IsNullOrEmpty(hub.Crumb) || hub.Crumb == hub.Big;
             UiKit.SetText(crumb, sameCrumb ? string.Empty : hub.Crumb);
             UiKit.SetText(big, hub.Big ?? string.Empty);
-            UiKit.SetText(sub, hub.Sub ?? string.Empty);
             sub.color = HubGrey;
-            UiKit.SetText(tap, hub.Tap ?? string.Empty);
-            for (int i = subKeys.childCount - 1; i >= 0; i--)
+            for (int i = lineKeys.childCount - 1; i >= 0; i--)
             {
-                Object.Destroy(subKeys.GetChild(i).gameObject);
+                Object.Destroy(lineKeys.GetChild(i).gameObject);
             }
-            if (hub.SubKeys != null && hub.SubKeys.Length > 0)
+            LineWithKeys(sub, hub.Sub, hub.SubKeys);
+            LineWithKeys(tap, hub.Tap, hub.TapKeys);
+        }
+
+        /// <summary>A hub line with glyphs after its text, the whole group centred.</summary>
+        private void LineWithKeys(LocText label, string text, global::Action[] keys)
+        {
+            text = text ?? string.Empty;
+            UiKit.SetText(label, text);
+            RectTransform line = (RectTransform)label.transform.parent;
+            if (keys == null || keys.Length == 0)
             {
-                // The glyphs follow the sub line's text, the whole group centred.
-                float text = string.IsNullOrEmpty(hub.Sub) ? 0f : sub.GetPreferredValues(hub.Sub).x + 6f;
-                float keys = hub.SubKeys.Length * 22f;
-                float left = -(text + keys) / 2f;
-                RectTransform subLine = (RectTransform)sub.transform.parent;
-                subLine.anchoredPosition = new Vector2(left + text / 2f, subLine.anchoredPosition.y);
-                subLine.sizeDelta = new Vector2(Mathf.Max(text, 1f) + 40f, subLine.sizeDelta.y);
-                subKeys.anchoredPosition = new Vector2(left + text, subLine.anchoredPosition.y + 12f);
-                for (int i = 0; i < hub.SubKeys.Length; i++)
-                {
-                    Hud.GlyphBadge badge = Hud.DeckLook.Badge(subKeys, hub.SubKeys[i], i * 22f + 11f, 12f, false);
-                    badge.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
-                }
+                line.anchoredPosition = new Vector2(0f, line.anchoredPosition.y);
+                line.sizeDelta = new Vector2(HubWidth, line.sizeDelta.y);
+                return;
             }
-            else
+            float width = text.Length == 0 ? 0f : label.GetPreferredValues(text).x + 6f;
+            float left = -(width + keys.Length * 22f) / 2f;
+            line.anchoredPosition = new Vector2(left + width / 2f, line.anchoredPosition.y);
+            line.sizeDelta = new Vector2(Mathf.Max(width, 1f) + 40f, line.sizeDelta.y);
+            RectTransform group = UiKit.Rect(lineKeys, "Keys");
+            Centred(group, new Vector2(left + width, line.anchoredPosition.y + 12f), Vector2.zero);
+            for (int i = 0; i < keys.Length; i++)
             {
-                RectTransform subLine = (RectTransform)sub.transform.parent;
-                subLine.anchoredPosition = new Vector2(0f, subLine.anchoredPosition.y);
-                subLine.sizeDelta = new Vector2(HubWidth, subLine.sizeDelta.y);
+                Hud.GlyphBadge badge = Hud.DeckLook.Badge(group, keys[i], i * 22f + 11f, 12f, false);
+                badge.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
             }
         }
 

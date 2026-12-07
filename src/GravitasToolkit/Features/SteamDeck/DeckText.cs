@@ -57,7 +57,6 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString CLOSE = "Close";
         public static LocString BACK = "Back";
         public static LocString RECENT = "Recent";
-        public static LocString CATEGORIES = "Categories";
         public static LocString PRIORITY_DOWN = "Priority −";
         public static LocString PRIORITY_UP = "Priority +";
 
@@ -67,14 +66,12 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString PANEL_MOVE = "Next row";
         public static LocString PANEL_PRESS = "Press";
 
-        /// <summary>Under a category's name in the build wheel.</summary>
-        public static LocString BUILDINGS_COUNT = "{0} buildings";
+
         public static LocString NEEDS_RESEARCH = "Research needed";
         public static LocString NO_MATERIALS = "Not enough materials";
-        public static LocString SAME_MATERIALS = "Last materials";
-        public static LocString NO_RECENT = "Nothing built yet";
+
         public static LocString PRIORITY = "Priority {0}";
-        public static LocString NORMAL_VIEW = "Shown: choose again to hide";
+
 
         /// <summary>Main menu: under New Game when there is no colony to resume.</summary>
         public static LocString MENU_NEW_COLONY = "Start a new colony";
@@ -153,6 +150,15 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The screens wheel's hub and its slot for the pause menu.</summary>
         public static LocString SCREENS = "Screens";
         public static LocString SCREEN_OPTIONS = "Options";
+        /// <summary>The Build wheel: its first ring's centre, a category's last slot ({0} more buildings), Search's lines.</summary>
+        public static LocString PICK_CATEGORY = "Pick a category";
+        public static LocString MORE = "More";
+        public static LocString MORE_COUNT = "{0} more";
+        public static LocString LAST_EIGHT = "Last 8";
+        public static LocString NO_MATCH = "No match";
+        public static LocString RESULT_OF = "{0} of {1}";
+        /// <summary>A building's state ({0}: not enough materials...) then the Y glyph and Search.</summary>
+        public static LocString STATE_SEARCH = "{0} · Search";
 
         /// <summary>The All resources page's search row: its name, and its line before and after typing.</summary>
         public static LocString SEARCH = "Search";

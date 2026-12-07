@@ -1,0 +1,1 @@
+Steam Deck: the Build wheel on L5 shows every category with its name and each category as a ring; Y searches buildings by name, L1 / R1 set the construction priority, and an L5 tap gives the last building at once.

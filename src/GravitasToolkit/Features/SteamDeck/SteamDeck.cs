@@ -184,13 +184,13 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        private static void OnSelectBuilding_Postfix(BuildingDef def)
+        private static void OnSelectBuilding_Postfix(BuildingDef def, string facadeID)
         {
             try
             {
                 if (Serves)
                 {
-                    DeckWheels.Remember(def);
+                    DeckWheels.Remember(def, facadeID);
                 }
             }
             catch (Exception e)

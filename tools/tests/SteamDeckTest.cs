@@ -390,30 +390,75 @@ namespace OniTests
             ResetTool();
             DeckWheels.ForgetRecent();
             yield return Hold(global::Action.ManageResources);
-            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.BuildWheel, "hold of Copy Building: build wheel", "mode=" + DeckInput.Mode);
-            yield return Tap(global::Action.MouseLeft);
-            r.Check(DeckInput.Mode is BuildGrid, "A on Base: category grid", "mode=" + DeckInput.Mode);
-            yield return Tap(global::Action.MouseLeft);
-            r.Check(DeckInput.Mode == null, "A in the grid: closed");
+            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
+            if (!r.Require(wheel != null, "hold of L5: build wheel", "mode=" + DeckInput.Mode))
+            {
+                yield break;
+            }
+            r.Equal(PlanScreen.Instance.toggleEntries.Count, wheel.View.Items.Count, "every build category, locked ones too");
+            r.Equal(-1, wheel.View.Hot, "build wheel opens with nothing aimed");
             yield return Press(global::Action.ManageResources, false);
+            r.Check(DeckInput.Mode == wheel, "released in the centre: the wheel stays");
+            yield return SteerTo(wheel, 0);
+            yield return Tap(global::Action.MouseLeft);
+            r.Check(DeckInput.Mode == wheel && wheel.View.Items.Count <= 8 && wheel.View.Hot == 0, "A on Base: its ring, the first building aimed",
+                "items=" + wheel.View.Items.Count + " hot=" + wheel.View.Hot);
+            string first = wheel.View.HotItem?.Name;
+            yield return Tap(global::Action.MouseRight);
+            r.Equal(0, wheel.View.Hot, "B in a category: back to the categories on it");
+            yield return Tap(global::Action.MouseLeft);
+            yield return Tap(global::Action.MouseLeft);
+            r.Check(DeckInput.Mode == null, "A on a building: closed");
             string tool = ActiveTool;
-            r.Check(tool == "BuildTool" || tool == "PrebuildTool", "placing a building", "tool=" + tool);
+            r.Check(tool == "BuildTool" || tool == "PrebuildTool" || tool == "UtilityBuildTool", "placing a building", "tool=" + tool);
             yield return Hold(global::Action.RotateBuilding);
             r.Check(DeckInput.Mode == null, "hold of Rotate while placing: no wheel (it rotates)", "mode=" + DeckInput.Mode);
             yield return Press(global::Action.RotateBuilding, false);
             r.Equal(1, DeckWheels.Recent.Count, "recent buildings");
-            string first = DeckWheels.Recent.Count > 0 ? STRINGS.UI.StripLinkFormatting(DeckWheels.Recent[0].Name) : "";
+            yield return Tap(global::Action.ManageResources);
+            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.BuildWheel, "L5 tap while placing: the build wheel", "mode=" + DeckInput.Mode);
+            yield return Tap(global::Action.MouseRight);
+            r.Check(DeckInput.Mode == null && (ActiveTool == tool), "B: closed, the building still in hand", "tool=" + ActiveTool);
+            PlanScreen.Instance.CloseRecipe();
+            ResetTool();
+            yield return Kit.Frames(2);
+
+            yield return Tap(global::Action.ManageResources);
+            r.Check(DeckInput.Mode == null && ActiveTool == tool, "L5 tap with nothing in hand: the last building at once", "tool=" + ActiveTool);
+            PlanScreen.Instance.CloseRecipe();
+            ResetTool();
+            yield return Kit.Frames(2);
+            yield return Tap(global::Action.Dig);
+            yield return Tap(global::Action.ManageResources);
+            wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
+            r.Check(wheel != null && ActiveTool == "DigTool", "L5 tap with a tool in hand: the wheel, the tool stays", "tool=" + ActiveTool);
+            yield return Tap(global::Action.MouseLeft);
+            r.Check(DeckInput.Mode == null && ActiveTool == tool, "A on the centre: the last building replaces the tool", "tool=" + ActiveTool);
             PlanScreen.Instance.CloseRecipe();
             ResetTool();
             yield return Kit.Frames(2);
 
             yield return Hold(global::Action.ManageResources);
+            int before = PlanScreen.Instance.GetBuildingPriority().priority_value;
             yield return Tap(global::Action.ZoomIn);
-            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
-            r.Equal(first, wheel != null && wheel.View.Items.Count > 0 ? wheel.View.Items[0].Name : null, "R1: recent wheel lists the building");
+            PrioritySetting after = PlanScreen.Instance.GetBuildingPriority();
+            r.Check(after.priority_class == PriorityScreen.PriorityClass.topPriority || after.priority_value == before + 1, "R1: construction priority up",
+                before + " -> " + after.priority_value);
+            yield return Tap(global::Action.ZoomOut);
+            r.Equal(before, PlanScreen.Instance.GetBuildingPriority().priority_value, "L1: back");
+
+            GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = "tile";
+            wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(wheel != null && wheel.View.Items.Count > 0 && wheel.View.Items[0].Name.IndexOf("Tile", System.StringComparison.OrdinalIgnoreCase) >= 0,
+                "Y: search results for \"tile\"", wheel != null && wheel.View.Items.Count > 0 ? wheel.View.Items[0].Name : "none");
+            GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = null;
+            yield return Tap(global::Action.MouseRight);
+            r.Check(DeckInput.Mode == wheel && wheel.View.Items.Count == PlanScreen.Instance.toggleEntries.Count, "B in Search: back to the categories");
             yield return Tap(global::Action.MouseRight);
             yield return Press(global::Action.ManageResources, false);
             r.Check(DeckInput.Mode == null, "B closes the build wheel");
+            r.Equal("SelectTool", ActiveTool, "closed: nothing in hand");
         }
 
         private static IEnumerator OffAndNotDeck(Report r)
@@ -626,11 +671,18 @@ namespace OniTests
                     break;
                 case "build":
                     yield return Hold(global::Action.ManageResources);
-                    yield return Steer(2, 14);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 5);
                     break;
                 case "grid":
                     yield return Hold(global::Action.ManageResources);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 0);
                     yield return Tap(global::Action.MouseLeft);
+                    break;
+                case "search":
+                    GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = "pipe";
+                    yield return Hold(global::Action.ManageResources);
+                    yield return Tap(global::Action.BuildingCancel);
+                    GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = null;
                     break;
                 case "menus":
                     yield return Hold(global::Action.ManageSkills);
