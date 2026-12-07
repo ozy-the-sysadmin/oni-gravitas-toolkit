@@ -1,0 +1,1 @@
+Steam Deck: with a building or a tool in hand the D-pad steps one cell, A then A draws a line or a box, L1 / R1 change the material or the tool's filter, and a chip under the ghost says why a spot is refused.

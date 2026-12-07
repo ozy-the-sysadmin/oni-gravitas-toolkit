@@ -92,6 +92,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 DeckTopBar.Tick();
                 DeckTiles.Tick();
                 DeckColumn.Tick();
+                DeckPlacing.Tick();
             }
             catch (Exception e)
             {
@@ -391,6 +392,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             DeckTopBar.Forget();
             DeckTiles.Forget();
             DeckColumn.Forget();
+            DeckPlacing.Forget();
             if (back != null)
             {
                 UnityEngine.Object.Destroy(back.gameObject);

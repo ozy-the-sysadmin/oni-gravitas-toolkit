@@ -1,9 +1,9 @@
 # Steam Deck: compact interface and controls page
 
 Design of the Steam Deck redesign (feature `SteamDeck`, `src/GravitasToolkit/Features/SteamDeck/`). Built in six steps
-from an approved mock-up; built so far: step 1 (the compact interface), step 3 (the Build wheel) and step 5 (the shared wheel,
-overlay and tool favourites, the screens wheel). Steps 2, 4 and 6 (cursor and lines, building wheel and bumpers,
-material cards) are specified in the mock-up's review folder and not built yet.
+from an approved mock-up; built so far: step 1 (the compact interface), step 2 (cursor and lines), step 3 (the Build
+wheel) and step 5 (the shared wheel, overlay and tool favourites, the screens wheel). Steps 4 and 6 (building wheel and
+bumpers, material cards) are specified in the mock-up's review folder.
 
 ## Principles
 
@@ -30,6 +30,27 @@ material cards) are specified in the mock-up's review folder and not built yet.
 | One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an R4 hold released on the overlay a tap would have given ("Tap R4 to swap back"), an X hold released on the tool the centre gives ("Hold X, release in the centre"). The ids shown are kept in the player's settings |
 | Alerts list | `Hud/DeckAlerts` | View hold. Red Alert first, then the game's notifications, red first; A goes to the cause, Y dismisses a message |
 | Controls page | `Hud/DeckControls`, `Hud/DeckControlsTable` | The pause menu's "Deck controls" row. A drawing of the Deck; every input named in nine situations, pink where it differs from In the world, grey for Steam's own inputs; sub-blocks for the material table and the alert jump. L1 / R1 tab, D-pad down / up the sub-block, B back, touch on tabs, block and Done |
+
+## Cursor and lines (step 2)
+
+`DeckPlacing`, with a building or an area tool in hand:
+
+| Input | Does |
+|---|---|
+| D-pad | Steps the cursor one cell (held: again after 0.25 s, then 10 a second); the camera follows near the edges. A step puts the game in gamepad mode (its virtual cursor) |
+| A … A | Two presses draw a line (buildings: the game's brush, a step across a started line of tiles is ignored; pipes and wires: their path) or a box (area tools). Held while the cursor moves, the release ends it, as with a mouse. A on a refused spot: a double pulse |
+| L1 / R1 tap | Placing: the previous / next stocked material (a firm pulse when it wraps); the ghost keeps its turn and the overlay. Cancel, Deconstruct...: the previous / next filter, wrapping with a pulse; under a network overlay the overlay sets the filter and the bumpers zoom. Priority tool: its priority, 1 to Top Priority |
+| L1 / R1 hold | Zoom (the press reaches the game at 0.25 s) |
+| R4 tap | Rotates a building that turns; otherwise the overlay swap, as in the world (and the hold opens the overlays wheel) |
+
+World pieces, redrawn only when the cell, tool, turn, line, material, filter, priority or camera changes: a white
+bracket on the cursor's cell (round the footprint for a building), a gold dot on a line's or box's start, the line's
+length or the box's size beside its end, and a chip under the ghost: red with the game's reason when the spot is refused,
+else the temperatures under the footprint (and the priority when not 5); with a tool, its name, filter and priority.
+
+Not built from the step 2 spec: the line's acceleration after 8 cells, shortening a brush line by stepping back (the
+game's brush does not take plans back), the dig box's red marks, the R5 tool options ring, Y / X keeping a started box,
+the camera gliding back on B.
 
 ## Wheels (step 5)
 
@@ -63,6 +84,5 @@ with live results is not built (its buttons and dismissal must first be checked 
 ## Open points
 
 - The page has no pager to the game's own Controls pages, and no Reset button (nothing is rebindable here).
-- The third tip ("Hold X, release in the centre") waits for the tools wheel's centre slot (not built). The double
-  vibration pulse exists in `DeckHaptics` and waits for the building ghost (step 2).
+- The third tip ("Hold X, release in the centre") waits for the tools wheel's centre slot (not built).
 - To confirm on a real Deck (owner): fonts, glyphs for L5 / R5, contrast, vibration, the battery reading, trackpad feel.

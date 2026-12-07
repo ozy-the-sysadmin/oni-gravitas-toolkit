@@ -160,6 +160,10 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>A building's state ({0}: not enough materials...) then the Y glyph and Search.</summary>
         public static LocString STATE_SEARCH = "{0} · Search";
 
+        /// <summary>Placing: an area tool's box ({0} wide by {1} high) and the temperatures under a ghost ({0} to {1}).</summary>
+        public static LocString BOX_SIZE = "{0} × {1}";
+        public static LocString TEMPERATURE_RANGE = "{0}–{1}";
+
         /// <summary>The All resources page's search row: its name, and its line before and after typing.</summary>
         public static LocString SEARCH = "Search";
         public static LocString SEARCH_TYPE = "Type a name";

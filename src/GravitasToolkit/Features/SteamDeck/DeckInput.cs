@@ -42,6 +42,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static bool areaStarted;
         private static bool areaWaitsForConfirm;
         private static bool swallowLeftUp;
+        private static int pressCell = Grid.InvalidCell;
 
         /// <summary>Test entry: the cursor stick as the wheels read it (null = the controller's).</summary>
         internal static Vector2? StickOverride { get; set; }
@@ -75,7 +76,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.ManagePriorities:
                     return true;
                 case global::Action.RotateBuilding:
-                    return !Placing();
+                    return !Turns();
                 default:
                     return false;
             }
@@ -109,6 +110,12 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             return action == global::Action.ManageSkills || action == global::Action.ManageResearch
                 || action == global::Action.ManageStarmap || action == global::Action.ManagePriorities;
+        }
+
+        /// <summary>A building that turns is in hand: R4 rotates it.</summary>
+        private static bool Turns()
+        {
+            return PlayerController.Instance != null && PlayerController.Instance.ActiveTool is BuildTool build && build.CanRotate();
         }
 
         private static bool Placing()
@@ -146,7 +153,8 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 backDown = down;
                 backSince = Time.unscaledTime;
-                backFired = false;                if (down && !Hud.DeckControls.IsOpen)
+                backFired = false;
+                if (down && !Hud.DeckControls.IsOpen)
                 {
                     Hud.DeckNudges.BackPressed();
                 }
@@ -211,6 +219,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 Open(null);
                 swallowUp[(int)action] = false;
             }
+            if (DeckPlacing.OnDpad(action, down) || Bumper(action, down))
+            {
+                return true;
+            }
             if (Options.Instance.SteamDeckWheels && IsWheelButton(action) && (!down || WheelAllowed(IsMenuButton(action))))
             {
                 if (down)
@@ -256,7 +268,12 @@ namespace GravitasToolkit.Features.SteamDeck
                     pad.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyUp, global::Action.MouseLeft));
                     return true;
                 }
-                areaStarted = AreaTool() != null;
+                areaStarted = LineTool() != null;
+                pressCell = DeckPlacing.CursorCell();
+                if (DeckPlacing.Refused)
+                {
+                    DeckHaptics.Double();
+                }
                 return false;
             }
             if (swallowLeftUp)
@@ -267,8 +284,9 @@ namespace GravitasToolkit.Features.SteamDeck
             if (areaStarted)
             {
                 areaStarted = false;
-                DragTool tool = AreaTool();
-                if (tool != null && tool.dragging)
+                DragTool tool = LineTool();
+                // Held while the cursor moved: the release ends the line or box, as with a mouse.
+                if (tool != null && tool.dragging && DeckPlacing.CursorCell() == pressCell)
                 {
                     areaWaitsForConfirm = true;
                     return true;
@@ -277,11 +295,52 @@ namespace GravitasToolkit.Features.SteamDeck
             return false;
         }
 
-        /// <summary>The active tool when it is an area tool drawn as a box (dig, mop, sweep, cancel...).</summary>
-        private static DragTool AreaTool()
+        /// <summary>
+        /// The active tool when it draws between two presses: an area tool's box (dig, mop, cancel...), a building's line
+        /// (the game's brush) or a pipe's or wire's path.
+        /// </summary>
+        private static DragTool LineTool()
         {
             InterfaceTool tool = PlayerController.Instance != null ? PlayerController.Instance.ActiveTool : null;
-            return tool is DragTool drag && !(tool is BuildTool) && drag.GetMode() == DragTool.Mode.Box ? drag : null;
+            return tool is BuildTool || tool is BaseUtilityBuildTool || tool is DragTool box && box.GetMode() == DragTool.Mode.Box ? (DragTool)tool : null;
+        }
+
+        private static global::Action bumper = global::Action.NumActions;
+        private static float bumperSince;
+        private static bool bumperZooms;
+
+        /// <summary>
+        /// L1 / R1 while placing or with an area tool that has a filter or a priority: a tap steps it, a hold zooms (its
+        /// press reaches the game at 0.25 s, its release then too). True when the event is taken.
+        /// </summary>
+        private static bool Bumper(global::Action action, bool down)
+        {
+            if (action != global::Action.ZoomIn && action != global::Action.ZoomOut)
+            {
+                return false;
+            }
+            if (down)
+            {
+                if (!DeckPlacing.WantsBumpers)
+                {
+                    return false;
+                }
+                bumper = action;
+                bumperSince = Time.unscaledTime;
+                bumperZooms = false;
+                return true;
+            }
+            if (bumper != action)
+            {
+                return false;
+            }
+            bumper = global::Action.NumActions;
+            if (bumperZooms)
+            {
+                return false;
+            }
+            DeckPlacing.Bumper(action == global::Action.ZoomIn);
+            return true;
         }
 
         /// <summary>A short press of a button the mod times: what the tap does.</summary>
@@ -317,7 +376,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     }
                     return;
                 case global::Action.RotateBuilding:
-                    if (Hud.DeckHud.Shown && !Placing())
+                    if (Hud.DeckHud.Shown && !Turns())
                     {
                         Hud.DeckOverlays.Tap();
                         return;
@@ -381,9 +440,14 @@ namespace GravitasToolkit.Features.SteamDeck
                     Replay(action);
                 }
             }
+            if (bumper != global::Action.NumActions && !bumperZooms && Time.unscaledTime - bumperSince >= HoldSeconds && pad != null)
+            {
+                bumperZooms = true;
+                pad.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyDown, bumper));
+            }
             if (areaWaitsForConfirm)
             {
-                DragTool tool = AreaTool();
+                DragTool tool = LineTool();
                 if (tool == null || !tool.dragging)
                 {
                     // Cancelled (B, another tool): the game still owes the first press its release.
