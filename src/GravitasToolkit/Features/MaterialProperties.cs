@@ -277,7 +277,7 @@ namespace GravitasToolkit.Features
             return colon <= 0 ? line : UI.FormatAsLink(line.Substring(0, colon), HeatCodexId) + line.Substring(colon);
         }
 
-        private static bool HasMeltingPoint(Element element)
+        internal static bool HasMeltingPoint(Element element)
         {
             return element.IsSolid && element.highTempTransition != null;
         }
@@ -295,7 +295,7 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>The game's three decimals, but enough digits that insulators such as Insulite do not read 0.000.</summary>
-        private static string FormatSmall(float value)
+        internal static string FormatSmall(float value)
         {
             return value != 0f && Math.Abs(value) < 0.001f ? value.ToString("0.######") : value.ToString("0.000");
         }

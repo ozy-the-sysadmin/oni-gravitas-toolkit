@@ -93,6 +93,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 DeckTiles.Tick();
                 DeckColumn.Tick();
                 DeckPlacing.Tick();
+                DeckMaterialCard.Tick();
             }
             catch (Exception e)
             {
@@ -200,6 +201,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Hide(canvas.Find("BuildWatermark"));
             Hide(ManagementMenu.Instance);
             Hide(PlanScreen.Instance);
+            // The building grid and its material panel sit beside the plan screen: the Build wheel and the material card replace them.
+            Hide(PlanScreen.Instance != null && PlanScreen.Instance.ProductInfoScreen != null ? PlanScreen.Instance.ProductInfoScreen.transform.parent : null);
             TopLeftControlScreen top = TopLeftControlScreen.Instance;
             Hide(top.secondaryRow);
             Hide(top.transform.Find("BaseName"));
@@ -393,6 +396,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             DeckTiles.Forget();
             DeckColumn.Forget();
             DeckPlacing.Forget();
+            DeckMaterialCard.Forget();
             DeckFocus.Forget();
             if (back != null)
             {

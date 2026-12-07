@@ -194,5 +194,32 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString SEARCH = "Search";
         public static LocString SEARCH_TYPE = "Type a name";
         public static LocString SEARCH_CLEAR = "Y: show all";
+
+        /// <summary>The material card's header: the building's power use, a generator's output, a wire's rating ({0}: watts).</summary>
+        public static LocString USES_POWER = "uses {0}";
+        public static LocString MAKES_POWER = "+{0} max";
+        public static LocString WIRE_MAX = "max {0}";
+        public static LocString OVERHEAT = "Overheat Temperature";
+        public static LocString MELTING = "Melting Point";
+        public static LocString HEAT_CAPACITY = "Specific Heat Capacity";
+        public static LocString CONDUCTIVITY = "Thermal Conductivity";
+        /// <summary>Degrees between the overheat temperature and the hottest cell under the ghost ({0}: whole degrees).</summary>
+        public static LocString TO_SPARE = "{0}° to spare";
+        public static LocString TOO_HOT = "{0}° too hot";
+        /// <summary>The effective conductivity worked out: {0} the material's own, {1} the building's factor.</summary>
+        public static LocString FACTOR = "= {0} × {1}";
+        /// <summary>A material's rank among the {1} it could be made of; {0} is an ordinal ("2nd").</summary>
+        public static LocString RANK_HIGHEST = "highest of {0}";
+        public static LocString RANK_HIGH = "{0} highest of {1}";
+        public static LocString RANK_LOWEST = "lowest of {0}";
+        public static LocString RANK_LOW = "{0} lowest of {1}";
+        public static LocString ORDINAL_ST = "{0}st";
+        public static LocString ORDINAL_ND = "{0}nd";
+        public static LocString ORDINAL_RD = "{0}rd";
+        public static LocString ORDINAL_TH = "{0}th";
+        /// <summary>A second ingredient's amount ({0}).</summary>
+        public static LocString TIMES = "× {0}";
+        /// <summary>A line's cost: {0} cells × {1} each = {2} of {3} in stock.</summary>
+        public static LocString COST = "{0} × {1} = {2} <size=13><color=#{4}>of</color></size> {3} <size=13><color=#{4}>left</color></size>";
     }
 }

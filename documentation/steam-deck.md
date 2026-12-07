@@ -3,7 +3,8 @@
 Design of the Steam Deck redesign (feature `SteamDeck`, `src/GravitasToolkit/Features/SteamDeck/`). Built in six steps
 from an approved mock-up; built so far: step 1 (the compact interface), step 2 (cursor and lines), step 3 (the Build
 wheel), the core of step 4 (the Actions wheel, Settings focus, L4) and step 5 (the shared wheel, overlay and tool
-favourites, the screens wheel). Step 6 (material cards) is specified in the mock-up's review folder.
+favourites, the screens wheel) and the card of step 6 (the material card). The rest of each step's spec is listed
+under "not built" in its section; the specs are in the mock-up's review folder.
 
 ## Principles
 
@@ -66,6 +67,28 @@ Not built from the step 4 spec: the injected title, band and Actions button on t
 bracket and the `k/n` chip; Y "only this one" and the tab and keyboard rules of Settings focus; our own Copy Settings mode
 (the game's tool is used: its marks, box and D-pad jumps are not drawn); the alert and criterion jumps; the tool options
 ring on R5; the mode stack (a wheel opened over focus replaces it).
+
+## The material card (step 6)
+
+`DeckMaterialCard`: while a building is in hand (and no wheel is open), a card right of the Build tile, its bottom
+36 px above the screen's, 300 px wide, as tall as its content. The game's building grid and material panel
+(`ProductInfoScreen`'s parent) are shrunk to nothing in Deck mode; the card and L1 / R1 replace them.
+
+| Part | Shows |
+|---|---|
+| Header | The building's icon and name; `uses 120 W`, `+850 W max` (generators) or `max 1 kW` (wires); `P7` / `P!!` when the construction priority is not 5 |
+| Material | Its icon and name; the stock on the asteroid net of planned orders (`WorldInventory.GetAmount(tag, true)`) |
+| Values | Machines that overheat: Overheat (the building's plus the element's modifier, with "243° to spare" / "12° too hot" over the hottest cell under the ghost), Melting Point, Specific Heat Capacity, Thermal Conductivity. Tiles, pipes, wires and Drywall: Conductivity, Heat Capacity, Melting Point. Others: Melting Point, Heat Capacity, Conductivity. Conductivity is the building's (element × factor), with "= 4.000 × 1/20" when the factor is not 1 |
+| Ranks | Each value among the discovered materials the building takes, in stock or not: "3rd highest of 12" from the nearer end, a bar. Conductivity: lowest first when the factor is under 1, highest first above 1 or for a heat mover (Aquatuner, Tempshift Plate, Tepidizer, Ice-E Fan, Metal Tile), no bar otherwise |
+| Second ingredient | A turbine's gaskets: name, amount, stock; red when short |
+| Cost | During a line: "3 × 200 kg = 600 kg of 1,024.9 t left"; red when short |
+| Footer | A tick per stocked material (the one in hand lit), L1 and the previous material, the next one and R1 |
+
+Built again only when the building, a material or the priority changes; the stock, the headroom and the cost follow
+the ghost's cell and the line, and the stock is read again once a second.
+
+Not built from the step 6 spec: the material table (R5 while placing, with its rows, tabs and D-pad); the boiling point
+and decor (open points); the column shrinking to the asteroid row while the card is up; touch on the card.
 
 ## Wheels (step 5)
 

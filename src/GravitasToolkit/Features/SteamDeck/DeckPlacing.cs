@@ -173,7 +173,7 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        private static MaterialSelector Selector()
+        internal static MaterialSelector Selector()
         {
             ProductInfoScreen info = PlanScreen.Instance != null ? PlanScreen.Instance.ProductInfoScreen : null;
             MaterialSelectionPanel panel = info != null ? info.materialSelectionPanel : null;
@@ -181,7 +181,7 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>The materials the selector offers with enough stored, in its order.</summary>
-        private static List<Tag> Materials(MaterialSelector selector)
+        internal static List<Tag> Materials(MaterialSelector selector)
         {
             List<KeyValuePair<int, Tag>> order = new List<KeyValuePair<int, Tag>>();
             foreach (KeyValuePair<Tag, KToggle> toggle in selector.ElementToggles)
@@ -213,7 +213,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             int index = list.IndexOf(selector.CurrentSelectedElement);
-            int next = index + (up ? 1 : -1);
+            int next = index < 0 ? (up ? 0 : list.Count - 1) : index + (up ? 1 : -1);
             if (next < 0 || next >= list.Count)
             {
                 DeckHaptics.Firm();
@@ -492,7 +492,7 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>The line's cells: a pipe or wire's path, else the cells from the start to the cursor along the longer axis.</summary>
-        private static int Length(DragTool drag, int cell)
+        internal static int Length(DragTool drag, int cell)
         {
             if (drag is BaseUtilityBuildTool utility)
             {
@@ -572,18 +572,8 @@ namespace GravitasToolkit.Features.SteamDeck
                     return reason;
                 }
             }
-            float low = float.MaxValue, high = float.MinValue;
-            foreach (CellOffset offset in def.PlacementOffsets)
-            {
-                int at = Grid.OffsetCell(cell, Rotatable.GetRotatedCellOffset(offset, orientation));
-                if (!Grid.IsValidCell(at) || Grid.Mass[at] <= 0f)
-                {
-                    continue;
-                }
-                low = Mathf.Min(low, Grid.Temperature[at]);
-                high = Mathf.Max(high, Grid.Temperature[at]);
-            }
-            string text = low == float.MaxValue ? string.Empty
+            bool any = TemperaturesUnder(def, cell, orientation, out float low, out float high);
+            string text = !any ? string.Empty
                 : Mathf.Approximately(low, high) ? GameUtil.GetFormattedTemperature(low)
                 : string.Format(DeckText.TEMPERATURE_RANGE, GameUtil.GetFormattedTemperature(low, displayUnits: false), GameUtil.GetFormattedTemperature(high));
             string priority = PriorityTag(PlanScreen.Instance.GetBuildingPriority());
@@ -594,7 +584,25 @@ namespace GravitasToolkit.Features.SteamDeck
             return text;
         }
 
-        private static string PriorityTag(PrioritySetting setting)
+        /// <summary>The coolest and hottest cell with mass under the footprint; false when all of it is vacuum.</summary>
+        internal static bool TemperaturesUnder(BuildingDef def, int cell, Orientation orientation, out float low, out float high)
+        {
+            low = float.MaxValue;
+            high = float.MinValue;
+            foreach (CellOffset offset in def.PlacementOffsets)
+            {
+                int at = Grid.OffsetCell(cell, Rotatable.GetRotatedCellOffset(offset, orientation));
+                if (!Grid.IsValidCell(at) || Grid.Mass[at] <= 0f)
+                {
+                    continue;
+                }
+                low = Mathf.Min(low, Grid.Temperature[at]);
+                high = Mathf.Max(high, Grid.Temperature[at]);
+            }
+            return low != float.MaxValue;
+        }
+
+        internal static string PriorityTag(PrioritySetting setting)
         {
             if (setting.priority_class == PriorityScreen.PriorityClass.topPriority)
             {
