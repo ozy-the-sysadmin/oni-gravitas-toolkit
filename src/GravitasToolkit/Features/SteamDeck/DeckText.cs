@@ -133,6 +133,27 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString NUDGE_HOLD_B = "Hold B: back to the world";
         public static LocString NUDGE_TAP_R4 = "Tap R4 to swap back";
 
+        /// <summary>Hold X, steered to the tool the centre already gives ({0}, the tool's name).</summary>
+        public static LocString NUDGE_X_CENTRE = "Hold X, release in the centre: {0}";
+
+        /// <summary>Wheels: the All slot, the All rings' crumbs ({0} › {1}), the hub's centre lines.</summary>
+        public static LocString ALL = "All";
+        public static LocString ALL_OVERLAYS = "All overlays";
+        public static LocString ALL_TOOLS = "All tools";
+        public static LocString CRUMB = "{0} › {1}";
+        public static LocString CENTRE = "centre";
+        public static LocString CENTRE_DOES = "centre: {0}";
+        /// <summary>The overlays wheel's centre when {0} is on (it turns it off), and an aimed overlay that is on.</summary>
+        public static LocString OVERLAY_OFF = "{0} off";
+        public static LocString OVERLAY_IS_ON = "On: pick to turn off";
+        public static LocString TOP_PRIORITY = "Top Priority";
+        /// <summary>Favourites used of the most ({0} of {1}), with a star when the aimed slot is one.</summary>
+        public static LocString FAVOURITES_COUNT = "{0}/{1}";
+        public static LocString FAVOURITE_COUNT = "★ {0}/{1}";
+        /// <summary>The screens wheel's hub and its slot for the pause menu.</summary>
+        public static LocString SCREENS = "Screens";
+        public static LocString SCREEN_OPTIONS = "Options";
+
         /// <summary>The All resources page's search row: its name, and its line before and after typing.</summary>
         public static LocString SEARCH = "Search";
         public static LocString SEARCH_TYPE = "Type a name";

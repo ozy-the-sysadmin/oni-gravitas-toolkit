@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using UnityEngine;
+
+namespace GravitasToolkit.Features.SteamDeck
+{
+    internal sealed class BuildWheel : WheelMode
+    {
+        private bool showingRecent;
+
+        public BuildWheel(global::Action opener, bool recentFirst, int hot)
+            : base(opener, "Build", false)
+        {
+            showingRecent = recentFirst;
+            GoTo(0, hot);
+        }
+
+        protected override bool HasCentre => false;
+
+        protected override WheelHub Hub(WheelItem aimed)
+        {
+            WheelHub hub = new WheelHub { Crumb = showingRecent ? (string)DeckText.RECENT : (string)DeckText.HOLD_BUILD };
+            if (aimed == null)
+            {
+                hub.Big = showingRecent ? (string)DeckText.RECENT : (string)DeckText.HOLD_BUILD;
+                hub.Sub = showingRecent && View.Items.Count == 0 ? (string)DeckText.NO_RECENT : string.Empty;
+                return hub;
+            }
+            hub.Big = aimed.Name;
+            hub.Sub = aimed.Sub;
+            return hub;
+        }
+
+        protected override void Fill(int level, int hot)
+        {
+            if (showingRecent)
+            {
+                List<WheelItem> items = new List<WheelItem>();
+                foreach (BuildingDef def in DeckWheels.Recent)
+                {
+                    if (!DeckWheels.Shown(def))
+                    {
+                        continue;
+                    }
+                    BuildingDef chosen = def;
+                    items.Add(new WheelItem
+                    {
+                        Icon = DeckWheels.BuildingSprite(def),
+                        Name = STRINGS.UI.StripLinkFormatting(def.Name),
+                        Sub = DeckText.SAME_MATERIALS,
+                        Choose = () => PlanScreen.Instance.CopyBuildingOrder(chosen, null),
+                    });
+                }
+                Show(items, 0f, -1);
+                return;
+            }
+            Show(Categories(), 0f, hot);
+        }
+
+        private List<WheelItem> Categories()
+        {
+            PlanScreen plan = PlanScreen.Instance;
+            List<WheelItem> items = new List<WheelItem>();
+            for (int i = 0; i < plan.toggleEntries.Count; i++)
+            {
+                PlanScreen.ToggleEntry entry = plan.toggleEntries[i];
+                KToggle toggle = entry.toggleInfo.toggle;
+                if (toggle != null && !toggle.gameObject.activeSelf)
+                {
+                    continue;
+                }
+                int shown = 0;
+                foreach (BuildingDef def in entry.buildingDefs)
+                {
+                    if (DeckWheels.Shown(def))
+                    {
+                        shown++;
+                    }
+                }
+                bool locked = plan.CategoryInteractive.TryGetValue(entry.toggleInfo, out bool interactive) && !interactive;
+                PlanScreen.ToggleEntry chosen = entry;
+                int index = items.Count;
+                items.Add(new WheelItem
+                {
+                    Icon = PlanScreen.IconNameMap.TryGetValue(entry.planCategory, out string icon) ? Assets.GetSprite(icon) : null,
+                    Name = entry.toggleInfo.text,
+                    Sub = locked ? (string)DeckText.NEEDS_RESEARCH : string.Format(DeckText.BUILDINGS_COUNT, shown),
+                    Locked = locked || shown == 0,
+                    Choose = () => DeckInput.Open(new BuildGrid(Opener, chosen, index)),
+                });
+            }
+            return items;
+        }
+
+        protected override void Alt(bool up)
+        {
+            showingRecent = !showingRecent;
+            GoTo(0, -1);
+            DeckWheels.PlaySound("HUD_Click");
+        }
+    }
+
+    /// <summary>The buildings of one category as a grid, walked with the cursor stick.</summary>
+    internal sealed class BuildGrid : IDeckMode
+    {
+        private const float FirstRepeat = 0.35f;
+        private const float Repeat = 0.13f;
+        private const float StepThreshold = 0.5f;
+
+        private readonly global::Action opener;
+        private readonly int categoryIndex;
+        private readonly List<BuildingDef> defs = new List<BuildingDef>();
+        private readonly DeckGridView view;
+        private int hot;
+        private Vector2Int lastStep;
+        private float nextStepAt;
+
+        public BuildGrid(global::Action opener, PlanScreen.ToggleEntry entry, int categoryIndex)
+        {
+            this.opener = opener;
+            this.categoryIndex = categoryIndex;
+            foreach (BuildingDef def in entry.buildingDefs)
+            {
+                if (DeckWheels.Shown(def))
+                {
+                    defs.Add(def);
+                }
+            }
+            Sprite icon = PlanScreen.IconNameMap.TryGetValue(entry.planCategory, out string name) ? Assets.GetSprite(name) : null;
+            view = new DeckGridView(icon, entry.toggleInfo.text, defs);
+            Highlight(0);
+        }
+
+        private void Highlight(int index)
+        {
+            if (defs.Count == 0)
+            {
+                return;
+            }
+            hot = Mathf.Clamp(index, 0, defs.Count - 1);
+            BuildingDef def = defs[hot];
+            bool materials = PlanScreen.Instance.GetBuildableState(def) != PlanScreen.RequirementsState.Materials;
+            view.SetHot(hot, STRINGS.UI.StripLinkFormatting(def.Name), materials ? string.Empty : (string)DeckText.NO_MATERIALS);
+        }
+
+        public bool OnButton(global::Action action, bool down)
+        {
+            if (action == opener || action == global::Action.ZoomIn || action == global::Action.ZoomOut)
+            {
+                return true;
+            }
+            if (action == global::Action.MouseLeft)
+            {
+                if (down && defs.Count > 0)
+                {
+                    BuildingDef def = defs[hot];
+                    DeckInput.Open(null);
+                    try
+                    {
+                        PlanScreen.Instance.CopyBuildingOrder(def, null);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.WarnOnce("SteamDeck.BuildGrid", e);
+                    }
+                }
+                return true;
+            }
+            if (action == global::Action.MouseRight)
+            {
+                if (down)
+                {
+                    DeckInput.Open(new BuildWheel(opener, false, categoryIndex));
+                }
+                return true;
+            }
+            return false;
+        }
+
+        public void Tick(Vector2 stick)
+        {
+            Vector2Int step = Vector2Int.zero;
+            if (Mathf.Abs(stick.x) >= StepThreshold && Mathf.Abs(stick.x) >= Mathf.Abs(stick.y))
+            {
+                step.x = stick.x > 0f ? 1 : -1;
+            }
+            else if (Mathf.Abs(stick.y) >= StepThreshold)
+            {
+                step.y = stick.y > 0f ? -1 : 1;
+            }
+            if (step == Vector2Int.zero)
+            {
+                lastStep = step;
+                return;
+            }
+            float now = Time.unscaledTime;
+            if (step == lastStep && now < nextStepAt)
+            {
+                return;
+            }
+            nextStepAt = now + (step == lastStep ? Repeat : FirstRepeat);
+            lastStep = step;
+            int next = hot + step.x + step.y * DeckGridView.Columns;
+            if (next >= 0 && next < defs.Count && next != hot)
+            {
+                Highlight(next);
+                DeckWheels.PlaySound("HUD_Mouseover");
+            }
+        }
+
+        public void Close()
+        {
+            view.Destroy();
+        }
+    }
+}

@@ -28,6 +28,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private string openDiagnostic;
         /// <summary>The All resources page shows only resources whose name holds this (empty: all).</summary>
         private string search = string.Empty;
+        /// <summary>The places cell lit after a store (a bookmark slot, or -1 for the + cell), until <see cref="flashUntil"/>.</summary>
+        private int flashSlot = -2;
+        private float flashUntil;
+        /// <summary>A short line shown in the header's second line instead of the usual one, until <see cref="noticeUntil"/>.</summary>
+        private string notice;
+        private float noticeUntil;
         private Tag openPin = Tag.Invalid;
         private float nextRefresh;
         private readonly Dictionary<Tag, ResourceTracker> trackers = new Dictionary<Tag, ResourceTracker>();
@@ -142,6 +148,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 {
                     sub += " · ● " + warning.name;
                 }
+            }
+            if (notice != null && Time.unscaledTime < noticeUntil)
+            {
+                sub = notice;
             }
             panel.SetHeader(icon, container.GetProperName(), sub);
         }
@@ -278,6 +288,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     cells.Add(new PanelCell
                     {
                         Text = ((slot + 1) % 10).ToString(),
+                        Flash = Flashing(slot),
                         OnA = () => Look(container.id, point.pos, point.orthoSize),
                         OnY = () => Store(index),
                     });
@@ -286,6 +297,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             cells.Add(new PanelCell
             {
                 Text = full ? "<alpha=#59>+" : "+",
+                Flash = Flashing(-1),
                 OnA = () => StoreFirstFree(),
                 OnY = () => StoreFirstFree(),
             });
@@ -660,6 +672,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Camera camera = CameraController.Instance.baseCamera;
             navigation.SetHotkeyNavPoint(global::Action.SetUserNav1 + slot, camera.transform.GetPosition(), camera.orthographicSize);
             DeckHaptics.Tick();
+            Flash(slot);
+        }
+
+        private const float FlashSeconds = 0.5f;
+        private const float NoticeSeconds = 2f;
+
+        private bool Flashing(int slot) => flashSlot == slot && Time.unscaledTime < flashUntil;
+
+        private void Flash(int slot)
+        {
+            flashSlot = slot;
+            flashUntil = Time.unscaledTime + FlashSeconds;
             Refresh(false);
         }
 
@@ -675,11 +699,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 if (!navigation.hotkeyNavPoints[slot].IsValid())
                 {
                     Store(slot);
+                    Flash(-1);
                     return;
                 }
             }
             DeckWheels.PlaySound("Negative");
             DeckHaptics.Firm();
+            notice = DeckText.BOOKMARKS_FULL;
+            noticeUntil = Time.unscaledTime + NoticeSeconds;
+            Refresh(false);
         }
 
         private void ToggleCriteria(string id)
@@ -916,9 +944,22 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public void Tick(Vector2 stick)
         {
-            if (Time.unscaledTime >= nextRefresh)
+            float now = Time.unscaledTime;
+            // A flash or a notice that just ended is redrawn at once, not at the next second.
+            bool ended = false;
+            if (flashSlot != -2 && now >= flashUntil)
             {
-                nextRefresh = Time.unscaledTime + 1f;
+                flashSlot = -2;
+                ended = true;
+            }
+            if (notice != null && now >= noticeUntil)
+            {
+                notice = null;
+                ended = true;
+            }
+            if (ended || now >= nextRefresh)
+            {
+                nextRefresh = now + 1f;
                 Refresh(false);
             }
         }

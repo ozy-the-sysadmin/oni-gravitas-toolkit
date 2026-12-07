@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             if (DeckInput.Mode == null)
             {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageResources);
+                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageResources, tapped: true);
                 if (wheel != null)
                 {
                     DeckInput.Open(wheel);
@@ -165,7 +165,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             if (DeckInput.Mode == null)
             {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.Dig);
+                IDeckMode wheel = DeckWheels.ForButton(global::Action.Dig, tapped: true);
                 if (wheel != null)
                 {
                     DeckInput.Open(wheel);

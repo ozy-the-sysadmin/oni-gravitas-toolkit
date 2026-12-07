@@ -146,6 +146,29 @@ namespace OniTests
             yield return Kit.Frames(1);
         }
 
+        /// <summary>Leans the stick toward a wheel's slot (whatever its angle).</summary>
+        private static IEnumerator SteerTo(WheelMode wheel, int index)
+        {
+            float a = wheel.View.AngleOf(index) * Mathf.Deg2Rad;
+            DeckInput.StickOverride = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            yield return Kit.Frames(3);
+            DeckInput.StickOverride = Vector2.zero;
+            yield return Kit.Frames(1);
+        }
+
+        private static int SlotOf(WheelMode wheel, System.Func<WheelItem, bool> match)
+        {
+            var items = wheel.View.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (match(items[i]))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
         /// <summary>A screen point on the map with no UI over it (the game ignores clicks on UI), searched on a grid.</summary>
         private static Vector3 FreeSpot()
         {
@@ -189,28 +212,65 @@ namespace OniTests
             ResetTool();
             yield return Kit.Frames(2);
 
+            string savedFavourites = GravitasToolkit.Core.Options.Instance.SteamDeckToolFavourites;
+            GravitasToolkit.Core.Options.Instance.SteamDeckToolFavourites = string.Empty;
             yield return Hold(global::Action.Dig);
-            r.Check(DeckInput.Mode is ToolWheel, "hold of Dig: tool wheel open", "mode=" + DeckInput.Mode);
+            var wheel = DeckInput.Mode as ToolWheel;
+            if (!r.Require(wheel != null, "hold of Dig: tool wheel open", "mode=" + DeckInput.Mode))
+            {
+                yield break;
+            }
             r.Equal("SelectTool", ActiveTool, "hold of Dig: the game did not see the press");
-            var tools = ToolMenu.Instance.basicTools;
-            int mop = tools.FindIndex(c => c.tools[0].toolName == "MopTool");
-            yield return Steer(mop, tools.Count);
+            r.Equal(7, wheel.View.Items.Count, "tool wheel: six favourites and All");
+            r.Equal(-1, wheel.View.Hot, "tool wheel opens with nothing aimed");
+            int mop = SlotOf(wheel, i => (string)i.Id == "MopTool");
+            yield return SteerTo(wheel, mop);
             yield return Press(global::Action.Dig, false);
             r.Equal("MopTool", ActiveTool, "steer to Mop and release: active tool");
             r.Check(DeckInput.Mode == null, "wheel closed after choosing");
+            r.Equal("MopTool", GravitasToolkit.Features.SteamDeck.Hud.DeckOverlays.LastTool?.toolName, "Mop is the centre now");
+            ResetTool();
+            yield return Hold(global::Action.Dig);
+            yield return Press(global::Action.Dig, false);
+            r.Equal("MopTool", ActiveTool, "released in the centre: the last tool");
 
-            int before = ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority().priority_value;
+            ToolMenu.Instance.PriorityScreen.SetScreenPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, 8));
             yield return Hold(global::Action.Dig);
             yield return Tap(global::Action.ZoomOut);
-            int after = ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority().priority_value;
-            r.Equal(Mathf.Clamp((before < 1 ? 5 : before) - 1, 1, 9), after, "zoom out on the tool wheel: priority");
+            r.Equal(7, ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority().priority_value, "L1 on the tool wheel: priority down");
+            yield return Tap(global::Action.ZoomIn);
+            yield return Tap(global::Action.ZoomIn);
+            yield return Tap(global::Action.ZoomIn);
+            yield return Tap(global::Action.ZoomIn);
+            r.Check(ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority().priority_class == PriorityScreen.PriorityClass.topPriority,
+                "R1 past 9: Top Priority");
+
+            // Y in All: the list is full (six); Mop taken out, then B back to the first ring, where Mop is gone once it closes.
+            wheel = DeckInput.Mode as ToolWheel;
+            yield return SteerTo(wheel, wheel.View.Items.Count - 1);
+            yield return Tap(global::Action.MouseLeft);
+            r.Equal(ToolMenu.Instance.basicTools.Count, wheel.View.Items.Count, "All: every tool");
+            int disinfect = SlotOf(wheel, i => (string)i.Id == "DisinfectTool");
+            yield return SteerTo(wheel, disinfect);
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(!wheel.View.Items[disinfect].Favourite, "Y with six favourites: refused");
+            mop = SlotOf(wheel, i => (string)i.Id == "MopTool");
+            yield return SteerTo(wheel, mop);
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(!wheel.View.Items[mop].Favourite, "Y on a favourite in All: star removed");
+            yield return Tap(global::Action.MouseRight);
+            r.Equal(6, wheel.View.Items.Count, "B in All: back to the first ring (five and All)");
+            r.Check(DeckInput.Mode == wheel, "B in All: the wheel stays");
             yield return Tap(global::Action.MouseRight);
             r.Check(DeckInput.Mode == null, "B closes the tool wheel");
             yield return Press(global::Action.Dig, false);
             r.Equal("MopTool", ActiveTool, "B then release: tool unchanged");
+            r.Check(!GravitasToolkit.Core.Options.Instance.SteamDeckToolFavourites.Contains("MopTool"), "favourites saved without Mop",
+                GravitasToolkit.Core.Options.Instance.SteamDeckToolFavourites);
+            GravitasToolkit.Core.Options.Instance.SteamDeckToolFavourites = savedFavourites;
             ToolMenu.Instance.PriorityScreen.SetScreenPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, 5));
+            GravitasToolkit.Features.SteamDeck.Hud.DeckOverlays.SetLastTool(null);
         }
-
         private static IEnumerator AreaTwoPress(Report r)
         {
             ResetTool();
@@ -250,14 +310,16 @@ namespace OniTests
         {
             ManagementMenu menu = ManagementMenu.Instance;
             yield return Hold(global::Action.ManageSkills);
-            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.MenuWheel;
-            if (!r.Require(wheel != null, "hold of D-pad (Skills): menu wheel", "mode=" + DeckInput.Mode))
+            var wheel = DeckInput.Mode as ScreensWheel;
+            if (!r.Require(wheel != null, "hold of D-pad (Skills): screens wheel", "mode=" + DeckInput.Mode))
             {
                 yield break;
             }
-            r.Equal(STRINGS.UI.SKILLS.ToString(), wheel.View.HotItem?.Name, "menu wheel opens on the held direction");
-            int vitals = wheel.View.items.FindIndex(i => i.Name == STRINGS.UI.VITALS.ToString());
-            yield return Steer(vitals, wheel.View.items.Count);
+            r.Equal(-1, wheel.View.Hot, "screens wheel opens with nothing aimed");
+            int skills = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.SKILLS));
+            r.Check(skills >= 0 && Mathf.Approximately(wheel.View.AngleOf(skills), 0f), "Skills at the top");
+            int vitals = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.VITALS));
+            yield return SteerTo(wheel, vitals);
             yield return Tap(global::Action.MouseLeft);
             yield return Press(global::Action.ManageSkills, false);
             r.Check(menu.activeScreen != null && menu.activeScreen.toggleInfo == menu.vitalsInfo, "A on Vitals: Vitals screen open",
@@ -276,24 +338,53 @@ namespace OniTests
 
         private static IEnumerator OverlayWheel(Report r)
         {
+            string savedFavourites = GravitasToolkit.Core.Options.Instance.SteamDeckOverlayFavourites;
+            GravitasToolkit.Core.Options.Instance.SteamDeckOverlayFavourites = string.Empty;
             yield return Hold(global::Action.RotateBuilding);
-            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.OverlayWheel, "hold of Rotate (R5): overlay wheel", "mode=" + DeckInput.Mode);
+            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.OverlayWheel;
+            if (!r.Require(wheel != null, "hold of Rotate (R4): overlay wheel", "mode=" + DeckInput.Mode))
+            {
+                yield break;
+            }
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "hold: no overlay shown yet");
-            int count = OverlayMenu.Instance.overlayToggleInfos.Count(i => (i as OverlayMenu.OverlayToggleInfo)?.IsUnlocked() ?? true);
-            yield return Steer(1, count);
+            r.Equal(7, wheel.View.Items.Count, "overlay wheel: six favourites and All");
+            yield return SteerTo(wheel, 0);
             yield return Tap(global::Action.MouseLeft);
-            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "A on the second slice: Power overlay",
+            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "A on the first slot: Power overlay",
                 "mode=" + OverlayScreen.Instance.GetMode());
             yield return Press(global::Action.RotateBuilding, false);
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "release after A: overlay stays");
-            OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
+            yield return Hold(global::Action.RotateBuilding);
+            yield return Press(global::Action.RotateBuilding, false);
+            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "released in the centre with Power on: off",
+                "mode=" + OverlayScreen.Instance.GetMode());
             yield return Tap(global::Action.RotateBuilding);
             r.Check(DeckInput.Mode == null && OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "tap of Rotate with nothing to rotate: the last overlay back",
                 "mode=" + OverlayScreen.Instance.GetMode());
             yield return Tap(global::Action.RotateBuilding);
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "tap again: overlay off", "mode=" + OverlayScreen.Instance.GetMode());
-        }
 
+            // L1 / R1 on Temperature: the legend's mode, set for when it comes on, then followed live.
+            yield return Hold(global::Action.RotateBuilding);
+            wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.OverlayWheel;
+            int temperature = SlotOf(wheel, i => i.Id is HashedString m && m == OverlayModes.Temperature.ID);
+            yield return SteerTo(wheel, temperature);
+            Game.TemperatureOverlayModes before = Game.Instance.temperatureOverlayMode;
+            yield return Tap(global::Action.ZoomIn);
+            r.Check(Game.Instance.temperatureOverlayMode != before, "R1 on Temperature: next mode", before + " -> " + Game.Instance.temperatureOverlayMode);
+            yield return Tap(global::Action.MouseLeft);
+            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Temperature.ID, "A on Temperature: on");
+            yield return Press(global::Action.RotateBuilding, false);
+            yield return Hold(global::Action.RotateBuilding);
+            wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.OverlayWheel;
+            yield return SteerTo(wheel, temperature);
+            yield return Tap(global::Action.ZoomOut);
+            r.Equal(before, Game.Instance.temperatureOverlayMode, "L1 with Temperature on: back, live");
+            yield return Tap(global::Action.MouseRight);
+            yield return Press(global::Action.RotateBuilding, false);
+            OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
+            GravitasToolkit.Core.Options.Instance.SteamDeckOverlayFavourites = savedFavourites;
+        }
         private static IEnumerator BuildWheel(Report r)
         {
             ResetTool();
@@ -319,7 +410,7 @@ namespace OniTests
             yield return Hold(global::Action.ManageResources);
             yield return Tap(global::Action.ZoomIn);
             var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
-            r.Equal(first, wheel?.View.HotItem?.Name, "R1: recent wheel lists the building");
+            r.Equal(first, wheel != null && wheel.View.Items.Count > 0 ? wheel.View.Items[0].Name : null, "R1: recent wheel lists the building");
             yield return Tap(global::Action.MouseRight);
             yield return Press(global::Action.ManageResources, false);
             r.Check(DeckInput.Mode == null, "B closes the build wheel");
@@ -440,12 +531,12 @@ namespace OniTests
             r.Check(DeckInput.Mode == null, "Priorities open: Rotate hold opens no overlay wheel", "mode=" + DeckInput.Mode);
             yield return Press(global::Action.RotateBuilding, false);
             yield return Hold(global::Action.ManageSkills);
-            var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.MenuWheel;
+            var wheel = DeckInput.Mode as ScreensWheel;
             r.Check(wheel != null, "Priorities open: D-pad hold opens the screens' wheel", "mode=" + DeckInput.Mode);
             if (wheel != null)
             {
-                int schedule = wheel.View.items.FindIndex(i => i.Name == STRINGS.UI.SCHEDULE.ToString());
-                yield return Steer(schedule, wheel.View.items.Count);
+                int schedule = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.SCHEDULE));
+                yield return SteerTo(wheel, schedule);
                 yield return Tap(global::Action.MouseLeft);
             }
             yield return Press(global::Action.ManageSkills, false);
@@ -516,7 +607,22 @@ namespace OniTests
             {
                 case "tools":
                     yield return Hold(global::Action.Dig);
-                    yield return Steer(6, ToolMenu.Instance.basicTools.Count);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 2);
+                    break;
+                case "toolsall":
+                    yield return Hold(global::Action.Dig);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 6);
+                    yield return Tap(global::Action.MouseLeft);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 4);
+                    break;
+                case "overlaysall":
+                    yield return Hold(global::Action.RotateBuilding);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 6);
+                    yield return Tap(global::Action.MouseLeft);
+                    break;
+                case "temperature":
+                    yield return Hold(global::Action.RotateBuilding);
+                    yield return SteerTo((WheelMode)DeckInput.Mode, 4);
                     break;
                 case "build":
                     yield return Hold(global::Action.ManageResources);

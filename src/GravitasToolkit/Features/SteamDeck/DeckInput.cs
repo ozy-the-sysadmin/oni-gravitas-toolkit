@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly global::Action[] modeButtons =
         {
             global::Action.MouseLeft, global::Action.MouseRight, global::Action.ZoomIn, global::Action.ZoomOut,
-            global::Action.CopyBuilding, global::Action.Dig, global::Action.RotateBuilding,
+            global::Action.CopyBuilding, global::Action.Dig, global::Action.RotateBuilding, global::Action.BuildingCancel,
             global::Action.ManageSkills, global::Action.ManageResearch, global::Action.ManageStarmap, global::Action.ManagePriorities,
         };
 
@@ -382,7 +382,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     pad?.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyUp, global::Action.MouseLeft));
                 }
             }
-            if (mode != null && !WheelAllowed(mode is MenuWheel))
+            if (mode != null && !WheelAllowed(mode is ScreensWheel))
             {
                 // A dialog or the pause menu came up over the wheel.
                 Open(null);

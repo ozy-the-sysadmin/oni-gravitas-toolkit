@@ -6,8 +6,9 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// The wheels opened by holding a wheel button: build categories (and the recent buildings), tools, overlays.
-    /// Each acts through the game's own menus (PlanScreen, ToolMenu, OverlayScreen), as clicking their buttons does.
+    /// The wheels opened by holding a wheel button: build categories (and the recent buildings), tools, overlays, the
+    /// management screens. Each acts through the game's own menus (PlanScreen, ToolMenu, OverlayScreen, ManagementMenu),
+    /// as clicking their buttons does.
     /// </summary>
     internal static class DeckWheels
     {
@@ -16,22 +17,25 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The buildings the player last picked, newest first (this session only).</summary>
         private static readonly List<BuildingDef> recent = new List<BuildingDef>(RecentCount);
 
-        /// <summary>The wheel for a held button, or null when its menu is not there (the tap is then given back).</summary>
-        public static IDeckMode ForButton(global::Action button)
+        /// <summary>
+        /// The wheel for a held button, or null when its menu is not there (the tap is then given back).
+        /// <paramref name="tapped"/>: opened by touch, so no release of a held button picks.
+        /// </summary>
+        public static IDeckMode ForButton(global::Action button, bool tapped = false)
         {
             switch (button)
             {
                 case global::Action.ManageResources:
                     return PlanScreen.Instance != null ? new BuildWheel(button, false, 0) : null;
                 case global::Action.Dig:
-                    return ToolMenu.Instance != null ? new ToolWheel(button) : null;
+                    return ToolMenu.Instance != null ? new ToolWheel(button, tapped) : null;
                 case global::Action.RotateBuilding:
-                    return OverlayMenu.Instance != null && OverlayScreen.Instance != null ? new OverlayWheel(button) : null;
+                    return OverlayMenu.Instance != null && OverlayScreen.Instance != null ? new OverlayWheel(button, tapped) : null;
                 case global::Action.ManageSkills:
                 case global::Action.ManageResearch:
                 case global::Action.ManageStarmap:
                 case global::Action.ManagePriorities:
-                    return ManagementMenu.Instance != null ? new MenuWheel(button) : null;
+                    return ManagementMenu.Instance != null ? new ScreensWheel(button, tapped) : null;
                 default:
                     return null;
             }
@@ -95,32 +99,112 @@ namespace GravitasToolkit.Features.SteamDeck
         }
     }
 
-    /// <summary>Common behaviour of the wheels: the stick picks, A or the release chooses, B closes.</summary>
+    /// <summary>
+    /// What every wheel does with the buttons: the stick, the D-pad, the trackpad and touch aim; A, a trackpad click or the
+    /// opener's release picks the aimed slot, or the centre when nothing is aimed; B steps back from All, then closes; Y
+    /// marks a favourite; L1 / R1 change the aimed slot's value. Opens with nothing aimed.
+    /// </summary>
     internal abstract class WheelMode : IDeckMode
     {
+        /// <summary>The trackpad pointer must move this far before it aims; nearer the centre than <see cref="PadDeadZone"/> the aim stays.</summary>
+        private const float PadStart = 6f;
+        private const float PadDeadZone = 36f;
+        private const float PadJump = 150f;
+
         protected readonly global::Action Opener;
         protected readonly DeckWheelView View;
-        private bool steered;
+        /// <summary>Opened by touch, or moved on to All: a release of the opener no longer picks.</summary>
+        private bool tapped;
+        private Vector2 pad;
+        private bool padAiming;
+        private Vector3 lastMouse;
+        private float viewScale = 1f;
+
+        /// <summary>0: the first ring; 1: All.</summary>
+        protected int Level { get; private set; }
 
         /// <summary>The choice being made is the opener's release (hold, steer, release), not A.</summary>
         protected bool ChosenByRelease { get; private set; }
 
-        protected WheelMode(global::Action opener, string id)
+        protected WheelMode(global::Action opener, string id, bool openedByTouch)
         {
             Opener = opener;
+            tapped = openedByTouch;
             View = new DeckWheelView(id);
+            View.Touched = OnTouched;
+            lastMouse = Input.mousePosition;
+            Canvas canvas = GameScreenManager.Instance.ssOverlayCanvas.GetComponent<Canvas>();
+            viewScale = canvas != null && canvas.scaleFactor > 0.01f ? canvas.scaleFactor : 1f;
+        }
+
+        /// <summary>Fills the view for <paramref name="level"/>; <paramref name="hot"/> -1 aims at nothing.</summary>
+        protected abstract void Fill(int level, int hot);
+
+        /// <summary>The hub's lines for the slot aimed (null: the centre).</summary>
+        protected abstract WheelHub Hub(WheelItem aimed);
+
+        /// <summary>Something happens when nothing is aimed and the wheel is picked from (the centre).</summary>
+        protected virtual bool HasCentre => true;
+
+        /// <summary>The centre's action.</summary>
+        protected virtual void Centre()
+        {
+        }
+
+        /// <summary>L1 / R1 (the layout's zoom buttons) on this wheel.</summary>
+        protected virtual void Alt(bool up)
+        {
+        }
+
+        /// <summary>Y on a slot: its favourite mark.</summary>
+        protected virtual void ToggleFavourite(WheelItem item)
+        {
+        }
+
+        /// <summary>The wheel closed (whatever closed it).</summary>
+        protected virtual void Closed()
+        {
+        }
+
+        /// <summary>Shows a level and its hub; the hub follows every change of aim.</summary>
+        protected void Show(List<WheelItem> items, float radius, int hot)
+        {
+            View.Show(items, radius, hot);
+            View.CentreShown = HasCentre;
+            RefreshHub();
+        }
+
+        protected void RefreshHub()
+        {
+            View.SetHub(Hub(View.HotItem));
+        }
+
+        protected void GoTo(int level, int hot)
+        {
+            Level = level;
+            if (level > 0)
+            {
+                tapped = true;
+            }
+            padAiming = false;
+            pad = Vector2.zero;
+            Fill(level, hot);
         }
 
         public bool OnButton(global::Action action, bool down)
         {
             if (action == Opener)
             {
-                // Hold, steer, release: the release chooses. Released without steering, the wheel stays for A.
-                if (!down && steered)
+                if (!down && !tapped)
                 {
                     ChosenByRelease = true;
                     Choose();
                     ChosenByRelease = false;
+                }
+                else if (down && tapped)
+                {
+                    // A wheel opened by touch: its own button closes it.
+                    DeckInput.Open(null);
                 }
                 return true;
             }
@@ -135,7 +219,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.MouseRight:
                     if (down)
                     {
-                        DeckInput.Open(null);
+                        Back();
                     }
                     return true;
                 case global::Action.ZoomIn:
@@ -143,6 +227,27 @@ namespace GravitasToolkit.Features.SteamDeck
                     if (down)
                     {
                         Alt(action == global::Action.ZoomIn);
+                        RefreshHub();
+                    }
+                    return true;
+                case global::Action.BuildingCancel:
+                    if (down)
+                    {
+                        WheelItem item = View.HotItem;
+                        if (item != null && !item.IsAll)
+                        {
+                            ToggleFavourite(item);
+                            View.Refresh();
+                        }
+                    }
+                    return true;
+                case global::Action.ManageSkills:
+                case global::Action.ManageResearch:
+                case global::Action.ManageStarmap:
+                case global::Action.ManagePriorities:
+                    if (down && View.Step(Direction(action)))
+                    {
+                        Moved(false);
                     }
                     return true;
                 default:
@@ -150,28 +255,134 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        private static Vector2 Direction(global::Action dpad)
+        {
+            switch (dpad)
+            {
+                case global::Action.ManageSkills: return Vector2.up;
+                case global::Action.ManageResearch: return Vector2.right;
+                case global::Action.ManageStarmap: return Vector2.down;
+                default: return Vector2.left;
+            }
+        }
+
+        private void Back()
+        {
+            if (Level > 0)
+            {
+                GoTo(0, -2);
+                return;
+            }
+            DeckInput.Open(null);
+        }
+
+        private void Moved(bool pad)
+        {
+            DeckWheels.PlaySound("HUD_Mouseover");
+            DeckHaptics.Tick();
+            RefreshHub();
+        }
+
         public void Tick(Vector2 stick)
         {
-            if (View.Steer(stick))
+            // A trackpad in mouse mode sends deltas of several pixels on the cursor action; a stick stays within 1.
+            if (stick.magnitude > 1.05f)
             {
-                steered = true;
-                DeckWheels.PlaySound("HUD_Mouseover");
-                DeckHaptics.Tick();
+                PadMoved(stick);
             }
+            else if (View.Steer(stick))
+            {
+                Moved(false);
+            }
+            Vector3 mouse = Input.mousePosition;
+            Vector2 delta = (mouse - lastMouse) / viewScale;
+            lastMouse = mouse;
+            if (delta.sqrMagnitude > 0f)
+            {
+                PadMoved(delta);
+            }
+        }
+
+        /// <summary>The trackpad (or the mouse) moves a pointer from the wheel's centre; it aims by angle.</summary>
+        private void PadMoved(Vector2 delta)
+        {
+            if (delta.magnitude > PadJump)
+            {
+                // A touch elsewhere moved the mouse at once: start again from the centre.
+                pad = Vector2.zero;
+                padAiming = false;
+                return;
+            }
+            pad = Vector2.ClampMagnitude(pad + delta, View.DiscRadius);
+            if (!padAiming && pad.magnitude >= PadStart)
+            {
+                padAiming = true;
+            }
+            if (padAiming && pad.magnitude >= PadDeadZone && View.Aim(Mathf.Atan2(pad.x, pad.y) * Mathf.Rad2Deg))
+            {
+                Moved(true);
+            }
+        }
+
+        private void OnTouched(Vector2 local)
+        {
+            int hit = View.HitTest(local);
+            if (hit == -2)
+            {
+                Back();
+                return;
+            }
+            if (hit == -1)
+            {
+                if (HasCentre)
+                {
+                    View.SetHot(-1);
+                    Choose();
+                }
+                return;
+            }
+            View.SetHot(hit);
+            RefreshHub();
+            Choose();
         }
 
         private void Choose()
         {
             WheelItem item = View.HotItem;
-            if (item == null || item.Locked)
+            if (item == null)
+            {
+                if (!HasCentre)
+                {
+                    if (ChosenByRelease)
+                    {
+                        DeckInput.Open(null);
+                    }
+                    return;
+                }
+                DeckInput.Open(null);
+                Run(Centre);
+                return;
+            }
+            if (item.Locked)
             {
                 DeckWheels.PlaySound("Negative");
                 return;
             }
+            if (item.IsAll)
+            {
+                GoTo(1, -1);
+                DeckWheels.PlaySound("HUD_Click");
+                return;
+            }
             DeckInput.Open(null);
+            Run(item.Choose);
+        }
+
+        private void Run(System.Action action)
+        {
             try
             {
-                item.Choose();
+                action?.Invoke();
             }
             catch (Exception e)
             {
@@ -179,341 +390,23 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>The bumpers (the layout's zoom buttons) on this wheel.</summary>
-        protected virtual void Alt(bool up)
+        /// <summary>The value under L1 / R1 hit its end: a firm pulse.</summary>
+        protected static void AtEnd()
         {
+            DeckHaptics.Firm();
         }
-
 
         public void Close()
         {
             View.Destroy();
-        }
-    }
-
-    internal sealed class BuildWheel : WheelMode
-    {
-        private bool showingRecent;
-
-        public BuildWheel(global::Action opener, bool recentFirst, int hot)
-            : base(opener, "Build")
-        {
-            showingRecent = recentFirst;
-            Fill(hot);
-        }
-
-        private void Fill(int hot)
-        {
-            if (showingRecent)
+            try
             {
-                List<WheelItem> items = new List<WheelItem>();
-                foreach (BuildingDef def in DeckWheels.Recent)
-                {
-                    if (!DeckWheels.Shown(def))
-                    {
-                        continue;
-                    }
-                    BuildingDef chosen = def;
-                    items.Add(new WheelItem
-                    {
-                        Icon = DeckWheels.BuildingSprite(def),
-                        Name = STRINGS.UI.StripLinkFormatting(def.Name),
-                        Sub = DeckText.SAME_MATERIALS,
-                        Choose = () => PlanScreen.Instance.CopyBuildingOrder(chosen, null),
-                    });
-                }
-                View.Show(items, 0);
-                View.SetExtra(items.Count == 0 ? (string)DeckText.NO_RECENT : string.Empty);
-                return;
+                Closed();
             }
-            View.Show(Categories(), hot);
-            View.SetExtra(string.Empty);
-        }
-
-        private List<WheelItem> Categories()
-        {
-            PlanScreen plan = PlanScreen.Instance;
-            List<WheelItem> items = new List<WheelItem>();
-            for (int i = 0; i < plan.toggleEntries.Count; i++)
+            catch (Exception e)
             {
-                PlanScreen.ToggleEntry entry = plan.toggleEntries[i];
-                KToggle toggle = entry.toggleInfo.toggle;
-                if (toggle != null && !toggle.gameObject.activeSelf)
-                {
-                    continue;
-                }
-                int shown = 0;
-                foreach (BuildingDef def in entry.buildingDefs)
-                {
-                    if (DeckWheels.Shown(def))
-                    {
-                        shown++;
-                    }
-                }
-                bool locked = plan.CategoryInteractive.TryGetValue(entry.toggleInfo, out bool interactive) && !interactive;
-                PlanScreen.ToggleEntry chosen = entry;
-                int index = items.Count;
-                items.Add(new WheelItem
-                {
-                    Icon = PlanScreen.IconNameMap.TryGetValue(entry.planCategory, out string icon) ? Assets.GetSprite(icon) : null,
-                    Name = entry.toggleInfo.text,
-                    Sub = locked ? (string)DeckText.NEEDS_RESEARCH : string.Format(DeckText.BUILDINGS_COUNT, shown),
-                    Locked = locked || shown == 0,
-                    Choose = () => DeckInput.Open(new BuildGrid(Opener, chosen, index)),
-                });
+                Log.WarnOnce("SteamDeck.WheelClosed." + GetType().Name, e);
             }
-            return items;
-        }
-
-        protected override void Alt(bool up)
-        {
-            showingRecent = !showingRecent;
-            Fill(0);
-            DeckWheels.PlaySound("HUD_Click");
-        }
-    }
-
-    internal sealed class ToolWheel : WheelMode
-    {
-        private const int DefaultPriority = 5;
-
-        public ToolWheel(global::Action opener)
-            : base(opener, "Tools")
-        {
-            ToolMenu menu = ToolMenu.Instance;
-            List<WheelItem> items = new List<WheelItem>();
-            int hot = 0;
-            foreach (ToolMenu.ToolCollection collection in menu.basicTools)
-            {
-                ToolMenu.ToolCollection chosen = collection;
-                if (collection == menu.currentlySelectedCollection)
-                {
-                    hot = items.Count;
-                }
-                items.Add(new WheelItem
-                {
-                    Icon = Assets.GetSprite(collection.icon),
-                    Name = collection.text,
-                    Choose = () =>
-                    {
-                        if (ToolMenu.Instance.currentlySelectedCollection != chosen)
-                        {
-                            ToolMenu.Instance.ChooseCollection(chosen, autoSelectTool: false);
-                        }
-                    },
-                });
-            }
-            View.Show(items, hot);
-            ShowPriority();
-        }
-
-        private static int Priority()
-        {
-            PrioritySetting setting = ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority();
-            return setting.priority_class == PriorityScreen.PriorityClass.basic && setting.priority_value >= 1
-                ? setting.priority_value
-                : DefaultPriority;
-        }
-
-        private void ShowPriority()
-        {
-            View.SetExtra(string.Format(DeckText.PRIORITY, Priority()));
-        }
-
-        protected override void Alt(bool up)
-        {
-            int value = Mathf.Clamp(Priority() + (up ? 1 : -1), 1, 9);
-            ToolMenu.Instance.PriorityScreen.SetScreenPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, value), play_sound: true);
-            ShowPriority();
-        }
-    }
-
-    internal sealed class OverlayWheel : WheelMode
-    {
-        public OverlayWheel(global::Action opener)
-            : base(opener, "Overlays")
-        {
-            HashedString active = OverlayScreen.Instance.GetMode();
-            HashedString tapGives = Hud.DeckOverlays.TapTarget(active);
-            List<WheelItem> items = new List<WheelItem>();
-            int hot = 0;
-            foreach (KIconToggleMenu.ToggleInfo info in OverlayMenu.Instance.overlayToggleInfos)
-            {
-                OverlayMenu.OverlayToggleInfo overlay = info is OverlayMenu.OverlayToggleGroup group ? group.GetActiveToggleInfo() : info as OverlayMenu.OverlayToggleInfo;
-                if (overlay == null || !overlay.IsUnlocked())
-                {
-                    continue;
-                }
-                bool shown = overlay.simView == active;
-                if (shown)
-                {
-                    hot = items.Count;
-                }
-                HashedString mode = overlay.simView;
-                items.Add(new WheelItem
-                {
-                    Icon = Assets.GetSprite(info.icon),
-                    Name = info.text,
-                    Sub = shown ? (string)DeckText.NORMAL_VIEW : string.Empty,
-                    Choose = () =>
-                    {
-                        if (ChosenByRelease && mode == tapGives)
-                        {
-                            Hud.DeckNudges.Show(Hud.DeckNudges.TapR4, DeckText.NUDGE_TAP_R4);
-                        }
-                        OverlayScreen.Instance.ToggleOverlay(OverlayScreen.Instance.GetMode() == mode ? OverlayModes.None.ID : mode);
-                    },
-                });
-            }
-            View.Show(items, hot);
-        }
-    }
-
-    /// <summary>
-    /// The management screens (Vitals, Consumables, Schedule, Priorities, Skills, Research, Starmap, Report, Database) as
-    /// the game's top-right menu lists them; choosing one presses its hotkey, so locks and toggling stay the game's.
-    /// </summary>
-    internal sealed class MenuWheel : WheelMode
-    {
-        public MenuWheel(global::Action opener)
-            : base(opener, "Menus")
-        {
-            List<WheelItem> items = new List<WheelItem>();
-            int hot = 0;
-            foreach (KIconToggleMenu.ToggleInfo info in ManagementMenu.Instance.toggleInfo)
-            {
-                if (info.hotKey == global::Action.NumActions || info.toggle == null || !info.toggle.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-                if (info.hotKey == opener)
-                {
-                    hot = items.Count;
-                }
-                global::Action hotkey = info.hotKey;
-                items.Add(new WheelItem
-                {
-                    Icon = Assets.GetSprite(info.icon),
-                    Name = info.text,
-                    Locked = !info.toggle.IsInteractable(),
-                    Choose = () => DeckInput.Tap(hotkey),
-                });
-            }
-            View.Show(items, hot);
-        }
-    }
-
-    /// <summary>The buildings of one category as a grid, walked with the cursor stick.</summary>
-    internal sealed class BuildGrid : IDeckMode
-    {
-        private const float FirstRepeat = 0.35f;
-        private const float Repeat = 0.13f;
-        private const float StepThreshold = 0.5f;
-
-        private readonly global::Action opener;
-        private readonly int categoryIndex;
-        private readonly List<BuildingDef> defs = new List<BuildingDef>();
-        private readonly DeckGridView view;
-        private int hot;
-        private Vector2Int lastStep;
-        private float nextStepAt;
-
-        public BuildGrid(global::Action opener, PlanScreen.ToggleEntry entry, int categoryIndex)
-        {
-            this.opener = opener;
-            this.categoryIndex = categoryIndex;
-            foreach (BuildingDef def in entry.buildingDefs)
-            {
-                if (DeckWheels.Shown(def))
-                {
-                    defs.Add(def);
-                }
-            }
-            Sprite icon = PlanScreen.IconNameMap.TryGetValue(entry.planCategory, out string name) ? Assets.GetSprite(name) : null;
-            view = new DeckGridView(icon, entry.toggleInfo.text, defs);
-            Highlight(0);
-        }
-
-        private void Highlight(int index)
-        {
-            if (defs.Count == 0)
-            {
-                return;
-            }
-            hot = Mathf.Clamp(index, 0, defs.Count - 1);
-            BuildingDef def = defs[hot];
-            bool materials = PlanScreen.Instance.GetBuildableState(def) != PlanScreen.RequirementsState.Materials;
-            view.SetHot(hot, STRINGS.UI.StripLinkFormatting(def.Name), materials ? string.Empty : (string)DeckText.NO_MATERIALS);
-        }
-
-        public bool OnButton(global::Action action, bool down)
-        {
-            if (action == opener || action == global::Action.ZoomIn || action == global::Action.ZoomOut)
-            {
-                return true;
-            }
-            if (action == global::Action.MouseLeft)
-            {
-                if (down && defs.Count > 0)
-                {
-                    BuildingDef def = defs[hot];
-                    DeckInput.Open(null);
-                    try
-                    {
-                        PlanScreen.Instance.CopyBuildingOrder(def, null);
-                    }
-                    catch (Exception e)
-                    {
-                        Log.WarnOnce("SteamDeck.BuildGrid", e);
-                    }
-                }
-                return true;
-            }
-            if (action == global::Action.MouseRight)
-            {
-                if (down)
-                {
-                    DeckInput.Open(new BuildWheel(opener, false, categoryIndex));
-                }
-                return true;
-            }
-            return false;
-        }
-
-        public void Tick(Vector2 stick)
-        {
-            Vector2Int step = Vector2Int.zero;
-            if (Mathf.Abs(stick.x) >= StepThreshold && Mathf.Abs(stick.x) >= Mathf.Abs(stick.y))
-            {
-                step.x = stick.x > 0f ? 1 : -1;
-            }
-            else if (Mathf.Abs(stick.y) >= StepThreshold)
-            {
-                step.y = stick.y > 0f ? -1 : 1;
-            }
-            if (step == Vector2Int.zero)
-            {
-                lastStep = step;
-                return;
-            }
-            float now = Time.unscaledTime;
-            if (step == lastStep && now < nextStepAt)
-            {
-                return;
-            }
-            nextStepAt = now + (step == lastStep ? Repeat : FirstRepeat);
-            lastStep = step;
-            int next = hot + step.x + step.y * DeckGridView.Columns;
-            if (next >= 0 && next < defs.Count && next != hot)
-            {
-                Highlight(next);
-                DeckWheels.PlaySound("HUD_Mouseover");
-            }
-        }
-
-        public void Close()
-        {
-            view.Destroy();
         }
     }
 }

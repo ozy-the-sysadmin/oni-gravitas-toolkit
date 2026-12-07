@@ -14,6 +14,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     {
         public const string HoldB = "holdB";
         public const string TapR4 = "tapR4";
+        public const string XCentre = "xcentre";
 
         private const float ThreeBSeconds = 1.5f;
         private static readonly Queue<float> backPresses = new Queue<float>();

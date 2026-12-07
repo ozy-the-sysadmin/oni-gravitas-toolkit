@@ -6,21 +6,36 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// <summary>
     /// What the R4 tap does and what the Overlays and Tools buttons show: the overlay on before the current one (a tap
     /// swaps back to it), the last overlay (a tap brings it back when none is on), the names and icons of overlays and
-    /// tools as the game's menus give them, and the last tool taken other than Dig.
-    /// Kept for the session (after loading a save, the first tap turns on Power).
+    /// tools as the game's menus give them, and the tool last picked from the tools wheel.
+    /// Kept for the session (after loading a save, the first tap turns on the first favourite overlay).
     /// </summary>
     internal static class DeckOverlays
     {
         private static HashedString current = HashedString.Invalid;
         private static HashedString previous = HashedString.Invalid;
         private static HashedString last = HashedString.Invalid;
-        private static InterfaceTool lastTool;
-        private static InterfaceTool toolSeen;
+        private static ToolMenu.ToolInfo lastTool;
 
         private static readonly Dictionary<HashedString, KeyValuePair<string, Sprite>> overlays = new Dictionary<HashedString, KeyValuePair<string, Sprite>>();
         private static readonly Dictionary<string, ToolMenu.ToolInfo> tools = new Dictionary<string, ToolMenu.ToolInfo>();
 
-        private static bool Usable(HashedString mode) => mode.IsValid && mode != OverlayModes.None.ID;
+        public static bool Usable(HashedString mode) => mode.IsValid && mode != OverlayModes.None.ID;
+
+        /// <summary>The overlay last on (none yet this session: the first favourite the game offers, else Power).</summary>
+        public static HashedString Last => Usable(last) ? last : FirstFavourite();
+
+        private static HashedString FirstFavourite()
+        {
+            Load();
+            foreach (HashedString mode in DeckFavourites.Overlays())
+            {
+                if (overlays.ContainsKey(mode))
+                {
+                    return mode;
+                }
+            }
+            return OverlayModes.Power.ID;
+        }
 
         /// <summary>Follows overlay and tool changes (once a frame: two comparisons).</summary>
         public static void Tick()
@@ -41,15 +56,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
                 current = mode;
             }
-            InterfaceTool tool = DeckHud.ToolInHand;
-            if (tool != toolSeen)
-            {
-                toolSeen = tool;
-                if (tool != null && !(tool is DigTool) && Info(tool) != null && !tool.GetType().Name.Contains("Blueprint"))
-                {
-                    lastTool = tool;
-                }
-            }
         }
 
         /// <summary>The R4 tap: brings back the last overlay, swaps to the one before, or turns it off.</summary>
@@ -68,7 +74,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             if (!Usable(mode))
             {
-                return Usable(last) ? last : OverlayModes.Power.ID;
+                return Usable(last) ? last : FirstFavourite();
             }
             return Usable(previous) && previous != mode ? previous : OverlayModes.None.ID;
         }
@@ -79,7 +85,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             turnsOff = false;
             if (!Usable(mode))
             {
-                return Icon(Usable(last) ? last : OverlayModes.Power.ID);
+                return Icon(Usable(last) ? last : FirstFavourite());
             }
             if (Usable(previous) && previous != mode)
             {
@@ -155,7 +161,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static ToolMenu.ToolInfo Info(InterfaceTool tool)
         {
             ToolMenu menu = ToolMenu.Instance;
-            if (tool == null || menu == null)
+            if (menu == null)
             {
                 return null;
             }
@@ -179,7 +185,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     }
                 }
             }
-            return tools.TryGetValue(tool.name, out ToolMenu.ToolInfo found) ? found : null;
+            return tool != null && tools.TryGetValue(tool.name, out ToolMenu.ToolInfo found) ? found : null;
         }
 
         public static string ToolName(InterfaceTool tool)
@@ -194,8 +200,43 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return info != null ? Assets.GetSprite(info.icon) : null;
         }
 
-        /// <summary>The last tool taken other than Dig (the tools wheel's centre), or null.</summary>
-        public static Sprite LastToolIcon => lastTool != null ? ToolIcon(lastTool) : null;
+        /// <summary>The tools wheel's centre: the tool last picked from it (Dig until another is).</summary>
+        public static ToolMenu.ToolInfo LastTool => lastTool ?? ToolByName("DigTool");
+
+        public static void SetLastTool(ToolMenu.ToolInfo tool)
+        {
+            lastTool = tool;
+        }
+
+        /// <summary>The X button's corner: the tools wheel's centre when it is not Dig, or null.</summary>
+        public static Sprite LastToolIcon => lastTool != null && lastTool.toolName != "DigTool" ? Assets.GetSprite(lastTool.icon) : null;
+
+        public static ToolMenu.ToolInfo ToolByName(string toolName)
+        {
+            Info(null);
+            return toolName != null && tools.TryGetValue(toolName, out ToolMenu.ToolInfo found) ? found : null;
+        }
+
+        /// <summary>The game's basic tools in its order (one per tool collection).</summary>
+        public static List<ToolMenu.ToolInfo> BasicTools()
+        {
+            List<ToolMenu.ToolInfo> list = new List<ToolMenu.ToolInfo>();
+            if (ToolMenu.Instance == null)
+            {
+                return list;
+            }
+            foreach (ToolMenu.ToolCollection collection in ToolMenu.Instance.basicTools)
+            {
+                foreach (ToolMenu.ToolInfo info in collection.tools)
+                {
+                    if (!string.IsNullOrEmpty(info.toolName))
+                    {
+                        list.Add(info);
+                    }
+                }
+            }
+            return list;
+        }
 
         /// <summary>Leaving the colony: the menus are rebuilt with the next one.</summary>
         public static void Forget()
@@ -203,7 +244,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             overlays.Clear();
             tools.Clear();
             current = previous = last = HashedString.Invalid;
-            lastTool = toolSeen = null;
+            lastTool = null;
         }
     }
 }

@@ -289,7 +289,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             if (DeckInput.Mode == null)
             {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageSkills);
+                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageSkills, tapped: true);
                 if (wheel != null)
                 {
                     DeckInput.Open(wheel);

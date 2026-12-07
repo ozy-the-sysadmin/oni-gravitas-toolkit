@@ -785,6 +785,14 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public string SteamDeckNudgesSeen { get; set; } = string.Empty;
 
+        /// <summary>The overlays wheel's favourites, overlay mode ids comma-separated (empty: the defaults).</summary>
+        [JsonProperty]
+        public string SteamDeckOverlayFavourites { get; set; } = string.Empty;
+
+        /// <summary>The tools wheel's favourites, the game's tool names comma-separated (empty: the defaults).</summary>
+        [JsonProperty]
+        public string SteamDeckToolFavourites { get; set; } = string.Empty;
+
         [Option("Steam Deck: area tools by two presses", "Dig, mop, sweep and the other area tools: press to set a corner, move, press again to confirm, instead of holding the button.", Interface)]
         [JsonProperty]
         public bool SteamDeckTwoPress { get; set; } = true;

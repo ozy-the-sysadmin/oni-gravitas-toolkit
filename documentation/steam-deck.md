@@ -1,8 +1,9 @@
 # Steam Deck: compact interface and controls page
 
 Design of the Steam Deck redesign (feature `SteamDeck`, `src/GravitasToolkit/Features/SteamDeck/`). Built in six steps
-from an approved mock-up; this file covers step 1. Steps 2 to 6 (cursor and lines, Build wheel, building wheel and
-bumpers, overlay favourites, material cards) are not built yet.
+from an approved mock-up; built so far: step 1 (the compact interface) and step 5 (the shared wheel, overlay and tool
+favourites, the screens wheel). Steps 2, 3, 4 and 6 (cursor and lines, Build wheel, building wheel and bumpers,
+material cards) are specified in the mock-up's review folder and not built yet.
 
 ## Principles
 
@@ -26,9 +27,22 @@ bumpers, overlay favourites, material cards) are not built yet.
 | Corner buttons | `Hud/DeckTiles` | Build, Overlays (R4), Tools (X), with their glyphs |
 | Column | `Hud/DeckColumn` | The asteroid's diagnostics (up to four) and five pinned resources; shrinks to a chip while a building is in hand |
 | Colony panel | `Hud/DeckColonyPanel` | R5 tap. Asteroid strip (L1 / R1 preview another, A goes), places (Printing Pod, the game's ten camera bookmarks, Y stores one), diagnostics with their criteria, pins; "See all" pages for every resource (Y pins; a search row types a filter on Steam's keyboard) and every diagnostic (A cycles its setting) |
-| One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an R4 hold released on the overlay a tap would have given ("Tap R4 to swap back"). The ids shown are kept in the player's settings |
+| One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an R4 hold released on the overlay a tap would have given ("Tap R4 to swap back"), an X hold released on the tool the centre gives ("Hold X, release in the centre"). The ids shown are kept in the player's settings |
 | Alerts list | `Hud/DeckAlerts` | View hold. Red Alert first, then the game's notifications, red first; A goes to the cause, Y dismisses a message |
 | Controls page | `Hud/DeckControls`, `Hud/DeckControlsTable` | The pause menu's "Deck controls" row. A drawing of the Deck; every input named in nine situations, pink where it differs from In the world, grey for Steam's own inputs; sub-blocks for the material table and the alert jump. L1 / R1 tab, D-pad down / up the sub-block, B back, touch on tabs, block and Done |
+
+## Wheels (step 5)
+
+| Part | Class | What |
+|---|---|---|
+| The look | DeckWheelView | A dark disc over a light veil, slots on a ring with their names under them, a magenta wedge behind the aimed slot, a gold ring round it, a hub of five lines (icon, crumb, big line, sub with glyphs, "centre: ..."). Laid out at stage size like the compact interface. Names that would cross the rim wrap, then the slot moves in |
+| Common behaviour | WheelMode | Opens with nothing aimed. Stick, D-pad, trackpad (or mouse) and touch aim; A, a pad click or the opener's release picks; with nothing aimed the release does the centre. B steps back from All, then closes. Y marks a favourite. L1 / R1 change the aimed slot's value. Once in All (or opened by touch) the release no longer picks |
+| Overlays | OverlayWheel | R4 hold. Up to six favourites and All; centre: the last overlay, or the one on goes off. L1 / R1 on Temperature step its legend's modes through the game's own filters (clicked on the legend when Temperature is on) |
+| Tools | ToolWheel | X hold. Up to six favourites in the game's order and All; centre: the tool last picked here (Dig at first). A pick calls the tool menu's own ChooseTool. L1 / R1 step the shared priority 1 to 9, then Top Priority |
+| Screens | ScreensWheel | D-pad hold. The screens at fixed angles (the D-pad's four where its taps go), Options for the pause menu, news dots; a modded screen takes the widest gap. No centre |
+| Favourites | DeckFavourites, DeckFavouriteList | Player settings (SteamDeckOverlayFavourites, SteamDeckToolFavourites), written when a wheel whose favourites changed closes. Y on the first ring dims a slot in place (Y again puts it back); in All it adds at the end. Six at most: the slot shakes |
+
+The build wheel still uses the old category grid and recent ring on the new view until step 3.
 
 ## Controls page
 

@@ -158,6 +158,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        /// <summary>Sizes a layer of its own (a wheel) as the compact interface's: centred, the interface scale undone.</summary>
+        internal static void FitLayer(RectTransform layer)
+        {
+            RectTransform parent = (RectTransform)layer.parent;
+            KCanvasScaler scaler = parent.GetComponentInParent<KCanvasScaler>();
+            float scale = scaler != null && scaler.GetUserScale() > 0.1f ? scaler.GetUserScale() : 1f;
+            layer.anchorMin = layer.anchorMax = layer.pivot = new Vector2(0.5f, 0.5f);
+            layer.anchoredPosition = Vector2.zero;
+            layer.sizeDelta = parent.rect.size * scale;
+            layer.localScale = Vector3.one / scale;
+        }
+
         /// <summary>Just behind the game's top-left panel (the meter row is drawn over the bar).</summary>
         private static int BackIndex()
         {
