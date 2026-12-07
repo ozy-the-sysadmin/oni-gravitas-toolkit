@@ -36,11 +36,7 @@ namespace GravitasToolkit.Features.SteamDeck
             DetailsScreen details = DetailsScreen.Instance;
             bool walk = Options.Instance.SteamDeckPanels && SteamDeck.Engaged && DeckInput.Mode == null
                 && details != null && details.isActiveAndEnabled && details.GetMouseOver;
-            if (walk != Walking)
-            {
-                Walking = walk;
-                DeckHints.Refresh();
-            }
+            Walking = walk;
             if (!walk)
             {
                 lastStep = Vector2Int.zero;

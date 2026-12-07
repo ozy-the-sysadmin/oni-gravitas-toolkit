@@ -14,9 +14,6 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Once per frame with the cursor stick (screen directions, length 0 to about 1).</summary>
         void Tick(Vector2 stick);
 
-        /// <summary>Adds what the buttons do to the hint bar (<see cref="DeckHints.Add"/>).</summary>
-        void Hints();
-
         void Close();
     }
 
@@ -70,7 +67,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             switch (action)
             {
-                case global::Action.CopyBuilding:
+                case global::Action.ManageResources:
                 case global::Action.Dig:
                 case global::Action.ManageSkills:
                 case global::Action.ManageResearch:
@@ -82,6 +79,16 @@ namespace GravitasToolkit.Features.SteamDeck
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Buttons the mod times itself besides the wheels: R5 (tap: the colony panel) and, with the compact interface,
+        /// View (tap: pause, on release; hold: the alerts list).
+        /// </summary>
+        private static bool IsTimedButton(global::Action action)
+        {
+            return action == global::Action.ManageDiagnostics
+                || action == global::Action.TogglePause && Hud.DeckHud.Shown;
         }
 
         /// <summary>
@@ -135,14 +142,57 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static bool Route(global::Action action, bool down)
         {
+            if (action == global::Action.MouseRight)
+            {
+                backDown = down;
+                backSince = Time.unscaledTime;
+                backFired = false;
+            }
             if (!down && swallowUp[(int)action])
             {
                 swallowUp[(int)action] = false;
                 return true;
             }
+            if (Hud.DeckControls.OnButton(action, down))
+            {
+                return true;
+            }
+            if (action == global::Action.Escape && down && !ModalScreens.AnyShown())
+            {
+                // The pause menu opens: its Deck controls row opens on what the player was doing.
+                Hud.DeckControls.Remember();
+            }
             if (DeckMainMenu.OnButton(action, down))
             {
                 return true;
+            }
+            if (down)
+            {
+                Hud.DeckTopBar.Pressed(action);
+                Hud.DeckTiles.Pressed(action);
+                Hud.DeckColumn.Pressed(action);
+            }
+            if (action == global::Action.CycleSpeed && down && CameraPushed())
+            {
+                // A hard pan clicks the stick by accident: the speed stays.
+                return true;
+            }
+            // View and R5 are timed even with a wheel or panel open: View pauses there, R5 closes the colony panel.
+            if (IsTimedButton(action) && (!down || !ModalScreens.AnyShown()))
+            {
+                if (down)
+                {
+                    held = action;
+                    heldSince = Time.unscaledTime;
+                    return true;
+                }
+                if (held == action)
+                {
+                    held = global::Action.NumActions;
+                    Tapped(action);
+                    return true;
+                }
+                return action == global::Action.ManageDiagnostics;
             }
             if (mode != null)
             {
@@ -150,11 +200,13 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     return true;
                 }
-                if (down && action != global::Action.AnalogCamera && action != global::Action.AnalogCursor)
+                if (!down || action == global::Action.AnalogCamera || action == global::Action.AnalogCursor)
                 {
-                    Open(null);
+                    return false;
                 }
-                return false;
+                // Another button closes the wheel or panel, then does what it does in the world (its release included).
+                Open(null);
+                swallowUp[(int)action] = false;
             }
             if (Options.Instance.SteamDeckWheels && IsWheelButton(action) && (!down || WheelAllowed(IsMenuButton(action))))
             {
@@ -167,9 +219,14 @@ namespace GravitasToolkit.Features.SteamDeck
                 if (held == action)
                 {
                     held = global::Action.NumActions;
-                    Replay(action);
+                    Tapped(action);
                     return true;
                 }
+            }
+            if (action == global::Action.ManageResources || action == global::Action.ManageDiagnostics)
+            {
+                // The back buttons do nothing in the game: never let them reach it.
+                return true;
             }
             if (action == global::Action.MouseLeft && Options.Instance.SteamDeckTwoPress)
             {
@@ -224,18 +281,90 @@ namespace GravitasToolkit.Features.SteamDeck
             return tool is DragTool drag && !(tool is BuildTool) && drag.GetMode() == DragTool.Mode.Box ? drag : null;
         }
 
+        /// <summary>A short press of a button the mod times: what the tap does.</summary>
+        private static void Tapped(global::Action action)
+        {
+            switch (action)
+            {
+                case global::Action.ManageResources:
+                    // L5 tap: the last building in hand at once, with its last materials; nothing built yet: the wheel.
+                    BuildingDef last = DeckWheels.Recent.Count > 0 ? DeckWheels.Recent[0] : null;
+                    if (last != null && PlanScreen.Instance != null && !Placing() && DeckWheels.Shown(last))
+                    {
+                        PlanScreen.Instance.CopyBuildingOrder(last, null);
+                    }
+                    else if (WheelAllowed(false) && DeckWheels.ForButton(action) is IDeckMode wheel)
+                    {
+                        Open(wheel);
+                    }
+                    return;
+                case global::Action.ManageDiagnostics:
+                    if (Hud.DeckHud.Shown && !ModalScreens.AnyShown())
+                    {
+                        Hud.DeckColonyPanel.Toggle();
+                    }
+                    return;
+                case global::Action.RotateBuilding:
+                    if (Hud.DeckHud.Shown && !Placing())
+                    {
+                        Hud.DeckOverlays.Tap();
+                        return;
+                    }
+                    break;
+            }
+            Replay(action);
+        }
+
+        /// <summary>A button the mod times was held: its wheel or list opens; true when something did.</summary>
+        private static bool HeldLong(global::Action action)
+        {
+            switch (action)
+            {
+                case global::Action.TogglePause:
+                    Hud.DeckAlerts.Toggle();
+                    return true;
+                case global::Action.ManageDiagnostics:
+                    // The cell's ring comes in a later step: the hold does nothing yet.
+                    return true;
+            }
+            IDeckMode wheel = WheelAllowed(IsMenuButton(action)) ? DeckWheels.ForButton(action) : null;
+            if (wheel == null)
+            {
+                return false;
+            }
+            Open(wheel);
+            return true;
+        }
+
+        private const float PushedLimit = 0.6f;
+        private const float PushedGrace = 0.15f;
+        private static float cameraPushedAt = -10f;
+
+        /// <summary>The camera stick is pushed hard, or was a moment ago: a click of it is an accident.</summary>
+        private static bool CameraPushed()
+        {
+            return CameraStick().magnitude > PushedLimit || Time.unscaledTime - cameraPushedAt < PushedGrace;
+        }
+
+        private static bool backDown, backFired;
+        private static float backSince;
+
         public static void Tick()
         {
-            if (held != global::Action.NumActions && mode == null && Time.unscaledTime - heldSince >= HoldSeconds)
+            if (CameraStick().magnitude > PushedLimit)
+            {
+                cameraPushedAt = Time.unscaledTime;
+            }
+            if (backDown && !backFired && !Hud.DeckControls.IsOpen && Time.unscaledTime - backSince >= HoldSeconds)
+            {
+                backFired = true;
+                BackToWorld();
+            }
+            if (held != global::Action.NumActions && (mode == null || IsTimedButton(held)) && Time.unscaledTime - heldSince >= HoldSeconds)
             {
                 global::Action action = held;
                 held = global::Action.NumActions;
-                IDeckMode wheel = WheelAllowed(IsMenuButton(action)) ? DeckWheels.ForButton(action) : null;
-                if (wheel != null)
-                {
-                    Open(wheel);
-                }
-                else if (pad != null)
+                if (!HeldLong(action) && pad != null)
                 {
                     Replay(action);
                 }
@@ -275,7 +404,41 @@ namespace GravitasToolkit.Features.SteamDeck
                     }
                 }
             }
-            DeckHints.Refresh();
+        }
+
+        /// <summary>
+        /// Hold B: back to the world in one go: closes the wheel or panel, the management screen, drops the building or
+        /// tool and deselects (the overlay stays). A firm pulse when that went past the press's own step.
+        /// </summary>
+        private static void BackToWorld()
+        {
+            int steps = 0;
+            if (mode != null)
+            {
+                Open(null);
+                steps++;
+            }
+            ManagementMenu menu = ManagementMenu.Instance;
+            if (menu != null && menu.activeScreen != null)
+            {
+                menu.CloseAll();
+                steps++;
+            }
+            PlayerController player = PlayerController.Instance;
+            if (player != null && player.ActiveTool != null && !(player.ActiveTool is SelectTool))
+            {
+                SelectTool.Instance.Activate();
+                steps++;
+            }
+            if (SelectTool.Instance != null && SelectTool.Instance.selected != null)
+            {
+                SelectTool.Instance.Select(null, true);
+                steps++;
+            }
+            if (steps > 0)
+            {
+                DeckHaptics.Firm();
+            }
         }
 
         /// <summary>Closes whatever is open and forgets held buttons (leaving a colony, turning the feature off).</summary>
@@ -283,6 +446,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             held = global::Action.NumActions;
             areaStarted = areaWaitsForConfirm = swallowLeftUp = false;
+            backDown = backFired = false;
             Open(null);
             System.Array.Clear(swallowUp, 0, swallowUp.Length);
             pad = null;

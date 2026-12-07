@@ -757,7 +757,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a bar at the bottom shows what the buttons do; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a compact interface with one bar across the top; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -769,9 +769,21 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 
-        [Option("Steam Deck: button bar", "When the bar at the bottom of the screen shows what the buttons do.", Interface)]
+        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
         [JsonProperty]
-        public GravitasToolkit.Features.SteamDeck.HintBarMode SteamDeckHints { get; set; } = GravitasToolkit.Features.SteamDeck.HintBarMode.Always;
+        public bool SteamDeckHud { get; set; } = true;
+
+        [Option("Steam Deck: vibration", "A short pulse in the hand when a wheel moves to another slot, when a building cannot go where it is, and when a list or a hold of B reaches its end.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckHaptics { get; set; } = true;
+
+        [Option("Steam Deck: one-time tips", "Each shortcut tip shows once, the first time you take the long way (three B presses: hold B instead).", Interface)]
+        [JsonProperty]
+        public bool SteamDeckNudges { get; set; } = true;
+
+        /// <summary>The one-time tips already shown, by id, comma-separated (the player's, not the colony's).</summary>
+        [JsonProperty]
+        public string SteamDeckNudgesSeen { get; set; } = string.Empty;
 
         [Option("Steam Deck: area tools by two presses", "Dig, mop, sweep and the other area tools: press to set a corner, move, press again to confirm, instead of holding the button.", Interface)]
         [JsonProperty]
@@ -787,7 +799,7 @@ namespace GravitasToolkit.Core
 
         [Option("Steam Deck: interface size", "The interface size used on a Steam Deck in a colony; menus keep the game's size so they fit. The game's own size setting comes back when this is set to Game's or the controls are turned off.", Interface)]
         [JsonProperty]
-        public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Large;
+        public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Game;
 
         [Option("Steam Deck: touch", "On the Steam Deck's touchscreen: pinch to zoom and drag with two fingers to move the camera.", Interface)]
         [JsonProperty]

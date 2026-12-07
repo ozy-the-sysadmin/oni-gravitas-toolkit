@@ -1,24 +1,13 @@
 using System;
 using HarmonyLib;
 using GravitasToolkit.Core;
+using GravitasToolkit.Features.SteamDeck.Hud;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace GravitasToolkit.Features.SteamDeck
 {
-    public enum HintBarMode
-    {
-        [PeterHan.PLib.Options.Option("Off", "No bar.")]
-        Off,
-
-        [PeterHan.PLib.Options.Option("In wheels and tools", "Only while a wheel, a two-press tool or a panel is in use.")]
-        InMenus,
-
-        [PeterHan.PLib.Options.Option("Always", "Also while playing, faded, with the three held buttons.")]
-        Always,
-    }
-
     public enum CursorHelpMode
     {
         [PeterHan.PLib.Options.Option("Off", "The game's cursor.")]
@@ -50,14 +39,14 @@ namespace GravitasToolkit.Features.SteamDeck
     ///    wheel of build categories, tools, overlays or management screens (<see cref="DeckWheels"/>); a tap is replayed
     ///    to the game unchanged.
     ///  - Area tools take two presses (<see cref="DeckInput"/>).
-    ///  - A bar shows the layout's own glyphs for what the buttons do now (<see cref="DeckHints"/>).
+    ///  - A compact colony interface: one bar across the top, three corner buttons, the asteroid's column (<see cref="DeckHud"/>).
     ///  - The virtual cursor slows over buttons (<see cref="DeckCursor"/>); the camera stick walks the details panel
     ///    (<see cref="DeckPanel"/>).
     ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
     ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a button bar for playing on a Steam Deck.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a compact interface for playing on a Steam Deck.")]
     internal sealed class SteamDeck : Feature
     {
         private static SteamDeck instance;
@@ -126,6 +115,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(OnShow_Postfix), "KScreen.OnShow");
             Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.RefreshResumeButton)),
                 nameof(RefreshResumeButton_Postfix), "MainMenu.RefreshResumeButton");
+            Postfix(AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)),
+                nameof(ConfigureButtonInfos_Postfix), "PauseScreen.ConfigureButtonInfos");
+            Postfix(AccessTools.Method(typeof(KButtonMenu), nameof(KButtonMenu.RefreshButtons)),
+                nameof(RefreshButtons_Postfix), "KButtonMenu.RefreshButtons");
             Ticker.Start();
             Ticker.Update += Tick;
             ForgetOnSceneLoad(Forget);
@@ -144,7 +137,6 @@ namespace GravitasToolkit.Features.SteamDeck
         public override void OnOptionsChanged()
         {
             DeckScreen.Apply();
-            DeckHints.Refresh();
         }
 
         private static void Tick()
@@ -156,10 +148,13 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckScreen.Tick();
             if (Serves)
             {
+                BackButtons.Ensure();
                 DeckInput.Tick();
+                DeckHaptics.Update();
                 DeckPanel.Tick();
+                DeckOverlays.Tick();
             }
-            DeckHints.Tick();
+            DeckHud.Tick();
             DeckMainMenu.Tick();
         }
 
@@ -168,7 +163,12 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckScreen.Forget();
             DeckInput.Close();
             DeckPanel.Forget();
-            DeckHints.Forget();
+            DeckHud.OnSceneLeft();
+            DeckAlerts.Forget();
+            DeckColonyPanel.Forget();
+            DeckControls.Forget();
+            DeckOverlays.Forget();
+            DeckGlyphs.Forget();
             DeckWheels.ForgetRecent();
         }
 
@@ -214,6 +214,36 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        private static void ConfigureButtonInfos_Postfix(PauseScreen __instance)
+        {
+            try
+            {
+                if (instance.Active)
+                {
+                    DeckControls.AddPauseRow(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.ConfigureButtonInfos", e);
+            }
+        }
+
+        private static void RefreshButtons_Postfix(KButtonMenu __instance)
+        {
+            try
+            {
+                if (instance.Active)
+                {
+                    DeckControls.PaintPauseRow(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.RefreshButtons", e);
+            }
+        }
+
         private static void RefreshResumeButton_Postfix()
         {
             try
@@ -230,6 +260,11 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             try
             {
+                if (__instance.IsGamepad && (action == global::Action.ManageResources || action == global::Action.ManageDiagnostics) && !Serves)
+                {
+                    // The back buttons' rows stay once added (BackButtons): off, they must do nothing, as before.
+                    return false;
+                }
                 if (!Serves || !__instance.IsGamepad || !KInputManager.isFocused)
                 {
                     return true;

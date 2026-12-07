@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             switch (button)
             {
-                case global::Action.CopyBuilding:
+                case global::Action.ManageResources:
                     return PlanScreen.Instance != null ? new BuildWheel(button, false, 0) : null;
                 case global::Action.Dig:
                     return ToolMenu.Instance != null ? new ToolWheel(button) : null;
@@ -151,6 +151,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 steered = true;
                 DeckWheels.PlaySound("HUD_Mouseover");
+                DeckHaptics.Tick();
             }
         }
 
@@ -178,7 +179,6 @@ namespace GravitasToolkit.Features.SteamDeck
         {
         }
 
-        public abstract void Hints();
 
         public void Close()
         {
@@ -264,16 +264,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             showingRecent = !showingRecent;
             Fill(0);
-            DeckHints.Refresh();
             DeckWheels.PlaySound("HUD_Click");
-        }
-
-        public override void Hints()
-        {
-            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
-            DeckHints.Add(global::Action.MouseLeft, showingRecent ? DeckText.BUILD : DeckText.OPEN);
-            DeckHints.Add(global::Action.ZoomIn, showingRecent ? DeckText.CATEGORIES : DeckText.RECENT);
-            DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
         }
     }
 
@@ -330,15 +321,6 @@ namespace GravitasToolkit.Features.SteamDeck
             ToolMenu.Instance.PriorityScreen.SetScreenPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, value), play_sound: true);
             ShowPriority();
         }
-
-        public override void Hints()
-        {
-            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
-            DeckHints.Add(global::Action.MouseLeft, DeckText.USE);
-            DeckHints.Add(global::Action.ZoomOut, DeckText.PRIORITY_DOWN);
-            DeckHints.Add(global::Action.ZoomIn, DeckText.PRIORITY_UP);
-            DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
-        }
     }
 
     internal sealed class OverlayWheel : WheelMode
@@ -371,13 +353,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 });
             }
             View.Show(items, hot);
-        }
-
-        public override void Hints()
-        {
-            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
-            DeckHints.Add(global::Action.MouseLeft, DeckText.SHOW);
-            DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
         }
     }
 
@@ -412,13 +387,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 });
             }
             View.Show(items, hot);
-        }
-
-        public override void Hints()
-        {
-            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
-            DeckHints.Add(global::Action.MouseLeft, DeckText.OPEN);
-            DeckHints.Add(global::Action.MouseRight, DeckText.CLOSE);
         }
     }
 
@@ -528,13 +496,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 Highlight(next);
                 DeckWheels.PlaySound("HUD_Mouseover");
             }
-        }
-
-        public void Hints()
-        {
-            DeckHints.Add(global::Action.AnalogCursor, DeckText.PICK);
-            DeckHints.Add(global::Action.MouseLeft, DeckText.BUILD);
-            DeckHints.Add(global::Action.MouseRight, DeckText.BACK);
         }
 
         public void Close()

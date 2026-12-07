@@ -8,6 +8,47 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString HOLD_OVERLAYS = "Overlays";
         public static LocString HOLD_MENUS = "Menus";
 
+        /// <summary>The word the game's overlay names end with ("Power Overlay"), dropped on the Overlays button.</summary>
+        public static LocString OVERLAY_WORD = "Overlay";
+        /// <summary>The Overlays button when the tool in hand brought an overlay of the same name ({0}, e.g. Harvest).</summary>
+        public static LocString OVERLAY_OF = "{0} overlay";
+
+        /// <summary>The column's last row: {0} more pinned resources than it shows.</summary>
+        public static LocString PINS_MORE = "+{0} more ›";
+        public static LocString SEE_ALL = "See all ›";
+        /// <summary>Short units after a number: cycles left, counted items, tonnes, kilograms.</summary>
+        public static LocString CYCLES_SHORT = "c";
+        public static LocString UNITS_SHORT = "u";
+        public static LocString TONNES_SHORT = "t";
+        public static LocString KG_SHORT = "kg";
+
+        /// <summary>The alerts list's title and its first row (Red Alert for the asteroid in view, on or off).</summary>
+        public static LocString ALERTS = "ALERTS";
+        public static LocString RED_ALERT = "Red Alert";
+        public static LocString ON = "On";
+        public static LocString OFF = "Off";
+
+        /// <summary>Colony panel: the header's second line ({0} Duplicants on the asteroid), its warning, the preview pill.</summary>
+        public static LocString DUPLICANTS = "{0} Duplicants";
+        public static LocString ONE_DUPLICANT = "1 Duplicant";
+        public static LocString CAMERA_ON = "camera on {0}";
+        public static LocString PREVIEW = "PREVIEW";
+        public static LocString GO = "GO";
+        /// <summary>Colony panel sections, "See all" rows ({0}, how many) and sub-page titles.</summary>
+        public static LocString DIAGNOSTICS = "Diagnostics";
+        public static LocString PINNED = "Pinned";
+        public static LocString SEE_ALL_COUNT = "See all ({0}) ›";
+        public static LocString ALL_RESOURCES = "All resources";
+        /// <summary>A pin held on one other asteroid only ({0}); a pin's lines beyond four ({0} more asteroids).</summary>
+        public static LocString ONLY_ON = "only on {0}";
+        public static LocString MORE_WORLDS = "{0} more";
+        /// <summary>A diagnostic's display setting, as the game's diagnostics screen names it.</summary>
+        public static LocString ALWAYS_VISIBLE = "Always Visible";
+        public static LocString ALERT_ONLY = "Visible On Alert Only";
+        public static LocString NEVER_VISIBLE = "Never Visible";
+        /// <summary>The places row when all ten camera bookmarks are used.</summary>
+        public static LocString BOOKMARKS_FULL = "All 10 slots used";
+
         public static LocString PICK = "Pick";
         public static LocString OPEN = "Open";
         public static LocString USE = "Use";
@@ -46,5 +87,46 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString MENU_LANGUAGE = "LANGUAGE";
         /// <summary>Main menu: the Language tile's icon (the game has none for languages).</summary>
         public static LocString MENU_LANGUAGE_ICON = "A文";
+
+        /// <summary>The pause menu's row opening the controls page, the page's title and its heading.</summary>
+        public static LocString CONTROLS_ROW = "Deck controls";
+        public static LocString CONTROLS_TITLE = "DECK CONTROLS";
+        public static LocString CONTROLS_HEADING = "Steam Deck";
+        public static LocString CONTROLS_DONE = "Done";
+        /// <summary>The controls page's tabs, one per situation.</summary>
+        public static LocString TAB_WORLD = "In the world";
+        public static LocString TAB_PLACING = "Placing";
+        public static LocString TAB_AREA = "Area tool";
+        public static LocString TAB_SELECTED = "Something selected";
+        public static LocString TAB_FOCUS = "Settings focus";
+        public static LocString TAB_COPY = "Copy Settings";
+        public static LocString TAB_WHEEL = "Wheel open";
+        public static LocString TAB_PANELS = "Panels and lists";
+        public static LocString TAB_SCREEN = "Screen open";
+        /// <summary>The back buttons' inset under the drawing of the Deck.</summary>
+        public static LocString CONTROLS_BACK = "BACK";
+        public static LocString CONTROLS_BACK_CAPTION = "the back buttons, seen through the Deck";
+        /// <summary>The page's footnote: {0} is CONTROLS_CHANGES, drawn pink.</summary>
+        public static LocString CONTROLS_NOTE = "Pink: {0}. Grey: Steam's own. Underlined glyph: the button also has a hold (0.25 s).";
+        public static LocString CONTROLS_CHANGES = "changes here";
+        public static LocString CONTROLS_NOTE_WORLD = "Hold B: back to the world, overlay kept · Haptics (option): a tick per slot, double pulse on an invalid spot, firm pulse at an end.";
+        public static LocString CONTROLS_NOTE_SELECTED = "Rename (in More, or a tap on the title's name): keyboard Enter keeps · closing the keyboard cancels.";
+        public static LocString CONTROLS_NOTE_WHEEL = "Rings name their slots · centre: what the hub names · trackpad click = A, the slot aimed at · touch outside the rim: close";
+        /// <summary>The sub-blocks drawn in the Deck's screen on the Placing and Panels tabs, and their rows.</summary>
+        public static LocString BLOCK_TABLE = "TABLE OPEN";
+        public static LocString BLOCK_TABLE_CLOSE = "Close the table, the line stays";
+        public static LocString BLOCK_TABLE_ROW = "Row: the ghost takes it";
+        public static LocString BLOCK_TABLE_INGREDIENT = "Ingredient (two materials)";
+        public static LocString BLOCK_TABLE_PLACE = "Place, the table stays";
+        public static LocString BLOCK_TABLE_MOVE = "Move the ghost";
+        public static LocString BLOCK_JUMP = "ALERT JUMP";
+        public static LocString BLOCK_JUMP_NEXT = "Next, previous place";
+        public static LocString BLOCK_JUMP_SETTINGS = "The cause's settings (as Settings focus), B back";
+        public static LocString BLOCK_JUMP_ACTIONS = "The cause's Actions";
+        public static LocString BLOCK_JUMP_ENDS = "Ends it, cursor on the cause";
+        public static LocString BLOCK_JUMP_BACK = "Back to the list";
+        public static LocString BLOCK_JUMP_ZOOM = "Zoom, the jump stays";
+        public static LocString BLOCK_JUMP_OVERLAYS = "Overlays, camera: the jump stays";
+        public static LocString BLOCK_JUMP_END_FIRST = "end it first";
     }
 }

@@ -5,10 +5,10 @@
 // set the priority and B closes; area tools take two presses (and a cancel releases the first); holding Rotate (R5)
 // shows the overlay wheel (not while placing, where it rotates); a D-pad hold opens the management screens and a tap
 // still opens its own; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
-// not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back; the bar
-// hides while a modal screen (the pause menu) is open, and no wheel opens there (a D-pad hold over Priorities still opens the
-// screens' wheel, Rotate there does not; a wheel open when the pause menu comes up closes); its controller glyphs come from a repaired sheet that draws each
-// glyph (the game's draws the first one for every index).
+// not on a Deck, a hold is the game's own press; the Deck interface size replaces the game's and gives it back; R5 opens no
+// colony panel while a modal screen (the pause menu) is open, and no wheel opens there (a D-pad hold over Priorities still opens the
+// screens' wheel, Rotate there does not; a wheel open when the pause menu comes up closes); controller glyphs come from a
+// repaired sheet that draws each glyph (the game's draws the first one for every index).
 // arg: "" = all checks; "shot:tools" | "shot:build" | "shot:grid" | "shot:area" = leave that open for a screenshot
 // (then run with "close").
 using System.Collections;
@@ -146,15 +146,6 @@ namespace OniTests
             yield return Kit.Frames(1);
         }
 
-        /// <summary>The bar's text now. The harness's own input keeps telling the game the mouse is in use, which hides
-        /// the bar; the test's controller is put back in use first.</summary>
-        private static string Bar()
-        {
-            KInputManager.currentControllerIsGamepad = true;
-            DeckHints.Tick();
-            return DeckHints.Shown;
-        }
-
         /// <summary>A screen point on the map with no UI over it (the game ignores clicks on UI), searched on a grid.</summary>
         private static Vector3 FreeSpot()
         {
@@ -201,8 +192,6 @@ namespace OniTests
             yield return Hold(global::Action.Dig);
             r.Check(DeckInput.Mode is ToolWheel, "hold of Dig: tool wheel open", "mode=" + DeckInput.Mode);
             r.Equal("SelectTool", ActiveTool, "hold of Dig: the game did not see the press");
-            string bar = Bar();
-            r.Check(bar.Contains(DeckText.USE), "hint bar names Use", "bar='" + bar + "'");
             var tools = ToolMenu.Instance.basicTools;
             int mop = tools.FindIndex(c => c.tools[0].toolName == "MopTool");
             yield return Steer(mop, tools.Count);
@@ -237,8 +226,6 @@ namespace OniTests
             yield return Tap(global::Action.MouseLeft);
             r.Check(tool.dragging, "first press and release: still dragging");
             r.Check(DeckInput.AreaWaitsForConfirm, "first press: waits for the second");
-            string bar = Bar();
-            r.Check(bar.Contains(DeckText.CONFIRM), "hint bar names Confirm", "bar='" + bar + "'");
             KInputManager.virtualCursorPos = new Vector3F(start.x + 60f, start.y - 40f, 0f);
             yield return Press(global::Action.MouseLeft, true);
             r.Check(!tool.dragging, "second press: drag done");
@@ -301,20 +288,23 @@ namespace OniTests
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "release after A: overlay stays");
             OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
             yield return Tap(global::Action.RotateBuilding);
-            r.Check(DeckInput.Mode == null && OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "tap of Rotate with nothing to rotate: nothing");
+            r.Check(DeckInput.Mode == null && OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "tap of Rotate with nothing to rotate: the last overlay back",
+                "mode=" + OverlayScreen.Instance.GetMode());
+            yield return Tap(global::Action.RotateBuilding);
+            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "tap again: overlay off", "mode=" + OverlayScreen.Instance.GetMode());
         }
 
         private static IEnumerator BuildWheel(Report r)
         {
             ResetTool();
             DeckWheels.ForgetRecent();
-            yield return Hold(global::Action.CopyBuilding);
+            yield return Hold(global::Action.ManageResources);
             r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.BuildWheel, "hold of Copy Building: build wheel", "mode=" + DeckInput.Mode);
             yield return Tap(global::Action.MouseLeft);
             r.Check(DeckInput.Mode is BuildGrid, "A on Base: category grid", "mode=" + DeckInput.Mode);
             yield return Tap(global::Action.MouseLeft);
             r.Check(DeckInput.Mode == null, "A in the grid: closed");
-            yield return Press(global::Action.CopyBuilding, false);
+            yield return Press(global::Action.ManageResources, false);
             string tool = ActiveTool;
             r.Check(tool == "BuildTool" || tool == "PrebuildTool", "placing a building", "tool=" + tool);
             yield return Hold(global::Action.RotateBuilding);
@@ -326,12 +316,12 @@ namespace OniTests
             ResetTool();
             yield return Kit.Frames(2);
 
-            yield return Hold(global::Action.CopyBuilding);
+            yield return Hold(global::Action.ManageResources);
             yield return Tap(global::Action.ZoomIn);
             var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
             r.Equal(first, wheel?.View.HotItem?.Name, "R1: recent wheel lists the building");
             yield return Tap(global::Action.MouseRight);
-            yield return Press(global::Action.CopyBuilding, false);
+            yield return Press(global::Action.ManageResources, false);
             r.Check(DeckInput.Mode == null, "B closes the build wheel");
         }
 
@@ -380,22 +370,21 @@ namespace OniTests
             ResetTool();
             DeckInput.Close();
             yield return Kit.Frames(2);
-            string idle = Bar();
-            r.Check(idle.Contains(DeckText.HOLD_TOOLS), "idle bar shown in play", "bar='" + idle + "'");
             PauseScreen.Instance.Show(true);
             yield return Kit.Frames(2);
             try
             {
-                r.Equal(string.Empty, Bar(), "pause menu open: no bar over it");
+                DeckInput.Filter(pad, global::Action.ManageDiagnostics, true);
+                DeckInput.Filter(pad, global::Action.ManageDiagnostics, false);
+                r.Check(DeckInput.Mode == null, "pause menu open: R5 opens no colony panel over it", "mode=" + DeckInput.Mode);
             }
             finally
             {
+                DeckInput.Close();
                 PauseScreen.Instance.Show(false);
                 Kit.Pause();
             }
             yield return Kit.Frames(2);
-            string back = Bar();
-            r.Check(back.Contains(DeckText.HOLD_TOOLS), "pause menu closed: bar back", "bar='" + back + "'");
         }
 
         /// <summary>
@@ -431,9 +420,9 @@ namespace OniTests
                 yield return Kit.Frames(5);
                 try
                 {
-                    yield return Hold(global::Action.CopyBuilding);
+                    yield return Hold(global::Action.ManageResources);
                     r.Check(DeckInput.Mode == null, "mod's options window: Copy Building hold opens no wheel", "mode=" + DeckInput.Mode);
-                    yield return Press(global::Action.CopyBuilding, false);
+                    yield return Press(global::Action.ManageResources, false);
                 }
                 finally
                 {
@@ -486,7 +475,7 @@ namespace OniTests
         /// <summary>The game's controller sheets draw their first glyph for every index; the bar's copy draws each one.</summary>
         private static IEnumerator GlyphSheet(Report r)
         {
-            string tag = DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=42>");
+            string tag = DeckGlyphs.Repaired("<sprite=\"SteamDeckSheet\" index=42>");
             r.Equal("<sprite=\"GravitasToolkitSteamDeckSheet\" index=42>", tag, "Deck glyph tag points at the repaired sheet");
             LocText model = Object.FindObjectOfType<LocText>();
             GameObject probe = Object.Instantiate(model.gameObject, GameScreenManager.Instance.ssOverlayCanvas.transform, false);
@@ -497,9 +486,9 @@ namespace OniTests
             yield return null;
             try
             {
-                string first = SpriteUv(text, DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=0>"));
+                string first = SpriteUv(text, DeckGlyphs.Repaired("<sprite=\"SteamDeckSheet\" index=0>"));
                 string l5 = SpriteUv(text, tag);
-                string x = SpriteUv(text, DeckHints.Repaired("<sprite=\"SteamDeckSheet\" index=2>"));
+                string x = SpriteUv(text, DeckGlyphs.Repaired("<sprite=\"SteamDeckSheet\" index=2>"));
                 r.Check(first != null && l5 != null && x != null, "repaired sheet draws sprites", first + " | " + l5 + " | " + x);
                 r.Check(first != l5 && first != x && l5 != x, "repaired sheet: each index its own glyph", first + " | " + l5 + " | " + x);
             }
@@ -530,11 +519,11 @@ namespace OniTests
                     yield return Steer(6, ToolMenu.Instance.basicTools.Count);
                     break;
                 case "build":
-                    yield return Hold(global::Action.CopyBuilding);
+                    yield return Hold(global::Action.ManageResources);
                     yield return Steer(2, 14);
                     break;
                 case "grid":
-                    yield return Hold(global::Action.CopyBuilding);
+                    yield return Hold(global::Action.ManageResources);
                     yield return Tap(global::Action.MouseLeft);
                     break;
                 case "menus":

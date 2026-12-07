@@ -21,6 +21,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [illness-stages.md](illness-stages.md) | Illness stages 2-4, death and after-effects of Germs Absorbed: ladder, stages per illness, symptoms, UI, saves, tests |
 | [internal-contamination.md](internal-contamination.md) | Internal Contamination (radiation germs, Spaced Out): threshold, rads, treatment, Irradiated Marrow, UI, saves, tests |
 | [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
+| [steam-deck.md](steam-deck.md) | Design of the Steam Deck compact interface and controls page (`SteamDeck`) |
 | [seasonal-content.md](seasonal-content.md) | Design of seasonal content: date windows, skins, artworks, decor buildings, Christmas pilot |
 | [performance-monitor.md](performance-monitor.md) | Frame rate meter and Performance window (`PerfMonitor`) |
 | [release-checklist.md](release-checklist.md) | What is left before publishing |
