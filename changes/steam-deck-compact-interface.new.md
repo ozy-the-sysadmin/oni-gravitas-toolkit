@@ -1,1 +1,0 @@
-Steam Deck: a compact colony interface (one bar across the top, three corner buttons, a column of diagnostics and pins), a colony panel on R5, an alerts list on a View hold, and a Deck controls page in the pause menu.

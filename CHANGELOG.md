@@ -2,6 +2,20 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.6.0 - 2026-12-07
+
+### New
+- Steam Deck: R5 opens the Actions of what is selected (priority, its buttons, Next, Rename, Codex, Pin), the D-pad walks its settings, and L4 copies a building (held: Copy Settings).
+- Steam Deck: the Build wheel on L5 shows every category with its name and each category as a ring; Y searches buildings by name, L1 / R1 set the construction priority, and an L5 tap gives the last building at once.
+- Steam Deck: a compact colony interface (one bar across the top, three corner buttons, a column of diagnostics and pins), a colony panel on R5, an alerts list on a View hold, and a Deck controls page in the pause menu.
+- Steam Deck: with a building or a tool in hand the D-pad steps one cell, A then A draws a line or a box, L1 / R1 change the material or the tool's filter, and a chip under the ghost says why a spot is refused.
+- Steam Deck: with a building in hand, a card shows the material's stock and the values that matter for that building, ranked among its materials, with a line's cost; L1 / R1 change the material.
+- Steam Deck: the overlays and tools wheels show your favourites (Y marks one, "All" shows every one), name every slot, and do the last overlay or tool when released in the centre; L1 / R1 step Temperature's modes or the tools' priority up to Top Priority.
+
+### Fixed
+- Steam Deck: at the Deck interface size the Resources and Diagnostics "See all" windows end above the tool buttons instead of running under them.
+- Steam Deck: holding a button no longer opens a wheel over the pause menu, a dialog or the mod's options; over a management screen only the D-pad's screens wheel opens.
+
 ## v0.5.0 - 2026-12-05
 
 ### New

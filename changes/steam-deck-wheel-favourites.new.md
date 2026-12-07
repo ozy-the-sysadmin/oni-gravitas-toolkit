@@ -1,1 +1,0 @@
-Steam Deck: the overlays and tools wheels show your favourites (Y marks one, "All" shows every one), name every slot, and do the last overlay or tool when released in the centre; L1 / R1 step Temperature's modes or the tools' priority up to Top Priority.
