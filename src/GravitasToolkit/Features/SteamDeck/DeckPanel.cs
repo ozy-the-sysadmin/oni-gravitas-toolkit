@@ -23,6 +23,10 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly List<IPointerClickHandler> clickables = new List<IPointerClickHandler>(64);
         private static readonly List<Selectable> selectables = new List<Selectable>(64);
         private static readonly List<Vector2> targets = new List<Vector2>(128);
+        private static readonly List<RectTransform> targetRects = new List<RectTransform>(128);
+
+        /// <summary>The control the last walk landed on.</summary>
+        public static RectTransform LastTarget { get; private set; }
         private static Vector2Int lastStep;
         private static float nextStepAt;
 
@@ -81,9 +85,11 @@ namespace GravitasToolkit.Features.SteamDeck
             Vector2 from = new Vector2(KInputManager.virtualCursorPos.x, KInputManager.virtualCursorPos.y);
             float row = RowTolerance * Screen.height / 1080f;
             Vector2 best = Vector2.zero;
+            RectTransform bestRect = null;
             float bestScore = float.MaxValue;
-            foreach (Vector2 t in targets)
+            for (int i = 0; i < targets.Count; i++)
             {
+                Vector2 t = targets[i];
                 Vector2 d = t - from;
                 float score;
                 if (dy != 0)
@@ -106,20 +112,56 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     bestScore = score;
                     best = t;
+                    bestRect = targetRects[i];
                 }
             }
             if (bestScore == float.MaxValue)
             {
                 return false;
             }
+            LastTarget = bestRect;
             DeckCursor.MoveTo(best);
             DeckWheels.PlaySound("HUD_Mouseover");
             return true;
         }
 
+        /// <summary>
+        /// The first control in reading order: in the side screen when one is shown (it holds the settings), else in the
+        /// details. The cursor goes there; null when the panel has none.
+        /// </summary>
+        internal static RectTransform First(DetailsScreen details)
+        {
+            Collect(details);
+            RectTransform side = details.sideScreen != null && details.sideScreen.activeInHierarchy ? details.sideScreen.transform as RectTransform : null;
+            float row = RowTolerance * Screen.height / 1080f;
+            int best = -1;
+            for (int pass = 0; pass < 2 && best < 0; pass++)
+            {
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    if (pass == 0 && (side == null || !targetRects[i].IsChildOf(side)))
+                    {
+                        continue;
+                    }
+                    if (best < 0 || targets[i].y > targets[best].y + row || Mathf.Abs(targets[i].y - targets[best].y) <= row && targets[i].x < targets[best].x)
+                    {
+                        best = i;
+                    }
+                }
+            }
+            if (best < 0)
+            {
+                return null;
+            }
+            LastTarget = targetRects[best];
+            DeckCursor.MoveTo(targets[best]);
+            return LastTarget;
+        }
+
         private static void Collect(DetailsScreen details)
         {
             targets.Clear();
+            targetRects.Clear();
             details.GetComponentsInChildren(false, clickables);
             foreach (IPointerClickHandler handler in clickables)
             {
@@ -146,6 +188,29 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             targets.Add(centre);
+            targetRects.Add(rt);
+        }
+
+        /// <summary>Moves a slider by <paramref name="fraction"/> of its range (at least one for whole numbers); false at an end.</summary>
+        internal static bool StepSlider(Slider slider, float fraction)
+        {
+            float step = (slider.maxValue - slider.minValue) * fraction;
+            if (slider.wholeNumbers)
+            {
+                step = Mathf.Sign(fraction) * Mathf.Max(1f, Mathf.Round(Mathf.Abs(step)));
+            }
+            float value = Mathf.Clamp(slider.value + step, slider.minValue, slider.maxValue);
+            if (Mathf.Approximately(value, slider.value))
+            {
+                return false;
+            }
+            slider.value = value;
+            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+            if (slider is KSlider k && events != null)
+            {
+                k.OnPointerUp(new PointerEventData(events));
+            }
+            return true;
         }
 
         /// <summary>Steps the slider under the cursor by a twentieth of its range (one for whole numbers).</summary>
@@ -157,14 +222,8 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return false;
             }
-            float step = slider.wholeNumbers ? 1f : (slider.maxValue - slider.minValue) / SliderSteps;
-            slider.value = Mathf.Clamp(slider.value + dir * step, slider.minValue, slider.maxValue);
-            // Side screens apply a slider's value when its handle is released.
-            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            if (slider is KSlider k && events != null)
-            {
-                k.OnPointerUp(new PointerEventData(events));
-            }
+            // Side screens apply a slider's value when its handle is released (StepSlider does as the release does).
+            StepSlider(slider, dir / SliderSteps);
             return true;
         }
 
@@ -174,6 +233,8 @@ namespace GravitasToolkit.Features.SteamDeck
             clickables.Clear();
             selectables.Clear();
             targets.Clear();
+            targetRects.Clear();
+            LastTarget = null;
         }
     }
 }

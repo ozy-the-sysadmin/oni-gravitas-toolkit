@@ -78,6 +78,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return Tab.Wheel;
             }
+            if (mode is DeckFocus)
+            {
+                return Tab.Focus;
+            }
+            if (mode is DeckFocus)
+            {
+                return Tab.Focus;
+            }
             if (mode != null)
             {
                 return Tab.Panels;

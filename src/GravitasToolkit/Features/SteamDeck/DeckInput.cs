@@ -189,7 +189,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 return true;
             }
             // View and R5 are timed even with a wheel or panel open: View pauses there, R5 closes the colony panel.
-            if (IsTimedButton(action) && (!down || !ModalScreens.AnyShown()))
+            // An Actions wheel takes its own opener (R5): its release picks, a press closes a tapped one.
+            if (IsTimedButton(action) && (!down || !ModalScreens.AnyShown()) && !(action == global::Action.ManageDiagnostics && mode is ActionsWheel))
             {
                 if (down)
                 {
@@ -219,7 +220,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 Open(null);
                 swallowUp[(int)action] = false;
             }
-            if (DeckPlacing.OnDpad(action, down) || Bumper(action, down))
+            if (DeckPlacing.OnDpad(action, down) || Bumper(action, down) || IntoSettings(action, down) || CopyButton(action, down))
             {
                 return true;
             }
@@ -343,6 +344,137 @@ namespace GravitasToolkit.Features.SteamDeck
             return true;
         }
 
+        /// <summary>With something selected and nothing in hand, a D-pad press goes into its settings (Settings focus).</summary>
+        private static bool IntoSettings(global::Action action, bool down)
+        {
+            if (!down || !IsMenuButton(action) || mode != null || !Options.Instance.SteamDeckPanels || !Hud.DeckHud.Shown
+                || !Hud.DeckHud.Selected || DeckPlacing.InHand || Hud.DeckHud.ScreenOpen || ModalScreens.AnyShown())
+            {
+                return false;
+            }
+            DeckFocus.Enter();
+            return true;
+        }
+
+        /// <summary>L4 (Copy Building) is timed with the compact interface: a tap copies, a hold starts Copy Settings.</summary>
+        private static bool CopyButton(global::Action action, bool down)
+        {
+            if (action != global::Action.CopyBuilding || !Hud.DeckHud.Shown)
+            {
+                return false;
+            }
+            if (down)
+            {
+                if (mode != null || ModalScreens.AnyShown())
+                {
+                    return false;
+                }
+                held = action;
+                heldSince = Time.unscaledTime;
+                return true;
+            }
+            if (held != action)
+            {
+                return false;
+            }
+            held = global::Action.NumActions;
+            Tapped(action);
+            return true;
+        }
+
+        private static readonly ObjectLayer[] CopyLayers =
+        {
+            ObjectLayer.Building, ObjectLayer.FoundationTile, ObjectLayer.Backwall, ObjectLayer.Wire, ObjectLayer.LiquidConduit,
+            ObjectLayer.GasConduit, ObjectLayer.SolidConduit, ObjectLayer.LogicWire,
+        };
+
+        /// <summary>The building under the cursor, else the one selected, or null.</summary>
+        private static Building CopySource()
+        {
+            KSelectable hover = SelectTool.Instance != null ? SelectTool.Instance.hover : null;
+            Building building = hover != null ? hover.GetComponent<Building>() : null;
+            int cell = DeckPlacing.CursorCell();
+            if (building == null && Grid.IsValidCell(cell))
+            {
+                foreach (ObjectLayer layer in CopyLayers)
+                {
+                    GameObject go = Grid.Objects[cell, (int)layer];
+                    building = go != null ? go.GetComponent<Building>() : null;
+                    if (building != null)
+                    {
+                        break;
+                    }
+                }
+            }
+            if (building == null && SelectTool.Instance != null && SelectTool.Instance.selected != null)
+            {
+                building = SelectTool.Instance.selected.GetComponent<Building>();
+            }
+            return building != null && building.Def != null ? building : null;
+        }
+
+        /// <summary>L4 tap: a copy of the building under the cursor, else of the one selected, else the game's own copy.</summary>
+        private static void CopyBuilding()
+        {
+            Building source = CopySource();
+            if (source == null || PlanScreen.Instance == null)
+            {
+                Replay(global::Action.CopyBuilding);
+                return;
+            }
+            if (SelectTool.Instance != null && SelectTool.Instance.selected != null)
+            {
+                SelectTool.Instance.Select(null, true);
+            }
+            PlanScreen.Instance.CopyBuildingOrder(source);
+        }
+
+        /// <summary>L4 hold: the game's Copy Settings from the building under the cursor, else the one selected.</summary>
+        private static bool CopySettings()
+        {
+            Building source = CopySource();
+            if (source == null || source.GetComponent<CopyBuildingSettings>() == null || CopySettingsTool.Instance == null)
+            {
+                DeckWheels.PlaySound("Negative");
+                return true;
+            }
+            CopySettingsTool.Instance.SetSourceObject(source.gameObject);
+            PlayerController.Instance.ActivateTool(CopySettingsTool.Instance);
+            return true;
+        }
+
+        /// <summary>
+        /// R5 held: the Actions of what is selected, else of what is under the cursor (selected first), else the cell's
+        /// ring (its element's Codex entry, Pin).
+        /// </summary>
+        private static bool ActionsHeld()
+        {
+            if (!Hud.DeckHud.Shown || !WheelAllowed(false))
+            {
+                return true;
+            }
+            ActionsWheel wheel = ActionsWheel.ForSelection(global::Action.ManageDiagnostics, false);
+            if (wheel == null)
+            {
+                KSelectable hover = SelectTool.Instance != null ? SelectTool.Instance.hover : null;
+                if (hover != null && hover.GetComponent<CellSelectionObject>() == null && !DeckPlacing.InHand)
+                {
+                    SelectTool.Instance.Select(hover, true);
+                    wheel = ActionsWheel.ForSelection(global::Action.ManageDiagnostics, false);
+                }
+                else
+                {
+                    int cell = DeckPlacing.CursorCell();
+                    wheel = Grid.IsValidCell(cell) && Grid.IsVisible(cell) ? new ActionsWheel(global::Action.ManageDiagnostics, false, null, cell) : null;
+                }
+            }
+            if (wheel != null)
+            {
+                Open(wheel);
+            }
+            return true;
+        }
+
         /// <summary>A short press of a button the mod times: what the tap does.</summary>
         private static void Tapped(global::Action action)
         {
@@ -372,8 +504,20 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.ManageDiagnostics:
                     if (Hud.DeckHud.Shown && !ModalScreens.AnyShown())
                     {
-                        Hud.DeckColonyPanel.Toggle();
+                        // R5 tap: the Actions of what is selected, else the colony panel.
+                        ActionsWheel actions = Hud.DeckHud.Selected && !(mode is WheelMode) ? ActionsWheel.ForSelection(action, true) : null;
+                        if (actions != null)
+                        {
+                            Open(actions);
+                        }
+                        else
+                        {
+                            Hud.DeckColonyPanel.Toggle();
+                        }
                     }
+                    return;
+                case global::Action.CopyBuilding:
+                    CopyBuilding();
                     return;
                 case global::Action.RotateBuilding:
                     if (Hud.DeckHud.Shown && !Turns())
@@ -395,8 +539,9 @@ namespace GravitasToolkit.Features.SteamDeck
                     Hud.DeckAlerts.Toggle();
                     return true;
                 case global::Action.ManageDiagnostics:
-                    // The cell's ring comes in a later step: the hold does nothing yet.
-                    return true;
+                    return ActionsHeld();
+                case global::Action.CopyBuilding:
+                    return CopySettings();
             }
             IDeckMode wheel = WheelAllowed(IsMenuButton(action)) ? DeckWheels.ForButton(action) : null;
             if (wheel == null)

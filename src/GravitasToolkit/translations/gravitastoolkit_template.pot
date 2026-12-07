@@ -8366,7 +8366,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP"
-msgid "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a compact interface with one bar across the top; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
+msgid "On a Steam Deck, with the game's official layout: hold the left back button for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME
@@ -8431,12 +8431,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_PANELS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_PANELS.NAME"
-msgid "Steam Deck: camera stick in panels"
+msgid "Steam Deck: settings by the D-pad"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_PANELS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_PANELS.TOOLTIP"
-msgid "While the cursor is over the selected building's panel, the camera stick moves through its rows and changes the chosen one."
+msgid "With something selected, the D-pad walks its settings and details: A ticks or presses, L1 / R1 move a slider by a tenth, B goes back. The camera stick also moves through the panel while the cursor is over it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_TOUCH.NAME
@@ -12089,6 +12089,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE_POI_INFO.REFILL_TOOLTIP"
 msgid "Mass that returns at the start of each cycle until the point of interest is full again."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ACTIONS
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ACTIONS"
+msgid "Actions"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERTS
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERTS"
 msgid "ALERTS"
@@ -12244,6 +12249,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CLOSE"
 msgid "Close"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CODEX
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CODEX"
+msgid "Codex"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CODEX_ENTRY
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CODEX_ENTRY"
+msgid "Codex: {0} entry"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONFIRM
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONFIRM"
 msgid "Confirm"
@@ -12304,6 +12319,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONTROLS_TITLE"
 msgid "DECK CONTROLS"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.COUNT_ON
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.COUNT_ON"
+msgid "{0} on {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CRUMB
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CRUMB"
 msgid "{0} › {1}"
@@ -12317,6 +12337,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.DIAGNOSTICS
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.DIAGNOSTICS"
 msgid "Diagnostics"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.DPAD_ALSO
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.DPAD_ALSO"
+msgid "also"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.DUPLICANTS
@@ -12367,6 +12392,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.LAST_EIGHT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.LAST_EIGHT"
 msgid "Last 8"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.MASS_TEMPERATURE
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.MASS_TEMPERATURE"
+msgid "{0} · {1}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.MENU_CLOSET
@@ -12427,6 +12457,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEVER_VISIBLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEVER_VISIBLE"
 msgid "Never Visible"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEXT"
+msgid "Next"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEXT_OF
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NEXT_OF"
+msgid "Next {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NO_KEYBOARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NO_KEYBOARD"
+msgid "no keyboard"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.NO_MATCH
@@ -12519,14 +12564,34 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PICK_CATEGORY"
 msgid "Pick a category"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PIN
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PIN"
+msgid "Pin"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED"
 msgid "Pinned"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED_TICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED_TICK"
+msgid "Pinned ✓"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED_UNPIN
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINNED_UNPIN"
+msgid "{0} pinned: A unpins"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINS_MORE
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PINS_MORE"
 msgid "+{0} more ›"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PIN_ON
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PIN_ON"
+msgid "Pin {0} on the column"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PREVIEW
@@ -12544,9 +12609,19 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PRIORITY_DOWN"
 msgid "Priority −"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PRIORITY_SLOT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PRIORITY_SLOT"
+msgid "Priority"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PRIORITY_UP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.PRIORITY_UP"
 msgid "Priority +"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RANDOM_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RANDOM_NAME"
+msgid "Random name"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RECENT
@@ -12557,6 +12632,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RED_ALERT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RED_ALERT"
 msgid "Red Alert"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RENAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RENAME"
+msgid "Rename"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.RESULT_OF
@@ -12599,6 +12679,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.SEE_ALL_COUNT"
 msgid "See all ({0}) ›"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.SETTINGS
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.SETTINGS"
+msgid "Settings"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.SHOW
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.SHOW"
 msgid "Show"
@@ -12607,6 +12692,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STATE_SEARCH
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STATE_SEARCH"
 msgid "{0} · Search"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STAYS_OPEN
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STAYS_OPEN"
+msgid "stays open"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STEAM_KEYBOARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.STEAM_KEYBOARD"
+msgid "Steam keyboard"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.TAB_AREA

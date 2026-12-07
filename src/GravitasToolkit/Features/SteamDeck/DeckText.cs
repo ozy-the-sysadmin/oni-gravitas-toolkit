@@ -164,6 +164,32 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString BOX_SIZE = "{0} × {1}";
         public static LocString TEMPERATURE_RANGE = "{0}–{1}";
 
+        /// <summary>The Actions wheel: its crumb, slot names and hub lines.</summary>
+        public static LocString ACTIONS = "Actions";
+        public static LocString STAYS_OPEN = "stays open";
+        public static LocString SETTINGS = "Settings";
+        /// <summary>Under Settings, before the D-pad glyph: the D-pad goes there too.</summary>
+        public static LocString DPAD_ALSO = "also";
+        public static LocString PRIORITY_SLOT = "Priority";
+        /// <summary>The Next slot: its label, the hub's line ({0}, the building's type) and {0} of the type on asteroid {1}.</summary>
+        public static LocString NEXT = "Next";
+        public static LocString NEXT_OF = "Next {0}";
+        public static LocString COUNT_ON = "{0} on {1}";
+        public static LocString RENAME = "Rename";
+        public static LocString RANDOM_NAME = "Random name";
+        public static LocString STEAM_KEYBOARD = "Steam keyboard";
+        public static LocString NO_KEYBOARD = "no keyboard";
+        public static LocString CODEX = "Codex";
+        /// <summary>The hub on Codex ({0}: what the entry is about).</summary>
+        public static LocString CODEX_ENTRY = "Codex: {0} entry";
+        public static LocString PIN = "Pin";
+        public static LocString PINNED_TICK = "Pinned ✓";
+        /// <summary>The hub on Pin ({0}: the resource), before and after it is pinned.</summary>
+        public static LocString PIN_ON = "Pin {0} on the column";
+        public static LocString PINNED_UNPIN = "{0} pinned: A unpins";
+        /// <summary>A cell's ring: its element's mass ({0}) and temperature ({1}).</summary>
+        public static LocString MASS_TEMPERATURE = "{0} · {1}";
+
         /// <summary>The All resources page's search row: its name, and its line before and after typing.</summary>
         public static LocString SEARCH = "Search";
         public static LocString SEARCH_TYPE = "Type a name";

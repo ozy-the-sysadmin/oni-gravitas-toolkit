@@ -118,13 +118,14 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Puts the game's virtual cursor on a screen point (the panel walk moves it from row to row).</summary>
         public static void MoveTo(Vector2 screen)
         {
+            // The position the game reads in gamepad mode; the drawn cursor follows when the virtual module is the one in use.
+            KInputManager.virtualCursorPos = new Vector3F(screen.x, screen.y, 0f);
             UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
             if (!(events != null && events.currentInputModule is VirtualInputModule module) || module.m_VirtualCursor == null)
             {
                 return;
             }
             module.m_VirtualCursor.anchoredPosition = screen;
-            KInputManager.virtualCursorPos = new Vector3F(screen.x, screen.y, 0f);
             stillSince = Time.unscaledTime;
         }
     }

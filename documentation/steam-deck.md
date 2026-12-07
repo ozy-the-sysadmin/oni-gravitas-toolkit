@@ -2,8 +2,8 @@
 
 Design of the Steam Deck redesign (feature `SteamDeck`, `src/GravitasToolkit/Features/SteamDeck/`). Built in six steps
 from an approved mock-up; built so far: step 1 (the compact interface), step 2 (cursor and lines), step 3 (the Build
-wheel) and step 5 (the shared wheel, overlay and tool favourites, the screens wheel). Steps 4 and 6 (building wheel and
-bumpers, material cards) are specified in the mock-up's review folder.
+wheel), the core of step 4 (the Actions wheel, Settings focus, L4) and step 5 (the shared wheel, overlay and tool
+favourites, the screens wheel). Step 6 (material cards) is specified in the mock-up's review folder.
 
 ## Principles
 
@@ -51,6 +51,21 @@ else the temperatures under the footprint (and the priority when not 5); with a 
 Not built from the step 2 spec: the line's acceleration after 8 cells, shortening a brush line by stepping back (the
 game's brush does not take plans back), the dig box's red marks, the R5 tool options ring, Y / X keeping a started box,
 the camera gliding back on B.
+
+## Something selected (step 4)
+
+| Input | Does |
+|---|---|
+| R5 tap | `ActionsWheel` of what is selected (with nothing selected: the colony panel). Settings (when it has a side screen), Priority (L1 / R1 set it at once), the buttons the game's user menu gives it in the game's order, Next (the nearest building of its type on the asteroid not yet shown; the camera goes there) and More: Rename (Steam's keyboard, else the game's name field), Random name for a Duplicant, Codex, the rare user-menu buttons (autorepair, disinfect, rocket restrictions: by the game's sort orders) and Pin. At most eight slots; what does not fit leads More. A release in the centre keeps it open |
+| R5 hold | The same wheel, held: the release picks. Nothing selected: the thing under the cursor is selected first; a bare cell gives the cell's ring (its element's Codex entry, Pin) |
+| D-pad | `DeckFocus`, Settings focus: a white ring on the first control of the side screen (else the details); the D-pad walks to the nearest control that way (held: repeats), ← → move a slider by 5 %, L1 / R1 by 10 %; A clicks the control as the mouse does; B back to the selection; any other button leaves focus, then acts |
+| L4 tap | A copy of the building under the cursor, else of the one selected, in hand (nothing there: the game's own copy) |
+| L4 hold | The game's Copy Settings from the building under the cursor, else the one selected |
+
+Not built from the step 4 spec: the injected title, band and Actions button on the details column; the gold selection
+bracket and the `k/n` chip; Y "only this one" and the tab and keyboard rules of Settings focus; our own Copy Settings mode
+(the game's tool is used: its marks, box and D-pad jumps are not drawn); the alert and criterion jumps; the tool options
+ring on R5; the mode stack (a wheel opened over focus replaces it).
 
 ## Wheels (step 5)
 

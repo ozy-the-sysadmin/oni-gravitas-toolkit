@@ -757,7 +757,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Copy Building for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); dig, mop and other area tools take two presses instead of a hold; a compact interface with one bar across the top; the cursor slows over buttons; the camera stick moves through the selected building's panel; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold the left back button for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -801,7 +801,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
 
-        [Option("Steam Deck: camera stick in panels", "While the cursor is over the selected building's panel, the camera stick moves through its rows and changes the chosen one.", Interface)]
+        [Option("Steam Deck: settings by the D-pad", "With something selected, the D-pad walks its settings and details: A ticks or presses, L1 / R1 move a slider by a tenth, B goes back. The camera stick also moves through the panel while the cursor is over it.", Interface)]
         [JsonProperty]
         public bool SteamDeckPanels { get; set; } = true;
 

@@ -393,6 +393,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             DeckTiles.Forget();
             DeckColumn.Forget();
             DeckPlacing.Forget();
+            DeckFocus.Forget();
             if (back != null)
             {
                 UnityEngine.Object.Destroy(back.gameObject);
