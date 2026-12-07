@@ -60,17 +60,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return;
             }
-            HashedString mode = screen.mode;
-            HashedString next;
+            screen.ToggleOverlay(TapTarget(screen.mode));
+        }
+
+        /// <summary>The overlay an R4 tap gives from <paramref name="mode"/> (None: it turns the overlay off).</summary>
+        public static HashedString TapTarget(HashedString mode)
+        {
             if (!Usable(mode))
             {
-                next = Usable(last) ? last : OverlayModes.Power.ID;
+                return Usable(last) ? last : OverlayModes.Power.ID;
             }
-            else
-            {
-                next = Usable(previous) && previous != mode ? previous : OverlayModes.None.ID;
-            }
-            screen.ToggleOverlay(next);
+            return Usable(previous) && previous != mode ? previous : OverlayModes.None.ID;
         }
 
         /// <summary>Where the next tap goes: that overlay's icon, or <paramref name="turnsOff"/> when it turns the overlay off.</summary>

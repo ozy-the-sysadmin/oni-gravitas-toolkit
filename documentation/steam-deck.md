@@ -10,6 +10,9 @@ bumpers, overlay favourites, material cards) are not built yet.
   the four management screens, L1 / R1 = zoom, L4 = CopyBuilding, R4 = RotateBuilding, View = TogglePause, Menu =
   Escape, R3 = CycleSpeed. L5 / R5 send ManageResources / ManageDiagnostics once `BackButtons` adds them to the game's
   Steam lookup. A Steam rebind moves our glyphs with it.
+- The compact interface keeps its size whatever the game's interface scale: its layers undo the scale (sized for the
+  Deck's screen, Q21 a), and the game's meter row moved into the bar is corrected the same way. The game's own windows
+  still follow the setting.
 - A tap is under 0.25 s, a hold longer, the same for every button. `DeckInput` filters every controller event
   (`KInputController.QueueControllerEvent`); a tap the mod held back is replayed to the game.
 - The game's HUD parts are scaled to 0 or faded through a `CanvasGroup`, never deactivated: their logic still runs.
@@ -22,7 +25,8 @@ bumpers, overlay favourites, material cards) are not built yet.
 | Top bar | `Hud/DeckTopBar` | Time and speed, the asteroid's meters (the game's own row moved in), system plate, screens plate, alerts plate |
 | Corner buttons | `Hud/DeckTiles` | Build, Overlays (R4), Tools (X), with their glyphs |
 | Column | `Hud/DeckColumn` | The asteroid's diagnostics (up to four) and five pinned resources; shrinks to a chip while a building is in hand |
-| Colony panel | `Hud/DeckColonyPanel` | R5 tap. Asteroid strip (L1 / R1 preview another, A goes), places (Printing Pod, the game's ten camera bookmarks, Y stores one), diagnostics with their criteria, pins; "See all" pages for every resource (Y pins) and every diagnostic (A cycles its setting) |
+| Colony panel | `Hud/DeckColonyPanel` | R5 tap. Asteroid strip (L1 / R1 preview another, A goes), places (Printing Pod, the game's ten camera bookmarks, Y stores one), diagnostics with their criteria, pins; "See all" pages for every resource (Y pins; a search row types a filter on Steam's keyboard) and every diagnostic (A cycles its setting) |
+| One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an R4 hold released on the overlay a tap would have given ("Tap R4 to swap back"). The ids shown are kept in the player's settings |
 | Alerts list | `Hud/DeckAlerts` | View hold. Red Alert first, then the game's notifications, red first; A goes to the cause, Y dismisses a message |
 | Controls page | `Hud/DeckControls`, `Hud/DeckControlsTable` | The pause menu's "Deck controls" row. A drawing of the Deck; every input named in nine situations, pink where it differs from In the world, grey for Steam's own inputs; sub-blocks for the material table and the alert jump. L1 / R1 tab, D-pad down / up the sub-block, B back, touch on tabs, block and Done |
 
@@ -42,6 +46,6 @@ bumpers, overlay favourites, material cards) are not built yet.
 ## Open points
 
 - The page has no pager to the game's own Controls pages, and no Reset button (nothing is rebindable here).
-- Scaling of the HUD beyond 1280 x 800 and its relation to the interface-size option.
-- One-time tips (`SteamDeckNudges`) and the double vibration pulse are options already, not built yet.
+- The third tip ("Hold X, release in the centre") waits for the tools wheel's centre slot (not built). The double
+  vibration pulse exists in `DeckHaptics` and waits for the building ghost (step 2).
 - To confirm on a real Deck (owner): fonts, glyphs for L5 / R5, contrast, vibration, the battery reading, trackpad feel.

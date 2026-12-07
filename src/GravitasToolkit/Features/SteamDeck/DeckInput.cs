@@ -146,7 +146,10 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 backDown = down;
                 backSince = Time.unscaledTime;
-                backFired = false;
+                backFired = false;                if (down && !Hud.DeckControls.IsOpen)
+                {
+                    Hud.DeckNudges.BackPressed();
+                }
             }
             if (!down && swallowUp[(int)action])
             {

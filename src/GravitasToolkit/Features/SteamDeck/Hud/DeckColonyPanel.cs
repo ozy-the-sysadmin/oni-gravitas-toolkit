@@ -26,6 +26,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private Page page = Page.Main;
         private int world;
         private string openDiagnostic;
+        /// <summary>The All resources page shows only resources whose name holds this (empty: all).</summary>
+        private string search = string.Empty;
         private Tag openPin = Tag.Invalid;
         private float nextRefresh;
         private readonly Dictionary<Tag, ResourceTracker> trackers = new Dictionary<Tag, ResourceTracker>();
@@ -479,6 +481,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             categories.AddRange(GameTags.CalorieCategories);
             categories.AddRange(GameTags.UnitCategories);
             categories.Sort((a, b) => string.CompareOrdinal(a.ProperNameStripLink(), b.ProperNameStripLink()));
+            rows.Add(SearchRow());
             HashSet<Tag> seen = new HashSet<Tag>();
             List<KeyValuePair<Tag, float>> items = new List<KeyValuePair<Tag, float>>();
             foreach (Tag category in categories)
@@ -490,7 +493,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 items.Clear();
                 foreach (Tag tag in resources)
                 {
-                    items.Add(new KeyValuePair<Tag, float>(tag, inventory.GetAmount(tag, false)));
+                    if (search.Length == 0 || tag.ProperNameStripLink().IndexOf(search, System.StringComparison.CurrentCultureIgnoreCase) >= 0)
+                    {
+                        items.Add(new KeyValuePair<Tag, float>(tag, inventory.GetAmount(tag, false)));
+                    }
+                }
+                if (items.Count == 0)
+                {
+                    continue;
                 }
                 items.Sort((a, b) => b.Value.CompareTo(a.Value));
                 rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = category.ProperNameStripLink() });
@@ -507,6 +517,40 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     rows.Add(row);
                 }
             }
+        }
+
+        /// <summary>The All resources page's first row: A types a filter on Steam's keyboard, Y clears it.</summary>
+        private PanelRow SearchRow()
+        {
+            bool filtered = search.Length > 0;
+            return new PanelRow
+            {
+                Icon = UiGlyphs.Search,
+                IconTint = DeckLook.Soft,
+                Name = filtered ? search : (string)DeckText.SEARCH,
+                Sub = filtered ? (string)DeckText.SEARCH_CLEAR : (string)DeckText.SEARCH_TYPE,
+                SubColour = DeckLook.Grey3,
+                FocusGlyph = filtered ? global::Action.BuildingCancel : global::Action.NumActions,
+                OnA = () =>
+                {
+                    if (!DeckKeyboard.Ask(DeckText.SEARCH, search, text =>
+                    {
+                        search = text.Trim();
+                        if (DeckInput.Mode == this)
+                        {
+                            Refresh(true);
+                        }
+                    }))
+                    {
+                        DeckWheels.PlaySound("Negative");
+                    }
+                },
+                OnY = filtered ? () =>
+                {
+                    search = string.Empty;
+                    Refresh(true);
+                } : (System.Action)null,
+            };
         }
 
         // ---- Data ----

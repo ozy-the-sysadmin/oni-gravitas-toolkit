@@ -3,8 +3,8 @@
 // Checks: the HUD is shown and the game's notification list, overlay bar and diagnostics are shrunk; R5 tap opens the
 // colony panel and closes it; in the panel R1 previews the next asteroid (camera stays), A goes there, B closes; a View
 // tap pauses and unpauses; a View hold opens the alerts list (replacing the panel); X closes a panel and starts digging;
-// hold B goes back to the world from a tool in hand.
-// arg: "" = all checks; "shot:panel" | "shot:preview" | "shot:alerts" = leave that open for a screenshot; "close".
+// hold B goes back to the world from a tool in hand; three B presses show the hold-B tip once; the All resources search filters.
+// arg: "" = all checks; "shot:panel" | "shot:preview" | "shot:alerts" | "shot:nudge" | "shot:resources" = leave that open for a screenshot; "close".
 using System.Collections;
 using System.Reflection;
 using System.Text;
@@ -103,6 +103,34 @@ namespace OniTests
             DeckInput.Open(null);
             CameraController.Instance.ActiveWorldStarWipe(start);
             yield return Kit.RealSeconds(2f);
+
+            // One-time tips: three B presses within 1.5 s show "hold B" once, and it is remembered.
+            GravitasToolkit.Core.Options.Instance.SteamDeckNudgesSeen = string.Empty;
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Tap(global::Action.MouseRight);
+            }
+            r.Check(GravitasToolkit.Core.Options.Instance.SteamDeckNudgesSeen.Contains(DeckNudges.HoldB) && DeckHud.Root.Find("Nudge") != null,
+                "three B presses show the hold-B tip", "seen=" + GravitasToolkit.Core.Options.Instance.SteamDeckNudgesSeen);
+            yield return Kit.RealSeconds(2.2f);
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Tap(global::Action.MouseRight);
+            }
+            r.Check(DeckHud.Root.Find("Nudge") == null, "the tip shows only once");
+
+            // All resources: the search row filters by name.
+            yield return Tap(global::Action.ManageDiagnostics);
+            object colony = DeckInput.Mode;
+            MethodInfo openPage = colony.GetType().GetMethod("OpenPage", BindingFlags.NonPublic | BindingFlags.Instance);
+            System.Type pageType = colony.GetType().GetNestedType("Page", BindingFlags.NonPublic);
+            openPage.Invoke(colony, new[] { System.Enum.Parse(pageType, "Resources") });
+            int all = PanelRowCount(colony);
+            colony.GetType().GetField("search", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(colony, "Water");
+            colony.GetType().GetMethod("Refresh", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(colony, new object[] { true });
+            int filtered = PanelRowCount(colony);
+            r.Check(filtered > 1 && filtered < all, "a search keeps only the matching resources", "all=" + all + " filtered=" + filtered);
+            DeckInput.Open(null);
             r.Summary();
         }
 
@@ -111,6 +139,12 @@ namespace OniTests
             object panel = DeckInput.Mode;
             FieldInfo field = panel?.GetType().GetField("world", BindingFlags.NonPublic | BindingFlags.Instance);
             return field != null ? (int)field.GetValue(panel) : -1;
+        }
+
+        private static int PanelRowCount(object colony)
+        {
+            DeckListPanel panel = (DeckListPanel)colony.GetType().GetField("panel", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(colony);
+            return panel.Rows.Count;
         }
 
         private static IEnumerator Shot(string what)
@@ -124,6 +158,21 @@ namespace OniTests
                     yield return Tap(global::Action.ManageDiagnostics);
                     yield return Tap(global::Action.ZoomIn);
                     yield return Tap(global::Action.ZoomIn);
+                    break;
+                case "nudge":
+                    GravitasToolkit.Core.Options.Instance.SteamDeckNudgesSeen = string.Empty;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        yield return Tap(global::Action.MouseRight);
+                    }
+                    yield return Kit.RealSeconds(0.4f);
+                    yield break;
+                case "resources":
+                    yield return Tap(global::Action.ManageDiagnostics);
+                    object colony = DeckInput.Mode;
+                    System.Type pageType = colony.GetType().GetNestedType("Page", BindingFlags.NonPublic);
+                    colony.GetType().GetMethod("OpenPage", BindingFlags.NonPublic | BindingFlags.Instance)
+                        .Invoke(colony, new[] { System.Enum.Parse(pageType, "Resources") });
                     break;
                 case "alerts":
                     yield return HoldAndRelease(global::Action.TogglePause);

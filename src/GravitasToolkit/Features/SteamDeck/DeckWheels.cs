@@ -102,6 +102,9 @@ namespace GravitasToolkit.Features.SteamDeck
         protected readonly DeckWheelView View;
         private bool steered;
 
+        /// <summary>The choice being made is the opener's release (hold, steer, release), not A.</summary>
+        protected bool ChosenByRelease { get; private set; }
+
         protected WheelMode(global::Action opener, string id)
         {
             Opener = opener;
@@ -115,7 +118,9 @@ namespace GravitasToolkit.Features.SteamDeck
                 // Hold, steer, release: the release chooses. Released without steering, the wheel stays for A.
                 if (!down && steered)
                 {
+                    ChosenByRelease = true;
                     Choose();
+                    ChosenByRelease = false;
                 }
                 return true;
             }
@@ -329,6 +334,7 @@ namespace GravitasToolkit.Features.SteamDeck
             : base(opener, "Overlays")
         {
             HashedString active = OverlayScreen.Instance.GetMode();
+            HashedString tapGives = Hud.DeckOverlays.TapTarget(active);
             List<WheelItem> items = new List<WheelItem>();
             int hot = 0;
             foreach (KIconToggleMenu.ToggleInfo info in OverlayMenu.Instance.overlayToggleInfos)
@@ -349,7 +355,14 @@ namespace GravitasToolkit.Features.SteamDeck
                     Icon = Assets.GetSprite(info.icon),
                     Name = info.text,
                     Sub = shown ? (string)DeckText.NORMAL_VIEW : string.Empty,
-                    Choose = () => OverlayScreen.Instance.ToggleOverlay(OverlayScreen.Instance.GetMode() == mode ? OverlayModes.None.ID : mode),
+                    Choose = () =>
+                    {
+                        if (ChosenByRelease && mode == tapGives)
+                        {
+                            Hud.DeckNudges.Show(Hud.DeckNudges.TapR4, DeckText.NUDGE_TAP_R4);
+                        }
+                        OverlayScreen.Instance.ToggleOverlay(OverlayScreen.Instance.GetMode() == mode ? OverlayModes.None.ID : mode);
+                    },
                 });
             }
             View.Show(items, hot);

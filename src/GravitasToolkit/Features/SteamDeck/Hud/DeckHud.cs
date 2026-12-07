@@ -30,6 +30,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static RectTransform movedPanel;
         private static Vector2 movedAnchorMin, movedAnchorMax, movedPivot, movedPosition;
+        private static Vector3 movedScale = Vector3.one;
         private static LayoutElement addedIgnore;
 
         /// <summary>The compact interface is up.</summary>
@@ -42,7 +43,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         internal static RectTransform Root => root;
 
         /// <summary>The overlay canvas's size, in its own units (the space every part is laid out in).</summary>
-        internal static Vector2 Size => canvas != null ? canvas.rect.size : new Vector2(1280f, 800f);
+        internal static Vector2 Size => root != null ? root.rect.size : new Vector2(1280f, 800f);
+
+        /// <summary>
+        /// The game's interface scale in force: the layers undo it, so the compact interface keeps its size whatever the
+        /// player sets (it is sized for the Deck's screen; the game's own windows still follow the setting).
+        /// </summary>
+        private static float userScale = 1f;
+        private static Vector2 fittedFor;
 
         private static bool Wanted
         {
@@ -78,6 +86,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 {
                     nextCheck = Time.unscaledTime + CheckSeconds;
                     HideGameParts();
+                    Fit();
                     PlaceMeterRow();
                 }
                 DeckTopBar.Tick();
@@ -99,6 +108,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 canvas = (RectTransform)GameScreenManager.Instance.ssOverlayCanvas.transform;
                 back = Layer(BackName, BackIndex());
                 root = Layer(RootName, FrontIndex());
+                fittedFor = Vector2.zero;
+                Fit();
                 HideGameParts();
                 DeckTopBar.Build(back, root);
                 DeckTiles.Build(root);
@@ -118,9 +129,33 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             RectTransform rt = UiKit.Rect(canvas, name);
             rt.gameObject.layer = canvas.gameObject.layer;
-            UiKit.Stretch(rt);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
             rt.SetSiblingIndex(Mathf.Clamp(index, 0, canvas.childCount - 1));
             return rt;
+        }
+
+        /// <summary>Sizes both layers to the canvas at the game's 100 % interface scale (again when the scale or the screen changes).</summary>
+        private static void Fit()
+        {
+            KCanvasScaler scaler = canvas.GetComponentInParent<KCanvasScaler>();
+            float scale = scaler != null && scaler.GetUserScale() > 0.1f ? scaler.GetUserScale() : 1f;
+            Vector2 size = canvas.rect.size;
+            if (Mathf.Approximately(scale, userScale) && size == fittedFor)
+            {
+                return;
+            }
+            userScale = scale;
+            fittedFor = size;
+            foreach (RectTransform layer in new[] { back, root })
+            {
+                layer.sizeDelta = size * scale;
+                layer.localScale = Vector3.one / scale;
+            }
+            if (movedPanel != null)
+            {
+                movedPanel.localScale = movedScale / scale;
+            }
         }
 
         /// <summary>Just behind the game's top-left panel (the meter row is drawn over the bar).</summary>
@@ -208,6 +243,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 movedAnchorMax = panel.anchorMax;
                 movedPivot = panel.pivot;
                 movedPosition = panel.anchoredPosition;
+                movedScale = panel.localScale;
+                // The meter row keeps the size it has at 100 %, as the bar around it does.
+                panel.localScale = movedScale / userScale;
                 if (!panel.TryGetComponent(out LayoutElement element))
                 {
                     element = addedIgnore = panel.gameObject.AddComponent<LayoutElement>();
@@ -220,16 +258,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             Unwrap(row);
-            // The meters' top-left corner goes to the meters plate, centred in the bar's height (canvas space, y up).
-            Vector2 target = new Vector2(canvas.rect.xMin + DeckTopBar.MetersLeft + DeckTopBar.PlatePad,
-                canvas.rect.yMax - (DeckTopBar.Height - meters.height) / 2f);
+            // The meters' top-left corner goes to the meters plate, centred in the bar's height (the bar's space, y up).
+            Vector2 target = new Vector2(back.rect.xMin + DeckTopBar.MetersLeft + DeckTopBar.PlatePad,
+                back.rect.yMax - (DeckTopBar.Height - meters.height) / 2f);
             Vector2 shift = target - new Vector2(meters.xMin, meters.yMax);
             if (shift.sqrMagnitude > 0.25f)
             {
-                panel.position += canvas.TransformVector(shift);
+                panel.position += back.TransformVector(shift);
                 MetersBounds(row, out meters);
             }
-            DeckTopBar.MetersRight(meters.xMax - canvas.rect.xMin);
+            DeckTopBar.MetersRight(meters.xMax - back.rect.xMin);
         }
 
         private static readonly Vector3[] corners = new Vector3[4];
@@ -275,7 +313,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             unwrappedCount = -1;
         }
 
-        /// <summary>The visible meters of the game's row (its own rect is taller than they are), in the canvas's space.</summary>
+        /// <summary>The visible meters of the game's row (its own rect is taller than they are), in the bar's space.</summary>
         private static bool MetersBounds(RectTransform row, out Rect bounds)
         {
             bounds = default;
@@ -288,8 +326,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     continue;
                 }
                 rt.GetWorldCorners(corners);
-                Vector3 a = canvas.InverseTransformPoint(corners[0]);
-                Vector3 b = canvas.InverseTransformPoint(corners[2]);
+                Vector3 a = back.InverseTransformPoint(corners[0]);
+                Vector3 b = back.InverseTransformPoint(corners[2]);
                 xMin = Mathf.Min(xMin, a.x);
                 yMin = Mathf.Min(yMin, a.y);
                 xMax = Mathf.Max(xMax, b.x);
@@ -311,6 +349,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 movedPanel.anchorMax = movedAnchorMax;
                 movedPanel.pivot = movedPivot;
                 movedPanel.anchoredPosition = movedPosition;
+                movedPanel.localScale = movedScale;
                 if (addedIgnore != null)
                 {
                     UnityEngine.Object.Destroy(addedIgnore);

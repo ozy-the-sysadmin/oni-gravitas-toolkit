@@ -128,5 +128,14 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString BLOCK_JUMP_ZOOM = "Zoom, the jump stays";
         public static LocString BLOCK_JUMP_OVERLAYS = "Overlays, camera: the jump stays";
         public static LocString BLOCK_JUMP_END_FIRST = "end it first";
+
+        /// <summary>One-time tips, shown at the cursor the first time the long way is taken.</summary>
+        public static LocString NUDGE_HOLD_B = "Hold B: back to the world";
+        public static LocString NUDGE_TAP_R4 = "Tap R4 to swap back";
+
+        /// <summary>The All resources page's search row: its name, and its line before and after typing.</summary>
+        public static LocString SEARCH = "Search";
+        public static LocString SEARCH_TYPE = "Type a name";
+        public static LocString SEARCH_CLEAR = "Y: show all";
     }
 }
