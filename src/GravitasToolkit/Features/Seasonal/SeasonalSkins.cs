@@ -56,7 +56,7 @@ namespace GravitasToolkit.Features.Seasonal
                 "PermitResource.IsUnlocked", postfix: nameof(IsUnlocked_Postfix));
             feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(InventoryOrganization), nameof(InventoryOrganization.Initialize)),
                 "InventoryOrganization.Initialize", postfix: nameof(InventoryOrganization_Initialize_Postfix));
-            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(KleiInventoryScreen), "RefreshGallery"),
+            feature.PatchShared(typeof(SeasonalSkins), AccessTools.Method(typeof(KleiInventoryScreen), nameof(KleiInventoryScreen.RefreshGallery)),
                 "KleiInventoryScreen.RefreshGallery", postfix: nameof(RefreshGallery_Postfix));
         }
 

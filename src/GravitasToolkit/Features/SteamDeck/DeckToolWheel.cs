@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using GravitasToolkit.Core;
 using GravitasToolkit.Features.SteamDeck.Hud;
-using HarmonyLib;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.SteamDeck
@@ -17,9 +16,6 @@ namespace GravitasToolkit.Features.SteamDeck
         private const float AllRadius = 190f;
         private const int TopPriority = 10;
         private const int DefaultPriority = 5;
-
-        /// <summary>ToolMenu.ChooseTool is private; it is what the tool menu's own buttons call.</summary>
-        private static System.Action<ToolMenu, ToolMenu.ToolInfo> chooseTool;
 
         private readonly DeckFavouriteList<string> favourites;
         private bool favouriteNote;
@@ -82,11 +78,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void Choose(ToolMenu.ToolInfo tool)
         {
-            if (chooseTool == null)
-            {
-                chooseTool = AccessTools.MethodDelegate<System.Action<ToolMenu, ToolMenu.ToolInfo>>(AccessTools.Method(typeof(ToolMenu), "ChooseTool"));
-            }
-            chooseTool(ToolMenu.Instance, tool);
+            ToolMenu.Instance.ChooseTool(tool);
         }
 
         protected override void Centre()

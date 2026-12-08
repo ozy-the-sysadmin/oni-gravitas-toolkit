@@ -38,9 +38,9 @@ namespace GravitasToolkit.Features
 
         private void InstallGameRoomPatches()
         {
-            Postfix(AccessTools.Method(typeof(Clinic), "OnStartWork"), nameof(Clinic_OnStartWork_Postfix), "Clinic.OnStartWork");
-            Postfix(AccessTools.Method(typeof(Clinic), "OnStopWork"), nameof(Clinic_OnStopWork_Postfix), "Clinic.OnStopWork");
-            Postfix(AccessTools.Method(typeof(Tinkerable), "OnCompleteWork"), nameof(Tinkerable_OnCompleteWork_Postfix), "Tinkerable.OnCompleteWork");
+            Postfix(AccessTools.Method(typeof(Clinic), nameof(Clinic.OnStartWork)), nameof(Clinic_OnStartWork_Postfix), "Clinic.OnStartWork");
+            Postfix(AccessTools.Method(typeof(Clinic), nameof(Clinic.OnStopWork)), nameof(Clinic_OnStopWork_Postfix), "Clinic.OnStopWork");
+            Postfix(AccessTools.Method(typeof(Tinkerable), nameof(Tinkerable.OnCompleteWork)), nameof(Tinkerable_OnCompleteWork_Postfix), "Tinkerable.OnCompleteWork");
         }
 
         /// <summary>Called from the RoomTypes constructor postfix, when the effects of the Db exist.</summary>

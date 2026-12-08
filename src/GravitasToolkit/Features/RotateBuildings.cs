@@ -78,7 +78,7 @@ namespace GravitasToolkit.Features
                 nameof(TryRotate_Prefix), "BuildTool.TryRotate");
             Prefix(AccessTools.Method(typeof(BuildTool), nameof(BuildTool.SetToolOrientation)),
                 nameof(SetToolOrientation_Prefix), "BuildTool.SetToolOrientation");
-            Postfix(AccessTools.Method(typeof(Rotatable), "OnSpawn"), nameof(Rotatable_OnSpawn_Postfix), "Rotatable.OnSpawn");
+            Postfix(AccessTools.Method(typeof(Rotatable), nameof(Rotatable.OnSpawn)), nameof(Rotatable_OnSpawn_Postfix), "Rotatable.OnSpawn");
             Prefix(AccessTools.Method(typeof(Assets), nameof(Assets.AddBuildingDef)), nameof(AddBuildingDef_Prefix), "Assets.AddBuildingDef");
             // Last: if a patch above failed, the feature is broken and this one is skipped, so no def
             // becomes rotatable without a way to hold it back.
