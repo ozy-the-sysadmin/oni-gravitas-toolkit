@@ -3,8 +3,7 @@
 Radiation germs (the game's "Radioactive Contaminants", germ id `RadiationSickness`) make no illness in the game: their
 exposure entry names no sickness. With Germs Absorbed ([germs-absorbed.md](germs-absorbed.md)) a Duplicant absorbs
 them like the other germs, and past a threshold it is contaminated: the absorbed germs irradiate it from the inside, so
-the harm, the stages and death are the game's own radiation sickness. Design: `_previews/germs/absorbed.md` (sections
-2, 4, 5.4; numbers proposed here where it had none). Code: `src/GravitasToolkit/Features/GermsAbsorbed/InternalContamination.cs`
+the harm, the stages and death are the game's own radiation sickness. Code: `src/GravitasToolkit/Features/GermsAbsorbed/InternalContamination.cs`
 (data, the per-Duplicant part), with `AbsorbedGermRules.cs` (the germ tracked as a contaminant), `SicknessDiagnostic.cs`,
 `IllnessStages.cs` (the after-effect). Verified against the decompiled U60 game (build 763796).
 
