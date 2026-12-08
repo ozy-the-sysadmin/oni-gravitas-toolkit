@@ -2,6 +2,13 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.1 - 2026-12-08
+
+### Fixed
+- Steam Deck: in the New colony window the first D-pad press lands on the first button wherever the cursor is, and the button it lands on shows its tooltip (what a cluster is, in the starting asteroid picker).
+- New colony: the whole Northern lights row switches it, not only the small switch, which was hard to hit on a Steam Deck.
+- New colony: the Northern lights switch's tooltip no longer reads as if the asteroid fixed it to off; it can be switched per asteroid.
+
 ## v0.8.0 - 2026-12-08
 
 ### New
