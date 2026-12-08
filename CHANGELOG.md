@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.6.1 - 2026-12-08
+
+### Fixed
+- New colony: the Skewed Asteroid's volcanoes and a few other geysers show their real name and icon in the geyser list.
+
 ## v0.6.0 - 2026-12-07
 
 ### New
