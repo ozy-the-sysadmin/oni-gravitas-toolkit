@@ -610,7 +610,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             if (ValidateName(name) == LibraryError.ReservedName)
             {
-                name = BlueprintGame.Clip(name, MaxNameLength - 1) + "_";
+                name = BlueprintFormat.Clip(name, MaxNameLength - 1) + "_";
             }
             return ValidateName(name) == LibraryError.None ? name : fallback;
         }
@@ -625,7 +625,7 @@ namespace GravitasToolkit.Features.Blueprints
             for (int n = 2; n < 10000; n++)
             {
                 string suffix = " (" + n + ")";
-                string candidate = BlueprintGame.Clip(name, MaxNameLength - suffix.Length).TrimEnd('.', ' ') + suffix;
+                string candidate = BlueprintFormat.Clip(name, MaxNameLength - suffix.Length).TrimEnd('.', ' ') + suffix;
                 if (!Clashes(folder, candidate, isFolder, except))
                 {
                     return candidate;

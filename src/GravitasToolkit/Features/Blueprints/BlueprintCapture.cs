@@ -280,7 +280,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             if (BlueprintGame.NeedsStoredIdentity(def))
             {
-                part.Name = BlueprintGame.Clip(STRINGS.UI.StripLinkFormatting(def.Name ?? string.Empty), BlueprintFormat.MaxString);
+                part.Name = BlueprintFormat.Clip(STRINGS.UI.StripLinkFormatting(def.Name ?? string.Empty), BlueprintFormat.MaxString);
                 part.Width = def.WidthInCells;
                 part.Height = def.HeightInCells;
                 part.StoredLayer = layer;

@@ -1098,7 +1098,7 @@ namespace GravitasToolkit.Features.Blueprints
             return sb.ToString();
         }
 
-        private static string Clip(string s, int max)
+        internal static string Clip(string s, int max)
         {
             return s == null ? string.Empty : s.Length <= max ? s : s.Substring(0, max);
         }

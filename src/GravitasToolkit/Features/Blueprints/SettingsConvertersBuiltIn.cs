@@ -855,7 +855,7 @@ namespace GravitasToolkit.Features.Blueprints
                 Building building = source.GetComponent<Building>();
                 if (n != null && building != null && !string.IsNullOrEmpty(n.savedName) && n.savedName != building.Def.Name)
                 {
-                    into[Name] = BlueprintGame.Clip(n.savedName, BlueprintFormat.MaxString);
+                    into[Name] = BlueprintFormat.Clip(n.savedName, BlueprintFormat.MaxString);
                 }
             }
 
@@ -864,7 +864,7 @@ namespace GravitasToolkit.Features.Blueprints
                 UserNameable n = target.GetComponent<UserNameable>();
                 if (n != null && from.TryGetValue(Name, out string name) && !string.IsNullOrWhiteSpace(name))
                 {
-                    n.SetName(BlueprintGame.Clip(name.Trim(), BlueprintFormat.MaxString));
+                    n.SetName(BlueprintFormat.Clip(name.Trim(), BlueprintFormat.MaxString));
                 }
             }
 

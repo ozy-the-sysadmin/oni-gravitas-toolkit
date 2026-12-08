@@ -417,13 +417,13 @@ namespace GravitasToolkit.Features.Blueprints
             string chosen = options?.BlueprintsCreatorName;
             if (!string.IsNullOrWhiteSpace(chosen))
             {
-                return Clip(chosen.Trim(), BlueprintFormat.MaxString);
+                return BlueprintFormat.Clip(chosen.Trim(), BlueprintFormat.MaxString);
             }
             try
             {
                 if (DistributionPlatform.Initialized && DistributionPlatform.Inst.LocalUser != null)
                 {
-                    return Clip(DistributionPlatform.Inst.LocalUser.Name ?? string.Empty, BlueprintFormat.MaxString);
+                    return BlueprintFormat.Clip(DistributionPlatform.Inst.LocalUser.Name ?? string.Empty, BlueprintFormat.MaxString);
                 }
             }
             catch (Exception e)
@@ -463,11 +463,6 @@ namespace GravitasToolkit.Features.Blueprints
             }
             StringEntry entry;
             return Strings.TryGet(new StringKey(id), out entry) ? entry.String : null;
-        }
-
-        internal static string Clip(string s, int max)
-        {
-            return s.Length <= max ? s : s.Substring(0, max);
         }
     }
 }
