@@ -6281,7 +6281,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.OWN_VALUE_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.OWN_VALUE_FORMAT"
-msgid "This asteroid's own: {0}"
+msgid "Switch it for this asteroid; its default is {0}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.PACKS

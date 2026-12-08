@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString ShowersChosen = "Chosen";
         public static LocString OwnMark = "This asteroid's own";
         /// <summary>{0}: On or Off.</summary>
-        public static LocString OwnValueFormat = "This asteroid's own: {0}";
+        public static LocString OwnValueFormat = "Switch it for this asteroid; its default is {0}.";
         public static LocString Sunlight = "Sunlight";
         public static LocString CosmicRadiation = "Cosmic radiation";
         public static LocString NorthernLights = "Northern lights";
