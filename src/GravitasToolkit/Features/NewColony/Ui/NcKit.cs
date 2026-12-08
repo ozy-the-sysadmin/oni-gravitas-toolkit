@@ -13,14 +13,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static readonly Color MapBack = UiPalette.Hex(0x161822);
         public static readonly Color ListBack = UiPalette.Hex(0x2a2e3c);
         public static readonly Color Row = UiPalette.Hex(0x272a36);
-        public static readonly Color RowHover = UiPalette.Hex(0x343849);
         public static readonly Color Tile = UiPalette.Hex(0x2b2e3b);
         public static readonly Color TileHover = UiPalette.Hex(0x353a4b);
         public static readonly Color SelectedLine = UiPalette.Hex(0xd88ab3);
         public static readonly Color Hex = UiPalette.Hex(0x2a2e3f);
         public static readonly Color HexHover = UiPalette.Hex(0xb9bdd0);
         public static readonly Color Band = new Color(0.07f, 0.075f, 0.1f, 0.92f);
-        public static readonly Color Overlay = UiPalette.Hex(0x232631);
         public static readonly Color Ghost = new Color(1f, 1f, 1f, 0.75f);
     }
 
@@ -434,25 +432,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocText Caption(Transform parent, string text, float x, float y, float w)
         {
             return Label(parent, (text ?? "").ToUpperInvariant(), x, y, w, 16f, 11, UiPalette.Caption, true);
-        }
-
-        public static LocText Wrapped(Transform parent, string text, float x, float y, float w, int size, Color colour, out float height, bool italic = false)
-        {
-            LocText t = UiKit.Text(parent, "Text", text, UiText.Body(size, colour), TextAlignmentOptions.TopLeft, true);
-            if (italic)
-            {
-                t.fontStyle = FontStyles.Italic;
-            }
-            height = UiText.WrappedHeight(t, w);
-            UiKit.Place(t.rectTransform, x, y, w, height);
-            return t;
-        }
-
-        public static Image Panel(Transform parent, string name, float x, float y, float w, float h, Color colour, bool raycast = false)
-        {
-            RectTransform rt = UiKit.Rect(parent, name);
-            UiKit.Place(rt, x, y, w, h);
-            return UiKit.Image(rt, colour, UiGlyphs.Rounded, raycast);
         }
 
         public static Image Icon(Transform parent, Sprite sprite, float x, float y, float size, Color tint)

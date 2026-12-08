@@ -11,9 +11,6 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
     internal static class DupeColors
     {
         public static readonly Color WellBorder = UiPalette.Hex(0x23262f);
-        public static readonly Color SectionHead = UiPalette.Hex(0x3a3f52);
-        public static readonly Color RowHover = UiPalette.Hex(0x262935);
-        public static readonly Color Slot = UiPalette.Hex(0x262935);
         public static readonly Color SlotBorder = UiPalette.Hex(0x1a1c23);
         public static readonly Color SlotHover = UiPalette.Hex(0x303444);
         public static readonly Color Current = UiPalette.Hex(0x2a2533);
@@ -79,12 +76,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         {
             TextStyleSetting style = StyleOf(t);
             Vector2 m = style != null ? UiText.MetricsFor(style, t.text) : new Vector2(t.fontSize * 0.8f, t.fontSize * 1.25f);
-            t.textWrappingMode = TextWrappingModes.Normal;
-            t.overflowMode = TextOverflowModes.Overflow;
-            t.alignment = TextAlignmentOptions.TopLeft;
-            float h = Mathf.Max(m.y, UiText.WrappedHeight(t, width));
-            UiKit.Place(t.rectTransform, x, baseline - m.x, width, h);
-            return h;
+            return WindowUi.Wrapped(t, x, baseline - m.x, width, m.y);
         }
 
         /// <summary>Applies a style to an existing label (font, size, weight, colour) and remembers it for placement.</summary>
@@ -126,18 +118,10 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             return icon;
         }
 
-        public static RectTransform Box(Transform parent, string name, float x, float y, float w, float h, Color colour, Sprite sprite = null, bool raycast = false)
-        {
-            RectTransform rt = UiKit.Rect(parent, name);
-            UiKit.Place(rt, x, y, w, h);
-            UiKit.Image(rt, colour, sprite, raycast);
-            return rt;
-        }
-
         /// <summary>A bordered rounded panel: an outer border colour and an inner fill inset by <paramref name="border"/>.</summary>
         public static RectTransform Framed(Transform parent, string name, float x, float y, float w, float h, Color border, Color fill, float inset = 1f, bool raycast = true)
         {
-            RectTransform rt = Box(parent, name, x, y, w, h, border, UiGlyphs.Rounded, raycast);
+            RectTransform rt = WindowUi.Box(parent, name, x, y, w, h, border, UiGlyphs.Rounded, raycast);
             RectTransform inner = UiKit.Fill(rt, "Inner", inset, inset, inset, inset);
             UiKit.Image(inner, fill, UiGlyphs.Rounded, raycast);
             return rt;

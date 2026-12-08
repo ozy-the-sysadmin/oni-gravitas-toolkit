@@ -266,7 +266,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Image info = UiKit.Icon(box, "Where", UiGlyphs.Question, UiPalette.Dim, x + Mathf.Min(tw - 30f, UiText.Width(name)) + 6f, 12f, 14f);
             info.raycastTarget = true;
             UiKit.Tip(info.gameObject, T.StoryWhere);
-            LocText desc = NcUi.Wrapped(box, UiText.FirstSentence(UiText.Plain(s.Description)), x, 32f, tw, 12, UiPalette.Soft, out float dh);
+            LocText desc = UiKit.Text(box, "Text", UiText.FirstSentence(UiText.Plain(s.Description)), UiText.Body(12, UiPalette.Soft), TextAlignmentOptions.TopLeft, true);
+            float dh = WindowUi.Wrapped(desc, x, 32f, tw);
             desc.overflowMode = TextOverflowModes.Ellipsis;
             float ly = 32f + Mathf.Min(dh, 34f) + 4f;
             string state = s.Imperative ? (string)T.ImperativeNote : s.ClusterBrings ? (string)T.InThisCluster : null;

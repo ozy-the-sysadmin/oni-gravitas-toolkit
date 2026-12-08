@@ -62,16 +62,11 @@ namespace GravitasToolkit.Core
         /// <summary>Behind card icons: a step lighter than the card and its hover colour.</summary>
         private static readonly Color IconPlateColour = new Color32(78, 84, 106, 255);
         private static readonly Color RowColour = new Color(0f, 0f, 0f, 0.16f);
-        private static readonly Color WellColour = new Color32(25, 27, 34, 255);
-        private static readonly Color DimColour = new Color32(161, 163, 174, 255);
-        private static readonly Color OffTitleColour = new Color32(161, 163, 174, 255);
         private static readonly Color SummaryColour = new Color32(208, 210, 219, 255);
         private static readonly Color ChipRestartColour = new Color32(138, 109, 29, 255);
         private static readonly Color ChipBuildingColour = new Color32(63, 106, 154, 255);
-        private static readonly Color ChipBalanceColour = PUITuning.Colors.ButtonPinkStyle.inactiveColor;
         private static readonly Color ChipColonyColour = new Color32(47, 107, 75, 255);
         private static readonly Color ChipDlcColour = new Color32(92, 74, 140, 255);
-        private static readonly Color ChipChangedColour = PUITuning.Colors.ButtonBlueStyle.activeColor;
 
         private static OptionsScreen current;
 
@@ -235,14 +230,14 @@ namespace GravitasToolkit.Core
             titleStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16, style: FontStyles.Bold);
             labelStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 14);
             chipStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11);
-            countStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 12, newColor: DimColour);
+            countStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 12, newColor: UiPalette.Dim);
             helpTitleStyle = Wrapping(PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16, style: FontStyles.Bold));
             wrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13));
             summaryStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, newColor: SummaryColour));
-            dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: DimColour));
+            dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: UiPalette.Dim));
             warnWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: global::Constants.WARNING_COLOR));
             fieldStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14);
-            placeholderStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14, newColor: DimColour, style: FontStyles.Italic);
+            placeholderStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14, newColor: UiPalette.Dim, style: FontStyles.Italic);
         }
 
         private static TextStyleSetting Wrapping(TextStyleSetting style)
@@ -610,7 +605,7 @@ namespace GravitasToolkit.Core
             return new PScrollPane("HelpScroll")
             {
                 Child = pane,
-                BackColor = WellColour,
+                BackColor = UiPalette.Well,
                 ScrollHorizontal = false,
                 ScrollVertical = true,
                 AlwaysShowVertical = false,
@@ -643,7 +638,7 @@ namespace GravitasToolkit.Core
             PPanel titleRow = new PPanel("TitleRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8 };
             titleRow.AddChild(new PLabel("Title") { Text = entry.Title, TextStyle = titleStyle, TextAlignment = TextAnchor.MiddleLeft }
                 .AddOnRealize(go => card.Title = go.GetComponentInChildren<LocText>()));
-            titleRow.AddChild(Chip("Changed", T.ChipChanged, T.ChipChangedTooltip, ChipChangedColour).AddOnRealize(go => card.ChangedChip = go));
+            titleRow.AddChild(Chip("Changed", T.ChipChanged, T.ChipChangedTooltip, UiPalette.BlueActive).AddOnRealize(go => card.ChangedChip = go));
             info.AddChild(titleRow);
             info.AddChild(new WrappedText("Summary", entry.Summary, summaryStyle));
             PPanel chips = ChipRow(entry);
@@ -698,7 +693,7 @@ namespace GravitasToolkit.Core
             }
             if ((entry.Tags & FeatureTags.ChangesBalance) != 0)
             {
-                row.AddChild(Chip("Balance", T.ChipBalance, T.ChipBalanceTooltip, ChipBalanceColour));
+                row.AddChild(Chip("Balance", T.ChipBalance, T.ChipBalanceTooltip, UiPalette.Pink));
                 count++;
             }
             if ((entry.Tags & FeatureTags.SavedWithColony) != 0)
@@ -938,7 +933,7 @@ namespace GravitasToolkit.Core
                 TextAlignment = alignment,
                 TextStyle = fieldStyle,
                 PlaceholderStyle = placeholderStyle,
-                BackColor = WellColour,
+                BackColor = UiPalette.Well,
                 OnTextChanged = changed == null ? null : (PUIDelegates.OnTextChanged)((source, typed) => changed(typed)),
             }.AddOnRealize(go =>
             {
@@ -1068,7 +1063,7 @@ namespace GravitasToolkit.Core
             bool layoutChanged = false;
             if (card.Title != null)
             {
-                card.Title.color = wanted ? Color.white : OffTitleColour;
+                card.Title.color = wanted ? Color.white : UiPalette.Dim;
             }
             if (card.Check != null)
             {

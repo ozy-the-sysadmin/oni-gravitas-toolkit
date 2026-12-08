@@ -6,23 +6,18 @@ namespace GravitasToolkit.Features.Blueprints.Ui
     internal static class BpColors
     {
         public static readonly Color Panel = UiPalette.Hex(0x2c303f);
-        public static readonly Color Header = UiPalette.Hex(0x3a3f52);
         public static readonly Color Line = UiPalette.Hex(0x0e0f13);
         public static readonly Color WarnText = UiPalette.Hex(0xe9dcae);
         public static readonly Color WarnBar = UiPalette.Hex(0x4a4126);
         public static readonly Color WarnBarText = UiPalette.Hex(0xffe08a);
         public static readonly Color BadText = UiPalette.Hex(0xff8f8c);
-        public static readonly Color Link = UiPalette.Hex(0x9fc6f5);
-        public static readonly Color RowHover = UiPalette.Hex(0x2e3242);
         public static readonly Color RowSelected = UiPalette.Hex(0x3a3346);
-        public static readonly Color RowDrop = UiPalette.Hex(0x4a3346);
         public static readonly Color RowMenuOpen = UiPalette.Hex(0x3b4053);
         public static readonly Color Canvas = UiPalette.Hex(0x101116);
         public static readonly Color Board = UiPalette.Hex(0x14151b);
         public static readonly Color CardBorder = UiPalette.Hex(0x23262f);
         public static readonly Color SelCardBorder = UiPalette.Hex(0x4b3d58);
         public static readonly Color Rule = new Color(1f, 1f, 1f, 0.06f);
-        public static readonly Color BlueDim = UiPalette.Hex(0x2a2d39);
         public static readonly Color TextLight = UiPalette.Hex(0xdfe2ee);
         public static readonly Color TextMid = UiPalette.Hex(0xc9ccd8);
         public static readonly Color Value = UiPalette.Hex(0xe6e8f0);

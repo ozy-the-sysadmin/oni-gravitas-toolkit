@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -336,8 +337,6 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             }
         }
 
-        public UiScroll ChooserScroll => chooserScroll;
-
         private void ForgetChooser()
         {
             chooserPanel = null;
@@ -475,11 +474,11 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             }
             chooserPanel = DupeUi.Framed(body, "Chooser", 0f, 0f, 10f, 10f, UiPalette.Border, UiPalette.Win, 1f, true);
             chooserHead = UiKit.Rect(chooserPanel, "Head");
-            chooserHeadBack = UiKit.Image(chooserHead, DupeColors.SectionHead);
+            chooserHeadBack = UiKit.Image(chooserHead, WindowColors.SectionHead);
             chooserTitle = DupeUi.Styled(chooserHead, "Title", ((string)T.AddInterestTitle).ToUpperInvariant(), DupeStyles.Title);
             tabPositive = TabButton(T.Positive, () => SetTab(true));
             tabNegative = TabButton(T.Negative, () => SetTab(false));
-            tabLine = DupeUi.Box(chooserHead, "TabLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive).GetComponent<Image>();
+            tabLine = WindowUi.Box(chooserHead, "TabLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive).GetComponent<Image>();
             filterField = UiField.Plain(chooserHead, "", T.Filter, 40, 0f, 0f, 170f, 22f, null);
             filterField.restoreOriginalTextOnEscape = false;
             if (filterField.TryGetComponent(out Image border))
@@ -516,7 +515,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             tiles = new UiPool<DupeTile>(() => DupeTile.Create(content, this));
             options = new UiPool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
             groupLabels = new UiPool<LocText>(() => DupeUi.Styled(content, "Group", "", UiText.Head(13, UiPalette.Dim)));
-            groupRules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
+            groupRules = new UiPool<RectTransform>(() => WindowUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
         }
 
         private UiButton TabButton(string label, System.Action click)

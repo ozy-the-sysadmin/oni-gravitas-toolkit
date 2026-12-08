@@ -401,7 +401,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             remove.gameObject.SetActive(!start && hover);
             reroll.gameObject.SetActive(hover);
             UiKit.Tip(remove.gameObject, view.RemoveTips[index]);
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
         }
 
         private float Put(int slot, Sprite sprite, Color tint, string tooltip, float x)
@@ -433,7 +433,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Refresh()
         {
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
             reroll.gameObject.SetActive(hover);
             bool start = host != null && host.View != null && Asteroid >= 0 && Asteroid < host.View.Setup.Asteroids.Count && host.View.Setup.Asteroids[Asteroid].IsStart;
             remove.gameObject.SetActive(hover && !start);
@@ -521,7 +521,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float right = hover ? width - (rerollable ? 54f : 30f) : width - 6f;
             UiKit.Place(nameText.rectTransform, 44f, 3f, right - 44f, 18f);
             UiKit.Place(gives.rectTransform, 44f, 20f, right - 44f, 15f);
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
             reroll.gameObject.SetActive(hover && rerollable);
             remove.gameObject.SetActive(hover);
         }

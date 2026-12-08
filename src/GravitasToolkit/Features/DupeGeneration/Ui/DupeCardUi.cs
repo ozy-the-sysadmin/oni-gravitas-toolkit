@@ -89,8 +89,6 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public LocText TitleText => titleText;
 
-        public RectTransform NameClick => nameClick;
-
         public TMP_InputField RenameField => nameField;
 
         public RectTransform Chip => chip;

@@ -360,7 +360,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             sentence.raycastTarget = true;
             UiKit.Tip(sentence.gameObject, UiText.Plain(world?.Description));
             float y = 76f;
-            NcUi.Panel(body, "Rows", 0f, y, w, RowH * RowCount(), NcColors.Row);
+            WindowUi.Box(body, "Rows", 0f, y, w, RowH * RowCount(), NcColors.Row, UiGlyphs.Rounded);
             Row(ref y, T.RowAsteroid, AsteroidValue, () => Enter("pick"));
             Row(ref y, T.RowSize, SizeValue, () => Enter("size"));
             Row(ref y, T.RowTraits, TraitsValue, () => Enter("traits"));

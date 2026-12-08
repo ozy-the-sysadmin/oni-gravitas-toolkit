@@ -166,7 +166,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             statusAction = UiButton.Create(band, "Action", T.Undo, null, 0f, 3f, 40f, 18f, BpHost.RunStatusAction, null, UiButtonKind.Blue, 11, true);
             statusAction.Kind = UiButtonKind.Flat;
             statusAction.FlatHover = Color.clear;
-            statusAction.Label.color = BpColors.Link;
+            statusAction.Label.color = WindowColors.Link;
             statusAction.Refresh();
             statusClose = UiButton.Create(band, "Dismiss", null, UiGlyphs.Close, Width - 4f - 4f - 18f, 4f, 18f, 16f, BpHost.ClearStatus, T.StatusCloseTooltip, UiButtonKind.Blue, 12);
             statusClose.Kind = UiButtonKind.Flat;
@@ -849,7 +849,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 target = null;
             }
             dropTarget = target;
-            treeBack.color = target != null && target.Parent == null && (over == null || !over.IsFolder) && !RowShown(target) ? BpColors.RowDrop : Color.clear;
+            treeBack.color = target != null && target.Parent == null && (over == null || !over.IsFolder) && !RowShown(target) ? UiPalette.Selected : Color.clear;
             if (target != null && over != null && !over.IsFolder)
             {
                 float indent = 20f;
@@ -1224,7 +1224,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             bool menuOpen = owner.IsMenuOpen(Node);
             bool drop = owner.IsDropTarget(Node);
             bool renaming = owner.IsRenaming(Node);
-            back.color = drop ? BpColors.RowDrop : menuOpen ? BpColors.RowMenuOpen : selected ? BpColors.RowSelected : hover ? BpColors.RowHover : Color.clear;
+            back.color = drop ? UiPalette.Selected : menuOpen ? BpColors.RowMenuOpen : selected ? BpColors.RowSelected : hover ? UiPalette.FlatHover : Color.clear;
             accent.gameObject.SetActive(selected);
             bool showMore = (hover || menuOpen) && !renaming;
             more.gameObject.SetActive(showMore);

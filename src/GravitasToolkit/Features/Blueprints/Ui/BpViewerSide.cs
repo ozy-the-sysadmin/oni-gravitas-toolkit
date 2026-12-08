@@ -205,7 +205,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             RectTransform bar = UiKit.Rect(parent ?? content, "Bar");
             UiKit.Place(bar, (parent == null ? Pad : 0f) + x, y, w, 20f);
-            UiKit.Panel(bar, warn ? BpColors.WarnBar : BpColors.Header);
+            UiKit.Panel(bar, warn ? BpColors.WarnBar : WindowColors.SectionHead);
             LocText t = UiKit.Text(bar, "Text", text.ToUpperInvariant(), UiText.Head(12, warn ? BpColors.WarnBarText : UiPalette.Text));
             UiKit.Stretch(t.rectTransform, 7f, 0f, 7f, 0f);
             return y + 20f;
@@ -515,7 +515,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform card = Card(y, UiPalette.Well, BpColors.SelCardBorder);
             RectTransform bar = UiKit.Rect(card, "Bar");
             UiKit.Place(bar, 1f, 1f, ContentWidth - 2f, 20f);
-            UiKit.Image(bar, BpColors.RowDrop);
+            UiKit.Image(bar, UiPalette.Selected);
             LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, UiPalette.Text));
             UiKit.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
             UiButton clear = UiButton.Create(bar, "Clear", null, UiGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear, UiButtonKind.Blue, 12);
@@ -828,10 +828,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 RectTransform head = UiKit.Rect(box, "Head");
                 UiKit.Place(head, 1f, 1f, ContentWidth - 2f, 24f);
                 UiButton headButton = head.gameObject.AddComponent<UiButton>();
-                headButton.Background = UiKit.Panel(head, BpColors.Header, true);
+                headButton.Background = UiKit.Panel(head, WindowColors.SectionHead, true);
                 headButton.Kind = UiButtonKind.Flat;
                 headButton.FlatHover = BpColors.HeadHover;
-                headButton.OnColour = BpColors.Header;
+                headButton.OnColour = WindowColors.SectionHead;
                 BlueprintLayer captured = layer;
                 headButton.OnClick = () => viewer.ToggleLayer(captured);
                 UiKit.Icon(head, "Icon", BpIcons.Layer(layer), Color.white, 6f, 3f, 18f);
@@ -840,7 +840,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText count = UiKit.Text(head, "Count", string.Format(T.StepCountFormat, ticked, order.Count),
                     UiText.Body(11, ticked == order.Count ? UiPalette.Ok : UiPalette.Dim), TextAlignmentOptions.MidlineRight);
                 UiKit.Place(count.rectTransform, ContentWidth - 50f, 0f, 42f, 24f);
-                headButton.Background.color = BpColors.Header;
+                headButton.Background.color = WindowColors.SectionHead;
                 float by = 26f;
                 if (open)
                 {
@@ -1288,7 +1288,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 clearOutlines.Kind = UiButtonKind.Flat;
                 clearOutlines.FlatHover = Color.clear;
                 clearOutlines.Label.alignment = TextAlignmentOptions.MidlineLeft;
-                clearOutlines.Label.color = BpColors.Link;
+                clearOutlines.Label.color = WindowColors.Link;
                 clearOutlines.Refresh();
                 y += 24f;
             }
@@ -1303,7 +1303,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }, null, UiButtonKind.Blue, 12, true);
                 undo.Kind = UiButtonKind.Flat;
                 undo.FlatHover = Color.clear;
-                undo.Label.color = BpColors.Link;
+                undo.Label.color = WindowColors.Link;
                 undo.Refresh();
                 y += 26f;
             }

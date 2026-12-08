@@ -51,7 +51,6 @@ namespace GravitasToolkit.Features
         internal static readonly string EarnedHex = "#" + ColorUtility.ToHtmlStringRGB(EarnedColour);
         internal static readonly string FailedHex = "#" + ColorUtility.ToHtmlStringRGB(global::Constants.NEGATIVE_COLOR);
         private static readonly Color RowBackColour = new Color(1f, 1f, 1f, 0.04f);
-        private static readonly Color RowHoverColour = new Color(1f, 1f, 1f, 0.08f);
         private static readonly Color PillColour = new Color(0.29f, 0.196f, 0.25f);
         private static readonly Color PillTextColour = new Color(0.906f, 0.765f, 0.835f);
 
@@ -467,7 +466,7 @@ namespace GravitasToolkit.Features
                 row.Hovered = over;
                 if (row.Back != null)
                 {
-                    row.Back.color = over ? RowHoverColour : RowBackColour;
+                    row.Back.color = over ? UiPalette.InlineHover : RowBackColour;
                 }
                 UpdateControl(row);
             };

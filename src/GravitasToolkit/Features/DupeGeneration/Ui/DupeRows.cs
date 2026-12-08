@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -46,7 +47,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             row.ed = ed;
             row.hoverBack = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
-            hover.Hovered = over => row.hoverBack.color = over ? DupeColors.RowHover : Color.clear;
+            hover.Hovered = over => row.hoverBack.color = over ? UiPalette.FlatHover : Color.clear;
             row.flash = UiKit.Image(UiKit.Fill(rt, "Flash"), Color.clear, UiGlyphs.Rounded);
             row.flash.raycastTarget = false;
             row.icon = DupeUi.GameIcon(rt, "Icon", 4f, 4f, 22f);
@@ -251,7 +252,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             row.ed = ed;
             row.hoverBack = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
-            hover.Hovered = over => row.hoverBack.color = over ? DupeColors.RowHover : Color.clear;
+            hover.Hovered = over => row.hoverBack.color = over ? UiPalette.FlatHover : Color.clear;
             row.icon = DupeUi.GameIcon(rt, "Icon", 4f, 4f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", DupeStyles.RowName);
             row.chips = DupeChips.Create(rt);
@@ -327,7 +328,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             row.ed = ed;
             Image back = UiKit.Image(rt, Color.clear, UiGlyphs.Rounded, true);
             UiPointer hover = rt.gameObject.AddComponent<UiPointer>();
-            hover.Hovered = over => back.color = over ? DupeColors.RowHover : Color.clear;
+            hover.Hovered = over => back.color = over ? UiPalette.FlatHover : Color.clear;
             row.icon = DupeUi.GameIcon(rt, "Icon", 2f, 3f, 22f);
             row.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(13, UiPalette.Text, true));
             row.detail = DupeUi.Styled(rt, "Detail", "", UiText.Body(12, UiPalette.Dim));
@@ -456,12 +457,12 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public static DupeSlot Create(Transform parent, string labelText, System.Action click, System.Action reroll, string rerollTip)
         {
-            RectTransform rt = DupeUi.Framed(parent, "Slot", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, DupeColors.Slot);
+            RectTransform rt = DupeUi.Framed(parent, "Slot", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, UiPalette.MenuBack);
             DupeSlot slot = rt.gameObject.AddComponent<DupeSlot>();
             Image back = rt.Find("Inner").GetComponent<Image>();
             Image border = rt.GetComponent<Image>();
             slot.Area = DupeClickArea.Attach(rt, back, border);
-            slot.Area.Rest = DupeColors.Slot;
+            slot.Area.Rest = UiPalette.MenuBack;
             slot.Area.HoverColour = DupeColors.SlotHover;
             slot.Area.RestBorder = DupeColors.SlotBorder;
             slot.Area.Click = click;
@@ -538,11 +539,11 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public static DupeBionicRow Create(Transform parent, string labelText, System.Action click, System.Action reroll, string rerollTip)
         {
-            RectTransform rt = DupeUi.Framed(parent, "BionicRow", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, DupeColors.Slot);
+            RectTransform rt = DupeUi.Framed(parent, "BionicRow", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, UiPalette.MenuBack);
             DupeBionicRow row = rt.gameObject.AddComponent<DupeBionicRow>();
             row.rt = rt;
             row.Area = DupeClickArea.Attach(rt, rt.Find("Inner").GetComponent<Image>(), rt.GetComponent<Image>());
-            row.Area.Rest = DupeColors.Slot;
+            row.Area.Rest = UiPalette.MenuBack;
             row.Area.HoverColour = DupeColors.SlotHover;
             row.Area.RestBorder = DupeColors.SlotBorder;
             row.Area.Click = click;
@@ -597,7 +598,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                 UiKit.Place(caret.rectTransform, w - 6f - 24f - 4f - 12f + 1f, (h - 10f) / 2f, 10f, 10f);
             }
             Area.Disabled = !opener;
-            Area.Rest = opener ? DupeColors.Slot : Color.clear;
+            Area.Rest = opener ? UiPalette.MenuBack : Color.clear;
             Area.RestBorder = opener ? DupeColors.SlotBorder : Color.clear;
             Area.Open = open;
             return h;
