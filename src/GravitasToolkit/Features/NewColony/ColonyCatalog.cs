@@ -866,7 +866,7 @@ namespace GravitasToolkit.Features.NewColony
                     PrefabId = prefab,
                     Name = GeyserName(prefab),
                     Element = element != null ? element.name : type.element.ToString(),
-                    TemperatureC = type.temperature - 273.15f,
+                    Temperature = type.temperature,
                     Unavailable = DlcReason(type, dlcs),
                 };
                 if (info.Unavailable == null && GeyserTemplate(type.id) == null)

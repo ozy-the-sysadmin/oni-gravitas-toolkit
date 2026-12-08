@@ -16,11 +16,12 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The column's last row: {0} more pinned resources than it shows.</summary>
         public static LocString PINS_MORE = "+{0} more ›";
         public static LocString SEE_ALL = "See all ›";
-        /// <summary>Short units after a number: cycles left, counted items, tonnes, kilograms.</summary>
+        /// <summary>Short units after a number: cycles left, counted items, tonnes, kilograms, pounds.</summary>
         public static LocString CYCLES_SHORT = "c";
         public static LocString UNITS_SHORT = "u";
         public static LocString TONNES_SHORT = "t";
         public static LocString KG_SHORT = "kg";
+        public static LocString POUNDS_SHORT = "lb";
 
         /// <summary>The alerts list's title and its first row (Red Alert for the asteroid in view, on or off).</summary>
         public static LocString ALERTS = "ALERTS";

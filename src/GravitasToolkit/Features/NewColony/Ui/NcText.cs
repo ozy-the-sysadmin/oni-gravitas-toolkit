@@ -202,7 +202,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString NormallyFormat = "normally {0}";
         public static LocString OfTheseFormat = "{0} of these";
         public static LocString TimesFormat = "× {0}";
-        public static LocString GeyserDetailFormat = "{0} · {1:0} °C";
+        public static LocString GeyserDetailFormat = "{0} · {1}";
         public static LocString MayNotFit = "Some may not fit on an asteroid this small.";
         public static LocString RemoveOne = "One fewer";
         public static LocString AddOne = "One more";
