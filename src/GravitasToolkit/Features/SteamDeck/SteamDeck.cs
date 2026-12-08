@@ -41,7 +41,7 @@ namespace GravitasToolkit.Features.SteamDeck
     ///  - Area tools take two presses (<see cref="DeckInput"/>).
     ///  - A compact colony interface: one bar across the top, three corner buttons, the asteroid's column (<see cref="DeckHud"/>).
     ///  - The virtual cursor slows over buttons (<see cref="DeckCursor"/>); the camera stick walks the details panel
-    ///    (<see cref="DeckPanel"/>).
+    ///    (<see cref="DeckPanel"/>) and scrolls any other list under the cursor (<see cref="DeckScroll"/>).
     ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
     ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
@@ -152,6 +152,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckInput.Tick();
                 DeckHaptics.Update();
                 DeckPanel.Tick();
+                DeckScroll.Tick();
                 DeckOverlays.Tick();
             }
             DeckHud.Tick();
@@ -163,6 +164,7 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckScreen.Forget();
             DeckInput.Close();
             DeckPanel.Forget();
+            DeckScroll.Forget();
             DeckHud.OnSceneLeft();
             DeckAlerts.Forget();
             DeckColonyPanel.Forget();
@@ -288,7 +290,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void GetSteamCameraMovement_Postfix(ref Vector2 __result)
         {
-            if (DeckInput.HoldsCursor || DeckPanel.HoldsCamera)
+            if (DeckInput.HoldsCursor || DeckPanel.HoldsCamera || DeckScroll.HoldsCamera)
             {
                 __result = Vector2.zero;
             }

@@ -47,6 +47,9 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Test entry: the cursor stick as the wheels read it (null = the controller's).</summary>
         internal static Vector2? StickOverride { get; set; }
 
+        /// <summary>Test entry: the camera stick (null = the controller's).</summary>
+        internal static Vector2? CameraStickOverride { get; set; }
+
         /// <summary>A wheel or grid is open: the cursor and camera do not move.</summary>
         public static bool HoldsCursor => mode != null;
 
@@ -686,6 +689,10 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The camera stick, as the game reads it for panning.</summary>
         public static Vector2 CameraStick()
         {
+            if (CameraStickOverride.HasValue)
+            {
+                return CameraStickOverride.Value;
+            }
             return Analog(0, flipY: false);
         }
 
