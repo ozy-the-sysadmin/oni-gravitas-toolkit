@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.SteamDeck
@@ -20,9 +18,6 @@ namespace GravitasToolkit.Features.SteamDeck
         private const float RefreshAfter = 0.3f;
         private const float RefreshDistance = 4f;
 
-        private static readonly List<RaycastResult> hits = new List<RaycastResult>(16);
-        private static PointerEventData pointer;
-        private static UnityEngine.EventSystems.EventSystem pointerEvents;
         private static UiScroll uiTarget;
         private static ScrollRect rectTarget;
         private static Vector2 foundAt;
@@ -73,8 +68,6 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             uiTarget = null;
             rectTarget = null;
-            pointer = null;
-            pointerEvents = null;
             foundTime = float.MinValue;
             Scrolling = false;
         }
@@ -84,24 +77,12 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             uiTarget = null;
             rectTarget = null;
-            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            if (events == null)
+            GameObject hit = DeckPanel.HitAt(cursor);
+            if (hit == null)
             {
                 return;
             }
-            if (pointer == null || pointerEvents != events)
-            {
-                pointer = new PointerEventData(events);
-                pointerEvents = events;
-            }
-            pointer.position = cursor;
-            hits.Clear();
-            events.RaycastAll(pointer, hits);
-            if (hits.Count == 0 || hits[0].gameObject == null)
-            {
-                return;
-            }
-            for (Transform t = hits[0].gameObject.transform; t != null; t = t.parent)
+            for (Transform t = hit.transform; t != null; t = t.parent)
             {
                 UiScroll ui = t.GetComponent<UiScroll>();
                 if (ui != null && ui.isActiveAndEnabled && ui.Overflowing)

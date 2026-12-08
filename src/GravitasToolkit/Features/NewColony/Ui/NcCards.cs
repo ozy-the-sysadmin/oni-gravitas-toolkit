@@ -162,6 +162,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public int Index => index;
 
+        /// <summary>An existing asteroid's card is shown (not a picker, not adding one, not the start picker).</summary>
+        public bool BrowsesAsteroid => View == "card" && !adding && !startOnly;
+
         public bool Adding => adding;
 
         public NcCards(NcWindow host)

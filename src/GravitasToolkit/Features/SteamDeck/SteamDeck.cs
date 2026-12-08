@@ -42,6 +42,8 @@ namespace GravitasToolkit.Features.SteamDeck
     ///  - A compact colony interface: one bar across the top, three corner buttons, the asteroid's column (<see cref="DeckHud"/>).
     ///  - The virtual cursor slows over buttons (<see cref="DeckCursor"/>); the camera stick walks the details panel
     ///    (<see cref="DeckPanel"/>) and scrolls any other list under the cursor (<see cref="DeckScroll"/>).
+    ///  - In the mod's own windows B steps back, the D-pad walks the controls, the bumpers and Y / X are the window's
+    ///    (<see cref="DeckWindows"/>).
     ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
     ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
@@ -153,6 +155,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckHaptics.Update();
                 DeckPanel.Tick();
                 DeckScroll.Tick();
+                DeckWindows.Tick();
                 DeckOverlays.Tick();
             }
             DeckHud.Tick();
@@ -165,6 +168,7 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckInput.Close();
             DeckPanel.Forget();
             DeckScroll.Forget();
+            DeckWindows.Forget();
             DeckHud.OnSceneLeft();
             DeckAlerts.Forget();
             DeckColonyPanel.Forget();

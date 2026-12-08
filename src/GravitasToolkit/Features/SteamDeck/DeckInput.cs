@@ -152,6 +152,11 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static bool Route(global::Action action, bool down)
         {
+            // The mod's own windows first: their B is a step back, not the world's hold-B.
+            if (DeckWindows.OnButton(action, down))
+            {
+                return true;
+            }
             if (action == global::Action.MouseRight)
             {
                 backDown = down;
