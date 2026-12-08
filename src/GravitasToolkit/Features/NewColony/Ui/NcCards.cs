@@ -1183,8 +1183,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string id = v ? onId : ColonyCatalog.NorthernLightsLevels[0];
                 A.NorthernLights = id == ownNl ? null : id;
                 UiKit.SetText(value, v ? T.On : T.Off);
-            }, string.Format(T.OwnValueFormat, ownNl == onId ? T.On : T.Off));
+            });
             lightSwitch = sw;
+            // The whole row toggles: the pill alone is too small a target for a finger or the Deck's cursor.
+            RectTransform row = UiKit.Rect(body, "NorthernLightsRow");
+            UiKit.Place(row, 0f, y, 270f, 26f);
+            UiKit.Image(row, Color.clear, null, true);
+            UiPointer press = row.gameObject.AddComponent<UiPointer>();
+            press.Clicked = sw.Toggle;
+            UiKit.Tip(row.gameObject, string.Format(T.OwnValueFormat, ownNl == onId ? T.On : T.Off));
             y += 34f;
             PickerFooter(() =>
             {

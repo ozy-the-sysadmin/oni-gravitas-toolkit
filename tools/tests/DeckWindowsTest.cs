@@ -104,6 +104,22 @@ namespace OniTests
                 r.Equal(2, size.Value, "L1 steps it back");
                 r.Equal("size", Win.Cards.View, "the picker stays");
             }
+            // Northern lights: the whole row is the switch's target, not only its small pill.
+            Win.Cards.Back();
+            Win.Cards.OpenPicker("light");
+            yield return Kit.Frames(2);
+            UiSwitch lights = Win.Cards.LightSwitch;
+            if (r.Require(lights != null, "northern lights switch"))
+            {
+                bool was = lights.On;
+                RectTransform pill = (RectTransform)lights.transform;
+                Vector2 label = DeckCursor.ScreenCentre(pill) + new Vector2(-pill.rect.width * pill.lossyScale.x * 4f, 0f);
+                GameObject hit = DeckPanel.HitAt(label);
+                UiPointer row = hit != null ? hit.GetComponentInParent<UiPointer>() : null;
+                r.Check(row != null && row.name == "NorthernLightsRow", "the label beside the switch is its click target (" + (hit != null ? hit.name : "nothing") + ")");
+                row?.Clicked?.Invoke();
+                r.Check(lights.On != was, "a click on the row switches it");
+            }
             Win.Cards.Cancel();
             yield return null;
         }
