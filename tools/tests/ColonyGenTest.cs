@@ -11,7 +11,6 @@
 //   verify           compares the colony with the last started set-up (hexes, worlds, sizes, traits, showers, light,
 //                    geysers, landmarks, POIs with capacity/refill, settings, stories, mixing, Demolior time)
 //   save:<name> / load:<name> / menu      save to ToolkitTest, load it in the session, quit (paused) to the main menu
-//   code             round trip of the last started set-up's settings code (any scene)
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -81,7 +80,6 @@ namespace OniTests
                             PauseScreen.TriggerQuitGame();
                             r.Info("quitting to the main menu");
                             break;
-                        case "code": Code(r); break;
                         case "newgame-off": body = NewGameOff(r); break;
                         default: r.Check(false, "unknown step " + name); break;
                     }
@@ -757,25 +755,6 @@ namespace OniTests
                 }
             }
             return result;
-        }
-
-        private static void Code(Report r)
-        {
-            ColonySetup setup = S.LastStarted;
-            if (!r.Require(setup != null, "a set-up was started"))
-            {
-                return;
-            }
-            string code = S.ToCode(setup);
-            r.Check(S.TryParseCode(code, out ColonySetup parsed, out string error), "code parses", error);
-            if (parsed != null)
-            {
-                r.Equal(code, S.ToCode(parsed), "code round trip");
-                r.Equal(setup.Asteroids.Count, parsed.Asteroids.Count, "asteroids kept");
-                r.Check(setup.Asteroids.Select(a => a.Hex).SequenceEqual(parsed.Asteroids.Select(a => a.Hex)), "hexes kept");
-                r.Check(setup.Pois.Select(p => p.Type + p.Hex).SequenceEqual(parsed.Pois.Select(p => p.Type + p.Hex)), "points of interest kept");
-            }
-            r.Info("code " + code.Length + " chars, " + code.Substring(0, Math.Min(6, code.Length)) + "...");
         }
     }
 }

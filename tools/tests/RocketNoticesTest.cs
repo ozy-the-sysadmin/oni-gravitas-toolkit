@@ -8,7 +8,6 @@
 //             round trip to the next hex -> no notice.
 //   "save"    stops the rocket where it is (no round trip, no arrival) and saves RocketNotices.sav; then
 //             TestLab.Load RocketNotices, then "loaded": the idle notice is rebuilt (cargo bays full), no arrival notice.
-//   "state"   lists the rockets, the feature's notices and watched rockets.
 // Every step counts NotificationScreen.PlayDingSound calls for the feature's notices (want 0) and checks they are
 // Neutral with playSound off.
 using System.Collections;
@@ -60,31 +59,6 @@ namespace OniTests
             bool instant = DebugHandler.InstantBuildMode;
             try
             {
-                if (arg == "state")
-                {
-                    foreach (Clustercraft c in Components.Clustercrafts.Items)
-                    {
-                        RocketClusterDestinationSelector s = c.ModuleInterface.GetClusterDestinationSelector();
-                        output.Append("  craft '").Append(c.Name).Append("' status=").Append(c.Status).Append(" at ").Append(H(c.Location))
-                            .Append(" dest=").Append(H(s.GetDestination())).Append(" repeat=").Append(s.Repeat).Append(" modules=").Append(c.ModuleInterface.ClusterModules.Count)
-                            .Append(" tags drilling=").Append(c.HasTag(GameTags.RocketDrilling)).Append(" collecting=").Append(c.HasTag(GameTags.RocketCollectingResources)).Append('\n');
-                        foreach (Ref<RocketModuleCluster> m in c.ModuleInterface.ClusterModules)
-                        {
-                            var launch = m.Get().GetComponent<LaunchableRocketCluster>()?.smi;
-                            output.Append("    ").Append(m.Get().name).Append(launch == null ? "" : " launch state=" + launch.GetCurrentState().name + " above=" + launch.DistanceAboveGround).Append('\n');
-                        }
-                    }
-                    foreach (Notification n in Ours())
-                    {
-                        output.Append("  notice '").Append(n.titleText).Append("'\n");
-                    }
-                    foreach (var w in feature.watches.Values)
-                    {
-                        output.Append("  watching '").Append(w.Craft.Name).Append("' at ").Append(H(w.Location)).Append(" pending=").Append(w.Pending.IsValid)
-                            .Append(" canDrill=").Append(w.Selector.CanRocketDrill()).Append(" canCollect=").Append(w.Selector.CanCollectFromHexCellInventory())
-                            .Append(" inFlight=").Append(w.Craft.IsFlightInProgress()).Append(" game time=").Append(GameClock.Instance.GetTime()).Append('\n');
-                    }
-                }
                 IEnumerator steps = arg == "after" ? After(r, output, feature) : arg == "run" ? Fly(r, output)
                     : arg == "save" ? Save(r, output) : arg == "loaded" ? Loaded(r) : Enumerable.Empty<object>().GetEnumerator();
                 while (steps.MoveNext())

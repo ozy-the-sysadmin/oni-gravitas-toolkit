@@ -1,5 +1,4 @@
 // AutoEject (Neural Vacillator). arg:
-//   "state"                 vacillators: cell, world, consumed, state; Duplicants per world
 //   "run:<cell>[:<seconds>]" charge the vacillator at cell if needed, assign the nearest Duplicant of its world,
 //                           unpause at speed 3 and watch the state machine until it is consumed (no button press)
 using System.Collections;
@@ -21,31 +20,7 @@ namespace OniTests
         {
             var r = new Report("AutoEject " + arg, output);
             string[] a = arg.Split(':');
-            if (a[0] == "state")
-            {
-                foreach (GameObject go in Kit.Find("GeneShuffler"))
-                {
-                    var g = go.GetComponent<GeneShuffler>();
-                    r.Info("cell=" + Kit.Cell(go) + " world=" + go.GetMyWorldId() + " consumed=" + g.IsConsumed + " state=" + State(g) + " assignee=" + g.assignable.assignee);
-                }
-                foreach (var grp in Kit.Dupes().GroupBy(d => d.GetMyWorldId()))
-                    r.Info("world " + grp.Key + ": " + grp.Count() + " dupes");
-                r.Summary();
-                yield break;
-            }
             int cell = int.Parse(a[1]);
-            if (a[0] == "finish")
-            {
-                // What the side screen's button does.
-                var g0 = Grid.Objects[cell, (int)ObjectLayer.Building].GetComponent<GeneShuffler>();
-                g0.SetWorkTime(0f);
-                Kit.Unpause();
-                yield return Kit.RealSeconds(3f);
-                Kit.Pause();
-                r.Info("after button: state=" + State(g0) + " consumed=" + g0.IsConsumed);
-                r.Summary();
-                yield break;
-            }
             float secs = a.Length > 2 ? float.Parse(a[2]) : 150f;
             GameObject vac = Grid.Objects[cell, (int)ObjectLayer.Building];
             var gs = vac.GetComponent<GeneShuffler>();

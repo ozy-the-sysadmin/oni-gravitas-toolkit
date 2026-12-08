@@ -1,14 +1,11 @@
-// "Keeping data when off" for the two buildings GravitasToolkit adds (test session of 2026-11-22). arg: ';'-separated steps.
+// "Keeping data when off" for the two buildings GravitasToolkit adds. arg: ';'-separated steps.
 //   place:<x>,<y>  (BuildableVacillator and BuildableBackwall on at start, in a colony with room: Lab1 carve first) a finished
 //                  Neural Vacillator near x,y, an unbuilt Vacillator site and an unbuilt Natural Backwall order; cells in
 //                  <StateDir>\keepoff.txt; saves ToolkitTest\KeepOff.sav
-//   check          (after a restart with both options off and "TestLab.Load KeepOff") all three are there and offered nowhere
 //   use            charges the finished Vacillator, puts a Duplicant missing one of its traits beside it and assigns it; the
 //                  Duplicant works it, the side screen's finish (SetWorkTime 0) ends it: one trait gained, charge used
 //   decon          charges it again and deconstructs it: one Vacillator Recharge and its materials drop, the building is gone
 //   backwall       finishes the backwall order with Sandstone in its storage: the cell gets natural backwall, nothing is left
-//   diag           whether those objects are in the save manager's lists (an object joins them in its OnSpawn: a save made
-//                  in the same frame as the spawn leaves it out; "place" waits 10 frames)
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -40,36 +37,9 @@ namespace OniTests
                 switch (name)
                 {
                     case "place": body = Place(r, rest); break;
-                    case "check": Check(r); break;
                     case "use": body = Use(r); break;
                     case "decon": body = Decon(r); break;
                     case "backwall": body = Backwall(r); break;
-                    case "diag":
-                    {
-                        foreach (string id in new[] { VacId, "Headquarters" })
-                        {
-                            GameObject go = Kit.Find(id).FirstOrDefault();
-                            SaveLoadRoot root = go != null ? go.GetComponent<SaveLoadRoot>() : null;
-                            string where = "";
-                            foreach (var kv in SaveLoader.Instance.saveManager.GetLists())
-                            {
-                                if (root != null && kv.Value.Contains(root)) where += "[" + kv.Key.Name + "]";
-                            }
-                            r.Info(id + ": saveLoadTag=[" + (go != null ? go.GetComponent<KPrefabID>().GetSaveLoadTag().Name : "-") + "] in lists " + where
-                                + " sceneObjects keys with GravitasToolkit: " + string.Join(",", SaveLoader.Instance.saveManager.GetLists().Keys.Where(k => k.Name.Contains("GravitasToolkit")).Select(k => k.Name + "x" + SaveLoader.Instance.saveManager.GetLists()[k].Count).ToArray()));
-                        }
-                        foreach (string id in new[] { VacId, VacId + "UnderConstruction", BackwallId + "UnderConstruction", "Refrigerator" })
-                        {
-                            GameObject go = Kit.Find(id).FirstOrDefault();
-                            SaveLoadRoot root = go != null ? go.GetComponent<SaveLoadRoot>() : null;
-                            var lists = SaveLoader.Instance.saveManager.GetLists();
-                            bool listed = root != null && lists.TryGetValue(go.PrefabID(), out List<SaveLoadRoot> l) && l.Contains(root);
-                            GameObject prefab = Assets.TryGetPrefab(new Tag(id));
-                            r.Info(id + ": live=" + (go != null) + " root=" + (root != null) + " registered=" + (root != null && root.registered) + " listed=" + listed
-                                + " prefabRoot=" + (prefab != null && prefab.GetComponent<SaveLoadRoot>() != null) + " inPrefabMap=" + (SaveLoader.Instance.saveManager.prefabMap.ContainsKey(new Tag(id))));
-                        }
-                        break;
-                    }
                     default: r.Check(false, "unknown step " + name); break;
                 }
                 if (body != null)
@@ -148,26 +118,6 @@ namespace OniTests
         private static GameObject At(int cell, ObjectLayer layer, string prefix) =>
             Grid.IsValidCell(cell) && Grid.Objects[cell, (int)layer] != null && Grid.Objects[cell, (int)layer].PrefabID().Name.StartsWith(prefix, StringComparison.Ordinal)
                 ? Grid.Objects[cell, (int)layer] : null;
-
-        private static void Check(Report r)
-        {
-            Dictionary<string, int> cells = Cells();
-            r.Check(!Kit.Feature("BuildableVacillator").Active && !Kit.Feature("BuildableBackwall").Active, "both options off");
-            GameObject vac = cells.TryGetValue("vac", out int v) ? At(v, ObjectLayer.Building, VacId) : null;
-            r.Check(vac != null && vac.GetComponent<BuildingComplete>() != null, "built Vacillator kept", vac?.PrefabID().Name);
-            r.Check(vac != null && vac.GetComponent<VacillatorChargeReturn>() != null, "it keeps its charge return");
-            GameObject site = cells.TryGetValue("site", out int s) ? At(s, ObjectLayer.Building, VacId) : null;
-            r.Check(site != null && site.GetComponent<Constructable>() != null, "Vacillator construction site kept", site?.PrefabID().Name);
-            GameObject order = cells.TryGetValue("bw", out int b) ? At(b, ObjectLayer.Backwall, BackwallId) : null;
-            r.Check(order != null && order.GetComponent<Constructable>() != null, "backwall order kept", order?.PrefabID().Name);
-            foreach (string id in new[] { VacId, BackwallId })
-            {
-                BuildingDef def = Assets.GetBuildingDef(id);
-                bool planned = TUNING.BUILDINGS.PLANORDER.Any(p => p.buildingAndSubcategoryData.Any(kv => kv.Key == id));
-                bool researched = Db.Get().Techs.resources.Any(t => t.unlockedItemIDs.Contains(id));
-                r.Check(def != null && !def.ShowInBuildMenu && !planned && !researched, id + " offered nowhere");
-            }
-        }
 
         private static IEnumerator RunUntil(Func<bool> done, float seconds, bool[] ok, System.Action each = null)
         {

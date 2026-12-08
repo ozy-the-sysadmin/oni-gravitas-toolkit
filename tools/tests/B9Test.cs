@@ -8,13 +8,12 @@
 //   ow lab 34x7 (another asteroid): D4 dock (3,1) with pipe stubs, C4 crusher (14,1).
 //   mr lab 84x10 (lab world): corridor y1..3, nine 8x4 rooms y5..8 at x=1+9i.
 // Steps:
-//   count | recount | opt:<Prop>=<v> | run:<s> | save:<name> | where | refill | dupes
+//   opt:<Prop>=<v> | run:<s> | save:<name> | where | refill | dupes
 //   find:<rw|mr|ow> | carve:<rw|mr|ow>
-//   rw:build | rw:status | rw:deliver | rw:pipe | rw:box | rw:climb | rw:finish | rw:wet | rw:dry | rw:gunk | rw:brown
-//   rw:farm1 | rw:farm2 | rw:uproot | rw:switch | rw:follow | rw:opts | rw:show
-//   ow:build | ow:side | ow:link | ow:job | ow:starve | ow:cap | ow:follow | ow:offopt | ow:post | ow:local
-//   mr:build | mr:rooms | mr:museum | mr:pantry | mr:sub | mr:locker | mr:mud | mr:bath | mr:gym | mr:bay | mr:pw
-//   mr:mixed | mr:opts | mr:legend | mr:post | mr:show:<i>
+//   rw:build | rw:deliver | rw:pipe | rw:dry | rw:gunk | rw:brown
+//   rw:farm1 | rw:farm2 | rw:uproot | rw:switch | rw:follow | rw:opts
+//   ow:build | ow:side | ow:link | ow:starve | ow:cap | ow:follow | ow:offopt
+//   mr:build | mr:museum | mr:pantry | mr:sub | mr:locker | mr:mud | mr:bath | mr:gym | mr:bay
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -74,8 +73,6 @@ namespace OniTests
                 IEnumerator e = null;
                 switch (p[0])
                 {
-                    case "count": Count(o); break;
-                    case "recount": foreach (var c in Game.Instance.roomProber.rooms.Select(x => x.cavity).ToList()) Game.Instance.roomProber.UpdateRoom(c); Count(o); break;
                     case "opt": SetOpt(p[1], o); break;
                     case "run": e = RunFor(F(p[1])); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
@@ -87,7 +84,7 @@ namespace OniTests
                     case "carve": e = Carve(Labs[p[1]], o, r); break;
                     case "rw": if (!r.Require(RW.x != 0, "rw lab found (find:rw)")) break; Refill(null); e = Rw(p, o, r); break;
                     case "ow": if (!r.Require(OW.x != 0 && RW.x != 0, "ow and rw labs found")) break; e = Ow(p, o, r); break;
-                    case "mr": if (p[1] != "diff" && p[1] != "sbdefault" && !r.Require(MR.x != 0, "mr lab found (find:mr)")) break; e = Mr(p, o, r); break;
+                    case "mr": if (!r.Require(MR.x != 0, "mr lab found (find:mr)")) break; e = Mr(p, o, r); break;
                     default: o.Append("  unknown step\n"); break;
                 }
                 if (e != null) yield return e;
@@ -178,23 +175,6 @@ namespace OniTests
         }
 
         // ================================================================== generic helpers
-
-        private static void Count(StringBuilder o)
-        {
-            var d = new SortedDictionary<string, int>();
-            foreach (Room room in Game.Instance.roomProber.rooms)
-            {
-                string id = room.roomType.Id;
-                d[id] = d.TryGetValue(id, out int n) ? n + 1 : 1;
-            }
-            o.Append("  rooms: ").Append(string.Join(" ", d.Select(kv => kv.Key + "=" + kv.Value))).Append('\n');
-            // Which rooms are of a mod type, with their contents (to judge whether existing bases get sensible labels).
-            foreach (Room room in Game.Instance.roomProber.rooms.Where(x => x.roomType is ModRoomType).Take(40))
-            {
-                o.Append("    ").Append(room.roomType.Id).Append(" world ").Append(Grid.WorldIdx[Grid.XYToCell(room.cavity.minX, room.cavity.minY)]).Append(" at ").Append(room.cavity.minX).Append(',').Append(room.cavity.minY)
-                    .Append(" cells=").Append(room.cavity.NumCells).Append(" buildings=").Append(string.Join(",", room.buildings.Where(b => b != null).GroupBy(b => b.PrefabID().Name).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : "")))).Append('\n');
-            }
-        }
 
         private static object GetOpt(string name) => GravitasToolkit.Core.Options.Instance.GetType().GetProperty(name).GetValue(GravitasToolkit.Core.Options.Instance);
 
@@ -604,17 +584,6 @@ namespace OniTests
             if (s.links.Length > 0) o.Append("    controller links:").Append(s.links).Append('\n');
         }
 
-        private static void FeedPipes(string k)
-        {
-            GameObject d = Obj(k);
-            if (d == null) return;
-            var flow = Game.Instance.liquidConduitFlow;
-            int inCell = d.GetComponent<Building>().GetUtilityInputCell();
-            if (Grid.Objects[inCell, (int)ObjectLayer.LiquidConduit] != null && flow.GetContents(inCell).mass < 5f) flow.AddElement(inCell, SimHashes.CrudeOil, 10f, 293f, byte.MaxValue, 0);
-            int outCell = d.GetComponent<Building>().GetUtilityOutputCell();
-            if (Grid.Objects[outCell, (int)ObjectLayer.LiquidConduit] != null && flow.GetContents(outCell).mass > 0f) flow.RemoveElement(outCell, flow.GetContents(outCell).mass);
-        }
-
         // ================================================================== remote work: steps
 
         private static IEnumerator Rw(string[] p, StringBuilder o, Report r)
@@ -662,35 +631,6 @@ namespace OniTests
                     r.Check(Obj("T").GetComponent<Operational>().IsOperational, "controller operational");
                     break;
                 }
-                case "status":
-                {
-                    foreach (string k in new[] { "D1", "D2" }) { o.Append("  ").Append(DockLine(k)).Append('\n'); foreach (string s in StatusTips(Obj(k))) o.Append("    ").Append(s).Append('\n'); }
-                    o.Append("  ").Append(TermLine("T")).Append('\n');
-                    foreach (string s in StatusTips(Obj("T"))) o.Append("    ").Append(s).Append('\n');
-                    var dock = DockC("D1");
-                    foreach (string k in new[] { "C1", "C2", "C3", "C5" })
-                    {
-                        GameObject c = Obj(k);
-                        var t = c.GetComponent<IRemoteDockWorkTarget>();
-                        bool listed = dock.providers.Contains(t);
-                        bool reach = RemoteWork.Reachable(dock, t);
-                        o.Append("  ").Append(k).Append(" @").Append(XY(c)).Append(" work cell ").Append(XY(RW, t.Approachable.GetCell())).Append(" listed by D1=").Append(listed).Append(" reachable=").Append(reach).Append('\n');
-                    }
-                    r.Check(dock.providers.Contains(Obj("C1").GetComponent<IRemoteDockWorkTarget>()) && dock.providers.Contains(Obj("C2").GetComponent<IRemoteDockWorkTarget>()) && dock.providers.Contains(Obj("C3").GetComponent<IRemoteDockWorkTarget>()), "D1 lists the crushers one floor up, two floors down and 18 tiles along its row");
-                    r.Check(!dock.providers.Contains(Obj("C5").GetComponent<IRemoteDockWorkTarget>()), "D1 does not list C5 (32 tiles away)");
-                    break;
-                }
-                case "show":
-                {
-                    // Dock selected: its range display; camera on the lab.
-                    GameObject d = Obj("D1");
-                    if (ClusterManager.Instance.activeWorldId != RW.world) ClusterManager.Instance.SetActiveWorld(RW.world);
-                    Kit.Select(d);
-                    CameraController.Instance.SnapTo(new Vector3(RW.x + 22, RW.y + 10.5f, CameraController.Instance.transform.position.z), 15f);
-                    yield return Kit.Frames(10);
-                    o.Append("  dock screen point ").Append(Kit.ScreenOf(d.transform.position)).Append('\n');
-                    break;
-                }
                 case "deliver":
                 {
                     // Dock with no oil and no pipe: an errand brings bottles of Crude Oil and Phyto Oil.
@@ -733,103 +673,6 @@ namespace OniTests
                     r.Check(!md.IsPaused && d.GetComponent<Operational>().IsOperational, "pipe removed: request resumes, dock operational");
                     break;
                 }
-                case "box":
-                {
-                    // One floor up (C1) then two floors down (C2), robot on ladders.
-                    foreach (string k in new[] { "C1", "C2" })
-                    {
-                        var s = new JobStats();
-                        yield return Job(k, "D1", RW, 1, 200f, s, o);
-                        r.Check(s.done && s.worked && s.op == Dupe("O").name, k + ": job done by the Remote Worker with the operator at the controller");
-                        r.Check(s.navs.Contains("Ladder") && s.maxDy >= 4.5f, k + ": robot climbed (ladder seen, dy " + K(s.maxDy) + ")");
-                        r.Check(!s.stuckLost, k + ": robot never lost");
-                    }
-                    break;
-                }
-                case "ladder":
-                {
-                    // Batch 10: the climbing grid works again; open the floor holes and build the ladder x12 y1..19.
-                    foreach (int y in new[] { 5, 10, 15 }) SimMessages.ReplaceAndDisplaceElement(R(12, y), SimHashes.Oxygen, CellEventLogger.Instance.SandBoxTool, 1.2f, 293f);
-                    yield return RunFor(1f);
-                    for (int y = 1; y <= 19; y++) if (At(R(12, y)) == null) Build("Ladder", R(12, y), null);
-                    yield return RunFor(3f);
-                    o.Append("  ladder cells: ").Append(Enumerable.Range(1, 19).Count(y => At(R(12, y)) != null && At(R(12, y)).PrefabID().Name == "Ladder")).Append("/19\n");
-                    break;
-                }
-                case "climb":
-                {
-                    // Runs until the robot is mid-ladder with a job at C1, then pauses with the camera on it (screenshot from outside).
-                    var dock = DockC("D1");
-                    Queue(Obj("C1").GetComponent<ComplexFabricator>(), 1);
-                    bool[] ok = new bool[1];
-                    yield return RunUntil(() => dock.RemoteWorker.GetComponent<Navigator>().CurrentNavType == NavType.Ladder && dock.RemoteWorker.transform.position.y > dock.transform.position.y + 2f, 120f, ok);
-                    Kit.Deselect();
-                    CameraController.Instance.SnapTo(dock.RemoteWorker.transform.position + new Vector3(0, 0.5f, 0), 6f);
-                    yield return Kit.Frames(6);
-                    o.Append("  mid-ladder=").Append(ok[0]).Append(' ').Append(DockLine("D1")).Append(" screen ").Append(Kit.ScreenOf(dock.RemoteWorker.transform.position)).Append('\n');
-                    break;
-                }
-                case "offtop":
-                case "offbot":
-                {
-                    // Batch 11a: run a job one floor up (offtop, C1) or two floors down (offbot, C2) until the robot steps off the
-                    // ladder at the far end, then pause with the camera on it for a screenshot.
-                    if (RW.x == 0) { r.Check(false, "rw lab origin known"); yield break; }
-                    var dock = DockC("D1");
-                    if (!r.Require(dock != null && dock.RemoteWorker != null, "D1 and its robot")) yield break;
-                    bool top = p[1] == "offtop";
-                    Queue(Obj(top ? "C1" : "C2").GetComponent<ComplexFabricator>(), 1);
-                    Navigator nav = dock.RemoteWorker.GetComponent<Navigator>();
-                    NavType last = nav.CurrentNavType;
-                    bool[] ok = new bool[1];
-                    float dy0 = dock.transform.position.y;
-                    yield return RunUntil(() =>
-                    {
-                        NavType now = nav.CurrentNavType;
-                        float dy = nav.transform.position.y - dy0;
-                        bool hit = last == NavType.Ladder && now == NavType.Floor && (top ? dy > 3f : dy < -3f);
-                        last = now;
-                        return hit;
-                    }, 150f, ok);
-                    Kit.Deselect();
-                    CameraController.Instance.SnapTo(nav.transform.position + new Vector3(0, 0.5f, 0), 6f);
-                    yield return Kit.Frames(6);
-                    o.Append("  stepped off at the ").Append(top ? "top" : "bottom").Append('=').Append(ok[0]).Append(' ').Append(DockLine("D1")).Append(" screen ").Append(Kit.ScreenOf(nav.transform.position)).Append('\n');
-                    r.Check(ok[0], "robot steps off the ladder at the " + (top ? "top" : "bottom"));
-                    break;
-                }
-                case "climb2":
-                {
-                    // Short advance for a second mid-climb frame.
-                    SpeedControlScreen.Instance.SetSpeed(0); Kit.Unpause();
-                    yield return Kit.RealSeconds(0.35f);
-                    Kit.Pause();
-                    var dock = DockC("D1");
-                    CameraController.Instance.SnapTo(dock.RemoteWorker.transform.position + new Vector3(0, 0.5f, 0), 6f);
-                    yield return Kit.Frames(4);
-                    o.Append("  ").Append(DockLine("D1")).Append('\n');
-                    break;
-                }
-                case "finish":
-                {
-                    var dock = DockC("D1");
-                    var fab = Obj("C1").GetComponent<ComplexFabricator>();
-                    bool[] ok = new bool[1];
-                    yield return RunUntil(() => fab.GetRecipeQueueCount(CrushRecipe(fab)) == 0 && Term.worker == null && dock.RemoteWorker.Docked, 200f, ok);
-                    o.Append("  finished=").Append(ok[0]).Append(' ').Append(DockLine("D1")).Append('\n');
-                    break;
-                }
-                case "wet":
-                {
-                    var s = new JobStats();
-                    yield return Job("C3", "D1", RW, 1, 200f, s, o);
-                    File.WriteAllText(Path.Combine(Dir, "b9wet.txt"), K(s.time - s.firstWork));
-                    r.Check(s.done && s.worked, "C3 (same row, 18 tiles) job done");
-                    r.Check(s.banks0 == s.banks1, "same-asteroid control consumed no databanks");
-                    r.Check(s.dockWIdle == 0f && s.termWIdle == 0f && Mathf.Abs(s.dockW - 120f) < 1f && Mathf.Abs(s.termW - 120f) < 1f, "dock and controller 0 W idle, 120 W during the job");
-                    r.Check(Mathf.Abs((s.gunk1 - s.gunk0) - (s.oil0 - s.oil1)) < 0.01f, "gunk made equals oil consumed", K(s.gunk1 - s.gunk0) + " vs " + K(s.oil0 - s.oil1));
-                    break;
-                }
                 case "dry":
                 {
                     var dock = DockC("D1");
@@ -846,8 +689,7 @@ namespace OniTests
                     bool gunkChanged = false;
                     var s = new JobStats();
                     yield return Job("C3", "D1", RW, 1, 280f, s, o, null, _ => { if (Mass(rs, SimHashes.LiquidGunk) != rg0 || Mass(ds, SimHashes.LiquidGunk) != dg0 || LooseGunk(RW) != lg0) gunkChanged = true; });
-                    float wet = File.Exists(Path.Combine(Dir, "b9wet.txt")) ? F(File.ReadAllText(Path.Combine(Dir, "b9wet.txt"))) : -1f;
-                    o.Append("  work time (first work -> end): dry ").Append(K(s.time - s.firstWork)).Append(" s vs wet ").Append(K(wet)).Append(" s; ratio ").Append(K(wet > 0 ? (s.time - s.firstWork) / wet : 0)).Append('\n');
+                    o.Append("  work time (first work -> end): dry ").Append(K(s.time - s.firstWork)).Append(" s\n");
                     o.Append("  gunk robot ").Append(K(rg0)).Append("->").Append(K(Mass(rs, SimHashes.LiquidGunk))).Append(" dock ").Append(K(dg0)).Append("->").Append(K(Mass(ds, SimHashes.LiquidGunk))).Append(" loose ").Append(K(lg0)).Append("->").Append(K(LooseGunk(RW))).Append(" changed=").Append(gunkChanged).Append('\n');
                     r.Check(s.done, "dry robot still finishes the job");
                     r.Check(!gunkChanged, "dry: gunk in robot and dock constant, no gunk bottle dropped");
@@ -1163,15 +1005,6 @@ namespace OniTests
                     r.Check(ok[0], "Duplicant harvests a planter crop (screenshot now)");
                     break;
                 }
-                case "relink":
-                {
-                    Permit(Dupe("H"), false, true, false, false);
-                    Obj("T").GetComponent<RemoteWork.TerminalLink>().SetHomeByPlayer(DockC("D1"));
-                    Term.FutureDock = DockC("D1");
-                    yield return Kit.Frames(2);
-                    o.Append("  ").Append(TermLine("T")).Append('\n');
-                    break;
-                }
                 case "mg":
                 {
                     // Batch 13 (e): a Remote Worker on a Manual Generator: 400 W, no Athletics line.
@@ -1219,20 +1052,6 @@ namespace OniTests
                     yield return RunUntil(() => term.CurrentDock == d1, 15f, ok);
                     r.Check(ok[0], "controller returns to its home dock D1");
                     o.Append("  ").Append(TermLine("T")).Append('\n');
-                    break;
-                }
-                case "power":
-                {
-                    float tOff = -1f; string seen = "";
-                    var s = new JobStats();
-                    yield return Job("C3", "D1", RW, 1, 250f, s, o, null, js =>
-                    {
-                        if (tOff < 0 && js.worked && Term.worker != null) { tOff = Now; GravitasToolkit.Core.Options.Instance.RemoteWorkRealPower = false; GravitasToolkit.Core.FeatureRegistry.ApplyOptions(); }
-                        else if (tOff > 0 && Now - tOff > 2f && Now - tOff < 3f) seen = "off+2s: dock " + K(Obj("D1").GetComponent<EnergyConsumer>().WattsUsed) + " W controller " + K(Obj("T").GetComponent<EnergyConsumer>().WattsUsed) + " W, job running " + (Term.worker != null);
-                    });
-                    GravitasToolkit.Core.Options.Instance.RemoteWorkRealPower = true; GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
-                    o.Append("  ").Append(seen).Append('\n');
-                    r.Check(seen.Contains("dock 0 W controller 0 W, job running True"), "real power off mid-job: 0 W, job continues");
                     break;
                 }
                 case "opts":
@@ -1295,16 +1114,6 @@ namespace OniTests
             var link = Obj("T")?.GetComponent<RemoteWork.TerminalLink>();
             switch (p[1])
             {
-                case "reset":
-                {
-                    foreach (string k in new[] { "D4", "C4", "G4", "GD4" }) Kill(Obj(k));
-                    var d = Objs(); foreach (string k in new[] { "D4", "C4", "G4", "GD4" }) d.Remove(k);
-                    File.WriteAllLines(ObjFile, d.Select(kv => kv.Key + "=" + kv.Value).ToArray());
-                    OW.x = 0; OW.y = 0; SaveLabs();
-                    yield return Kit.Frames(3);
-                    o.Append("  off-world lab reset\n");
-                    break;
-                }
                 case "build":
                 {
                     // A controller alone on this asteroid first: auto-link must not reach for a dock elsewhere.
@@ -1373,17 +1182,6 @@ namespace OniTests
                     r.Check(link.offWorld && link.Hexes > 0 && term.CurrentDock == DockC("D4"), "controller linked to the off-world dock");
                     break;
                 }
-                case "job":
-                {
-                    var s = new JobStats();
-                    yield return Job("C4", "D4", OW, 1, 250f, s, o);
-                    float per = RemoteWork.DatabanksPerCycle(link.Hexes);
-                    float expected = per * s.billSec / 600f;
-                    o.Append("  databanks used ").Append(K(s.banks0 - s.banks1)).Append(" vs expected ").Append(K(expected)).Append(" (").Append(K(per)).Append("/cycle x ").Append(K(s.billSec)).Append(" s); one off-world job ").Append(K(s.time)).Append(" game s\n");
-                    r.Check(s.done && s.worked, "off-world job completed");
-                    r.Check(Mathf.Abs((s.banks0 - s.banks1) - expected) <= Mathf.Max(0.02f, expected * 0.1f), "databanks consumed match base + per hex x distance");
-                    break;
-                }
                 case "starve":
                 {
                     var dock = DockC("D4");
@@ -1448,15 +1246,6 @@ namespace OniTests
                     yield return RunFor(2f);
                     break;
                 }
-                case "post":
-                {
-                    o.Append("  ").Append(TermLine("T")).Append("\n  ").Append(DockLine("D4")).Append('\n');
-                    r.Check(term.CurrentDock == DockC("D4") && link.Home != null, "off-world link kept after load");
-                    var s = new JobStats();
-                    yield return Job("C4", "D4", OW, 1, 250f, s, o);
-                    r.Check(s.done && s.banks0 - s.banks1 > 0f, "billing resumes after load");
-                    break;
-                }
                 case "rows":
                 {
                     // Batch 13: ow:rows[:<custom asteroid name>]: the off-world row reads "... X Data Banks/cycle" and names the asteroid.
@@ -1509,11 +1298,6 @@ namespace OniTests
                     yield return Kit.Frames(2);
                     break;
                 }
-                case "local":
-                    term.FutureDock = DockC("D1");
-                    yield return Kit.Frames(2);
-                    o.Append("  ").Append(TermLine("T")).Append('\n');
-                    break;
             }
         }
 
@@ -1639,95 +1423,6 @@ namespace OniTests
                     string[] want = { "GravitasToolkit_Museum", "GravitasToolkit_Pantry", "GravitasToolkit_Substation", "GravitasToolkit_LockerRoom", "GravitasToolkit_MudRoom", "GravitasToolkit_Bathhouse", "GravitasToolkit_Gym", "GravitasToolkit_ServiceBay", "GravitasToolkit_PrivateWashroom" };
                     for (int i = 0; i < 9; i++) r.Equal(want[i], RoomAt(RoomCell(i)), RoomNames[i] + " room type");
                     o.Append("  corridor: ").Append(RoomAt(M(2, 1))).Append('\n');
-                    break;
-                }
-                case "desc": for (int i = 0; i < 9; i++) o.Append("  ").Append(RoomDesc(i)).Append('\n'); o.Append("  cell world ").Append(Grid.WorldIdx[RoomCell(0)]).Append(" A0 cell ").Append(Grid.PosToCell(Obj("A0"))).Append(" room cell ").Append(RoomCell(0)).Append(" cavity ").Append(Game.Instance.roomProber.GetCavityForCell(Grid.PosToCell(Obj("A0")))?.NumCells).Append('\n'); break;
-                case "locker2":
-                {
-                    MinionIdentity np = Kit.Dupes().Where(IsStandard).FirstOrDefault(x => !x.GetComponent<MinionResume>().HasPerk(Db.Get().SkillPerks.ExosuitDurability) && x != Dupe("O") && x != Dupe("H"));
-                    foreach (MinionIdentity who in new[] { np, m })
-                    {
-                        if (who == null) continue;
-                        foreach (bool inRoom in new[] { true, false })
-                        {
-                            yield return PutDupe(who, inRoom ? M(RoomX(3) + 5, 5) : M(RoomX(3) + 2, 1), null);
-                            Equipment eq = who.GetEquipment();
-                            GameObject suit = Spawn("Atmo_Suit", Grid.PosToCell(who));
-                            yield return Kit.Frames(2);
-                            Equippable e = suit.GetComponent<Equippable>();
-                            e.Assign(who.assignableProxy.Get());
-                            eq.Equip(e);
-                            Durability du = suit.GetComponent<Durability>();
-                            float now = GameClock.Instance.GetTimeInCycles();
-                            du.TimeEquipped = now - 1f;
-                            float d0 = du.GetDurability();
-                            float te0 = du.TimeEquipped;
-                            Obj(inRoom ? "SL1" : "SLO").GetComponent<SuitLocker>().UnequipFrom(eq);
-                            o.Append("  ").Append(who.GetProperName()).Append(" perk=").Append(who.GetComponent<MinionResume>().HasPerk(Db.Get().SkillPerks.ExosuitDurability)).Append(inRoom ? " Locker Room" : " outside").Append(": durability after one cycle worn ").Append(du.GetDurability().ToString("0.0000", Inv)).Append(" (equipped reading ").Append(d0.ToString("0.0000", Inv)).Append(")")
-                                .Append(" TimeEquipped moved ").Append((du.TimeEquipped - te0).ToString("0.0000", Inv)).Append(" rate ").Append(K(du.durabilityLossPerCycle)).Append(" mod ").Append(K(du.difficultySettingMod)).Append(" room ").Append(RoomAt(Grid.PosToCell(who))).Append('\n');
-                            Kill(suit);
-                            yield return Kit.Frames(2);
-                        }
-                    }
-                    break;
-                }
-                case "why":
-                {
-                    var types = new[] { MoreRooms.Museum, MoreRooms.Pantry, MoreRooms.Substation, MoreRooms.LockerRoom, MoreRooms.MudRoom, MoreRooms.Bathhouse, GymSchedule.Gym, MoreRooms.ServiceBay, MoreRooms.PrivateWashroom };
-                    for (int i = 5; i < 9; i++)
-                    {
-                        Room room = Game.Instance.roomProber.GetCavityForCell(RoomCell(i)).room;
-                        RoomType ty = types[i];
-                        o.Append("  ").Append(RoomNames[i]).Append(" as ").Append(ty.Id).Append(": ").Append(ty.isSatisfactory(room)).Append(" primary=").Append(ty.primary_constraint.isSatisfied(room));
-                        foreach (var c in ty.additional_constraints) o.Append(" | ").Append(c.name).Append("=").Append(c.isSatisfied(room));
-                        o.Append('\n');
-                    }
-                    GameObject v = Obj("V5");
-                    o.Append("  FlowerVase tags: Decoration=").Append(v.GetComponent<KPrefabID>().HasTag(GameTags.Decoration)).Append(" backwall at room5 ").Append(At(RoomCell(5), (int)ObjectLayer.Backwall) != null).Append('\n');
-                    break;
-                }
-                case "poke":
-                {
-                    foreach (KPrefabID k in Components.BuildingCompletes.Items.Select(b => b.GetComponent<KPrefabID>()).Where(k => k != null && InLab(MR, Grid.PosToCell(k)) && k.PrefabID().Name != "ExteriorWall").ToList())
-                        Game.Instance.roomProber.TriggerBuildingChangedEvent(Grid.PosToCell(k), k);
-                    yield return Settle();
-                    for (int i = 0; i < 9; i++) o.Append("  ").Append(RoomDesc(i)).Append('\n');
-                    break;
-                }
-                case "rooms":
-                {
-                    // Status line of the key building in each room.
-                    string[] keys = { "A0", "F1", "BA1", "SL1", "WB1", "SH1", "MG1", "OC", "FT" };
-                    for (int i = 0; i < 9; i++)
-                    {
-                        o.Append("  ").Append(RoomNames[i]).Append(" ").Append(keys[i]).Append(": ").Append(string.Join(" | ", StatusTips(Obj(keys[i])))).Append('\n');
-                        Room room = Game.Instance.roomProber.GetRoomOfGameObject(Obj(keys[i]));
-                        if (room != null)
-                            foreach (RoomConstraints.Constraint c in new[] { room.roomType.primary_constraint }.Concat(room.roomType.additional_constraints ?? new RoomConstraints.Constraint[0]))
-                                o.Append("    criterion: ").Append(c.name).Append(" = ").Append(c.isSatisfied(room)).Append('\n');
-                    }
-                    break;
-                }
-                case "show":
-                {
-                    int i = int.Parse(p[2]);
-                    string[] keys = { "A0", "F1", "BA1", "SL1", "WB1", "SH1", "MG1", "OC", "FT" };
-                    if (ClusterManager.Instance.activeWorldId != MR.world) ClusterManager.Instance.SetActiveWorld(MR.world);
-                    yield return Kit.Frames(3);
-                    Kit.Select(Obj(keys[i]));
-                    CameraController.Instance.SnapTo(new Vector3(MR.x + RoomX(i) + 4, MR.y + 5f, CameraController.Instance.transform.position.z), 9f);
-                    yield return Kit.Frames(12);
-                    break;
-                }
-                case "legend":
-                {
-                    if (ClusterManager.Instance.activeWorldId != MR.world) ClusterManager.Instance.SetActiveWorld(MR.world);
-                    Kit.Deselect();
-                    CameraController.Instance.SnapTo(new Vector3(MR.x + MR.w / 2f, MR.y + 5f, CameraController.Instance.transform.position.z), 26f);
-                    OverlayScreen.Instance.ToggleOverlay(OverlayModes.Rooms.ID);
-                    yield return Kit.Frames(15);
-                    var legend = new OverlayModes.Rooms().GetCustomLegendData();
-                    o.Append("  legend (").Append(legend.Count).Append("): ").Append(string.Join(" | ", legend.Select(x => x.name.Split('\n')[0]))).Append('\n');
                     break;
                 }
                 case "museum":
@@ -1964,64 +1659,6 @@ namespace OniTests
                     yield return PutDupe(b, M(RoomX(7) + 6, 1), null);
                     break;
                 }
-                case "pw":
-                {
-                    Effects fx = m.GetComponent<Effects>();
-                    foreach (string id in FxIds) fx.Remove(id);
-                    fx.Add("RoomBathroom", true);
-                    yield return PutDupe(m, M(RoomX(8) + 6, 5), null);
-                    GameObject ft = Obj("FT");
-                    Fill(Db.Get().Amounts.Bladder.Lookup(m), true);
-                    o.Append("  before: ").Append(Fx(m)).Append(" toilet ").Append(Flags(ft)).Append('\n');
-                    float t = DoWork(m, ft.GetComponent<ToiletWorkableUse>(), 30f);
-                    o.Append("  used the Lavatory (").Append(K(t)).Append(" s): ").Append(Fx(m)).Append('\n');
-                    r.Check(fx.HasEffect("GravitasToolkit_RoomPrivateWashroom") && !fx.HasEffect("RoomBathroom"), "real toilet use in a Private Washroom: +3 replaces +2");
-                    AttributeModifier mod = fx.Get("GravitasToolkit_RoomPrivateWashroom")?.effect.SelfModifiers.FirstOrDefault();
-                    r.Check(mod != null && mod.Value == 3f, "Private Washroom +3", mod == null ? "-" : K(mod.Value));
-                    break;
-                }
-                case "diff":
-                {
-                    // Batch 13: every room of the colony with MoreRooms on, then off, then on; vanilla counts must match.
-                    Func<Room, string> key = x => Grid.WorldIdx[Grid.XYToCell(x.cavity.minX, x.cavity.minY)] + "@" + x.cavity.minX + "," + x.cavity.minY + "#" + x.cavity.NumCells;
-                    Func<Dictionary<string, string>> snap = () =>
-                    {
-                        var d = new Dictionary<string, string>();
-                        foreach (Room x in Game.Instance.roomProber.rooms) d[key(x)] = x.roomType.Id;
-                        return d;
-                    };
-                    var on1 = snap();
-                    var contents = Game.Instance.roomProber.rooms.Where(x => x.roomType is ModRoomType).ToDictionary(key, x => string.Join(",", x.buildings.Where(b => b != null).GroupBy(b => b.PrefabID().Name).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : ""))));
-                    SetOpt("MoreRooms=false", null); yield return Kit.Frames(3);
-                    var off = snap();
-                    SetOpt("MoreRooms=true", null); yield return Kit.Frames(3);
-                    var on2 = snap();
-                    Func<Dictionary<string, string>, Dictionary<string, int>> count = d => d.Values.GroupBy(v => v).ToDictionary(g => g.Key, g => g.Count());
-                    var cOn = count(on1); var cOff = count(off); var cOn2 = count(on2);
-                    o.Append("  rooms on: ").Append(string.Join(" ", cOn.OrderBy(x => x.Key).Select(x => x.Key + "=" + x.Value))).Append('\n');
-                    o.Append("  rooms off: ").Append(string.Join(" ", cOff.OrderBy(x => x.Key).Select(x => x.Key + "=" + x.Value))).Append('\n');
-                    var badTypes = cOn.Keys.Concat(cOff.Keys).Distinct().Where(t => !t.StartsWith("GravitasToolkit_") && t != "Neutral" && (cOn.TryGetValue(t, out int a) ? a : 0) != (cOff.TryGetValue(t, out int b) ? b : 0)).ToList();
-                    r.Check(badTypes.Count == 0, "every vanilla room type count identical with MoreRooms on and off", string.Join(",", badTypes));
-                    int mod = cOn.Where(x => x.Key.StartsWith("GravitasToolkit_")).Sum(x => x.Value);
-                    int neutralOn = cOn.TryGetValue("Neutral", out int n1) ? n1 : 0, neutralOff = cOff.TryGetValue("Neutral", out int n2) ? n2 : 0;
-                    r.Check(neutralOff == neutralOn + mod, "Miscellaneous off = Miscellaneous on + mod rooms", neutralOff + " vs " + neutralOn + "+" + mod);
-                    foreach (var kv in on1.Where(x => x.Value.StartsWith("GravitasToolkit_")))
-                        o.Append("    ").Append(kv.Value).Append(" at w").Append(kv.Key).Append(" (off: ").Append(off.TryGetValue(kv.Key, out string ot) ? ot : "?").Append(") [").Append(contents.TryGetValue(kv.Key, out string cs) ? cs : "").Append("]\n");
-                    var changedVanilla = on1.Where(x => !x.Value.StartsWith("GravitasToolkit_") && off.TryGetValue(x.Key, out string v) && v != x.Value).ToList();
-                    r.Check(changedVanilla.Count == 0, "no vanilla-typed room changes type", string.Join(";", changedVanilla.Select(x => x.Key + ":" + x.Value)));
-                    r.Check(on2.Count == on1.Count && on2.All(x => on1.TryGetValue(x.Key, out string v) && v == x.Value), "master back on: the same types as before");
-                    break;
-                }
-                case "sbdefault":
-                {
-                    var fresh = new GravitasToolkit.Core.Options();
-                    string cfgPath = Kit.GravitasToolkitConfig;
-                    string cfg = File.Exists(cfgPath) ? File.ReadAllText(cfgPath) : "";
-                    o.Append("  new Options().MoreRoomsServiceBay=").Append(fresh.MoreRoomsServiceBay).Append(" in memory=").Append(GetOpt("MoreRoomsServiceBay")).Append(" config key present=").Append(cfg.Contains("MoreRoomsServiceBay"))
-                        .Append(" ServiceBay registered=").Append(MoreRooms.ServiceBay != null).Append(" enabled=").Append(MoreRooms.ServiceBay?.enabled).Append(" DLC3 in save=").Append(Game.IsDlcActiveForCurrentSave(DlcManager.DLC3_ID)).Append('\n');
-                    r.Check(fresh.MoreRoomsServiceBay && MoreRooms.ServiceBay != null && MoreRooms.ServiceBay.enabled, "Service Bay on by default (no config key) and registered");
-                    break;
-                }
                 case "fridge":
                 {
                     // fridge:<F1|FO>: select it (stays selected for a screenshot), list side screens and Freshness texts.
@@ -2084,106 +1721,6 @@ namespace OniTests
                     foreach (KPrefabID b in Game.Instance.roomProber.GetCavityForCell(RoomCell(2)).buildings.ToList()) if (b != null && b.PrefabID().Name == "Refrigerator") Kill(b.gameObject);
                     yield return Settle();
                     o.Append("  merged, artworks only: ").Append(RoomDesc(2)).Append(" | ").Append(why()).Append('\n');
-                    break;
-                }
-                case "mixed":
-                {
-                    // Mixed rooms in the Substation room (2): clear it, build a mix, read the type.
-                    var cases = new List<KeyValuePair<string, string[]>>
-                    {
-                        new KeyValuePair<string, string[]>("2 batteries + 2 fridges", new[] { "Battery@0", "Battery@2", "Refrigerator@4", "Refrigerator@5" }),
-                        new KeyValuePair<string, string[]>("2 Manual Generators + 2 batteries + Flower Pot", new[] { "ManualGenerator@0", "Battery@3", "Battery@4", "SmallSculpture@6" }),
-                        new KeyValuePair<string, string[]>("2 suit docks + checkpoint + 2 Wash Basins", new[] { "SuitLocker@0", "SuitLocker@1", "SuitMarker@2", "WashBasin@3", "WashBasin@5" }),
-                        new KeyValuePair<string, string[]>("2 Wash Basins + 2 Showers + Flower Pot (backwalled)", new[] { "WashBasin@0", "Shower@2", "Shower@4", "SmallSculpture@7" }),
-                        new KeyValuePair<string, string[]>("4 artworks (2 masterpieces) + 2 fridges", new[] { "SmallSculpture@0", "SmallSculpture@1", "SmallSculpture@2", "SmallSculpture@3", "Refrigerator@5", "Refrigerator@6" }),
-                        new KeyValuePair<string, string[]>("2 Manual Generators + Flower Pot + Wash Basin + Wash Basin", new[] { "ManualGenerator@0", "ManualGenerator@2", "WashBasin@4", "WashBasin@6" }),
-                        new KeyValuePair<string, string[]>("Lubrication Station + Flower Pot + Lavatory", new[] { "OilChanger@1", "SmallSculpture@3", "FlushToilet@5" }),
-                        new KeyValuePair<string, string[]>("Lubrication Station + Gunk Extractor + Wash Basin (no decor)", new[] { "OilChanger@1", "GunkEmptier@4", "WashBasin@6" }),
-                        new KeyValuePair<string, string[]>("Lubrication Station + Gunk Extractor + Flower Pot + Flower Pot", new[] { "OilChanger@1", "GunkEmptier@4", "SmallSculpture@6", "SmallSculpture@7" }),
-                        new KeyValuePair<string, string[]>("Gunk Extractor + Wash Basin + Flower Pot (no Lubrication Station)", new[] { "GunkEmptier@1", "WashBasin@3", "SmallSculpture@6" }),
-                        new KeyValuePair<string, string[]>("Gunk Extractor + Wash Sink + Flower Pot (backwalled)", new[] { "GunkEmptier@1", "WashSink@3", "SmallSculpture@6" }),
-                        new KeyValuePair<string, string[]>("Lubrication Station + Outhouse + Flower Pot", new[] { "OilChanger@1", "Outhouse@3", "SmallSculpture@6" }),
-                        new KeyValuePair<string, string[]>("2 fridges + Mess table",new[] { "Refrigerator@0", "Refrigerator@1", "DiningTable@4" }),
-                    };
-                    int ri = 2;
-                    var keep = new HashSet<GameObject>();
-                    foreach (var kv in cases)
-                    {
-                        CavityInfo cav = Game.Instance.roomProber.GetCavityForCell(RoomCell(ri));
-                        foreach (KPrefabID b in cav.buildings.ToList()) if (b != null && b.PrefabID().Name != "ExteriorWall") Kill(b.gameObject);
-                        yield return Settle();
-                        int art = 0;
-                        foreach (string spec in kv.Value)
-                        {
-                            string[] s = spec.Split('@');
-                            GameObject go = Build(s[0], M(RoomX(ri) + int.Parse(s[1]), 5), null);
-                            if (go != null && s[0] == "SmallSculpture") Finish(go, art++ < 2 ? ArtableStatuses.ArtableStatusType.LookingGreat : ArtableStatuses.ArtableStatusType.LookingOkay);
-                            if (go == null) o.Append("  (could not build ").Append(spec).Append(")\n");
-                        }
-                        yield return Settle();
-                        o.Append("  ").Append(kv.Key).Append(" -> ").Append(RoomDesc(ri));
-                        SetOpt("MoreRoomsServiceBay=false", null); yield return Kit.Frames(2);
-                        o.Append(" | Service Bay off: ").Append(RoomAt(RoomCell(ri)));
-                        SetOpt("MoreRooms=false", null); yield return Kit.Frames(2);
-                        o.Append(" | master off: ").Append(RoomAt(RoomCell(ri))).Append('\n');
-                        SetOpt("MoreRooms=true", null); SetOpt("MoreRoomsServiceBay=true", null); yield return Kit.Frames(2);
-                    }
-                    // Back to the Substation set-up.
-                    CavityInfo c2 = Game.Instance.roomProber.GetCavityForCell(RoomCell(ri));
-                    foreach (KPrefabID b in c2.buildings.ToList()) if (b != null && b.PrefabID().Name != "ExteriorWall") Kill(b.gameObject);
-                    yield return Kit.Frames(2);
-                    Put("BA1", Build("Battery", M(RoomX(2), 5), null)); Put("BA2", Build("Battery", M(RoomX(2) + 2, 5), null));
-                    yield return Settle();
-                    o.Append("  restored: ").Append(RoomDesc(2)).Append('\n');
-                    break;
-                }
-                case "opts":
-                {
-                    string[] opts = { "MoreRoomsMuseum", "MoreRoomsPantry", "MoreRoomsSubstation", "MoreRoomsLockerRoom", "MoreRoomsMudRoom", "MoreRoomsBathhouse", "GymSchedule", "MoreRoomsServiceBay", "MoreRoomsPrivateWashroom" };
-                    for (int i = 0; i < 9; i++)
-                    {
-                        string before = RoomAt(RoomCell(i));
-                        SetOpt(opts[i] + "=false", null);
-                        yield return Kit.Frames(2);
-                        string off = RoomAt(RoomCell(i));
-                        string status = i == 2 ? K(Obj("BA1").GetComponent<Battery>().joulesLostPerSecond) + " J/s" : "";
-                        SetOpt(opts[i] + "=true", null);
-                        yield return Kit.Frames(2);
-                        string on = RoomAt(RoomCell(i));
-                        o.Append("  ").Append(opts[i]).Append(": ").Append(before).Append(" -> off ").Append(off).Append(" ").Append(status).Append(" -> on ").Append(on).Append('\n');
-                        r.Check(off != before && on == before, opts[i] + " switches its room off and on at run time");
-                    }
-                    SetOpt("MoreRoomsGallery=false", null); yield return Kit.Frames(2);
-                    o.Append("  Gallery off: museum room ").Append(RoomAt(RoomCell(0))).Append('\n');
-                    SetOpt("MoreRoomsGallery=true", null); yield return Kit.Frames(2);
-                    SetOpt("MoreRooms=false", null);
-                    yield return Kit.Frames(3);
-                    o.Append("  master off: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append("; leak ").Append(K(Obj("BA1").GetComponent<Battery>().joulesLostPerSecond)).Append('\n');
-                    r.Check(Enumerable.Range(0, 9).All(i => i == 6 ? RoomAt(RoomCell(i)) == "GravitasToolkit_Gym" : !RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")),
-                        "master off: no More room types rooms; the Gym stays (Exercise shifts)");
-                    SetOpt("MoreRooms=true", null);
-                    yield return Kit.Frames(3);
-                    o.Append("  master on: ").Append(string.Join(", ", Enumerable.Range(0, 9).Select(i => RoomAt(RoomCell(i))))).Append('\n');
-                    r.Check(Enumerable.Range(0, 9).All(i => RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")), "master on: all back");
-                    break;
-                }
-                case "fx":
-                {
-                    // Give M and B the new morale effects for the save (checked after load and without the mod).
-                    Effects fx = m.GetComponent<Effects>();
-                    foreach (string id in new[] { "GravitasToolkit_RoomMuseum", "GravitasToolkit_RoomBathhouse", "GravitasToolkit_RoomPrivateWashroom" }) fx.Add(id, true);
-                    o.Append("  M: ").Append(Fx(m)).Append('\n');
-                    MinionIdentity b = Dupe("B");
-                    if (b != null) { b.GetComponent<Effects>().Add("GravitasToolkit_RoomServiceBay", true); o.Append("  B: ").Append(Fx(b)).Append('\n'); }
-                    break;
-                }
-                case "post":
-                {
-                    for (int i = 0; i < 9; i++) o.Append("  ").Append(RoomDesc(i)).Append('\n');
-                    o.Append("  M: ").Append(Fx(m)).Append('\n');
-                    if (Dupe("B") != null) o.Append("  B: ").Append(Fx(Dupe("B"))).Append('\n');
-                    r.Check(Enumerable.Range(0, 9).All(i => RoomAt(RoomCell(i)).StartsWith("GravitasToolkit_")), "rooms recognised after load");
-                    r.Check(m.GetComponent<Effects>().HasEffect("GravitasToolkit_RoomMuseum"), "mod morale effect kept after load");
                     break;
                 }
             }

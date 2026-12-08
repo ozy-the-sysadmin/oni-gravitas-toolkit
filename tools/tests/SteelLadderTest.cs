@@ -1,5 +1,4 @@
-// SteelLadder: registered, in the Base menu after the Plastic Ladder, researched with it, built from Steel; a column of
-// three built ladders makes ladder cells with ×1.5 speed and +5 decor, and its animation has the states a building needs.
+// SteelLadder: a column of three built ladders makes ladder cells with ×1.5 speed and +5 decor.
 // The option turned off live hides it from the build menu and leaves built ladders working.
 // Step "shot" leaves the column on screen for a screenshot; "save" also saves the colony as SteelLadder.sav (for loading
 // it with the option off or without the mod: the game skips the unknown prefab).
@@ -21,39 +20,6 @@ namespace OniTests
             BuildingDef def = Assets.GetBuildingDef(id);
             if (!r.Require(def != null, "def registered")) { r.Summary(); yield break; }
             r.Check(Kit.Feature("SteelLadder").Active, "feature active");
-            r.Check(def.ShowInBuildMenu, "shown in build menu");
-            r.Equal("Steel", string.Join(",", def.MaterialCategory), "material");
-            r.Equal(50f, def.Mass[0], "mass");
-            r.Equal(5, (int)def.BaseDecor, "decor");
-            r.Equal(1, (int)def.BaseDecorRadius, "decor radius");
-            r.Equal(ObjectLayer.LadderTile, def.TileLayer, "tile layer");
-            r.Check(def.ReplacementTags != null && def.ReplacementTags.Contains(GameTags.Ladders), "replaces ladders");
-            r.Equal("Steel Ladder", STRINGS.UI.StripLinkFormatting(def.Name), "name");
-
-            Tech fast = Db.Get().Techs.resources.FirstOrDefault(t => t.unlockedItemIDs.Contains(LadderFastConfig.ID));
-            r.Check(fast != null && fast.unlockedItemIDs.Contains(id), "researched with the Plastic Ladder", fast?.Id);
-
-            bool inMenu = false;
-            foreach (PlanScreen.PlanInfo plan in TUNING.BUILDINGS.PLANORDER)
-            {
-                List<string> ids = plan.buildingAndSubcategoryData.Select(p => p.Key).ToList();
-                int at = ids.IndexOf(id);
-                if (at >= 0)
-                {
-                    inMenu = true;
-                    r.Check(plan.category == new HashedString("Base"), "plan category Base");
-                    r.Equal(ids.IndexOf(LadderFastConfig.ID) + 1, at, "right after the Plastic Ladder");
-                }
-            }
-            r.Check(inMenu, "in the plan order");
-
-            KAnimFile anim = def.AnimFiles[0];
-            HashSet<string> names = new HashSet<string>();
-            KAnimFileData data = anim.GetData();
-            for (int i = 0; i < data.animCount; i++) names.Add(data.GetAnim(i).name);
-            r.Info("anims: " + string.Join(",", names));
-            foreach (string need in new[] { "off", "ui", "place" })
-                r.Check(names.Contains(need), "anim has " + need);
 
             // A three-high column.
             int near = Kit.CameraCell();

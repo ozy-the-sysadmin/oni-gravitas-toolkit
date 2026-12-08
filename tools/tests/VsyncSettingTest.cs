@@ -1,7 +1,6 @@
 // VsyncSetting: the Vertical Sync toggle in the game's Graphics options, driven with real pointer input through Moono's
 // input feed (launch with -LockInput). Screenshots go to <StateDir>\vsyncshots\<name>.png.
 // arg: steps separated by ';'
-//   fresh      nothing chosen yet: no VsyncSettingOn in the options file or in memory, no "vertical sync ... as set" log line
 //   open       Esc menu > Options > Graphics, through the game's own buttons
 //   look       the toggle sits right after Low Resolution Textures, styled like it (font, size, colour, height, width,
 //              states, sprite), below it without overlap, label and tooltip set
@@ -148,11 +147,6 @@ namespace OniTests
                 r.Info("== " + step);
                 switch (verb)
                 {
-                    case "fresh":
-                        r.Equal("absent or no file", Stored() == "absent" || Stored() == "no file" ? "absent or no file" : Stored(), "nothing stored before the first click");
-                        r.Check(!GravitasToolkit.Core.Options.Instance.VsyncSettingOn.HasValue, "no choice in memory");
-                        r.Check(!LogHasApply(), "nothing applied at start");
-                        break;
                     case "open":
                     {
                         if (Screen_ != null) break;

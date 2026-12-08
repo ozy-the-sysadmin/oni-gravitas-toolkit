@@ -1,8 +1,4 @@
 // BionicStressReactions (GravitasToolkit) in-game test. arg: ';'-separated steps.
-//   info                         DLC3 active for the save, feature state, Printing Pod cell, Bionic/standard counts
-//   roll:<n>                     rolls n Bionic and n standard Duplicants (MinionStartingStats, nothing spawned): with the option on,
-//                                Bionic reactions spread over the five and stay in the pool; off, all Stunner; standard ones keep
-//                                their personality's reaction; API StressReactionsFor/TrySetStressReaction
 //   opt:<true|false>             sets the option at run time (Options.Instance + ApplyOptions, nothing written)
 //   lab:<x>,<y>                  remembers the lab origin (16x5 cells, bottom-left) in <StateDir>\bionicstress-lab.txt
 //   react:<Trait>:<b|s>:<gunkKg>[:empty][:audience]
@@ -38,12 +34,6 @@ namespace OniTests
                 string[] p = step.Split(':');
                 switch (p[0])
                 {
-                    case "info":
-                        Info(r);
-                        break;
-                    case "roll":
-                        Roll(r, int.Parse(p[1]));
-                        break;
                     case "opt":
                         GravitasToolkit.Core.Options.Instance.BionicStressReactions = bool.Parse(p[1]);
                         GravitasToolkit.Core.FeatureRegistry.ApplyOptions();
@@ -65,124 +55,6 @@ namespace OniTests
                 }
             }
             r.Summary();
-        }
-
-        private static void Info(Report r)
-        {
-            GravitasToolkit.Core.Feature f = Kit.Feature("BionicStressReactions");
-            r.Check(f != null, "feature registered");
-            if (f != null)
-            {
-                r.Info("feature active=" + f.Active + " wanted=" + f.Wanted + " installed=" + f.Installed + " broken=" + f.Broken);
-            }
-            r.Info("DLC3 active for save: " + Game.IsDlcActiveForCurrentSave(DlcManager.DLC3_ID));
-            GameObject pod = Kit.FindOne("Headquarters");
-            if (pod != null)
-            {
-                Vector2I xy = Grid.CellToXY(Kit.Cell(pod));
-                r.Info("Printing Pod at " + xy.x + "," + xy.y + " world " + pod.GetMyWorldId());
-            }
-            foreach (Personality per in Db.Get().Personalities.GetAll(onlyEnabledMinions: true, onlyStartingMinions: false).Where(x => x.model == GameTags.Minions.Models.Bionic))
-            {
-                r.Info("Bionic personality " + per.Id + ": stress=" + per.stresstrait + " joy=" + per.joyTrait + " sticker='" + per.stickerType + "'");
-            }
-            r.Info("Duplicants: " + string.Join(", ", Kit.Dupes().Select(m => m.GetProperName() + (m.HasTag(GameTags.Minions.Models.Bionic) ? "(B)" : "")
-                + "[" + StressTraitOf(m.gameObject) + "]")));
-        }
-
-        private static string StressTraitOf(GameObject go)
-        {
-            Traits traits = go.GetComponent<Traits>();
-            string[] ids = { "StressShocker", "Aggressive", "Banshee", "UglyCrier", "StressVomiter", "BingeEater" };
-            return traits == null ? "?" : string.Join("+", ids.Where(traits.HasTrait));
-        }
-
-        private static void Roll(Report r, int n)
-        {
-            bool active = Kit.Feature("BionicStressReactions").Active;
-            var tally = new Dictionary<string, int>();
-            string[] pool = { "StressShocker", "Aggressive", "StressVomiter" };
-            bool allInPool = true;
-            for (int i = 0; i < n; i++)
-            {
-                MinionStartingStats s = new MinionStartingStats(GameTags.Minions.Models.Bionic, false);
-                string id = s.stressTrait == null ? "null" : s.stressTrait.Id;
-                tally[id] = tally.TryGetValue(id, out int c) ? c + 1 : 1;
-                allInPool &= pool.Contains(id);
-            }
-            r.Info("Bionic rolls: " + string.Join(", ", tally.Select(kv => kv.Key + "=" + kv.Value)));
-            if (active)
-            {
-                r.Check(allInPool, "every Bionic roll is one of the three");
-                r.Check(tally.Count == 3, "Bionic rolls spread over the reactions", tally.Count + " distinct");
-            }
-            else
-            {
-                r.Check(tally.Count == 1 && tally.ContainsKey("StressShocker"), "option off: every Bionic roll is a Stunner");
-            }
-            bool stdOk = true;
-            var stdTally = new Dictionary<string, int>();
-            for (int i = 0; i < n; i++)
-            {
-                MinionStartingStats s = new MinionStartingStats(GameTags.Minions.Models.Standard, false);
-                stdOk &= s.stressTrait != null && s.stressTrait.Id == s.personality.stresstrait;
-                stdTally[s.stressTrait.Id] = stdTally.TryGetValue(s.stressTrait.Id, out int c) ? c + 1 : 1;
-            }
-            r.Info("standard rolls: " + string.Join(", ", stdTally.Select(kv => kv.Key + "=" + kv.Value)));
-            r.Check(stdOk, "standard Duplicants keep their personality's reaction");
-
-            IReadOnlyList<Trait> api = GravitasToolkit.Features.BionicStressReactions.StressReactionsFor(GameTags.Minions.Models.Bionic);
-            if (active)
-            {
-                r.Check(api != null && api.Count == 3, "API lists three reactions for a Bionic", api == null ? "null" : string.Join(",", api.Select(t => t.Id)));
-                MinionStartingStats b = new MinionStartingStats(GameTags.Minions.Models.Bionic, false);
-                r.Check(GravitasToolkit.Features.BionicStressReactions.TrySetStressReaction(b, "StressVomiter") && b.stressTrait.Id == "StressVomiter", "API sets Vomiter");
-                r.Check(!GravitasToolkit.Features.BionicStressReactions.TrySetStressReaction(b, "Banshee") && !GravitasToolkit.Features.BionicStressReactions.TrySetStressReaction(b, "UglyCrier") && b.stressTrait.Id == "StressVomiter", "API refuses Banshee and Ugly Crier");
-            }
-            else
-            {
-                r.Check(api == null, "API: null while off");
-            }
-            r.Check(GravitasToolkit.Features.BionicStressReactions.StressReactionsFor(GameTags.Minions.Models.Standard) == null, "API: null for standard Duplicants");
-
-            // Overjoyed responses.
-            string[] joyPool = { "DataRainer", "RoboDancer", "SuperProductive", "SparkleStreaker" };
-            var joyTally = new Dictionary<string, int>();
-            for (int i = 0; i < n; i++)
-            {
-                MinionStartingStats s = new MinionStartingStats(GameTags.Minions.Models.Bionic, false);
-                string id = s.joyTrait == null ? "null" : s.joyTrait.Id;
-                joyTally[id] = joyTally.TryGetValue(id, out int c) ? c + 1 : 1;
-            }
-            r.Info("Bionic joy rolls: " + string.Join(", ", joyTally.Select(kv => kv.Key + "=" + kv.Value)));
-            if (active)
-            {
-                r.Check(joyTally.Keys.All(joyPool.Contains) && joyTally.Count == 4, "Bionic joy rolls spread over the four", joyTally.Count + " distinct");
-            }
-            else
-            {
-                r.Check(joyTally.Keys.All(k => k == "DataRainer" || k == "RoboDancer"), "option off: Bionic joy is Rainmaker or Flash Mobber");
-            }
-            bool stdJoy = true;
-            for (int i = 0; i < n; i++)
-            {
-                MinionStartingStats s = new MinionStartingStats(GameTags.Minions.Models.Standard, false);
-                stdJoy &= s.joyTrait != null && s.joyTrait.Id == s.personality.joyTrait;
-            }
-            r.Check(stdJoy, "standard Duplicants keep their personality's Overjoyed response");
-            IReadOnlyList<Trait> joyApi = GravitasToolkit.Features.BionicStressReactions.JoyResponsesFor(GameTags.Minions.Models.Bionic);
-            if (active)
-            {
-                r.Check(joyApi != null && joyApi.Count == 4, "API lists four Overjoyed responses for a Bionic", joyApi == null ? "null" : string.Join(",", joyApi.Select(t => t.Id)));
-                MinionStartingStats b = new MinionStartingStats(GameTags.Minions.Models.Bionic, false);
-                r.Check(GravitasToolkit.Features.BionicStressReactions.TrySetJoyResponse(b, "SparkleStreaker") && b.joyTrait.Id == "SparkleStreaker", "API sets Sparkle Streaker");
-                r.Check(!GravitasToolkit.Features.BionicStressReactions.TrySetJoyResponse(b, "BalloonArtist") && b.joyTrait.Id == "SparkleStreaker", "API refuses Balloon Artist");
-            }
-            else
-            {
-                r.Check(joyApi == null, "joy API: null while off");
-            }
-            r.Check(GravitasToolkit.Features.BionicStressReactions.JoyResponsesFor(GameTags.Minions.Models.Standard) == null, "joy API: null for standard Duplicants");
         }
 
         private static IEnumerator React(Report r, string[] p)

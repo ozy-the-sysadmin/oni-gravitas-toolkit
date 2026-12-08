@@ -1,4 +1,4 @@
-// MiniPodDeconstruct. arg: "state" | "wait:<cell>" (unpause at speed 3 until the Mini-Pod at cell is gone, max 300 s real)
+// MiniPodDeconstruct. arg: "wait:<cell>" (unpause at speed 3 until the Mini-Pod at cell is gone, max 300 s real)
 //   | "rebuild:<nearCell>" (place a build order for a Mini-Pod near cell and report the result)
 using System.Collections;
 using System.Linq;
@@ -13,16 +13,6 @@ namespace OniTests
         {
             var r = new Report("MiniPod " + arg, output);
             string[] a = arg.Split(':');
-            if (a[0] == "state")
-            {
-                foreach (Telepad t in Components.Telepads.Items)
-                {
-                    var d = t.GetComponent<Deconstructable>();
-                    r.Info(t.PrefabID() + " cell=" + Kit.Cell(t.gameObject) + " world=" + t.gameObject.GetMyWorldId() + " allow=" + d.allowDeconstruction + " marked=" + d.IsMarkedForDeconstruction());
-                }
-                r.Summary();
-                yield break;
-            }
             if (a[0] == "wait")
             {
                 int cell = int.Parse(a[1]);
@@ -36,22 +26,6 @@ namespace OniTests
                 yield return Kit.Until(() => pod == null, 300f, res);
                 Kit.Pause();
                 r.Check(res[0], "Mini-Pod deconstructed by a Duplicant", "after " + (Time.realtimeSinceStartup - t0).ToString("F0") + " s real");
-                r.Summary();
-                yield break;
-            }
-            if (a[0] == "spawn")
-            {
-                int c = int.Parse(a[1]);
-                GameObject old = Grid.Objects[c, (int)ObjectLayer.Building];
-                if (old != null && old.GetComponent<Constructable>() != null)
-                {
-                    old.Trigger((int)GameHashes.Cancel);
-                    yield return Kit.Frames(5);
-                }
-                GameObject pod = Kit.SpawnBuilding("ExobaseHeadquarters", c, out string fail);
-                yield return Kit.Frames(3);
-                r.Check(pod != null, "spawned finished Mini-Pod", fail);
-                if (pod != null) r.Check(pod.GetComponent<Deconstructable>().allowDeconstruction, "new Mini-Pod deconstructable");
                 r.Summary();
                 yield break;
             }

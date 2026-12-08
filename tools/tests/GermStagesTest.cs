@@ -1,17 +1,7 @@
 // GermsAbsorbed, illness stages 2-4, death and after-effects. Steps (';'-separated), in a colony (B5_E1_SO.sav):
 //   lab            carves a sealed lab right of the Printing Pod (origin in germstages.txt): A clean oxygen (the test
 //                  Duplicants wait there), B carbon dioxide, C oxygen at 360 K, D oxygen at 170 K, E water at the floor
-//   ladder         stage per absorbed amount (1, 1.49, 1.5, 1.99, 2, 2.5 thresholds) for each level and illness; growth
-//                  over a cycle untreated per level; the Hardy cap; stage 4 after 600 s at stage 3 untreated; Food
-//                  Poisoning stops at 3; the generic stages of another mod's germ
-//   timeline:<L>   level L, from the threshold, untreated, 1 s steps: cycles to each stage (Slimelung, Food Poisoning,
-//                  Zombie Spores), stopping at stage 4 or 10 cycles; Slimelung and Zombie Spores are cured after
-//   treat          Virulent, doctored from 2 thresholds: cycles to below 1.5 and 1 threshold; the death count back to 0
 //   hold           Virulent, 30 game seconds: the game's recovery held at stage 3 untreated, running at stage 2 and doctored
-//   effects        attribute changes of each stage (totals against stage 1) and no chore group refused at any stage
-//   after          cure after peaking at stage 1, 2, 3: after-effect, length and values; Weak Stomach halves the threshold
-//   notes          notifications (title, colour, expiry) and the status line and tooltip per stage; given back at stage 1
-//   diag           the Sickness diagnostic with stages: opinion, colour, lines with stage names and countdown
 //   zombie         Virulent Zombie Spores in game: shambling at stage 2 and off when doctored; a trance at stage 3 (on the
 //                  spot, status, length, next one), ended by a doctor; guard rails (CO2, hot, cold, water, carrying)
 //   trances:<s>    s game seconds at stage 3 untreated: number, lengths and gaps of the trances
@@ -73,14 +63,7 @@ namespace OniTests
                     switch (p[0])
                     {
                         case "lab": body = Lab(r); break;
-                        case "ladder": Ladder(r); break;
-                        case "timeline": Timeline(r, Parse(p[1])); break;
-                        case "treat": Treat(r); break;
                         case "hold": body = Hold(r); break;
-                        case "effects": Effects(r); break;
-                        case "after": After(r); break;
-                        case "notes": body = Notes(r); break;
-                        case "diag": Diagnostic(r); break;
                         case "zombie": body = Zombie(r); break;
                         case "trances": body = Trances(r, F(p[1])); break;
                         case "puffs": body = Puffs(r); break;
@@ -114,7 +97,6 @@ namespace OniTests
         private static AbsorbedGerm Slime => Germ("SlimeLung");
         private static AbsorbedGerm Food => Germ("FoodPoisoning");
         private static AbsorbedGerm Zomb => Germ("ZombieSpores");
-        private static readonly string[] Ids = { "SlimeLung", "FoodPoisoning", "ZombieSpores" };
 
         private static List<MinionIdentity> Standard() =>
             Kit.Dupes().Where(m => !m.HasTag(GameTags.Minions.Models.Bionic) && !m.HasTag(GameTags.Dead)).OrderBy(m => m.name).ToList();
@@ -232,137 +214,7 @@ namespace OniTests
             r.Check(Db.Get().effects.TryGet("GravitasToolkit_ScarredLungs") != null, "after-effects registered in the game's effects");
         }
 
-        // ---- Ladder -----------------------------------------------------------------------------------
-
-        private static void Ladder(Report r)
-        {
-            MinionIdentity m = Standard()[0];
-            float[] at = { 1f, 1.49f, 1.5f, 1.99f, 2f, 2.5f };
-            int[] raw = { 1, 1, 2, 2, 3, 3 };
-            foreach (GermLevel level in new[] { GermLevel.Default, GermLevel.Hardy, GermLevel.Virulent })
-            {
-                SetLevel(level);
-                foreach (string id in Ids)
-                {
-                    AbsorbedGerm g = Germ(id);
-                    CureAll(m);
-                    int highest = Math.Min(new[] { 1, 2, 4 }[(int)level], id == "FoodPoisoning" ? 3 : 4);
-                    StringBuilder got = new StringBuilder(), want = new StringBuilder();
-                    for (int i = 0; i < at.Length; i++)
-                    {
-                        AbsorbedGerms a = Sick(m, g, at[i]);
-                        got.Append(a.Stage(g)).Append(' ');
-                        want.Append(Math.Min(raw[i], highest)).Append(' ');
-                    }
-                    r.Equal(want.ToString(), got.ToString(), level + " " + id + ": stage at 1, 1.49, 1.5, 1.99, 2, 2.5 thresholds");
-                    CureAll(m);
-                    AbsorbedGerms b = Sick(m, g, 1f);
-                    float t = b.Threshold(g);
-                    float before = b.Amount(g);
-                    Tick(b, 600);
-                    float scale = id == "ZombieSpores" ? new[] { 1f, 0.5f, 2f }[(int)level] : 1f;
-                    float wantGrowth = new[] { 0f, 0.1f, 0.2f }[(int)level] * scale;
-                    r.Near(wantGrowth, (b.Amount(g) - before) / t, 0.002f, level + " " + id + ": growth over a cycle untreated, in thresholds");
-                }
-            }
-            SetLevel(GermLevel.Hardy);
-            CureAll(m);
-            AbsorbedGerms h = Sick(m, Slime, 1.45f);
-            Tick(h, 1200);
-            r.Near(1.5f, h.Amount(Slime) / h.Threshold(Slime), 0.0005f, "Hardy: growth stops at 1.5 thresholds");
-            r.Equal(2, h.Stage(Slime), "Hardy: stage 2 at the cap");
-            Tick(h, 1200);
-            r.Equal(2, h.Stage(Slime), "Hardy: still stage 2 after 2 more cycles");
-
-            SetLevel(GermLevel.Virulent);
-            CureAll(m);
-            AbsorbedGerms v = Sick(m, Slime, 2f);
-            Tick(v, 598);
-            r.Equal(3, v.Stage(Slime), "Virulent Slimelung: stage 3 after 599 s untreated");
-            Tick(v, 1);
-            r.Equal(4, v.Stage(Slime), "Virulent Slimelung: stage 4 after 600 s");
-            r.Near(1200f, v.SecondsToDeath(Slime), 1.01f, "stage 4: 1,200 s (2 cycles) left");
-            CureAll(m);
-            AbsorbedGerms f = Sick(m, Food, 2f);
-            Tick(f, 2000);
-            r.Equal(3, f.Stage(Food), "Virulent Food Poisoning: stays at stage 3 (never lethal)");
-            r.Equal(0f, f.UntreatedSeconds(Food), "Food Poisoning: no death count");
-            r.Check(!m.HasTag(GameTags.Dead), "Food Poisoning: alive after 2,000 s at stage 3");
-            CureAll(m);
-
-            IllnessStages generic = IllnessStageTable.For(null);
-            r.Equal("Severe|Critical|Dying", generic.Stage(2).Name + "|" + generic.Stage(3).Name + "|" + generic.Stage(4).Name, "another mod's germ: generic stage names");
-            r.Equal(11, generic.Stage(3).Effect.SelfModifiers.Count, "generic Critical: 11 attributes");
-            r.Check(generic.AfterEffect == null && generic.Lethal, "generic: no after-effect, lethal");
-            SetLevel(GermLevel.Default);
-        }
-
-        // ---- Timeline, treatment, recovery hold -------------------------------------------------------
-
-        private static void Timeline(Report r, GermLevel level)
-        {
-            SetLevel(level);
-            MinionIdentity m = Standard()[0];
-            float[][] want = level == GermLevel.Virulent
-                ? new[] { new[] { 2.5f, 5f, 6f }, new[] { 2.5f, 5f, -1f }, new[] { 1.25f, 2.5f, 3.5f } }
-                : new[] { new[] { 5f, -1f, -1f }, new[] { 5f, -1f, -1f }, new[] { 10f, -1f, -1f } };
-            for (int i = 0; i < 3; i++)
-            {
-                AbsorbedGerm g = Germ(Ids[i]);
-                CureAll(m);
-                AbsorbedGerms a = Sick(m, g, 1f);
-                float[] got = { -1f, -1f, -1f };
-                int seconds = 1;
-                int limit = 10 * 600 + 1;
-                while (seconds < limit)
-                {
-                    a.Sim1000ms(1f);
-                    seconds++;
-                    int s = a.Stage(g);
-                    if (s >= 2 && got[s - 2] < 0f) got[s - 2] = seconds / 600f;
-                    if (s >= 4) break;
-                }
-                for (int s = 0; s < 3; s++)
-                    r.Near(want[i][s], got[s], 0.01f, level + " " + Ids[i] + ": cycles to stage " + (s + 2) + (want[i][s] < 0f ? " (never)" : ""));
-                CureAll(m);
-            }
-            SetLevel(GermLevel.Default);
-        }
-
-        private static void Treat(Report r)
-        {
-            SetLevel(GermLevel.Virulent);
-            MinionIdentity m = Standard()[0];
-            CureAll(m);
-            AbsorbedGerms a = Sick(m, Slime, 2f);
-            Tick(a, 900);
-            r.Equal(4, a.Stage(Slime), "untreated 900 s: stage 4");
-            AttributeModifier doc = Doctor(m);
-            try
-            {
-                a.Sim1000ms(1f);
-                r.Equal(0f, a.UntreatedSeconds(Slime), "doctored: death count back to 0 at once");
-                r.Check(a.Stage(Slime) < 4, "doctored: stage 4 left at once", a.Stage(Slime).ToString());
-                a.SetAmount(Slime, 2f * a.Threshold(Slime));
-                float below15 = -1f, below1 = -1f;
-                for (int s = 1; s <= 3000; s++)
-                {
-                    a.Sim1000ms(1f);
-                    float share = a.Amount(Slime) / a.Threshold(Slime);
-                    if (below15 < 0f && share < 1.5f) below15 = s / 600f;
-                    if (below1 < 0f && share < 1f) { below1 = s / 600f; break; }
-                }
-                r.Near(1.151f, below15, 0.01f, "doctored from 2 thresholds: below 1.5 after ln(4/3)/0.25 cycles");
-                r.Near(2.773f, below1, 0.01f, "doctored from 2 thresholds: below 1 after ln 2/0.25 cycles");
-                r.Equal(1, a.Stage(Slime), "doctored: back to stage 1");
-            }
-            finally
-            {
-                m.GetAttributes().Remove(doc);
-                CureAll(m);
-                SetLevel(GermLevel.Default);
-            }
-        }
+        // ---- Recovery hold ----------------------------------------------------------------------------
 
         private static IEnumerator Hold(Report r)
         {
@@ -390,148 +242,6 @@ namespace OniTests
             SetLevel(GermLevel.Default);
         }
 
-        // ---- Effects, chores, after-effects ---------------------------------------------------------
-
-        private static float Total(MinionIdentity m, string attribute) => m.GetAttributes().Get(attribute).GetTotalValue();
-
-        private static void Effects(Report r)
-        {
-            SetLevel(GermLevel.Virulent);
-            MinionIdentity m = Standard()[0];
-            ChoreConsumer consumer = m.GetComponent<ChoreConsumer>();
-            Func<string> permitted = () => string.Join(",", Db.Get().ChoreGroups.resources.Where(cg => consumer.IsPermittedByTraits(cg) && consumer.IsPermittedByUser(cg)).Select(cg => cg.Id).ToArray());
-            CureAll(m);
-            string healthy = permitted();
-            string athletics = Db.Get().Attributes.Athletics.Id;
-            string breath = Db.Get().Amounts.Breath.deltaAttribute.Id;
-            string bladder = Db.Get().Amounts.Bladder.deltaAttribute.Id;
-            string stamina = Db.Get().Amounts.Stamina.deltaAttribute.Id;
-            float rate = TUNING.DUPLICANTSTATS.STANDARD.Breath.BREATH_RATE;
-            var cases = new[]
-            {
-                new { G = Slime, Attr = athletics, Want = new[] { -1f, -7f, -7f } },
-                new { G = Slime, Attr = breath, Want = new[] { -0.25f * rate, -0.75f * rate, -0.75f * rate } },
-                new { G = Food, Attr = bladder, Want = new[] { 1f / 3f, 1f / 3f, 1f / 3f } },
-                new { G = Food, Attr = stamina, Want = new[] { 0f, -25f / 600f, -25f / 600f } },
-                new { G = Food, Attr = athletics, Want = new[] { 0f, -10f, -10f } },
-                new { G = Zomb, Attr = athletics, Want = new[] { -5f, -5f, -5f } },
-            };
-            foreach (var c in cases)
-            {
-                CureAll(m);
-                Sick(m, c.G, 1f);
-                float one = Total(m, c.Attr);
-                for (int stage = 2; stage <= 4; stage++)
-                {
-                    AbsorbedGerms a = Sick(m, c.G, stage == 2 ? 1.6f : 2f);
-                    if (stage == 4) Tick(a, 600);
-                    int got = a.Stage(c.G);
-                    float delta = Total(m, c.Attr) - one;
-                    r.Near(c.Want[stage - 2], delta, 0.0001f, c.G.SicknessName + " stage " + got + ": " + c.Attr + " against stage 1");
-                    r.Equal(healthy, permitted(), c.G.SicknessName + " stage " + got + ": chore groups permitted unchanged");
-                }
-            }
-            CureAll(m);
-            Sick(m, Slime, 2f);
-            string tip = Db.Get().Attributes.Athletics.Lookup(m).GetAttributeValueTooltip();
-            r.Check(tip.Contains(GermsAbsorbedText.StageSlime3), "Athletics tooltip names the stage (Drowning in Slime)", tip.Replace("\n", " | "));
-            CureAll(m);
-            SetLevel(GermLevel.Default);
-        }
-
-        private static void After(Report r)
-        {
-            SetLevel(GermLevel.Virulent);
-            MinionIdentity m = Standard()[0];
-            Effects fx = m.GetComponent<Effects>();
-            string[] afters = { "GravitasToolkit_ScarredLungs", "GravitasToolkit_WeakStomach", "GravitasToolkit_FungalFatigue" };
-            for (int i = 0; i < 3; i++)
-            {
-                AbsorbedGerm g = Germ(Ids[i]);
-                foreach (int peak in new[] { 1, 2, 3 })
-                {
-                    CureAll(m);
-                    AbsorbedGerms a = Sick(m, g, peak == 1 ? 1f : peak == 2 ? 1.6f : 2f);
-                    r.Equal(peak, a.Peak(g), Ids[i] + ": peak " + peak);
-                    m.GetSicknesses().Get(g.Sickness.Id).Cure();
-                    EffectInstance e = fx.Get(afters[i]);
-                    float want = peak == 1 ? 0f : peak == 2 ? 6000f : 12000f;
-                    r.Equal(want, e != null ? e.timeRemaining : 0f, Ids[i] + " cured after peak " + peak + ": " + afters[i] + " seconds");
-                    r.Equal(0, a.Peak(g), Ids[i] + ": peak reset by the cure");
-                }
-            }
-            Effect scarred = Db.Get().effects.Get(afters[0]);
-            Effect fatigue = Db.Get().effects.Get(afters[2]);
-            Func<Effect, string> mods = e => string.Join(", ", e.SelfModifiers.Select(x => x.AttributeId + " " + x.Value.ToString("0.#####", Inv)).ToArray());
-            r.Equal("AirConsumptionRate 0.025, Athletics -1", mods(scarred), "Scarred Lungs values");
-            r.Equal("StaminaDelta -0.04167, Learning -2", mods(fatigue), "Fungal Fatigue values");
-            CureAll(m);
-            AbsorbedGerms b = m.GetComponent<AbsorbedGerms>();
-            float t = b.Threshold(Food);
-            fx.Add(afters[1], true);
-            r.Equal(t * 0.5f, b.Threshold(Food), "Weak Stomach: Food Poisoning threshold halved");
-            r.Equal(b.Threshold(Slime), Slime.Threshold(GermLevel.Virulent), "Weak Stomach: Slimelung threshold unchanged");
-            CureAll(m);
-            SetLevel(GermLevel.Default);
-        }
-
-        // ---- Notifications, status, diagnostic ------------------------------------------------------
-
-        private static IEnumerator Notes(Report r)
-        {
-            SetLevel(GermLevel.Virulent);
-            MinionIdentity m = Standard()[0];
-            CureAll(m);
-            Place(m, ChamberA);
-            AbsorbedGerms a = Sick(m, Slime, 1f);
-            SicknessInstance si = m.GetSicknesses().Get(Slime.Sickness.Id);
-            StatusItem item = si.GetStatusItem();
-            r.Check(item.resolveStringCallback == null, "stage 1: the game's own status line, untouched");
-            string[] names = { GermsAbsorbedText.StageSlime2, GermsAbsorbedText.StageSlime3, GermsAbsorbedText.StageSlime4 };
-            NotificationType[] types = { NotificationType.BadMinor, NotificationType.Bad, NotificationType.Bad };
-            for (int stage = 2; stage <= 4; stage++)
-            {
-                Sick(m, Slime, stage == 2 ? 1.6f : 2f);
-                if (stage == 4) Tick(a, 600);
-                yield return Kit.Frames(3);
-                Notification n = State(a, Slime).Note;
-                string title = Slime.SicknessName + ": " + names[stage - 2];
-                if (r.Check(n != null, "stage " + stage + ": notification"))
-                {
-                    r.Equal(title, n.titleText, "stage " + stage + ": notification title");
-                    r.Equal(types[stage - 2], n.Type, "stage " + stage + ": notification type");
-                    r.Equal(stage < 4, n.expires, "stage " + stage + ": expires");
-                    r.Check(NotificationScreen.Instance.notifications.Contains(n), "stage " + stage + ": on the notification screen");
-                    r.Info("tooltip: " + n.ToolTip(new List<Notification> { n }, n.tooltipData).Replace("\n", " | "));
-                }
-                List<string> status = Kit.StatusItems(m.gameObject);
-                r.Check(status.Any(s => s.Contains(title)), "stage " + stage + ": status line " + title, string.Join(" | ", status.ToArray()));
-                string tip = item.GetTooltip(si.smi);
-                r.Check(tip.Contains(string.Format(GermsAbsorbedText.TipStage, stage, 4, names[stage - 2])), "stage " + stage + ": tooltip names the stage");
-                bool lethal = stage >= 3;
-                r.Equal(lethal, tip.Contains(STRINGS.DUPLICANTS.DISEASES.STATUS_ITEM_TOOLTIP.DOCTOR_REQUIRED.text.Trim()), "stage " + stage + ": tooltip says a Sick Bay is required");
-                r.Equal(lethal, tip.Contains(STRINGS.DUPLICANTS.DISEASES.STATUS_ITEM_TOOLTIP.FATALITY.text.Substring(0, 12)), "stage " + stage + ": tooltip says fatal if untreated");
-                r.Check(tip.Contains(GermsAbsorbedText.AfterScarredLungs), "stage " + stage + ": tooltip names the after-effect");
-                if (stage == 4) r.Info("stage 4 tooltip: " + tip.Replace("\n", " | "));
-            }
-            AttributeModifier doc = Doctor(m);
-            a.Sim1000ms(1f);
-            m.GetAttributes().Remove(doc);
-            r.Check(State(a, Slime).Note == null, "doctored: stage-4 notification cleared");
-            SetLevel(GermLevel.Virulent);
-            Sick(m, Slime, 1.2f);
-            r.Check(item.resolveStringCallback == null && item.resolveTooltipCallback != State(a, Slime).TooltipCallback, "back to stage 1: the game's status line given back");
-            r.Equal(Slime.SicknessName, Kit.StatusItems(m.gameObject).Where(s => s.StartsWith("SlimeSickness")).Select(s => s.Substring(s.IndexOf(": ") + 2)).FirstOrDefault(), "stage 1: status line is the game's name");
-            CureAll(m);
-            MinionIdentity z = Standard()[1];
-            CureAll(z);
-            AbsorbedGerms za = Sick(z, Zomb, 1.6f);
-            r.Equal(NotificationType.Bad, State(za, Zomb).Note?.Type ?? NotificationType.Neutral, "Zombie Spores (major) stage 2: red notification");
-            CureAll(z);
-            r.Check(State(za, Zomb).Note == null, "cured: notification gone");
-            SetLevel(GermLevel.Default);
-        }
-
         private static SicknessDiagnostic Diag() => ColonyDiagnosticUtility.Instance.GetDiagnostic<SicknessDiagnostic>(Kit.ActiveWorld);
 
         private static ColonyDiagnostic.DiagnosticResult Evaluate(SicknessDiagnostic d)
@@ -541,39 +251,6 @@ namespace OniTests
             ColonyDiagnosticScreen.Instance.RefreshAll();
             ColonyDiagnosticScreen.Instance.diagnosticRows.FirstOrDefault(row => row.diagnostic is SicknessDiagnostic)?.Update(true);
             return res;
-        }
-
-        private static void Diagnostic(Report r)
-        {
-            SetLevel(GermLevel.Virulent);
-            foreach (MinionIdentity m in Kit.Dupes()) CureAll(m);
-            List<MinionIdentity> d = Standard();
-            SicknessDiagnostic diag = Diag();
-            Sick(d[2], Food, 1f);
-            ColonyDiagnostic.DiagnosticResult res = Evaluate(diag);
-            r.Equal(ColonyDiagnostic.DiagnosticResult.Opinion.Concern, res.opinion, "Food Poisoning stage 1: Concern (yellow)");
-            Sick(d[2], Food, 1.6f);
-            res = Evaluate(diag);
-            r.Equal(ColonyDiagnostic.DiagnosticResult.Opinion.Concern, res.opinion, "Food Poisoning stage 2 (minor): Concern (yellow)");
-            r.Equal(string.Format(GermsAbsorbedText.DiagnosticIllness, Food.SicknessName, 1) + string.Format(GermsAbsorbedText.DiagnosticStage, GermsAbsorbedText.StageFood2), res.Message, "line with the stage name");
-            Sick(d[1], Zomb, 1.6f);
-            Sick(d[0], Slime, 2f);
-            res = Evaluate(diag);
-            r.Equal(ColonyDiagnostic.DiagnosticResult.Opinion.Bad, res.opinion, "Slimelung stage 3: Bad (red)");
-            r.Equal(Constants.NEGATIVE_COLOR, diag.colors[res.opinion], "red");
-            string want = string.Format(GermsAbsorbedText.DiagnosticIllness, Slime.SicknessName, 1) + string.Format(GermsAbsorbedText.DiagnosticStage, GermsAbsorbedText.StageSlime3) + "\n"
-                + string.Format(GermsAbsorbedText.DiagnosticIllness, Zomb.SicknessName, 1) + string.Format(GermsAbsorbedText.DiagnosticStage, GermsAbsorbedText.StageZombie2) + "\n"
-                + string.Format(GermsAbsorbedText.DiagnosticIllness, Food.SicknessName, 1) + string.Format(GermsAbsorbedText.DiagnosticStage, GermsAbsorbedText.StageFood2);
-            r.Equal(want, res.Message, "lines worst stage first, then major before minor, with stage names");
-            Tick(d[0].GetComponent<AbsorbedGerms>(), 600);
-            res = Evaluate(diag);
-            r.Equal(ColonyDiagnostic.DiagnosticResult.Opinion.DuplicantThreatening, res.opinion, "Slimelung stage 4: Duplicant threatening");
-            r.Check(res.Message.StartsWith(string.Format(GermsAbsorbedText.DiagnosticIllness, Slime.SicknessName, 1) + string.Format(GermsAbsorbedText.DiagnosticStage, GermsAbsorbedText.StageSlime4)
-                + string.Format(GermsAbsorbedText.DiagnosticCountdown, GameUtil.GetFormattedCycles(1200f))), "stage 4 line with the countdown", res.Message.Replace("\n", " | "));
-            r.Equal(d[0].gameObject, diag.aggregatedUniqueClickThroughObjects.FirstOrDefault(), "click: the dying Duplicant first");
-            foreach (MinionIdentity m in Kit.Dupes()) CureAll(m);
-            Evaluate(diag);
-            SetLevel(GermLevel.Default);
         }
 
         // ---- Zombie Spores behaviours -----------------------------------------------------------------

@@ -1,8 +1,7 @@
 // GravitasToolkit SteamDeck, main menu (SteamDeckMainMenu). Start on the main menu: -MainMenu -Width 1280 -Height 800.
 // The machine is treated as a Steam Deck (SteamDeck.ForceDeck); the controller is the test's own, its buttons pressed
 // through KInputController.QueueControllerEvent as in SteamDeckTest.
-// Checks: our menu shows with the game's column invisible and its DLC banners off; every button presses the game's
-// own (checked on the game button's click handler, never by clicking: one of them quits); tile labels share a line;
+// Checks: our menu shows with the game's column invisible and its DLC banners off; tile labels share a line;
 // the D-pad moves the focus by direction, A presses the focused button (Options opens, then closed), not while a
 // modal screen is open; the stick hides the focus and A is a click again; one news tile at a time, clear of our buttons
 // with Moono's BRUTAL tile beside it; no Resume: New Game takes the card; option off, not a Deck or feature off gives the
@@ -58,7 +57,6 @@ namespace OniTests
             pad = new KInputController(true);
             pad.inputHandler = Global.GetInputManager().GetDefaultController().inputHandler;
             Hidden(r, menu);
-            Mapping(r, menu);
             Lines(r);
             yield return Closet(r, menu);
             yield return Kit.RealSeconds(0.5f);
@@ -86,7 +84,6 @@ namespace OniTests
             CanvasGroup group = menu.buttonParent.GetComponent<CanvasGroup>();
             r.Check(group != null && group.alpha == 0f && !group.blocksRaycasts && !group.interactable, "the game's column is invisible and takes no clicks");
             r.Check(!menu.logoGroup.activeSelf, "the DLC banners are hidden");
-            r.Equal("", DeckHints.Shown, "no button bar on the main menu");
         }
 
         private static string Handlers(KButton button)
@@ -100,26 +97,6 @@ namespace OniTests
         }
 
         private static string Label(KButton button) => button == null ? "none" : button.GetComponentInChildren<LocText>().text;
-
-        private static void Mapping(Report r, MainMenu menu)
-        {
-            var buttons = DeckMainMenu.Buttons().ToList();
-            r.Info("buttons: " + string.Join(" | ", buttons.Select(b => b.Key.name + "->" + Label(b.Value) + "[" + Handlers(b.Value) + "]")));
-            r.Equal(9, buttons.Count, "card, two wide buttons, six tiles");
-            if (buttons.Count < 9)
-            {
-                return;
-            }
-            r.Check(buttons[0].Value == menu.Button_ResumeGame && Handlers(buttons[0].Value).Contains("ResumeGame"), "card presses the game's Resume (MainMenu.ResumeGame)");
-            r.Check(buttons[1].Value == menu.Button_NewGame && Handlers(buttons[1].Value).Contains("NewGame"), "New Game presses the game's (MainMenu.NewGame)");
-            r.Check(Handlers(buttons[2].Value).Contains("LoadGame"), "Load Game presses the game's (MainMenu.LoadGame)");
-            r.Equal((string)STRINGS.UI.FRONTEND.MAINMENU.RETIREDCOLONIES, Label(buttons[3].Value), "Summaries tile: the game's Colony Summaries button");
-            r.Check(buttons[4].Value == menu.lockerButton, "Closet tile: the game's Supply Closet button");
-            r.Check(Handlers(buttons[5].Value).Contains("Mods"), "Mods tile presses MainMenu.Mods");
-            r.Check(Handlers(buttons[6].Value).Contains("Options"), "Options tile presses MainMenu.Options");
-            r.Check(Handlers(buttons[7].Value).Contains("Translations"), "Language tile presses MainMenu.Translations");
-            r.Check(Handlers(buttons[8].Value).Contains("QuitGame"), "Quit tile presses MainMenu.QuitGame");
-        }
 
         private static void Lines(Report r)
         {

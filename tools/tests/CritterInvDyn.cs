@@ -1,5 +1,5 @@
 // CritterInventory: rows follow births/deaths/moves. Spawns a wild Hatch near the camera on the active world,
-// reads the pinned "Hatch (Wild)" row, kills it, reads again. arg "world:<id>" reports panel rows after switching world.
+// reads the pinned "Hatch (Wild)" row, kills it, reads again.
 using System.Collections;
 using System.Linq;
 using System.Text;
@@ -18,15 +18,6 @@ namespace OniTests
         public static IEnumerator Run(string arg, StringBuilder output)
         {
             var r = new Report("CritterInvDyn " + arg, output);
-            if (arg.StartsWith("world:"))
-            {
-                ClusterManager.Instance.SetActiveWorld(int.Parse(arg.Substring(6)));
-                yield return Kit.RealSeconds(1.5f);
-                var rows = PinnedResourcesPanel.Instance.rowContainer.GetComponentsInChildren<HierarchyReferences>(false).Where(x => x.name.StartsWith("GravitasToolkitCritter_")).Select(x => x.name + "=" + x.GetReference<LocText>("ValueLabel").text).ToArray();
-                r.Info("panel critter rows: " + string.Join(", ", rows));
-                r.Summary();
-                yield break;
-            }
             string row = "GravitasToolkitCritter_Hatch_Wild";
             Kit.Unpause();
             yield return Kit.RealSeconds(1.2f);

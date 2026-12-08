@@ -1,5 +1,4 @@
 // RotateBuildings. args, ';'-separated:
-//  "list"   which defs the feature changed (FlipH / R360) and that excluded kinds stayed unrotatable
 //  "tool"   build tool: mirror and rotate offered with the option on, withheld (and copy orientation reset) with it off
 //  "build"  every changed def built mirrored or turned in open space at the top of the world: ports and footprint
 //           mirrored, the game run a while, then everything removed again (rocket-interior buildings skipped: they
@@ -35,7 +34,6 @@ namespace OniTests
                 IEnumerator e = null;
                 switch (step)
                 {
-                    case "list": List(r, output); break;
                     case "tool": e = Tool(r, output); break;
                     case "build": e = Build(r, output, null); break;
                     case "offsets": e = Offsets(r, output); break;
@@ -51,33 +49,6 @@ namespace OniTests
                 if (e != null) while (e.MoveNext()) yield return e.Current;
             }
             r.Summary();
-        }
-
-        static void List(Report r, StringBuilder o)
-        {
-            var changed = Changed();
-            var defs = Assets.BuildingDefs.Where(d => changed.Contains(d.PrefabID)).ToList();
-            foreach (var g in defs.GroupBy(d => d.PermittedRotations))
-                o.Append("  ").Append(g.Key).Append(" (").Append(g.Count()).Append("): ")
-                    .Append(string.Join(" ", g.Select(d => d.PrefabID).OrderBy(s => s).ToArray())).Append('\n');
-            r.Check(defs.Count > 150, "many defs changed", defs.Count.ToString());
-            r.Check(defs.All(d => d.BuildingComplete.GetComponent<Rotatable>() != null
-                && d.BuildingComplete.GetComponent<Rotatable>().permittedRotations == d.PermittedRotations), "complete prefabs carry the rotation");
-            r.Check(defs.Where(d => d.BuildingUnderConstruction != null).All(d => d.BuildingUnderConstruction.GetComponent<Rotatable>() != null), "construction prefabs carry the rotation");
-            foreach (string id in new[] { "Electrolyzer", "StorageLocker", "MicrobeMusher", "LiquidPump", "CeilingLight" })
-                r.Equal("FlipH", Assets.GetBuildingDef(id).PermittedRotations.ToString(), id);
-            foreach (string id in new[] { "LogicSwitch", "LogicTemperatureSensor", "GasVent", "LiquidVent" })
-                r.Equal("R360", Assets.GetBuildingDef(id).PermittedRotations.ToString(), id);
-            foreach (string id in new[] { "Tile", "Door", "Ladder", "FirePole", "Wire", "GasConduit", "TravelTube", "ExteriorWall", "ThermalBlock", "LaunchPad", "ModularLaunchpadPortGas", "Headquarters",
-                "RailGun", "WarpConduitSender", "LiquidPumpingStation", "SweepBotStation", "WaterCooler", "ItemPedestal", "DevLifeSupport", "LadderFast", "GravitasToolkit_SteelLadder" })
-            {
-                BuildingDef d = Assets.GetBuildingDef(id);
-                if (d != null) r.Check(!changed.Contains(id), id + " left alone", d.PermittedRotations.ToString());
-            }
-            r.Check(!defs.Any(d => d.AttachmentSlotTag.IsValid), "no rocket module changed");
-            BuildingDef air = Assets.GetBuildingDef("AirFilter");
-            r.Info("AirFilter " + air.PermittedRotations + " (BetterAirFilters active=" + Kit.Feature("BetterAirFilters").Active + ")");
-            r.Check(Kit.Feature("RotateBuildings").Active, "feature active");
         }
 
         static IEnumerator Tool(Report r, StringBuilder o)

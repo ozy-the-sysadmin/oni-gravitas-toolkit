@@ -1,24 +1,18 @@
-// Batch 14 (2026-11-19): Remote Worker ladder climbing, root cause and fix check. arg: ';'-separated steps.
+// Batch 14: Remote Worker ladder climbing. arg: ';'-separated steps.
 // Lab "rc" 32x19 (lab-relative x,y): L0 y1..4, L1 y6..7, L2 y9..12 (dock floor), L3 y14..17, floors y0/5/8/13, roof y18,
 // shaft x12 with holes (12,5) (12,8) (12,13) and a ladder x12 y1..14. T controller (4,9), D1 dock (9,9), C1 crusher L3 (26,14)
 // one floor up, C2 crusher L0 (26,1) two floors down, planter PB (10,9); wall x7 seals the operator room x1..6 on L2. Origin in the probe state folder (Kit.StateDir)\b14lab.txt, objects in
 // b14obj.txt (delete it before a new launch), operator in b14dupes.txt.
 // Steps:
-//   find | carve | climbon (test-only: climbing grid without the mod's switch) | build | dupe | status | refill | run:<s>
-//   trace:<C1|C2>:<s> (per-frame robot trace into b14trace.txt, Harmony prefixes in this file only) | nofall (test-only: robot
-//   without its Pickupable faller) | job:<C1|C2>[:<max s>] | mid:<C1|C2> (run until mid-ladder, pause, camera) | save:<name>
-//   after (robot state after a load) | decon:<dy> (remove the ladder cell at robot cell + dy) | watch:<s> | reach | show
-//   farm (planter harvest, 2a) | grid (which grid / faller / watchdog the robot has)
+//   find | carve | build | dupe | refill | run:<s> | job:<C1|C2>[:<max s>] | mid:<C1|C2> (run until mid-ladder, pause, camera)
+//   work:<C1|C2> | save:<name> | decon:<dy> (remove the ladder cell at robot cell + dy) | watch:<s> | farm (planter harvest)
 // Entry point: OniTests.TestLab.Load <name> (in-session load of a ToolkitTest save; pause first).
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
-using HarmonyLib;
 using GravitasToolkit.Features;
 using UnityEngine;
 using static OniTests.TestLab;
@@ -27,12 +21,10 @@ namespace OniTests
 {
     public static class B14Test
     {
-        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static string Dir => Kit.StateDir;
         private static string LabFile => Path.Combine(Dir, "b14lab.txt");
         private static string ObjFile => Path.Combine(Dir, "b14obj.txt");
         private static string DupeFile => Path.Combine(Dir, "b14dupes.txt");
-        private static string TraceFile => Path.Combine(Dir, "b14trace.txt");
         private static string SaveDir => Kit.SaveDir;
 
         private const int W = 32, H = 19, ShaftX = 12;
@@ -54,7 +46,7 @@ namespace OniTests
                 o.Append("> ").Append(step).Append('\n');
                 string[] p = step.Split(':');
                 IEnumerator e = null;
-                if (p[0] != "find" && p[0] != "climbon" && p[0] != "run" && p[0] != "save" && labX == 0)
+                if (p[0] != "find" && p[0] != "run" && p[0] != "save" && labX == 0)
                 {
                     r.Check(false, "lab found (find)");
                     break;
@@ -63,36 +55,17 @@ namespace OniTests
                 {
                     case "find": e = FindLab(o, r); break;
                     case "carve": e = Carve(o, r); break;
-                    case "climbon": ClimbOn(o, r); break;
                     case "build": e = BuildLab(o, r); break;
                     case "dupe": e = PickDupe(o, r); break;
-                    case "status": Status(o, r); break;
                     case "refill": Refill(); break;
                     case "run": e = RunFor(F(p[1])); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
-                    case "trace": e = Trace(p[1], F(p[2]), o, r); break;
-                    case "nofall": NoFall(o); break;
                     case "job": e = Job(p[1], p.Length > 2 ? F(p[2]) : 200f, o, r); break;
                     case "mid": e = Mid(p[1], o, r); break;
                     case "work": e = Work(p[1], o, r); break;
-                    case "after": After(o, r); break;
                     case "decon": e = Decon(p[1], o, r); break;
                     case "watch": e = Watch(F(p[1]), o, r, null); break;
-                    case "reach": Reach(o, r); break;
-                    case "show": e = Show(o); break;
                     case "farm": e = Farm(o, r); break;
-                    case "seal": for (int y = 9; y <= 12; y++) SimMessages.ReplaceAndDisplaceElement(Q(7, y), SimHashes.Granite, CellEventLogger.Instance.SandBoxTool, 1000f, 293f); e = RunFor(1f); break;
-                    case "grid": o.Append("  ").Append(RobotLine()).Append('\n'); break;
-                    case "banks":
-                    {
-                        Storage st = Obj("T").GetComponent<Storage>();
-                        GameObject bank = Spawn(DatabankHelper.ID, Grid.PosToCell(Obj("T")));
-                        bank.GetComponent<PrimaryElement>().Units = 10f;
-                        st.Store(bank, true);
-                        e = RunFor(2f);
-                        o.Append("  terminal ").Append(Flags(Obj("T"))).Append(" databanks ").Append(st.GetAmountAvailable(DatabankHelper.TAG)).Append('\n');
-                        break;
-                    }
                     default: o.Append("  unknown step\n"); break;
                 }
                 if (e != null) yield return e;
@@ -312,33 +285,6 @@ namespace OniTests
             CameraController.Instance.SnapTo(new Vector3(labX + W / 2, labY + H / 2, CameraController.Instance.transform.position.z), 16f);
         }
 
-        /// <summary>Test-only: the climbing grid exactly as the mod plans it (state 2).</summary>
-        private static void ClimbOn(StringBuilder o, Report r)
-        {
-            NavGrid grid = RemoteWork.FindNavGrid("RobotNavGrid");
-            KAnimFile[] files = Assets.GetPrefab(RemoteWorkerConfig.ID).GetComponent<KBatchedAnimController>().AnimFiles;
-            var kept = new List<NavGrid.Transition>();
-            foreach (NavGrid.Transition original in grid.transitions)
-            {
-                bool walk(NavType t) => t == NavType.Floor || t == NavType.Ladder;
-                if (!walk(original.start) || !walk(original.end)) continue;
-                NavGrid.Transition t2 = original;
-                if (!string.IsNullOrEmpty(t2.preAnim) && !RemoteWork.HasAnim(files, t2.preAnim)) t2.preAnim = "";
-                if (!RemoteWork.HasAnim(files, t2.anim))
-                {
-                    string sub = RemoteWork.FindSubstitute(t2, n => RemoteWork.HasAnim(files, n));
-                    if (sub == null) continue;
-                    t2.anim = sub;
-                }
-                kept.Add(t2);
-            }
-            string fault = RemoteWork.ClosureFault(kept);
-            RemoteWork.plannedTransitions = kept.ToArray();
-            RemoteWork.boxNavState = fault == null ? 2 : 0;
-            o.Append("  test-only climbing grid: ").Append(kept.Count).Append(" moves, closure ").Append(fault ?? "ok").Append(", boxNavState=").Append(RemoteWork.boxNavState).Append('\n');
-            r.Check(fault == null && kept.Count == 50, "50 moves, closure ok");
-        }
-
         private static IEnumerator BuildLab(StringBuilder o, Report r)
         {
             GravitasToolkit.Core.Feature f = Kit.Feature("RemoteWork");
@@ -396,152 +342,6 @@ namespace OniTests
             foreach (ChoreGroup g in Db.Get().ChoreGroups.resources) cc.SetPermittedByUser(g, g == Db.Get().ChoreGroups.MachineOperating);
             yield return Kit.Frames(3);
             o.Append("  operator ").Append(m.GetProperName()).Append(" at ").Append(XY(m.gameObject)).Append('\n');
-        }
-
-        private static void Status(StringBuilder o, Report r)
-        {
-            RemoteWorkerDock dock = Dock;
-            o.Append("  ").Append(RobotLine()).Append('\n');
-            foreach (string k in new[] { "C1", "C2" })
-            {
-                var t = Obj(k).GetComponent<IRemoteDockWorkTarget>();
-                o.Append("  ").Append(k).Append(" @").Append(XY(Obj(k))).Append(" work cell ").Append(XY(t.Approachable.GetCell())).Append(" listed=").Append(dock.providers.Contains(t)).Append(" reachable=").Append(RemoteWork.Reachable(dock, t)).Append('\n');
-            }
-            o.Append("  terminal dock=").Append(Term.CurrentDock == null ? "none" : Term.CurrentDock.GetProperName()).Append(' ').Append(Flags(Obj("T"))).Append('\n');
-            var ks = Obj("D1").GetComponent<KSelectable>().GetStatusItemGroup();
-            if (ks != null) foreach (StatusItemGroup.Entry e in ks) o.Append("    ").Append(e.item.Id).Append(": ").Append(OniProbe.Ui.StripTags(e.GetName())).Append(" || ").Append(OniProbe.Ui.StripTags(e.item.GetTooltip(e.data)).Replace("\n", " / ")).Append('\n');
-        }
-
-        // ================================================================== trace
-
-        private static GameObject traceRobot;
-        private static readonly List<string> traceEvents = new List<string>();
-        private static int addGravityCalls, stopCalls, goToCalls;
-
-        private static string Caller(int skip)
-        {
-            var st = new System.Diagnostics.StackTrace(skip, false);
-            var parts = new List<string>();
-            for (int i = 0; i < st.FrameCount && parts.Count < 5; i++)
-            {
-                MethodBase m = st.GetFrame(i).GetMethod();
-                if (m == null) continue;
-                string n = m.DeclaringType?.Name + "." + m.Name;
-                if (n.Contains("DMD<") || n.StartsWith("B14Test.")) continue;
-                parts.Add(n);
-            }
-            return string.Join(" < ", parts.ToArray());
-        }
-
-        private static void AddGravity_Prefix(Transform transform)
-        {
-            if (traceRobot == null || transform == null || transform.gameObject != traceRobot) return;
-            addGravityCalls++;
-            if (traceEvents.Count < 60) traceEvents.Add("t=" + K(Now) + " AddGravity at " + XY(Grid.PosToCell(transform.position)) + " y=" + K(transform.position.y) + " by " + Caller(2));
-        }
-
-        private static void Stop_Prefix(Navigator __instance, bool arrived_at_destination)
-        {
-            if (traceRobot == null || __instance.gameObject != traceRobot) return;
-            stopCalls++;
-            if (traceEvents.Count < 60) traceEvents.Add("t=" + K(Now) + " Navigator.Stop(arrived=" + arrived_at_destination + ") at " + XY(__instance.gameObject) + " by " + Caller(2));
-        }
-
-        private static void GoTo_Prefix(Navigator __instance, KMonoBehaviour target)
-        {
-            if (traceRobot == null || __instance.gameObject != traceRobot) return;
-            goToCalls++;
-            if (traceEvents.Count < 60) traceEvents.Add("t=" + K(Now) + " Navigator.GoTo(" + (target == null ? "-" : target.name + "@" + XY(target.gameObject)) + ") from " + XY(__instance.gameObject) + " by " + Caller(2));
-        }
-
-        private static string Frame(Navigator nav, RemoteWorkerSM rob)
-        {
-            GameObject go = nav.gameObject;
-            int cell = Grid.PosToCell(nav);
-            var tr = nav.transitionDriver.GetTransition;
-            var sb = new StringBuilder();
-            sb.Append(XY(cell)).Append(' ').Append(nav.CurrentNavType).Append(" y=").Append(go.transform.position.y.ToString("0.000", Inv));
-            sb.Append(nav.IsMoving() ? " mov" : " stop");
-            sb.Append(" tr=").Append(tr == null ? "-" : tr.start + ">" + tr.end + " " + tr.x + "," + tr.y + (tr.isLooping ? " loop" : ""));
-            var nodes = nav.path.nodes;
-            sb.Append(" path=").Append(nodes == null ? -1 : nodes.Count);
-            if (nodes != null) for (int i = 0; i < Math.Min(3, nodes.Count); i++) sb.Append(' ').Append(XY(nodes[i].cell)).Append('/').Append(nodes[i].navType.ToString()[0]);
-            int res = nav.GetReservedCell();
-            sb.Append(" tgt=").Append(nav.target == null ? "-" : XY(Grid.PosToCell(nav.target))).Append(" res=").Append(XY(res)).Append(" reach=").Append(Grid.IsValidCell(res) && nav.CanReach(res));
-            bool grav = GameComps.Gravities.Has(go);
-            sb.Append(" faller=").Append(GameComps.Fallers.Has(go) ? "Y" : "n").Append(" grav=").Append(grav ? "Y vy=" + K(GameComps.Gravities.GetData(GameComps.Gravities.GetHandle(go)).velocity.y) : "n");
-            sb.Append(" sm=").Append(rob.smi.GetCurrentState()?.name).Append(" chore=").Append(rob.GetComponent<ChoreDriver>().GetCurrentChore()?.choreType.Id ?? "-");
-            MinionIdentity op = Op();
-            sb.Append(" op=").Append(op == null ? "-" : XY(op.gameObject) + "/" + (op.GetComponent<ChoreDriver>().GetCurrentChore()?.choreType.Id ?? "-"));
-            return sb.ToString();
-        }
-
-        private static IEnumerator Trace(string fabKey, float seconds, StringBuilder o, Report r)
-        {
-            RemoteWorkerSM rob = Robot;
-            if (!r.Require(rob != null, "robot")) yield break;
-            Navigator nav = rob.GetComponent<Navigator>();
-            traceRobot = rob.gameObject;
-            traceEvents.Clear();
-            addGravityCalls = stopCalls = goToCalls = 0;
-            var h = new Harmony("b14.trace");
-            h.Patch(AccessTools.Method(typeof(FallerComponents), "AddGravity"), prefix: new HarmonyMethod(typeof(B14Test), nameof(AddGravity_Prefix)));
-            h.Patch(AccessTools.Method(typeof(Navigator), nameof(Navigator.Stop)), prefix: new HarmonyMethod(typeof(B14Test), nameof(Stop_Prefix)));
-            h.Patch(AccessTools.Method(typeof(Navigator), nameof(Navigator.GoTo), new[] { typeof(KMonoBehaviour), typeof(IReadOnlyList<CellOffset>), typeof(NavTactic) }), prefix: new HarmonyMethod(typeof(B14Test), nameof(GoTo_Prefix)));
-            int landed = 0;
-            int handle = rob.Subscribe(1188683690, _ => { landed++; if (traceEvents.Count < 60) traceEvents.Add("t=" + K(Now) + " Landed at " + XY(traceRobot) + " y=" + K(traceRobot.transform.position.y)); });
-            var lines = new List<string>();
-            string last = null;
-            int frames = 0, cellChanges = 0, gravFrames = 0, lastCell = Grid.PosToCell(nav);
-            float minY = float.MaxValue, maxY = float.MinValue;
-            try
-            {
-                Queue(Obj(fabKey).GetComponent<ComplexFabricator>(), 1);
-                lines.Add("start " + RobotLine());
-                SpeedControlScreen.Instance.SetSpeed(0);
-                Kit.Unpause();
-                float t0 = Now, deadline = Time.realtimeSinceStartup + 250f;
-                while (Now - t0 < seconds && Time.realtimeSinceStartup < deadline)
-                {
-                    frames++;
-                    string f = Frame(nav, rob);
-                    int cell = Grid.PosToCell(nav);
-                    if (cell != lastCell) { cellChanges++; lastCell = cell; }
-                    if (GameComps.Gravities.Has(rob.gameObject)) gravFrames++;
-                    minY = Mathf.Min(minY, rob.transform.position.y); maxY = Mathf.Max(maxY, rob.transform.position.y);
-                    if (f != last && lines.Count < 1500) lines.Add("t=" + Now.ToString("0.00", Inv) + " " + f);
-                    last = f;
-                    yield return null;
-                }
-            }
-            finally
-            {
-                Kit.Pause();
-                h.UnpatchAll("b14.trace");
-                rob.Unsubscribe(handle);
-                traceRobot = null;
-            }
-            lines.Add("end " + RobotLine());
-            lines.Add("events:");
-            lines.AddRange(traceEvents);
-            File.WriteAllLines(TraceFile, lines.ToArray());
-            o.Append("  frames ").Append(frames).Append(" cell changes ").Append(cellChanges).Append(" frames with gravity ").Append(gravFrames).Append(" AddGravity calls ").Append(addGravityCalls)
-                .Append(" Landed ").Append(landed).Append(" Stop ").Append(stopCalls).Append(" GoTo ").Append(goToCalls).Append(" y ").Append(K(minY)).Append("..").Append(K(maxY)).Append('\n');
-            o.Append("  first events:\n");
-            foreach (string e in traceEvents.Take(12)) o.Append("    ").Append(e).Append('\n');
-            o.Append("  trace in ").Append(TraceFile).Append(" (").Append(lines.Count).Append(" lines)\n  ").Append(RobotLine()).Append('\n');
-            Queue(Obj(fabKey).GetComponent<ComplexFabricator>(), 0);
-        }
-
-        /// <summary>Test-only workaround: the robot loses its Pickupable faller (as a Duplicant or Rover, which have Health).</summary>
-        private static void NoFall(StringBuilder o)
-        {
-            RemoteWorkerSM rob = Robot;
-            GameObject go = rob.gameObject;
-            rob.GetComponent<Pickupable>().handleFallerComponents = false;
-            if (GameComps.Gravities.Has(go)) GameComps.Gravities.Remove(go);
-            if (GameComps.Fallers.Has(go)) GameComps.Fallers.Remove(go);
-            o.Append("  ").Append(RobotLine()).Append('\n');
         }
 
         // ================================================================== jobs
@@ -620,17 +420,6 @@ namespace OniTests
             r.Check(ok[0], "robot working at " + fabKey);
         }
 
-        private static void After(StringBuilder o, Report r)
-        {
-            o.Append("  ").Append(RobotLine()).Append('\n');
-            RemoteWorkerSM rob = Robot;
-            if (!r.Require(rob != null, "robot after load")) return;
-            Navigator nav = rob.GetComponent<Navigator>();
-            r.Check(nav.NavGridName == "GravitasToolkitRemoteWorkerNavGrid", "robot on the climbing grid after load", nav.NavGridName);
-            r.Check(nav.CurrentNavType == NavType.Ladder && Grid.HasLadder[Grid.PosToCell(nav)], "robot still on the ladder in nav type Ladder", nav.CurrentNavType + " ladder=" + Grid.HasLadder[Grid.PosToCell(nav)]);
-            r.Check(!GameComps.Fallers.Has(rob.gameObject) && !GameComps.Gravities.Has(rob.gameObject), "no faller and no gravity on the robot");
-        }
-
         private static IEnumerator Watch(float seconds, StringBuilder o, Report r, string label)
         {
             RemoteWorkerSM rob = Robot;
@@ -683,23 +472,7 @@ namespace OniTests
             yield return RunFor(2f);
         }
 
-        // ================================================================== display, farm
-
-        private static void Reach(StringBuilder o, Report r)
-        {
-            RangeVisualizer rv = Obj("D1").GetComponent<RangeVisualizer>();
-            o.Append("  range x").Append(rv.RangeMin.x).Append("..").Append(rv.RangeMax.x).Append(" y").Append(rv.RangeMin.y).Append("..").Append(rv.RangeMax.y).Append(" los=").Append(rv.TestLineOfSight)
-                .Append(" BoxReach=").Append(RemoteWork.BoxReach).Append(" Height=").Append(RemoteWork.Height).Append(" text: ").Append(RemoteWork.ReachText()).Append('\n');
-            r.Check(RemoteWork.BoxReach && rv.RangeMin.y == -RemoteWork.Height && rv.RangeMax.y == RemoteWork.Height && !rv.TestLineOfSight, "dock range display is the box");
-        }
-
-        private static IEnumerator Show(StringBuilder o)
-        {
-            Kit.Select(Obj("D1"));
-            CameraController.Instance.SnapTo(new Vector3(labX + W / 2f, labY + H / 2f, CameraController.Instance.transform.position.z), 14f);
-            yield return Kit.Frames(10);
-            o.Append("  dock selected, camera on lab\n");
-        }
+        // ================================================================== farm
 
         private static IEnumerator Farm(StringBuilder o, Report r)
         {

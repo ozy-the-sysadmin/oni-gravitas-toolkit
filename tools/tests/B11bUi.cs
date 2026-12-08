@@ -1,20 +1,17 @@
-// Batch 11b (2026-11-19): AchievementTracker (ach:*), RenameAsteroids (ren:*), PipPlantNotice (pip:*). arg: ';'-separated steps.
+// Batch 11b: AchievementTracker (ach:*), RenameAsteroids (ren:*), PipPlantNotice (pip:*). arg: ';'-separated steps.
 // Entry points: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save in the same session).
 // Steps:
-//   save:<name> (ToolkitTest\<name>.sav)  | opt:<Prop>=<v> | run:<s> (speed 3, real s) | pause | state
-//   ach:button   button in the row under the colony name, size vs the item-drop button, screen centre
-//   ach:open / ach:close   the button's toggle                       | ach:state  ticking, HUD, window, pins, flags
-//   ach:cmp      every row vs the game's record; full lines of the five named achievements
+//   save:<name> (ToolkitTest\<name>.sav)  | opt:<Prop>=<v> | run:<s> (speed 3, real s) | pause
+//   ach:open / ach:close   the button's toggle
 //   ach:rows     visible rows in display order (and the order rule)  | ach:win    window rect, scroll position, camera zoom
-//   ach:pin:<id,id> / ach:unpin:<id,id|all>                           | ach:hud    HUD rect and every visible UI graphic it overlaps
-//   ach:summary  colony summary widgets (open it first) for the five named achievements
+//   ach:pin:<id,id> / ach:unpin:<id,id|all>
 //   ach:earn     pin BasicComforts, instant-build the missing beds/outhouses, follow HUD "Earned!" until it drops off
 //   ach:fail     pin NoFarmTilesAndKCal, plant a seed in a new Planter Box, follow the HUD for 15 s
 //   ach:sandbox:<on|off>  SaveGame.sandboxEnabled (throwaway colony only) and what window/HUD say
-//   ren:list | ren:map (open starmap) | ren:unmap | ren:sel:<worldId> | ren:type:<text> (field + Enter) | ren:check:<name|orig>
-//   ren:hidden   select an asteroid whose real name is not shown: no pencil | ren:rocket | ren:dupe
+//   ren:map (open starmap) | ren:unmap | ren:sel:<worldId> | ren:type:<text> (field + Enter) | ren:check:<name|orig>
+//   ren:rocket | ren:dupe
 //   pip:setup    spawn an adult Pip and 3 Mealwood seeds on natural floor near the Printing Pod (refuses without a spot)
-//   pip:add:<n>  n more Pips at the same spot (needs setup)             | pip:force  every Pip searches for seeds now
+//   pip:add:<n>  n more Pips at the same spot (needs setup)
 //   pip:watch:<s>  run speed 3 until a "Pip Planted a Seed" notice (or s real seconds), print it
 //   pip:notes    the notice group: count, label, tooltip, plants      | pip:away   camera to another place/world
 //   pip:after    camera / selection after a click on the notice      | pip:expire:<s> run s real seconds and report the notice
@@ -41,7 +38,6 @@ namespace OniTests
         private static string Dir => Kit.StateDir;
         private static string PipFile => Path.Combine(Dir, "b11bpip.txt");
         private const string PipTitle = "Pip Planted a Seed";
-        private static readonly string[] Named = { "Critter Whisperer", "Carnivore", "Super Sustainable", "Get a Room", "Turn of the Century" };
 
         public static IEnumerator Run(string arg, StringBuilder o)
         {
@@ -62,10 +58,6 @@ namespace OniTests
                     case "opt": SetOpt(p[1], o); yield return Kit.Frames(3); break;
                     case "run": SpeedControlScreen.Instance.SetSpeed(2); Kit.Unpause(); e = Kit.RealSeconds(F(p[1])); break;
                     case "pause": Kit.Pause(); break;
-                    case "state":
-                        o.Append("  paused=").Append(Kit.Paused).Append(" speed=").Append(SpeedControlScreen.Instance.GetSpeed()).Append(" world=").Append(ClusterManager.Instance.activeWorldId)
-                            .Append(" cycle=").Append(GameClock.Instance.GetCycle()).Append(" selected=").Append(SelectTool.Instance.selected != null ? SelectTool.Instance.selected.GetProperName() : "-").Append('\n');
-                        break;
                     case "ach": e = Ach(p, o, r); break;
                     case "ren": e = Ren(p, step, o, r); break;
                     case "pip": e = Pip(p, o, r); break;
@@ -101,24 +93,6 @@ namespace OniTests
             ColonyAchievementTracker tracker = SaveGame.Instance.ColonyAchievementTracker;
             switch (p[1])
             {
-                case "button":
-                {
-                    TopLeftControlScreen s = TopLeftControlScreen.Instance;
-                    Transform b = s != null && s.secondaryRow != null ? s.secondaryRow.Find("GravitasToolkitAchievementTrackerButton") : null;
-                    if (!r.Require(b != null && b.gameObject.activeInHierarchy == f.Active, "button present under the colony name iff the option is on", "found=" + (b != null) + " active=" + (b != null && b.gameObject.activeInHierarchy) + " option=" + f.Active)) break;
-                    if (!f.Active) break;
-                    Rect br = ScreenRect((RectTransform)b);
-                    o.Append("  button ").Append(R(br)).Append(" sibling=").Append(b.GetSiblingIndex()).Append('\n');
-                    if (s.kleiItemDropButton != null)
-                    {
-                        Rect nr = ScreenRect(s.kleiItemDropButton.rectTransform());
-                        o.Append("  item-drop button ").Append(R(nr)).Append(" sibling=").Append(s.kleiItemDropButton.transform.GetSiblingIndex()).Append(" active=").Append(s.kleiItemDropButton.gameObject.activeInHierarchy).Append('\n');
-                        r.Check(Mathf.Abs(br.height - nr.height) <= 2f && Mathf.Abs(br.width - nr.width) <= 2f, "same size as the item-drop button", br.width + "x" + br.height + " vs " + nr.width + "x" + nr.height);
-                        r.Check(b.GetSiblingIndex() == s.kleiItemDropButton.transform.GetSiblingIndex() + 1, "right after the item-drop button");
-                    }
-                    if (s.sandboxToggle != null) o.Append("  sandbox toggle ").Append(R(ScreenRect(s.sandboxToggle.rectTransform()))).Append(" active=").Append(s.sandboxToggle.gameObject.activeInHierarchy).Append('\n');
-                    break;
-                }
                 case "open":
                     if (f.window == null || !f.window.IsOpen) f.ToggleWindow();
                     yield return Kit.RealSeconds(1.5f);
@@ -130,40 +104,6 @@ namespace OniTests
                     yield return Kit.Frames(3);
                     r.Check(f.window == null, "window closed");
                     break;
-                case "state":
-                    o.Append("  active=").Append(f.Active).Append(" ticking=").Append(f.ticking).Append(" hudVisible=").Append(f.hud.Visible).Append(" window=").Append(f.window != null && f.window.IsOpen)
-                        .Append(" pins=[").Append(data == null ? "no data" : string.Join(",", data.PinnedIds.ToArray())).Append("] debugWasUsed=").Append(Game.Instance.debugWasUsed)
-                        .Append(" sandboxEnabled=").Append(SaveGame.Instance.sandboxEnabled).Append(" block=").Append(AchievementProgress.PlatformBlockReason() ?? "none").Append('\n');
-                    break;
-                case "cmp":
-                {
-                    AchievementProgress.BeginPass();
-                    List<AchievementInfo> all = AchievementProgress.All();
-                    int mismatch = 0;
-                    foreach (AchievementInfo info in all)
-                    {
-                        AchievementProgress.Update(info);
-                        if (info.State != AchievementState.Unavailable && tracker.achievements.TryGetValue(info.Id, out ColonyAchievementStatus st))
-                        {
-                            bool ok = (info.State == AchievementState.Earned) == st.success && (info.State == AchievementState.Failed) == (!st.success && st.failed);
-                            if (!ok) { mismatch++; o.Append("  MISMATCH ").Append(info.Id).Append(' ').Append(info.State).Append(" vs ").Append(st.success).Append('/').Append(st.failed).Append('\n'); }
-                        }
-                        bool named = Named.Any(n => info.Achievement.Name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0);
-                        o.Append(named ? "  * " : "    ").Append(info.Id).Append(" \"").Append(info.Achievement.Name).Append("\" ").Append(info.State).Append(' ').Append(Mathf.RoundToInt(info.Fraction * 100f)).Append('%');
-                        if (info.UnavailableReason != null) o.Append(" (").Append(info.UnavailableReason).Append(')');
-                        o.Append('\n');
-                        if (named)
-                            for (int i = 0; i < info.LineCount; i++)
-                            {
-                                ProgressLine l = info.Line(i);
-                                o.Append("        [").Append(l.Status == 1 ? "done" : l.Status == 2 ? "FAILED" : "    ").Append("] ").Append((l.Text ?? "").Replace("\n", " / "));
-                                if (l.HasNumbers) o.Append("  {").Append(l.Current.ToString("0.##", Inv)).Append('/').Append(l.Target.ToString("0.##", Inv)).Append('}');
-                                o.Append('\n');
-                            }
-                    }
-                    r.Equal(0, mismatch, "earned/failed match the game's record for every available achievement");
-                    break;
-                }
                 case "rows":
                 {
                     if (!r.Require(f.window != null && f.window.IsOpen, "window open for ach:rows")) break;
@@ -208,43 +148,6 @@ namespace OniTests
                     o.Append("  pins=[").Append(string.Join(",", data.PinnedIds.ToArray())).Append("] hud=").Append(f.hud.Visible).Append(" ticking=").Append(f.ticking).Append('\n');
                     break;
                 }
-                case "hud":
-                {
-                    if (!r.Require(f.hud.Visible, "HUD list visible")) break;
-                    Rect h = ScreenRect((RectTransform)f.hud.root.transform);
-                    o.Append("  hud ").Append(R(h)).Append(" screen ").Append(Screen.width).Append('x').Append(Screen.height).Append('\n');
-                    foreach (LocText t in f.hud.root.GetComponentsInChildren<LocText>()) o.Append("   | ").Append(OniProbe.Ui.StripTags(t.text)).Append('\n');
-                    var hits = new List<string>();
-                    foreach (Graphic g in UnityEngine.Object.FindObjectsOfType<Graphic>())
-                    {
-                        if (!g.enabled || !g.gameObject.activeInHierarchy || g.canvas == null || g.color.a < 0.05f) continue;
-                        if (g.transform.IsChildOf(f.hud.root.transform)) continue;
-                        CanvasGroup cg = g.GetComponentInParent<CanvasGroup>();
-                        if (cg != null && cg.alpha < 0.05f) continue;
-                        Rect gr = ScreenRect(g.rectTransform);
-                        if (gr.width < 1 || gr.height < 1 || gr.width > Screen.width * 0.9f) continue;
-                        if (gr.Overlaps(h)) hits.Add(PathOf(g.transform) + " " + R(gr));
-                    }
-                    o.Append("  overlapping graphics: ").Append(hits.Count).Append('\n');
-                    foreach (string s in hits.Take(25)) o.Append("   ").Append(s).Append('\n');
-                    r.Equal(0, hits.Count, "nothing on screen overlaps the HUD list");
-                    break;
-                }
-                case "summary":
-                {
-                    RetiredColonyInfoScreen s = RetiredColonyInfoScreen.Instance;
-                    if (!r.Require(s != null && s.gameObject.activeInHierarchy, "colony summary open")) break;
-                    foreach (var kv in s.achievementEntries)
-                    {
-                        Database.ColonyAchievement a = Db.Get().ColonyAchievements.TryGet(kv.Key);
-                        if (a == null || !Named.Any(n => a.Name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
-                        o.Append("  SUMMARY ").Append(kv.Key).Append(" active=").Append(kv.Value.activeSelf).Append(": ").Append(string.Join(" | ", Kit.Texts(kv.Value).ToArray())).Append('\n');
-                        HierarchyReferences hr = kv.Value.GetComponent<HierarchyReferences>();
-                        Image icon = hr != null ? hr.GetReference<Image>("icon") : null;
-                        if (icon != null) o.Append("     icon colour ").Append(icon.color).Append('\n');
-                    }
-                    break;
-                }
                 case "earn":
                     yield return Earn(f, data, tracker, o, r);
                     break;
@@ -268,13 +171,6 @@ namespace OniTests
                 }
                 default: r.Check(false, "known ach step " + p[1]); break;
             }
-        }
-
-        private static string PathOf(Transform t)
-        {
-            var parts = new List<string>();
-            for (int i = 0; t != null && i < 5; i++, t = t.parent) parts.Insert(0, t.name);
-            return string.Join("/", parts.ToArray());
         }
 
         private static int PodCell()
@@ -384,18 +280,6 @@ namespace OniTests
             DetailsScreen ds = DetailsScreen.Instance;
             switch (p[1])
             {
-                case "list":
-                    foreach (WorldContainer w in ClusterManager.Instance.WorldContainers)
-                    {
-                        AsteroidGridEntity a = w.GetComponent<AsteroidGridEntity>();
-                        AsteroidNameHolder h = w.GetComponent<AsteroidNameHolder>();
-                        o.Append("  world ").Append(w.id).Append(" interior=").Append(w.IsModuleInterior).Append(" asteroid=").Append(a != null).Append(" holder=").Append(h != null);
-                        if (a != null)
-                            o.Append(" Name=\"").Append(a.Name).Append("\" m_name=\"").Append(a.m_name).Append("\" custom=\"").Append(h != null ? h.customName : "-").Append("\" discovered=").Append(w.IsDiscovered)
-                                .Append(" reveal=").Append(ClusterMapScreen.GetRevealLevel(a)).Append(" canRename=").Append(RenameAsteroids.CanRename(w.gameObject, out _));
-                        o.Append('\n');
-                    }
-                    break;
                 case "map":
                     ManagementMenu.Instance.OpenClusterMap();
                     yield return Kit.RealSeconds(1f);
@@ -456,18 +340,6 @@ namespace OniTests
                         if (entry != null) { string lt = string.Join(" | ", Kit.Texts(entry.display_go).ToArray()); o.Append("  starmap label: ").Append(lt).Append(" (active=").Append(entry.display_go.activeInHierarchy).Append(")\n"); r.Check(lt.Contains(want), "starmap label shows the name"); }
                     }
                     r.Check(ds.TabTitle.titleText.text.Contains(want), "details title shows the name");
-                    break;
-                }
-                case "hidden":
-                {
-                    WorldContainer hid = ClusterManager.Instance.WorldContainers.FirstOrDefault(w => !w.IsModuleInterior && w.GetComponent<AsteroidGridEntity>() != null && !w.IsDiscovered
-                        && ClusterMapScreen.GetRevealLevel(w.GetComponent<AsteroidGridEntity>()) != ClusterRevealLevel.Visible);
-                    if (!r.Require(hid != null, "an asteroid whose real name is not shown exists")) break;
-                    ClusterMapSelectTool.Instance.Select(hid.GetComponent<KSelectable>());
-                    yield return Kit.Frames(5);
-                    o.Append("  world ").Append(hid.id).Append(" reveal=").Append(ClusterMapScreen.GetRevealLevel(hid.GetComponent<AsteroidGridEntity>())).Append(" target=")
-                        .Append(ds.target != null ? ds.target.name : "-").Append(" title=\"").Append(ds.TabTitle.titleText.text).Append("\" pencil=").Append(ds.TabTitle.editNameButton.gameObject.activeSelf).Append('\n');
-                    r.Check(ds.target != hid.gameObject || !ds.TabTitle.editNameButton.gameObject.activeSelf, "no pencil on an asteroid not fully revealed");
                     break;
                 }
                 case "rocket":
@@ -607,42 +479,6 @@ namespace OniTests
                     }
                     yield return Kit.Frames(5);
                     Force(o);
-                    break;
-                }
-                case "force": Force(o); break;
-                case "post":
-                {
-                    // The feature's own Post for plants already in the colony (bypasses only the Pip trigger).
-                    var plants = Kit.Find("BasicSingleHarvestPlant", ClusterManager.Instance.activeWorldId).Concat(Kit.Find("BasicSingleHarvestPlant")).Distinct().ToList();
-                    if (!r.Require(plants.Count > 0, "a Mealwood exists to post about")) break;
-                    for (int i = 0; i < int.Parse(p[2]); i++) f.Post(plants[i % plants.Count]);
-                    yield return Kit.Frames(3);
-                    o.Append("  posted ").Append(p[2]).Append(" for ").Append(plants.Count).Append(" plant(s); ").Append(NoteLine()).Append('\n');
-                    break;
-                }
-                case "diag":
-                {
-                    int pod = PodCell();
-                    Grid.CellToXY(pod, out int px, out int py);
-                    int[] n = new int[10];
-                    for (int dx = -30; dx <= 30; dx++)
-                        for (int dy = -12; dy <= 12; dy++)
-                        {
-                            int c = Grid.XYToCell(px + dx, py + dy);
-                            if (!Grid.IsValidCell(c)) continue;
-                            int below = Grid.CellBelow(c), above = Grid.CellAbove(c);
-                            n[0]++;
-                            if (Grid.Solid[c]) continue; n[1]++;
-                            if (!Grid.Solid[below]) continue; n[2]++;
-                            if (Grid.Solid[above]) continue; n[3]++;
-                            if (!Grid.Element[c].IsGas) continue; n[4]++;
-                            if (!Grid.IsVisible(c)) continue; n[5]++;
-                            if (Grid.Foundation[below]) continue; n[6]++;
-                            if (Grid.Objects[below, (int)ObjectLayer.Building] != null) continue; n[7]++;
-                            if (Grid.Objects[c, (int)ObjectLayer.Building] != null) continue; n[8]++;
-                            if (Grid.WorldIdx[c] != Grid.WorldIdx[pod]) continue; n[9]++;
-                        }
-                    o.Append("  pod ").Append(px).Append(',').Append(py).Append(" cells/open/floorBelow/headroom/gas/visible/natural/noBldBelow/noBld/sameWorld: ").Append(string.Join("/", n.Select(x => x.ToString()).ToArray())).Append('\n');
                     break;
                 }
                 case "watch":

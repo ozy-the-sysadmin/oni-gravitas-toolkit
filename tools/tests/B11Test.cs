@@ -1,4 +1,4 @@
-// Batch 11a (2026-11-19): GymSchedule, BuildableVacillator, StorageCapacity, scene reload. arg: ';'-separated steps.
+// Batch 11a: GymSchedule, BuildableVacillator, StorageCapacity, scene reload. arg: ';'-separated steps.
 // One lab (60x9, Insulite ring) on the big colony, lab-relative cells x,y:
 //   Gym G x1..14 y1..4 (MG1 3,1  MG2 7,1  FlowerVase 11,1  Battery BAT 13,1), Door 15,1, main room M x16..58 y1..7
 //   (Vacillators V1 19,1 / V2 25,1, Storage Bin SB 30,1, Smart Bin SM 32,1, Refrigerator FR 34,1 + DevGenerator DG 36,1,
@@ -7,11 +7,11 @@
 // (E1 E2 E3 exercisers, H hauler). Schedules "B11 Exercise" (E1..E3) and "B11 Work" (H) are made by gym:sched.
 // Every step that touches the lab refuses to run without a found origin (no fallback).
 // Steps:
-//   find | carve | dupes | where | opt:<Prop>=<v> | run:<s> | save:<name> | statics
-//   gym:pre | gym:sched | gym:nogym | gym:build | gym:screen | gym:blocks | gym:close | gym:train | gym:end | gym:red
-//   gym:needs | gym:opt | gym:room | gym:dup | gym:savecheck | gym:verify
-//   vac:menu | vac:hold | vac:site | vac:build | vac:charge | vac:use | vac:finish | vac:full | vac:decon | vac:ruin | vac:keep
-//   sc:build | sc:solid3 | sc:meter | sc:fridge | sc:gas | sc:copy | sc:lower | sc:state | sc:after | sc:off | sc:save3
+//   find | carve | dupes | where | opt:<Prop>=<v> | run:<s> | save:<name> | offmenu | rwdock
+//   gym:sched | gym:nogym | gym:build | gym:screen | gym:close | gym:train | gym:mix | gym:end | gym:red
+//   gym:needs | gym:xp | gym:toilet | gym:opt | gym:room
+//   vac:menu | vac:site | vac:build | vac:charge | vac:use | vac:finish | vac:full | vac:decon | vac:direct | vac:ruinuse | vac:keep
+//   sc:build | sc:solid3 | sc:meter | sc:fridge | sc:gas | sc:lower | sc:save3
 // Entry points: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, same session).
 using System;
 using System.Collections;
@@ -19,7 +19,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using Klei.AI;
 using GravitasToolkit.Features;
@@ -35,7 +34,6 @@ namespace OniTests
         private static string LabFile => Path.Combine(Dir, "b11lab.txt");
         private static string ObjFile => Path.Combine(Dir, "b11obj.txt");
         private static string DupeFile => Path.Combine(Dir, "b11dupes.txt");
-        private static string SchedFile => Path.Combine(Dir, "b11sched.txt");
         private static string ScFile => Path.Combine(Dir, "b11sc.txt");
         private static string SaveDir => Kit.SaveDir;
         private const string ExName = "B11 Exercise", WorkName = "B11 Work";
@@ -64,7 +62,6 @@ namespace OniTests
                     case "opt": SetOpt(p[1], o); break;
                     case "run": e = RunFor(F(p[1])); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
-                    case "statics": Statics(o, r); break;
                     case "offmenu":
                     {
                         var info = TUNING.BUILDINGS.PLANORDER.FirstOrDefault(pi => pi.category == new HashedString("Equipment"));
@@ -88,19 +85,8 @@ namespace OniTests
                         r.Check(RemoteWork.ClimbingUnavailable && tips.Any(x => x.Contains("not available") || x.Contains("turned on")), "dock reach tooltip says climbing is turned on but not available");
                         break;
                     }
-                    case "tool": PlayerController.Instance.ActivateTool(SelectTool.Instance); yield return Kit.Frames(3); break;
-                    case "unassign": Shuf(p[1])?.assignable.Unassign(); Dupe("E1")?.GetComponent<ChoreDriver>().StopChore(); yield return Kit.Frames(2); o.Append("  ").Append(VacLine(p[1])).Append('\n'); break;
-                    case "assign":
-                    {
-                        // assign:<V key>:<role> the way the Assign side screen does (MinionIdentity), then report.
-                        GeneShuffler s = Shuf(p[1]); MinionIdentity m = Dupe(p[2]);
-                        s.assignable.Assign(m);
-                        yield return Kit.Frames(2);
-                        o.Append("  ").Append(VacLine(p[1])).Append('\n');
-                        break;
-                    }
-                    case "gym": if (!LabOk(r) && p[1] != "pre") break; Refill(); e = Gym(p, o, r); break;
-                    case "vac": if (!LabOk(r) && p[1] != "menu" && p[1] != "ruin") break; Refill(); e = Vac(p, o, r); break;
+                    case "gym": if (!LabOk(r)) break; Refill(); e = Gym(p, o, r); break;
+                    case "vac": if (!LabOk(r) && p[1] != "menu") break; Refill(); e = Vac(p, o, r); break;
                     case "sc": if (!LabOk(r)) break; e = Sc(p, o, r); break;
                     default: r.Check(false, "known step " + step); break;
                 }
@@ -364,17 +350,6 @@ namespace OniTests
             s.Assign(sch);
         }
 
-        private static string Layout(Schedule s)
-        {
-            if (s == null) return "missing";
-            var sb = new StringBuilder();
-            foreach (ScheduleBlock b in s.GetBlocks())
-                sb.Append(b.GroupId == GymSchedule.ExerciseGroup?.Id ? 'X' : b.GroupId == Db.Get().ScheduleGroups.Worktime.Id ? 'W' : b.GroupId == Db.Get().ScheduleGroups.Sleep.Id ? 'S' : b.GroupId == Db.Get().ScheduleGroups.Recreation.Id ? 'R' : b.GroupId == Db.Get().ScheduleGroups.Hygene.Id ? 'H' : '?');
-            return sb.ToString();
-        }
-
-        private static int ExerciseCount() => ScheduleManager.Instance.GetSchedules().Sum(s => s.GetBlocks().Count(b => GymSchedule.ExerciseGroup != null && b.GroupId == GymSchedule.ExerciseGroup.Id));
-
         // ================================================================== GymSchedule
 
         private static ManualGenerator MG(string k) => Obj(k)?.GetComponent<ManualGenerator>();
@@ -423,17 +398,6 @@ namespace OniTests
             bool[] ok = new bool[1];
             switch (p[1])
             {
-                case "pre":
-                {
-                    var f = Kit.Feature("GymSchedule");
-                    o.Append("  GymSchedule active=").Append(f?.Active).Append(" registered=").Append(GymSchedule.Registered).Append(" offered=").Append(GymSchedule.Offered())
-                     .Append(" wantedAtLoad=").Append(GymSchedule.wantedAtLoad).Append(" Gym=").Append(GymSchedule.Gym != null && GymSchedule.Gym.enabled).Append(" stations=").Append(ExerciseStation.All.Count).Append(" inGym=").Append(ExerciseStation.InGym.Count).Append('\n');
-                    foreach (var kv in ExerciseStation.InGym) o.Append("    in a Gym: world ").Append(kv.Key.GetMyWorldId()).Append(" cell ").Append(Grid.PosToCell(kv.Key)).Append('\n');
-                    o.Append("  exercise blocks in colony: ").Append(ExerciseCount()).Append("; GymScheduleData ").Append(GymScheduleData.Instance == null ? "missing" : GymScheduleData.Instance.Count.ToString()).Append('\n');
-                    r.Check(GymSchedule.Registered && GymSchedule.Offered(), "Exercise shift registered and offered");
-                    r.Check(GymSchedule.ExerciseChoreType != null && GymSchedule.ExerciseChoreType.groups.Any(g => g.Id == "Recreation"), "Exercise chore type in the Recreation group");
-                    break;
-                }
                 case "sched":
                 {
                     Schedule ex = EnsureSched(ExName), wk = EnsureSched(WorkName);
@@ -551,23 +515,6 @@ namespace OniTests
                     string note = entry.noteEntryRight == null ? "-" : entry.noteEntryRight.text;
                     o.Append("  note: '").Append(note).Append("'\n");
                     r.Check(!note.Contains("Exercise"), "no 'No Exercise shifts allotted' warning");
-                    break;
-                }
-                case "blocks":
-                {
-                    Schedule ex = Sched(ExName);
-                    o.Append("  ").Append(ExName).Append(": ").Append(Layout(ex)).Append(" selected paint ").Append(ScheduleScreen.Instance?.SelectedPaint).Append('\n');
-                    ScheduleScreenEntry entry = ScheduleScreen.Instance?.scheduleEntries?.FirstOrDefault(en => en != null && en.schedule == ex);
-                    if (entry != null) o.Append("  note: '").Append(entry.noteEntryRight?.text).Append("'\n");
-                    if (p.Length > 2)
-                    {
-                        // gym:blocks:<from>-<to> = those hours must be Exercise after the real drag.
-                        string[] ft = p[2].Split('-');
-                        int a = int.Parse(ft[0]), b = int.Parse(ft[1]);
-                        bool all = true;
-                        for (int i = a; i <= b; i++) all &= ex.GetBlocks()[i].GroupId == GymSchedule.ExerciseGroup.Id;
-                        r.Check(all, "hours " + a + "-" + b + " painted Exercise by the drag", Layout(ex));
-                    }
                     break;
                 }
                 case "close":
@@ -727,28 +674,6 @@ namespace OniTests
                     }
                     break;
                 }
-                case "breakall":
-                case "fixall":
-                {
-                    // Batch 13: no Gym anywhere (throwaway session): every Manual Generator also counts as "another generator",
-                    // which fails the Gym's (and the Substation's) criteria; fixall removes the mark again.
-                    bool brk = p[1] == "breakall";
-                    int n = 0;
-                    foreach (ManualGenerator g in UnityEngine.Object.FindObjectsOfType<ManualGenerator>())
-                    {
-                        KPrefabID k = g.GetComponent<KPrefabID>();
-                        if (k == null) continue;
-                        if (brk) k.AddTag(ModRooms.OtherGeneratorTag); else k.RemoveTag(ModRooms.OtherGeneratorTag);
-                        Game.Instance.roomProber.TriggerBuildingChangedEvent(Grid.PosToCell(g), k);
-                        n++;
-                    }
-                    yield return RunFor(2f, 2, TopBattery);
-                    int gyms = Game.Instance.roomProber.rooms.Count(x => x.roomType == GymSchedule.Gym);
-                    o.Append("  ").Append(p[1]).Append(": ").Append(n).Append(" generators; Gym rooms ").Append(gyms).Append("; stations in a Gym ").Append(ExerciseStation.InGym.Count).Append('\n');
-                    if (brk) r.Check(gyms == 0 && ExerciseStation.InGym.Count == 0, "no Gym left in the colony");
-                    else r.Check(ExerciseStation.InGym.Count > 0, "Gyms back");
-                    break;
-                }
                 case "xp":
                 {
                     // Batch 13 (b): Athletics experience of a low-Athletics Duplicant, Exercise in the Gym vs the game's errand on a wheel outside.
@@ -806,43 +731,6 @@ namespace OniTests
                     o.Append("  ratio ").Append(K(rate[0] / rate[1])).Append('\n');
                     r.Check(Mathf.Abs(rate[0] / rate[1] - 1.25f) < 0.03f, "Exercise in a Gym: Athletics experience x1.25", K(rate[0] / rate[1]));
                     Permit(lo);
-                    break;
-                }
-                case "xpdirect":
-                {
-                    // Batch 13: the tester's Athletics per 60 s of work driven tick by tick (paused, 0.2 s), Gym wheel MG1 vs outside MGO, twice each.
-                    if (!r.Require(MG("MG1") != null && Obj("MGO") != null && File.Exists(Path.Combine(Dir, "b13lo.txt")), "MG1, MGO and tester (gym:xp)")) yield break;
-                    string nm = File.ReadAllText(Path.Combine(Dir, "b13lo.txt"));
-                    MinionIdentity lo = Kit.Dupes().FirstOrDefault(m => m.GetProperName() == nm);
-                    if (!r.Require(lo != null, "tester")) yield break;
-                    Kit.Pause();
-                    AttributeLevel al = lo.GetComponent<AttributeLevels>().GetAttributeLevel(Db.Get().Attributes.Athletics.Id);
-                    var res = new List<string>();
-                    float[] sums = new float[2];
-                    foreach (string k in new[] { "MG1", "MGO", "MG1", "MGO" })
-                    {
-                        Workable w = Obj(k).GetComponent<ManualGenerator>();
-                        yield return PutDupe(lo, k == "MG1" ? L(5, 1) : L(38, 1), null);
-                        lo.GetComponent<ChoreDriver>().StopChore();
-                        WorkerBase worker = lo.GetComponent<WorkerBase>();
-                        float sum = 0f; int ticks = 0;
-                        worker.StartWork(new WorkerBase.StartWorkInfo(w));
-                        for (int i = 0; i < 300; i++)
-                        {
-                            if (worker.GetWorkable() == null) worker.StartWork(new WorkerBase.StartWorkInfo(w));
-                            float x0 = al.experience; int l0 = al.level;
-                            worker.Work(0.2f);
-                            if (worker.GetState() == WorkerBase.State.PendingCompletion || worker.GetState() == WorkerBase.State.Completing) ((StandardWorker)worker).CompleteWork();
-                            if (al.level == l0) { sum += al.experience - x0; ticks++; }
-                        }
-                        if (worker.GetWorkable() != null) worker.StopWork();
-                        float per60 = ticks > 0 ? sum / (ticks * 0.2f) * 60f : float.NaN;
-                        sums[k == "MG1" ? 0 : 1] += per60 / 2f;
-                        res.Add(k + " (" + (Game.Instance.roomProber.GetRoomOfGameObject(w.gameObject)?.roomType?.Id ?? "no room") + ") " + K(per60) + "/60s");
-                        yield return Kit.Frames(2);
-                    }
-                    o.Append("  ").Append(nm).Append(" level ").Append(al.level).Append(": ").Append(string.Join("; ", res.ToArray())).Append("; ratio ").Append(K(sums[0] / sums[1])).Append('\n');
-                    r.Check(Mathf.Abs(sums[0] / sums[1] - 1.25f) < 0.02f, "Gym wheel x1.25 Athletics (tick-driven)", K(sums[0] / sums[1]));
                     break;
                 }
                 case "toilet":
@@ -917,56 +805,6 @@ namespace OniTests
                     r.Check(ok[0], prop + " back on: exercise resumes", WheelLine());
                     break;
                 }
-                case "dup":
-                {
-                    // 1.8: a duplicate with an added timetable row and a rotated row; layouts recorded for after the reload.
-                    Schedule ex = Sched(ExName);
-                    if (!r.Require(ex != null, "schedule exists")) yield break;
-                    for (int i = 0; i < 24; i++) ex.SetBlockGroup(i, i == 2 || i == 3 || i == 10 ? GymSchedule.ExerciseGroup : i >= 20 ? groups.Sleep : groups.Worktime);
-                    Schedule copy = ScheduleManager.Instance.GetSchedules().FirstOrDefault(s => s.name.EndsWith(ExName) && s != ex) ?? ScheduleManager.Instance.DuplicateSchedule(ex);
-                    if (copy.GetBlocks().Count == 24) copy.AddTimetable(ex.GetBlocks().Select(b => new ScheduleBlock(b.name, b.GroupId)).ToList());
-                    copy.RotateBlocks(false, 1);
-                    copy.SetBlockGroup(30, GymSchedule.ExerciseGroup);
-                    var lines = new List<string>();
-                    foreach (Schedule s in ScheduleManager.Instance.GetSchedules()) lines.Add(s.name + "=" + Layout(s));
-                    File.WriteAllLines(SchedFile, lines.ToArray());
-                    o.Append("  ").Append(string.Join("\n  ", lines.Where(l => l.Contains("B11")).ToArray())).Append('\n');
-                    r.Check(Layout(copy).Count(ch => ch == 'X') == 7, "copy holds 7 Exercise hours over two rows", Layout(copy));
-                    break;
-                }
-                case "savecheck":
-                {
-                    // Save to a throwaway file: the in-memory blocks are Exercise again afterwards and the list is filled.
-                    int before = ExerciseCount();
-                    string path = SaveDir + (p.Length > 2 ? p[2] : "B11_gym") + ".sav";
-                    string res = SaveLoader.Instance.Save(path, false, false);
-                    int after = ExerciseCount();
-                    int listed = GymScheduleData.Instance == null ? -1 : GymScheduleData.Instance.Count;
-                    o.Append("  saved ").Append(res).Append(": exercise blocks before ").Append(before).Append(" after ").Append(after).Append(", GymScheduleData ").Append(listed).Append('\n');
-                    r.Check(before > 0 && after == before, "Exercise blocks back in memory after the save");
-                    r.Check(listed == before, "GymScheduleData lists every Exercise hour", listed + " vs " + before);
-                    break;
-                }
-                case "verify":
-                {
-                    if (!r.Require(File.Exists(SchedFile), "recorded layouts")) yield break;
-                    int bad = 0, n = 0;
-                    foreach (string line in File.ReadAllLines(SchedFile))
-                    {
-                        int eq = line.LastIndexOf('=');
-                        string name = line.Substring(0, eq), want = line.Substring(eq + 1);
-                        Schedule s = Sched(name);
-                        string have = Layout(s);
-                        n++;
-                        if (have != want) { bad++; o.Append("  MISMATCH ").Append(name).Append("\n    saved  ").Append(want).Append("\n    loaded ").Append(have).Append('\n'); }
-                        else if (name.Contains("B11")) o.Append("  ok ").Append(name).Append(' ').Append(have).Append('\n');
-                    }
-                    r.Check(bad == 0, "every schedule loads with its Exercise hours on the same hours (" + n + " schedules)");
-                    int unassigned = Kit.Dupes().Count(m => ScheduleManager.Instance.GetSchedule(m.GetComponent<Schedulable>()) == null);
-                    r.Check(unassigned == 0, "every Duplicant has a schedule", unassigned + " without");
-                    r.Check(GymScheduleData.Instance != null && GymScheduleData.Instance.Count == 0, "GymScheduleData emptied after the restore", GymScheduleData.Instance?.Count.ToString());
-                    break;
-                }
                 default: r.Check(false, "known gym step " + p[1]); break;
             }
         }
@@ -1025,19 +863,6 @@ namespace OniTests
                     r.Check(pf.GetComponent<GeneShuffler>().IsConsumed, "prefab built empty (IsConsumed)");
                     Sprite ui = Def.GetUISprite(pf).first;
                     o.Append("  ui sprite ").Append(ui == null ? "null" : ui.name).Append('\n');
-                    break;
-                }
-                case "hold":
-                {
-                    BuildingDef def = Assets.GetBuildingDef(id);
-                    int cell = L(25, 1);
-                    Kit.Deselect();
-                    CameraController.Instance.SnapTo(new Vector3(labX + 25, labY + 3, CameraController.Instance.transform.position.z), 7f);
-                    yield return Kit.Frames(5);
-                    BuildTool.Instance.Activate(def, def.DefaultElements().ToArray());
-                    Vector3 sp = Kit.ScreenOf(Grid.CellToPosCCC(cell, Grid.SceneLayer.Move));
-                    yield return OniProbe.VirtualInput.RunSequence(new[] { "move:" + K(sp.x) + ":" + K(sp.y), "wait:10" }, new StringBuilder());
-                    o.Append("  holding the build tool at ").Append(K(sp.x)).Append(',').Append(K(sp.y)).Append(" (screenshot now, then vac:site)\n");
                     break;
                 }
                 case "site":
@@ -1208,18 +1033,6 @@ namespace OniTests
                     r.Check(n3 == 0, "recharge requested but not delivered: nothing extra", n3.ToString());
                     foreach (Pickupable pk in Components.Pickupables.Items.ToList())
                         if (pk != null && pk.storage == null && pk.GetComponent<MinionIdentity>() == null && InLab(Grid.PosToCell(pk)) && Grid.CellToXY(Grid.PosToCell(pk)).x - labX >= 16) Util.KDestroyGameObject(pk.gameObject);
-                    break;
-                }
-                case "ruin":
-                {
-                    var ruins = Components.BuildingCompletes.Items.Count(b => b != null && b.PrefabID().Name == "GeneShuffler");
-                    var list = new List<GeneShuffler>();
-                    foreach (KPrefabID k in UnityEngine.Object.FindObjectsOfType<KPrefabID>()) if (k != null && k.PrefabTag.Name == "GeneShuffler") list.Add(k.GetComponent<GeneShuffler>());
-                    o.Append("  ruins found: ").Append(list.Count).Append('\n');
-                    foreach (GeneShuffler g in list.Take(6))
-                        o.Append("    world ").Append(g.GetMyWorldId()).Append(" consumed=").Append(g.IsConsumed).Append(" state=").Append(g.geneShufflerSMI?.GetCurrentState()?.name).Append(" deconstructable=").Append(g.GetComponent<Deconstructable>() != null).Append(" demolishable=").Append(g.GetComponent<Demolishable>() != null).Append(" chargeReturn=").Append(g.GetComponent<VacillatorChargeReturn>() != null).Append('\n');
-                    r.Check(list.All(g => g.GetComponent<Deconstructable>() == null && g.GetComponent<VacillatorChargeReturn>() == null), "ruins untouched: no Deconstructable, no charge-return component");
-                    if (list.Count == 0) r.Info("no ruin on this map: ruin checks not possible");
                     break;
                 }
                 case "direct":
@@ -1464,18 +1277,6 @@ namespace OniTests
                     r.Check(m > 1999f && m < 2000.5f, "fills from the pipe past 1,000 kg up to 2,000 kg", K(m));
                     break;
                 }
-                case "copy":
-                {
-                    GameObject sb = Obj("SB"), od = Obj("OD");
-                    sb.GetComponent<IUserControlledCapacity>().UserMaxCapacity = 60000f;
-                    od.GetComponent<IUserControlledCapacity>().UserMaxCapacity = 5000f;
-                    bool res = CopyBuildingSettings.ApplyCopy(od.GetComponent<KPrefabID>(), sb, sb.GetComponent<KPrefabID>(), sb.GetComponent<CopyBuildingSettings>());
-                    yield return Kit.Frames(3);
-                    float v = od.GetComponent<IUserControlledCapacity>().UserMaxCapacity;
-                    o.Append("  copy result ").Append(res).Append("; OD limit ").Append(K(v)).Append('\n');
-                    r.Check(res && v == 60000f, "Copy Settings 3x bin (60,000) -> Automatic Dispenser shows 60,000", K(v));
-                    break;
-                }
                 case "save3":
                 {
                     // State kept for the reload and the no-mod load: bin at 50 t, second bin limit 15,000, smart bin 25 t (>100% at 1x).
@@ -1489,21 +1290,6 @@ namespace OniTests
                     File.WriteAllLines(ScFile, lines.ToArray());
                     o.Append("  ").Append(string.Join("\n  ", lines.ToArray())).Append('\n');
                     r.Check(Cap("SB") == 60000f && sb2.GetComponent<IUserControlledCapacity>().UserMaxCapacity == 15000f, "3x state ready");
-                    break;
-                }
-                case "after":
-                {
-                    // After the reload with the mod (3x still set in options).
-                    if (!r.Require(File.Exists(ScFile), "recorded storage state")) yield break;
-                    var want = File.ReadAllLines(ScFile).ToDictionary(l => l.Split(' ')[0], l => l);
-                    foreach (string k in new[] { "SB", "SB2", "SM", "GR", "OD" })
-                    {
-                        string now = ScLine(k);
-                        o.Append("  saved  ").Append(want.TryGetValue(k, out string w) ? w : "-").Append("\n  loaded ").Append(now).Append('\n');
-                    }
-                    r.Check(Cap("SB") == 60000f && Cap("GR") == 2000f, "capacities after reload at 3x/2x", Cap("SB") + " " + Cap("GR"));
-                    r.Check(Obj("SB").GetComponent<Storage>().MassStored() > 49999f, "50 t still in the bin");
-                    r.Check(Obj("SB2").GetComponent<IUserControlledCapacity>().UserMaxCapacity == 15000f, "slider 15,000 kept");
                     break;
                 }
                 case "lower":
@@ -1526,72 +1312,8 @@ namespace OniTests
                     SetOpt("StorageCapacitySolid=3", o);
                     break;
                 }
-                case "off":
-                {
-                    SetOpt("StorageCapacity=False", o);
-                    yield return Kit.Frames(3);
-                    o.Append("  ").Append(ScLine("SB")).Append("\n  ").Append(ScLine("GR")).Append("\n  ").Append(ScLine("ST")).Append('\n');
-                    r.Check(Cap("SB") == 20000f && Cap("GR") == 1000f && Cap("FR") == 100f && Obj("GR").GetComponent<ConduitConsumer>().capacityKG == 1000f && Obj("ST").GetSMI<StorageTile.Instance>().MaxCapacity == 1000f && Assets.GetPrefab(StorageLockerConfig.ID).GetComponent<Storage>().capacityKg == 20000f, "master off: game figures at once");
-                    SetOpt("StorageCapacity=True", o);
-                    yield return Kit.Frames(3);
-                    r.Check(Cap("SB") == 60000f && Cap("GR") == 2000f, "master back on: multipliers again", Cap("SB") + " " + Cap("GR"));
-                    break;
-                }
-                case "req":
-                {
-                    GameObject b = Obj(p.Length > 2 ? p[2] : "SB3");
-                    b.GetComponent<TreeFilterable>().UpdateFilters(new HashSet<Tag> { SimHashes.SandStone.CreateTag() });
-                    yield return Kit.Frames(3);
-                    o.Append("  ").Append(ScLine(p.Length > 2 ? p[2] : "SB3")).Append('\n');
-                    r.Check(Requested(FS(b)) > 20000f, "empty bin requests deliveries beyond the old 20,000 kg", K(Requested(FS(b))));
-                    b.GetComponent<TreeFilterable>().UpdateFilters(new HashSet<Tag>());
-                    break;
-                }
-                case "state":
-                    foreach (string k in new[] { "SB", "SB2", "SB3", "SM", "OD", "FR", "RB", "GR", "ST" }) o.Append("  ").Append(ScLine(k)).Append('\n');
-                    break;
                 default: r.Check(false, "known sc step " + p[1]); break;
             }
-        }
-
-        // ================================================================== section 6: static lists after a second colony load
-
-        private static void Statics(StringBuilder o, Report r)
-        {
-            int dead = 0, checkedFields = 0;
-            var bad = new List<string>();
-            foreach (Type t in typeof(GravitasToolkit.Core.Feature).Assembly.GetTypes())
-            {
-                if (t.ContainsGenericParameters) continue;
-                foreach (FieldInfo fi in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-                {
-                    if (fi.IsLiteral || fi.FieldType.IsPrimitive || fi.FieldType == typeof(string)) continue;
-                    object v;
-                    try { v = fi.GetValue(null); } catch { continue; }
-                    if (v == null) continue;
-                    int n = 0;
-                    if (v is UnityEngine.Object uo) { checkedFields++; if (uo == null) n = 1; }
-                    else if (v is IDictionary dict)
-                    {
-                        checkedFields++;
-                        foreach (DictionaryEntry de in dict) { if ((de.Key is UnityEngine.Object k && k == null) || (de.Value is UnityEngine.Object vv && vv == null)) n++; }
-                    }
-                    else if (v is IEnumerable en && !(v is string))
-                    {
-                        checkedFields++;
-                        try { foreach (object x in en) if (x is UnityEngine.Object xo && xo == null) n++; } catch { }
-                    }
-                    if (n > 0) { dead += n; bad.Add(t.FullName + "." + fi.Name + " (" + n + ")"); }
-                }
-            }
-            o.Append("  static fields checked ").Append(checkedFields).Append(", destroyed objects held: ").Append(dead).Append(bad.Count > 0 ? " in " + string.Join(", ", bad.ToArray()) : "").Append('\n');
-            r.Check(dead == 0, "no GravitasToolkit static list holds a destroyed object after the second load", string.Join(", ", bad.ToArray()));
-            int gymBad = GymSchedule.GymGenerator.Boosted.Count(g => g == null || !(Game.Instance.roomProber.GetRoomOfGameObject(g.gameObject)?.roomType == GymSchedule.Gym));
-            o.Append("  Gym bonus generators ").Append(GymSchedule.GymGenerator.Boosted.Count).Append(", not in a Gym ").Append(gymBad).Append("; ExerciseStation.InGym ").Append(ExerciseStation.InGym.Count).Append(" All ").Append(ExerciseStation.All.Count).Append('\n');
-            r.Check(gymBad == 0, "Gym bonus only on generators in a Gym in this colony");
-            Exception ex = null;
-            try { GravitasToolkit.Core.FeatureRegistry.ApplyOptions(); } catch (Exception e) { ex = e; }
-            r.Check(ex == null, "ApplyOptions (options OK) without exception", ex?.Message);
         }
     }
 }

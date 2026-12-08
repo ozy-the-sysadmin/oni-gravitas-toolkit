@@ -1,5 +1,5 @@
-// FilterableCompost: survey / mark a kind from the Compost's checklist / spawn a new stack / watch delivery / save.
-// args: "survey" | "mark:<PrefabId>" | "watch:<PrefabId>" | "state" | "save:<file name>" | "button:<PrefabId>"
+// FilterableCompost: mark a kind from the Compost's checklist / spawn a new stack / watch delivery.
+// args: "mark:<PrefabId>" | "watch:<PrefabId>" | "button:<PrefabId>"
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,30 +36,6 @@ namespace OniTests
             var data = GravitasToolkit.Features.FilterableCompostData.Instance;
             r.Check(data != null, "colony data present");
             int world = Kit.ActiveWorld;
-            if (arg == "survey")
-            {
-                foreach (var g in Loose(-1).GroupBy(c => KindOf(c).Name + (c.isMarkedForCompost ? " (marked)" : "") + " w" + c.GetMyWorldId()).OrderBy(g => g.Key))
-                    r.Info(g.Key + " x" + g.Count() + " " + g.Sum(c => c.GetComponent<Pickupable>().TotalAmount).ToString("F1"));
-                r.Info("chosen: " + string.Join(",", data.Kinds.Select(t => t.Name)));
-                r.Info("dupes on world " + world + ": " + Kit.Dupes().Count(d => d.GetMyWorldId() == world));
-                r.Summary();
-                yield break;
-            }
-            if (arg == "state")
-            {
-                r.Info("chosen: " + string.Join(",", data.Kinds.Select(t => t.Name)));
-                r.Summary();
-                yield break;
-            }
-            if (arg.StartsWith("save:"))
-            {
-                string path = System.IO.Path.Combine(SaveLoader.GetActiveSaveFolder(), arg.Substring(5));
-                r.Info("saving to " + path);
-                SaveLoader.Instance.Save(path, false, true);
-                r.Check(System.IO.File.Exists(path), "save written");
-                r.Summary();
-                yield break;
-            }
             string id = arg.Substring(arg.IndexOf(':') + 1);
             Tag kind = new Tag(id);
             if (arg.StartsWith("mark:"))

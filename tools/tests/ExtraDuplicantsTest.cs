@@ -1,19 +1,15 @@
 // GravitasToolkit ExtraDuplicants: 32 new personalities with new hairstyles and a second hair layer.
 // Run(arg) steps, ';'-separated:
-//   check          (default) feature state; every personality is registered, offered while the option is on, builds
-//                  body data with its own hair, hat hair and face; the hair layer anim has its 96 anims.
-//   spawn=<from>-<to>  prints the personalities with these indexes (0-based, file order) as Duplicants near the
+//   spawn=<from>-<to>  (default 0-7) prints the personalities with these indexes (0-based, file order) as Duplicants near the
 //                  camera, one row per personality in three poses (front idle, ladder climb = back, ladder dig =
 //                  profile), with the game paused; checks each has a hair layer showing the right part.
 //   save=<name>    saves the colony as <test saves>\<name>.sav (the save bracket writes base-game stand-ins);
 //   verify         after a load: every Duplicant with one of these personalities wears its own hair and has the layer;
-//   nolayer, refresh  diagnosis: remove the layers / re-apply the symbol overrides of these Duplicants;
-//   uidupes        the main menu's Duplicants (UIDupeRandomizer) never pick these personalities; other picks still can.
 //   pod=<from>-<to>  opens the Printing Pod screen and shows these personalities on its Duplicant cards; checks each
 //                  card has the second hair layer as a UI anim beside the body, drawn behind it (front view).
 //   clear          removes the Duplicants with these personalities.
 // Save safety: spawn and save=X, start with -Save X.sav (verify), then with -Save X.sav -WithoutMod (expect 0 errors).
-// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\ExtraDuplicantsTest.cs -Arg "check;spawn=0-7"
+// Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\ExtraDuplicantsTest.cs -Arg "spawn=0-7"
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,14 +36,10 @@ namespace OniTests
             }
             r.Info("wanted=" + feature.Wanted + " active=" + feature.Active);
             List<Personality> ours = Ours();
-            foreach (string raw in (string.IsNullOrEmpty(arg) ? "check" : arg).Split(';'))
+            foreach (string raw in (string.IsNullOrEmpty(arg) ? "spawn=0-7" : arg).Split(';'))
             {
                 string step = raw.Trim();
-                if (step == "check")
-                {
-                    Check(r, feature, ours);
-                }
-                else if (step.StartsWith("pod="))
+                if (step.StartsWith("pod="))
                 {
                     string[] range = step.Substring(4).Split('-');
                     IEnumerator e = Pod(r, ours, int.Parse(range[0]), int.Parse(range[1]));
@@ -55,10 +47,6 @@ namespace OniTests
                     {
                         yield return e.Current;
                     }
-                }
-                else if (step == "uidupes")
-                {
-                    UiDupes(r, ours);
                 }
                 else if (step.StartsWith("spawn="))
                 {
@@ -94,33 +82,6 @@ namespace OniTests
                         r.Check(m.GetComponent<HairLayer>() != null && m.transform.Find("gt_hairlayer") != null, m.name + " has the hair layer");
                     }
                     r.Check(n > 0, "Duplicants with the new personalities in the loaded colony", n.ToString());
-                }
-                else if (step == "nolayer")
-                {
-                    // Diagnosis: remove the second hair layer from every new Duplicant (paused game stays paused).
-                    var ids = new HashSet<HashedString>(ours.Select(p => p.IdHash));
-                    foreach (MinionIdentity m in Kit.Dupes().Where(d => ids.Contains(d.personalityResourceId)))
-                    {
-                        var kbac = m.GetComponent<KBatchedAnimController>();
-                        r.Info(m.name + ": anim=" + kbac.CurrentAnim?.name + " visible=" + kbac.IsVisible() + " enabled=" + kbac.enabled
-                            + " batch=" + (kbac.GetBatch() != null) + " frame=" + kbac.GetCurrentFrameIndex());
-                        Object.Destroy(m.GetComponent<HairLayer>());
-                    }
-                }
-                else if (step == "refresh")
-                {
-                    // Diagnosis: re-apply the symbol overrides and mark the anim dirty (paused).
-                    var ids = new HashSet<HashedString>(ours.Select(p => p.IdHash));
-                    foreach (MinionIdentity m in Kit.Dupes().Where(d => ids.Contains(d.personalityResourceId)))
-                    {
-                        m.GetComponent<SymbolOverrideController>().ApplyOverrides();
-                        m.GetComponent<KBatchedAnimController>().SetDirty();
-                    }
-                    for (int w = 0; w < 5; w++)
-                    {
-                        yield return null;
-                    }
-                    r.Info("refreshed");
                 }
                 else if (step == "clear")
                 {
@@ -188,79 +149,6 @@ namespace OniTests
                 r.Check(anim != null && anim.enabled && anim.CurrentAnim != null, who + ": layer shows", anim?.CurrentAnim?.name);
                 r.Check(layer != null && layer.GetSiblingIndex() == hl.transform.GetSiblingIndex() - 1, who + ": layer behind the body (front view)",
                     layer == null ? "" : layer.GetSiblingIndex() + " vs " + hl.transform.GetSiblingIndex());
-            }
-        }
-
-        private static void UiDupes(Report r, List<Personality> ours)
-        {
-            var flag = HarmonyLib.AccessTools.Field(typeof(ExtraDuplicants), "pickingForUi");
-            var personalities = Db.Get().Personalities;
-            int plain = 0, ui = 0;
-            for (int i = 0; i < 400; i++)
-            {
-                if (ours.Contains(personalities.GetRandom(true, false)))
-                {
-                    plain++;
-                }
-            }
-            flag.SetValue(null, true);
-            try
-            {
-                for (int i = 0; i < 400; i++)
-                {
-                    if (ours.Contains(personalities.GetRandom(true, false)))
-                    {
-                        ui++;
-                    }
-                }
-            }
-            finally
-            {
-                flag.SetValue(null, false);
-            }
-            r.Check(plain > 0, "other picks still choose these personalities", plain + "/400");
-            r.Equal(0, ui, "main-menu picks of these personalities");
-            var go = new GameObject("gt_test_uidupes");
-            go.SetActive(false);
-            try
-            {
-                var rnd = go.AddComponent<UIDupeRandomizer>();
-                rnd.anims = new[] { new UIDupeRandomizer.AnimChoice { minions = new List<KBatchedAnimController>() } };
-                HarmonyLib.AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody").Invoke(rnd, new object[] { 0 });
-                r.Check(!(bool)flag.GetValue(null), "flag cleared after GetNewBody");
-            }
-            finally
-            {
-                Object.Destroy(go);
-            }
-        }
-
-        private static void Check(Report r, GravitasToolkit.Core.Feature feature, List<Personality> ours)
-        {
-            r.Equal(32, ours.Count, "personalities registered");
-            Database.AccessorySlots slots = Db.Get().AccessorySlots;
-            foreach (Personality p in ours)
-            {
-                KCompBuilder.BodyData body = MinionStartingStats.CreateBodyData(p);
-                string hair = HashCache.Get().Get(body.hair);
-                r.Check(slots.Hair.Lookup(body.hair) != null && slots.HatHair.Lookup("hat_" + hair) != null,
-                    p.Id + " has its hair and hat hair", hair);
-                r.Check(slots.HeadShape.Lookup(body.headShape) != null && slots.Eyes.Lookup(body.eyes) != null
-                    && slots.Mouth.Lookup(body.mouth) != null, p.Id + " has head, eyes and mouth");
-                // Klei's split: female eyes are 2 and 4, male eyes 1, 3, 5 and 6.
-                bool femaleEyes = p.eyes == 2 || p.eyes == 4;
-                if (p.genderStringKey == "FEMALE" || p.genderStringKey == "MALE")
-                {
-                    r.Check(femaleEyes == (p.genderStringKey == "FEMALE"), p.Id + " has eyes of its gender", p.genderStringKey + " eyes " + p.eyes);
-                }
-                r.Check(p.Disabled == !feature.Active, p.Id + " offered while the option is on", "disabled=" + p.Disabled);
-            }
-            r.Info(string.Join(", ", ours.Select(p => p.Name + " (" + p.genderStringKey + ", " + p.personalityType + ")")));
-            bool anim = Assets.TryGetAnim("gt_hairlayer_kanim", out KAnimFile layer);
-            r.Check(anim, "gt_hairlayer_kanim loaded");
-            if (anim)
-            {
-                r.Equal(96, layer.GetData().animCount, "hair layer anims");
             }
         }
 

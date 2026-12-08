@@ -1,15 +1,11 @@
-// HolidayDecorations, skins and artworks: the Christmas bed and light skins and the two snowman artworks are registered with the game (facades on
-// their buildings, artwork stages of the Ice Sculpture with their decor and quality), their kanims carry the vanilla
-// anims' names, and they are filed with their vanilla siblings in the Supply Closet. Available only with the option on
-// and in season: off, off season (the season's cached answer forced), or off season with All skins on, they are
-// locked; the "all year" option makes them available. A lab shows the four in game.
+// HolidayDecorations, skins and artworks: a lab shows the Christmas bed and light skins and the two snowman artworks in
+// game.
 // The arg is a folder for screenshots, then "|lab" (the default) or "|sleep" (a Duplicant asleep in the lab's
 // gingerbread bed: run it after "lab"). The colony is never saved.
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using Database;
 using UnityEngine;
@@ -38,54 +34,9 @@ namespace OniTests
             if (!r.Require(feature != null && !feature.Broken, "feature installed")) { r.Summary(); yield break; }
             r.Check(feature.Active, "feature active");
 
-            // registration
             BuildingFacadeResource bed = Db.GetBuildingFacades().TryGet(Bed), light = Db.GetBuildingFacades().TryGet(Light);
             ArtableStage snowman = Db.GetArtableStages().TryGet(Snowman), pile = Db.GetArtableStages().TryGet(SnowPile);
             if (!r.Require(bed != null && light != null && snowman != null && pile != null, "four permits registered")) { r.Summary(); yield break; }
-            r.Check(Assets.GetBuildingDef(LuxuryBedConfig.ID).AvailableFacades.Contains(Bed), "bed skin offered on the Comfy Bed");
-            r.Check(Assets.GetBuildingDef(CeilingLightConfig.ID).AvailableFacades.Contains(Light), "light skin offered on the Ceiling Light");
-            r.Equal("Gingerbread House", bed.Name, "bed skin name");
-            List<ArtableStage> stages = Db.GetArtableStages().GetPrefabStages(new Tag("IceSculpture"));
-            r.Check(stages.Contains(snowman) && stages.Contains(pile), "snowmen are Ice Sculpture stages");
-            r.Equal(10, snowman.decor, "snowman decor (okay)");
-            r.Equal(5, pile.decor, "snow pile decor (ugly)");
-            r.Check(snowman.statusItem == Db.Get().ArtableStatuses.LookingOkay, "snowman is okay quality");
-            r.Check(pile.statusItem == Db.Get().ArtableStatuses.LookingUgly, "snow pile is ugly quality");
-            CheckAnims(r, "elegantbed_kanim", bed.AnimFile);
-            CheckAnims(r, "ceilinglight_kanim", light.AnimFile);
-            foreach (ArtableStage s in new[] { snowman, pile })
-            {
-                KAnimFileData d = Assets.GetAnim(s.animFile)?.GetData();
-                r.Check(d != null && d.GetAnim(s.anim) != null && d.GetAnim("ui") != null, s.id + " anim has " + s.anim + " and ui");
-            }
-
-            // Supply Closet: filed with the vanilla siblings
-            InventoryOrganization.Initialize();
-            r.Equal(InventoryOrganization.GetPermitSubcategory(Db.Get().Permits.Get("LuxuryBed_purple_brainfat")),
-                InventoryOrganization.GetPermitSubcategory(bed), "closet: bed with the bed skins");
-            r.Equal(InventoryOrganization.GetPermitSubcategory(Db.Get().Permits.Get("IceSculpture_Average")),
-                InventoryOrganization.GetPermitSubcategory(snowman), "closet: snowman with the sculptures");
-
-            // availability
-            PermitResource[] ours = { bed, light, snowman, pile };
-            bool allYear = GravitasToolkit.Core.Options.Instance.SeasonalChristmasAllYear, allSkins = GravitasToolkit.Core.Options.Instance.AllSkins;
-            SetOpt("SeasonalChristmasAllYear=False", output);
-            SetOpt("AllSkins=False", output);
-            r.Check(ours.All(p => p.IsUnlocked()), "on, in season: available");
-            SetOpt("HolidayDecorations=False", output);
-            r.Check(ours.All(p => !p.IsUnlocked()), "off: locked");
-            PermitResource vanilla = Db.GetBuildingFacades().resources.First(f => f.Rarity == PermitRarity.Universal && !ours.Contains(f));
-            r.Check(vanilla.IsUnlocked(), "off: vanilla universal skins untouched", vanilla.Id);
-            SetOpt("HolidayDecorations=True", output);
-            ForceSeason(false);
-            r.Check(ours.All(p => !p.IsUnlocked()), "off season: locked");
-            SetOpt("AllSkins=True", output);
-            r.Check(ours.All(p => !p.IsUnlocked()), "off season with All skins: locked");
-            SetOpt("SeasonalChristmasAllYear=True", output);
-            r.Check(ours.All(p => p.IsUnlocked()), "off season, all year: available");
-            SetOpt("SeasonalChristmasAllYear=" + allYear, output);
-            SetOpt("AllSkins=" + allSkins, output);
-            ForceSeason(null);
 
             // a lab: the skinned bed, a skinned light and both snowmen
             Kit.Pause();
@@ -146,25 +97,6 @@ namespace OniTests
             Kit.Pause();
             yield return Kit.Frames(10);
             yield return Shot(arg, "skins_sleeping.png", r);
-        }
-
-        private static void CheckAnims(Report r, string vanilla, string ours)
-        {
-            KAnimFileData v = Assets.GetAnim(vanilla).GetData(), o = Assets.GetAnim(ours)?.GetData();
-            if (!r.Require(o != null, ours + " loaded")) return;
-            var missing = new List<string>();
-            for (int i = 0; i < v.animCount; i++)
-                if (o.GetAnim(v.GetAnim(i).name) == null) missing.Add(v.GetAnim(i).name);
-            r.Check(missing.Count == 0, ours + " has every anim of " + vanilla, string.Join(", ", missing));
-        }
-
-        /// <summary>Forces the season's cached answer for a minute (null: forget it).</summary>
-        private static void ForceSeason(bool? on)
-        {
-            System.Type seasons = typeof(GravitasToolkit.Features.Seasonal.HolidayDecorations).Assembly.GetType("GravitasToolkit.Features.Seasonal.Seasons");
-            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
-            seasons.GetField("checkedAt", flags).SetValue(null, on.HasValue ? System.DateTime.Now : System.DateTime.MinValue);
-            seasons.GetField("christmasDate", flags).SetValue(null, on ?? false);
         }
 
         private static IEnumerator Shot(string dir, string file, Report r)

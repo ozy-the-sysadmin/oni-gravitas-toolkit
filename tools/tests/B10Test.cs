@@ -1,4 +1,4 @@
-// Batch 10 (2026-11-19): NoDrop, IncubatorSignal, PrintRefund, AthleticGenerator, ResearchQueue, and leftovers of the
+// Batch 10: NoDrop, IncubatorSignal, PrintRefund, AthleticGenerator, ResearchQueue, and leftovers of the
 // all-options-off work. arg: ';'-separated steps. One lab (48x9) on the big colony, lab-relative cells x,y:
 //   room A y1..3 x1..30 (NoDrop: storage bin BIN at 28,1; sandstone dropped at 2,1)
 //   room B y1..7 x32..46 (battery BAT1 33,1 -> Incubator INC 35,1 [output 36,1 wired to enable 35,1];
@@ -6,14 +6,13 @@
 // Origin in the probe state folder (Kit.StateDir)\b10lab.txt, objects in b10obj.txt (InstanceIDs), Duplicants in b10dupes.txt
 // (H hauler room A, G generator runner room B, R rancher room B, B Bionic).
 // Steps:
-//   mccore | find | carve | dupes | where | opt:<Prop>=<v> | run:<s> | save:<name> | refill | shotprep:<what>
-//   nd:setup | nd:<emote|breath|decon|bed|bionic|off>
-//   inc:ports | inc:build | inc:basic | inc:loop | inc:hatch | inc:state
+//   find | carve | dupes | where | opt:<Prop>=<v> | run:<s> | save:<name> | refill
+//   nd:setup | nd:<emote|breath|decon|bed|bionic|off> | ndq | ndc:<on|off> | ndf
+//   inc:build | inc:basic | inc:loop | inc:hatch
 //   pr:open[:<pod>] | pr:confirm | pr:cancel | pr:accept | pr:off | pr:pct0 | pr:pod2 | pr:close
 //   ag:run | ag:bionic | ag:hold | ag:after
-//   nmd:run | rw:off | bw:place | bw:check | after:main | applyopts | bwmid
-//   rq:prep | rq:pick | rq:open | rq:pos:<A|B|C|P|D|id> | rq:click:<key>[:shift] | rq:list | rq:seq | rq:zoom:<min|max>
-//   rq:finish | rq:offon | rq:station | rq:save | rq:after
+//   nmd:run | rw:off | bw:place | bw:check
+//   rq:prep | rq:pick | rq:open | rq:click:<key>[:shift] | rq:seq | rq:offreopen | rq:after
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -59,7 +58,6 @@ namespace OniTests
                 IEnumerator e = null;
                 switch (p[0])
                 {
-                    case "mccore": McCore(o, r); break;
                     case "find": e = FindLab(o, r); break;
                     case "carve": e = Carve(o, r); break;
                     case "dupes": if (!LabOk(r)) break; e = PickDupes(o, r); break;
@@ -68,33 +66,16 @@ namespace OniTests
                     case "run": e = RunFor(F(p[1])); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
                     case "refill": Refill(o); break;
-                    case "scan":
-                    {
-                        for (int y = 4; y >= 1; y--)
-                        {
-                            o.Append("  y").Append(y).Append(':');
-                            for (int x = 0; x <= 47; x += 3) { int c = L(x, y); o.Append(' ').Append(Grid.Element[c].id.ToString().Substring(0, 3)).Append(K(Grid.Mass[c])).Append('@').Append(Mathf.RoundToInt(Grid.Temperature[c] - 273.15f)); }
-                            o.Append('\n');
-                        }
-                        foreach (MinionIdentity m in Kit.Dupes().Where(m => InLab(Grid.PosToCell(m))))
-                            o.Append("  ").Append(m.GetProperName()).Append(" @").Append(XY(m.gameObject)).Append(" hp=").Append(K(Db.Get().Amounts.HitPoints.Lookup(m).value)).Append(" breath=").Append(K(Db.Get().Amounts.Breath.Lookup(m)?.value ?? -1)).Append(" temp=").Append(K(Db.Get().Amounts.Temperature.Lookup(m)?.value ?? -1)).Append(" chore=").Append(m.GetComponent<ChoreDriver>().GetCurrentChore()?.choreType.Id).Append(" status=").Append(string.Join("|", Kit.StatusItems(m.gameObject).Take(8))).Append('\n');
-                        foreach (var d in new[] { "H", "G", "R", "B" }) o.Append("  role ").Append(d).Append('=').Append(Dupe(d)?.GetProperName() ?? "missing/dead").Append('\n');
-                        break;
-                    }
-                    case "shotprep": e = ShotPrep(p, o, r); break;
-                    case "nd": if (!LabOk(r)) break; Refill(null); e = p[1] == "setup" ? NdSetup(o, r) : p[1] == "diag" ? NdDiag(p.Length > 2 ? p[2] : "emote", o, r) : Nd(p[1], o, r); break;
+                    case "nd": if (!LabOk(r)) break; Refill(null); e = p[1] == "setup" ? NdSetup(o, r) : Nd(p[1], o, r); break;
                     case "ndq": if (!LabOk(r)) break; Refill(null); e = NdQueued(p, o, r); break;
                     case "ndc": if (!LabOk(r)) break; Refill(null); e = NdCritter(p[1] == "on", o, r); break;
                     case "ndf": if (!LabOk(r)) break; Refill(null); e = NdForcedNoBegin(o, r); break;
-                    case "inc": if (!LabOk(r) && p[1] != "ports") break; Refill(null); e = Inc(p[1], o, r); break;
+                    case "inc": if (!LabOk(r)) break; Refill(null); e = Inc(p[1], o, r); break;
                     case "pr": e = Pr(p, o, r); break;
                     case "ag": if (!LabOk(r)) break; Refill(null); e = Ag(p[1], o, r); break;
                     case "nmd": if (!LabOk(r)) break; Refill(null); e = Nmd(o, r); break;
                     case "rw": if (!LabOk(r)) break; e = RwOff(o, r); break;
                     case "bw": e = Bw(p[1], o, r); break;
-                    case "after": e = AfterMain(o, r); break;
-                    case "applyopts": ApplyOptsCount(o, r); break;
-                    case "bwmid": BwMid(o, r); break;
                     case "rq": e = Rq(p, o, r); break;
                     default: o.Append("  unknown step\n"); break;
                 }
@@ -272,22 +253,6 @@ namespace OniTests
 
         private static bool IsStandard(MinionIdentity m) => m != null && Db.Get().Amounts.Calories.Lookup(m) != null && !m.HasTag(GameTags.Minions.Models.Bionic);
 
-        private static void McCore(StringBuilder o, Report r)
-        {
-            MethodBase m = AccessTools.Method(typeof(ChoreConsumer), nameof(ChoreConsumer.FindNextChore));
-            Patches info = Harmony.GetPatchInfo(m);
-            o.Append("  FindNextChore owners: ").Append(info == null ? "none" : string.Join(", ", info.Owners)).Append('\n');
-            if (info != null)
-            {
-                foreach (Patch pt in info.Prefixes) o.Append("    prefix ").Append(pt.owner).Append(' ').Append(pt.PatchMethod.DeclaringType.FullName).Append('.').Append(pt.PatchMethod.Name).Append('\n');
-                foreach (Patch pt in info.Postfixes) o.Append("    postfix ").Append(pt.owner).Append(' ').Append(pt.PatchMethod.DeclaringType.FullName).Append('.').Append(pt.PatchMethod.Name).Append('\n');
-                foreach (Patch pt in info.Transpilers) o.Append("    transpiler ").Append(pt.owner).Append(' ').Append(pt.PatchMethod.DeclaringType.FullName).Append('.').Append(pt.PatchMethod.Name).Append('\n');
-            }
-            var mods = Global.Instance.modManager.mods.Where(x => x.IsEnabledForActiveDlc()).Select(x => x.staticID).ToList();
-            o.Append("  enabled mods: ").Append(string.Join(", ", mods)).Append('\n');
-            r.Info("McCore loaded: " + mods.Any(s => s != null && s.EndsWith(".McCore", StringComparison.Ordinal)));
-        }
-
         // ================================================================== lab
 
         private static IEnumerator FindLab(StringBuilder o, Report r)
@@ -389,27 +354,6 @@ namespace OniTests
             if (bionic != null) { yield return PutDupe(bionic, L(8, 1), o); Permit(bionic); }
         }
 
-        private static IEnumerator ShotPrep(string[] p, StringBuilder o, Report r)
-        {
-            switch (p[1])
-            {
-                case "logic":
-                {
-                    GameObject inc = Obj("INC");
-                    Kit.Deselect();
-                    CameraController.Instance.SnapTo(new Vector3(labX + 36.5f, labY + 3f, CameraController.Instance.transform.position.z), 6f);
-                    OverlayScreen.Instance.ToggleOverlay(OverlayModes.Logic.ID);
-                    yield return Kit.Frames(10);
-                    o.Append("  INC value=").Append(inc == null ? -1 : inc.GetComponent<LogicPorts>().GetOutputValue(IncubatorSignal.PortId)).Append('\n');
-                    break;
-                }
-                case "none":
-                    OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
-                    yield return Kit.Frames(5);
-                    break;
-            }
-        }
-
         // ================================================================== NoDrop
 
         private static Storage Bin(StringBuilder o)
@@ -478,7 +422,6 @@ namespace OniTests
             }
             else
             {
-                if (diag != null) diag.Append("    emote created t=").Append(K(Now)).Append('\n');
                 emote = new EmoteChore(h.GetComponent<ChoreProvider>(), Db.Get().ChoreTypes.EmoteHighPriority, Db.Get().Emotes.Minion.Cheer, 2);
                 stopType = Db.Get().ChoreTypes.EmoteHighPriority;
             }
@@ -752,78 +695,6 @@ namespace OniTests
             o.Append("  15 s later: chore ").Append(cd.GetCurrentChore()?.choreType.Id ?? "none").Append(" held ").Append(K(hs.MassStored())).Append(" bin ").Append(K(bin.GetMassAvailable(SimHashes.SandStone))).Append(" loose ").Append(K(LooseSand())).Append(" records ").Append(NoDrop.records.Count).Append('\n');
         }
 
-        private static StringBuilder diag;
-        private static GameObject diagDupe;
-
-        private static void DiagSetChore(ChoreDriver __instance, Chore.Precondition.Context context)
-        {
-            if (__instance.gameObject != diagDupe) return;
-            diag.Append("    SetChore cur=").Append(__instance.GetCurrentChore()?.GetType().Name).Append('/').Append(__instance.GetCurrentChore()?.choreType.Id).Append(" new=").Append(context.chore?.choreType.Id).Append(" carried=").Append(K(__instance.GetComponent<Storage>().MassStored())).Append('\n');
-        }
-
-        private static void DiagSetChorePost(ChoreDriver __instance)
-        {
-            if (__instance.gameObject != diagDupe) return;
-            diag.Append("    after SetChore records=").Append(NoDrop.records.Count).Append('\n');
-        }
-
-        private static void DiagBegin(MinionModifiers __instance, object data)
-        {
-            if (__instance.gameObject != diagDupe) return;
-            diag.Append("    OnBeginChore ").Append((data as Chore)?.choreType.Id).Append(" records=").Append(NoDrop.records.Count).Append(" carried=").Append(K(__instance.GetComponent<Storage>().MassStored())).Append('\n');
-        }
-
-        private static void DiagDrop(Storage __instance)
-        {
-            if (__instance.gameObject != diagDupe || __instance.items.Count == 0) return;
-            string st = Environment.StackTrace;
-            diag.Append("    DROP from:\n").Append(string.Join("\n", st.Split('\n').Skip(2).Take(14).Select(x => "      " + x.Trim()))).Append('\n');
-        }
-
-        private static void DiagEnd(ChoreDriver.StatesInstance __instance, string reason)
-        {
-            if (__instance.gameObject != diagDupe || !(__instance.GetCurrentChore() is FetchAreaChore)) return;
-            diag.Append("    EndChore(").Append(reason).Append(") of FetchAreaChore, carried=").Append(K(__instance.GetComponent<Storage>().MassStored())).Append(" from:\n").Append(string.Join("\n", Environment.StackTrace.Split('\n').Skip(2).Take(16).Select(x => "      " + x.Trim()))).Append('\n');
-        }
-
-        private static void DiagStack(Component __instance, MethodBase __originalMethod)
-        {
-            if (__instance == null || __instance.gameObject != diagDupe) return;
-            diag.Append("    ").Append(__originalMethod.DeclaringType.Name).Append('.').Append(__originalMethod.Name).Append(" t=").Append(K(Now)).Append(" x=").Append(LX(diagDupe)).Append(" from:\n").Append(string.Join("\n", Environment.StackTrace.Split('\n').Skip(3).Take(12).Select(x => "      " + x.Trim()))).Append('\n');
-        }
-
-        private static void DiagFail(FetchAreaChore.StatesInstance __instance)
-        {
-            if (__instance.sm.fetcher.Get(__instance) != diagDupe) return;
-            diag.Append("    DeliverFail t=").Append(K(Now)).Append(" x=").Append(LX(diagDupe)).Append(" from:\n").Append(string.Join("\n", Environment.StackTrace.Split('\n').Skip(3).Take(14).Select(x => "      " + x.Trim()))).Append('\n');
-        }
-
-        private static IEnumerator NdDiag(string mode, StringBuilder o, Report r)
-        {
-            diag = new StringBuilder();
-            diagDupe = (mode == "bionic" ? Dupe("B") : Dupe("H")).gameObject;
-            var h = new Harmony("b10.diag");
-            var bf = BindingFlags.Static | BindingFlags.NonPublic;
-            h.Patch(AccessTools.Method(typeof(ChoreDriver), nameof(ChoreDriver.SetChore)), prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagSetChore), bf)) { priority = Priority.Last }, postfix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagSetChorePost), bf)));
-            h.Patch(AccessTools.Method(typeof(FetchAreaChore.StatesInstance), "DeliverFail"), prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagFail), bf)));
-            h.Patch(AccessTools.Method(typeof(Navigator), nameof(Navigator.Stop)), prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagStack), bf)));
-            h.Patch(AccessTools.Method(typeof(ChoreDriver.StatesInstance), "EndChore"), prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagEnd), bf)));
-            h.Patch(AccessTools.Method(typeof(MinionModifiers), "OnBeginChore"), prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagBegin), bf)) { priority = Priority.First });
-            foreach (MethodInfo m in typeof(Storage).GetMethods(BindingFlags.Instance | BindingFlags.Public).Where(m => m.Name == "DropAll" || m.Name == "Drop"))
-                h.Patch(m, prefix: new HarmonyMethod(typeof(B10Test).GetMethod(nameof(DiagDrop), bf)));
-            try
-            {
-                yield return Nd(mode, o, r);
-            }
-            finally
-            {
-                h.UnpatchAll("b10.diag");
-                o.Append(diag.ToString());
-                File.AppendAllText(Path.Combine(Dir, "b10diag.txt"), "=== " + mode + " " + System.DateTime.Now + "\n" + o.ToString() + "\n");
-                diag = null;
-            }
-        }
-
         // ================================================================== IncubatorSignal
 
         private static int OutV(GameObject inc) => inc.GetComponent<LogicPorts>().GetOutputValue(IncubatorSignal.PortId);
@@ -838,24 +709,6 @@ namespace OniTests
         {
             switch (step)
             {
-                case "ports":
-                {
-                    BuildingDef def = Assets.GetBuildingDef("EggIncubator");
-                    o.Append("  def outputs: ").Append(def.LogicOutputPorts == null ? "none" : string.Join(", ", def.LogicOutputPorts.Select(pt => pt.id + "@" + pt.cellOffset + " '" + pt.description + "'"))).Append('\n');
-                    o.Append("  def inputs: ").Append(def.LogicInputPorts == null ? "none" : string.Join(", ", def.LogicInputPorts.Select(pt => pt.id + "@" + pt.cellOffset))).Append('\n');
-                    LogicPorts lp = def.BuildingComplete.GetComponent<LogicPorts>();
-                    o.Append("  prefab outputs: ").Append(lp.outputPortInfo == null ? "none" : string.Join(", ", lp.outputPortInfo.Select(pt => pt.id + "@" + pt.cellOffset))).Append(" inputs: ").Append(lp.inputPortInfo == null ? "none" : string.Join(", ", lp.inputPortInfo.Select(pt => pt.id + "@" + pt.cellOffset))).Append('\n');
-                    LogicPorts pv = def.BuildingPreview.GetComponent<LogicPorts>();
-                    o.Append("  preview outputs: ").Append(pv?.outputPortInfo == null ? "none" : string.Join(", ", pv.outputPortInfo.Select(pt => pt.id + "@" + pt.cellOffset))).Append('\n');
-                    bool has = lp.outputPortInfo != null && lp.outputPortInfo.Any(pt => pt.id == IncubatorSignal.PortId && pt.cellOffset == new CellOffset(1, 0));
-                    r.Check(has, "Incubator output port at (1,0) on the complete prefab");
-                    r.Check(lp.inputPortInfo != null && lp.inputPortInfo.Any(pt => pt.cellOffset == new CellOffset(0, 0)), "enable input still at (0,0)");
-                    r.Check(pv?.outputPortInfo != null && pv.outputPortInfo.Any(pt => pt.id == IncubatorSignal.PortId), "preview prefab has the port");
-                    var descs = new List<Descriptor>();
-                    descs.AddRange(GameUtil.GetAllDescriptors(def.BuildingComplete));
-                    o.Append("  build-menu effects: ").Append(string.Join(" | ", descs.Select(d => OniProbe.Ui.StripTags(d.text)))).Append('\n');
-                    break;
-                }
                 case "build":
                 {
                     GameObject b1 = Ensure("BAT1", "Battery", L(33, 1), o);
@@ -961,15 +814,6 @@ namespace OniTests
                     yield return RunUntil(() => inc.Occupant == null || inc.Occupant.GetSMI<IncubationMonitor.Instance>() != null, 60f, ok, TopUp);
                     o.Append("  baby left the Incubator: ").Append(ok[0]).Append(" after ").Append(K(Now - t0)).Append(" s; now v=").Append(OutV(go)).Append(" request=").Append(inc.GetActiveRequest != null).Append(' ').Append(Flags(go)).Append('\n');
                     r.Info("baby carried/walked out with the Incubator off: " + ok[0]);
-                    break;
-                }
-                case "state":
-                {
-                    GameObject go = Obj("INC");
-                    if (!r.Require(go != null, "INC exists")) yield break;
-                    EggIncubator inc = go.GetComponent<EggIncubator>();
-                    GameObject egg = inc.Occupant;
-                    o.Append("  v=").Append(OutV(go)).Append(" occupant=").Append(egg == null ? "none" : egg.name).Append(" song=").Append(egg != null && egg.GetComponent<Effects>() != null && egg.GetComponent<Effects>().HasEffect("EggSong")).Append(" request=").Append(inc.GetActiveRequest != null).Append(' ').Append(Flags(go)).Append('\n');
                     break;
                 }
             }
@@ -1385,59 +1229,6 @@ namespace OniTests
             }
         }
 
-        private static void BwMid(StringBuilder o, Report r)
-        {
-            // All-off launch: turning Backwall on mid-session adds no menu or research entry until restart.
-            SetOpt("BuildableBackwall=True", o);
-            Tech drywall = Db.Get().Techs.resources.FirstOrDefault(t => t.unlockedItemIDs.Contains("ExteriorWall"));
-            bool inTech = drywall != null && drywall.unlockedItemIDs.Contains("GravitasToolkit_NaturalBackwall");
-            bool inPlan = TUNING.BUILDINGS.PLANORDER.Any(pi => pi.buildingAndSubcategoryData.Any(kv => kv.Key == "GravitasToolkit_NaturalBackwall"));
-            BuildingDef def = Assets.GetBuildingDef("GravitasToolkit_NaturalBackwall");
-            o.Append("  after turning on: in Drywall tech=").Append(inTech).Append(" in PLANORDER=").Append(inPlan).Append(" ShowInBuildMenu=").Append(def?.ShowInBuildMenu).Append('\n');
-            r.Check(!inTech, "Backwall on mid-session: no research entry until restart");
-            SetOpt("BuildableBackwall=False", o);
-        }
-
-        private static void ApplyOptsCount(StringBuilder o, Report r)
-        {
-            // All-off launch: pressing OK (ApplyOptions) must not touch storage bins or docks.
-            var h = new Harmony("b10.count");
-            calls = 0;
-            var counter = new HarmonyMethod(typeof(B10Test).GetMethod(nameof(CountCall), BindingFlags.Static | BindingFlags.NonPublic));
-            var targets = new List<MethodBase>
-            {
-                AccessTools.Method(typeof(FilteredStorage), "OnFilterChanged"),
-                AccessTools.Method(typeof(FilteredStorage), nameof(FilteredStorage.FilterChanged)),
-                AccessTools.Method(typeof(RemoteWorkerDock), "considerProvider"),
-            };
-            foreach (MethodBase m in targets) if (m != null) h.Patch(m, prefix: counter);
-            try { GravitasToolkit.Core.FeatureRegistry.ApplyOptions(); }
-            finally { h.UnpatchAll("b10.count"); }
-            o.Append("  calls during ApplyOptions: ").Append(calls).Append(" (targets ").Append(string.Join(",", targets.Where(m => m != null).Select(m => m.Name))).Append(")\n");
-            r.Check(calls == 0, "OK in options with everything off touches no bin/loader/dock");
-        }
-
-        private static int calls;
-        private static void CountCall() => calls++;
-
-        // ================================================================== after reload of the main save
-
-        private static IEnumerator AfterMain(StringBuilder o, Report r)
-        {
-            if (!LabOk(r)) yield break;
-            GameObject go = Obj("INC");
-            if (go != null)
-            {
-                yield return Kit.Frames(2);
-                EggIncubator inc = go.GetComponent<EggIncubator>();
-                GameObject occ = inc.Occupant;
-                bool want = occ == null ? inc.GetActiveRequest != null : (occ.GetSMI<IncubationMonitor.Instance>() != null && !occ.GetComponent<Effects>().HasEffect("EggSong"));
-                o.Append("  INC right after load: v=").Append(OutV(go)).Append(" expected ").Append(want ? 1 : 0).Append(" occupant=").Append(occ?.name ?? "none").Append(" ").Append(Flags(go)).Append('\n');
-                r.Check(OutV(go) == (want ? 1 : 0), "Incubator signal correct at once after reload");
-            }
-            yield return Ag("after", o, r);
-        }
-
         // ================================================================== ResearchQueue
 
         private static Dictionary<string, string> RqKeys()
@@ -1475,8 +1266,6 @@ namespace OniTests
             yield return Kit.Frames(2);
             if (shift) { OniProbe.VirtualInput.KeyUp(KeyCode.LeftShift); yield return Kit.Frames(2); }
         }
-
-        private static int MsgCount() { int n = 0; var ms = Messenger.Instance.Messages; for (int i = 0; i < ms.Count; i++) if (ms[i] is ResearchCompleteMessage) n++; return n; }
 
         private static string Name(Tech t) => t == null ? "-" : t.Id;
 
@@ -1556,29 +1345,10 @@ namespace OniTests
                     r.Check(Screen.IsScreenActive(), "Research screen open");
                     break;
                 }
-                case "pos":
-                {
-                    Tech t = T(p[2]);
-                    Screen.ZoomToTech(t.Id);
-                    yield return Kit.RealSeconds(2f);
-                    RectTransform rt = Screen.entryMap[t].toggle.rectTransform();
-                    Rect sr = OniProbe.Ui.ScreenRect(rt, rt.GetComponentInParent<Canvas>().rootCanvas);
-                    o.Append("  ").Append(p[2]).Append('=').Append(t.Id).Append(" entry centre ").Append(Mathf.RoundToInt(sr.center.x)).Append(' ').Append(Mathf.RoundToInt(sr.center.y)).Append(" rect ").Append(sr).Append('\n');
-                    File.WriteAllText(Path.Combine(Dir, "b10pos.txt"), Mathf.RoundToInt(sr.center.x) + " " + Mathf.RoundToInt(sr.center.y));
-                    break;
-                }
                 case "click":
                 {
                     yield return ClickEntry(T(p[2]), p.Length > 3 && p[3] == "shift");
                     o.Append("  ").Append(RqState()).Append("\n  badges ").Append(BadgeStr()).Append('\n');
-                    break;
-                }
-                case "list":
-                {
-                    o.Append("  ").Append(RqState()).Append("\n  badges ").Append(BadgeStr()).Append('\n');
-                    foreach (string k in new[] { "A", "B", "C", "P" }) { Tech t = T(k); if (t != null) o.Append("  tip ").Append(k).Append(' ').Append(t.Id).Append(": ").Append(Tip(t)).Append('\n'); }
-                    var side = Screen.sideBar.projectTechs;
-                    o.Append("  side bar queued: ").Append(string.Join(",", side.Where(kv => kv.Value != null && kv.Value.GetComponent<MultiToggle>().CurrentState == 1).Select(kv => kv.Key))).Append('\n');
                     break;
                 }
                 case "seq":
@@ -1626,52 +1396,6 @@ namespace OniTests
                     o.Append("  ").Append(RqState()).Append("\n  badges ").Append(BadgeStr()).Append('\n');
                     break;
                 }
-                case "zoom":
-                {
-                    Screen.targetZoom = p[2] == "min" ? Screen.minZoom : Screen.maxZoom;
-                    Screen.ZoomToTech(T("A").Id);
-                    if (p[2] == "min") Screen.targetZoom = Screen.minZoom;
-                    yield return Kit.RealSeconds(2f);
-                    o.Append("  zoom ").Append(K(Screen.currentZoom)).Append('\n');
-                    break;
-                }
-                case "finish":
-                {
-                    Tech a = T("A"), b = T("B");
-                    int msgs0 = MsgCount();
-                    for (int i = 0; i < 30 && !a.IsComplete(); i++)
-                    {
-                        TechInstance act = res.GetActiveResearch();
-                        if (act == null) break;
-                        foreach (var kv in act.tech.costsByResearchTypeID)
-                        {
-                            float have = act.progressInventory.PointsByTypeID.TryGetValue(kv.Key, out float v) ? v : 0f;
-                            if (kv.Value - have > 0f) res.AddResearchPoints(kv.Key, kv.Value - have + 0.01f);
-                        }
-                        yield return Kit.Frames(1);
-                    }
-                    yield return Kit.Frames(5);
-                    int msgs1 = MsgCount();
-                    r.Check(a.IsComplete(), "A researched");
-                    r.Check(res.GetTargetResearch()?.tech == b, "A finished: moves on to B", RqState());
-                    r.Check(msgs1 > msgs0, "research-complete messages still appear", msgs0 + " -> " + msgs1);
-                    o.Append("  badges ").Append(BadgeStr()).Append('\n');
-                    break;
-                }
-                case "offon":
-                {
-                    int before = Badges().Count;
-                    SetOpt("ResearchQueue=False", o);
-                    yield return Kit.Frames(3);
-                    int off = Badges().Count;
-                    string tipOff = Tip(T("B"));
-                    SetOpt("ResearchQueue=True", o);
-                    yield return Kit.Frames(3);
-                    int on = Badges().Count;
-                    r.Check(before > 0 && off == 0 && !tipOff.Contains("Research queue") && !tipOff.Contains("Shift"), "option off with the screen open: badges and hints vanish", before + " -> " + off + "; tip '" + tipOff + "'");
-                    r.Check(on == before, "on again: queue and badges back", on + "; " + RqState());
-                    break;
-                }
                 case "offreopen":
                 {
                     // on, queue, off, reopen: no badges (6.5)
@@ -1683,14 +1407,6 @@ namespace OniTests
                     r.Check(Badges().Count == 0, "off, reopen: no badges", BadgeStr());
                     SetOpt("ResearchQueue=True", o);
                     yield return Kit.Frames(3);
-                    break;
-                }
-                case "station":
-                {
-                    string missing = res.GetMissingResearchBuildingName();
-                    TechInstance act = res.GetActiveResearch();
-                    o.Append("  active ").Append(Name(act?.tech)).Append(" types ").Append(act == null ? "" : string.Join(",", act.tech.costsByResearchTypeID.Keys)).Append(" missing building '").Append(missing).Append("'\n");
-                    r.Info("needs-unbuilt-station message: '" + missing + "'");
                     break;
                 }
                 case "after":

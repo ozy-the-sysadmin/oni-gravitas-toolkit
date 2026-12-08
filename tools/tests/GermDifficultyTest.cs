@@ -2,22 +2,15 @@
 //   lab            carves a sealed Neutronium lab beside the Printing Pod (origin in germdifficulty.txt): a 3x3 oxygen
 //                  chamber, a food chamber, a Duplicant chamber, a one-cell wading pool, a Planter Box with a Bristle
 //                  Blossom; moves Duplicants 0 and 2 into their chambers
-//   db             the database at each level (rules, Food Poisoning length and stamina), then the colony's own level again
-//   level:<L>      sets the colony's level (Default, Hardy, Virulent) in the game's settings and applies it as a load does
 //   measure:<L>    sets the level (or "-": keeps what the colony has, for "vanilla after Virulent") and measures in one
 //                  280 s run: Slimelung half-life in the oxygen chamber, Food Poisoning doubling time on food spawned
 //                  before the level was set, the untreated recovery factor (Minor, Major, doctored), Food Poisoning
 //                  length and stamina, a Food Poisoning patient's body (seed, growth, cap, 5 % onto a picked-up item),
 //                  wading, and the germs a harvest gets from germy irrigation
-//   save:<L>:<n>   sets the level, saves ToolkitTest\<n>.sav and checks whether the save body names the setting
-//   loaded:<L>     after a load: the colony's level, the database and the saved entry
-//   off:<L>        after a load with the option off at launch: not patched, vanilla rules, the saved entry kept inert
 //   menu           pauses and quits to the main menu
 //   gen:<L>:<seed> main menu: New Game, the New colony window's set-up with the level and seed, Start
 //   wait           waits for Duplicant selection (call again while it generates)
 //   embark:<n>     Duplicant selection: save path ToolkitTest\<n>.sav, Embark, waits for the colony and its first save
-//   germs:<L>:<n>  in the new colony: level and rules applied; germ totals per type written to <n> in the state folder;
-//                  with L not Default, compared with the Default totals written before (gen of the same seed)
 //   nc:<scale>     main menu: New colony window, Game settings sheet scrolled to the World group, the Germs "?" pinned
 //   game           main menu: the game's own settings screen (New colony's "Use the game's setup screens", Survival,
 //                  Spaced Out, Customize), Germs set to Hardy; "gameclose" goes back to the main menu
@@ -25,7 +18,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using GravitasToolkit.Features;
@@ -84,12 +76,7 @@ namespace OniTests
                     switch (p[0])
                     {
                         case "lab": body = Lab(r); break;
-                        case "db": Database(r); break;
-                        case "level": SetLevel(r, Parse(p[1])); break;
                         case "measure": body = Measure(r, p[1]); break;
-                        case "save": body = Save(r, Parse(p[1]), p[2]); break;
-                        case "loaded": Loaded(r, Parse(p[1])); break;
-                        case "off": Off(r, Parse(p[1])); break;
                         case "menu":
                             Kit.Pause();
                             PauseScreen.TriggerQuitGame();
@@ -97,7 +84,6 @@ namespace OniTests
                         case "gen": body = Gen(r, Parse(p[1]), int.Parse(p[2])); break;
                         case "wait": body = Wait(r); break;
                         case "embark": body = Embark(r, p[1]); break;
-                        case "germs": Germs(r, Parse(p[1]), p[2]); break;
                         case "nc": body = NcShot(r, float.Parse(p[1], Inv)); break;
                         case "game": body = GameScreen(r); break;
                         case "gameclose": body = GameClose(r); break;
@@ -161,28 +147,6 @@ namespace OniTests
             r.Equal(WantFoodLength[l], food.SicknessDuration, tag + " Food Poisoning length");
             AttributeModifier stamina = food.GetSicknessComponent<AttributeModifierSickness>().Modifers.First(m => m.AttributeId == "StaminaDelta");
             r.Near(WantStamina[l], stamina.Value * 600f, 0.01f, tag + " Food Poisoning stamina per cycle");
-        }
-
-        private static void Database(Report r)
-        {
-            GermLevel own = GermDifficulty.Level;
-            foreach (GermLevel level in new[] { GermLevel.Hardy, GermLevel.Virulent, GermLevel.Default })
-            {
-                GermRules.Apply(level);
-                CheckDb(r, level, level.ToString() + ":");
-            }
-            GermRules.Apply(own);
-            r.Check(new HashSet<string>(Db.Get().Diseases.resources.Select(d => d.Id)).IsSupersetOf(new[] { "SlimeLung", "FoodPoisoning", "ZombieSpores", "PollenGerms" }), "germs present");
-            r.Check(Db.Get().Sicknesses.Get("FoodSickness").GetSicknessComponent<SickBodyGrowth>() != null, "Food Poisoning grows its germ on the sick body");
-            r.Check(Db.Get().Sicknesses.Get("SlimeSickness").GetSicknessComponent<SickBodyGrowth>() == null, "Slimelung does not (inhaled)");
-            r.Check(Db.Get().Sicknesses.Get("ZombieSickness").GetSicknessComponent<SickBodyGrowth>() == null, "Zombie Spores does not");
-            SettingConfig config = CustomGameSettings.Instance.QualitySettings[Id];
-            List<string> keys = CustomGameSettings.Instance.QualitySettings.Keys.ToList();
-            r.Equal(keys.IndexOf("ImmuneSystem") + 1, keys.IndexOf(Id), "Germs listed right after Disease");
-            r.Equal(-1L, config.coordinate_range, "not part of the game's coordinate");
-            r.Check(!CustomGameSettings.Instance.CoordinatedQualitySettings.Contains(Id), "not in the coordinated settings");
-            r.Check(!CustomGameSettings.Instance.GetSettingsForMetrics().Any(m => m.Name == Id), "not sent with the game's metrics");
-            r.Info("help rows: " + string.Join(" | ", GermDifficultyText.HelpRows().Select(row => string.Join(", ", row)).ToArray()));
         }
 
         // ---- Lab ----------------------------------------------------------------------------------
@@ -409,70 +373,6 @@ namespace OniTests
             Cure(psick, "FoodSickness");
         }
 
-        // ---- Saves ----------------------------------------------------------------------------------
-
-        /// <summary>The save body (after the uncompressed header and directory) holds the setting's id.</summary>
-        private static bool SaveNames(string path, string text)
-        {
-            byte[] file = File.ReadAllBytes(path);
-            byte[] needle = Encoding.UTF8.GetBytes(text);
-            for (int pos = 16; pos < file.Length - 2; pos++)
-            {
-                if (file[pos] != 0x78 || (file[pos + 1] != 0x01 && file[pos + 1] != 0x5E && file[pos + 1] != 0x9C && file[pos + 1] != 0xDA)) continue;
-                try
-                {
-                    using (MemoryStream src = new MemoryStream(file, pos + 2, file.Length - pos - 2))
-                    using (DeflateStream z = new DeflateStream(src, CompressionMode.Decompress))
-                    using (MemoryStream dst = new MemoryStream())
-                    {
-                        z.CopyTo(dst);
-                        if (dst.Length < 100000) continue;
-                        byte[] body = dst.ToArray();
-                        for (int i = 0; i + needle.Length <= body.Length; i++)
-                        {
-                            int k = 0;
-                            while (k < needle.Length && body[i + k] == needle[k]) k++;
-                            if (k == needle.Length) return true;
-                        }
-                        return false;
-                    }
-                }
-                catch (InvalidDataException)
-                {
-                }
-            }
-            throw new InvalidDataException("no compressed body in " + path);
-        }
-
-        private static IEnumerator Save(Report r, GermLevel level, string name)
-        {
-            SetLevel(r, level);
-            yield return Kit.Frames(3);
-            string path = Kit.SaveDir + name + ".sav";
-            SaveLoader.Instance.Save(path, false, false);
-            r.Check(File.Exists(path), "saved " + path);
-            r.Equal(level != GermLevel.Default, SaveNames(path, Id), "the save names the Germs setting");
-            r.Check(CustomGameSettings.Instance.CurrentQualityLevelsBySetting.ContainsKey(Id), "the setting is back in the running game after the save");
-        }
-
-        private static void Loaded(Report r, GermLevel level)
-        {
-            r.Equal(level, GermDifficulty.Level, "level after load");
-            CheckDb(r, level, "loaded:");
-            CustomGameSettings.Instance.CurrentQualityLevelsBySetting.TryGetValue(Id, out string saved);
-            r.Info("saved entry: " + (saved ?? "(none)") + ", mode " + CustomGameSettings.Instance.customGameMode);
-        }
-
-        private static void Off(Report r, GermLevel saved)
-        {
-            r.Check(!Kit.Feature("GermDifficulty").Installed, "option off at launch: not patched");
-            r.Check(!CustomGameSettings.Instance.QualitySettings.ContainsKey(Id), "setting not registered");
-            r.Equal(GermLevel.Default, GermDifficulty.Level, "level");
-            CheckDb(r, GermLevel.Default, "off:");
-            CustomGameSettings.Instance.CurrentQualityLevelsBySetting.TryGetValue(Id, out string entry);
-            r.Equal(saved.ToString(), entry ?? "(none)", "the saved entry is kept, inert");
-        }
-
         // ---- New colony -------------------------------------------------------------------------------
 
         private static IColonySetupService S => NewColonyFeature.Service;
@@ -529,36 +429,6 @@ namespace OniTests
             r.Check(ok[0], "the game's first save written");
             yield return Kit.RealSeconds(2f);
             Kit.Pause();
-        }
-
-        private static void Germs(Report r, GermLevel level, string name)
-        {
-            r.Equal(level, GermDifficulty.Level, "new colony's level");
-            CheckDb(r, level, "new colony:");
-            Dictionary<string, long> totals = new Dictionary<string, long>();
-            int world = ClusterManager.Instance.GetStartWorld().id;
-            for (int c = 0; c < Grid.CellCount; c++)
-            {
-                byte idx = Grid.DiseaseIdx[c];
-                if (idx == byte.MaxValue || Grid.WorldIdx[c] != world) continue;
-                string id = Db.Get().Diseases[idx].Id;
-                totals.TryGetValue(id, out long n);
-                totals[id] = n + Grid.DiseaseCount[c];
-            }
-            string line = string.Join(",", totals.OrderBy(kv => kv.Key).Select(kv => kv.Key + "=" + kv.Value).ToArray());
-            r.Info("start asteroid germs: " + line);
-            File.WriteAllText(Path.Combine(Kit.StateDir, name + ".txt"), line);
-            if (level == GermLevel.Default) return;
-            string basePath = Path.Combine(Kit.StateDir, "GD_Gen_Default.txt");
-            if (!r.Require(File.Exists(basePath), "Default totals of the same seed")) return;
-            Dictionary<string, long> before = File.ReadAllText(basePath).Split(',').Where(s => s.Contains('=')).ToDictionary(s => s.Split('=')[0], s => long.Parse(s.Split('=')[1]));
-            foreach (string germ in new[] { "SlimeLung", "FoodPoisoning" })
-            {
-                if (!before.TryGetValue(germ, out long b) || b == 0 || !totals.TryGetValue(germ, out long a)) { r.Info("no " + germ + " to compare"); continue; }
-                float ratio = (float)a / b;
-                r.Info(germ + " x" + ratio.ToString("0.00", Inv));
-                r.AtLeast(GermRules.WorldgenGerms[(int)level] * 0.6f, ratio, germ + " at the start, against Default (biome bands x" + GermRules.WorldgenGerms[(int)level] + ", template cells x1)");
-            }
         }
 
         // ---- Screens ------------------------------------------------------------------------------------

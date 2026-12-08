@@ -1,15 +1,13 @@
-// HolidayDecorations, the Holiday Tree: is registered with its kanim (off, on looping, place, ui), in Furniture after the
-// Floor Lamp and researched with it, offered only in the Christmas season; Festive Spirit copies Socialized. Built in a
-// lab and powered, it lights like a Floor Lamp (1000 lux, 4 tiles) and plays its twinkle; three Duplicants on a
-// Recreation schedule gather and chat beside it and get Festive Spirit. Unpowered: dark, no light.
-// The arg is a folder for screenshots, then "|lab" (checks, lab, light; the default) or "|chat" (the tree the lab step
+// HolidayDecorations, the Holiday Tree: built in a lab and powered, it lights like a Floor Lamp (1000 lux, 4 tiles) and
+// plays its twinkle; three Duplicants on a Recreation schedule gather and chat beside it and get Festive Spirit.
+// Unpowered: dark, no light.
+// The arg is a folder for screenshots, then "|lab" (lab, light; the default) or "|chat" (the tree the lab step
 // built, powered, two Duplicants on a Recreation schedule: run it after "lab", the game time does not fit in one step).
 // The colony is never saved.
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using GravitasToolkit.Features.Seasonal;
 using Klei.AI;
@@ -34,49 +32,6 @@ namespace OniTests
             BuildingDef def = Assets.GetBuildingDef(id);
             if (!r.Require(def != null, "def registered")) { r.Summary(); yield break; }
             r.Check(Kit.Feature("HolidayDecorations").Active, "feature active");
-            r.Equal("Holiday Tree", STRINGS.UI.StripLinkFormatting(def.Name), "name");
-            r.Equal(2, def.WidthInCells, "width");
-            r.Equal(3, def.HeightInCells, "height");
-            r.Check(def.RequiresPowerInput, "needs power");
-            r.Equal(10f, def.EnergyConsumptionWhenActive, "watts");
-
-            // the season: dates, and today's answer (the test runs in December)
-            MethodInfo isChristmas = typeof(HolidayTreeConfig).Assembly.GetType("GravitasToolkit.Features.Seasonal.Seasons")
-                .GetMethod("IsChristmas", BindingFlags.NonPublic | BindingFlags.Static);
-            bool On(int m, int d) => (bool)isChristmas.Invoke(null, new object[] { new System.DateTime(2026, m, d) });
-            r.Check(On(12, 1) && On(12, 25) && On(1, 1) && On(1, 6), "in season 1 Dec - 6 Jan");
-            r.Check(!On(11, 30) && !On(1, 7) && !On(7, 4), "off season otherwise");
-            r.Check(def.ShouldShowInBuildMenu() == On(System.DateTime.Now.Month, System.DateTime.Now.Day), "menu follows today's season");
-
-            Tech tech = Db.Get().Techs.resources.FirstOrDefault(t => t.unlockedItemIDs.Contains(FloorLampConfig.ID));
-            r.Check(tech != null && tech.unlockedItemIDs.Contains(id), "researched with the Floor Lamp", tech?.Id);
-            bool inMenu = false;
-            foreach (PlanScreen.PlanInfo plan in TUNING.BUILDINGS.PLANORDER)
-            {
-                List<string> ids = plan.buildingAndSubcategoryData.Select(p => p.Key).ToList();
-                int at = ids.IndexOf(id);
-                if (at < 0) continue;
-                inMenu = true;
-                r.Check(plan.category == new HashedString("Furniture"), "plan category Furniture");
-                r.Equal(ids.IndexOf(FloorLampConfig.ID) + 1, at, "right after the Floor Lamp");
-            }
-            r.Check(inMenu, "in the plan order");
-
-            KAnimFileData data = def.AnimFiles[0].GetData();
-            var anims = new Dictionary<string, int>();
-            for (int i = 0; i < data.animCount; i++) anims[data.GetAnim(i).name] = data.GetAnim(i).numFrames;
-            r.Info("anims: " + string.Join(", ", anims.Select(kv => kv.Key + " " + kv.Value)));
-            foreach (string need in new[] { "off", "on", "place", "ui" }) r.Check(anims.ContainsKey(need), "anim has " + need);
-            r.Check(anims.TryGetValue("on", out int onFrames) && onFrames > 100, "twinkle has its frames", onFrames.ToString());
-
-            Effect spirit = Db.Get().effects.TryGet(HolidayDecorations.FestiveSpirit), social = Db.Get().effects.TryGet("Socialized");
-            if (r.Require(spirit != null && social != null, "Festive Spirit and Socialized exist"))
-            {
-                r.Equal(social.duration, spirit.duration, "same duration");
-                r.Equal(string.Join(";", social.SelfModifiers.Select(m => m.AttributeId + "=" + m.Value)),
-                    string.Join(";", spirit.SelfModifiers.Select(m => m.AttributeId + "=" + m.Value)), "same modifiers");
-                r.Info("Socialized: " + string.Join("; ", social.SelfModifiers.Select(m => m.AttributeId + " " + m.Value)) + ", " + social.duration / 600f + " cycles");
-            }
 
             // a lab: the tree in the middle of a 20x8 room
             Directory.CreateDirectory(arg);

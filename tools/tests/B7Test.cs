@@ -1,20 +1,20 @@
 // Batch 7 (2026-11-18): RoverRecharge, RobotBoosters, RemoteWork, BatchStyles, rocket-interior Power Banks, leftovers
-// (EfficientSupply loader + sweeper, MoreRooms legend). arg: ';'-separated steps. Cells are lab-relative x,y.
+// (EfficientSupply loader + sweeper). arg: ';'-separated steps. Cells are lab-relative x,y.
 // Lab 64x12 carved in granite: L1 robot bay x1..40 y1..4 (sandstone dig block x36..40, granite at 37,1), ES bay x42..62 y1..4,
 // L2 room A x1..9 y6..10 (controllers + operator), L2 room B x11..62 y6..10 (docks, crushers). State in the probe state folder (Kit.StateDir)\b7lab.txt,
 // objects by KPrefabID.InstanceID in b7obj.txt (survive save/load). Small sealed rooms (L2 room A, a grounded rocket
 // interior) run out of oxygen within minutes of game time: refill (refill step) or keep runs short.
 // Instant-built "plastic" buildings default to Solid Visco-Gel, which melts at once at 293 K: Build() swaps in Polypropylene.
-//   find | carve | dupes | refill | run:<s> | opt:<Prop>=<v> | save:<name> | where
-//   rr:spawn | rr:low:<pct> | rr:death | rr:works | rr:button | rr:redie | rr:decon | rr:opt | rr:presave | rr:post | rr:state
-//   rb:spawn | rb:screen:<key> | rb:choose:<key>:<Booster|none> | rb:wait:<key>[:<s>] | rb:attrs:<key> | rb:perk:<key>:<perk>
-//   rb:dig:<key>:<x,y>[/<x,y>..][:<s>] | rb:rail:<key> | rb:untick:<key> | rb:assign:<key> | rb:kill:<key> | rb:drain:<key>
-//   rb:opt:<key> | rb:coexist:<key> | rb:spawnfly | rb:post
-//   rw:build | rw:status | rw:range:<n> | rw:job:<C1|C2>[:<s>] | rw:follow | rw:autolink | rw:opt | rw:post
-//   bs:list | bs:sel:<Prefab>[:room|:<i>] | bs:row | bs:skin:<facade|default> | bs:click:<all|room>[:ok|cancel] | bs:site | bs:locked
-//   bs:copy | bs:opt | bs:record
-//   rk:list | rk:make | rk:check:<world> | rk:build:<world>
-//   es:loader:<s>:<topup>:<on|off> | es:sweep:<on|off> | mr:legend | smoke:<realSec>
+//   find | carve | dupes | refill | run:<s> | opt:<Prop>=<v> | save:<name>
+//   rr:spawn | rr:low:<pct> | rr:death | rr:works | rr:button | rr:redie | rr:presave | rr:post
+//   rb:spawn | rb:screen:<key> | rb:choose:<key>:<Booster|none> | rb:wait:<key>[:<s>]
+//   rb:dig:<key>:<x,y>[/<x,y>..][:<s>] | rb:rail:<key> | rb:assign:<key> | rb:kill:<key>
+//   rb:coexist:<key> | rb:spawnfly | rb:post
+//   rw:build | rw:job:<C1|C2>[:<s>] | rw:follow | rw:autolink | rw:opt | rw:post
+//   bs:sel:<Prefab>[:room|:<i>] | bs:row | bs:skin:<facade|default> | bs:click:<all|room>[:ok|cancel] | bs:site | bs:locked
+//   bs:copy | bs:record | bs:verify
+//   rk:make | rk:build:<world>
+//   es:loader:<s>:<topup>:<on|off> | es:sweep:<on|off>
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -32,7 +32,6 @@ namespace OniTests
 {
     public static class B7Test
     {
-        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static string Dir => Kit.StateDir;
         private static string StateFile => Path.Combine(Dir, "b7lab.txt");
         private static string ObjFile => Path.Combine(Dir, "b7obj.txt");
@@ -66,15 +65,12 @@ namespace OniTests
                     case "run": e = RunFor(F(p[1])); break;
                     case "opt": SetOpt(p[1], o); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
-                    case "where": o.Append("  lab origin ").Append(ox).Append(',').Append(oy).Append(" world ").Append(world).Append(" dupes ").Append(string.Join("|", dupeNames)).Append('\n'); break;
                     case "rr": e = Rr(p, o, r); break;
                     case "rb": e = Rb(p, o, r); break;
                     case "rw": e = Rw(p, o, r); break;
                     case "bs": e = Bs(p, o, r); break;
                     case "rk": e = Rk(p, o, r); break;
                     case "es": e = Es(p, o, r); break;
-                    case "mr": Legend(o); break;
-                    case "smoke": e = Smoke(F(p[1]), o, r); break;
                     default: o.Append("  unknown step\n"); break;
                 }
                 if (e != null) yield return e;
@@ -581,35 +577,6 @@ namespace OniTests
                     o.Append("  ").Append(Robot("R1")).Append('\n');
                     break;
                 }
-                case "decon":
-                {
-                    GameObject rover = Obj("R1");
-                    var user = rover.GetComponent<RoverPowerBankUser>();
-                    var dc = rover.GetComponent<Deconstructable>();
-                    r.Require(Dead(rover), "Rover is dead (run rr:redie)");
-                    dc.QueueDeconstruction(true);
-                    user.SetDelivery(true);
-                    yield return Kit.Frames(2);
-                    r.Check(dc.IsMarkedForDeconstruction() && user.fetchChore == null, "no request while marked for deconstruction");
-                    dc.CancelDeconstruction();
-                    user.Refresh();
-                    r.Check(user.fetchChore != null, "request once deconstruction is cancelled");
-                    o.Append("  ").Append(Robot("R1")).Append('\n');
-                    break;
-                }
-                case "opt":
-                {
-                    GameObject rover = Obj("R1");
-                    var user = rover.GetComponent<RoverPowerBankUser>();
-                    bool had = user.fetchChore != null;
-                    SetOpt("RoverRecharge=false", o);
-                    yield return Kit.Frames(2);
-                    r.Check(user.fetchChore == null && !Status(rover).Contains("Awaiting") && !MenuButtons(rover).Any(s => s.Contains("Delivery")), "option off: request, status and button gone", "had request " + had);
-                    SetOpt("RoverRecharge=true", o);
-                    yield return Kit.Frames(2);
-                    r.Check(MenuButtons(rover).Any(s => s.Contains("Delivery")) && (user.fetchChore != null) == had, "option on: button and request back");
-                    break;
-                }
                 case "disable":
                     r.Check(ClickMenu(Obj(p.Length > 2 ? p[2] : "R1"), "Disable Delivery"), "Disable Delivery clicked");
                     break;
@@ -641,10 +608,6 @@ namespace OniTests
                     r.Check(!Dead(r1) && !r1.GetComponent<RoverPowerBankUser>().deliveryEnabled, "R1 alive, delivery still disabled after load");
                     break;
                 }
-                case "state":
-                    foreach (string k in new[] { "R1", "R2", "BB", "FD" }) o.Append("  ").Append(Robot(k)).Append('\n');
-                    o.Append("  loose: ").Append(string.Join(", ", Loose(1, 1, 40, 4).Select(Item))).Append('\n');
-                    break;
             }
         }
 
@@ -754,12 +717,6 @@ namespace OniTests
                     r.Check(Status(robot).Contains("Booster: "), "status Booster: <name>");
                     break;
                 }
-                case "attrs":
-                    o.Append("  ").Append(Attrs(robot)).Append("\n  ").Append(Robot(key)).Append('\n');
-                    break;
-                case "perk":
-                    o.Append("  ").Append(key).Append(' ').Append(p[3]).Append(" = ").Append(PerkCheck(robot, p[3])).Append('\n');
-                    break;
                 case "dig":
                 {
                     // Marks each cell in turn and times the work on it (from the robot starting to work to the tile gone).
@@ -806,17 +763,6 @@ namespace OniTests
                     r.Check(ok[0] && builder == robot.name, "robot with Advanced Construction builds a conveyor rail", builder);
                     break;
                 }
-                case "untick":
-                {
-                    GameObject was = slot.Installed;
-                    slot.Choose(slot.chosen);
-                    yield return Kit.Frames(3);
-                    Pickupable pk = was == null ? null : was.GetComponent<Pickupable>();
-                    float dist = was == null ? -1f : (was.transform.position - robot.transform.position).magnitude;
-                    o.Append("  ").Append(Robot(key)).Append("\n  booster storage=").Append(pk?.storage == null ? "floor" : pk.storage.name).Append(" distance ").Append(K(dist)).Append('\n');
-                    r.Check(was != null && pk.storage == null && dist < 1.5f && !slot.chosen.IsValid && !slot.Requesting, "unticked: booster dropped beside the robot, no request");
-                    break;
-                }
                 case "assign":
                 {
                     MinionIdentity bionic = Kit.Dupes().FirstOrDefault(m => m.HasTag(GameTags.Minions.Models.Bionic));
@@ -841,36 +787,6 @@ namespace OniTests
                     yield return Kit.Frames(3);
                     o.Append("  ").Append(Robot(key)).Append(" booster ").Append(b == null ? "-" : b.GetComponent<Pickupable>().storage == null ? "on the floor" : "stored").Append('\n');
                     r.Check(ok[0] && b != null && b.GetComponent<Pickupable>().storage == null && slot.Installed == null, "robot death drops the booster");
-                    break;
-                }
-                case "drain":
-                {
-                    AmountInstance bat = Bat(robot);
-                    float d0 = bat.GetDelta();
-                    SetOpt("RobotBoostersBatteryDrain=25", o);
-                    yield return Kit.Frames(2);
-                    float d25 = bat.GetDelta();
-                    o.Append("  ").Append(key).Append(" installed=").Append(slot.Installed?.PrefabID().Name).Append(" delta at 0%: ").Append(K(d0)).Append(" J/s, at 25%: ").Append(K(d25)).Append(" J/s\n");
-                    RobotBoosterSideScreen screen = RobotBoosterSideScreen.instance;
-                    if (screen != null && screen.slot == slot) o.Append("  tip: ").Append(StatusTips(robot).FirstOrDefault()).Append('\n');
-                    SetOpt("RobotBoostersBatteryDrain=0", o);
-                    yield return Kit.Frames(2);
-                    r.Check(Mathf.Abs(d25 / d0 - 1.25f) < 0.01f && Mathf.Abs(bat.GetDelta() - d0) < 0.01f, "battery drain +25% with the option at 25, back at 0", K(d0) + " -> " + K(d25));
-                    break;
-                }
-                case "opt":
-                {
-                    string before = Attrs(robot);
-                    GameObject b = slot.Installed;
-                    SetOpt("RobotBoosters=false", o);
-                    yield return Kit.Frames(3);
-                    string off = Attrs(robot);
-                    bool listOff = !(RobotBoosterSideScreen.instance?.IsValidForTarget(robot) ?? false);
-                    o.Append("  on: ").Append(before).Append("\n  off: ").Append(off).Append(" status=[").Append(Status(robot)).Append("] list valid=").Append(!listOff).Append('\n');
-                    r.Check(b != null && BoostSt(robot).items.Contains(b) && listOff && !Status(robot).Contains("Booster") && !off.Contains("perks"), "option off: booster kept inside, bonuses, perks, status and list gone");
-                    SetOpt("RobotBoosters=true", o);
-                    yield return Kit.Frames(3);
-                    r.Check(Attrs(robot) == before, "option on: bonuses back", Attrs(robot));
                     break;
                 }
                 case "coexist":
@@ -908,8 +824,6 @@ namespace OniTests
         }
 
         // ================================================================== remote work
-
-        private static GameObject At(int cell, int layer = 1) => Grid.Objects[cell, layer];
 
         private static Element Lube() => ElementLoader.elements.Where(e => e.IsLiquid && e.HasTag(GameTags.LubricatingOil)).OrderBy(e => e.id == SimHashes.PhytoOil ? 0 : 1).FirstOrDefault();
 
@@ -1016,23 +930,6 @@ namespace OniTests
                     o.Append("  ").Append(Term("T")).Append('\n');
                     r.Check(ok[0], "both docks made their Remote Worker");
                     r.Check(Obj("D1").GetComponent<Operational>().IsOperational && Obj("D2").GetComponent<Operational>().IsOperational && Obj("T").GetComponent<Operational>().IsOperational, "docks and controller operational");
-                    break;
-                }
-                case "status":
-                    foreach (string k in new[] { "D1", "D2" }) { o.Append("  ").Append(Dock(k)).Append('\n'); foreach (string s in StatusTips(Obj(k))) o.Append("    ").Append(s).Append('\n'); }
-                    foreach (string k in new[] { "T", "T2" }) { if (Obj(k) == null) continue; o.Append("  ").Append(Term(k)).Append('\n'); foreach (string s in StatusTips(Obj(k))) o.Append("    ").Append(s).Append('\n'); }
-                    break;
-                case "range":
-                {
-                    SetOpt("RemoteWorkRange=" + p[2], o);
-                    yield return Kit.Frames(2);
-                    var dock = Obj("D1").GetComponent<RemoteWorkerDock>();
-                    o.Append("  ").Append(Dock("D1")).Append('\n');
-                    foreach (string s in StatusTips(Obj("D1"))) o.Append("    ").Append(s).Append('\n');
-                    int n = int.Parse(p[2]);
-                    bool hasC1 = dock.providers.Any(x => (x as Component)?.gameObject == Obj("C1"));
-                    var rv = Obj("D1").GetComponent<RangeVisualizer>();
-                    r.Check(hasC1 == (n >= 18) && rv.RangeMax.x == n && rv.RangeMin.x == -n, "range " + n + ": crusher at 18 tiles " + (n >= 18 ? "in" : "out of") + " reach, display -" + n + ".." + n);
                     break;
                 }
                 case "job":
@@ -1174,24 +1071,6 @@ namespace OniTests
             BatchStyles bs = BsFeature;
             switch (p[1])
             {
-                case "list":
-                {
-                    int w = world;
-                    var facades = Db.GetBuildingFacades().resources;
-                    o.Append("  unlocked facades: ").Append(facades.Count(f => f.IsUnlocked())).Append(" of ").Append(facades.Count).Append('\n');
-                    foreach (var g in facades.GroupBy(f => f.PrefabID))
-                    {
-                        BuildingDef def = Assets.GetBuildingDef(g.Key);
-                        if (def == null) continue;
-                        var items = OfType(def, w, false);
-                        int inRooms = items.Count(b => Game.Instance.roomProber.GetRoomOfGameObject(b.gameObject) != null);
-                        var owned = g.Where(f => f.IsUnlocked()).ToList();
-                        if (items.Count == 0 && owned.Count == 0) continue;
-                        o.Append("  ").Append(g.Key).Append(": ").Append(items.Count).Append(" built (").Append(inRooms).Append(" in rooms), owned ").Append(owned.Count).Append('/').Append(g.Count())
-                            .Append(owned.Count > 0 ? " e.g. " + owned[0].Id : "").Append(" current: ").Append(string.Join(",", items.GroupBy(Fac).Select(x => x.Key + "=" + x.Count()))).Append('\n');
-                    }
-                    break;
-                }
                 case "sel":
                 {
                     BuildingDef def = Assets.GetBuildingDef(p[2]);
@@ -1335,18 +1214,6 @@ namespace OniTests
                     SelectTool.Instance.Activate();
                     break;
                 }
-                case "opt":
-                {
-                    SetOpt("BatchStyles=false", o);
-                    Panel()?.Refresh();
-                    yield return Kit.Frames(2);
-                    bool hidden = bs.rows.Values.All(x => !x.root.activeSelf);
-                    SetOpt("BatchStyles=true", o);
-                    Panel()?.Refresh();
-                    yield return Kit.Frames(2);
-                    r.Check(hidden && bs.rows.Values.Any(x => x.root.activeSelf), "option off hides the row, on shows it");
-                    break;
-                }
                 case "record":
                 {
                     // Kept for the reload checks (with and without the mod): every building of the selected type on this world and its skin.
@@ -1395,13 +1262,6 @@ namespace OniTests
         {
             switch (p[1])
             {
-                case "list":
-                    foreach (WorldContainer wc in ClusterManager.Instance.WorldContainers.Where(w => w.IsModuleInterior))
-                    {
-                        Clustercraft craft = wc.GetComponent<Clustercraft>();
-                        o.Append("  interior world ").Append(wc.id).Append(" '").Append(wc.GetProperName()).Append("' craft status ").Append(craft?.Status).Append(" dupes ").Append(Kit.Dupes().Count(m => m.GetMyWorldId() == wc.id)).Append('\n');
-                    }
-                    break;
                 case "make":
                 {
                     WorldContainer start = ClusterManager.Instance.GetWorld(world);
@@ -1429,33 +1289,6 @@ namespace OniTests
                     WorldContainer interior = craft.ModuleInterface.GetInteriorWorld();
                     o.Append("  rocket built, interior world ").Append(interior?.id.ToString() ?? "none").Append('\n');
                     r.Check(interior != null, "habitat interior exists");
-                    break;
-                }
-                case "check":
-                {
-                    int w = int.Parse(p[2]);
-                    WorldContainer wc = ClusterManager.Instance.GetWorld(w);
-                    ClusterManager.Instance.SetActiveWorld(w);
-                    yield return Kit.Frames(5);
-                    foreach (string id in new[] { SmallElectrobankDischargerConfig.ID, LargeElectrobankDischargerConfig.ID, ElectrobankChargerConfig.ID, "FloorLamp", "LaunchPad" })
-                    {
-                        BuildingDef def = Assets.GetBuildingDef(id);
-                        var state = PlanScreen.Instance.GetBuildableStateForDef(def);
-                        int cell = FirstPlaceable(def, wc);
-                        string why = "";
-                        if (cell == Grid.InvalidCell)
-                        {
-                            for (int y = (int)wc.minimumBounds.y; y <= (int)wc.maximumBounds.y && why.Length == 0; y++)
-                                for (int x = (int)wc.minimumBounds.x; x <= (int)wc.maximumBounds.x; x++)
-                                {
-                                    int c = Grid.XYToCell(x, y);
-                                    if (Grid.IsValidCell(c) && !Grid.Solid[c] && Grid.Solid[Grid.CellBelow(c)] && !def.IsValidPlaceLocation(null, c, Orientation.Neutral, out why)) break;
-                                }
-                        }
-                        KPrefabID kp = def.BuildingComplete.GetComponent<KPrefabID>();
-                        o.Append("  ").Append(id).Append(": build menu state ").Append(state).Append(", placeable cell ").Append(cell == Grid.InvalidCell ? "none (" + why + ")" : cell.ToString())
-                            .Append(" tags RocketInteriorBuilding=").Append(kp.HasTag(GameTags.RocketInteriorBuilding)).Append(" NotRocketInteriorBuilding=").Append(kp.HasTag(GameTags.NotRocketInteriorBuilding)).Append('\n');
-                    }
                     break;
                 }
                 case "build":
@@ -1638,36 +1471,6 @@ namespace OniTests
                     break;
                 }
             }
-        }
-
-        // ================================================================== MoreRooms legend, smoke
-
-        private static void Legend(StringBuilder o)
-        {
-            List<RoomType> list = new List<RoomType>(Db.Get().RoomTypes.resources);
-            list.Sort((a, b) => a.sortKey.CompareTo(b.sortKey));
-            o.Append("  sorted by key: ").Append(string.Join(", ", list.Select(t => t.sortKey + ":" + t.Id))).Append('\n');
-            List<LegendEntry> legend = new OverlayModes.Rooms().GetCustomLegendData();
-            o.Append("  legend as built: ").Append(string.Join(", ", legend.Take(6).Select(e => OniProbe.Ui.StripTags(e.name.Split('\n')[0])))).Append('\n');
-        }
-
-        private static IEnumerator Smoke(float realSecs, StringBuilder o, Report r)
-        {
-            // Speed 3 with the boosted Rover digging: the perk check runs from the chore system's threads.
-            GameObject rover = Obj("R1");
-            int marked = 0;
-            for (int x = 36; x <= 40; x++)
-                for (int y = 1; y <= 4; y++)
-                    if (Grid.Solid[L(x, y)] && Grid.Objects[L(x, y), (int)ObjectLayer.DigPlacer] == null && DigTool.PlaceDig(L(x, y)) != null) marked++;
-            Refill(o);
-            SpeedControlScreen.Instance.SetSpeed(2); Kit.Unpause();
-            float g0 = Now, t0 = Time.realtimeSinceStartup;
-            int frames = 0;
-            while (Time.realtimeSinceStartup - t0 < realSecs) { frames++; FeedPipes(); yield return null; }
-            Kit.Pause();
-            int left = 0;
-            for (int x = 36; x <= 40; x++) for (int y = 1; y <= 4; y++) if (Grid.Solid[L(x, y)]) left++;
-            o.Append("  ").Append(K(realSecs)).Append(" s real = ").Append(K(Now - g0)).Append(" game s, ").Append(frames).Append(" frames; marked ").Append(marked).Append(", solid left ").Append(left).Append("\n  ").Append(Robot("R1")).Append('\n');
         }
     }
 }

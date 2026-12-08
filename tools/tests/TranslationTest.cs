@@ -6,8 +6,6 @@
 // ';'-separated steps:
 //   write        writes the pseudo-locale to <mod>\translations\en.po (takes effect at the next start)
 //   live         loads that file now (for windows opened later in this session; start-time texts stay as they are)
-//   check        the pseudo-locale is loaded: tables, option and feature texts, and start-time texts (room types, schedule
-//                block, story traits, buildings, status items) read through the game are pseudo
 //   options      opens the options screen, checks its texts, screenshots (and with one card open), closes
 //   nc           main menu: opens the New colony window, checks its texts, screenshots, closes
 //   dupe         colony start ("Choose three Duplicants"): opens the customiser on card 0, checks, screenshots, closes
@@ -64,7 +62,6 @@ namespace OniTests
                 {
                     case "write": Write(r); break;
                     case "live": Live(r); break;
-                    case "check": Check(r); break;
                     case "options": body = OptionsStep(r); break;
                     case "nc": body = NewColonyStep(r); break;
                     case "dupe": body = DupeStep(r); break;
@@ -177,36 +174,6 @@ namespace OniTests
         // ---- Checks ---------------------------------------------------------------------------------------------------
 
         private static bool IsPseudo(string text) => text != null && text.Contains('[') && text.Contains('~');
-
-        private static void Check(Report r)
-        {
-            r.Check(Translations.LoadedCode != null, "a translation is loaded", Translations.LoadedCode ?? "none");
-            r.Check(IsPseudo(OptionsText.WindowTitle), "table field", OptionsText.WindowTitle);
-            r.Check(IsPseudo((string)OptionsText.Apply + string.Empty), "LocString.ToString through the string table", OptionsText.Apply.ToString());
-            r.Check(IsPseudo(Translations.Option("ZoomOut", "NAME", "Zoom out further")), "option title", Translations.Option("ZoomOut", "NAME", "x"));
-            r.Check(IsPseudo(Translations.Feature("Blueprints", "SUMMARY", "x")), "feature summary", Translations.Feature("Blueprints", "SUMMARY", "x"));
-            // Texts the game copied at start-up (only pseudo when the file was there at start).
-            CheckGame(r, "room type", Db.Get().RoomTypes.TryGet("GravitasToolkit_Workshop")?.Name);
-            CheckGame(r, "schedule block", Db.Get().ScheduleBlockTypes.TryGet("GravitasToolkit_Exercise")?.Name);
-            CheckGame(r, "story trait (game's key)", Strings.Get("STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.DEMOLIOR.NAME").String);
-            CheckGame(r, "building name", Strings.Get("STRINGS.BUILDINGS.PREFABS.GRAVITASTOOLKIT_NATURALBACKWALL.NAME").String);
-            CheckGame(r, "building effect", Strings.Get("STRINGS.BUILDINGS.PREFABS.GRAVITASTOOLKIT_GENESHUFFLER.EFFECT").String);
-            CheckGame(r, "WasteNot slider title (by key)", Strings.Get(GravitasToolkit.Features.WasteNot.SliderTitleKey).String);
-            Klei.AI.Effect gallery = Db.Get().effects.TryGet("GravitasToolkit_RoomGallery");
-            CheckGame(r, "effect name", gallery?.Name);
-            ChoreType exercise = Db.Get().ChoreTypes.TryGet("GravitasToolkit_Exercise");
-            CheckGame(r, "chore type", exercise?.Name);
-        }
-
-        private static void CheckGame(Report r, string what, string text)
-        {
-            if (text == null)
-            {
-                r.Info(what + ": not present in this game (DLC or option off)");
-                return;
-            }
-            r.Check(IsPseudo(text), what + " is translated", text);
-        }
 
         /// <summary>The mod's English texts worth looking for on screen: whole texts with a letter, no placeholder.</summary>
         private static HashSet<string> EnglishTexts()

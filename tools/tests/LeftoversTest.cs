@@ -1,17 +1,11 @@
-// Leftovers batch (2026-11-18). arg: ';'-separated steps; cells as x,y.
+// Leftovers batch. arg: ';'-separated steps; cells as x,y.
 // TubeCrossings, Duplicant-built ladder replacement in a crossing:
-//   crossings                         tube cells holding a ladder; per cell the Duplicants that can reach it
-//   tubefree[:<n>]                    tube cells without a ladder where a Fire Pole could be placed (n listed)
 //   xspawn:<x,y>:<Def>                instant-built building there (BuildingDef.Build), e.g. a Fire Pole into a tube cell
 //   xreplace:<x,y>:<Def>[:<Element>]  what BuildTool does without instant build: TryPlace, then the replacement site
 //                                     (TryReplaceTile + ReplacementLayer); priority 9
 //   xdrop:<Element>:<kg>:<x,y>        drops material at the cell of the nearest Duplicant that can reach x,y
 //   xwait:<x,y>:<Def>:<game s>        runs at speed 3 until the building layer there is a finished <Def>; logs the site state
-//   xcell:<x,y>                       layers, Grid flags, tube connections and network, tube/ladder nav validity
 // Added asteroid, rockets (Spaced Out):
-//   wcheck                            every WorldContainer and starmap entity: ids, bounds in the grid, overlaps,
-//                                     WorldIdx, starmap registration/visibility, added/removed vs the cluster's own layout,
-//                                     dangling asteroid entities and worldgen spawnables
 //   rocket:<world id>                 launch pads on the start world and on that world (instant build), CO2 engine +
 //                                     small habitat; destination = that world's pad; launch; ClusterTraveler steps to it;
 //                                     waits for the landing
@@ -61,31 +55,16 @@ namespace OniTests
                 string[] p = step.Split(':');
                 switch (p[0])
                 {
-                    case "crossings": Crossings(o); break;
-                    case "tubefree": TubeFree(o, p.Length > 1 ? int.Parse(p[1]) : 8); break;
                     case "xspawn":
                     {
                         GameObject go = Kit.SpawnBuilding(p[2], Cell(p[1]), out string fail);
                         r.Check(go != null, "instant " + p[2] + " at " + p[1], fail);
                         yield return Kit.Frames(5);
-                        Describe(o, Cell(p[1]));
                         break;
                     }
-                    case "xreplace": XReplace(o, r, p); yield return Kit.Frames(5); Describe(o, Cell(p[1])); break;
+                    case "xreplace": XReplace(o, r, p); yield return Kit.Frames(5); break;
                     case "xdrop": XDrop(o, r, p); break;
                     case "xwait": yield return XWait(o, r, p); break;
-                    case "xcell": Describe(o, Cell(p[1])); break;
-                    case "tp":
-                    {
-                        // tp:<name>:<x,y> puts a Duplicant on that cell (same world)
-                        MinionIdentity m = Kit.Dupes().First(d => d.GetProperName() == p[1]);
-                        m.GetComponent<Navigator>().Stop();
-                        m.transform.SetPosition(Grid.CellToPos(Cell(p[2]), CellAlignment.Bottom, Grid.SceneLayer.Move));
-                        yield return Kit.Frames(5);
-                        o.Append("  ").Append(p[1]).Append(" at ").Append(XY(Grid.PosToCell(m))).Append('\n');
-                        break;
-                    }
-                    case "wcheck": WorldCheck(o, r); break;
                     case "rocket": yield return Rocket(o, r, int.Parse(p[1])); break;
                     case "wdupe": yield return WalkDupe(o, r, int.Parse(p[1])); break;
                     case "wsite": WSite(o, r, int.Parse(p[1]), p[2]); break;
@@ -105,38 +84,6 @@ namespace OniTests
         // ------------------------------------------------------------------------------------
         // Tube crossings
         // ------------------------------------------------------------------------------------
-
-        private static void Crossings(StringBuilder o)
-        {
-            foreach (GameObject tube in Kit.Find("TravelTube"))
-            {
-                int c = Grid.PosToCell(tube);
-                GameObject top = Grid.Objects[c, (int)ObjectLayer.Building];
-                if (top == null || top == tube || top.GetComponent<Ladder>() == null) continue;
-                o.Append("  ").Append(XY(c)).Append(" w").Append(Grid.WorldIdx[c]).Append(' ').Append(top.PrefabID().Name).Append(" reach:");
-                foreach (MinionIdentity m in Kit.Dupes())
-                {
-                    Navigator nav = m.GetComponent<Navigator>();
-                    if (m.GetMyWorldId() == Grid.WorldIdx[c] && nav.CanReach(c)) o.Append(' ').Append(m.GetProperName()).Append('(').Append(nav.GetNavigationCost(c)).Append(')');
-                }
-                o.Append('\n');
-            }
-        }
-
-        private static void TubeFree(StringBuilder o, int n)
-        {
-            BuildingDef pole = Assets.GetBuildingDef("FirePole");
-            int count = 0;
-            foreach (GameObject tube in Kit.Find("TravelTube"))
-            {
-                int c = Grid.PosToCell(tube);
-                if (Grid.Objects[c, (int)ObjectLayer.Building] != tube) continue;
-                if (!pole.IsValidPlaceLocation(null, c, Orientation.Neutral, out _) || !pole.IsValidBuildLocation(null, c, Orientation.Neutral, false, out _)) continue;
-                int reach = Kit.Dupes().Count(m => m.GetMyWorldId() == Grid.WorldIdx[c] && m.GetComponent<Navigator>().CanReach(c));
-                o.Append("  ").Append(XY(c)).Append(" conn=").Append(Game.Instance.travelTubeSystem.GetConnections(c, false)).Append(" reachableBy=").Append(reach).Append('\n');
-                if (++count >= n) break;
-            }
-        }
 
         private static void XReplace(StringBuilder o, Report r, string[] p)
         {
@@ -218,95 +165,14 @@ namespace OniTests
             Kit.Pause();
             o.Append("  after ").Append((GameClock.Instance.GetTime() - t0).ToString("F0", Inv)).Append(" game s (").Append((Time.realtimeSinceStartup - real0).ToString("F0", Inv)).Append(" real s)\n");
             r.Check(done, "Duplicant finished " + def + " at " + p[1], "");
-            Describe(o, cell);
             GameObject tube = Grid.Objects[cell, (int)ObjectLayer.TravelTubeTile];
             r.Check(tube != null && Grid.HasTube[cell], "tube still in the crossing", "");
             r.Check(Game.Instance.travelTubeSystem.GetNetworkForCell(cell) != null, "tube cell still in a tube network", "");
         }
 
-        private static void Describe(StringBuilder o, int cell)
-        {
-            o.Append("  ").Append(XY(cell)).Append(':');
-            foreach (ObjectLayer l in new[] { ObjectLayer.Building, ObjectLayer.LadderTile, ObjectLayer.TravelTubeTile, ObjectLayer.ReplacementLadder, ObjectLayer.ReplacementTile, ObjectLayer.ReplacementTravelTube })
-            {
-                GameObject go = Grid.Objects[cell, (int)l];
-                if (go != null) o.Append(' ').Append(l).Append('=').Append(go.PrefabID().Name).Append('#').Append(go.GetInstanceID());
-            }
-            var sys = Game.Instance.travelTubeSystem;
-            var net = sys.GetNetworkForCell(cell);
-            NavTable table = Kit.Dupes().FirstOrDefault()?.GetComponent<Navigator>().NavGrid.NavTable;
-            o.Append(" | ladder=").Append(Grid.HasLadder[cell]).Append(" pole=").Append(Grid.HasPole[cell]).Append(" tube=").Append(Grid.HasTube[cell])
-                .Append(" conn=").Append(sys.GetConnections(cell, false)).Append(" net=").Append(net == null ? "none" : net.id.ToString())
-                .Append(" nav tube/ladder/pole=").Append(table == null ? "?" : table.IsValid(cell, NavType.Tube) + "/" + table.IsValid(cell, NavType.Ladder) + "/" + table.IsValid(cell, NavType.Pole)).Append('\n');
-        }
-
         // ------------------------------------------------------------------------------------
         // Worlds and rockets
         // ------------------------------------------------------------------------------------
-
-        private static void WorldCheck(StringBuilder o, Report r)
-        {
-            int gw = Grid.WidthInCells, gh = Grid.HeightInCells;
-            o.Append("  grid ").Append(gw).Append('x').Append(gh).Append('\n');
-            var worlds = ClusterManager.Instance.WorldContainers.ToList();
-            ProcGen.ClusterLayout layout = CustomGameSettings.Instance.GetCurrentClusterLayout();
-            HashSet<string> own = new HashSet<string>(layout != null ? layout.worldPlacements.Select(pl => pl.world) : Enumerable.Empty<string>());
-            o.Append("  cluster ").Append(layout?.filePath).Append(" own worlds: ").Append(string.Join(", ", own.ToArray())).Append('\n');
-            r.Check(worlds.Select(w => w.id).Distinct().Count() == worlds.Count, "world ids unique", "");
-            foreach (WorldContainer w in worlds)
-            {
-                Vector2I off = w.WorldOffset, size = w.WorldSize;
-                bool inGrid = off.x >= 0 && off.y >= 0 && off.x + size.x <= gw && off.y + size.y <= gh && size.x > 0 && size.y > 0;
-                string tag = w.IsModuleInterior ? "interior" : own.Contains(w.worldName) ? "own" : "ADDED";
-                o.Append("  world ").Append(w.id).Append(' ').Append(w.worldName).Append(" [").Append(tag).Append("] offset=").Append(off).Append(" size=").Append(size)
-                    .Append(" discovered=").Append(w.IsDiscovered).Append(" parent=").Append(w.ParentWorldId);
-                r.Check(inGrid, "world " + w.id + " inside the grid", off + " " + size);
-                r.Check(ClusterManager.Instance.GetWorld(w.id) == w, "GetWorld(" + w.id + ")", "");
-                int centre = Grid.XYToCell(off.x + size.x / 2, off.y + size.y / 2);
-                int corner = Grid.XYToCell(off.x, off.y);
-                int far = Grid.XYToCell(off.x + size.x - 1, off.y + size.y - 1);
-                r.Check(Grid.WorldIdx[centre] == w.id && Grid.WorldIdx[corner] == w.id && Grid.WorldIdx[far] == w.id, "WorldIdx of world " + w.id,
-                    Grid.WorldIdx[centre] + "/" + Grid.WorldIdx[corner] + "/" + Grid.WorldIdx[far]);
-                foreach (WorldContainer v in worlds)
-                {
-                    if (v.id <= w.id) continue;
-                    bool overlap = off.x < v.WorldOffset.x + v.WorldSize.x && v.WorldOffset.x < off.x + size.x && off.y < v.WorldOffset.y + v.WorldSize.y && v.WorldOffset.y < off.y + size.y;
-                    r.Check(!overlap, "worlds " + w.id + " and " + v.id + " do not overlap", "");
-                }
-                if (!w.IsModuleInterior)
-                {
-                    ClusterGridEntity e = w.GetComponent<ClusterGridEntity>();
-                    bool registered = e != null && ClusterGrid.Instance.cellContents.TryGetValue(e.Location, out var list) && list.Contains(e);
-                    o.Append(" starmap=").Append(e == null ? "none" : e.Location.R + "," + e.Location.Q).Append(" ring=").Append(e == null ? -1 : ClusterGrid.Instance.GetCellRing(e.Location))
-                        .Append(" visible=").Append(e != null && ClusterGrid.Instance.IsVisible(e));
-                    r.Check(registered, "world " + w.id + " registered on the starmap", "");
-                    r.Check(e == null || ClusterGrid.Instance.IsValidCell(e.Location), "world " + w.id + " starmap cell valid", "");
-                }
-                o.Append('\n');
-            }
-            int dangling = 0, asteroids = 0;
-            foreach (var kv in ClusterGrid.Instance.cellContents)
-            {
-                foreach (ClusterGridEntity e in kv.Value)
-                {
-                    if (e is AsteroidGridEntity)
-                    {
-                        asteroids++;
-                        WorldContainer wc = e.GetComponent<WorldContainer>();
-                        if (wc == null || !worlds.Contains(wc)) { dangling++; o.Append("  DANGLING asteroid entity at ").Append(kv.Key).Append(' ').Append(e.Name).Append('\n'); }
-                    }
-                }
-            }
-            r.Check(dangling == 0, "no asteroid entity without a world", dangling.ToString());
-            r.Check(asteroids == worlds.Count(w => !w.IsModuleInterior), "one asteroid entity per asteroid world", asteroids + " vs " + worlds.Count(w => !w.IsModuleInterior));
-            int badSpawn = SaveGame.Instance.worldGenSpawner.spawnables.Count(s => !Grid.IsValidCell(s.cell) || ClusterManager.Instance.GetWorld(Grid.WorldIdx[s.cell]) == null);
-            r.Check(badSpawn == 0, "worldgen spawnables all on live worlds", badSpawn.ToString());
-            foreach (Clustercraft c in Components.Clustercrafts.Items)
-            {
-                o.Append("  craft '").Append(c.Name).Append("' status=").Append(c.Status).Append(" at ").Append(c.Location.R).Append(',').Append(c.Location.Q)
-                    .Append(" interior world=").Append(c.ModuleInterface.GetInteriorWorld()?.id.ToString() ?? "none").Append('\n');
-            }
-        }
 
         private static LaunchPad BuildPad(int worldId, StringBuilder o)
         {

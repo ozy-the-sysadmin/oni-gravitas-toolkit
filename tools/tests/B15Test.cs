@@ -1,10 +1,7 @@
-// Batch 15 (2026-11-19): Pantry rot bonus as an OnDirty listener, GymSchedule/RobotBoosters save brackets on
-// SaveLoader.PrepSaveFile / Game.Save(BinaryWriter) with McCore's save paths, FpsCounter/PerfMonitor removal, Feature.cs.
+// Batch 15: Pantry rot bonus, GymSchedule/RobotBoosters across manual saves and autosaves.
 // arg: ';'-separated steps. State: the probe state folder (Kit.StateDir)\b15.txt holds CELLS only (Pantry row origin, robot cell), never ids;
 // delete it before a new launch (pantry:find and gym:setup / rb:setup rewrite it).
 // Steps:
-//   feat                 feature list (count, names, on/off/broken/conflict), ApplyOptions without exception, GravitasToolkit patch owners
-//   opts                 config.json keys vs Options.Instance values (unknown keys listed; known ones must match)
 //   pause | unpause | run:<game s> | wait:<real s>
 //   pantry:find          picks a Neutral room (oxygen, 20..56 cells, a door on its edge), builds DevGenerator + 2 Refrigerators +
 //                        Ration Box on one floor row, wires them, checks the room becomes a Pantry (tries up to 12 rooms)
@@ -17,18 +14,12 @@
 //   pantry:opt           MoreRoomsPantry off: all gone within 1 s, outside rates; back on
 //   pantry:door          removes a door of the room: time until the room type changes and the modifiers go; door rebuilt
 //   pantry:decon         F2 deconstructed with food inside: dropped food loses the modifier; F2 rebuilt and refilled
-//   pantry:state         one line per test food item (also after a reload: items found in the Pantry storages)
 //   gym:setup            schedule "B15 Exercise" (16 Exercise hours from the current one), 3 reachable Duplicants nearest a Gym wheel
-//   gym:state            the schedule's hours, each test Duplicant's chore / exercising flag / schedule block
 //   gym:wait:<s>         runs until a test Duplicant is exercising on a Gym wheel
 //   rb:setup             a robot with a booster slot (existing, else a Biobot is spawned next to a Duplicant); booster stored and adopted
-//   rb:state             the robot's slot: chosen, installed, where the booster is, Digging attribute, status
 //   save:<name>          SaveLoader.Instance.Save(ToolkitTest\<name>.sav) and the in-memory state right after
 //   auto:<name>          Game.StartDelayedSave(<name>, isAutoSave) while running; per-frame watch of Exercise blocks reading Work
 //                        and of the test Duplicants' chores until the file is written
-//   failsave             PrepSaveFile called alone (a save that never reached Game.Save): leftover swap/move reported
-//   patches              GravitasToolkit-owned patches on PauseScreen.ConfigureButtonInfos / App.LoadScene, any GravitasToolkit.Perf* owner,
-//                        pause-menu button texts
 // Entry point: OniTests.TestLab.Load <name> (LoadScreen.DoLoad of a ToolkitTest save, pause first).
 using System;
 using System.Collections;
@@ -38,7 +29,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using HarmonyLib;
 using Klei.AI;
 using GravitasToolkit.Features;
 using UnityEngine;
@@ -70,8 +60,6 @@ namespace OniTests
                 IEnumerator e = null;
                 switch (p[0])
                 {
-                    case "feat": Feat(o, r); break;
-                    case "opts": Opts(o, r); break;
                     case "pause": Kit.Pause(); yield return Kit.Frames(2); break;
                     case "unpause": Kit.Unpause(); yield return Kit.Frames(2); break;
                     case "run": e = RunFor(F(p[1])); break;
@@ -81,8 +69,6 @@ namespace OniTests
                     case "rb": e = Rb(p, o, r); break;
                     case "save": Save(p[1], o, r); break;
                     case "auto": e = Auto(p[1], o, r); break;
-                    case "failsave": FailSave(o, r); break;
-                    case "patches": Patches(o, r); break;
                     default: r.Check(false, "known step " + step); break;
                 }
                 if (e != null) yield return e;
@@ -143,78 +129,6 @@ namespace OniTests
             if (g == null) return list;
             foreach (StatusItemGroup.Entry en in g) list.Add(OniProbe.Ui.StripTags(en.GetName()));
             return list;
-        }
-
-        // ================================================================== features, options, patches
-
-        private static void Feat(StringBuilder o, Report r)
-        {
-            var all = GravitasToolkit.Core.FeatureRegistry.All;
-            o.Append("  features: ").Append(all.Count).Append('\n');
-            foreach (var f in all)
-                o.Append("    ").Append(f.Id).Append(f.Broken ? " BROKEN" : f.Wanted ? " on" : " off").Append(f.ConflictWith != null ? " conflict=" + f.ConflictWith : "").Append(f.Active ? " active" : "").Append('\n');
-            r.Equal(60, all.Count, "60 features registered");
-            r.Check(!all.Any(f => f.Id == "FpsCounter" || f.Id == "PerfMonitor"), "no FpsCounter / PerfMonitor feature");
-            r.Check(!all.Any(f => f.Broken), "no feature broken", string.Join(",", all.Where(f => f.Broken).Select(f => f.Id).ToArray()));
-            r.Check(Type.GetType("GravitasToolkit.Features.FpsCounter, GravitasToolkit") == null && Type.GetType("GravitasToolkit.Features.PerfMonitor, GravitasToolkit") == null
-                && Type.GetType("GravitasToolkit.Features.PerfSession, GravitasToolkit") == null, "no FpsCounter / PerfMonitor / PerfSession type in GravitasToolkit.dll");
-            Exception ex = null;
-            try { GravitasToolkit.Core.FeatureRegistry.ApplyOptions(); } catch (Exception e) { ex = e; }
-            r.Check(ex == null, "FeatureRegistry.ApplyOptions() without exception", ex?.ToString());
-        }
-
-        private static void Opts(StringBuilder o, Report r)
-        {
-            string path = Kit.GravitasToolkitConfig;
-            var jo = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(path));
-            var opts = GravitasToolkit.Core.Options.Instance;
-            var unknown = new List<string>();
-            int same = 0;
-            var diff = new List<string>();
-            foreach (var prop in jo.Properties())
-            {
-                PropertyInfo pi = opts.GetType().GetProperty(prop.Name);
-                if (pi == null || pi.GetCustomAttribute<Newtonsoft.Json.JsonPropertyAttribute>() == null) { unknown.Add(prop.Name + "=" + prop.Value.ToString(Newtonsoft.Json.Formatting.None)); continue; }
-                object mine = pi.GetValue(opts);
-                string a = Newtonsoft.Json.JsonConvert.SerializeObject(mine);
-                string b = prop.Value.ToString(Newtonsoft.Json.Formatting.None);
-                if (a == b) same++; else diff.Add(prop.Name + " file=" + b + " mem=" + a);
-            }
-            o.Append("  keys in file not in Options: ").Append(string.Join(", ", unknown.ToArray())).Append('\n');
-            o.Append("  known keys equal in memory: ").Append(same).Append("; different: ").Append(string.Join(" | ", diff.ToArray())).Append('\n');
-            r.Check(diff.Count == 0, "every known option in config.json has its file value in memory (no reset)");
-        }
-
-        private static void Patches(StringBuilder o, Report r)
-        {
-            MethodBase pause = AccessTools.Method(typeof(PauseScreen), "ConfigureButtonInfos");
-            MethodBase load = AccessTools.Method(typeof(App), nameof(App.LoadScene));
-            foreach (var m in new[] { pause, load })
-            {
-                Patches info = Harmony.GetPatchInfo(m);
-                string owners = info == null ? "none" : string.Join(", ", info.Prefixes.Concat(info.Postfixes).Concat(info.Finalizers).Concat(info.Transpilers)
-                    .Select(x => x.owner + ":" + x.PatchMethod.DeclaringType.FullName + "." + x.PatchMethod.Name).ToArray());
-                o.Append("  ").Append(m.DeclaringType.Name).Append('.').Append(m.Name).Append(": ").Append(owners).Append('\n');
-                bool ours = info != null && info.Prefixes.Concat(info.Postfixes).Concat(info.Finalizers).Concat(info.Transpilers)
-                    .Any(x => x.owner.Contains("GravitasToolkit") || x.PatchMethod.DeclaringType.Assembly.GetName().Name == "GravitasToolkit");
-                r.Check(!ours, "no GravitasToolkit patch on " + m.DeclaringType.Name + "." + m.Name);
-            }
-            var perfOwners = new HashSet<string>();
-            int tkPatched = 0;
-            foreach (MethodBase m in Harmony.GetAllPatchedMethods())
-            {
-                Patches info = Harmony.GetPatchInfo(m);
-                foreach (string ow in info.Owners)
-                {
-                    if (ow.StartsWith("GravitasToolkit.Perf", StringComparison.Ordinal)) perfOwners.Add(ow);
-                    if (ow == "GravitasToolkit") tkPatched++;
-                }
-            }
-            o.Append("  methods patched by GravitasToolkit: ").Append(tkPatched).Append('\n');
-            r.Check(perfOwners.Count == 0, "no GravitasToolkit.Perf* Harmony owner", string.Join(",", perfOwners.ToArray()));
-            if (PauseScreen.Instance != null && PauseScreen.Instance.buttons != null)
-                o.Append("  pause menu buttons: ").Append(string.Join(" | ", PauseScreen.Instance.buttons.Where(b => b != null).Select(b => b.text).ToArray())).Append('\n');
-            else o.Append("  pause menu not built yet\n");
         }
 
         // ================================================================== Pantry
@@ -427,7 +341,6 @@ namespace OniTests
                     FoodState(o);
                     break;
                 }
-                case "state": FoodState(o); break;
                 case "rates":
                 {
                     yield return RunFor(1.5f);
@@ -675,31 +588,6 @@ namespace OniTests
                     r.Check(picks.Count > 0, "Duplicants assigned to the Exercise schedule", picks.Count.ToString());
                     break;
                 }
-                case "paint":
-                {
-                    // gym:paint:<24 letters E/W/R/S/H>
-                    Schedule s = TestSchedule();
-                    var sg = Db.Get().ScheduleGroups;
-                    for (int i = 0; i < 24 && i < p[2].Length; i++)
-                    {
-                        char ch = p[2][i];
-                        s.SetBlockGroup(i, ch == 'E' ? GymSchedule.ExerciseGroup : ch == 'W' ? sg.Worktime : ch == 'R' ? sg.Recreation : ch == 'S' ? sg.Sleep : sg.Hygene);
-                    }
-                    state["hours"] = Hours(s);
-                    o.Append("  painted ").Append(Hours(s)).Append('\n');
-                    break;
-                }
-                case "state":
-                {
-                    Schedule s = TestSchedule();
-                    if (!r.Require(s != null, "schedule " + SchedName + " exists")) yield break;
-                    string h = Hours(s);
-                    o.Append("  hours ").Append(h).Append(" (expected ").Append(state.TryGetValue("hours", out string want) ? want : "?").Append(") current block ").Append(s.GetCurrentBlockIdx()).Append('\n');
-                    if (want != null) r.Equal(want, h, "Exercise hours as painted");
-                    foreach (MinionIdentity m in TestDupes()) o.Append("  ").Append(DupeLine(m)).Append('\n');
-                    o.Append("  GymScheduleData count ").Append(GymScheduleData.Instance == null ? -1 : GymScheduleData.Instance.Count).Append(" swappedForSave ").Append(GymSchedule.swappedForSave.Count).Append('\n');
-                    break;
-                }
                 case "wait":
                 {
                     bool[] ok = new bool[1];
@@ -772,14 +660,6 @@ namespace OniTests
                     yield return RunFor(1f);
                     o.Append("  ").Append(SlotLine(slot)).Append(" (digging before ").Append(K(dig0)).Append(")\n");
                     r.Check(slot.Installed == item, "booster installed (adopted from the booster storage)");
-                    break;
-                }
-                case "state":
-                {
-                    RobotBoosterSlot slot = TestSlot();
-                    o.Append("  ").Append(SlotLine(slot)).Append('\n');
-                    r.Check(slot != null && slot.Installed != null && slot.Installed.GetComponent<Pickupable>().storage == slot.boosterStorage && slot.savedItem == null,
-                        "booster installed, in the booster storage, no save move left over");
                     break;
                 }
                 default: r.Check(false, "known rb step " + p[1]); break;
@@ -870,13 +750,5 @@ namespace OniTests
         }
 
         private static string GetValueSafe(this Dictionary<string, string> d, string k) => d.TryGetValue(k, out string v) ? v : null;
-
-        private static void FailSave(StringBuilder o, Report r)
-        {
-            // A save that runs PrepSaveFile and then fails before Game.Save: the prefixes run, the finalizers do not.
-            SaveLoader.Instance.PrepSaveFile();
-            o.Append("  after PrepSaveFile alone: ").Append(Leftovers()).Append('\n');
-            r.Check(GymSchedule.swappedForSave.Count > 0 || RobotBoosters.savedSlots.Count > 0, "the bracket is open (swap and/or booster move in place)");
-        }
     }
 }

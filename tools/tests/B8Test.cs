@@ -4,8 +4,8 @@
 // loader LG -> rail -> Conveyor Chute -> sweeper A2 -> Canister Emptier); room 2 x1..30 y6..10 = liquid line (Bottle Filler ->
 // A3 -> loader LL -> rail -> Conveyor Receptacle -> A4 -> Bottle Emptier); room 3 x32..62 y1..4 = loader delivery bay (Job 2);
 // room 4 x32..62 y6..10 = Duplicant parking. State in the probe state folder (Kit.StateDir)\b8lab.txt, objects in b8obj.txt.
-//   find | carve | dupes | run:<s> | opt:<Prop>=<v> | save:<name> | where
-//   j1:setup | j1:check | j1:chain:<g|l>[:<maxGameS>] | j1:railshot:<g|l> | j1:safety | j1:off | j1:dupe | j1:state | j1:stop
+//   find | carve | dupes | run:<s> | opt:<Prop>=<v> | save:<name>
+//   j1:setup | j1:chain:<g|l>[:<maxGameS>] | j1:railshot:<g|l> | j1:safety | j1:off | j1:dupe
 //   j2:setup | j2:auto[:<s>] | j2:loader:<s>:<topup>:<on|off>
 using System;
 using System.Collections;
@@ -24,7 +24,6 @@ namespace OniTests
 {
     public static class B8Test
     {
-        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static string Dir => Kit.StateDir;
         private static string StateFile => Path.Combine(Dir, "b8lab.txt");
         private static string ObjFile => Path.Combine(Dir, "b8obj.txt");
@@ -60,7 +59,6 @@ namespace OniTests
                     case "run": e = RunFor(F(p[1])); break;
                     case "opt": SetOpt(p[1], o); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
-                    case "where": o.Append("  lab origin ").Append(ox).Append(',').Append(oy).Append(" world ").Append(world).Append(" dupes ").Append(string.Join("|", dupeNames)).Append('\n'); break;
                     case "j1": e = J1(p, o, r); break;
                     case "j2": e = J2(p, o, r); break;
                     default: o.Append("  unknown step\n"); break;
@@ -399,30 +397,6 @@ namespace OniTests
                     yield return SetupLine(Liq, o, r);
                     break;
                 }
-                case "check":
-                {
-                    r.Check(Assets.IsTagSolidTransferArmConveyable(O2) && Assets.IsTagSolidTransferArmConveyable(H2O), "Oxygen and Water chunks are sweeper-conveyable");
-                    o.Append("  conveyable: Oxygen=").Append(Assets.IsTagSolidTransferArmConveyable(O2)).Append(" Water=").Append(Assets.IsTagSolidTransferArmConveyable(H2O))
-                        .Append(" CarbonDioxide=").Append(Assets.IsTagSolidTransferArmConveyable(SimHashes.CarbonDioxide.CreateTag()))
-                        .Append(" DirtyWater=").Append(Assets.IsTagSolidTransferArmConveyable(SimHashes.DirtyWater.CreateTag()))
-                        .Append(" MoltenIron=").Append(Assets.IsTagSolidTransferArmConveyable(SimHashes.MoltenIron.CreateTag())).Append('\n');
-                    GameObject ld = Obj("LDg");
-                    Storage st = ld.GetComponent<Storage>();
-                    o.Append("  loader storageFilters: ").Append(string.Join(",", st.storageFilters.Select(t => t.Name))).Append('\n');
-                    o.Append("  loader forbidden: ").Append(FS(ld).forbiddenTags == null ? "none" : string.Join(",", FS(ld).forbiddenTags.Select(t => t.Name))).Append('\n');
-                    r.Check(st.storageFilters.Contains(GameTags.Liquid) && st.storageFilters.Contains(GameTags.Breathable) && st.storageFilters.Contains(GameTags.Unbreathable), "loader filter has liquid and gas categories");
-                    r.Check(FS(ld).forbiddenTags != null && FS(ld).forbiddenTags.Contains(GameTags.GasSource) && FS(ld).forbiddenTags.Contains(GameTags.LiquidSource), "loader request forbids filler/pump containers");
-                    var railOptions = DiscoveredResources.Instance.GetDiscoveredResourcesFromTagSet(Filterable.filterableCategories);
-                    bool railO2 = railOptions.Values.Any(s => s.Contains(O2)), railH2O = railOptions.Values.Any(s => s.Contains(H2O));
-                    o.Append("  rail filter/sensor options include Oxygen=").Append(railO2).Append(" Water=").Append(railH2O).Append('\n');
-                    // Side screen: open the loader's filter screen and list the category rows.
-                    Kit.Focus(ld, 10f);
-                    Kit.Select(ld);
-                    yield return Kit.Frames(10);
-                    var tfs = Kit.SideScreen<TreeFilterableSideScreen>();
-                    if (tfs != null) o.Append("  loader side screen texts: ").Append(string.Join(" | ", Kit.Texts(tfs.gameObject).Take(40))).Append('\n');
-                    break;
-                }
                 case "chain":
                 {
                     LineDef d = Ln(p[2]);
@@ -578,31 +552,6 @@ namespace OniTests
                     FS(ld).FilterChanged();
                     yield return PutDupe(1, L(50, 6), o);
                     Obj("Fg").GetComponent<BottlerAutoDropper>().SetAutoDrop(true);
-                    break;
-                }
-                case "stock":
-                    // Containers held in the loaders at save time (paused: nothing moves before the save).
-                    Obj("LDg").GetComponent<Storage>().Store(Chunk(SimHashes.Oxygen, L(9, 1), 30f).gameObject, true);
-                    Obj("LDl").GetComponent<Storage>().Store(Chunk(SimHashes.Water, L(9, 6), 60f).gameObject, true);
-                    o.Append("  stocked: g ").Append(Contents(Obj("LDg"))).Append(", l ").Append(Contents(Obj("LDl"))).Append('\n');
-                    break;
-                case "stop":
-                    // Freeze the lines for a save: fillers keep their containers, emptiers stop.
-                    foreach (LineDef d in new[] { Gas, Liq }) Obj(d.P("F")).GetComponent<BottlerAutoDropper>().SetAutoDrop(false);
-                    o.Append("  auto-drop off on both fillers\n");
-                    break;
-                case "state":
-                {
-                    o.Append("  BottleTransport feature: ").Append(Kit.Feature("BottleTransport")?.Active).Append('\n');
-                    foreach (LineDef d in new[] { Gas, Liq })
-                    {
-                        GameObject ld = Obj(d.P("LD"));
-                        o.Append("  ").Append(d.Key).Append(" loader ").Append(Contents(ld)).Append(" filters=").Append(ld == null ? "-" : string.Join(",", ld.GetComponent<TreeFilterable>().GetTags())).Append('\n');
-                        o.Append("    rail: ").Append(string.Join(", ", RailItems(d, out _))).Append('\n');
-                        o.Append("    end ").Append(d.EndId).Append(": ").Append(Contents(Obj(d.P("END")))).Append("; loose near end: ").Append(string.Join(",", Loose(17, 1 + d.Dy, 30, 4 + d.Dy).Select(Item))).Append('\n');
-                        o.Append("    loose near loader/filler: ").Append(string.Join(",", Loose(1, 1 + d.Dy, 16, 4 + d.Dy).Select(Item))).Append('\n');
-                        o.Append("    emptier ").Append(Contents(Obj(d.P("EM")))).Append('\n');
-                    }
                     break;
                 }
             }

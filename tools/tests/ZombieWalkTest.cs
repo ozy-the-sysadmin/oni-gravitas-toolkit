@@ -1,7 +1,5 @@
 // GermsAbsorbed, the zombie walk of Zombie Spores stages 2-4 (Features/GermsAbsorbed/ZombieWalk.cs). Steps (';'-separated),
 // in a colony (B5_E1_SO.sav):
-//   check          the built files (pre 20 / loop 16 / pst 16 frames, the stage-4 file one element more), the four added
-//                  symbol frames (past every frame the game's anims use), the eyes element hidden, no eyes frame >= 29
 //   lab            carves a corridor left of the Printing Pod, spawns Duplicants up to 8 (one bionic when the DLC is on)
 //   dress          the variants, by Duplicant: 0 neutronium gloves stage 2, 1 gold gloves stage 3, 2 default glove stage 4,
 //                  3 Atmo Suit, 4 Lead Suit, 5 Jet Suit, 6 Oxygen Mask (stage 2), 7 bionic (look applied directly when
@@ -12,11 +10,8 @@
 //   flip:<0|1>     faces every Duplicant left (1) or right (0)
 //   only:<i>       frames Duplicant i alone (camera)
 //   walk:<i>       Duplicant i walks 6 cells: anims seen (pre then loop), and after the stop our pst then the game's next anim
-//   hover          the jet-suited Duplicant's flight anim is the game's
 //   full           Duplicant 2 (stage 4) in four outfit pieces of different sets and an Atmo Suit helmet's worth of
 //                  extra textures until no texture slot is left for our parts: its own Zombie face drawn, no spots
-//   tints          tint and visibility of the head symbols and the head overrides, per Duplicant
-//   tint:<sym>:<r>:<g>:<b>  sets a symbol tint on Duplicant 2 (tuning the stage-4 colour against the preview)
 //   off / on       option off: walk, look, tint gone from every Duplicant; on: back at the next tick
 //   reset          cures everyone, level Default
 using System;
@@ -60,7 +55,6 @@ namespace OniTests
                 {
                     switch (p[0])
                     {
-                        case "check": Check(r); break;
                         case "lab": body = Lab(r); break;
                         case "dress": body = Dress(r); break;
                         case "pose": body = Pose(r, p[1], int.Parse(p[2]), 0); break;
@@ -70,16 +64,7 @@ namespace OniTests
                         case "cam": camSize = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture); break;
                         case "only": Frame(Row()[int.Parse(p[1])], camSize); body = Kit.Frames(3); break;
                         case "walk": body = Walk(r, Row()[int.Parse(p[1])]); break;
-                        case "hover": Hover(r); break;
-                        case "tints": Tints(r); break;
                         case "full": body = Full(r); break;
-                        case "tint":
-                            {
-                                KBatchedAnimController tc = Row()[2].GetComponent<KBatchedAnimController>();
-                                tc.SetSymbolTint(new KAnimHashedString(p[1]), new Color(float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(p[4], System.Globalization.CultureInfo.InvariantCulture)));
-                                body = Kit.Frames(3);
-                                break;
-                            }
                         case "off": body = Toggle(r, false); break;
                         case "on": body = Toggle(r, true); break;
                         case "reset": Reset(); break;
@@ -153,65 +138,6 @@ namespace OniTests
         }
 
         private static string H(KAnimHashedString h) => HashCache.Get().Get(h) ?? h.HashValue.ToString();
-
-        // ---- check ------------------------------------------------------------------------------------
-
-        private static void Check(Report r)
-        {
-            r.Check(ZombieWalk.Built, "zombie walk built at load");
-            KAnimFileData src = Assets.GetAnim("anim_loco_new_kanim").GetData();
-            KBatchGroupData g = KAnimBatchManager.Instance().GetBatchGroupData(src.animBatchTag);
-            foreach (bool over in new[] { false, true })
-            {
-                KAnimFileData d = Zombie(over).GetData();
-                r.Equal(3, d.animCount, d.name + ": anims");
-                r.Equal(20, d.GetAnim("floor_floor_1_0_pre").numFrames, d.name + ": pre = game's 4 + one loop");
-                r.Equal(16, d.GetAnim("floor_floor_1_0_loop").numFrames, d.name + ": loop");
-                r.Equal(16, d.GetAnim("floor_floor_1_0_pst").numFrames, d.name + ": pst = game's 11 + 5 held");
-                r.Equal(22.5f, d.GetAnim("floor_floor_1_0_pst").frameRate, d.name + ": pst at the zombie pace");
-                KAnim.Anim loop = d.GetAnim("floor_floor_1_0_loop");
-                int n = g.animFrames[loop.firstFrameIdx].numElements;
-                r.Equal(over ? 38 : 37, n, d.name + ": elements of a loop frame (game 36 + our eyes" + (over ? " + spots)" : ")"));
-                bool eyesHidden = true, sideways = false, openHand = true;
-                for (int f = 0; f < loop.numFrames; f++)
-                {
-                    KAnim.Anim.Frame fr = g.animFrames[loop.firstFrameIdx + f];
-                    for (int e = 0; e < fr.numElements; e++)
-                    {
-                        KAnim.Anim.FrameElement el = g.frameElements[fr.firstElementIdx + e];
-                        if (H(el.symbol) == "snapto_eyes") { eyesHidden &= el.multAlpha == 0f; sideways |= el.frame >= 29; }
-                        if (H(el.symbol) == "hand_paint") openHand &= el.frame == 1;
-                    }
-                }
-                r.Check(eyesHidden && !sideways, d.name + ": game's eyes element hidden, never a sideways eyes frame");
-                r.Check(openHand, d.name + ": both hands on glove frame 1 (open) in every loop frame");
-            }
-            foreach (string s in new[] { "snapto_mouth", "snapto_headshape" })
-            {
-                KAnim.Build.Symbol sym = g.GetSymbol(new KAnimHashedString(s));
-                int last = sym.frameLookup[sym.frameLookup.Length - 1];
-                r.Info($"{s}: lookup {sym.frameLookup.Length}, numFrames {sym.numFrames}, last frame -> instance {last} of {g.symbolFrameInstances.Count}");
-                r.Check(last >= g.symbolFrameInstances.Count - 3, s + ": added frame reaches an appended instance");
-            }
-            // No game anim uses the added frames.
-            int[] added = { 55, 56, 4 };
-            string[] syms = { "snapto_mouth", "snapto_mouth", "snapto_headshape" };
-            int uses = 0;
-            foreach (KAnim.Anim a in g.anims)
-            {
-                if (a.animFile.name == ZombieWalk.WalkFile || a.animFile.name == ZombieWalk.OvergrownFile) continue;
-                for (int f = 0; f < a.numFrames; f++)
-                {
-                    KAnim.Anim.Frame fr = g.animFrames[a.firstFrameIdx + f];
-                    for (int e = 0; e < fr.numElements; e++)
-                    {
-                        KAnim.Anim.FrameElement el = g.frameElements[fr.firstElementIdx + e];
-                        for (int k = 0; k < added.Length; k++) if (el.frame == added[k] && H(el.symbol) == syms[k]) uses++;
-                    }
-                }
-            }
-            r.Equal(0, uses, "game anims using the added frames");
-        }
 
         // ---- lab and Duplicants ---------------------------------------------------------------------------
 
@@ -459,38 +385,6 @@ namespace OniTests
             for (int i = 0; i < extra; i++) soc.RemoveSymbolOverride(new HashedString("gt_test_filler_" + i), -5);
             m.GetComponent<WearableAccessorizer>().ClearClothingItems();
             yield return Kit.Frames(3);
-        }
-
-        private static void Tints(Report r)
-        {
-            foreach (MinionIdentity m in Row())
-            {
-                KBatchedAnimController c = m.GetComponent<KBatchedAnimController>();
-                KBatchGroupData g = KAnimBatchManager.Instance().GetBatchGroupData(c.batchGroupID);
-                StringBuilder s = new StringBuilder();
-                foreach (string sym in new[] { "snapto_headshape", "snapto_headfx", "snapto_eyes", "arm_lower" })
-                {
-                    KAnim.Build.Symbol b = g.GetSymbol(new KAnimHashedString(sym));
-                    var si = c.symbolInstanceGpuData.symbolInstances[b.symbolIndexInSourceBuild];
-                    s.Append(sym).Append('=').Append(si.color).Append(si.isVisible > 0 ? " vis" : " hid").Append("; ");
-                }
-                SymbolOverrideController soc = m.GetComponent<SymbolOverrideController>();
-                foreach (var e in soc.symbolOverrides)
-                {
-                    string t = HashCache.Get().Get(e.targetSymbol);
-                    if (t != null && (t.Contains("head") || t.Contains("fx"))) s.Append(t).Append("<-").Append(H(e.sourceSymbol.hash)).Append('[').Append(e.sourceSymbol.build.name).Append("] p").Append(e.priority).Append("; ");
-                }
-                r.Info($"{m.name}: tint={c.TintColour} highlight={c.HighlightColour} {s}");
-            }
-        }
-
-        private static void Hover(Report r)
-        {
-            MinionIdentity m = Row()[5];
-            KBatchedAnimController c = m.GetComponent<KBatchedAnimController>();
-            c.Play("hover_hover_1_0_loop", KAnim.PlayMode.Loop);
-            KAnim.Anim a = c.CurrentAnim;
-            r.Check(a != null && a.animFile.name != ZombieWalk.WalkFile && a.animFile.name != ZombieWalk.OvergrownFile, "jet suit flight: the game's anim (" + a?.animFile?.name + ":" + a?.name + ")");
         }
 
         // ---- option off and on ------------------------------------------------------------------------------

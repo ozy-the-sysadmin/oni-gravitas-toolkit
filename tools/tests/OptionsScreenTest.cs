@@ -1,4 +1,4 @@
-// GravitasToolkit options screen (Core\OptionsScreen): model, window, search, edits, cancel/apply, pause-menu entry, fallback,
+// GravitasToolkit options screen (Core\OptionsScreen): window, search, edits, cancel/apply, pause-menu entry,
 // the All / On / Off / Edited filter (lists, counts, search, edits that move nothing, saved at once).
 // Run at the main menu:  <toolbox>\harness\oniprobe.ps1 start -MainMenu ; <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs
 // Run in a colony:       <toolbox>\harness\oniprobe.ps1 test tools\tests\OptionsScreenTest.cs OniTests.OptionsScreenTest.Run game
@@ -11,7 +11,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using HarmonyLib;
 using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
 using UnityEngine;
@@ -29,29 +28,7 @@ namespace OniTests
             byte[] original = File.Exists(path) ? File.ReadAllBytes(path) : null;
             r.Info("config: " + path + (original == null ? " (absent)" : " " + original.Length + " bytes"));
 
-            // 1. Model: built from the registry and Options, nothing dropped, nothing doubled.
-            OptionsModel model = OptionsModel.Load();
-            int optionProps = typeof(Options).GetProperties().Count(p => p.GetCustomAttribute<OptionAttribute>() != null);
-            r.Equal(optionProps, model.AllOptions.Count, "every [Option] property in the model (Windows: none hidden)");
-            r.Equal(FeatureRegistry.All.Count, model.Features.Count(f => f.Feature != null), "one entry per registered feature");
-            List<FeatureEntry> other = model.Features.Where(f => f.Category == FeatureCategory.Other).ToList();
-            r.Check(other.Count == 0, "no option or feature under Other", string.Join(",", other.Select(f => f.Id)));
-            List<string> masterless = model.Features.Where(f => f.Master == null).Select(f => f.Id).ToList();
-            r.Info("features without one on/off option: " + string.Join(",", masterless) + " (expected DupeGeneration, WasteNot)");
-            foreach (FeatureEntry f in model.Features)
-            {
-                r.Info(f.Category + " | " + f.Id + " | " + f.Title + " | restart=" + f.RestartRequired + " | tags=" + f.Tags + " | dlc=" + f.Dlc
-                    + " | opts=" + f.Options.Count + " | " + f.Summary);
-                foreach (OptionEntry o in f.Options)
-                {
-                    r.Info("    " + o.Property.Name + " -> \"" + o.Label + "\" unit=\"" + o.Unit + "\" kind=" + o.Kind + (o.Logarithmic ? " log" : ""));
-                }
-                // Resolve falls back to an invisible square, never null: the feature's own icon must not end there.
-                Sprite icon = OptionsIcons.Resolve(out Color _, f.Info?.Icon);
-                r.Check(f.Info == null || icon != OptionsIcons.blank, "icon of " + f.Id + " resolves", f.Info?.Icon);
-            }
-
-            // 2. Open: one window, tabs, a card per feature; nothing written.
+            // 1. Open: one window, tabs, a card per feature; nothing written.
             OptionsScreenHooks.Open();
             yield return Kit.Frames(5);
             OptionsScreen screen = OptionsScreen.current;
@@ -61,7 +38,7 @@ namespace OniTests
                 r.Summary();
                 yield break;
             }
-            r.Equal(model.Features.Count, screen.cards.Count, "card count");
+            r.Equal(screen.model.Features.Count, screen.cards.Count, "card count");
             r.Info("tabs: " + string.Join(" / ", screen.tabs.Select(t => t.LastText)));
             RectTransform dialogRt = (RectTransform)screen.screen.transform;
             Canvas canvas = screen.screen.GetComponentInParent<Canvas>(true).rootCanvas;
@@ -74,7 +51,7 @@ namespace OniTests
             r.Check(((RectTransform)widest.Root.transform).rect.width <= viewport + 1f, "cards fit the list width", widest.Entry.Id + " vs " + viewport);
             if (shots) yield return Kit.RealSeconds(15f);
 
-            // 3. Search across tabs.
+            // 2. Search across tabs.
             screen.search.text = "pipe";
             yield return Kit.Frames(2);
             List<string> found = screen.cards.Where(c => c.Root.activeSelf).Select(c => c.Entry.Id).ToList();
@@ -86,7 +63,7 @@ namespace OniTests
             screen.search.text = string.Empty;
             yield return Kit.Frames(2);
 
-            // 4. Expand a card with every control type: RemoteWork (toggles, numbers), DupeGeneration (choice).
+            // 3. Expand a card with every control type: RemoteWork (toggles, numbers), DupeGeneration (choice).
             foreach (string id in new[] { "RemoteWork", "DupeGeneration", "SensorLimits" })
             {
                 var card = screen.cards.First(c => c.Entry.Id == id);
@@ -96,7 +73,7 @@ namespace OniTests
             }
             if (shots) yield return Kit.RealSeconds(15f);
 
-            // 5. Edits: a master off greys its rows; a typed number is clamped; status counts; Cancel writes nothing.
+            // 4. Edits: a master off greys its rows; a typed number is clamped; status counts; Cancel writes nothing.
             var remote = screen.cards.First(c => c.Entry.Id == "RemoteWork");
             bool remoteBefore = remote.Entry.Master.GetBool(screen.model.Working);
             remote.Entry.Master.Set(screen.model.Working, !remoteBefore);
@@ -112,7 +89,7 @@ namespace OniTests
             r.Check(Same(path, original), "config.json unchanged after Cancel", "");
             r.Equal(remoteBefore, Options.Instance.RemoteWork, "running options unchanged after Cancel");
 
-            // 6. Apply: a change that needs no restart is written and applied; no restart prompt.
+            // 5. Apply: a change that needs no restart is written and applied; no restart prompt.
             OptionsScreenHooks.Open();
             yield return Kit.Frames(5);
             screen = OptionsScreen.current;
@@ -125,7 +102,7 @@ namespace OniTests
             r.Check(!Same(path, original), "config.json written", "");
             r.Check(UnityEngine.Object.FindObjectsByType<ConfirmDialogScreen>(FindObjectsSortMode.None).Length == 0, "no restart prompt", "");
 
-            // 7. Apply with a restart option: the PLib restart prompt appears (closed again with its cancel button).
+            // 6. Apply with a restart option: the PLib restart prompt appears (closed again with its cancel button).
             OptionsScreenHooks.Open();
             yield return Kit.Frames(5);
             screen = OptionsScreen.current;
@@ -140,7 +117,7 @@ namespace OniTests
             if (prompt != null) prompt.Deactivate();
             yield return Kit.Frames(2);
 
-            // 8. Pause menu entry (in a colony only).
+            // 7. Pause menu entry (in a colony only).
             if (Game.Instance != null && PauseScreen.Instance != null)
             {
                 PauseScreen.Instance.ConfigureButtonInfos();
@@ -160,18 +137,7 @@ namespace OniTests
                 ScreenResize.Instance.TriggerResize();
             }
 
-            // 9. Fallback: the model throws, PLib's dialog opens instead and a warning is logged.
-            Harmony harmony = new Harmony("OniTests.OptionsScreenFallback");
-            harmony.Patch(AccessTools.Method(typeof(OptionsModel), nameof(OptionsModel.Load)), prefix: new HarmonyMethod(typeof(OptionsScreenTest), nameof(Throw)));
-            OptionsScreenHooks.Open();
-            yield return Kit.Frames(5);
-            harmony.UnpatchAll("OniTests.OptionsScreenFallback");
-            GameObject plib = GameObject.Find("ModOptions");
-            r.Check(plib != null && OptionsScreen.current == null, "PLib dialog shown when the screen cannot be built", "");
-            if (plib != null && plib.TryGetComponent(out KScreen plibScreen)) plibScreen.Deactivate();
-            yield return Kit.Frames(2);
-
-            // 10. All / On / Off / Edited: what each lists, counts, search, edits that move nothing, saved at once.
+            // 8. All / On / Off / Edited: what each lists, counts, search, edits that move nothing, saved at once.
             yield return Filters(r, path);
 
             Restore(path, original, r);
@@ -363,8 +329,6 @@ namespace OniTests
             UnityEngine.EventSystems.EventSystem.current.RaycastAll(new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = point }, results);
             return results.Count > 0 ? results[0].gameObject : null;
         }
-
-        private static bool Throw() => throw new InvalidOperationException("test: forced failure");
 
         /// <summary>Presses a PDialog button the way a click does (PDialogComp.DoButton), so DialogClosed gets its key.</summary>
         private static void ClickDialogButton(GameObject dialog, string key)

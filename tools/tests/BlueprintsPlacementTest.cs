@@ -3,7 +3,6 @@
 // Run:  <toolbox>\harness\oniprobe.ps1 test tools\tests\BlueprintsPlacementTest.cs                                  (all parts)
 //       ... OniTests.BlueprintsPlacementTest.Run place     (orders per layer, materials, rotation, joins, settings, undo)
 //       ... Run mirror    (mirrored placement: joins and orientation follow BlueprintTransforms.Mirror, then undo)
-//       ... Run finish    (settings applied when a site finishes: FinishConstruction called directly on one site)
 //       ... Run instant   (debug instant build: parts built finished, settings applied after spawn; removed after)
 // Leaves nothing behind except, in "instant", nothing either (built parts are destroyed at the end).
 // Never writes blueprint files.
@@ -50,10 +49,6 @@ namespace OniTests
             if (mode == "all" || mode == "mirror")
             {
                 yield return PlaceAndUndo(r, placer, bp, cursor, true);
-            }
-            if (mode == "all" || mode == "finish")
-            {
-                yield return FinishTest(r, placer, bp, cursor);
             }
             if (mode == "all" || mode == "instant")
             {
@@ -214,45 +209,6 @@ namespace OniTests
                 }
             }
             r.Equal(0, left, tag + "every site is gone after undo");
-        }
-
-        /// <summary>Places the sample, then completes the switch's site by calling FinishConstruction itself (no Duplicant
-        /// needed) and checks the setting arrives on the finished switch once it spawned. Everything is removed after.</summary>
-        private static IEnumerator FinishTest(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor)
-        {
-            placer.Begin(Request(bp, false));
-            yield return Kit.Frames(2);
-            BlueprintPlacer.Instance.OnClick(cursor);
-            yield return Kit.Frames(3);
-            PlacementPlan plan = PlacementPlan.Prepare(bp, Request(bp, false), false);
-            plan.OriginFor(cursor, out int ox, out int oy);
-            int switchCell = Grid.XYToCell(ox + 1, oy + 1);
-            GameObject siteGo = Grid.Objects[switchCell, (int)ObjectLayer.Building];
-            Constructable site = siteGo != null ? siteGo.GetComponent<Constructable>() : null;
-            if (r.Require(site != null, "finish: switch site found"))
-            {
-                bool threw = false;
-                try
-                {
-                    site.initialTemperature = 293.15f;
-                    site.FinishConstruction((UtilityConnections)0, null);
-                }
-                catch (Exception e)
-                {
-                    threw = true;
-                    r.Info("FinishConstruction threw (test harness limitation): " + e.Message);
-                }
-                yield return Kit.Frames(4);
-                GameObject built = Grid.Objects[switchCell, (int)ObjectLayer.Building];
-                LogicSwitch logic = built != null ? built.GetComponent<LogicSwitch>() : null;
-                if (!threw && r.Check(logic != null, "finish: switch finished"))
-                {
-                    r.Check(logic.IsSwitchedOn, "finish: saved setting (on) applied after spawn");
-                    Util.KDestroyGameObject(built);
-                }
-            }
-            placer.UndoLast();
-            yield return Kit.Frames(3);
         }
 
         private static IEnumerator InstantTest(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor)

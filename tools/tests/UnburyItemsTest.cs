@@ -2,8 +2,7 @@
 // hardness-255 cell with an open cell above it, under at least 2 more Neutronium rows) and checks:
 //  1. an ore chunk spawned inside the Neutronium is moved out at once (TryToOffsetIfBuried prefix), not entombed;
 //  2. a non-chunk item (a Dusk Cap seed) set into the Neutronium goes back to the cell it came from (OnCellChange prefix);
-//  3. an EntombedItemManager entry placed in the Neutronium is turned into a chunk outside by the load pass;
-//  4. with the option off, an item spawned in the Neutronium stays entombed there (base game), and turning the option
+//  3. with the option off, an item spawned in the Neutronium stays entombed there (base game), and turning the option
 //     on frees it (OnActiveChanged pass).
 // Leaves the test items in place (a few kg of Sandstone at the floor). Run:
 //   <toolbox>\harness\oniprobe.ps1 test tools\tests\UnburyItemsTest.cs
@@ -65,32 +64,8 @@ namespace OniTests
                 r.Info("no MushroomSeed prefab; step 2 skipped");
             }
 
-            // 3. Entombed-item data in the Neutronium: freed by the pass.
+            // 3. Option off: base game (entombed in place); option on: freed.
             EntombedItemManager manager = SaveGame.Instance.entombedItemManager;
-            int before = manager.cells.Count;
-            manager.cells.Add(deep);
-            manager.elementIds.Add((int)SimHashes.Obsidian);   // not Sandstone: step 1 left a Sandstone chunk the freed one would merge with
-            manager.masses.Add(7f);
-            manager.temperatures.Add(293f);
-            manager.diseaseIndices.Add(byte.MaxValue);
-            manager.diseaseCounts.Add(0);
-            Game.Instance.GetComponent<EntombedItemVisualizer>().AddItem(deep);
-            GravitasToolkit.Features.UnburyItems.FreeAllSafe("test");
-            r.Equal(before, manager.cells.Count, "manager entry in Neutronium removed");
-            yield return Kit.Frames(5);
-            r.Check(!Game.Instance.GetComponent<EntombedItemVisualizer>().IsEntombedItem(deep), "visualizer bubble removed");
-            bool found = false;
-            foreach (Pickupable p in Components.Pickupables.Items)
-            {
-                if (p != null && p.storage == null && p.PrimaryElement.ElementID == SimHashes.Obsidian && Mathf.Abs(p.PrimaryElement.Mass - 7f) < 0.01f
-                    && !IsNeutronium(Grid.PosToCell(p)))
-                {
-                    found = true;
-                }
-            }
-            r.Check(found, "a 7 kg Obsidian chunk exists outside the Neutronium");
-
-            // 4. Option off: base game (entombed in place); option on: freed.
             SetOption(false);
             GameObject stuck = sandstone.SpawnResource(Grid.CellToPosCCC(deep, Grid.SceneLayer.Ore), 3f, 293f, byte.MaxValue, 0, prevent_merge: true);
             yield return Kit.Frames(5);

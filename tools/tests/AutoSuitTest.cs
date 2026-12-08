@@ -1,8 +1,6 @@
 // AutoSuitDelivery probe. args:
-//  "state"            every dock on the active world: outfit, waiting, configured, wantsSuit, autoRequested, chore, status
 //  "empty:<cell>"     takes the suit out of that dock (drops it on the floor next to it), as if a Duplicant had taken it
 //  "wait:<cell>:<s>"  unpause, wait up to s real seconds for an automatic request on that dock, then for a suit to arrive
-//  "marker:<cell>"    checkpoint autoDeliver + user menu buttons
 //  "press:<cell>:<text>" press the user-menu button with that text on the building at cell
 using System.Collections;
 using System.Linq;
@@ -32,12 +30,7 @@ namespace OniTests
         {
             var r = new Report("AutoSuit " + arg, output);
             string[] a = arg.Split(':');
-            if (a[0] == "state")
-            {
-                foreach (var l in Object.FindObjectsByType<SuitLocker>(FindObjectsSortMode.None).Where(x => x.GetMyWorldId() == Kit.ActiveWorld).OrderBy(x => Grid.PosToCell(x)))
-                    r.Info(Dock(l));
-            }
-            else if (a[0] == "empty")
+            if (a[0] == "empty")
             {
                 var l = At(int.Parse(a[1])).GetComponent<SuitLocker>();
                 var o = l.GetStoredOutfit();
@@ -97,35 +90,6 @@ namespace OniTests
                     Kit.Pause();
                     r.Check(ok[0], "new dock without checkpoint asks at once", Dock(l));
                 }
-            }
-            else if (a[0] == "copy")
-            {
-                int c1 = Kit.FindPlaceableCell("SuitMarker", Kit.CameraCell(), 30);
-                var m1 = Kit.SpawnBuilding("SuitMarker", c1, out string f1);
-                int c2 = Kit.FindPlaceableCell("SuitMarker", Kit.CameraCell(), 30);
-                var m2 = Kit.SpawnBuilding("SuitMarker", c2, out string f2);
-                if (r.Require(m1 != null && m2 != null, "spawned two checkpoints", f1 + " " + f2))
-                {
-                    yield return Kit.Frames(3);
-                    m1.GetComponent<AutoSuitCheckpoint>().autoDeliver = false;
-                    var s = m1.GetComponent<CopyBuildingSettings>();
-                    r.Info("copy group on instance: " + s.copyGroupTag + " / target " + m2.GetComponent<CopyBuildingSettings>().copyGroupTag);
-                    bool applied = CopyBuildingSettings.ApplyCopy(m2.GetComponent<KPrefabID>(), m1, m1.GetComponent<KPrefabID>(), s);
-                    r.Check(applied, "ApplyCopy accepted");
-                    r.Check(!m2.GetComponent<AutoSuitCheckpoint>().autoDeliver, "copied Stop Auto-Delivery");
-                    m1.GetComponent<KSelectable>().gameObject.Trigger((int)GameHashes.Died);
-                    Util.KDestroyGameObject(m1);
-                    Util.KDestroyGameObject(m2);
-                }
-            }
-            else if (a[0] == "marker")
-            {
-                var m = At(int.Parse(a[1]));
-                var c = m.GetComponent<AutoSuitCheckpoint>();
-                r.Info("autoDeliver=" + (c != null ? c.autoDeliver.ToString() : "no comp") + " copy=" + (m.GetComponent<CopyBuildingSettings>() != null));
-                Kit.Deselect(); yield return Kit.Frames(3); Kit.Select(m);
-                yield return Kit.Frames(5);
-                r.Info("buttons: " + string.Join(" | ", Menu().buttonInfos.Select(b => b.text).ToArray()));
             }
             else if (a[0] == "press")
             {

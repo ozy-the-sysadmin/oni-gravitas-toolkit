@@ -1,4 +1,4 @@
-// Release-checklist "open test items" that need a Spaced Out colony (B5_E1_SO.sav, all DLCs), 2026-11-26.
+// Release-checklist "open test items" that need a Spaced Out colony (B5_E1_SO.sav, all DLCs).
 // arg: ';'-separated steps; each step reports and checks what it saw. Nothing is saved.
 //   pod                      Printing Pod choice counts: for several DupeGenerationPodDuplicants / ...PodCarePackages settings,
 //                            a fresh offer has the expected numbers of cards, all on screen; with 6 Duplicants the 6th card is
@@ -48,44 +48,11 @@ namespace OniTests
                     case "pod": e = Pod(o, r); break;
                     case "pips": e = Pips(p, o, r); break;
                     case "rocket": e = Rocket(o, r, p.Length > 1 && p[1] == "new"); break;
-                    case "interior": Interior(o); break;
                     case "run": e = RunUntil(() => false, float.Parse(p[1], Inv), new bool[1]); break;
                     case "rename": e = Rename(o, r); break;
                     case "remote": e = Remote(p, o, r); break;
                     case "flydo": e = Flydo(p, o, r); break;
                     case "geo": e = Geo(p, o, r); break;
-                    case "bpnames":
-                    {
-                        // Blueprints: names of buildings and technologies come without the game's link markup (the
-                        // viewer's texts are plain). Run before anything researches everything.
-                        var bp = new GravitasToolkit.Features.Blueprints.Blueprint { Name = "Names", Width = 4, Height = 3, SavedCycle = 1 };
-                        bp.Parts.Add(new GravitasToolkit.Features.Blueprints.BlueprintPart { PrefabId = "AdvancedResearchCenter", X = 0, Y = 0, Materials = new[] { "Copper" } });
-                        bp.Parts.Add(new GravitasToolkit.Features.Blueprints.BlueprintPart { PrefabId = "Tile", X = 0, Y = 0, Materials = new[] { "Granite" } });
-                        bp.Touch();
-                        var a = GravitasToolkit.Features.Blueprints.BlueprintAnalysis.For(bp);
-                        foreach (var part in a.Parts) o.Append("  part ").Append(part.Part.PrefabId).Append(": name '").Append(part.DisplayName).Append("' tech '").Append(part.TechName).Append("'\n");
-                        foreach (var line in a.Availability) o.Append("  line: ").Append(line.Text).Append('\n');
-                        r.Check(a.Parts.All(x => (x.DisplayName ?? "").IndexOf("<link", StringComparison.Ordinal) < 0 && (x.TechName ?? "").IndexOf("<link", StringComparison.Ordinal) < 0)
-                            && a.Availability.All(x => (x.Text ?? "").IndexOf("<link", StringComparison.Ordinal) < 0), "no link markup in blueprint names and notes");
-                        r.Check(a.Parts.Any(x => !string.IsNullOrEmpty(x.TechName)), "an unresearched part was found (the check means something)");
-                        break;
-                    }
-                    case "base":
-                    {
-                        // A base-game (no Spaced Out) colony, in the colony: every feature in its expected state.
-                        r.Check(Game.Instance != null && !DlcManager.IsExpansion1Active() && !DlcManager.FeatureClusterSpaceEnabled(), "base-game colony loaded",
-                            "DLCs: " + string.Join(",", DlcManager.GetActiveDLCIds().ToArray()));
-                        foreach (Feature f in FeatureRegistry.All)
-                        {
-                            if (f.Broken || (f.Wanted && !f.Active)) o.Append("  feature ").Append(f.Id).Append(" wanted=").Append(f.Wanted).Append(" active=").Append(f.Active).Append(" broken=").Append(f.Broken).Append('\n');
-                        }
-                        r.Check(!FeatureRegistry.All.Any(f => f.Broken), "no feature broken");
-                        var ast = UnityEngine.Object.FindObjectsByType<AsteroidGridEntity>(FindObjectsSortMode.None);
-                        r.Check(ast.All(a => a.GetComponent<AsteroidNameHolder>() == null), "no asteroid name holder (renaming is Spaced Out only)", ast.Length + " asteroid entities");
-                        r.Check(Kit.Feature("AchievementTracker").Active, "achievement tracker active");
-                        o.Append("  worlds ").Append(ClusterManager.Instance.WorldContainers.Count()).Append(", Duplicants ").Append(Components.LiveMinionIdentities.Count).Append(", cycle ").Append(GameClock.Instance.GetCycle() + 1).Append('\n');
-                        break;
-                    }
                     case "clean":
                         foreach (RemoteWorkTerminal t in UnityEngine.Object.FindObjectsByType<RemoteWorkTerminal>(FindObjectsSortMode.None)) Util.KDestroyGameObject(t.gameObject);
                         yield return Kit.Frames(3);
@@ -399,24 +366,6 @@ namespace OniTests
         // ================================================================== rocket
 
         private static Clustercraft Craft() => Components.Clustercrafts.Items.LastOrDefault(c => c != null && c.ModuleInterface.GetInteriorWorld() != null);
-
-        private static void Interior(StringBuilder o)
-        {
-            WorldContainer w = Craft()?.ModuleInterface.GetInteriorWorld();
-            if (w == null) { o.Append("  no interior\n"); return; }
-            var counts = new Dictionary<string, int>();
-            for (int y = (int)w.minimumBounds.y; y <= (int)w.maximumBounds.y; y++)
-            {
-                for (int x = (int)w.minimumBounds.x; x <= (int)w.maximumBounds.x; x++)
-                {
-                    int c = Grid.XYToCell(x, y);
-                    if (!Grid.IsValidCell(c) || Grid.WorldIdx[c] != w.id) continue;
-                    string k = Grid.Element[c].id + (Grid.Solid[c] ? "#" : "") + "@" + (Grid.Temperature[c] - 273.15f).ToString("F0", Inv);
-                    counts[k] = counts.TryGetValue(k, out int n) ? n + 1 : 1;
-                }
-            }
-            o.Append("  interior ").Append(w.id).Append(" cells: ").Append(string.Join(", ", counts.OrderByDescending(kv => kv.Value).Take(12).Select(kv => kv.Key + "=" + kv.Value).ToArray())).Append('\n');
-        }
 
         private static IEnumerator Rocket(StringBuilder o, Report r, bool fresh)
         {

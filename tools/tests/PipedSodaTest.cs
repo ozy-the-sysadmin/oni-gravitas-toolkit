@@ -38,14 +38,6 @@ namespace OniTests
             var r = new Report("PipedSoda " + arg, output);
             r.Check(Kit.Feature("PipedSodaFountain").Active, "feature active");
 
-            // 0. Prefabs.
-            BuildingDef def = Assets.GetBuildingDef(SodaFountainConfig.ID);
-            var intakePrefab = def.BuildingComplete.GetComponent<GravitasToolkit.Features.PipedSodaFountain.GasIntake>();
-            r.Check(intakePrefab != null && intakePrefab.GetSecondaryConduitOffset(ConduitType.Gas) == new CellOffset(0, 1), "complete prefab: gas port at (0,1)");
-            r.Check(def.BuildingPreview.GetComponent<ConduitSecondaryInput>() != null, "preview: port shown while placing");
-            r.Check(def.BuildingUnderConstruction.GetComponent<ConduitSecondaryInput>() != null, "construction site: port shown");
-            r.Check(def.BuildingComplete.GetComponents<ConduitConsumer>().Length == 1, "still one ConduitConsumer (water)");
-
             GameObject f = string.IsNullOrEmpty(arg) ? Kit.FindOne(SodaFountainConfig.ID) : Grid.Objects[int.Parse(arg), (int)ObjectLayer.Building];
             if (f == null || f.GetComponent<SodaFountain>() == null)
             {

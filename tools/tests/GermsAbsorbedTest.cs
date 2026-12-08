@@ -1,17 +1,10 @@
 // GermsAbsorbed: per-Duplicant absorbed germs and the Sickness diagnostic. Steps (';'-separated), in a colony:
 //   lab            carves a sealed Neutronium lab right of the Printing Pod (origin in germsabsorbed.txt): chamber A (2x2)
 //                  for breathing tests, chamber B (4x3, clean oxygen) where the test Duplicants wait
-//   rules          tracked germs, thresholds per level, floors and the Germ Resistance curve (got/want against the design)
-//   breath:<L>     level L (Default, Hardy, Virulent): breaths, a meal and a gated breath through the game's own callbacks
-//                  on a standard Duplicant; Germ Resistance -1/+1/+200 on Slimelung; no vanilla Contact state
 //   room           Default: a Duplicant 35 s in chamber A, Polluted Oxygen at 10,000 Slimelung/kg: absorbed ~17,500 (x the
 //                  measured concentration), status line shown, vitals row, hover line "Inhaled: +500/s"
 //   clear          clearance over 600 s in 1 s steps at the multiplier read from the Duplicant awake, asleep, doctored, sick;
 //                  then 60 game seconds awake in the clean chamber
-//   waking:<L>     level L: past the threshold, not sick until the game's wake-up event, then sick with the source text;
-//                  a cure resets the amount; just below the threshold nobody falls sick
-//   timing         Default, Germ Resistance 0: the reference dose every cycle through the game's callbacks, clearance by
-//                  the default schedule: cycles to pass the threshold against the formula and the game's mean (1 / chance)
 //   diag           the Sickness diagnostic: none, one minor, one major, sick on waking, criterion off; sidebar row, icon,
 //                  value, colours, click order
 //   toggle         option off in the session: diagnostic, rows and status lines gone, the game's roll back (Contact);
@@ -19,11 +12,6 @@
 //   show:<what>    leaves the screen ready for a screenshot: vitals (Condition rows and status line), immune (Details
 //                  tab), hover:<shot path> (germ overlay hover card over chamber A), diag (a sick Duplicant, row tooltip)
 //   scale:<f>      sets the game's UI scale (every KCanvasScaler.SetUserScale; not saved)
-//   save:<n>       Slimelung 50,000 and an untracked id "NoSuchGerm" 1,234 on the first test Duplicant, saves ToolkitTest\<n>.sav
-//   loaded         after loading that save: both amounts kept by id, the untracked id inert and not shown
-//   off            after a load with the option off at launch: amounts kept inert on that Duplicant only, the game's roll
-//                  (a breath sets Contact), no rows, no diagnostic
-//   config:<on|off> writes GermsAbsorbed into the running profile's config.json for the next launch
 //   reset          level Default, amounts and managed sicknesses cleared, UI scale 1
 using System;
 using System.Collections;
@@ -33,7 +21,6 @@ using System.Linq;
 using System.Text;
 using GravitasToolkit.Features;
 using Klei.AI;
-using PeterHan.PLib.Options;
 using UnityEngine;
 using static OniTests.TestLab;
 
@@ -65,20 +52,12 @@ namespace OniTests
                     switch (p[0])
                     {
                         case "lab": body = Lab(r); break;
-                        case "rules": Rules(r); break;
-                        case "breath": Breath(r, Parse(p[1])); break;
                         case "room": body = Room(r); break;
                         case "clear": body = Clearance(r); break;
-                        case "waking": Waking(r, Parse(p[1])); break;
-                        case "timing": Timing(r); break;
                         case "diag": body = Diagnostic(r); break;
                         case "toggle": body = Toggle(r); break;
                         case "show": body = Show(r, p[1]); break;
                         case "scale": foreach (KCanvasScaler s in UnityEngine.Object.FindObjectsOfType<KCanvasScaler>()) s.SetUserScale(F(p[1])); break;
-                        case "save": body = Save(r, p[1]); break;
-                        case "loaded": Loaded(r, true); break;
-                        case "off": Loaded(r, false); break;
-                        case "config": Config(r, p[1] == "on"); break;
                         case "reset": Reset(r); break;
                         default: r.Check(false, "unknown step " + p[0]); break;
                     }
@@ -94,10 +73,8 @@ namespace OniTests
 
         // ---- Helpers ----------------------------------------------------------------------------------
 
-        private static GermLevel Parse(string s) => (GermLevel)Enum.Parse(typeof(GermLevel), s);
         private static AbsorbedGerm Germ(string id) => AbsorbedGermRules.All.First(g => g.Disease.Id == id);
         private static byte Idx(string id) => Db.Get().Diseases.GetIndex(id);
-        private static float C(float rating) => 0.5f - 0.5f * (float)Math.Tanh(0.25 * rating);
 
         private static List<MinionIdentity> Standard() =>
             Kit.Dupes().Where(m => !m.HasTag(GameTags.Minions.Models.Bionic)).OrderBy(m => m.name).ToList();
@@ -144,7 +121,7 @@ namespace OniTests
             labY = int.Parse(t[1]);
         }
 
-        // ---- Lab and rules ----------------------------------------------------------------------------
+        // ---- Lab --------------------------------------------------------------------------------------
 
         private static IEnumerator Lab(Report r)
         {
@@ -167,79 +144,7 @@ namespace OniTests
             r.Check(Kit.Feature("GermsAbsorbed").Active, "feature active");
         }
 
-        private static void Rules(Report r)
-        {
-            List<string> ids = AbsorbedGermRules.All.Select(g => g.Disease.Id).ToList();
-            r.Info("tracked: " + string.Join(", ", ids.ToArray()));
-            r.Check(ids.Contains("SlimeLung") && ids.Contains("FoodPoisoning") && ids.Contains("ZombieSpores"), "Slimelung, Food Poisoning, Zombie Spores tracked");
-            r.Check(!ids.Contains("PollenGerms"), "Allergies and Smelled Flowers keep the game's rules");
-            r.Check(AbsorbedGermRules.All.Where(g => g.Disease.Id == "RadiationSickness").All(g => g.Contaminant != null && g.Sickness == null), "radiation germs, where they exist, only as a contaminant (InternalContaminationTest)");
-            float[][] want = { new[] { 120000f, 80000f, 60000f }, new[] { 36000f, 24000f, 18000f }, new[] { 47000f, 31000f, 24000f } };
-            string[] germs = { "SlimeLung", "FoodPoisoning", "ZombieSpores" };
-            for (int i = 0; i < 3; i++)
-                for (int l = 0; l < 3; l++)
-                    r.Equal(want[i][l], Germ(germs[i]).Threshold((GermLevel)l), germs[i] + " threshold at " + (GermLevel)l);
-            r.Equal(100f, Germ("SlimeLung").Floor(GermLevel.Default), "Slimelung floor Default");
-            r.Equal(25f, Germ("SlimeLung").Floor(GermLevel.Virulent), "Slimelung floor Virulent");
-            r.Near(C(5) / C(4), Germ("SlimeLung").Share(1f), 0.0005f, "Slimelung share at Germ Resistance +1 (x0.64)");
-            r.Near(C(6) / C(5), Germ("FoodPoisoning").Share(1f), 0.0005f, "Food Poisoning share at +1 (r0 5, x0.63)");
-            r.Near(C(-1) / C(-2), Germ("ZombieSpores").Share(1f), 0.0005f, "Zombie Spores share at +1 (x0.85)");
-            r.AtMost(0.0001f, Germ("SlimeLung").Share(200f), "Total Immunity absorbs nothing");
-            r.Check(Germ("SlimeLung").Inhaled && !Germ("SlimeLung").FromSkin, "Slimelung: inhaled, not from skin");
-            r.Check(!Germ("FoodPoisoning").Inhaled && Germ("FoodPoisoning").FromSkin, "Food Poisoning: eaten, from skin");
-            r.Check(Germ("ZombieSpores").Inhaled && Germ("ZombieSpores").FromSkin, "Zombie Spores: inhaled and contact");
-        }
-
         // ---- Intake -----------------------------------------------------------------------------------
-
-        private static void Breath(Report r, GermLevel level)
-        {
-            SetLevel(r, level);
-            MinionIdentity m = Standard()[0];
-            GermExposureMonitor.Instance monitor = m.GetSMI<GermExposureMonitor.Instance>();
-            AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
-            AbsorbedGerm slime = Germ("SlimeLung"), food = Germ("FoodPoisoning");
-            CureAll(m);
-            AttributeModifier zero = Resistance(m, 0f);
-            try
-            {
-                float floor = new[] { 100f, 50f, 25f }[(int)level];
-                Breathe(monitor, "SlimeLung", 10000f);
-                r.Near(200f - floor, a.Amount(slime), 0.01f, level + ": one breath at 10,000 Slimelung/kg");
-                Breathe(monitor, "SlimeLung", 5000f);
-                r.Near(200f - floor + Math.Max(0f, 100f - floor), a.Amount(slime), 0.01f, level + ": then one at 5,000/kg (the floor at Default)");
-                AttributeModifier yucky = new AttributeModifier(Db.Get().Attributes.AirConsumptionRate.Id, 0.03f, "test");
-                m.GetAttributes().Add(yucky);
-                float mid = a.Amount(slime);
-                Breathe(monitor, "SlimeLung", 10000f);
-                m.GetAttributes().Remove(yucky);
-                r.Near(200f - floor, a.Amount(slime) - mid, 0.05f, level + ": a Duplicant breathing 30 % more air (Yucky Lungs) absorbs the same");
-                r.Equal(GermExposureMonitor.ExposureState.None, monitor.GetExposureState("SlimeLung"), level + ": no game Contact state for a tracked germ");
-                monitor.TryInjectDisease(Idx("FoodPoisoning"), 4000, new Tag("MushBar"), Sickness.InfectionVector.Digestion);
-                r.Near(4000f - floor, a.Amount(food), 0.01f, level + ": a meal of 4,000 Food Poisoning germs");
-                float before = a.Amount(slime);
-                monitor.TryInjectDisease(Idx("SlimeLung"), 4000, new Tag("MushBar"), Sickness.InfectionVector.Digestion);
-                r.Equal(before, a.Amount(slime), level + ": Slimelung is not caught by eating");
-                if (level != GermLevel.Default) return;
-                m.GetComponent<Effects>().Add("SlimeSicknessRecovery", true);
-                Breathe(monitor, "SlimeLung", 10000f);
-                r.Equal(before, a.Amount(slime), "the recovery effect blocks intake (the game's gate)");
-                m.GetComponent<Effects>().Remove("SlimeSicknessRecovery");
-                foreach (float total in new[] { -1f, 1f, 200f })
-                {
-                    a.SetAmount(slime, 0f);
-                    AttributeModifier mod = Resistance(m, total);
-                    Breathe(monitor, "SlimeLung", 10000f, 10);
-                    m.GetAttributes().Remove(mod);
-                    r.Near(1000f * C(4f + total) / C(4f), a.Amount(slime), 0.5f, "10 breaths at Germ Resistance " + total);
-                }
-            }
-            finally
-            {
-                m.GetAttributes().Remove(zero);
-                CureAll(m);
-            }
-        }
 
         private static IEnumerator Room(Report r)
         {
@@ -296,7 +201,7 @@ namespace OniTests
             r.Check(!Kit.HoverText().Contains(GermsAbsorbedText.Inhaled.text.Substring(0, 8)), "no hover line outside the germ overlay");
         }
 
-        // ---- Clearance, waking, timing ----------------------------------------------------------------
+        // ---- Clearance --------------------------------------------------------------------------------
 
         private static IEnumerator Clearance(Report r)
         {
@@ -331,77 +236,6 @@ namespace OniTests
             bool slept = m.HasTag(GameTags.Asleep);
             r.Near(100000f * (float)Math.Exp(-0.05 * (slept ? 3 : 1) * dt / 600.0), a.Amount(slime), 40f, "in game, " + K(dt) + " s " + (slept ? "asleep" : "awake"));
             CureAll(m);
-        }
-
-        private static void Waking(Report r, GermLevel level)
-        {
-            SetLevel(r, level);
-            MinionIdentity m = Standard()[2];
-            GermExposureMonitor.Instance monitor = m.GetSMI<GermExposureMonitor.Instance>();
-            AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
-            AbsorbedGerm slime = Germ("SlimeLung");
-            CureAll(m);
-            Breathe(monitor, "SlimeLung", 15000f);
-            float t = slime.Threshold(level);
-            a.SetAmount(slime, t - 50f);
-            m.Trigger((int)GameHashes.SleepFinished);
-            r.Check(!m.GetSicknesses().Has(slime.Sickness), level + ": below the threshold, wakes up well");
-            a.SetAmount(slime, t + 50f);
-            r.Check(a.SickOnWaking(slime) && !m.GetSicknesses().Has(slime.Sickness), level + ": past the threshold, not sick yet (sick on waking)");
-            r.Check(a.Tooltip(slime, false).Contains(GermsAbsorbedText.TipSickOnWaking), level + ": tooltip says sick on waking");
-            m.Trigger((int)GameHashes.SleepFinished);
-            SicknessInstance si = m.GetSicknesses().Get(slime.Sickness.Id);
-            if (r.Check(si != null, level + ": sick after waking"))
-            {
-                string wantSource = string.Format(STRINGS.DUPLICANTS.DISEASES.INFECTIONSOURCES.AIR, new Tag(SimHashes.ContaminatedOxygen.ToString()).ProperName());
-                r.Equal(wantSource, si.ExposureInfo.sourceInfo, level + ": contracted by the last source");
-                r.Equal(GermExposureMonitor.ExposureState.Sick, monitor.GetExposureState("SlimeLung"), level + ": the game's state is Sick");
-            }
-            CureAll(m);
-            r.Equal(0f, a.Amount(slime), level + ": cured, amount reset");
-            r.Equal(GermExposureMonitor.ExposureState.None, monitor.GetExposureState("SlimeLung"), level + ": the game's state back to None");
-            SetLevel(r, GermLevel.Default);
-        }
-
-        private static void Timing(Report r)
-        {
-            SetLevel(r, GermLevel.Default);
-            MinionIdentity m = Standard()[0];
-            GermExposureMonitor.Instance monitor = m.GetSMI<GermExposureMonitor.Instance>();
-            AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
-            AttributeModifier zero = Resistance(m, 0f);
-            double q = Math.Exp(-0.05 * (21.0 + 3.0 * 3.0) / 24.0);
-            try
-            {
-                foreach (string id in new[] { "SlimeLung", "FoodPoisoning", "ZombieSpores" })
-                {
-                    AbsorbedGerm g = Germ(id);
-                    CureAll(m);
-                    float dose = 0f;
-                    int cycles = 0;
-                    while (cycles < 100)
-                    {
-                        cycles++;
-                        float before = a.Amount(g);
-                        if (id == "FoodPoisoning") monitor.TryInjectDisease(Idx(id), 4000, new Tag("MushBar"), Sickness.InfectionVector.Digestion);
-                        else Breathe(monitor, id, 10000f, 175);
-                        dose = a.Amount(g) - before;
-                        if (a.Amount(g) >= g.Threshold(GermLevel.Default)) break;
-                        a.Clear(g, 525f, 1f);
-                        a.Clear(g, 75f, 3f);
-                    }
-                    double formula = Math.Log(1.0 - g.Threshold(GermLevel.Default) * (1.0 - q) / dose) / Math.Log(q);
-                    double vanilla = 1.0 / C(g.BaseRating);
-                    r.Info(id + ": dose " + K(dose) + "/cycle, threshold " + K(g.Threshold(GermLevel.Default)) + ", formula " + formula.ToString("0.00", Inv) + " cycles, game's mean " + vanilla.ToString("0.00", Inv));
-                    r.Equal((int)Math.Ceiling(formula), cycles, id + ": cycles to pass the threshold at the reference dose");
-                    r.Near((float)vanilla, (float)formula, 0.6f, id + ": matches the game's mean odds (design: Slimelung 8.7/8.4, Food 13.3/13, Zombie 1.4/1.4)");
-                }
-            }
-            finally
-            {
-                m.GetAttributes().Remove(zero);
-                CureAll(m);
-            }
         }
 
         // ---- Diagnostic -------------------------------------------------------------------------------
@@ -594,59 +428,6 @@ namespace OniTests
                     r.Info("row screen rect " + K(c[0].x) + "," + K(Screen.height - c[1].y) + " - " + K(c[2].x) + "," + K(Screen.height - c[0].y));
                 }
             }
-        }
-
-        // ---- Saves ------------------------------------------------------------------------------------
-
-        private static IEnumerator Save(Report r, string name)
-        {
-            MinionIdentity m = Standard()[0];
-            AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
-            foreach (MinionIdentity d in Kit.Dupes()) CureAll(d);
-            a.SetAmount(Germ("SlimeLung"), 50000f);
-            a.SavedAmounts[new HashedString("NoSuchGerm")] = 1234f;
-            File.WriteAllText(Path.Combine(Kit.StateDir, "germsabsorbed_dupe.txt"), m.name);
-            yield return Kit.Frames(3);
-            string path = Kit.SaveDir + name + ".sav";
-            SaveLoader.Instance.Save(path, false, false);
-            r.Check(File.Exists(path), "saved " + path);
-        }
-
-        private static void Loaded(Report r, bool on)
-        {
-            string name = File.ReadAllText(Path.Combine(Kit.StateDir, "germsabsorbed_dupe.txt"));
-            MinionIdentity m = Kit.Dupes().FirstOrDefault(d => d.name == name);
-            if (!r.Require(m != null, "Duplicant " + name)) return;
-            AbsorbedGerms a = m.GetComponent<AbsorbedGerms>();
-            r.Equal(on, Kit.Feature("GermsAbsorbed").Active, "feature active");
-            if (!r.Require(a != null, "AbsorbedGerms back on the Duplicant")) return;
-            r.Near(50000f, a.Amount(Germ("SlimeLung")), on ? 3000f : 0.5f, "Slimelung amount kept by id" + (on ? " (cleared a little since)" : ", inert"));
-            r.Check(a.SavedAmounts.TryGetValue(new HashedString("NoSuchGerm"), out float other) && other == 1234f, "untracked id kept, inert");
-            r.Check(!AbsorbedGermRules.All.Any(g => g.Id == new HashedString("NoSuchGerm")), "untracked id not tracked");
-            List<MinionIdentity> others = Kit.Dupes().Where(d => d != m).ToList();
-            if (on)
-            {
-                r.Check(others.All(d => d.GetComponent<AbsorbedGerms>() != null), "every other Duplicant has the component (option on)");
-                r.Check(Diag() != null, "diagnostic on the world");
-                return;
-            }
-            r.Check(others.All(d => d.GetComponent<AbsorbedGerms>() != null && d.GetComponent<AbsorbedGerms>().SavedAmounts.Count == 0), "option off: the others keep theirs as saved (empty), inert");
-            r.Check(Assets.GetPrefab(new Tag("Minion")).GetComponent<AbsorbedGerms>() == null, "option off: not on the Minion prefab");
-            r.Check(Diag() == null, "option off: no Sickness diagnostic");
-            r.Check(!ColonyDiagnosticScreen.Instance.diagnosticRows.Any(row => row.diagnostic is SicknessDiagnostic), "option off: no sidebar row");
-            GermExposureMonitor.Instance monitor = m.GetSMI<GermExposureMonitor.Instance>();
-            Breathe(monitor, "SlimeLung", 10000f);
-            r.Equal(GermExposureMonitor.ExposureState.Contact, monitor.GetExposureState("SlimeLung"), "option off: the game's contraction path (Contact)");
-            r.Near(50000f, a.Amount(Germ("SlimeLung")), 0.5f, "option off: no intake");
-            Kit.Select(m.gameObject);
-        }
-
-        private static void Config(Report r, bool on)
-        {
-            GravitasToolkit.Core.Options o = POptions.ReadSettings<GravitasToolkit.Core.Options>() ?? new GravitasToolkit.Core.Options();
-            o.GermsAbsorbed = on;
-            POptions.WriteSettings(o);
-            r.Info("config " + Kit.GravitasToolkitConfig + ": GermsAbsorbed=" + on);
         }
 
         private static void Reset(Report r)

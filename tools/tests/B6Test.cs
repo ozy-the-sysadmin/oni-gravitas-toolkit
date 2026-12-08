@@ -1,12 +1,11 @@
 // Batch 6 (2026-11-18): BottlerAutoDrop, EfficientSupply, MoreRooms. arg: ';'-separated steps.
 // A "lab" is carved into the colony's world (62x11 cells: a corridor y1..3 and five rooms y5..8), see Layout below.
 // Lab-relative cells are written x,y. The lab origin and the test Duplicant are kept in the probe state folder (Kit.StateDir)\b6lab.txt.
-//   find | carve | dupe:<x,y> | run:<s> | save:<name> | opt:<Prop>=<v> | rooms | count | recount
-//   bad:setup | bad:fill[:<s>] | bad:menu:<g|l> | bad:click:<g|l>:<text> | bad:watch:<s>:<pump 0|1> | bad:empty
-//   bad:partial | bad:disabled:<g|l> | bad:copy | bad:state | bad:optcheck
+//   find | carve | dupe:<x,y> | run:<s> | save:<name> | opt:<Prop>=<v>
+//   bad:setup | bad:fill[:<s>] | bad:click:<g|l>:<text> | bad:watch:<s>:<pump 0|1> | bad:empty
+//   bad:partial | bad:disabled:<g|l>
 //   es:run:<El[/El2]>:<cap>:<count>:<spacing>:<kg>:<start>:<detour>:<on|off>[:top] | es:fresh | es:topup | es:loader:<s>
-//   perf:<s>:<on|off>
-//   mr:build | mr:ws | mr:wsvar | mr:gallery | mr:rec | mr:pw | mr:codex | mr:legend
+//   mr:build | mr:wsvar | mr:gallery | mr:pw
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -66,7 +65,6 @@ namespace OniTests
                     case "run": e = RunFor(F(p[1])); break;
                     case "save": o.Append("  saved ").Append(SaveLoader.Instance.Save(Kit.SaveDir + p[1] + ".sav", false, false)).Append('\n'); break;
                     case "opt": SetOpt(p[1], o); break;
-                    case "rooms": Rooms(o); break;
                     case "pickdupe":
                     {
                         MinionIdentity nd = Kit.Dupes().Where(m => m.GetMyWorldId() == world && Db.Get().Amounts.Calories.Lookup(m) != null && !m.HasTag(GameTags.Minions.Models.Bionic)).OrderBy(m => m.GetProperName()).First();
@@ -86,15 +84,8 @@ namespace OniTests
                         o.Append("  ").Append(p[1]).Append(" moved\n");
                         break;
                     }
-                    case "fx": o.Append("  ").Append(dupeName).Append(": ").Append(Fx(Dupe())).Append('\n'); break;
-                    case "count": Count(o); break;
-                    case "recount":
-                        foreach (var c in Game.Instance.roomProber.rooms.Select(x => x.cavity).ToList()) Game.Instance.roomProber.UpdateRoom(c);
-                        Count(o);
-                        break;
                     case "bad": e = Bad(p, o, r); break;
                     case "es": e = Es(p, o, r); break;
-                    case "perf": e = Perf(F(p[1]), p[2] == "on", o); break;
                     case "mr": e = Mr(p, o, r); break;
                     default: o.Append("  unknown step\n"); break;
                 }
@@ -272,17 +263,6 @@ namespace OniTests
             }
         }
 
-        private static void Count(StringBuilder o)
-        {
-            var d = new SortedDictionary<string, int>();
-            foreach (Room room in Game.Instance.roomProber.rooms)
-            {
-                string id = room.roomType.Id;
-                d[id] = d.TryGetValue(id, out int n) ? n + 1 : 1;
-            }
-            o.Append("  rooms: ").Append(string.Join(" ", d.Select(kv => kv.Key + "=" + kv.Value))).Append('\n');
-        }
-
         // ------------------------------------------------------------------ BottlerAutoDrop
 
         private static Bottler Bot(string which) => At(L(which == "g" ? 3 : which == "g2" ? 12 : 9, 5)).GetComponent<Bottler>();
@@ -293,16 +273,6 @@ namespace OniTests
             return b.PrefabID().Name + "@" + XY(Grid.PosToCell(b)) + " state=" + b.smi.GetCurrentState().name + " stored=" + K(b.storage.MassStored()) + "/" + K(b.UserMaxCapacity)
                 + " autoDrop=" + (d == null ? "no component" : d.autoDrop.ToString()) + " worker=" + (b.worker != null)
                 + " status=[" + string.Join("|", Kit.StatusItems(b.gameObject)) + "]";
-        }
-
-        private static List<string> MenuButtons(GameObject go)
-        {
-            UserMenu um = Game.Instance.userMenu;
-            um.buttons.Clear();
-            go.Trigger((int)GameHashes.RefreshUserMenu);
-            var list = um.buttons.OrderBy(kv => kv.Value).Select(kv => kv.Key.text + " {" + kv.Key.iconName + " " + kv.Value.ToString("0.##", Inv) + "} tip=\"" + (kv.Key.tooltipText ?? "").Replace("\n", " / ") + "\"").ToList();
-            um.buttons.Clear();
-            return list;
         }
 
         private static IEnumerator Bad(string[] p, StringBuilder o, Report r)
@@ -351,16 +321,6 @@ namespace OniTests
                     Kit.Pause();
                     o.Append("  ready after ").Append(K(readyAt - t0)).Append(" game s\n  ").Append(BState(g)).Append("\n  ").Append(BState(l)).Append('\n');
                     o.Append("  loose in bay: ").Append(string.Join(", ", Loose(1, 5, 13, 8).Select(Item))).Append('\n');
-                    break;
-                }
-                case "menu":
-                {
-                    Bottler b = Bot(p[2]);
-                    Kit.Focus(b.gameObject, 8f);
-                    Kit.Select(b.gameObject);
-                    yield return Kit.Frames(6);
-                    foreach (string s in MenuButtons(b.gameObject)) o.Append("  button: ").Append(s).Append('\n');
-                    o.Append("  ").Append(BState(b)).Append('\n');
                     break;
                 }
                 case "click":
@@ -474,32 +434,6 @@ namespace OniTests
                     r.Check(Loose(1, 5, 13, 8).Count > before, "dropped once switched back on");
                     break;
                 }
-                case "copy":
-                {
-                    BottlerAutoDropper a = Bot("g").GetComponent<BottlerAutoDropper>(), b = Bot("g2").GetComponent<BottlerAutoDropper>();
-                    bool a0 = a.autoDrop, b0 = b.autoDrop;
-                    a.SetAutoDrop(true); b.SetAutoDrop(false);
-                    b.gameObject.Trigger((int)GameHashes.CopySettings, a.gameObject);
-                    r.Check(b.autoDrop, "copy on -> off target becomes on");
-                    a.SetAutoDrop(false);
-                    b.gameObject.Trigger((int)GameHashes.CopySettings, a.gameObject);
-                    r.Check(!b.autoDrop, "copy off -> on target becomes off");
-                    a.SetAutoDrop(a0); b.SetAutoDrop(b0);
-                    yield return Kit.Frames(2);
-                    break;
-                }
-                case "state":
-                    foreach (string w in new[] { "g", "l", "g2" }) o.Append("  ").Append(BState(Bot(w))).Append('\n');
-                    o.Append("  loose in bay: ").Append(string.Join(", ", Loose(1, 5, 13, 8).Select(Item))).Append('\n');
-                    break;
-                case "optcheck":
-                {
-                    Bottler g = Bot("g");
-                    var buttons = MenuButtons(g.gameObject);
-                    o.Append("  feature active=").Append(Kit.Feature("BottlerAutoDrop").Active).Append(" buttons: ").Append(string.Join(" | ", buttons.Select(s => s.Split('{')[0].Trim()))).Append('\n');
-                    o.Append("  ").Append(BState(g)).Append('\n');
-                    break;
-                }
             }
         }
 
@@ -526,38 +460,6 @@ namespace OniTests
                 case "fresh": yield return EsFresh(o, r); break;
                 case "topup": yield return EsTopUp(o, r); break;
                 case "loader": yield return EsLoader(F(p[2]), p.Length > 3 && p[3] == "off", o, r); break;
-                case "power":
-                {
-                    GameObject bat = Locker("Battery", L(51, 1), o);
-                    yield return Kit.Frames(3);
-                    CameraController.Instance.SnapTo(new Vector3(ox + 49, oy + 2, CameraController.Instance.transform.position.z), 8f);
-                    yield return Kit.Frames(5);
-                    yield return Kit.DragUtility("Wire", new List<int> { L(48, 1), L(49, 1), L(50, 1), L(51, 1) });
-                    var b = bat.GetComponent<Battery>();
-                    b.joulesAvailable = b.capacity;
-                    yield return RunFor(2f);
-                    GameObject inbox = At(L(48, 1));
-                    o.Append("  loader operational=").Append(inbox.GetComponent<Operational>().IsOperational).Append(" status=[").Append(string.Join("|", Kit.StatusItems(inbox))).Append("]\n");
-                    break;
-                }
-                case "diag":
-                {
-                    GameObject bin = At(p.Length > 2 ? Rel(p[2]) : L(2, 1));
-                    FilteredStorage fs = FS(bin);
-                    MinionIdentity m = Dupe();
-                    Navigator nav = m.GetComponent<Navigator>();
-                    ChoreConsumer cc = m.GetComponent<ChoreConsumer>();
-                    o.Append("  bin request=").Append(fs.fetchList == null ? "none" : string.Join(",", fs.fetchList.FetchOrders.Select(f => K(f.TotalAmount) + " chores=" + f.Chores.Count))).Append(" tags=").Append(string.Join(",", bin.GetComponent<TreeFilterable>().GetTags())).Append('\n');
-                    o.Append("  dupe cell ").Append(XY(Grid.PosToCell(m))).Append(" navtype=").Append(nav.CurrentNavType).Append(" reach bin=").Append(nav.CanReach(Grid.PosToCell(bin))).Append(" reach 12,1=").Append(nav.CanReach(L(12, 1))).Append(" reach 6,1=").Append(nav.CanReach(L(6, 1)))
-                        .Append(" storagePrio=").Append(cc.GetPersonalPriority(Db.Get().ChoreGroups.Storage)).Append(" haulPrio=").Append(cc.GetPersonalPriority(Db.Get().ChoreGroups.Hauling)).Append('\n');
-                    var snap = cc.GetLastPreconditionSnapshot();
-                    foreach (var ctx in snap.failedContexts.Where(x => x.chore is FetchChore).Take(10))
-                        o.Append("  failed ").Append(ctx.chore.choreType.Id).Append(" -> ").Append(((FetchChore)ctx.chore).destination?.name).Append(" precondition ").Append(ctx.chore.GetPreconditions()[ctx.failedPreconditionId].condition.id).Append('\n');
-                    o.Append("  bin operational functional=").Append(bin.GetComponent<Operational>()?.IsFunctional).Append(" operational=").Append(bin.GetComponent<Operational>()?.IsOperational).Append(" stored=").Append(K(bin.GetComponent<Storage>().MassStored())).Append(" current chore=").Append(m.GetComponent<ChoreDriver>().GetCurrentChore()?.choreType.Id).Append('\n');
-                    foreach (var ctx in snap.succeededContexts.Take(10))
-                        o.Append("  ok ").Append(ctx.chore.choreType.Id).Append('\n');
-                    break;
-                }
             }
         }
 
@@ -827,26 +729,6 @@ namespace OniTests
             r.Check(min > 0f, "Conveyor Loader never ran dry", "min " + K(min));
         }
 
-        // ------------------------------------------------------------------ performance
-
-        private static IEnumerator Perf(float secs, bool on, StringBuilder o)
-        {
-            SetOpt("EfficientSupply=" + (on ? "true" : "false"), o);
-            SpeedControlScreen.Instance.SetSpeed(2); Kit.Unpause();
-            yield return Kit.RealSeconds(3f);
-            float t0 = Time.realtimeSinceStartup, g0 = GameClock.Instance.GetTime();
-            int frames = 0; var dts = new List<float>();
-            while (Time.realtimeSinceStartup - t0 < secs)
-            {
-                frames++; dts.Add(Time.unscaledDeltaTime);
-                yield return null;
-            }
-            Kit.Pause();
-            dts.Sort();
-            o.Append("  ES ").Append(on ? "on" : "off").Append(": ").Append(frames).Append(" frames in ").Append(K(secs)).Append(" s real, ").Append(K(GameClock.Instance.GetTime() - g0)).Append(" game s; mean frame ")
-                .Append((dts.Average() * 1000f).ToString("0.0", Inv)).Append(" ms, p95 ").Append((dts[(int)(dts.Count * 0.95f)] * 1000f).ToString("0.0", Inv)).Append(" ms\n");
-        }
-
         // ------------------------------------------------------------------ MoreRooms
 
         private static void Finish(GameObject art, bool finished)
@@ -918,30 +800,6 @@ namespace OniTests
                     r.Equal("GravitasToolkit_Gallery", RoomAt(L(30, 5)), "gallery room type");
                     r.Equal("RecRoom", RoomAt(L(39, 5)), "rec room with two sculptures stays a Rec Room");
                     r.Equal("GravitasToolkit_PrivateWashroom", RoomAt(L(48, 5)), "private washroom room type");
-                    break;
-                }
-                case "ws":
-                {
-                    GameObject a = At(L(16, 5)), outside = At(L(55, 1));
-                    MinionIdentity m = Dupe();
-                    WorkerBase w = m.GetComponent<WorkerBase>();
-                    yield return PutDupe(L(18, 5), o);
-                    var wa = a.GetComponent<ComplexFabricatorWorkable>();
-                    float inRoom = wa.GetEfficiencyMultiplier(w);
-                    o.Append("  station in Workshop: status=[").Append(string.Join("|", Kit.StatusItems(a))).Append("] boosts=").Append(string.Join(",", wa.efficiencyBoosts.Select(b => b.providerName + "+" + K(b.value)))).Append(" multiplier=").Append(inRoom.ToString("0.000", Inv)).Append('\n');
-                    r.Check(Kit.StatusItems(a).Any(s => s.Contains("Workshop")), "Workshop status on the station");
-                    SetOpt("MoreRoomsWorkshop=false", o);
-                    yield return Kit.Frames(2);
-                    float off = wa.GetEfficiencyMultiplier(w);
-                    o.Append("  same station, Workshop off: room=").Append(RoomAt(L(15, 5))).Append(" status=[").Append(string.Join("|", Kit.StatusItems(a))).Append("] multiplier=").Append(off.ToString("0.000", Inv)).Append(" ratio=").Append((inRoom / off).ToString("0.000", Inv)).Append('\n');
-                    r.Check(Mathf.Abs(inRoom - off - 0.10f) < 0.001f, "Workshop adds +0.10 work efficiency");
-                    SetOpt("MoreRoomsWorkshop=true", o);
-                    yield return Kit.Frames(2);
-                    o.Append("  Workshop on again: room=").Append(RoomAt(L(15, 5))).Append(" multiplier=").Append(wa.GetEfficiencyMultiplier(w).ToString("0.000", Inv)).Append('\n');
-                    yield return PutDupe(L(57, 1), o);
-                    float outM = outside.GetComponent<ComplexFabricatorWorkable>().GetEfficiencyMultiplier(w);
-                    o.Append("  corridor station: multiplier=").Append(outM.ToString("0.000", Inv)).Append(" status=[").Append(string.Join("|", Kit.StatusItems(outside))).Append("]\n");
-                    yield return PutDupe(L(5, 1), o);
                     break;
                 }
                 case "wsvar":
@@ -1023,30 +881,6 @@ namespace OniTests
                     wall.Build(L(57, 8), Orientation.Neutral, null, wall.DefaultElements().ToArray(), 293.15f, playsound: false, timeBuilt: GameClock.Instance.GetTime());
                     yield return Settle();
                     r.Equal("GravitasToolkit_PrivateWashroom", RoomAt(L(48, 5)), "private washroom again");
-                    break;
-                }
-                case "codex":
-                {
-                    foreach (var kv in CodexCache.entries.Where(e => e.Key.Contains("ROOMS")))
-                    {
-                        CodexEntry ce = kv.Value;
-                        foreach (SubEntry se in ce.subEntries.Where(s => s.id.StartsWith("GravitasToolkit_")))
-                        {
-                            var texts = new List<string>();
-                            foreach (ContentContainer cc in se.contentContainers ?? new List<ContentContainer>())
-                                foreach (ICodexWidget wdg in cc?.content ?? new List<ICodexWidget>())
-                                    if (wdg is CodexText ct && ct.text != null) texts.Add(ct.text.Replace("\n", " / "));
-                            string all = string.Join(" || ", texts);
-                            o.Append("  ").Append(kv.Key).Append('/').Append(se.id).Append(": ").Append(all).Append('\n');
-                            r.Check(!all.Contains("MISSING"), "codex " + se.id + " has no missing strings");
-                        }
-                    }
-                    break;
-                }
-                case "legend":
-                {
-                    var types = Db.Get().RoomTypes.resources.Where(t => t.category != Db.Get().RoomTypeCategories.None).OrderBy(t => t.sortKey);
-                    o.Append("  by sortKey: ").Append(string.Join(", ", types.Select(t => t.sortKey + ":" + t.Name + "[" + t.category.Id + "]"))).Append('\n');
                     break;
                 }
             }

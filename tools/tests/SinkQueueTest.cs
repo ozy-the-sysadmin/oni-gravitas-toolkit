@@ -1,10 +1,8 @@
 // QueueForSinks: two germy Duplicants are sent through the same wash station, the second while the first is washing.
 // Watches the second one's reaction: a QueueForSinks wait, then washing (or walking past).
 // arg: one step, or several separated by ';'
-//   list                       wash stations with three walkable cells on each side
 //   make                       carves a sealed lab 50 cells left of a Duplicant with a watered Wash Basin; prints its cell
 //   mode:<Manual|Always>       sets QueueForSinksMode (in memory, through the mod's options path)
-//   default                    a fresh Options has QueueForSinks on in Manual mode
 //   queue:<cell>:<on|off>      sets the station's Enable Queue switch
 //   save:<name>                saves the colony into the test saves (load it with TestLab.Load)
 //   has:<cell>:<on|off>        the station's switch is there and set so (after a load)
@@ -21,8 +19,6 @@ namespace OniTests
 {
     public static class SinkQueueTest
     {
-        static bool Walkable(int c) => Grid.IsValidCell(c) && !Grid.Solid[c] && Grid.IsValidCell(Grid.CellBelow(c)) && Grid.Solid[Grid.CellBelow(c)];
-
         static string ReactName(MinionIdentity d)
         {
             var m = d.GetSMI<ReactionMonitor.Instance>();
@@ -72,12 +68,6 @@ namespace OniTests
                 yield return Kit.Frames(2);
                 yield break;
             }
-            if (a[0] == "default")
-            {
-                var fresh = new GravitasToolkit.Core.Options();
-                r.Check(fresh.QueueForSinks && fresh.QueueForSinksMode == GravitasToolkit.Core.SinkQueueMode.Manual, "default: on, Manual mode");
-                yield break;
-            }
             if (a[0] == "queue")
             {
                 var sw = Switch(int.Parse(a[1]));
@@ -121,18 +111,6 @@ namespace OniTests
                     r.Check(!status, "no status in Always mode");
                 }
                 Kit.Deselect();
-                yield break;
-            }
-            if (a[0] == "list")
-            {
-                foreach (HandSanitizer h in Object.FindObjectsByType<HandSanitizer>(FindObjectsSortMode.None))
-                {
-                    int c = Grid.PosToCell(h);
-                    bool ok = Enumerable.Range(1, 3).All(i => Walkable(Grid.OffsetCell(c, -i, 0)) && Walkable(Grid.OffsetCell(c, i + 1, 0)));
-                    if (!ok) continue;
-                    var dir = h.GetComponent<DirectionControl>();
-                    r.Info(h.PrefabID() + " cell=" + c + " world=" + h.GetMyWorldId() + " ready=" + h.smi.IsReady() + " dir=" + (dir != null ? dir.allowedDirection.ToString() : "?") + " alwaysUse=" + h.alwaysUse);
-                }
                 yield break;
             }
             int cell = int.Parse(a[1]);

@@ -1,6 +1,6 @@
 // CritterInventory: compare the All Resources critter rows with an independent count of the world's critters.
-// arg: "list" (rows vs truth), "search:<text>" (set the search box), "pin:<rowname>" (click a row), "cycle:<n>" (click the
-// first pinned panel row n times, report selections), "scroll" (scroll the list to the critter categories)
+// arg: "list" (rows vs truth), "pin:<rowname>" (click a row), "cycle:<n>" (click the first pinned panel row n times,
+// report selections)
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,21 +22,6 @@ namespace OniTests
             {
                 screen.Show(true);
                 yield return Kit.Frames(5);
-            }
-            if (arg.StartsWith("search:"))
-            {
-                screen.searchInputField.text = arg.Substring(7); screen.SearchFilter(arg.Substring(7));
-                yield return Kit.Frames(5);
-                r.Summary();
-                yield break;
-            }
-            if (arg == "scroll")
-            {
-                var sr = screen.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
-                sr.verticalNormalizedPosition = 0f;
-                yield return Kit.Frames(3);
-                r.Summary();
-                yield break;
             }
             if (arg.StartsWith("pin:"))
             {

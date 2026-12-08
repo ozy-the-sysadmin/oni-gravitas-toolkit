@@ -4,12 +4,10 @@
 //   paint:<x>,<y>[-<x2>,<y2>]:<Element>[:<kg>]  sim-replace a rectangle (Granite 1000 = wall, Oxygen 1 = open)
 //   place:<x>,<y>                             teleport the Duplicant there standing on the floor (clears its history)
 //   walk:<x>,<y>:<seconds>                    a player Move To order; runs at speed 3 until it arrives (or times out)
-//   history                                   the remembered spots, newest first
 //   entomb:<x>,<y>[-<x2>,<y2>]:<Element>      snapshot history, fill the rectangle with a solid, run 2 s, report where
 //                                             the Duplicant ended up and check (option on) it is a remembered spot
 //                                             within 4 cells, not inside the rectangle, not stuck
 //   expect:<x>,<y>                            check the Duplicant stands in that cell
-//   state                                     FallMonitor state, nav type, cell
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -72,9 +70,6 @@ namespace OniTests
                         r.Check(ok[0], "walked to " + p[1], "at " + Grid.CellToXY(Grid.PosToCell(dupe)));
                         break;
                     }
-                    case "history":
-                        r.Info(History(nav));
-                        break;
                     case "entomb":
                     case "entombhere":
                     {
@@ -112,12 +107,6 @@ namespace OniTests
                     {
                         int cell = Cell(p[1]);
                         r.Check(Grid.PosToCell(dupe) == cell, "stands at " + p[1], "at " + Grid.CellToXY(Grid.PosToCell(dupe)));
-                        break;
-                    }
-                    case "state":
-                    {
-                        var fm = dupe.GetSMI<FallMonitor.Instance>();
-                        r.Info("cell " + Grid.CellToXY(Grid.PosToCell(dupe)) + " nav=" + nav.CurrentNavType + " state=" + fm.GetCurrentState().name);
                         break;
                     }
                     default:

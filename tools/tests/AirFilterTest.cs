@@ -1,8 +1,6 @@
 // BetterAirFilters. args:
 //  "tool"            build tool on Deodorizer: CanRotate, permitted rotations, TryRotate sequence
 //  "build:<cell>"    near cell: build one Deodorizer in each orientation where valid; prints cells
-//  "run:<c1,c2,..>"  feed polluted oxygen at those Deodorizers for a while, report consumption, sand, delivery
-//  "state:<c1,..>"   status items, orientation, storage
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -102,28 +100,6 @@ namespace OniTests
                     r.Check(hit, "wire below " + s, "path " + path.Count);
                     if (hit) yield return Kit.DragUtility("Wire", path);
                 }
-            }
-            else if (a[0] == "state" || a[0] == "run")
-            {
-                var gos = a[1].Split(',').Select(s => Grid.Objects[int.Parse(s), (int)ObjectLayer.Building]).ToList();
-                if (a[0] == "run")
-                {
-                    var before = gos.Select(g => g.GetComponent<Storage>().GetMassAvailable(SimHashes.Clay.CreateTag())).ToList();
-                    Kit.Unpause();
-                    for (int i = 0; i < 30; i++)
-                    {
-                        foreach (var g in gos)
-                            SimMessages.AddRemoveSubstance(Grid.PosToCell(g), SimHashes.ContaminatedOxygen, CellEventLogger.Instance.OxygenModifierSimUpdate, 0.5f, 293f, byte.MaxValue, 0);
-                        yield return Kit.GameSeconds(1f, 5f);
-                    }
-                    Kit.Pause();
-                    for (int i = 0; i < gos.Count; i++)
-                    {
-                        float clay = gos[i].GetComponent<Storage>().GetMassAvailable(SimHashes.Clay.CreateTag());
-                        r.Info("clay " + before[i].ToString("F2") + " -> " + clay.ToString("F2"));
-                    }
-                }
-                foreach (var g in gos) r.Info(Info(g));
             }
             r.Summary();
         }

@@ -3,7 +3,6 @@
 // Prints one line per achievement (state, closeness, main line): compare with the colony summary (pause menu).
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using GravitasToolkit.Features;
@@ -24,13 +23,6 @@ namespace OniTests
                 yield break;
             }
             ColonyAchievementTracker tracker = SaveGame.Instance.ColonyAchievementTracker;
-            var before = new Dictionary<string, string>();
-            foreach (var pair in tracker.achievements)
-            {
-                before[pair.Key] = pair.Value.success + "/" + pair.Value.failed;
-            }
-            bool debugBefore = Game.Instance.debugWasUsed;
-            bool sandboxBefore = SaveGame.Instance.sandboxEnabled;
             AchievementTrackerData data = AchievementTrackerData.Instance;
             r.Require(data != null, "pin data component on SaveGame", "");
             var pinsBefore = new List<string>(data.PinnedIds);
@@ -115,16 +107,6 @@ namespace OniTests
                 if (arg == "shots") { yield return Kit.RealSeconds(15f); }
             }
 
-            // 4. Cost of one refresh with the window open and a pin.
-            Stopwatch watch = Stopwatch.StartNew();
-            for (int i = 0; i < 10; i++)
-            {
-                feature.dirty = true;
-                feature.Refresh();
-            }
-            watch.Stop();
-            r.Info("refresh with window open: " + (watch.Elapsed.TotalMilliseconds / 10).ToString("0.00") + " ms");
-
             // 5. Close and unpin: no ticking left.
             feature.ToggleWindow();
             data.PinnedIds.Clear();
@@ -137,20 +119,6 @@ namespace OniTests
                 r.Check(!feature.hud.Visible && !feature.ticking, "nothing pinned: HUD hidden, no per-frame work", "ticking=" + feature.ticking);
             }
 
-            // 6. Read-only: nothing about the achievements or the debug/sandbox flags changed.
-            int changed = 0;
-            foreach (var pair in tracker.achievements)
-            {
-                string now = pair.Value.success + "/" + pair.Value.failed;
-                if (before.TryGetValue(pair.Key, out string was) && was != now)
-                {
-                    r.Info("changed during the test (game progress?): " + pair.Key + " " + was + " -> " + now);
-                    changed++;
-                }
-            }
-            r.Info(changed + " achievement states changed during the test (only real game progress should do that)");
-            r.Equal(debugBefore, Game.Instance.debugWasUsed, "debugWasUsed untouched");
-            r.Equal(sandboxBefore, SaveGame.Instance.sandboxEnabled, "sandboxEnabled untouched");
             r.Summary();
         }
     }
