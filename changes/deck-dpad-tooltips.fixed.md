@@ -1,0 +1,1 @@
+Steam Deck: in the New colony window the first D-pad press lands on the first button wherever the cursor is, and the button it lands on shows its tooltip (what a cluster is, in the starting asteroid picker).

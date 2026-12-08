@@ -166,6 +166,51 @@ namespace GravitasToolkit.Features.SteamDeck
             return LastTarget;
         }
 
+        /// <summary>
+        /// The first control a click would reach under <paramref name="root"/>, in reading order; the cursor goes there.
+        /// Null when there is none.
+        /// </summary>
+        internal static RectTransform FirstReachable(Component root)
+        {
+            Collect(root, reachableOnly: true);
+            float row = RowTolerance * Screen.height / 1080f;
+            int best = -1;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (best < 0 || targets[i].y > targets[best].y + row || Mathf.Abs(targets[i].y - targets[best].y) <= row && targets[i].x < targets[best].x)
+                {
+                    best = i;
+                }
+            }
+            if (best < 0)
+            {
+                return null;
+            }
+            LastTarget = targetRects[best];
+            DeckCursor.MoveTo(targets[best]);
+            DeckWheels.PlaySound("HUD_Mouseover");
+            return LastTarget;
+        }
+
+        /// <summary>The cursor rests on one of the controls a click would reach under <paramref name="root"/>.</summary>
+        internal static bool CursorOnTarget(Component root)
+        {
+            Collect(root, reachableOnly: true);
+            GameObject hit = HitAtCursor();
+            if (hit == null)
+            {
+                return false;
+            }
+            foreach (RectTransform rt in targetRects)
+            {
+                if (rt != null && hit.transform.IsChildOf(rt))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static void Collect(Component root, bool reachableOnly = false)
         {
             targets.Clear();

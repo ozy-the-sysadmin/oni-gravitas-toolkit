@@ -24,6 +24,11 @@ namespace GravitasToolkit.Features.SteamDeck
         private static bool bFired;
         private static Vector2Int held;
         private static float nextRepeat;
+        /// <summary>The tooltip a D-pad step showed: the game shows one on hover, which a jump of the cursor may not raise.</summary>
+        private static ToolTip shownTip;
+
+        /// <summary>Test entry: the tooltip the last D-pad step showed, or null.</summary>
+        internal static ToolTip ShownTip => shownTip;
 
         /// <summary>The mod's window on top of the screen stack, or null (another screen, a dialog, is above it).</summary>
         public static IDeckWindow Top()
@@ -118,6 +123,14 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public static void Tick()
         {
+            if (shownTip != null)
+            {
+                GameObject hit = DeckPanel.HitAtCursor();
+                if (Top() == null || hit == null || !hit.transform.IsChildOf(shownTip.transform))
+                {
+                    HideTip();
+                }
+            }
             if (bWindow != null && !bFired && Time.unscaledTime - bSince >= CloseHold)
             {
                 bFired = true;
@@ -143,12 +156,28 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             bWindow = null;
             held = Vector2Int.zero;
+            shownTip = null;
             System.Array.Clear(swallowUp, 0, swallowUp.Length);
         }
 
-        /// <summary>Test entry: a D-pad step as the window reads it (screen y up).</summary>
+        /// <summary>Test entry: a D-pad step as the window reads it (screen y up); the control it lands on shows its tooltip.</summary>
         internal static bool Step(IDeckWindow window, Vector2Int dir)
         {
+            bool moved = Move(window, dir);
+            if (moved)
+            {
+                ShowTip();
+            }
+            return moved;
+        }
+
+        private static bool Move(IDeckWindow window, Vector2Int dir)
+        {
+            // The cursor is not on a control (outside the window, on a gap): the first press goes to the first control.
+            if (!DeckPanel.CursorOnTarget(window.DeckRoot))
+            {
+                return DeckPanel.FirstReachable(window.DeckRoot) != null;
+            }
             if (DeckPanel.Walk(window.DeckRoot, dir.x, dir.y, reachableOnly: true))
             {
                 return true;
@@ -163,6 +192,31 @@ namespace GravitasToolkit.Features.SteamDeck
             float before = scroll.Offset;
             scroll.SetOffset(before - dir.y * scroll.ViewHeight * ScrollPart);
             return !Mathf.Approximately(before, scroll.Offset) && DeckPanel.Walk(window.DeckRoot, dir.x, dir.y, reachableOnly: true);
+        }
+
+        private static void ShowTip()
+        {
+            GameObject hit = DeckPanel.HitAtCursor();
+            ToolTip tip = hit != null ? hit.GetComponentInParent<ToolTip>() : null;
+            if (tip == shownTip)
+            {
+                return;
+            }
+            HideTip();
+            if (tip != null && tip.isActiveAndEnabled)
+            {
+                tip.OnPointerEnter(null);
+                shownTip = tip;
+            }
+        }
+
+        private static void HideTip()
+        {
+            if (shownTip != null)
+            {
+                shownTip.OnPointerExit(null);
+                shownTip = null;
+            }
         }
 
         /// <summary>The official layout's D-pad: up Skills, down Starmap, right Research, left Priorities.</summary>

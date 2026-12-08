@@ -2,7 +2,8 @@
 // The machine is treated as a Steam Deck (SteamDeck.ForceDeck); buttons go to DeckWindows.OnButton as the feature's
 // controller filter sends them. In the New colony window: B steps back (picker, card) and does nothing at the top,
 // held it closes the window; R1 / L1 on a card keep it and open the next / previous asteroid's, over a slider they
-// step it; Y rerolls, X undoes; the D-pad walks only controls a click would reach (inside an open card, not behind it).
+// step it; Y rerolls, X undoes; the D-pad walks only controls a click would reach (inside an open card, not behind it),
+// starts on the first control when the cursor is elsewhere, and shows the tooltip of the control it lands on.
 // arg: unused.
 using System.Collections;
 using System.Text;
@@ -161,6 +162,28 @@ namespace OniTests
                 }
             }
             r.Equal(steps, inside, "with a card open the D-pad stays on the card's controls");
+            Win.Cards.Cancel();
+            yield return null;
+
+            // The starting-asteroid picker: from outside the window the first press lands on the first tile, and the
+            // tile the D-pad lands on shows its tooltip (what the cluster is).
+            Win.Cards.OpenStartPicker();
+            yield return Kit.Frames(3);
+            DeckCursor.MoveTo(new Vector2(2f, 2f));
+            yield return Kit.Frames(2);
+            Tap(global::Action.ManageStarmap);
+            yield return Kit.Frames(2);
+            GameObject first = DeckPanel.HitAtCursor();
+            r.Check(first != null && first.transform.IsChildOf(Win.Modal.transform), "cursor outside: the first D-pad press lands in the picker");
+            Tap(global::Action.ManageResearch);
+            yield return Kit.Frames(2);
+            ToolTip tip = DeckWindows.ShownTip;
+            r.Check(tip != null && tip.multiStringCount > 0 && !string.IsNullOrEmpty(tip.GetMultiString(0)), "the tile it lands on shows its tooltip (" + (tip != null && tip.multiStringCount > 0 ? tip.GetMultiString(0).Replace("\n", " / ") : "none") + ")");
+            DeckCursor.MoveTo(new Vector2(2f, 2f));
+            yield return Kit.Frames(1);
+            Gamepad();
+            DeckWindows.Tick();
+            r.Check(DeckWindows.ShownTip == null, "the cursor moved away: the tooltip goes");
             Win.Cards.Cancel();
             yield return null;
         }
