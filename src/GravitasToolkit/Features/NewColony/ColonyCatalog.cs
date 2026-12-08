@@ -837,9 +837,20 @@ namespace GravitasToolkit.Features.NewColony
             {
                 return result;
             }
+            // Every GeyserType registers itself: the deprecated NiobiumGeyser entity adds a second "molten_niobium",
+            // without DLC requirements. One row per id; the registration that names its DLCs is the generic geyser's.
+            Dictionary<string, GeyserConfigurator.GeyserType> byId = new Dictionary<string, GeyserConfigurator.GeyserType>();
             foreach (GeyserConfigurator.GeyserType type in GeyserConfigurator.geyserTypes)
             {
-                if (type == null || !DlcManager.IsCorrectDlcSubscribed(type))
+                if (type != null && (!byId.TryGetValue(type.id, out GeyserConfigurator.GeyserType kept)
+                    || ((kept.requiredDlcIds == null || kept.requiredDlcIds.Length == 0) && type.requiredDlcIds != null && type.requiredDlcIds.Length > 0)))
+                {
+                    byId[type.id] = type;
+                }
+            }
+            foreach (GeyserConfigurator.GeyserType type in byId.Values)
+            {
+                if (!DlcManager.IsCorrectDlcSubscribed(type))
                 {
                     continue;
                 }
