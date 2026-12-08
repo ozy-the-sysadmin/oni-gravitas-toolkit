@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
     /// The dialogs' sheet (<see cref="UiSheet"/> in the Blueprints root): one dialog at a time, Escape runs Back, the game
-    /// is not paused. <see cref="Rebuild"/> re-runs the current builder (state lives in the builder's closure).
+    /// is not paused. <see cref="Rebuild"/> re-runs the current builder (state lives with the builder: its closure or its object).
     /// </summary>
     internal sealed class BpDialog : MonoBehaviour
     {
