@@ -201,6 +201,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Hide(canvas.Find("BuildWatermark"));
             Hide(ManagementMenu.Instance);
             Hide(PlanScreen.Instance);
+            // The game's Copy button beside the build menu: L4 copies, and the Build button shows the last building.
+            Hide(PlanScreen.Instance != null && PlanScreen.Instance.copyBuildingButton != null ? PlanScreen.Instance.copyBuildingButton.transform : null);
             // The building grid and its material panel sit beside the plan screen: the Build wheel and the material card replace them.
             Hide(PlanScreen.Instance != null && PlanScreen.Instance.ProductInfoScreen != null ? PlanScreen.Instance.ProductInfoScreen.transform.parent : null);
             TopLeftControlScreen top = TopLeftControlScreen.Instance;
