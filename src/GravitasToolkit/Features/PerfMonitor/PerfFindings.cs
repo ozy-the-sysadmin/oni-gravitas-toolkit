@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
+using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 
 namespace GravitasToolkit.Features.PerfMonitor
 {
@@ -48,8 +49,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         public const int MemoryMinTimes = 3;
         public const float MemoryOneLongMs = 250f;
         public const double ScreenHeldShare = 0.80;
-
-        private static string F(string format, params object[] args) => string.Format(CultureInfo.InvariantCulture, format, args);
 
         /// <summary>The findings for the colony now (from the last measurement of this colony, if any, and the session's
         /// hitch and loading data).</summary>

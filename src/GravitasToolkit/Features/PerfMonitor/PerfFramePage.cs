@@ -4,6 +4,7 @@ using GravitasToolkit.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 
 namespace GravitasToolkit.Features.PerfMonitor
 {
@@ -252,10 +253,6 @@ namespace GravitasToolkit.Features.PerfMonitor
         }
 
         // ---- Texts ----
-
-        private static string F(string format, params object[] args) => string.Format(CultureInfo.InvariantCulture, format, args);
-
-        private static string Ms(double ms) => ms >= 10 ? F(PerfText.Ms1, ms) : ms < 0.005 ? (string)PerfText.UnderHundredth : F(PerfText.Ms2, ms);
 
         public void Refresh()
         {

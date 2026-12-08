@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 
 namespace GravitasToolkit.Features.PerfMonitor
 {
@@ -532,11 +533,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         /// <summary>Tests: what the Frame tab shows.</summary>
         public string FrameState() => frame.State();
-
-        private static string F(string format, params object[] args)
-        {
-            return string.Format(CultureInfo.InvariantCulture, format, args);
-        }
 
         /// <summary>Small stutters a minute as Right now and the Hitches box show it (the same text in both places).</summary>
         public static string StuttersText(out bool warn)

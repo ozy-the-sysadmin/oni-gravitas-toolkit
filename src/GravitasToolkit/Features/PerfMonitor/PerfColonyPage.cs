@@ -5,6 +5,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 
 namespace GravitasToolkit.Features.PerfMonitor
 {
@@ -239,8 +240,6 @@ namespace GravitasToolkit.Features.PerfMonitor
 
         // ---- Refresh ----
 
-        private static string F(string format, params object[] args) => string.Format(CultureInfo.InvariantCulture, format, args);
-
         public void Refresh()
         {
             PerfScanResult r = PerfScan.Result;
@@ -298,11 +297,11 @@ namespace GravitasToolkit.Features.PerfMonitor
                     {
                         PerfPart p = gc.Parts[i];
                         UiKit.SetText(pName[i], p.Mod != null ? F(PerfText.ModTag, p.Name, p.Mod) : p.Name);
-                        UiKit.SetText(pMs[i], Ms(p.Ms));
+                        UiKit.SetText(pMs[i], MsNumber(p.Ms));
                         UiKit.SetText(pShare[i], Pct(p.Ms / r.FrameMs));
                     }
                 }
-                UiKit.SetText(totalMs, Ms(r.FrameMs));
+                UiKit.SetText(totalMs, MsNumber(r.FrameMs));
             }
             for (int g = 0; g < PerfGroups.Count; g++)
             {
@@ -348,7 +347,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                 PerfGroupCost gc = r.Groups[g];
                 string unit = PerfText.GroupUnit(g);
                 UiKit.SetText(gCount[g], gc.Count >= 0 && unit != null ? gc.Count.ToString("N0", CultureInfo.InvariantCulture) : "");
-                UiKit.SetText(gMs[g], Ms(gc.Ms));
+                UiKit.SetText(gMs[g], MsNumber(gc.Ms));
                 double share = gc.Ms / r.FrameMs;
                 UiKit.SetText(gShare[g], Pct(share));
                 gBar[g].rectTransform.sizeDelta = new Vector2(Mathf.Max(1f, (float)(ColBar.width * share / Math.Max(0.01, maxShare))), 6f);
@@ -568,9 +567,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
             UiKit.SetText(nowValue[3], heldText);
         }
-
-        /// <summary>A time in the list's "ms a frame" column: the number only (the column says ms).</summary>
-        private static string Ms(double ms) => ms < 0.005 ? (string)PerfText.UnderHundredth : ms < 10 ? ms.ToString("F2", CultureInfo.InvariantCulture) : ms.ToString("F1", CultureInfo.InvariantCulture);
 
         private static string Pct(double share)
         {
