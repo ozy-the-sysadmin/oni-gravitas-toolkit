@@ -344,9 +344,110 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        private static float RowHeight(PanelRow row)
+        private const int NameSize = 15;
+        private const int SubSize = 12;
+        private const int ValueSize = 17;
+        private const float ValueMax = 90f;
+
+        /// <summary>Where a row's text goes: its left edge, width, the name's and the second line's box heights.</summary>
+        private struct TextBox
         {
-            return row.Kind == PanelRow.Kinds.Section ? 26f : row.Height;
+            public float X, Width, Name, Sub;
+        }
+
+        private float RowHeight(PanelRow row)
+        {
+            if (row.Kind != PanelRow.Kinds.Item)
+            {
+                return row.Kind == PanelRow.Kinds.Section ? 26f : row.Height;
+            }
+            return Mathf.Max(row.Height, Content(row.Sub, Box(row, row.Sub)) + 2f);
+        }
+
+        /// <summary>The name and the second line overlap by 2 px, as the one-line layout always drew them.</summary>
+        private static float Content(string sub, TextBox box) => string.IsNullOrEmpty(sub) ? box.Name : box.Name + box.Sub - 2f;
+
+        /// <summary>
+        /// The text's place in a row: from after the icon to before the value (measured, at most 90 px), the small right
+        /// text, the focus glyph and the chevron; names and second lines wrap there instead of being cut.
+        /// </summary>
+        private TextBox Box(PanelRow row, string sub)
+        {
+            float x = 14f + row.Indent;
+            float textX = row.Icon != null ? x + 34f : x;
+            float right = width - (row.Chevron ? 22f : 10f);
+            if (row.FocusGlyph != global::Action.NumActions)
+            {
+                right -= 30f;
+            }
+            if (!string.IsNullOrEmpty(row.Right))
+            {
+                right -= 48f;
+            }
+            if (!string.IsNullOrEmpty(row.Value))
+            {
+                right -= ValueWidth(row.Value) + 6f;
+            }
+            float w = Mathf.Max(40f, right - textX - 4f);
+            return new TextBox
+            {
+                X = textX,
+                Width = w,
+                Name = Mathf.Max(24f, Lines(row.Name, NameSize, w) * 19f + 5f),
+                Sub = Mathf.Max(20f, Lines(sub, SubSize, w) * 16f + 4f),
+            };
+        }
+
+        private static readonly Dictionary<string, float> valueWidths = new Dictionary<string, float>();
+
+        private static float ValueWidth(string value)
+        {
+            if (!valueWidths.TryGetValue(value, out float w))
+            {
+                if (valueWidths.Count > 1024)
+                {
+                    valueWidths.Clear();
+                }
+                w = valueWidths[value] = Mathf.Min(ValueMax, UiText.Width(value, UiText.Body(ValueSize, Color.white, true)));
+            }
+            return w;
+        }
+
+        private static LocText probe;
+        private static readonly Dictionary<(string, int, int), int> lineCounts = new Dictionary<(string, int, int), int>();
+
+        /// <summary>The lines <paramref name="text"/> takes wrapped at <paramref name="w"/> (one shared hidden label, cached).</summary>
+        private static int Lines(string text, int size, float w)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return 1;
+            }
+            (string, int, int) key = (text, size, Mathf.RoundToInt(w));
+            if (lineCounts.TryGetValue(key, out int lines))
+            {
+                return lines;
+            }
+            if (probe == null)
+            {
+                // Active but under no canvas: measured, never drawn.
+                RectTransform rt = UiKit.Rect(null, "DeckMeasure");
+                UnityEngine.Object.DontDestroyOnLoad(rt.gameObject);
+                probe = UiKit.Text(rt, "Probe", string.Empty, UiText.Body(NameSize, Color.white), TextAlignmentOptions.TopLeft);
+            }
+            TextStyleSetting style = UiText.Body(size, Color.white);
+            probe.font = style.sdfFont;
+            probe.fontSize = size;
+            probe.textWrappingMode = TextWrappingModes.Normal;
+            float one = probe.GetPreferredValues("Hg", 10000f, 0f).y;
+            float all = probe.GetPreferredValues(text, w, 0f).y;
+            lines = Mathf.Max(1, Mathf.RoundToInt(all / Mathf.Max(1f, one)));
+            if (lineCounts.Count > 1024)
+            {
+                lineCounts.Clear();
+            }
+            lineCounts[key] = lines;
+            return lines;
         }
 
         private RowView View(int index)
@@ -403,7 +504,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             v.Icon.rectTransform.anchoredPosition = new Vector2(x, -(h - 24f) / 2f);
             v.Dot.enabled = row.Dot && v.Icon.enabled;
             v.Dot.rectTransform.anchoredPosition = new Vector2(x + 18f, -(h - 24f) / 2f + 2f);
-            float textX = row.Icon != null ? x + 34f : x;
+            TextBox box = Box(row, row.Sub);
+            float textX = box.X;
             bool twoLines = !string.IsNullOrEmpty(row.Sub);
             v.Name.gameObject.SetActive(!cells);
             v.Sub.gameObject.SetActive(!cells && twoLines);
@@ -417,12 +519,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             else if (!cells)
             {
-                BoxOf(v.Name).anchoredPosition = new Vector2(textX, twoLines ? -(h / 2f - 22f) : -(h - 24f) / 2f);
-                v.Name.fontSize = 15;
+                float top = (h - Content(row.Sub, box)) / 2f;
+                BoxOf(v.Name).anchoredPosition = new Vector2(textX, -top);
+                v.Name.fontSize = NameSize;
+                v.Name.textWrappingMode = TextWrappingModes.Normal;
                 v.Name.color = Color.white;
                 v.Name.fontStyle = row.Bold ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
                 UiKit.SetText(v.Name, row.Name);
-                BoxOf(v.Sub).anchoredPosition = new Vector2(textX, -(h / 2f));
+                BoxOf(v.Sub).anchoredPosition = new Vector2(textX, -(top + box.Name - 2f));
+                v.Sub.textWrappingMode = TextWrappingModes.Normal;
                 v.Sub.color = row.SubColour;
                 UiKit.SetText(v.Sub, row.Sub);
             }
@@ -441,8 +546,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             BoxOf(v.Value).anchoredPosition = new Vector2(valueRight - 90f, -(h - 22f) / 2f);
             v.Value.color = row.ValueColour;
             UiKit.SetText(v.Value, row.Value);
-            BoxOf(v.Name).sizeDelta = new Vector2(Mathf.Max(40f, valueRight - 90f - textX - 4f), 24f);
-            BoxOf(v.Sub).sizeDelta = new Vector2(Mathf.Max(40f, valueRight - 90f - textX - 4f), 20f);
+            BoxOf(v.Name).sizeDelta = new Vector2(box.Width, box.Name);
+            BoxOf(v.Sub).sizeDelta = new Vector2(box.Width, box.Sub);
             v.Chevron.gameObject.SetActive(row.Chevron && !cells);
             UiKit.SetText(v.Chevron, row.Open ? "▾" : "›");
             BoxOf(v.Chevron).anchoredPosition = new Vector2(width - 18f, -(h - 20f) / 2f);

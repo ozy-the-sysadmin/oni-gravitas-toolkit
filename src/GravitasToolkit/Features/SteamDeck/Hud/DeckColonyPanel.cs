@@ -146,7 +146,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 ColonyDiagnostic warning = FirstWarning(container);
                 if (warning != null)
                 {
-                    sub += " · ● " + warning.name;
+                    sub += " · ● " + DeckColumn.Name(warning);
                 }
             }
             if (notice != null && Time.unscaledTime < noticeUntil)
@@ -181,8 +181,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                         Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
                         IconTint = new Color(1f, 1f, 1f, 0.9f),
                         Dot = warns,
-                        Name = d.name,
-                        Sub = warns ? UiText.Plain(d.LatestResult.Message) : string.Empty,
+                        Name = DeckColumn.Name(d),
+                        Sub = warns ? DeckColumn.Message(d.LatestResult.Message) : string.Empty,
                         SubColour = DeckLook.Soft,
                         Value = Previewing(world) ? string.Empty : DeckColumn.Value(d),
                         Chevron = true,
@@ -320,8 +320,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 rows.Add(new PanelRow
                 {
                     Indent = 44f,
-                    Name = criterion.name,
-                    Sub = UiText.Plain(result.Message),
+                    Name = UiText.Plain(criterion.name),
+                    Sub = DeckColumn.Message(result.Message),
                     SubColour = fails ? DeckLook.Amber : DeckLook.Grey,
                     Bar = new Color(1f, 1f, 1f, 0.12f),
                     FocusGlyph = fails && target != null ? global::Action.MouseLeft : global::Action.NumActions,
@@ -471,7 +471,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
                     IconTint = new Color(1f, 1f, 1f, 0.9f),
                     Dot = DeckColumn.Warns(d),
-                    Name = d.name,
+                    Name = DeckColumn.Name(d),
                     Sub = setting == ColonyDiagnosticUtility.DisplaySetting.Always ? (string)DeckText.ALWAYS_VISIBLE
                         : setting == ColonyDiagnosticUtility.DisplaySetting.AlertOnly ? (string)DeckText.ALERT_ONLY : (string)DeckText.NEVER_VISIBLE,
                     SubColour = DeckLook.Grey3,

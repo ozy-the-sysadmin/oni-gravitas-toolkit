@@ -208,6 +208,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         internal static bool Warns(ColonyDiagnostic d) => d.LatestResult.opinion < ColonyDiagnostic.DiagnosticResult.Opinion.Normal
             && d.LatestResult.opinion != ColonyDiagnostic.DiagnosticResult.Opinion.Unset;
 
+        /// <summary>The diagnostic's name without the game's link markup (our labels draw rich text as written).</summary>
+        internal static string Name(ColonyDiagnostic d) => UiText.Plain(d.name);
+
+        /// <summary>A diagnostic or criterion message as plain text, without the game's leading indent and bullet.</summary>
+        internal static string Message(string message) => UiText.Plain(message).Trim().TrimStart('•').Trim();
+
         /// <summary>Only meaningful with Duplicants on the asteroid.</summary>
         internal static bool ForDuplicants(ColonyDiagnostic d) => d is BreathabilityDiagnostic || d is FoodDiagnostic || d is StressDiagnostic || d is FarmDiagnostic;
 
@@ -224,7 +230,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 {
                     if (row.diagnostic == d && row.valueLabel != null)
                     {
-                        return row.valueLabel.text;
+                        return UiText.Plain(row.valueLabel.text);
                     }
                 }
             }
@@ -283,7 +289,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 UiKit.SetText(cell.Value, Value(d));
                 cell.Value.fontSize = wide ? 12 : 15;
                 cell.Value.color = wide ? DeckLook.Grey3 : Color.white;
-                UiKit.SetText(cell.Name, wide ? UiText.Plain(message) : d.name);
+                UiKit.SetText(cell.Name, wide ? Message(message) : Name(d));
                 cell.Name.color = wide ? DeckLook.Soft : DeckLook.Grey;
                 ((RectTransform)cell.Name.transform.parent).sizeDelta = new Vector2(cell.Rect.sizeDelta.x - 27f, 17f);
                 if (wide || x > 0f)
