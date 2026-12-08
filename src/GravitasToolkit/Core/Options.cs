@@ -67,7 +67,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public SinkQueueMode QueueForSinksMode { get; set; } = SinkQueueMode.Manual;
 
-        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart.", Buildings)]
+        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
@@ -190,7 +190,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
 
-        [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show notifications, status icons or a damage bar. It hides them for every building of that type.", Interface)]
+        [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show notifications, status icons or a damage bar. It hides them for every building of that type. Turning this off shows every hidden alert again at once; the muted types are kept for when it is turned back on.", Interface)]
         [JsonProperty]
         public bool MuteAlerts { get; set; } = true;
 
@@ -282,13 +282,13 @@ namespace GravitasToolkit.Core
         public bool CritterInventory { get; set; } = true;
 
         // [PipedSuperComputer]
-        [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart; a colony loaded without it keeps its Super Computers, Duplicants carry their water again, and a pipe left on the input simply carries nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool PipedSuperComputer { get; set; } = true;
 
         // [PipedSodaFountain]
-        [Option("Piped Soda Fountain", "Adds a gas pipe input to the Soda Fountain (top left, beside the water input). When a pipe ends at the input, the Soda Fountain takes Carbon Dioxide from it and Duplicants stop carrying Carbon Dioxide to it; without one, it is delivered by hand as before. It keeps the same 4 kg and uses the same 1 kg per drink. A pipe that only passes through the input cell is left alone, and any other gas blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [Option("Piped Soda Fountain", "Adds a gas pipe input to the Soda Fountain (top left, beside the water input). When a pipe ends at the input, the Soda Fountain takes Carbon Dioxide from it and Duplicants stop carrying Carbon Dioxide to it; without one, it is delivered by hand as before. It keeps the same 4 kg and uses the same 1 kg per drink. A pipe that only passes through the input cell is left alone, and any other gas blocks the input instead of being taken. Takes effect after a restart; a colony loaded without it keeps its Soda Fountains, Duplicants carry their Carbon Dioxide again, and a pipe left on the input simply carries nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool PipedSodaFountain { get; set; } = true;
@@ -584,7 +584,7 @@ namespace GravitasToolkit.Core
         public bool NoDrop { get; set; } = true;
 
         // [IncubatorSignal]
-        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or while it waits for an egg delivery, red otherwise. The egg incubates and keeps its lullaby without power; the Incubator only needs power for the rancher to sing and for the egg to be delivered. Wire the output to the Incubator's own automation input (the cell beside it) or to a Power Shutoff to power it only then. Takes effect after a restart.", Buildings)]
+        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or while it waits for an egg delivery, red otherwise. The egg incubates and keeps its lullaby without power; the Incubator only needs power for the rancher to sing and for the egg to be delivered. Wire the output to the Incubator's own automation input (the cell beside it) or to a Power Shutoff to power it only then. Takes effect after a restart; a colony loaded without it keeps its Incubators, but a wire left on the output then stays red, so whatever it controls stays off until the wire is removed.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool IncubatorSignal { get; set; } = true;
