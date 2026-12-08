@@ -295,6 +295,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         private Image filterIcon;
         private UiButton[] sortButtons;
         private UiScroll chooserScroll;
+        private LocText noMatch;
         private UiPool<DupeTile> tiles;
         private UiPool<DupeOptionRow> options;
         private UiPool<LocText> groupLabels;
@@ -343,6 +344,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             tiles = null;
             options = null;
             groupLabels = null;
+            noMatch = null;
             groupRules = null;
             sortButtons = null;
         }
@@ -516,6 +518,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             options = new UiPool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
             groupLabels = new UiPool<LocText>(() => DupeUi.Styled(content, "Group", "", UiText.Head(13, UiPalette.Dim)));
             groupRules = new UiPool<RectTransform>(() => WindowUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
+            noMatch = DupeUi.Styled(content, "NoMatch", T.NoMatch, DupeStyles.Fx);
         }
 
         private UiButton TabButton(string label, System.Action click)
@@ -598,6 +601,13 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             chooserScroll.Resize(8f, 1f + headH + 4f, w - 16f, h - headH - 2f - 10f);
             float contentW = w - 16f - UiScroll.BarWidth - 4f;
             float contentH = traits ? BindTraitTiles(contentW, headH) : BindInterestOptions(contentW);
+            bool none = Filter.Trim().Length > 0 && tiles.Count == 0 && options.Count == 0;
+            DupeUi.Show(noMatch, none);
+            if (none)
+            {
+                DupeUi.At(noMatch, 8f, DupeRow.Baseline(DupeStyles.Fx, 4f, 24f));
+                contentH = Mathf.Max(contentH, 32f);
+            }
             chooserScroll.ContentHeight = contentH;
             if (filterField.text != Filter)
             {

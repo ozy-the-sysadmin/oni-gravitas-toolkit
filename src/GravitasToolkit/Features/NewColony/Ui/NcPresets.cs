@@ -98,7 +98,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float y = Pad;
             if (Listed.Count > 0)
             {
-                LocText head = UiKit.Text(inner, "Header", T.PresetsSaved.ToString().ToUpperInvariant(), UiText.Body(10, UiPalette.Caption, true));
+                LocText head = UiKit.Text(inner, "Header", T.PresetsSaved, UiText.Body(10, UiPalette.Caption, true));
                 UiKit.Place(head.rectTransform, 10f, y, width - 20f, HeaderH);
                 y += HeaderH;
                 Transform rowsParent = inner;

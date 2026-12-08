@@ -206,7 +206,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform bar = UiKit.Rect(parent ?? content, "Bar");
             UiKit.Place(bar, (parent == null ? Pad : 0f) + x, y, w, 20f);
             UiKit.Panel(bar, warn ? BpColors.WarnBar : WindowColors.SectionHead);
-            LocText t = UiKit.Text(bar, "Text", text.ToUpperInvariant(), UiText.Head(12, warn ? BpColors.WarnBarText : UiPalette.Text));
+            LocText t = UiKit.Text(bar, "Text", text, UiText.Head(12, warn ? BpColors.WarnBarText : UiPalette.Text));
             UiKit.Stretch(t.rectTransform, 7f, 0f, 7f, 0f);
             return y + 20f;
         }
@@ -352,7 +352,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             RectTransform card = Card(y, UiPalette.Well, BpColors.CardBorder);
             float cy = 1f;
-            LocText header = UiKit.Text(card, "Header", ((string)T.NeedsMakes).ToUpperInvariant(), UiText.Head(11, UiPalette.Faint));
+            LocText header = UiKit.Text(card, "Header", T.NeedsMakes, UiText.Head(11, UiPalette.Faint));
             UiKit.Place(header.rectTransform, 7f, cy + 3f, 120f, 16f);
             RectTransform nominal = UiKit.Rect(card, "Nominal");
             UiKit.Place(nominal, ContentWidth - 7f - 52f, cy + 3f, 52f, 15f);
@@ -516,7 +516,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             RectTransform bar = UiKit.Rect(card, "Bar");
             UiKit.Place(bar, 1f, 1f, ContentWidth - 2f, 20f);
             UiKit.Image(bar, UiPalette.Selected);
-            LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y).ToUpperInvariant(), UiText.Head(12, UiPalette.Text));
+            LocText head = UiKit.Text(bar, "Text", string.Format(T.PartCardCellFormat, cell.x, cell.y), UiText.Head(12, UiPalette.Text));
             UiKit.Stretch(head.rectTransform, 7f, 0f, 26f, 0f);
             UiButton clear = UiButton.Create(bar, "Clear", null, UiGlyphs.Close, ContentWidth - 2f - 22f, 2f, 18f, 16f, () => viewer.ClearSelectedPart(), T.Clear, UiButtonKind.Blue, 12);
             clear.Kind = UiButtonKind.Flat;

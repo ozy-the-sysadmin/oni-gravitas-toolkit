@@ -172,7 +172,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     LocText head = headUsed < heads.Count ? heads[headUsed] : NewHead();
                     headUsed++;
                     head.gameObject.SetActive(true);
-                    UiKit.SetText(head, entry.Header.ToUpperInvariant());
+                    UiKit.SetText(head, entry.Header);
                     UiKit.Place(head.rectTransform, 10f, entry.Y + 4f, width - 20f, 16f);
                 }
                 else if (ShowsPois)
@@ -514,6 +514,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.SetText(gives, NcPanels.PoiShort(info, poi));
             rerollable = info != null && !info.IsTear && info.BecomesArtifact == null;
             Layout();
+            // Measured at the hover width (the inline buttons take room); a cut line reads whole in the row's hover.
+            bool cut = UiText.Width(gives) > width - (rerollable ? 54f : 30f) - 44f;
+            UiKit.Tip(gameObject, cut ? gives.text : null);
         }
 
         private void Layout()

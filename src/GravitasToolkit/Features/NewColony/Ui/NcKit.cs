@@ -431,7 +431,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public static LocText Caption(Transform parent, string text, float x, float y, float w)
         {
-            return Label(parent, (text ?? "").ToUpperInvariant(), x, y, w, 16f, 11, UiPalette.Caption, true);
+            return Label(parent, text, x, y, w, 16f, 11, UiPalette.Caption, true);
         }
 
         public static Image Icon(Transform parent, Sprite sprite, float x, float y, float size, Color tint)

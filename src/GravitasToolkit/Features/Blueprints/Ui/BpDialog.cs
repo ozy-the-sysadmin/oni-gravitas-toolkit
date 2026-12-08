@@ -112,10 +112,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return sheet.FooterButton(label, kind, onClick, left, tooltip, icon);
         }
 
-        /// <summary>A field caption (small caps, dim).</summary>
+        /// <summary>A field caption (small, dim).</summary>
         public float Caption(string text, float y)
         {
-            LocText caption = UiKit.Text(Body, "Caption", text.ToUpperInvariant(), UiText.Head(11, UiPalette.Dim));
+            LocText caption = UiKit.Text(Body, "Caption", text, UiText.Head(11, UiPalette.Dim));
             UiKit.Place(caption.rectTransform, 0f, y, BodyWidth, 16f);
             return y + 18f;
         }

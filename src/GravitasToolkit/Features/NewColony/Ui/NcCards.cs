@@ -609,7 +609,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 string name = GeyserRowName(row);
                 if (row.Count > 1)
                 {
-                    name += " " + string.Format(T.TimesFormat, row.Count);
+                    name = string.Format(T.NameTimesFormat, name, row.Count);
                 }
                 // The chip adds its icon and padding (about 36 px) to the text width it is given.
                 float max = Mathf.Min(160f, w - reserve - x - 36f);
@@ -993,11 +993,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             string body = UiText.Plain(t.Description);
             if (clash.Count > 0)
             {
-                body = string.Format(T.TraitNeverWithFormat, string.Join(", ", clash.ToArray())) + " " + body;
+                body = string.Format(T.TraitNeverWithFormat, string.Join(", ", clash.ToArray()), body);
             }
             else if (!t.Usual)
             {
-                body = T.TraitUnusual + " " + body;
+                body = string.Format(T.TraitUnusualFormat, body);
             }
             return body;
         }

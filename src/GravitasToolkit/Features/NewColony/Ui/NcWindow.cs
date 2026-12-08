@@ -728,11 +728,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     detail = shown[0].Detail;
                     if (shown.Count > 1)
                     {
-                        text += "  " + string.Format(T.MoreProblemsFormat, shown.Count - 1);
+                        text = string.Format(T.ProblemAndMoreFormat, text, shown.Count - 1);
                         List<string> lines = new List<string>();
                         foreach (SetupProblem p in shown)
                         {
-                            lines.Add(p.Detail != null ? p.Text + ": " + p.Detail : p.Text);
+                            lines.Add(p.Detail != null ? string.Format(T.ProblemDetailFormat, p.Text, p.Detail) : p.Text);
                         }
                         detail = string.Join("\n", lines.ToArray());
                     }
