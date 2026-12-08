@@ -211,21 +211,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return y + 20f;
         }
 
-        private static string Watts(float w)
-        {
-            return GameUtil.GetFormattedWattage(w);
-        }
-
-        private static string Kg(float kg)
-        {
-            return GameUtil.GetFormattedMass(kg);
-        }
-
-        private static string KgPerSecond(float kg)
-        {
-            return GameUtil.GetFormattedMass(kg, GameUtil.TimeSlice.PerSecond);
-        }
-
         private static string MaterialName(string saved)
         {
             return BlueprintGame.MaterialDisplayName(saved) ?? BlueprintsText.UnknownMaterial;
@@ -368,13 +353,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 float net = flows.NetPowerW;
                 if (flows.PowerMadeW > 0f)
                 {
-                    string value = (net >= 0f ? "+" : "−") + Watts(Mathf.Abs(net));
-                    cy = FactRow(card, cy, null, T.FlowPower, value, string.Format(T.FlowPowerUsedMadeFormat, Watts(flows.PowerUsedW), Watts(flows.PowerMadeW)),
+                    string value = (net >= 0f ? "+" : "−") + GameUtil.GetFormattedWattage(Mathf.Abs(net));
+                    cy = FactRow(card, cy, null, T.FlowPower, value, string.Format(T.FlowPowerUsedMadeFormat, GameUtil.GetFormattedWattage(flows.PowerUsedW), GameUtil.GetFormattedWattage(flows.PowerMadeW)),
                         net >= 0f ? UiPalette.Positive : UiPalette.Negative, false, TogglePower, viewer.PowerOpen);
                 }
                 else
                 {
-                    cy = FactRow(card, cy, null, T.FlowPower, string.Format(T.FlowInFormat, Watts(flows.PowerUsedW)), null, null, false, TogglePower, viewer.PowerOpen);
+                    cy = FactRow(card, cy, null, T.FlowPower, string.Format(T.FlowInFormat, GameUtil.GetFormattedWattage(flows.PowerUsedW)), null, null, false, TogglePower, viewer.PowerOpen);
                 }
                 if (viewer.PowerOpen)
                 {
@@ -384,14 +369,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             foreach (FlowRow row in elements)
             {
                 string name = MaterialName(row.Element);
-                cy = FactRow(card, cy, UiGlyphs.Dot, name, string.Format(row.KgPerSecond < 0f ? T.FlowInFormat : T.FlowOutFormat, KgPerSecond(Mathf.Abs(row.KgPerSecond))), null);
+                cy = FactRow(card, cy, UiGlyphs.Dot, name, string.Format(row.KgPerSecond < 0f ? T.FlowInFormat : T.FlowOutFormat, GameUtil.GetFormattedMass(Mathf.Abs(row.KgPerSecond), GameUtil.TimeSlice.PerSecond)), null);
                 TintLastGlyph(card, BlueprintDrawing.ElementColour(row.Element));
             }
             foreach (PerUseRow row in flows.PerUse)
             {
                 string label = row.Count > 1 ? row.Name + " " + string.Format(T.CountFormat, row.Count) : row.Name;
-                string sub = row.FormsLoop ? string.Format(T.FlowPerUseLoopFormat, Kg(row.OutKg - row.InKg)) : T.FlowPerUse;
-                cy = FactRow(card, cy, null, label, string.Format(T.FlowPerUseFormat, Kg(row.InKg), Kg(row.OutKg)), sub);
+                string sub = row.FormsLoop ? string.Format(T.FlowPerUseLoopFormat, GameUtil.GetFormattedMass(row.OutKg - row.InKg)) : T.FlowPerUse;
+                cy = FactRow(card, cy, null, label, string.Format(T.FlowPerUseFormat, GameUtil.GetFormattedMass(row.InKg), GameUtil.GetFormattedMass(row.OutKg)), sub);
             }
             if (flows.HeatKDTUPerSecond > 0f)
             {
@@ -439,7 +424,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 index++;
                 string head = flows.Circuits.Count > 1 ? string.Format(T.CircuitFormat, index) : T.Circuit;
-                string limit = !float.IsInfinity(circuit.WireLimitW) ? string.Format(T.WireMaxFormat, Watts(circuit.WireLimitW)) : string.Empty;
+                string limit = !float.IsInfinity(circuit.WireLimitW) ? string.Format(T.WireMaxFormat, GameUtil.GetFormattedWattage(circuit.WireLimitW)) : string.Empty;
                 cy = Line(card, cy, x, w, head, limit, BpColors.TextLight, UiPalette.Faint);
                 Dictionary<string, KeyValuePair<int, int>> groups = new Dictionary<string, KeyValuePair<int, int>>();
                 List<string> order = new List<string>();
@@ -465,7 +450,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     {
                         if (facts.GeneratorW > 0f)
                         {
-                            value = "+" + Watts(facts.GeneratorW * g.Value);
+                            value = "+" + GameUtil.GetFormattedWattage(facts.GeneratorW * g.Value);
                         }
                         else if (facts.BatteryJ > 0f)
                         {
@@ -473,7 +458,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                         }
                         else
                         {
-                            value = Watts(facts.ConsumerW * g.Value) + (facts.Intermittent ? T.MovingOnly : string.Empty);
+                            value = GameUtil.GetFormattedWattage(facts.ConsumerW * g.Value) + (facts.Intermittent ? T.MovingOnly : string.Empty);
                         }
                     }
                     cy = Line(card, cy, x, w, label, value, BpColors.TextMid, UiPalette.Dim);
@@ -481,9 +466,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 if (circuit.FromOutside)
                 {
                     float need = circuit.NeedW;
-                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? Watts(need) : "—", BpColors.TextMid, UiPalette.Dim);
+                    cy = Line(card, cy, x, w, T.FromOutside, need > 0f ? GameUtil.GetFormattedWattage(need) : "—", BpColors.TextMid, UiPalette.Dim);
                 }
-                string load = string.Format(T.LoadFormat, Watts(circuit.LoadW), float.IsInfinity(circuit.WireLimitW) ? "—" : Watts(circuit.WireLimitW))
+                string load = string.Format(T.LoadFormat, GameUtil.GetFormattedWattage(circuit.LoadW), float.IsInfinity(circuit.WireLimitW) ? "—" : GameUtil.GetFormattedWattage(circuit.WireLimitW))
                     + (circuit.Overloaded ? T.Overload : string.Empty);
                 cy = Line(card, cy, x, w, T.Load, load, BpColors.TextMid, circuit.Overloaded ? UiPalette.Negative : UiPalette.Dim);
                 cy += 3f;
@@ -711,7 +696,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     {
                         if (c.Network == net)
                         {
-                            return string.Format(T.CircuitLoadFormat, Watts(c.LoadW), float.IsInfinity(c.WireLimitW) ? "—" : Watts(c.WireLimitW));
+                            return string.Format(T.CircuitLoadFormat, GameUtil.GetFormattedWattage(c.LoadW), float.IsInfinity(c.WireLimitW) ? "—" : GameUtil.GetFormattedWattage(c.WireLimitW));
                         }
                     }
                     return null;
@@ -726,11 +711,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             DefFacts facts = DefFacts.Of(r.Def);
             if (facts.GeneratorW > 0f)
             {
-                return string.Format(T.MakesFormat, Watts(facts.GeneratorW));
+                return string.Format(T.MakesFormat, GameUtil.GetFormattedWattage(facts.GeneratorW));
             }
             if (facts.ConsumerW > 0f)
             {
-                return Watts(facts.ConsumerW) + (facts.Intermittent ? T.WhileMoving : string.Empty);
+                return GameUtil.GetFormattedWattage(facts.ConsumerW) + (facts.Intermittent ? T.WhileMoving : string.Empty);
             }
             return null;
         }
@@ -1036,7 +1021,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Icon(rt, "Swatch", UiGlyphs.Rounded, BlueprintDrawing.ElementColour(swapped ? use.Name : row.Saved), 6f, 7.5f, 13f).preserveAspect = false;
             string label = swapped ? savedName + " → " + useName : savedName;
             LocText name = UiKit.Text(rt, "Name", label, UiText.Body(12, UiPalette.Text));
-            LocText kg = UiKit.Text(rt, "Kg", Kg(row.Kg), UiText.Body(11, UiPalette.Dim), TextAlignmentOptions.MidlineRight);
+            LocText kg = UiKit.Text(rt, "Kg", GameUtil.GetFormattedMass(row.Kg), UiText.Body(11, UiPalette.Dim), TextAlignmentOptions.MidlineRight);
             float kw = UiText.Width(kg);
             float right = ContentWidth - 6f;
             if (manual)
@@ -1062,13 +1047,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 LocText warn = UiKit.Text(rt, "Short", "!", UiText.Body(12, UiPalette.Warn, true), TextAlignmentOptions.Center);
                 UiKit.Place(warn.rectTransform, right - 10f, 0f, 10f, 28f);
                 warn.raycastTarget = true;
-                UiKit.Tip(warn.gameObject, string.Format(T.ShortTooltipFormat, Kg(have)));
+                UiKit.Tip(warn.gameObject, string.Format(T.ShortTooltipFormat, GameUtil.GetFormattedMass(have)));
                 right -= 14f;
             }
             UiKit.Place(name.rectTransform, 25f, 0f, Mathf.Max(20f, right - 25f), 28f);
             string tip = manual ? string.Format(T.SwapManualTooltipFormat, savedName)
                 : auto || !row.Known ? string.Format(T.SwapAutoTooltipFormat, savedName, useName)
-                : string.Format(T.SwapClickTooltipFormat, Kg(have));
+                : string.Format(T.SwapClickTooltipFormat, GameUtil.GetFormattedMass(have));
             UiKit.Tip(rt.gameObject, tip);
             button.Refresh();
             y += 28f;
@@ -1140,7 +1125,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             };
             UiKit.Icon(rt, "Swatch", UiGlyphs.Rounded, BlueprintDrawing.ElementColour(tag.Name), 5f, 4.5f, 13f).preserveAspect = false;
             LocText label = UiKit.Text(rt, "Name", name + (isSaved ? "  " + T.ChooserSaved : string.Empty), UiText.Body(12, UiPalette.Text));
-            LocText amount = UiKit.Text(rt, "Stock", Kg(stock), UiText.Body(11, stock < row.Kg ? UiPalette.Warn : UiPalette.Dim), TextAlignmentOptions.MidlineRight);
+            LocText amount = UiKit.Text(rt, "Stock", GameUtil.GetFormattedMass(stock), UiText.Body(11, stock < row.Kg ? UiPalette.Warn : UiPalette.Dim), TextAlignmentOptions.MidlineRight);
             float aw = UiText.Width(amount);
             UiKit.Place(amount.rectTransform, bw - 6f - 6f - aw, 0f, aw, 22f);
             UiKit.Place(label.rectTransform, 24f, 0f, bw - 6f - 30f - aw - 24f, 22f);
