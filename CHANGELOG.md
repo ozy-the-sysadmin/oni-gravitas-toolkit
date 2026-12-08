@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.0 - 2026-12-08
+
+### New
+- Steam Deck: in the New colony window B goes back (hold to close), the D-pad moves between buttons, L1 / R1 switch asteroid cards or step sliders, Y rerolls and X undoes.
+
 ## v0.7.0 - 2026-12-08
 
 ### New
