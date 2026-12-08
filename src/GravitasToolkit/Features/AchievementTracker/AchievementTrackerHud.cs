@@ -83,6 +83,11 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            // Active before the lines are set: a label under an inactive parent measures as empty.
+            if (!root.activeSelf)
+            {
+                root.SetActive(true);
+            }
             SetText(header, ref lastHeader, platformBlock != null ? T.HudHeaderBlocked : T.HudHeader);
             int shown = Mathf.Min(items.Count, MaxEntries);
             for (int i = 0; i < shown; i++)
@@ -110,10 +115,6 @@ namespace GravitasToolkit.Features
             {
                 SetText(more, ref lastMore, string.Format(T.HudMoreFormat, hidden));
                 more.transform.SetAsLastSibling();
-            }
-            if (!root.activeSelf)
-            {
-                root.SetActive(true);
             }
         }
 
