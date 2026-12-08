@@ -32,6 +32,11 @@ namespace GravitasToolkit.Features
         private static LocString MoreKindsFormat = "{0} kinds";
 
         private const float PanelWidth = 300f;
+        /// <summary>The body and text of the game's tool filter list (ToolParameterMenu).</summary>
+        private static readonly Color PanelColour = new Color32(73, 73, 73, 255);
+        private static readonly Color TextColour = Color.white;
+        /// <summary>On the Steam Deck's interface: the least room kept above the corner buttons and the priority strip.</summary>
+        private const float DeckClearance = 8f;
         // Six rows, about as tall as the game's own tool filter list in the same place (which also overlaps
         // the bottom of a long pinned Resources list; the game puts tool filters there).
         private const float ListHeight = 216f;
@@ -455,10 +460,10 @@ namespace GravitasToolkit.Features
             go.layer = parent.gameObject.layer;
             go.transform.SetParent(parent, false);
 
-            // White, as the details panel body the copied storage list is drawn for: its rows have dark text
-            // and white checkboxes (on the tool menu's dark colour they are barely readable).
+            // The grey of the game's own tool filter beside it; the copied rows' dark text is lightened to match
+            // (see Lighten).
             Image background = go.AddComponent<Image>();
-            background.color = Color.white;
+            background.color = PanelColour;
 
             go.AddComponent<LayoutElement>().ignoreLayout = true;
             VerticalLayoutGroup layout = go.AddComponent<VerticalLayoutGroup>();
@@ -596,6 +601,50 @@ namespace GravitasToolkit.Features
                 rect.anchorMax = new Vector2(1f, 0f);
                 rect.anchoredPosition = new Vector2(-8f, 160f);
             }
+            ClearDeckCorner(rect);
+        }
+
+        /// <summary>
+        /// On the Steam Deck's interface the corner buttons (and the tool's priority strip) sit under the game's filter
+        /// place: the panel is lifted clear of both.
+        /// </summary>
+        private static void ClearDeckCorner(RectTransform rect)
+        {
+            float floor = SteamDeck.Hud.DeckTiles.TopOnScreen;
+            if (floor <= 0f)
+            {
+                return;
+            }
+            PriorityScreen priority = ToolMenu.Instance != null ? ToolMenu.Instance.PriorityScreen : null;
+            if (priority != null && priority.isActiveAndEnabled)
+            {
+                ((RectTransform)priority.transform).GetWorldCorners(corners);
+                floor = Mathf.Max(floor, corners[1].y);
+            }
+            Canvas.ForceUpdateCanvases();
+            rect.GetWorldCorners(corners);
+            float bottom = corners[0].y;
+            float scale = rect.lossyScale.y > 0f ? rect.lossyScale.y : 1f;
+            float lift = floor + DeckClearance * scale - bottom;
+            if (lift > 0f)
+            {
+                rect.position += new Vector3(0f, lift, 0f);
+            }
+        }
+
+        /// <summary>The rows' names and the "All items" label in light text, for the dark body (the search box keeps its own).</summary>
+        private static void Lighten(TreeFilterableSideScreen side)
+        {
+            Transform search = side.inputField != null ? side.inputField.transform : null;
+            Transform title = side.titlebar != null ? side.titlebar.transform : null;
+            foreach (LocText text in side.GetComponentsInChildren<LocText>(true))
+            {
+                Transform t = text.transform;
+                if ((search == null || !t.IsChildOf(search)) && (title == null || !t.IsChildOf(title)))
+                {
+                    text.color = TextColour;
+                }
+            }
         }
 
         /// <summary>The storage screen's row building (SetTarget, CreateCategories, AddRow), fed from the sweep filter.</summary>
@@ -656,6 +705,7 @@ namespace GravitasToolkit.Features
                 // Open only the categories that are partly ticked, so a narrowed choice is visible at a glance.
                 row.SetArrowToggleState(row.GetState() == TreeFilterableSideScreenRow.State.Mixed);
             }
+            Lighten(side);
             side.visualDirty = true;
             if (!side.InputFieldEmpty)
             {
