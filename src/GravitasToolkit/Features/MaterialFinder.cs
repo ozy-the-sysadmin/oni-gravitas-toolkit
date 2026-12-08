@@ -161,6 +161,7 @@ namespace GravitasToolkit.Features
                 nameof(SetLegend_Postfix), "OverlayLegend.SetLegend");
             Postfix(AccessTools.Method(typeof(UserMenu), nameof(UserMenu.AppendToScreen)),
                 nameof(AppendToScreen_Postfix), "UserMenu.AppendToScreen");
+            ForgetOnSceneLoad(ForgetColony);
         }
 
         protected override void OnActiveChanged()
@@ -470,6 +471,24 @@ namespace GravitasToolkit.Features
             {
                 Subscribe(false);
             }
+            ClearSession();
+            DestroyPanel();
+        }
+
+        /// <summary>The panel goes with the scene: only the references to it are dropped.</summary>
+        private static void ForgetColony()
+        {
+            if (sessionOpen)
+            {
+                Subscribe(false);
+            }
+            ClearSession();
+            ForgetPanel();
+            panelFailedFor = null;
+        }
+
+        private static void ClearSession()
+        {
             sessionOpen = false;
             sessionWorld = -1;
             stats.Clear();
@@ -478,7 +497,6 @@ namespace GravitasToolkit.Features
             matchMass = 0f;
             stepIndex = -1;
             ApplyCellState();
-            DestroyPanel();
         }
 
         /// <summary>One pass over the buildings: material counts for the picker, and the matches of the picked material.</summary>
@@ -1070,6 +1088,12 @@ namespace GravitasToolkit.Features
             // Hidden at once so the legend can be laid out again before Destroy takes effect.
             panel.SetActive(false);
             UnityEngine.Object.Destroy(panel);
+            ForgetPanel();
+            Relayout();
+        }
+
+        private static void ForgetPanel()
+        {
             panel = null;
             gridGo = null;
             summaryText = null;
@@ -1078,7 +1102,6 @@ namespace GravitasToolkit.Features
             searchField = null;
             gridButtons.Clear();
             lastSummary = null;
-            Relayout();
         }
 
         private static void RefreshPanel()
