@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GravitasToolkit.Core;
+using GravitasToolkit.Features.Blueprints;
 using GravitasToolkit.Features.SteamDeck.Hud;
 using TMPro;
 using UnityEngine;
@@ -354,12 +355,6 @@ namespace GravitasToolkit.Features.SteamDeck
             return GameUtil.GetFormattedWattage(watts, watts >= 1000f ? GameUtil.WattageFormatterUnit.Kilowatts : GameUtil.WattageFormatterUnit.Watts);
         }
 
-        private static float Stock(Tag tag)
-        {
-            WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
-            return world != null && world.worldInventory != null ? world.worldInventory.GetAmount(tag, true) : 0f;
-        }
-
         private static Sprite Icon(Tag tag, out Color tint)
         {
             Element element = ElementLoader.GetElement(tag);
@@ -439,7 +434,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 Rule(y);
                 y += 3f;
                 float need = recipe.Ingredients[1].amount;
-                bool shortOf = Stock(second) < need;
+                bool shortOf = BlueprintGame.Stock(second) < need;
                 Color colour = shortOf ? DeckLook.Red : Color.white;
                 Image secondIcon = UiKit.Image(DeckLook.Box(card, "SecondIcon", Pad, y + 3f, 22f, 22f), Color.white, Icon(second, out Color secondTint));
                 secondIcon.color = secondTint;
@@ -448,7 +443,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 LocText secondText = DeckLook.Text(DeckLook.Box(card, "Second", Pad + 30f, y, 170f, 28f), second.ProperNameStripLink() + "  " + amount, false, 15, colour, true);
                 secondText.richText = true;
                 secondText.overflowMode = TextOverflowModes.Ellipsis;
-                DeckLook.Text(DeckLook.BoxRight(card, "SecondStock", Pad, y, 80f, 28f), GameUtil.GetFormattedByTag(second, Stock(second)), false, 14,
+                DeckLook.Text(DeckLook.BoxRight(card, "SecondStock", Pad, y, 80f, 28f), GameUtil.GetFormattedByTag(second, BlueprintGame.Stock(second)), false, 14,
                     shortOf ? DeckLook.Red : DeckLook.Grey3, false, TextAlignmentOptions.Right);
                 y += 28f;
             }
@@ -571,7 +566,7 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>What follows the ghost and the stock: the stock, the headroom, the line's cost.</summary>
         private static void Follow(BuildingDef def, Recipe recipe, Tag material, float hottest, int length)
         {
-            float stock = Stock(material);
+            float stock = BlueprintGame.Stock(material);
             UiKit.SetText(stockText, GameUtil.GetFormattedMass(stock));
             Element element = ElementLoader.GetElement(material);
             if (headroomText != null && element != null && !float.IsNaN(hottest))

@@ -80,15 +80,15 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             Postfix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Postfix), "Db.Initialize");
-            Postfix(AccessTools.Method(typeof(CustomGameSettings), "OnPrefabInit"), nameof(CustomGameSettings_OnPrefabInit_Postfix), "CustomGameSettings.OnPrefabInit");
+            Postfix(AccessTools.Method(typeof(CustomGameSettings), nameof(CustomGameSettings.OnPrefabInit)), nameof(CustomGameSettings_OnPrefabInit_Postfix), "CustomGameSettings.OnPrefabInit");
             Postfix(AccessTools.Method(typeof(CustomGameSettings), nameof(CustomGameSettings.GetSettingsForMetrics)), nameof(GetSettingsForMetrics_Postfix), "CustomGameSettings.GetSettingsForMetrics");
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.Load)), nameof(Game_Load_Postfix), "Game.Load");
             Prefix(AccessTools.Method(typeof(SaveLoader), nameof(SaveLoader.LoadFromWorldGen)), nameof(LoadFromWorldGen_Prefix), "SaveLoader.LoadFromWorldGen");
             Postfix(AccessTools.PropertyGetter(typeof(SicknessInstance), nameof(SicknessInstance.TotalCureSpeedMultiplier)), nameof(TotalCureSpeedMultiplier_Postfix), "SicknessInstance.TotalCureSpeedMultiplier");
-            Postfix(AccessTools.Method(typeof(SteppedInMonitor), "GetWetFeet", new[] { typeof(SteppedInMonitor.Instance) }), nameof(GetWetFeet_Postfix), "SteppedInMonitor.GetWetFeet");
-            Postfix(AccessTools.Method(typeof(SteppedInMonitor), "GetSoaked", new[] { typeof(SteppedInMonitor.Instance) }), nameof(GetSoaked_Postfix), "SteppedInMonitor.GetSoaked");
+            Postfix(AccessTools.Method(typeof(SteppedInMonitor), nameof(SteppedInMonitor.GetWetFeet), new[] { typeof(SteppedInMonitor.Instance) }), nameof(GetWetFeet_Postfix), "SteppedInMonitor.GetWetFeet");
+            Postfix(AccessTools.Method(typeof(SteppedInMonitor), nameof(SteppedInMonitor.GetSoaked), new[] { typeof(SteppedInMonitor.Instance) }), nameof(GetSoaked_Postfix), "SteppedInMonitor.GetSoaked");
             Postfix(AccessTools.Method(typeof(Crop), nameof(Crop.SpawnAndGetSomeFruit)), nameof(SpawnAndGetSomeFruit_Postfix), "Crop.SpawnAndGetSomeFruit");
-            Prefix(AccessTools.Method(typeof(OfflineWorldGen), "DoWorldGenInitialize"), nameof(DoWorldGenInitialize_Prefix), "OfflineWorldGen.DoWorldGenInitialize");
+            Prefix(AccessTools.Method(typeof(OfflineWorldGen), nameof(OfflineWorldGen.DoWorldGenInitialize)), nameof(DoWorldGenInitialize_Prefix), "OfflineWorldGen.DoWorldGenInitialize");
             Postfix(AccessTools.Method(typeof(TerrainCell), nameof(TerrainCell.GetElementOverride)), nameof(GetElementOverride_Postfix), "TerrainCell.GetElementOverride");
             BracketSave(StripDefaultFromSave, PutBackAfterSave);
             ForgetOnSceneLoad(() =>

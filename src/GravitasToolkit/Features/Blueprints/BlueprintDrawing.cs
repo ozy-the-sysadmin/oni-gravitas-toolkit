@@ -126,7 +126,6 @@ namespace GravitasToolkit.Features.Blueprints
 
         private readonly int revision;
         private readonly List<Drawable> ordered;
-        private readonly List<int>[] byLayer;
 
         private BlueprintDrawing(Blueprint bp)
         {
@@ -159,15 +158,6 @@ namespace GravitasToolkit.Features.Blueprints
                 int c = ((int)a.SceneLayer).CompareTo((int)b.SceneLayer);
                 return c != 0 ? c : a.Part.CompareTo(b.Part);
             });
-            byLayer = new List<int>[BlueprintLayers.Count];
-            for (int i = 0; i < byLayer.Length; i++)
-            {
-                byLayer[i] = new List<int>();
-            }
-            for (int i = 0; i < ordered.Count; i++)
-            {
-                byLayer[(int)ordered[i].Layer].Add(i);
-            }
         }
 
         /// <summary>The drawing data of a blueprint, cached on it until it changes.</summary>
@@ -185,12 +175,6 @@ namespace GravitasToolkit.Features.Blueprints
         /// <summary>Every part, back to front in the game's draw order. With a layer selection, draw the others faint
         /// first and the selected ones on top, still in this order.</summary>
         public IReadOnlyList<Drawable> Ordered => ordered;
-
-        /// <summary>Indices into <see cref="Ordered"/> of one layer's drawables, in draw order.</summary>
-        public IReadOnlyList<int> ByLayer(BlueprintLayer layer)
-        {
-            return byLayer[(int)layer];
-        }
 
         private static int Key(BlueprintLayer layer, int cell)
         {

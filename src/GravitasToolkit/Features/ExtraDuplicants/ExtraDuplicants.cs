@@ -49,9 +49,9 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
             BracketSave(ExtraDuplicantSaves.BeforeSave, ExtraDuplicantSaves.AfterSave);
-            Prefix(AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody"),
+            Prefix(AccessTools.Method(typeof(UIDupeRandomizer), nameof(UIDupeRandomizer.GetNewBody)),
                 nameof(GetNewBody_Prefix), "UIDupeRandomizer.GetNewBody");
-            Finalizer(AccessTools.Method(typeof(UIDupeRandomizer), "GetNewBody"),
+            Finalizer(AccessTools.Method(typeof(UIDupeRandomizer), nameof(UIDupeRandomizer.GetNewBody)),
                 nameof(GetNewBody_Finalizer), "UIDupeRandomizer.GetNewBody");
             Postfix(AccessTools.Method(typeof(Database.Personalities), nameof(Database.Personalities.GetRandom), new[] { typeof(bool), typeof(bool) }),
                 nameof(GetRandom_Postfix), "Personalities.GetRandom");

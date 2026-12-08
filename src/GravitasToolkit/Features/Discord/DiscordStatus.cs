@@ -85,8 +85,8 @@ namespace GravitasToolkit.Features.Discord
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(Game), "OnSpawn"), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
-            Postfix(AccessTools.Method(typeof(MainMenu), "OnSpawn"), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.OnSpawn)), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");
         }
 
         private static void Game_OnSpawn_Postfix()

@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features
 
         protected override void InstallPatches()
         {
-            Postfix(AccessTools.Method(typeof(MeterScreen), "OnSpawn"), nameof(MeterScreen_OnSpawn_Postfix), "MeterScreen.OnSpawn");
+            Postfix(AccessTools.Method(typeof(MeterScreen), nameof(MeterScreen.OnSpawn)), nameof(MeterScreen_OnSpawn_Postfix), "MeterScreen.OnSpawn");
         }
 
         private static void MeterScreen_OnSpawn_Postfix()

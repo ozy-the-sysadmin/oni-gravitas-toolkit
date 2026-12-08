@@ -59,9 +59,9 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(BuildingComplete), nameof(BuildingComplete.OnSpawn)),
                 nameof(OnSpawn_Postfix), "BuildingComplete.OnSpawn");
-            Postfix(AccessTools.Method(typeof(StickerBomb), "OnSpawn"), nameof(Decal_OnSpawn_Postfix), "StickerBomb.OnSpawn");
-            Postfix(AccessTools.Method(typeof(SplatWorkable), "OnSpawn"), nameof(Decal_OnSpawn_Postfix), "SplatWorkable.OnSpawn");
-            Postfix(AccessTools.Method(typeof(ConduitSleepStates), "GetSleepingLayer"),
+            Postfix(AccessTools.Method(typeof(StickerBomb), nameof(StickerBomb.OnSpawn)), nameof(Decal_OnSpawn_Postfix), "StickerBomb.OnSpawn");
+            Postfix(AccessTools.Method(typeof(SplatWorkable), nameof(SplatWorkable.OnSpawn)), nameof(Decal_OnSpawn_Postfix), "SplatWorkable.OnSpawn");
+            Postfix(AccessTools.Method(typeof(ConduitSleepStates), nameof(ConduitSleepStates.GetSleepingLayer)),
                 nameof(GetSleepingLayer_Postfix), "ConduitSleepStates.GetSleepingLayer");
             Postfix(AccessTools.Method(typeof(LaunchPad.LaunchPadTower), nameof(LaunchPad.LaunchPadTower.AddTowerRow)),
                 nameof(AddTowerRow_Postfix), "LaunchPad.LaunchPadTower.AddTowerRow");

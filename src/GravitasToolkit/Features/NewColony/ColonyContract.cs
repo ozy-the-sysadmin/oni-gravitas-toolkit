@@ -356,7 +356,7 @@ namespace GravitasToolkit.Features.NewColony
         public string PrefabId;
         public string Name;
         public string Element;
-        public float TemperatureC;
+        public float Temperature;
         public string Unavailable;
     }
 

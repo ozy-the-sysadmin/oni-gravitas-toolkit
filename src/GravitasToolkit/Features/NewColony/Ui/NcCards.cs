@@ -1435,7 +1435,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 GeyserTypeInfo t = types[i];
                 NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Prefab(t.PrefabId), Color.white, UiText.Plain(t.Name), UiPalette.Text,
                     false, t.Unavailable != null, () => AddGeyser(t.Id), null,
-                    t.Unavailable ?? string.Format(T.GeyserDetailFormat, UiText.Plain(t.Element), t.TemperatureC), null, false, 22f);
+                    t.Unavailable ?? string.Format(T.GeyserDetailFormat, UiText.Plain(t.Element), GameUtil.GetFormattedTemperature(t.Temperature, roundInDestinationFormat: true)), null, false, 22f);
             }
             scroll.ContentHeight = ((types.Count + cols - 1) / cols) * (th + 6f);
             M.FooterButton(T.Back, UiButtonKind.Pink, ShowGeysers, false);

@@ -87,14 +87,14 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.PropertyGetter(typeof(SicknessInstance), nameof(SicknessInstance.TotalCureSpeedMultiplier)), nameof(TotalCureSpeedMultiplier_Postfix), "SicknessInstance.TotalCureSpeedMultiplier");
             Postfix(AccessTools.Method(typeof(StaminaMonitor.Instance), nameof(StaminaMonitor.Instance.ShouldExitSleep)), nameof(ShouldExitSleep_Postfix), "StaminaMonitor.Instance.ShouldExitSleep");
             Type monitor = typeof(GermExposureMonitor.Instance);
-            Postfix(AccessTools.Method(monitor, "IsExposureValidForTraits"), nameof(IsExposureValidForTraits_Postfix), "GermExposureMonitor.Instance.IsExposureValidForTraits");
+            Postfix(AccessTools.Method(monitor, nameof(GermExposureMonitor.Instance.IsExposureValidForTraits)), nameof(IsExposureValidForTraits_Postfix), "GermExposureMonitor.Instance.IsExposureValidForTraits");
             Postfix(AccessTools.Method(monitor, nameof(GermExposureMonitor.Instance.InjectDisease)), nameof(InjectDisease_Postfix), "GermExposureMonitor.Instance.InjectDisease");
             Postfix(AccessTools.Method(monitor, nameof(GermExposureMonitor.Instance.OnAirConsumed)), nameof(OnAirConsumed_Postfix), "GermExposureMonitor.Instance.OnAirConsumed");
             Prefix(AccessTools.Method(monitor, nameof(GermExposureMonitor.Instance.OnSleepFinished)), nameof(OnSleepFinished_Prefix), "GermExposureMonitor.Instance.OnSleepFinished");
             Postfix(AccessTools.Method(typeof(MinionVitalsPanel), nameof(MinionVitalsPanel.Refresh)), nameof(VitalsRefresh_Postfix), "MinionVitalsPanel.Refresh");
-            Postfix(AccessTools.Method(typeof(AdditionalDetailsPanel), "RefreshImuneSystemPanel"), nameof(RefreshImuneSystemPanel_Postfix), "AdditionalDetailsPanel.RefreshImuneSystemPanel");
+            Postfix(AccessTools.Method(typeof(AdditionalDetailsPanel), nameof(AdditionalDetailsPanel.RefreshImuneSystemPanel)), nameof(RefreshImuneSystemPanel_Postfix), "AdditionalDetailsPanel.RefreshImuneSystemPanel");
             Postfix(AccessTools.Method(typeof(ColonyDiagnosticUtility), nameof(ColonyDiagnosticUtility.AddWorld)), nameof(AddWorld_Postfix), "ColonyDiagnosticUtility.AddWorld");
-            Prefix(AccessTools.Method(typeof(ColonyDiagnosticScreen), "SpawnTrackerLines"), nameof(SpawnTrackerLines_Prefix), "ColonyDiagnosticScreen.SpawnTrackerLines");
+            Prefix(AccessTools.Method(typeof(ColonyDiagnosticScreen), nameof(ColonyDiagnosticScreen.SpawnTrackerLines)), nameof(SpawnTrackerLines_Prefix), "ColonyDiagnosticScreen.SpawnTrackerLines");
             Postfix(AccessTools.Method(typeof(ColonyDiagnosticScreen.DiagnosticRow), nameof(ColonyDiagnosticScreen.DiagnosticRow.Update)), nameof(DiagnosticRowUpdate_Postfix), "ColonyDiagnosticScreen.DiagnosticRow.Update");
             Postfix(AccessTools.Method(typeof(AllDiagnosticsScreen), nameof(AllDiagnosticsScreen.RefreshRows)), nameof(RefreshRows_Postfix), "AllDiagnosticsScreen.RefreshRows");
             TranspilerPart(AccessTools.Method(typeof(SelectToolHoverTextCard), nameof(SelectToolHoverTextCard.UpdateHoverElements)),
@@ -371,7 +371,7 @@ namespace GravitasToolkit.Features
         /// </summary>
         private static IEnumerable<CodeInstruction> UpdateHoverElements_Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            FieldInfo memoizer = AccessTools.Field(typeof(SelectToolHoverTextCard), "cellDiseaseTextMemoizer");
+            FieldInfo memoizer = AccessTools.Field(typeof(SelectToolHoverTextCard), nameof(SelectToolHoverTextCard.cellDiseaseTextMemoizer));
             FieldInfo diseaseIdx = AccessTools.Field(typeof(Grid), nameof(Grid.DiseaseIdx));
             MethodInfo drawText = AccessTools.Method(typeof(HoverTextDrawer), nameof(HoverTextDrawer.DrawText), new[] { typeof(string), typeof(TextStyleSetting) });
             MethodInfo drawInhaled = AccessTools.Method(typeof(AbsorbedGermsUi), nameof(AbsorbedGermsUi.DrawInhaled));

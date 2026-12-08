@@ -100,8 +100,6 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public IReadOnlyList<WheelItem> Items => items;
 
-        public float DiscRadius => discRadius;
-
         /// <summary>Slot <paramref name="index"/>'s angle in degrees (0 up, clockwise).</summary>
         public float AngleOf(int index) => slots[index].Angle;
 

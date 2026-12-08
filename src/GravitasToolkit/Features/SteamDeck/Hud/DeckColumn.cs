@@ -420,7 +420,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        /// <summary>Units for counted items, tonnes from 1,000 kg, else kilograms; food in the game's calories.</summary>
+        /// <summary>Units for counted items, pounds when the game is set to them, tonnes from 1,000 kg, else kilograms; food in the game's calories.</summary>
         internal static void Amount(Tag tag, GameObject prefab, float amount, out string number, out string unit)
         {
             KPrefabID id = prefab != null ? prefab.GetComponent<KPrefabID>() : null;
@@ -436,14 +436,19 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 unit = DeckText.UNITS_SHORT;
                 return;
             }
-            if (amount >= 1000f)
+            if (GameUtil.massUnit == GameUtil.MassUnit.Pounds)
             {
-                number = (amount / 1000f).ToString("#,0.0");
+                number = GameUtil.GetFormattedMass(amount, GameUtil.TimeSlice.None, GameUtil.MetricMassFormat.Kilogram, false, "#,0");
+                unit = DeckText.POUNDS_SHORT;
+            }
+            else if (amount >= 1000f)
+            {
+                number = GameUtil.GetFormattedMass(amount, GameUtil.TimeSlice.None, GameUtil.MetricMassFormat.Tonne, false, "#,0.0");
                 unit = DeckText.TONNES_SHORT;
             }
             else
             {
-                number = amount.ToString("#,0.#");
+                number = GameUtil.GetFormattedMass(amount, GameUtil.TimeSlice.None, GameUtil.MetricMassFormat.Kilogram, false, "#,0.#");
                 unit = DeckText.KG_SHORT;
             }
         }

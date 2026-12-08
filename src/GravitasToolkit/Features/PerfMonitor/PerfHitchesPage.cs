@@ -3,6 +3,7 @@ using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 
 namespace GravitasToolkit.Features.PerfMonitor
 {
@@ -194,11 +195,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             }
         }
 
-        private static string Ms(float ms)
-        {
-            return ms < 1000f ? F(PerfText.Ms0, ms) : F(PerfText.Seconds2, ms / 1000f);
-        }
-
         private static string Seconds(float s)
         {
             return s < 10f ? F(PerfText.Seconds2, s) : s < 600f ? F(PerfText.Seconds1, s) : F(PerfText.Seconds0, s);
@@ -211,11 +207,6 @@ namespace GravitasToolkit.Features.PerfMonitor
             return play < 120f ? F(PerfText.LostInSecondsPlay, lost, Mathf.FloorToInt(play)) : F(PerfText.LostInMinutesPlay, lost, Mathf.FloorToInt(play / 60f));
         }
 
-        private static string F(string format, params object[] args)
-        {
-            return string.Format(CultureInfo.InvariantCulture, format, args);
-        }
-
         /// <summary>Texts now; the graph's picture when a second has passed (or at once after a range click).</summary>
         public void Refresh(float sinceLast)
         {
@@ -225,13 +216,13 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 UiKit.SetText(boxValue[0], PerfText.MeasuringShort);
                 UiKit.SetText(boxValue[1], PerfText.MeasuringShort);
-                UiKit.SetText(boxValue[2], frames > 0 ? Ms(worst) : (string)PerfText.MeasuringShort);
+                UiKit.SetText(boxValue[2], frames > 0 ? HitchLength(worst) : (string)PerfText.MeasuringShort);
             }
             else
             {
                 UiKit.SetText(boxValue[0], F(PerfText.Fps2, Mathf.RoundToInt(frames / play)));
                 UiKit.SetText(boxValue[1], F(PerfText.Fps2, p99 > 0f ? Mathf.RoundToInt(1000f / p99) : 0));
-                UiKit.SetText(boxValue[2], Ms(worst));
+                UiKit.SetText(boxValue[2], HitchLength(worst));
             }
             UiKit.SetText(boxValue[3], PerfWindow.StuttersText(out bool warn));
             boxValue[3].color = warn ? PerfPalette.Warn : Color.white;
@@ -248,7 +239,7 @@ namespace GravitasToolkit.Features.PerfMonitor
                     UiKit.SetText(eventTime[i], ago < 60f ? F(PerfText.SecondsAgo, Mathf.FloorToInt(ago)) : F(PerfText.MinutesAgo, Mathf.FloorToInt(ago / 60f)));
                     string cause = e.Autosave ? (string)PerfText.Autosave : PerfText.CauseName((int)e.Cause);
                     UiKit.SetText(eventCause[i], e.Paused && e.Cause != HitchCause.Loading ? F(PerfText.WhilePaused, cause) : cause);
-                    UiKit.SetText(eventLength[i], Ms(e.Ms));
+                    UiKit.SetText(eventLength[i], HitchLength(e.Ms));
                 }
                 else
                 {
@@ -265,7 +256,7 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 int times = PerfHitches.CauseTimes[i];
                 UiKit.SetText(causeTimes[i], times > 0 ? times.ToString("N0", CultureInfo.InvariantCulture) : PerfText.Dash);
-                UiKit.SetText(causeWorst[i], times > 0 ? Ms(PerfHitches.CauseWorst[i]) : PerfText.Dash);
+                UiKit.SetText(causeWorst[i], times > 0 ? HitchLength(PerfHitches.CauseWorst[i]) : PerfText.Dash);
                 UiKit.SetText(causeTotal[i], times > 0 ? Seconds(PerfHitches.CauseTotal[i] / 1000f) : PerfText.Dash);
             }
 
