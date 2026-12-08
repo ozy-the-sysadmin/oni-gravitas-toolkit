@@ -92,13 +92,13 @@ namespace GravitasToolkit.Features
 
         private void BuildTable()
         {
-            float strength = Mathf.Clamp01(Options.Instance.DarknessStrength / 100f);
+            float strength = Options.Instance.DarknessStrength / 100f;
             for (int lux = 0; lux <= FullLux; lux++)
             {
                 float lit = Mathf.Sqrt(lux / (float)FullLux);
                 alphaByLux[lux] = (byte)Mathf.RoundToInt(255f * strength * (1f - lit));
             }
-            BuildRays(Mathf.RoundToInt(DupeRadius * Mathf.Clamp(Options.Instance.DarknessDupeLightRange, 0, 200) / 100f));
+            BuildRays(Mathf.RoundToInt(DupeRadius * Options.Instance.DarknessDupeLightRange / 100f));
         }
 
         /// <summary>

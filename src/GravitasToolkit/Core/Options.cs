@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using PeterHan.PLib.Options;
 
@@ -586,6 +589,9 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PrintRefund { get; set; } = true;
 
+        // A modest refund: rejecting is no longer a pure loss but still costs more than half a wait. The cap of 50 keeps
+        // a reject from ever being worth more than half an interval, so printing stays the better choice whenever an
+        // offer is usable.
         [Option("Printing Pod: refund (%)", "Share of the wait given back on Reject All. At 30 the usual 3-cycle wait becomes 2.1 cycles. 0 keeps the game's behaviour.", Duplicants)]
         [Limit(0, 50)]
         [JsonProperty]
@@ -607,6 +613,8 @@ namespace GravitasToolkit.Core
         public bool ResearchQueue { get; set; } = true;
 
         // [StorageCapacity]
+        // Up to 10: a 200 t Storage Bin or a 10 t Gas Reservoir is generous already. Material cost is not scaled: this
+        // is a convenience choice, not a new tier.
         [Option("Storage capacity", "Multiplies how much storage buildings hold, with one multiplier per group below. At 1, the default, a building holds exactly what it does in the base game and nothing is changed. Larger storage means fewer buildings are needed. A change applies at once, to new and existing buildings: the limit slider, fill meter, automation signals and capacity shown follow it. A limit you set with a building's slider is kept, and capped at the capacity. Lowering a multiplier never removes anything: a building holding more than its new capacity keeps it and takes no more until it holds less. Rocket cargo bays, conveyor buildings, critter feeders, canister and bottle buildings and production buildings are not changed. The Codex shows the new figures after a restart.", Buildings)]
         [JsonProperty]
         public bool StorageCapacity { get; set; } = true;
@@ -869,8 +877,51 @@ namespace GravitasToolkit.Core
         /// <summary>Called by PLib after the dialog has written the file; this object holds the new values.</summary>
         public void OnOptionsChanged()
         {
+            ClampLimits();
             Instance = this;
             FeatureRegistry.ApplyOptions();
+        }
+
+        private static List<KeyValuePair<PropertyInfo, LimitAttribute>> limitedProperties;
+
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext context) => ClampLimits();
+
+        /// <summary>
+        /// Brings every [Limit] number into its range, and a NaN or infinite one back to its default: PLib reads the
+        /// file without checking, and a hand-edited file may hold anything.
+        /// </summary>
+        private void ClampLimits()
+        {
+            if (limitedProperties == null)
+            {
+                limitedProperties = new List<KeyValuePair<PropertyInfo, LimitAttribute>>();
+                foreach (PropertyInfo property in typeof(Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    LimitAttribute limit = property.GetCustomAttribute<LimitAttribute>();
+                    if (limit != null && property.CanWrite)
+                    {
+                        limitedProperties.Add(new KeyValuePair<PropertyInfo, LimitAttribute>(property, limit));
+                    }
+                }
+            }
+            Options defaults = null;
+            foreach (KeyValuePair<PropertyInfo, LimitAttribute> entry in limitedProperties)
+            {
+                PropertyInfo property = entry.Key;
+                double value = Convert.ToDouble(property.GetValue(this));
+                if (double.IsNaN(value) || double.IsInfinity(value))
+                {
+                    defaults = defaults ?? new Options();
+                    property.SetValue(this, property.GetValue(defaults));
+                    continue;
+                }
+                double clamped = Math.Max(entry.Value.Minimum, Math.Min(entry.Value.Maximum, value));
+                if (clamped != value)
+                {
+                    property.SetValue(this, Convert.ChangeType(clamped, property.PropertyType));
+                }
+            }
         }
     }
 

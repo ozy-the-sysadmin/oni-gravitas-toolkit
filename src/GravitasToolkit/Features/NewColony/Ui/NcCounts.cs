@@ -218,7 +218,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         /// <summary>The asteroid slider's cap (the mod's option).</summary>
-        public static int MostAsteroids => Math.Max(1, Math.Min(ColonyCatalog.MaxAsteroids, Options.Instance.ClusterSetupMostAsteroids));
+        public static int MostAsteroids => Options.Instance.ClusterSetupMostAsteroids;
 
         /// <summary>Remakes the slider when its range changed (the kit's slider has fixed steps), else moves it.</summary>
         private void ShowSlider(Count c, int min, int max, int own)

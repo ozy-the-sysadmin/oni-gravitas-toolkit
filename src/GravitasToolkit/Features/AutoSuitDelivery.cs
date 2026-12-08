@@ -69,7 +69,7 @@ namespace GravitasToolkit.Features
         internal static bool IsActive => instance != null && instance.Active;
 
         /// <summary>Seconds of game time a dock stays empty before it asks for a suit.</summary>
-        internal static float DelaySeconds => Math.Max(0f, Options.Instance.AutoSuitDeliveryDelay) * 600f;
+        internal static float DelaySeconds => Options.Instance.AutoSuitDeliveryDelay * 600f;
 
         protected override void InstallPatches()
         {

@@ -33,13 +33,6 @@ namespace GravitasToolkit.Features
         // The LocText key of the confirmation body in the ImmigrantScreen prefab (read from sharedassets2).
         private const string BodyKey = "STRINGS.UI.IMMIGRANTSCREEN.CONFIRMATIONBODY";
 
-        // Balance: a modest refund. 30% turns the usual 3-cycle wait into 2.1 cycles after a
-        // reject, so rejecting is no longer a pure loss but still clearly costs more than half a wait. The cap
-        // of 50% keeps a reject from ever being worth more than half an interval: printing stays the better
-        // choice whenever an offer is usable.
-        internal const int DefaultPercent = 30;
-        internal const int MaxPercent = 50;
-
         private static PrintRefund instance;
 
         // Set in the OnRejectionConfirmed prefix, read in its postfix (main thread only).
@@ -76,11 +69,7 @@ namespace GravitasToolkit.Features
                 nameof(OnRejectAll_Postfix), "ImmigrantScreen.OnRejectAll");
         }
 
-        private static float Fraction()
-        {
-            int percent = Options.Instance != null ? Options.Instance.PrintRefundPercent : DefaultPercent;
-            return Mathf.Clamp(percent, 0, MaxPercent) / 100f;
-        }
+        private static float Fraction() => Options.Instance.PrintRefundPercent / 100f;
 
         private static void OnRejectionConfirmed_Prefix()
         {

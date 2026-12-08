@@ -124,9 +124,7 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>Reach left and right of the dock.</summary>
-        internal static int Range => IsOn
-            ? Mathf.Clamp(Opt.RemoteWorkRange, VanillaRange, MaxRange)
-            : VanillaRange;
+        internal static int Range => IsOn ? Opt.RemoteWorkRange : VanillaRange;
 
         private static bool FollowWork => IsOn && Opt.RemoteWorkFollowWork;
 

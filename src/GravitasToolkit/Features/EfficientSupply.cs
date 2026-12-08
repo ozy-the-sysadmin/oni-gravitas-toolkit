@@ -243,7 +243,7 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            int tiles = Math.Max(1, Options.Instance.EfficientSupplyDetour);
+            int tiles = Options.Instance.EfficientSupplyDetour;
             // Not much further from the Duplicant than the first stack: walls make a near cell a long walk.
             int maxCost = rootCost + tiles * NavCostPerTile * 3 / 2;
             Grid.CellToXY(rootCell, out int rootX, out int rootY);

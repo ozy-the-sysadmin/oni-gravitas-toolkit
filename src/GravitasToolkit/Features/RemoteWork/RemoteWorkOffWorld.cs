@@ -73,7 +73,7 @@ namespace GravitasToolkit.Features
         /// <summary>Databanks per cycle of work for a distance in hexes.</summary>
         internal static float DatabanksPerCycle(int hexes)
         {
-            float cost = Mathf.Max(0f, Opt.RemoteWorkDatabankBase) + Mathf.Max(0f, Opt.RemoteWorkDatabankPerHex) * hexes;
+            float cost = Opt.RemoteWorkDatabankBase + Opt.RemoteWorkDatabankPerHex * hexes;
             int cap = Opt.RemoteWorkDatabankCap;
             return cap > 0 ? Mathf.Min(cost, cap) : cost;
         }

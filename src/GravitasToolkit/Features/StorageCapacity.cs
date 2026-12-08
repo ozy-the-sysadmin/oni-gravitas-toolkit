@@ -32,14 +32,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Storage, "building:StorageLocker", Tags = FeatureTags.ChangesBalance, Summary = "Multiplies how much storage buildings hold, with one multiplier per kind of storage.")]
     internal sealed class StorageCapacity : Feature
     {
-        /// <summary>
-        /// Slider range. 1 is the game's own capacity and the default. 10 is the requested ceiling: a 200 t
-        /// Storage Bin or a 10 t Gas Reservoir is generous already, and a plain player setting needs no more.
-        /// Material cost is deliberately not scaled: this is a convenience choice, not a new tier.
-        /// </summary>
-        internal const float MinMultiplier = 1f;
-        internal const float MaxMultiplier = 10f;
-
         private enum Group
         {
             Solid,
@@ -108,24 +100,17 @@ namespace GravitasToolkit.Features
                 return 1f;
             }
             Options o = Options.Instance;
-            float value;
             switch (group)
             {
                 case Group.Solid:
-                    value = o.StorageCapacitySolid;
-                    break;
+                    return o.StorageCapacitySolid;
                 case Group.Food:
-                    value = o.StorageCapacityFood;
-                    break;
+                    return o.StorageCapacityFood;
                 case Group.Liquid:
-                    value = o.StorageCapacityLiquid;
-                    break;
+                    return o.StorageCapacityLiquid;
                 default:
-                    value = o.StorageCapacityGas;
-                    break;
+                    return o.StorageCapacityGas;
             }
-            // A hand-edited config file may hold anything.
-            return float.IsNaN(value) ? 1f : Mathf.Clamp(value, MinMultiplier, MaxMultiplier);
         }
 
         // ---- Prefabs ----------------------------------------------------------------------------
