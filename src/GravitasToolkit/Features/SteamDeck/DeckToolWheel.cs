@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// X hold: the player's favourite tools (up to six, in the game's order) and All. The centre is the tool last picked
+    /// X hold: the player's favourite tools (as many as marked, in the game's order) and All. The centre is the tool last picked
     /// here (Dig until another is). A pick puts the tool in hand as the tool menu does. L1 / R1 step the one tool priority
     /// the game shares between its tools, 1 to 9 then Top Priority.
     /// </summary>
@@ -59,7 +59,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 Name = UiText.Plain(tool.text),
                 Favourite = level > 0 && favourites.Contains(tool.toolName),
                 Dimmed = level == 0 && Dimmed(tool.toolName),
-                Key = tool.toolName == "DigTool" ? global::Action.Dig : tool.toolName == "CancelTool" ? global::Action.ManageResources : global::Action.NumActions,
                 Id = tool.toolName,
                 Choose = () => Pick(tool),
             };
@@ -122,7 +121,7 @@ namespace GravitasToolkit.Features.SteamDeck
             string toolName = (string)aimed.Id;
             if (favouriteNote)
             {
-                hub.Sub = string.Format(favourites.Contains(toolName) ? DeckText.FAVOURITE_COUNT : DeckText.FAVOURITES_COUNT, favourites.Count, DeckFavourites.Max);
+                hub.Sub = string.Format(favourites.Contains(toolName) ? DeckText.FAVOURITE_COUNT : DeckText.FAVOURITES_COUNT, favourites.Count);
                 hub.SubKeys = new[] { global::Action.BuildingCancel };
             }
             else if (UsesPriority(toolName))
@@ -136,15 +135,7 @@ namespace GravitasToolkit.Features.SteamDeck
         protected override void ToggleFavourite(WheelItem item)
         {
             string toolName = (string)item.Id;
-            if (!favourites.Toggle(toolName, Level == 0))
-            {
-                View.Shake(View.Hot);
-                DeckWheels.PlaySound("Negative");
-                favouriteNote = true;
-                RefreshHub();
-                View.WarnSub();
-                return;
-            }
+            favourites.Toggle(toolName, Level == 0);
             if (Level == 0)
             {
                 if (favourites.Contains(toolName))

@@ -25,9 +25,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public bool IsAll;
         /// <summary>A new thing to see there (Screens).</summary>
         public bool News;
-        /// <summary>A button glyph drawn under the name (Dig carries X), or NumActions.</summary>
-        public global::Action Key = global::Action.NumActions;
-        /// <summary>A fixed angle in degrees (0 up, clockwise), or NaN for an even spread.</summary>
+        /// <summary>A fixed angle in degrees (0 up, clockwise), or NaN: the slots between two fixed ones share the gap evenly.</summary>
         public float Angle = float.NaN;
         /// <summary>What the slot stands for (an overlay mode, a tool's name): favourites are kept by it.</summary>
         public object Id;
@@ -49,7 +47,7 @@ namespace GravitasToolkit.Features.SteamDeck
     }
 
     /// <summary>
-    /// Draws a wheel: a dark disc over a light veil, slots on a ring with their names under them, a magenta wedge behind
+    /// Draws a wheel: a dark disc over a light veil, slots on a ring with their names under them, a magenta disc behind
     /// the aimed slot, and a hub of five lines in the middle. It shows and hit-tests; the wheel modes
     /// (<see cref="DeckWheels"/>) decide. Drawn at 1280 × 800 stage size whatever the game's interface scale, like the
     /// compact interface.
@@ -58,17 +56,27 @@ namespace GravitasToolkit.Features.SteamDeck
     {
         public const float VeilAlpha = 0.32f;
         private const float SlotSize = 44f;
-        private const float WedgeInner = 95f;
-        private const float RimMargin = 8f;
+        private const float IconHalf = 22f;
+        private const int LabelSize = 13;
+        /// <summary>A name's top, under its slot's centre.</summary>
+        private const float LabelTop = 27f;
+        private const float LineHeight = 15f;
+        /// <summary>The least room between two slots (icon or name).</summary>
+        private const float LabelGap = 6f;
+        private const float RimMargin = 14f;
+        /// <summary>The largest disc the Deck's 800 px high screen takes.</summary>
+        private const float MaxDisc = 384f;
         private const float CentreRing = 176f;
         private const float HubWidth = 260f;
+        private const float KeyWidth = 22f;
+        private const float KeySpace = 6f;
         /// <summary>The stick must lean this far before it picks a slot; nearer the centre the pick stays.</summary>
         private const float PickThreshold = 0.35f;
-        /// <summary>A touch nearer the centre than this does the centre.</summary>
-        public const float CentreTouch = CentreRing / 2f;
 
         private static readonly Color DiscColour = new Color32(22, 24, 32, 255);
-        private static readonly Color WedgeFill = new Color(133f / 255f, 69f / 255f, 100f / 255f, 0.30f);
+        private static readonly Color GreyedTint = new Color(0.5f, 0.5f, 0.5f, 0.55f);
+        /// <summary>The aimed slot's disc, a little larger than its icon.</summary>
+        private const float HaloSize = 62f;
         private static readonly Color HubGrey = UiPalette.Hex(0xaab0c2);
 
         private readonly GameObject root;
@@ -76,19 +84,20 @@ namespace GravitasToolkit.Features.SteamDeck
         private readonly Image shadow;
         private readonly Image disc;
         private readonly Image rim;
-        private readonly Image wedge;
-        private readonly Image wedgeArc;
+        private readonly Image halo;
         private readonly Image centreRing;
         private readonly RectTransform slotLayer;
         private readonly Image hubIcon;
         private readonly LocText crumb, big, sub, tap;
         private readonly RectTransform lineKeys;
-        private readonly WheelAnim anim;
         private readonly List<Slot> slots = new List<Slot>();
         private List<WheelItem> items;
         private float radius;
         private float discRadius;
-        private bool small;
+        /// <summary>Where the wheel's centre is asked to be, from the screen's centre; it is kept inside the screen.</summary>
+        private Vector2 asked;
+        /// <summary>The hub's circle: inside every slot; a touch nearer the centre than this does the centre.</summary>
+        private float hubRadius = CentreRing / 2f;
         private bool centreShown;
 
         /// <summary>A touch or click on the wheel's layer, in wheel units from the centre (y up).</summary>
@@ -110,10 +119,11 @@ namespace GravitasToolkit.Features.SteamDeck
             public RectTransform AllGrid;
             public RectTransform Pill;
             public LocText Label;
+            public string Text;
+            public int Lines;
+            public float Width;
             public RectTransform Star;
             public RectTransform News;
-            public Hud.GlyphBadge Key;
-            public global::Action KeyAction = global::Action.NumActions;
             public float Angle;
             public float Radius;
             public float Start, Span;
@@ -137,35 +147,26 @@ namespace GravitasToolkit.Features.SteamDeck
             shadow = UiKit.Image(UiKit.Rect(wheel, "Shadow"), new Color(0f, 0f, 0f, 0.45f), UiGlyphs.Make("DeckWheelShadow", p => p.Disc(8f, 8f, 7.9f), 128));
             disc = UiKit.Image(UiKit.Rect(wheel, "Disc"), DiscColour, UiGlyphs.Make("DeckWheelDisc", p => p.Disc(8f, 8f, 7.96f), 512));
             rim = UiKit.Image(UiKit.Rect(wheel, "Rim"), new Color(1f, 1f, 1f, 0.10f));
-            wedge = UiKit.Image(UiKit.Rect(wheel, "Wedge"), WedgeFill);
-            wedgeArc = UiKit.Image(UiKit.Rect(wheel, "WedgeArc"), DeckLookMagenta);
-            foreach (Image fill in new[] { wedge, wedgeArc })
-            {
-                fill.type = Image.Type.Filled;
-                fill.fillMethod = Image.FillMethod.Radial360;
-                fill.fillOrigin = (int)Image.Origin360.Top;
-                fill.fillClockwise = true;
-            }
-            centreRing = UiKit.Image(UiKit.Rect(wheel, "CentreRing"), Hud.DeckLook.Hold,
-                UiGlyphs.Make("DeckWheelCentreRing", p => p.Ring(8f, 8f, 8f * 87f / 88f, 8f * 2f / 88f), 352));
+            centreRing = UiKit.Image(UiKit.Rect(wheel, "CentreRing"), UiPalette.WithAlpha(Hud.DeckLook.Hold, 0.55f),
+                UiGlyphs.Make("DeckWheelCentreRing", p => p.Ring(8f, 8f, 8f * 87f / 88f, 8f * 1.5f / 88f), 352));
             Centred(centreRing.rectTransform, Vector2.zero, new Vector2(CentreRing, CentreRing));
             slotLayer = UiKit.Rect(wheel, "Slots");
             Centred(slotLayer, Vector2.zero, Vector2.zero);
+            halo = UiKit.Image(UiKit.Rect(slotLayer, "Halo"), UiPalette.WithAlpha(Hud.DeckLook.Magenta, 0.9f), UiGlyphs.Dot);
+            Centred(halo.rectTransform, Vector2.zero, new Vector2(HaloSize, HaloSize));
 
             RectTransform hub = UiKit.Rect(wheel, "Hub");
             Centred(hub, Vector2.zero, Vector2.zero);
             hubIcon = UiKit.Image(UiKit.Rect(hub, "Icon"), Color.white);
+            Centred(hubIcon.rectTransform, Vector2.zero, Vector2.zero);
             hubIcon.preserveAspect = true;
-            crumb = HubLine(hub, "Crumb", false, 14, HubGrey);
+            crumb = HubLine(hub, "Crumb", false, 13, Hud.DeckLook.Grey4);
             big = HubLine(hub, "Big", true, 20, Color.white);
             sub = HubLine(hub, "Sub", false, 14, HubGrey);
-            tap = HubLine(hub, "Tap", false, 14, Hud.DeckLook.Grey4);
+            tap = HubLine(hub, "Tap", false, 13, Hud.DeckLook.Grey4);
             lineKeys = UiKit.Rect(hub, "Keys");
             Centred(lineKeys, Vector2.zero, Vector2.zero);
-            anim = root.AddComponent<WheelAnim>();
         }
-
-        private static readonly Color DeckLookMagenta = Hud.DeckLook.Magenta;
 
         private static void Centred(RectTransform rt, Vector2 position, Vector2 size)
         {
@@ -178,8 +179,12 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             RectTransform rt = UiKit.Rect(hub, id);
             Centred(rt, Vector2.zero, new Vector2(HubWidth, 26f));
-            LocText label = Hud.DeckLook.Text(rt, string.Empty, head, size, colour, true, TextAlignmentOptions.Center);
+            LocText label = Hud.DeckLook.Text(rt, string.Empty, head, size, colour, head, TextAlignmentOptions.Center);
             label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = size - 4;
+            label.overflowMode = TextOverflowModes.Ellipsis;
             return label;
         }
 
@@ -188,27 +193,16 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             items = choices;
             int n = items.Count;
-            small = n <= 3;
+            // Names are measured live: an inactive text has no size.
+            root.SetActive(true);
             radius = ringRadius > 0f ? ringRadius : Mathf.Max(140f, Mathf.Round(n * (n > 10 ? 64f : 82f) / (2f * Mathf.PI)));
-            discRadius = small ? 130f : radius + 48f;
-            float d = discRadius * 2f;
-            Centred(shadow.rectTransform, new Vector2(0f, -4f), new Vector2(d + 18f, d + 18f));
-            Centred(disc.rectTransform, Vector2.zero, new Vector2(d, d));
-            Centred(rim.rectTransform, Vector2.zero, new Vector2(d + 4f, d + 4f));
-            float rr = discRadius + 2f;
-            rim.sprite = UiGlyphs.Make("DeckWheelRim" + (int)rr, p => p.Ring(8f, 8f, 8f * (rr - 1f) / rr, 8f * 2f / rr), 512);
-            float outer = discRadius - 2f;
-            wedge.sprite = UiGlyphs.Make("DeckWheelWedge" + (int)discRadius,
-                p => p.Ring(8f, 8f, 8f * (outer + WedgeInner) / 2f / discRadius, 8f * (outer - WedgeInner) / discRadius), 512);
-            wedgeArc.sprite = UiGlyphs.Make("DeckWheelArc" + (int)discRadius, p => p.Ring(8f, 8f, 8f * (outer - 1.5f) / discRadius, 8f * 3f / discRadius), 512);
-            Centred(wedge.rectTransform, Vector2.zero, new Vector2(d, d));
-            Centred(wedgeArc.rectTransform, Vector2.zero, new Vector2(d, d));
 
             while (slots.Count < n)
             {
                 slots.Add(NewSlot(slots.Count));
             }
-            float iconSize = n > 10 ? 30f : 38f;
+            float iconSize = n > 10 ? 32f : 38f;
+            float[] angles = Angles();
             for (int i = 0; i < slots.Count; i++)
             {
                 Slot slot = slots[i];
@@ -219,21 +213,71 @@ namespace GravitasToolkit.Features.SteamDeck
                     continue;
                 }
                 WheelItem item = items[i];
-                SlotPlace(i, n, out slot.Angle, out slot.Radius);
+                slot.Angle = angles[i];
+                slot.Radius = radius;
                 slot.Icon.rectTransform.sizeDelta = new Vector2(iconSize, iconSize);
                 slot.Icon.sprite = item.Icon;
                 slot.Icon.enabled = !item.IsAll && item.Icon != null;
                 slot.AllGrid.gameObject.SetActive(item.IsAll);
                 slot.News.gameObject.SetActive(item.News);
-                SetKey(slot, item.Key);
-                UiKit.SetText(slot.Label, item.Label ?? item.Name ?? string.Empty);
+                slot.Text = item.Label ?? item.Name ?? string.Empty;
+                slot.Lines = 1;
+                UiKit.SetText(slot.Label, slot.Text);
+                slot.Width = slot.Text.Length == 0 ? 0f : slot.Label.GetPreferredValues(slot.Text).x;
             }
+            Spread(n);
+            discRadius = Mathf.Max(radius + 48f, Extent(n) + RimMargin);
+            for (int i = 0; i < n; i++)
+            {
+                PlaceSlot(slots[i]);
+            }
+            hubRadius = Mathf.Clamp(Inner(n) - 10f, 70f, radius - 30f);
+
+            float d = discRadius * 2f;
+            Centred(shadow.rectTransform, new Vector2(0f, -4f), new Vector2(d + 18f, d + 18f));
+            Centred(disc.rectTransform, Vector2.zero, new Vector2(d, d));
+            Centred(rim.rectTransform, Vector2.zero, new Vector2(d + 4f, d + 4f));
+            float rr = discRadius + 2f;
+            rim.sprite = UiGlyphs.Make("DeckWheelRim" + (int)rr, p => p.Ring(8f, 8f, 8f * (rr - 1f) / rr, 8f * 2f / rr), 512);
+            Centred(centreRing.rectTransform, Vector2.zero, new Vector2(hubRadius * 2f, hubRadius * 2f));
+
             Wedges(n);
-            FitLabels(n);
+            Clamp();
             PlaceHub();
             Hot = -2;
             SetHot(hot);
             root.SetActive(true);
+        }
+
+        /// <summary>Puts the wheel's centre at <paramref name="centre"/> (stage units from the screen's centre), inside the screen.</summary>
+        public void Place(Vector2 centre)
+        {
+            asked = centre;
+            Clamp();
+        }
+
+        /// <summary>Half the stage's width and height.</summary>
+        public Vector2 HalfStage => ((RectTransform)root.transform).rect.size / 2f;
+
+        /// <summary>A screen point in stage units from the screen's centre.</summary>
+        public Vector2 StagePoint(Vector2 screen)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)root.transform, screen, null, out Vector2 local);
+            return local;
+        }
+
+        public float DiscRadius => discRadius;
+
+        /// <summary>The wheel's centre x in stage units from the screen's centre.</summary>
+        public float DiscCentreX => wheel.anchoredPosition.x;
+
+        private void Clamp()
+        {
+            Vector2 half = HalfStage;
+            float room = discRadius + 8f;
+            float x = half.x > room ? Mathf.Clamp(asked.x, room - half.x, half.x - room) : 0f;
+            float y = half.y > room ? Mathf.Clamp(asked.y, room - half.y, half.y - room) : 0f;
+            wheel.anchoredPosition = new Vector2(x, y);
         }
 
         private Slot NewSlot(int index)
@@ -254,17 +298,18 @@ namespace GravitasToolkit.Features.SteamDeck
                     UiKit.Image(Hud.DeckLook.Box(slot.AllGrid, "Sq", x * (cell + 3f), y * (cell + 3f), cell, cell), Hud.DeckLook.Soft);
                 }
             }
-            slot.Pill = Hud.DeckLook.Box(slot.Box, "Pill", 0f, 46f, SlotSize, 16f);
-            Hud.DeckLook.Plate(slot.Pill, new Color(22f / 255f, 24f / 255f, 32f / 255f, 0.85f));
-            RectTransform label = Hud.DeckLook.Box(slot.Box, "Label", -58f, 46f, SlotSize + 116f, 16f);
-            slot.Label = Hud.DeckLook.Text(label, string.Empty, false, 12, Hud.DeckLook.Soft, true, TextAlignmentOptions.Top);
-            slot.Label.lineSpacing = -8f;
+            slot.Pill = UiKit.Rect(slot.Box, "Pill");
+            Hud.DeckLook.Plate(slot.Pill, Hud.DeckLook.Magenta);
+            RectTransform label = UiKit.Rect(slot.Box, "Label");
+            slot.Label = Hud.DeckLook.Text(label, string.Empty, false, LabelSize, Hud.DeckLook.Soft, false, TextAlignmentOptions.Top);
+            slot.Label.textWrappingMode = TextWrappingModes.NoWrap;
+            slot.Label.lineSpacing = -6f;
             slot.Star = Hud.DeckLook.Box(slot.Box, "Star", SlotSize - 15f + 5f, -7f, 15f, 15f);
             UiKit.Image(Hud.DeckLook.Box(slot.Star, "Shadow", 0f, 1f, 15f, 15f), new Color(0f, 0f, 0f, 0.8f), StarSprite);
             UiKit.Image(UiKit.Fill(slot.Star, "Fill"), UiPalette.Hex(0xf4e6c0), StarSprite);
-            slot.News = Hud.DeckLook.Box(slot.Box, "News", SlotSize - 12f + 2f, -2f, 12f, 12f);
-            UiKit.Image(Hud.DeckLook.Box(slot.News, "Ring", -2f, -2f, 16f, 16f), UiPalette.Hex(0x2a3150), UiGlyphs.Dot);
-            UiKit.Image(UiKit.Fill(slot.News, "Dot"), Color.white, UiGlyphs.Dot);
+            slot.News = Hud.DeckLook.Box(slot.Box, "News", SlotSize - 12f, -4f, 14f, 14f);
+            UiKit.Image(Hud.DeckLook.Box(slot.News, "Ring", -2f, -2f, 18f, 18f), DiscColour, UiGlyphs.Dot);
+            UiKit.Image(UiKit.Fill(slot.News, "Dot"), Hud.DeckLook.Amber, UiGlyphs.Dot);
             return slot;
         }
 
@@ -294,38 +339,208 @@ namespace GravitasToolkit.Features.SteamDeck
             p.Fill(new[] { a.x, a.y, c.x, c.y, b.x, b.y });
         }
 
-        private void SetKey(Slot slot, global::Action key)
+        /// <summary>
+        /// Every slot's angle (degrees, 0 up, clockwise): a slot with its own angle keeps it, the slots between two such
+        /// anchors share the gap evenly, and with no anchor the ring is split evenly from the top.
+        /// </summary>
+        private float[] Angles()
         {
-            if (slot.KeyAction == key)
+            int n = items.Count;
+            float[] angles = new float[n];
+            List<int> anchors = new List<int>();
+            for (int i = 0; i < n; i++)
             {
-                return;
+                if (!float.IsNaN(items[i].Angle))
+                {
+                    anchors.Add(i);
+                }
             }
-            if (slot.Key != null)
+            if (anchors.Count == 0)
             {
-                Object.Destroy(slot.Key.gameObject);
-                slot.Key = null;
+                // Two slots sit left and right, where their names have room.
+                float first = n == 2 ? 270f : 0f;
+                for (int i = 0; i < n; i++)
+                {
+                    angles[i] = Mathf.Repeat(first + i * 360f / n, 360f);
+                }
+                return angles;
             }
-            slot.KeyAction = key;
-            if (key != global::Action.NumActions)
+            for (int k = 0; k < anchors.Count; k++)
             {
-                slot.Key = Hud.DeckLook.Badge(slot.Box, key, SlotSize / 2f, 62f + 12f, false);
-                slot.Key.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+                int from = anchors[k];
+                int to = anchors[(k + 1) % anchors.Count];
+                float start = items[from].Angle;
+                float gap = Mathf.Repeat(items[to].Angle - start, 360f);
+                if (gap <= 0f)
+                {
+                    gap = 360f;
+                }
+                int between = Mathf.RoundToInt(Mathf.Repeat(to - from, n));
+                if (between == 0)
+                {
+                    between = n;
+                }
+                for (int m = 0; m < between; m++)
+                {
+                    angles[(from + m) % n] = Mathf.Repeat(start + gap * m / between, 360f);
+                }
+            }
+            return angles;
+        }
+
+        /// <summary>
+        /// Grows the ring until no two slots (icon and name) touch, within the screen; names that still touch wrap at their
+        /// middle space and the ring is tried again from its own size.
+        /// </summary>
+        private void Spread(int n)
+        {
+            float start = radius;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (float r = start; ; r += 6f)
+                {
+                    SetRadius(n, r);
+                    if (Clashes(n, null) == null || Extent(n) + RimMargin + 6f > Mathf.Min(MaxDisc, HalfStage.y - 8f))
+                    {
+                        break;
+                    }
+                }
+                List<int> clashing = new List<int>();
+                if (Clashes(n, clashing) == null || pass == 1)
+                {
+                    return;
+                }
+                bool wrapped = false;
+                foreach (int i in clashing)
+                {
+                    wrapped |= Wrap(slots[i]);
+                }
+                if (!wrapped)
+                {
+                    return;
+                }
             }
         }
 
-        /// <summary>Slot i's angle (degrees, 0 up, clockwise) and radius.</summary>
-        private void SlotPlace(int i, int n, out float angle, out float r)
+        private void SetRadius(int n, float r)
         {
-            WheelItem item = items[i];
-            if (small)
+            radius = r;
+            for (int i = 0; i < n; i++)
             {
-                float[] angles = n == 1 ? new[] { 0f } : new[] { 315f, 45f, 180f };
-                angle = float.IsNaN(item.Angle) ? angles[Mathf.Min(i, angles.Length - 1)] : item.Angle;
-                r = n == 1 ? 80f : i == 2 ? 80f : 96f;
-                return;
+                slots[i].Radius = r;
             }
-            angle = float.IsNaN(item.Angle) ? i * 360f / n : item.Angle;
-            r = radius;
+        }
+
+        private bool Wrap(Slot slot)
+        {
+            int space = slot.Lines == 1 ? MiddleSpace(slot.Text) : -1;
+            if (space <= 0)
+            {
+                return false;
+            }
+            string first = slot.Text.Substring(0, space);
+            string second = slot.Text.Substring(space + 1);
+            slot.Text = first + "\n" + second;
+            slot.Lines = 2;
+            slot.Width = Mathf.Max(slot.Label.GetPreferredValues(first).x, slot.Label.GetPreferredValues(second).x);
+            UiKit.SetText(slot.Label, slot.Text);
+            return true;
+        }
+
+        /// <summary>A slot's icon and name, as a rectangle in wheel units (y up).</summary>
+        private static Rect Bounds(Slot slot)
+        {
+            Vector2 c = Polar(slot.Angle, slot.Radius);
+            float half = Mathf.Max(IconHalf, slot.Width / 2f + 4f);
+            float bottom = slot.Width > 0f ? c.y - LabelTop - slot.Lines * LineHeight - 2f : c.y - IconHalf;
+            return Rect.MinMaxRect(c.x - half, bottom, c.x + half, c.y + IconHalf);
+        }
+
+        /// <summary>A pair of slots that touch, or null; <paramref name="into"/> collects every slot that does.</summary>
+        private int[] Clashes(int n, List<int> into)
+        {
+            int[] first = null;
+            for (int i = 0; i < n; i++)
+            {
+                Rect a = Bounds(slots[i]);
+                for (int j = i + 1; j < n; j++)
+                {
+                    Rect b = Bounds(slots[j]);
+                    if (a.xMin < b.xMax + LabelGap && b.xMin < a.xMax + LabelGap && a.yMin < b.yMax + LabelGap && b.yMin < a.yMax + LabelGap)
+                    {
+                        if (first == null)
+                        {
+                            first = new[] { i, j };
+                        }
+                        if (into == null)
+                        {
+                            return first;
+                        }
+                        foreach (int k in new[] { i, j })
+                        {
+                            if (!into.Contains(k))
+                            {
+                                into.Add(k);
+                            }
+                        }
+                    }
+                }
+            }
+            return first;
+        }
+
+        /// <summary>The farthest any slot (its aimed, larger icon included) reaches from the centre.</summary>
+        private float Extent(int n)
+        {
+            float far = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                Rect b = Bounds(slots[i]);
+                Vector2 c = Polar(slots[i].Angle, slots[i].Radius);
+                far = Mathf.Max(far, Corner(b.xMin, b.yMin), Corner(b.xMax, b.yMin), Corner(b.xMin, b.yMax), Corner(b.xMax, b.yMax));
+                far = Mathf.Max(far, c.magnitude + IconHalf * 1.2f);
+            }
+            return far;
+        }
+
+        private static float Corner(float x, float y) => Mathf.Sqrt(x * x + y * y);
+
+        /// <summary>The nearest any slot comes to the centre: the hub stays inside it.</summary>
+        private float Inner(int n)
+        {
+            float near = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                Rect b = Bounds(slots[i]);
+                float dx = Mathf.Max(b.xMin, 0f, -b.xMax);
+                float dy = Mathf.Max(b.yMin, 0f, -b.yMax);
+                near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dy * dy));
+            }
+            return near;
+        }
+
+        private void PlaceSlot(Slot slot)
+        {
+            slot.Box.anchoredPosition = Polar(slot.Angle, slot.Radius);
+            float h = slot.Lines * LineHeight + 4f;
+            RectTransform label = (RectTransform)slot.Label.transform.parent;
+            Centred(label, new Vector2(0f, -LabelTop - h / 2f + 2f), new Vector2(Mathf.Max(slot.Width, 1f) + 40f, h));
+            Centred(slot.Pill, new Vector2(0f, -LabelTop - h / 2f), new Vector2(slot.Width + 12f, h + 2f));
+            slot.Pill.gameObject.SetActive(false);
+            slot.Label.gameObject.SetActive(slot.Width > 0f);
+        }
+
+        private static int MiddleSpace(string text)
+        {
+            int best = -1;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == ' ' && (best < 0 || Mathf.Abs(i - text.Length / 2f) < Mathf.Abs(best - text.Length / 2f)))
+                {
+                    best = i;
+                }
+            }
+            return best;
         }
 
         private static Vector2 Polar(float angle, float r)
@@ -334,7 +549,7 @@ namespace GravitasToolkit.Features.SteamDeck
             return new Vector2(Mathf.Sin(a) * r, Mathf.Cos(a) * r);
         }
 
-        /// <summary>Each slot's wedge reaches half way to its neighbours.</summary>
+        /// <summary>Each slot's share of the ring reaches half way to its neighbours (the aim's hysteresis).</summary>
         private void Wedges(int n)
         {
             for (int i = 0; i < n; i++)
@@ -361,107 +576,29 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>Every name stays 8 px inside the rim: a long one wraps at its middle space, a slot still out moves in.</summary>
-        private void FitLabels(int n)
-        {
-            float limit = discRadius - RimMargin;
-            for (int i = 0; i < n; i++)
-            {
-                Slot slot = slots[i];
-                string text = slot.Label.text;
-                float width = slot.Label.GetPreferredValues(text).x;
-                int lines = 1;
-                if (!Fits(slot.Angle, slot.Radius, width, lines, slot.Key != null, limit))
-                {
-                    int space = MiddleSpace(text);
-                    if (space > 0)
-                    {
-                        string wrapped = text.Substring(0, space) + "\n" + text.Substring(space + 1);
-                        UiKit.SetText(slot.Label, wrapped);
-                        width = Mathf.Max(slot.Label.GetPreferredValues(text.Substring(0, space)).x, slot.Label.GetPreferredValues(text.Substring(space + 1)).x);
-                        lines = 2;
-                    }
-                }
-                while (slot.Radius > 64f && !Fits(slot.Angle, slot.Radius, width, lines, slot.Key != null, limit))
-                {
-                    slot.Radius -= 4f;
-                }
-                slot.Box.anchoredPosition = Polar(slot.Angle, slot.Radius);
-                RectTransform label = (RectTransform)slot.Label.transform.parent;
-                label.sizeDelta = new Vector2(label.sizeDelta.x, lines * 14f + 2f);
-                slot.Pill.sizeDelta = new Vector2(width + 8f, lines * 14f + 2f);
-                slot.Pill.anchoredPosition = new Vector2((SlotSize - width - 8f) / 2f, -46f);
-                if (slot.Key != null)
-                {
-                    RectTransform key = (RectTransform)slot.Key.transform;
-                    key.anchoredPosition = new Vector2(key.anchoredPosition.x, -(lines == 2 ? 74f : 62f));
-                }
-            }
-        }
-
-        private static int MiddleSpace(string text)
-        {
-            int best = -1;
-            for (int i = 0; i < text.Length; i++)
-            {
-                if (text[i] == ' ' && (best < 0 || Mathf.Abs(i - text.Length / 2f) < Mathf.Abs(best - text.Length / 2f)))
-                {
-                    best = i;
-                }
-            }
-            return best;
-        }
-
-        private static bool Fits(float angle, float r, float width, int lines, bool key, float limit)
-        {
-            // Wheel units, y up: the slot's square, then its name from 24 px under the slot's centre, then the glyph.
-            Vector2 c = Polar(angle, r);
-            float top = c.y - 24f;
-            float bottom = top - lines * 14f - (key ? 20f : 0f);
-            float half = width / 2f;
-            foreach (Vector2 corner in new[]
-            {
-                new Vector2(c.x - half, top), new Vector2(c.x + half, top),
-                new Vector2(c.x - half, bottom), new Vector2(c.x + half, bottom),
-                new Vector2(c.x - 22f, c.y + 22f), new Vector2(c.x + 22f, c.y + 22f),
-                new Vector2(c.x - 22f, c.y - 22f), new Vector2(c.x + 22f, c.y - 22f),
-            })
-            {
-                if (corner.magnitude > limit)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
         private void PlaceHub()
         {
-            // Tops from the centre, y down: icon, crumb, big line, sub, tap line.
-            if (small)
-            {
-                Line(crumb.transform.parent, -124f, 20f);
-                Line(hubIcon.transform, -28f, 34f);
-                Line(big.transform.parent, 8f, 24f);
-                Line(sub.transform.parent, 32f, 26f);
-                Line(tap.transform.parent, 56f, 26f);
-            }
-            else
-            {
-                Line(hubIcon.transform, -84f, 34f);
-                Line(crumb.transform.parent, -48f, 20f);
-                Line(big.transform.parent, -26f, 24f);
-                Line(sub.transform.parent, 0f, 26f);
-                Line(tap.transform.parent, 28f, 26f);
-            }
-            hubIcon.rectTransform.sizeDelta = new Vector2(34f, 34f);
+            // Centres from the middle, y up: icon, crumb, the big name, the value line, the centre's line.
+            Line(hubIcon.transform, 50f, 30f, 30f);
+            Line(crumb.transform.parent, 22f, 20f, Chord(22f, 20f));
+            Line(big.transform.parent, -2f, 30f, Chord(-2f, 30f));
+            Line(sub.transform.parent, -28f, 24f, Chord(-28f, 24f));
+            Line(tap.transform.parent, -51f, 22f, Chord(-51f, 22f));
         }
 
-        private static void Line(Transform t, float top, float height)
+        /// <summary>The width a hub line centred at <paramref name="y"/> has inside the hub's circle.</summary>
+        private float Chord(float y, float height)
+        {
+            float edge = Mathf.Abs(y) + height / 2f;
+            float r = hubRadius - 6f;
+            return Mathf.Max(90f, 2f * Mathf.Sqrt(Mathf.Max(0f, r * r - edge * edge)));
+        }
+
+        private static void Line(Transform t, float y, float height, float width)
         {
             RectTransform rt = (RectTransform)t;
-            rt.sizeDelta = new Vector2(rt.sizeDelta.x, height);
-            rt.anchoredPosition = new Vector2(0f, -(top + height / 2f));
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(0f, y);
         }
 
         public bool CentreShown
@@ -482,7 +619,6 @@ namespace GravitasToolkit.Features.SteamDeck
             bool sameCrumb = string.IsNullOrEmpty(hub.Crumb) || hub.Crumb == hub.Big;
             UiKit.SetText(crumb, sameCrumb ? string.Empty : hub.Crumb);
             UiKit.SetText(big, hub.Big ?? string.Empty);
-            sub.color = HubGrey;
             for (int i = lineKeys.childCount - 1; i >= 0; i--)
             {
                 Object.Destroy(lineKeys.GetChild(i).gameObject);
@@ -491,29 +627,49 @@ namespace GravitasToolkit.Features.SteamDeck
             LineWithKeys(tap, hub.Tap, hub.TapKeys);
         }
 
-        /// <summary>A hub line with glyphs after its text, the whole group centred.</summary>
+        /// <summary>
+        /// A hub line with its buttons: two (L1 R1, a value stepped down and up) flank the text, one goes before it; the
+        /// text shrinks to leave them room.
+        /// </summary>
         private void LineWithKeys(LocText label, string text, global::Action[] keys)
         {
             text = text ?? string.Empty;
             UiKit.SetText(label, text);
             RectTransform line = (RectTransform)label.transform.parent;
-            if (keys == null || keys.Length == 0)
+            float width = line.sizeDelta.x;
+            int count = keys != null ? keys.Length : 0;
+            label.margin = Vector4.zero;
+            if (count == 0)
             {
-                line.anchoredPosition = new Vector2(0f, line.anchoredPosition.y);
-                line.sizeDelta = new Vector2(HubWidth, line.sizeDelta.y);
                 return;
             }
-            float width = text.Length == 0 ? 0f : label.GetPreferredValues(text).x + 6f;
-            float left = -(width + keys.Length * 22f) / 2f;
-            line.anchoredPosition = new Vector2(left + width / 2f, line.anchoredPosition.y);
-            line.sizeDelta = new Vector2(Mathf.Max(width, 1f) + 40f, line.sizeDelta.y);
+            float keyWidth = KeyWidth + KeySpace;
+            bool flank = count == 2;
+            float textWidth = Mathf.Min(label.GetPreferredValues(text).x, width - count * keyWidth);
+            float total = textWidth + count * keyWidth;
+            float left = -total / 2f;
             RectTransform group = UiKit.Rect(lineKeys, "Keys");
-            Centred(group, new Vector2(left + width, line.anchoredPosition.y + 12f), Vector2.zero);
-            for (int i = 0; i < keys.Length; i++)
+            Centred(group, line.anchoredPosition, Vector2.zero);
+            float textLeft = left + keyWidth;
+            Badge(group, keys[0], left + KeyWidth / 2f);
+            if (flank)
             {
-                Hud.GlyphBadge badge = Hud.DeckLook.Badge(group, keys[i], i * 22f + 11f, 12f, false);
-                badge.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
+                Badge(group, keys[1], left + total - KeyWidth / 2f);
             }
+            // The text's room, a little wider than it needs (no ellipsis for a hair).
+            float textCentre = textLeft + textWidth / 2f;
+            float half = textWidth / 2f + 4f;
+            label.margin = new Vector4(Mathf.Max(0f, width / 2f + textCentre - half), 0f, Mathf.Max(0f, width / 2f - textCentre - half), 0f);
+        }
+
+        private static void Badge(RectTransform group, global::Action key, float x)
+        {
+            Hud.GlyphBadge badge = Hud.DeckLook.Badge(group, key, x, 0f, false);
+            RectTransform rt = (RectTransform)badge.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, 0f);
+            badge.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
         }
 
         /// <summary>Redraws the marks (star, faint, locked) after a favourite changed.</summary>
@@ -532,27 +688,25 @@ namespace GravitasToolkit.Features.SteamDeck
                 Slot slot = slots[i];
                 WheelItem item = items[i];
                 bool hot = i == Hot;
-                slot.Pill.gameObject.SetActive(hot);
+                slot.Pill.gameObject.SetActive(hot && slot.Width > 0f);
+                bool greyed = item.Locked || item.Dimmed;
+                slot.Label.color = greyed ? hot ? Hud.DeckLook.Grey : Hud.DeckLook.Grey4 : hot ? Color.white : Hud.DeckLook.Soft;
                 slot.Star.gameObject.SetActive(item.Favourite);
-                Color tint = item.Locked ? new Color(0.55f, 0.55f, 0.55f, 0.5f)
-                    : new Color(1f, 1f, 1f, item.Dimmed ? 0.38f : hot ? 1f : 0.95f);
-                slot.Icon.color = tint;
+                slot.Icon.color = greyed ? GreyedTint : Color.white;
                 foreach (Image square in slot.AllGrid.GetComponentsInChildren<Image>())
                 {
-                    square.color = Hud.DeckLook.Soft * new Color(1f, 1f, 1f, hot ? 1f : 0.9f);
+                    square.color = Hud.DeckLook.Soft;
                 }
                 Vector3 scale = hot ? new Vector3(1.15f, 1.15f, 1f) : Vector3.one;
                 slot.Icon.rectTransform.localScale = scale;
                 slot.AllGrid.localScale = scale;
             }
             bool aimed = Hot >= 0;
-            wedge.enabled = wedgeArc.enabled = aimed;
+            halo.enabled = aimed;
             if (aimed)
             {
-                float fill = Mathf.Clamp01(slots[Hot].Span / 360f);
-                Quaternion turn = Quaternion.Euler(0f, 0f, -slots[Hot].Start);
-                wedge.fillAmount = wedgeArc.fillAmount = fill;
-                wedge.rectTransform.localRotation = wedgeArc.rectTransform.localRotation = turn;
+                halo.rectTransform.anchoredPosition = slots[Hot].Box.anchoredPosition;
+                halo.color = UiPalette.WithAlpha(Hud.DeckLook.Magenta, items[Hot].Locked || items[Hot].Dimmed ? 0.45f : 0.9f);
             }
             centreRing.enabled = centreShown && !aimed;
         }
@@ -649,7 +803,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return -2;
             }
-            if (d < CentreTouch)
+            if (d < hubRadius)
             {
                 return -1;
             }
@@ -662,22 +816,6 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 Touched?.Invoke(local);
             }
-        }
-
-        /// <summary>The slot shakes (a refused favourite).</summary>
-        public void Shake(int index)
-        {
-            if (index >= 0 && index < slots.Count)
-            {
-                anim.Shake(slots[index].Box);
-            }
-        }
-
-        /// <summary>The sub line in red for a second.</summary>
-        public void WarnSub()
-        {
-            sub.color = Hud.DeckLook.Red;
-            anim.Restore(sub, HubGrey, 1f);
         }
 
         public void Destroy()
@@ -696,58 +834,6 @@ namespace GravitasToolkit.Features.SteamDeck
             public void OnPointerClick(PointerEventData data)
             {
                 View?.OnTouched(data.position);
-            }
-        }
-
-        /// <summary>The shake of a refused slot and timed colour returns.</summary>
-        private sealed class WheelAnim : MonoBehaviour
-        {
-            private RectTransform shaking;
-            private Vector2 shakeHome;
-            private float shakeAt = -1f;
-            private LocText warned;
-            private Color warnBack;
-            private float warnUntil = -1f;
-
-            public void Shake(RectTransform target)
-            {
-                if (shaking != null)
-                {
-                    shaking.anchoredPosition = shakeHome;
-                }
-                shaking = target;
-                shakeHome = target.anchoredPosition;
-                shakeAt = Time.unscaledTime;
-            }
-
-            public void Restore(LocText label, Color colour, float seconds)
-            {
-                warned = label;
-                warnBack = colour;
-                warnUntil = Time.unscaledTime + seconds;
-            }
-
-            private void Update()
-            {
-                float now = Time.unscaledTime;
-                if (shaking != null)
-                {
-                    float t = (now - shakeAt) / 0.2f;
-                    if (t >= 1f)
-                    {
-                        shaking.anchoredPosition = shakeHome;
-                        shaking = null;
-                    }
-                    else
-                    {
-                        shaking.anchoredPosition = shakeHome + new Vector2(4f * Mathf.Sin(t * Mathf.PI * 4f), 0f);
-                    }
-                }
-                if (warned != null && now >= warnUntil)
-                {
-                    warned.color = warnBack;
-                    warned = null;
-                }
             }
         }
     }

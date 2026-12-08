@@ -44,6 +44,7 @@ namespace OniTests
             }
             finally
             {
+                DeckInput.CameraStickOverride = null;
                 if (!arg.StartsWith("shot:"))
                 {
                     harmony.UnpatchAll("OniTests.DeckActions");
@@ -259,10 +260,11 @@ namespace OniTests
 
         private static IEnumerator SteerTo(WheelMode wheel, int index)
         {
+            // The Actions wheel leaves the cursor free: the right stick aims.
             float a = wheel.View.AngleOf(index) * Mathf.Deg2Rad;
-            DeckInput.StickOverride = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            DeckInput.CameraStickOverride = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             yield return Kit.Frames(3);
-            DeckInput.StickOverride = Vector2.zero;
+            DeckInput.CameraStickOverride = Vector2.zero;
             yield return Kit.Frames(1);
         }
 

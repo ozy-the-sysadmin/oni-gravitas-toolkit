@@ -243,7 +243,7 @@ namespace OniTests
             r.Check(ToolMenu.Instance.PriorityScreen.GetLastSelectedPriority().priority_class == PriorityScreen.PriorityClass.topPriority,
                 "R1 past 9: Top Priority");
 
-            // Y in All: the list is full (six); Mop taken out, then B back to the first ring, where Mop is gone once it closes.
+            // Y in All: no limit, Disinfect is starred and unstarred; Mop taken out, then B back to the first ring, where Mop is gone once it closes.
             wheel = DeckInput.Mode as ToolWheel;
             yield return SteerTo(wheel, wheel.View.Items.Count - 1);
             yield return Tap(global::Action.MouseLeft);
@@ -251,7 +251,9 @@ namespace OniTests
             int disinfect = SlotOf(wheel, i => (string)i.Id == "DisinfectTool");
             yield return SteerTo(wheel, disinfect);
             yield return Tap(global::Action.BuildingCancel);
-            r.Check(!wheel.View.Items[disinfect].Favourite, "Y with six favourites: refused");
+            r.Check(wheel.View.Items[disinfect].Favourite, "Y with six favourites: a seventh is starred");
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(!wheel.View.Items[disinfect].Favourite, "Y again: unstarred");
             mop = SlotOf(wheel, i => (string)i.Id == "MopTool");
             yield return SteerTo(wheel, mop);
             yield return Tap(global::Action.BuildingCancel);
@@ -314,9 +316,9 @@ namespace OniTests
                 yield break;
             }
             r.Equal(-1, wheel.View.Hot, "screens wheel opens with nothing aimed");
-            int skills = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.SKILLS));
+            int skills = SlotOf(wheel, i => global::Action.ManageSkills.Equals(i.Id));
             r.Check(skills >= 0 && Mathf.Approximately(wheel.View.AngleOf(skills), 0f), "Skills at the top");
-            int vitals = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.VITALS));
+            int vitals = SlotOf(wheel, i => global::Action.ManageVitals.Equals(i.Id));
             yield return SteerTo(wheel, vitals);
             yield return Tap(global::Action.MouseLeft);
             yield return Press(global::Action.ManageSkills, false);
@@ -582,7 +584,7 @@ namespace OniTests
             r.Check(wheel != null, "Priorities open: D-pad hold opens the screens' wheel", "mode=" + DeckInput.Mode);
             if (wheel != null)
             {
-                int schedule = SlotOf(wheel, i => i.Name == UiText.Plain(STRINGS.UI.SCHEDULE));
+                int schedule = SlotOf(wheel, i => global::Action.ManageSchedule.Equals(i.Id));
                 yield return SteerTo(wheel, schedule);
                 yield return Tap(global::Action.MouseLeft);
             }

@@ -122,7 +122,7 @@ namespace GravitasToolkit.Features.SteamDeck
     }
 
     /// <summary>
-    /// What every wheel does with the buttons: the stick, the D-pad, the trackpad and touch aim; A, a trackpad click or the
+    /// What every wheel does with the buttons: either stick, the D-pad, the trackpad and touch aim; A, a trackpad click or the
     /// opener's release picks the aimed slot, or the centre when nothing is aimed; B steps back from All, then closes; Y
     /// marks a favourite; L1 / R1 change the aimed slot's value. Opens with nothing aimed.
     /// </summary>
@@ -146,6 +146,15 @@ namespace GravitasToolkit.Features.SteamDeck
         private bool padAiming;
         private Vector3 lastMouse;
         private float viewScale = 1f;
+
+        /// <summary>
+        /// The cursor stays free while this wheel is open (the left stick moves it, the right stick aims, the trackpad moves
+        /// the cursor rather than aiming).
+        /// </summary>
+        internal virtual bool FreeCursor => false;
+
+        /// <summary>Opened by touch, or moved on to All: a release of the opener no longer picks.</summary>
+        protected bool Tapped => tapped;
 
         /// <summary>0: the first ring; 1: All.</summary>
         protected int Level { get; private set; }
@@ -185,6 +194,11 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>Y on a slot: its favourite mark.</summary>
         protected virtual void ToggleFavourite(WheelItem item)
+        {
+        }
+
+        /// <summary>Once per frame before the wheel aims (a wheel that follows the cursor looks at it here).</summary>
+        protected virtual void Follow()
         {
         }
 
@@ -348,6 +362,11 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public void Tick(Vector2 stick)
         {
+            Follow();
+            if (DeckInput.Mode != this)
+            {
+                return;
+            }
             // A trackpad in mouse mode sends deltas of several pixels on the cursor action; a stick stays within 1.
             bool steered = false;
             if (stick.magnitude > 1.05f)
@@ -359,7 +378,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 Moved(false);
             }
             Vector3 mouse = Input.mousePosition;
-            Vector2 delta = (mouse - lastMouse) / viewScale;
+            Vector2 delta = FreeCursor ? Vector2.zero : (Vector2)((mouse - lastMouse) / viewScale);
             lastMouse = mouse;
             if (steered)
             {

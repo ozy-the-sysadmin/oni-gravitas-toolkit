@@ -50,8 +50,11 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Test entry: the camera stick (null = the controller's).</summary>
         internal static Vector2? CameraStickOverride { get; set; }
 
-        /// <summary>A wheel or grid is open: the cursor and camera do not move.</summary>
-        public static bool HoldsCursor => mode != null;
+        /// <summary>A wheel or grid is open that takes the cursor stick: the cursor does not move.</summary>
+        public static bool HoldsCursor => mode != null && !(mode is WheelMode wheel && wheel.FreeCursor);
+
+        /// <summary>A wheel or grid is open: the camera does not move (a wheel aims with its stick).</summary>
+        public static bool HoldsCamera => mode != null;
 
         public static IDeckMode Mode => mode;
 
@@ -483,21 +486,8 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return true;
             }
-            ActionsWheel wheel = ActionsWheel.ForSelection(global::Action.ManageDiagnostics, false);
-            if (wheel == null)
-            {
-                KSelectable hover = SelectTool.Instance != null ? SelectTool.Instance.hover : null;
-                if (hover != null && hover.GetComponent<CellSelectionObject>() == null && !DeckPlacing.InHand)
-                {
-                    SelectTool.Instance.Select(hover, true);
-                    wheel = ActionsWheel.ForSelection(global::Action.ManageDiagnostics, false);
-                }
-                else
-                {
-                    int cell = DeckPlacing.CursorCell();
-                    wheel = Grid.IsValidCell(cell) && Grid.IsVisible(cell) ? new ActionsWheel(global::Action.ManageDiagnostics, false, null, cell) : null;
-                }
-            }
+            ActionsWheel wheel = ActionsWheel.ForSelection(global::Action.ManageDiagnostics, false)
+                ?? ActionsWheel.UnderCursor(global::Action.ManageDiagnostics, false);
             if (wheel != null)
             {
                 Open(wheel);
@@ -635,7 +625,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 // A dialog or the pause menu came up over the wheel.
                 Open(null);
             }
-            mode?.Tick(Stick());
+            mode?.Tick(mode is WheelMode ? AimStick() : Stick());
             ReleaseStuckClick();
         }
 
@@ -748,6 +738,22 @@ namespace GravitasToolkit.Features.SteamDeck
                 return StickOverride.Value;
             }
             return Analog(1, flipY: true);
+        }
+
+        /// <summary>
+        /// A wheel aims with either stick, whichever leans further: a D-pad held by the left thumb leaves the right stick to
+        /// aim. A wheel that leaves the cursor free aims with the right stick alone. The camera never pans while a wheel is
+        /// open (<see cref="HoldsCamera"/>).
+        /// </summary>
+        private static Vector2 AimStick()
+        {
+            Vector2 camera = Vector2.ClampMagnitude(CameraStick(), 1f);
+            if (mode is WheelMode wheel && wheel.FreeCursor)
+            {
+                return camera;
+            }
+            Vector2 cursor = Stick();
+            return camera.sqrMagnitude > cursor.sqrMagnitude ? camera : cursor;
         }
 
         /// <summary>The camera stick, as the game reads it for panning.</summary>

@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static void Tick()
         {
             Scrolling = false;
-            if (!SteamDeck.Engaged || DeckInput.HoldsCursor || DeckPanel.Walking)
+            if (!SteamDeck.Engaged || DeckInput.HoldsCamera || DeckPanel.Walking)
             {
                 return;
             }

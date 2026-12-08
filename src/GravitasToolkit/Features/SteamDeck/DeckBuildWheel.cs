@@ -153,9 +153,9 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 Icon = DeckWheels.BuildingSprite(def),
                 Name = UiText.Plain(def.Name),
-                Label = string.Empty,
                 Sub = StateText(def, state),
                 Locked = state == PlanScreen.RequirementsState.Tech,
+                Dimmed = state != PlanScreen.RequirementsState.Complete && state != PlanScreen.RequirementsState.Tech,
                 Id = def,
                 Choose = () => Take(def),
             };
@@ -315,9 +315,7 @@ namespace GravitasToolkit.Features.SteamDeck
             List<WheelItem> items = new List<WheelItem>(results.Count);
             foreach (BuildingDef def in results)
             {
-                WheelItem item = BuildingItem(def);
-                item.Label = null;
-                items.Add(item);
+                items.Add(BuildingItem(def));
             }
             return items;
         }
@@ -362,7 +360,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     hub.Icon = DeckWheels.BuildingSprite(centre);
                     hub.Big = UiText.Plain(centre.Name);
-                    hub.Sub = DeckText.CENTRE;
                     return hub;
                 }
                 hub.Big = DeckText.PICK_CATEGORY;
@@ -380,9 +377,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
                 return hub;
             }
-            string state = aimed.Locked && ring == Ring.Categories ? (string)DeckText.NEEDS_RESEARCH : aimed.Sub;
-            hub.Sub = string.IsNullOrEmpty(state) ? (string)DeckText.SEARCH : string.Format(DeckText.STATE_SEARCH, state);
-            hub.SubKeys = searchKey;
+            hub.Sub = aimed.Locked && ring == Ring.Categories ? (string)DeckText.NEEDS_RESEARCH : aimed.Sub;
             return hub;
         }
 

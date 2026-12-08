@@ -297,7 +297,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void GetSteamCameraMovement_Postfix(ref Vector2 __result)
         {
-            if (DeckInput.HoldsCursor || DeckPanel.HoldsCamera || DeckScroll.HoldsCamera)
+            if (DeckInput.HoldsCamera || DeckPanel.HoldsCamera || DeckScroll.HoldsCamera)
             {
                 __result = Vector2.zero;
             }

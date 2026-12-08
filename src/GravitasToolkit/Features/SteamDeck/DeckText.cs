@@ -125,15 +125,13 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString ALL_OVERLAYS = "All overlays";
         public static LocString ALL_TOOLS = "All tools";
         public static LocString CRUMB = "{0} › {1}";
-        public static LocString CENTRE = "centre";
-        public static LocString CENTRE_DOES = "centre: {0}";
         /// <summary>The overlays wheel's centre when {0} is on (it turns it off), and an aimed overlay that is on.</summary>
         public static LocString OVERLAY_OFF = "{0} off";
         public static LocString OVERLAY_IS_ON = "On: pick to turn off";
         public static LocString TOP_PRIORITY = "Top Priority";
         /// <summary>Favourites used of the most ({0} of {1}), with a star when the aimed slot is one.</summary>
-        public static LocString FAVOURITES_COUNT = "{0}/{1}";
-        public static LocString FAVOURITE_COUNT = "★ {0}/{1}";
+        public static LocString FAVOURITES_COUNT = "{0} favourites";
+        public static LocString FAVOURITE_COUNT = "★ {0} favourites";
         /// <summary>The screens wheel's hub and its slot for the pause menu.</summary>
         public static LocString SCREENS = "Screens";
         public static LocString SCREEN_OPTIONS = "Options";
@@ -145,7 +143,6 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString NO_MATCH = "No match";
         public static LocString RESULT_OF = "{0} of {1}";
         /// <summary>A building's state ({0}: not enough materials...) then the Y glyph and Search.</summary>
-        public static LocString STATE_SEARCH = "{0} · Search";
 
         /// <summary>Placing: an area tool's box ({0} wide by {1} high) and the temperatures under a ghost ({0} to {1}).</summary>
         public static LocString BOX_SIZE = "{0} × {1}";
@@ -153,7 +150,6 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>The Actions wheel: its crumb, slot names and hub lines.</summary>
         public static LocString ACTIONS = "Actions";
-        public static LocString STAYS_OPEN = "stays open";
         public static LocString SETTINGS = "Settings";
         /// <summary>Under Settings, before the D-pad glyph: the D-pad goes there too.</summary>
         public static LocString DPAD_ALSO = "also";

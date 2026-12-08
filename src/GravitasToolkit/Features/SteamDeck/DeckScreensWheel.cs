@@ -1,30 +1,24 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// D-pad hold: the management screens at fixed places (Skills up, Research right, Starmap down, Priorities left, as the
-    /// D-pad taps give them, the others between), Options for the pause menu, a dot on a screen with news. Choosing one
-    /// presses its hotkey, so locks and toggling stay the game's. A screen added by another mod takes the widest gap.
-    /// Released in the centre, it closes.
+    /// D-pad hold: the management screens round the ring, the four the D-pad taps open at their arrows (Skills up,
+    /// Research right, Starmap down, Priorities left) and the others spread evenly between them, Options (the pause menu)
+    /// among them; an amber dot on a screen with news. Choosing one presses its hotkey, so locks and toggling stay the
+    /// game's. A screen added by another mod joins the quarter with the fewest. Released in the centre, it closes.
     /// </summary>
     internal sealed class ScreensWheel : WheelMode
     {
-        private const float Radius = 166f;
+        private const float Radius = 170f;
 
-        private static readonly Dictionary<global::Action, float> Angles = new Dictionary<global::Action, float>
+        /// <summary>Clockwise from the top; the D-pad's four are anchored at their arrows.</summary>
+        private static readonly global::Action[] Order =
         {
-            { global::Action.ManageSkills, 0f },
-            { global::Action.ManageDatabase, 45f },
-            { global::Action.ManageResearch, 90f },
-            { global::Action.ManageReport, 130f },
-            { global::Action.Escape, 160f },
-            { global::Action.ManageStarmap, 180f },
-            { global::Action.ManageVitals, 225f },
-            { global::Action.ManagePriorities, 270f },
-            { global::Action.ManageSchedule, 300f },
-            { global::Action.ManageConsumables, 330f },
+            global::Action.ManageSkills, global::Action.ManageDatabase,
+            global::Action.ManageResearch, global::Action.ManageReport, global::Action.Escape,
+            global::Action.ManageStarmap, global::Action.ManageVitals,
+            global::Action.ManagePriorities, global::Action.ManageSchedule, global::Action.ManageConsumables,
         };
 
         public ScreensWheel(global::Action opener, bool tapped)
@@ -38,7 +32,7 @@ namespace GravitasToolkit.Features.SteamDeck
         protected override void Fill(int level, int hot)
         {
             ManagementMenu menu = ManagementMenu.Instance;
-            List<WheelItem> items = new List<WheelItem>();
+            Dictionary<global::Action, WheelItem> known = new Dictionary<global::Action, WheelItem>();
             List<WheelItem> extra = new List<WheelItem>();
             foreach (KIconToggleMenu.ToggleInfo info in menu.toggleInfo)
             {
@@ -49,68 +43,108 @@ namespace GravitasToolkit.Features.SteamDeck
                 global::Action hotkey = info.hotKey;
                 WheelItem item = new WheelItem
                 {
+                    Id = hotkey,
                     Icon = Assets.GetSprite(info.icon),
-                    Name = UiText.Plain(info.text),
+                    Name = Titled(UiText.Plain(info.text)),
                     Locked = !info.toggle.IsInteractable(),
                     News = News(menu, hotkey),
-                    Key = DPad(hotkey) ? hotkey : global::Action.NumActions,
                     Choose = () => DeckInput.Tap(hotkey),
                 };
-                if (Angles.TryGetValue(hotkey, out float angle))
+                if (System.Array.IndexOf(Order, hotkey) >= 0)
                 {
-                    item.Angle = angle;
-                    items.Add(item);
+                    known[hotkey] = item;
                 }
                 else
                 {
                     extra.Add(item);
                 }
             }
-            items.Add(new WheelItem
+            known[global::Action.Escape] = new WheelItem
             {
                 Icon = Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"),
                 Name = DeckText.SCREEN_OPTIONS,
-                Angle = Angles[global::Action.Escape],
                 Choose = () => DeckInput.Tap(global::Action.Escape),
-            });
-            items.Sort((a, b) => a.Angle.CompareTo(b.Angle));
+            };
+            List<WheelItem> items = new List<WheelItem>();
+            foreach (global::Action action in Order)
+            {
+                if (known.TryGetValue(action, out WheelItem item))
+                {
+                    float anchor = Anchor(action);
+                    if (!float.IsNaN(anchor))
+                    {
+                        item.Angle = anchor;
+                    }
+                    items.Add(item);
+                }
+            }
             foreach (WheelItem item in extra)
             {
-                item.Angle = WidestGap(items);
-                items.Add(item);
-                items.Sort((a, b) => a.Angle.CompareTo(b.Angle));
+                items.Insert(FewestGap(items), item);
             }
             Show(items, Radius, hot);
         }
 
-        private static bool DPad(global::Action action)
+        /// <summary>The menu's names are in capitals (VITALS): shown as the game writes them elsewhere (Vitals), like Options.</summary>
+        private static string Titled(string name)
         {
-            return action == global::Action.ManageSkills || action == global::Action.ManageResearch
-                || action == global::Action.ManageStarmap || action == global::Action.ManagePriorities;
+            bool upper = false;
+            foreach (char c in name)
+            {
+                if (char.IsLower(c))
+                {
+                    return name;
+                }
+                upper |= char.IsUpper(c);
+            }
+            if (!upper)
+            {
+                return name;
+            }
+            System.Globalization.TextInfo text = System.Globalization.CultureInfo.CurrentCulture.TextInfo;
+            return text.ToTitleCase(text.ToLower(name));
+        }
+
+        private static float Anchor(global::Action action)
+        {
+            switch (action)
+            {
+                case global::Action.ManageSkills: return 0f;
+                case global::Action.ManageResearch: return 90f;
+                case global::Action.ManageStarmap: return 180f;
+                case global::Action.ManagePriorities: return 270f;
+                default: return float.NaN;
+            }
+        }
+
+        /// <summary>Where a screen goes so that the quarter between two anchors with the fewest gets it: just before the next anchor.</summary>
+        private static int FewestGap(List<WheelItem> items)
+        {
+            int best = items.Count;
+            int fewest = int.MaxValue;
+            int last = -1;
+            for (int i = 0; i <= items.Count; i++)
+            {
+                bool anchor = i == items.Count || !float.IsNaN(items[i].Angle);
+                if (!anchor)
+                {
+                    continue;
+                }
+                int between = i - last - 1;
+                if (last >= 0 && between < fewest)
+                {
+                    fewest = between;
+                    best = i;
+                }
+                last = i;
+            }
+            return best;
         }
 
         private static bool News(ManagementMenu menu, global::Action hotkey)
         {
             List<ManagementMenuNotification> news = menu.notificationDisplayer != null ? menu.notificationDisplayer.GetNotificationsForAction(hotkey) : null;
             return news != null && news.Count > 0;
-        }
-
-        /// <summary>The middle of the widest gap between the angles taken.</summary>
-        private static float WidestGap(List<WheelItem> items)
-        {
-            float best = 0f;
-            float at = 0f;
-            for (int i = 0; i < items.Count; i++)
-            {
-                float a = items[i].Angle;
-                float b = i + 1 < items.Count ? items[i + 1].Angle : items[0].Angle + 360f;
-                if (b - a > best)
-                {
-                    best = b - a;
-                    at = Mathf.Repeat(a + (b - a) / 2f, 360f);
-                }
-            }
-            return at;
         }
 
         protected override WheelHub Hub(WheelItem aimed)
