@@ -119,13 +119,11 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 
 | Test | Covers |
 |---|---|
-| `DupeModelTest.cs` | Prices vs the game's tables (69 traits), 200 untouched rolls = 0 left and byte-identical commit, invariants (21,521 checks), random action sequences, 48 exclusions, care-package list = game filter |
 | `DupeUiTest.cs` | `all` (colony start, every editor control), `podall` (pod), `renameesc`, `pointsoff`, `editoff`, `cpoff` |
 | `DupeLayoutTest.cs` | `all`: baselines, nothing cut or outside, hairline underlines, font roles, trait tile grid |
 | `DupeSpawnTest.cs` | `edit` → `ColonyGenTest embark:<name>` → `verify` (spawned = card, also after save/reload); `pod:<i>`; `cp` care-package pick + print + contents |
-| `DupeGenTest.cs` | Older card/pod diagnostics (`cards`, `pod`, `podcards`, `click:`) |
 
-Status (test 1, 2026-11-23, 16 background launches under Moono): all pass. DupeModelTest full; DupeUiTest 252/252;
+Status (test 1, 2026-11-23, 16 background launches under Moono): all pass. DupeUiTest 252/252;
 DupeLayoutTest 238/238 (latest) at UI scale 100 % and 135 %, 2560x1440, 1920x1080 and 1280x800; podall 176/176;
 spawn 20/20 and 17/17 after save/reload; care-package pick printed the chosen package; options off restore the
 game's cards. Not yet confirmed on the original player: look, fonts, tooltips and hover states, real mouse and

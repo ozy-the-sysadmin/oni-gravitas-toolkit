@@ -4,7 +4,7 @@ Nothing here ships with the mod.
 
 | Path | What |
 |---|---|
-| `tests/` | In-game tests (namespace `OniTests`), run by the toolbox harness; `ModKit.cs` adds the mod's own helpers (`Kit.Feature`, `Kit.GravitasToolkitConfig`, `TestLab.SetOpt`) and is listed under `testKit` in the root `oniprobe.json` |
+| `tests/` | In-game tests that pilot the game like a player (namespace `OniTests`), run by the toolbox harness; `ModKit.cs` adds the mod's own helpers (`Kit.Feature`, `Kit.GravitasToolkitConfig`, `TestLab.SetOpt`) and is listed under `testKit` in the root `oniprobe.json` |
 | `StringsTemplate/` | Regenerates the translators' template (`dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release`) |
 | `previews.py` | Shrinks the option preview pictures written by `tests/PreviewShots.cs` for shipping |
 | `oscapture.ps1` | OS-level capture of the game window (what Unity cannot screenshot, such as the loading overlay) |

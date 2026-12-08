@@ -67,8 +67,9 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 7. **DLCs.** Guard DLC content (`FeatureDlc` flag, `DlcManager` checks); never reference content that may be absent.
 8. **Quality.** No per-frame allocations or scans of all objects; cache reflection; use the game's events. Verify every
    game member against the decompiled game, not memory.
-9. **Test and document.** A test in `tools/tests/<Id>Test.cs`; a row in [features.md](features.md); a design file for a
-   big feature.
+9. **Test and document.** Check it in game (below); a test in `tools/tests/` only where a test that pilots the game like
+   a player is wanted, none required per feature ([testing.md](testing.md)); a row in [features.md](features.md); a
+   design file for a big feature.
 10. **Change note.** Anything a player would notice adds `changes/<topic>.<kind>.md` (kind `new`, `changed`, `fixed`)
    in the same commit: one plain line for players ([changes/README.md](../changes/README.md)).
 
@@ -163,8 +164,9 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - [ ] [standard.md](standard.md) followed: nothing written twice, no reflection where direct access works, no comment
       that restates code or records history, nothing per frame that allocates.
 - [ ] New feature: option, registry line, `[FeatureInfo]`, text, conflicts, saved data via `PrefabComponents`.
-- [ ] Option off at load leaves no trace (run `AllOff.cs` when you touched patches, prefabs or saved data).
-- [ ] A save made with the feature on loads with it off and without the mod.
+- [ ] Option off at load leaves no trace: checked by loading a colony in game with the option off (when you touched
+      patches, prefabs or saved data).
+- [ ] A save made with the feature on loads, and plays, with it off and without the mod: checked in game.
 - [ ] Tested in game under Moono in the background; owner-profile difference 0; no game process left; temp files removed.
 - [ ] Screenshots you mention were looked at; UI checked at 100 % and 135 % and 1280x800.
 - [ ] What needs the original player is listed for the owner.

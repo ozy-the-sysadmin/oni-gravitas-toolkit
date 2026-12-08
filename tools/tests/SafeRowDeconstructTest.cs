@@ -450,7 +450,7 @@ namespace OniTests
             foreach (Vector2I c in candidates.OrderBy(c => Math.Abs(c.x + w / 2 - from.x) + Math.Abs(c.y + h / 2 - from.y)))
             {
                 if (dupes.Any(d => d.x >= c.x - 6 && d.x <= c.x + w + 6 && d.y >= c.y - 6 && d.y <= c.y + h + 6)) continue;
-                if (Clear(c.x - 2, c.y - 2, w + 4, h + 4, world.id) && !Used(c.x - 2, c.y - 2, w + 4, h + 4))
+                if (Clear(c.x - 2, c.y - 2, w + 4, h + 4, world.id))
                 {
                     x0 = c.x;
                     y0 = c.y;
@@ -459,15 +459,6 @@ namespace OniTests
             }
             x0 = y0 = 0;
             return false;
-        }
-
-        /// <summary>Overlaps the TileReplaceCheck lab of this session (its state file)?</summary>
-        private static bool Used(int x0, int y0, int w, int h)
-        {
-            string other = Path.Combine(Kit.StateDir, "tilecheck.txt");
-            if (!File.Exists(other)) return false;
-            int[] v = Array.ConvertAll(File.ReadAllText(other).Split(','), int.Parse);
-            return x0 < v[0] + 64 + 2 && v[0] - 2 < x0 + w && y0 < v[1] + 8 + 2 && v[1] - 2 < y0 + h;
         }
 
         private static readonly ObjectLayer[] Busy =

@@ -135,9 +135,9 @@ measured, they keep pace with it. A vomit due while the last one still runs foll
 
 ## Tests
 
-`tools/tests/GermStagesTest.cs` (steps in its header), `GermStagesNoMod.cs`, `AllOff.cs`, and the diagnostic order in
-`GermsAbsorbedTest.cs`. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs), 9 launches, final build: all steps
-pass (`lab;ladder;timeline:Virulent;treat;effects;after;notes;diag;toggle` 168/168, the others in their own runs).
+`tools/tests/GermStagesTest.cs` (steps in its header) and the diagnostic order in `GermsAbsorbedTest.cs` (`diag`); loads
+with the option off and without the mod checked in game. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs),
+9 launches, final build: all checks passed (168/168 in one run, the others in their own runs).
 Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/33, `spores` measured, the regression
 `lab;ladder;treat;effects;after;notes;diag;toggle` 159/159; base game below.
 
@@ -173,7 +173,6 @@ Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/3
 | Save at stage 3 (301 s untreated), Food Poisoning stage 2, Scarred Lungs; load on | peak 3 and 301 s kept, stage 3 effect, notification and stage 2 effect applied again, count runs on, Scarred Lungs kept (9,000 s) | same |
 | Same save, option off at load | nothing applied, count frozen at 301, the game's recovery runs, Scarred Lungs runs out | same |
 | Same save without the mod | no component, after-effects dropped, illnesses kept as the game's with its own status line, no warning in the log | loads clean |
-| `AllOff` `Audit ""` / `live` | 29/29 / 48/48 | all pass |
 
 Base game without Spaced Out (`-BaseGame`, a Sandstone colony generated in the launch; the test saves are Spaced Out
 saves): `ladder` passes, `zombie` passes up to the carrying check (the colony has two standard Duplicants, the step

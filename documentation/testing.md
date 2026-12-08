@@ -47,6 +47,21 @@ beside a game that is not one of the harness's instances, e.g. another agent's o
 
 Changing the mod needs `stop` then `start` (which rebuilds). Changing a test does not: run `test` again.
 
+## What a test is
+
+A test pilots the game the way a player does (builds, spawns, runs game time, clicks the interface) and asserts what a
+player could observe. No micro tests, diagnostics or probes are kept in `tools/tests`: no checks of registrations, defs,
+option models or internal fields, no step that only prints state. A feature does not need a test of its own; write one
+where a piloted check is worth repeating.
+
+Some requirements are checked by running the game, not by a test file:
+
+- Option off at load leaves no trace: set the option off in the run home's `config.json`
+  (`.oniprobe/<instance>/home/Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`) and `start
+  -NoBuild`, load a colony and play it.
+- A save made with the feature on loads, and plays, with it off (same way) and without the mod (`start -WithoutMod
+  -Save <file>`).
+
 ## Writing a test
 
 As in `<toolbox>/harness/README.md` ("Writing a test"), with this mod's helpers from `ModKit.cs`:
@@ -59,7 +74,7 @@ r.Summary();
 ```
 
 Worked example: `tools/tests/InstantSwitchToggleTest.cs`. Lab set-up from the command line: `tools/tests/Lab1.cs`;
-option toggles at run time: `tools/tests/ToggleHelper.cs`; all-off checks: `tools/tests/AllOff.cs`.
+option toggles at run time: `tools/tests/ToggleHelper.cs`.
 
 ## Test list
 
@@ -67,18 +82,16 @@ Per feature: the Tests column of [features.md](features.md). Cross-cutting tests
 
 | Test | Covers |
 |---|---|
-| `AllOff.cs` | All options off = base game; keep-when-off across a restart ([options-and-saves.md](options-and-saves.md)) |
 | `KeepOffTest.cs` | Hidden buildings and orders survive with their options off |
-| `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` | The options screen |
+| `OptionsScreenTest.cs` | The options screen |
 | `TranslationTest.cs` | Pseudo-locale: no English text left in the options screen, New colony, Duplicant customiser, achievements, Blueprints, performance monitor; start-time texts; screenshots for overflow ([translations.md](translations.md)) |
 | `UiShots.cs` | Leaves a window open for `send screenshot` (Blueprints, options) |
 | `UiKitShots.cs` | Screenshots of every window drawn with the shared UI kit (`nc` at the main menu, `dupe` at colony start, `bp` and `perf` in a colony; `scale:<f>`), for before/after comparisons of a kit change |
 | `PreviewShots.cs` | The options screen's preview pictures (below) |
-| `OpenItems.cs` | Release-checklist items run on 2026-11-26: pod choice counts, several Pips, a rocket with RenameAsteroids and remote work into its interior, a booster to a Flydo, Geothermal story trait with Ceres replaced, a base-game colony (steps in the header) |
-| `B6Test.cs` - `B15Test.cs`, `B*NoMod.cs` | Batch labs of 2026-11-18/19 (one lab per batch, steps in headers); `NoMod` variants run with `-WithoutGravitasToolkit` |
+| `OpenItems.cs` | Release-checklist items in a Spaced Out colony: pod choice counts, several Pips, a rocket with RenameAsteroids and remote work into its interior, a booster to a Flydo, Geothermal story trait with Ceres replaced (steps in the header) |
+| `B6Test.cs` - `B15Test.cs`, `B11bUi.cs`, `B12Ui.cs` | Batch labs (one lab per batch, steps in headers) |
 | `ColonyGenTest.cs` | World generation flows, embark, verify, save/load (see [new-colony.md](new-colony.md)) |
-| `TileReplaceCheck.cs` | Base-game facts, no feature: a tile over a ladder / plastic ladder / fire pole; a tile built over an Airflow Tile in a row (render connections at chunk borders, instant and by a Duplicant, after save/load) |
-| `Lab1.cs`, `ToggleHelper.cs`, `UiDump.cs`, `UiAt.cs`, `StatusAt.cs`, `PatchOverlap.cs` | Helpers and diagnostics |
+| `Lab1.cs`, `ToggleHelper.cs` | Helpers: lab set-up, option toggles |
 
 ## Preview pictures
 

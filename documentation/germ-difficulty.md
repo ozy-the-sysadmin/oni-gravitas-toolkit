@@ -113,8 +113,8 @@ read `GermDifficulty.Level`.
 
 ## Tests
 
-`tools/tests/GermDifficultyTest.cs` (steps in its header), `GermDifficultyNoMod.cs` (a `-WithoutGravitasToolkit` launch),
-`AllOff.cs`. Moono, 2026-11-27, `B5_E1_SO.sav` (Spaced Out, all DLCs), 4 launches:
+`tools/tests/GermDifficultyTest.cs` (steps in its header); the loads with all options off and without the mod were
+checked in game. Moono, 2026-11-27, `B5_E1_SO.sav` (Spaced Out, all DLCs), 4 launches:
 
 | Check | Default | Hardy | Virulent |
 |---|---|---|---|
@@ -131,7 +131,7 @@ read `GermDifficulty.Level`.
 Also: database values at each level (40/40), Germs right after Disease in the game's screen and after Radiation in
 the New colony window, not coordinated, not in metrics; saves: Default names nothing, Hardy and Virulent name the
 setting; a vanilla save loaded after a Virulent one in the same session measures the game's rules (35/35); a Hardy
-save loads at Hardy; with all options off (`AllOff Audit` 29/29, nothing patched) it plays the base game, keeps
+save loads at Hardy; with all options off (nothing patched) it plays the base game, keeps
 "Hardy" inert (one "Quality settings missing" warning) and, saved again, comes back at Hardy with the option on; a
 Virulent save loads without the mod with the game's rules and the entry kept (6/6). Screenshots at 100 %, 135 % and
 1280x800 (local, `_testshots/germs/`).

@@ -77,4 +77,4 @@ private releases 0.x ([CHANGELOG.md](../CHANGELOG.md)); the version comes from g
 
 - Rename to Gravitas Toolkit (ids, namespace, folders, harness, log prefix) and options migration (2026-11-25).
 - Own options screen (no longer PLib's dialog).
-- All options off = base game, checked in game (`AllOff.cs`).
+- All options off = base game, checked in game.

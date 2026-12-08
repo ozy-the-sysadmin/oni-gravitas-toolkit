@@ -73,18 +73,14 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 
 ## Testing "off"
 
-- `tools/tests/AllOff.cs`: `write` an all-off `config.json` into the run home, restart, then `Audit ""` on a colony that
-  never used the mod (expect nothing of ours on prefabs, objects or `SaveGame`; restart-required features unpatched)
-  and `Audit live` (turn the live features on, components arrive, turn off). `Seed` / `Load` / `Kept` / `Restored` check
-  the keep-when-off path across a restart. `delete` removes the file.
-- `tools/tests/KeepOffTest.cs`: Vacillator, Vacillator site and backwall order built with the options on, loaded after
-  a restart with them off.
+- Option off at load leaves no trace: checked in game, by loading a colony with the option off in the run home's
+  `config.json` (see [testing.md](testing.md)), when patches, prefabs or saved data changed.
+- A save made with a feature on loads, and plays, with it off and without the mod (`start -WithoutMod`): checked in game.
+- `tools/tests/KeepOffTest.cs`: Vacillator, Vacillator site and backwall order built with the options on and saved; the
+  colony is then loaded after a restart with them off, and the Vacillator is used and deconstructed, the backwall built.
 - Trap: turning a live feature on in a session puts its component on the prefabs until the restart. Check "kept only
   where saved" after a restart, never with an in-session load.
 - Trap: an object spawned and saved in the same frame is not in the save (it joins the save lists in `OnSpawn`).
-
-Last measured (2026-11-22, Moono, test session 2): `Audit ""` 28/28 on a never-used colony, `Kept` 19/19, `Restored`
-17/17, KeepOff 20/20; at the rename (2026-11-25) `Audit ""` 28/28 and `live` 42/42.
 
 ## The options file
 
@@ -122,5 +118,4 @@ button in the pause menu (`OptionsScreenHooks`); PLib's own dialog opens if the 
   player's `OptionsShowFilter`, written at once, apart from Apply and Cancel.
 - Every string of the screen is in `OptionsText.cs`; feature texts come from the `[Option]` attributes.
 - Previews in the help pane: `src/GravitasToolkit/previews/<FeatureId>.png` (our own screenshots only).
-- Tests: `OptionsScreenTest.cs`, `OptionsTextFieldTest.cs` (open with `UiShots opt:open`, expand a card with
-  `opt:expand:<Id>` first).
+- Test: `OptionsScreenTest.cs`; `UiShots opt:open` (and `opt:expand:<Id>`) leaves the screen open for screenshots.

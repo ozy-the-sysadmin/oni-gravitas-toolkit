@@ -36,7 +36,7 @@ Extra arguments: `-MoonoArgs @(...)`.
 
 - Engine: CoreCLR instead of Mono. Logic results carry over; layout figures, rendering and timing may not.
 - Access checks: CoreCLR enforces member access, so test DLLs need Publicizer's `IgnoresAccessChecksTo` attributes
-  (`GenerateAssemblyInfo=true` in `tools/tests/TestBuild.csproj`).
+  (`GenerateAssemblyInfo=true` in `<toolbox>/harness/tests/TestBuild.csproj`).
 - Screenshots: no `ScreenCapture.CaptureScreenshotAsTexture`; only `CaptureScreenshot(path)` (a file a few frames later).
 - Input: `Input.GetMouseButton*` are managed code here (patchable), unlike the original player.
 - Window: minimised, Moono keeps rendering (~56 fps) but ignores window-size changes; small-window runs need

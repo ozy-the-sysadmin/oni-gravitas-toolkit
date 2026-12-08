@@ -163,7 +163,7 @@ Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorl
 
 ## Option off
 
-Restart needed. Off at load: no patch is installed, New Game opens the game's screens (checked by `AllOff Audit`).
+Restart needed. Off at load: no patch is installed, New Game opens the game's screens (checked in game).
 A colony made with a custom Demolior time then reads the game's Default time, as it does without the mod. Turned off
 during a session: generation is disarmed at once.
 
@@ -182,14 +182,12 @@ during a session: generation is disarmed at once.
 
 | File | Covers | Status |
 |---|---|---|
-| `ClusterModelTest.cs` | model, operations, code round trip, predicted hexes, `colony` check | Moono |
 | `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono 2026-12-03: entry, escape, gamescreens, start:123 pass |
 | `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128; 2026-12-03 ui (toolbar start, Reroll, sliders, a story on, a pack off through their windows) 141/141, cap (30 asteroids, radius 20) 279/279 |
 | `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 202/202 (Spaced Out, 2026-12-03, Reroll and start button), 109/109 (base game, before the 2026-12-03 layout) |
 | `NewColonyPointerTest.cs` | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding applies a waiting value; starmap drag; capacity slider | Moono 2026-12-03: 102/102 |
 | `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-03: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
 | `NcSlidersPresetsTest.cs` | asteroid and point of interest counts (landmarks, edited kept, undo), Apply of three waiting values as one step, per-ring scaling, caps, Default, folding applies, presets save/load/rename/delete/import in a temp folder, screenshots | Moono 2026-12-03: 84/84 |
-| `AllOff.cs` | option off leaves nothing patched | Moono, pass |
 
 Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens
 65/65), swapped/pinned/duplicated/resized asteroids, geysers, traits, showers, light, moved landmarks incl. teleporter

@@ -111,7 +111,8 @@ germs are not tracked).
 
 ## Tests
 
-`tools/tests/GermsAbsorbedTest.cs` (steps in its header), `GermsAbsorbedNoMod.cs`, `AllOff.cs`. Moono, 2026-11-29,
+`tools/tests/GermsAbsorbedTest.cs` (steps in its header); loads with the option off and without the mod checked in game.
+Moono, 2026-11-29,
 `B5_E1_SO.sav` (Spaced Out, all DLCs), 8 launches, final build 138/138:
 
 | Check | Got | Want |
@@ -133,7 +134,6 @@ germs are not tracked).
 | Save with Slimelung 50,000 and an unknown id; load (on) | both kept, unknown id inert | same |
 | Load with the option off | amounts kept inert where saved, not on the Minion prefab, no diagnostic, the game's Contact path | same |
 | Load without the mod, then save | no component, no diagnostic, See All without the row, the game's Contact path, no warning in the log | same |
-| `AllOff` `Audit ""` / `live` | 29/29 / 48/48 | all pass |
 | Condition rows, short values (2026-11-29) | "Absorbed Slimelung: 74k / 120k", "Absorbed Food Poisoning: 3.9k / 36k" at the panel's own text size; 0 / 999 / 1,000 / 7,449 / 9,960 / 74,000 / 999,400 / 1,240,000 / 12,000,000 shown 0 / 999 / 1k / 7.4k / 10k / 74k / 999k / 1.2M / 12M; tooltip "74,000 / 120,000" | game-style short values, full in the tooltip |
 
 Screenshots (local, `_testshots/germs/absorbed/`): Condition rows, immune panel, hover card and the diagnostic with its

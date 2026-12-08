@@ -63,7 +63,6 @@ the model is not Bionic), `TrySetStressReaction`, `TrySetJoyResponse`.
 
 ## Tests
 
-`BionicStressTest.cs` (steps in its header; e.g. `info;roll:20`). Under Moono, 2026-11-23, five launches: 60 rolls
-(3 stress / 4 joy distinct, standard Duplicants unchanged), each reaction forced on a Bionic, gunk mass = tank loss
+`BionicStressTest.cs` (steps in its header). Under Moono, 2026-11-23, five launches: each reaction forced on a Bionic, gunk mass = tank loss
 (cry 0.717 kg, vomit 0.605 kg, radiation vomit 0.581 kg with rads 50 -> 30), empty tank 0 kg, option off. All passed.
 Re-run at the rename: 14/14. Screenshots looked at under Moono only; not seen on the original player.

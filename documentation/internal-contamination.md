@@ -93,10 +93,9 @@ Klei's x1/2 step; Default stays the game's.
 
 ## Tests
 
-`tools/tests/InternalContaminationTest.cs` (steps in its header), `InternalContaminationNoMod.cs`, `AllOff.cs`.
-Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs, Radiation setting Default); final build: `rules;intake;rads;
-treat;marrow;diag;toggle;stages` 78/78; save, load on, load with all options off, load without the mod in their own
-launches; `base` in a base-game colony generated in a `-BaseGame` launch.
+`tools/tests/InternalContaminationTest.cs` (steps in its header). Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all
+DLCs, Radiation setting Default); final build: 78/78 in one run; save, load on, load with all options off, load without
+the mod in their own launches (checked in game); a base-game colony generated in a `-BaseGame` launch.
 
 | Check | Got | Want |
 |---|---|---|
@@ -117,7 +116,6 @@ launches; `base` in a base-game colony generated in a `-BaseGame` launch.
 | Save (40,000, the episode's worst stage Extreme, 250 rads); load on | amount and worst stage kept by germ id; contaminated, status line and notification back, rads | same |
 | Same save, all options off at load | amount and stage kept inert, no status line, no notification | same |
 | Same save without the mod | no component, no effect or status line of the mod, the game's 250 rads kept, alive, no error in the log | loads clean |
-| `AllOff` `Audit ""` / `live` (B5_E1_SO, all off) | 29/29 / 48/48 | all pass |
 | Base game without Spaced Out | no radiation germ, nothing tracked as a contaminant (3 germs), no Irradiated Marrow, Germs Absorbed and its diagnostic on | nothing of it exists |
 
 Screenshots (local, `_testshots/germs/contamination/`): status line and tooltip, notification, diagnostic, Condition

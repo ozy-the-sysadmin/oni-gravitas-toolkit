@@ -7,7 +7,7 @@ namespace GravitasToolkit.Core
     /// <summary>
     /// Every class that holds player-facing texts (<c>static LocString</c> fields), with its place under
     /// STRINGS.GRAVITASTOOLKIT. A class with texts that is not listed here stays English: add a line when you add one
-    /// (TranslationTest checks that none is missing). Paths are upper snake case; feature texts go under the feature's
+    /// (TranslationTest reports its texts as English left on screen). Paths are upper snake case; feature texts go under the feature's
     /// id, big features' text classes under their area. See documentation/translations.md.
     /// </summary>
     internal static class StringTables
