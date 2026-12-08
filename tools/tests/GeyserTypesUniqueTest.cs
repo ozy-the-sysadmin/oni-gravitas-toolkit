@@ -13,7 +13,7 @@ namespace OniTests
         public static string Run(string arg)
         {
             StringBuilder sb = new StringBuilder();
-            IColonySetupService s = NewColonyFeature.Service;
+            ColonyService s = NewColonyFeature.Service;
             ColonySetup setup = s.CreateFromCurrentSettings();
             List<GeyserTypeInfo> types = s.GeyserTypes(setup);
             int bad = 0;

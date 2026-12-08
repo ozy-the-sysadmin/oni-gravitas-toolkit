@@ -102,7 +102,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void Build()
         {
             back = UiKit.Image(root, NcColors.Overlay, UiGlyphs.Pill, true);
-            IColonySetupService service = host.Service;
+            ColonyService service = host.Service;
             counts.Add(new Count
             {
                 Key = "radius",
@@ -202,7 +202,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>Ranges follow the pending radius (the counts a smaller or larger map holds), within the window's caps.</summary>
         private void ShowRanges()
         {
-            IColonySetupService service = host.Service;
+            ColonyService service = host.Service;
             service.RadiusRange(host.Setup, out int minRadius, out int maxRadius);
             ColonySetup trial = host.Setup;
             if (counts[0].Pending != trial.Radius)

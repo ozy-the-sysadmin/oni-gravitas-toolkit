@@ -1293,7 +1293,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 y += 24f;
             }
 
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
             {
                 UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, UiGlyphs.Undo, Pad, y, 170f, 20f, () =>

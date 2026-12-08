@@ -89,7 +89,7 @@ namespace OniTests
 
         // ------------------------------------------------------------------------------------------------ editing
 
-        private static void EditStandard(Report r, IDupeSession s, string newName, bool sixInterests)
+        private static void EditStandard(Report r, DupeSession s, string newName, bool sixInterests)
         {
             System.Random rnd = new System.Random(newName.GetHashCode());
             if (s.PointsAdjustable) s.SetBudget(DupeRules.MaxPoints);
@@ -125,7 +125,7 @@ namespace OniTests
             r.Check(s.State.Interests.Count >= 4 && s.State.Traits.Count >= 6, newName + ": edited (4+ interests, 6+ traits)", s.State.Interests.Count + " / " + s.State.Traits.Count);
         }
 
-        private static void EditBionic(Report r, IDupeSession s, string newName)
+        private static void EditBionic(Report r, DupeSession s, string newName)
         {
             DupeTraitInfo booster = s.BoosterChoices().FirstOrDefault(t => t != s.Booster);
             DupeTraitInfo bug = s.BugChoices().FirstOrDefault(t => t != s.Bug);
@@ -147,7 +147,7 @@ namespace OniTests
             if (!r.Require(cards.Count >= 3 && UnityEngine.Object.FindObjectOfType<MinionSelectScreen>() != null, "colony-start screen with 3 cards")) return;
             var lines = new List<string>();
             // card 0: standard, everything changed
-            IDupeSession s0 = DupeCustomiser.Open(cards[0]);
+            DupeSession s0 = DupeCustomiser.Open(cards[0]);
             if (!r.Require(s0 != null, "editing allowed at colony start")) return;
             for (int i = 0; i < 20 && s0.Bionic; i++) s0.RerollDuplicant();
             EditStandard(r, s0, "Testbert", true);
@@ -158,7 +158,7 @@ namespace OniTests
             {
                 List<Tag> saved = cards[1].permittedModels;
                 cards[1].permittedModels = new List<Tag> { GameTags.Minions.Models.Bionic };
-                IDupeSession s1 = DupeCustomiser.Open(cards[1]);
+                DupeSession s1 = DupeCustomiser.Open(cards[1]);
                 for (int i = 0; i < 20 && !s1.Bionic; i++) s1.RerollDuplicant();
                 cards[1].permittedModels = saved;
                 if (r.Require(s1.Bionic, "card 1 rolled a Bionic"))
@@ -170,7 +170,7 @@ namespace OniTests
             }
             else
             {
-                IDupeSession s1 = DupeCustomiser.Open(cards[1]);
+                DupeSession s1 = DupeCustomiser.Open(cards[1]);
                 for (int i = 0; i < 20 && s1.Bionic; i++) s1.RerollDuplicant();
                 EditStandard(r, s1, "Fourbert", false);
                 s1.Commit();
@@ -190,7 +190,7 @@ namespace OniTests
             List<CharacterContainer> cards = Cards();
             if (!r.Require(index < cards.Count, "pod card " + index, cards.Count + " Duplicant cards")) yield break;
             CharacterContainer card = cards[index];
-            IDupeSession s = DupeCustomiser.Open(card);
+            DupeSession s = DupeCustomiser.Open(card);
             if (!r.Require(s != null, "editing allowed at the pod")) yield break;
             if (s.Bionic) EditBionic(r, s, "Podbot"); else EditStandard(r, s, "Podbert", false);
             s.Commit();

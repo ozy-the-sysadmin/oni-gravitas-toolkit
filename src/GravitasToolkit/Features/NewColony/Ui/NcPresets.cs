@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             this.host = host;
         }
 
-        private IColonySetupService S => host.Service;
+        private ColonyService S => host.Service;
 
         private UiSheet M => host.Modal;
 

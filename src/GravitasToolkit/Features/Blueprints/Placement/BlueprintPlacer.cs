@@ -24,8 +24,14 @@ namespace GravitasToolkit.Features.Blueprints
     }
 
     /// <summary>
-    /// The placement session behind <see cref="IBlueprintPlacer"/>: prepares the plan, drives the ghost and the
-    /// cursor card, creates the orders on click, keeps a short Undo stack and reports results.
+    /// The placement session: prepares the plan, drives the ghost and the cursor card, creates the orders on click,
+    /// keeps a short Undo stack and reports results.
+    ///
+    /// <see cref="Begin"/> hides nothing itself: the UI closes or parks its own windows before calling it (during
+    /// placement only the ghost and a cursor card are shown); outside a loaded colony it raises <see cref="Finished"/>
+    /// at once with Cancelled = true. Finished is raised exactly once per Begin (placement ended by the player, by
+    /// Cancel, or after one confirmed placement without KeepPlacing), and again once per <see cref="UndoLast"/> with the
+    /// undo's result (Undone = true).
     ///
     /// Every order is made by the game's own placement calls, exactly as its tools make them:
     /// <c>BuildingDef.TryPlace(null, pos, orientation, materials, facade, restrictToActiveWorld: true)</c> for new
@@ -36,7 +42,7 @@ namespace GravitasToolkit.Features.Blueprints
     /// (<see cref="BlueprintGame.InstantBuild"/>) <c>BuildingDef.Build</c> with BuildTool's checks and temperature.
     /// Undo sends the game's cancel event (2127324410), as CancelTool does. Main thread only.
     /// </summary>
-    internal sealed class BlueprintPlacer : IBlueprintPlacer
+    internal sealed class BlueprintPlacer
     {
         public static readonly BlueprintPlacer Instance = new BlueprintPlacer();
 
@@ -97,8 +103,6 @@ namespace GravitasToolkit.Features.Blueprints
                 return outlines.Count;
             }
         }
-
-        // ---- IBlueprintPlacer ----------------------------------------------------------------------------
 
         public void Begin(PlacementRequest placementRequest)
         {

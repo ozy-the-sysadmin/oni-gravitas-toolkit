@@ -475,7 +475,7 @@ namespace OniTests
 
         // ---- New colony -------------------------------------------------------------------------------
 
-        private static IColonySetupService S => NewColonyFeature.Service;
+        private static ColonyService S => NewColonyFeature.Service;
 
         private static IEnumerator Gen(Report r, GermLevel level, int seed)
         {

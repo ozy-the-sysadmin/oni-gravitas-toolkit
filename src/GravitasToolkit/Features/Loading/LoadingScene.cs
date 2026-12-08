@@ -8,7 +8,7 @@ namespace GravitasToolkit.Features.Loading
     /// lines and a progress bar.
     /// Built on the main thread, then used only by the overlay thread, except for the volatile fields.
     /// </summary>
-    internal sealed class LoadingScene : IOverlayScene
+    internal sealed class LoadingScene
     {
         private const float LineSeconds = 3.6f;
         private const float LineFadeSeconds = 0.3f;
@@ -31,6 +31,7 @@ namespace GravitasToolkit.Features.Loading
         private float elapsed;
         private float shownProgress;
 
+        /// <summary>Once, on the overlay thread, before the window is shown: draws the fixed background.</summary>
         public void Begin(Canvas canvas)
         {
             canvas.SetBackground(Background, 1f);
@@ -38,6 +39,7 @@ namespace GravitasToolkit.Features.Loading
             Background = null; // the canvas has its copy
         }
 
+        /// <summary>Once per frame on the overlay thread: restores and redraws whatever changed; the canvas tracks the dirty area.</summary>
         public void Frame(Canvas canvas, float dt)
         {
             elapsed += dt;

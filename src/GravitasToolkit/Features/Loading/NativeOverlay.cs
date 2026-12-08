@@ -7,16 +7,6 @@ using GravitasToolkit.Core;
 
 namespace GravitasToolkit.Features.Loading
 {
-    /// <summary>What the overlay window shows. Called only from the overlay's own thread.</summary>
-    internal interface IOverlayScene
-    {
-        /// <summary>Once, before the window is shown: draw the fixed background.</summary>
-        void Begin(Canvas canvas);
-
-        /// <summary>Once per frame. Restore and redraw whatever changed; the canvas tracks the dirty area.</summary>
-        void Frame(Canvas canvas, float dt);
-    }
-
     /// <summary>
     /// A window drawn and pumped by a thread of its own, placed exactly over the game window.
     ///
@@ -44,7 +34,7 @@ namespace GravitasToolkit.Features.Loading
         private const int MaxLifetimeMs = 15 * 60 * 1000;
 
         private readonly IntPtr game;
-        private readonly IOverlayScene scene;
+        private readonly LoadingScene scene;
         private Thread thread;
         private volatile bool closeRequested;
         private volatile bool shown;
@@ -60,7 +50,7 @@ namespace GravitasToolkit.Features.Loading
         private bool foregroundOurs = true;
         private readonly StringBuilder className = new StringBuilder(32);
 
-        public NativeOverlay(IntPtr game, IOverlayScene scene)
+        public NativeOverlay(IntPtr game, LoadingScene scene)
         {
             this.game = game;
             this.scene = scene;

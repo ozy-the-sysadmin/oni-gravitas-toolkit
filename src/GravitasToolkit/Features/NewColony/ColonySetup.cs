@@ -6,7 +6,7 @@ namespace GravitasToolkit.Features.NewColony
     //
     // Every value is concrete: what the window shows is what is generated. Values that follow the seed
     // (asteroid hexes, the seed's world traits, the asteroid a remix slot receives, the points of interest
-    // the seed places) are recomputed by IColonySetupService.Refresh whenever the seed, the radius, the
+    // the seed places) are recomputed by ColonyService.Refresh whenever the seed, the radius, the
     // composition or the mixing changes; a flag on each such value says whether the player fixed it
     // (Pinned, WorldChosen, TraitsChosen, TypeChosen), in which case Refresh keeps it.
     //

@@ -83,7 +83,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         /// <summary>Binds the whole card into (x, y, w, h); <paramref name="portraitOnly"/> = name bar and portrait (short screens).</summary>
         public void Bind(float x, float y, float w, float h, string chooser, bool portraitOnly)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             Root.gameObject.SetActive(true);
             UiKit.Place(Root, x, y, w, h);
             BindName(w);
@@ -120,7 +120,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             if (show)
             {
                 Portrait.Place(2f, top, w - 4f, port);
-                IDupeSession s = ed.Session;
+                DupeSession s = ed.Session;
                 Portrait.Show(s.State.Source, ed.CurrentOutfit(), s.Bionic);
                 UiKit.Place(portraitRule.rectTransform, 2f, top + port, w - 4f, 2f);
                 top += port + 2f;
@@ -162,7 +162,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float Fill(float w, int level, string chooser)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             sections.Begin();
             labels.Begin();
             chosen.Begin();
@@ -234,7 +234,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float InterestSection(float x, float y, float w, bool tight)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             DupeCatalog catalog = s.Catalog;
             float top = y;
             y = SectionHead(x, y, w, T.Interests, null, tight, out RectTransform box);
@@ -345,7 +345,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float ChosenTraits(float x, float y, float w, bool tight)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             float top = y;
             y = SectionHead(x, y, w, T.Traits, string.Format(T.Count, s.State.Traits.Count, DupeRules.MaxTraits), tight, out RectTransform box);
             if (s.TraitSurcharge > 0)
@@ -367,7 +367,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float ChosenInterests(float x, float y, float w, bool tight)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             float top = y;
             y = SectionHead(x, y, w, T.Interests, string.Format(T.Count, s.State.Interests.Count, DupeRules.MaxInterests), tight, out RectTransform box);
             foreach (DupeInterestInfo i in s.State.Interests)

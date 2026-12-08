@@ -319,14 +319,14 @@ namespace OniTests
             {
                 yield break;
             }
-            IColonySetupService service = NewColonyFeature.Service;
+            ColonyService service = NewColonyFeature.Service;
             if (!r.Require(service != null, "New colony option on"))
             {
                 yield break;
             }
             NcWindow.Current?.Close();
             yield return Kit.Frames(2);
-            NewColonyFeature.Window.Open(service, service.CreateFromCurrentSettings());
+            GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(service, service.CreateFromCurrentSettings());
             yield return Kit.Frames(8);
             if (!r.Require(NcWindow.Current != null, "New colony window open"))
             {

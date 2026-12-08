@@ -15,7 +15,7 @@ namespace OniTests
         public static string Run(string arg)
         {
             StringBuilder sb = new StringBuilder();
-            IColonySetupService s = NewColonyFeature.Service;
+            ColonyService s = NewColonyFeature.Service;
             ColonySetup setup = s.CreateFromCurrentSettings();
             int worlds = 0, rows = 0, bad = 0;
             foreach (string world in SettingsCache.worlds.worldCache.Keys.ToList())

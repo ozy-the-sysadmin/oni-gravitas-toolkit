@@ -27,7 +27,7 @@ namespace OniTests
 {
     public static class ColonyGenTest
     {
-        private static IColonySetupService S => NewColonyFeature.Service;
+        private static ColonyService S => NewColonyFeature.Service;
 
         public static IEnumerator Run(string arg, StringBuilder output)
         {

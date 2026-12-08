@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.DupeGeneration
     /// <summary>
     /// Duplicant generation settings, in parts that each stay inactive until the player uses them:
     ///  - The Duplicant customiser (start screen and/or Printing Pod, per option): a points model of the card's
-    ///    Duplicant (Features\DupeGeneration\Dupe*.cs, contract in DupeContract.cs) and hooks where its UI attaches to the
+    ///    Duplicant (Features\DupeGeneration\Dupe*.cs, entry points in DupeCustomiser) and hooks where its UI attaches to the
     ///    cards. An edit writes the card's MinionStartingStats only, so the printed Duplicant is built by the game's own
     ///    MinionStartingStats.Apply and holds nothing of the mod. Rolls are never changed: an untouched card is the game's.
     ///  - Choosing a care package among those the pod could offer right now (own option, off by default).
@@ -114,10 +114,6 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// <summary>Lets the UI show or hide its controls on the cards that exist, after an option change.</summary>
         private static void RefreshAllCards()
         {
-            if (DupeCustomiser.Ui == null)
-            {
-                return;
-            }
             if (CharacterContainer.containers != null)
             {
                 foreach (CharacterContainer container in CharacterContainer.containers)
@@ -142,12 +138,12 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         private static void NotifyCard(CharacterContainer card)
         {
-            DupeCustomiser.Ui?.OnCharacterCard(card, EditingAllowed(card));
+            Ui.DupeCardUi.OnCharacterCard(card, EditingAllowed(card));
         }
 
         private static void NotifyCarePackage(CarePackageContainer card)
         {
-            DupeCustomiser.Ui?.OnCarePackageCard(card, CarePackagesAllowed(card));
+            Ui.DupeCardUi.OnCarePackageCard(card, CarePackagesAllowed(card));
         }
 
         /// <summary>The "choose care packages" option applies to this pod card.</summary>

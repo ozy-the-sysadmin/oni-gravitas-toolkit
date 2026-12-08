@@ -56,14 +56,14 @@ namespace OniTests
 
         private static IEnumerator Nc(Report r)
         {
-            IColonySetupService service = NewColonyFeature.Service;
+            ColonyService service = NewColonyFeature.Service;
             if (!r.Require(MainMenu.Instance != null && service != null, "main menu, New colony on"))
             {
                 yield break;
             }
             NcWindow.Current?.Close();
             yield return Kit.Frames(2);
-            NewColonyFeature.Window.Open(service, service.CreateFromCurrentSettings());
+            GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(service, service.CreateFromCurrentSettings());
             yield return Kit.Frames(8);
             NcWindow win = NcWindow.Current;
             if (!r.Require(win != null, "window open"))

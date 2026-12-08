@@ -53,7 +53,7 @@ namespace OniTests
             r.Summary();
         }
 
-        static IColonySetupService S => NewColonyFeature.Service;
+        static ColonyService S => NewColonyFeature.Service;
 
         static ColonySetup Setup(Report r, string spec)
         {

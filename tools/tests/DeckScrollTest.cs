@@ -40,8 +40,8 @@ namespace OniTests
             }
             NcWindow.Current?.Close();
             yield return Kit.Frames(2);
-            IColonySetupService s = NewColonyFeature.Service;
-            NewColonyFeature.Window.Open(s, s.CreateFromCurrentSettings());
+            ColonyService s = NewColonyFeature.Service;
+            GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(s, s.CreateFromCurrentSettings());
             yield return Kit.Frames(5);
             NcWindow win = NcWindow.Current;
             if (!r.Require(win != null, "window open"))

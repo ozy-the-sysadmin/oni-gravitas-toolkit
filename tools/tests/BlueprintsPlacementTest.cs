@@ -25,7 +25,7 @@ namespace OniTests
         {
             Report r = new Report("BlueprintsPlacement", output);
             GravitasToolkit.Core.Feature feature = Kit.Feature("Blueprints");
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (!r.Require(feature != null && feature.Active && placer != null, "feature is active and the placer is registered",
                 feature == null ? "not registered" : "wanted=" + feature.Wanted + " broken=" + feature.Broken))
             {
@@ -137,7 +137,7 @@ namespace OniTests
             return Grid.InvalidCell;
         }
 
-        private static IEnumerator PlaceAndUndo(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor, bool mirror)
+        private static IEnumerator PlaceAndUndo(Report r, BlueprintPlacer placer, Blueprint bp, int cursor, bool mirror)
         {
             string tag = mirror ? "mirrored: " : "plain: ";
             PlacementResult result = null;
@@ -218,7 +218,7 @@ namespace OniTests
 
         /// <summary>Places the sample, then completes the switch's site by calling FinishConstruction itself (no Duplicant
         /// needed) and checks the setting arrives on the finished switch once it spawned. Everything is removed after.</summary>
-        private static IEnumerator FinishTest(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor)
+        private static IEnumerator FinishTest(Report r, BlueprintPlacer placer, Blueprint bp, int cursor)
         {
             placer.Begin(Request(bp, false));
             yield return Kit.Frames(2);
@@ -255,7 +255,7 @@ namespace OniTests
             yield return Kit.Frames(3);
         }
 
-        private static IEnumerator InstantTest(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor)
+        private static IEnumerator InstantTest(Report r, BlueprintPlacer placer, Blueprint bp, int cursor)
         {
             DebugHandler.InstantBuildMode = true;
             PlacementResult result = null;

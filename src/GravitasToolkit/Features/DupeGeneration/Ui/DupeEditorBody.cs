@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BindBody()
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             bool picking = Chooser != null;
             float top = Pad;
             float h = BodyH - 2f * Pad;
@@ -231,7 +231,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         private float BindSlots(float x, float y, float w)
         {
             EnsureSlots();
-            IDupeSession s = Session;
+            DupeSession s = Session;
             IReadOnlyList<DupeOutfitInfo> outfits = s.OutfitChoices();
             DupeOutfitInfo outfit = CurrentOutfit();
             IReadOnlyList<DupeTraitInfo> stress = s.StressChoices();
@@ -275,7 +275,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BindInterests(float x, float y, float w, float h, bool two)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             if (InterestsSection == null)
             {
                 InterestsSection = DupeSection.Create(body, "Interests", T.Interests, () => Act(Session.RerollInterests()), T.RerollInterests);
@@ -314,7 +314,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BindTraits(float x, float y, float w, float maxH)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             if (TraitsSection == null)
             {
                 TraitsSection = DupeSection.Create(body, "Traits", T.Traits, () => Act(Session.RerollTraits()), T.RerollTraits);
@@ -351,7 +351,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BindBionic(float x, float y, float w, float maxH)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             if (BionicSection == null)
             {
                 BionicSection = DupeSection.Create(body, "Bionic", T.BionicSystems, null, null);
@@ -384,7 +384,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BindChosenColumn(float x, float y, float w, float h)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             if (chosenSection == null)
             {
                 chosenSection = DupeSection.Create(body, "Chosen", T.Traits, null, null);

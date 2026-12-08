@@ -8,14 +8,14 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features.NewColony
 {
     /// <summary>
-    /// "New colony": the main menu's New Game opens one window (registered as <see cref="Window"/>)
+    /// "New colony": the main menu's New Game opens one window (<see cref="Ui.NcWindow"/>)
     /// in place of the game's setup screens, where a whole colony is set up: cluster and style, seed, starmap
     /// (radius, any asteroid or point of interest on any hex), asteroids (any world, copies allowed, sizes,
     /// traits, meteor showers, light, radiation, geysers, landmarks), story traits and set-pieces, game
     /// settings, content and remixes. Start writes the game's settings and generates exactly that; Duplicant
     /// selection is the game's own. Only technical limits apply (see ColonyValidation).
     ///
-    /// Without a registered window, or through "Use the game's setup screens", the game's own flow runs and
+    /// Through "Use the game's setup screens" the game's own flow runs and
     /// no generation hook acts (they only act on an armed setup). Option id stays "ClusterSetup".
     /// Also hosts the Demolior and Geothermal Heat Pump scenario story traits.
     /// </summary>
@@ -25,11 +25,8 @@ namespace GravitasToolkit.Features.NewColony
         private static NewColonyFeature instance;
         private static readonly ColonyService service = new ColonyService();
 
-        /// <summary>The New colony window. Set once by the window's code; null = the game's own setup screens.</summary>
-        public static IColonySetupWindow Window { get; set; }
-
         /// <summary>The service the window uses; null while the option is off.</summary>
-        public static IColonySetupService Service => IsActive ? service : null;
+        public static ColonyService Service => IsActive ? service : null;
 
         public NewColonyFeature()
         {
@@ -53,7 +50,6 @@ namespace GravitasToolkit.Features.NewColony
         protected override void InstallPatches()
         {
             ColonyGeneration.Active = () => IsActive;
-            Window = Window ?? new Ui.NewColonyWindow();
             InstallScenarioHost();
             RegisterScenarioTrait(DemoliorStoryTrait.Create(() => IsActive));
             RegisterScenarioTrait(GeothermalStoryTrait.Create(() => IsActive));
@@ -102,8 +98,7 @@ namespace GravitasToolkit.Features.NewColony
         {
             try
             {
-                IColonySetupWindow window = Window;
-                if (!IsActive || window == null)
+                if (!IsActive)
                 {
                     return true;
                 }
@@ -111,7 +106,7 @@ namespace GravitasToolkit.Features.NewColony
                 ColonySetup setup = ColonyGeneration.LastStartFailed && ColonyGeneration.LastStarted != null
                     ? ColonyGeneration.LastStarted.Clone()
                     : service.CreateFromCurrentSettings();
-                window.Open(service, setup);
+                Ui.NcWindow.Show(service, setup);
                 return false;
             }
             catch (Exception e)

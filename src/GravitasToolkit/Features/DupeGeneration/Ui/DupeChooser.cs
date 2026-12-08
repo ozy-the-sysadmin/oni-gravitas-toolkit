@@ -244,7 +244,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             return row;
         }
 
-        public void Bind(IDupeSession s, DupeInterestInfo info, float y, float w)
+        public void Bind(DupeSession s, DupeInterestInfo info, float y, float w)
         {
             Interest = info;
             DupePreview p = s.PreviewAddInterest(info);
@@ -642,7 +642,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float BindTraitTiles(float w, float headH)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             string q = Filter.Trim().ToLowerInvariant();
             bool filtering = q.Length > 0;
             List<DupeTraitInfo> pos = Matching(s.TraitChoices(true), q);
@@ -747,7 +747,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private bool AllCompact(List<DupeTraitInfo> list, float tileW, bool byType)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             foreach (DupeTraitInfo t in list)
             {
                 if (DupeTile.CompactNeed(t, DisplayName(t), T.PillText(s.PreviewAddTrait(t).LeftChange), byType) > tileW)
@@ -760,7 +760,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private bool AllNamesFit(List<DupeTraitInfo> list, float tileW)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             foreach (DupeTraitInfo t in list)
             {
                 if (!DupeTile.NameFits(DisplayName(t), T.PillText(s.PreviewAddTrait(t).LeftChange), tileW))
@@ -773,7 +773,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float TileGrid(List<DupeTraitInfo> list, float y, float w, int cols, float tileW, bool compact, bool byType = false)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             int i = 0;
             while (i < list.Count)
             {
@@ -877,7 +877,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private float BindInterestOptions(float w)
         {
-            IDupeSession s = Session;
+            DupeSession s = Session;
             string q = Filter.Trim().ToLowerInvariant();
             tiles.Begin();
             tiles.End();
