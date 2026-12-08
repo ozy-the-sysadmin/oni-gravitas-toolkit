@@ -60,14 +60,7 @@ namespace GravitasToolkit.Features
             {
                 return false;
             }
-            try
-            {
-                return entry.OwnerActive != null && entry.OwnerActive();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return entry.OwnerActive != null && entry.OwnerActive();
         }
 
         private static bool DlcInstalled(ScenarioStoryTrait entry) => DlcManager.IsContentSubscribed(entry.RequiredDlcId);

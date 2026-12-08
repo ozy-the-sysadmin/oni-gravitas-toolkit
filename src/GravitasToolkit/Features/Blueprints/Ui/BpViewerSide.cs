@@ -1262,15 +1262,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             }
 
-            int outlines = 0;
-            try
-            {
-                outlines = BlueprintPlacement.Placer != null ? BlueprintPlacement.OutlineCount : 0;
-            }
-            catch (Exception)
-            {
-                outlines = 0;
-            }
+            int outlines = BlueprintPlacement.Placer != null ? BlueprintPlacement.OutlineCount : 0;
             if (outlines > 0)
             {
                 UiButton clearOutlines = UiButton.Create(content, "ClearOutlines", string.Format(T.ClearOutlinesFormat, outlines), null, Pad, y, ContentWidth, 20f, () =>
@@ -1318,8 +1310,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 string key = GameUtil.GetActionString(Action.RotateBuilding);
                 return string.IsNullOrEmpty(key) ? "O" : key;
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                Log.WarnOnce("Blueprints.Ui.RotateKey", e);
                 return "O";
             }
         }

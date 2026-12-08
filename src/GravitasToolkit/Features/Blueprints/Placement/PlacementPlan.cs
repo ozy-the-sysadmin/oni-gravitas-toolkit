@@ -133,7 +133,7 @@ namespace GravitasToolkit.Features.Blueprints
         {
             BlueprintAnalysis analysis = BlueprintAnalysis.For(Work);
             IReadOnlyList<ResolvedPart> resolved = analysis.Parts;
-            bool inRocket = SafeInRocket();
+            bool inRocket = ActiveWorldIsRocketInterior();
             int noMaterial = 0;
             int rocket = 0;
             int notPlaceable = 0;
@@ -233,16 +233,10 @@ namespace GravitasToolkit.Features.Blueprints
             }
         }
 
-        private static bool SafeInRocket()
+        private static bool ActiveWorldIsRocketInterior()
         {
-            try
-            {
-                return ClusterUtil.ActiveWorldIsRocketInterior();
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            return ClusterManager.Instance != null && ClusterManager.Instance.activeWorld != null
+                && ClusterManager.Instance.activeWorld.IsModuleInterior;
         }
 
         /// <summary>PlanScreen.GetBuildableStateForDef's rocket rules (tags on the complete prefab).</summary>

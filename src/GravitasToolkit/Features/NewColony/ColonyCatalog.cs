@@ -179,24 +179,11 @@ namespace GravitasToolkit.Features.NewColony
                 {
                     if (!string.IsNullOrEmpty(id) && !colonyDlcs.Contains(id))
                     {
-                        return string.Format(ColonyText.NeedsContentFormat, DlcTitle(id));
+                        return string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(id));
                     }
                 }
             }
             return null;
-        }
-
-        public static string DlcTitle(string id)
-        {
-            try
-            {
-                string title = DlcManager.GetDlcTitleNoFormatting(id);
-                return string.IsNullOrEmpty(title) ? id : title;
-            }
-            catch (Exception)
-            {
-                return id;
-            }
         }
 
         // ------------------------------------------------------------------------------------------------
@@ -1068,7 +1055,7 @@ namespace GravitasToolkit.Features.NewColony
                     {
                         if (!string.IsNullOrEmpty(id) && !dlcs.Contains(id))
                         {
-                            info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcTitle(id));
+                            info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(id));
                         }
                     }
                 }
@@ -1150,7 +1137,7 @@ namespace GravitasToolkit.Features.NewColony
                         {
                             if (!string.IsNullOrEmpty(id) && !dlcs.Contains(id))
                             {
-                                info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcTitle(id));
+                                info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(id));
                             }
                         }
                     }
@@ -1199,7 +1186,7 @@ namespace GravitasToolkit.Features.NewColony
                     string dlc = geothermal ? DlcManager.DLC2_ID : DlcManager.DLC4_ID;
                     if (!dlcs.Contains(dlc))
                     {
-                        info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcTitle(dlc));
+                        info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(dlc));
                     }
                     info.ClusterBrings = setup != null && (geothermal ? ColonyLandmarks.SetupHasGeothermal(setup) : ColonyLandmarks.SetupHasDemolior(setup));
                     info.Imperative = layout?.clusterTags != null && layout.clusterTags.Contains(geothermal ? GeothermalImperativeTag : DemoliorImperativeTag);

@@ -878,7 +878,7 @@ namespace GravitasToolkit.Features.Blueprints
                     case PartAvailability.DlcNotOwned:
                         string dlc = MissingDlc(r.Part.Dlc);
                         key = "dlc:" + dlc;
-                        text = string.Format(BlueprintsText.NeedsDlcFormat, DlcTitle(dlc));
+                        text = string.Format(BlueprintsText.NeedsDlcFormat, DlcNames.Title(dlc));
                         break;
                     case PartAvailability.DlcNotActive:
                         key = "dlc-inactive";
@@ -915,19 +915,6 @@ namespace GravitasToolkit.Features.Blueprints
                 }
             }
             return ids[0];
-        }
-
-        private static string DlcTitle(string id)
-        {
-            try
-            {
-                string title = DlcManager.IsDlcId(id) ? DlcManager.GetDlcTitleNoFormatting(id) : null;
-                return string.IsNullOrEmpty(title) ? id : title;
-            }
-            catch (Exception)
-            {
-                return id;
-            }
         }
 
         // ---- Materials -------------------------------------------------------------------------------

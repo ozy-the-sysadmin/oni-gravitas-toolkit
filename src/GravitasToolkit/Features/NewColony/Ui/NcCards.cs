@@ -810,7 +810,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 search = text ?? string.Empty;
                 RebuildWorldTiles();
             });
-            string filterLabel = dlcFilter == null ? T.AllContent : dlcFilter == "" ? T.BaseGame : ColonyCatalog.DlcTitle(dlcFilter);
+            string filterLabel = dlcFilter == null ? T.AllContent : dlcFilter == "" ? T.BaseGame : DlcNames.Title(dlcFilter);
             UiButton filter = UiButton.Create(body, "Filter", filterLabel, UiGlyphs.ChevronDown, 308f, y, 170f, 26f, null, null, UiButtonKind.Blue, 12);
             filter.OnClick = () => FilterMenu(filter);
             UiButton.Create(body, "Random", T.Random, UiGlyphs.RollOne, w - 96f, y, 96f, 26f, PickRandom, null, UiButtonKind.Blue, 13);
@@ -890,7 +890,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 if (DlcManager.IsContentSubscribed(dlc))
                 {
                     string id = dlc;
-                    items.Add(new UiMenuItem { Label = ColonyCatalog.DlcTitle(dlc), Radio = dlcFilter == dlc, OnClick = () => SetFilter(id) });
+                    items.Add(new UiMenuItem { Label = DlcNames.Title(dlc), Radio = dlcFilter == dlc, OnClick = () => SetFilter(id) });
                 }
             }
             host.Menu.ShowBelow((RectTransform)anchor.transform, items, alignLeft: true);

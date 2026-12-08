@@ -534,19 +534,26 @@ namespace GravitasToolkit.Features
 
         private void OnCured(object data)
         {
-            if (!(data is SicknessInstance cured) || !Bind())
+            try
             {
-                return;
-            }
-            List<AbsorbedGerm> germs = AbsorbedGermRules.All;
-            for (int i = 0; i < germs.Count; i++)
-            {
-                if (germs[i].Sickness == cured.Sickness)
+                if (!(data is SicknessInstance cured) || !Bind())
                 {
-                    amounts.Remove(germs[i].Id);
-                    states[i].StatusPercent = -1;
-                    OnStagesCured(germs[i], states[i]);
+                    return;
                 }
+                List<AbsorbedGerm> germs = AbsorbedGermRules.All;
+                for (int i = 0; i < germs.Count; i++)
+                {
+                    if (germs[i].Sickness == cured.Sickness)
+                    {
+                        amounts.Remove(germs[i].Id);
+                        states[i].StatusPercent = -1;
+                        OnStagesCured(germs[i], states[i]);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GermsAbsorbed.Cured", e);
             }
         }
 

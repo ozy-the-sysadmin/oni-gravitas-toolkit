@@ -112,15 +112,8 @@ namespace GravitasToolkit.Features
             {
                 return true;
             }
-            try
-            {
-                List<string> dlcIds = SaveLoader.Instance.GameInfo.dlcIds;
-                return dlcIds != null && dlcIds.Contains(DlcManager.DLC3_ID);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            List<string> dlcIds = SaveLoader.Instance.GameInfo.dlcIds;
+            return dlcIds != null && dlcIds.Contains(DlcManager.DLC3_ID);
         }
 
         /// <summary>Reach left and right of the dock.</summary>

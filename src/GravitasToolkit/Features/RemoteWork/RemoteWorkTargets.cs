@@ -348,8 +348,9 @@ namespace GravitasToolkit.Features
                                 return null;
                         }
                     }
-                    catch (Exception)
+                    catch (Exception e)
                     {
+                        Log.WarnOnce("RemoteWork.DockChore", e);
                         return null;
                     }
                 }
