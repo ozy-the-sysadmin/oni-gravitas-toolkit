@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.7.0 - 2026-12-08
+
+### New
+- Steam Deck: the right stick scrolls the list under the cursor in any window, the New colony window included.
+
 ## v0.6.1 - 2026-12-08
 
 ### Fixed
