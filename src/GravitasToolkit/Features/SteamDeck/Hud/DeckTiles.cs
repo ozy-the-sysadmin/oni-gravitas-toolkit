@@ -58,32 +58,34 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             layer = UiKit.Fill(root, "Tiles");
             group = layer.gameObject.AddComponent<CanvasGroup>();
-            Vector2 size = DeckHud.Size;
-            float labelTop = size.y - Edge - LabelHeight;
+            // Two corner bands anchored to the bottom: the tiles stay in the corners whatever the layer's size.
+            RectTransform left = Corner(layer, "Left", 0f);
+            RectTransform right = Corner(layer, "Right", 1f);
+            float labelTop = BandHeight - Edge - LabelHeight;
             float tileTop = labelTop - 2f - TileSize;
             buildArt = UiArt.Named("icon_archetype_build|icon_errand_build");
             layersArt = LayersSprite;
             digArt = UiArt.Named("icon_action_dig");
 
             float buildX = Edge;
-            buildTile = Tile(layer, "Build", buildX, tileTop, OpenBuildWheel);
+            buildTile = Tile(left, "Build", buildX, tileTop, OpenBuildWheel);
             buildIcon = Icon(buildTile);
-            buildBadge = DeckLook.Badge(layer, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f, true);
-            buildPill = Label(layer, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
+            buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f, true);
+            buildPill = Label(left, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
 
-            float toolX = size.x - Edge - TileSize;
+            float toolX = BandWidth - Edge - TileSize;
             float overlayX = toolX - Gap - TileSize;
-            RectTransform overlays = Tile(layer, "Overlays", overlayX, tileTop, OverlayTap);
+            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, OverlayTap);
             overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
             overlayIcon = Icon(overlays);
-            overlayBadge = DeckLook.Badge(layer, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f, true);
-            overlayPill = Label(layer, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
+            overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f, true);
+            overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
-            RectTransform tools = Tile(layer, "Tools", toolX, tileTop, OpenToolsWheel);
+            RectTransform tools = Tile(right, "Tools", toolX, tileTop, OpenToolsWheel);
             toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 4f, 4f, TileSize - 8f, TileSize - 8f), DeckLook.Magenta, Diamond);
             toolIcon = Icon(tools);
-            toolBadge = DeckLook.Badge(layer, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f, true);
-            toolPill = Label(layer, DeckText.HOLD_TOOLS, toolX + TileSize / 2f, labelTop, out toolLabel);
+            toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f, true);
+            toolPill = Label(right, DeckText.HOLD_TOOLS, toolX + TileSize / 2f, labelTop, out toolLabel);
 
             shownMode = shownLast = HashedString.Invalid;
             shownTool = null;
@@ -92,6 +94,19 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             shownAny = false;
             shownAlpha = -1f;
             Refresh();
+        }
+
+        private const float BandWidth = 420f;
+        private const float BandHeight = Edge + LabelHeight + 2f + TileSize;
+
+        /// <summary>A band at the layer's bottom-left (<paramref name="side"/> 0) or bottom-right (1) corner.</summary>
+        private static RectTransform Corner(RectTransform parent, string name, float side)
+        {
+            RectTransform band = UiKit.Rect(parent, name);
+            band.anchorMin = band.anchorMax = band.pivot = new Vector2(side, 0f);
+            band.anchoredPosition = Vector2.zero;
+            band.sizeDelta = new Vector2(BandWidth, BandHeight);
+            return band;
         }
 
         private static Image Icon(RectTransform tile)
@@ -142,7 +157,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void Fit(RectTransform pill, LocText label, float cx)
         {
             float w = Mathf.Clamp(UiText.Width(label) + 20f, 56f, 150f);
-            float x = Mathf.Clamp(cx - w / 2f, Edge, DeckHud.Size.x - Edge - w);
+            float x = Mathf.Clamp(cx - w / 2f, Edge, BandWidth - Edge - w);
             pill.anchoredPosition = new Vector2(x, pill.anchoredPosition.y);
             pill.sizeDelta = new Vector2(w, LabelHeight);
         }
@@ -263,7 +278,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return Edge + TileSize / 2f;
             }
-            float toolX = DeckHud.Size.x - Edge - TileSize;
+            float toolX = BandWidth - Edge - TileSize;
             return pill == toolPill ? toolX + TileSize / 2f : toolX - Gap - TileSize / 2f;
         }
 

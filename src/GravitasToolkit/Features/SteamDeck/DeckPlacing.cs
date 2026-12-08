@@ -390,6 +390,11 @@ namespace GravitasToolkit.Features.SteamDeck
             chipPlate = DeckLook.Plate(UiKit.Fill(chip, "Plate"), new Color32(20, 22, 30, 235));
             chipText = DeckLook.Text(UiKit.Fill(chip, "Text", 8f, 0f, 8f, 0f), string.Empty, false, 15, Color.white, true, TextAlignmentOptions.Center);
             chipText.richText = true;
+            // The chip names what is under the cursor: above the HUD's plates (the column), unlike the world markers.
+            Canvas hud = layer.GetComponentInParent<Canvas>();
+            Canvas chipCanvas = chip.gameObject.AddComponent<Canvas>();
+            chipCanvas.overrideSorting = true;
+            chipCanvas.sortingOrder = (hud != null ? hud.sortingOrder : 0) + 1;
             foreach (Graphic graphic in layer.GetComponentsInChildren<Graphic>(true))
             {
                 graphic.raycastTarget = false;
