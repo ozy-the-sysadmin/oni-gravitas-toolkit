@@ -21,28 +21,27 @@ namespace GravitasToolkit.Features.PerfMonitor
     /// </summary>
     internal static class PerfFindings
     {
-        /// <summary>A rule: its id, what triggers it (in words, for the report and the tests) and its threshold.</summary>
+        /// <summary>A rule: its id and its threshold; what triggers it is the comment on its line.</summary>
         internal sealed class Rule
         {
             public string Id;
-            public string Trigger;
             public double Threshold;
         }
 
         /// <summary>The thresholds, in the order the findings are shown.</summary>
         public static readonly Rule[] Rules =
         {
-            new Rule { Id = "slow", Threshold = 0.90, Trigger = "Game speed reached / speed chosen below this, in the last measurement or live while the light is red" },
-            new Rule { Id = "autosave", Threshold = 1.0, Trigger = "Average freeze of the autosaves measured since loading at least this many seconds (autosave not switched off)" },
-            new Rule { Id = "group", Threshold = 0.25, Trigger = "A part of the colony (Duplicants ... Buildings) takes at least this share of the measured frame" },
-            new Rule { Id = "wait", Threshold = 0.20, Trigger = "Waiting for the simulation step takes at least this share of the measured frame" },
-            new Rule { Id = "stutters", Threshold = 0.50, Trigger = "At least 10 stutters a minute now, and one named cause (saving, memory, waiting for the simulation, switching) has at least this share of the stutters and freezes since loading (loading and settling left out)" },
-            new Rule { Id = "memory", Threshold = 1000, Trigger = "Memory clean-up hitches since loading: at least 3 and at least this many ms in all, or one of 250 ms or more" },
-            new Rule { Id = "switching", Threshold = 1000, Trigger = "Freezes from switching asteroid since loading: at least this many ms in all" },
-            new Rule { Id = "mod", Threshold = 0.03, Trigger = "One mod's own update types take at least this share of the measured frame" },
-            new Rule { Id = "drawing", Threshold = 0.50, Trigger = "\"Drawing and the rest\" takes at least this share of the measured frame while the game's own work sets the frame rate" },
-            new Rule { Id = "screen", Threshold = 0.70, Trigger = "The screen held the frame rate in 80% of the measured frames, and the game's own work was below this share of the frame" },
-            new Rule { Id = "loading", Threshold = 30, Trigger = "Loading this colony took at least this many seconds" },
+            new Rule { Id = "slow", Threshold = 0.90 }, // Game speed reached / speed chosen below this, in the last measurement or live while the light is red
+            new Rule { Id = "autosave", Threshold = 1.0 }, // Average freeze of the autosaves measured since loading at least this many seconds (autosave not switched off)
+            new Rule { Id = "group", Threshold = 0.25 }, // A part of the colony (Duplicants ... Buildings) takes at least this share of the measured frame
+            new Rule { Id = "wait", Threshold = 0.20 }, // Waiting for the simulation step takes at least this share of the measured frame
+            new Rule { Id = "stutters", Threshold = 0.50 }, // At least 10 stutters a minute now, and one named cause (saving, memory, waiting for the simulation, switching) has at least this share of the stutters and freezes since loading (loading and settling left out)
+            new Rule { Id = "memory", Threshold = 1000 }, // Memory clean-up hitches since loading: at least 3 and at least this many ms in all, or one of 250 ms or more
+            new Rule { Id = "switching", Threshold = 1000 }, // Freezes from switching asteroid since loading: at least this many ms in all
+            new Rule { Id = "mod", Threshold = 0.03 }, // One mod's own update types take at least this share of the measured frame
+            new Rule { Id = "drawing", Threshold = 0.50 }, // "Drawing and the rest" takes at least this share of the measured frame while the game's own work sets the frame rate
+            new Rule { Id = "screen", Threshold = 0.70 }, // The screen held the frame rate in 80% of the measured frames, and the game's own work was below this share of the frame
+            new Rule { Id = "loading", Threshold = 30 }, // Loading this colony took at least this many seconds
         };
 
         public const int StutterMinPerMinute = 10;

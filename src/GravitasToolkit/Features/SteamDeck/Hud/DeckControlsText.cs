@@ -150,7 +150,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_STRIP_PLACES_SECTIONS = "← →: strip, places, sections";
         public static LocString DETAIL_AS_THE_D_PAD = "as the D-pad";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_COPY_SETTINGS = "closes it first · hold: Copy Settings";
-        public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_BUILD_WHEEL = "closes it first · hold: Build wheel";
         public static LocString NAME_PREVIEW_THE_NEXT_ASTEROID = "Preview the next asteroid";
         public static LocString NAME_PIN_UNPIN = "Pin, unpin";
         public static LocString DETAIL_STORE_A_PLACE_DISMISS_A_MESSAGE = "store a place · dismiss a message";
@@ -181,7 +180,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_WALK_CELLS = "Walk cells";
         public static LocString DETAIL_STARMAP_HEX_BY_HEX_POD_A = "starmap: hex by hex · pod: a card";
         public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_COPY = "closes the screen first · hold: Copy Settings · Pod: nothing (a game modal)";
-        public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_BUILD = "closes the screen first\nhold: Build wheel · Pod: nothing";
         public static LocString DETAIL_OR_DUPLICANT_STARMAP_ZOOM_IN_POD = "or Duplicant · Starmap: zoom in · Pod: nothing (a game modal)";
         public static LocString NAME_POD_REJECT_ALL = "Pod: reject all";
         public static LocString DETAIL_ELSE_BUILD_CLOSES_THE_SCREEN = "else Build · closes the screen first";
