@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// R4 hold: the player's favourite overlays (up to six) and All. The centre brings back the last overlay, or turns off
+    /// R4 hold: the player's favourite overlays (as many as marked) and All. The centre brings back the last overlay, or turns off
     /// the one on. In All every overlay the game's menu offers, a star on the favourites; Y marks one. L1 / R1 on
     /// Temperature step its legend's modes (Absolute, Relative, ...), through the game's own legend filters.
     /// </summary>
@@ -140,16 +140,13 @@ namespace GravitasToolkit.Features.SteamDeck
 
         protected override WheelHub Hub(WheelItem aimed)
         {
-            string centre = CentreText(out Sprite icon);
             WheelHub hub = new WheelHub { Crumb = Level > 0 ? (string)DeckText.ALL_OVERLAYS : (string)DeckText.HOLD_OVERLAYS };
             if (aimed == null)
             {
+                hub.Big = CentreText(out Sprite icon);
                 hub.Icon = icon;
-                hub.Big = centre;
-                hub.Sub = DeckText.CENTRE;
                 return hub;
             }
-            hub.Tap = string.Format(DeckText.CENTRE_DOES, centre);
             if (aimed.IsAll)
             {
                 hub.Big = DeckText.ALL;
@@ -180,22 +177,13 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private string FavouriteLine(HashedString mode)
         {
-            return string.Format(favourites.Contains(mode) ? DeckText.FAVOURITE_COUNT : DeckText.FAVOURITES_COUNT, favourites.Count, DeckFavourites.Max);
+            return string.Format(favourites.Contains(mode) ? DeckText.FAVOURITE_COUNT : DeckText.FAVOURITES_COUNT, favourites.Count);
         }
 
         protected override void ToggleFavourite(WheelItem item)
         {
             HashedString mode = (HashedString)item.Id;
-            if (!favourites.Toggle(mode, Level == 0))
-            {
-                int index = View.Hot;
-                View.Shake(index);
-                DeckWheels.PlaySound("Negative");
-                favouriteNote = string.Empty;
-                RefreshHub();
-                View.WarnSub();
-                return;
-            }
+            favourites.Toggle(mode, Level == 0);
             if (Level == 0)
             {
                 item.Dimmed = !favourites.Contains(mode);

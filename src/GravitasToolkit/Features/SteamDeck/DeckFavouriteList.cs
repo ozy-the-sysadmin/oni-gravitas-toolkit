@@ -4,7 +4,7 @@ namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
     /// A wheel's favourites while it is open: Y on the first ring takes one out and puts it back at the same place, Y in
-    /// All adds one at the end or takes it out. At most <see cref="DeckFavourites.Max"/>.
+    /// All adds one at the end or takes it out. As many as the player likes: the wheel grows to fit.
     /// </summary>
     internal sealed class DeckFavouriteList<T>
     {
@@ -22,12 +22,10 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public int Count => list.Count;
 
-        public bool Full => list.Count >= DeckFavourites.Max;
-
         public bool Contains(T id) => list.Contains(id);
 
-        /// <summary>Y on a slot (<paramref name="inPlace"/>: on the first ring, where a removed one goes back to its place); false when the list is full.</summary>
-        public bool Toggle(T id, bool inPlace)
+        /// <summary>Y on a slot (<paramref name="inPlace"/>: on the first ring, where a removed one goes back to its place).</summary>
+        public void Toggle(T id, bool inPlace)
         {
             int index = list.IndexOf(id);
             if (index >= 0)
@@ -35,11 +33,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 list.RemoveAt(index);
                 removedAt[id] = index;
                 Changed = true;
-                return true;
-            }
-            if (Full)
-            {
-                return false;
+                return;
             }
             if (inPlace && removedAt.TryGetValue(id, out int at))
             {
@@ -51,7 +45,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 list.Add(id);
             }
             Changed = true;
-            return true;
         }
     }
 }

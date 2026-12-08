@@ -6,76 +6,120 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The three buttons in the bottom corners: Build (Y) on the left, Overlays (R4) and Tools (X) on the right. Each
-    /// has its glyph (underlined: it also has a hold) and a label naming what is on (the overlay, the tool in hand); the
-    /// small corner badge says where the next tap goes (R4: the overlay it swaps to; X: the last tool picked). Dimmed
-    /// while a management screen is open, gone under the Starmap. Touch: Build and Tools open their wheels, Overlays
-    /// does what an R4 tap does.
+    /// The three buttons in the bottom corners, close to the screen's edges: Build (Y) on the left, Overlays (R4) and
+    /// Tools (X) on the right. Each shows what its tap brings back, by its own icon and name: the last building, the
+    /// last overlay, the last tool (the button's own icon and name before any was used); a magenta plate when that
+    /// overlay or tool is on now. The glyph sits on the top corner (underlined: it also has a hold). Dimmed while a
+    /// management screen is open, gone under the Starmap. Touch: Build and Tools open their wheels, Overlays does what an
+    /// R4 tap does.
     /// </summary>
     internal static class DeckTiles
     {
-        private const float LabelTop = 762f;
+        /// <summary>The room kept to the screen's edges.</summary>
+        private const float Edge = 8f;
+        private const float TileSize = 64f;
+        private const float LabelHeight = 22f;
+        private const float Gap = 10f;
+        private const float IconSize = 40f;
 
         private static CanvasGroup group;
         private static RectTransform layer;
+        private static RectTransform buildTile;
         private static GlyphBadge buildBadge, overlayBadge, toolBadge;
-        private static Image overlayInner, overlayIcon, overlaySwap, toolFill, toolIcon, toolLast;
-        private static Image layersIcon;
-        private static LocText overlayLabel, toolLabel;
-        private static RectTransform overlayPill, toolPill;
+        private static Image buildIcon, overlayFill, overlayIcon, toolFill, toolIcon;
+        private static LocText buildLabel, overlayLabel, toolLabel;
+        private static RectTransform buildPill, overlayPill, toolPill;
+        private static Sprite buildArt, layersArt, digArt;
+        private static readonly Vector3[] corners = new Vector3[4];
 
         private static HashedString shownMode = HashedString.Invalid;
+        private static HashedString shownLast = HashedString.Invalid;
         private static InterfaceTool shownTool;
+        private static ToolMenu.ToolInfo shownLastTool;
+        private static BuildingDef shownBuilding;
         private static bool shownAny;
         private static float shownAlpha = -1f;
+
+        /// <summary>The tiles' top edge in screen pixels (0: not shown), for a panel that must stay clear of them.</summary>
+        internal static float TopOnScreen
+        {
+            get
+            {
+                if (buildTile == null || group == null || group.alpha <= 0f)
+                {
+                    return 0f;
+                }
+                buildTile.GetWorldCorners(corners);
+                return corners[1].y;
+            }
+        }
 
         internal static void Build(RectTransform root)
         {
             layer = UiKit.Fill(root, "Tiles");
             group = layer.gameObject.AddComponent<CanvasGroup>();
-            Vector2 size = DeckHud.Size;
-            float bottom = size.y;
+            // Two corner bands anchored to the bottom: the tiles stay in the corners whatever the layer's size.
+            RectTransform left = Corner(layer, "Left", 0f);
+            RectTransform right = Corner(layer, "Right", 1f);
+            float labelTop = BandHeight - Edge - LabelHeight;
+            float tileTop = labelTop - 2f - TileSize;
+            buildArt = UiArt.Named("icon_archetype_build|icon_errand_build");
+            layersArt = LayersSprite;
+            digArt = UiArt.Named("icon_action_dig");
 
-            // Build, bottom left.
-            RectTransform build = Tile(layer, "Build", 20f, bottom - 92f, 64f, 62f, OpenBuildWheel);
-            Image buildArt = UiKit.Image(DeckLook.Box(build, "Icon", 12f, 9f, 40f, 40f), Color.white,
-                UiArt.Named("icon_archetype_build|icon_errand_build"));
-            buildArt.preserveAspect = true;
-            buildBadge = DeckLook.Badge(layer, global::Action.BuildingCancel, 72f, bottom - 88f, true);
-            Label(layer, DeckText.HOLD_BUILD, 52f, bottom, out _);
+            float buildX = Edge;
+            buildTile = Tile(left, "Build", buildX, tileTop, OpenBuildWheel);
+            buildIcon = Icon(buildTile);
+            buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f, true);
+            buildPill = Label(left, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
 
-            // Overlays and Tools, bottom right.
-            RectTransform overlays = Tile(layer, "Overlays", size.x - 188f, bottom - 94f, 62f, 58f, OverlayTap);
-            overlayInner = DeckLook.Plate(DeckLook.Box(overlays, "Inner", 11f, 8f, 40f, 40f), new Color(0f, 0f, 0f, 0f));
-            layersIcon = UiKit.Image(DeckLook.Box(overlays, "Layers", 16f, 13f, 30f, 30f), DeckLook.Soft, LayersSprite);
-            overlayIcon = UiKit.Image(DeckLook.Box(overlays, "Icon", 15f, 12f, 32f, 32f), Color.white);
-            overlayIcon.preserveAspect = true;
-            overlaySwap = SmallBadge(overlays, "Swap", 1f, 31f);
-            overlayBadge = DeckLook.Badge(layer, global::Action.RotateBuilding, size.x - 134f, bottom - 90f, true);
-            overlayPill = Label(layer, DeckText.HOLD_OVERLAYS, size.x - 157f, bottom, out overlayLabel);
+            float toolX = BandWidth - Edge - TileSize;
+            float overlayX = toolX - Gap - TileSize;
+            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, OverlayTap);
+            overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
+            overlayIcon = Icon(overlays);
+            overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f, true);
+            overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
-            RectTransform tools = Tile(layer, "Tools", size.x - 94f, bottom - 98f, 76f, 70f, OpenToolsWheel);
-            toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 9f, 6f, 58f, 58f), DeckLook.Magenta, Diamond);
-            toolFill.enabled = false;
-            Image dig = UiKit.Image(DeckLook.Box(tools, "Art", 8f, 5f, 60f, 60f), Color.white, UiArt.Named("icon_action_dig"));
-            dig.preserveAspect = true;
-            toolIcon = UiKit.Image(DeckLook.Box(tools, "Icon", 24f, 21f, 28f, 28f), Color.white);
-            toolIcon.preserveAspect = true;
-            toolIcon.enabled = false;
-            toolLast = SmallBadge(tools, "Last", 1f, 39f);
-            toolBadge = DeckLook.Badge(layer, global::Action.Dig, size.x - 28f, bottom - 96f, true);
-            toolPill = Label(layer, DeckText.HOLD_TOOLS, size.x - 61f, bottom, out toolLabel);
+            RectTransform tools = Tile(right, "Tools", toolX, tileTop, OpenToolsWheel);
+            toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 4f, 4f, TileSize - 8f, TileSize - 8f), DeckLook.Magenta, Diamond);
+            toolIcon = Icon(tools);
+            toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f, true);
+            toolPill = Label(right, DeckText.HOLD_TOOLS, toolX + TileSize / 2f, labelTop, out toolLabel);
 
-            shownMode = HashedString.Invalid;
+            shownMode = shownLast = HashedString.Invalid;
             shownTool = null;
+            shownLastTool = null;
+            shownBuilding = null;
             shownAny = false;
             shownAlpha = -1f;
             Refresh();
         }
 
-        private static RectTransform Tile(Transform parent, string name, float x, float y, float w, float h, System.Action click)
+        private const float BandWidth = 420f;
+        private const float BandHeight = Edge + LabelHeight + 2f + TileSize;
+
+        /// <summary>A band at the layer's bottom-left (<paramref name="side"/> 0) or bottom-right (1) corner.</summary>
+        private static RectTransform Corner(RectTransform parent, string name, float side)
         {
-            RectTransform rt = DeckLook.Box(parent, name, x, y, w, h);
+            RectTransform band = UiKit.Rect(parent, name);
+            band.anchorMin = band.anchorMax = band.pivot = new Vector2(side, 0f);
+            band.anchoredPosition = Vector2.zero;
+            band.sizeDelta = new Vector2(BandWidth, BandHeight);
+            return band;
+        }
+
+        private static Image Icon(RectTransform tile)
+        {
+            float inset = (TileSize - IconSize) / 2f;
+            Image icon = UiKit.Image(DeckLook.Box(tile, "Icon", inset, inset, IconSize, IconSize), Color.white);
+            icon.preserveAspect = true;
+            return icon;
+        }
+
+        private static RectTransform Tile(Transform parent, string name, float x, float y, System.Action click)
+        {
+            RectTransform rt = DeckLook.Box(parent, name, x, y, TileSize, TileSize);
             Image frame = DeckLook.Plate(rt, UiPalette.Hex(0x3e4352), true);
             Image rim = UiKit.Image(UiKit.Fill(rt, "Rim"), new Color(0f, 0f, 0f, 0.6f), UiGlyphs.Outline);
             rim.type = Image.Type.Sliced;
@@ -97,32 +141,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return rt;
         }
 
-        /// <summary>The label pill under a button, centred on <paramref name="cx"/>.</summary>
-        private static RectTransform Label(Transform parent, string text, float cx, float bottom, out LocText label)
+        /// <summary>The label pill under a button, centred on <paramref name="cx"/>, kept on the screen.</summary>
+        private static RectTransform Label(Transform parent, string text, float cx, float top, out LocText label)
         {
-            RectTransform pill = DeckLook.Box(parent, "Label", cx - 40f, bottom - 38f, 80f, 22f);
+            RectTransform pill = DeckLook.Box(parent, "Label", cx - 40f, top, 80f, LabelHeight);
             DeckLook.Plate(pill, DeckLook.LabelPill);
             label = DeckLook.Text(UiKit.Fill(pill, "Text"), text, true, 16, Color.white, false, TextAlignmentOptions.Center);
-            Fit(pill, label);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Fit(pill, label, cx);
             return pill;
         }
 
-        private static void Fit(RectTransform pill, LocText label)
+        /// <summary>The pill fits its name (at most 150 wide, the rest cut), centred on the button but never past the screen's edge.</summary>
+        private static void Fit(RectTransform pill, LocText label, float cx)
         {
-            float centre = pill.anchoredPosition.x + pill.sizeDelta.x / 2f;
-            float w = Mathf.Max(56f, UiText.Width(label) + 20f);
-            pill.anchoredPosition = new Vector2(centre - w / 2f, pill.anchoredPosition.y);
-            pill.sizeDelta = new Vector2(w, 22f);
-        }
-
-        private static Image SmallBadge(Transform parent, string name, float x, float y)
-        {
-            RectTransform rt = DeckLook.Box(parent, name, x, y, 18f, 18f);
-            DeckLook.Plate(rt, DeckLook.BadgeFill);
-            Image icon = UiKit.Image(DeckLook.Box(rt, "Icon", 2f, 2f, 14f, 14f), Color.white);
-            icon.preserveAspect = true;
-            rt.gameObject.SetActive(false);
-            return icon;
+            float w = Mathf.Clamp(UiText.Width(label) + 20f, 56f, 150f);
+            float x = Mathf.Clamp(cx - w / 2f, Edge, BandWidth - Edge - w);
+            pill.anchoredPosition = new Vector2(x, pill.anchoredPosition.y);
+            pill.sizeDelta = new Vector2(w, LabelHeight);
         }
 
         private static readonly float[] LayerTop = { 8f, 1.5f, 14.5f, 5f, 8f, 8.5f, 1.5f, 5f };
@@ -137,15 +174,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         });
 
         private static Sprite Diamond => UiGlyphs.Make("DeckDiamond", p => p.Fill(DiamondShape));
-
-        /// <summary>A crossed-out eye: the next R4 tap turns the overlay off.</summary>
-        private static Sprite EyeOff => UiGlyphs.Make("DeckEyeOff", p =>
-        {
-            p.Arc(8f, 11f, 6.5f, 200f, 340f, 1.4f);
-            p.Arc(8f, 5f, 6.5f, 20f, 160f, 1.4f);
-            p.Disc(8f, 8f, 2.2f);
-            p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.6f);
-        });
 
         // ---- What touch does ----
 
@@ -202,44 +230,56 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
 
             HashedString mode = OverlayScreen.Instance != null ? OverlayScreen.Instance.mode : OverlayModes.None.ID;
+            HashedString last = DeckOverlays.HasLast ? DeckOverlays.Last : HashedString.Invalid;
             InterfaceTool tool = DeckHud.ToolInHand;
-            if (mode == shownMode && tool == shownTool && shownAny)
+            ToolMenu.ToolInfo lastTool = DeckOverlays.HasLastTool ? DeckOverlays.LastTool : null;
+            BuildingDef building = DeckWheels.LastShown();
+            if (shownAny && mode == shownMode && last == shownLast && tool == shownTool && lastTool == shownLastTool && building == shownBuilding)
             {
                 return;
             }
             shownAny = true;
             shownMode = mode;
+            shownLast = last;
             shownTool = tool;
+            shownLastTool = lastTool;
+            shownBuilding = building;
 
-            bool on = mode != OverlayModes.None.ID;
-            bool toolsOverlay = on && tool != null && DeckOverlays.ToolBrought(tool, mode);
-            Sprite icon = on ? DeckOverlays.Icon(mode) : null;
-            overlayInner.color = on && !toolsOverlay ? DeckLook.Magenta : new Color(0f, 0f, 0f, 0f);
-            overlayIcon.sprite = icon;
-            overlayIcon.enabled = on && !toolsOverlay && icon != null;
-            layersIcon.enabled = !overlayIcon.enabled;
-            string overlayName = on ? DeckOverlays.Name(mode) : (string)DeckText.HOLD_OVERLAYS;
-            string toolName = tool != null ? DeckOverlays.ToolName(tool) : (string)DeckText.HOLD_TOOLS;
-            if (toolsOverlay && overlayName == toolName)
-            {
-                overlayName = string.Format(DeckText.OVERLAY_OF, overlayName);
-            }
-            UiKit.SetText(overlayLabel, overlayName);
-            Fit(overlayPill, overlayLabel);
+            buildIcon.sprite = building != null ? DeckWheels.BuildingSprite(building) : buildArt;
+            Show(buildPill, buildLabel, building != null ? UiText.Plain(building.Name) : (string)DeckText.HOLD_BUILD);
 
-            Sprite swap = DeckOverlays.SwapIcon(mode, out bool turnsOff);
-            overlaySwap.transform.parent.gameObject.SetActive(!toolsOverlay && (swap != null || turnsOff));
-            overlaySwap.sprite = turnsOff ? EyeOff : swap;
+            // A tool that brings its own overlay (Priorities, Germs, Harvest) shows on the Tools button alone.
+            bool on = DeckOverlays.Usable(mode) && !DeckOverlays.ToolBrought(tool, mode);
+            HashedString overlay = on ? mode : last;
+            bool any = DeckOverlays.Usable(overlay);
+            overlayFill.enabled = on;
+            Sprite overlaySprite = any ? DeckOverlays.Icon(overlay) : null;
+            overlayIcon.sprite = overlaySprite ?? layersArt;
+            overlayIcon.color = overlaySprite != null ? Color.white : DeckLook.Soft;
+            Show(overlayPill, overlayLabel, any ? DeckOverlays.Name(overlay) : (string)DeckText.HOLD_OVERLAYS);
 
             toolFill.enabled = tool != null;
-            Sprite toolSprite = tool != null ? DeckOverlays.ToolIcon(tool) : null;
-            toolIcon.sprite = toolSprite;
-            toolIcon.enabled = toolSprite != null;
-            UiKit.SetText(toolLabel, toolName);
-            Fit(toolPill, toolLabel);
-            Sprite last = DeckOverlays.LastToolIcon;
-            toolLast.sprite = last;
-            toolLast.transform.parent.gameObject.SetActive(last != null && tool == null);
+            Sprite toolSprite = tool != null ? DeckOverlays.ToolIcon(tool) : lastTool != null ? Assets.GetSprite(lastTool.icon) : null;
+            toolIcon.sprite = toolSprite ?? digArt;
+            string toolName = tool != null ? DeckOverlays.ToolName(tool) : lastTool != null ? UiText.Plain(lastTool.text) : (string)DeckText.HOLD_TOOLS;
+            Show(toolPill, toolLabel, toolName);
+        }
+
+        private static void Show(RectTransform pill, LocText label, string text)
+        {
+            UiKit.SetText(label, text);
+            Fit(pill, label, Centre(pill));
+        }
+
+        /// <summary>The centre of the button a pill belongs to.</summary>
+        private static float Centre(RectTransform pill)
+        {
+            if (pill == buildPill)
+            {
+                return Edge + TileSize / 2f;
+            }
+            float toolX = BandWidth - Edge - TileSize;
+            return pill == toolPill ? toolX + TileSize / 2f : toolX - Gap - TileSize / 2f;
         }
 
         /// <summary>A button a tile names was pressed: its badge swells.</summary>
@@ -258,6 +298,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             layer = null;
             group = null;
+            buildTile = null;
             buildBadge = overlayBadge = toolBadge = null;
         }
     }

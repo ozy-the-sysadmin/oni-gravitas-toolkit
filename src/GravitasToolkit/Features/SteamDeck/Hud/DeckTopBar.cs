@@ -20,7 +20,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float PlateTop = 4f;
         private const float PlateHeight = 32f;
         private const float RefreshSeconds = 1f;
-        private const float BatterySeconds = 30f;
+        private const float BatterySeconds = 5f;
+        /// <summary>Battery percentages shown in the warning and the alarm colour (not while charging).</summary>
+        private const int BatteryWarn = 25;
+        private const int BatteryBad = 10;
 
         private static RectTransform metersPlate;
         private static RectTransform batteryPlate;
@@ -38,7 +41,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static Image yellowChipFill;
         private static LocText redCount, yellowCount, latestRed, yellowMark;
         private static LocText batteryText;
-        private static Image batteryFill, batteryOutline;
+        private static Image batteryFill, batteryOutline, batteryBolt;
 
         private static float nextRefresh, nextBattery;
         private static float metersRight = MetersLeft + 300f;
@@ -205,6 +208,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        private static readonly float[] BoltShape = { 9.5f, 0.5f, 3f, 9f, 7.5f, 9f, 6f, 15.5f, 13f, 6.5f, 8.5f, 6.5f };
+
+        /// <summary>A lightning bolt over the battery: charging.</summary>
+        private static Sprite BoltSprite => UiGlyphs.Make("DeckBolt", p =>
+        {
+            p.Fill(BoltShape);
+            p.Fill(new[] { BoltShape[10], BoltShape[11], BoltShape[8], BoltShape[9], BoltShape[6], BoltShape[7], BoltShape[4], BoltShape[5], BoltShape[2], BoltShape[3], BoltShape[0], BoltShape[1] });
+        });
+
         private static void BuildBattery(Transform front)
         {
             batteryPlate = PlateAt(front, "Battery", metersRight + 6f, 72f);
@@ -212,17 +224,41 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             batteryOutline.type = Image.Type.Sliced;
             UiKit.Image(DeckLook.Box(batteryPlate, "Tip", 29f, 13.5f, 2f, 5f), DeckLook.Grey2);
             batteryFill = UiKit.Image(DeckLook.Box(batteryPlate, "Fill", 12f, 13f, 0f, 6f), DeckLook.Grey2);
+            batteryBolt = UiKit.Image(DeckLook.Box(batteryPlate, "Bolt", 14f, 8f, 10f, 16f), Color.white, BoltSprite);
+            batteryBolt.enabled = false;
             batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", 36f, 6f, 34f, 20f), "", true, 15, DeckLook.Grey2);
             batteryPlate.gameObject.SetActive(false);
+            shownBattery = -2;
         }
 
         private static readonly string[] BatteryNames = { "BAT1", "BAT0" };
+        /// <summary>Linux's battery folders: through Proton's Z: drive, or directly for the game's Linux build.</summary>
+        private static readonly string[] PowerSupplyRoots = { @"Z:\sys\class\power_supply\", "/sys/class/power_supply/" };
+
+        /// <summary>Test entry: a battery level (0 to 1) to show in place of the machine's, or null.</summary>
+        internal static float? BatteryOverride { get; set; }
+
+        internal static bool ChargingOverride { get; set; }
+
+        private static int shownBattery = -2;
+        private static bool shownCharging;
 
         /// <summary>
-        /// The Deck's battery as Linux reports it, read through Proton's Z: drive (the game's Unity has no battery API);
-        /// false when it cannot be read (not a Deck, not Proton).
+        /// The Deck's battery as Linux reports it, through Proton's Z: drive or directly for the game's Linux build (the
+        /// game's Unity has no battery API); false when it cannot be read (not a Deck).
         /// </summary>
         private static bool ReadBattery(out float level, out bool charging)
+        {
+            if (BatteryOverride.HasValue)
+            {
+                level = BatteryOverride.Value;
+                charging = ChargingOverride;
+                return true;
+            }
+            return ReadLinuxBattery(out level, out charging);
+        }
+
+        private static bool ReadLinuxBattery(out float level, out bool charging)
         {
             level = 0f;
             charging = false;
@@ -230,24 +266,28 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return false;
             }
-            foreach (string name in BatteryNames)
+            foreach (string root in PowerSupplyRoots)
             {
-                try
+                foreach (string name in BatteryNames)
                 {
-                    string dir = @"Z:\sys\class\power_supply\" + name + @"\";
-                    if (!System.IO.File.Exists(dir + "capacity")
-                        || !float.TryParse(System.IO.File.ReadAllText(dir + "capacity").Trim(), System.Globalization.NumberStyles.Float,
-                            System.Globalization.CultureInfo.InvariantCulture, out float percent))
+                    try
                     {
-                        continue;
+                        string dir = root + name + (root.EndsWith("/", System.StringComparison.Ordinal) ? "/" : @"\");
+                        if (!System.IO.File.Exists(dir + "capacity")
+                            || !float.TryParse(System.IO.File.ReadAllText(dir + "capacity").Trim(), System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out float percent))
+                        {
+                            continue;
+                        }
+                        level = Mathf.Clamp01(percent / 100f);
+                        string state = System.IO.File.Exists(dir + "status") ? System.IO.File.ReadAllText(dir + "status").Trim() : string.Empty;
+                        charging = state == "Charging" || state == "Full";
+                        return true;
                     }
-                    level = Mathf.Clamp01(percent / 100f);
-                    charging = System.IO.File.Exists(dir + "status") && System.IO.File.ReadAllText(dir + "status").Trim() == "Charging";
-                    return true;
-                }
-                catch (System.Exception e)
-                {
-                    Log.WarnOnce("SteamDeck.Battery", e);
+                    catch (System.Exception e)
+                    {
+                        Log.WarnOnce("SteamDeck.Battery", e);
+                    }
                 }
             }
             return false;
@@ -256,17 +296,26 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void RefreshBattery()
         {
             bool has = ReadBattery(out float level, out bool charging);
+            int percent = has ? Mathf.RoundToInt(Mathf.Clamp01(level) * 100f) : -1;
+            if (percent == shownBattery && charging == shownCharging)
+            {
+                return;
+            }
+            shownBattery = percent;
+            shownCharging = charging;
             batteryPlate.gameObject.SetActive(has);
             if (!has)
             {
                 return;
             }
-            Color colour = level < 0.15f && !charging ? DeckLook.Red : DeckLook.Grey2;
+            Color colour = charging ? DeckLook.Grey2 : percent <= BatteryBad ? DeckLook.Red : percent <= BatteryWarn ? DeckLook.Amber : DeckLook.Grey2;
             batteryOutline.color = colour;
-            batteryFill.color = charging ? UiPalette.Hex(0xffd34d) : colour;
-            batteryFill.rectTransform.sizeDelta = new Vector2(14f * level, 6f);
+            batteryFill.color = colour;
+            batteryFill.rectTransform.sizeDelta = new Vector2(14f * percent / 100f, 6f);
+            batteryFill.enabled = !charging;
+            batteryBolt.enabled = charging;
             batteryText.color = colour;
-            UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(Mathf.Round(level * 100f)));
+            UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(percent));
         }
 
         // ---- Screens ----

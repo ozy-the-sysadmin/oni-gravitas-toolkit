@@ -5,14 +5,12 @@ using PeterHan.PLib.Options;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// The overlays and tools wheels' favourites (up to six each), kept in the player's settings as comma-separated ids:
+    /// The overlays and tools wheels' favourites (as many as the player marks; the defaults are six each), kept in the player's settings as comma-separated ids:
     /// overlay mode names (a modded overlay whose name is unknown: "#" and its hash) and the game's tool names. An id the
     /// game does not offer now stays in the list and still counts.
     /// </summary>
     internal static class DeckFavourites
     {
-        public const int Max = 6;
-
         private static readonly string[] OverlayDefaults = { "Power", "LiquidConduit", "GasConduit", "Oxygen", "Temperature", "Logic" };
         private static readonly string[] ToolDefaults = { "DigTool", "CancelTool", "DeconstructTool", "PrioritizeTool", "ClearTool", "MopTool" };
 

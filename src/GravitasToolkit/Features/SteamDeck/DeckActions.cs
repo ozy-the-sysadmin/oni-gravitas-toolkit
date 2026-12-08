@@ -11,6 +11,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// Duplicant), Next (the next building of its type on this asteroid) and More: Rename, Random name, Codex, the rare
     /// user-menu buttons (autorepair, disinfect...) and Pin. On a bare cell, a ring of its own: the element's Codex entry
     /// and Pin. Each button is the game's own: picking one calls its onClick. A release in the centre keeps the wheel open.
+    /// The cursor stays free: the left stick moves it and the wheel follows what is under it (the right stick, the D-pad
+    /// and touch aim); the wheel sits on the side of the screen away from the cursor.
     /// </summary>
     internal sealed class ActionsWheel : WheelMode
     {
@@ -22,6 +24,10 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private readonly GameObject target;
         private readonly int cell;
+        /// <summary>The side of the screen the wheel sits on: -1 left, 1 right.</summary>
+        private readonly float side;
+        private int followedCell;
+        private Vector3 followedPoint;
         private readonly List<KIconButtonMenu.ButtonInfo> common = new List<KIconButtonMenu.ButtonInfo>();
         private readonly List<KIconButtonMenu.ButtonInfo> rare = new List<KIconButtonMenu.ButtonInfo>();
 
@@ -30,11 +36,15 @@ namespace GravitasToolkit.Features.SteamDeck
         private static GameObject lastNext;
 
         /// <summary>The Actions of <paramref name="target"/>, or of the cell <paramref name="cell"/> when it is null.</summary>
-        public ActionsWheel(global::Action opener, bool tapped, GameObject target, int cell)
+        public ActionsWheel(global::Action opener, bool tapped, GameObject target, int cell, float side = 0f)
             : base(opener, "Actions", tapped)
         {
             this.target = target;
             this.cell = cell;
+            followedCell = DeckPlacing.CursorCell();
+            followedPoint = KInputManager.GetMousePos();
+            // The details panel takes the right: the wheel goes left unless the cursor is there.
+            this.side = side != 0f ? side : CursorX() < -View.HalfStage.x * 0.2f ? 1f : -1f;
             if (target != null)
             {
                 Buttons(target);
@@ -57,9 +67,67 @@ namespace GravitasToolkit.Features.SteamDeck
             return new ActionsWheel(opener, tapped, selected.gameObject, Grid.InvalidCell);
         }
 
+        /// <summary>
+        /// The Actions of what is under the cursor: the object (selected first), else the visible cell's ring; null over
+        /// nothing or while a building is in hand.
+        /// </summary>
+        public static ActionsWheel UnderCursor(global::Action opener, bool tapped, float side = 0f)
+        {
+            KSelectable hover = SelectTool.Instance != null ? SelectTool.Instance.hover : null;
+            if (hover != null && hover.GetComponent<CellSelectionObject>() == null && !DeckPlacing.InHand)
+            {
+                SelectTool.Instance.Select(hover, true);
+                return new ActionsWheel(opener, tapped, hover.gameObject, Grid.InvalidCell, side);
+            }
+            int cell = DeckPlacing.CursorCell();
+            return Grid.IsValidCell(cell) && Grid.IsVisible(cell) ? new ActionsWheel(opener, tapped, null, cell, side) : null;
+        }
+
         protected override bool HasCentre => false;
 
         protected override bool CentreReleaseKeepsOpen => true;
+
+        internal override bool FreeCursor => true;
+
+        /// <summary>The cursor's x in stage units from the screen's centre.</summary>
+        private float CursorX()
+        {
+            return View.StagePoint(KInputManager.GetMousePos()).x;
+        }
+
+        /// <summary>
+        /// The cursor moved to another cell: the Actions of what is there now (the opener's hold carries over). Only the
+        /// cursor's own movement counts: Next moves the camera under a still cursor.
+        /// </summary>
+        protected override void Follow()
+        {
+            Vector3 point = KInputManager.GetMousePos();
+            if ((point - followedPoint).sqrMagnitude < 1f)
+            {
+                return;
+            }
+            followedPoint = point;
+            int now = DeckPlacing.CursorCell();
+            if (now == followedCell || !Grid.IsValidCell(now))
+            {
+                return;
+            }
+            followedCell = now;
+            KSelectable hover = SelectTool.Instance != null ? SelectTool.Instance.hover : null;
+            GameObject under = hover != null && hover.GetComponent<CellSelectionObject>() == null ? hover.gameObject : null;
+            if (under != null && under == target)
+            {
+                return;
+            }
+            // The wheel moves to the other side when the cursor comes under it.
+            float x = CursorX();
+            float flip = Mathf.Abs(x - View.DiscCentreX) < View.DiscRadius + 24f ? -side : side;
+            ActionsWheel next = UnderCursor(Opener, Tapped, flip);
+            if (next != null)
+            {
+                DeckInput.Open(next);
+            }
+        }
 
         /// <summary>The user menu's buttons for <paramref name="go"/>, sorted as the game sorts them, split common / rare.</summary>
         private void Buttons(GameObject go)
@@ -89,6 +157,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             List<WheelItem> items = level == 0 ? FirstRing() : MoreRing();
             Show(items, Radius, hot);
+            View.Place(new Vector2(side * View.HalfStage.x, 0f));
         }
 
         private List<WheelItem> FirstRing()
@@ -179,12 +248,12 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     items.Add(new WheelItem
                     {
-                        Icon = Assets.GetSprite("icon_category_database") ?? Assets.GetSprite("codex"),
-                        Name = string.Format(DeckText.CODEX_ENTRY, element.name),
+                        Icon = Assets.GetSprite("OverviewUI_database_icon"),
+                        Name = string.Format(DeckText.CODEX_ENTRY, UiText.Plain(element.name)),
                         Label = DeckText.CODEX,
                         Choose = () => ManagementMenu.Instance.OpenCodexToEntry(CodexCache.FormatLinkID(element.id.ToString())),
                     });
-                    AddPin(items, element.tag, element.name);
+                    AddPin(items, element.tag, UiText.Plain(element.name));
                 }
                 return items;
             }
@@ -209,7 +278,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 items.Add(new WheelItem
                 {
-                    Icon = Assets.GetSprite("icon_category_database") ?? Assets.GetSprite("codex"),
+                    Icon = Assets.GetSprite("OverviewUI_database_icon"),
                     Name = string.Format(DeckText.CODEX_ENTRY, UiText.Plain(target.GetProperName())),
                     Label = DeckText.CODEX,
                     Locked = !details.CodexEntryButton.isInteractable,
@@ -484,9 +553,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     Crumb = crumb,
                     Icon = element != null ? Def.GetUISprite(element).first : null,
-                    Big = element != null ? element.name : string.Empty,
+                    Big = element != null ? UiText.Plain(element.name) : string.Empty,
                     Sub = element != null ? string.Format(DeckText.MASS_TEMPERATURE, GameUtil.GetFormattedMass(Grid.Mass[cell]), GameUtil.GetFormattedTemperature(Grid.Temperature[cell])) : null,
-                    Tap = string.Format(DeckText.CENTRE_DOES, (string)DeckText.STAYS_OPEN),
                 };
             }
             return new WheelHub
@@ -494,7 +562,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 Crumb = crumb,
                 Icon = Def.GetUISprite(target).first,
                 Big = UiText.Plain(target.GetProperName()),
-                Tap = string.Format(DeckText.CENTRE_DOES, (string)DeckText.STAYS_OPEN),
             };
         }
     }
