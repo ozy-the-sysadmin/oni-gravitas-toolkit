@@ -206,6 +206,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SandboxTools { get; set; } = true;
 
+        /// <summary>What the sandbox Destroy tool removes (SandboxTools.DestroyFilter as a number). Set with the tool's
+        /// Destroy row and written at once.</summary>
+        [JsonProperty]
+        public int SandboxToolsDestroyFilter { get; set; }
+
         [Option("Sandbox can be locked again", "The sandbox button in the game options also turns sandbox back off for the colony.", Sandbox)]
         [JsonProperty]
         public bool SandboxUnlock { get; set; } = true;
