@@ -16,9 +16,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public Sprite Icon;
         public Color IconTint = Color.white;
         public string Name = string.Empty;
+        public Color NameColour = Color.white;
         /// <summary>Second line under the name (smaller), or empty.</summary>
         public string Sub = string.Empty;
         public Color SubColour = DeckLook.Grey;
+        /// <summary>The second line while the row is focused, when it has none otherwise (what Y would change), or null.</summary>
+        public string FocusSub;
+        /// <summary>What the row stands for, to keep the focus on it when the rows are rebuilt in another order.</summary>
+        public string Key;
         public string Value = string.Empty;
         public Color ValueColour = Color.white;
         /// <summary>Small text after the value (a unit, a runway, "On"), or empty.</summary>
@@ -131,16 +136,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>The box a <see cref="DeckLook.Text"/> label fills (the label itself is stretched inside it).</summary>
         private static RectTransform BoxOf(LocText label) => (RectTransform)label.transform.parent;
         private readonly Image headerBack;
+        /// <summary>A sub-page's header: a shade above the panel, so the rows carry the colour.</summary>
+        private static readonly Color QuietHeader = UiPalette.Hex(0x2c3142);
         private RectTransform previewPill;
         private Image previewInset;
 
         /// <summary>
         /// Previewing another asteroid: the header turns slate with a light inset and a "PREVIEW · Ⓐ GO" pill (the
-        /// asteroid is shown, the camera has not moved).
+        /// asteroid is shown, the camera has not moved). <paramref name="quiet"/>: a sub-page's dark header.
         /// </summary>
-        public void SetPreview(bool preview)
+        public void SetPreview(bool preview, bool quiet = false)
         {
-            headerBack.color = preview ? UiPalette.Hex(0x3e4558) : DeckLook.Magenta;
+            headerBack.color = preview ? UiPalette.Hex(0x3e4558) : quiet ? QuietHeader : DeckLook.Magenta;
             if (preview && previewPill == null)
             {
                 previewInset = UiKit.Image(UiKit.Fill(header, "Inset", 2f, 2f, 2f, 2f), new Color(1f, 1f, 1f, 0.35f), UiGlyphs.Outline);
@@ -302,7 +309,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float focusTop = 0f, focusBottom = 0f;
             for (int i = 0; i < rows.Count; i++)
             {
-                float h = RowHeight(rows[i]);
+                float h = RowHeight(rows[i], i == focus);
                 if (i == focus)
                 {
                     focusTop = total;
@@ -330,7 +337,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             for (int i = 0; i < rows.Count; i++)
             {
                 PanelRow row = rows[i];
-                float h = RowHeight(row);
+                float h = RowHeight(row, i == focus);
                 if (y + h > 0f && y < visible)
                 {
                     RowView view = View(used++);
@@ -355,14 +362,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             public float X, Width, Name, Sub;
         }
 
-        private float RowHeight(PanelRow row)
+        private float RowHeight(PanelRow row, bool focused)
         {
             if (row.Kind != PanelRow.Kinds.Item)
             {
                 return row.Kind == PanelRow.Kinds.Section ? 26f : row.Height;
             }
-            return Mathf.Max(row.Height, Content(row.Sub, Box(row, row.Sub)) + 2f);
+            string sub = SubOf(row, focused);
+            return Mathf.Max(row.Height, Content(sub, Box(row, sub)) + 2f);
         }
+
+        private static string SubOf(PanelRow row, bool focused) => focused && string.IsNullOrEmpty(row.Sub) && row.FocusSub != null ? row.FocusSub : row.Sub;
 
         /// <summary>The name and the second line overlap by 2 px, as the one-line layout always drew them.</summary>
         private static float Content(string sub, TextBox box) => string.IsNullOrEmpty(sub) ? box.Name : box.Name + box.Sub - 2f;
@@ -504,9 +514,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             v.Icon.rectTransform.anchoredPosition = new Vector2(x, -(h - 24f) / 2f);
             v.Dot.enabled = row.Dot && v.Icon.enabled;
             v.Dot.rectTransform.anchoredPosition = new Vector2(x + 18f, -(h - 24f) / 2f + 2f);
-            TextBox box = Box(row, row.Sub);
+            string sub = SubOf(row, focused);
+            TextBox box = Box(row, sub);
             float textX = box.X;
-            bool twoLines = !string.IsNullOrEmpty(row.Sub);
+            bool twoLines = !string.IsNullOrEmpty(sub);
             v.Name.gameObject.SetActive(!cells);
             v.Sub.gameObject.SetActive(!cells && twoLines);
             if (section)
@@ -519,17 +530,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             else if (!cells)
             {
-                float top = (h - Content(row.Sub, box)) / 2f;
+                float top = (h - Content(sub, box)) / 2f;
                 BoxOf(v.Name).anchoredPosition = new Vector2(textX, -top);
                 v.Name.fontSize = NameSize;
                 v.Name.textWrappingMode = TextWrappingModes.Normal;
-                v.Name.color = Color.white;
+                v.Name.color = row.NameColour;
                 v.Name.fontStyle = row.Bold ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
                 UiKit.SetText(v.Name, row.Name);
                 BoxOf(v.Sub).anchoredPosition = new Vector2(textX, -(top + box.Name - 2f));
                 v.Sub.textWrappingMode = TextWrappingModes.Normal;
                 v.Sub.color = row.SubColour;
-                UiKit.SetText(v.Sub, row.Sub);
+                UiKit.SetText(v.Sub, sub);
             }
             float rightEdge = width - (row.Chevron ? 22f : 10f);
             bool glyph = focused && row.FocusGlyph != global::Action.NumActions;
@@ -549,7 +560,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             BoxOf(v.Name).sizeDelta = new Vector2(box.Width, box.Name);
             BoxOf(v.Sub).sizeDelta = new Vector2(box.Width, box.Sub);
             v.Chevron.gameObject.SetActive(row.Chevron && !cells);
-            UiKit.SetText(v.Chevron, row.Open ? "▾" : "›");
+            // The game's font has no down-pointing triangle: an open row turns its chevron down.
+            v.Chevron.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            v.Chevron.rectTransform.localEulerAngles = new Vector3(0f, 0f, row.Open ? -90f : 0f);
             BoxOf(v.Chevron).anchoredPosition = new Vector2(width - 18f, -(h - 20f) / 2f);
             if (glyph && (v.Glyph == null || v.GlyphAction != row.FocusGlyph))
             {
@@ -622,6 +635,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             int cell = -1;
             PanelRow row = rows[index];
+            // A tap on the focused row's glyph is that button (Y on a pin or a diagnostic), for fingers.
+            GlyphBadge glyph = views[viewIndex].Glyph;
+            if (index == focus && row.Kind == PanelRow.Kinds.Item && glyph != null && glyph.gameObject.activeSelf
+                && UiKit.Local(views[viewIndex].Rect, KInputManager.GetMousePos()).x >= ((RectTransform)glyph.transform).anchoredPosition.x - 8f)
+            {
+                if (row.FocusGlyph == global::Action.BuildingCancel)
+                {
+                    ActY();
+                }
+                else
+                {
+                    ActA();
+                }
+                return;
+            }
             if (row.Kind == PanelRow.Kinds.Cells && row.Cells != null)
             {
                 Vector2 local = UiKit.Local(views[viewIndex].Rect, KInputManager.GetMousePos());

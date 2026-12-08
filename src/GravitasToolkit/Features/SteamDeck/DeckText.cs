@@ -46,6 +46,15 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString ALWAYS_VISIBLE = "Always Visible";
         public static LocString ALERT_ONLY = "Visible On Alert Only";
         public static LocString NEVER_VISIBLE = "Never Visible";
+        /// <summary>The Diagnostics page: its sections, the muted ones' row ({0}, how many), the header's count ({0}).</summary>
+        public static LocString NEEDS_ATTENTION = "Needs attention";
+        public static LocString FINE = "Fine";
+        public static LocString HIDDEN_COUNT = "Never visible ({0})";
+        public static LocString ATTENTION_COUNT = "{0} need attention";
+        public static LocString ATTENTION_ONE = "1 needs attention";
+        public static LocString ALL_FINE = "All fine";
+        /// <summary>The header's line after Y changed a display setting: {0} the diagnostic, {1} its new setting.</summary>
+        public static LocString SETTING_CHANGED = "{0}: {1}";
         /// <summary>The places row when all ten camera bookmarks are used.</summary>
         public static LocString BOOKMARKS_FULL = "All 10 slots used";
 

@@ -7,9 +7,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// <summary>
     /// The colony panel (R5 tap, or touch the column), in place of the column: the asteroids in the world selector's
     /// order (left and right, L1 and R1 preview one without moving the camera; A goes there), the places of this asteroid
-    /// (the Printing Pod and the camera bookmarks stored on it; Y stores the camera), its diagnostics (A opens a
-    /// diagnostic's criteria) and its pins in the order pinned (Y unpins; A opens one held on several asteroids). Two
-    /// sub-pages: every diagnostic with its display setting (A cycles it), and every discovered resource (Y pins).
+    /// (the Printing Pod and the camera bookmarks stored on it; Y stores the camera), its diagnostics, the ones in trouble
+    /// first (A opens a diagnostic's criteria), and its pins in the order pinned (Y unpins; A opens one held on several
+    /// asteroids). Two sub-pages: every diagnostic, those needing attention first with what is wrong, the fine ones quiet,
+    /// the never visible ones folded (A opens the criteria, Y changes the display setting); and every discovered resource
+    /// (Y pins).
     /// </summary>
     internal sealed class DeckColonyPanel : IDeckMode
     {
@@ -26,6 +28,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private Page page = Page.Main;
         private int world;
         private string openDiagnostic;
+        /// <summary>The Diagnostics page shows the never visible diagnostics, not only their count.</summary>
+        private bool showHidden;
         /// <summary>The All resources page shows only resources whose name holds this (empty: all).</summary>
         private string search = string.Empty;
         /// <summary>The places cell lit after a store (a bookmark slot, or -1 for the + cell), until <see cref="flashUntil"/>.</summary>
@@ -105,11 +109,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     }
                     break;
                 case Page.Diagnostics:
-                    DiagnosticSettingRows(container, rows);
+                    DiagnosticRows(container, rows);
                     break;
                 case Page.Resources:
                     ResourceRows(container, rows);
                     break;
+            }
+            // Keep the focus on the same diagnostic when the rows come back in another order.
+            string key = !first ? panel.Focused?.Key : null;
+            if (key != null)
+            {
+                int same = rows.FindIndex(row => row.Key == key);
+                if (same >= 0)
+                {
+                    focus = same;
+                }
             }
             // Keep the cells' focus across a rebuild.
             if (!first && focus >= 0 && focus < panel.Rows.Count && focus < rows.Count && rows[focus].Kind == PanelRow.Kinds.Cells
@@ -129,10 +143,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             ClusterGridEntity entity = container.GetComponent<ClusterGridEntity>();
             Sprite icon = entity != null ? entity.GetUISprite() : null;
             bool preview = page == Page.Main && Previewing(world);
-            panel.SetPreview(preview);
-            if (page != Page.Main)
+            panel.SetPreview(preview, page != Page.Main);
+            bool noticed = notice != null && Time.unscaledTime < noticeUntil;
+            if (page == Page.Resources)
             {
-                panel.SetHeader(icon, page == Page.Diagnostics ? (string)DeckText.DIAGNOSTICS : (string)DeckText.ALL_RESOURCES, container.GetProperName());
+                panel.SetHeader(icon, DeckText.ALL_RESOURCES, container.GetProperName());
+                return;
+            }
+            if (page == Page.Diagnostics)
+            {
+                int trouble = 0;
+                foreach (ColonyDiagnostic d in Diagnostics(container, false))
+                {
+                    if (Setting(container, d) != ColonyDiagnosticUtility.DisplaySetting.Never && InTrouble(container, d))
+                    {
+                        trouble++;
+                    }
+                }
+                string count = trouble == 0 ? (string)DeckText.ALL_FINE : trouble == 1 ? (string)DeckText.ATTENTION_ONE : string.Format(DeckText.ATTENTION_COUNT, trouble);
+                panel.SetHeader(icon, DeckText.DIAGNOSTICS, noticed ? notice : container.GetProperName() + " · " + count);
                 return;
             }
             int duplicants = Components.LiveMinionIdentities.GetWorldItems(world).Count;
@@ -149,7 +178,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     sub += " · ● " + DeckColumn.Name(warning);
                 }
             }
-            if (notice != null && Time.unscaledTime < noticeUntil)
+            if (noticed)
             {
                 sub = notice;
             }
@@ -164,6 +193,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             int opening = 1;
             ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
             List<ColonyDiagnostic> shown = Diagnostics(container, true);
+            ByUrgency(shown);
             if (shown.Count > 0)
             {
                 rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = DeckText.DIAGNOSTICS });
@@ -180,7 +210,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     {
                         Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
                         IconTint = new Color(1f, 1f, 1f, 0.9f),
-                        Dot = warns,
+                        Key = id,
+                        Bar = warns ? Severity(d) : Color.clear,
                         Name = DeckColumn.Name(d),
                         Sub = warns ? DeckColumn.Message(d.LatestResult.Message) : string.Empty,
                         SubColour = DeckLook.Soft,
@@ -458,26 +489,105 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         // ---- Sub-pages ----
 
-        private void DiagnosticSettingRows(WorldContainer container, List<PanelRow> rows)
+        private void DiagnosticRows(WorldContainer container, List<PanelRow> rows)
         {
             ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            foreach (ColonyDiagnostic d in Diagnostics(container, false))
+            List<ColonyDiagnostic> all = Diagnostics(container, false);
+            if (all.Count == 0)
             {
-                string id = d.id;
-                int worldId = container.id;
-                ColonyDiagnosticUtility.DisplaySetting setting = utility.diagnosticDisplaySettings[worldId][id];
+                return;
+            }
+            // Diagnostics() lists only diagnostics with a display setting on this asteroid.
+            Dictionary<string, ColonyDiagnosticUtility.DisplaySetting> settings = utility.diagnosticDisplaySettings[container.id];
+            ByUrgency(all);
+            List<ColonyDiagnostic> trouble = new List<ColonyDiagnostic>();
+            List<ColonyDiagnostic> fine = new List<ColonyDiagnostic>();
+            List<ColonyDiagnostic> hidden = new List<ColonyDiagnostic>();
+            foreach (ColonyDiagnostic d in all)
+            {
+                (settings[d.id] == ColonyDiagnosticUtility.DisplaySetting.Never ? hidden : InTrouble(container, d) ? trouble : fine).Add(d);
+            }
+            if (trouble.Count > 0)
+            {
+                rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = DeckText.NEEDS_ATTENTION });
+                AddDiagnosticRows(utility, container, trouble, settings, rows, true);
+            }
+            if (fine.Count > 0)
+            {
+                rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = DeckText.FINE });
+                AddDiagnosticRows(utility, container, fine, settings, rows, false);
+            }
+            if (hidden.Count > 0)
+            {
                 rows.Add(new PanelRow
                 {
-                    Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
-                    IconTint = new Color(1f, 1f, 1f, 0.9f),
-                    Dot = DeckColumn.Warns(d),
-                    Name = DeckColumn.Name(d),
-                    Sub = setting == ColonyDiagnosticUtility.DisplaySetting.Always ? (string)DeckText.ALWAYS_VISIBLE
-                        : setting == ColonyDiagnosticUtility.DisplaySetting.AlertOnly ? (string)DeckText.ALERT_ONLY : (string)DeckText.NEVER_VISIBLE,
-                    SubColour = DeckLook.Grey3,
-                    OnA = () => CycleSetting(worldId, id),
+                    Key = HiddenKey,
+                    Name = string.Format(DeckText.HIDDEN_COUNT, hidden.Count),
+                    NameColour = DeckLook.Grey4,
+                    Height = 40f,
+                    Chevron = true,
+                    Open = showHidden,
+                    OnA = () =>
+                    {
+                        showHidden = !showHidden;
+                        Refresh(false);
+                    },
                 });
+                if (showHidden)
+                {
+                    AddDiagnosticRows(utility, container, hidden, settings, rows, false);
+                }
             }
+        }
+
+        private const string HiddenKey = "#hidden";
+
+        /// <summary>
+        /// One row per diagnostic: in trouble, the game's message under the name and the value in its severity colour; else
+        /// quiet grey, the display setting shown while focused. A opens the criteria, Y changes the display setting.
+        /// </summary>
+        private void AddDiagnosticRows(ColonyDiagnosticUtility utility, WorldContainer container, List<ColonyDiagnostic> list,
+            Dictionary<string, ColonyDiagnosticUtility.DisplaySetting> settings, List<PanelRow> rows, bool trouble)
+        {
+            int worldId = container.id;
+            foreach (ColonyDiagnostic d in list)
+            {
+                string id = d.id;
+                bool never = settings[id] == ColonyDiagnosticUtility.DisplaySetting.Never;
+                Color quiet = never ? DeckLook.Grey4 : DeckLook.Grey;
+                bool isOpen = id == openDiagnostic;
+                rows.Add(new PanelRow
+                {
+                    Key = id,
+                    Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
+                    IconTint = new Color(1f, 1f, 1f, trouble ? 0.9f : 0.5f),
+                    Dot = never && InTrouble(container, d),
+                    Bar = trouble ? Severity(d) : Color.clear,
+                    Name = DeckColumn.Name(d),
+                    NameColour = trouble ? Color.white : quiet,
+                    Sub = trouble ? DeckColumn.Message(d.LatestResult.Message) : string.Empty,
+                    SubColour = DeckLook.Soft,
+                    FocusSub = SettingText(settings[id]),
+                    Value = DeckColumn.Value(d),
+                    ValueColour = trouble ? Severity(d) : quiet,
+                    Height = trouble ? 44f : 40f,
+                    Chevron = true,
+                    Open = isOpen,
+                    FocusGlyph = global::Action.BuildingCancel,
+                    OnA = () => ToggleCriteria(id),
+                    OnY = () => CycleSetting(worldId, id),
+                });
+                if (isOpen)
+                {
+                    CriteriaRows(utility, d, rows);
+                }
+            }
+        }
+
+        private static string SettingText(ColonyDiagnosticUtility.DisplaySetting setting)
+        {
+            return setting == ColonyDiagnosticUtility.DisplaySetting.Always ? (string)DeckText.ALWAYS_VISIBLE
+                : setting == ColonyDiagnosticUtility.DisplaySetting.AlertOnly ? (string)DeckText.ALERT_ONLY : (string)DeckText.NEVER_VISIBLE;
         }
 
         private void ResourceRows(WorldContainer container, List<PanelRow> rows)
@@ -609,6 +719,39 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return null;
         }
 
+        /// <summary>Its display setting (listed diagnostics always have one).</summary>
+        private static ColonyDiagnosticUtility.DisplaySetting Setting(WorldContainer container, ColonyDiagnostic d)
+        {
+            return ColonyDiagnosticUtility.Instance.diagnosticDisplaySettings[container.id][d.id];
+        }
+
+        /// <summary>It warns, and means something here (no Duplicant diagnostic on an empty asteroid).</summary>
+        private static bool InTrouble(WorldContainer container, ColonyDiagnostic d)
+        {
+            return DeckColumn.Warns(d) && (!DeckColumn.ForDuplicants(d) || Components.LiveMinionIdentities.GetWorldItems(container.id).Count > 0);
+        }
+
+        /// <summary>The game's most severe opinions first; equal ones keep the game's order.</summary>
+        private static void ByUrgency(List<ColonyDiagnostic> list)
+        {
+            List<ColonyDiagnostic> order = new List<ColonyDiagnostic>(list);
+            list.Sort((a, b) =>
+            {
+                int c = Urgency(a).CompareTo(Urgency(b));
+                return c != 0 ? c : order.IndexOf(a).CompareTo(order.IndexOf(b));
+            });
+        }
+
+        private static int Urgency(ColonyDiagnostic d) => DeckColumn.Warns(d) ? (int)d.LatestResult.opinion : int.MaxValue;
+
+        /// <summary>Red for the game's warnings and worse, amber for a concern, grey for a suggestion.</summary>
+        private static Color Severity(ColonyDiagnostic d)
+        {
+            ColonyDiagnostic.DiagnosticResult.Opinion opinion = d.LatestResult.opinion;
+            return opinion <= ColonyDiagnostic.DiagnosticResult.Opinion.Warning ? DeckLook.Red
+                : opinion == ColonyDiagnostic.DiagnosticResult.Opinion.Concern ? DeckLook.Amber : DeckLook.Grey4;
+        }
+
         // ---- Actions ----
 
         private void Preview(int id)
@@ -730,6 +873,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        private void FocusKey(string key)
+        {
+            for (int i = 0; i < panel.Rows.Count; i++)
+            {
+                if (panel.Rows[i].Key == key)
+                {
+                    panel.FocusOn(i);
+                    return;
+                }
+            }
+        }
+
         private void TogglePin(Tag tag)
         {
             openPin = openPin == tag ? Tag.Invalid : tag;
@@ -804,14 +959,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 next = 2;
             }
-            utility.diagnosticDisplaySettings[worldId][id] = (ColonyDiagnosticUtility.DisplaySetting)next;
+            ColonyDiagnosticUtility.DisplaySetting setting = (ColonyDiagnosticUtility.DisplaySetting)next;
+            utility.diagnosticDisplaySettings[worldId][id] = setting;
             ColonyDiagnosticScreen.Instance?.RefreshAll();
+            if (setting == ColonyDiagnosticUtility.DisplaySetting.Never)
+            {
+                showHidden = true;
+            }
+            ColonyDiagnostic d = utility.GetDiagnostic(id, worldId);
+            notice = string.Format(DeckText.SETTING_CHANGED, d != null ? DeckColumn.Name(d) : id, SettingText(setting));
+            noticeUntil = Time.unscaledTime + NoticeSeconds;
+            DeckHaptics.Tick();
             Refresh(false);
         }
 
         private void OpenPage(Page next)
         {
             page = next;
+            openDiagnostic = null;
+            showHidden = false;
             Refresh(false);
             panel.FocusOn(0);
         }
@@ -921,15 +1087,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.MouseRight:
                     if (down)
                     {
-                        if (page != Page.Main)
+                        if (openDiagnostic != null)
+                        {
+                            string closed = openDiagnostic;
+                            openDiagnostic = null;
+                            Refresh(false);
+                            FocusKey(closed);
+                        }
+                        else if (page != Page.Main)
                         {
                             page = Page.Main;
                             Refresh(true);
-                        }
-                        else if (openDiagnostic != null)
-                        {
-                            openDiagnostic = null;
-                            Refresh(false);
                         }
                         else
                         {

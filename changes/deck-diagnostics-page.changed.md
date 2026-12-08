@@ -1,0 +1,1 @@
+Steam Deck: the Diagnostics page lists what needs attention first, with the reason and the value; fine diagnostics are quiet grey and never visible ones fold away. Y (or a tap on its glyph) changes a display setting.
