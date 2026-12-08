@@ -673,7 +673,7 @@ namespace GravitasToolkit.Features.SteamDeck
             UiKit.Place(ring[3].rectTransform, w - FocusWidth, FocusWidth, FocusWidth, h - 2f * FocusWidth);
         }
 
-        /// <summary>No modal screen (Options, Load Game, a dialog, a mod's window) is open over the menu.</summary>
+        /// <summary>No screen (Options, Load Game, a dialog, a mod's window or notice) is open over the menu.</summary>
         private static bool OnTop()
         {
             KScreenManager manager = KScreenManager.Instance;
@@ -689,7 +689,9 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     return true;
                 }
-                if (screen != null && screen.IsScreenActive() && screen.IsModal())
+                // Any screen over the menu but the tooltips covers it, modal or not: PLib's dialogs (other mods' notices at
+                // start) are not modal.
+                if (screen != null && screen.IsScreenActive() && !(screen is ToolTipScreen))
                 {
                     return false;
                 }
@@ -702,7 +704,7 @@ namespace GravitasToolkit.Features.SteamDeck
             Vector3 mouse = Input.mousePosition;
             bool moved = (mouse - lastMouse).sqrMagnitude > 4f;
             lastMouse = mouse;
-            if (focusShown && (moved || Input.touchCount > 0 || DeckInput.Stick().sqrMagnitude > StickDeadZone * StickDeadZone))
+            if (focusShown && (moved || Input.touchCount > 0 || DeckInput.Stick().sqrMagnitude > StickDeadZone * StickDeadZone || !OnTop()))
             {
                 HideFocus();
             }

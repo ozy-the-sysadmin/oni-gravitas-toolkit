@@ -142,6 +142,10 @@ namespace GravitasToolkit.Features.SteamDeck
             pad = controller;
             // Set before routing: a mode that closes on this event reads which buttons are still down.
             controller.mActionState[(int)action] = down;
+            if (action == global::Action.MouseLeft && !down)
+            {
+                leftUpAt = Time.unscaledTime;
+            }
             bool swallow = Route(action, down);
             if (swallow)
             {
@@ -614,6 +618,42 @@ namespace GravitasToolkit.Features.SteamDeck
                 Open(null);
             }
             mode?.Tick(Stick());
+            ReleaseStuckClick();
+        }
+
+        /// <summary>Longer than a frame's gap between a release and the cursor receiving it.</summary>
+        private const float StuckAfter = 0.25f;
+        private static UnityEngine.EventSystems.VirtualInputModule cursorModule;
+        private static float leftUpAt = -10f;
+
+        /// <summary>
+        /// The game's virtual cursor takes a press of A only after it saw the previous release, and a drag stops its clicks
+        /// until the drag's release: a release that never reached it (swallowed while a wheel or panel opened, a colony
+        /// left mid-drag) leaves every button unclickable until the touch screen switches input modes. With A up and no
+        /// two-press area waiting, the cursor is told A is up.
+        /// </summary>
+        private static void ReleaseStuckClick()
+        {
+            if (areaWaitsForConfirm || pad != null && pad.mActionState[(int)global::Action.MouseLeft] || Time.unscaledTime - leftUpAt < StuckAfter)
+            {
+                return;
+            }
+            if (cursorModule == null)
+            {
+                UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+                cursorModule = events != null ? events.GetComponent<UnityEngine.EventSystems.VirtualInputModule>() : null;
+                if (cursorModule == null)
+                {
+                    return;
+                }
+            }
+            if (cursorModule.conButtonStates.affirmativeDown || cursorModule.mouseMovementOnly)
+            {
+                cursorModule.conButtonStates.affirmativeDown = false;
+                cursorModule.conButtonStates.affirmativeHoldTime = 0f;
+                cursorModule.leftFirstClick = false;
+                cursorModule.mouseMovementOnly = false;
+            }
         }
 
         /// <summary>Switches to another mode (null closes the open one).</summary>
@@ -679,6 +719,7 @@ namespace GravitasToolkit.Features.SteamDeck
             Open(null);
             System.Array.Clear(swallowUp, 0, swallowUp.Length);
             pad = null;
+            cursorModule = null;
         }
 
         /// <summary>The cursor stick, in screen directions (y up), summed over the connected controllers.</summary>
