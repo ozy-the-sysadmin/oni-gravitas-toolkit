@@ -216,8 +216,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BuildTitle()
         {
-            RectTransform bar = DupeUi.Box(inner, "Title", 0f, 0f, InnerW, TitleH - 2f, UiPalette.Pink);
-            DupeUi.Box(inner, "TitleRule", 0f, TitleH - 2f, InnerW, 2f, UiPalette.Border);
+            RectTransform bar = WindowUi.Box(inner, "Title", 0f, 0f, InnerW, TitleH - 2f, UiPalette.Pink);
+            WindowUi.Box(inner, "TitleRule", 0f, TitleH - 2f, InnerW, 2f, UiPalette.Border);
             title = DupeUi.Styled(bar, "Text", "", DupeStyles.Title);
         }
 
@@ -235,12 +235,12 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private void BuildToolbar()
         {
-            toolbar = DupeUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, UiPalette.Toolbar);
-            DupeUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, UiPalette.Border);
+            toolbar = WindowUi.Box(inner, "Toolbar", 0f, ToolY - 2f, InnerW, ToolH, UiPalette.Toolbar);
+            WindowUi.Box(toolbar, "Rule", 0f, ToolH - 1f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
             UndoButton = UiButton.Create(toolbar, "Undo", null, UiGlyphs.Undo, 8f, y, 30f, 28f, () => Undo());
             RedoButton = UiButton.Create(toolbar, "Redo", null, UiGlyphs.Redo, 44f, y, 30f, 28f, () => Redo());
-            toolSeparator = DupeUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, UiPalette.Separator).GetComponent<Image>();
+            toolSeparator = WindowUi.Box(toolbar, "Separator", 86f, 11f, 1f, 22f, UiPalette.Separator).GetComponent<Image>();
             pointsHead = DupeUi.Styled(toolbar, "Head", "", DupeStyles.Points);
             pointsLeft = DupeUi.Styled(toolbar, "Left", "", DupeStyles.PointsValue);
             pointsOf = DupeUi.Styled(toolbar, "Of", "", DupeStyles.Points);
@@ -416,8 +416,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         private void BuildFooter()
         {
             float top = WinH - 4f - FootH;
-            RectTransform foot = DupeUi.Box(inner, "Footer", 0f, top, InnerW, FootH, UiPalette.Footer);
-            DupeUi.Box(foot, "Rule", 0f, 0f, InnerW, 1f, UiPalette.Border);
+            RectTransform foot = WindowUi.Box(inner, "Footer", 0f, top, InnerW, FootH, UiPalette.Footer);
+            WindowUi.Box(foot, "Rule", 0f, 0f, InnerW, 1f, UiPalette.Border);
             const float y = 8f;
             const float h = 30f;
             ResetButton = DupeRow.TextButton(foot, "Reset", T.Reset, UiButtonKind.Red, () => Reset(), h, out float resetW, 0f);

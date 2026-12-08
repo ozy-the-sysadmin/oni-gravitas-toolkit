@@ -262,13 +262,22 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
             float x = 160f;
             float tw = w - x - 12f;
+            // Two lines; a longer description is cut and shown whole in the hover.
+            const float descMaxH = 34f;
             LocText name = NcUi.Label(box, UiText.Plain(s.Name), x, 8f, tw - 30f, 22f, 15, UiPalette.Text, true);
             Image info = UiKit.Icon(box, "Where", UiGlyphs.Question, UiPalette.Dim, x + Mathf.Min(tw - 30f, UiText.Width(name)) + 6f, 12f, 14f);
             info.raycastTarget = true;
             UiKit.Tip(info.gameObject, T.StoryWhere);
-            LocText desc = NcUi.Wrapped(box, UiText.FirstSentence(UiText.Plain(s.Description)), x, 32f, tw, 12, UiPalette.Soft, out float dh);
-            desc.overflowMode = TextOverflowModes.Ellipsis;
-            float ly = 32f + Mathf.Min(dh, 34f) + 4f;
+            LocText desc = UiKit.Text(box, "Text", UiText.FirstSentence(UiText.Plain(s.Description)), UiText.Body(12, UiPalette.Soft), TextAlignmentOptions.TopLeft, true);
+            float dh = WindowUi.Wrapped(desc, x, 32f, tw);
+            if (dh > descMaxH)
+            {
+                UiKit.Place(desc.rectTransform, x, 32f, tw, descMaxH);
+                desc.overflowMode = TextOverflowModes.Ellipsis;
+                desc.raycastTarget = true;
+                UiKit.Tip(desc.gameObject, UiText.Plain(s.Description));
+            }
+            float ly = 32f + Mathf.Min(dh, descMaxH) + 4f;
             string state = s.Imperative ? (string)T.ImperativeNote : s.ClusterBrings ? (string)T.InThisCluster : null;
             if (state != null)
             {
@@ -814,7 +823,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcUi.Caption(c, caption, 2f, y, 120f);
             if (help)
             {
-                host.Popover.HelpButton(c, UiText.Width(caption.ToUpperInvariant(), UiText.Head(11, UiPalette.Caption, true)) + 8f, y - 2f,
+                host.Popover.HelpButton(c, UiText.Width(caption, UiText.Body(11, UiPalette.Caption, true)) + 8f, y - 2f,
                     b => host.Popover.Toggle(b, T.HelpMixingIntro, T.HelpMixing));
             }
             y += 20f;

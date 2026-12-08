@@ -100,6 +100,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         public static LocString TabCount = "{0}  {1}";
         public static LocString Filter = "Filter";
         public static LocString Clear = "Clear";
+        public static LocString NoMatch = "No match";
         public static LocString SortType = "Type";
         public static LocString SortAz = "A–Z";
         public static LocString SortPoints = "pt";

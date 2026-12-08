@@ -172,7 +172,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     LocText head = headUsed < heads.Count ? heads[headUsed] : NewHead();
                     headUsed++;
                     head.gameObject.SetActive(true);
-                    UiKit.SetText(head, entry.Header.ToUpperInvariant());
+                    UiKit.SetText(head, entry.Header);
                     UiKit.Place(head.rectTransform, 10f, entry.Y + 4f, width - 20f, 16f);
                 }
                 else if (ShowsPois)
@@ -401,7 +401,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             remove.gameObject.SetActive(!start && hover);
             reroll.gameObject.SetActive(hover);
             UiKit.Tip(remove.gameObject, view.RemoveTips[index]);
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
         }
 
         private float Put(int slot, Sprite sprite, Color tint, string tooltip, float x)
@@ -433,7 +433,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Refresh()
         {
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
             reroll.gameObject.SetActive(hover);
             bool start = host != null && host.View != null && Asteroid >= 0 && Asteroid < host.View.Setup.Asteroids.Count && host.View.Setup.Asteroids[Asteroid].IsStart;
             remove.gameObject.SetActive(hover && !start);
@@ -514,6 +514,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.SetText(gives, NcPanels.PoiShort(info, poi));
             rerollable = info != null && !info.IsTear && info.BecomesArtifact == null;
             Layout();
+            // Measured at the hover width (the inline buttons take room); a cut line reads whole in the row's hover.
+            bool cut = UiText.Width(gives) > width - (rerollable ? 54f : 30f) - 44f;
+            UiKit.Tip(gameObject, cut ? gives.text : null);
         }
 
         private void Layout()
@@ -521,7 +524,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float right = hover ? width - (rerollable ? 54f : 30f) : width - 6f;
             UiKit.Place(nameText.rectTransform, 44f, 3f, right - 44f, 18f);
             UiKit.Place(gives.rectTransform, 44f, 20f, right - 44f, 15f);
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
             reroll.gameObject.SetActive(hover && rerollable);
             remove.gameObject.SetActive(hover);
         }

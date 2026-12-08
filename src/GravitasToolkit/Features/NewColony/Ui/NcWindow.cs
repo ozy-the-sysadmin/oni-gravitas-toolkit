@@ -326,7 +326,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bandText = UiKit.Text(band, "Text", "", UiText.Body(12, UiPalette.Text));
             // A placeholder label: Button makes no label for an empty one, and the action's text is set per message.
             bandAction = UiButton.Create(band, "Action", " ", null, 0f, 3f, 80f, 20f, () => bandActionCallback?.Invoke(), null, UiButtonKind.Flat, 12, true);
-            bandAction.Label.color = BpColors.Link;
+            bandAction.Label.color = WindowColors.Link;
             // Details of a message (what follows, the other problems) are behind "?", never in the line itself.
             bandHelp = Popover.HelpButton(band, 0f, 3f, b => Popover.Toggle(b, bandDetail ?? "", Array.Empty<string[]>()));
             UiInline close = UiInline.Create(band, "Dismiss", UiGlyphs.Close, 0f, 2f, DismissBand, T.Dismiss);
@@ -728,11 +728,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     detail = shown[0].Detail;
                     if (shown.Count > 1)
                     {
-                        text += "  " + string.Format(T.MoreProblemsFormat, shown.Count - 1);
+                        text = string.Format(T.ProblemAndMoreFormat, text, shown.Count - 1);
                         List<string> lines = new List<string>();
                         foreach (SetupProblem p in shown)
                         {
-                            lines.Add(p.Detail != null ? p.Text + ": " + p.Detail : p.Text);
+                            lines.Add(p.Detail != null ? string.Format(T.ProblemDetailFormat, p.Text, p.Detail) : p.Text);
                         }
                         detail = string.Join("\n", lines.ToArray());
                     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -294,6 +295,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         private Image filterIcon;
         private UiButton[] sortButtons;
         private UiScroll chooserScroll;
+        private LocText noMatch;
         private UiPool<DupeTile> tiles;
         private UiPool<DupeOptionRow> options;
         private UiPool<LocText> groupLabels;
@@ -336,14 +338,13 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             }
         }
 
-        public UiScroll ChooserScroll => chooserScroll;
-
         private void ForgetChooser()
         {
             chooserPanel = null;
             tiles = null;
             options = null;
             groupLabels = null;
+            noMatch = null;
             groupRules = null;
             sortButtons = null;
         }
@@ -475,11 +476,11 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             }
             chooserPanel = DupeUi.Framed(body, "Chooser", 0f, 0f, 10f, 10f, UiPalette.Border, UiPalette.Win, 1f, true);
             chooserHead = UiKit.Rect(chooserPanel, "Head");
-            chooserHeadBack = UiKit.Image(chooserHead, DupeColors.SectionHead);
+            chooserHeadBack = UiKit.Image(chooserHead, WindowColors.SectionHead);
             chooserTitle = DupeUi.Styled(chooserHead, "Title", ((string)T.AddInterestTitle).ToUpperInvariant(), DupeStyles.Title);
             tabPositive = TabButton(T.Positive, () => SetTab(true));
             tabNegative = TabButton(T.Negative, () => SetTab(false));
-            tabLine = DupeUi.Box(chooserHead, "TabLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive).GetComponent<Image>();
+            tabLine = WindowUi.Box(chooserHead, "TabLine", 0f, 0f, 10f, 2f, UiPalette.PinkActive).GetComponent<Image>();
             filterField = UiField.Plain(chooserHead, "", T.Filter, 40, 0f, 0f, 170f, 22f, null);
             filterField.restoreOriginalTextOnEscape = false;
             if (filterField.TryGetComponent(out Image border))
@@ -516,7 +517,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             tiles = new UiPool<DupeTile>(() => DupeTile.Create(content, this));
             options = new UiPool<DupeOptionRow>(() => DupeOptionRow.Create(content, this));
             groupLabels = new UiPool<LocText>(() => DupeUi.Styled(content, "Group", "", UiText.Head(13, UiPalette.Dim)));
-            groupRules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
+            groupRules = new UiPool<RectTransform>(() => WindowUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
+            noMatch = DupeUi.Styled(content, "NoMatch", T.NoMatch, DupeStyles.Fx);
         }
 
         private UiButton TabButton(string label, System.Action click)
@@ -599,6 +601,13 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             chooserScroll.Resize(8f, 1f + headH + 4f, w - 16f, h - headH - 2f - 10f);
             float contentW = w - 16f - UiScroll.BarWidth - 4f;
             float contentH = traits ? BindTraitTiles(contentW, headH) : BindInterestOptions(contentW);
+            bool none = Filter.Trim().Length > 0 && tiles.Count == 0 && options.Count == 0;
+            DupeUi.Show(noMatch, none);
+            if (none)
+            {
+                DupeUi.At(noMatch, 8f, DupeRow.Baseline(DupeStyles.Fx, 4f, 24f));
+                contentH = Mathf.Max(contentH, 32f);
+            }
             chooserScroll.ContentHeight = contentH;
             if (filterField.text != Filter)
             {

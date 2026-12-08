@@ -282,7 +282,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             };
             sideHandle = UiButton.Create(viewport, "SideHandle", null, null, 0f, 0f, 13f, 46f, () => ToggleSideBar(), null, UiButtonKind.Blue, 12);
-            sideHandle.Background.color = BpColors.Header;
+            sideHandle.Background.color = WindowColors.SectionHead;
             RectTransform handleRt = (RectTransform)sideHandle.transform;
             handleRt.anchorMin = handleRt.anchorMax = new Vector2(1f, 0.5f);
             handleRt.pivot = new Vector2(1f, 0.5f);

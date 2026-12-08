@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -40,8 +41,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         {
             this.ed = ed;
             Root = DupeUi.Framed(parent, "Card", 0f, 0f, 10f, 10f, DupeColors.CardBorder, DupeColors.CardBack, 2f, true);
-            nameBar = DupeUi.Box(Root, "NameBar", 2f, 2f, 10f, NameH, DupeColors.CardPink);
-            DupeUi.Box(nameBar, "Rule", 0f, NameH, 10f, 2f, DupeColors.CardBorder);
+            nameBar = WindowUi.Box(Root, "NameBar", 2f, 2f, 10f, NameH, DupeColors.CardPink);
+            WindowUi.Box(nameBar, "Rule", 0f, NameH, 10f, 2f, DupeColors.CardBorder);
             RectTransform nameRt = UiKit.Rect(nameBar, "Name");
             Image nameBack = UiKit.Image(nameRt, Color.clear, UiGlyphs.Rounded, true);
             NameArea = DupeClickArea.Attach(nameRt, nameBack);
@@ -61,10 +62,10 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             };
             NameField.Cancelled = ed.Refresh;
             Portrait = DupePortrait.Create(Root, ed.Card);
-            portraitRule = DupeUi.Box(Root, "PortraitRule", 2f, 0f, 10f, 2f, DupeColors.CardBorder).GetComponent<Image>();
+            portraitRule = WindowUi.Box(Root, "PortraitRule", 2f, 0f, 10f, 2f, DupeColors.CardBorder).GetComponent<Image>();
             body = UiScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
             RectTransform content = body.Content;
-            sections = new UiPool<RectTransform>(() => DupeUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
+            sections = new UiPool<RectTransform>(() => WindowUi.Box(content, "Section", 0f, 0f, 1f, 1f, DupeColors.CardSection));
             labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Line", "", UiText.Body(13, UiPalette.Text)));
             chosen = new UiPool<DupeChosenRow>(() => DupeChosenRow.Create(content, ed));
             pills = new UiPool<DupePill>(() => DupePill.Create(content));

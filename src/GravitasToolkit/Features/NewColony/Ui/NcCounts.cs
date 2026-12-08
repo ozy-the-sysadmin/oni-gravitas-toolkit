@@ -101,7 +101,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Build()
         {
-            back = UiKit.Image(root, NcColors.Overlay, UiGlyphs.Pill, true);
+            back = UiKit.Image(root, UiPalette.Toolbar, UiGlyphs.Pill, true);
             IColonySetupService service = host.Service;
             counts.Add(new Count
             {

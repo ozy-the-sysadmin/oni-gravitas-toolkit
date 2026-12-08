@@ -26,7 +26,8 @@ namespace GravitasToolkit.Features
         /// </summary>
         private const float TopOffset = 60f;
         private const int MaxEntries = 5;
-        private const int MaxTextChars = 72;
+        /// <summary>A progress line wider than this wraps onto more lines (the HUD takes no hover, so nothing is cut).</summary>
+        private const float MaxTextWidth = 420f;
         private const float IconSize = 22f;
         private const float BarWidth = 80f;
         private const float BarHeight = 6f;
@@ -47,6 +48,7 @@ namespace GravitasToolkit.Features
             public RectTransform Fill;
             public Image FillImage;
             public LocText Text;
+            public LayoutElement TextSize;
             public string LastName;
             public string LastText;
         }
@@ -81,6 +83,11 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            // Active before the lines are set: a label under an inactive parent measures as empty.
+            if (!root.activeSelf)
+            {
+                root.SetActive(true);
+            }
             SetText(header, ref lastHeader, platformBlock != null ? T.HudHeaderBlocked : T.HudHeader);
             int shown = Mathf.Min(items.Count, MaxEntries);
             for (int i = 0; i < shown; i++)
@@ -108,10 +115,6 @@ namespace GravitasToolkit.Features
             {
                 SetText(more, ref lastMore, string.Format(T.HudMoreFormat, hidden));
                 more.transform.SetAsLastSibling();
-            }
-            if (!root.activeSelf)
-            {
-                root.SetActive(true);
             }
         }
 
@@ -167,11 +170,10 @@ namespace GravitasToolkit.Features
                 entry.LastName = name;
                 entry.Name.SetText(name);
             }
-            text = Truncate(text);
             if (entry.LastText != text)
             {
                 entry.LastText = text;
-                entry.Text.SetText(text);
+                SetLine(entry, text);
             }
             if (entry.Bar.activeSelf != bar)
             {
@@ -194,13 +196,16 @@ namespace GravitasToolkit.Features
             return newline >= 0 ? text.Substring(newline + 1) : text;
         }
 
-        private static string Truncate(string text)
+        private static void SetLine(Entry entry, string text)
         {
-            if (text.Length <= MaxTextChars || text.IndexOf('<') >= 0)
-            {
-                return text;
-            }
-            return text.Substring(0, MaxTextChars - 1).TrimEnd() + "…";
+            LocText label = entry.Text;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.SetText(text);
+            float width = UiText.Width(label);
+            bool wrap = width > MaxTextWidth;
+            label.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            entry.TextSize.preferredWidth = wrap ? MaxTextWidth : width;
+            entry.TextSize.preferredHeight = wrap ? UiText.WrappedHeight(label, MaxTextWidth) : -1f;
         }
 
         private static void SetText(LocText label, ref string last, string text)
@@ -343,6 +348,8 @@ namespace GravitasToolkit.Features
             entry.FillImage.raycastTarget = false;
 
             entry.Text = Text(progress.transform, "Text", LineFontSize);
+            entry.TextSize = entry.Text.gameObject.AddComponent<LayoutElement>();
+            entry.TextSize.layoutPriority = 2;
             return entry;
         }
 

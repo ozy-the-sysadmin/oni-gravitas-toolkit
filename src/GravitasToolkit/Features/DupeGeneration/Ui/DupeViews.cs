@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using UnityEngine;
 using UnityEngine.UI;
@@ -249,7 +250,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         public Image Back;
         public Image Border;
         public Color Rest = Color.clear;
-        public Color HoverColour = DupeColors.RowHover;
+        public Color HoverColour = UiPalette.FlatHover;
         public Color RestBorder = Color.clear;
         public System.Action Click;
         public bool Disabled;
@@ -322,7 +323,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             RectTransform rt = DupeUi.Framed(parent, name, 0f, 0f, 10f, 10f, DupeColors.WellBorder, UiPalette.Well, 1f, true);
             DupeSection s = rt.gameObject.AddComponent<DupeSection>();
             s.head = UiKit.Rect(rt, "Head");
-            UiKit.Image(s.head, DupeColors.SectionHead, UiGlyphs.Rounded);
+            UiKit.Image(s.head, WindowColors.SectionHead, UiGlyphs.Rounded);
             s.title = DupeUi.Styled(s.head, "Title", titleText.ToUpperInvariant(), DupeStyles.Section);
             s.count = DupeUi.Styled(s.head, "Count", "", DupeStyles.Count);
             s.pill = DupePill.Create(s.head);

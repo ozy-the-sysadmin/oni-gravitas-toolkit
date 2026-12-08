@@ -75,7 +75,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString Survival = "Survival";
         public static LocString NoSweat = "No Sweat";
         public static LocString Custom = "Custom";
-        public static LocString MoreProblemsFormat = "+{0}";
+        /// <summary>{0}: the first problem, {1}: how many more.</summary>
+        public static LocString ProblemAndMoreFormat = "{0}  +{1}";
+        /// <summary>{0}: a problem, {1}: its detail.</summary>
+        public static LocString ProblemDetailFormat = "{0}: {1}";
         public static LocString Dismiss = "Dismiss";
         public static LocString LastStartFailed = "The last generation failed";
         public static LocString UnavailableInBaseGame = "The base game has no starmap.";
@@ -177,8 +180,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString TraitsChosen = "Chosen";
         public static LocString TraitsNone = "No traits";
         public static LocString TraitsReroll = "Roll other traits";
-        public static LocString TraitNeverWithFormat = "The game never rolls it together with {0}.";
-        public static LocString TraitUnusual = "Not one this asteroid normally rolls.";
+        /// <summary>{0}: the traits it clashes with, {1}: the trait's description.</summary>
+        public static LocString TraitNeverWithFormat = "The game never rolls it together with {0}. {1}";
+        /// <summary>{0}: the trait's description.</summary>
+        public static LocString TraitUnusualFormat = "Not one this asteroid normally rolls. {0}";
         public static LocString ShowersOwn = "Asteroid's own";
         public static LocString ShowersChosen = "Chosen";
         public static LocString OwnMark = "This asteroid's own";
@@ -202,6 +207,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString NormallyFormat = "normally {0}";
         public static LocString OfTheseFormat = "{0} of these";
         public static LocString TimesFormat = "× {0}";
+        /// <summary>{0}: a geyser's name, {1}: how many.</summary>
+        public static LocString NameTimesFormat = "{0} × {1}";
         public static LocString GeyserDetailFormat = "{0} · {1}";
         public static LocString MayNotFit = "Some may not fit on an asteroid this small.";
         public static LocString RemoveOne = "One fewer";

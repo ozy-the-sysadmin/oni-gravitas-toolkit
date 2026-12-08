@@ -184,8 +184,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             RectTransform inner = UiKit.Fill(window, "Inner", 2f, 2f, 2f, 2f);
             UiKit.Image(inner, UiPalette.Win, UiGlyphs.Rounded, true);
             float iw = winW - 4f;
-            RectTransform bar = DupeUi.Box(inner, "Title", 0f, 0f, iw, 28f, UiPalette.Pink);
-            DupeUi.Box(inner, "TitleRule", 0f, 28f, iw, 2f, UiPalette.Border);
+            RectTransform bar = WindowUi.Box(inner, "Title", 0f, 0f, iw, 28f, UiPalette.Pink);
+            WindowUi.Box(inner, "TitleRule", 0f, 28f, iw, 2f, UiPalette.Border);
             string titleText = ((string)T.CarePackage).ToUpperInvariant();
             LocText title = DupeUi.Styled(bar, "Text", titleText, DupeStyles.Title);
             float tw = UiText.Width(titleText, DupeStyles.Title);

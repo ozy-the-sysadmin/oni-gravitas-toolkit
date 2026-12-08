@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using TMPro;
 using UnityEngine;
@@ -115,14 +116,14 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public static DupeOutfitTile Create(Transform parent)
         {
-            RectTransform rt = DupeUi.Framed(parent, "Outfit", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, DupeColors.Slot);
+            RectTransform rt = DupeUi.Framed(parent, "Outfit", 0f, 0f, 10f, 10f, DupeColors.SlotBorder, UiPalette.MenuBack);
             DupeOutfitTile tile = rt.gameObject.AddComponent<DupeOutfitTile>();
             tile.area = DupeClickArea.Attach(rt, rt.Find("Inner").GetComponent<Image>(), rt.GetComponent<Image>());
-            tile.area.Rest = DupeColors.Slot;
+            tile.area.Rest = UiPalette.MenuBack;
             tile.area.HoverColour = DupeColors.SlotHover;
             tile.area.RestBorder = DupeColors.SlotBorder;
             tile.area.Click = () => tile.Click?.Invoke();
-            RectTransform pic = DupeUi.Box(rt, "Picture", 4f, 5f, 10f, 70f, DupeColors.PictureBack, UiGlyphs.Rounded);
+            RectTransform pic = WindowUi.Box(rt, "Picture", 4f, 5f, 10f, 70f, DupeColors.PictureBack, UiGlyphs.Rounded);
             tile.icon = DupeUi.GameIcon(pic, "Icon", 0f, 0f, 52f);
             tile.nameText = DupeUi.Styled(rt, "Name", "", UiText.Body(12, UiPalette.Text, true));
             return tile;
@@ -146,7 +147,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                 nameText.enableAutoSizing = true;
             }
             UiKit.Place(nameText.rectTransform, 4f, 79f, w - 8f, h - 82f);
-            area.Rest = current ? DupeColors.Current : DupeColors.Slot;
+            area.Rest = current ? DupeColors.Current : UiPalette.MenuBack;
             area.RestBorder = current ? UiPalette.PinkActive : DupeColors.SlotBorder;
             area.Refresh();
         }
@@ -426,8 +427,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             p.ed = ed;
             p.frame = frame;
             p.hover = frame.gameObject.AddComponent<UiPointer>();
-            p.head = DupeUi.Box(frame, "Head", 2f, 2f, 10f, 26f, UiPalette.Pink);
-            DupeUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
+            p.head = WindowUi.Box(frame, "Head", 2f, 2f, 10f, 26f, UiPalette.Pink);
+            WindowUi.Box(frame, "HeadRule", 2f, 28f, 10f, 2f, UiPalette.Border);
             p.title = DupeUi.Styled(p.head, "Title", "", UiText.Head(14, UiPalette.Text));
             p.close = UiInline.Create(p.head, "Close", UiGlyphs.Close, 0f, 3f, () => ed.ClosePopover(), T.Close, 20f, 12f);
             p.scroll = UiScroll.Create(frame, "Body", 8f, 34f, 10f, 10f);
@@ -435,7 +436,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             p.rows = new UiPool<DupeListRow>(() => DupeListRow.Create(content));
             p.outfits = new UiPool<DupeOutfitTile>(() => DupeOutfitTile.Create(content));
             p.labels = new UiPool<LocText>(() => DupeUi.Styled(content, "Text", "", UiText.Body(13, UiPalette.Text)));
-            p.rules = new UiPool<RectTransform>(() => DupeUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
+            p.rules = new UiPool<RectTransform>(() => WindowUi.Box(content, "Rule", 0f, 0f, 1f, 1f, UiPalette.Separator));
             return p;
         }
 

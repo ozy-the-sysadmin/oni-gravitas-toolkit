@@ -98,7 +98,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             float y = Pad;
             if (Listed.Count > 0)
             {
-                LocText head = UiKit.Text(inner, "Header", T.PresetsSaved.ToString().ToUpperInvariant(), UiText.Body(10, UiPalette.Caption, true));
+                LocText head = UiKit.Text(inner, "Header", T.PresetsSaved, UiText.Body(10, UiPalette.Caption, true));
                 UiKit.Place(head.rectTransform, 10f, y, width - 20f, HeaderH);
                 y += HeaderH;
                 Transform rowsParent = inner;
@@ -352,7 +352,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 host.Message(string.Format(T.PresetSavedFormat, saved));
             }
             UiButton folder = M.FooterButton(T.PresetOpenFolder, UiButtonKind.Flat, ColonyPresets.OpenFolder, true, T.PresetOpenFolderTooltip);
-            folder.Label.color = BpColors.Link;
+            folder.Label.color = WindowColors.Link;
             import = M.FooterButton(T.Import, UiButtonKind.Pink, Import, false);
             M.FooterButton(T.Cancel, UiButtonKind.Blue, M.Close, false);
             code.onValueChanged.AddListener(_ => Check());
@@ -398,7 +398,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Show(bool hover)
         {
-            back.color = hover ? NcColors.RowHover : Color.clear;
+            back.color = hover ? UiPalette.FlatHover : Color.clear;
             foreach (UiInline action in actions)
             {
                 action.gameObject.SetActive(hover);

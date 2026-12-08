@@ -1,0 +1,1 @@
+Captions in the New colony and Blueprints windows are no longer all capitals; a Duplicant trait or interest filter that matches nothing says so; long texts cut short in New colony show in full on hover, and pinned achievement lines wrap instead of being cut.
