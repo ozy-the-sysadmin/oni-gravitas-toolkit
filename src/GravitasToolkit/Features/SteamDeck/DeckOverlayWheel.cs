@@ -1,9 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using GravitasToolkit.Core;
 using GravitasToolkit.Features.SteamDeck.Hud;
-using HarmonyLib;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.SteamDeck
@@ -17,9 +14,6 @@ namespace GravitasToolkit.Features.SteamDeck
     {
         private const float FirstRadius = 166f;
         private const float AllRadius = 200f;
-
-        private static FieldInfo modeInfosField;
-        private static FieldInfo modeField;
 
         private readonly DeckFavouriteList<HashedString> favourites;
         private string favouriteNote;
@@ -245,28 +239,9 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static OverlayModes.Mode LiveMode(HashedString id)
         {
-            try
-            {
-                if (modeInfosField == null)
-                {
-                    modeInfosField = AccessTools.Field(typeof(OverlayScreen), "modeInfos");
-                }
-                if (!(modeInfosField?.GetValue(OverlayScreen.Instance) is IDictionary infos) || !infos.Contains(id))
-                {
-                    return null;
-                }
-                object info = infos[id];
-                if (modeField == null)
-                {
-                    modeField = AccessTools.Field(info.GetType(), "mode");
-                }
-                return modeField?.GetValue(info) as OverlayModes.Mode;
-            }
-            catch (System.Exception e)
-            {
-                Log.WarnOnce("SteamDeck.OverlayMode", e);
-                return null;
-            }
+            OverlayScreen screen = OverlayScreen.Instance;
+            return screen != null && screen.modeInfos != null && screen.modeInfos.TryGetValue(id, out OverlayScreen.ModeInfo info)
+                ? info.mode : null;
         }
 
         private static int FilterIndex(ToolParameterMenu.ToggleData[] filters)
