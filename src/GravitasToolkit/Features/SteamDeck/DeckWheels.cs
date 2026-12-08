@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             switch (button)
             {
-                case global::Action.ManageResources:
+                case global::Action.BuildingCancel:
                     return PlanScreen.Instance != null ? new BuildWheel(button, tapped) : null;
                 case global::Action.Dig:
                     return ToolMenu.Instance != null ? new ToolWheel(button, tapped) : null;
@@ -130,7 +130,12 @@ namespace GravitasToolkit.Features.SteamDeck
     {
         /// <summary>The trackpad pointer must move this far before it aims; nearer the centre than <see cref="PadDeadZone"/> the aim stays.</summary>
         private const float PadStart = 6f;
-        private const float PadDeadZone = 36f;
+        private const float PadDeadZone = 22f;
+        /// <summary>
+        /// The pointer stays this near the centre, so its angle follows the latest movement: a stick that reaches the game as
+        /// cursor movement aims where it points at once instead of dragging a pointer round the rim.
+        /// </summary>
+        private const float PadReach = 30f;
         private const float PadJump = 150f;
 
         protected readonly global::Action Opener;
@@ -257,7 +262,8 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public bool OnButton(global::Action action, bool down)
         {
-            if (action == Opener)
+            // Y opens the Build wheel and searches in it: a second press of Y searches rather than closing it.
+            if (action == Opener && !(down && tapped && action == global::Action.BuildingCancel))
             {
                 if (!down && !tapped)
                 {
@@ -343,18 +349,25 @@ namespace GravitasToolkit.Features.SteamDeck
         public void Tick(Vector2 stick)
         {
             // A trackpad in mouse mode sends deltas of several pixels on the cursor action; a stick stays within 1.
+            bool steered = false;
             if (stick.magnitude > 1.05f)
             {
                 PadMoved(stick);
             }
-            else if (View.Steer(stick))
+            else if (View.Steer(stick, out steered))
             {
                 Moved(false);
             }
             Vector3 mouse = Input.mousePosition;
             Vector2 delta = (mouse - lastMouse) / viewScale;
             lastMouse = mouse;
-            if (delta.sqrMagnitude > 0f)
+            if (steered)
+            {
+                // The stick points: it alone aims, and the pointer starts from its direction when it lets go.
+                pad = stick.normalized * PadReach;
+                padAiming = true;
+            }
+            else if (delta.sqrMagnitude > 0f)
             {
                 PadMoved(delta);
             }
@@ -370,7 +383,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 padAiming = false;
                 return;
             }
-            pad = Vector2.ClampMagnitude(pad + delta, View.DiscRadius);
+            pad = Vector2.ClampMagnitude(pad + delta, PadReach);
             if (!padAiming && pad.magnitude >= PadStart)
             {
                 padAiming = true;

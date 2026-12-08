@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The three buttons in the bottom corners: Build (L5) on the left, Overlays (R4) and Tools (X) on the right. Each
+    /// The three buttons in the bottom corners: Build (Y) on the left, Overlays (R4) and Tools (X) on the right. Each
     /// has its glyph (underlined: it also has a hold) and a label naming what is on (the overlay, the tool in hand); the
     /// small corner badge says where the next tap goes (R4: the overlay it swaps to; X: the last tool picked). Dimmed
     /// while a management screen is open, gone under the Starmap. Touch: Build and Tools open their wheels, Overlays
@@ -41,7 +41,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Image buildArt = UiKit.Image(DeckLook.Box(build, "Icon", 12f, 9f, 40f, 40f), Color.white,
                 UiArt.Named("icon_archetype_build|icon_errand_build"));
             buildArt.preserveAspect = true;
-            buildBadge = DeckLook.Badge(layer, global::Action.ManageResources, 72f, bottom - 88f, true);
+            buildBadge = DeckLook.Badge(layer, global::Action.BuildingCancel, 72f, bottom - 88f, true);
             Label(layer, DeckText.HOLD_BUILD, 52f, bottom, out _);
 
             // Overlays and Tools, bottom right.
@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             if (DeckInput.Mode == null)
             {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageResources, tapped: true);
+                IDeckMode wheel = DeckWheels.ForButton(global::Action.BuildingCancel, tapped: true);
                 if (wheel != null)
                 {
                     DeckInput.Open(wheel);

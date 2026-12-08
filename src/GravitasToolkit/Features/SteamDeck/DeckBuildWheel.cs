@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// L5 hold (or a tap with a tool or a building in hand): the game's build categories, every one in its place (locked
+    /// Y hold (or a tap with a tool or a building in hand): the game's build categories, every one in its place (locked
     /// ones greyed, so nothing moves after research); a category opens its ring of up to eight buildings (seven and More
     /// when it has more). Y searches by name on Steam's keyboard (nothing typed: the last eight buildings). L1 / R1 step the
     /// construction priority. With a tool or a building in hand the centre is the last building (placing: the one before),

@@ -389,15 +389,15 @@ namespace OniTests
         {
             ResetTool();
             DeckWheels.ForgetRecent();
-            yield return Hold(global::Action.ManageResources);
+            yield return Hold(global::Action.BuildingCancel);
             var wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
-            if (!r.Require(wheel != null, "hold of L5: build wheel", "mode=" + DeckInput.Mode))
+            if (!r.Require(wheel != null, "hold of Y: build wheel", "mode=" + DeckInput.Mode))
             {
                 yield break;
             }
             r.Equal(PlanScreen.Instance.toggleEntries.Count, wheel.View.Items.Count, "every build category, locked ones too");
             r.Equal(-1, wheel.View.Hot, "build wheel opens with nothing aimed");
-            yield return Press(global::Action.ManageResources, false);
+            yield return Press(global::Action.BuildingCancel, false);
             r.Check(DeckInput.Mode == wheel, "released in the centre: the wheel stays");
             yield return SteerTo(wheel, 0);
             yield return Tap(global::Action.MouseLeft);
@@ -415,30 +415,31 @@ namespace OniTests
             r.Check(DeckInput.Mode == null, "hold of Rotate while placing: no wheel (it rotates)", "mode=" + DeckInput.Mode);
             yield return Press(global::Action.RotateBuilding, false);
             r.Equal(1, DeckWheels.Recent.Count, "recent buildings");
-            yield return Tap(global::Action.ManageResources);
-            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.BuildWheel, "L5 tap while placing: the build wheel", "mode=" + DeckInput.Mode);
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.BuildWheel, "Y tap while placing: the build wheel", "mode=" + DeckInput.Mode);
             yield return Tap(global::Action.MouseRight);
             r.Check(DeckInput.Mode == null && (ActiveTool == tool), "B: closed, the building still in hand", "tool=" + ActiveTool);
             PlanScreen.Instance.CloseRecipe();
             ResetTool();
             yield return Kit.Frames(2);
 
-            yield return Tap(global::Action.ManageResources);
-            r.Check(DeckInput.Mode == null && ActiveTool == tool, "L5 tap with nothing in hand: the last building at once", "tool=" + ActiveTool);
+            yield return Tap(global::Action.BuildingCancel);
+            r.Check(DeckInput.Mode == null && ActiveTool == tool, "Y tap with nothing in hand: the last building at once", "tool=" + ActiveTool);
             PlanScreen.Instance.CloseRecipe();
             ResetTool();
             yield return Kit.Frames(2);
             yield return Tap(global::Action.Dig);
-            yield return Tap(global::Action.ManageResources);
+            yield return Tap(global::Action.BuildingCancel);
             wheel = DeckInput.Mode as GravitasToolkit.Features.SteamDeck.BuildWheel;
-            r.Check(wheel != null && ActiveTool == "DigTool", "L5 tap with a tool in hand: the wheel, the tool stays", "tool=" + ActiveTool);
+            r.Check(wheel != null && ActiveTool == "DigTool", "Y tap with a tool in hand: the wheel, the tool stays", "tool=" + ActiveTool);
             yield return Tap(global::Action.MouseLeft);
             r.Check(DeckInput.Mode == null && ActiveTool == tool, "A on the centre: the last building replaces the tool", "tool=" + ActiveTool);
             PlanScreen.Instance.CloseRecipe();
             ResetTool();
             yield return Kit.Frames(2);
 
-            yield return Hold(global::Action.ManageResources);
+            yield return Hold(global::Action.BuildingCancel);
+            yield return Press(global::Action.BuildingCancel, false);
             int before = PlanScreen.Instance.GetBuildingPriority().priority_value;
             yield return Tap(global::Action.ZoomIn);
             PrioritySetting after = PlanScreen.Instance.GetBuildingPriority();
@@ -456,9 +457,12 @@ namespace OniTests
             yield return Tap(global::Action.MouseRight);
             r.Check(DeckInput.Mode == wheel && wheel.View.Items.Count == PlanScreen.Instance.toggleEntries.Count, "B in Search: back to the categories");
             yield return Tap(global::Action.MouseRight);
-            yield return Press(global::Action.ManageResources, false);
             r.Check(DeckInput.Mode == null, "B closes the build wheel");
             r.Equal("SelectTool", ActiveTool, "closed: nothing in hand");
+            yield return Tap(global::Action.ManageResources);
+            r.Equal("CancelTool", ActiveTool, "L5: the Cancel tool");
+            ResetTool();
+            yield return Kit.Frames(2);
         }
 
         private static IEnumerator OffAndNotDeck(Report r)
@@ -556,9 +560,9 @@ namespace OniTests
                 yield return Kit.Frames(5);
                 try
                 {
-                    yield return Hold(global::Action.ManageResources);
-                    r.Check(DeckInput.Mode == null, "mod's options window: Copy Building hold opens no wheel", "mode=" + DeckInput.Mode);
-                    yield return Press(global::Action.ManageResources, false);
+                    yield return Hold(global::Action.BuildingCancel);
+                    r.Check(DeckInput.Mode == null, "mod's options window: Build hold opens no wheel", "mode=" + DeckInput.Mode);
+                    yield return Press(global::Action.BuildingCancel, false);
                 }
                 finally
                 {
@@ -670,17 +674,18 @@ namespace OniTests
                     yield return SteerTo((WheelMode)DeckInput.Mode, 4);
                     break;
                 case "build":
-                    yield return Hold(global::Action.ManageResources);
+                    yield return Hold(global::Action.BuildingCancel);
                     yield return SteerTo((WheelMode)DeckInput.Mode, 5);
                     break;
                 case "grid":
-                    yield return Hold(global::Action.ManageResources);
+                    yield return Hold(global::Action.BuildingCancel);
                     yield return SteerTo((WheelMode)DeckInput.Mode, 0);
                     yield return Tap(global::Action.MouseLeft);
                     break;
                 case "search":
                     GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = "pipe";
-                    yield return Hold(global::Action.ManageResources);
+                    yield return Hold(global::Action.BuildingCancel);
+                    yield return Press(global::Action.BuildingCancel, false);
                     yield return Tap(global::Action.BuildingCancel);
                     GravitasToolkit.Features.SteamDeck.BuildWheel.KeyboardOverride = null;
                     break;

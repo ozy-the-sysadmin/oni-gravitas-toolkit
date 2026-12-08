@@ -757,7 +757,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold the left back button for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 

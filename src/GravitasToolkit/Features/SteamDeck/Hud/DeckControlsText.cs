@@ -102,8 +102,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_LEAVES_FOCUS_FIRST_HOLD_BUILD_WHEEL = "leaves focus first · hold: Build wheel";
         public static LocString NAME_NEXT_TAB = "Next tab";
         public static LocString DETAIL_SLIDER_10_2 = "slider: +10 %";
-        public static LocString NAME_ONLY_THIS_ONE = "Only this one";
-        public static LocString DETAIL_A_CATEGORY_ONLY_IT = "a category: only it";
         public static LocString DETAIL_LEAVES_FOCUS_FIRST_HOLD_TOOLS_WHEEL = "leaves focus first · hold: tools wheel";
         public static LocString NAME_BACK_TO_THE_SELECTION = "Back to the selection";
         public static LocString NAME_TICK_PRESS = "Tick, press";
@@ -137,7 +135,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_TAPPED_CLOSES_OR_SWITCHES_TO_ITS = "tapped: closes, or switches to its wheel";
         public static LocString NAME_SLOT_VALUE_2 = "Slot value +";
         public static LocString NAME_BUILD_SEARCH = "Build: Search";
-        public static LocString DETAIL_SEARCH_TYPE_AGAIN_ELSE_FAVOURITE_TOOLS = "Search: type again\nelse: favourite · tools: in All";
+        public static LocString DETAIL_HELD_OPENS_BUILD_SEARCH_ELSE_FAVOURITE = "Build wheel: Search\nelse: favourite · tools: in All";
+        public static LocString DETAIL_CLOSES_IT_FIRST = "closes it first";
         public static LocString NAME_CLOSE = "Close";
         public static LocString DETAIL_FROM_A_CATEGORY_ALL_SEARCH_BACK = "from a category, All, Search: back\nhold: back to the world";
         public static LocString NAME_PICK = "Pick";
@@ -185,7 +184,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_BUILD = "closes the screen first\nhold: Build wheel · Pod: nothing";
         public static LocString DETAIL_OR_DUPLICANT_STARMAP_ZOOM_IN_POD = "or Duplicant · Starmap: zoom in · Pod: nothing (a game modal)";
         public static LocString NAME_POD_REJECT_ALL = "Pod: reject all";
-        public static LocString DETAIL_ELSE_CANCEL_TOOL_CLOSES_THE_SCREEN = "else Cancel tool · closes the screen first";
+        public static LocString DETAIL_ELSE_BUILD_CLOSES_THE_SCREEN = "else Build · closes the screen first";
+        public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST = "closes the screen first";
         public static LocString NAME_PRIORITIES_STEP_DOWN = "Priorities: step down";
         public static LocString DETAIL_ELSE_DIG_CLOSES_THE_SCREEN_FIRST = "else Dig · closes the screen first · Pod: nothing (a game modal)";
         public static LocString DETAIL_POD_DIALOG_CANCEL_HOLD_BACK_TO = "pod dialog: cancel\nhold: back to the world";

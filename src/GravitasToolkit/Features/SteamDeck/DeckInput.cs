@@ -60,7 +60,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// The actions whose hold opens a wheel, whichever button Steam's layout sends them from (the default Deck layout:
-        /// an upper back button for Copy Building and Rotate, X for Dig): L5 (Manage Resources) builds, Dig tools, Rotate
+        /// an upper back button for Copy Building and Rotate, X for Dig): Y (Building Cancel) builds, Dig tools, Rotate
         /// overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
         /// screens. Rotate is left to the game while a building is being placed, where it rotates.
         /// </summary>
@@ -68,7 +68,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             switch (action)
             {
-                case global::Action.ManageResources:
+                case global::Action.BuildingCancel:
                 case global::Action.Dig:
                 case global::Action.ManageSkills:
                 case global::Action.ManageResearch:
@@ -239,6 +239,11 @@ namespace GravitasToolkit.Features.SteamDeck
                     return true;
                 }
             }
+            if (action == global::Action.ManageResources && down && Options.Instance.SteamDeckWheels && WheelAllowed(false))
+            {
+                // L5: the Cancel tool, which Y gave before Y became Build.
+                CancelTool();
+            }
             if (action == global::Action.ManageResources || action == global::Action.ManageDiagnostics)
             {
                 // The back buttons do nothing in the game: never let them reach it.
@@ -249,6 +254,19 @@ namespace GravitasToolkit.Features.SteamDeck
                 return TwoPress(down);
             }
             return false;
+        }
+
+        private static void CancelTool()
+        {
+            ToolMenu.ToolInfo cancel = Hud.DeckOverlays.ToolByName("CancelTool");
+            if (cancel != null && ToolMenu.Instance != null)
+            {
+                if (SelectTool.Instance != null && SelectTool.Instance.selected != null)
+                {
+                    SelectTool.Instance.Select(null, true);
+                }
+                ToolMenu.Instance.ChooseTool(cancel);
+            }
         }
 
         /// <summary>Gives the game the tap it did not see: a press and a release of the action, this frame.</summary>
@@ -480,8 +498,8 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             switch (action)
             {
-                case global::Action.ManageResources:
-                    // L5 tap: the last building in hand at once (its skin too; a selection closes first). With a tool
+                case global::Action.BuildingCancel:
+                    // Y tap: the last building in hand at once (its skin too; a selection closes first). With a tool
                     // or a building in hand, or nothing built yet: the Build wheel.
                     if (PlanScreen.Instance == null || !WheelAllowed(false))
                     {

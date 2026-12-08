@@ -12,6 +12,8 @@ under "not built" in its section; the specs are in the mock-up's review folder.
   the four management screens, L1 / R1 = zoom, L4 = CopyBuilding, R4 = RotateBuilding, View = TogglePause, Menu =
   Escape, R3 = CycleSpeed. L5 / R5 send ManageResources / ManageDiagnostics once `BackButtons` adds them to the game's
   Steam lookup. A Steam rebind moves our glyphs with it.
+- Build and Tools sit on the face buttons (owner, 2026-12-08): Y (BuildingCancel) is Build, X (Dig) Tools; the Cancel
+  tool Y gave moves to L5.
 - The compact interface keeps its size whatever the game's interface scale: its layers undo the scale (sized for the
   Deck's screen, Q21 a), and the game's meter row moved into the bar is corrected the same way. The game's own windows
   still follow the setting.
@@ -95,13 +97,13 @@ and decor (open points); the column shrinking to the asteroid row while the card
 | Part | Class | What |
 |---|---|---|
 | The look | DeckWheelView | A dark disc over a light veil, slots on a ring with their names under them, a magenta wedge behind the aimed slot, a gold ring round it, a hub of five lines (icon, crumb, big line, sub with glyphs, "centre: ..."). Laid out at stage size like the compact interface. Names that would cross the rim wrap, then the slot moves in |
-| Common behaviour | WheelMode | Opens with nothing aimed. Stick, D-pad, trackpad (or mouse) and touch aim; A, a pad click or the opener's release picks; with nothing aimed the release does the centre. B steps back from All, then closes. Y marks a favourite. L1 / R1 change the aimed slot's value. Once in All (or opened by touch) the release no longer picks |
+| Common behaviour | WheelMode | Opens with nothing aimed. Stick, D-pad, trackpad (or mouse) and touch aim (a stick or pad reaching the game as cursor movement aims by the direction of its latest movement, so the aim keeps up with the stick); the aimed slot shows by its wedge alone; A, a pad click or the opener's release picks; with nothing aimed the release does the centre. B steps back from All, then closes. Y marks a favourite. L1 / R1 change the aimed slot's value. Once in All (or opened by touch) the release no longer picks |
 | Overlays | OverlayWheel | R4 hold. Up to six favourites and All; centre: the last overlay, or the one on goes off. L1 / R1 on Temperature step its legend's modes through the game's own filters (clicked on the legend when Temperature is on) |
 | Tools | ToolWheel | X hold. Up to six favourites in the game's order and All; centre: the tool last picked here (Dig at first). A pick calls the tool menu's own ChooseTool. L1 / R1 step the shared priority 1 to 9, then Top Priority |
 | Screens | ScreensWheel | D-pad hold. The screens at fixed angles (the D-pad's four where its taps go), Options for the pause menu, news dots; a modded screen takes the widest gap. No centre |
 | Favourites | DeckFavourites, DeckFavouriteList | Player settings (SteamDeckOverlayFavourites, SteamDeckToolFavourites), written when a wheel whose favourites changed closes. Y on the first ring dims a slot in place (Y again puts it back); in All it adds at the end. Six at most: the slot shakes |
 
-| Build | BuildWheel | L5 hold, or an L5 tap with a tool or a building in hand (with nothing in hand the tap takes the last building at once, with its skin). Every build category in its place, locked ones greyed; a category's ring holds up to eight buildings (seven and More). A release in the centre keeps it open. With a tool in hand the centre is the last building, while placing the one before (A takes it). Y searches by name (nothing typed: the last eight). L1 / R1 the construction priority, R4 tap the overlay swap with the wheel kept |
+| Build | BuildWheel | Y hold, or a Y tap with a tool or a building in hand (with nothing in hand the tap takes the last building at once, with its skin). Every build category in its place, locked ones greyed; a category's ring holds up to eight buildings (seven and More). A release in the centre keeps it open. With a tool in hand the centre is the last building, while placing the one before (A takes it). Y in the open wheel searches by name (nothing typed: the last eight); a Y held to open it picks on release first. L1 / R1 the construction priority, R4 tap the overlay swap with the wheel kept |
 
 Search uses Steam's modal keyboard (DeckKeyboard) and shows the results once it closes; the mock-up's floating keyboard
 with live results is not built (its buttons and dismissal must first be checked on a real Deck).

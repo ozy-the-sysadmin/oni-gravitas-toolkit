@@ -110,7 +110,6 @@ namespace GravitasToolkit.Features.SteamDeck
             public RectTransform Box;
             public Image Icon;
             public RectTransform AllGrid;
-            public Image HotRing;
             public RectTransform Pill;
             public LocText Label;
             public RectTransform Star;
@@ -244,8 +243,6 @@ namespace GravitasToolkit.Features.SteamDeck
             Slot slot = new Slot();
             slot.Box = UiKit.Rect(slotLayer, "Slot" + index);
             Centred(slot.Box, Vector2.zero, new Vector2(SlotSize, SlotSize));
-            slot.HotRing = UiKit.Image(UiKit.Fill(slot.Box, "HotRing"), Hud.DeckLook.Hold,
-                UiGlyphs.Make("DeckWheelSlotRing", p => p.Ring(8f, 8f, 8f * 21f / 22f, 8f * 2f / 22f), 128));
             slot.Icon = UiKit.Image(UiKit.Rect(slot.Box, "Icon"), Color.white);
             Centred(slot.Icon.rectTransform, Vector2.zero, new Vector2(38f, 38f));
             slot.Icon.preserveAspect = true;
@@ -537,7 +534,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 Slot slot = slots[i];
                 WheelItem item = items[i];
                 bool hot = i == Hot;
-                slot.HotRing.enabled = hot;
                 slot.Pill.gameObject.SetActive(hot);
                 slot.Star.gameObject.SetActive(item.Favourite);
                 Color tint = item.Locked ? new Color(0.55f, 0.55f, 0.55f, 0.5f)
@@ -607,13 +603,10 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>Moves the highlight with the stick (screen directions); back near the centre the pick stays. True when it changed.</summary>
-        public bool Steer(Vector2 stick)
+        public bool Steer(Vector2 stick, out bool pushed)
         {
-            if (stick.magnitude < PickThreshold)
-            {
-                return false;
-            }
-            return Aim(Mathf.Atan2(stick.x, stick.y) * Mathf.Rad2Deg);
+            pushed = stick.magnitude >= PickThreshold;
+            return pushed && Aim(Mathf.Atan2(stick.x, stick.y) * Mathf.Rad2Deg);
         }
 
         /// <summary>

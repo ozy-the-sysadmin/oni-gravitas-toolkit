@@ -63,7 +63,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 Name = UiText.Plain(tool.text),
                 Favourite = level > 0 && favourites.Contains(tool.toolName),
                 Dimmed = level == 0 && Dimmed(tool.toolName),
-                Key = tool.toolName == "DigTool" ? global::Action.Dig : tool.toolName == "CancelTool" ? global::Action.BuildingCancel : global::Action.NumActions,
+                Key = tool.toolName == "DigTool" ? global::Action.Dig : tool.toolName == "CancelTool" ? global::Action.ManageResources : global::Action.NumActions,
                 Id = tool.toolName,
                 Choose = () => Pick(tool),
             };

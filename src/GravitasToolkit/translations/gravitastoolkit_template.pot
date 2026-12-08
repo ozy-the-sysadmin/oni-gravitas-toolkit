@@ -8366,7 +8366,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP"
-msgid "On a Steam Deck, with the game's official layout: hold the left back button for a wheel of build categories, Dig for tools, Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
+msgid "On a Steam Deck, with the game's official layout: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME
@@ -12939,11 +12939,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_A_A_LINE_HOLD_A"
 msgid "A … A: a line · hold A and drag too"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_CATEGORY_ONLY_IT
-msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_CATEGORY_ONLY_IT"
-msgid "a category: only it"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_HELD_WHEEL_TOO_IT_STAYS
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_HELD_WHEEL_TOO_IT_STAYS"
 msgid "a held wheel too: it stays open"
@@ -12989,6 +12984,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLICK_SPEED_1_2_3"
 msgid "click: speed 1 → 2 → 3"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST"
+msgid "closes it first"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST_HOLD_BUILD_WHEEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST_HOLD_BUILD_WHEEL"
 msgid "closes it first · hold: Build wheel"
@@ -13007,6 +13007,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST_HOLD_TOOLS_WHEEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_IT_FIRST_HOLD_TOOLS_WHEEL"
 msgid "closes it first · hold: tools wheel"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_THE_SCREEN_FIRST
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_THE_SCREEN_FIRST"
+msgid "closes the screen first"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_BUILD
@@ -13079,9 +13084,9 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_DUPLICANT_THE_DETAIL
 msgid "Duplicant: the details"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_ELSE_CANCEL_TOOL_CLOSES_THE_SCREEN
-msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_ELSE_CANCEL_TOOL_CLOSES_THE_SCREEN"
-msgid "else Cancel tool · closes the screen first"
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_ELSE_BUILD_CLOSES_THE_SCREEN
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_ELSE_BUILD_CLOSES_THE_SCREEN"
+msgid "else Build · closes the screen first"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_ELSE_DIG_CLOSES_THE_SCREEN_FIRST
@@ -13152,6 +13157,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_FROM_A_CATEGORY_ALL_SEARCH_BACK
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_FROM_A_CATEGORY_ALL_SEARCH_BACK"
 msgid "from a category, All, Search: back\nhold: back to the world"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_HELD_OPENS_BUILD_SEARCH_ELSE_FAVOURITE
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_HELD_OPENS_BUILD_SEARCH_ELSE_FAVOURITE"
+msgid "Build wheel: Search\nelse: favourite · tools: in All"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_HOLD_ALERTS_LIST
@@ -13312,11 +13322,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SCHEDULE_HOLD_A_TO_PAINT_POD
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SCHEDULE_HOLD_A_TO_PAINT_POD"
 msgid "schedule: hold A to paint · pod: print"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SEARCH_TYPE_AGAIN_ELSE_FAVOURITE_TOOLS
-msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SEARCH_TYPE_AGAIN_ELSE_FAVOURITE_TOOLS"
-msgid "Search: type again\nelse: favourite · tools: in All"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SKILLS_RESEARCH_STARMAP_PRIORITIES_HOLD_WHEEL
@@ -13617,11 +13622,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.NAME_NEXT_TAB
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.NAME_NEXT_TAB"
 msgid "Next tab"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.NAME_ONLY_THIS_ONE
-msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.NAME_ONLY_THIS_ONE"
-msgid "Only this one"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.NAME_PASTE_HERE
