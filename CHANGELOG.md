@@ -2,6 +2,42 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.1 - 2026-12-08
+
+### Fixed
+- Steam Deck: in the New colony window the first D-pad press lands on the first button wherever the cursor is, and the button it lands on shows its tooltip (what a cluster is, in the starting asteroid picker).
+- New colony: the whole Northern lights row switches it, not only the small switch, which was hard to hit on a Steam Deck.
+- New colony: the Northern lights switch's tooltip no longer reads as if the asteroid fixed it to off; it can be switched per asteroid.
+
+## v0.8.0 - 2026-12-08
+
+### New
+- Steam Deck: in the New colony window B goes back (hold to close), the D-pad moves between buttons, L1 / R1 switch asteroid cards or step sliders, Y rerolls and X undoes.
+
+## v0.7.0 - 2026-12-08
+
+### New
+- Steam Deck: the right stick scrolls the list under the cursor in any window, the New colony window included.
+
+## v0.6.1 - 2026-12-08
+
+### Fixed
+- New colony: the Skewed Asteroid's volcanoes and a few other geysers show their real name and icon in the geyser list.
+
+## v0.6.0 - 2026-12-07
+
+### New
+- Steam Deck: R5 opens the Actions of what is selected (priority, its buttons, Next, Rename, Codex, Pin), the D-pad walks its settings, and L4 copies a building (held: Copy Settings).
+- Steam Deck: the Build wheel on L5 shows every category with its name and each category as a ring; Y searches buildings by name, L1 / R1 set the construction priority, and an L5 tap gives the last building at once.
+- Steam Deck: a compact colony interface (one bar across the top, three corner buttons, a column of diagnostics and pins), a colony panel on R5, an alerts list on a View hold, and a Deck controls page in the pause menu.
+- Steam Deck: with a building or a tool in hand the D-pad steps one cell, A then A draws a line or a box, L1 / R1 change the material or the tool's filter, and a chip under the ghost says why a spot is refused.
+- Steam Deck: with a building in hand, a card shows the material's stock and the values that matter for that building, ranked among its materials, with a line's cost; L1 / R1 change the material.
+- Steam Deck: the overlays and tools wheels show your favourites (Y marks one, "All" shows every one), name every slot, and do the last overlay or tool when released in the centre; L1 / R1 step Temperature's modes or the tools' priority up to Top Priority.
+
+### Fixed
+- Steam Deck: at the Deck interface size the Resources and Diagnostics "See all" windows end above the tool buttons instead of running under them.
+- Steam Deck: holding a button no longer opens a wheel over the pause menu, a dialog or the mod's options; over a management screen only the D-pad's screens wheel opens.
+
 ## v0.5.0 - 2026-12-05
 
 ### New

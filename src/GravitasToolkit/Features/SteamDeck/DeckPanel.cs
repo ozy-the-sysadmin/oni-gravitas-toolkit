@@ -24,6 +24,10 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly List<Selectable> selectables = new List<Selectable>(64);
         private static readonly List<Vector2> targets = new List<Vector2>(128);
         private static readonly List<RectTransform> targetRects = new List<RectTransform>(128);
+        private static readonly List<UiSlider> uiSliders = new List<UiSlider>(16);
+        private static readonly List<RaycastResult> hits = new List<RaycastResult>(16);
+        private static PointerEventData probe;
+        private static UnityEngine.EventSystems.EventSystem probeEvents;
 
         /// <summary>The control the last walk landed on.</summary>
         public static RectTransform LastTarget { get; private set; }
@@ -78,10 +82,14 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>Moves the cursor to the nearest control in a direction (screen y up).</summary>
-        internal static bool Walk(DetailsScreen details, int dx, int dy)
+        /// <summary>
+        /// Moves the cursor to the nearest control under <paramref name="root"/> in a direction (screen y up). With
+        /// <paramref name="reachableOnly"/>, only controls a click would reach: not behind a veil or a popover, not
+        /// clipped out of a scroll view.
+        /// </summary>
+        internal static bool Walk(Component root, int dx, int dy, bool reachableOnly = false)
         {
-            Collect(details);
+            Collect(root, reachableOnly);
             Vector2 from = new Vector2(KInputManager.virtualCursorPos.x, KInputManager.virtualCursorPos.y);
             float row = RowTolerance * Screen.height / 1080f;
             Vector2 best = Vector2.zero;
@@ -158,37 +166,128 @@ namespace GravitasToolkit.Features.SteamDeck
             return LastTarget;
         }
 
-        private static void Collect(DetailsScreen details)
+        /// <summary>
+        /// The first control a click would reach under <paramref name="root"/>, in reading order; the cursor goes there.
+        /// Null when there is none.
+        /// </summary>
+        internal static RectTransform FirstReachable(Component root)
+        {
+            Collect(root, reachableOnly: true);
+            float row = RowTolerance * Screen.height / 1080f;
+            int best = -1;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (best < 0 || targets[i].y > targets[best].y + row || Mathf.Abs(targets[i].y - targets[best].y) <= row && targets[i].x < targets[best].x)
+                {
+                    best = i;
+                }
+            }
+            if (best < 0)
+            {
+                return null;
+            }
+            LastTarget = targetRects[best];
+            DeckCursor.MoveTo(targets[best]);
+            DeckWheels.PlaySound("HUD_Mouseover");
+            return LastTarget;
+        }
+
+        /// <summary>The cursor rests on one of the controls a click would reach under <paramref name="root"/>.</summary>
+        internal static bool CursorOnTarget(Component root)
+        {
+            Collect(root, reachableOnly: true);
+            GameObject hit = HitAtCursor();
+            if (hit == null)
+            {
+                return false;
+            }
+            foreach (RectTransform rt in targetRects)
+            {
+                if (rt != null && hit.transform.IsChildOf(rt))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static void Collect(Component root, bool reachableOnly = false)
         {
             targets.Clear();
             targetRects.Clear();
-            details.GetComponentsInChildren(false, clickables);
+            root.GetComponentsInChildren(false, clickables);
             foreach (IPointerClickHandler handler in clickables)
             {
                 if (handler is Component c && c.transform is RectTransform rt && !(c is Selectable s && !s.IsInteractable()))
                 {
-                    AddTarget(rt);
+                    AddTarget(rt, reachableOnly);
                 }
             }
-            details.GetComponentsInChildren(false, selectables);
+            root.GetComponentsInChildren(false, selectables);
             foreach (Selectable selectable in selectables)
             {
                 if (selectable is Slider && selectable.IsInteractable() && selectable.transform is RectTransform rt)
                 {
-                    AddTarget(rt);
+                    AddTarget(rt, reachableOnly);
                 }
+            }
+            root.GetComponentsInChildren(false, uiSliders);
+            foreach (UiSlider slider in uiSliders)
+            {
+                AddTarget((RectTransform)slider.transform, reachableOnly);
             }
         }
 
-        private static void AddTarget(RectTransform rt)
+        private static void AddTarget(RectTransform rt, bool reachableOnly)
         {
             Vector2 centre = DeckCursor.ScreenCentre(rt);
             if (centre.x < 0f || centre.y < 0f || centre.x > Screen.width || centre.y > Screen.height)
             {
                 return;
             }
+            if (reachableOnly && !Reachable(rt, centre))
+            {
+                return;
+            }
             targets.Add(centre);
             targetRects.Add(rt);
+        }
+
+        /// <summary>A click at the control's centre would land on it, and it is not a full-screen veil.</summary>
+        private static bool Reachable(RectTransform rt, Vector2 centre)
+        {
+            Vector2 size = rt.rect.size * rt.lossyScale.y;
+            if (size.x > Screen.width * 0.6f && size.y > Screen.height * 0.6f)
+            {
+                return false;
+            }
+            GameObject hit = HitAt(centre);
+            return hit != null && hit.transform.IsChildOf(rt);
+        }
+
+        /// <summary>What a click at this screen point would land on, or null.</summary>
+        internal static GameObject HitAt(Vector2 screen)
+        {
+            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+            if (events == null)
+            {
+                return null;
+            }
+            if (probe == null || probeEvents != events)
+            {
+                probe = new PointerEventData(events);
+                probeEvents = events;
+            }
+            probe.position = screen;
+            hits.Clear();
+            events.RaycastAll(probe, hits);
+            return hits.Count > 0 ? hits[0].gameObject : null;
+        }
+
+        /// <summary>What a click at the virtual cursor would land on, or null.</summary>
+        internal static GameObject HitAtCursor()
+        {
+            return HitAt(new Vector2(KInputManager.virtualCursorPos.x, KInputManager.virtualCursorPos.y));
         }
 
         /// <summary>Moves a slider by <paramref name="fraction"/> of its range (at least one for whole numbers); false at an end.</summary>
@@ -232,6 +331,9 @@ namespace GravitasToolkit.Features.SteamDeck
             Walking = false;
             clickables.Clear();
             selectables.Clear();
+            uiSliders.Clear();
+            probe = null;
+            probeEvents = null;
             targets.Clear();
             targetRects.Clear();
             LastTarget = null;

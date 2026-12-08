@@ -222,7 +222,16 @@ namespace GravitasToolkit.Features.NewColony
                     row.Count = choice.Own.TryGetValue(keyed.Key, out int chosen) ? chosen : count;
                     foreach (string name in rule.names)
                     {
-                        AddType(row, ColonyCatalog.GeyserPrefix + GeyserType(name));
+                        // A template's file name is not always its geyser's type (geysers/volcanohole holds a Volcano).
+                        List<string> inside = GeysersInTemplate(name);
+                        if (inside.Count == 0)
+                        {
+                            AddType(row, ColonyCatalog.GeyserPrefix + GeyserType(name));
+                        }
+                        foreach (string prefab in inside)
+                        {
+                            AddType(row, prefab);
+                        }
                     }
                     (rule.IsGuaranteeRule() ? summary.Guaranteed : summary.Usually).Add(row);
                     total += row.Count;

@@ -49,7 +49,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// the service refreshes the setup and the window redraws what changed. Modals edit a draft and apply it as one step.
     /// Lives under the front end's canvas as a modal KScreen; destroyed when closed.
     /// </summary>
-    internal sealed class NcWindow : KScreen
+    internal sealed class NcWindow : KScreen, IDeckWindow
     {
         public const float WinW = 916f;
         public const float WinH = 616f;
@@ -1213,6 +1213,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public void Escape()
         {
+            if (!StepBack())
+            {
+                Close();
+            }
+        }
+
+        /// <summary>Closes the innermost open thing; false when only the window itself is left.</summary>
+        private bool StepBack()
+        {
             if (Popover.IsOpen)
             {
                 Popover.Close();
@@ -1236,8 +1245,57 @@ namespace GravitasToolkit.Features.NewColony.Ui
             else if (Counts == null || !Counts.Expanded || !Counts.Revert())
             {
                 // Esc over the open sliders first drops their values not applied yet, then closes.
-                Close();
+                return false;
             }
+            return true;
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Steam Deck buttons (IDeckWindow)
+        // ------------------------------------------------------------------------------------------------
+
+        Component IDeckWindow.DeckRoot => this;
+
+        bool IDeckWindow.DeckBack() => StepBack();
+
+        void IDeckWindow.DeckClose() => Close();
+
+        /// <summary>On an asteroid's card: keeps its changes (as OK) and opens the previous or next asteroid's.</summary>
+        bool IDeckWindow.DeckBumper(bool next)
+        {
+            if (Popover.IsOpen || Menu.IsOpen || !Modal.IsOpen || !Cards.BrowsesAsteroid)
+            {
+                return false;
+            }
+            int count = Setup.Asteroids.Count;
+            int target = (Cards.Index + (next ? 1 : -1) + count) % count;
+            Cards.Apply();
+            OpenAsteroid(target);
+            return true;
+        }
+
+        /// <summary>Y rerolls as the toolbar's Reroll, X undoes; only with nothing open over the window.</summary>
+        bool IDeckWindow.DeckShortcut(bool y)
+        {
+            if (Popover.IsOpen || Menu.IsOpen || Presets.IsOpen || Modal.IsOpen)
+            {
+                return false;
+            }
+            if (y)
+            {
+                if (RerollButton.Disabled)
+                {
+                    return false;
+                }
+                RerollAll();
+                return true;
+            }
+            if (!History.CanUndo)
+            {
+                return false;
+            }
+            Undo();
+            return true;
         }
 
         private void Update()
