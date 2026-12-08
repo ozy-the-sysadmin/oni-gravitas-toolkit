@@ -44,6 +44,7 @@ namespace GravitasToolkit.Features.SteamDeck
     ///    (<see cref="DeckPanel"/>) and scrolls any other list under the cursor (<see cref="DeckScroll"/>).
     ///  - In the mod's own windows B steps back, the D-pad walks the controls, the bumpers and Y / X are the window's
     ///    (<see cref="DeckWindows"/>).
+    ///  - Text fields the game leaves alone (PLib's) open Steam's keyboard like the game's own (<see cref="DeckTextFields"/>).
     ///  - On a Deck: the interface size and two-finger touch (<see cref="DeckScreen"/>).
     ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
@@ -156,6 +157,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckPanel.Tick();
                 DeckScroll.Tick();
                 DeckWindows.Tick();
+                DeckTextFields.Tick();
                 DeckOverlays.Tick();
             }
             DeckHud.Tick();
@@ -169,6 +171,7 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckPanel.Forget();
             DeckScroll.Forget();
             DeckWindows.Forget();
+            DeckTextFields.Forget();
             DeckHud.OnSceneLeft();
             DeckAlerts.Forget();
             DeckColonyPanel.Forget();
