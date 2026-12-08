@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.2 - 2026-12-08
+
+### Changed
+- Steam Deck: Build is on Y (tap: the last building, hold: the Build wheel, Y again in it: search) and the Cancel tool on L5.
+
+### Fixed
+- Steam Deck: text fields in the mod's windows (preset names, filters, searches) open the on-screen keyboard.
+- Steam Deck: on the main menu, a notice another mod shows at start (such as "a mod was updated") now takes A and the D-pad, so its OK button works.
+- Steam Deck: buttons no longer stop responding to A after some clicks with the sticks (it took a touch on the screen to get them back).
+- The New colony geyser list no longer shows the Niobium Volcano twice.
+- Steam Deck: the wheels' highlight follows the stick at once instead of trailing it, and the aimed slot shows by its wedge alone, without a ring.
+
 ## v0.8.1 - 2026-12-08
 
 ### Fixed
