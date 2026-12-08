@@ -461,9 +461,16 @@ namespace GravitasToolkit.Features
 
             private void OnOperationalChanged(object _)
             {
-                if (IsOn)
+                try
                 {
-                    UpdateActive();
+                    if (IsOn)
+                    {
+                        UpdateActive();
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.WarnOnce("RemoteWork.DockOperational", e);
                 }
             }
 

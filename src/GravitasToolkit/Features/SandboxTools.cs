@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using PeterHan.PLib.Options;
 using GravitasToolkit.Core;
 using UnityEngine;
 
@@ -22,7 +23,8 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Sandbox, "sprite:brush|sprite:icon_action_deconstruct", IdeaBy = "Peter Han", IdeaMod = "Sandbox Tools")]
     internal sealed class SandboxTools : Feature
     {
-        private const string FilterPrefsKey = "GravitasToolkit.SandboxDestroyFilter";
+        /// <summary>Where the Destroy filter was kept before it moved to Options; read once, then deleted.</summary>
+        private const string OldFilterPrefsKey = "GravitasToolkit.SandboxDestroyFilter";
 
         // Player-visible text (STRINGS.GRAVITASTOOLKIT.SANDBOX_TOOLS).
         private static LocString RowLabel = "Destroy";
@@ -129,7 +131,8 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                int saved = KPlayerPrefs.GetInt(FilterPrefsKey, 0);
+                MoveOldFilterPref();
+                int saved = Options.Instance.SandboxToolsDestroyFilter;
                 instance.filter = saved >= 0 && saved < FilterCount ? (DestroyFilter)saved : DestroyFilter.Everything;
 
                 object[] options = new object[FilterCount];
@@ -156,10 +159,23 @@ namespace GravitasToolkit.Features
             }
         }
 
+        private static void MoveOldFilterPref()
+        {
+            if (!KPlayerPrefs.HasKey(OldFilterPrefsKey))
+            {
+                return;
+            }
+            Options.Instance.SandboxToolsDestroyFilter = KPlayerPrefs.GetInt(OldFilterPrefsKey, 0);
+            KPlayerPrefs.DeleteKey(OldFilterPrefsKey);
+            KPlayerPrefs.Save();
+            POptions.WriteSettings(Options.Instance);
+        }
+
         private void SetFilter(DestroyFilter value)
         {
             filter = value;
-            KPlayerPrefs.SetInt(FilterPrefsKey, (int)value);
+            Options.Instance.SandboxToolsDestroyFilter = (int)value;
+            POptions.WriteSettings(Options.Instance);
             RefreshRowButton();
         }
 

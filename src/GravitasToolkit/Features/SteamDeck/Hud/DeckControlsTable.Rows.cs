@@ -2,7 +2,7 @@ using static GravitasToolkit.Features.SteamDeck.Hud.DeckControlsText;
 
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
-    /// <summary>What every Deck input does in each situation of the controls page, one table (owner's answers, build1 spec 4.5).</summary>
+    /// <summary>What every Deck input does in each situation of the controls page, one table (documentation/steam-deck.md, Controls page).</summary>
     internal static partial class DeckControlsTable
     {
         private static readonly Row[][] Rows =

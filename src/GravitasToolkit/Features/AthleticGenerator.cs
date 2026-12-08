@@ -85,8 +85,7 @@ namespace GravitasToolkit.Features
 
         private static void ReadCap()
         {
-            Options options = Options.Instance;
-            capPercent = options == null ? 25f : Mathf.Clamp(options.AthleticGeneratorCap, 0, 50);
+            capPercent = Options.Instance.AthleticGeneratorCap;
         }
 
         private static void OnStartWork_Postfix(ManualGenerator __instance, WorkerBase worker)

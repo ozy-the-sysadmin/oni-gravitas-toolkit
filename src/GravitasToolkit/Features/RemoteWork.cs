@@ -112,21 +112,12 @@ namespace GravitasToolkit.Features
             {
                 return true;
             }
-            try
-            {
-                List<string> dlcIds = SaveLoader.Instance.GameInfo.dlcIds;
-                return dlcIds != null && dlcIds.Contains(DlcManager.DLC3_ID);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            List<string> dlcIds = SaveLoader.Instance.GameInfo.dlcIds;
+            return dlcIds != null && dlcIds.Contains(DlcManager.DLC3_ID);
         }
 
         /// <summary>Reach left and right of the dock.</summary>
-        internal static int Range => IsOn
-            ? Mathf.Clamp(Opt.RemoteWorkRange, VanillaRange, MaxRange)
-            : VanillaRange;
+        internal static int Range => IsOn ? Opt.RemoteWorkRange : VanillaRange;
 
         private static bool FollowWork => IsOn && Opt.RemoteWorkFollowWork;
 

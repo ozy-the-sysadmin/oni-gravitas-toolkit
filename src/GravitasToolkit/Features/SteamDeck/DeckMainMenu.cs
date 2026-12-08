@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// </summary>
     internal static class DeckMainMenu
     {
-        // In canvas units: the approved mock-up's pixels at 1280x800 over the front end's canvas scale there (0.891).
+        // In canvas units: the layout's pixels at 1280x800 divided by the front end's canvas scale there (0.891).
         private const float Left = 48f;
         private const float Top = 188f;
         private const float Width = 628f;

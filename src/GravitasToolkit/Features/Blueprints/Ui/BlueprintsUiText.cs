@@ -56,7 +56,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static LocString SortSize = "Size";
 
         // ---- Status line (selector bottom edge), in-place feedback, notifications ----
-        // No floating notices: see Blueprints-UI.md "No toasts".
+        // No floating notices (documentation/blueprints.md, Decisions and why): messages go in the status line or the dialog.
         public static LocString Undo = "Undo";
         public static LocString Open = "Open";
         public static LocString StatusDeletedFormat = "Deleted {0}";

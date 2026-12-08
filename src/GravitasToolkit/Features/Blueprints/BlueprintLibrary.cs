@@ -231,6 +231,8 @@ namespace GravitasToolkit.Features.Blueprints
             remove => changedHandlers -= value;
         }
 
+        private static string Hidden(string text) => PrivatePaths.Hide(text, RootPath);
+
         /// <summary>The library folder (not created until first needed).</summary>
         public static string RootPath
         {
@@ -292,7 +294,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             catch (Exception e)
             {
-                Log.Warn("Blueprints: could not read the library at " + RootPath + ": " + e.Message);
+                Log.Warn("Blueprints: could not read the library at " + Hidden(RootPath) + ": " + Hidden(e.Message));
                 newRoot.children.Clear();
             }
             root = newRoot;
@@ -352,7 +354,7 @@ namespace GravitasToolkit.Features.Blueprints
                     catch (Exception e)
                     {
                         // One unreadable folder (permissions, a file system error) shows empty; the rest still lists.
-                        Log.Warn("Blueprints: could not read the folder " + sub.FullName + ": " + e.Message);
+                        Log.Warn("Blueprints: could not read the folder " + Hidden(sub.FullName) + ": " + Hidden(e.Message));
                         child.children.Clear();
                     }
                     folder.TotalBlueprints += child.TotalBlueprints;
@@ -1041,7 +1043,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             catch (Exception e)
             {
-                Log.Warn("Blueprints: could not show the file, opening its folder instead: " + e.Message);
+                Log.Warn("Blueprints: could not show the file, opening its folder instead: " + Hidden(e.Message));
             }
             return OpenFolder(entry.Parent);
         }
@@ -1074,7 +1076,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             catch (Exception e)
             {
-                Log.Warn("Blueprints: could not empty the trash " + mine + ": " + e.Message);
+                Log.Warn("Blueprints: could not empty the trash " + Hidden(mine) + ": " + Hidden(e.Message));
             }
         }
 
@@ -1100,7 +1102,7 @@ namespace GravitasToolkit.Features.Blueprints
                     }
                     catch (Exception e)
                     {
-                        Log.Warn("Blueprints: could not remove an old trash folder " + dir + ": " + e.Message);
+                        Log.Warn("Blueprints: could not remove an old trash folder " + Hidden(dir) + ": " + Hidden(e.Message));
                     }
                 }
             }
@@ -1257,7 +1259,7 @@ namespace GravitasToolkit.Features.Blueprints
             }
             catch (Exception e)
             {
-                Log.Warn("Blueprints: could not " + what + ": " + e.Message);
+                Log.Warn("Blueprints: could not " + what + ": " + Hidden(e.Message));
                 return LibraryResult.Fail(LibraryError.IoError, e.Message);
             }
         }

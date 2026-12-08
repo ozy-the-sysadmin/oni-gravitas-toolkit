@@ -690,14 +690,7 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 return false;
             }
-            try
-            {
-                return BuildingInventory.Instance == null || BuildingInventory.Instance.BuildingCountForWorld_BAD_PERF(def.Tag, world) == 0;
-            }
-            catch (Exception)
-            {
-                return true;
-            }
+            return BuildingInventory.Instance == null || BuildingInventory.Instance.BuildingCountForWorld_BAD_PERF(def.Tag, world) == 0;
         }
 
         /// <summary>BuildTool.TryBuild's instant-build test: build location (foundation) and place location.</summary>

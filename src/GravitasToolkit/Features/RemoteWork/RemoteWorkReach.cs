@@ -76,7 +76,7 @@ namespace GravitasToolkit.Features
             return name == BoxGridName || name == RestrictedGridName;
         }
 
-        internal static int Height => Mathf.Clamp(Opt.RemoteWorkHeight, 1, MaxHeight);
+        internal static int Height => Opt.RemoteWorkHeight;
 
         /// <summary>Box reach is wanted and the robot's animations allow it.</summary>
         internal static bool BoxReach => IsOn && !reachBroken && Opt.RemoteWorkBoxReach && BoxNavUsable();

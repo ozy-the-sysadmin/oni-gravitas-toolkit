@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using PeterHan.PLib.Options;
 
@@ -64,7 +67,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public SinkQueueMode QueueForSinksMode { get; set; } = SinkQueueMode.Manual;
 
-        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart.", Buildings)]
+        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
@@ -187,7 +190,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
 
-        [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show notifications, status icons or a damage bar. It hides them for every building of that type.", Interface)]
+        [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show notifications, status icons or a damage bar. It hides them for every building of that type. Turning this off shows every hidden alert again at once; the muted types are kept for when it is turned back on.", Interface)]
         [JsonProperty]
         public bool MuteAlerts { get; set; } = true;
 
@@ -202,6 +205,11 @@ namespace GravitasToolkit.Core
         [Option("Sandbox tool additions", "Adds a choice of what the sandbox Destroy tool removes, and artifacts, geysers and more items to the Spawner. Takes effect the next time a colony is loaded.", Sandbox)]
         [JsonProperty]
         public bool SandboxTools { get; set; } = true;
+
+        /// <summary>What the sandbox Destroy tool removes (SandboxTools.DestroyFilter as a number). Set with the tool's
+        /// Destroy row and written at once.</summary>
+        [JsonProperty]
+        public int SandboxToolsDestroyFilter { get; set; }
 
         [Option("Sandbox can be locked again", "The sandbox button in the game options also turns sandbox back off for the colony.", Sandbox)]
         [JsonProperty]
@@ -274,13 +282,13 @@ namespace GravitasToolkit.Core
         public bool CritterInventory { get; set; } = true;
 
         // [PipedSuperComputer]
-        [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [Option("Piped Super Computer", "Adds a liquid pipe input to the Super Computer (bottom left). When a pipe ends at the input, the Super Computer takes Water from it and Duplicants stop carrying water to it; without one, water is delivered by hand as before. A pipe that only passes through the input cell is left alone, and any other liquid blocks the input instead of being taken. Takes effect after a restart; a colony loaded without it keeps its Super Computers, Duplicants carry their water again, and a pipe left on the input simply carries nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool PipedSuperComputer { get; set; } = true;
 
         // [PipedSodaFountain]
-        [Option("Piped Soda Fountain", "Adds a gas pipe input to the Soda Fountain (top left, beside the water input). When a pipe ends at the input, the Soda Fountain takes Carbon Dioxide from it and Duplicants stop carrying Carbon Dioxide to it; without one, it is delivered by hand as before. It keeps the same 4 kg and uses the same 1 kg per drink. A pipe that only passes through the input cell is left alone, and any other gas blocks the input instead of being taken. Takes effect after a restart.", Buildings)]
+        [Option("Piped Soda Fountain", "Adds a gas pipe input to the Soda Fountain (top left, beside the water input). When a pipe ends at the input, the Soda Fountain takes Carbon Dioxide from it and Duplicants stop carrying Carbon Dioxide to it; without one, it is delivered by hand as before. It keeps the same 4 kg and uses the same 1 kg per drink. A pipe that only passes through the input cell is left alone, and any other gas blocks the input instead of being taken. Takes effect after a restart; a colony loaded without it keeps its Soda Fountains, Duplicants carry their Carbon Dioxide again, and a pipe left on the input simply carries nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool PipedSodaFountain { get; set; } = true;
@@ -576,7 +584,7 @@ namespace GravitasToolkit.Core
         public bool NoDrop { get; set; } = true;
 
         // [IncubatorSignal]
-        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or while it waits for an egg delivery, red otherwise. The egg incubates and keeps its lullaby without power; the Incubator only needs power for the rancher to sing and for the egg to be delivered. Wire the output to the Incubator's own automation input (the cell beside it) or to a Power Shutoff to power it only then. Takes effect after a restart.", Buildings)]
+        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or while it waits for an egg delivery, red otherwise. The egg incubates and keeps its lullaby without power; the Incubator only needs power for the rancher to sing and for the egg to be delivered. Wire the output to the Incubator's own automation input (the cell beside it) or to a Power Shutoff to power it only then. Takes effect after a restart; a colony loaded without it keeps its Incubators, but a wire left on the output then stays red, so whatever it controls stays off until the wire is removed.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool IncubatorSignal { get; set; } = true;
@@ -586,6 +594,9 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PrintRefund { get; set; } = true;
 
+        // A modest refund: rejecting is no longer a pure loss but still costs more than half a wait. The cap of 50 keeps
+        // a reject from ever being worth more than half an interval, so printing stays the better choice whenever an
+        // offer is usable.
         [Option("Printing Pod: refund (%)", "Share of the wait given back on Reject All. At 30 the usual 3-cycle wait becomes 2.1 cycles. 0 keeps the game's behaviour.", Duplicants)]
         [Limit(0, 50)]
         [JsonProperty]
@@ -607,6 +618,8 @@ namespace GravitasToolkit.Core
         public bool ResearchQueue { get; set; } = true;
 
         // [StorageCapacity]
+        // Up to 10: a 200 t Storage Bin or a 10 t Gas Reservoir is generous already. Material cost is not scaled: this
+        // is a convenience choice, not a new tier.
         [Option("Storage capacity", "Multiplies how much storage buildings hold, with one multiplier per group below. At 1, the default, a building holds exactly what it does in the base game and nothing is changed. Larger storage means fewer buildings are needed. A change applies at once, to new and existing buildings: the limit slider, fill meter, automation signals and capacity shown follow it. A limit you set with a building's slider is kept, and capped at the capacity. Lowering a multiplier never removes anything: a building holding more than its new capacity keeps it and takes no more until it holds less. Rocket cargo bays, conveyor buildings, critter feeders, canister and bottle buildings and production buildings are not changed. The Codex shows the new figures after a restart.", Buildings)]
         [JsonProperty]
         public bool StorageCapacity { get; set; } = true;
@@ -869,8 +882,51 @@ namespace GravitasToolkit.Core
         /// <summary>Called by PLib after the dialog has written the file; this object holds the new values.</summary>
         public void OnOptionsChanged()
         {
+            ClampLimits();
             Instance = this;
             FeatureRegistry.ApplyOptions();
+        }
+
+        private static List<KeyValuePair<PropertyInfo, LimitAttribute>> limitedProperties;
+
+        [OnDeserialized]
+        private void OnDeserialized(StreamingContext context) => ClampLimits();
+
+        /// <summary>
+        /// Brings every [Limit] number into its range, and a NaN or infinite one back to its default: PLib reads the
+        /// file without checking, and a hand-edited file may hold anything.
+        /// </summary>
+        private void ClampLimits()
+        {
+            if (limitedProperties == null)
+            {
+                limitedProperties = new List<KeyValuePair<PropertyInfo, LimitAttribute>>();
+                foreach (PropertyInfo property in typeof(Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    LimitAttribute limit = property.GetCustomAttribute<LimitAttribute>();
+                    if (limit != null && property.CanWrite)
+                    {
+                        limitedProperties.Add(new KeyValuePair<PropertyInfo, LimitAttribute>(property, limit));
+                    }
+                }
+            }
+            Options defaults = null;
+            foreach (KeyValuePair<PropertyInfo, LimitAttribute> entry in limitedProperties)
+            {
+                PropertyInfo property = entry.Key;
+                double value = Convert.ToDouble(property.GetValue(this));
+                if (double.IsNaN(value) || double.IsInfinity(value))
+                {
+                    defaults = defaults ?? new Options();
+                    property.SetValue(this, property.GetValue(defaults));
+                    continue;
+                }
+                double clamped = Math.Max(entry.Value.Minimum, Math.Min(entry.Value.Maximum, value));
+                if (clamped != value)
+                {
+                    property.SetValue(this, Convert.ChangeType(clamped, property.PropertyType));
+                }
+            }
         }
     }
 

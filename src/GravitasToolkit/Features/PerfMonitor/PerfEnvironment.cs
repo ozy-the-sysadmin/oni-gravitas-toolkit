@@ -155,7 +155,7 @@ namespace GravitasToolkit.Features.PerfMonitor
     }
 
     /// <summary>The colony's size, counted on request (opening the window, the measuring pass), never per frame. A count
-    /// that cannot be taken (a list the game has not made yet) stays -1, which the window shows as no number.</summary>
+    /// that cannot be taken stays -1, which the window shows as no number.</summary>
     internal struct PerfColonyCounts
     {
         public int Cycle, Duplicants, Critters, LooseItems, Buildings, Utilities, Asteroids;
@@ -169,123 +169,138 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 return c;
             }
-            try { c.Cycle = GameClock.Instance.GetCycle() + 1; } catch (Exception) { }
-            try { c.Duplicants = Components.LiveMinionIdentities.Count; } catch (Exception) { }
             try
             {
-                // Critters and robots (sweepies, rovers): the brains that are not a Duplicant's.
-                int n = 0;
-                foreach (Brain b in Components.Brains.Items)
+                if (GameClock.Instance != null)
                 {
-                    if (b == null)
-                    {
-                        continue;
-                    }
-                    KPrefabID id = b.GetComponent<KPrefabID>();
-                    if (b is CreatureBrain || (id != null && (id.HasTag(GameTags.Creature) || id.HasTag(GameTags.Robot))))
-                    {
-                        n++;
-                    }
+                    c.Cycle = GameClock.Instance.GetCycle() + 1;
                 }
-                c.Critters = n;
+                c.Duplicants = Components.LiveMinionIdentities.Count;
+                c.Plants = Components.Uprootables.Count;
+                c.Rockets = Components.Clustercrafts.Count;
+                c.Critters = CountCritters();
+                c.LooseItems = CountLooseItems();
+                c.Rooms = CountRooms();
+                c.Asteroids = CountAsteroids();
+                CountBuildings(ref c);
             }
-            catch (Exception) { }
-            try { c.Plants = Components.Uprootables.Count; } catch (Exception) { }
-            try { c.Rockets = Components.Clustercrafts.Count; } catch (Exception) { }
-            try
+            catch (Exception e)
             {
-                // Rooms of a kind (a bedroom, a great hall...): the prober also lists plain enclosed spaces.
-                RoomType neutral = Db.Get().RoomTypes.Neutral;
-                int n = 0;
-                foreach (Room room in Game.Instance.roomProber.rooms)
-                {
-                    if (room != null && room.roomType != null && room.roomType != neutral)
-                    {
-                        n++;
-                    }
-                }
-                c.Rooms = n;
+                Log.WarnOnce("PerfMonitor.ColonyCounts", e);
             }
-            catch (Exception) { }
-            try
-            {
-                int n = 0;
-                foreach (Pickupable p in Components.Pickupables.Items)
-                {
-                    if (p != null && p.storage == null && p.KPrefabID != null && !p.KPrefabID.HasTag(GameTags.Creature) && !p.KPrefabID.HasTag(GameTags.BaseMinion))
-                    {
-                        n++;
-                    }
-                }
-                c.LooseItems = n;
-            }
-            catch (Exception) { }
-            try
-            {
-                int b = 0, u = 0, pipes = 0, rails = 0, wires = 0, logic = 0, doors = 0, storage = 0;
-                foreach (BuildingComplete bc in Components.BuildingCompletes.Items)
-                {
-                    if (bc == null)
-                    {
-                        continue;
-                    }
-                    if (bc.Def != null && bc.Def.isUtility)
-                    {
-                        u++;
-                        switch (bc.Def.ObjectLayer)
-                        {
-                            case ObjectLayer.GasConduit:
-                            case ObjectLayer.LiquidConduit:
-                                pipes++;
-                                break;
-                            case ObjectLayer.SolidConduit:
-                                rails++;
-                                break;
-                            case ObjectLayer.Wire:
-                                wires++;
-                                break;
-                            case ObjectLayer.LogicWire:
-                                logic++;
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        b++;
-                        if (bc.GetComponent<Door>() != null)
-                        {
-                            doors++;
-                        }
-                        else if (bc.GetComponent<Storage>() != null)
-                        {
-                            storage++;
-                        }
-                    }
-                }
-                c.Buildings = b;
-                c.Utilities = u;
-                c.Pipes = pipes;
-                c.Rails = rails;
-                c.Wires = wires;
-                c.LogicWires = logic;
-                c.Doors = doors;
-                c.StorageBuildings = storage;
-            }
-            catch (Exception) { }
-            try
-            {
-                int n = 0;
-                foreach (WorldContainer w in ClusterManager.Instance.WorldContainers)
-                {
-                    if (w != null && !w.IsModuleInterior && w.IsDiscovered)
-                    {
-                        n++;
-                    }
-                }
-                c.Asteroids = n;
-            }
-            catch (Exception) { }
             return c;
+        }
+
+        /// <summary>Critters and robots (sweepies, rovers): the brains that are not a Duplicant's.</summary>
+        private static int CountCritters()
+        {
+            int n = 0;
+            foreach (Brain b in Components.Brains.Items)
+            {
+                if (b == null)
+                {
+                    continue;
+                }
+                KPrefabID id = b.GetComponent<KPrefabID>();
+                if (b is CreatureBrain || (id != null && (id.HasTag(GameTags.Creature) || id.HasTag(GameTags.Robot))))
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        private static int CountLooseItems()
+        {
+            int n = 0;
+            foreach (Pickupable p in Components.Pickupables.Items)
+            {
+                if (p != null && p.storage == null && p.KPrefabID != null && !p.KPrefabID.HasTag(GameTags.Creature) && !p.KPrefabID.HasTag(GameTags.BaseMinion))
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /// <summary>Rooms of a kind (a bedroom, a great hall...): the prober also lists plain enclosed spaces.</summary>
+        private static int CountRooms()
+        {
+            RoomType neutral = Db.Get().RoomTypes.Neutral;
+            int n = 0;
+            foreach (Room room in Game.Instance.roomProber.rooms)
+            {
+                if (room != null && room.roomType != null && room.roomType != neutral)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        private static int CountAsteroids()
+        {
+            int n = 0;
+            foreach (WorldContainer w in ClusterManager.Instance.WorldContainers)
+            {
+                if (w != null && !w.IsModuleInterior && w.IsDiscovered)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        private static void CountBuildings(ref PerfColonyCounts c)
+        {
+            int buildings = 0, utilities = 0, pipes = 0, rails = 0, wires = 0, logic = 0, doors = 0, storage = 0;
+            foreach (BuildingComplete bc in Components.BuildingCompletes.Items)
+            {
+                if (bc == null)
+                {
+                    continue;
+                }
+                if (bc.Def != null && bc.Def.isUtility)
+                {
+                    utilities++;
+                    switch (bc.Def.ObjectLayer)
+                    {
+                        case ObjectLayer.GasConduit:
+                        case ObjectLayer.LiquidConduit:
+                            pipes++;
+                            break;
+                        case ObjectLayer.SolidConduit:
+                            rails++;
+                            break;
+                        case ObjectLayer.Wire:
+                            wires++;
+                            break;
+                        case ObjectLayer.LogicWire:
+                            logic++;
+                            break;
+                    }
+                }
+                else
+                {
+                    buildings++;
+                    if (bc.GetComponent<Door>() != null)
+                    {
+                        doors++;
+                    }
+                    else if (bc.GetComponent<Storage>() != null)
+                    {
+                        storage++;
+                    }
+                }
+            }
+            c.Buildings = buildings;
+            c.Utilities = utilities;
+            c.Pipes = pipes;
+            c.Rails = rails;
+            c.Wires = wires;
+            c.LogicWires = logic;
+            c.Doors = doors;
+            c.StorageBuildings = storage;
         }
     }
 }

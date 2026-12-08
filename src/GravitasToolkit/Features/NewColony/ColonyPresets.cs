@@ -32,6 +32,8 @@ namespace GravitasToolkit.Features.NewColony
 
         private static string rootPath;
 
+        private static string Hidden(string text) => PrivatePaths.Hide(text, RootPath);
+
         public static string RootPath => rootPath ?? (rootPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(Util.RootFolder(), FolderName)));
 
         /// <summary>The presets on disk, by name; unreadable or oversized files are left out.</summary>
@@ -61,13 +63,13 @@ namespace GravitasToolkit.Features.NewColony
                     }
                     catch (Exception e)
                     {
-                        Log.Warn("NewColony: could not read the preset " + file + ": " + e.Message);
+                        Log.Warn("NewColony: could not read the preset " + Hidden(file) + ": " + Hidden(e.Message));
                     }
                 }
             }
             catch (Exception e)
             {
-                Log.Warn("NewColony: could not list " + RootPath + ": " + e.Message);
+                Log.Warn("NewColony: could not list " + Hidden(RootPath) + ": " + Hidden(e.Message));
             }
             result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
             return result;
@@ -104,7 +106,7 @@ namespace GravitasToolkit.Features.NewColony
             }
             catch (Exception e)
             {
-                Log.Warn("NewColony: could not save the preset " + safe + ": " + e.Message);
+                Log.Warn("NewColony: could not save the preset " + safe + ": " + Hidden(e.Message));
                 return null;
             }
         }
@@ -140,7 +142,7 @@ namespace GravitasToolkit.Features.NewColony
             }
             catch (Exception e)
             {
-                Log.Warn("NewColony: could not rename the preset " + preset.Name + ": " + e.Message);
+                Log.Warn("NewColony: could not rename the preset " + preset.Name + ": " + Hidden(e.Message));
                 return false;
             }
         }
@@ -154,7 +156,7 @@ namespace GravitasToolkit.Features.NewColony
             }
             catch (Exception e)
             {
-                Log.Warn("NewColony: could not delete the preset " + preset.Name + ": " + e.Message);
+                Log.Warn("NewColony: could not delete the preset " + preset.Name + ": " + Hidden(e.Message));
                 return false;
             }
         }
@@ -169,7 +171,7 @@ namespace GravitasToolkit.Features.NewColony
             }
             catch (Exception e)
             {
-                Log.Warn("NewColony: could not open " + RootPath + ": " + e.Message);
+                Log.Warn("NewColony: could not open " + Hidden(RootPath) + ": " + Hidden(e.Message));
             }
         }
     }

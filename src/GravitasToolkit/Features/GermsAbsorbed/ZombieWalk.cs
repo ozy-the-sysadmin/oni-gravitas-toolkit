@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// The zombie walk of Zombie Spores stages 2-4 (approved preview: arms held out rigid, the glove along the forearm, a fixed zombie face;
+    /// The zombie walk of Zombie Spores stages 2-4 (arms held out rigid, the glove along the forearm, a fixed zombie face;
     /// stage 4 adds a sickly tint on the skin and on the game's spore head effect, which covers the face, and spots on the head).
     ///
     /// Built once at load from the game's own walk (anim_loco_new_kanim floor_floor_1_0_pre/loop/pst), so outfits, suits
@@ -38,7 +38,7 @@ namespace GravitasToolkit.Features
         private const string SourceFile = "anim_loco_new_kanim";
         private const string PreAnim = "floor_floor_1_0_pre", LoopAnim = "floor_floor_1_0_loop", PstAnim = "floor_floor_1_0_pst";
 
-        // The approved preview's numbers (_previews/art/zombie-walk/job.js).
+        // The pose. Lean, NearUp, FarUp and SwayHand are degrees; the shoulder values shift the shoulders in the walk's art units.
         private const float Lean = 14f, NearUp = 2f, FarUp = 5f, SwayHand = 2.5f;
         private const float FrontShoulder = 10f, BackShoulder = -10f, ShoulderLift = -1f;
         private const float Settle = 0.3f;
