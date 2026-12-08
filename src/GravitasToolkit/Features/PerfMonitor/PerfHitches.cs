@@ -260,6 +260,63 @@ namespace GravitasToolkit.Features.PerfMonitor
             bool loadingColony = inGameObject && !colonyShown;
             bool loading = loadingScene || loadingColony;
 
+            TrackLoadStart(game, loading, realtime);
+            NoticeMainMenu(game, loading, realtime);
+            Clock += dt;
+            bool arrivalPhase = TrackArrival(dt, frameMs, play, colonyShown, out bool arrivalFrame);
+            bool loadingPhase = loading || arrivalPhase;
+            CountLoadFrame(frameMs, loading, arrivalFrame, arrivalPhase);
+            bool firstFrames = TrackFirstFrames(frameMs, play, loadingPhase, gameTime);
+            bool switching = TrackSwitch(colonyShown);
+            double gcPauseMs = MeasureGc(out bool gcRan);
+            bool autosave = saveAuto;
+            double saveMs = MeasureSave(now);
+
+            // The engine's frame time can reach us one frame after the work that made the frame long: the original Unity
+            // player measures it between frames shown, so a save or clean-up in one callback interval shows up as a long
+            // frame in the next one.
+            // So the save and the clean-up count for this interval and the one before; once a hitch takes them, they are
+            // spent.
+            double saveMsHere = saveMs;
+            bool gcRanHere = gcRan;
+            double gcPauseHere = gcPauseMs;
+            saveMs = Math.Max(saveMs, prevSaveMs);
+            gcRan = gcRan || prevGcRan;
+            if (gcPauseMs >= 0.0 && prevGcPauseMs > gcPauseMs)
+            {
+                gcPauseMs = prevGcPauseMs;
+            }
+
+            bool freeze = frameMs >= FreezeMs && (inGameObject || loadingScene);
+            if (stutter || freeze)
+            {
+                HitchCause cause = HitchCauseOf(frameMs, loadingPhase, firstFrames, saveMs, switching, gcPauseMs, gcRan, colonyShown);
+                CountHitch(cause, frameMs, freeze, unpaused, autosave);
+                if (cause == HitchCause.Saving)
+                {
+                    saveMsHere = 0.0;
+                }
+                else if (cause == HitchCause.Memory)
+                {
+                    gcRanHere = false;
+                    gcPauseHere = 0.0;
+                }
+            }
+            prevSaveMs = saveMsHere;
+            prevGcRan = gcRanHere;
+            prevGcPauseMs = gcPauseHere;
+
+            byte flags = freeze ? FlagFreeze : stutter ? FlagStutter : play ? FlagPlay : FlagOther;
+            AddFine(frameMs, flags);
+            AddCoarse(frameMs, flags);
+            AdvanceSeconds();
+            AddSecond(dt, frameMs, unpaused, loadingPhase, gcPauseHere);
+        }
+
+        /// <summary>Starts the session again when a load begins (or a new colony appears without a loading frame seen).</summary>
+        private static void TrackLoadStart(Game game, bool loading, float realtime)
+        {
+            bool inGameObject = game != null;
             if (!Started)
             {
                 Started = true;
@@ -289,25 +346,34 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 lastIdleRealtime = realtime;
             }
+        }
 
-            if (!menuSeen && !loading && game == null)
+        /// <summary>The game's start-up time, once, when the main menu first shows.</summary>
+        private static void NoticeMainMenu(Game game, bool loading, float realtime)
+        {
+            if (menuSeen || loading || game != null)
             {
-                MainMenu menu = MainMenu.Instance;
-                if (menu != null && menu.isActiveAndEnabled)
+                return;
+            }
+            MainMenu menu = MainMenu.Instance;
+            if (menu != null && menu.isActiveAndEnabled)
+            {
+                menuSeen = true;
+                if (StartupMeasurable)
                 {
-                    menuSeen = true;
-                    if (StartupMeasurable)
-                    {
-                        GameStartToMenu = realtime;
-                    }
+                    GameStartToMenu = realtime;
                 }
             }
+        }
 
-            Clock += dt;
-
-            // Arrival in the colony.
+        /// <summary>
+        /// Arrival in the colony. True while the frame still belongs to the load: the first two frames after the colony
+        /// is shown (<paramref name="arrivalFrame"/>), then until the game first runs, for at most 5 s.
+        /// </summary>
+        private static bool TrackArrival(float dt, float frameMs, bool play, bool colonyShown, out bool arrivalFrame)
+        {
             bool arrivalPhase = false;
-            bool arrivalFrame = false;
+            arrivalFrame = false;
             if (colonyShown && !Arrived)
             {
                 Arrived = true;
@@ -333,52 +399,64 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 playedSinceArrival = true;
             }
-            bool loadingPhase = loading || arrivalPhase;
+            return arrivalPhase;
+        }
 
-            // The load's own frames: every loading frame, the two frames after the colony appears, and any freeze before the
-            // game first runs (the first pass over a large colony). Ends at the first frame that is not part of the load.
-            if (loadCounting)
+        /// <summary>
+        /// The load's own frames: every loading frame, the two frames after the colony appears, and any freeze before the
+        /// game first runs (the first pass over a large colony). Ends at the first frame that is not part of the load.
+        /// </summary>
+        private static void CountLoadFrame(float frameMs, bool loading, bool arrivalFrame, bool arrivalPhase)
+        {
+            if (!loadCounting)
             {
-                bool loadFrame = loading || arrivalFrame || (arrivalPhase && frameMs >= FreezeMs);
-                if (loadFrame)
+                return;
+            }
+            bool loadFrame = loading || arrivalFrame || (arrivalPhase && frameMs >= FreezeMs);
+            if (loadFrame)
+            {
+                loadAccumMs += frameMs;
+                if (Arrived)
                 {
-                    loadAccumMs += frameMs;
-                    if (Arrived)
-                    {
-                        LoadSeconds = loadAccumMs / 1000f;
-                    }
-                }
-                else if (Arrived && !arrivalPhase)
-                {
-                    loadCounting = false;
                     LoadSeconds = loadAccumMs / 1000f;
-                    Log.Info(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PerfMonitor: loading this colony took {0:F2} s (its frames)", LoadSeconds));
                 }
             }
-
-            // First frames of play after loading: until the game clock has moved 0.2 game seconds.
-            bool firstFrames = false;
-            if (Arrived && play && !ffDone && !loadingPhase)
+            else if (Arrived && !arrivalPhase)
             {
-                if (!ffActive)
-                {
-                    ffActive = true;
-                    ffStartGame = gameTime;
-                    ffMs = 0f;
-                    ffFrames = 0;
-                }
-                ffMs += frameMs;
-                ffFrames++;
-                firstFrames = true;
-                if (gameTime - ffStartGame >= 0.2 || ffFrames >= 240)
-                {
-                    ffDone = true;
-                    ffActive = false;
-                    FirstFramesSeconds = ffMs / 1000f;
-                }
+                loadCounting = false;
+                LoadSeconds = loadAccumMs / 1000f;
+                Log.Info(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PerfMonitor: loading this colony took {0:F2} s (its frames)", LoadSeconds));
             }
+        }
 
-            // Asteroid switch: this frame and the next.
+        /// <summary>First frames of play after loading: true until the game clock has moved 0.2 game seconds.</summary>
+        private static bool TrackFirstFrames(float frameMs, bool play, bool loadingPhase, double gameTime)
+        {
+            if (!Arrived || !play || ffDone || loadingPhase)
+            {
+                return false;
+            }
+            if (!ffActive)
+            {
+                ffActive = true;
+                ffStartGame = gameTime;
+                ffMs = 0f;
+                ffFrames = 0;
+            }
+            ffMs += frameMs;
+            ffFrames++;
+            if (gameTime - ffStartGame >= 0.2 || ffFrames >= 240)
+            {
+                ffDone = true;
+                ffActive = false;
+                FirstFramesSeconds = ffMs / 1000f;
+            }
+            return true;
+        }
+
+        /// <summary>Asteroid switch: true in the frame the active world changed and the next.</summary>
+        private static bool TrackSwitch(bool colonyShown)
+        {
             if (colonyShown)
             {
                 int world = ActiveWorld();
@@ -393,10 +471,15 @@ namespace GravitasToolkit.Features.PerfMonitor
             {
                 switchFrames--;
             }
+            return switching;
+        }
 
-            // The runtime's memory clean-up during this frame.
+        /// <summary>The runtime's memory clean-up during this frame: whether a collection ran, and its pause in ms (-1 when
+        /// the runtime does not report it).</summary>
+        private static double MeasureGc(out bool gcRan)
+        {
             int gcCount = GC.CollectionCount(0);
-            bool gcRan = lastGcCount >= 0 && gcCount != lastGcCount;
+            gcRan = lastGcCount >= 0 && gcCount != lastGcCount;
             lastGcCount = gcCount;
             double gcPauseMs = -1.0;
             CheckPauseFn();
@@ -414,10 +497,13 @@ namespace GravitasToolkit.Features.PerfMonitor
                     pauseFn = null;
                 }
             }
+            return gcPauseMs;
+        }
 
-            // The game's save during this frame.
+        /// <summary>The ms of the game's save that fell in this frame (since the last call).</summary>
+        private static double MeasureSave(long now)
+        {
             double saveMs = 0.0;
-            bool autosave = saveAuto;
             if (saveEnd > saveStart && saveStart > 0 && lastTs > 0)
             {
                 long a = Math.Max(saveStart, lastTs);
@@ -436,123 +522,101 @@ namespace GravitasToolkit.Features.PerfMonitor
                 }
             }
             lastTs = now;
+            return saveMs;
+        }
 
-            // The engine's frame time can reach us one frame after the work that made the frame long: the original Unity
-            // player measures it between frames shown, so a save or clean-up in one callback interval shows up as a long
-            // frame in the next one.
-            // So the save and the clean-up count for this interval and the one before; once a hitch takes them, they are
-            // spent.
-            double saveMsHere = saveMs;
-            bool gcRanHere = gcRan;
-            double gcPauseHere = gcPauseMs;
-            saveMs = Math.Max(saveMs, prevSaveMs);
-            gcRan = gcRan || prevGcRan;
-            if (gcPauseMs >= 0.0 && prevGcPauseMs > gcPauseMs)
+        /// <summary>What a hitch is put down to, first match wins (see the class summary).</summary>
+        private static HitchCause HitchCauseOf(float frameMs, bool loadingPhase, bool firstFrames, double saveMs, bool switching,
+            double gcPauseMs, bool gcRan, bool colonyShown)
+        {
+            float median = PerfTrack.MedianMs > 0f ? PerfTrack.MedianMs : 16.7f;
+            float excess = Math.Max(1f, frameMs - median);
+            if (loadingPhase)
             {
-                gcPauseMs = prevGcPauseMs;
+                return HitchCause.Loading;
             }
-
-            // The hitch, if this frame is one.
-            bool freeze = frameMs >= FreezeMs && (inGameObject || loadingScene);
-            bool hitch = stutter || freeze;
-            if (hitch)
+            if (firstFrames)
             {
-                float median = PerfTrack.MedianMs > 0f ? PerfTrack.MedianMs : 16.7f;
-                float excess = Math.Max(1f, frameMs - median);
-                HitchCause cause;
-                if (loadingPhase)
-                {
-                    cause = HitchCause.Loading;
-                }
-                else if (firstFrames)
-                {
-                    cause = HitchCause.FirstFrames;
-                }
-                else if (saveMs >= 0.5 * excess)
-                {
-                    // Before Switching: the game's autosave switches to the first asteroid for its picture.
-                    cause = HitchCause.Saving;
-                }
-                else if (switching)
-                {
-                    cause = HitchCause.Switching;
-                }
-                else if (gcPauseMs >= 0.0 ? gcPauseMs >= 0.5 * excess : gcRan)
-                {
-                    cause = HitchCause.Memory;
-                }
-                else if (PerfFrame.WaitForLastFrame(out float waitMs) && waitMs >= 0.5f * excess)
-                {
-                    cause = HitchCause.Waiting;
-                    PerfFrame.SpendWait();
-                    WaitingNamed++;
-                }
-                else if (Arrived && colonyShown && PerfTrack.PlaySinceLoad < 10f)
-                {
-                    cause = HitchCause.Settling;
-                }
-                else
-                {
-                    cause = HitchCause.Unknown;
-                }
-                int c = (int)cause;
-                CauseTimes[c]++;
-                CauseTotal[c] += frameMs;
-                if (frameMs > CauseWorst[c])
-                {
-                    CauseWorst[c] = frameMs;
-                }
-                if (cause != HitchCause.Loading)
-                {
-                    if (freeze)
-                    {
-                        FreezeLostMs += frameMs;
-                    }
-                    else if (PerfTrack.PlaySinceLoad >= PerfTrack.SettleSeconds)
-                    {
-                        // The same stutters the "a minute" count takes (the settling after a load left out).
-                        StutterLostMs += frameMs;
-                    }
-                }
+                return HitchCause.FirstFrames;
+            }
+            if (saveMs >= 0.5 * excess)
+            {
+                // Before Switching: the game's autosave switches to the first asteroid for its picture.
+                return HitchCause.Saving;
+            }
+            if (switching)
+            {
+                return HitchCause.Switching;
+            }
+            if (gcPauseMs >= 0.0 ? gcPauseMs >= 0.5 * excess : gcRan)
+            {
+                return HitchCause.Memory;
+            }
+            if (PerfFrame.WaitForLastFrame(out float waitMs) && waitMs >= 0.5f * excess)
+            {
+                PerfFrame.SpendWait();
+                WaitingNamed++;
+                return HitchCause.Waiting;
+            }
+            if (Arrived && colonyShown && PerfTrack.PlaySinceLoad < 10f)
+            {
+                return HitchCause.Settling;
+            }
+            return HitchCause.Unknown;
+        }
+
+        /// <summary>Adds the hitch to its cause's numbers, the time lost, the freeze list and the autosave totals.</summary>
+        private static void CountHitch(HitchCause cause, float frameMs, bool freeze, bool unpaused, bool autosave)
+        {
+            int c = (int)cause;
+            CauseTimes[c]++;
+            CauseTotal[c] += frameMs;
+            if (frameMs > CauseWorst[c])
+            {
+                CauseWorst[c] = frameMs;
+            }
+            if (cause != HitchCause.Loading)
+            {
                 if (freeze)
                 {
-                    Freezes++;
-                    eventHead = (eventHead + 1) % EventCount;
-                    events[eventHead] = new HitchEvent { At = Clock, Ms = frameMs, Cause = cause, Autosave = cause == HitchCause.Saving && autosave, Paused = !unpaused };
-                    if (eventCount < EventCount)
-                    {
-                        eventCount++;
-                    }
+                    FreezeLostMs += frameMs;
                 }
-                if (cause == HitchCause.Saving)
+                else if (PerfTrack.PlaySinceLoad >= PerfTrack.SettleSeconds)
                 {
-                    saveMsHere = 0.0;
-                    if (autosave)
-                    {
-                        Autosaves++;
-                        AutosaveTotalMs += frameMs;
-                        if (frameMs > AutosaveWorstMs)
-                        {
-                            AutosaveWorstMs = frameMs;
-                        }
-                    }
-                }
-                else if (cause == HitchCause.Memory)
-                {
-                    gcRanHere = false;
-                    gcPauseHere = 0.0;
+                    // The same stutters the "a minute" count takes (the settling after a load left out).
+                    StutterLostMs += frameMs;
                 }
             }
-            prevSaveMs = saveMsHere;
-            prevGcRan = gcRanHere;
-            prevGcPauseMs = gcPauseHere;
+            if (freeze)
+            {
+                Freezes++;
+                eventHead = (eventHead + 1) % EventCount;
+                events[eventHead] = new HitchEvent { At = Clock, Ms = frameMs, Cause = cause, Autosave = cause == HitchCause.Saving && autosave, Paused = !unpaused };
+                if (eventCount < EventCount)
+                {
+                    eventCount++;
+                }
+            }
+            if (cause == HitchCause.Saving && autosave)
+            {
+                Autosaves++;
+                AutosaveTotalMs += frameMs;
+                if (frameMs > AutosaveWorstMs)
+                {
+                    AutosaveWorstMs = frameMs;
+                }
+            }
+        }
 
-            // Graph and headline history.
-            byte flags = freeze ? FlagFreeze : stutter ? FlagStutter : play ? FlagPlay : FlagOther;
-            AddFine(frameMs, flags);
-            AddCoarse(frameMs, flags);
-            AdvanceSeconds();
-            if (gcPauseHere > 0.0 && !loadingPhase)
+        /// <summary>The current second's headline numbers and the session's: clean-up pause, play time, frames, worst
+        /// frame, histogram (unpaused play only, load left out).</summary>
+        private static void AddSecond(float dt, float frameMs, bool unpaused, bool loadingPhase, double gcPauseHere)
+        {
+            if (loadingPhase)
+            {
+                return;
+            }
+            if (gcPauseHere > 0.0)
             {
                 int g = (int)(secIndex % SecCount);
                 if (gcPauseHere > secGcMax[g])
@@ -560,25 +624,25 @@ namespace GravitasToolkit.Features.PerfMonitor
                     secGcMax[g] = (float)gcPauseHere;
                 }
             }
-            if (unpaused && !loadingPhase)
+            if (!unpaused)
             {
-                int bin = Bin(frameMs);
-                int s = (int)(secIndex % SecCount);
-                float sec = dt;
-                secPlay[s] += sec;
-                secFrames[s]++;
-                secHist[s * Bins + bin]++;
-                if (frameMs > secWorst[s])
-                {
-                    secWorst[s] = frameMs;
-                }
-                sesPlay += sec;
-                sesFrames++;
-                sesHist[bin]++;
-                if (frameMs > sesWorst)
-                {
-                    sesWorst = frameMs;
-                }
+                return;
+            }
+            int bin = Bin(frameMs);
+            int s = (int)(secIndex % SecCount);
+            secPlay[s] += dt;
+            secFrames[s]++;
+            secHist[s * Bins + bin]++;
+            if (frameMs > secWorst[s])
+            {
+                secWorst[s] = frameMs;
+            }
+            sesPlay += dt;
+            sesFrames++;
+            sesHist[bin]++;
+            if (frameMs > sesWorst)
+            {
+                sesWorst = frameMs;
             }
         }
 
