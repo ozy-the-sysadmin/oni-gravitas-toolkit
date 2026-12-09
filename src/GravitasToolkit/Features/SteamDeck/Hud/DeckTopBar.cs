@@ -240,6 +240,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             to.fillAmount = from.fillAmount;
             to.preserveAspect = true;
             to.raycastTarget = false;
+            // An image that keeps its aspect is drawn against its pivot: centre it, the box staying where it is (the
+            // marker's sprite is tall and narrow, and sat against its box's left edge).
+            RectTransform rt = to.rectTransform;
+            Vector2 centre = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition += Vector2.Scale(centre - rt.pivot, rt.sizeDelta);
+            rt.pivot = centre;
         }
 
         private static void TogglePause()
