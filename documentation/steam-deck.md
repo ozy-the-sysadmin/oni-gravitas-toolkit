@@ -12,6 +12,8 @@ under "not built" in its section; the specs are in the mock-up's review folder.
   the four management screens, L1 / R1 = zoom, L4 = CopyBuilding, R4 = RotateBuilding, View = TogglePause, Menu =
   Escape, R3 = CycleSpeed (the HUD and its texts name no L3 or R3 use: the owner does not want them). L5 / R5 send ManageResources / ManageDiagnostics once `BackButtons` adds them to the game's
   Steam lookup. A Steam rebind moves our glyphs with it.
+- On a Deck the mod brings its own layout (below): Klei's, plus R2 = CopyBuilding (as L4) and L2 = ManageDiagnostics
+  (as R5, the Actions wheel). Klei's layout makes the triggers a second A and B, which nothing can tell apart.
 - Build and Tools sit on the face buttons (owner, 2026-12-08): Y (BuildingCancel) is Build, X (Dig) Tools; the Cancel
   tool Y gave moves to L5.
 - The compact interface keeps its size whatever the game's interface scale: its layers undo the scale (sized for the
@@ -127,8 +129,31 @@ with live results is not built (its buttons and dismissal must first be checked 
 - The situations that do not exist yet in the game (Settings focus, the material table, the alert jump) are described
   as designed; their behaviour comes with later steps.
 
+## Layout (L2 / R2)
+
+`DeckLayout`. The mod ships `steam_input\deck_actions.vdf` (an Input Action Manifest: the game's action set
+`MainGameActionSet` with every action name the game asks for, plus a `configurations` block naming the Deck layout for
+`controller_neptune`) and `steam_input\deck_layout.vdf` (the Deck configuration). With the option on, on a Deck, a prefix
+on `SteamInputInterpreter.Precache` (right after the game's `SteamInput.Init`, before it reads its action handles) calls
+`SteamInput.SetInputActionManifestFilePath` with the manifest's absolute path and logs `Steam Deck layout: ...`.
+
+- **Changing the triggers**: groups `1` (L2) and `2` (R2) at the top of `deck_layout.vdf`, one `game_action
+  MainGameActionSet <action>` line each. The Controls page, the badges and the glyphs read what the triggers send from
+  Steam, so nothing else changes.
+- **Revision**: both files say `major_revision 1` (Klei's layout says 0). Valve's rule: when a player's binding
+  disagrees with the major revision of the official configuration, Steam moves the player to the new one. That is what
+  puts the triggers in place without the player choosing a layout, and it also replaces a layout the player edited.
+- **Steam's session**: Steam keeps the manifest until Steam itself restarts. Turning the option off (or removing the mod)
+  gives Klei's layout back after the next restart of the Deck; until then L2 does nothing and R2 is Copy Building.
+- **Proton**: the game passes its Windows path (`Z:\...` or `C:\users\steamuser\...`); Proton's `lsteamclient`
+  converts it to the Linux path before Steam reads it (`steamclient_dos_to_unix_path`).
+- Valve's references: `ISteamInput::SetInputActionManifestFilePath`, the Action Manifest file and the In-Game Actions
+  file pages of the Steamworks documentation.
+
 ## Open points
 
 - The page has no pager to the game's own Controls pages, and no Reset button (nothing is rebindable here).
 - The third tip ("Hold X, A in the centre") waits for the tools wheel's centre slot (not built).
 - To confirm on a real Deck (owner): fonts, glyphs for L5 / R5, contrast, vibration, the battery reading, trackpad feel.
+- To confirm on a real Deck (owner): Steam takes the mod's layout at the first start (L2 opens the Actions wheel, R2
+  copies, the glyphs say L2 / R2), and Klei's comes back after the option is turned off and the Deck restarted.

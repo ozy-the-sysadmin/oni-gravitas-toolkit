@@ -53,6 +53,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public static Row Get(Tab tab, Key key)
         {
+            if (key == Key.L2 || key == Key.R2)
+            {
+                Key twin = TwinOf(key);
+                if (twin != key)
+                {
+                    Row row = Get(tab, twin);
+                    return new Row(key, row.Hold, row.Pink, row.Name, row.Detail);
+                }
+            }
             foreach (Row row in Rows[(int)tab])
             {
                 if (row.Key == key)
@@ -85,8 +94,44 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        /// <summary>The game action an input sends in Klei's layout (its glyph follows a Steam rebind), or NumActions.</summary>
+        /// <summary>
+        /// The input a trigger does the job of when the layout gives it a game action of its own (the mod's layout: R2 is
+        /// L4's Copy Building, L2 is R5's Actions), else the trigger itself (Klei's layout: a second A and B).
+        /// </summary>
+        public static Key TwinOf(Key trigger)
+        {
+            global::Action action = DeckLayout.TriggerAction(trigger == Key.R2);
+            if (action == global::Action.NumActions)
+            {
+                return trigger;
+            }
+            for (Key key = Key.L1; key <= Key.R5; key++)
+            {
+                if (key != Key.R2 && KleiAction(key) == action)
+                {
+                    return key;
+                }
+            }
+            return trigger;
+        }
+
+        /// <summary>
+        /// The game action whose glyph an input's badge shows, or NumActions for a name badge: the triggers, and a back
+        /// button whose action a trigger also sends (its glyph would be the trigger's).
+        /// </summary>
         public static global::Action ActionOf(Key key)
+        {
+            if (key == Key.L2 || key == Key.R2)
+            {
+                return global::Action.NumActions;
+            }
+            global::Action action = KleiAction(key);
+            bool backButton = key == Key.L4 || key == Key.L5 || key == Key.R4 || key == Key.R5;
+            return backButton && (TwinOf(Key.L2) == key || TwinOf(Key.R2) == key) ? global::Action.NumActions : action;
+        }
+
+        /// <summary>The game action an input sends in Klei's layout (its glyph follows a Steam rebind), or NumActions.</summary>
+        private static global::Action KleiAction(Key key)
         {
             switch (key)
             {

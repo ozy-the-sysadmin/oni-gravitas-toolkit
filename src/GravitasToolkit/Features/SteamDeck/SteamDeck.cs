@@ -33,8 +33,9 @@ namespace GravitasToolkit.Features.SteamDeck
     }
 
     /// <summary>
-    /// Controller play shaped for the Steam Deck, on the game's own Steam Input layout. A mod cannot add Steam Input
-    /// actions (the action manifest is the game's), so everything is built on the actions the layout already has:
+    /// Controller play shaped for the Steam Deck, on the game's own Steam Input actions. On a Deck the mod's layout
+    /// (<see cref="DeckLayout"/>) adds L2 and R2 as a second Actions and Copy Building button; everything is built on
+    /// the actions the game's layout already has:
     ///  - Holding Copy Building, Dig, Rotate (whichever buttons the layout sends them from) or a D-pad direction opens a
     ///    wheel of build categories, tools, overlays or management screens (<see cref="DeckWheels"/>); a tap is replayed
     ///    to the game unchanged.
@@ -122,6 +123,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(ConfigureButtonInfos_Postfix), "PauseScreen.ConfigureButtonInfos");
             Postfix(AccessTools.Method(typeof(KButtonMenu), nameof(KButtonMenu.RefreshButtons)),
                 nameof(RefreshButtons_Postfix), "KButtonMenu.RefreshButtons");
+            Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Precache)),
+                nameof(Precache_Prefix), "SteamInputInterpreter.Precache");
             Ticker.Start();
             Ticker.Update += Tick;
             ForgetOnSceneLoad(Forget);
@@ -179,6 +182,18 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckOverlays.Forget();
             DeckGlyphs.Forget();
             DeckWheels.ForgetRecent();
+        }
+
+        private static void Precache_Prefix()
+        {
+            try
+            {
+                DeckLayout.Apply(instance != null && instance.Active);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.Precache", e);
+            }
         }
 
         private static void SetUserScale_Prefix(ref float scale)

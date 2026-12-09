@@ -770,7 +770,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck, with the game's official layout: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; R5 opens the Actions of what is selected and the D-pad walks its settings; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. Works with the game's own controller layout. Turning it off gives back the game's controls and interface size at once.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; L2 (or R5) opens the Actions of what is selected and the D-pad walks its settings, R2 (or L4) copies a building; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. L2 and R2 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -782,7 +782,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 
-        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
+        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (L2 or R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
 
