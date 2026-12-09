@@ -149,7 +149,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // ------------------------------------------------------------------------------------------------
 
         /// <summary>Redraws everything from the setup (on any change, never per frame).</summary>
-        public void Show(ColonySetup setup, IColonySetupService service)
+        public void Show(ColonySetup setup, ColonyService service)
         {
             shown = setup;
             radius = Math.Max(1, setup.Radius);

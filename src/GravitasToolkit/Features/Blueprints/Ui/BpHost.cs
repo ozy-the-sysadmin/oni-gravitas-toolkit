@@ -298,11 +298,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             });
         }
 
-        // ---- Placement (PlacementContract) -------------------------------------------------
+        // ---- Placement -------------------------------------------------------------------
 
         public static void BeginPlacement(PlacementRequest request, bool allLayers)
         {
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer == null)
             {
                 viewer?.ShowPlaceError(T.NoPlacer);
@@ -420,7 +420,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private static void StopPlacing()
         {
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer != null && placer.IsPlacing)
             {
                 try

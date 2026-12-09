@@ -98,7 +98,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         public DupePortrait Figure => figure;
 
         /// <summary>Shows the Duplicant in the outfit instead of the item icon.</summary>
-        public void ShowFigure(CharacterContainer card, IDupeSession s, DupeOutfitInfo outfit, float w)
+        public void ShowFigure(CharacterContainer card, DupeSession s, DupeOutfitInfo outfit, float w)
         {
             var pic = (RectTransform)icon.transform.parent;
             if (figure == null && card != null)
@@ -256,7 +256,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             {
                 return;
             }
-            IDupeSession s = Session;
+            DupeSession s = Session;
             float width;
             string titleText;
             switch (popKind)
@@ -441,7 +441,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         }
 
         /// <summary>Fills the body for a kind; returns the content height.</summary>
-        public float Fill(DupePopoverKind kind, IDupeSession s, float w)
+        public float Fill(DupePopoverKind kind, DupeSession s, float w)
         {
             rows.Begin();
             outfits.Begin();
@@ -504,7 +504,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             return y;
         }
 
-        private float FillOutfits(IDupeSession s, float w)
+        private float FillOutfits(DupeSession s, float w)
         {
             IReadOnlyList<DupeOutfitInfo> list = s.OutfitChoices();
             const int cols = 3;
@@ -526,7 +526,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         }
 
         /// <summary>The "?" ledger: every line adds up to the points left.</summary>
-        private float FillLedger(IDupeSession s, float w)
+        private float FillLedger(DupeSession s, float w)
         {
             DupeBreakdown b = s.Breakdown;
             float y = 0f;

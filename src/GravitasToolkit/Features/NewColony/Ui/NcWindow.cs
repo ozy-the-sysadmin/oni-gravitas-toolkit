@@ -12,15 +12,6 @@ using T = GravitasToolkit.Features.NewColony.Ui.NcText;
 
 namespace GravitasToolkit.Features.NewColony.Ui
 {
-    /// <summary>Registered as <see cref="NewColonyFeature.Window"/>: opens the New colony window.</summary>
-    internal sealed class NewColonyWindow : IColonySetupWindow
-    {
-        public void Open(IColonySetupService service, ColonySetup setup)
-        {
-            NcWindow.Show(service, setup);
-        }
-    }
-
     /// <summary>What the overview shows, computed once per change (never per frame).</summary>
     internal sealed class NcView
     {
@@ -63,7 +54,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>The open window, or null.</summary>
         public static NcWindow Current { get; private set; }
 
-        public IColonySetupService Service { get; private set; }
+        public ColonyService Service { get; private set; }
         public ColonySetup Setup { get; private set; }
         public NcView View { get; private set; }
         public readonly ColonySetupHistory History = new ColonySetupHistory();
@@ -135,7 +126,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Opening and closing
         // ------------------------------------------------------------------------------------------------
 
-        public static void Show(IColonySetupService service, ColonySetup setup)
+        /// <summary>Opens the window on <paramref name="setup"/> (a fresh model, or the last one started when its generation failed).</summary>
+        public static void Show(ColonyService service, ColonySetup setup)
         {
             if (service == null || setup == null)
             {
@@ -182,7 +174,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         public override bool IsModal() => true;
 
-        private void Init(IColonySetupService service, ColonySetup setup, RectTransform root)
+        private void Init(ColonyService service, ColonySetup setup, RectTransform root)
         {
             Service = service;
             Setup = setup;

@@ -118,7 +118,7 @@ namespace OniTests
 
         private static void Show(DupeEditor ed, string view)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             ed.ClosePopover();
             ed.SetPointsOpen(false);
             if (ed.Chooser != null)

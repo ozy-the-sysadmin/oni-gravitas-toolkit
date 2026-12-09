@@ -2,28 +2,6 @@ using System.Collections.Generic;
 
 namespace GravitasToolkit.Features.Blueprints
 {
-    // Contract between the UI and placement.
-    //
-    // How the UI finds the placer: BlueprintPlacement.Placer (static; null while the feature is off). Begin
-    // outside a loaded colony raises Finished at once with Cancelled = true. Typical use:
-    //     var placer = BlueprintPlacement.Placer;
-    //     if (placer != null) { placer.Finished += OnFinished; placer.Begin(request); }
-    // Begin hides nothing itself: the UI closes or parks its own windows before calling it (during
-    // placement only the ghost and a cursor card are shown). Finished is raised exactly once per
-    // Begin (placement ended by the player, by Cancel, or after one confirmed placement without
-    // KeepPlacing), and again once per UndoLast with the undo's result (Undone = true).
-    // Everything is main-thread only.
-
-    public interface IBlueprintPlacer
-    {
-        void Begin(PlacementRequest request);
-        bool IsPlacing { get; }
-        void Cancel();
-        bool CanUndoLast { get; }
-        void UndoLast();
-        event System.Action<PlacementResult> Finished;
-    }
-
     public sealed class PlacementRequest
     {
         /// <summary>The blueprint as shown in the viewer (not mirrored, all layers). Placement works on its

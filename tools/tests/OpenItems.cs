@@ -712,7 +712,7 @@ namespace OniTests
                     o.Append("  New colony (Geothermal trait) active: ").Append(traitOn).Append(", Spaced Out: ").Append(DlcManager.FeatureClusterSpaceEnabled()).Append('\n');
                     GravitasToolkit.Features.NewColony.Ui.NcWindow.Current?.Close();
                     yield return Kit.Frames(2);
-                    GravitasToolkit.Features.NewColony.NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());
+                    GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(S, S.CreateFromCurrentSettings());
                     yield return Kit.Frames(10);
                     var win = GravitasToolkit.Features.NewColony.Ui.NcWindow.Current;
                     if (!r.Require(win != null, "window open")) yield break;

@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         /// <summary>Binds one interest; <paramref name="first"/> = the first interest on its attribute (later ones are "shared").</summary>
         public void Bind(DupeInterestInfo info, bool first, DupeInterestInfo owner, float x, float y, float w, bool iconOnlyAttribute)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             DupeCatalog catalog = s.Catalog;
             interest = info;
             attribute = info.MainAttribute;
@@ -193,7 +193,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         private string RemoveTip(DupeInterestInfo info, int back)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             var sb = new StringBuilder(back > 0 ? string.Format(T.RemoveBack, T.Points(back)) : T.Remove);
             var seen = new HashSet<int>();
             foreach (DupeInterestInfo other in s.State.Interests)
@@ -212,7 +212,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             return sb.ToString();
         }
 
-        private static string BonusTip(IDupeSession s, int attribute)
+        private static string BonusTip(DupeSession s, int attribute)
         {
             var parts = new List<string>();
             foreach (DupeTraitInfo t in s.State.Traits)
@@ -265,7 +265,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public void Bind(DupeTraitInfo t, float x, float y, float w)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             trait = t;
             UiKit.Place((RectTransform)transform, x, y, w, Height);
             icon.sprite = DupeArt.Trait(t);
@@ -353,7 +353,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public float BindTrait(DupeTraitInfo t, float x, float y, float w, float h)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             trait = t;
             interest = null;
             UiKit.Place((RectTransform)transform, x, y, w, h);
@@ -390,7 +390,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public float BindInterest(DupeInterestInfo info, float x, float y, float w, float h)
         {
-            IDupeSession s = ed.Session;
+            DupeSession s = ed.Session;
             trait = null;
             interest = info;
             UiKit.Place((RectTransform)transform, x, y, w, h);

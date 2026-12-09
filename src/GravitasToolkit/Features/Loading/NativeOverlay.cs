@@ -7,16 +7,6 @@ using GravitasToolkit.Core;
 
 namespace GravitasToolkit.Features.Loading
 {
-    /// <summary>What the overlay window shows. Called only from the overlay's own thread.</summary>
-    internal interface IOverlayScene
-    {
-        /// <summary>Once, before the window is shown: draw the fixed background.</summary>
-        void Begin(Canvas canvas);
-
-        /// <summary>Once per frame. Restore and redraw whatever changed; the canvas tracks the dirty area.</summary>
-        void Frame(Canvas canvas, float dt);
-    }
-
     /// <summary>
     /// A window drawn and pumped by a thread of its own, placed exactly over the game window.
     ///
@@ -44,7 +34,7 @@ namespace GravitasToolkit.Features.Loading
         private const int MaxLifetimeMs = 15 * 60 * 1000;
 
         private readonly IntPtr game;
-        private readonly IOverlayScene scene;
+        private readonly LoadingScene scene;
         private Thread thread;
         private volatile bool closeRequested;
         private volatile bool shown;
@@ -59,8 +49,17 @@ namespace GravitasToolkit.Features.Loading
         private IntPtr lastForeground;
         private bool foregroundOurs = true;
         private readonly StringBuilder className = new StringBuilder(32);
+        private string windowClass;
+        private IntPtr module;
+        private bool registered;
+        private IntPtr hwnd;
+        private IntPtr windowDc;
+        private IntPtr memoryDc;
+        private IntPtr bitmap;
+        private IntPtr oldBitmap;
+        private bool visible;
 
-        public NativeOverlay(IntPtr game, IOverlayScene scene)
+        public NativeOverlay(IntPtr game, LoadingScene scene)
         {
             this.game = game;
             this.scene = scene;
@@ -105,10 +104,6 @@ namespace GravitasToolkit.Features.Loading
 
         private void Run()
         {
-            IntPtr hwnd = IntPtr.Zero, windowDc = IntPtr.Zero, memoryDc = IntPtr.Zero, bitmap = IntPtr.Zero, oldBitmap = IntPtr.Zero;
-            string windowClass = "GravitasToolkitLoading" + Process.GetCurrentProcess().Id + "_" + Environment.TickCount;
-            IntPtr module = GetModuleHandle(null);
-            bool registered = false;
             try
             {
                 processId = (uint)Process.GetCurrentProcess().Id;
@@ -122,120 +117,14 @@ namespace GravitasToolkit.Features.Loading
                 {
                     return; // minimised or tiny: nothing worth showing
                 }
-                POINT origin = default;
-                ClientToScreen(game, ref origin);
                 CreateCursor();
-
-                wndProc = WindowProc;
-                WNDCLASSEX classInfo = new WNDCLASSEX
-                {
-                    cbSize = Marshal.SizeOf<WNDCLASSEX>(),
-                    lpfnWndProc = Marshal.GetFunctionPointerForDelegate(wndProc),
-                    hInstance = module,
-                    lpszClassName = windowClass, // no class cursor: WM_SETCURSOR chooses
-                };
-                if (RegisterClassEx(ref classInfo) == 0)
+                if (!CreateWindow(width, height) || !CreateBackBuffer(width, height, out IntPtr pixels))
                 {
                     return;
                 }
-                registered = true;
-
-                hwnd = CreateWindowEx(WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST, windowClass, "", WS_POPUP,
-                    origin.X, origin.Y, width, height, IntPtr.Zero, IntPtr.Zero, module, IntPtr.Zero);
-                if (hwnd == IntPtr.Zero)
-                {
-                    return;
-                }
-                SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
-
-                windowDc = GetDC(hwnd);
-                memoryDc = CreateCompatibleDC(windowDc);
-                BITMAPINFOHEADER header = new BITMAPINFOHEADER
-                {
-                    biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
-                    biWidth = width,
-                    biHeight = -height, // top-down
-                    biPlanes = 1,
-                    biBitCount = 32,
-                };
-                bitmap = CreateDIBSection(memoryDc, ref header, 0, out IntPtr pixels, IntPtr.Zero, 0);
-                if (bitmap == IntPtr.Zero || pixels == IntPtr.Zero)
-                {
-                    return;
-                }
-                oldBitmap = SelectObject(memoryDc, bitmap);
-
                 Canvas canvas = new Canvas(pixels, width, height);
-                scene.Begin(canvas);
-                canvas.ClearDirty();
-                repaintAll = true;
-                bool visible = ForegroundIsOurs();
-                if (visible)
-                {
-                    ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-                }
-                shown = true;
-
-                Stopwatch clock = Stopwatch.StartNew();
-                long last = 0, closeStart = -1, nextForegroundCheck = ForegroundCheckMs;
-                while (true)
-                {
-                    // Bounded, so that a message that keeps coming back can never stall the frame loop.
-                    for (int i = 0; i < MaxMessagesPerFrame && PeekMessage(out MSG message, IntPtr.Zero, 0, 0, PM_REMOVE); i++)
-                    {
-                        DispatchMessage(ref message);
-                    }
-
-                    long now = clock.ElapsedMilliseconds;
-                    float dt = Math.Min(0.1f, (now - last) / 1000f);
-                    last = now;
-
-                    if ((closeRequested || now > MaxLifetimeMs) && closeStart < 0)
-                    {
-                        closeStart = now;
-                    }
-                    if (closeStart >= 0)
-                    {
-                        long fade = now - closeStart;
-                        if (fade >= FadeOutMs || !visible)
-                        {
-                            break;
-                        }
-                        SetLayeredWindowAttributes(hwnd, 0, (byte)(255 - 255 * fade / FadeOutMs), LWA_ALPHA);
-                    }
-
-                    if (now >= nextForegroundCheck)
-                    {
-                        nextForegroundCheck = now + ForegroundCheckMs;
-                        bool wanted = ForegroundIsOurs();
-                        if (wanted != visible)
-                        {
-                            visible = wanted;
-                            ShowWindow(hwnd, visible ? SW_SHOWNOACTIVATE : SW_HIDE);
-                            repaintAll = visible;
-                        }
-                    }
-
-                    scene.Frame(canvas, dt);
-                    if (visible)
-                    {
-                        if (repaintAll)
-                        {
-                            repaintAll = false;
-                            canvas.MarkAllDirty();
-                        }
-                        for (int i = 0; i < canvas.DirtyCount; i++)
-                        {
-                            Canvas.DirtyRect rect = canvas.GetDirty(i);
-                            BitBlt(windowDc, rect.X0, rect.Y0, rect.X1 - rect.X0, rect.Y1 - rect.Y0,
-                                memoryDc, rect.X0, rect.Y0, SRCCOPY);
-                        }
-                    }
-                    canvas.ClearDirty();
-
-                    int spare = FrameMs - (int)(clock.ElapsedMilliseconds - now);
-                    Thread.Sleep(spare > 1 ? spare : 1);
-                }
+                ShowFirstFrame(canvas);
+                FrameLoop(canvas);
             }
             catch (Exception e)
             {
@@ -243,22 +132,181 @@ namespace GravitasToolkit.Features.Loading
             }
             finally
             {
-                // Only ever a warning: a leaked GDI handle is harmless next to an exception on this thread.
-                try
-                {
-                    if (oldBitmap != IntPtr.Zero) SelectObject(memoryDc, oldBitmap);
-                    if (bitmap != IntPtr.Zero) DeleteObject(bitmap);
-                    if (memoryDc != IntPtr.Zero) DeleteDC(memoryDc);
-                    if (windowDc != IntPtr.Zero) _ = ReleaseDC(hwnd, windowDc);
-                    if (hwnd != IntPtr.Zero) DestroyWindow(hwnd);
-                    if (registered) UnregisterClass(windowClass, module);
-                    if (ownArrow) DestroyCursor(arrowCursor);
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("NativeOverlay.Cleanup", e);
-                }
+                ReleaseWindow();
                 finished = true;
+            }
+        }
+
+        /// <summary>Registers the window class and creates the hidden window over the game's client area.</summary>
+        private bool CreateWindow(int width, int height)
+        {
+            POINT origin = default;
+            ClientToScreen(game, ref origin);
+            windowClass = "GravitasToolkitLoading" + processId + "_" + Environment.TickCount;
+            module = GetModuleHandle(null);
+            wndProc = WindowProc;
+            WNDCLASSEX classInfo = new WNDCLASSEX
+            {
+                cbSize = Marshal.SizeOf<WNDCLASSEX>(),
+                lpfnWndProc = Marshal.GetFunctionPointerForDelegate(wndProc),
+                hInstance = module,
+                lpszClassName = windowClass, // no class cursor: WM_SETCURSOR chooses
+            };
+            if (RegisterClassEx(ref classInfo) == 0)
+            {
+                return false;
+            }
+            registered = true;
+
+            hwnd = CreateWindowEx(WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST, windowClass, "", WS_POPUP,
+                origin.X, origin.Y, width, height, IntPtr.Zero, IntPtr.Zero, module, IntPtr.Zero);
+            if (hwnd == IntPtr.Zero)
+            {
+                return false;
+            }
+            SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+            return true;
+        }
+
+        /// <summary>The 32-bit top-down bitmap the canvas draws into, selected into a memory DC for BitBlt.</summary>
+        private bool CreateBackBuffer(int width, int height, out IntPtr pixels)
+        {
+            windowDc = GetDC(hwnd);
+            memoryDc = CreateCompatibleDC(windowDc);
+            BITMAPINFOHEADER header = new BITMAPINFOHEADER
+            {
+                biSize = Marshal.SizeOf<BITMAPINFOHEADER>(),
+                biWidth = width,
+                biHeight = -height, // top-down
+                biPlanes = 1,
+                biBitCount = 32,
+            };
+            bitmap = CreateDIBSection(memoryDc, ref header, 0, out pixels, IntPtr.Zero, 0);
+            if (bitmap == IntPtr.Zero || pixels == IntPtr.Zero)
+            {
+                return false;
+            }
+            oldBitmap = SelectObject(memoryDc, bitmap);
+            return true;
+        }
+
+        private void ShowFirstFrame(Canvas canvas)
+        {
+            scene.Begin(canvas);
+            canvas.ClearDirty();
+            repaintAll = true;
+            visible = ForegroundIsOurs();
+            if (visible)
+            {
+                ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
+            shown = true;
+        }
+
+        /// <summary>Pumps messages, draws and presents one frame every <see cref="FrameMs"/> until the fade-out ends.</summary>
+        private void FrameLoop(Canvas canvas)
+        {
+            Stopwatch clock = Stopwatch.StartNew();
+            long last = 0, closeStart = -1, nextForegroundCheck = ForegroundCheckMs;
+            while (true)
+            {
+                PumpMessages();
+
+                long now = clock.ElapsedMilliseconds;
+                float dt = Math.Min(0.1f, (now - last) / 1000f);
+                last = now;
+
+                if ((closeRequested || now > MaxLifetimeMs) && closeStart < 0)
+                {
+                    closeStart = now;
+                }
+                if (closeStart >= 0 && FadeOutEnded(now - closeStart))
+                {
+                    break;
+                }
+
+                if (now >= nextForegroundCheck)
+                {
+                    nextForegroundCheck = now + ForegroundCheckMs;
+                    FollowForeground();
+                }
+
+                scene.Frame(canvas, dt);
+                Present(canvas);
+
+                int spare = FrameMs - (int)(clock.ElapsedMilliseconds - now);
+                Thread.Sleep(spare > 1 ? spare : 1);
+            }
+        }
+
+        private static void PumpMessages()
+        {
+            // Bounded, so that a message that keeps coming back can never stall the frame loop.
+            for (int i = 0; i < MaxMessagesPerFrame && PeekMessage(out MSG message, IntPtr.Zero, 0, 0, PM_REMOVE); i++)
+            {
+                DispatchMessage(ref message);
+            }
+        }
+
+        /// <summary>Lowers the window's opacity for <paramref name="fade"/> ms into the fade-out; true once it is over.</summary>
+        private bool FadeOutEnded(long fade)
+        {
+            if (fade >= FadeOutMs || !visible)
+            {
+                return true;
+            }
+            SetLayeredWindowAttributes(hwnd, 0, (byte)(255 - 255 * fade / FadeOutMs), LWA_ALPHA);
+            return false;
+        }
+
+        /// <summary>Hides the window while another program is in the foreground, shows it again when the game is back.</summary>
+        private void FollowForeground()
+        {
+            bool wanted = ForegroundIsOurs();
+            if (wanted != visible)
+            {
+                visible = wanted;
+                ShowWindow(hwnd, visible ? SW_SHOWNOACTIVATE : SW_HIDE);
+                repaintAll = visible;
+            }
+        }
+
+        /// <summary>Copies the canvas's dirty areas (all of it after a repaint request) to the window.</summary>
+        private void Present(Canvas canvas)
+        {
+            if (visible)
+            {
+                if (repaintAll)
+                {
+                    repaintAll = false;
+                    canvas.MarkAllDirty();
+                }
+                for (int i = 0; i < canvas.DirtyCount; i++)
+                {
+                    Canvas.DirtyRect rect = canvas.GetDirty(i);
+                    BitBlt(windowDc, rect.X0, rect.Y0, rect.X1 - rect.X0, rect.Y1 - rect.Y0,
+                        memoryDc, rect.X0, rect.Y0, SRCCOPY);
+                }
+            }
+            canvas.ClearDirty();
+        }
+
+        private void ReleaseWindow()
+        {
+            // Only ever a warning: a leaked GDI handle is harmless next to an exception on this thread.
+            try
+            {
+                if (oldBitmap != IntPtr.Zero) SelectObject(memoryDc, oldBitmap);
+                if (bitmap != IntPtr.Zero) DeleteObject(bitmap);
+                if (memoryDc != IntPtr.Zero) DeleteDC(memoryDc);
+                if (windowDc != IntPtr.Zero) _ = ReleaseDC(hwnd, windowDc);
+                if (hwnd != IntPtr.Zero) DestroyWindow(hwnd);
+                if (registered) UnregisterClass(windowClass, module);
+                if (ownArrow) DestroyCursor(arrowCursor);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("NativeOverlay.Cleanup", e);
             }
         }
 

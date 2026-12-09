@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
     /// The dialogs' sheet (<see cref="UiSheet"/> in the Blueprints root): one dialog at a time, Escape runs Back, the game
-    /// is not paused. <see cref="Rebuild"/> re-runs the current builder (state lives in the builder's closure).
+    /// is not paused. <see cref="Rebuild"/> re-runs the current builder (state lives with the builder: its closure or its object).
     /// </summary>
     internal sealed class BpDialog : MonoBehaviour
     {
@@ -133,18 +133,57 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return;
             }
-            Blueprint bp = capture.Blueprint;
-            LibraryFolder dest = BpLibraryOps.SelectedFolder();
-            string name = BlueprintLibrary.UniqueName(dest, BlueprintLibrary.MakeSafeName(bp.Name, T.NewFolderName), false);
-            string creator = bp.Creator ?? string.Empty;
-            BlueprintAnalysis analysis = BlueprintAnalysis.For(bp);
-            int[] counts = analysis.CountByLayer();
-            byte included = analysis.PresentLayers();
-            TMP_InputField nameField = null;
-            TMP_InputField creatorField = null;
-            string saveError = null;
+            new SaveDialog(dialog, capture.Blueprint).Open();
+        }
 
-            void Read()
+        /// <summary>The Save dialog's state across rebuilds: name, creator, folder and layers as the player set them.</summary>
+        private sealed class SaveDialog
+        {
+            private readonly BpDialog dialog;
+            private readonly Blueprint bp;
+            private readonly BlueprintAnalysis analysis;
+            private readonly int[] counts;
+            private LibraryFolder dest;
+            private string name;
+            private string creator;
+            private byte included;
+            private string saveError;
+            private TMP_InputField nameField;
+            private TMP_InputField creatorField;
+            private LocText errorLine;
+            private UiButton saveButton;
+
+            public SaveDialog(BpDialog dialog, Blueprint bp)
+            {
+                this.dialog = dialog;
+                this.bp = bp;
+                dest = BpLibraryOps.SelectedFolder();
+                name = BlueprintLibrary.UniqueName(dest, BlueprintLibrary.MakeSafeName(bp.Name, T.NewFolderName), false);
+                creator = bp.Creator ?? string.Empty;
+                analysis = BlueprintAnalysis.For(bp);
+                counts = analysis.CountByLayer();
+                included = analysis.PresentLayers();
+            }
+
+            public void Open()
+            {
+                dialog.Open(Build, BackToCapture, FindFolderAgain);
+            }
+
+            private void BackToCapture()
+            {
+                dialog.Close();
+                BpHost.StartCapture();
+            }
+
+            /// <summary>A refresh may replace the folder: find it again by its path.</summary>
+            private void FindFolderAgain()
+            {
+                string path = dest != null ? dest.RelativePath : string.Empty;
+                dest = BlueprintLibrary.Find(path) as LibraryFolder ?? BlueprintLibrary.Root;
+            }
+
+            private void Read()
             {
                 if (nameField != null)
                 {
@@ -156,7 +195,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             }
 
-            string Error()
+            private string Error()
             {
                 LibraryError error = BlueprintLibrary.ValidateName(name);
                 if (error == LibraryError.None && dest != null
@@ -167,15 +206,26 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 return error == LibraryError.None ? null : LibraryResult.MessageFor(error);
             }
 
-            void Build(BpDialog d)
+            private void Build(BpDialog d)
             {
                 d.Frame(T.SaveTitle, null, 460f);
                 float w = d.BodyWidth;
+                float y = BuildFields(d, w);
+                y = BuildLayerChips(d, w, y);
+                d.Finish(y);
+                BuildFooter(d);
+                nameField.onValueChanged.AddListener(NameChanged);
+                UiKit.Focus(nameField, true);
+            }
+
+            /// <summary>Name with its error line, creator and folder; returns the y below them.</summary>
+            private float BuildFields(BpDialog d, float w)
+            {
                 float y = d.Caption(T.FieldName, 0f);
                 nameField = UiField.Plain(d.Body, name, null, BlueprintLibrary.MaxNameLength, 0f, y, w, 26f);
                 y += 28f;
-                LocText error = UiKit.Text(d.Body, "Error", Error() ?? saveError ?? string.Empty, UiText.Body(11, BpColors.BadText));
-                UiKit.Place(error.rectTransform, 0f, y, w, 16f);
+                errorLine = UiKit.Text(d.Body, "Error", Error() ?? saveError ?? string.Empty, UiText.Body(11, BpColors.BadText));
+                UiKit.Place(errorLine.rectTransform, 0f, y, w, 16f);
                 y += 22f;
                 y = d.Caption(T.FieldCreatedBy, y);
                 creatorField = UiField.Plain(d.Body, creator, T.FieldCreatedByPlaceholder, 64, 0f, y, w, 26f, T.FieldCreatedByTooltip);
@@ -192,7 +242,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                         d.Rebuild();
                     });
                 };
-                y += 36f;
+                return y + 36f;
+            }
+
+            /// <summary>One chip per layer the capture holds, wrapping to new rows; returns the y below them.</summary>
+            private float BuildLayerChips(BpDialog d, float w, float y)
+            {
                 y = d.Caption(T.FieldLayers, y);
                 float cx = 0f;
                 foreach (BlueprintLayer layer in BlueprintLayers.BuildOrder)
@@ -226,60 +281,51 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     UiKit.Place(none.rectTransform, 0f, y + 4f, w, 16f);
                     y += 20f;
                 }
-                d.Finish(y);
-                d.FooterButton(T.Back, UiButtonKind.Blue, () =>
-                {
-                    d.Close();
-                    BpHost.StartCapture();
-                }, true, T.BackTooltip);
-                UiButton save = d.FooterButton(T.Save, UiButtonKind.Pink, () =>
-                {
-                    Read();
-                    if (Error() != null || included == 0)
-                    {
-                        d.Rebuild();
-                        return;
-                    }
-                    Blueprint toSave = included == analysis.PresentLayers() ? bp : BlueprintTransforms.KeepLayers(bp, included);
-                    toSave.Name = name.Trim();
-                    toSave.Creator = (creator ?? string.Empty).Trim();
-                    toSave.Touch();
-                    LibraryResult result = BlueprintLibrary.Save(dest ?? BlueprintLibrary.Root, name.Trim(), toSave, out LibraryEntry entry);
-                    if (!result.Ok)
-                    {
-                        // In the dialog's own error line, under the name.
-                        saveError = result.Message;
-                        d.Rebuild();
-                        return;
-                    }
-                    d.Close();
-                    BpLibraryOps.SelectAndShow(entry);
-                    LibraryEntry saved = entry;
-                    BpHost.Status(string.Format(T.StatusSavedFormat, entry.Name), false, T.Open, () => BpHost.OpenBlueprint(saved));
-                }, false);
-                save.Disabled = Error() != null || included == 0;
-                d.FooterButton(T.Cancel, UiButtonKind.Blue, d.Close, false);
-                nameField.onValueChanged.AddListener(text =>
-                {
-                    name = text;
-                    saveError = null;
-                    string message = Error();
-                    UiKit.SetText(error, message ?? string.Empty);
-                    save.Disabled = message != null || included == 0;
-                });
-                UiKit.Focus(nameField, true);
+                return y;
             }
 
-            dialog.Open(Build, () =>
+            private void BuildFooter(BpDialog d)
             {
+                d.FooterButton(T.Back, UiButtonKind.Blue, BackToCapture, true, T.BackTooltip);
+                saveButton = d.FooterButton(T.Save, UiButtonKind.Pink, Save, false);
+                saveButton.Disabled = Error() != null || included == 0;
+                d.FooterButton(T.Cancel, UiButtonKind.Blue, d.Close, false);
+            }
+
+            private void NameChanged(string text)
+            {
+                name = text;
+                saveError = null;
+                string message = Error();
+                UiKit.SetText(errorLine, message ?? string.Empty);
+                saveButton.Disabled = message != null || included == 0;
+            }
+
+            private void Save()
+            {
+                Read();
+                if (Error() != null || included == 0)
+                {
+                    dialog.Rebuild();
+                    return;
+                }
+                Blueprint toSave = included == analysis.PresentLayers() ? bp : BlueprintTransforms.KeepLayers(bp, included);
+                toSave.Name = name.Trim();
+                toSave.Creator = (creator ?? string.Empty).Trim();
+                toSave.Touch();
+                LibraryResult result = BlueprintLibrary.Save(dest ?? BlueprintLibrary.Root, name.Trim(), toSave, out LibraryEntry entry);
+                if (!result.Ok)
+                {
+                    // In the dialog's own error line, under the name.
+                    saveError = result.Message;
+                    dialog.Rebuild();
+                    return;
+                }
                 dialog.Close();
-                BpHost.StartCapture();
-            }, () =>
-            {
-                // A refresh may replace the folder: find it again by its path.
-                string path = dest != null ? dest.RelativePath : string.Empty;
-                dest = BlueprintLibrary.Find(path) as LibraryFolder ?? BlueprintLibrary.Root;
-            });
+                BpLibraryOps.SelectAndShow(entry);
+                LibraryEntry saved = entry;
+                BpHost.Status(string.Format(T.StatusSavedFormat, entry.Name), false, T.Open, () => BpHost.OpenBlueprint(saved));
+            }
         }
 
         /// <summary>A layer chip (icon, short name, count); returns its width.</summary>

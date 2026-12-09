@@ -40,7 +40,7 @@ namespace OniTests
     {
         private static DupeEditor Ed => DupeEditor.Current;
 
-        private static IDupeSession S => Ed.Session;
+        private static DupeSession S => Ed.Session;
 
         public static IEnumerator Run(string arg, StringBuilder output)
         {
@@ -176,7 +176,6 @@ namespace OniTests
                 c.SetInfoText();
             }
             yield return Kit.Frames(3);
-            r.Check(DupeCustomiser.Ui is DupeCardUi, "the built-in interface is registered");
         }
 
         private static IEnumerator Scale(Report r, string value)

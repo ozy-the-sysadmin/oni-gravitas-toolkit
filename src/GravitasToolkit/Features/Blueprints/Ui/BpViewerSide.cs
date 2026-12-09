@@ -1138,6 +1138,17 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private float PlaceTab(float y)
         {
             BlueprintAnalysis analysis = viewer.Analysis;
+            y = PlaceOptions(analysis, y);
+            y = MaterialsSummary(analysis, y);
+            y = LeftOutWarning(analysis, y);
+            y = LastPlacement(y);
+            y = ClearOutlinesButton(y);
+            return UndoButton(y);
+        }
+
+        /// <summary>The place error, if any, then the card of placement switches (Mirror greyed when it cannot mirror).</summary>
+        private float PlaceOptions(BlueprintAnalysis analysis, float y)
+        {
             BpPlaceOptions o = BpHost.PlaceOptions;
             MirrorReport mirror = analysis.MirrorCheck(Mask);
             if (!mirror.Feasible)
@@ -1157,9 +1168,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             cy = Switch(card, cy, T.Mirror, mirrorTip, o.Mirror, v => o.Mirror = v, !mirror.Feasible, false);
             cy = Switch(card, cy, T.KeepPlacing, T.KeepPlacingTooltip, o.KeepPlacing, v => o.KeepPlacing = v, false, false);
             SizeCard(card, cy + 1f);
-            y += cy + 1f + 8f;
+            return y + cy + 1f + 8f;
+        }
 
-            // Materials summary (opens the Materials tab).
+        /// <summary>One line: how many materials differ from the saved ones, and whether any is short; opens the Materials tab.</summary>
+        private float MaterialsSummary(BlueprintAnalysis analysis, float y)
+        {
             int swapped = 0;
             bool anyShort = false;
             foreach (MaterialRow row in analysis.MaterialTotals(Mask))
@@ -1181,8 +1195,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             mats.Label.alignment = TextAlignmentOptions.MidlineLeft;
             mats.Label.color = UiPalette.Dim;
             mats.Refresh();
-            y += 26f;
+            return y + 26f;
+        }
 
+        /// <summary>The parts this colony cannot build, counted, with the reasons in the tooltip.</summary>
+        private float LeftOutWarning(BlueprintAnalysis analysis, float y)
+        {
             int bad = analysis.UnavailableCount(Mask);
             if (bad > 0)
             {
@@ -1199,9 +1217,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 UiKit.Tip(warn.gameObject, string.Join("\n", lines.ToArray()));
                 y += wh + 8f;
             }
+            return y;
+        }
 
-            // The last placement's left-out parts: one calm line, the reasons on demand (texts come from the plan's
-            // availability lines and never name unowned-DLC content).
+        /// <summary>
+        /// The last placement's counts in one calm line, and its left-out parts with the reasons on demand (texts come
+        /// from the plan's availability lines and never name unowned-DLC content).
+        /// </summary>
+        private float LastPlacement(float y)
+        {
             PlacementResult last = BpHost.LastResult;
             if (last != null && string.Equals(BpHost.LastResultPath, viewer.Entry.RelativePath, StringComparison.OrdinalIgnoreCase))
             {
@@ -1246,7 +1270,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     }
                 }
             }
+            return y;
+        }
 
+        private float ClearOutlinesButton(float y)
+        {
             int outlines = BlueprintPlacement.Placer != null ? BlueprintPlacement.OutlineCount : 0;
             if (outlines > 0)
             {
@@ -1269,8 +1297,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 clearOutlines.Refresh();
                 y += 24f;
             }
+            return y;
+        }
 
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+        private float UndoButton(float y)
+        {
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
             {
                 UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, UiGlyphs.Undo, Pad, y, 170f, 20f, () =>

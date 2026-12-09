@@ -24,7 +24,7 @@ namespace OniTests
         {
             Report r = new Report("BlueprintsPlacement", output);
             GravitasToolkit.Core.Feature feature = Kit.Feature("Blueprints");
-            IBlueprintPlacer placer = BlueprintPlacement.Placer;
+            BlueprintPlacer placer = BlueprintPlacement.Placer;
             if (!r.Require(feature != null && feature.Active && placer != null, "feature is active and the placer is registered",
                 feature == null ? "not registered" : "wanted=" + feature.Wanted + " broken=" + feature.Broken))
             {
@@ -132,7 +132,7 @@ namespace OniTests
             return Grid.InvalidCell;
         }
 
-        private static IEnumerator PlaceAndUndo(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor, bool mirror)
+        private static IEnumerator PlaceAndUndo(Report r, BlueprintPlacer placer, Blueprint bp, int cursor, bool mirror)
         {
             string tag = mirror ? "mirrored: " : "plain: ";
             PlacementResult result = null;
@@ -211,7 +211,7 @@ namespace OniTests
             r.Equal(0, left, tag + "every site is gone after undo");
         }
 
-        private static IEnumerator InstantTest(Report r, IBlueprintPlacer placer, Blueprint bp, int cursor)
+        private static IEnumerator InstantTest(Report r, BlueprintPlacer placer, Blueprint bp, int cursor)
         {
             DebugHandler.InstantBuildMode = true;
             PlacementResult result = null;

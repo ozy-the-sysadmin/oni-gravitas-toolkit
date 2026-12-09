@@ -31,7 +31,7 @@ namespace OniTests
     {
         private static NcWindow Win => NcWindow.Current;
 
-        private static IColonySetupService S => NewColonyFeature.Service;
+        private static ColonyService S => NewColonyFeature.Service;
 
         private static ColonySetup Setup => Win.Setup;
 
@@ -154,10 +154,9 @@ namespace OniTests
             {
                 yield break;
             }
-            r.Check(NewColonyFeature.Window is NewColonyWindow, "window registered");
             Win?.Close();
             yield return Kit.Frames(2);
-            NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());
+            GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(S, S.CreateFromCurrentSettings());
             yield return Kit.Frames(5);
             if (!r.Require(Win != null, "window open"))
             {

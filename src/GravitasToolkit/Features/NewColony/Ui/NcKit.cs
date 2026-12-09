@@ -263,7 +263,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return Keep(key, s ?? UiArt.Named("icon_asteroid_type"));
         }
 
-        public static Sprite World(IColonySetupService service, string path)
+        public static Sprite World(ColonyService service, string path)
         {
             WorldInfo info = service?.World(path);
             return Asteroid(info?.Icon ?? "");

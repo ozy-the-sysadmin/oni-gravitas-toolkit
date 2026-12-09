@@ -25,7 +25,7 @@ namespace OniTests
     {
         private static NcWindow Win => NcWindow.Current;
 
-        private static IColonySetupService S => Win.Service;
+        private static ColonyService S => Win.Service;
 
         public static IEnumerator Run(string arg, StringBuilder output)
         {

@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
     /// screen with a toolbar (undo/redo, points, "?", Reroll), the live card on the left with Outfit / Stress Reaction /
     /// Overjoyed Response under it, Interests and Traits (or Bionic systems) on the right, and a footer (Reset, Cancel, OK).
     /// The trait and interest choosers open inside the body; the single choices are popovers anchored at their rows.
-    /// Everything edits an <see cref="IDupeSession"/>; nothing reaches the card before OK. Redraws only on the session's
+    /// Everything edits an <see cref="DupeSession"/>; nothing reaches the card before OK. Redraws only on the session's
     /// Changed event and on the window's own actions.
     /// </summary>
     internal sealed partial class DupeEditor : KScreen
@@ -34,7 +34,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         /// <summary>The open editor, or null.</summary>
         public static DupeEditor Current { get; private set; }
 
-        public IDupeSession Session { get; private set; }
+        public DupeSession Session { get; private set; }
 
         public CharacterContainer Card { get; private set; }
 
@@ -99,7 +99,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                 return null;
             }
             Current?.Close();
-            IDupeSession session;
+            DupeSession session;
             try
             {
                 session = DupeCustomiser.Open(card);
@@ -141,7 +141,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
 
         public override bool IsModal() => true;
 
-        private void Init(CharacterContainer card, IDupeSession session, RectTransform root)
+        private void Init(CharacterContainer card, DupeSession session, RectTransform root)
         {
             Card = card;
             Session = session;

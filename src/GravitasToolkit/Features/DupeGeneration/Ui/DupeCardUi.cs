@@ -8,13 +8,15 @@ using T = GravitasToolkit.Features.DupeGeneration.Ui.DupeText;
 namespace GravitasToolkit.Features.DupeGeneration.Ui
 {
     /// <summary>
-    /// The customiser's interface (registered as <see cref="DupeCustomiser.Ui"/>): on the game's selection cards it adds
-    /// only the gear (in place of the rename pencil), the click-to-rename name with its thin underline, the "n pts" chip
-    /// when the points were changed, and the care-package ▾. Everything else on those screens stays the game's.
+    /// The customiser's interface on the game's selection cards (colony start and Printing Pod): it adds only the gear
+    /// (in place of the rename pencil), the click-to-rename name with its thin underline, the "n pts" chip when the
+    /// points were changed, and the care-package ▾. Everything else on those screens stays the game's. The feature calls
+    /// it after every redraw of a card (CharacterContainer.SetInfoText and OnCmpEnable for Duplicants). Main thread only.
     /// </summary>
-    internal sealed class DupeCardUi : IDupeCustomiserUi
+    internal static class DupeCardUi
     {
-        public void OnCharacterCard(CharacterContainer card, bool editable)
+        /// <summary>A Duplicant card was (re)drawn. <paramref name="editable"/>: the option allows editing on this screen (gear and rename shown).</summary>
+        public static void OnCharacterCard(CharacterContainer card, bool editable)
         {
             try
             {
@@ -39,7 +41,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             }
         }
 
-        public void OnCarePackageCard(CarePackageContainer card, bool choosable)
+        /// <summary>A care-package card was (re)drawn. <paramref name="choosable"/>: the "choose care packages" option is on.</summary>
+        public static void OnCarePackageCard(CarePackageContainer card, bool choosable)
         {
             try
             {

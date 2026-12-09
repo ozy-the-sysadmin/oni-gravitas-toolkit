@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private UiSheet M => host.Modal;
 
-        private IColonySetupService S => host.Service;
+        private ColonyService S => host.Service;
 
         private void Open(string view, string title, float width)
         {

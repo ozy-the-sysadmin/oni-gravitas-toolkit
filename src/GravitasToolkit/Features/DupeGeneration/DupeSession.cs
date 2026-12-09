@@ -9,8 +9,13 @@ namespace GravitasToolkit.Features.DupeGeneration
     /// One editor session: the state being edited, its undo / redo history, the chooser visit, rerolls and the write to
     /// the card on OK. All rules come from <see cref="DupeRules"/>; this class only checks what is offered on this
     /// screen and keeps the history.
+    /// Nothing reaches the card before <see cref="Commit"/>; Cancel just drops the session. Attributes are indices into
+    /// <c>Catalog.Attributes</c>. Each action is one undo step and returns false when refused or nothing changed; the
+    /// previews give the true change of an action, cheap enough for every tile. A chooser visit
+    /// (<see cref="BeginChooser"/> … <see cref="EndChooser"/>) keeps or reverts everything since it began.
+    /// Main thread only.
     /// </summary>
-    public sealed class DupeSession : IDupeSession
+    public sealed class DupeSession
     {
         // Player-facing undo / redo labels ("Undo add Mole Hands").
         private static LocString AddLabel = "add {0}";
@@ -63,6 +68,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         private int chooserMark;
         private List<DupeOutfitInfo> outfits;
 
+        /// <summary>After any change of State.</summary>
         public event System.Action Changed;
 
         internal DupeSession(CharacterContainer card, MinionStartingStats stats, bool starter, bool canReroll, bool pointsOption, bool aquatic, int seed)
@@ -109,23 +115,30 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         public CharacterContainer Card => card;
         public DupeCatalog Catalog { get; }
+        /// <summary>The state being edited (read-only for the UI: change it only through the actions below).</summary>
         public DupeState State => state;
         public Personality Personality => state.Personality;
         public string Name => state.Name;
         public bool Bionic => state.Bionic;
+        /// <summary>Colony-start card (traits valid at start only; 1 positive + 1 negative rolls).</summary>
         public bool Starter { get; }
+        /// <summary>Section and whole rerolls exist exactly where the card's own Reroll does (colony start; pod with the pod-reroll option).</summary>
         public bool CanReroll { get; }
+        /// <summary>The "change points" option: the budget − / + and typing exist.</summary>
         public bool PointsAdjustable => pointsOption && !state.Bionic;
 
         public int Budget => state.Budget;
         public int RolledBudget => state.RolledBudget;
         public int Left => DupeRules.Left(state);
         public int Cap => DupeRules.Cap(state);
+        /// <summary>The Traits header chip: points charged for traits past the game's 4.</summary>
         public int TraitSurcharge => DupeRules.Surcharge(state);
         public DupeBreakdown Breakdown => DupeRules.Breakdown(state);
 
+        /// <summary>The starting level the card shows (base + points above it).</summary>
         public int Level(int attribute) => DupeRules.Level(state, attribute);
         public int BaseLevel(int attribute) => DupeRules.BaseOf(state, attribute);
+        /// <summary>The traits' own effect on the attribute ("Excavation 4 +3": 4 = Level, +3 = TraitBonus).</summary>
         public int TraitBonus(int attribute) => DupeRules.TraitBonus(state, attribute);
 
         public bool IsLocked(DupeTraitInfo trait) => state.Locked.Contains(trait);
@@ -163,6 +176,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return interestChoices;
         }
 
+        /// <summary>Positive or negative traits offered here and not yet chosen; group them by DupeTraitInfo.Group / SkillTier.</summary>
         public IReadOnlyList<DupeTraitInfo> TraitChoices(bool positive)
         {
             var traitChoices = new List<DupeTraitInfo>();
@@ -190,6 +204,7 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         public IReadOnlyList<DupeTraitInfo> JoyChoices() => DupeGame.Reactions(Catalog, state.Personality.model, joy: true, state.Joy);
 
+        /// <summary>Whole outfits the account owns (the card's cycler list), "no outfit" first.</summary>
         public IReadOnlyList<DupeOutfitInfo> OutfitChoices() => outfits ?? (outfits = DupeGame.Outfits(card));
 
         public IReadOnlyList<DupeTraitInfo> BoosterChoices() => state.Bionic ? Catalog.Boosters : (IReadOnlyList<DupeTraitInfo>)Array.Empty<DupeTraitInfo>();
@@ -209,6 +224,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return DupeRules.AddTrait(state, trait);
         }
 
+        /// <summary>The chosen row's pill and ✕: what removing gives back now.</summary>
         public DupePreview PreviewRemoveTrait(DupeTraitInfo trait)
         {
             return trait == null ? new DupePreview(NotOffered, 0) : DupeRules.RemoveTrait(state, trait, PersonalityName);
@@ -246,6 +262,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return interest == null ? new DupePreview(NotOffered, 0) : DupeRules.RemoveInterest(state, interest, scratchExtra, scratchRaised);
         }
 
+        /// <summary>The level an attribute would have after adding <paramref name="interest"/> ("Ranching · Husbandry +1").</summary>
         public int LevelAfterAdding(DupeInterestInfo interest, int attribute)
         {
             DupeRules.WithInterest(state, interest, scratchExtra);
@@ -253,6 +270,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return on * DupeRules.Base(state.Interests.Count + 1) + scratchExtra[attribute];
         }
 
+        /// <summary>The level an attribute would have after removing <paramref name="interest"/> (the ✕ hover names those that rise).</summary>
         public int LevelAfterRemoving(DupeInterestInfo interest, int attribute)
         {
             DupeRules.WithoutInterest(state, interest, scratchExtra, scratchRaised);
@@ -260,8 +278,10 @@ namespace GravitasToolkit.Features.DupeGeneration
             return on <= 0 ? 0 : on * DupeRules.Base(state.Interests.Count - 1) + scratchExtra[attribute];
         }
 
+        /// <summary>"+ Add trait": refused only at 8 traits.</summary>
         public DupeReason AddTraitReason => state.Traits.Count >= DupeRules.MaxTraits ? new DupeReason(DupeReasonCode.MaxTraits, DupeRules.MaxTraits) : default;
 
+        /// <summary>"+ Add interest": refused at 6, or when not even the cheapest option is affordable.</summary>
         public DupeReason AddInterestReason
         {
             get
@@ -280,6 +300,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             }
         }
 
+        /// <summary>The "+ Add interest" pill when every option costs the same (LeftChange), else false.</summary>
         public bool CommonInterestChange(out int leftChange)
         {
             leftChange = 0;
@@ -389,6 +410,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             });
         }
 
+        /// <summary>Typing a level: clamped to base … what the cap and points left allow.</summary>
         public bool SetLevel(int attribute, int value)
         {
             if (attribute < 0 || attribute >= state.Extra.Length || !DupeRules.HasAttribute(state, attribute))
@@ -409,6 +431,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return d != 0 && PreviewBudgetStep(d).IsNone && Do(d > 0 ? PointsUpLabel : PointsDownLabel, s => s.Budget += d);
         }
 
+        /// <summary>Typing the budget: clamped to what is spent … 40.</summary>
         public bool SetBudget(int value)
         {
             return PointsAdjustable && Do(string.Format(PointsTypedLabel, value), s => s.Budget = DupeRules.ClampBudget(s, value));
@@ -452,6 +475,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             return Do(label, s => s.Traits[s.Traits.IndexOf(current)] = with);
         }
 
+        /// <summary>Empty (after trimming) is refused.</summary>
         public bool Rename(string name)
         {
             name = name?.Trim();
@@ -460,6 +484,7 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         public bool IsRolled => state.SameAs(state.Roll);
 
+        /// <summary>Back to the roll of the current Duplicant (one undo step). <see cref="IsRolled"/> = nothing to reset.</summary>
         public bool Reset() => Do(ResetLabel, s => s.CopyFrom(s.Roll));
 
         private static bool Contains<T>(IReadOnlyList<T> list, T item) where T : class
@@ -672,6 +697,7 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         public bool CanUndo => history.Count > (InChooser ? chooserMark : 0);
         public bool CanRedo => future.Count > 0;
+        /// <summary>Short label of the step Undo / Redo would revert ("add Mole Hands"), or null.</summary>
         public string UndoLabel => CanUndo ? history[history.Count - 1].Label : null;
         public string RedoLabel => CanRedo ? future[future.Count - 1].Label : null;
 
@@ -735,6 +761,7 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         // ---------------------------------------------------------------- OK
 
+        /// <summary>OK: writes the Duplicant to the card (and the card's stats), redraws it.</summary>
         public void Commit()
         {
             if (InChooser)

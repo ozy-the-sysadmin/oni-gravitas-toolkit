@@ -24,8 +24,14 @@ namespace GravitasToolkit.Features.Blueprints
     }
 
     /// <summary>
-    /// The placement session behind <see cref="IBlueprintPlacer"/>: prepares the plan, drives the ghost and the
-    /// cursor card, creates the orders on click, keeps a short Undo stack and reports results.
+    /// The placement session: prepares the plan, drives the ghost and the cursor card, creates the orders on click,
+    /// keeps a short Undo stack and reports results.
+    ///
+    /// <see cref="Begin"/> hides nothing itself: the UI closes or parks its own windows before calling it (during
+    /// placement only the ghost and a cursor card are shown); outside a loaded colony it raises <see cref="Finished"/>
+    /// at once with Cancelled = true. Finished is raised exactly once per Begin (placement ended by the player, by
+    /// Cancel, or after one confirmed placement without KeepPlacing), and again once per <see cref="UndoLast"/> with the
+    /// undo's result (Undone = true).
     ///
     /// Every order is made by the game's own placement calls, exactly as its tools make them:
     /// <c>BuildingDef.TryPlace(null, pos, orientation, materials, facade, restrictToActiveWorld: true)</c> for new
@@ -36,7 +42,7 @@ namespace GravitasToolkit.Features.Blueprints
     /// (<see cref="BlueprintGame.InstantBuild"/>) <c>BuildingDef.Build</c> with BuildTool's checks and temperature.
     /// Undo sends the game's cancel event (2127324410), as CancelTool does. Main thread only.
     /// </summary>
-    internal sealed class BlueprintPlacer : IBlueprintPlacer
+    internal sealed class BlueprintPlacer
     {
         public static readonly BlueprintPlacer Instance = new BlueprintPlacer();
 
@@ -97,8 +103,6 @@ namespace GravitasToolkit.Features.Blueprints
                 return outlines.Count;
             }
         }
-
-        // ---- IBlueprintPlacer ----------------------------------------------------------------------------
 
         public void Begin(PlacementRequest placementRequest)
         {
@@ -534,105 +538,140 @@ namespace GravitasToolkit.Features.Blueprints
             List<Deferred> deferred = null;
             for (int i = 0; i < plan.Parts.Count; i++)
             {
-                PlanPart p = plan.Parts[i];
                 made[i] = null;
-                switch (p.Outcome)
-                {
-                    case PartOutcome.Already:
-                    case PartOutcome.Join:
-                        record.Skipped++;
-                        continue;
-                    case PartOutcome.Blocked:
-                        record.Blocked++;
-                        continue;
-                    case PartOutcome.Unavailable:
-                        continue;
-                }
-                if (p.UniquePerWorld && !UniqueAllowed(p.Def, activeWorld))
-                {
-                    p.Outcome = PartOutcome.Blocked;
+                PlacePart(i, record, priority, activeWorld, ref deferred);
+            }
+            ApplyJoins(record);
+            Array.Clear(made, 0, plan.Parts.Count);
+            PlaceDigs(record, priority);
+            if (deferred != null)
+            {
+                Ticker.Run(RetryFoundations(deferred, record, session));
+            }
+            return record;
+        }
+
+        /// <summary>Orders (or under instant build, builds) part <paramref name="i"/> and counts it in the record; what
+        /// it made goes in <see cref="made"/>.</summary>
+        private void PlacePart(int i, PlacementRecord record, PrioritySetting priority, int activeWorld, ref List<Deferred> deferred)
+        {
+            PlanPart p = plan.Parts[i];
+            switch (p.Outcome)
+            {
+                case PartOutcome.Already:
+                case PartOutcome.Join:
+                    record.Skipped++;
+                    return;
+                case PartOutcome.Blocked:
                     record.Blocked++;
-                    record.OnePerWorld++;
-                    continue;
-                }
-                GameObject go = null;
-                try
-                {
-                    if (record.Instant)
-                    {
-                        if (p.Outcome == PartOutcome.Place)
-                        {
-                            if (!InstantValid(p, p.WorldCell, out bool placeOnly))
-                            {
-                                if (placeOnly)
-                                {
-                                    // Valid place, missing foundation: wait for the tiles of this placement to turn solid.
-                                    (deferred ?? (deferred = new List<Deferred>())).Add(new Deferred { Part = p, Cell = p.WorldCell });
-                                    continue;
-                                }
-                            }
-                            else
-                            {
-                                go = BuildInstant(p, p.WorldCell);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        Vector3 pos = Grid.CellToPosCBC(p.WorldCell, Grid.SceneLayer.Building);
-                        if (p.Outcome == PartOutcome.Place)
-                        {
-                            go = p.Def.TryPlace(null, pos, p.Orientation, p.Materials, p.FacadeId, true);
-                        }
-                        else
-                        {
-                            go = p.Def.TryReplaceTile(null, pos, p.Orientation, p.Materials, p.FacadeId);
-                            if (go != null)
-                            {
-                                Grid.Objects[p.WorldCell, (int)p.Def.ReplacementLayer] = go;
-                            }
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    // One part's failure must not lose the record of the orders already made (Undo needs it).
-                    PlacementPlan.WarnOnce("PlacePart", e);
-                    go = null;
-                }
-                if (go == null)
-                {
-                    p.Outcome = PartOutcome.Blocked;
-                    record.Blocked++;
-                    continue;
-                }
-                made[i] = go;
-                record.Placed++;
-                record.Layers |= BlueprintLayers.Bit(p.Layer);
-                if (p.UniquePerWorld)
-                {
-                    uniqueThisPlacement.Add(p.Def);
-                }
+                    return;
+                case PartOutcome.Unavailable:
+                    return;
+            }
+            if (p.UniquePerWorld && !UniqueAllowed(p.Def, activeWorld))
+            {
+                p.Outcome = PartOutcome.Blocked;
+                record.Blocked++;
+                record.OnePerWorld++;
+                return;
+            }
+            GameObject go = null;
+            try
+            {
                 if (record.Instant)
                 {
-                    if (p.Settings != null)
+                    if (p.Outcome == PartOutcome.Place && TryBuildInstant(p, ref deferred, out go))
                     {
-                        PendingSettings.ApplyWhenSpawned(go, p.Settings);
+                        return;
                     }
                 }
                 else
                 {
-                    Prioritizable prioritizable = go.GetComponent<Prioritizable>();
-                    if (prioritizable != null)
-                    {
-                        prioritizable.SetMasterPriority(priority);
-                    }
-                    PendingSettings.Store(go, p.Settings);
-                    record.Sites.Add(go);
+                    go = PlaceOrder(p);
                 }
             }
-            // Joins after every part is placed (all before the new sites spawn), so a pipe joins only toward
-            // neighbours that really exist, exactly as saved.
+            catch (Exception e)
+            {
+                // One part's failure must not lose the record of the orders already made (Undo needs it).
+                PlacementPlan.WarnOnce("PlacePart", e);
+                go = null;
+            }
+            if (go == null)
+            {
+                p.Outcome = PartOutcome.Blocked;
+                record.Blocked++;
+                return;
+            }
+            made[i] = go;
+            RecordMade(p, go, record, priority);
+        }
+
+        /// <summary>Instant build of a part: built now when its place and foundation are valid; true when it was deferred
+        /// instead (valid place, missing foundation: it waits for the tiles of this placement to turn solid).</summary>
+        private static bool TryBuildInstant(PlanPart p, ref List<Deferred> deferred, out GameObject go)
+        {
+            go = null;
+            if (InstantValid(p, p.WorldCell, out bool placeOnly))
+            {
+                go = BuildInstant(p, p.WorldCell);
+                return false;
+            }
+            if (!placeOnly)
+            {
+                return false;
+            }
+            (deferred ?? (deferred = new List<Deferred>())).Add(new Deferred { Part = p, Cell = p.WorldCell });
+            return true;
+        }
+
+        /// <summary>A construction order for the part: a new site, or a replacement in the def's ReplacementLayer slot.</summary>
+        private static GameObject PlaceOrder(PlanPart p)
+        {
+            Vector3 pos = Grid.CellToPosCBC(p.WorldCell, Grid.SceneLayer.Building);
+            if (p.Outcome == PartOutcome.Place)
+            {
+                return p.Def.TryPlace(null, pos, p.Orientation, p.Materials, p.FacadeId, true);
+            }
+            GameObject go = p.Def.TryReplaceTile(null, pos, p.Orientation, p.Materials, p.FacadeId);
+            if (go != null)
+            {
+                Grid.Objects[p.WorldCell, (int)p.Def.ReplacementLayer] = go;
+            }
+            return go;
+        }
+
+        /// <summary>Counts what a part made and gives it its settings (and, for an order, the chosen priority).</summary>
+        private void RecordMade(PlanPart p, GameObject go, PlacementRecord record, PrioritySetting priority)
+        {
+            record.Placed++;
+            record.Layers |= BlueprintLayers.Bit(p.Layer);
+            if (p.UniquePerWorld)
+            {
+                uniqueThisPlacement.Add(p.Def);
+            }
+            if (record.Instant)
+            {
+                if (p.Settings != null)
+                {
+                    PendingSettings.ApplyWhenSpawned(go, p.Settings);
+                }
+                return;
+            }
+            Prioritizable prioritizable = go.GetComponent<Prioritizable>();
+            if (prioritizable != null)
+            {
+                prioritizable.SetMasterPriority(priority);
+            }
+            PendingSettings.Store(go, p.Settings);
+            record.Sites.Add(go);
+        }
+
+        /// <summary>
+        /// Joins after every part is placed (all before the new sites spawn), so a pipe joins only toward neighbours that
+        /// really exist, exactly as saved. Kept utilities whose joins grow are recorded with their old mask for Undo.
+        /// </summary>
+        private void ApplyJoins(PlacementRecord record)
+        {
             for (int i = 0; i < plan.Parts.Count; i++)
             {
                 PlanPart p = plan.Parts[i];
@@ -665,7 +704,11 @@ namespace GravitasToolkit.Features.Blueprints
                     }
                 }
             }
-            Array.Clear(made, 0, plan.Parts.Count);
+        }
+
+        /// <summary>Dig orders for open-space cells; the other dig cells lie under new sites and count in ToDig unless built instantly.</summary>
+        private void PlaceDigs(PlacementRecord record, PrioritySetting priority)
+        {
             int siteDigs = plan.DigCells.Count - plan.OpenDigCells.Count;
             record.ToDig = record.Instant ? 0 : siteDigs;
             foreach (int cell in plan.OpenDigCells)
@@ -677,11 +720,6 @@ namespace GravitasToolkit.Features.Blueprints
                     record.ToDig++;
                 }
             }
-            if (deferred != null)
-            {
-                Ticker.Run(RetryFoundations(deferred, record, session));
-            }
-            return record;
         }
 
         private bool UniqueAllowed(BuildingDef def, int world)

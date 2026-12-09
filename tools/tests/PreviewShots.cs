@@ -1560,7 +1560,7 @@ namespace OniTests
             if (!c.R.Check(S != null && MainMenu.Instance != null, "New colony available at the main menu")) yield break;
             GravitasToolkit.Features.NewColony.Ui.NcWindow.Current?.Close();
             yield return Kit.Frames(2);
-            GravitasToolkit.Features.NewColony.NewColonyFeature.Window.Open(S, S.CreateFromCurrentSettings());
+            GravitasToolkit.Features.NewColony.Ui.NcWindow.Show(S, S.CreateFromCurrentSettings());
             c.Undo.Add(() => GravitasToolkit.Features.NewColony.Ui.NcWindow.Current?.Close());
             yield return Kit.Frames(20);
         }
