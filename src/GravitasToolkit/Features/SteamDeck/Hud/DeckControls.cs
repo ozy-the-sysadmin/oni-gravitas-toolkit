@@ -536,7 +536,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 CanvasGroup fade = label.gameObject.AddComponent<CanvasGroup>();
                 fade.alpha = row.Grey ? 0.5f : 1f;
                 fade.blocksRaycasts = false;
-                bool hold = row.Hold || key == Key.B || key == Key.L2;
+                bool hold = row.Hold || key == Key.B;
                 global::Action action = DeckControlsTable.ActionOf(key);
                 if (action != global::Action.NumActions)
                 {

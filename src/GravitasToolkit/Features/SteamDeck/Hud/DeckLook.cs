@@ -82,7 +82,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return label;
         }
 
-        /// <summary>The name of the Deck button an action comes from in Klei's layout, drawn when Steam gives no glyph.</summary>
+        /// <summary>The name of the Deck button an action comes from (the mod's layout or Klei's), drawn when Steam gives no glyph.</summary>
         public static string ButtonName(global::Action action)
         {
             switch (action)
@@ -93,10 +93,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.BuildingCancel: return "Y";
                 case global::Action.ZoomOut: return "L1";
                 case global::Action.ZoomIn: return "R1";
-                case global::Action.CopyBuilding: return "L4";
+                case global::Action.CopyBuilding: return DeckLayout.Applied ? "R2" : "L4";
                 case global::Action.RotateBuilding: return "R4";
                 case global::Action.ManageResources: return "L5";
-                case global::Action.ManageDiagnostics: return "R5";
+                case global::Action.ManageDiagnostics: return DeckLayout.Applied ? "L2" : "R5";
                 case global::Action.CycleSpeed: return "R3";
                 case global::Action.TogglePause: return "View";
                 case global::Action.Escape: return "Menu";

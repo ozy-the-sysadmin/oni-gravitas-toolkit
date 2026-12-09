@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// TMP sprite tag for text, so a Steam rebind moves the glyph with the button.
     /// Every sprite of the game's controller sheets points at the sheet's first glyph (the Deck's A), so the game's
     /// <c>&lt;sprite="Sheet" index=N&gt;</c> draws that glyph for any N. Text uses a repaired copy of the sheet instead,
-    /// whose sprite N draws glyph N.
+    /// whose sprite N draws glyph N. An action bound to a trigger and to a back button shows the trigger.
     /// </summary>
     internal static class DeckGlyphs
     {
@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 try
                 {
-                    sprite = KInputManager.steamInputInterpreter.GetActionSprite(action, true);
+                    sprite = TriggerSprite(action) ?? KInputManager.steamInputInterpreter.GetActionSprite(action, true);
                 }
                 catch (System.Exception e)
                 {
@@ -55,6 +55,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static void Forget()
         {
             sprites.Clear();
+            DeckLayout.Forget();
         }
 
         /// <summary>The layout's glyph tag for an action, or its key in brackets when Steam Input is not running.</summary>
@@ -62,7 +63,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             if (SteamReady)
             {
-                string glyph = KInputManager.steamInputInterpreter.GetActionGlyph(action);
+                string glyph = TriggerGlyph(action) ?? KInputManager.steamInputInterpreter.GetActionGlyph(action);
                 if (!string.IsNullOrEmpty(glyph))
                 {
                     return Repaired(glyph);
@@ -70,6 +71,47 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             KKeyCode key = GameUtil.ActionToBinding(action).mKeyCode;
             return key == KKeyCode.None ? "[" + action + "]" : "[" + GameUtil.GetKeycodeLocalized(key) + "]";
+        }
+
+        /// <summary>The trigger's glyph tag when <paramref name="action"/> is on a trigger, else null.</summary>
+        private static string TriggerGlyph(global::Action action)
+        {
+            int index = TriggerIndex(action, out string sheet);
+            return index < 0 ? null : SpriteTag + sheet + "\" index=" + index + ">";
+        }
+
+        /// <summary>The trigger's sprite when <paramref name="action"/> is on a trigger, else null.</summary>
+        private static Sprite TriggerSprite(global::Action action)
+        {
+            int index = TriggerIndex(action, out string sheet);
+            if (index < 0)
+            {
+                return null;
+            }
+            Sprite[] sheetSprites = Resources.LoadAll<Sprite>("Sprite Assets/" + sheet);
+            return index < sheetSprites.Length ? sheetSprites[index] : null;
+        }
+
+        /// <summary>The index in the game's glyph sheet of the trigger <paramref name="action"/> is on, or -1.</summary>
+        private static int TriggerIndex(global::Action action, out string sheet)
+        {
+            sheet = string.Empty;
+            try
+            {
+                Steamworks.EInputActionOrigin origin = DeckLayout.TriggerOrigin(action);
+                if (origin == Steamworks.EInputActionOrigin.k_EInputActionOrigin_None)
+                {
+                    return -1;
+                }
+                int offset = 0;
+                KInputManager.steamInputInterpreter.GetControllerTypeForGlyphLookup(ref offset, ref sheet);
+                return string.IsNullOrEmpty(sheet) ? -1 : (int)origin - offset;
+            }
+            catch (System.Exception e)
+            {
+                Log.WarnOnce("SteamDeck.TriggerGlyph", e);
+                return -1;
+            }
         }
 
         /// <summary>The game's glyph tag, pointed at the repaired copy of its sheet when there is one.</summary>

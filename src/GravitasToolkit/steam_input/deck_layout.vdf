@@ -1,0 +1,674 @@
+"controller_mappings"
+{
+	"version"		"3"
+	"revision"		"1"
+	"title"		"Gravitas Toolkit"
+	"description"		"The game's layout with L2 and R2 carrying actions of their own."
+	"controller_type"		"controller_neptune"
+	"major_revision"		"1"
+	"minor_revision"		"0"
+	"actions"
+	{
+		"MainGameActionSet"
+		{
+			"title"		"#Set_Main"
+			"legacy_set"		"0"
+			"StickPadGyro"
+			{
+				"Camera"
+				{
+					"title"		"#Action_Camera"
+					"input_mode"		"joystick_move"
+				}
+				"Cursor"
+				{
+					"title"		"#Action_Cursor"
+					"input_mode"		"absolute_mouse"
+				}
+			}
+			"Button"
+			{
+				"affirmative_click"		"#Action_affirmative_click"
+				"negative_click"		"#Action_negative_click"
+				"camera_home"		"#Action_camera_home"
+				"camera_zoom_in_scroll_down"		"#Action_camera_zoom_in_scroll_down"
+				"camera_zoom_out_scroll_up"		"#Action_camera_zoom_out_scroll_up"
+				"sim_pause"		"#Action_sim_pause"
+				"sim_cycle_speed"		"#Action_sim_cycle_speed"
+				"rotate_building"		"#Action_rotate_building"
+				"copy_building"		"#Action_copy_building"
+				"dig_tool"		"#Action_dig_tool"
+				"cancel_tool"		"#Action_cancel_tool"
+				"deconstruct_tool"		"#Action_deconstruct_tool"
+				"priority_tool"		"#Action_priority_tool"
+				"disinfect_tool"		"#Action_disinfect_tool"
+				"sweep_tool"		"#Action_sweep_tool"
+				"mop_tool"		"#Action_mop_tool"
+				"attack_tool"		"#Action_attack_tool"
+				"wrangle_tool"		"#Action_wrangle_tool"
+				"harvest_tool"		"#Action_harvest_tool"
+				"empty_tool"		"#Action_empty_tool"
+				"disconnect_tool"		"#Action_disconnect_tool"
+				"build_menu_up"		"#Action_build_menu_up"
+				"build_menu_down"		"#Action_build_menu_down"
+				"build_menu_left"		"#Action_build_menu_left"
+				"build_menu_right"		"#Action_build_menu_right"
+				"pause_menu"		"#Action_pause_menu"
+				"vitals_menu"		"#Action_vitals_menu"
+				"consumables_menu"		"#Action_consumables_menu"
+				"schedule_menu"		"#Action_schedule_menu"
+				"priorities_menu"		"#Action_priorities_menu"
+				"skills_menu"		"#Action_skills_menu"
+				"research_menu"		"#Action_research_menu"
+				"starmap_menu"		"#Action_starmap_menu"
+				"colony_menu"		"#Action_colony_menu"
+				"codex_menu"		"#Action_codex_menu"
+				"oxygen_overlay"		"#Action_oxygen_overlay"
+				"power_overlay"		"#Action_power_overlay"
+				"temperature_overlay"		"#Action_temperature_overlay"
+				"materials_overlay"		"#Action_materials_overlay"
+				"light_overlay"		"#Action_light_overlay"
+				"plumbing_overlay"		"#Action_plumbing_overlay"
+				"ventilation_overlay"		"#Action_ventilation_overlay"
+				"decor_overlay"		"#Action_decor_overlay"
+				"germs_overlay"		"#Action_germs_overlay"
+				"farming_overlay"		"#Action_farming_overlay"
+				"rooms_overlay"		"#Action_rooms_overlay"
+				"exosuits_overlay"		"#Action_exosuits_overlay"
+				"automation_overlay"		"#Action_automation_overlay"
+				"shipping_overlay"		"#Action_shipping_overlay"
+				"radiation_overlay"		"#Action_radiation_overlay"
+				"toggle_resources"		"#Action_toggle_resources"
+				"toggle_diagnostics"		"#Action_toggle_diagnostics"
+			}
+		}
+	}
+	"action_layers"
+	{
+	}
+	"localization"
+	{
+		"english"
+		{
+			"Set_Main"		"Game"
+			"Action_Camera"		"Camera"
+			"Action_Cursor"		"Cursor"
+			"Action_affirmative_click"		"Select / place"
+			"Action_negative_click"		"Back / deselect"
+			"Action_camera_home"		"Camera home"
+			"Action_camera_zoom_in_scroll_down"		"Zoom in / scroll down"
+			"Action_camera_zoom_out_scroll_up"		"Zoom out / scroll up"
+			"Action_sim_pause"		"Pause"
+			"Action_sim_cycle_speed"		"Cycle speed"
+			"Action_rotate_building"		"Rotate building"
+			"Action_copy_building"		"Copy building"
+			"Action_dig_tool"		"Dig tool"
+			"Action_cancel_tool"		"Cancel tool"
+			"Action_deconstruct_tool"		"Deconstruct tool"
+			"Action_priority_tool"		"Priority tool"
+			"Action_disinfect_tool"		"Disinfect tool"
+			"Action_sweep_tool"		"Sweep tool"
+			"Action_mop_tool"		"Mop tool"
+			"Action_attack_tool"		"Attack tool"
+			"Action_wrangle_tool"		"Wrangle tool"
+			"Action_harvest_tool"		"Harvest tool"
+			"Action_empty_tool"		"Empty pipe tool"
+			"Action_disconnect_tool"		"Disconnect tool"
+			"Action_build_menu_up"		"Build menu up"
+			"Action_build_menu_down"		"Build menu down"
+			"Action_build_menu_left"		"Build menu left"
+			"Action_build_menu_right"		"Build menu right"
+			"Action_pause_menu"		"Pause menu"
+			"Action_vitals_menu"		"Vitals"
+			"Action_consumables_menu"		"Consumables"
+			"Action_schedule_menu"		"Schedule"
+			"Action_priorities_menu"		"Priorities"
+			"Action_skills_menu"		"Skills"
+			"Action_research_menu"		"Research"
+			"Action_starmap_menu"		"Starmap"
+			"Action_colony_menu"		"Colony report"
+			"Action_codex_menu"		"Database"
+			"Action_oxygen_overlay"		"Oxygen overlay"
+			"Action_power_overlay"		"Power overlay"
+			"Action_temperature_overlay"		"Temperature overlay"
+			"Action_materials_overlay"		"Materials overlay"
+			"Action_light_overlay"		"Light overlay"
+			"Action_plumbing_overlay"		"Plumbing overlay"
+			"Action_ventilation_overlay"		"Ventilation overlay"
+			"Action_decor_overlay"		"Decor overlay"
+			"Action_germs_overlay"		"Germs overlay"
+			"Action_farming_overlay"		"Farming overlay"
+			"Action_rooms_overlay"		"Rooms overlay"
+			"Action_exosuits_overlay"		"Exosuits overlay"
+			"Action_automation_overlay"		"Automation overlay"
+			"Action_shipping_overlay"		"Shipping overlay"
+			"Action_radiation_overlay"		"Radiation overlay"
+			"Action_toggle_resources"		"Cancel tool (Gravitas Toolkit)"
+			"Action_toggle_diagnostics"		"Actions wheel (Gravitas Toolkit)"
+		}
+	}
+	"group"
+	{
+		"id"		"1"
+		"mode"		"trigger"
+		"description"		"L2"
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet toggle_diagnostics"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"2"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"2"
+		"mode"		"trigger"
+		"description"		"R2"
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet copy_building"
+						}
+						"settings"
+						{
+							"haptic_intensity"		"2"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"3"
+		"mode"		"four_buttons"
+		"description"		""
+		"inputs"
+		{
+			"button_a"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet affirmative_click"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_b"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet negative_click"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_x"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet dig_tool"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_y"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet cancel_tool"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"4"
+		"mode"		"switches"
+		"description"		""
+		"inputs"
+		{
+			"button_escape"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet pause_menu"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_menu"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet sim_pause"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"left_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet camera_zoom_out_scroll_up"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"right_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet camera_zoom_in_scroll_down"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_back_left_upper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet copy_building"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_back_right_upper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet rotate_building"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_back_left"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet toggle_resources"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_back_right"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet toggle_diagnostics"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_capture"
+			{
+				"activators"
+				{
+					"release"
+					{
+						"bindings"
+						{
+							"binding"		"controller_action system_key_1"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"5"
+		"mode"		"dpad"
+		"description"		""
+		"inputs"
+		{
+			"dpad_north"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet skills_menu"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_south"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet starmap_menu"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_east"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet research_menu"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"dpad_west"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet priorities_menu"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"requires_click"		"0"
+			"haptic_intensity_override"		"0"
+		}
+	}
+	"group"
+	{
+		"id"		"6"
+		"mode"		"joystick_mouse"
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet sim_pause"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+			"output_joystick"		"2"
+			"sensitivity"		"310"
+			"sensitivity_horiz_scale"		"45"
+			"sensitivity_vert_scale"		"45"
+		}
+		"gameactions"
+		{
+			"MainGameActionSet"		"Cursor"
+		}
+	}
+	"group"
+	{
+		"id"		"7"
+		"mode"		"joystick_move"
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet sim_cycle_speed"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"MainGameActionSet"		"Camera"
+		}
+	}
+	"group"
+	{
+		"id"		"8"
+		"mode"		"absolute_mouse"
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Soft_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet affirmative_click"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+			"trackball"		"0"
+			"haptic_intensity"		"0"
+		}
+		"gameactions"
+		{
+			"MainGameActionSet"		"Cursor"
+		}
+	}
+	"group"
+	{
+		"id"		"9"
+		"mode"		"absolute_mouse"
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Soft_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action MainGameActionSet affirmative_click"
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+			"trackball"		"0"
+			"haptic_intensity"		"0"
+		}
+		"gameactions"
+		{
+			"MainGameActionSet"		"Cursor"
+		}
+	}
+	"preset"
+	{
+		"id"		"0"
+		"name"		"MainGameActionSet"
+		"group_source_bindings"
+		{
+			"1"		"left_trigger active"
+			"2"		"right_trigger active"
+			"3"		"button_diamond active"
+			"4"		"switch active"
+			"5"		"dpad active"
+			"6"		"joystick active"
+			"7"		"right_joystick active"
+			"8"		"left_trackpad active"
+			"9"		"right_trackpad active"
+		}
+	}
+	"settings"
+	{
+		"left_trackpad_mode"		"0"
+		"right_trackpad_mode"		"0"
+	}
+}
