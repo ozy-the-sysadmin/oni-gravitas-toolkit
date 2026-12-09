@@ -2,6 +2,13 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.5 - 2026-12-09
+
+### Fixed
+- Steam Deck: the clock's red marker sits on the rim again, and the Cycle label no longer overlaps the cycle number.
+- Steam Deck: the sticks and buttons work again with the mod's controller layout (since 0.8.4 only the touch screen did).
+- Workshop updates no longer switch the mod off when Steam briefly loses track of it.
+
 ## v0.8.4 - 2026-12-08
 
 ### Changed
