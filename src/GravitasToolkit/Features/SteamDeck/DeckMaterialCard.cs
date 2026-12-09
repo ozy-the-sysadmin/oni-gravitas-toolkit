@@ -707,8 +707,11 @@ namespace GravitasToolkit.Features.SteamDeck
         private static void Follow(BuildingDef def, Recipe recipe, Tag material, float hottest, int length)
         {
             float stock = material.IsValid ? BlueprintGame.Stock(material) : 0f;
-            UiKit.SetText(stockText, material.IsValid ? GameUtil.GetFormattedMass(stock) : string.Format(DeckText.NEEDS, GameUtil.GetFormattedMass(recipe.Ingredients[0].amount)));
-            stockText.color = material.IsValid ? DeckLook.Grey3 : DeckLook.Red;
+            // An L4 copy may put in hand a building not researched yet: that, not the stock, is what stops it.
+            bool research = !Game.Instance.SandboxModeActive && !DebugHandler.InstantBuildMode && PlanScreen.Instance.GetBuildableState(def) == PlanScreen.RequirementsState.Tech;
+            UiKit.SetText(stockText, research ? (string)DeckText.NEEDS_RESEARCH
+                : material.IsValid ? GameUtil.GetFormattedMass(stock) : string.Format(DeckText.NEEDS, GameUtil.GetFormattedMass(recipe.Ingredients[0].amount)));
+            stockText.color = material.IsValid && !research ? DeckLook.Grey3 : DeckLook.Red;
             if (CandidatesChanged(recipe.Ingredients[0].amount))
             {
                 shownDef = null;

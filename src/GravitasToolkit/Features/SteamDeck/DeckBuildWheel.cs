@@ -54,15 +54,9 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             if (DeckHud.BuildingInHand)
             {
-                return DeckWheels.LastShown(InHand());
+                return DeckWheels.LastShown(DeckHud.DefInHand);
             }
             return DeckHud.ToolInHand != null ? DeckWheels.LastShown() : null;
-        }
-
-        private static BuildingDef InHand()
-        {
-            ProductInfoScreen info = PlanScreen.Instance != null ? PlanScreen.Instance.ProductInfoScreen : null;
-            return DeckHud.BuildingInHand && info != null ? info.currentDef : null;
         }
 
         protected override bool HasCentre => centre != null && ring == Ring.Categories;
@@ -450,7 +444,7 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Puts the building in hand as the build menu does (the same one again: nothing changes).</summary>
         internal static void Take(BuildingDef def)
         {
-            if (def == null || def == InHand())
+            if (def == null || def == DeckHud.DefInHand)
             {
                 return;
             }

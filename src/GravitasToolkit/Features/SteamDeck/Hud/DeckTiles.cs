@@ -233,7 +233,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             HashedString last = DeckOverlays.HasLast ? DeckOverlays.Last : HashedString.Invalid;
             InterfaceTool tool = DeckHud.ToolInHand;
             ToolMenu.ToolInfo lastTool = DeckOverlays.HasLastTool ? DeckOverlays.LastTool : null;
-            BuildingDef building = DeckWheels.LastShown();
+            // The building in hand even when the menu does not offer it (an L4 copy of one not researched yet).
+            BuildingDef building = DeckHud.DefInHand ?? DeckWheels.LastShown();
             if (shownAny && mode == shownMode && last == shownLast && tool == shownTool && lastTool == shownLastTool && building == shownBuilding)
             {
                 return;

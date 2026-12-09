@@ -430,6 +430,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        /// <summary>The building in hand, or null.</summary>
+        public static BuildingDef DefInHand
+        {
+            get
+            {
+                ProductInfoScreen info = PlanScreen.Instance != null ? PlanScreen.Instance.ProductInfoScreen : null;
+                return BuildingInHand && info != null ? info.currentDef : null;
+            }
+        }
+
         /// <summary>A tool other than selection and building is in hand (dig, cancel, priority...).</summary>
         public static InterfaceTool ToolInHand
         {
