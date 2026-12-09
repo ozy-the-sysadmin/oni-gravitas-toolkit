@@ -15,6 +15,8 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The column's last row: {0} more pinned resources than it shows.</summary>
         public static LocString PINS_MORE = "+{0} more ›";
         public static LocString SEE_ALL = "See all ›";
+        /// <summary>The word over the cycle number beside the top bar's clock.</summary>
+        public static LocString CYCLE = "Cycle";
         /// <summary>Short units after a number: cycles left, counted items, tonnes, kilograms, pounds.</summary>
         public static LocString CYCLES_SHORT = "c";
         public static LocString UNITS_SHORT = "u";
@@ -22,7 +24,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString KG_SHORT = "kg";
         public static LocString POUNDS_SHORT = "lb";
 
-        /// <summary>The alerts list's title and its first row (Red Alert for the asteroid in view, on or off).</summary>
+        /// <summary>The alerts list's title, its first row while Red Alert is on for the asteroid in view, the Screens wheel's Red Alert slot.</summary>
         public static LocString ALERTS = "ALERTS";
         public static LocString RED_ALERT = "Red Alert";
         public static LocString ON = "On";
@@ -127,7 +129,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString NUDGE_TAP_R4 = "Tap R4 to swap back";
 
         /// <summary>Hold X, steered to the tool the centre already gives ({0}, the tool's name).</summary>
-        public static LocString NUDGE_X_CENTRE = "Hold X, release in the centre: {0}";
+        public static LocString NUDGE_X_CENTRE = "Hold X, A in the centre: {0}";
 
         /// <summary>Wheels: the All slot, the All rings' crumbs ({0} › {1}), the hub's centre lines.</summary>
         public static LocString ALL = "All";
@@ -141,9 +143,10 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Favourites used of the most ({0} of {1}), with a star when the aimed slot is one.</summary>
         public static LocString FAVOURITES_COUNT = "{0} favourites";
         public static LocString FAVOURITE_COUNT = "★ {0} favourites";
-        /// <summary>The screens wheel's hub and its slot for the pause menu.</summary>
+        /// <summary>The screens wheel's hub, its slot for the pause menu and its slot for the alerts list.</summary>
         public static LocString SCREENS = "Screens";
         public static LocString SCREEN_OPTIONS = "Options";
+        public static LocString ALERTS_ENTRY = "Alerts";
         /// <summary>The Build wheel: its first ring's centre, a category's last slot ({0} more buildings), Search's lines.</summary>
         public static LocString PICK_CATEGORY = "Pick a category";
         public static LocString MORE = "More";

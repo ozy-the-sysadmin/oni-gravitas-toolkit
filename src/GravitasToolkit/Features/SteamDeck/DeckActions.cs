@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// Priority (L1 / R1 change it at once), the buttons the game's user menu gives it, in the game's order (Rename for a
     /// Duplicant), Next (the next building of its type on this asteroid) and More: Rename, Random name, Codex, the rare
     /// user-menu buttons (autorepair, disinfect...) and Pin. On a bare cell, a ring of its own: the element's Codex entry
-    /// and Pin. Each button is the game's own: picking one calls its onClick. A release in the centre keeps the wheel open.
+    /// and Pin. Each button is the game's own: picking one calls its onClick.
     /// The cursor stays free: the left stick moves it and the wheel follows what is under it (the right stick, the D-pad
     /// and touch aim); the wheel sits on the side of the screen away from the cursor.
     /// </summary>
@@ -85,9 +85,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         protected override bool HasCentre => false;
 
-        protected override bool CentreReleaseKeepsOpen => true;
-
-        internal override bool FreeCursor => true;
+        public override bool HoldsCursor => false;
 
         /// <summary>The cursor's x in stage units from the screen's centre.</summary>
         private float CursorX()

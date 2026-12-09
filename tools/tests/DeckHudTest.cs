@@ -2,8 +2,10 @@
 // as Steam Input's do, on a test gamepad; the machine is treated as a Steam Deck (SteamDeck.ForceDeck).
 // Checks: the HUD is shown and the game's notification list, overlay bar and diagnostics are shrunk; R5 tap opens the
 // colony panel and closes it; in the panel R1 previews the next asteroid (camera stays), A goes there, B closes; a View
-// tap pauses and unpauses; a View hold opens the alerts list (replacing the panel); X closes a panel and starts digging;
-// hold B goes back to the world from a tool in hand; three B presses show the hold-B tip once; the All resources search filters.
+// tap pauses and unpauses; a View hold steps the speed 1 → 2 → 3 → 1 (unpausing, the panel stays, the release does not
+// pause); the alerts plate's list leaves the cursor free: A over a row acts on it, A elsewhere closes the list and reaches
+// the game; X closes a panel and starts digging; hold B goes back to the world from a tool in hand; three B presses show
+// the hold-B tip once; the All resources search filters.
 // arg: "" = all checks; "shot:panel" | "shot:preview" | "shot:alerts" | "shot:nudge" | "shot:resources" = leave that open for a screenshot; "close".
 using System.Collections;
 using System.Reflection;
@@ -71,11 +73,57 @@ namespace OniTests
             Kit.Pause();
 
             yield return Tap(global::Action.ManageDiagnostics);
-            yield return HoldAndRelease(global::Action.TogglePause);
-            r.Check(DeckAlerts.IsOpen && !DeckColonyPanel.IsOpen, "a View hold opens the alerts list in place of the panel");
-            r.Check(SpeedControlScreen.Instance.IsPaused, "the hold does not unpause");
-            yield return HoldAndRelease(global::Action.TogglePause);
-            r.Check(!DeckAlerts.IsOpen, "a second View hold closes it");
+            SpeedControlScreen speeds = SpeedControlScreen.Instance;
+            speeds.SetSpeed(0);
+            StringBuilder seen = new StringBuilder();
+            int last = speeds.GetSpeed();
+            yield return Press(global::Action.TogglePause, true);
+            float holdStart = Time.unscaledTime;
+            while (Time.unscaledTime - holdStart < 1.95f)
+            {
+                pad.Dispatch();
+                if (speeds.GetSpeed() != last)
+                {
+                    last = speeds.GetSpeed();
+                    seen.Append(last + 1);
+                }
+                yield return null;
+            }
+            bool runningWhileHeld = !speeds.IsPaused;
+            yield return Press(global::Action.TogglePause, false);
+            pad.Dispatch();
+            yield return Kit.Frames(3);
+            r.Check(seen.ToString().StartsWith("231", System.StringComparison.Ordinal), "a View hold steps the speed 1 → 2 → 3 → 1", "speeds seen after 1: " + seen);
+            r.Check(runningWhileHeld && !speeds.IsPaused, "the steps unpause and the release does not pause again");
+            r.Check(DeckColonyPanel.IsOpen, "the colony panel stays open through the hold");
+            DeckInput.Open(null);
+            Kit.Pause();
+            speeds.SetSpeed(0);
+
+            // The alerts plate's list (the plate's touch calls Toggle) leaves the cursor free; Red Alert has a row only while on.
+            AlertStateManager.Instance alerts = ClusterManager.Instance.activeWorld.AlertManager;
+            alerts.ToggleRedAlert(true);
+            DeckAlerts.Toggle();
+            yield return Kit.Frames(3);
+            r.Check(DeckAlerts.IsOpen && !DeckInput.HoldsCursor, "the alerts list opens with the cursor free");
+            DeckListPanel list = AlertsPanel();
+            RectTransform redAlertRow = list != null ? RowRect(list, 0) : null;
+            if (r.Require(redAlertRow != null, "the alerts list shows its Red Alert row"))
+            {
+                DeckCursor.MoveTo(DeckCursor.ScreenCentre(redAlertRow));
+                yield return Kit.Frames(2);
+                yield return Tap(global::Action.MouseLeft);
+                yield return Kit.Frames(2);
+                r.Check(!alerts.IsRedAlertToggledOn() && (list.Rows.Count == 0 || list.Rows[0].Name != (string)DeckText.RED_ALERT),
+                    "A with the cursor on the Red Alert row turns it off and the row goes");
+                RectTransform root = list.Root;
+                Vector2 outside = DeckCursor.ScreenCentre(root) - new Vector2(root.rect.width * root.lossyScale.x, 0f);
+                DeckCursor.MoveTo(outside);
+                yield return Kit.Frames(2);
+                yield return Tap(global::Action.MouseLeft);
+                r.Check(!DeckAlerts.IsOpen && DeckInput.Mode == null, "A with the cursor moved off the list closes it (the click goes to the game)");
+            }
+            DeckInput.Open(null);
 
             yield return Tap(global::Action.ManageDiagnostics);
             // A tap must end within the hold time: the first frames after a change are slow in a large colony.
@@ -141,6 +189,28 @@ namespace OniTests
             return field != null ? (int)field.GetValue(panel) : -1;
         }
 
+        private static DeckListPanel AlertsPanel()
+        {
+            object alerts = DeckInput.Mode;
+            return alerts?.GetType().GetField("panel", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(alerts) as DeckListPanel;
+        }
+
+        /// <summary>The drawn row view showing a row of the list, or null.</summary>
+        private static RectTransform RowRect(DeckListPanel list, int row)
+        {
+            System.Collections.Generic.Dictionary<int, int> viewRow = (System.Collections.Generic.Dictionary<int, int>)typeof(DeckListPanel)
+                .GetField("viewRow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(list);
+            foreach (System.Collections.Generic.KeyValuePair<int, int> pair in viewRow)
+            {
+                Transform view = list.Root.Find("Body/Row" + pair.Key);
+                if (pair.Value == row && view != null && view.gameObject.activeInHierarchy)
+                {
+                    return (RectTransform)view;
+                }
+            }
+            return null;
+        }
+
         private static int PanelRowCount(object colony)
         {
             DeckListPanel panel = (DeckListPanel)colony.GetType().GetField("panel", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(colony);
@@ -175,7 +245,7 @@ namespace OniTests
                         .Invoke(colony, new[] { System.Enum.Parse(pageType, "Resources") });
                     break;
                 case "alerts":
-                    yield return HoldAndRelease(global::Action.TogglePause);
+                    DeckAlerts.Toggle();
                     break;
             }
             yield return Kit.RealSeconds(1.2f);
@@ -203,15 +273,6 @@ namespace OniTests
         private static IEnumerator Tap(global::Action action)
         {
             yield return Press(action, true);
-            yield return Press(action, false);
-        }
-
-        private static IEnumerator HoldAndRelease(global::Action action)
-        {
-            yield return Press(action, true);
-            yield return Kit.RealSeconds(0.45f);
-            KInputManager.currentControllerIsGamepad = true;
-            yield return Kit.Frames(2);
             yield return Press(action, false);
         }
     }

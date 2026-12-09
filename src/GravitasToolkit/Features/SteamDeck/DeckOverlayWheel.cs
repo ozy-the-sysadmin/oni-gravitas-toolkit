@@ -112,7 +112,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private void Pick(HashedString mode)
         {
             HashedString on = On;
-            if (ChosenByRelease && DeckOverlays.Usable(on) && mode == DeckOverlays.TapTarget(on))
+            if (OpenedByHold && DeckOverlays.Usable(on) && mode == DeckOverlays.TapTarget(on))
             {
                 DeckNudges.Show(DeckNudges.TapR4, DeckText.NUDGE_TAP_R4);
             }

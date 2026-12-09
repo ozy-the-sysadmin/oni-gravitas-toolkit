@@ -10,7 +10,7 @@ under "not built" in its section; the specs are in the mock-up's review folder.
 
 - Everything rides on Klei's own Steam Input layout: A = MouseLeft, B = MouseRight, X = Dig, Y = BuildingCancel, D-pad =
   the four management screens, L1 / R1 = zoom, L4 = CopyBuilding, R4 = RotateBuilding, View = TogglePause, Menu =
-  Escape, R3 = CycleSpeed. L5 / R5 send ManageResources / ManageDiagnostics once `BackButtons` adds them to the game's
+  Escape, R3 = CycleSpeed (the HUD and its texts name no L3 or R3 use: the owner does not want them). L5 / R5 send ManageResources / ManageDiagnostics once `BackButtons` adds them to the game's
   Steam lookup. A Steam rebind moves our glyphs with it.
 - Build and Tools sit on the face buttons (owner, 2026-12-08): Y (BuildingCancel) is Build, X (Dig) Tools; the Cancel
   tool Y gave moves to L5.
@@ -21,17 +21,21 @@ under "not built" in its section; the specs are in the mock-up's review folder.
   (`KInputController.QueueControllerEvent`); a tap the mod held back is replayed to the game.
 - The game's HUD parts are scaled to 0 or faded through a `CanvasGroup`, never deactivated: their logic still runs.
 - No wheel, panel or list over a modal screen (pause menu, dialogs, the mod's windows).
+- Only a mode that aims with the stick holds the cursor (`IDeckMode.HoldsCursor`: the wheels, except the Actions
+  wheel); lists, panels and Settings focus leave it free, so the stick, the trackpad and touch always move it.
 
 ## Parts (step 1)
 
 | Part | Class | What |
 |---|---|---|
-| Top bar | `Hud/DeckTopBar` | Time and speed, the asteroid's meters (the game's own row moved in), the battery (Linux's `power_supply` files, read every 5 s, redrawn on change; amber at 25 %, red at 10 %, a bolt while charging; hidden with no battery: the game's Unity strips `SystemInfo.batteryLevel`), system plate, screens plate, alerts plate |
+| Top bar | `Hud/DeckTopBar` | The time plate: the game's asteroid clock rebuilt from its own images (the day disc with the night's slice turning under the fixed marker, 64 px, hanging below the bar), the cycle number, pause and the three speeds drawn with the game's speed sprites, one View glyph (tap pauses, hold steps the speed). The asteroid's meters (the game's own row moved in, the small graphs beside stress and calories shrunk out of its layout), the battery (Linux's `power_supply` files, read every 5 s, redrawn on change; amber at 25 %, red at 10 %, a bolt while charging; hidden with no battery: the game's Unity strips `SystemInfo.batteryLevel`), system plate, screens plate, alerts plate |
 | Corner buttons | `Hud/DeckTiles` | Build in the bottom-left corner, Overlays (R4) and Tools (X) in the bottom-right, with their glyphs. Each shows the last used by its own icon and label (the building in hand, even one not researched yet that L4 copied, else the last building, the overlay on or the last one, the tool in hand or the last one), else Build / Overlays / Tools. The game's floating Copy button is hidden (L4 copies) |
 | Column | `Hud/DeckColumn` | The asteroid's diagnostics (up to four) and five pinned resources; shrinks to a chip while a building is in hand |
 | Colony panel | `Hud/DeckColonyPanel` | R5 tap. Asteroid strip (L1 / R1 preview another, A goes), places (Printing Pod, the game's ten camera bookmarks, Y stores one), diagnostics (the ones in trouble first, by the game's severity) with their criteria, pins; "See all" pages for every resource (Y pins; a search row types a filter on Steam's keyboard) and every diagnostic (Needs attention with the game's message, Fine in grey, Never visible folded; A opens the criteria, Y or a tap on the Y glyph changes the display setting) |
-| One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an R4 hold released on the overlay a tap would have given ("Tap R4 to swap back"), an X hold released on the tool the centre gives ("Hold X, release in the centre"). The ids shown are kept in the player's settings |
-| Alerts list | `Hud/DeckAlerts` | View hold. Red Alert first, then the game's notifications, red first; A goes to the cause, Y dismisses a message |
+| One-time tips | `Hud/DeckNudges` | Once per profile, at the cursor: three B presses within 1.5 s ("Hold B: back to the world"), an overlay picked from a held R4 wheel that a tap would have given ("Tap R4 to swap back"), a tool picked from a held X wheel that its centre gives ("Hold X, A in the centre"). The ids shown are kept in the player's settings |
+| Alerts list | `Hud/DeckAlerts` | Touch on the alerts plate, or Alerts in the Screens wheel. Red Alert first while it is on (A turns it off), then the game's notifications, red first; A or a touch on a row goes to the cause, Y dismisses a message. The cursor stays free (stick and trackpad move it): A acts on the focused row when the cursor is over the list (a row under it takes the focus first) or has not moved since it opened; elsewhere A is a click in the world, as with the game's own list, and closes this one |
+| Speed | `DeckInput` | View tap pauses or unpauses (on release). View held: the speed steps 1 → 2 → 3 → 1 once the hold is seen (0.25 s), then every 0.55 s while held, unpausing a paused game; the release does not pause |
+| Game messages | `DeckInput` | B closes the game's message dialog (tutorials, videos' frames, story messages: it takes no right click of its own) by its close button, and stops a skippable tutorial video |
 | Controls page | `Hud/DeckControls`, `Hud/DeckControlsTable` | The pause menu's "Deck controls" row. A drawing of the Deck; every input named in nine situations, pink where it differs from In the world, grey for Steam's own inputs; sub-blocks for the material table and the alert jump. L1 / R1 tab, D-pad down / up the sub-block, B back, touch on tabs, block and Done |
 
 ## Cursor and lines (step 2)
@@ -43,7 +47,7 @@ under "not built" in its section; the specs are in the mock-up's review folder.
 | D-pad | Steps the cursor one cell (held: again after 0.25 s, then 10 a second); the camera follows near the edges. A step puts the game in gamepad mode (its virtual cursor) |
 | A … A | Two presses draw a line (buildings: the game's brush, a step across a started line of tiles is ignored; pipes and wires: their path) or a box (area tools). Held while the cursor moves, the release ends it, as with a mouse. A on a refused spot: a double pulse |
 | L1 / R1 tap | Placing: the previous / next stocked material (a firm pulse when it wraps); the ghost keeps its turn and the overlay. Cancel, Deconstruct...: the previous / next filter, wrapping with a pulse; under a network overlay the overlay sets the filter and the bumpers zoom. Priority tool: its priority, 1 to Top Priority |
-| L1 / R1 hold | Zoom (the press reaches the game at 0.25 s) |
+| L1 / R1 hold | Zooms on while held (from 0.25 s, one game zoom step every 0.15 s; the game eases the camera between them), as everywhere: in the world a tap is one step, given to the game at once |
 | R4 tap | Rotates a building that turns; otherwise the overlay swap, as in the world (and the hold opens the overlays wheel) |
 
 World pieces, redrawn only when the cell, tool, turn, line, material, filter, priority or camera changes: a white
@@ -60,8 +64,8 @@ the camera gliding back on B.
 | Input | Does |
 |---|---|
 | R5 tap | `ActionsWheel` of what is selected (with nothing selected: the colony panel). Settings (when it has a side screen), Priority (L1 / R1 set it at once), the buttons the game's user menu gives it in the game's order, Next (the nearest building of its type on the asteroid not yet shown; the camera goes there) and More: Rename (Steam's keyboard, else the game's name field), Random name for a Duplicant, Codex, the rare user-menu buttons (autorepair, disinfect, rocket restrictions: by the game's sort orders) and Pin. At most eight slots; what does not fit leads More. A release in the centre keeps it open. The cursor stays free: the left stick moves it and the wheel follows what is under it, the right stick (or the D-pad, or touch) aims; the wheel sits on the side away from the cursor (left by default, the details panel being on the right). A one-action ring (a bare cell: Codex) still opens, for its element, mass and temperature |
-| R5 hold | The same wheel, held: the release picks. Nothing selected: the thing under the cursor is selected first; a bare cell gives the cell's ring (its element's Codex entry, Pin) |
-| D-pad | `DeckFocus`, Settings focus: a white ring on the first control of the side screen (else the details); the D-pad walks to the nearest control that way (held: repeats), ← → move a slider by 5 %, L1 / R1 by 10 %; A clicks the control as the mouse does; B back to the selection; any other button leaves focus, then acts |
+| R5 hold | The same wheel, held: it stays open on release, A picks. Nothing selected: the thing under the cursor is selected first; a bare cell gives the cell's ring (its element's Codex entry, Pin) |
+| D-pad | `DeckFocus`, Settings focus: a white ring on the first control of the side screen (else the details); the D-pad walks to the nearest control that way (held: repeats), ← → move a slider by 5 %, L1 / R1 by 10 %; A clicks the control as the mouse does; B back to the selection; any other button leaves focus, then acts. The cursor stays free: moved away from where the ring left it, A is a click under the cursor and leaves focus |
 | L4 tap | A copy of the building under the cursor, else of the one selected, in hand (nothing there: the game's own copy) |
 | L4 hold | The game's Copy Settings from the building under the cursor, else the one selected |
 
@@ -99,13 +103,13 @@ ingredient.
 | Part | Class | What |
 |---|---|---|
 | The look | DeckWheelView | A dark disc over a light veil, slots on one ring with their names under them (no button glyphs on slots), a magenta disc behind the aimed slot's icon and a magenta plate under its name, greyed icon and name for what cannot be built or used now, a faint gold ring round the hub when the centre does something, a hub inside the ring (icon, crumb, big name, one value line, a small hint line); L1 and R1 flank a stepped value, a single glyph goes before its line. Slots with an angle of their own stay there, the others share the gaps evenly. The ring grows until no two slots or names touch (the disc at most 768 px across), then long names wrap; the disc fits the names with room to its rim and stays inside the screen. Laid out at stage size like the compact interface |
-| Common behaviour | WheelMode | Opens with nothing aimed. Either stick (whichever leans further: the right one aims while the left thumb holds the D-pad; the camera does not pan), D-pad, trackpad (or mouse) and touch aim (a stick or pad reaching the game as cursor movement aims by the direction of its latest movement, so the aim keeps up with the stick); the aimed slot shows by its wedge alone; A, a pad click or the opener's release picks; with nothing aimed the release does the centre. B steps back from All, then closes. Y marks a favourite. L1 / R1 change the aimed slot's value. Once in All (or opened by touch) the release no longer picks |
+| Common behaviour | WheelMode | Opens with nothing aimed. Either stick (whichever leans further: the right one aims while the left thumb holds the D-pad; the camera does not pan), D-pad, trackpad (or mouse) and touch aim (a stick or pad reaching the game as cursor movement aims by the direction of its latest movement, so the aim keeps up with the stick); the aimed slot shows by its wedge alone; A or a pad click picks, with nothing aimed the centre; releasing a held opener never picks: the wheel stays open, and the opener pressed again closes it. B steps back from All, then closes. Y marks a favourite. L1 / R1 change the aimed slot's value. |
 | Overlays | OverlayWheel | R4 hold. The favourites (any number; six by default) and All; centre: the last overlay, or the one on goes off. L1 / R1 on Temperature step its legend's modes through the game's own filters (clicked on the legend when Temperature is on) |
 | Tools | ToolWheel | X hold. The favourites (any number; six by default) in the game's order and All; centre: the tool last picked here (Dig at first). A pick calls the tool menu's own ChooseTool. L1 / R1 step the shared priority 1 to 9, then Top Priority |
-| Screens | ScreensWheel | D-pad hold. The D-pad's four screens anchored at their arrows, the others (Options, the pause menu, among them) spread evenly between; an amber dot on a screen with news; a modded screen joins the quarter with the fewest. No centre |
+| Screens | ScreensWheel | D-pad hold. The D-pad's four screens anchored at their arrows, the others (Options, the pause menu, among them) spread evenly between; Alerts (the alerts list) and Red Alert (on / off for the asteroid in view: the game's own Red Alert button sits in the meter row's second line, which the compact interface hides) right of Skills; an amber dot on a screen with news; a modded screen joins the quarter with the fewest. No centre |
 | Favourites | DeckFavourites, DeckFavouriteList | Player settings (SteamDeckOverlayFavourites, SteamDeckToolFavourites), written when a wheel whose favourites changed closes. Y on the first ring dims a slot in place (Y again puts it back); in All it adds at the end. No limit: the wheel grows |
 
-| Build | BuildWheel | Y hold, or a Y tap with a tool or a building in hand (with nothing in hand the tap takes the last building at once, with its skin). Every build category in its place, locked ones greyed; a category's ring holds up to eight buildings (seven and More). A release in the centre keeps it open. With a tool in hand the centre is the last building, while placing the one before (A takes it). Y in the open wheel searches by name (nothing typed: the last eight); a Y held to open it picks on release first. L1 / R1 the construction priority, R4 tap the overlay swap with the wheel kept |
+| Build | BuildWheel | Y hold, or a Y tap with a tool or a building in hand (with nothing in hand the tap takes the last building at once, with its skin). Every build category in its place, locked ones greyed; a category's ring holds up to eight buildings (seven and More). With a tool in hand the centre is the last building, while placing the one before (A takes it). Y in the open wheel searches by name (nothing typed: the last eight). L1 / R1 the construction priority, R4 tap the overlay swap with the wheel kept |
 
 Search uses Steam's modal keyboard (DeckKeyboard) and shows the results once it closes; the mock-up's floating keyboard
 with live results is not built (its buttons and dismissal must first be checked on a real Deck).
@@ -126,5 +130,5 @@ with live results is not built (its buttons and dismissal must first be checked 
 ## Open points
 
 - The page has no pager to the game's own Controls pages, and no Reset button (nothing is rebindable here).
-- The third tip ("Hold X, release in the centre") waits for the tools wheel's centre slot (not built).
+- The third tip ("Hold X, A in the centre") waits for the tools wheel's centre slot (not built).
 - To confirm on a real Deck (owner): fonts, glyphs for L5 / R5, contrast, vibration, the battery reading, trackpad feel.

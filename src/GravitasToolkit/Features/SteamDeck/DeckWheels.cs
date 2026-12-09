@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// The wheel for a held button, or null when its menu is not there (the tap is then given back).
-        /// <paramref name="tapped"/>: opened by touch, so no release of a held button picks.
+        /// <paramref name="tapped"/>: opened by touch, so its button pressed again closes it.
         /// </summary>
         public static IDeckMode ForButton(global::Action button, bool tapped = false)
         {
@@ -122,9 +122,10 @@ namespace GravitasToolkit.Features.SteamDeck
     }
 
     /// <summary>
-    /// What every wheel does with the buttons: either stick, the D-pad, the trackpad and touch aim; A, a trackpad click or the
-    /// opener's release picks the aimed slot, or the centre when nothing is aimed; B steps back from All, then closes; Y
-    /// marks a favourite; L1 / R1 change the aimed slot's value. Opens with nothing aimed.
+    /// What every wheel does with the buttons: either stick, the D-pad, the trackpad and touch aim; A or a trackpad click
+    /// picks the aimed slot, or the centre when nothing is aimed (releasing the held opener never picks, owner: the wheel
+    /// stays open); B steps back from All, then closes; Y marks a favourite; L1 / R1 change the aimed slot's value. Opens
+    /// with nothing aimed.
     /// </summary>
     internal abstract class WheelMode : IDeckMode
     {
@@ -140,7 +141,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         protected readonly global::Action Opener;
         protected readonly DeckWheelView View;
-        /// <summary>Opened by touch, or moved on to All: a release of the opener no longer picks.</summary>
+        /// <summary>Opened by touch, moved on to All, or its held opener released: the opener pressed again closes it.</summary>
         private bool tapped;
         private Vector2 pad;
         private bool padAiming;
@@ -148,24 +149,25 @@ namespace GravitasToolkit.Features.SteamDeck
         private float viewScale = 1f;
 
         /// <summary>
-        /// The cursor stays free while this wheel is open (the left stick moves it, the right stick aims, the trackpad moves
-        /// the cursor rather than aiming).
+        /// A wheel aims with either stick. One that leaves the cursor free (false) aims with the right stick: the left one
+        /// and the trackpad move the cursor.
         /// </summary>
-        internal virtual bool FreeCursor => false;
+        public virtual bool HoldsCursor => true;
 
-        /// <summary>Opened by touch, or moved on to All: a release of the opener no longer picks.</summary>
+        /// <summary>Opened by touch, moved on to All, or its held opener released.</summary>
         protected bool Tapped => tapped;
 
         /// <summary>0: the first ring; 1: All.</summary>
         protected int Level { get; private set; }
 
-        /// <summary>The choice being made is the opener's release (hold, steer, release), not A.</summary>
-        protected bool ChosenByRelease { get; private set; }
+        /// <summary>Opened by holding its button (not by touch), so a tap of that button may have done the same.</summary>
+        protected bool OpenedByHold { get; }
 
         protected WheelMode(global::Action opener, string id, bool openedByTouch)
         {
             Opener = opener;
             tapped = openedByTouch;
+            OpenedByHold = !openedByTouch;
             View = new DeckWheelView(id);
             View.Touched = OnTouched;
             lastMouse = Input.mousePosition;
@@ -245,9 +247,6 @@ namespace GravitasToolkit.Features.SteamDeck
             return false;
         }
 
-        /// <summary>The opener released with nothing aimed keeps the wheel open (as tapped) instead of doing the centre.</summary>
-        protected virtual bool CentreReleaseKeepsOpen => false;
-
         /// <summary>Shows a level and its hub; the hub follows every change of aim.</summary>
         protected void Show(List<WheelItem> items, float radius, int hot)
         {
@@ -279,15 +278,13 @@ namespace GravitasToolkit.Features.SteamDeck
             // Y opens the Build wheel and searches in it: a second press of Y searches rather than closing it.
             if (action == Opener && !(down && tapped && action == global::Action.BuildingCancel))
             {
-                if (!down && !tapped)
+                if (!down)
                 {
-                    ChosenByRelease = true;
-                    Choose();
-                    ChosenByRelease = false;
+                    tapped = true;
                 }
-                else if (down && tapped)
+                else if (tapped)
                 {
-                    // A wheel opened by touch: its own button closes it.
+                    // Released once (or opened by touch): its own button closes it.
                     DeckInput.Open(null);
                 }
                 return true;
@@ -378,7 +375,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 Moved(false);
             }
             Vector3 mouse = Input.mousePosition;
-            Vector2 delta = FreeCursor ? Vector2.zero : (Vector2)((mouse - lastMouse) / viewScale);
+            Vector2 delta = HoldsCursor ? (Vector2)((mouse - lastMouse) / viewScale) : Vector2.zero;
             lastMouse = mouse;
             if (steered)
             {
@@ -440,17 +437,8 @@ namespace GravitasToolkit.Features.SteamDeck
             WheelItem item = View.HotItem;
             if (item == null)
             {
-                if (ChosenByRelease && CentreReleaseKeepsOpen)
-                {
-                    tapped = true;
-                    return;
-                }
                 if (!HasCentre)
                 {
-                    if (ChosenByRelease)
-                    {
-                        DeckInput.Open(null);
-                    }
                     return;
                 }
                 DeckInput.Open(null);

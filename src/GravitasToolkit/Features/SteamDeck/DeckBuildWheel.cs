@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// ones greyed, so nothing moves after research); a category opens its ring of up to eight buildings (seven and More
     /// when it has more). Y searches by name on Steam's keyboard (nothing typed: the last eight buildings). L1 / R1 step the
     /// construction priority. With a tool or a building in hand the centre is the last building (placing: the one before),
-    /// taken with A; a release in the centre keeps the wheel open. A pick puts the building in hand as the build menu does.
+    /// taken with A. A pick puts the building in hand as the build menu does.
     /// </summary>
     internal sealed class BuildWheel : WheelMode
     {
@@ -61,7 +61,6 @@ namespace GravitasToolkit.Features.SteamDeck
 
         protected override bool HasCentre => centre != null && ring == Ring.Categories;
 
-        protected override bool CentreReleaseKeepsOpen => true;
 
         protected override void Centre()
         {

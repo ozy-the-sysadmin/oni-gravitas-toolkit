@@ -5,9 +5,11 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The alerts list (hold View, or touch the alerts plate): Red Alert for the asteroid in view first (A turns it on or
-    /// off), then the game's notifications, red ones first, then the newest, with the asteroids they are on. A goes to
-    /// the alert's cause (again: the next one, as the game's own list does), Y dismisses a message, B or hold View closes.
+    /// The alerts list (touch the alerts plate, or Alerts in the Screens wheel): while Red Alert is on for the asteroid in
+    /// view, a row for it first (A turns it off; the game's Red Alert button turns it on), then the game's notifications, red ones first, then the newest, with the asteroids they are
+    /// on. A or a touch on a row goes to the alert's cause (again: the next one, as the game's own list does), Y dismisses
+    /// a message, B closes. The cursor stays free: A with the cursor moved off the list is a click in the world, as with
+    /// the game's own list, and closes this one.
     /// </summary>
     internal sealed class DeckAlerts : IDeckMode
     {
@@ -48,9 +50,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Refresh(true);
         }
 
+        /// <summary>A touch acts at once, as a click on the game's own list does.</summary>
         private void OnTap(int index, int cell)
         {
-            panel.TapFocusThenAct(index, cell);
+            panel.FocusOn(index);
+            panel.ActA();
         }
 
         private static bool IsRed(NotificationType type) => type == NotificationType.Bad || type == NotificationType.DuplicantThreatening;
@@ -80,27 +84,28 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             shownSignature = signature;
             List<PanelRow> rows = new List<PanelRow>();
-            if (world != null)
+            if (world != null && redAlert)
             {
                 WorldContainer target = world;
                 rows.Add(new PanelRow
                 {
                     Name = DeckText.RED_ALERT,
                     Sub = world.GetProperName(),
-                    Right = redAlert ? (string)DeckText.ON : (string)DeckText.OFF,
-                    RightColour = redAlert ? Color.white : DeckLook.Grey,
-                    Fill = redAlert ? new Color(190f / 255f, 52f / 255f, 44f / 255f, 0.9f) : Color.clear,
+                    Right = DeckText.ON,
+                    RightColour = Color.white,
+                    Fill = new Color(190f / 255f, 52f / 255f, 44f / 255f, 0.9f),
                     OnA = () =>
                     {
                         if (target.AlertManager != null)
                         {
-                            target.AlertManager.ToggleRedAlert(!target.AlertManager.IsRedAlertToggledOn());
+                            target.AlertManager.ToggleRedAlert(false);
                         }
                         Refresh(true);
                     },
                 });
             }
             shownEntries.Clear();
+            int firstEntry = rows.Count;
             int firstUnreadRed = -1;
             if (screen != null)
             {
@@ -125,7 +130,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     }
                 }
             }
-            int focus = first ? (firstUnreadRed >= 0 ? firstUnreadRed : rows.Count > 1 ? 1 : 0) : panel.Focus;
+            int focus = first ? (firstUnreadRed >= 0 ? firstUnreadRed : Mathf.Min(firstEntry, rows.Count - 1)) : panel.Focus;
             panel.SetRows(rows, focus);
         }
 
@@ -216,6 +221,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.MouseLeft:
                     if (down)
                     {
+                        if (!panel.ClaimA())
+                        {
+                            return false;
+                        }
                         panel.ActA();
                     }
                     return true;
@@ -238,6 +247,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     return false;
             }
         }
+
+        public bool HoldsCursor => false;
 
         public void Tick(Vector2 stick)
         {
