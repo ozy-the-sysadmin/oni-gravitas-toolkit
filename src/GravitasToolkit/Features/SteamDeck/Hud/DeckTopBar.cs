@@ -123,8 +123,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
             Hit(plate, "PauseHit", 0f, -PlateTop, TimeLeft + 42f, ClockTop + ClockSize + PlateTop, TogglePause);
             BuildClock(plate);
-            DeckLook.Text(DeckLook.Box(plate, "CycleWord", TimeLeft, 1f, 40f, 11f), DeckText.CYCLE, true, 11, DeckLook.Grey);
-            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", TimeLeft, 9f, 40f, 24f), "", true, 24, Color.white, true);
+            DeckLook.Text(DeckLook.Box(plate, "CycleWord", TimeLeft, 1f, 40f, 10f), DeckText.CYCLE, true, 10, DeckLook.Grey);
+            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", TimeLeft, 11f, 40f, 21f), "", true, 21, Color.white, true);
             DividerAt(plate, TimeLeft + 42f);
             Hit(plate, "Pause", TimeLeft + 42f, -PlateTop, 40f, Height, TogglePause);
             pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 47f, 4f, 30f, 24f), DeckLook.SpeedOff);
@@ -192,17 +192,33 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     Copy(source, UiKit.Image(UiKit.Fill(clockTurn, part.name), source.color, source.sprite));
                 }
             }
+            RectTransform whole = (RectTransform)game.transform;
+            Rect bounds = whole.rect;
+            if (bounds.width <= 0f || bounds.height <= 0f)
+            {
+                return;
+            }
+            float sx = ClockSize / bounds.width, sy = ClockSize / bounds.height;
             foreach (Transform part in game.transform)
             {
                 if (part != game.rotationTransform && part.gameObject.activeSelf && part.TryGetComponent(out Image source) && source.sprite != null
                     && part is RectTransform rt)
                 {
-                    float size = ClockSize * rt.rect.width / ((RectTransform)game.transform).rect.width;
-                    float at = (ClockSize - size) / 2f;
-                    Copy(source, UiKit.Image(DeckLook.Box(face, part.name, at, at, size, size), source.color, source.sprite));
+                    // Where the game draws the part on its own clock (the marker sits on the rim, not in the middle).
+                    rt.GetWorldCorners(corners);
+                    Vector3 min = whole.InverseTransformPoint(corners[0]);
+                    Vector3 max = whole.InverseTransformPoint(corners[2]);
+                    float w = (max.x - min.x) * sx, h = (max.y - min.y) * sy;
+                    RectTransform box = w > 0f && h > 0f && !float.IsNaN(min.x + min.y)
+                        ? DeckLook.Box(face, part.name, (min.x - bounds.xMin) * sx, (bounds.yMax - max.y) * sy, w, h)
+                        : DeckLook.Box(face, part.name, (ClockSize - rt.rect.width * sx) / 2f, (ClockSize - rt.rect.height * sy) / 2f,
+                            rt.rect.width * sx, rt.rect.height * sy);
+                    Copy(source, UiKit.Image(box, source.color, source.sprite));
                 }
             }
         }
+
+        private static readonly Vector3[] corners = new Vector3[4];
 
         private static void Copy(Image from, Image to)
         {
