@@ -180,13 +180,13 @@ namespace GravitasToolkit.Features.SteamDeck
             return panel != null && panel.materialSelectors.Count > 0 ? panel.materialSelectors[0] : null;
         }
 
-        /// <summary>The materials the selector offers with enough stored, in its order.</summary>
-        internal static List<Tag> Materials(MaterialSelector selector)
+        /// <summary>The materials the selector shows (discovered ones, or all in sandbox), in its order.</summary>
+        internal static List<Tag> Candidates(MaterialSelector selector)
         {
             List<KeyValuePair<int, Tag>> order = new List<KeyValuePair<int, Tag>>();
             foreach (KeyValuePair<Tag, KToggle> toggle in selector.ElementToggles)
             {
-                if (toggle.Value != null && toggle.Value.gameObject.activeSelf && selector.IsEnoughMass(toggle.Key))
+                if (toggle.Value != null && toggle.Value.gameObject.activeSelf)
                 {
                     order.Add(new KeyValuePair<int, Tag>(toggle.Value.transform.GetSiblingIndex(), toggle.Key));
                 }
@@ -200,10 +200,15 @@ namespace GravitasToolkit.Features.SteamDeck
             return list;
         }
 
-        /// <summary>
-        /// The next material, wrapping (a firm pulse when it wraps). Choosing it rebuilds the ghost, which turns it back
-        /// and puts the building's overlay back: both are restored.
-        /// </summary>
+        /// <summary>The materials the selector shows that may be chosen (enough stored), in its order.</summary>
+        internal static List<Tag> Materials(MaterialSelector selector)
+        {
+            List<Tag> list = Candidates(selector);
+            list.RemoveAll(tag => !selector.IsEnoughMass(tag));
+            return list;
+        }
+
+        /// <summary>The next material, wrapping (a firm pulse when it wraps).</summary>
         private static void StepMaterial(bool up)
         {
             MaterialSelector selector = Selector();
@@ -219,9 +224,22 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckHaptics.Firm();
                 next = (next + list.Count) % list.Count;
             }
+            Choose(selector, list[next]);
+        }
+
+        /// <summary>
+        /// Puts a material in hand when it may be chosen. Choosing it rebuilds the ghost, which turns it back and puts the
+        /// building's overlay back: both are restored.
+        /// </summary>
+        internal static void Choose(MaterialSelector selector, Tag material)
+        {
+            if (selector == null || material == selector.CurrentSelectedElement || !selector.IsEnoughMass(material))
+            {
+                return;
+            }
             Orientation orientation = BuildTool.Instance != null ? BuildTool.Instance.GetBuildingOrientation : Orientation.Neutral;
             HashedString overlay = OverlayScreen.Instance != null ? OverlayScreen.Instance.mode : OverlayModes.None.ID;
-            selector.TrySelectMaterial(list[next], PlanScreen.Instance.ProductInfoScreen.materialSelectionPanel.activeRecipe);
+            selector.TrySelectMaterial(material, PlanScreen.Instance.ProductInfoScreen.materialSelectionPanel.activeRecipe);
             if (BuildTool.Instance != null && PlayerController.Instance.ActiveTool == BuildTool.Instance
                 && BuildTool.Instance.GetBuildingOrientation != orientation)
             {

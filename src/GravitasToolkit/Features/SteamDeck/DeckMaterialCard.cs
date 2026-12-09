@@ -12,16 +12,23 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// With a building in hand, a card right of the Build tile: the building and its power, the material in hand and its
     /// stock, the values that matter for that kind of building (overheat with the headroom over the hottest cell under the
-    /// ghost, melting point, heat capacity, conductivity as the building has it), each ranked among the materials it could
-    /// be made of, a second ingredient, a line's cost, and the stocked materials L1 / R1 step through. Built again only
-    /// when the building, a material or the priority changes; the headroom, the cost and the stock follow the ghost.
+    /// ghost, melting point, heat capacity, conductivity as the building has it), each ranked among the materials the game
+    /// offers for it, a second ingredient, a line's cost, and every material the game offers with its stock (touch picks one,
+    /// L1 / R1 step through those in stock). Built again only when the building, a material, the priority or the offered
+    /// materials change; the headroom, the cost and the stocks follow the ghost.
     /// </summary>
     internal static class DeckMaterialCard
     {
         private const float Width = 300f;
         private const float Pad = 10f;
         private const float ValueWidth = 92f;
-        private const float FooterHeight = 41f;
+        private const int Columns = 5;
+        private const int MaxRows = 3;
+        private const float CellHeight = 48f;
+        private const float CellGap = 4f;
+        private const float IconSize = 28f;
+        private const float GridTop = 7f;
+        private const float StripHeight = 32f;
         private const float StockSeconds = 1f;
 
         /// <summary>Buildings made to move heat, whose conductivity is best high even at the plain factor.</summary>
@@ -53,8 +60,17 @@ namespace GravitasToolkit.Features.SteamDeck
         private static int shownLength = -1;
         private static float nextStock;
 
-        private static BuildingDef poolDef;
-        private static readonly List<Element> pool = new List<Element>();
+        private sealed class Entry
+        {
+            public Tag Tag;
+            public Image Icon;
+            public Color Tint;
+            public LocText Amount;
+            public bool Short;
+        }
+
+        private static readonly List<Entry> entries = new List<Entry>();
+        private static int shownCandidates;
 
         public static void Tick()
         {
@@ -91,8 +107,7 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             card = null;
             shownDef = null;
-            poolDef = null;
-            pool.Clear();
+            entries.Clear();
         }
 
         /// <summary>The card is up (for tests).</summary>
@@ -256,27 +271,22 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>The discovered elements the building's first ingredient may be, in stock or not (kept while the building stays in hand).</summary>
-        private static List<Element> Pool(BuildingDef def, Recipe recipe)
+        /// <summary>The elements among the materials the game offers, for the ranks.</summary>
+        private static List<Element> Elements(List<Tag> candidates)
         {
-            if (poolDef == def)
-            {
-                return pool;
-            }
-            poolDef = def;
-            pool.Clear();
-            foreach (Tag tag in MaterialSelector.GetValidMaterials(recipe.Ingredients[0].tag))
+            List<Element> elements = new List<Element>(candidates.Count);
+            foreach (Tag tag in candidates)
             {
                 Element element = ElementLoader.GetElement(tag);
-                if (element != null && DiscoveredResources.Instance.IsDiscovered(tag))
+                if (element != null)
                 {
-                    pool.Add(element);
+                    elements.Add(element);
                 }
             }
-            return pool;
+            return elements;
         }
 
-        /// <summary>The rank in words from the nearer end, and the bar's share (0 to 1).</summary>
+        /// <summary>The rank in words from the nearer end, and the bar's share (0 to 1); null with nothing to rank against.</summary>
         private static string Rank(Row row, BuildingDef def, Element element, List<Element> among, out float bar)
         {
             int direction = Direction(row, def);
@@ -299,11 +309,15 @@ namespace GravitasToolkit.Features.SteamDeck
                     below++;
                 }
             }
-            n = Mathf.Max(n, 1);
+            bar = 0f;
+            if (n < 2)
+            {
+                return null;
+            }
             bool lowFirst = direction < 0;
             int fromTop = 1 + (lowFirst ? below : above);
             int fromBottom = 1 + (lowFirst ? above : below);
-            bar = n < 2 ? 0.5f : Mathf.Max(0.06f, (n - fromTop) / (float)(n - 1));
+            bar = Mathf.Max(0.06f, (n - fromTop) / (float)(n - 1));
             bool top = fromTop <= fromBottom;
             bool highWord = top != lowFirst;
             int place = top ? fromTop : fromBottom;
@@ -355,6 +369,18 @@ namespace GravitasToolkit.Features.SteamDeck
             return GameUtil.GetFormattedWattage(watts, watts >= 1000f ? GameUtil.WattageFormatterUnit.Kilowatts : GameUtil.WattageFormatterUnit.Watts);
         }
 
+        /// <summary>An ingredient's category in words ("Raw Mineral"; "A&amp;B" reads "A or B").</summary>
+        private static string CategoryName(Tag ingredient)
+        {
+            string name = null;
+            foreach (Tag tag in MaterialSelectionPanel.GetSplitMaterialCategoryTags(ingredient))
+            {
+                string part = tag.ProperNameStripLink();
+                name = name == null ? part : string.Format(DeckText.OR, name, part);
+            }
+            return name ?? string.Empty;
+        }
+
         private static Sprite Icon(Tag tag, out Color tint)
         {
             Element element = ElementLoader.GetElement(tag);
@@ -377,6 +403,9 @@ namespace GravitasToolkit.Features.SteamDeck
             card.SetSiblingIndex(1);
             Image body = DeckLook.Plate(UiKit.Rect(card, "Body"), Body);
             Element element = ElementLoader.GetElement(material);
+            MaterialSelector selector = panel.materialSelectors[0];
+            List<Tag> candidates = DeckPlacing.Candidates(selector);
+            shownCandidates = candidates.Count;
             float y = 6f;
 
             // The building, its power and its priority when not 5.
@@ -398,11 +427,17 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             y += 22f;
 
-            // The material and its stock.
-            Image icon = UiKit.Image(DeckLook.Box(card, "MaterialIcon", Pad, y + 2f, 26f, 26f), Color.white, Icon(material, out Color tint));
-            icon.color = tint;
-            icon.preserveAspect = true;
-            LocText name = DeckLook.Text(DeckLook.Box(card, "Material", Pad + 34f, y, 160f, 30f), material.ProperNameStripLink(), true, 17, Color.white, true);
+            // The material and its stock; with none chosen (none in stock), what the building takes.
+            float nameX = Pad;
+            if (material.IsValid)
+            {
+                Image icon = UiKit.Image(DeckLook.Box(card, "MaterialIcon", Pad, y + 2f, 26f, 26f), Color.white, Icon(material, out Color tint));
+                icon.color = tint;
+                icon.preserveAspect = true;
+                nameX += 34f;
+            }
+            string named = material.IsValid ? material.ProperNameStripLink() : CategoryName(recipe.Ingredients[0].tag);
+            LocText name = DeckLook.Text(DeckLook.Box(card, "Material", nameX, y, Width - Pad - 92f - nameX, 30f), named, true, 17, Color.white, true);
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             stockText = DeckLook.Text(DeckLook.BoxRight(card, "Stock", Pad, y, 90f, 30f), string.Empty, false, 14, DeckLook.Grey3, false, TextAlignmentOptions.Right);
@@ -412,7 +447,7 @@ namespace GravitasToolkit.Features.SteamDeck
             headroomText = null;
             if (element != null)
             {
-                List<Element> among = Pool(def, recipe);
+                List<Element> among = Elements(candidates);
                 foreach (Row row in RowsOf(def))
                 {
                     if (row == Row.Overheat && !def.Overheatable)
@@ -462,8 +497,6 @@ namespace GravitasToolkit.Features.SteamDeck
             y += 4f;
             float bodyHeight = y;
 
-            Footer(panel, material, y);
-            card.sizeDelta = new Vector2(Width, y + FooterHeight);
             RectTransform bodyRect = (RectTransform)body.transform;
             bodyRect.anchorMin = new Vector2(0f, 1f);
             bodyRect.anchorMax = new Vector2(1f, 1f);
@@ -474,6 +507,8 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 graphic.raycastTarget = false;
             }
+            float footer = Footer(selector, recipe.Ingredients[0].amount, material, candidates, y);
+            card.sizeDelta = new Vector2(Width, y + footer);
         }
 
         /// <summary>One value with its bar, its label and its rank; returns the row's height.</summary>
@@ -481,7 +516,8 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             bool withHeadroom = row == Row.Overheat && headroom;
             bool factor = row == Row.Conductivity && !Mathf.Approximately(def.ThermalConductivity, 1f);
-            float height = withHeadroom ? 44f : factor ? 48f : 36f;
+            string rank = Rank(row, def, element, among, out float share);
+            float height = withHeadroom ? 44f : factor ? 48f : rank != null ? 36f : 26f;
             DeckLook.Text(DeckLook.Box(card, "Value", Pad, y, ValueWidth, 18f), Format(row, value), false, 16, Color.white, true, TextAlignmentOptions.Right);
             float barY = y + 21f;
             if (withHeadroom)
@@ -490,8 +526,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     TextAlignmentOptions.Right);
                 barY = y + 34f;
             }
-            string rank = Rank(row, def, element, among, out float share);
-            if (Direction(row, def) != 0)
+            if (rank != null && Direction(row, def) != 0)
             {
                 RectTransform track = DeckLook.Box(card, "Bar", Pad, barY, ValueWidth, 5f);
                 DeckLook.Plate(track, BarTrack);
@@ -509,8 +544,11 @@ namespace GravitasToolkit.Features.SteamDeck
                     DeckLook.Grey);
                 rankY = y + 32f;
             }
-            LocText words = DeckLook.Text(DeckLook.Box(card, "Rank", x, rankY, w, 14f), rank, false, 12, DeckLook.Grey4);
-            words.textWrappingMode = TextWrappingModes.NoWrap;
+            if (rank != null)
+            {
+                LocText words = DeckLook.Text(DeckLook.Box(card, "Rank", x, rankY, w, 14f), rank, false, 12, DeckLook.Grey4);
+                words.textWrappingMode = TextWrappingModes.NoWrap;
+            }
             return height;
         }
 
@@ -519,55 +557,161 @@ namespace GravitasToolkit.Features.SteamDeck
             UiKit.Image(DeckLook.Box(card, "Rule", Pad, y, Width - 2 * Pad, 1f), DeckLook.Divider);
         }
 
-        /// <summary>The stocked materials as ticks, and the ones L1 / R1 step to.</summary>
-        private static void Footer(MaterialSelectionPanel panel, Tag material, float top)
+        /// <summary>
+        /// Every material the game offers for the first ingredient, as the game's selector shows them: icon and stock, the
+        /// one in hand lit, the ones short of the amount greyed; a touch picks one. At most three rows show, scrolled to the
+        /// one in hand. Under them L1 and the previous material, the next one and R1. Returns the footer's height.
+        /// </summary>
+        private static float Footer(MaterialSelector selector, float need, Tag material, List<Tag> candidates, float top)
         {
-            RectTransform footer = DeckLook.Box(card, "Footer", 0f, top, Width, FooterHeight);
+            entries.Clear();
+            int rows = (candidates.Count + Columns - 1) / Columns;
+            int shownRows = Mathf.Min(rows, MaxRows);
+            float gridHeight = shownRows * (CellHeight + CellGap);
+            float height = GridTop + gridHeight + StripHeight;
+            RectTransform footer = DeckLook.Box(card, "Footer", 0f, top, Width, height);
             DeckLook.Plate(footer, FooterFill);
             UiKit.Image(DeckLook.Box(footer, "Rule", 0f, 0f, Width, 1f), new Color(1f, 1f, 1f, 0.1f));
-            List<Tag> stocked = DeckPlacing.Materials(panel.materialSelectors[0]);
-            int index = stocked.IndexOf(material);
-            if (stocked.Count > 0)
+
+            int index = candidates.IndexOf(material);
+            int firstRow = rows <= MaxRows ? 0 : Mathf.Clamp((Mathf.Max(index, 0) / Columns) - 1, 0, rows - MaxRows);
+            float cellWidth = (Width - 2f * Pad - (Columns - 1) * CellGap) / Columns;
+            for (int i = firstRow * Columns; i < Mathf.Min(candidates.Count, (firstRow + shownRows) * Columns); i++)
             {
-                float gap = 2f;
-                float tick = (Width - 16f - gap * (stocked.Count - 1)) / stocked.Count;
-                for (int i = 0; i < stocked.Count; i++)
-                {
-                    UiKit.Image(DeckLook.Box(footer, "Tick", 8f + i * (tick + gap), 4f, tick, 3f), i == index ? DeckLook.Soft : BarTrack);
-                }
+                int row = i / Columns - firstRow;
+                int column = i % Columns;
+                Cell(footer, selector, candidates[i], i == index, need, Pad + column * (cellWidth + CellGap), GridTop + row * (CellHeight + CellGap), cellWidth);
             }
-            DeckLook.Badge(footer, global::Action.ZoomOut, 8f + 12f, 23f, true);
-            DeckLook.Badge(footer, global::Action.ZoomIn, Width - 8f - 12f, 23f, true);
-            if (stocked.Count < 2)
+            if (rows > MaxRows)
+            {
+                RectTransform track = DeckLook.Box(footer, "Scroll", Width - 6f, GridTop, 3f, gridHeight - CellGap);
+                DeckLook.Plate(track, BarTrack);
+                float share = MaxRows / (float)rows;
+                DeckLook.Plate(DeckLook.Box(track, "Thumb", 0f, (gridHeight - CellGap) * firstRow / rows, 3f, (gridHeight - CellGap) * share), BarFill);
+            }
+
+            float strip = GridTop + gridHeight + StripHeight / 2f - 2f;
+            DeckLook.Badge(footer, global::Action.ZoomOut, 8f + 12f, strip, true);
+            DeckLook.Badge(footer, global::Action.ZoomIn, Width - 8f - 12f, strip, true);
+            List<Tag> stocked = DeckPlacing.Materials(selector);
+            if (stocked.Count >= 2)
+            {
+                // The material in hand may lack the stock to be chosen: L1 then goes to the last, R1 to the first.
+                int at = stocked.IndexOf(material);
+                Tag previous = stocked[at < 0 ? stocked.Count - 1 : (at - 1 + stocked.Count) % stocked.Count];
+                Tag next = stocked[at < 0 ? 0 : (at + 1) % stocked.Count];
+                float left = 8f + 28f;
+                float right = Width - 8f - 28f;
+                float half = (right - left - 8f) / 2f;
+                Neighbour(footer, previous, left, half, strip, false);
+                Neighbour(footer, next, right - half, half, strip, true);
+            }
+            foreach (Graphic graphic in footer.GetComponentsInChildren<Graphic>(true))
+            {
+                graphic.raycastTarget = graphic.GetComponent<Button>() != null;
+            }
+            return height;
+        }
+
+        private static void Cell(RectTransform footer, MaterialSelector selector, Tag tag, bool inHand, float need, float x, float y, float w)
+        {
+            RectTransform rt = DeckLook.Box(footer, "Cell", x, y, w, CellHeight);
+            Image plate = DeckLook.Plate(rt, inHand ? DeckLook.Magenta : DeckLook.Focus);
+            Entry entry = new Entry { Tag = tag, Short = BlueprintGame.Stock(tag) < need };
+            entry.Icon = UiKit.Image(DeckLook.Box(rt, "Icon", (w - IconSize) / 2f, 3f, IconSize, IconSize), Color.white, Icon(tag, out entry.Tint));
+            entry.Icon.preserveAspect = true;
+            entry.Amount = DeckLook.Text(DeckLook.Box(rt, "Amount", 1f, IconSize + 3f, w - 2f, 16f), string.Empty, false, 12, Color.white, false, TextAlignmentOptions.Center);
+            entry.Amount.textWrappingMode = TextWrappingModes.NoWrap;
+            Paint(entry, BlueprintGame.Stock(tag));
+            entries.Add(entry);
+            if (inHand)
             {
                 return;
             }
-            // The material in hand may lack the stock to be listed: L1 then goes to the last, R1 to the first.
-            Tag previous = stocked[index < 0 ? stocked.Count - 1 : (index - 1 + stocked.Count) % stocked.Count];
-            Tag next = stocked[index < 0 ? 0 : (index + 1) % stocked.Count];
-            float left = 8f + 28f;
-            float right = Width - 8f - 28f;
-            float half = (right - left - 8f) / 2f;
-            Neighbour(footer, previous, left, half, false);
-            Neighbour(footer, next, right - half, half, true);
+            Button button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = plate;
+            button.transition = Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(() =>
+            {
+                try
+                {
+                    DeckPlacing.Choose(selector, tag);
+                }
+                catch (Exception e)
+                {
+                    Log.WarnOnce("SteamDeck.MaterialCardTouch", e);
+                }
+            });
         }
 
-        private static void Neighbour(RectTransform footer, Tag tag, float x, float w, bool right)
+        /// <summary>An entry's stock, greyed like the game's selector when short of the amount the building takes.</summary>
+        private static void Paint(Entry entry, float stock)
         {
-            Image swatch = UiKit.Image(DeckLook.Box(footer, "Swatch", right ? x + w - 18f : x, 14f, 18f, 18f), Color.white, Icon(tag, out Color tint));
+            UiKit.SetText(entry.Amount, ElementLoader.GetElement(entry.Tag) != null
+                ? GameUtil.GetFormattedMass(stock, GameUtil.TimeSlice.None, stock >= 1000f ? GameUtil.MetricMassFormat.Tonne : GameUtil.MetricMassFormat.Kilogram, true,
+                    stock >= 1000f && stock < 10000f ? "0.#" : "0")
+                : GameUtil.GetFormattedByTag(entry.Tag, stock));
+            entry.Amount.color = entry.Short ? DeckLook.Red : DeckLook.Grey3;
+            entry.Icon.color = entry.Short ? new Color(entry.Tint.r * 0.5f, entry.Tint.g * 0.5f, entry.Tint.b * 0.5f, 0.45f) : entry.Tint;
+        }
+
+        private static void Neighbour(RectTransform footer, Tag tag, float x, float w, float cy, bool right)
+        {
+            Image swatch = UiKit.Image(DeckLook.Box(footer, "Swatch", right ? x + w - 18f : x, cy - 9f, 18f, 18f), Color.white, Icon(tag, out Color tint));
             swatch.color = new Color(tint.r, tint.g, tint.b, 0.8f);
             swatch.preserveAspect = true;
-            LocText name = DeckLook.Text(DeckLook.Box(footer, "Name", right ? x : x + 22f, 13f, w - 22f, 20f), tag.ProperNameStripLink(), false, 12, DeckLook.Grey, false,
+            LocText name = DeckLook.Text(DeckLook.Box(footer, "Name", right ? x : x + 22f, cy - 10f, w - 22f, 20f), tag.ProperNameStripLink(), false, 12, DeckLook.Grey, false,
                 right ? TextAlignmentOptions.Right : TextAlignmentOptions.Left);
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
-        /// <summary>What follows the ghost and the stock: the stock, the headroom, the line's cost.</summary>
+        /// <summary>
+        /// The overview's stocks follow; a material discovered, or one crossing the amount the building takes, rebuilds the
+        /// card (true).
+        /// </summary>
+        private static bool CandidatesChanged(float need)
+        {
+            MaterialSelector selector = DeckPlacing.Selector();
+            int count = 0;
+            if (selector != null)
+            {
+                foreach (KeyValuePair<Tag, KToggle> toggle in selector.ElementToggles)
+                {
+                    if (toggle.Value != null && toggle.Value.gameObject.activeSelf)
+                    {
+                        count++;
+                    }
+                }
+            }
+            if (count != shownCandidates)
+            {
+                return true;
+            }
+            foreach (Entry entry in entries)
+            {
+                float stock = BlueprintGame.Stock(entry.Tag);
+                if (stock < need != entry.Short)
+                {
+                    return true;
+                }
+                Paint(entry, stock);
+            }
+            return false;
+        }
+
+        /// <summary>What follows the ghost and the stock: the stock, the overview, the headroom, the line's cost.</summary>
         private static void Follow(BuildingDef def, Recipe recipe, Tag material, float hottest, int length)
         {
-            float stock = BlueprintGame.Stock(material);
-            UiKit.SetText(stockText, GameUtil.GetFormattedMass(stock));
+            float stock = material.IsValid ? BlueprintGame.Stock(material) : 0f;
+            UiKit.SetText(stockText, material.IsValid ? GameUtil.GetFormattedMass(stock) : string.Format(DeckText.NEEDS, GameUtil.GetFormattedMass(recipe.Ingredients[0].amount)));
+            stockText.color = material.IsValid ? DeckLook.Grey3 : DeckLook.Red;
+            if (CandidatesChanged(recipe.Ingredients[0].amount))
+            {
+                shownDef = null;
+                return;
+            }
             Element element = ElementLoader.GetElement(material);
             if (headroomText != null && element != null && !float.IsNaN(hottest))
             {

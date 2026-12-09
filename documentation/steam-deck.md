@@ -79,18 +79,20 @@ ring on R5; the mode stack (a wheel opened over focus replaces it).
 | Part | Shows |
 |---|---|
 | Header | The building's icon and name; `uses 120 W`, `+850 W max` (generators) or `max 1 kW` (wires); `P7` / `P!!` when the construction priority is not 5 |
-| Material | Its icon and name; the stock on the asteroid net of planned orders (`WorldInventory.GetAmount(tag, true)`) |
+| Material | Its icon and name; the stock on the asteroid net of planned orders (`WorldInventory.GetAmount(tag, true)`). None in stock: the category the building takes and "needs 200 kg" in red |
 | Values | Machines that overheat: Overheat (the building's plus the element's modifier, with "243° to spare" / "12° too hot" over the hottest cell under the ghost), Melting Point, Specific Heat Capacity, Thermal Conductivity. Tiles, pipes, wires and Drywall: Conductivity, Heat Capacity, Melting Point. Others: Melting Point, Heat Capacity, Conductivity. Conductivity is the building's (element × factor), with "= 4.000 × 1/20" when the factor is not 1 |
-| Ranks | Each value among the discovered materials the building takes, in stock or not: "3rd highest of 12" from the nearer end, a bar. Conductivity: lowest first when the factor is under 1, highest first above 1 or for a heat mover (Aquatuner, Tempshift Plate, Tepidizer, Ice-E Fan, Metal Tile), no bar otherwise |
+| Ranks | Each value among the materials the game's selector offers (its visible toggles: discovered ones, all in sandbox), in stock or not: "3rd highest of 12" from the nearer end, a bar; no rank with one material only. Conductivity: lowest first when the factor is under 1, highest first above 1 or for a heat mover (Aquatuner, Tempshift Plate, Tepidizer, Ice-E Fan, Metal Tile), no bar otherwise |
 | Second ingredient | A turbine's gaskets: name, amount, stock; red when short |
 | Cost | During a line: "3 × 200 kg = 600 kg of 1,024.9 t left"; red when short |
-| Footer | A tick per stocked material (the one in hand lit), L1 and the previous material, the next one and R1 |
+| Overview | Every material the game's selector offers for the first ingredient, in its order, five to a row: icon and stock (whole kg, tonnes from 1 t), the one in hand on magenta, those short of the amount greyed with the stock in red (as the game's selector). A touch picks one that may be chosen. At most three rows show, scrolled to the one in hand, with a thin scroll bar; L1 / R1 step through those that may be chosen. Under it L1 and the previous material, the next one and R1 |
 
-Built again only when the building, a material or the priority changes; the stock, the headroom and the cost follow
-the ghost's cell and the line, and the stock is read again once a second.
+Built again only when the building, a material, the priority or the offered materials change (one discovered, one
+crossing the amount); the stock, the headroom and the cost follow the ghost's cell and the line, and the stocks are read
+again once a second.
 
 Not built from the step 6 spec: the material table (R5 while placing, with its rows, tabs and D-pad); the boiling point
-and decor (open points); the column shrinking to the asteroid row while the card is up; touch on the card.
+and decor (open points); the column shrinking to the asteroid row while the card is up; an overview for the second
+ingredient.
 
 ## Wheels (step 5)
 

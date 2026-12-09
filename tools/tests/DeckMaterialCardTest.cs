@@ -2,7 +2,8 @@
 // gamepad, as in DeckPlacingTest; the machine is treated as a Steam Deck (SteamDeck.ForceDeck).
 // Checks: with an Electrolyzer in hand the card shows its power, the material, Overheat first with the headroom, ranks in
 // words; R1 steps the material and the card follows; a Tile leads with conductivity and has no overheat; a line of three
-// tiles shows its cost; a Wire shows its rating and the factor line; a Steam Turbine shows its gasket line; with nothing in
+// tiles shows its cost; the tile's ranks count the materials the game offers, the overview lists them (all but the one in
+// hand can be touched) and a touch picks one; a Wire shows its rating and the factor line; a Steam Turbine shows its gasket line; with nothing in
 // hand the card goes.
 // arg: "" = all checks; "shot:machine" = an Electrolyzer in hand; "shot:wire" = a wire line of three; "close".
 using System.Collections;
@@ -124,6 +125,25 @@ namespace OniTests
             r.Info("tile: " + text);
             r.Check(!text.Contains("Overheat") && text.IndexOf("Thermal Conductivity") >= 0
                 && text.IndexOf("Thermal Conductivity") < text.IndexOf("Specific Heat Capacity"), "tile: conductivity first, no overheat");
+            selector = PlanScreen.Instance.ProductInfoScreen.materialSelectionPanel.materialSelectors[0];
+            int offered = DeckPlacing.Candidates(selector).Count;
+            r.Check(offered < 2 || text.Contains(" of " + offered), "tile: ranked among the materials the game offers", offered + " offered");
+            UnityEngine.UI.Button[] cells = GameObject.Find("GravitasToolkitDeckCard").GetComponentsInChildren<UnityEngine.UI.Button>();
+            r.Equal(Mathf.Min(offered, 15) - 1, cells.Length, "tile overview: every material offered, the one in hand lit");
+            before = selector.CurrentSelectedElement;
+            foreach (UnityEngine.UI.Button cell in cells)
+            {
+                cell.onClick.Invoke();
+                yield return Kit.Frames(2);
+                if (selector.CurrentSelectedElement != before)
+                {
+                    break;
+                }
+            }
+            r.Check(selector.CurrentSelectedElement != before && DeckMaterialCard.Texts().Contains(selector.CurrentSelectedElement.ProperNameStripLink()),
+                "tile overview: a touch picks a material", selector.CurrentSelectedElement.ProperNameStripLink());
+            selector.TrySelectMaterial(before, PlanScreen.Instance.ProductInfoScreen.materialSelectionPanel.activeRecipe);
+            yield return Kit.Frames(2);
             yield return Press(global::Action.MouseLeft, true);
             yield return Press(global::Action.MouseLeft, false);
             yield return Tap(global::Action.ManageResearch);

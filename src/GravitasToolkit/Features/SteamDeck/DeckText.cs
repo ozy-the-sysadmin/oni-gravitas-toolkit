@@ -211,6 +211,10 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString ORDINAL_TH = "{0}th";
         /// <summary>A second ingredient's amount ({0}).</summary>
         public static LocString TIMES = "× {0}";
+        /// <summary>With no material in stock: the amount the building takes ({0}).</summary>
+        public static LocString NEEDS = "needs {0}";
+        /// <summary>Two material categories a building may take either of.</summary>
+        public static LocString OR = "{0} or {1}";
         /// <summary>A line's cost: {0} cells × {1} each = {2} of {3} in stock.</summary>
         public static LocString COST = "{0} × {1} = {2} <size=13><color=#{4}>of</color></size> {3} <size=13><color=#{4}>left</color></size>";
     }
