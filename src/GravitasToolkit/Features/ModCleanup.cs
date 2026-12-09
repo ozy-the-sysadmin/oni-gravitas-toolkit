@@ -34,6 +34,14 @@ namespace GravitasToolkit.Features
     /// vanish before the next start (Steam's next upload; Mod Updater deletes its own download, mods\&lt;id&gt;.zip, as soon
     /// as Steam reports the item), and the game would then switch the mod off. A copy no pending reinstall names (the
     /// game used it) is deleted each time this runs.
+    ///
+    /// Steam can drop a still-subscribed item for a moment ("Get details for item failed" then "removing unknown item"
+    /// in workshop_log.txt, seen on the Steam Deck right after uploads). The game takes that for an unsubscribe
+    /// (KMod.Manager.Unsubscribe): it switches the mod off, marks it UninstallPending when its code is loaded, deletes
+    /// it at the next start and adds it back as a new mod, switched off. So an unsubscribe of an item Steam still lists
+    /// (either answer) is ignored here, and when the game writes its mod list, an UninstallPending Steam entry that
+    /// Steam lists again, folder still present, is put back to Installed with the on/off state it had before; the same
+    /// each time Steam reports subscriptions and when the game quits, before the next start would delete it.
     /// Off: the game's own behaviour.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
@@ -42,6 +50,9 @@ namespace GravitasToolkit.Features
     {
         private static ModCleanup instance;
         private static bool quitHooked;
+
+        /// <summary>On/off for the active DLC of the Steam entries the game unsubscribed this run, by item id.</summary>
+        private static readonly Dictionary<string, bool> enabledBeforeUnsubscribe = new Dictionary<string, bool>();
 
         public ModCleanup()
         {
@@ -56,6 +67,7 @@ namespace GravitasToolkit.Features
         {
             Postfix(AccessTools.Method(typeof(Steam), nameof(Steam.UpdateMods)), nameof(UpdateMods_Postfix), "KMod.Steam.UpdateMods");
             Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Save)), nameof(Save_Prefix), "KMod.Manager.Save");
+            Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Unsubscribe)), nameof(Unsubscribe_Prefix), "KMod.Manager.Unsubscribe");
             if (!quitHooked)
             {
                 quitHooked = true;
@@ -92,6 +104,7 @@ namespace GravitasToolkit.Features
             {
                 if (instance != null && instance.Active)
                 {
+                    KeepStillSubscribed(__instance);
                     RepairReinstallPaths(__instance);
                 }
             }
@@ -99,6 +112,69 @@ namespace GravitasToolkit.Features
             {
                 Log.WarnOnce("ModCleanup.Save", e);
             }
+        }
+
+        private static bool Unsubscribe_Prefix(Manager __instance, Label label)
+        {
+            try
+            {
+                if (instance == null || !instance.Active || label.distribution_platform != Label.DistributionPlatform.Steam)
+                {
+                    return true;
+                }
+                Mod mod = __instance.mods.Find(m => m.label.Match(label));
+                if (mod == null)
+                {
+                    return true;
+                }
+                if (StillSubscribed(label.id))
+                {
+                    Log.Info("mod cleanup: kept '" + mod.title + "' (" + label.id + "): Steam reported it gone but still lists it");
+                    return false;
+                }
+                enabledBeforeUnsubscribe[label.id] = mod.IsEnabledForActiveDlc();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ModCleanup.Unsubscribe", e);
+            }
+            return true;
+        }
+
+        /// <summary>Steam is signed in and lists the item, by its subscription list or by the item's own state.</summary>
+        private static bool StillSubscribed(string id)
+        {
+            if (!SteamManager.Initialized || !SteamUser.BLoggedOn())
+            {
+                return false;
+            }
+            return Subscribed(id) == true || SubscribedIds().Contains(id);
+        }
+
+        /// <summary>
+        /// Puts back to Installed every UninstallPending Steam entry that Steam lists again and whose folder is still
+        /// there, with the on/off state it had before the game unsubscribed it; returns how many.
+        /// </summary>
+        internal static int KeepStillSubscribed(Manager manager)
+        {
+            int kept = 0;
+            foreach (Mod mod in manager.mods)
+            {
+                if (mod.label.distribution_platform != Label.DistributionPlatform.Steam || mod.status != Mod.Status.UninstallPending ||
+                    !System.IO.Directory.Exists(mod.label.install_path) || !StillSubscribed(mod.label.id))
+                {
+                    continue;
+                }
+                mod.status = Mod.Status.Installed;
+                if (enabledBeforeUnsubscribe.TryGetValue(mod.label.id, out bool enabled))
+                {
+                    mod.SetEnabledForActiveDlc(enabled);
+                    enabledBeforeUnsubscribe.Remove(mod.label.id);
+                }
+                kept++;
+                Log.Info("mod cleanup: kept '" + mod.title + "' (" + mod.label.id + "): Steam lists it again, so it is not uninstalled");
+            }
+            return kept;
         }
 
         private static void OnQuitting()
@@ -172,13 +248,17 @@ namespace GravitasToolkit.Features
                 return 0;
             }
             DeleteUsedCopies(manager);
+            bool changed = KeepStillSubscribed(manager) > 0;
             HashSet<string> subscriptions = KnownSubscriptions();
             if (subscriptions == null)
             {
+                if (changed)
+                {
+                    manager.Save();
+                }
                 return 0;
             }
             int removed = 0;
-            bool changed = false;
             for (int i = manager.mods.Count - 1; i >= 0; i--)
             {
                 Mod mod = manager.mods[i];
