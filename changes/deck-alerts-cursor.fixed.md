@@ -1,1 +1,0 @@
-Steam Deck: the cursor no longer freezes while the alerts list, the colony panel or Settings focus is open; the stick and trackpad move it, A over a list acts on the row under it, and A elsewhere clicks there and closes the list.

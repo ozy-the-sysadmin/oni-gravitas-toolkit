@@ -2,6 +2,23 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.4 - 2026-12-08
+
+### Changed
+- Steam Deck: the alerts list shows Red Alert only while it is on; Red Alert and the alerts list are also in the Screens wheel (hold the D-pad), and a touch on an alert goes to it at once.
+- Steam Deck: holding L1 or R1 now keeps zooming until released; a tap is still one step (or the material or filter step while placing).
+- Steam Deck: the top bar's cycle shows a bigger clock like the game's own, so day, night and the time of day read at a glance.
+- Steam Deck: the material card shows every material the building can be made of, with its stock, like the game's own selector; touch one to pick it. Its ranks now count those materials.
+- Steam Deck: after an L4 copy the Build button shows the copied building, and the material card says when it still needs research instead of a blank material.
+- On the Steam Deck, L2 opens the Actions wheel and R2 copies a building: the mod now brings its own controller layout (L4 and R5 still work).
+- Steam Deck: hold View to step the speed 1, 2, 3 (tap still pauses); the top bar draws the game's own speed icons and no longer names L3 or R3.
+- Steam Deck: the small graphs beside stress and calories in the top bar are gone.
+- Steam Deck: releasing a held wheel button (Y, X, R4, R5, D-pad) no longer picks; the wheel stays open, A picks and B closes.
+
+### Fixed
+- Steam Deck: the cursor no longer freezes while the alerts list, the colony panel or Settings focus is open; the stick and trackpad move it, A over a list acts on the row under it, and A elsewhere clicks there and closes the list.
+- Steam Deck: B closes the game's tutorial and message windows.
+
 ## v0.8.3 - 2026-12-08
 
 ### Changed
