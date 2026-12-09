@@ -16,10 +16,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     internal static class DeckTopBar
     {
         public const float Height = 40f;
-        private const float TimeWidth = 291f;
+        private const float TimeWidth = TimeLeft + 221f;
         public const float MetersLeft = 4f + TimeWidth + 6f;
         /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
-        private const float ClockSize = 64f;
+        private const float ClockSize = 84f;
+
+        /// <summary>Where the cycle number starts, right of the clock; the time plate's parts follow it.</summary>
+        private const float TimeLeft = ClockSize + 6f;
         private const float ClockTop = -2f;
         public const float PlatePad = 9f;
         private const float PlateTop = 4f;
@@ -118,27 +121,27 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void BuildTime(Transform front)
         {
             RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
-            Hit(plate, "PauseHit", 0f, -PlateTop, 112f, ClockTop + ClockSize + PlateTop, TogglePause);
+            Hit(plate, "PauseHit", 0f, -PlateTop, TimeLeft + 42f, ClockTop + ClockSize + PlateTop, TogglePause);
             BuildClock(plate);
-            DeckLook.Text(DeckLook.Box(plate, "CycleWord", 70f, 2f, 40f, 10f), DeckText.CYCLE, true, 10, DeckLook.Grey);
-            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", 70f, 10f, 40f, 20f), "", true, 18, Color.white, true);
-            DividerAt(plate, 112f);
-            Hit(plate, "Pause", 112f, -PlateTop, 40f, Height, TogglePause);
-            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", 117f, 4f, 30f, 24f), DeckLook.SpeedOff);
+            DeckLook.Text(DeckLook.Box(plate, "CycleWord", TimeLeft, 1f, 40f, 11f), DeckText.CYCLE, true, 11, DeckLook.Grey);
+            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", TimeLeft, 9f, 40f, 24f), "", true, 24, Color.white, true);
+            DividerAt(plate, TimeLeft + 42f);
+            Hit(plate, "Pause", TimeLeft + 42f, -PlateTop, 40f, Height, TogglePause);
+            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 47f, 4f, 30f, 24f), DeckLook.SpeedOff);
             SpeedControlScreen speeds = SpeedControlScreen.Instance;
-            pauseIcon = SpeedIcon(plate, "PauseIcon", 117f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
+            pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft + 47f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
             GameObject[] widgets = speeds != null
                 ? new[] { speeds.speedButtonWidget_slow, speeds.speedButtonWidget_medium, speeds.speedButtonWidget_fast }
                 : new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
                 int speed = i;
-                float x = 152f + 36f * i;
+                float x = TimeLeft + 82f + 36f * i;
                 Hit(plate, "Speed" + (i + 1), x, -PlateTop, 36f, Height, () => SetSpeed(speed));
                 speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
                 speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
             }
-            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, 274f, 16f, true, true);
+            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 204f, 16f, true, true);
         }
 
         /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
