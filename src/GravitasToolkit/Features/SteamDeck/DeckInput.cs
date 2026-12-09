@@ -540,8 +540,9 @@ namespace GravitasToolkit.Features.SteamDeck
             switch (action)
             {
                 case global::Action.BuildingCancel:
-                    // Y tap: the last building in hand at once (its skin too; a selection closes first). With a tool
-                    // or a building in hand, or nothing built yet: the Build wheel.
+                    // Y tap: the last building in hand at once (its skin too; a selection closes first), or the last
+                    // building selected in the world, with its materials. With a tool or a building in hand, or nothing
+                    // built yet: the Build wheel.
                     if (PlanScreen.Instance == null || !WheelAllowed(false))
                     {
                         return;
@@ -553,7 +554,15 @@ namespace GravitasToolkit.Features.SteamDeck
                         {
                             SelectTool.Instance.Select(null, true);
                         }
-                        PlanScreen.Instance.CopyBuildingOrder(last, DeckWheels.Facade(last));
+                        Building from = DeckWheels.SourceFor(last);
+                        if (from != null)
+                        {
+                            PlanScreen.Instance.CopyBuildingOrder(from);
+                        }
+                        else
+                        {
+                            PlanScreen.Instance.CopyBuildingOrder(last, DeckWheels.Facade(last));
+                        }
                     }
                     else if (DeckWheels.ForButton(action, tapped: true) is IDeckMode wheel)
                     {

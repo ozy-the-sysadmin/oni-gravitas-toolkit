@@ -115,6 +115,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(SetUserScale_Prefix), "KCanvasScaler.SetUserScale");
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.OnSelectBuilding)),
                 nameof(OnSelectBuilding_Postfix), "PlanScreen.OnSelectBuilding");
+            Postfix(AccessTools.Method(typeof(SelectTool), nameof(SelectTool.Select)), nameof(Select_Postfix), "SelectTool.Select");
             Postfix(AccessTools.Method(typeof(KScreen), nameof(KScreen.OnShow)),
                 nameof(OnShow_Postfix), "KScreen.OnShow");
             Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.RefreshResumeButton)),
@@ -235,6 +236,21 @@ namespace GravitasToolkit.Features.SteamDeck
             catch (Exception e)
             {
                 Log.WarnOnce("SteamDeck.OnSelectBuilding", e);
+            }
+        }
+
+        private static void Select_Postfix(KSelectable new_selected)
+        {
+            try
+            {
+                if (Serves && new_selected != null && new_selected.TryGetComponent(out Building building))
+                {
+                    DeckWheels.RememberSelected(building);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.Select", e);
             }
         }
 

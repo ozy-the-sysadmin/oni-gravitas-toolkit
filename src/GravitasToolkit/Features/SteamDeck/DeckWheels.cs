@@ -17,6 +17,8 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The buildings the player last picked, newest first (this session only), and the skin each was picked with.</summary>
         private static readonly List<BuildingDef> recent = new List<BuildingDef>(RecentCount);
         private static readonly Dictionary<BuildingDef, string> facades = new Dictionary<BuildingDef, string>();
+        /// <summary>The building last selected in the world, copied (materials, skin, rotation) by the Y tap while its type is the newest picked.</summary>
+        private static Building source;
 
         /// <summary>
         /// The wheel for a held button, or null when its menu is not there (the tap is then given back).
@@ -57,8 +59,30 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        /// <summary>
+        /// A building selected in the world: its type becomes the newest picked, and the Y tap builds the same, with its
+        /// materials, skin and rotation (as the game's Copy Building), while it still exists.
+        /// </summary>
+        public static void RememberSelected(Building building)
+        {
+            if (building == null || building.Def == null || !building.Def.ShouldShowInBuildMenu())
+            {
+                return;
+            }
+            source = building;
+            BuildingFacade facade = building.GetComponent<BuildingFacade>();
+            Remember(building.Def, facade != null ? facade.CurrentFacade : null);
+        }
+
+        /// <summary>The selected building to copy for <paramref name="def"/>, or null (none, another type, or gone).</summary>
+        public static Building SourceFor(BuildingDef def)
+        {
+            return source != null && source.Def == def ? source : null;
+        }
+
         public static void ForgetRecent()
         {
+            source = null;
             recent.Clear();
             facades.Clear();
         }
