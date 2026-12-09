@@ -463,11 +463,16 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
             }
 
+            // The first ingredient's materials, right under its values.
+            y += 4f;
+            y += Footer(selector, recipe.Ingredients[0].amount, material, candidates, y);
+            bool below = false;
+
             // A second ingredient (a turbine's gaskets): its amount and stock, red when short.
             if (second.IsValid && recipe.Ingredients.Count > 1)
             {
-                Rule(y);
                 y += 3f;
+                below = true;
                 float need = recipe.Ingredients[1].amount;
                 bool shortOf = BlueprintGame.Stock(second) < need;
                 Color colour = shortOf ? DeckLook.Red : Color.white;
@@ -487,28 +492,29 @@ namespace GravitasToolkit.Features.SteamDeck
             costText = null;
             if (line)
             {
-                Rule(y);
+                if (below)
+                {
+                    Rule(y);
+                }
                 y += 3f;
+                below = true;
                 costText = DeckLook.Text(DeckLook.Box(card, "Cost", Pad, y, Width - 2 * Pad, 22f), string.Empty, false, 15, Color.white, true);
                 costText.richText = true;
                 costText.textWrappingMode = TextWrappingModes.NoWrap;
                 y += 24f;
             }
-            y += 4f;
-            float bodyHeight = y;
+            if (below)
+            {
+                y += 4f;
+            }
 
             RectTransform bodyRect = (RectTransform)body.transform;
-            bodyRect.anchorMin = new Vector2(0f, 1f);
-            bodyRect.anchorMax = new Vector2(1f, 1f);
-            bodyRect.pivot = new Vector2(0.5f, 1f);
-            bodyRect.anchoredPosition = Vector2.zero;
-            bodyRect.sizeDelta = new Vector2(0f, bodyHeight + 4f);
+            UiKit.Stretch(bodyRect);
+            card.sizeDelta = new Vector2(Width, y);
             foreach (Graphic graphic in card.GetComponentsInChildren<Graphic>(true))
             {
-                graphic.raycastTarget = false;
+                graphic.raycastTarget = graphic.GetComponent<Button>() != null;
             }
-            float footer = Footer(selector, recipe.Ingredients[0].amount, material, candidates, y);
-            card.sizeDelta = new Vector2(Width, y + footer);
         }
 
         /// <summary>One value with its bar, its label and its rank; returns the row's height.</summary>
@@ -605,10 +611,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 float half = (right - left - 8f) / 2f;
                 Neighbour(footer, previous, left, half, strip, false);
                 Neighbour(footer, next, right - half, half, strip, true);
-            }
-            foreach (Graphic graphic in footer.GetComponentsInChildren<Graphic>(true))
-            {
-                graphic.raycastTarget = graphic.GetComponent<Button>() != null;
             }
             return height;
         }
