@@ -3,6 +3,7 @@ using System.IO;
 using GravitasToolkit.Core;
 using PeterHan.PLib.Core;
 using Steamworks;
+using UnityEngine;
 
 namespace GravitasToolkit.Features.SteamDeck
 {
@@ -19,9 +20,16 @@ namespace GravitasToolkit.Features.SteamDeck
         private const string Folder = "steam_input";
         private const string Manifest = "deck_actions.vdf";
 
+        /// <summary>Seconds between two attempts to read the action handles again, and attempts before giving up.</summary>
+        private const float RetryEvery = 0.5f;
+        private const int MaxRetries = 120;
+
         private static readonly EInputActionOrigin[] origins = new EInputActionOrigin[Steamworks.Constants.STEAM_INPUT_MAX_ORIGINS];
         private static bool asked;
         private static bool triggersRead;
+        private static bool handlesChecked;
+        private static int retries;
+        private static float nextRetry;
         private static global::Action leftTrigger = global::Action.NumActions;
         private static global::Action rightTrigger = global::Action.NumActions;
 
@@ -56,6 +64,59 @@ namespace GravitasToolkit.Features.SteamDeck
             Log.Info(Applied
                 ? "Steam Deck layout: the mod's, from " + path
                 : "Steam Deck layout: the game's own (Steam refused " + path + ").");
+        }
+
+        /// <summary>
+        /// Called before each SteamInputInterpreter.Update. Steam reloads its configuration for the game in the background
+        /// after a new manifest, so the handles the game asked for right after it (in Precache) came back invalid and
+        /// every controller action stayed dead ("No cached sticky mapping in GetActionSetHandle" in Steam's
+        /// controller.txt). Until the handles are valid, asks Steam for them again by running Precache once more (its
+        /// lookup tables are only filled once).
+        /// </summary>
+        public static void RecoverHandles(SteamInputInterpreter steam)
+        {
+            if (!Applied || handlesChecked || steam == null || !steam.Initialized || Time.unscaledTime < nextRetry)
+            {
+                return;
+            }
+            if (HandlesValid(steam))
+            {
+                handlesChecked = true;
+                if (retries > 0)
+                {
+                    Log.Info("Steam Deck layout: action handles read again after " + retries + " attempt(s).");
+                    Forget();
+                }
+                return;
+            }
+            if (retries >= MaxRetries)
+            {
+                handlesChecked = true;
+                Log.Warn("Steam Deck layout: Steam gave no action handles; turn the Steam Deck option off and restart the Deck.");
+                return;
+            }
+            retries++;
+            nextRetry = Time.unscaledTime + RetryEvery;
+            steam.Precache();
+        }
+
+        private static bool HandlesValid(SteamInputInterpreter steam)
+        {
+            var sets = steam.m_ActionSetHandles;
+            var analog = steam.m_MainGameActionSetAnalogActionHandles;
+            var digital = steam.m_MainGameActionSetDigitalActionHandles;
+            if (sets == null || analog == null || digital == null || sets.Length == 0 || sets[0].m_InputActionSetHandle == 0)
+            {
+                return false;
+            }
+            foreach (var handle in analog)
+            {
+                if (handle.m_InputAnalogActionHandle == 0)
+                {
+                    return false;
+                }
+            }
+            return digital.Length == 0 || digital[0].m_InputDigitalActionHandle != 0;
         }
 
         /// <summary>

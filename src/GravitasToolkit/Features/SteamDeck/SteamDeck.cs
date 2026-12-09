@@ -125,6 +125,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(RefreshButtons_Postfix), "KButtonMenu.RefreshButtons");
             Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Precache)),
                 nameof(Precache_Prefix), "SteamInputInterpreter.Precache");
+            Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Update)),
+                nameof(SteamInputUpdate_Prefix), "SteamInputInterpreter.Update");
             Ticker.Start();
             Ticker.Update += Tick;
             ForgetOnSceneLoad(Forget);
@@ -193,6 +195,19 @@ namespace GravitasToolkit.Features.SteamDeck
             catch (Exception e)
             {
                 Log.WarnOnce("SteamDeck.Precache", e);
+            }
+        }
+
+        /// <summary>Runs while the mod's layout is in use, even with the option turned off since: Steam keeps it.</summary>
+        private static void SteamInputUpdate_Prefix(SteamInputInterpreter __instance)
+        {
+            try
+            {
+                DeckLayout.RecoverHandles(__instance);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.SteamInputUpdate", e);
             }
         }
 
