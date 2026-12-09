@@ -137,6 +137,11 @@ with live results is not built (its buttons and dismissal must first be checked 
 on `SteamInputInterpreter.Precache` (right after the game's `SteamInput.Init`, before it reads its action handles) calls
 `SteamInput.SetInputActionManifestFilePath` with the manifest's absolute path and logs `Steam Deck layout: ...`.
 
+- **Handles read again**: Steam drops and reloads the game's configuration in the background after the new manifest,
+  so the handles Precache asks for right after come back invalid (Steam's `logs/controller.txt`: "No cached sticky
+  mapping in GetActionSetHandle"), and the game never asks again: every stick and button was dead in 0.8.4, only touch
+  worked. A prefix on `SteamInputInterpreter.Update` runs `Precache` again twice a second while the action set or an
+  analog handle is 0 (at most 60 s) and logs `Steam Deck layout: action handles read again after N attempt(s).`
 - **Changing the triggers**: groups `1` (L2) and `2` (R2) at the top of `deck_layout.vdf`, one `game_action
   MainGameActionSet <action>` line each. The Controls page, the badges and the glyphs read what the triggers send from
   Steam, so nothing else changes.
