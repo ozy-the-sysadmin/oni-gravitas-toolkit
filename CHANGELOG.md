@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.6 - 2026-12-09
+
+### Changed
+- Steam Deck: selecting a building makes it the Build button's building; a Y tap then builds the same, with the same materials.
+
+### Fixed
+- Steam Deck: the clock's marker is centred over the disc.
+
 ## v0.8.5 - 2026-12-09
 
 ### Fixed
