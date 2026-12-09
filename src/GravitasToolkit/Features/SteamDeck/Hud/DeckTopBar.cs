@@ -170,21 +170,35 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         /// <summary>
-        /// The game's asteroid clock, smaller and hanging below the bar: the day disc with the night's slice turns under the
-        /// fixed marker, so day or night and the time within the day read at a glance. Its parts are the game's own images.
+        /// The game's asteroid clock, larger and hanging below the bar: the day disc with the night's slice turns under the
+        /// fixed marker, so day or night and the time within the day read at a glance. Its parts are the game's own images,
+        /// placed from their layout settings (the game's clock may not be laid out yet): the marker straddles the top of
+        /// the disc, so the disc is lowered by what sticks out above it.
         /// </summary>
         private static void BuildClock(RectTransform plate)
         {
             AsteroidClock game = Object.FindAnyObjectByType<AsteroidClock>();
-            RectTransform face = DeckLook.Box(plate, "Clock", 2f, ClockTop, ClockSize, ClockSize);
-            // Stretched over the face, pivot in the centre: the disc turns about its middle.
-            clockTurn = UiKit.Fill(face, "Turn");
-            clockTurn.pivot = new Vector2(0.5f, 0.5f);
-            if (game == null || game.rotationTransform == null)
+            RectTransform whole = game != null ? (RectTransform)game.transform : null;
+            Vector2 size = whole != null ? whole.sizeDelta : Vector2.zero;
+            if (game == null || game.rotationTransform == null || size.x <= 0f || size.y <= 0f)
             {
+                clockTurn = UiKit.Fill(DeckLook.Box(plate, "Clock", 2f, ClockTop, ClockSize, ClockSize), "Turn");
                 UiKit.Image(clockTurn, DeckLook.Soft, UiGlyphs.Dot);
                 return;
             }
+            float sx = ClockSize / size.x, sy = ClockSize / size.y;
+            float above = 0f;
+            foreach (Transform part in game.transform)
+            {
+                if (Shown(game, part, out _, out RectTransform rt))
+                {
+                    above = Mathf.Max(above, (Edges(rt, size).w - size.y) * sy);
+                }
+            }
+            RectTransform face = DeckLook.Box(plate, "Clock", 2f, ClockTop + above, ClockSize, ClockSize);
+            // Stretched over the face, pivot in the centre: the disc turns about its middle.
+            clockTurn = UiKit.Fill(face, "Turn");
+            clockTurn.pivot = new Vector2(0.5f, 0.5f);
             foreach (Transform part in game.rotationTransform)
             {
                 if (part.TryGetComponent(out Image source) && source.sprite != null)
@@ -192,33 +206,30 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     Copy(source, UiKit.Image(UiKit.Fill(clockTurn, part.name), source.color, source.sprite));
                 }
             }
-            RectTransform whole = (RectTransform)game.transform;
-            Rect bounds = whole.rect;
-            if (bounds.width <= 0f || bounds.height <= 0f)
-            {
-                return;
-            }
-            float sx = ClockSize / bounds.width, sy = ClockSize / bounds.height;
             foreach (Transform part in game.transform)
             {
-                if (part != game.rotationTransform && part.gameObject.activeSelf && part.TryGetComponent(out Image source) && source.sprite != null
-                    && part is RectTransform rt)
+                if (Shown(game, part, out Image source, out RectTransform rt))
                 {
-                    // Where the game draws the part on its own clock (the marker sits on the rim, not in the middle).
-                    rt.GetWorldCorners(corners);
-                    Vector3 min = whole.InverseTransformPoint(corners[0]);
-                    Vector3 max = whole.InverseTransformPoint(corners[2]);
-                    float w = (max.x - min.x) * sx, h = (max.y - min.y) * sy;
-                    RectTransform box = w > 0f && h > 0f && !float.IsNaN(min.x + min.y)
-                        ? DeckLook.Box(face, part.name, (min.x - bounds.xMin) * sx, (bounds.yMax - max.y) * sy, w, h)
-                        : DeckLook.Box(face, part.name, (ClockSize - rt.rect.width * sx) / 2f, (ClockSize - rt.rect.height * sy) / 2f,
-                            rt.rect.width * sx, rt.rect.height * sy);
+                    Vector4 e = Edges(rt, size);
+                    RectTransform box = DeckLook.Box(face, part.name, e.x * sx, (size.y - e.w) * sy, (e.z - e.x) * sx, (e.w - e.y) * sy);
                     Copy(source, UiKit.Image(box, source.color, source.sprite));
                 }
             }
         }
 
-        private static readonly Vector3[] corners = new Vector3[4];
+        /// <summary>A fixed part of the game's clock that is drawn: active, with an image (the turning disc excluded).</summary>
+        private static bool Shown(AsteroidClock game, Transform part, out Image source, out RectTransform rt)
+        {
+            rt = part as RectTransform;
+            source = null;
+            return part != game.rotationTransform && part.gameObject.activeSelf && rt != null && part.TryGetComponent(out source)
+                && source.sprite != null;
+        }
+
+        /// <summary>A child's left, bottom, right, top in its parent of <paramref name="parent"/> size, from its anchors and offsets.</summary>
+        private static Vector4 Edges(RectTransform rt, Vector2 parent) => new Vector4(
+            rt.anchorMin.x * parent.x + rt.offsetMin.x, rt.anchorMin.y * parent.y + rt.offsetMin.y,
+            rt.anchorMax.x * parent.x + rt.offsetMax.x, rt.anchorMax.y * parent.y + rt.offsetMax.y);
 
         private static void Copy(Image from, Image to)
         {
