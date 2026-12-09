@@ -338,7 +338,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 total += w + 6f;
             }
             float x = Mathf.Round((Width - total + 6f) / 2f);
-            DeckLook.Badge(page, global::Action.ZoomOut, x + 14f, 62f + 17f, false);
+            DeckLook.Badge(page, global::Action.ZoomOut, x + 14f, 62f + 17f);
             x += 36f;
             for (int i = 0; i < DeckControlsTable.MainTabs.Length; i++)
             {
@@ -354,7 +354,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 rt.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(target));
                 x += widths[i] + 6f;
             }
-            DeckLook.Badge(page, global::Action.ZoomIn, x + 8f + 14f - 6f, 62f + 17f, false);
+            DeckLook.Badge(page, global::Action.ZoomIn, x + 8f + 14f - 6f, 62f + 17f);
         }
 
         // ---- The drawing ----
@@ -452,10 +452,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Tab parent = DeckControlsTable.Parent(block);
             rt.gameObject.AddComponent<Button>().onClick.AddListener(() => Show(open ? parent : block));
             bool table = block == Tab.Table;
-            DeckLook.Badge(rt, table ? global::Action.ManageDiagnostics : global::Action.MouseLeft, 10f + 14f, 6f + 12f, false);
+            DeckLook.Badge(rt, table ? global::Action.ManageDiagnostics : global::Action.MouseLeft, 10f + 14f, 6f + 12f);
             DeckLook.Text(DeckLook.Box(rt, "Head", 42f, 6f, w - 84f, 24f), table ? DeckText.BLOCK_TABLE : DeckText.BLOCK_JUMP, true, 13,
                 Color.white, true);
-            DeckLook.Badge(rt, open ? global::Action.MouseRight : global::Action.ManageStarmap, w - 10f - 12f, 6f + 12f, false);
+            DeckLook.Badge(rt, open ? global::Action.MouseRight : global::Action.ManageStarmap, w - 10f - 12f, 6f + 12f);
             float rowY = 34f;
             if (table)
             {
@@ -484,7 +484,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float x = 10f;
             foreach (global::Action a in glyphs)
             {
-                GlyphBadge badge = DeckLook.Badge(block, a, x + 12f, y + 10f, false);
+                GlyphBadge badge = DeckLook.Badge(block, a, x + 12f, y + 10f);
                 badge.transform.localScale = new Vector3(0.83f, 0.83f, 1f);
                 x += 24f;
             }
@@ -536,15 +536,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 CanvasGroup fade = label.gameObject.AddComponent<CanvasGroup>();
                 fade.alpha = row.Grey ? 0.5f : 1f;
                 fade.blocksRaycasts = false;
-                bool hold = row.Hold || key == Key.B;
                 global::Action action = DeckControlsTable.ActionOf(key);
                 if (action != global::Action.NumActions)
                 {
-                    DeckLook.Badge(label, action, 14f, 12f, hold);
+                    DeckLook.Badge(label, action, 14f, 12f);
                 }
                 else
                 {
-                    TextBadge(label, DeckControlsTable.ShortName(key), hold);
+                    TextBadge(label, DeckControlsTable.ShortName(key));
                 }
                 DeckLook.Text(DeckLook.Box(label, "Name", 32f, 0f, textW, 20f), name, false, 15, row.Pink ? Pink : Ink, true);
                 if (lines > 0)
@@ -558,16 +557,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        private static void TextBadge(RectTransform parent, string name, bool hold)
+        private static void TextBadge(RectTransform parent, string name)
         {
             float w = name.Length > 1 ? 28f : 24f;
             RectTransform rt = DeckLook.Box(parent, "Badge", 14f - w / 2f, 0f, w, 24f);
             DeckLook.Plate(rt, DeckLook.BadgeFill);
             DeckLook.Text(UiKit.Fill(rt, "Name"), name, false, name.Length > 2 ? 9 : 11, Color.white, true, TextAlignmentOptions.Center);
-            if (hold)
-            {
-                UiKit.Image(DeckLook.Box(rt, "Hold", 6f, 21f, w - 12f, 2f), DeckLook.Grey);
-            }
         }
 
         /// <summary>The leader from the button (on a face button's rim) to its label: a slant, then 14 px level, a pink dot on the button.</summary>

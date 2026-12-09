@@ -597,8 +597,8 @@ namespace GravitasToolkit.Features.SteamDeck
             }
 
             float strip = GridTop + gridHeight + StripHeight / 2f - 2f;
-            DeckLook.Badge(footer, global::Action.ZoomOut, 8f + 12f, strip, true);
-            DeckLook.Badge(footer, global::Action.ZoomIn, Width - 8f - 12f, strip, true);
+            DeckLook.Badge(footer, global::Action.ZoomOut, 8f + 12f, strip);
+            DeckLook.Badge(footer, global::Action.ZoomIn, Width - 8f - 12f, strip);
             List<Tag> stocked = DeckPlacing.Materials(selector);
             if (stocked.Count >= 2)
             {

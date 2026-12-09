@@ -78,7 +78,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     Id = AlertsSlot,
                     Icon = NotificationScreen.Instance != null ? NotificationScreen.Instance.GetNotificationIcon(NotificationType.Bad) : null,
                     Name = DeckText.ALERTS_ENTRY,
-                    News = Hud.DeckTopBar.UnseenRed,
+                    News = Hud.DeckColumn.UnseenRed,
                     Choose = Hud.DeckAlerts.Toggle,
                 };
                 WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;

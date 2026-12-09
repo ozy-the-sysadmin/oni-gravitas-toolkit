@@ -7,45 +7,90 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The column on the right: the asteroid in view (its name, a dot when a diagnostic warns), its diagnostics other than
-    /// the two the bar shows (Food, Max Stress), at most four, and five of its pinned resources, the one running out
-    /// soonest first, then "+n more" (R5 opens the colony panel). Only the name while a building is in hand; gone while
-    /// something is selected, a screen or the colony panel is open. Read once a second, ranked at most every 30 s.
+    /// The column on the right, always up in the world: the asteroid in view (name, Duplicants), every asteroid and rocket
+    /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
+    /// (a touch goes to the cause, "+n more" opens the alerts list) and five pinned resources, the one running out soonest
+    /// first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons, alert counts, pin
+    /// amounts) and the game's details panel moves left of it. Gone only while a screen, the colony panel or the alerts list
+    /// is open, which show the same things in full. Read once a second, pins ranked at most every 30 s.
     /// </summary>
     internal static class DeckColumn
     {
         private const float Right = 6f;
         private const float Top = 46f;
         private const float Width = 250f;
+        private const float SlimWidth = 74f;
         private const float Gap = 8f;
-        private const int MaxDiagnostics = 4;
+        private const float NameHeight = 34f;
+        private const float Cell = 40f;
+        private const float SlimCell = 34f;
+        private const int Columns = 6;
+        private const int SlimColumns = 2;
+        private const int MaxAlerts = 4;
+        private const float AlertRow = 30f;
+        private const float MoreRow = 26f;
         private const int MaxPins = 5;
         private const float PinRow = 25f;
+        private const float SlimRow = 28f;
         private const float RankSeconds = 30f;
+        private static readonly Color CurrentFill = new Color(133f / 255f, 69f / 255f, 100f / 255f, 0.55f);
+        private static readonly Color CurrentEdge = UiPalette.Hex(0xb0628a);
+        private static readonly char[] DecimalMarks = { '.', ',' };
+        private static readonly Color RedRowFill = new Color(1f, 106f / 255f, 85f / 255f, 0.10f);
 
         private static RectTransform layer;
         private static CanvasGroup group;
-        private static RectTransform chip, diagPlate, pinPlate;
-        private static Image worldIcon, warnDot;
-        private static LocText worldName;
-        private static readonly DiagCell[] cells = new DiagCell[MaxDiagnostics];
+        private static RectTransform worldPlate, nameRow, alertPlate, pinPlate, slimAlerts, slimPins;
+        private static LocText worldName, worldDupes;
+        private static Image alertEdge;
+        private static readonly List<WorldCell> cells = new List<WorldCell>();
+        private static readonly AlertRowView[] alertRows = new AlertRowView[MaxAlerts];
+        private static RectTransform alertMore;
+        private static LocText alertMoreText;
+        private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
+        private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
         private static readonly PinRowView[] pins = new PinRowView[MaxPins];
         private static LocText moreText;
         private static RectTransform moreRow;
         private static GlyphBadge moreBadge;
 
-        private static float nextRefresh, nextRank;
-        private static int shownWorld = -1;
-        private static bool shownShrunk, shownHidden;
+        private static float nextRefresh, nextRank, flashUntil;
+        private static int shownWorld = -1, shownReds = -1;
+        private static bool shownSlim, shownHidden;
+        private static readonly List<int> worlds = new List<int>();
         private static readonly List<Tag> ranked = new List<Tag>();
-        private static readonly List<ColonyDiagnostic> diagnostics = new List<ColonyDiagnostic>();
+        private static readonly List<NotificationScreen.Entry> entries = new List<NotificationScreen.Entry>();
         private static readonly Dictionary<Tag, ResourceTracker> trackers = new Dictionary<Tag, ResourceTracker>();
 
-        private sealed class DiagCell
+        /// <summary>Red alert titles already seen in the alerts list: a red alert not in it makes the alerts plate flash.</summary>
+        private static readonly HashSet<string> seenRed = new HashSet<string>();
+        private static readonly List<string> redTitles = new List<string>();
+
+        /// <summary>The game's details panel (and its side screen) while moved left of the slim column, with where it was.</summary>
+        private static RectTransform movedDetails, movedSide;
+        private static Vector2 detailsHome, sideHome;
+        private static readonly Vector3[] corners = new Vector3[4];
+
+        private sealed class WorldCell
         {
             public RectTransform Rect;
-            public Image Icon, Dot;
-            public LocText Value, Name;
+            public Image Back, Edge, Icon, Dot;
+            public int World = -1;
+        }
+
+        private sealed class AlertRowView
+        {
+            public RectTransform Rect;
+            public Image Fill, Icon;
+            public LocText Name, Count;
+            public System.Action OnTap;
+        }
+
+        private sealed class SlimRowView
+        {
+            public RectTransform Rect;
+            public Image Icon;
+            public LocText Value;
         }
 
         private sealed class PinRowView
@@ -57,37 +102,47 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         internal static void Build(RectTransform root)
         {
-            layer = DeckLook.BoxRight(root, "Column", Right, Top, Width, 600f);
+            layer = DeckLook.BoxRight(root, "Column", Right, Top, Width, 640f);
             group = layer.gameObject.AddComponent<CanvasGroup>();
-            Button open = layer.gameObject.AddComponent<Button>();
-            UiKit.Image(layer, new Color(0f, 0f, 0f, 0f), null, false);
-            open.transition = Selectable.Transition.None;
-            open.navigation = new Navigation { mode = Navigation.Mode.None };
-            open.onClick.AddListener(() => DeckColonyPanel.Open());
 
-            chip = DeckLook.Box(layer, "Asteroid", 0f, 0f, Width, 44f);
-            DeckLook.Plate(chip, DeckLook.ColumnPlate, true);
-            worldIcon = UiKit.Image(DeckLook.Box(chip, "Icon", 10f, 10f, 24f, 24f), Color.white);
-            worldIcon.preserveAspect = true;
-            worldName = DeckLook.Text(DeckLook.Box(chip, "Name", 41f, 11f, Width - 70f, 22f), "", true, 17, Color.white, true);
+            worldPlate = DeckLook.Box(layer, "Asteroids", 0f, 0f, Width, NameHeight);
+            DeckLook.Plate(worldPlate, DeckLook.ColumnPlate, true);
+            nameRow = DeckLook.Box(worldPlate, "Name", 0f, 0f, Width, NameHeight);
+            Tap(nameRow, () => DeckColonyPanel.Open());
+            worldName = DeckLook.Text(DeckLook.Box(nameRow, "Name", 10f, 6f, Width - 120f, 22f), "", true, 17, Color.white, true);
             worldName.overflowMode = TextOverflowModes.Ellipsis;
-            warnDot = UiKit.Image(DeckLook.Box(chip, "Warn", Width - 19f, 17.5f, 9f, 9f), DeckLook.Amber, UiGlyphs.Dot);
+            worldDupes = DeckLook.Text(DeckLook.Box(nameRow, "Duplicants", Width - 110f, 9f, 100f, 18f), "", false, 12, DeckLook.Grey,
+                false, TextAlignmentOptions.Right);
 
-            diagPlate = DeckLook.Box(layer, "Diagnostics", 0f, 52f, Width, 92f);
-            DeckLook.Plate(diagPlate, DeckLook.ColumnPlate, true);
-            for (int i = 0; i < MaxDiagnostics; i++)
+            alertPlate = DeckLook.Box(layer, "Alerts", 0f, 0f, Width, 0f);
+            DeckLook.Plate(alertPlate, DeckLook.ColumnPlate, true);
+            alertEdge = UiKit.Image(UiKit.Fill(alertPlate, "Edge"), new Color(0f, 0f, 0f, 0f), UiGlyphs.Outline);
+            alertEdge.type = Image.Type.Sliced;
+            for (int i = 0; i < MaxAlerts; i++)
             {
-                DiagCell cell = cells[i] = new DiagCell { Rect = DeckLook.Box(diagPlate, "Cell" + i, 0f, 0f, 111f, 38f) };
-                cell.Icon = UiKit.Image(DeckLook.Box(cell.Rect, "Icon", 0f, 9f, 20f, 20f), new Color(1f, 1f, 1f, 0.9f));
-                cell.Icon.preserveAspect = true;
-                cell.Dot = UiKit.Image(DeckLook.Box(cell.Rect, "Dot", 15f, 6f, 8f, 8f), DeckLook.Amber, UiGlyphs.Dot);
-                cell.Value = DeckLook.Text(DeckLook.Box(cell.Rect, "Value", 27f, 2f, 200f, 18f), "", false, 15, Color.white, true);
-                cell.Name = DeckLook.Text(DeckLook.Box(cell.Rect, "Name", 27f, 19f, 200f, 17f), "", false, 12, DeckLook.Grey);
-                cell.Name.overflowMode = TextOverflowModes.Ellipsis;
+                AlertRowView row = alertRows[i] = new AlertRowView { Rect = DeckLook.Box(alertPlate, "Alert" + i, 0f, 4f + AlertRow * i, Width, AlertRow) };
+                row.Fill = UiKit.Image(UiKit.Fill(row.Rect, "Fill"), new Color(0f, 0f, 0f, 0f));
+                AlertRowView tapped = row;
+                Tap(row.Rect, () => tapped.OnTap?.Invoke());
+                row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 7f, 16f, 16f), Color.white);
+                row.Icon.preserveAspect = true;
+                row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 33f, 5f, Width - 80f, 20f), "", false, 14, DeckLook.Soft);
+                row.Name.overflowMode = TextOverflowModes.Ellipsis;
+                row.Count = DeckLook.Text(DeckLook.Box(row.Rect, "Count", Width - 50f, 4f, 40f, 20f), "", false, 15, Color.white, true,
+                    TextAlignmentOptions.Right);
+                if (i > 0)
+                {
+                    UiKit.Image(DeckLook.Box(row.Rect, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
+                }
             }
+            alertMore = DeckLook.Box(alertPlate, "More", 0f, 0f, Width, MoreRow);
+            UiKit.Image(DeckLook.Box(alertMore, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
+            Tap(alertMore, DeckAlerts.Toggle);
+            alertMoreText = DeckLook.Text(DeckLook.Box(alertMore, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, true);
 
-            pinPlate = DeckLook.Box(layer, "Pins", 0f, 150f, Width, 180f);
+            pinPlate = DeckLook.Box(layer, "Pins", 0f, 0f, Width, 180f);
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
+            Tap(pinPlate, () => DeckColonyPanel.Open());
             for (int i = 0; i < MaxPins; i++)
             {
                 PinRowView row = pins[i] = new PinRowView { Rect = DeckLook.Box(pinPlate, "Pin" + i, 10f, 4f + PinRow * i, Width - 20f, PinRow) };
@@ -102,12 +157,61 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             moreRow = DeckLook.Box(pinPlate, "More", 0f, 0f, Width, 44f);
             UiKit.Image(DeckLook.Box(moreRow, "Rule", 0f, 0f, Width, 1f), new Color(1f, 1f, 1f, 0.08f));
             moreText = DeckLook.Text(DeckLook.Box(moreRow, "Text", 10f, 11f, 180f, 22f), "", true, 15, DeckLook.Grey, true);
-            moreBadge = DeckLook.Badge(moreRow, global::Action.ManageDiagnostics, Width - 24f, 22f, true);
+            moreBadge = DeckLook.Badge(moreRow, global::Action.ManageDiagnostics, Width - 24f, 22f);
+
+            slimAlerts = DeckLook.Box(layer, "SlimAlerts", Width - SlimWidth, 0f, SlimWidth, 0f);
+            DeckLook.Plate(slimAlerts, DeckLook.ColumnPlate, true);
+            Tap(slimAlerts, DeckAlerts.Toggle);
+            for (int i = 0; i < slimCounts.Length; i++)
+            {
+                slimCounts[i] = NewSlimRow(slimAlerts, "Count" + i, i);
+            }
+            slimPins = DeckLook.Box(layer, "SlimPins", Width - SlimWidth, 0f, SlimWidth, 4f + SlimRow * MaxPins + 4f);
+            DeckLook.Plate(slimPins, DeckLook.ColumnPlate, true);
+            Tap(slimPins, () => DeckColonyPanel.Open());
+            for (int i = 0; i < MaxPins; i++)
+            {
+                slimPinRows[i] = NewSlimRow(slimPins, "Pin" + i, i);
+            }
 
             nextRefresh = nextRank = 0f;
-            shownWorld = -1;
-            shownHidden = false;
-            shownShrunk = false;
+            shownWorld = shownReds = -1;
+            shownHidden = shownSlim = false;
+        }
+
+        private static SlimRowView NewSlimRow(RectTransform plate, string name, int i)
+        {
+            SlimRowView row = new SlimRowView { Rect = DeckLook.Box(plate, name, 0f, 4f + SlimRow * i, SlimWidth, SlimRow) };
+            row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 8f, 6f, 16f, 16f), Color.white);
+            row.Icon.preserveAspect = true;
+            row.Value = DeckLook.Text(DeckLook.Box(row.Rect, "Value", 26f, 4f, SlimWidth - 32f, 20f), "", false, 14, Color.white, true,
+                TextAlignmentOptions.Right);
+            row.Value.richText = true;
+            return row;
+        }
+
+        /// <summary>A touch on <paramref name="rt"/> runs <paramref name="click"/>; the rectangle needs a raycast target (a plate, a fill).</summary>
+        private static void Tap(RectTransform rt, System.Action click)
+        {
+            if (rt.GetComponent<Graphic>() == null)
+            {
+                UiKit.Image(rt, new Color(0f, 0f, 0f, 0f), null, true);
+            }
+            Button button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            string name = rt.name;
+            button.onClick.AddListener(() =>
+            {
+                try
+                {
+                    click();
+                }
+                catch (System.Exception e)
+                {
+                    Log.WarnOnce("SteamDeck.ColumnTap." + name, e);
+                }
+            });
         }
 
         // ---- Each frame ----
@@ -118,23 +222,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return;
             }
-            bool hidden = DeckHud.Selected || DeckHud.ScreenOpen || DeckColonyPanel.IsOpen || DeckAlerts.IsOpen;
+            bool hidden = DeckHud.ScreenOpen || DeckColonyPanel.IsOpen || DeckAlerts.IsOpen;
             if (hidden != shownHidden)
             {
                 shownHidden = hidden;
                 group.alpha = hidden ? 0f : 1f;
                 group.blocksRaycasts = !hidden;
             }
+            bool slim = !hidden && DeckHud.Selected;
             if (hidden)
             {
+                PlaceDetails(false);
                 return;
             }
-            bool shrunk = DeckHud.BuildingInHand;
+            Flash();
             int world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorldId : -1;
             float now = Time.unscaledTime;
-            if (shrunk != shownShrunk || world != shownWorld)
+            if (slim != shownSlim || world != shownWorld)
             {
-                shownShrunk = shrunk;
+                shownSlim = slim;
                 if (world != shownWorld)
                 {
                     shownWorld = world;
@@ -143,54 +249,433 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
                 nextRefresh = 0f;
             }
-            if (now < nextRefresh)
+            if (now >= nextRefresh)
             {
+                nextRefresh = now + 1f;
+                WorldContainer container = ClusterManager.Instance != null ? ClusterManager.Instance.GetWorld(world) : null;
+                if (container != null)
+                {
+                    Refresh(container, slim, now);
+                }
+            }
+            PlaceDetails(slim);
+        }
+
+        private static void Refresh(WorldContainer container, bool slim, float now)
+        {
+            float y = RefreshWorlds(container, slim) + Gap;
+            alertPlate.gameObject.SetActive(!slim);
+            pinPlate.gameObject.SetActive(!slim);
+            slimAlerts.gameObject.SetActive(slim);
+            slimPins.gameObject.SetActive(slim);
+            if (slim)
+            {
+                y += RefreshSlimAlerts(y);
+                slimPins.anchoredPosition = new Vector2(Width - SlimWidth, -y);
+                RefreshSlimPins(container, now);
                 return;
             }
-            nextRefresh = now + 1f;
-            WorldContainer container = ClusterManager.Instance != null ? ClusterManager.Instance.GetWorld(world) : null;
-            if (container == null)
+            float alerts = RefreshAlerts(container);
+            if (alerts > 0f)
             {
-                return;
-            }
-            RefreshChip(container);
-            diagPlate.gameObject.SetActive(!shrunk);
-            pinPlate.gameObject.SetActive(!shrunk);
-            if (shrunk)
-            {
-                return;
-            }
-            float y = 52f;
-            if (RefreshDiagnostics(container))
-            {
-                diagPlate.anchoredPosition = new Vector2(0f, -y);
-                y += diagPlate.sizeDelta.y + Gap;
+                alertPlate.anchoredPosition = new Vector2(0f, -y);
+                y += alerts + Gap;
             }
             pinPlate.anchoredPosition = new Vector2(0f, -y);
             RefreshPins(container, now);
             moreBadge.gameObject.SetActive(!DeckHud.BuildingInHand && DeckHud.ToolInHand == null);
         }
 
-        private static void RefreshChip(WorldContainer world)
+        // ---- Asteroids ----
+
+        /// <summary>The asteroids and rockets in the order of the game's own planetoid list.</summary>
+        internal static void WorldsInOrder(List<int> into)
         {
-            ClusterGridEntity entity = world.GetComponent<ClusterGridEntity>();
-            worldIcon.sprite = entity != null ? entity.GetUISprite() : null;
-            UiKit.SetText(worldName, world.GetProperName());
-            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world.id).Count > 0;
-            bool warns = false;
-            if (utility != null && utility.worldDiagnostics.TryGetValue(world.id, out List<ColonyDiagnostic> list))
+            into.Clear();
+            WorldSelector selector = WorldSelector.Instance;
+            if (selector != null && selector.worldRows != null)
             {
-                foreach (ColonyDiagnostic d in list)
+                List<KeyValuePair<int, MultiToggle>> ordered = new List<KeyValuePair<int, MultiToggle>>();
+                foreach (KeyValuePair<int, MultiToggle> pair in selector.worldRows)
                 {
-                    if ((inhabited || !ForDuplicants(d)) && Visible(utility, world.id, d) && Warns(d))
+                    if (pair.Value != null && pair.Value.gameObject.activeSelf)
                     {
-                        warns = true;
-                        break;
+                        ordered.Add(pair);
                     }
                 }
+                ordered.Sort((a, b) => a.Value.transform.GetSiblingIndex().CompareTo(b.Value.transform.GetSiblingIndex()));
+                foreach (KeyValuePair<int, MultiToggle> pair in ordered)
+                {
+                    into.Add(pair.Key);
+                }
             }
-            warnDot.enabled = warns;
+            if (into.Count == 0 && ClusterManager.Instance != null)
+            {
+                into.Add(ClusterManager.Instance.activeWorldId);
+            }
+        }
+
+        /// <summary>The plate's height. Slim: icons only, in two columns; one asteroid alone shows no icon.</summary>
+        private static float RefreshWorlds(WorldContainer current, bool slim)
+        {
+            WorldsInOrder(worlds);
+            bool grid = worlds.Count > 1;
+            float width = slim ? SlimWidth : Width;
+            float cell = slim ? SlimCell : Cell;
+            int columns = slim ? SlimColumns : Columns;
+            float top = slim ? 3f : NameHeight;
+            nameRow.gameObject.SetActive(!slim);
+            if (!slim)
+            {
+                UiKit.SetText(worldName, current.GetProperName());
+                int dupes = Components.LiveMinionIdentities.GetWorldItems(current.id).Count;
+                UiKit.SetText(worldDupes, dupes == 0 ? string.Empty : dupes == 1 ? (string)DeckText.ONE_DUPLICANT : string.Format(DeckText.DUPLICANTS, dupes));
+            }
+            int shown = grid ? worlds.Count : 0;
+            while (cells.Count < shown)
+            {
+                cells.Add(NewCell());
+            }
+            float x0 = (width - columns * cell) / 2f;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                WorldCell c = cells[i];
+                if (i >= shown)
+                {
+                    c.Rect.gameObject.SetActive(false);
+                    continue;
+                }
+                int id = worlds[i];
+                WorldContainer w = ClusterManager.Instance.GetWorld(id);
+                c.World = id;
+                c.Rect.gameObject.SetActive(true);
+                c.Rect.anchoredPosition = new Vector2(x0 + (i % columns) * cell + 1f, -(top + (i / columns) * cell + 1f));
+                c.Rect.sizeDelta = new Vector2(cell - 2f, cell - 2f);
+                float pad = slim ? 3f : 4f;
+                RectTransform icon = c.Icon.rectTransform;
+                icon.anchoredPosition = new Vector2(pad, -pad);
+                icon.sizeDelta = new Vector2(cell - 2f - 2f * pad, cell - 2f - 2f * pad);
+                ClusterGridEntity entity = w != null ? w.GetComponent<ClusterGridEntity>() : null;
+                c.Icon.sprite = entity != null ? entity.GetUISprite() : null;
+                bool here = id == current.id;
+                c.Back.color = here ? CurrentFill : new Color(0f, 0f, 0f, 0f);
+                c.Edge.color = here ? CurrentEdge : new Color(0f, 0f, 0f, 0f);
+                ColonyDiagnostic.DiagnosticResult.Opinion worst = Worst(id);
+                c.Dot.enabled = worst != ColonyDiagnostic.DiagnosticResult.Opinion.Normal;
+                c.Dot.color = worst <= ColonyDiagnostic.DiagnosticResult.Opinion.Bad ? DeckLook.Red : DeckLook.Amber;
+                RectTransform dot = c.Dot.rectTransform;
+                float d = slim ? 7f : 9f;
+                dot.anchoredPosition = new Vector2(cell - 2f - d - 1f, -1f);
+                dot.sizeDelta = new Vector2(d, d);
+            }
+            int rows = (shown + columns - 1) / columns;
+            float height = top + rows * cell + (shown > 0 ? 4f : 0f);
+            if (slim && shown == 0)
+            {
+                height = 0f;
+            }
+            worldPlate.gameObject.SetActive(height > 0f);
+            worldPlate.anchoredPosition = new Vector2(Width - width, 0f);
+            worldPlate.sizeDelta = new Vector2(width, height);
+            return height > 0f ? height : -Gap;
+        }
+
+        private static WorldCell NewCell()
+        {
+            WorldCell c = new WorldCell { Rect = DeckLook.Box(worldPlate, "World" + cells.Count, 0f, 0f, Cell - 2f, Cell - 2f) };
+            c.Back = DeckLook.Plate(c.Rect, new Color(0f, 0f, 0f, 0f), true);
+            c.Edge = UiKit.Image(UiKit.Fill(c.Rect, "Edge"), new Color(0f, 0f, 0f, 0f), UiGlyphs.Outline);
+            c.Edge.type = Image.Type.Sliced;
+            c.Icon = UiKit.Image(DeckLook.Box(c.Rect, "Icon", 4f, 4f, Cell - 10f, Cell - 10f), Color.white);
+            c.Icon.preserveAspect = true;
+            c.Dot = UiKit.Image(DeckLook.Box(c.Rect, "Dot", Cell - 12f, 1f, 9f, 9f), DeckLook.Amber, UiGlyphs.Dot);
+            WorldCell tapped = c;
+            Tap(c.Rect, () => GoTo(tapped.World));
+            return c;
+        }
+
+        private static void GoTo(int id)
+        {
+            if (id >= 0 && ClusterManager.Instance != null && id != ClusterManager.Instance.activeWorldId && ClusterManager.Instance.GetWorld(id) != null)
+            {
+                CameraController.Instance.ActiveWorldStarWipe(id);
+            }
+        }
+
+        /// <summary>The worst opinion among the diagnostics the game shows for the asteroid (Normal when none warns).</summary>
+        private static ColonyDiagnostic.DiagnosticResult.Opinion Worst(int world)
+        {
+            ColonyDiagnostic.DiagnosticResult.Opinion worst = ColonyDiagnostic.DiagnosticResult.Opinion.Normal;
+            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
+            if (utility == null || !utility.worldDiagnostics.TryGetValue(world, out List<ColonyDiagnostic> list))
+            {
+                return worst;
+            }
+            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world).Count > 0;
+            foreach (ColonyDiagnostic d in list)
+            {
+                if ((inhabited || !ForDuplicants(d)) && Visible(utility, world, d) && Warns(d) && d.LatestResult.opinion < worst)
+                {
+                    worst = d.LatestResult.opinion;
+                }
+            }
+            return worst;
+        }
+
+        // ---- Alerts ----
+
+        /// <summary>The plate's height, 0 when there is nothing to show (the plate is then hidden).</summary>
+        private static float RefreshAlerts(WorldContainer world)
+        {
+            NotificationScreen screen = NotificationScreen.Instance;
+            DeckAlerts.Sorted(screen, entries);
+            CountReds();
+            bool redAlert = world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
+            int used = 0;
+            if (redAlert)
+            {
+                AlertRowView row = alertRows[used++];
+                WorldContainer target = world;
+                Show(row, null, DeckLook.Red, DeckText.RED_ALERT, DeckText.ON, true, new Color(190f / 255f, 52f / 255f, 44f / 255f, 0.9f));
+                row.Name.color = Color.white;
+                row.OnTap = () =>
+                {
+                    target.AlertManager?.ToggleRedAlert(false);
+                    nextRefresh = 0f;
+                };
+            }
+            int listed = 0;
+            for (; used < MaxAlerts && listed < entries.Count; used++, listed++)
+            {
+                NotificationScreen.Entry entry = entries[listed];
+                Notification n = entry.notifications[0];
+                bool red = DeckAlerts.IsRed(n.Type);
+                Color colour = red ? DeckLook.Red : n.Type == NotificationType.BadMinor ? DeckLook.Amber : DeckLook.Soft;
+                AlertRowView row = alertRows[used];
+                Show(row, screen.GetNotificationIcon(n.Type), colour, UiText.Plain(n.titleText),
+                    entry.notifications.Count > 1 ? entry.notifications.Count.ToString() : string.Empty, red, red ? RedRowFill : new Color(0f, 0f, 0f, 0f));
+                NotificationScreen.Entry chosen = entry;
+                row.OnTap = () => NotificationScreen.Instance?.OnClick(chosen);
+            }
+            for (int i = used; i < MaxAlerts; i++)
+            {
+                alertRows[i].Rect.gameObject.SetActive(false);
+                alertRows[i].OnTap = null;
+            }
+            int more = entries.Count - listed;
+            alertMore.gameObject.SetActive(more > 0);
+            float height = 4f + AlertRow * used;
+            if (more > 0)
+            {
+                alertMore.anchoredPosition = new Vector2(0f, -height);
+                UiKit.SetText(alertMoreText, string.Format(DeckText.PINS_MORE, more));
+                height += MoreRow;
+            }
+            height += 4f;
+            bool any = used > 0;
+            alertPlate.gameObject.SetActive(any);
+            alertPlate.sizeDelta = new Vector2(Width, height);
+            alertEdge.color = redAlert ? new Color(1f, 140f / 255f, 120f / 255f, 0.6f)
+                : redTitles.Count > 0 ? new Color(1f, 200f / 255f, 74f / 255f, 0.45f) : new Color(0f, 0f, 0f, 0f);
+            return any ? height : 0f;
+        }
+
+        private static void Show(AlertRowView row, Sprite icon, Color colour, string name, string count, bool bold, Color fill)
+        {
+            row.Rect.gameObject.SetActive(true);
+            row.Icon.sprite = icon;
+            row.Icon.enabled = icon != null;
+            row.Icon.color = colour;
+            UiKit.SetText(row.Name, name);
+            row.Name.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
+            row.Name.color = DeckLook.Soft;
+            UiKit.SetText(row.Count, count);
+            row.Fill.color = fill;
+        }
+
+        /// <summary>The red alerts' titles; one not seen in the alerts list yet makes the plate flash when it comes.</summary>
+        private static void CountReds()
+        {
+            redTitles.Clear();
+            bool anyNew = false;
+            foreach (NotificationScreen.Entry e in entries)
+            {
+                if (DeckAlerts.IsRed(e.notifications[0].Type))
+                {
+                    string title = e.notifications[0].titleText;
+                    redTitles.Add(title);
+                    anyNew |= !seenRed.Contains(title);
+                }
+            }
+            seenRed.RemoveWhere(title => !redTitles.Contains(title));
+            if (redTitles.Count > shownReds && shownReds >= 0 && anyNew)
+            {
+                flashUntil = Time.unscaledTime + 1.35f;
+            }
+            shownReds = redTitles.Count;
+        }
+
+        /// <summary>A red alert has come since the alerts list was last opened.</summary>
+        internal static bool UnseenRed => redTitles.Exists(title => !seenRed.Contains(title));
+
+        /// <summary>The red alerts are being looked at (the alerts list opened): none of them is new any more.</summary>
+        internal static void MarkSeen()
+        {
+            foreach (string title in redTitles)
+            {
+                seenRed.Add(title);
+            }
+            flashUntil = 0f;
+        }
+
+        private static void Flash()
+        {
+            if (flashUntil <= Time.unscaledTime || alertEdge == null)
+            {
+                return;
+            }
+            float phase = Mathf.PingPong((flashUntil - Time.unscaledTime) / 0.225f, 1f);
+            alertEdge.color = Color.Lerp(new Color(1f, 200f / 255f, 74f / 255f, 0.45f), new Color(1f, 90f / 255f, 70f / 255f, 1f), phase);
+        }
+
+        // ---- Slim ----
+
+        /// <summary>One row per kind present (red, yellow, the rest), its count; the plate's height plus the gap, 0 when empty.</summary>
+        private static float RefreshSlimAlerts(float y)
+        {
+            NotificationScreen screen = NotificationScreen.Instance;
+            DeckAlerts.Sorted(screen, entries);
+            CountReds();
+            int reds = 0, yellows = 0, others = 0;
+            foreach (NotificationScreen.Entry e in entries)
+            {
+                NotificationType type = e.notifications[0].Type;
+                if (DeckAlerts.IsRed(type))
+                {
+                    reds++;
+                }
+                else if (type == NotificationType.BadMinor)
+                {
+                    yellows++;
+                }
+                else
+                {
+                    others++;
+                }
+            }
+            int used = 0;
+            used = SlimCount(used, reds, screen, NotificationType.Bad, DeckLook.Red);
+            used = SlimCount(used, yellows, screen, NotificationType.BadMinor, DeckLook.Amber);
+            used = SlimCount(used, others, screen, NotificationType.Messages, DeckLook.Soft);
+            for (int i = used; i < slimCounts.Length; i++)
+            {
+                slimCounts[i].Rect.gameObject.SetActive(false);
+            }
+            slimAlerts.gameObject.SetActive(used > 0);
+            if (used == 0)
+            {
+                return 0f;
+            }
+            float height = 4f + SlimRow * used + 4f;
+            slimAlerts.anchoredPosition = new Vector2(Width - SlimWidth, -y);
+            slimAlerts.sizeDelta = new Vector2(SlimWidth, height);
+            return height + Gap;
+        }
+
+        private static int SlimCount(int used, int count, NotificationScreen screen, NotificationType type, Color colour)
+        {
+            if (count == 0)
+            {
+                return used;
+            }
+            SlimRowView row = slimCounts[used];
+            row.Rect.gameObject.SetActive(true);
+            row.Rect.anchoredPosition = new Vector2(0f, -(4f + SlimRow * used));
+            row.Icon.sprite = screen != null ? screen.GetNotificationIcon(type) : null;
+            row.Icon.color = colour;
+            UiKit.SetText(row.Value, count.ToString());
+            return used + 1;
+        }
+
+        private static void RefreshSlimPins(WorldContainer world, float now)
+        {
+            WorldInventory inventory = world.worldInventory;
+            int shown = inventory != null ? RankIfDue(inventory, world.id, now) : 0;
+            for (int i = 0; i < MaxPins; i++)
+            {
+                SlimRowView row = slimPinRows[i];
+                row.Rect.gameObject.SetActive(i < shown);
+                if (i >= shown)
+                {
+                    continue;
+                }
+                Tag tag = ranked[i];
+                float amount = inventory.GetAmount(tag, false);
+                Tuple<Sprite, Color> icon = Def.GetUISprite(tag);
+                row.Icon.sprite = icon?.first;
+                row.Icon.color = icon != null ? icon.second : Color.white;
+                Amount(tag, Assets.TryGetPrefab(tag), amount, out string number, out string unit);
+                int dot = number.LastIndexOfAny(DecimalMarks);
+                if (dot > 0 && number.Length - dot <= 2)
+                {
+                    number = number.Substring(0, dot);
+                }
+                UiKit.SetText(row.Value, number + "<size=70%><color=#aeb3c4>" + unit + "</color></size>");
+                row.Value.color = amount > 0f ? Color.white : DeckLook.Grey4;
+            }
+            slimPins.gameObject.SetActive(shown > 0);
+            slimPins.sizeDelta = new Vector2(SlimWidth, 4f + SlimRow * shown + 4f);
+        }
+
+        // ---- The game's details panel beside the slim column ----
+
+        /// <summary>
+        /// While slim, the details panel (and its side screen when it is not inside it) moves left until its right edge is a
+        /// gap left of the column; otherwise, and when the column goes, it goes back where the game had it.
+        /// </summary>
+        private static void PlaceDetails(bool slim)
+        {
+            DetailsScreen details = DetailsScreen.Instance;
+            if (!slim || details == null || !details.gameObject.activeInHierarchy)
+            {
+                if (movedDetails != null)
+                {
+                    movedDetails.anchoredPosition = detailsHome;
+                    if (movedSide != null)
+                    {
+                        movedSide.anchoredPosition = sideHome;
+                    }
+                    movedDetails = movedSide = null;
+                }
+                return;
+            }
+            RectTransform rt = (RectTransform)details.transform;
+            if (movedDetails == null)
+            {
+                movedDetails = rt;
+                detailsHome = rt.anchoredPosition;
+                RectTransform side = details.sideScreen != null ? details.sideScreen.transform as RectTransform : null;
+                movedSide = side != null && !side.IsChildOf(rt) ? side : null;
+                if (movedSide != null)
+                {
+                    sideHome = movedSide.anchoredPosition;
+                }
+            }
+            layer.GetWorldCorners(corners);
+            float limit = corners[2].x - (SlimWidth + Gap) * layer.lossyScale.x;
+            rt.GetWorldCorners(corners);
+            float dx = limit - corners[2].x;
+            // Only ever leftwards: a panel the game drew further left already clears the column.
+            if (dx > -0.5f * layer.lossyScale.x)
+            {
+                return;
+            }
+            Vector3 by = new Vector3(dx, 0f, 0f);
+            rt.position += by;
+            if (movedSide != null)
+            {
+                movedSide.position += by;
+            }
         }
 
         /// <summary>The game shows it now (Always, or Alert only while it alerts), and it has not been muted.</summary>
@@ -235,80 +720,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
             return string.Empty;
-        }
-
-        private static bool RefreshDiagnostics(WorldContainer world)
-        {
-            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            diagnostics.Clear();
-            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world.id).Count > 0;
-            if (utility != null && utility.worldDiagnostics.TryGetValue(world.id, out List<ColonyDiagnostic> list))
-            {
-                foreach (ColonyDiagnostic d in list)
-                {
-                    if (d is FoodDiagnostic || d is StressDiagnostic || !inhabited && ForDuplicants(d) || !Visible(utility, world.id, d))
-                    {
-                        continue;
-                    }
-                    diagnostics.Add(d);
-                    if (diagnostics.Count == MaxDiagnostics)
-                    {
-                        break;
-                    }
-                }
-            }
-            if (diagnostics.Count == 0)
-            {
-                diagPlate.gameObject.SetActive(false);
-                return false;
-            }
-            // Two columns; a warning with a message takes a whole row.
-            float x = 0f, y = 6f;
-            for (int i = 0; i < MaxDiagnostics; i++)
-            {
-                DiagCell cell = cells[i];
-                if (i >= diagnostics.Count)
-                {
-                    cell.Rect.gameObject.SetActive(false);
-                    continue;
-                }
-                ColonyDiagnostic d = diagnostics[i];
-                bool warn = Warns(d);
-                string message = warn ? d.LatestResult.Message : null;
-                bool wide = !string.IsNullOrEmpty(message);
-                if (wide && x > 0f)
-                {
-                    x = 0f;
-                    y += 40f;
-                }
-                cell.Rect.gameObject.SetActive(true);
-                cell.Rect.anchoredPosition = new Vector2(10f + x, -y);
-                cell.Rect.sizeDelta = new Vector2(wide ? Width - 20f : 111f, 38f);
-                cell.Icon.sprite = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null;
-                cell.Dot.enabled = warn;
-                UiKit.SetText(cell.Value, Value(d));
-                cell.Value.fontSize = wide ? 12 : 15;
-                cell.Value.color = wide ? DeckLook.Grey3 : Color.white;
-                UiKit.SetText(cell.Name, wide ? Message(message) : Name(d));
-                cell.Name.color = wide ? DeckLook.Soft : DeckLook.Grey;
-                ((RectTransform)cell.Name.transform.parent).sizeDelta = new Vector2(cell.Rect.sizeDelta.x - 27f, 17f);
-                if (wide || x > 0f)
-                {
-                    x = 0f;
-                    y += 40f;
-                }
-                else
-                {
-                    x = 120f;
-                }
-            }
-            if (x > 0f)
-            {
-                y += 40f;
-            }
-            diagPlate.sizeDelta = new Vector2(Width, y + 4f);
-            diagPlate.gameObject.SetActive(true);
-            return true;
         }
 
         // ---- Pins ----
@@ -368,6 +779,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        /// <summary>Ranks the pins when due or changed; how many rows to show.</summary>
+        private static int RankIfDue(WorldInventory inventory, int world, float now)
+        {
+            if (now >= nextRank || ranked.Count != inventory.pinnedResources.Count || !ranked.TrueForAll(inventory.pinnedResources.Contains))
+            {
+                nextRank = now + RankSeconds;
+                Rank(inventory, world);
+            }
+            return Mathf.Min(MaxPins, ranked.Count);
+        }
+
         private static void RefreshPins(WorldContainer world, float now)
         {
             WorldInventory inventory = world.worldInventory;
@@ -375,12 +797,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return;
             }
-            if (now >= nextRank || ranked.Count != inventory.pinnedResources.Count || !ranked.TrueForAll(inventory.pinnedResources.Contains))
-            {
-                nextRank = now + RankSeconds;
-                Rank(inventory, world.id);
-            }
-            int shown = Mathf.Min(MaxPins, ranked.Count);
+            int shown = RankIfDue(inventory, world.id, now);
             for (int i = 0; i < MaxPins; i++)
             {
                 PinRowView row = pins[i];
@@ -495,12 +912,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public static void Forget()
         {
+            PlaceDetails(false);
             layer = null;
             group = null;
             moreBadge = null;
+            alertEdge = null;
+            cells.Clear();
             ranked.Clear();
-            diagnostics.Clear();
+            entries.Clear();
             trackers.Clear();
+            redTitles.Clear();
         }
     }
 }

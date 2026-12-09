@@ -664,7 +664,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void Badge(RectTransform group, global::Action key, float x)
         {
-            Hud.GlyphBadge badge = Hud.DeckLook.Badge(group, key, x, 0f, false);
+            Hud.GlyphBadge badge = Hud.DeckLook.Badge(group, key, x, 0f);
             RectTransform rt = (RectTransform)badge.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);

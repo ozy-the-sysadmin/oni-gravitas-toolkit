@@ -239,28 +239,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private PanelRow StripRow()
         {
-            worlds.Clear();
-            WorldSelector selector = WorldSelector.Instance;
-            if (selector != null && selector.worldRows != null)
-            {
-                List<KeyValuePair<int, MultiToggle>> ordered = new List<KeyValuePair<int, MultiToggle>>();
-                foreach (KeyValuePair<int, MultiToggle> pair in selector.worldRows)
-                {
-                    if (pair.Value != null && pair.Value.gameObject.activeSelf)
-                    {
-                        ordered.Add(pair);
-                    }
-                }
-                ordered.Sort((a, b) => a.Value.transform.GetSiblingIndex().CompareTo(b.Value.transform.GetSiblingIndex()));
-                foreach (KeyValuePair<int, MultiToggle> pair in ordered)
-                {
-                    worlds.Add(pair.Key);
-                }
-            }
-            if (worlds.Count == 0)
-            {
-                worlds.Add(ClusterManager.Instance.activeWorldId);
-            }
+            DeckColumn.WorldsInOrder(worlds);
             List<PanelCell> cells = new List<PanelCell>(worlds.Count);
             foreach (int id in worlds)
             {

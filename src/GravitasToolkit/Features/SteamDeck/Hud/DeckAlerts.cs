@@ -5,7 +5,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The alerts list (touch the alerts plate, or Alerts in the Screens wheel): while Red Alert is on for the asteroid in
+    /// The alerts list (touch "+n more" under the column's alerts, or Alerts in the Screens wheel): while Red Alert is on for the asteroid in
     /// view, a row for it first (A turns it off; the game's Red Alert button turns it on), then the game's notifications, red ones first, then the newest, with the asteroids they are
     /// on. A or a touch on a row goes to the alert's cause (again: the next one, as the game's own list does), Y dismisses
     /// a message, B closes. The cursor stays free: A with the cursor moved off the list is a click in the world, as with
@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return;
             }
-            DeckTopBar.MarkSeen();
+            DeckColumn.MarkSeen();
             DeckInput.Open(new DeckAlerts());
         }
 
@@ -57,11 +57,33 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             panel.ActA();
         }
 
-        private static bool IsRed(NotificationType type) => type == NotificationType.Bad || type == NotificationType.DuplicantThreatening;
+        internal static bool IsRed(NotificationType type) => type == NotificationType.Bad || type == NotificationType.DuplicantThreatening;
 
         private static int Rank(Notification n)
         {
             return IsRed(n.Type) ? 0 : n.Type == NotificationType.BadMinor ? 1 : 2;
+        }
+
+        /// <summary>The game's notification entries, red ones first, then the yellow ones, then the rest, newest first in each.</summary>
+        internal static void Sorted(NotificationScreen screen, List<NotificationScreen.Entry> into)
+        {
+            into.Clear();
+            if (screen == null)
+            {
+                return;
+            }
+            foreach (NotificationScreen.Entry e in screen.entries)
+            {
+                if (e.notifications.Count > 0)
+                {
+                    into.Add(e);
+                }
+            }
+            into.Sort((a, b) =>
+            {
+                int r = Rank(a.notifications[0]).CompareTo(Rank(b.notifications[0]));
+                return r != 0 ? r : b.notifications[0].Time.CompareTo(a.notifications[0].Time);
+            });
         }
 
         private void Refresh(bool first)
@@ -104,30 +126,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     },
                 });
             }
-            shownEntries.Clear();
             int firstEntry = rows.Count;
             int firstUnreadRed = -1;
-            if (screen != null)
+            Sorted(screen, shownEntries);
+            foreach (NotificationScreen.Entry e in shownEntries)
             {
-                foreach (NotificationScreen.Entry e in screen.entries)
+                rows.Add(EntryRow(screen, e));
+                if (firstUnreadRed < 0 && IsRed(e.notifications[0].Type))
                 {
-                    if (e.notifications.Count > 0)
-                    {
-                        shownEntries.Add(e);
-                    }
-                }
-                shownEntries.Sort((a, b) =>
-                {
-                    int r = Rank(a.notifications[0]).CompareTo(Rank(b.notifications[0]));
-                    return r != 0 ? r : b.notifications[0].Time.CompareTo(a.notifications[0].Time);
-                });
-                foreach (NotificationScreen.Entry e in shownEntries)
-                {
-                    rows.Add(EntryRow(screen, e));
-                    if (firstUnreadRed < 0 && IsRed(e.notifications[0].Type))
-                    {
-                        firstUnreadRed = rows.Count - 1;
-                    }
+                    firstUnreadRed = rows.Count - 1;
                 }
             }
             int focus = first ? (firstUnreadRed >= 0 ? firstUnreadRed : Mathf.Min(firstEntry, rows.Count - 1)) : panel.Focus;

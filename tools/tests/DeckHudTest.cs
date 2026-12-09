@@ -3,8 +3,9 @@
 // Checks: the HUD is shown and the game's notification list, overlay bar and diagnostics are shrunk; R5 tap opens the
 // colony panel and closes it; in the panel R1 previews the next asteroid (camera stays), A goes there, B closes; a View
 // tap pauses and unpauses; a View hold steps the speed 1 → 2 → 3 → 1 (unpausing, the panel stays, the release does not
-// pause); the alerts plate's list leaves the cursor free: A over a row acts on it, A elsewhere closes the list and reaches
-// the game; X closes a panel and starts digging; hold B goes back to the world from a tool in hand; three B presses show
+// pause); the alerts list leaves the cursor free: A over a row acts on it, A elsewhere closes the list and reaches
+// the game; the column stays up, slim beside the details panel while something is selected, and a touch on an asteroid
+// goes there; X closes a panel and starts digging; hold B goes back to the world from a tool in hand; three B presses show
 // the hold-B tip once; the All resources search filters.
 // arg: "" = all checks; "shot:panel" | "shot:preview" | "shot:alerts" | "shot:nudge" | "shot:resources" = leave that open for a screenshot; "close".
 using System.Collections;
@@ -100,7 +101,7 @@ namespace OniTests
             Kit.Pause();
             speeds.SetSpeed(0);
 
-            // The alerts plate's list (the plate's touch calls Toggle) leaves the cursor free; Red Alert has a row only while on.
+            // The alerts list ("+n more" under the column's alerts calls Toggle) leaves the cursor free; Red Alert has a row only while on.
             AlertStateManager.Instance alerts = ClusterManager.Instance.activeWorld.AlertManager;
             alerts.ToggleRedAlert(true);
             DeckAlerts.Toggle();
@@ -151,6 +152,56 @@ namespace OniTests
             DeckInput.Open(null);
             CameraController.Instance.ActiveWorldStarWipe(start);
             yield return Kit.RealSeconds(2f);
+
+            // The column stays up: slim beside the details panel while something is selected; a touch on an asteroid goes there.
+            RectTransform column = (RectTransform)DeckHud.Root.Find("Column");
+            r.Check(column != null && column.GetComponent<CanvasGroup>().alpha > 0f,
+                "the column is up in the world");
+            r.Check(DeckHud.Root.Find("Alerts") == null, "the bar has no alerts plate any more");
+            BuildingComplete picked = null;
+            foreach (BuildingComplete b in Components.BuildingCompletes.Items)
+            {
+                if (b != null && b.GetMyWorldId() == start && b.GetComponent<KSelectable>() != null)
+                {
+                    picked = b;
+                    break;
+                }
+            }
+            if (r.Require(picked != null, "a building to select"))
+            {
+                SelectTool.Instance.Select(picked.GetComponent<KSelectable>(), true);
+                yield return Kit.Frames(5);
+                Transform slim = column.Find("SlimPins");
+                Transform worldsPlate = column.Find("Asteroids");
+                Vector3[] c = new Vector3[4];
+                ((RectTransform)DetailsScreen.Instance.transform).GetWorldCorners(c);
+                float detailsRight = c[2].x;
+                ((RectTransform)worldsPlate).GetWorldCorners(c);
+                r.Check(column.GetComponent<CanvasGroup>().alpha > 0f && slim != null && slim.gameObject.activeSelf,
+                    "something selected: the column stays, slim");
+                r.Check(detailsRight <= c[0].x + 0.5f, "the details panel sits left of the slim column",
+                    "details right=" + detailsRight + " column left=" + c[0].x);
+                SelectTool.Instance.Select(null, true);
+                yield return Kit.Frames(5);
+                r.Check(!slim.gameObject.activeSelf, "the selection ends: the column is full again");
+            }
+            Transform cell = null;
+            for (int i = 0; i < 20 && cell == null; i++)
+            {
+                Transform t = column.Find("Asteroids/World" + i);
+                if (t != null && t.gameObject.activeSelf && t.GetComponent<UnityEngine.UI.Image>().color.a == 0f)
+                {
+                    cell = t;
+                }
+            }
+            if (r.Require(cell != null, "an asteroid not in view in the column"))
+            {
+                cell.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return Kit.RealSeconds(2f);
+                r.Check(ClusterManager.Instance.activeWorldId != start, "a touch on another asteroid goes there", "active=" + ClusterManager.Instance.activeWorldId);
+                CameraController.Instance.ActiveWorldStarWipe(start);
+                yield return Kit.RealSeconds(2f);
+            }
 
             // One-time tips: three B presses within 1.5 s show "hold B" once, and it is remembered.
             GravitasToolkit.Core.Options.Instance.SteamDeckNudgesSeen = string.Empty;

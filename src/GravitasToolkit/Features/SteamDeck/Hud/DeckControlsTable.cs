@@ -31,17 +31,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         internal readonly struct Row
         {
             public readonly Key Key;
-            /// <summary>The button also has a hold here: its glyph is underlined.</summary>
-            public readonly bool Hold;
             /// <summary>Differs from In the world.</summary>
             public readonly bool Pink;
             public readonly LocString Name;
             public readonly LocString Detail;
 
-            public Row(Key key, bool hold, bool pink, LocString name, LocString detail)
+            public Row(Key key, bool pink, LocString name, LocString detail)
             {
                 Key = key;
-                Hold = hold;
                 Pink = pink;
                 Name = name;
                 Detail = detail;
@@ -59,7 +56,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 if (twin != key)
                 {
                     Row row = Get(tab, twin);
-                    return new Row(key, row.Hold, row.Pink, row.Name, row.Detail);
+                    return new Row(key, row.Pink, row.Name, row.Detail);
                 }
             }
             foreach (Row row in Rows[(int)tab])

@@ -9,9 +9,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// <summary>
     /// The bar across the top: the time plate (the game's clock, the cycle, pause and speeds, View's glyph), the game's own
     /// meter row (moved in by <see cref="DeckHud"/>),
-    /// the battery, the Screens button and the alerts plate. Values are read once a second and set only when they change.
-    /// Touch: a speed sets it, the rest of the time plate pauses, Screens opens the screens' wheel, the alerts plate the
-    /// alerts list.
+    /// the battery, and the Screens button at the right end (the alerts are in <see cref="DeckColumn"/>). Values are read once
+    /// a second and set only when they change. Touch: a speed sets it, the rest of the time plate pauses, Screens opens the
+    /// screens' wheel.
     /// </summary>
     internal static class DeckTopBar
     {
@@ -32,6 +32,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>Battery percentages shown in the warning and the alarm colour (not while charging).</summary>
         private const int BatteryWarn = 25;
         private const int BatteryBad = 10;
+        /// <summary>The Screens plate at the bar's right end, its right edge on the column's.</summary>
+        private const float ScreensRight = 6f;
+        private const float ScreensWidth = 52f;
+        private const float BadgeScale = 0.72f;
 
         private static RectTransform metersPlate;
         private static RectTransform batteryPlate;
@@ -44,24 +48,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly Color SpeedIdle = new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f);
         private static GlyphBadge viewBadge, screensBadge;
         private static Image newsDot;
-        private static Image alertsPlate;
-        private static Image alertsEdge;
-        private static RectTransform redChip, yellowChip;
-        private static Image yellowChipFill;
-        private static LocText redCount, yellowCount, latestRed, yellowMark;
         private static LocText batteryText;
         private static Image batteryFill, batteryOutline, batteryBolt;
 
         private static float nextRefresh, nextBattery;
         private static float metersRight = MetersLeft + 300f;
-        private static int shownCycle = -1, shownSpeed = -1, shownRed = -1, shownYellow = -1;
-        private static bool shownPaused, shownRedAlert, newsShown;
-        private static string shownLatest;
-        private static float flashUntil;
-
-        /// <summary>Red alert names already seen in the alerts list: one not in it is new (bold, the plate flashes).</summary>
-        private static readonly HashSet<string> seenRed = new HashSet<string>();
-        private static readonly List<Notification> red = new List<Notification>();
+        private static int shownCycle = -1, shownSpeed = -1;
+        private static bool shownPaused, newsShown;
 
         internal static void Build(RectTransform back, RectTransform front)
         {
@@ -75,11 +68,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             BuildTime(front);
             BuildBattery(front);
             BuildScreens(front);
-            BuildAlerts(front);
             nextRefresh = 0f;
             nextBattery = 0f;
-            shownCycle = shownSpeed = shownRed = shownYellow = -1;
-            shownLatest = null;
+            shownCycle = shownSpeed = -1;
         }
 
         private static RectTransform PlateAt(Transform parent, string name, float x, float w, bool right = false)
@@ -141,7 +132,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
                 speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
             }
-            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 204f, 16f, true, true);
+            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 204f, 16f, true);
         }
 
         /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
@@ -431,15 +422,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static void BuildScreens(Transform front)
         {
-            RectTransform plate = PlateAt(front, "Screens", 247f, 81f, true);
-            Hit(plate, "Open", 0f, -PlateTop, 81f, Height, OpenScreensWheel);
-            screensBadge = DeckLook.Badge(plate, global::Action.ManageSkills, 17f, 16f, true, true);
-            DividerAt(plate, 34f);
+            RectTransform plate = PlateAt(front, "Screens", ScreensRight, ScreensWidth, true);
+            Hit(plate, "Open", 0f, -PlateTop, ScreensWidth, Height, OpenScreensWheel);
             for (int i = 0; i < 9; i++)
             {
-                UiKit.Image(DeckLook.Box(plate, "Grid" + i, 47f + 8f * (i % 3), 6f + 8f * (i / 3), 5f, 5f), DeckLook.Soft);
+                UiKit.Image(DeckLook.Box(plate, "Grid" + i, 11f + 7f * (i % 3), 7f + 7f * (i / 3), 4f, 4f), DeckLook.Soft);
             }
-            newsDot = UiKit.Image(DeckLook.Box(plate, "News", 71f, -4f, 14f, 14f), Color.white, UiGlyphs.Dot);
+            // The button, small, on the plate's top-right corner, as the corner tiles carry theirs.
+            RectTransform corner = DeckLook.Box(plate, "Corner", ScreensWidth - 5f, 5f, 0f, 0f);
+            corner.localScale = new Vector3(BadgeScale, BadgeScale, 1f);
+            screensBadge = DeckLook.Badge(corner, global::Action.ManageSkills, 0f, 0f);
+            newsDot = UiKit.Image(DeckLook.Box(plate, "News", -4f, -2f, 12f, 12f), Color.white, UiGlyphs.Dot);
             newsDot.enabled = false;
         }
 
@@ -471,154 +464,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        // ---- Alerts ----
-
-        private static void BuildAlerts(Transform front)
-        {
-            RectTransform plate = DeckLook.BoxRight(front, "Alerts", 8f, PlateTop, 233f, PlateHeight);
-            alertsPlate = DeckLook.Plate(plate, DeckLook.BarPlate);
-            alertsEdge = UiKit.Image(UiKit.Fill(plate, "Edge"), new Color(0f, 0f, 0f, 0f), UiGlyphs.Outline);
-            alertsEdge.type = Image.Type.Sliced;
-            Hit(plate, "Open", 0f, -PlateTop, 233f, Height, DeckAlerts.Toggle);
-            redChip = Chip(plate, "Red", 12f, DeckLook.Red, out redCount, out _, out _);
-            yellowChip = Chip(plate, "Yellow", 47f, DeckLook.Amber, out yellowCount, out yellowChipFill, out yellowMark);
-            latestRed = DeckLook.Text(DeckLook.Box(plate, "Latest", 85f, 6f, 140f, 20f), "", false, 14, DeckLook.Grey, true);
-            latestRed.overflowMode = TextOverflowModes.Ellipsis;
-        }
-
-        private static RectTransform Chip(Transform plate, string name, float x, Color colour, out LocText count, out Image fill, out LocText mark)
-        {
-            RectTransform chip = DeckLook.Box(plate, name, x, 8f, 34f, 16f);
-            fill = UiKit.Image(DeckLook.Box(chip, "Fill", 0f, 0f, 16f, 16f), colour, UiGlyphs.Rounded);
-            fill.type = Image.Type.Sliced;
-            mark = DeckLook.Text(DeckLook.Box(chip, "Mark", 0f, 0f, 16f, 16f), "!", false, 12, DeckLook.BadgeFill, true, TextAlignmentOptions.Center);
-            count = DeckLook.Text(DeckLook.Box(chip, "Count", 19f, -2f, 18f, 20f), "", true, 16, Color.white, true);
-            return chip;
-        }
-
-        /// <summary>The red notifications (Bad, Duplicant threatening) and the yellow ones (minor), one per title as the game lists them.</summary>
-        private static void CountAlerts(out int reds, out int yellows, out string latest)
-        {
-            reds = yellows = 0;
-            latest = null;
-            float latestTime = float.MinValue;
-            red.Clear();
-            NotificationScreen screen = NotificationScreen.Instance;
-            if (screen == null)
-            {
-                return;
-            }
-            foreach (NotificationScreen.Entry entry in screen.entries)
-            {
-                if (entry.notifications.Count == 0)
-                {
-                    continue;
-                }
-                Notification first = entry.notifications[0];
-                switch (first.Type)
-                {
-                    case NotificationType.Bad:
-                    case NotificationType.DuplicantThreatening:
-                        reds++;
-                        red.Add(first);
-                        if (first.Time > latestTime)
-                        {
-                            latestTime = first.Time;
-                            latest = first.titleText;
-                        }
-                        break;
-                    case NotificationType.BadMinor:
-                        yellows++;
-                        break;
-                }
-            }
-        }
-
-        /// <summary>A red alert has come since the alerts list was last opened.</summary>
-        internal static bool UnseenRed => red.Exists(n => !seenRed.Contains(n.titleText));
-
-        /// <summary>The red alerts are being looked at (the alerts list opened): none of them is new any more.</summary>
-        internal static void MarkSeen()
-        {
-            foreach (Notification n in red)
-            {
-                seenRed.Add(n.titleText);
-            }
-            shownLatest = null;
-            flashUntil = 0f;
-        }
-
-        private static void RefreshAlerts()
-        {
-            CountAlerts(out int reds, out int yellows, out string latest);
-            bool anyNew = false;
-            foreach (Notification n in red)
-            {
-                if (!seenRed.Contains(n.titleText))
-                {
-                    anyNew = true;
-                    break;
-                }
-            }
-            seenRed.RemoveWhere(title => !red.Exists(n => n.titleText == title));
-            WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
-            bool redAlert = world != null && world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
-            if (reds != shownRed)
-            {
-                if (reds > shownRed && shownRed >= 0 && anyNew)
-                {
-                    flashUntil = Time.unscaledTime + 1.35f;
-                }
-                shownRed = reds;
-                UiKit.SetText(redCount, reds.ToString());
-            }
-            if (yellows != shownYellow)
-            {
-                shownYellow = yellows;
-                UiKit.SetText(yellowCount, yellows.ToString());
-            }
-            redChip.gameObject.SetActive(reds > 0 || redAlert);
-            yellowChip.anchoredPosition = new Vector2(reds > 0 || redAlert ? 47f : 12f, -8f);
-            // Without a red alert the yellow chip is drawn as an outline: nothing urgent.
-            bool quiet = reds == 0;
-            yellowChipFill.sprite = quiet ? UiGlyphs.Outline : UiGlyphs.Rounded;
-            yellowMark.color = quiet ? DeckLook.Amber : DeckLook.BadgeFill;
-            yellowCount.color = quiet ? DeckLook.Grey2 : Color.white;
-            string text = latest ?? string.Empty;
-            if (text != shownLatest || redAlert != shownRedAlert)
-            {
-                shownLatest = text;
-                shownRedAlert = redAlert;
-                UiKit.SetText(latestRed, text);
-            }
-            latestRed.fontStyle = anyNew ? FontStyles.Bold : FontStyles.Normal;
-            latestRed.color = redAlert ? Color.white : anyNew ? UiPalette.Hex(0xff8a78) : DeckLook.Grey;
-            Color plate = DeckLook.BarPlate;
-            Color edge = new Color(0f, 0f, 0f, 0f);
-            if (redAlert)
-            {
-                plate = DeckLook.RedAlertFill;
-                edge = new Color(1f, 140f / 255f, 120f / 255f, 0.6f);
-            }
-            else if (reds > 0)
-            {
-                plate = DeckLook.Warm;
-                edge = new Color(1f, 200f / 255f, 74f / 255f, 0.45f);
-            }
-            alertsPlate.color = plate;
-            alertsEdge.color = edge;
-        }
-
-        private static void Flash()
-        {
-            if (flashUntil <= Time.unscaledTime)
-            {
-                return;
-            }
-            float phase = Mathf.PingPong((flashUntil - Time.unscaledTime) / 0.225f, 1f);
-            alertsPlate.color = Color.Lerp(DeckLook.Warm, new Color(220f / 255f, 60f / 255f, 50f / 255f, 0.95f), phase);
-        }
-
         // ---- Each frame ----
 
         public static void Tick()
@@ -631,11 +476,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             if (now >= nextRefresh)
             {
                 nextRefresh = now + RefreshSeconds;
-                RefreshAlerts();
                 RefreshNews();
             }
             RefreshTime();
-            Flash();
             if (now >= nextBattery)
             {
                 nextBattery = now + BatterySeconds;
@@ -661,7 +504,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             cycle = null;
             clockTurn = null;
             viewBadge = screensBadge = null;
-            red.Clear();
         }
     }
 }

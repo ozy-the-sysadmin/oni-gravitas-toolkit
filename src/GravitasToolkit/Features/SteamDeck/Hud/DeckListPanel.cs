@@ -199,7 +199,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 previewPill = DeckLook.BoxRight(header, "Preview", 10f, 15f, 134f, 22f);
                 DeckLook.Plate(previewPill, UiPalette.Hex(0xdfe2ea));
                 DeckLook.Text(DeckLook.Box(previewPill, "Label", 8f, 2f, 64f, 18f), DeckText.PREVIEW, true, 12, UiPalette.Hex(0x1c1f28), true);
-                DeckLook.Badge(previewPill, global::Action.MouseLeft, 92f, 11f, false);
+                DeckLook.Badge(previewPill, global::Action.MouseLeft, 92f, 11f);
                 DeckLook.Text(DeckLook.Box(previewPill, "Go", 108f, 2f, 22f, 18f), DeckText.GO, true, 12, UiPalette.Hex(0x1c1f28), true);
             }
             if (previewPill != null)
@@ -613,7 +613,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 {
                     UnityEngine.Object.Destroy(v.Glyph.gameObject);
                 }
-                v.Glyph = DeckLook.Badge(v.Rect, row.FocusGlyph, 0f, 0f, false);
+                v.Glyph = DeckLook.Badge(v.Rect, row.FocusGlyph, 0f, 0f);
                 v.GlyphAction = row.FocusGlyph;
             }
             if (v.Glyph != null)

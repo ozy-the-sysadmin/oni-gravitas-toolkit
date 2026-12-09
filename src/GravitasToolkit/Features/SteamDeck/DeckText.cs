@@ -102,7 +102,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString CONTROLS_BACK = "BACK";
         public static LocString CONTROLS_BACK_CAPTION = "the back buttons, seen through the Deck";
         /// <summary>The page's footnote: {0} is CONTROLS_CHANGES, drawn pink.</summary>
-        public static LocString CONTROLS_NOTE = "Pink: {0}. Grey: Steam's own. Underlined glyph: the button also has a hold (0.25 s).";
+        public static LocString CONTROLS_NOTE = "Pink: {0}. Grey: Steam's own.";
         public static LocString CONTROLS_CHANGES = "changes here";
         public static LocString CONTROLS_NOTE_WORLD = "Hold B: back to the world, overlay kept · Haptics (option): a tick per slot, double pulse on an invalid spot, firm pulse at an end.";
         public static LocString CONTROLS_NOTE_SELECTED = "Rename (in More, or a tap on the title's name): keyboard Enter keeps · closing the keyboard cancels.";

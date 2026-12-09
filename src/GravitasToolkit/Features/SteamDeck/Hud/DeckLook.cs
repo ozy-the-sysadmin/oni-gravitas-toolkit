@@ -6,7 +6,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
     /// The compact interface's look, shared by the bar, the corner buttons, the column and the panels: colours, plates,
-    /// texts and the glyph badge (the layout's glyph, underlined when the button also has a hold).
+    /// texts and the glyph badge (the layout's glyph).
     /// </summary>
     internal static class DeckLook
     {
@@ -111,23 +111,23 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         /// <summary>
         /// A glyph badge for <paramref name="action"/> centred at (cx, cy) from the parent's top-left corner: the layout's
-        /// glyph (or a dark plate with the button's name), underlined when the button also has a hold.
+        /// glyph (or a dark plate with the button's name).
         /// </summary>
-        public static GlyphBadge Badge(Transform parent, global::Action action, float cx, float cy, bool hold, bool inBar = false)
+        public static GlyphBadge Badge(Transform parent, global::Action action, float cx, float cy, bool inBar = false)
         {
             string name = ButtonName(action);
             float w = inBar ? 22f : name.Length > 1 && name != "✚" ? 28f : 24f;
             float h = inBar ? 22f : 24f;
             RectTransform rt = Box(parent, "Badge" + name, cx - w / 2f, cy - h / 2f, w, h);
             GlyphBadge badge = rt.gameObject.AddComponent<GlyphBadge>();
-            badge.Build(action, name, hold, inBar);
+            badge.Build(action, name, inBar);
             return badge;
         }
     }
 
     /// <summary>
-    /// A button's glyph: the layout's sprite when Steam Input has one, else a plate with the button's name; a line under it
-    /// when the button also has a hold; it swells for a moment when pressed.
+    /// A button's glyph: the layout's sprite when Steam Input has one, else a plate with the button's name; it swells for a
+    /// moment when pressed.
     /// </summary>
     internal sealed class GlyphBadge : MonoBehaviour
     {
@@ -138,10 +138,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private Image plate;
         private LocText letters;
         private float pressedAt = -1f;
+        private bool dpad;
 
         public global::Action Action => action;
 
-        internal void Build(global::Action button, string name, bool hold, bool inBar)
+        internal void Build(global::Action button, string name, bool inBar)
         {
             action = button;
             RectTransform rt = (RectTransform)transform;
@@ -152,30 +153,26 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 Image border = UiKit.Image(UiKit.Fill(rt, "Border"), DeckLook.Grey4, UiGlyphs.Outline);
                 border.type = Image.Type.Sliced;
             }
-            bool dpad = name == "✚";
+            dpad = name == "✚";
             letters = DeckLook.Text(UiKit.Fill(rt, "Name"), dpad ? string.Empty : name, false, name.Length > 2 ? 8 : 12,
                 inBar ? new Color(1f, 1f, 1f, 0.85f) : Color.white, true, TextAlignmentOptions.Center);
             if (dpad)
             {
-                // The D-pad's cross, drawn: the fonts have no such sign.
-                float arm = Mathf.Round(size.x * 0.28f);
-                UiKit.Image(DeckLook.Box(letters.transform, "Across", (size.x - 3f * arm) / 2f, (size.y - arm) / 2f, 3f * arm, arm), DeckLook.Soft);
-                UiKit.Image(DeckLook.Box(letters.transform, "Down", (size.x - arm) / 2f, (size.y - 3f * arm) / 2f, arm, 3f * arm), DeckLook.Soft);
+                // The D-pad's cross, drawn (the fonts have no such sign), always: the layout's D-pad glyph is not used.
+                float bar = Mathf.Round(size.x * 0.14f);
+                float length = Mathf.Round(size.x * 0.5f);
+                UiKit.Image(DeckLook.Box(letters.transform, "Across", (size.x - length) / 2f, (size.y - bar) / 2f, length, bar), DeckLook.Soft);
+                UiKit.Image(DeckLook.Box(letters.transform, "Down", (size.x - bar) / 2f, (size.y - length) / 2f, bar, length), DeckLook.Soft);
             }
             glyph = UiKit.Image(UiKit.Fill(rt, "Glyph"), Color.white);
             glyph.preserveAspect = true;
-            if (hold)
-            {
-                float inset = inBar ? 5f : 6f;
-                UiKit.Image(DeckLook.Box(rt, "Hold", inset, size.y - (inBar ? 0f : 3f), size.x - 2f * inset, 2f), DeckLook.Grey);
-            }
             Refresh();
         }
 
         /// <summary>Takes the layout's glyph again (a controller came or went, the layout changed).</summary>
         public void Refresh()
         {
-            Sprite sprite = DeckGlyphs.Sprite(action);
+            Sprite sprite = dpad ? null : DeckGlyphs.Sprite(action);
             glyph.sprite = sprite;
             glyph.enabled = sprite != null;
             plate.enabled = sprite == null;

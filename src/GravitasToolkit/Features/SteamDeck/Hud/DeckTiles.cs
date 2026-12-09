@@ -70,7 +70,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float buildX = Edge;
             buildTile = Tile(left, "Build", buildX, tileTop, OpenBuildWheel);
             buildIcon = Icon(buildTile);
-            buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f, true);
+            buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f);
             buildPill = Label(left, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
 
             float toolX = BandWidth - Edge - TileSize;
@@ -78,13 +78,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, OverlayTap);
             overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
             overlayIcon = Icon(overlays);
-            overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f, true);
+            overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f);
             overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
             RectTransform tools = Tile(right, "Tools", toolX, tileTop, OpenToolsWheel);
             toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 4f, 4f, TileSize - 8f, TileSize - 8f), DeckLook.Magenta, Diamond);
             toolIcon = Icon(tools);
-            toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f, true);
+            toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f);
             toolPill = Label(right, DeckText.HOLD_TOOLS, toolX + TileSize / 2f, labelTop, out toolLabel);
 
             shownMode = shownLast = HashedString.Invalid;
