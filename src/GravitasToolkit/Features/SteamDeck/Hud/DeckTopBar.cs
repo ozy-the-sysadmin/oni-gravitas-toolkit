@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The bar across the top: the time and speed plate, the game's own meter row (moved in by <see cref="DeckHud"/>),
+    /// The bar across the top: the time plate (the game's clock, the cycle, pause and speeds, View's glyph), the game's own
+    /// meter row (moved in by <see cref="DeckHud"/>),
     /// the battery, the Screens button and the alerts plate. Values are read once a second and set only when they change.
     /// Touch: a speed sets it, the rest of the time plate pauses, Screens opens the screens' wheel, the alerts plate the
     /// alerts list.
@@ -15,7 +16,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     internal static class DeckTopBar
     {
         public const float Height = 40f;
-        public const float MetersLeft = 293f;
+        private const float TimeWidth = 291f;
+        public const float MetersLeft = 4f + TimeWidth + 6f;
+        /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
+        private const float ClockSize = 64f;
+        private const float ClockTop = -2f;
         public const float PlatePad = 9f;
         private const float PlateTop = 4f;
         private const float PlateHeight = 32f;
@@ -28,12 +33,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static RectTransform metersPlate;
         private static RectTransform batteryPlate;
         private static LocText cycle;
-        private static Image dayFill;
+        private static RectTransform clockTurn;
         private static Image pauseInner;
         private static Image pauseIcon;
         private static readonly Image[] speedInner = new Image[3];
-        private static readonly LocText[] speedText = new LocText[3];
-        private static GlyphBadge viewBadge, speedBadge, screensBadge, alertsBadge;
+        private static readonly Image[] speedIcon = new Image[3];
+        private static readonly Color SpeedIdle = new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f);
+        private static GlyphBadge viewBadge, screensBadge;
         private static Image newsDot;
         private static Image alertsPlate;
         private static Image alertsEdge;
@@ -111,31 +117,99 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static void BuildTime(Transform front)
         {
-            RectTransform plate = PlateAt(front, "Time", 4f, 283f);
-            Hit(plate, "PauseHit", 0f, -PlateTop, 101f, Height, TogglePause);
-            DeckLook.Text(DeckLook.Box(plate, "CycleWord", 9f, 2f, 44f, 10f), "CYCLE", true, 10, DeckLook.Grey);
-            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", 9f, 10f, 44f, 20f), "", true, 18, Color.white, true);
-            UiKit.Image(DeckLook.Box(plate, "DayTrack", 9f, 29f, 37f, 3f), UiPalette.Hex(0x4d5466));
-            dayFill = UiKit.Image(DeckLook.Box(plate, "DayFill", 9f, 29f, 0f, 3f), DeckLook.Soft);
-            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, 63f, 16f, false, true);
-            DividerAt(plate, 82f);
-            Hit(plate, "Pause", 101f, -PlateTop, 40f, Height, TogglePause);
-            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", 106f, 4f, 30f, 24f), DeckLook.SpeedOff);
-            pauseIcon = UiKit.Image(DeckLook.Box(plate, "PauseIcon", 112.5f, 7.5f, 17f, 17f), Color.white,
-                SpeedControlScreen.Instance != null && SpeedControlScreen.Instance.pauseIcon != null ? SpeedControlScreen.Instance.pauseIcon.sprite : null);
-            pauseIcon.preserveAspect = true;
-            string[] arrows = { "▶", "▶▶", "▶▶▶" };
+            RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
+            Hit(plate, "PauseHit", 0f, -PlateTop, 112f, ClockTop + ClockSize + PlateTop, TogglePause);
+            BuildClock(plate);
+            DeckLook.Text(DeckLook.Box(plate, "CycleWord", 70f, 2f, 40f, 10f), DeckText.CYCLE, true, 10, DeckLook.Grey);
+            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", 70f, 10f, 40f, 20f), "", true, 18, Color.white, true);
+            DividerAt(plate, 112f);
+            Hit(plate, "Pause", 112f, -PlateTop, 40f, Height, TogglePause);
+            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", 117f, 4f, 30f, 24f), DeckLook.SpeedOff);
+            SpeedControlScreen speeds = SpeedControlScreen.Instance;
+            pauseIcon = SpeedIcon(plate, "PauseIcon", 117f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
+            GameObject[] widgets = speeds != null
+                ? new[] { speeds.speedButtonWidget_slow, speeds.speedButtonWidget_medium, speeds.speedButtonWidget_fast }
+                : new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
                 int speed = i;
-                float x = 141f + 36f * i;
+                float x = 152f + 36f * i;
                 Hit(plate, "Speed" + (i + 1), x, -PlateTop, 36f, Height, () => SetSpeed(speed));
                 speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
-                speedText[i] = DeckLook.Text(DeckLook.Box(plate, "SpeedText" + (i + 1), x + 2f, 4f, 32f, 24f), arrows[i], false, 12,
-                    new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f), true, TextAlignmentOptions.Center);
-                speedText[i].characterSpacing = -12f;
+                speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
             }
-            speedBadge = DeckLook.Badge(plate, global::Action.CycleSpeed, 266f, 16f, false, true);
+            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, 274f, 16f, true, true);
+        }
+
+        /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
+        private static Image SpeedIcon(RectTransform plate, string name, float x, Sprite sprite)
+        {
+            Image icon = UiKit.Image(DeckLook.Box(plate, name, x + 7.5f, 7.5f, 17f, 17f), Color.white, sprite);
+            icon.preserveAspect = true;
+            return icon;
+        }
+
+        /// <summary>The icon a speed button of the game's draws (its first image with a sprite).</summary>
+        private static Sprite SpriteOf(GameObject widget)
+        {
+            if (widget == null)
+            {
+                return null;
+            }
+            foreach (Image image in widget.GetComponentsInChildren<Image>(true))
+            {
+                if (image.sprite != null)
+                {
+                    return image.sprite;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The game's asteroid clock, smaller and hanging below the bar: the day disc with the night's slice turns under the
+        /// fixed marker, so day or night and the time within the day read at a glance. Its parts are the game's own images.
+        /// </summary>
+        private static void BuildClock(RectTransform plate)
+        {
+            AsteroidClock game = Object.FindAnyObjectByType<AsteroidClock>();
+            RectTransform face = DeckLook.Box(plate, "Clock", 2f, ClockTop, ClockSize, ClockSize);
+            // Stretched over the face, pivot in the centre: the disc turns about its middle.
+            clockTurn = UiKit.Fill(face, "Turn");
+            clockTurn.pivot = new Vector2(0.5f, 0.5f);
+            if (game == null || game.rotationTransform == null)
+            {
+                UiKit.Image(clockTurn, DeckLook.Soft, UiGlyphs.Dot);
+                return;
+            }
+            foreach (Transform part in game.rotationTransform)
+            {
+                if (part.TryGetComponent(out Image source) && source.sprite != null)
+                {
+                    Copy(source, UiKit.Image(UiKit.Fill(clockTurn, part.name), source.color, source.sprite));
+                }
+            }
+            foreach (Transform part in game.transform)
+            {
+                if (part != game.rotationTransform && part.gameObject.activeSelf && part.TryGetComponent(out Image source) && source.sprite != null
+                    && part is RectTransform rt)
+                {
+                    float size = ClockSize * rt.rect.width / ((RectTransform)game.transform).rect.width;
+                    float at = (ClockSize - size) / 2f;
+                    Copy(source, UiKit.Image(DeckLook.Box(face, part.name, at, at, size, size), source.color, source.sprite));
+                }
+            }
+        }
+
+        private static void Copy(Image from, Image to)
+        {
+            to.type = from.type;
+            to.fillMethod = from.fillMethod;
+            to.fillOrigin = from.fillOrigin;
+            to.fillClockwise = from.fillClockwise;
+            to.fillAmount = from.fillAmount;
+            to.preserveAspect = true;
+            to.raycastTarget = false;
         }
 
         private static void TogglePause()
@@ -171,7 +245,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 shownCycle = day;
                 UiKit.SetText(cycle, GameUtil.GetFormattedInt(day));
             }
-            dayFill.rectTransform.sizeDelta = new Vector2(37f * Mathf.Clamp01(clock.GetCurrentCycleAsPercentage()), 3f);
+            clockTurn.localRotation = Quaternion.Euler(0f, 0f, -360f * clock.GetCurrentCycleAsPercentage());
             bool paused = speeds.IsPaused;
             int speed = speeds.GetSpeed();
             if (paused == shownPaused && speed == shownSpeed)
@@ -180,14 +254,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             shownPaused = paused;
             shownSpeed = speed;
-            dayFill.color = paused ? UiPalette.Hex(0x6d7385) : DeckLook.Soft;
             pauseInner.color = paused ? DeckLook.Magenta : DeckLook.SpeedOff;
             pauseIcon.color = new Color(1f, 1f, 1f, paused ? 1f : 0.85f);
             for (int i = 0; i < 3; i++)
             {
                 bool current = i == speed;
                 speedInner[i].color = current && !paused ? DeckLook.Magenta : current ? new Color(0f, 0f, 0f, 0f) : DeckLook.SpeedOff;
-                speedText[i].color = current ? (paused ? DeckLook.Soft : Color.white) : new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f);
+                speedIcon[i].color = current ? (paused ? DeckLook.Soft : Color.white) : SpeedIdle;
             }
         }
 
@@ -371,11 +444,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             alertsEdge = UiKit.Image(UiKit.Fill(plate, "Edge"), new Color(0f, 0f, 0f, 0f), UiGlyphs.Outline);
             alertsEdge.type = Image.Type.Sliced;
             Hit(plate, "Open", 0f, -PlateTop, 233f, Height, DeckAlerts.Toggle);
-            alertsBadge = DeckLook.Badge(plate, global::Action.TogglePause, 17f, 16f, true, true);
-            DividerAt(plate, 36f);
-            redChip = Chip(plate, "Red", 52f, DeckLook.Red, out redCount, out _, out _);
-            yellowChip = Chip(plate, "Yellow", 87f, DeckLook.Amber, out yellowCount, out yellowChipFill, out yellowMark);
-            latestRed = DeckLook.Text(DeckLook.Box(plate, "Latest", 125f, 6f, 100f, 20f), "", false, 14, DeckLook.Grey, true);
+            redChip = Chip(plate, "Red", 12f, DeckLook.Red, out redCount, out _, out _);
+            yellowChip = Chip(plate, "Yellow", 47f, DeckLook.Amber, out yellowCount, out yellowChipFill, out yellowMark);
+            latestRed = DeckLook.Text(DeckLook.Box(plate, "Latest", 85f, 6f, 140f, 20f), "", false, 14, DeckLook.Grey, true);
             latestRed.overflowMode = TextOverflowModes.Ellipsis;
         }
 
@@ -427,6 +498,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
+        /// <summary>A red alert has come since the alerts list was last opened.</summary>
+        internal static bool UnseenRed => red.Exists(n => !seenRed.Contains(n.titleText));
+
         /// <summary>The red alerts are being looked at (the alerts list opened): none of them is new any more.</summary>
         internal static void MarkSeen()
         {
@@ -468,7 +542,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 UiKit.SetText(yellowCount, yellows.ToString());
             }
             redChip.gameObject.SetActive(reds > 0 || redAlert);
-            yellowChip.anchoredPosition = new Vector2(reds > 0 || redAlert ? 87f : 52f, -8f);
+            yellowChip.anchoredPosition = new Vector2(reds > 0 || redAlert ? 47f : 12f, -8f);
             // Without a red alert the yellow chip is drawn as an outline: nothing urgent.
             bool quiet = reds == 0;
             yellowChipFill.sprite = quiet ? UiGlyphs.Outline : UiGlyphs.Rounded;
@@ -536,7 +610,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>A button the bar names was pressed: its badge swells.</summary>
         public static void Pressed(global::Action action)
         {
-            foreach (GlyphBadge badge in new[] { viewBadge, speedBadge, screensBadge, alertsBadge })
+            foreach (GlyphBadge badge in new[] { viewBadge, screensBadge })
             {
                 if (badge != null && badge.Action == action)
                 {
@@ -549,7 +623,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             metersPlate = batteryPlate = null;
             cycle = null;
-            viewBadge = speedBadge = screensBadge = alertsBadge = null;
+            clockTurn = null;
+            viewBadge = screensBadge = null;
             red.Clear();
         }
     }

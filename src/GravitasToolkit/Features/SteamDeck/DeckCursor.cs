@@ -25,6 +25,19 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The button under the cursor that the help acts on, or null.</summary>
         public static RectTransform Target => target;
 
+        /// <summary>A cursor this near a marked point has not moved (pixels at 1080p).</summary>
+        private const float StillPixels = 6f;
+
+        /// <summary>The cursor's screen point as the game reads it (the virtual cursor in gamepad mode).</summary>
+        public static Vector2 Position => KInputManager.GetMousePos();
+
+        /// <summary>The cursor is still where it was at <paramref name="mark"/> (a list opened, a focus step).</summary>
+        public static bool StillAt(Vector2 mark)
+        {
+            float still = StillPixels * Screen.height / 1080f;
+            return (Position - mark).sqrMagnitude <= still * still;
+        }
+
         public static void BeforeMove(VirtualInputModule module)
         {
             CursorHelpMode help = Options.Instance.SteamDeckCursor;

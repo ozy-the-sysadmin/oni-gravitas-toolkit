@@ -9,13 +9,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_BACK = "Back";
         public static LocString DETAIL_AS_B_HOLD_AS_B_HELD = "as B · hold: as B held";
         public static LocString NAME_ZOOM_OUT = "Zoom out";
-        public static LocString DETAIL_TAP_A_STEP_HOLD_REPEATS = "tap: a step · hold: repeats";
+        public static LocString DETAIL_TAP_A_STEP_HOLD_REPEATS = "tap: a step · hold: keeps zooming";
         public static LocString NAME_PAUSE = "Pause";
-        public static LocString DETAIL_HOLD_ALERTS_LIST = "hold: alerts list";
+        public static LocString DETAIL_HOLD_SPEED_1_2_3 = "hold: speed 1 → 2 → 3";
         public static LocString NAME_SCREENS = "Screens";
         public static LocString DETAIL_SKILLS_RESEARCH_STARMAP_PRIORITIES_HOLD_WHEEL = "↑ Skills → Research ↓ Starmap\n← Priorities · hold: wheel, same places";
         public static LocString NAME_CURSOR = "Cursor";
-        public static LocString DETAIL_CLICK_PAUSE_HOLD_ALERTS = "click: pause · hold: alerts";
         public static LocString NAME_MOUSE_CURSOR = "Mouse cursor";
         public static LocString DETAIL_STEAM_LAYOUT = "Steam layout";
         public static LocString NAME_STEAM = "Steam";
@@ -36,7 +35,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_SELECT = "Select";
         public static LocString DETAIL_AGAIN_THE_NEXT_IN_THE_CELL = "again: the next in the cell";
         public static LocString NAME_CAMERA = "Camera";
-        public static LocString DETAIL_CLICK_SPEED_1_2_3 = "click: speed 1 → 2 → 3";
         public static LocString NAME_QUICK_ACCESS = "Quick access";
         public static LocString NAME_LAST_OVERLAY = "Last overlay";
         public static LocString DETAIL_ON_SWAP_TO_THE_ONE_BEFORE = "on: swap to the one before\nhold: overlays wheel";
@@ -131,7 +129,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_TRACKPAD_AIM_CLICK_TO_PICK = "Trackpad: aim, click to pick";
         public static LocString DETAIL_CLICK_A_ANYWHERE_TOUCH_A_SLOT = "click = A, anywhere · touch: a slot";
         public static LocString DETAIL_TAPPED_OPEN_WHEELS_ONLY_CLOSES_IT = "tapped-open wheels only: closes it, then copies";
-        public static LocString NAME_HELD_RELEASE_PICKS = "Held: release picks";
+        public static LocString NAME_HELD_STAYS_OPEN = "Held: stays open, A picks";
         public static LocString DETAIL_TAPPED_CLOSES_OR_SWITCHES_TO_ITS = "tapped: closes, or switches to its wheel";
         public static LocString NAME_SLOT_VALUE_2 = "Slot value +";
         public static LocString NAME_BUILD_SEARCH = "Build: Search";
@@ -145,7 +143,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_TAPPED_CLOSES_ITS_RING_OTHER_WHEELS = "tapped: closes its ring · other wheels: closes, then colony panel";
         public static LocString NAME_PREVIEW_THE_ASTEROID_BEFORE = "Preview the asteroid before";
         public static LocString DETAIL_COLONY_PANEL = "colony panel";
-        public static LocString DETAIL_ALERTS_LIST_HOLD_AGAIN_CLOSES_IT = "alerts list: hold again closes it";
+        public static LocString DETAIL_A_ON_A_ROW_ACTS_ON_IT = "A on a row acts on it";
         public static LocString NAME_WALK_ROWS = "Walk rows";
         public static LocString DETAIL_STRIP_PLACES_SECTIONS = "← →: strip, places, sections";
         public static LocString DETAIL_AS_THE_D_PAD = "as the D-pad";
@@ -159,7 +157,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_DIAGNOSTIC_ITS_CRITERIA_SEE_ALL_OPEN = "diagnostic: its criteria · See all: open";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_OVERLAYS_WHEEL = "closes it first · hold: overlays wheel";
         public static LocString DETAIL_THE_JUMP_STAYS = "the jump stays";
-        public static LocString DETAIL_HOLD_BACK_TO_THE_ALERTS_LIST = "hold: back to the alerts list";
         public static LocString NAME_PLACE_SETTINGS = "← → place · ↓ settings";
         public static LocString DETAIL_NOTHING_B_COMES_BACK = "↑ nothing · B comes back";
         public static LocString NAME_ENDS_THE_JUMP = "Ends the jump";

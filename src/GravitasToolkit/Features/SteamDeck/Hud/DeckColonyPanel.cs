@@ -1067,6 +1067,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.MouseLeft:
                     if (down)
                     {
+                        if (!panel.ClaimA())
+                        {
+                            return false;
+                        }
                         // Previewing: A on anything but the strip and places goes to the asteroid first.
                         if (page == Page.Main && Previewing(world) && panel.Focus > 1)
                         {
@@ -1109,6 +1113,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     return false;
             }
         }
+
+        public bool HoldsCursor => false;
 
         public void Tick(Vector2 stick)
         {

@@ -129,6 +129,49 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             fade = UiKit.Image(DeckLook.Box(root, "Fade", 0f, maxHeight - 16f, width, 16f), new Color(0f, 0f, 0f, 0.35f));
             fade.raycastTarget = false;
             this.tapped = tapped;
+            openedAt = DeckCursor.Position;
+        }
+
+        /// <summary>Where the cursor was when the list opened: A there is the list's, wherever the list is.</summary>
+        private readonly Vector2 openedAt;
+
+        /// <summary>
+        /// A on a list that leaves the cursor free. True: the press is the list's, for the focused row (the cursor is over
+        /// the list, and a row under it takes the focus first, or the cursor has not moved since the list opened). False:
+        /// the cursor went elsewhere and the press is a click there.
+        /// </summary>
+        public bool ClaimA()
+        {
+            if (DeckCursor.StillAt(openedAt))
+            {
+                return true;
+            }
+            Vector2 cursor = DeckCursor.Position;
+            if (!UiKit.Contains(root, cursor))
+            {
+                return false;
+            }
+            for (int i = 0; i < views.Count; i++)
+            {
+                if (UiKit.Contains(views[i].Rect, cursor) && viewRow.TryGetValue(i, out int index) && index < rows.Count && !rows[index].Passive)
+                {
+                    focus = index;
+                    PanelRow row = rows[index];
+                    if (row.Kind == PanelRow.Kinds.Cells && row.Cells != null)
+                    {
+                        row.CellFocus = CellAt(i, row, cursor);
+                    }
+                    Layout();
+                    break;
+                }
+            }
+            return true;
+        }
+
+        private int CellAt(int viewIndex, PanelRow row, Vector2 screen)
+        {
+            Vector2 local = UiKit.Local(views[viewIndex].Rect, screen);
+            return Mathf.Clamp(Mathf.FloorToInt((local.x - 4f) / 44f), 0, row.Cells.Count - 1);
         }
 
         private readonly Action<int, int> tapped;
@@ -652,8 +695,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             if (row.Kind == PanelRow.Kinds.Cells && row.Cells != null)
             {
-                Vector2 local = UiKit.Local(views[viewIndex].Rect, KInputManager.GetMousePos());
-                cell = Mathf.Clamp(Mathf.FloorToInt((local.x - 4f) / 44f), 0, row.Cells.Count - 1);
+                cell = CellAt(viewIndex, row, KInputManager.GetMousePos());
             }
             tapped?.Invoke(index, cell);
         }

@@ -14,6 +14,12 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Once per frame with the cursor stick (screen directions, length 0 to about 1).</summary>
         void Tick(Vector2 stick);
 
+        /// <summary>
+        /// The mode aims with the cursor stick, so the cursor does not move while it is open (a wheel). Lists and
+        /// focus leave it free: the stick and the trackpad move it, touch and A on what is under it still work.
+        /// </summary>
+        bool HoldsCursor { get; }
+
         void Close();
     }
 
@@ -50,8 +56,8 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Test entry: the camera stick (null = the controller's).</summary>
         internal static Vector2? CameraStickOverride { get; set; }
 
-        /// <summary>A wheel or grid is open that takes the cursor stick: the cursor does not move.</summary>
-        public static bool HoldsCursor => mode != null && !(mode is WheelMode wheel && wheel.FreeCursor);
+        /// <summary>A mode is open that takes the cursor stick: the cursor does not move.</summary>
+        public static bool HoldsCursor => mode != null && mode.HoldsCursor;
 
         /// <summary>A wheel or grid is open: the camera does not move (a wheel aims with its stick).</summary>
         public static bool HoldsCamera => mode != null;
@@ -90,7 +96,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// Buttons the mod times itself besides the wheels: R5 (tap: the colony panel) and, with the compact interface,
-        /// View (tap: pause, on release; hold: the alerts list).
+        /// View (tap: pause, on release; hold: the speed steps 1, 2, 3, 1... while it is held).
         /// </summary>
         private static bool IsTimedButton(global::Action action)
         {
@@ -164,6 +170,11 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return true;
             }
+            if (action == global::Action.MouseRight && down && CloseGameMessage())
+            {
+                swallowUp[(int)action] = true;
+                return true;
+            }
             if (action == global::Action.MouseRight)
             {
                 backDown = down;
@@ -219,6 +230,11 @@ namespace GravitasToolkit.Features.SteamDeck
                     Tapped(action);
                     return true;
                 }
+                if (action == global::Action.TogglePause && speedStepping)
+                {
+                    speedStepping = false;
+                    return true;
+                }
                 return action == global::Action.ManageDiagnostics;
             }
             if (mode != null)
@@ -267,6 +283,28 @@ namespace GravitasToolkit.Features.SteamDeck
             if (action == global::Action.MouseLeft && Options.Instance.SteamDeckTwoPress)
             {
                 return TwoPress(down);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// B on a skippable tutorial video stops it, and on the game's message dialog (tutorials, story messages) presses
+        /// its close button: neither takes the right click the game's other windows close on. True when one closed.
+        /// </summary>
+        private static bool CloseGameMessage()
+        {
+            VideoScreen video = VideoScreen.Instance;
+            if (video != null && video.isActiveAndEnabled && video.videoSkippable)
+            {
+                video.Stop();
+                return true;
+            }
+            NotificationScreen notifications = NotificationScreen.Instance;
+            MessageDialogFrame frame = notifications != null ? notifications.messageDialog : null;
+            if (frame != null && frame.isActiveAndEnabled && frame.closeButton != null)
+            {
+                frame.closeButton.SignalClick(KKeyCode.Mouse0);
+                return true;
             }
             return false;
         }
@@ -339,13 +377,17 @@ namespace GravitasToolkit.Features.SteamDeck
             return tool is BuildTool || tool is BaseUtilityBuildTool || tool is DragTool box && box.GetMode() == DragTool.Mode.Box ? (DragTool)tool : null;
         }
 
+        /// <summary>A held bumper gives the game one zoom step this often (the game eases the camera between steps).</summary>
+        private const float ZoomRepeatSeconds = 0.15f;
         private static global::Action bumper = global::Action.NumActions;
-        private static float bumperSince;
+        private static bool bumperSteps;
         private static bool bumperZooms;
+        private static float nextZoom;
 
         /// <summary>
-        /// L1 / R1 while placing or with an area tool that has a filter or a priority: a tap steps it, a hold zooms (its
-        /// press reaches the game at 0.25 s, its release then too). True when the event is taken.
+        /// L1 / R1 in the world: a tap is one zoom step (the press reaches the game at once), a hold zooms on for as long as
+        /// it is held. While placing or with an area tool that has a filter or a priority, a tap steps that instead, and
+        /// only a hold zooms. True when the event is taken.
         /// </summary>
         private static bool Bumper(global::Action action, bool down)
         {
@@ -355,21 +397,18 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             if (down)
             {
-                if (!DeckPlacing.WantsBumpers)
-                {
-                    return false;
-                }
                 bumper = action;
-                bumperSince = Time.unscaledTime;
+                bumperSteps = DeckPlacing.WantsBumpers;
                 bumperZooms = false;
-                return true;
+                nextZoom = Time.unscaledTime + HoldSeconds;
+                return bumperSteps;
             }
             if (bumper != action)
             {
                 return false;
             }
             bumper = global::Action.NumActions;
-            if (bumperZooms)
+            if (!bumperSteps || bumperZooms)
             {
                 return false;
             }
@@ -550,13 +589,35 @@ namespace GravitasToolkit.Features.SteamDeck
             Replay(action);
         }
 
+        /// <summary>View held: one speed step after the hold is seen, then one at this pace while it stays down.</summary>
+        private const float SpeedStepSeconds = 0.55f;
+        private static bool speedStepping;
+        private static float nextSpeedStep;
+
+        /// <summary>The next speed (3 wraps to 1), with the game's own sound; a paused game runs again.</summary>
+        private static void StepSpeed()
+        {
+            SpeedControlScreen speeds = SpeedControlScreen.Instance;
+            if (speeds == null || pad == null)
+            {
+                return;
+            }
+            if (speeds.IsPaused)
+            {
+                speeds.Unpause();
+            }
+            Replay(global::Action.CycleSpeed);
+        }
+
         /// <summary>A button the mod times was held: its wheel or list opens; true when something did.</summary>
         private static bool HeldLong(global::Action action)
         {
             switch (action)
             {
                 case global::Action.TogglePause:
-                    Hud.DeckAlerts.Toggle();
+                    StepSpeed();
+                    speedStepping = true;
+                    nextSpeedStep = Time.unscaledTime + SpeedStepSeconds;
                     return true;
                 case global::Action.ManageDiagnostics:
                     return ActionsHeld();
@@ -605,10 +666,30 @@ namespace GravitasToolkit.Features.SteamDeck
                     Replay(action);
                 }
             }
-            if (bumper != global::Action.NumActions && !bumperZooms && Time.unscaledTime - bumperSince >= HoldSeconds && pad != null)
+            if (speedStepping && Time.unscaledTime >= nextSpeedStep)
             {
-                bumperZooms = true;
-                pad.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyDown, bumper));
+                if (pad == null || !pad.mActionState[(int)global::Action.TogglePause])
+                {
+                    speedStepping = false;
+                }
+                else
+                {
+                    nextSpeedStep += SpeedStepSeconds;
+                    StepSpeed();
+                }
+            }
+            if (bumper != global::Action.NumActions && Time.unscaledTime >= nextZoom && pad != null)
+            {
+                if (!pad.mActionState[(int)bumper] || mode != null)
+                {
+                    bumper = global::Action.NumActions;
+                }
+                else
+                {
+                    bumperZooms = true;
+                    nextZoom = Mathf.Max(nextZoom + ZoomRepeatSeconds, Time.unscaledTime);
+                    pad.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyDown, bumper));
+                }
             }
             if (areaWaitsForConfirm)
             {
@@ -722,6 +803,8 @@ namespace GravitasToolkit.Features.SteamDeck
         public static void Close()
         {
             held = global::Action.NumActions;
+            bumper = global::Action.NumActions;
+            speedStepping = false;
             areaStarted = areaWaitsForConfirm = swallowLeftUp = false;
             backDown = backFired = false;
             Open(null);
@@ -748,7 +831,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static Vector2 AimStick()
         {
             Vector2 camera = Vector2.ClampMagnitude(CameraStick(), 1f);
-            if (mode is WheelMode wheel && wheel.FreeCursor)
+            if (mode != null && !mode.HoldsCursor)
             {
                 return camera;
             }

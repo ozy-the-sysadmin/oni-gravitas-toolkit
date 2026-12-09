@@ -1,7 +1,7 @@
 // GravitasToolkit SteamDeck. There is no Steam Input under Moono, so the test makes its own gamepad controller, hands its
 // events to the game's input handlers, and presses buttons through KInputController.QueueControllerEvent, the method
 // every Steam Input button goes through. The machine is treated as a Steam Deck (SteamDeck.ForceDeck).
-// Checks: a tap of Dig still digs; holding Dig opens the tool wheel, the stick picks, the release chooses; the bumpers
+// Checks: a tap of Dig still digs; holding Dig opens the tool wheel, the stick aims, the release keeps it open, A picks; the bumpers
 // set the priority and B closes; area tools take two presses (and a cancel releases the first); holding Rotate (R5)
 // shows the overlay wheel (not while placing, where it rotates); a D-pad hold opens the management screens and a tap
 // still opens its own; the build wheel opens a category grid that places a building, which the recent wheel then lists; off, or
@@ -224,13 +224,17 @@ namespace OniTests
             int mop = SlotOf(wheel, i => (string)i.Id == "MopTool");
             yield return SteerTo(wheel, mop);
             yield return Press(global::Action.Dig, false);
-            r.Equal("MopTool", ActiveTool, "steer to Mop and release: active tool");
+            r.Check(DeckInput.Mode == wheel && ActiveTool == "SelectTool", "steer to Mop and release: the wheel stays, nothing picked",
+                "mode=" + DeckInput.Mode + " tool=" + ActiveTool);
+            yield return Tap(global::Action.MouseLeft);
+            r.Equal("MopTool", ActiveTool, "A on Mop: active tool");
             r.Check(DeckInput.Mode == null, "wheel closed after choosing");
             r.Equal("MopTool", GravitasToolkit.Features.SteamDeck.Hud.DeckOverlays.LastTool?.toolName, "Mop is the centre now");
             ResetTool();
             yield return Hold(global::Action.Dig);
             yield return Press(global::Action.Dig, false);
-            r.Equal("MopTool", ActiveTool, "released in the centre: the last tool");
+            yield return Tap(global::Action.MouseLeft);
+            r.Equal("MopTool", ActiveTool, "A in the centre: the last tool");
 
             ToolMenu.Instance.PriorityScreen.SetScreenPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic, 8));
             yield return Hold(global::Action.Dig);
@@ -356,7 +360,10 @@ namespace OniTests
             r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "release after A: overlay stays");
             yield return Hold(global::Action.RotateBuilding);
             yield return Press(global::Action.RotateBuilding, false);
-            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "released in the centre with Power on: off",
+            r.Check(DeckInput.Mode is GravitasToolkit.Features.SteamDeck.OverlayWheel && OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID,
+                "R4 released: the wheel stays, Power still on", "mode=" + DeckInput.Mode);
+            yield return Tap(global::Action.MouseLeft);
+            r.Check(OverlayScreen.Instance.GetMode() == OverlayModes.None.ID, "A in the centre with Power on: off",
                 "mode=" + OverlayScreen.Instance.GetMode());
             yield return Tap(global::Action.RotateBuilding);
             r.Check(DeckInput.Mode == null && OverlayScreen.Instance.GetMode() == OverlayModes.Power.ID, "tap of Rotate with nothing to rotate: the last overlay back",
@@ -413,6 +420,7 @@ namespace OniTests
             r.Check(tool == "BuildTool" || tool == "PrebuildTool" || tool == "UtilityBuildTool", "placing a building", "tool=" + tool);
             yield return Hold(global::Action.RotateBuilding);
             r.Check(DeckInput.Mode == null, "hold of Rotate while placing: no wheel (it rotates)", "mode=" + DeckInput.Mode);
+            DeckInput.Open(null);
             yield return Press(global::Action.RotateBuilding, false);
             r.Equal(1, DeckWheels.Recent.Count, "recent buildings");
             yield return Tap(global::Action.BuildingCancel);

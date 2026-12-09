@@ -11,7 +11,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// Settings focus: with something selected, the D-pad (or the Actions wheel's Settings) walks the selected thing's
     /// settings and details. A white ring sits on the control; the D-pad moves it to the nearest control that way (held, it
     /// repeats), ← → move a slider; A presses, ticks or opens the control; L1 / R1 move a slider by a tenth of its range;
-    /// B goes back to the selection. Any other button leaves focus first, then does what it does.
+    /// B goes back to the selection. Any other button leaves focus first, then does what it does. The cursor stays free:
+    /// moved away from where the ring left it, A is a click under the cursor and leaves focus.
     /// </summary>
     internal sealed class DeckFocus : IDeckMode
     {
@@ -26,6 +27,8 @@ namespace GravitasToolkit.Features.SteamDeck
         private RectTransform current;
         private Vector2Int held;
         private float nextAt;
+        /// <summary>The cursor's point when focus opened or the ring last moved.</summary>
+        private Vector2 placedAt;
 
         /// <summary>The control the ring is on.</summary>
         public RectTransform Current => current;
@@ -40,7 +43,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 DeckWheels.PlaySound("Negative");
                 return;
             }
-            DeckInput.Open(new DeckFocus { current = first });
+            DeckInput.Open(new DeckFocus { current = first, placedAt = DeckCursor.Position });
             DeckWheels.PlaySound("HUD_Mouseover");
         }
 
@@ -67,6 +70,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.MouseLeft:
                     if (down)
                     {
+                        if (!DeckCursor.StillAt(placedAt))
+                        {
+                            return false;
+                        }
                         Press();
                     }
                     return true;
@@ -137,6 +144,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 DeckHaptics.Firm();
             }
+            placedAt = DeckCursor.Position;
         }
 
         private static Slider SliderOf(RectTransform rt)
@@ -174,6 +182,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 Log.WarnOnce("SteamDeck.FocusPress", e);
             }
         }
+
+        public bool HoldsCursor => false;
 
         public void Tick(Vector2 stick)
         {

@@ -67,7 +67,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private void Pick(ToolMenu.ToolInfo tool)
         {
             ToolMenu.ToolInfo centre = DeckOverlays.LastTool;
-            if (ChosenByRelease && centre == tool && tool.toolName != "DigTool")
+            if (OpenedByHold && centre == tool && tool.toolName != "DigTool")
             {
                 DeckNudges.Show(DeckNudges.XCentre, string.Format(DeckText.NUDGE_X_CENTRE, UiText.Plain(tool.text)));
             }

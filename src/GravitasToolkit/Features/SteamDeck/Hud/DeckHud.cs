@@ -316,6 +316,58 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     unwrapped.Add(text);
                 }
             }
+            HideGraphs(row);
+        }
+
+        private static readonly List<LayoutElement> ignoredGraphs = new List<LayoutElement>();
+        private static readonly List<LayoutElement> addedGraphElements = new List<LayoutElement>();
+
+        /// <summary>
+        /// The small graphs beside the meters' values (stress, calories) are shrunk and leave the row's layout, so the
+        /// values close up. Shrunk, not switched off: the game still colours them.
+        /// </summary>
+        private static void HideGraphs(RectTransform row)
+        {
+            foreach (MeterScreen_ValueTrackerDisplayer meter in row.GetComponentsInChildren<MeterScreen_ValueTrackerDisplayer>(true))
+            {
+                GameObject graph = meter.diagnosticGraph;
+                if (graph == null || hidden.ContainsKey(graph.transform))
+                {
+                    continue;
+                }
+                Hide(graph.transform);
+                if (!graph.TryGetComponent(out LayoutElement element))
+                {
+                    element = graph.AddComponent<LayoutElement>();
+                    addedGraphElements.Add(element);
+                }
+                else if (!element.ignoreLayout)
+                {
+                    ignoredGraphs.Add(element);
+                }
+                element.ignoreLayout = true;
+                LayoutRebuilder.MarkLayoutForRebuild((RectTransform)meter.transform);
+            }
+        }
+
+        private static void ShowGraphs()
+        {
+            foreach (LayoutElement element in addedGraphElements)
+            {
+                if (element != null)
+                {
+                    UnityEngine.Object.Destroy(element);
+                }
+            }
+            foreach (LayoutElement element in ignoredGraphs)
+            {
+                if (element != null)
+                {
+                    element.ignoreLayout = false;
+                }
+            }
+            addedGraphElements.Clear();
+            ignoredGraphs.Clear();
         }
 
         private static void Rewrap()
@@ -392,6 +444,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
             hidden.Clear();
+            ShowGraphs();
             Rewrap();
             RestorePanel();
             DeckTopBar.Forget();
