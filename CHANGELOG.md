@@ -2,6 +2,27 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.3 - 2026-12-08
+
+### Changed
+- Steam Deck: the battery meter turns amber, then red, when low, and shows a bolt while charging.
+- Steam Deck: Build, Overlays and Tools sit in the screen corners and show the last building, overlay and tool used; the game's floating Copy button is hidden.
+- Steam Deck: the Diagnostics page lists what needs attention first, with the reason and the value; fine diagnostics are quiet grey and never visible ones fold away. Y (or a tap on its glyph) changes a display setting.
+- Steam Deck: every wheel aims with either stick, and the camera no longer pans while a wheel is open.
+- Steam Deck: the wheels are laid out evenly with clear names and no button marks on the slots, and they stay inside the screen.
+- Steam Deck: the Tools and Overlays wheels take any number of favourites.
+- Steam Deck: the Build wheel names every building and greys out those that cannot be built, saying why.
+- Steam Deck: the Actions wheel leaves the cursor free: the left stick moves it and the wheel follows, the right stick aims.
+- The Sweep filter panel is dark like the game's own filters, and on the Steam Deck it no longer covers the corner buttons or the priority bar.
+- Lists in the New colony, Duplicant customiser and Blueprints windows light up their rows on hover in the same colour.
+- Captions in the New colony and Blueprints windows are no longer all capitals; a Duplicant trait or interest filter that matches nothing says so; long texts cut short in New colony show in full on hover, and pinned achievement lines wrap instead of being cut.
+
+### Fixed
+- Steam Deck: element names in the Actions wheel no longer show raw link tags.
+- Steam Deck: the tool chip under the cursor stays readable over the asteroid column, and the corner buttons stay in the corners at any interface scale.
+- Steam Deck: the colony panel no longer shows raw link code in diagnostic names, and long names and messages wrap instead of being cut short.
+- The New colony window shows geyser temperatures, and the Steam Deck resource column shows masses, in the units chosen in the game options.
+
 ## v0.8.2 - 2026-12-08
 
 ### Changed
