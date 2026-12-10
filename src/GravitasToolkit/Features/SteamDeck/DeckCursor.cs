@@ -38,8 +38,15 @@ namespace GravitasToolkit.Features.SteamDeck
             return (Position - mark).sqrMagnitude <= still * still;
         }
 
+        /// <summary>When the cursor last moved: the stick or a trackpad, or the mod placing it (<see cref="MoveTo"/>).</summary>
+        public static float MovedAt { get; private set; } = -1f;
+
         public static void BeforeMove(VirtualInputModule module)
         {
+            if (KInputManager.steamInputInterpreter.GetSteamCursorMovement().sqrMagnitude > 0.0001f)
+            {
+                MovedAt = Time.unscaledTime;
+            }
             CursorHelpMode help = Options.Instance.SteamDeckCursor;
             if (help == CursorHelpMode.Off || !KInputManager.currentControllerIsGamepad || DeckInput.HoldsCursor)
             {
@@ -133,6 +140,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             // The position the game reads in gamepad mode; the drawn cursor follows when the virtual module is the one in use.
             KInputManager.virtualCursorPos = new Vector3F(screen.x, screen.y, 0f);
+            MovedAt = Time.unscaledTime;
             UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
             if (!(events != null && events.currentInputModule is VirtualInputModule module) || module.m_VirtualCursor == null)
             {

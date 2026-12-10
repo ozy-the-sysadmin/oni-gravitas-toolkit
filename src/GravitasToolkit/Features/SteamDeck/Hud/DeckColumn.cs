@@ -283,6 +283,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             pinPlate.anchoredPosition = new Vector2(0f, -y);
             RefreshPins(container, now);
+            // Nothing pinned: no plate (the colony panel, R5, still has every resource).
+            pinPlate.gameObject.SetActive(ranked.Count > 0);
             moreBadge.gameObject.SetActive(!DeckHud.BuildingInHand && DeckHud.ToolInHand == null);
         }
 
@@ -315,11 +317,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        /// <summary>The plate's height. Slim: icons only, in two columns; one asteroid alone shows no icon.</summary>
+        /// <summary>The plate's height. Slim: icons only, in two columns. One asteroid alone keeps its icon: it carries the diagnostics dot.</summary>
         private static float RefreshWorlds(WorldContainer current, bool slim)
         {
             WorldsInOrder(worlds);
-            bool grid = worlds.Count > 1;
+            bool grid = worlds.Count > 0;
             float width = slim ? SlimWidth : Width;
             float cell = slim ? SlimCell : Cell;
             int columns = slim ? SlimColumns : Columns;

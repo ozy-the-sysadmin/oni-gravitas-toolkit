@@ -129,20 +129,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             fade = UiKit.Image(DeckLook.Box(root, "Fade", 0f, maxHeight - 16f, width, 16f), new Color(0f, 0f, 0f, 0.35f));
             fade.raycastTarget = false;
             this.tapped = tapped;
-            openedAt = DeckCursor.Position;
+            focusAt = Time.unscaledTime;
         }
 
-        /// <summary>Where the cursor was when the list opened: A there is the list's, wherever the list is.</summary>
-        private readonly Vector2 openedAt;
+        /// <summary>
+        /// When the list opened or its focus last moved (the D-pad). The cursor not moved since, A is the list's wherever
+        /// the cursor is: a player walking the rows with the D-pad means the row, not the world under a cursor left there.
+        /// Times, not positions: the cursor's snap to a button moves it with no player input.
+        /// </summary>
+        private float focusAt;
 
         /// <summary>
         /// A on a list that leaves the cursor free. True: the press is the list's, for the focused row (the cursor is over
-        /// the list, and a row under it takes the focus first, or the cursor has not moved since the list opened). False:
-        /// the cursor went elsewhere and the press is a click there.
+        /// the list, and a row under it takes the focus first, or the cursor has not moved since the list opened or its
+        /// focus last moved). False: the cursor went elsewhere and the press is a click there.
         /// </summary>
         public bool ClaimA()
         {
-            if (DeckCursor.StillAt(openedAt))
+            if (DeckCursor.MovedAt < focusAt)
             {
                 return true;
             }
@@ -276,6 +280,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return false;
             }
             focus = next;
+            focusAt = Time.unscaledTime;
             DeckWheels.PlaySound("HUD_Mouseover");
             Layout();
             return true;
@@ -290,6 +295,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return false;
             }
             int next = Mathf.Clamp(row.CellFocus + dx, 0, row.Cells.Count - 1);
+            focusAt = Time.unscaledTime;
             if (next == row.CellFocus)
             {
                 DeckHaptics.Firm();
@@ -306,6 +312,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public void FocusOn(int index)
         {
             focus = Clamp(index, 1);
+            focusAt = Time.unscaledTime;
             Layout();
         }
 

@@ -301,37 +301,69 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             metersRight = right + PlatePad;
-            metersPlate.sizeDelta = new Vector2(metersRight - MetersLeft, PlateHeight);
-            if (batteryPlate != null)
-            {
-                batteryPlate.anchoredPosition = new Vector2(metersRight + 6f, -PlateTop);
-            }
+            PlaceBattery();
         }
 
-        private static readonly float[] BoltShape = { 9.5f, 0.5f, 3f, 9f, 7.5f, 9f, 6f, 15.5f, 13f, 6.5f, 8.5f, 6.5f };
+        /// <summary>
+        /// The battery at the end of the meter plate, after the clock; the plate grows to hold it. The bolt's room before
+        /// the battery is taken only while plugged in.
+        /// </summary>
+        private static void PlaceBattery()
+        {
+            bool shown = batteryPlate != null && batteryPlate.gameObject.activeSelf;
+            if (batteryPlate != null)
+            {
+                batteryPlate.anchoredPosition = new Vector2(metersRight - PlatePad + BatteryGap - (shownCharging ? 0f : BoltRoom), -PlateTop);
+            }
+            float right = shown ? metersRight + BatteryGap + BatteryWidth - (shownCharging ? 0f : BoltRoom) - PlatePad : metersRight;
+            metersPlate.sizeDelta = new Vector2(right - MetersLeft, PlateHeight);
+        }
 
-        /// <summary>A lightning bolt over the battery: charging.</summary>
+        private const float BatteryGap = 10f;
+        private const float BatteryWidth = BoltRoom + 62f;
+        private const float BoltRoom = 11f;
+        /// <summary>The battery's colour while plugged in, as on a phone.</summary>
+        private static readonly Color Charging = UiPalette.Hex(0x6ed36a);
+
+        /// <summary>A lightning bolt (two triangles meeting in the middle): plugged in.</summary>
         private static Sprite BoltSprite => UiGlyphs.Make("DeckBolt", p =>
         {
-            p.Fill(BoltShape);
-            p.Fill(new[] { BoltShape[10], BoltShape[11], BoltShape[8], BoltShape[9], BoltShape[6], BoltShape[7], BoltShape[4], BoltShape[5], BoltShape[2], BoltShape[3], BoltShape[0], BoltShape[1] });
-        });
+            p.Triangle(10.5f, 0.5f, 3.5f, 9.2f, 8.8f, 9.2f);
+            p.Triangle(5.5f, 15.5f, 12.5f, 6.8f, 7.2f, 6.8f);
+        }, 48);
+
+        /// <summary>The battery's body and tip, outlined, in a 16-unit square (body 13 x 8 units, centred).</summary>
+        private static Sprite BatterySprite => UiGlyphs.Make("DeckBattery", p =>
+        {
+            p.Box(1.6f, 4f, 12.4f, 5.3f);
+            p.Box(1.6f, 10.7f, 12.4f, 12f);
+            p.Box(0.5f, 5.1f, 1.8f, 10.9f);
+            p.Box(12.2f, 5.1f, 13.5f, 10.9f);
+            p.Disc(1.6f, 5.1f, 1.1f);
+            p.Disc(12.4f, 5.1f, 1.1f);
+            p.Disc(1.6f, 10.9f, 1.1f);
+            p.Disc(12.4f, 10.9f, 1.1f);
+            p.Box(14.2f, 6.4f, 15.6f, 9.6f);
+        }, 64);
 
         private static void BuildBattery(Transform front)
         {
-            batteryPlate = PlateAt(front, "Battery", metersRight + 6f, 72f);
-            batteryOutline = UiKit.Image(DeckLook.Box(batteryPlate, "Outline", 9f, 10f, 20f, 12f), DeckLook.Grey2, UiGlyphs.Outline);
-            batteryOutline.type = Image.Type.Sliced;
-            UiKit.Image(DeckLook.Box(batteryPlate, "Tip", 29f, 13.5f, 2f, 5f), DeckLook.Grey2);
-            batteryFill = UiKit.Image(DeckLook.Box(batteryPlate, "Fill", 12f, 13f, 0f, 6f), DeckLook.Grey2);
-            batteryBolt = UiKit.Image(DeckLook.Box(batteryPlate, "Bolt", 14f, 8f, 10f, 16f), Color.white, BoltSprite);
+            // No plate of its own: it sits in the meter plate, after the clock (see PlaceBattery).
+            batteryPlate = DeckLook.Box(front, "Battery", metersRight, PlateTop, BatteryWidth, PlateHeight);
+            // The bolt before the battery while plugged in (inside, it is lost at this size).
+            batteryBolt = UiKit.Image(DeckLook.Box(batteryPlate, "Bolt", -1f, 8f, 12f, 16f), Charging, BoltSprite);
+            batteryBolt.preserveAspect = true;
             batteryBolt.enabled = false;
-            batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", 36f, 6f, 34f, 20f), "", true, 15, DeckLook.Grey2);
+            batteryOutline = UiKit.Image(DeckLook.Box(batteryPlate, "Body", BoltRoom, 4f, 24f, 24f), DeckLook.Grey2, BatterySprite);
+            batteryFill = UiKit.Image(DeckLook.Box(batteryPlate, "Fill", BoltRoom + 3.5f, 12.5f, 0f, 7f), DeckLook.Grey2);
+            batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", BoltRoom + 27f, 6f, 34f, 20f), "", true, 15, DeckLook.Grey2);
             batteryPlate.gameObject.SetActive(false);
             shownBattery = -2;
         }
 
         private static readonly string[] BatteryNames = { "BAT1", "BAT0" };
+        /// <summary>Linux's mains supplies: the Deck's is ACAD.</summary>
+        private static readonly string[] MainsNames = { "ACAD", "AC", "ADP1" };
         /// <summary>Linux's battery folders: through Proton's Z: drive, or directly for the game's Linux build.</summary>
         private static readonly string[] PowerSupplyRoots = { @"Z:\sys\class\power_supply\", "/sys/class/power_supply/" };
 
@@ -381,13 +413,28 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                         }
                         level = Mathf.Clamp01(percent / 100f);
                         string state = System.IO.File.Exists(dir + "status") ? System.IO.File.ReadAllText(dir + "status").Trim() : string.Empty;
-                        charging = state == "Charging" || state == "Full";
+                        // Plugged in counts: near full the Deck reports "Not charging" while on mains.
+                        charging = state == "Charging" || state == "Full" || OnMains(root);
                         return true;
                     }
                     catch (System.Exception e)
                     {
                         Log.WarnOnce("SteamDeck.Battery", e);
                     }
+                }
+            }
+            return false;
+        }
+
+        private static bool OnMains(string root)
+        {
+            string separator = root.EndsWith("/", System.StringComparison.Ordinal) ? "/" : @"\";
+            foreach (string name in MainsNames)
+            {
+                string online = root + name + separator + "online";
+                if (System.IO.File.Exists(online) && System.IO.File.ReadAllText(online).Trim() == "1")
+                {
+                    return true;
                 }
             }
             return false;
@@ -404,15 +451,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             shownBattery = percent;
             shownCharging = charging;
             batteryPlate.gameObject.SetActive(has);
+            PlaceBattery();
             if (!has)
             {
                 return;
             }
-            Color colour = charging ? DeckLook.Grey2 : percent <= BatteryBad ? DeckLook.Red : percent <= BatteryWarn ? DeckLook.Amber : DeckLook.Grey2;
+            Color colour = charging ? Charging : percent <= BatteryBad ? DeckLook.Red : percent <= BatteryWarn ? DeckLook.Amber : DeckLook.Grey2;
             batteryOutline.color = colour;
             batteryFill.color = colour;
-            batteryFill.rectTransform.sizeDelta = new Vector2(14f * percent / 100f, 6f);
-            batteryFill.enabled = !charging;
+            batteryFill.rectTransform.sizeDelta = new Vector2(14f * percent / 100f, 7f);
             batteryBolt.enabled = charging;
             batteryText.color = colour;
             UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(percent));
