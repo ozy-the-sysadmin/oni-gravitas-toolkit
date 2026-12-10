@@ -128,6 +128,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(Precache_Prefix), "SteamInputInterpreter.Precache");
             Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Update)),
                 nameof(SteamInputUpdate_Prefix), "SteamInputInterpreter.Update");
+            Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.OnKeyDown)),
+                nameof(PlayerKeyDown_Prefix), "PlayerController.OnKeyDown");
+            Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.OnKeyUp)),
+                nameof(PlayerKeyUp_Prefix), "PlayerController.OnKeyUp");
             Ticker.Start();
             Ticker.Update += Tick;
             ForgetOnSceneLoad(Forget);
@@ -236,6 +240,63 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 Log.WarnOnce("SteamDeck.OnSelectBuilding", e);
             }
+        }
+
+        /// <summary>The release of a world tap the mod took is the mod's too.</summary>
+        private static bool tapTaken;
+
+        /// <summary>
+        /// A tap in the world (the Deck hands a tap over as a left click from the mouse, never from the pad) closes what is
+        /// open, as touch screens do, and reaches nothing in the world: no selection, no tool. A and the cursor are untouched.
+        /// </summary>
+        private static bool PlayerKeyDown_Prefix(KButtonEvent e)
+        {
+            try
+            {
+                if (!Serves || e.Controller == null || e.Controller.IsGamepad || !(e.IsAction(global::Action.MouseLeft) || e.IsAction(global::Action.ShiftMouseLeft)))
+                {
+                    return true;
+                }
+                UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+                if (events != null && events.IsPointerOverGameObject())
+                {
+                    return true;
+                }
+                e.TryConsume(e.GetAction());
+                tapTaken = true;
+                DeckInput.Open(null);
+                ManagementMenu.Instance?.CloseAll();
+                SelectTool.Instance?.Select(null);
+                CloseMessage();
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("SteamDeck.PlayerKeyDown", ex);
+                return true;
+            }
+        }
+
+        /// <summary>A tutorial or message window, closed as its own × does.</summary>
+        private static void CloseMessage()
+        {
+            NotificationScreen screen = NotificationScreen.Instance;
+            if (screen != null && screen.messageDialog != null)
+            {
+                UnityEngine.Object.Destroy(screen.messageDialog.gameObject);
+                screen.messageDialog = null;
+            }
+        }
+
+        private static bool PlayerKeyUp_Prefix(KButtonEvent e)
+        {
+            if (!tapTaken || e.Controller == null || e.Controller.IsGamepad || !(e.IsAction(global::Action.MouseLeft) || e.IsAction(global::Action.ShiftMouseLeft)))
+            {
+                return true;
+            }
+            tapTaken = false;
+            e.TryConsume(e.GetAction());
+            return false;
         }
 
         private static void Select_Postfix(KSelectable new_selected)
