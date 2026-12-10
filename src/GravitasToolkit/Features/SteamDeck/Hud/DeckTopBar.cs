@@ -29,6 +29,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>Where the pause and speed buttons start, right of the clock.</summary>
         private const float TimeLeft = ClockSize + 6f;
         private const float ClockTop = -2f;
+        /// <summary>The round window over the turning disc, as a share of the clock's width.</summary>
+        private const float RoundWindow = 0.97f;
         public const float PlatePad = 9f;
         private const float PlateTop = 5f;
         private const float PlateHeight = 42f;
@@ -235,23 +237,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
             RectTransform face = DeckLook.Box(plate, "Clock", 2f, ClockTop + above, ClockSize, ClockSize);
+            // The turning images sit in a round window that does not turn, a little inside the square they are drawn on: on
+            // the Deck a turning square's edge draws as a thin diagonal line across the clock and the bar (its border pixels
+            // are not quite clear), and the circle cuts every edge off whatever the angle.
+            RectTransform round = UiKit.Fill(face, "Round");
+            float inset = ClockSize * (1f - RoundWindow) / 2f;
+            round.offsetMin = new Vector2(inset, inset);
+            round.offsetMax = new Vector2(-inset, -inset);
+            UiKit.Image(round, Color.white, UiGlyphs.Dot).gameObject.AddComponent<Mask>().showMaskGraphic = false;
             // Stretched over the face, pivot in the centre: the disc turns about its middle.
-            clockTurn = UiKit.Fill(face, "Turn");
+            clockTurn = UiKit.Fill(round, "Turn");
+            clockTurn.offsetMin = new Vector2(-inset, -inset);
+            clockTurn.offsetMax = new Vector2(inset, inset);
             clockTurn.pivot = new Vector2(0.5f, 0.5f);
-            // The first turning part (the asteroid) masks the others: the night wedge's cut edge can otherwise draw past the
-            // disc as a thin diagonal line (seen on the Deck).
-            RectTransform inside = clockTurn;
             foreach (Transform part in game.rotationTransform)
             {
                 if (part.TryGetComponent(out Image source) && source.sprite != null)
                 {
-                    Image copy = UiKit.Image(UiKit.Fill(inside, part.name), source.color, source.sprite);
-                    Copy(source, copy);
-                    if (inside == clockTurn)
-                    {
-                        copy.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-                        inside = copy.rectTransform;
-                    }
+                    Copy(source, UiKit.Image(UiKit.Fill(clockTurn, part.name), source.color, source.sprite));
                 }
             }
             foreach (Transform part in game.transform)
