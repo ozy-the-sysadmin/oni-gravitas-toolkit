@@ -140,6 +140,10 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString ALL = "All";
         public static LocString ALL_OVERLAYS = "All overlays";
         public static LocString ALL_TOOLS = "All tools";
+        public static LocString SANDBOX_MODE = "Sandbox mode";
+        public static LocString DEBUG_MODE = "Debug mode";
+        public static LocString SWITCH_ON = "On";
+        public static LocString SWITCH_OFF = "Off";
         public static LocString CRUMB = "{0} › {1}";
         /// <summary>The overlays wheel's centre when {0} is on (it turns it off), and an aimed overlay that is on.</summary>
         public static LocString OVERLAY_OFF = "{0} off";

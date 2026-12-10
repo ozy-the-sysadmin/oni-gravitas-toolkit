@@ -8,7 +8,9 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// X hold: the player's favourite tools (as many as marked, in the game's order) and All. The centre is the tool last picked
     /// here (Dig until another is). A pick puts the tool in hand as the tool menu does. L1 / R1 step the one tool priority
-    /// the game shares between its tools, 1 to 9 then Top Priority.
+    /// the game shares between its tools, 1 to 9 then Top Priority. Both rings end with the Sandbox switch when the colony
+    /// allows sandbox, and the Debug switch when the game runs with debug enabled: the game's own buttons for them are in
+    /// the top-left row the Deck interface hides, and Debug has no button but Backspace.
     /// </summary>
     internal sealed class ToolWheel : WheelMode
     {
@@ -37,6 +39,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     items.Add(Item(tool, level));
                 }
             }
+            AddSwitches(items);
             if (level == 0)
             {
                 items.Add(new WheelItem { IsAll = true, Name = DeckText.ALL_TOOLS, Label = DeckText.ALL });
@@ -44,6 +47,104 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             Show(items, AllRadius, hot);
+        }
+
+        // ---- Sandbox and Debug switches ----
+
+        private const string SandboxId = "switch:sandbox";
+        private const string DebugId = "switch:debug";
+
+        private static bool IsSwitch(object id) => (string)id == SandboxId || (string)id == DebugId;
+
+        private static void AddSwitches(List<WheelItem> items)
+        {
+            if (SaveGame.Instance != null && SaveGame.Instance.sandboxEnabled)
+            {
+                items.Add(new WheelItem
+                {
+                    Icon = SandboxSprite(),
+                    Name = DeckText.SANDBOX_MODE,
+                    Sub = Game.Instance.SandboxModeActive ? DeckText.SWITCH_ON : DeckText.SWITCH_OFF,
+                    Id = SandboxId,
+                    Choose = ToggleSandbox,
+                });
+            }
+            if (DebugHandler.enabled)
+            {
+                items.Add(new WheelItem
+                {
+                    Icon = DebugSprite,
+                    Name = DeckText.DEBUG_MODE,
+                    Sub = DebugOn ? DeckText.SWITCH_ON : DeckText.SWITCH_OFF,
+                    Id = DebugId,
+                    Choose = ToggleDebug,
+                });
+            }
+        }
+
+        /// <summary>The game's sandbox button's picture (not among the named sprites).</summary>
+        private static Sprite SandboxSprite()
+        {
+            TopLeftControlScreen top = TopLeftControlScreen.Instance;
+            if (top != null && top.sandboxToggle != null)
+            {
+                foreach (UnityEngine.UI.Image image in top.sandboxToggle.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                {
+                    if (image.name == "FG" && image.sprite != null)
+                    {
+                        return image.sprite;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static Sprite DebugSprite => UiGlyphs.Make("DeckDebug", p =>
+        {
+            p.Disc(8f, 9.5f, 4f);
+            p.Disc(8f, 4.2f, 2.2f);
+            p.Line(4f, 7f, 1.5f, 5f, 1.4f);
+            p.Line(12f, 7f, 14.5f, 5f, 1.4f);
+            p.Line(3.8f, 10f, 1f, 10f, 1.4f);
+            p.Line(12.2f, 10f, 15f, 10f, 1.4f);
+            p.Line(4.5f, 12.5f, 2f, 15f, 1.4f);
+            p.Line(11.5f, 12.5f, 14f, 15f, 1.4f);
+        }, 48);
+
+        /// <summary>The game's debug mode is on while its paint screen shows (Backspace shows or hides both).</summary>
+        private static bool DebugOn => DebugPaintElementScreen.Instance != null && DebugPaintElementScreen.Instance.gameObject.activeSelf;
+
+        /// <summary>As the game's sandbox button.</summary>
+        private static void ToggleSandbox()
+        {
+            Game.Instance.SandboxModeActive = !Game.Instance.SandboxModeActive;
+            KMonoBehaviour.PlaySound(GlobalAssets.GetSound(Game.Instance.SandboxModeActive ? "SandboxTool_Toggle_On" : "SandboxTool_Toggle_Off"));
+            TopLeftControlScreen.Instance?.UpdateSandboxToggleState();
+        }
+
+        /// <summary>As the game's Backspace (DebugHandler, Action.DebugToggle), which a controller cannot press.</summary>
+        private static void ToggleDebug()
+        {
+            if (Game.Instance != null)
+            {
+                SaveGame.Instance.worldGenSpawner.SpawnEverything();
+            }
+            InterfaceTool.ToggleConfig(global::Action.DebugToggle);
+            if (DebugPaintElementScreen.Instance == null)
+            {
+                return;
+            }
+            bool wasOn = DebugPaintElementScreen.Instance.gameObject.activeSelf;
+            DebugPaintElementScreen.Instance.gameObject.SetActive(!wasOn);
+            if (DebugElementMenu.Instance != null && DebugElementMenu.Instance.root.activeSelf)
+            {
+                DebugElementMenu.Instance.root.SetActive(false);
+            }
+            DebugBaseTemplateButton.Instance.gameObject.SetActive(!wasOn);
+            PropertyTextures.FogOfWarScale = wasOn ? 0 : 1;
+            CameraController.Instance?.EnableFreeCamera(!wasOn);
+            DebugHandler.RevealFogOfWar = !DebugHandler.RevealFogOfWar;
+            Game.Instance.Trigger((int)GameHashes.ClusterFogOfWarRevealed);
         }
 
         /// <summary>A favourite taken out while the wheel is open stays in its place, faint.</summary>
@@ -118,6 +219,11 @@ namespace GravitasToolkit.Features.SteamDeck
                 return hub;
             }
             hub.Big = aimed.Name;
+            if (IsSwitch(aimed.Id))
+            {
+                hub.Sub = aimed.Sub;
+                return hub;
+            }
             string toolName = (string)aimed.Id;
             if (favouriteNote)
             {
@@ -134,6 +240,10 @@ namespace GravitasToolkit.Features.SteamDeck
 
         protected override void ToggleFavourite(WheelItem item)
         {
+            if (IsSwitch(item.Id))
+            {
+                return;
+            }
             string toolName = (string)item.Id;
             favourites.Toggle(toolName, Level == 0);
             if (Level == 0)
