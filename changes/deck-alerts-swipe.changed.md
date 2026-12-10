@@ -1,0 +1,1 @@
+Steam Deck: swipe an alert in the column to take it off (alerts that stay up while their cause lasts are hidden, the others dismissed); with the cursor over a row, bare hide and dismiss icons replace the long press.
