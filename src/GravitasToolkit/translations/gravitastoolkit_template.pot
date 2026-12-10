@@ -3789,6 +3789,31 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.OFF_LINE"
 msgid "Exercise shifts are turned off in the mod options: this shift is a Work shift."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.DISMISS_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.DISMISS_TIP"
+msgid "Dismiss: it comes back when the game raises it again"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDDEN_COUNT
+msgctxt "STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDDEN_COUNT"
+msgid "{0} hidden"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDDEN_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDDEN_TITLE"
+msgid "Hidden alerts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDE_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.HIDE_TIP"
+msgid "Hide \"{0}\" always (the hidden list brings it back)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.SHOW
+msgctxt "STRINGS.GRAVITASTOOLKIT.HIDE_ALERTS.SHOW"
+msgid "Show"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.HOLIDAY_DECORATIONS.SPIRIT_NAME"
 msgid "Festive Spirit"
@@ -7584,6 +7609,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.TOOLTIP"
 msgid "Lets the Workshop's hairstyle and custom Duplicant mods made for Dupery work without Dupery: their hairstyles are added to the game and their Duplicants can be printed and chosen for a new colony, with their own names, traits and looks. Only enabled mods are read, when the game starts; a mod with mistakes in its file is listed in the game log and its faulty entries are left out. Turned off, those Duplicants are no longer offered, but ones already in a colony keep their looks while the hairstyle mod stays enabled. If a hairstyle mod is removed, its Duplicants in a colony get a base-game look and personality when the colony loads instead of the game crashing. Does nothing while Dupery or Dupery Fixed is enabled, which load these mods themselves."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HIDE_ALERTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HIDE_ALERTS.NAME"
+msgid "Hide alerts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.HIDE_ALERTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HIDE_ALERTS.TOOLTIP"
+msgid "Point at an alert in the list: the × dismisses it until the game raises it again, the crossed eye hides that kind of alert for good. A \"hidden\" line under the list shows them again. Turning this off shows every hidden alert again; the hidden kinds are kept for when it is turned back on."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.HOLIDAY_DECORATIONS.NAME"
 msgid "Holiday decorations"
@@ -7862,16 +7897,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_DROP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_DROP.TOOLTIP"
 msgid "A Duplicant carrying a delivery who stops to catch their breath, cough, emote or similar keeps the load and then finishes the delivery, instead of dropping it where they stand (down the ladder shaft). Sleep, meals, emergencies, a cancelled errand or a player's move order still make them drop it."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_LONG_COMMUTES.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_LONG_COMMUTES.NAME"
-msgid "Hide the Long Commutes alert"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_LONG_COMMUTES.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_LONG_COMMUTES.TOOLTIP"
-msgid "Stops the yellow \"Long Commutes\" alert that appears when Duplicants spend over 40% of their time travelling. The travel time figures in the daily report are unchanged."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.NAME
@@ -12119,6 +12144,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERTS_ENTRY"
 msgid "Alerts"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERTS_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERTS_HINT"
+msgid "Y dismiss · hold Y: hide always"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERT_ONLY
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.ALERT_ONLY"
 msgid "Visible On Alert Only"
@@ -12311,7 +12341,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONTROLS_NOTE
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONTROLS_NOTE"
-msgid "Pink: {0}. Grey: Steam's own. Underlined glyph: the button also has a hold (0.25 s)."
+msgid "Pink: {0}. Grey: Steam's own."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.CONTROLS_NOTE_SELECTED
@@ -12409,9 +12439,24 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HEAT_CAPACITY"
 msgid "Specific Heat Capacity"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_ALERTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_ALERTS"
+msgid "Hidden alerts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_ALERTS_HEAD
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_ALERTS_HEAD"
+msgid "HIDDEN ALERTS"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_COUNT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_COUNT"
 msgid "Never visible ({0})"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HIDDEN_HINT"
+msgid "A shows it again · B back"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK.HOLD_BUILD
@@ -12936,7 +12981,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_A_A_LINE_HOLD_A
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_A_A_LINE_HOLD_A"
-msgid "A … A: a line · hold A and drag too"
+msgid "hold A and drag: a line · pipes: A … A too"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_A_HELD_WHEEL_TOO_IT_STAYS

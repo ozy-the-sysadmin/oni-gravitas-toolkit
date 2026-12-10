@@ -35,7 +35,7 @@ namespace GravitasToolkit.Core
             new SweepByType(),
             new BetterAirFilters(),
             new InstantSwitchToggle(),
-            new NoLongCommutes(),
+            new HideAlerts(),
             new MaterialProperties(),
             new SkillQueue(),
             new WrangleAndCarry(),

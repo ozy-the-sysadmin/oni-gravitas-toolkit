@@ -1,0 +1,1 @@
+Hide alerts: dismiss any alert, or hide a kind of alert for good and bring it back from the "hidden" list; on the Steam Deck, Y and hold Y in the Alerts list. Replaces "Hide the Long Commutes alert" (Long Commutes stays hidden).

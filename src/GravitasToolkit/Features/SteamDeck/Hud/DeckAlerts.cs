@@ -46,8 +46,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             open = this;
             panel = new DeckListPanel(DeckHud.Root, "Alerts", 6f, 44f, 396f, 700f, OnTap);
-            panel.SetHeader(null, DeckText.ALERTS, null, 36f);
             Refresh(true);
+        }
+
+        /// <summary>The hidden kinds are listed instead of the alerts (Hide alerts on).</summary>
+        private bool showingHidden;
+        /// <summary>Y is down on the list: its release dismisses, a hold hides the kind (Hide alerts on).</summary>
+        private float yDownAt = -1f;
+        private bool yHeldFired;
+
+        private void Header()
+        {
+            bool hide = Features.HideAlerts.On;
+            panel.SetHeader(null, showingHidden ? (string)DeckText.HIDDEN_ALERTS_HEAD : (string)DeckText.ALERTS,
+                hide ? (showingHidden ? (string)DeckText.HIDDEN_HINT : (string)DeckText.ALERTS_HINT) : null, hide ? 52f : 36f);
         }
 
         /// <summary>A touch acts at once, as a click on the game's own list does.</summary>
@@ -88,6 +100,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private void Refresh(bool first)
         {
+            if (showingHidden && !Features.HideAlerts.On)
+            {
+                showingHidden = false;
+                first = true;
+            }
+            if (showingHidden)
+            {
+                RefreshHidden(first);
+                return;
+            }
             NotificationScreen screen = NotificationScreen.Instance;
             WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
             int signature = screen != null ? screen.entries.Count * 397 : 0;
@@ -100,6 +122,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             bool redAlert = world != null && world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
             signature = signature * 2 + (redAlert ? 1 : 0) + (world != null ? world.id * 7919 : 0);
+            int hiddenCount = Features.HideAlerts.On ? Features.HideAlerts.Hidden.Count : -1;
+            signature = signature * 13 + hiddenCount;
             if (!first && signature == shownSignature)
             {
                 return;
@@ -137,8 +161,63 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     firstUnreadRed = rows.Count - 1;
                 }
             }
+            if (hiddenCount > 0)
+            {
+                rows.Add(new PanelRow
+                {
+                    Icon = Features.HideAlerts.EyeSlash,
+                    IconTint = DeckLook.Grey,
+                    Name = DeckText.HIDDEN_ALERTS,
+                    NameColour = DeckLook.Grey,
+                    Value = hiddenCount.ToString(),
+                    ValueColour = DeckLook.Grey,
+                    Chevron = true,
+                    OnA = () =>
+                    {
+                        showingHidden = true;
+                        Refresh(true);
+                    },
+                });
+            }
             int focus = first ? (firstUnreadRed >= 0 ? firstUnreadRed : Mathf.Min(firstEntry, rows.Count - 1)) : panel.Focus;
+            if (first)
+            {
+                Header();
+            }
             panel.SetRows(rows, focus);
+        }
+
+        private void RefreshHidden(bool first)
+        {
+            IReadOnlyList<string> titles = Features.HideAlerts.Hidden;
+            int signature = -1000 - titles.Count;
+            if (!first && signature == shownSignature)
+            {
+                return;
+            }
+            shownSignature = signature;
+            if (titles.Count == 0)
+            {
+                showingHidden = false;
+                Refresh(true);
+                return;
+            }
+            List<PanelRow> rows = new List<PanelRow>();
+            foreach (string title in titles)
+            {
+                string kind = title;
+                rows.Add(new PanelRow
+                {
+                    Name = UiText.Plain(kind),
+                    OnA = () =>
+                    {
+                        Features.HideAlerts.Show(kind);
+                        Refresh(true);
+                    },
+                });
+            }
+            Header();
+            panel.SetRows(rows, first ? 0 : panel.Focus);
         }
 
         private PanelRow EntryRow(NotificationScreen screen, NotificationScreen.Entry entry)
@@ -168,6 +247,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             NotificationScreen.Entry chosen = entry;
             bool message = n.Type == NotificationType.Messages;
+            bool hide = Features.HideAlerts.On;
+            string title = n.titleText;
             return new PanelRow
             {
                 Icon = screen.GetNotificationIcon(n.Type),
@@ -179,13 +260,23 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 Fill = red ? new Color(1f, 106f / 255f, 85f / 255f, 0.10f) : Color.clear,
                 Value = entry.notifications.Count > 1 ? entry.notifications.Count.ToString() : string.Empty,
                 ValueColour = DeckLook.Grey3,
-                FocusGlyph = message ? global::Action.BuildingCancel : global::Action.NumActions,
+                FocusGlyph = message || hide ? global::Action.BuildingCancel : global::Action.NumActions,
+                FocusIcon = hide ? Features.HideAlerts.EyeSlash : null,
+                OnFocusIcon = hide ? () =>
+                {
+                    Features.HideAlerts.Hide(title);
+                    Refresh(true);
+                } : (System.Action)null,
                 OnA = () =>
                 {
                     DeckInput.Open(null);
                     NotificationScreen.Instance?.OnClick(chosen);
                 },
-                OnY = message ? () =>
+                OnY = hide ? () =>
+                {
+                    Features.HideAlerts.Dismiss(title);
+                    Refresh(false);
+                } : message ? () =>
                 {
                     foreach (Notification each in new List<Notification>(chosen.notifications))
                     {
@@ -236,15 +327,41 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     }
                     return true;
                 case global::Action.BuildingCancel:
+                    if (!Features.HideAlerts.On || showingHidden)
+                    {
+                        if (down && !showingHidden)
+                        {
+                            panel.ActY();
+                        }
+                        return true;
+                    }
+                    // Hide alerts: the release dismisses, a hold (Tick) hides the kind.
                     if (down)
                     {
-                        panel.ActY();
+                        yDownAt = Time.unscaledTime;
+                        yHeldFired = false;
+                    }
+                    else if (yDownAt >= 0f)
+                    {
+                        yDownAt = -1f;
+                        if (!yHeldFired)
+                        {
+                            panel.ActY();
+                        }
                     }
                     return true;
                 case global::Action.MouseRight:
                     if (down)
                     {
-                        DeckInput.Open(null);
+                        if (showingHidden)
+                        {
+                            showingHidden = false;
+                            Refresh(true);
+                        }
+                        else
+                        {
+                            DeckInput.Open(null);
+                        }
                     }
                     return true;
                 case global::Action.ZoomIn:
@@ -259,6 +376,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public void Tick(Vector2 stick)
         {
+            if (yDownAt >= 0f && !yHeldFired && Time.unscaledTime - yDownAt >= DeckInput.HoldSeconds)
+            {
+                yHeldFired = true;
+                PanelRow row = panel.Focused;
+                if (row != null && row.OnFocusIcon != null)
+                {
+                    DeckHaptics.Firm();
+                    DeckWheels.PlaySound("HUD_Click");
+                    row.OnFocusIcon();
+                }
+            }
             if (Time.unscaledTime >= nextRefresh)
             {
                 nextRefresh = Time.unscaledTime + 1f;

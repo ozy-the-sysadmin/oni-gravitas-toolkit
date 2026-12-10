@@ -48,6 +48,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public System.Action OnA;
         public System.Action OnY;
+        /// <summary>A small button the focused row shows left of its glyph, for fingers (the alerts' hide), and its action.</summary>
+        public Sprite FocusIcon;
+        public System.Action OnFocusIcon;
         /// <summary>Not focusable (a title, a note).</summary>
         public bool Passive => Kind == Kinds.Section;
     }
@@ -100,6 +103,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             public LocText Name, Sub, Value, Right, Chevron;
             public GlyphBadge Glyph;
             public global::Action GlyphAction = global::Action.NumActions;
+            public Image FocusIcon, FocusIconBack;
             public readonly List<CellView> Cells = new List<CellView>();
         }
 
@@ -440,6 +444,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 right -= 30f;
             }
+            if (row.FocusIcon != null)
+            {
+                right -= FocusIconRoom;
+            }
             if (!string.IsNullOrEmpty(row.Right))
             {
                 right -= 48f;
@@ -598,6 +606,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 rightEdge -= 30f;
             }
+            bool focusIcon = focused && row.FocusIcon != null && !cells;
+            if (focusIcon)
+            {
+                rightEdge -= FocusIconRoom;
+            }
             v.Right.gameObject.SetActive(!cells && !section && !string.IsNullOrEmpty(row.Right));
             BoxOf(v.Right).anchoredPosition = new Vector2(rightEdge - 44f, -(h - 18f) / 2f);
             v.Right.color = row.RightColour;
@@ -627,9 +640,35 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 v.Glyph.gameObject.SetActive(glyph);
                 RectTransform g = (RectTransform)v.Glyph.transform;
-                g.anchoredPosition = new Vector2(rightEdge + 4f, -(h - g.sizeDelta.y) / 2f);
+                g.anchoredPosition = new Vector2(rightEdge + (focusIcon ? FocusIconRoom : 0f) + 4f, -(h - g.sizeDelta.y) / 2f);
             }
+            DrawFocusIcon(v, row, focusIcon, rightEdge, h);
             DrawCells(v, row, cells, focused, h);
+        }
+
+        private const float FocusIconRoom = 34f;
+        private const float FocusIconSize = 24f;
+
+        private static void DrawFocusIcon(RowView v, PanelRow row, bool shown, float rightEdge, float h)
+        {
+            if (shown && v.FocusIconBack == null)
+            {
+                RectTransform rt = DeckLook.Box(v.Rect, "FocusIcon", 0f, 0f, FocusIconSize, FocusIconSize);
+                v.FocusIconBack = DeckLook.Plate(rt, DeckLook.BadgeFill);
+                v.FocusIcon = UiKit.Image(UiKit.Fill(rt, "Icon", 3f, 3f, 3f, 3f), Color.white);
+                v.FocusIcon.preserveAspect = true;
+            }
+            if (v.FocusIconBack == null)
+            {
+                return;
+            }
+            v.FocusIconBack.gameObject.SetActive(shown);
+            if (shown)
+            {
+                v.FocusIcon.sprite = row.FocusIcon;
+                // Right after the value, before the glyph.
+                v.FocusIconBack.rectTransform.anchoredPosition = new Vector2(rightEdge + 8f, -(h - FocusIconSize) / 2f);
+            }
         }
 
         private void DrawCells(RowView v, PanelRow row, bool cells, bool focused, float h)
@@ -685,6 +724,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             int cell = -1;
             PanelRow row = rows[index];
+            // A tap on the focused row's small button is that button.
+            Image focusIcon = views[viewIndex].FocusIconBack;
+            if (index == focus && row.OnFocusIcon != null && focusIcon != null && focusIcon.gameObject.activeSelf)
+            {
+                float x = UiKit.Local(views[viewIndex].Rect, KInputManager.GetMousePos()).x;
+                float left = focusIcon.rectTransform.anchoredPosition.x;
+                if (x >= left - 4f && x <= left + FocusIconSize + 2f)
+                {
+                    Run(row.OnFocusIcon);
+                    return;
+                }
+            }
             // A tap on the focused row's glyph is that button (Y on a pin or a diagnostic), for fingers.
             GlyphBadge glyph = views[viewIndex].Glyph;
             if (index == focus && row.Kind == PanelRow.Kinds.Item && glyph != null && glyph.gameObject.activeSelf

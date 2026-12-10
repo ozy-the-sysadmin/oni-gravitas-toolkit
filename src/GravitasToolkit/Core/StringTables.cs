@@ -57,6 +57,7 @@ namespace GravitasToolkit.Core
             T(typeof(GermSensorFilter), "GERM_SENSOR_FILTER"),
             T(typeof(GeyserCalculator), "GEYSER_CALCULATOR"),
             T(typeof(GymSchedule), "GYM_SCHEDULE"),
+            T(typeof(HideAlerts), "HIDE_ALERTS"),
             T(typeof(IncubatorSignal), "INCUBATOR_SIGNAL"),
             T(typeof(LogicLabels), "LOGIC_LABELS"),
             T(typeof(MaterialFinder), "MATERIAL_FINDER"),

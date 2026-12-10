@@ -251,8 +251,20 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool InstantSwitchToggle { get; set; } = true;
 
-        // [NoLongCommutes]
-        [Option("Hide the Long Commutes alert", "Stops the yellow \"Long Commutes\" alert that appears when Duplicants spend over 40% of their time travelling. The travel time figures in the daily report are unchanged.", Interface)]
+        // [HideAlerts]
+        [Option("Hide alerts", "Point at an alert in the list: the × dismisses it until the game raises it again, the crossed eye hides that kind of alert for good. A \"hidden\" line under the list shows them again. Turning this off shows every hidden alert again; the hidden kinds are kept for when it is turned back on.", Interface)]
+        [JsonProperty]
+        public bool HideAlerts { get; set; } = true;
+
+        /// <summary>Alert titles hidden with Hide alerts, in the order they were hidden.</summary>
+        [JsonProperty]
+        public List<string> HiddenAlerts { get; set; } = new List<string>();
+
+        /// <summary>Hide alerts has taken over <see cref="NoLongCommutes"/> (once).</summary>
+        [JsonProperty]
+        public bool HiddenAlertsSeeded { get; set; }
+
+        /// <summary>The former "Hide the Long Commutes alert" option, read once: when on, Long Commutes starts hidden.</summary>
         [JsonProperty]
         public bool NoLongCommutes { get; set; } = true;
 

@@ -66,7 +66,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Geyser figures | Automatic Geyser Calculation | mesi |
 | Grouped debris card | Better Info Cards | Aze |
 | Hairstyle and Duplicant mods without Dupery | Dupery Fixed | Sgt_Imalas |
-| Hide the Long Commutes alert | No 'Long Commutes' | Cairath |
+| Hide alerts (the Long Commutes part) | No 'Long Commutes' | Cairath |
 | Higher sensor thresholds | No Sensor Limits | Peter Han |
 | Incubator lullaby signal | Smart Egg Incubator | 菜刀轮椅杀人魔 |
 | Instant switch toggle | Instant Switch Toggle | StuffyDoll |
