@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.8 - 2026-12-09
+
+### Fixed
+- Workshop updates no longer install the previous version when Steam is still downloading the new one at that moment.
+
 ## v0.8.7 - 2026-12-09
 
 ### Changed
