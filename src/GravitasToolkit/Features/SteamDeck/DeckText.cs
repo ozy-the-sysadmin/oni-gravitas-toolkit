@@ -14,6 +14,16 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>The column's last row: {0} more pinned resources than it shows.</summary>
         public static LocString PINS_MORE = "+{0} more ›";
+        public static LocString BATTERY_LEVEL = "Battery {0}";
+        public static LocString BATTERY_CHARGING = "Charging";
+        public static LocString BATTERY_PLUGGED = "Plugged in, not charging";
+        public static LocString BATTERY_FULL = "Full, plugged in";
+        public static LocString BATTERY_ON_BATTERY = "On battery";
+        public static LocString BATTERY_DRAW = "{0} W";
+        public static LocString BATTERY_LEFT = "About {0} left";
+        public static LocString BATTERY_TO_FULL = "Full in about {0}";
+        public static LocString HOURS_MINUTES = "{0} h {1:00} min";
+        public static LocString MINUTES = "{0} min";
         public static LocString SHOW_LESS = "Show less";
         public static LocString SEE_ALL = "See all ›";
         /// <summary>The word over the cycle number beside the top bar's clock.</summary>

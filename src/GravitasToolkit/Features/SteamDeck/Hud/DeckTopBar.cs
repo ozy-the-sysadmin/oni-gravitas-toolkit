@@ -393,6 +393,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             p.Triangle(5.5f, 15.5f, 12.5f, 6.8f, 7.2f, 6.8f);
         }, 48);
 
+        /// <summary>A plug (two prongs, the body, the cord): plugged in and full.</summary>
+        private static Sprite PlugSprite => UiGlyphs.Make("DeckPlug", p =>
+        {
+            p.Box(5f, 0.5f, 6.6f, 5f);
+            p.Box(9.4f, 0.5f, 11f, 5f);
+            p.Box(3.5f, 5f, 12.5f, 9.5f);
+            p.Triangle(3.5f, 9.4f, 12.5f, 9.4f, 8f, 12.5f);
+            p.Box(7.2f, 11.5f, 8.8f, 15.5f);
+        }, 48);
+
         /// <summary>The battery's body and tip, outlined, in a 16-unit square (body 13 x 8 units, centred).</summary>
         private static Sprite BatterySprite => UiGlyphs.Make("DeckBattery", p =>
         {
@@ -420,7 +430,81 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", BoltRoom + 27f, 6f + BatteryDrop, 34f, 20f), "", true, 15, DeckLook.Grey2);
             batteryPlate.gameObject.SetActive(false);
             shownBattery = -2;
+            AddBatteryTip();
         }
+
+        /// <summary>
+        /// A hover window like the meters' (the game's ToolTip, placed as theirs): level, state, power drawn and the time
+        /// left or to full.
+        /// </summary>
+        private static void AddBatteryTip()
+        {
+            ToolTip tip = batteryPlate.gameObject.AddComponent<ToolTip>();
+            Transform row = TopLeftControlScreen.Instance != null ? TopLeftControlScreen.Instance.transform.Find("StatusDisplay") : null;
+            ToolTip like = row != null ? row.GetComponentInChildren<ToolTip>(true) : null;
+            if (like != null)
+            {
+                tip.toolTipPosition = like.toolTipPosition;
+                tip.tooltipPivot = like.tooltipPivot;
+                tip.tooltipPositionOffset = like.tooltipPositionOffset;
+                tip.parentPositionAnchor = like.parentPositionAnchor;
+                tip.SizingSetting = like.SizingSetting;
+                tip.WrapWidth = like.WrapWidth;
+            }
+            tip.refreshWhileHovering = true;
+            tip.OnToolTip = BatteryTip;
+            // The plate takes the pointer for its hover window (its parts stay see-through to it).
+            Image hit = batteryPlate.gameObject.AddComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0f);
+        }
+
+        private static string BatteryTip()
+        {
+            if (!ReadBattery(out float level, out bool charging))
+            {
+                return string.Empty;
+            }
+            System.Text.StringBuilder text = new System.Text.StringBuilder();
+            text.Append("<b>").Append(string.Format(DeckText.BATTERY_LEVEL, GameUtil.GetFormattedPercent(Mathf.RoundToInt(level * 100f)))).Append("</b>");
+            text.Append('\n').Append(BatteryState(level, charging));
+            if (lastFlow.watts > 0.05f)
+            {
+                text.Append('\n').Append(string.Format(DeckText.BATTERY_DRAW, lastFlow.watts.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)));
+            }
+            if (lastFlow.hours > 0f && lastFlow.hours < 48f && !(charging && level >= FullLevel))
+            {
+                int whole = Mathf.FloorToInt(lastFlow.hours), minutes = Mathf.RoundToInt((lastFlow.hours - whole) * 60f);
+                string time = whole > 0 ? string.Format(DeckText.HOURS_MINUTES, whole, minutes) : string.Format(DeckText.MINUTES, minutes);
+                text.Append('\n').Append(string.Format(lastFlow.filling ? DeckText.BATTERY_TO_FULL : DeckText.BATTERY_LEFT, time));
+            }
+            return text.ToString();
+        }
+
+        private static string BatteryState(float level, bool charging)
+        {
+            if (!charging)
+            {
+                return DeckText.BATTERY_ON_BATTERY;
+            }
+            if (level >= FullLevel)
+            {
+                return DeckText.BATTERY_FULL;
+            }
+            return lastFlow.filling ? DeckText.BATTERY_CHARGING : DeckText.BATTERY_PLUGGED;
+        }
+
+        /// <summary>Shown as full (the plug in place of the bolt) from 99 %: the Deck stops charging just short of 100.</summary>
+        private const float FullLevel = 0.99f;
+
+        /// <summary>What the battery reported last: power drawn or taken in, and the hours left or to full (0 when unknown).</summary>
+        private struct BatteryFlow
+        {
+            public float watts;
+            public float hours;
+            public bool filling;
+        }
+
+        private static BatteryFlow lastFlow;
 
         private static readonly string[] BatteryNames = { "BAT1", "BAT0" };
         /// <summary>Linux's mains supplies: the Deck's is ACAD.</summary>
@@ -446,6 +530,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 level = BatteryOverride.Value;
                 charging = ChargingOverride;
+                lastFlow = new BatteryFlow { watts = 9.3f, hours = 1.5f, filling = charging };
                 return true;
             }
             return ReadLinuxBattery(out level, out charging);
@@ -476,6 +561,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                         string state = System.IO.File.Exists(dir + "status") ? System.IO.File.ReadAllText(dir + "status").Trim() : string.Empty;
                         // Plugged in counts: near full the Deck reports "Not charging" while on mains.
                         charging = state == "Charging" || state == "Full" || OnMains(root);
+                        lastFlow = ReadFlow(dir, state == "Charging");
                         return true;
                     }
                     catch (System.Exception e)
@@ -485,6 +571,44 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// Power and time from the battery's files: charge (µAh), current (µA) and voltage (µV) as the Deck reports them, or
+        /// energy (µWh) and power (µW) as other machines do.
+        /// </summary>
+        private static BatteryFlow ReadFlow(string dir, bool filling)
+        {
+            BatteryFlow flow = new BatteryFlow { filling = filling };
+            float now, full, rate;
+            if (ReadNumber(dir + "charge_now", out now) && ReadNumber(dir + "charge_full", out full) && ReadNumber(dir + "current_now", out rate))
+            {
+                if (ReadNumber(dir + "voltage_now", out float volts))
+                {
+                    flow.watts = Mathf.Abs(rate) * volts / 1e12f;
+                }
+            }
+            else if (ReadNumber(dir + "energy_now", out now) && ReadNumber(dir + "energy_full", out full) && ReadNumber(dir + "power_now", out rate))
+            {
+                flow.watts = Mathf.Abs(rate) / 1e6f;
+            }
+            else
+            {
+                return flow;
+            }
+            rate = Mathf.Abs(rate);
+            if (rate > 0f)
+            {
+                flow.hours = (filling ? Mathf.Max(0f, full - now) : now) / rate;
+            }
+            return flow;
+        }
+
+        private static bool ReadNumber(string path, out float value)
+        {
+            value = 0f;
+            return System.IO.File.Exists(path) && float.TryParse(System.IO.File.ReadAllText(path).Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out value);
         }
 
         private static bool OnMains(string root)
@@ -522,6 +646,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             batteryFill.color = colour;
             batteryFill.rectTransform.sizeDelta = new Vector2(14f * percent / 100f, 7f);
             batteryBolt.enabled = charging;
+            batteryBolt.sprite = percent >= FullLevel * 100f ? PlugSprite : BoltSprite;
             batteryText.color = colour;
             UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(percent));
         }
