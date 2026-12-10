@@ -136,6 +136,9 @@ namespace GravitasToolkit.Features
         public const float Stage4After = Constants.SECONDS_PER_CYCLE;
         public const float DeathAfter = 3f * Constants.SECONDS_PER_CYCLE;
 
+        /// <summary>Seconds before death from which the stage-4 notification becomes the last warning.</summary>
+        public const float LastWarning = Constants.SECONDS_PER_CYCLE;
+
         /// <summary>Breaths a second: the breather consumes air every 200 ms.</summary>
         public const float BreathsPerSecond = 5f;
 

@@ -66,6 +66,7 @@ namespace GravitasToolkit.Features
             public Action<GameObject> OnPuffed;
             public Chore Vomit;
             public Notification Note;
+            public bool NoteLast;
             public StatusItem Hooked;
             public Func<string, object, string> HookedName;
             public Func<string, object, string> HookedTooltip;

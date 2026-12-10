@@ -45,6 +45,7 @@ namespace GravitasToolkit.Features
         private static readonly StringBuilder stageText = new StringBuilder();
         private static readonly Predicate<Chore.PreconditionInstance> IsSleepTime = p => p.condition.id == SleepChore.IsOkayTimeToSleep.id;
         private static readonly Func<List<Notification>, object, string> NotificationTooltip = StageNotificationTooltip;
+        private static readonly Func<List<Notification>, object, string> DyingTooltip = DyingNotificationTooltip;
         private static KAnimFile shambleWalk;
 
         private Effects effects;
@@ -191,6 +192,11 @@ namespace GravitasToolkit.Features
             if (stage != state.Stage)
             {
                 ChangeStage(germ, state, stage, now);
+            }
+            else if (state.Note != null && !state.NoteLast && IsLastWarning(state))
+            {
+                RemoveNotification(state);
+                AddNotification(germ, state, stage);
             }
             if (stage >= 2)
             {
@@ -751,19 +757,39 @@ namespace GravitasToolkit.Features
             return state.StageTooltip;
         }
 
+        /// <summary>Stage 4 untreated, death within <see cref="AbsorbedGermRules.LastWarning"/>.</summary>
+        private static bool IsLastWarning(GermState state) =>
+            state.Stage >= 4 && state.SecondsToDeath >= 0f && state.SecondsToDeath <= AbsorbedGermRules.LastWarning;
+
+        /// <summary>
+        /// Stages 2-3 name the stage; stage 4 (death is next) names the Duplicant, and in its last cycle turns into the
+        /// game's Duplicant-threatening alarm. One title per Duplicant, so each dying Duplicant has its own line.
+        /// </summary>
         private void AddNotification(AbsorbedGerm germ, GermState state, int stage)
         {
-            bool major = germ.Sickness.severity > Sickness.Severity.Minor;
-            NotificationType type = stage >= 3 || major ? NotificationType.Bad : NotificationType.BadMinor;
-            string title = string.Format(T.StatusStage, germ.SicknessName, germ.Stages.Stage(stage)?.Name);
-            state.Note = new Notification(title, type, NotificationTooltip, state, expires: stage < 4);
-            gameObject.AddOrGet<Notifier>().Add(state.Note);
+            Notification note;
+            state.NoteLast = IsLastWarning(state);
+            if (stage >= 4)
+            {
+                string title = string.Format(state.NoteLast ? T.NotificationDyingSoon : T.NotificationDying, gameObject.GetProperName(), germ.SicknessName);
+                note = new Notification(title, state.NoteLast ? NotificationType.DuplicantThreatening : NotificationType.Bad, DyingTooltip, state, expires: false);
+            }
+            else
+            {
+                bool major = germ.Sickness.severity > Sickness.Severity.Minor;
+                NotificationType type = stage >= 3 || major ? NotificationType.Bad : NotificationType.BadMinor;
+                string title = string.Format(T.StatusStage, germ.SicknessName, germ.Stages.Stage(stage)?.Name);
+                note = new Notification(title, type, NotificationTooltip, state);
+            }
+            state.Note = note;
+            gameObject.AddOrGet<Notifier>().Add(note);
         }
 
         private void RemoveNotification(GermState state)
         {
             Notification note = state.Note;
             state.Note = null;
+            state.NoteLast = false;
             if (note != null)
             {
                 GetComponent<Notifier>()?.Remove(note);
@@ -783,6 +809,23 @@ namespace GravitasToolkit.Features
                 else
                 {
                     s.Append(note.NotifierName);
+                }
+            }
+            return s.ToString();
+        }
+
+        private static string DyingNotificationTooltip(List<Notification> notes, object data)
+        {
+            StringBuilder s = stageText.Clear();
+            foreach (Notification note in notes)
+            {
+                if (note.tooltipData is GermState state && state.SecondsToDeath >= 0f)
+                {
+                    if (s.Length > 0)
+                    {
+                        s.Append('\n');
+                    }
+                    s.AppendFormat(T.NotificationDyingTip, state.Owner.GetProperName(), state.Germ.SicknessName, GameUtil.GetFormattedCycles(state.SecondsToDeath));
                 }
             }
             return s.ToString();

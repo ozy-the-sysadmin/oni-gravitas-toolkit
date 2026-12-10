@@ -98,10 +98,18 @@ option is on or not, added unsaved. Their modifiers read the stage's name when s
 |---|---|---|
 | Status line (the game's own illness line) | "Slimelung: Clogged Lungs" | "Slimelung: Choking, 1.4 cycles" |
 | Its tooltip, above the game's | "Stage 2 of 4: Clogged Lungs", the stage's changes and symptoms, at stage 3-4 untreated "Fatal if untreated in" and "Sick Bay assignment required for recovery" (the game's texts; the frozen "Time to recovery" is left out), "After recovery: Scarred Lungs, 10 cycles" | same |
-| Notification (left) | "Slimelung: Clogged Lungs", yellow (red for Zombie Spores); stage 3 red; both expire like the game's | red, stays until treated, death or option off; tooltip "These Duplicants are getting sicker:" and one line per Duplicant with the time left |
+| Notification (left) | "Slimelung: Clogged Lungs", yellow (red for Zombie Spores); stage 3 red; both expire like the game's; tooltip "These Duplicants are getting sicker:" and one line per Duplicant (the time left at stage 3) | "Ada is dying of Slimelung", red, one per Duplicant, stays until treated, death or option off; in the last cycle before death it turns into "Ada will die of Slimelung within a cycle", the game's Duplicant-threatening alarm (its icon and sound); tooltip "Without a doctor at a Sick Bay, Ada dies of Slimelung in 0.8 cycles." Clicking selects the Duplicant |
 | Sickness diagnostic | "• Slimelung: **1**, Drowning in Slime"; yellow at stages 1-2 of a minor illness, red at stage 3 or for Zombie Spores; lines by worst stage, then major before minor, then count | "• Slimelung: **1**, Choking, **1.4 cycles**", Duplicant threatening |
 | Condition row tooltip | Virulent Slimelung: "Growing: +12,000/cycle", "Clogged Lungs at 90,000", "Drowning in Slime at 120,000" (only the stages the level reaches) | |
 | Attribute tooltips | the stage's name on its modifiers | |
+
+Stage 4 is the stage from which the next change is death, so its notification names the Duplicant and the illness and
+says it is fatal; each warning is shown once per stage (the last-cycle one replaces the stage-4 one, never both) and goes
+as soon as the Duplicant is doctored (the stage falls back to 3), cured or dead. Doctored, then left untreated again, the
+ladder counts from 0 and warns again a cycle later. After a load the warning matching the saved count comes back (a
+Duplicant in its last cycle gets only the alarm). What already warned before: the game's own illness notification (from
+its status item, the illness's name), the stage notifications and the Sickness diagnostic (Duplicant threatening at
+stage 4); none named the Duplicant or said it would die.
 
 The status line is the game's: from stage 2 our callbacks replace its name and tooltip callbacks, and the game's are put
 back at stage 1, on cure and when the option goes off. No icon over the head (owner).
@@ -157,6 +165,7 @@ Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/3
 | Attribute tooltip at stage 3 | "Drowning in Slime: -7" under the game's "Slimelung: -3" | stage name |
 | After-effect after peak 1 / 2 / 3, three illnesses | none / 6,000 s / 12,000 s; Scarred Lungs `AirConsumptionRate` +0.025, Athletics -1; Fungal Fatigue Stamina -0.04167/s, Learning -2; Weak Stomach: Food Poisoning threshold 18,000 -> 9,000, Slimelung unchanged | 0 / 10 / 20 cycles |
 | Notifications, Slimelung stage 2 / 3 / 4 | "Slimelung: Clogged Lungs" BadMinor expiring; "Drowning in Slime" Bad expiring; "Choking" Bad, not expiring; cleared when doctored; Zombie Spores stage 2 Bad; gone on cure | same |
+| Dying warnings, Virulent Slimelung from 2 `T` (Moono, 2026-12-10, `B5_E1_SO.sav`) | stage 3: "Slimelung: Drowning in Slime" only; stage 4: one note "Higby is dying of Slimelung", Bad, not expiring, tooltip "... dies of Slimelung in 2.0 cycles.", the same note 300 s later; at 600 s left one DuplicantThreatening "Higby will die of Slimelung within a cycle" in its place, the same 60 s later; clicking it selects Higby; doctored or cured (also from the last cycle): no note; saved with one Duplicant in the last cycle and one at stage 4, loaded: one alarm and one dying note, count runs on; 0 errors | each warning once, cleared on treatment |
 | Status line and tooltip | "Slimelung: Choking, 2.0 cycles"; "Stage 4 of 4: Choking", the stage's changes, "Fatal if untreated in", "Sick Bay assignment required", "After recovery: Scarred Lungs, 20.0 cycles"; back to the game's own line at stage 1 | same |
 | Diagnostic | Food Poisoning stage 1-2 Concern; Slimelung stage 3 Bad, red; lines "Slimelung: 1, Drowning in Slime" / "Zombie Spores: 1, Fungal Fog" / "Food Poisoning: 1, Dysentery"; stage 4 Duplicant threatening, "Choking, 2.0 cycles", the dying Duplicant first in the click order | same |
 | Shamble | stage 2: the zombie walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
@@ -180,7 +189,8 @@ needs three), the wounded-walk shamble at stage 2 (priority 11), Spore Trance wi
 
 Screenshots (local, `_testshots/germs/stages/`): notifications, status line and diagnostic at 100 % and 135 % and
 1280x800, a Duplicant in a trance (135 %), a shambling one; `_testshots/germs/polish/`: the errand "Spore Trance",
-the short rows at 100 %, 135 % and 1280x800, a shambling Duplicant in the base game.
+the short rows at 100 %, 135 % and 1280x800, a shambling Duplicant in the base game; `_testshots/germs/dying/`: the
+stage-4 note with its tooltip beside the last-cycle alarm, the Duplicant selected by a click, both after a load.
 
 ## Only the original player can confirm
 
