@@ -639,8 +639,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return row.Persistent ? (System.Action<string>)HideAlerts.Hide : HideAlerts.Dismiss;
         }
 
-        /// <summary>A finger, not A: a touch the game sees as one, or a click without A (Steam may pass a touch as a mouse click).</summary>
-        private static bool ByTouch => Input.touchCount > 0 || !DeckInput.PadClick;
+        /// <summary>
+        /// A finger, not A: a touch the game sees as one, a real mouse button (the Deck hands a tap to the game as a left
+        /// click, while the mod's layout sends A as a game action, never as a mouse button), or a click without A.
+        /// </summary>
+        private static bool ByTouch
+        {
+            get
+            {
+                bool mouse = Input.GetMouseButton(0) || Input.GetMouseButtonUp(0) || Input.GetMouseButtonDown(0);
+                bool finger = Input.touchCount > 0 || mouse || !DeckInput.PadClick;
+                Log.Info($"Deck column tap: touches {Input.touchCount}, mouse button {mouse}, A {DeckInput.PadClick}: {(finger ? "finger" : "cursor")}");
+                return finger;
+            }
+        }
 
         /// <summary>
         /// A touch on the small plate only enlarges it; on the enlarged one it acts and keeps it big. A click with A (the
