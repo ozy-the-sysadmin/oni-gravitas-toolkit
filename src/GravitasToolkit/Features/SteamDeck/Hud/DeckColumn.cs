@@ -9,10 +9,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// <summary>
     /// The column on the right, always up in the world: the asteroid in view (name, Duplicants), every asteroid and rocket
     /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
-    /// (a touch goes to the cause, "+n more" opens the alerts list) and five pinned resources, the one running out soonest
-    /// first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons, alert counts, pin
-    /// amounts) and the game's details panel moves left of it. Gone only while a screen, the colony panel or the alerts list
-    /// is open, which show the same things in full. Read once a second, pins ranked at most every 30 s.
+    /// (a touch goes to the cause, "+n more" lists them all in place; with Hide alerts, a long press offers dismiss and
+    /// hide, and "n hidden" lists the hidden kinds, a long press showing one again) and five pinned resources, the one
+    /// running out soonest first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons,
+    /// alert counts, pin amounts; a touch on the counts lets go of the selection) and the game's details panel moves left
+    /// of it. Gone only while a screen or the colony panel is open. Read once a second, pins ranked at most every 30 s.
     /// </summary>
     internal static class DeckColumn
     {
@@ -27,6 +28,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const int Columns = 6;
         private const int SlimColumns = 2;
         private const int MaxAlerts = 4;
+        /// <summary>Rows at most with every alert listed: the plate stays on the screen.</summary>
+        private const int MaxExpanded = 13;
+        private const float ActionSize = 26f;
+        private const float ActionsSeconds = 5f;
         private const float AlertRow = 30f;
         private const float MoreRow = 26f;
         private const int MaxPins = 5;
@@ -44,9 +49,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static LocText worldName, worldDupes;
         private static Image alertEdge;
         private static readonly List<WorldCell> cells = new List<WorldCell>();
-        private static readonly AlertRowView[] alertRows = new AlertRowView[MaxAlerts];
-        private static RectTransform alertMore;
-        private static LocText alertMoreText;
+        private static readonly List<AlertRowView> alertRows = new List<AlertRowView>();
+        private static RectTransform alertMore, hiddenLine;
+        private static LocText alertMoreText, hiddenText;
+        private static bool expanded, listHidden;
+        /// <summary>The row whose dismiss and hide buttons are out (a long press), until when.</summary>
+        private static string actionsFor;
+        private static float actionsUntil;
         private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
         private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
         private static readonly PinRowView[] pins = new PinRowView[MaxPins];
@@ -62,7 +71,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly List<NotificationScreen.Entry> entries = new List<NotificationScreen.Entry>();
         private static readonly Dictionary<Tag, ResourceTracker> trackers = new Dictionary<Tag, ResourceTracker>();
 
-        /// <summary>Red alert titles already seen in the alerts list: a red alert not in it makes the alerts plate flash.</summary>
+        /// <summary>Red alert titles the plate has flashed for: a red alert not among them makes it flash once.</summary>
         private static readonly HashSet<string> seenRed = new HashSet<string>();
         private static readonly List<string> redTitles = new List<string>();
 
@@ -80,10 +89,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private sealed class AlertRowView
         {
-            public RectTransform Rect;
+            public RectTransform Rect, Actions, Dismiss, Hide, Show;
             public Image Fill, Icon;
             public LocText Name, Count;
             public System.Action OnTap;
+            /// <summary>The alert kind's title (null for Red Alert), and whether it is a hidden kind.</summary>
+            public string Title;
+            public bool HiddenKind;
         }
 
         private sealed class SlimRowView
@@ -118,27 +130,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             DeckLook.Plate(alertPlate, DeckLook.ColumnPlate, true);
             alertEdge = UiKit.Image(UiKit.Fill(alertPlate, "Edge"), new Color(0f, 0f, 0f, 0f), UiGlyphs.Outline);
             alertEdge.type = Image.Type.Sliced;
-            for (int i = 0; i < MaxAlerts; i++)
-            {
-                AlertRowView row = alertRows[i] = new AlertRowView { Rect = DeckLook.Box(alertPlate, "Alert" + i, 0f, 4f + AlertRow * i, Width, AlertRow) };
-                row.Fill = UiKit.Image(UiKit.Fill(row.Rect, "Fill"), new Color(0f, 0f, 0f, 0f));
-                AlertRowView tapped = row;
-                Tap(row.Rect, () => tapped.OnTap?.Invoke());
-                row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 7f, 16f, 16f), Color.white);
-                row.Icon.preserveAspect = true;
-                row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 33f, 5f, Width - 80f, 20f), "", false, 14, DeckLook.Soft);
-                row.Name.overflowMode = TextOverflowModes.Ellipsis;
-                row.Count = DeckLook.Text(DeckLook.Box(row.Rect, "Count", Width - 50f, 4f, 40f, 20f), "", false, 15, Color.white, true,
-                    TextAlignmentOptions.Right);
-                if (i > 0)
-                {
-                    UiKit.Image(DeckLook.Box(row.Rect, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
-                }
-            }
+            alertRows.Clear();
             alertMore = DeckLook.Box(alertPlate, "More", 0f, 0f, Width, MoreRow);
             UiKit.Image(DeckLook.Box(alertMore, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
-            Tap(alertMore, DeckAlerts.Toggle);
+            Tap(alertMore, () =>
+            {
+                expanded = !expanded;
+                nextRefresh = 0f;
+            });
             alertMoreText = DeckLook.Text(DeckLook.Box(alertMore, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, true);
+            hiddenLine = DeckLook.Box(alertPlate, "Hidden", 0f, 0f, Width, MoreRow);
+            UiKit.Image(DeckLook.Box(hiddenLine, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
+            Tap(hiddenLine, () =>
+            {
+                listHidden = !listHidden;
+                nextRefresh = 0f;
+            });
+            hiddenText = DeckLook.Text(DeckLook.Box(hiddenLine, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, false);
+            expanded = listHidden = false;
+            actionsFor = null;
 
             pinPlate = DeckLook.Box(layer, "Pins", 0f, 0f, Width, 180f);
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
@@ -161,7 +171,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             slimAlerts = DeckLook.Box(layer, "SlimAlerts", Width - SlimWidth, 0f, SlimWidth, 0f);
             DeckLook.Plate(slimAlerts, DeckLook.ColumnPlate, true);
-            Tap(slimAlerts, DeckAlerts.Toggle);
+            Tap(slimAlerts, () => SelectTool.Instance?.Select(null));
             for (int i = 0; i < slimCounts.Length; i++)
             {
                 slimCounts[i] = NewSlimRow(slimAlerts, "Count" + i, i);
@@ -222,7 +232,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return;
             }
-            bool hidden = DeckHud.ScreenOpen || DeckColonyPanel.IsOpen || DeckAlerts.IsOpen;
+            bool hidden = DeckHud.ScreenOpen || DeckColonyPanel.IsOpen;
             if (hidden != shownHidden)
             {
                 shownHidden = hidden;
@@ -430,16 +440,23 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static float RefreshAlerts(WorldContainer world)
         {
             NotificationScreen screen = NotificationScreen.Instance;
-            DeckAlerts.Sorted(screen, entries);
+            Sorted(screen, entries);
             CountReds();
+            if (actionsFor != null && Time.unscaledTime > actionsUntil)
+            {
+                actionsFor = null;
+            }
             bool redAlert = world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
+            int cap = expanded ? MaxExpanded : MaxAlerts;
             int used = 0;
             if (redAlert)
             {
-                AlertRowView row = alertRows[used++];
+                AlertRowView row = RowAt(used++);
                 WorldContainer target = world;
                 Show(row, null, DeckLook.Red, DeckText.RED_ALERT, DeckText.ON, true, new Color(190f / 255f, 52f / 255f, 44f / 255f, 0.9f));
                 row.Name.color = Color.white;
+                row.Title = null;
+                row.HiddenKind = false;
                 row.OnTap = () =>
                 {
                     target.AlertManager?.ToggleRedAlert(false);
@@ -447,39 +464,163 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 };
             }
             int listed = 0;
-            for (; used < MaxAlerts && listed < entries.Count; used++, listed++)
+            for (; used < cap && listed < entries.Count; used++, listed++)
             {
                 NotificationScreen.Entry entry = entries[listed];
                 Notification n = entry.notifications[0];
-                bool red = DeckAlerts.IsRed(n.Type);
+                bool red = IsRed(n.Type);
                 Color colour = red ? DeckLook.Red : n.Type == NotificationType.BadMinor ? DeckLook.Amber : DeckLook.Soft;
-                AlertRowView row = alertRows[used];
+                AlertRowView row = RowAt(used);
                 Show(row, screen.GetNotificationIcon(n.Type), colour, UiText.Plain(n.titleText),
                     entry.notifications.Count > 1 ? entry.notifications.Count.ToString() : string.Empty, red, red ? RedRowFill : new Color(0f, 0f, 0f, 0f));
+                row.Title = n.titleText;
+                row.HiddenKind = false;
                 NotificationScreen.Entry chosen = entry;
                 row.OnTap = () => NotificationScreen.Instance?.OnClick(chosen);
             }
-            for (int i = used; i < MaxAlerts; i++)
+            int more = entries.Count - listed;
+            if (more == 0 && listed <= MaxAlerts - (redAlert ? 1 : 0))
+            {
+                expanded = false;
+            }
+            float height = 4f + AlertRow * used;
+            bool moreRow = more > 0 || expanded;
+            alertMore.gameObject.SetActive(moreRow);
+            if (moreRow)
+            {
+                alertMore.anchoredPosition = new Vector2(0f, -height);
+                UiKit.SetText(alertMoreText, more > 0 ? string.Format(DeckText.PINS_MORE, more) : (string)DeckText.SHOW_LESS);
+                height += MoreRow;
+            }
+            IReadOnlyList<string> hiddenKinds = Features.HideAlerts.On ? Features.HideAlerts.Hidden : null;
+            int hiddenCount = hiddenKinds != null ? hiddenKinds.Count : 0;
+            if (hiddenCount == 0)
+            {
+                listHidden = false;
+            }
+            hiddenLine.gameObject.SetActive(hiddenCount > 0);
+            if (hiddenCount > 0)
+            {
+                hiddenLine.anchoredPosition = new Vector2(0f, -height);
+                UiKit.SetText(hiddenText, Features.HideAlerts.HiddenCount(hiddenCount));
+                height += MoreRow;
+                if (listHidden)
+                {
+                    foreach (string title in hiddenKinds)
+                    {
+                        AlertRowView row = RowAt(used++);
+                        row.Rect.anchoredPosition = new Vector2(0f, -height);
+                        Show(row, Features.HideAlerts.EyeSlash, DeckLook.Grey, UiText.Plain(title), string.Empty, false, new Color(0f, 0f, 0f, 0f));
+                        row.Name.color = DeckLook.Grey;
+                        row.Title = title;
+                        row.HiddenKind = true;
+                        row.OnTap = null;
+                        height += AlertRow;
+                    }
+                }
+            }
+            for (int i = used; i < alertRows.Count; i++)
             {
                 alertRows[i].Rect.gameObject.SetActive(false);
                 alertRows[i].OnTap = null;
+                alertRows[i].Title = null;
             }
-            int more = entries.Count - listed;
-            alertMore.gameObject.SetActive(more > 0);
-            float height = 4f + AlertRow * used;
-            if (more > 0)
+            foreach (AlertRowView row in alertRows)
             {
-                alertMore.anchoredPosition = new Vector2(0f, -height);
-                UiKit.SetText(alertMoreText, string.Format(DeckText.PINS_MORE, more));
-                height += MoreRow;
+                bool open = row.Rect.gameObject.activeSelf && row.Title != null && row.Title == actionsFor;
+                row.Actions.gameObject.SetActive(open);
+                row.Dismiss.gameObject.SetActive(open && !row.HiddenKind);
+                row.Hide.gameObject.SetActive(open && !row.HiddenKind);
+                row.Show.gameObject.SetActive(open && row.HiddenKind);
             }
             height += 4f;
-            bool any = used > 0;
+            bool any = used > 0 || hiddenCount > 0;
             alertPlate.gameObject.SetActive(any);
             alertPlate.sizeDelta = new Vector2(Width, height);
             alertEdge.color = redAlert ? new Color(1f, 140f / 255f, 120f / 255f, 0.6f)
                 : redTitles.Count > 0 ? new Color(1f, 200f / 255f, 74f / 255f, 0.45f) : new Color(0f, 0f, 0f, 0f);
             return any ? height : 0f;
+        }
+
+        /// <summary>The alert row at <paramref name="index"/>, made when first needed, placed in the list's order.</summary>
+        private static AlertRowView RowAt(int index)
+        {
+            while (alertRows.Count <= index)
+            {
+                alertRows.Add(NewAlertRow(alertRows.Count));
+            }
+            AlertRowView row = alertRows[index];
+            row.Rect.anchoredPosition = new Vector2(0f, -(4f + AlertRow * index));
+            return row;
+        }
+
+        private static AlertRowView NewAlertRow(int i)
+        {
+            AlertRowView row = new AlertRowView { Rect = DeckLook.Box(alertPlate, "Alert" + i, 0f, 4f + AlertRow * i, Width, AlertRow) };
+            row.Fill = UiKit.Image(UiKit.Fill(row.Rect, "Fill"), new Color(0f, 0f, 0f, 0f), null, true);
+            AlertRowView pressed = row;
+            DeckPress press = row.Rect.gameObject.AddComponent<DeckPress>();
+            press.OnTap = () =>
+            {
+                if (actionsFor != null)
+                {
+                    actionsFor = null;
+                    nextRefresh = 0f;
+                    return;
+                }
+                pressed.OnTap?.Invoke();
+            };
+            press.OnHold = () =>
+            {
+                if (pressed.Title == null || !Features.HideAlerts.On)
+                {
+                    return;
+                }
+                actionsFor = pressed.Title;
+                actionsUntil = Time.unscaledTime + ActionsSeconds;
+                DeckWheels.PlaySound("HUD_Click");
+                nextRefresh = 0f;
+            };
+            row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 7f, 16f, 16f), Color.white);
+            row.Icon.preserveAspect = true;
+            row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 33f, 5f, Width - 80f, 20f), "", false, 14, DeckLook.Soft);
+            row.Name.overflowMode = TextOverflowModes.Ellipsis;
+            row.Count = DeckLook.Text(DeckLook.Box(row.Rect, "Count", Width - 50f, 4f, 40f, 20f), "", false, 15, Color.white, true,
+                TextAlignmentOptions.Right);
+            if (i > 0)
+            {
+                UiKit.Image(DeckLook.Box(row.Rect, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
+            }
+            // A long press: hide and dismiss over the row's right end (show again on a hidden kind), on a dark plate.
+            float plateWidth = ActionSize * 2f + 12f;
+            row.Actions = DeckLook.Box(row.Rect, "Actions", Width - plateWidth - 2f, 1f, plateWidth, AlertRow - 2f);
+            DeckLook.Plate(row.Actions, DeckLook.BadgeFill);
+            row.Hide = ActionButton(row.Actions, "Hide", HideAlerts.EyeSlash, 4f, () => HideAlerts.Hide(pressed.Title));
+            row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize + 8f, () => HideAlerts.Dismiss(pressed.Title));
+            row.Show = DeckLook.Box(row.Actions, "Show", 4f, 1f, plateWidth - 8f, ActionSize);
+            DeckLook.Text(UiKit.Fill(row.Show, "Text"), HideAlerts.ShowText, true, 13, Color.white, true, TextAlignmentOptions.Center);
+            Tap(row.Show, () => Act(() => HideAlerts.Show(pressed.Title)));
+            row.Actions.gameObject.SetActive(false);
+            return row;
+        }
+
+        private static RectTransform ActionButton(RectTransform parent, string name, Sprite icon, float x, System.Action click)
+        {
+            RectTransform button = DeckLook.Box(parent, name, x, 1f, ActionSize, ActionSize);
+            UiKit.Image(DeckLook.Box(button, "Icon", 5f, 5f, ActionSize - 10f, ActionSize - 10f), Color.white, icon).preserveAspect = true;
+            Tap(button, () => Act(click));
+            return button;
+        }
+
+        private static void Act(System.Action action)
+        {
+            string title = actionsFor;
+            actionsFor = null;
+            if (title != null)
+            {
+                action();
+            }
+            nextRefresh = 0f;
         }
 
         private static void Show(AlertRowView row, Sprite icon, Color colour, string name, string count, bool bold, Color fill)
@@ -495,14 +636,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             row.Fill.color = fill;
         }
 
-        /// <summary>The red alerts' titles; one not seen in the alerts list yet makes the plate flash when it comes.</summary>
+        /// <summary>The red alerts' titles; one the plate has not flashed for makes it flash when it comes.</summary>
         private static void CountReds()
         {
             redTitles.Clear();
             bool anyNew = false;
             foreach (NotificationScreen.Entry e in entries)
             {
-                if (DeckAlerts.IsRed(e.notifications[0].Type))
+                if (IsRed(e.notifications[0].Type))
                 {
                     string title = e.notifications[0].titleText;
                     redTitles.Add(title);
@@ -514,20 +655,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 flashUntil = Time.unscaledTime + 1.35f;
             }
+            seenRed.UnionWith(redTitles);
             shownReds = redTitles.Count;
-        }
-
-        /// <summary>A red alert has come since the alerts list was last opened.</summary>
-        internal static bool UnseenRed => redTitles.Exists(title => !seenRed.Contains(title));
-
-        /// <summary>The red alerts are being looked at (the alerts list opened): none of them is new any more.</summary>
-        internal static void MarkSeen()
-        {
-            foreach (string title in redTitles)
-            {
-                seenRed.Add(title);
-            }
-            flashUntil = 0f;
         }
 
         private static void Flash()
@@ -540,19 +669,48 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             alertEdge.color = Color.Lerp(new Color(1f, 200f / 255f, 74f / 255f, 0.45f), new Color(1f, 90f / 255f, 70f / 255f, 1f), phase);
         }
 
+        private static bool IsRed(NotificationType type) => type == NotificationType.Bad || type == NotificationType.DuplicantThreatening;
+
+        private static int Rank(Notification n)
+        {
+            return IsRed(n.Type) ? 0 : n.Type == NotificationType.BadMinor ? 1 : 2;
+        }
+
+        /// <summary>The game's notification entries, red ones first, then the yellow ones, then the rest, newest first in each.</summary>
+        private static void Sorted(NotificationScreen screen, List<NotificationScreen.Entry> into)
+        {
+            into.Clear();
+            if (screen == null)
+            {
+                return;
+            }
+            foreach (NotificationScreen.Entry e in screen.entries)
+            {
+                if (e.notifications.Count > 0)
+                {
+                    into.Add(e);
+                }
+            }
+            into.Sort((a, b) =>
+            {
+                int r = Rank(a.notifications[0]).CompareTo(Rank(b.notifications[0]));
+                return r != 0 ? r : b.notifications[0].Time.CompareTo(a.notifications[0].Time);
+            });
+        }
+
         // ---- Slim ----
 
         /// <summary>One row per kind present (red, yellow, the rest), its count; the plate's height plus the gap, 0 when empty.</summary>
         private static float RefreshSlimAlerts(float y)
         {
             NotificationScreen screen = NotificationScreen.Instance;
-            DeckAlerts.Sorted(screen, entries);
+            Sorted(screen, entries);
             CountReds();
             int reds = 0, yellows = 0, others = 0;
             foreach (NotificationScreen.Entry e in entries)
             {
                 NotificationType type = e.notifications[0].Type;
-                if (DeckAlerts.IsRed(type))
+                if (IsRed(type))
                 {
                     reds++;
                 }

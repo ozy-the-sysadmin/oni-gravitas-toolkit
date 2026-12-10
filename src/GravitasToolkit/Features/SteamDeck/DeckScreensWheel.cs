@@ -6,7 +6,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// D-pad hold: the management screens round the ring, the four the D-pad taps open at their arrows (Skills up,
     /// Research right, Starmap down, Priorities left) and the others spread evenly between them, Options (the pause menu)
-    /// the alerts list and Red Alert for the asteroid in view (beside Skills, the alerts plate being top right; the game's
+    /// and Red Alert for the asteroid in view (beside Skills, the alerts plate being top right; the game's
     /// own Red Alert button is in the row the compact interface hides) among them; an amber dot on a screen with news.
     /// Choosing a screen presses its hotkey, so locks and toggling stay the game's. A screen added by another mod joins the quarter with the fewest. Released in the centre, it closes.
     /// </summary>
@@ -17,15 +17,14 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Clockwise from the top; the D-pad's four are anchored at their arrows.</summary>
         private static readonly global::Action[] Order =
         {
-            global::Action.ManageSkills, AlertsSlot, RedAlertSlot, global::Action.ManageDatabase,
+            global::Action.ManageSkills, RedAlertSlot, global::Action.ManageDatabase,
             global::Action.ManageResearch, global::Action.ManageReport, global::Action.Escape,
             global::Action.ManageStarmap, global::Action.ManageVitals,
             global::Action.ManagePriorities, global::Action.ManageSchedule, global::Action.ManageConsumables,
         };
 
-        /// <summary>The alerts list's place in <see cref="Order"/> (no hotkey of its own).</summary>
-        private const global::Action AlertsSlot = global::Action.NumActions;
-        private const global::Action RedAlertSlot = global::Action.NumActions + 1;
+        /// <summary>Red Alert's place in <see cref="Order"/> (no hotkey of its own).</summary>
+        private const global::Action RedAlertSlot = global::Action.NumActions;
 
         public ScreensWheel(global::Action opener, bool tapped)
             : base(opener, "Screens", tapped)
@@ -73,14 +72,6 @@ namespace GravitasToolkit.Features.SteamDeck
             };
             if (Hud.DeckHud.Shown)
             {
-                known[AlertsSlot] = new WheelItem
-                {
-                    Id = AlertsSlot,
-                    Icon = NotificationScreen.Instance != null ? NotificationScreen.Instance.GetNotificationIcon(NotificationType.Bad) : null,
-                    Name = DeckText.ALERTS_ENTRY,
-                    News = Hud.DeckColumn.UnseenRed,
-                    Choose = Hud.DeckAlerts.Toggle,
-                };
                 WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
                 if (world != null && world.AlertManager != null)
                 {

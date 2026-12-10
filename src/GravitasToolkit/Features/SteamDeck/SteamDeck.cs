@@ -179,7 +179,6 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckWindows.Forget();
             DeckTextFields.Forget();
             DeckHud.OnSceneLeft();
-            DeckAlerts.Forget();
             DeckColonyPanel.Forget();
             DeckControls.Forget();
             DeckOverlays.Forget();

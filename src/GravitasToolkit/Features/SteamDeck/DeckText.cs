@@ -14,6 +14,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>The column's last row: {0} more pinned resources than it shows.</summary>
         public static LocString PINS_MORE = "+{0} more ›";
+        public static LocString SHOW_LESS = "Show less";
         public static LocString SEE_ALL = "See all ›";
         /// <summary>The word over the cycle number beside the top bar's clock.</summary>
         public static LocString CYCLE = "Cycle";
@@ -24,12 +25,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString KG_SHORT = "kg";
         public static LocString POUNDS_SHORT = "lb";
 
-        /// <summary>The alerts list's title, its first row while Red Alert is on for the asteroid in view, the Screens wheel's Red Alert slot.</summary>
-        public static LocString ALERTS = "ALERTS";
-        public static LocString HIDDEN_ALERTS = "Hidden alerts";
-        public static LocString HIDDEN_ALERTS_HEAD = "HIDDEN ALERTS";
-        public static LocString ALERTS_HINT = "Y dismiss · hold Y: hide always";
-        public static LocString HIDDEN_HINT = "A shows it again · B back";
+        /// <summary>The column's first alert row while Red Alert is on for the asteroid in view, the Screens wheel's Red Alert slot.</summary>
         public static LocString RED_ALERT = "Red Alert";
         public static LocString ON = "On";
         public static LocString OFF = "Off";
@@ -151,10 +147,9 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Favourites used of the most ({0} of {1}), with a star when the aimed slot is one.</summary>
         public static LocString FAVOURITES_COUNT = "{0} favourites";
         public static LocString FAVOURITE_COUNT = "★ {0} favourites";
-        /// <summary>The screens wheel's hub, its slot for the pause menu and its slot for the alerts list.</summary>
+        /// <summary>The screens wheel's hub, its slot for the pause menu.</summary>
         public static LocString SCREENS = "Screens";
         public static LocString SCREEN_OPTIONS = "Options";
-        public static LocString ALERTS_ENTRY = "Alerts";
         /// <summary>The Build wheel: its first ring's centre, a category's last slot ({0} more buildings), Search's lines.</summary>
         public static LocString PICK_CATEGORY = "Pick a category";
         public static LocString MORE = "More";
