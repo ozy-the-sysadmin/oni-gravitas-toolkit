@@ -4,22 +4,22 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// D-pad hold: the management screens round the ring, the four the D-pad taps open at their arrows (Skills up,
-    /// Research right, Starmap down, Priorities left) and the others spread evenly between them, Options (the pause menu)
-    /// and Red Alert for the asteroid in view (beside Skills, the alerts plate being top right; the game's
-    /// own Red Alert button is in the row the compact interface hides) among them; an amber dot on a screen with news.
-    /// Choosing a screen presses its hotkey, so locks and toggling stay the game's. A screen added by another mod joins the quarter with the fewest. Released in the centre, it closes.
+    /// D-pad hold: the management screens evenly round the ring, in an order that keeps the four the D-pad taps open
+    /// near their arrows (Skills up, Research right, Starmap down, Priorities left) and the Duplicant screens together,
+    /// with Options (the pause menu) and Red Alert for the asteroid in view (the game's own Red Alert button is in the row
+    /// the compact interface hides) among them; an amber dot on a screen with news. Choosing a screen presses its hotkey,
+    /// so locks and toggling stay the game's. A screen added by another mod comes last. Released in the centre, it closes.
     /// </summary>
     internal sealed class ScreensWheel : WheelMode
     {
         private const float Radius = 170f;
 
-        /// <summary>Clockwise from the top; the D-pad's four are anchored at their arrows.</summary>
+        /// <summary>Clockwise from the top, evenly spaced: with all eleven, Research falls at 98°, Starmap at 196°, Priorities at 262°.</summary>
         private static readonly global::Action[] Order =
         {
-            global::Action.ManageSkills, RedAlertSlot, global::Action.ManageDatabase,
-            global::Action.ManageResearch, global::Action.ManageReport, global::Action.Escape,
-            global::Action.ManageStarmap, global::Action.ManageVitals,
+            global::Action.ManageSkills, global::Action.ManageVitals, global::Action.ManageDatabase,
+            global::Action.ManageResearch, global::Action.ManageReport, RedAlertSlot,
+            global::Action.ManageStarmap, global::Action.Escape,
             global::Action.ManagePriorities, global::Action.ManageSchedule, global::Action.ManageConsumables,
         };
 
@@ -93,18 +93,10 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 if (known.TryGetValue(action, out WheelItem item))
                 {
-                    float anchor = Anchor(action);
-                    if (!float.IsNaN(anchor))
-                    {
-                        item.Angle = anchor;
-                    }
                     items.Add(item);
                 }
             }
-            foreach (WheelItem item in extra)
-            {
-                items.Insert(FewestGap(items), item);
-            }
+            items.AddRange(extra);
             Show(items, Radius, hot);
         }
 
@@ -126,42 +118,6 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             System.Globalization.TextInfo text = System.Globalization.CultureInfo.CurrentCulture.TextInfo;
             return text.ToTitleCase(text.ToLower(name));
-        }
-
-        private static float Anchor(global::Action action)
-        {
-            switch (action)
-            {
-                case global::Action.ManageSkills: return 0f;
-                case global::Action.ManageResearch: return 90f;
-                case global::Action.ManageStarmap: return 180f;
-                case global::Action.ManagePriorities: return 270f;
-                default: return float.NaN;
-            }
-        }
-
-        /// <summary>Where a screen goes so that the quarter between two anchors with the fewest gets it: just before the next anchor.</summary>
-        private static int FewestGap(List<WheelItem> items)
-        {
-            int best = items.Count;
-            int fewest = int.MaxValue;
-            int last = -1;
-            for (int i = 0; i <= items.Count; i++)
-            {
-                bool anchor = i == items.Count || !float.IsNaN(items[i].Angle);
-                if (!anchor)
-                {
-                    continue;
-                }
-                int between = i - last - 1;
-                if (last >= 0 && between < fewest)
-                {
-                    fewest = between;
-                    best = i;
-                }
-                last = i;
-            }
-            return best;
         }
 
         /// <summary>The icon on the game's Red Alert button (its "FG" image), or null.</summary>
