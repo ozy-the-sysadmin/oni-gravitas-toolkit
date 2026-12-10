@@ -340,7 +340,10 @@ namespace GravitasToolkit.Features.SteamDeck
                     pad.mEvents.Add(new KButtonEvent(pad, InputEventType.KeyUp, global::Action.MouseLeft));
                     return true;
                 }
-                areaStarted = LineTool() != null;
+                // A building: a tap places one; only A held while the cursor moves draws a line (pipes, wires and area
+                // tools keep the two presses: one of them alone is rarely wanted).
+                DragTool line = LineTool();
+                areaStarted = line != null && !(line is BuildTool);
                 pressCell = DeckPlacing.CursorCell();
                 if (DeckPlacing.Refused)
                 {
@@ -368,8 +371,8 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>
-        /// The active tool when it draws between two presses: an area tool's box (dig, mop, cancel...), a building's line
-        /// (the game's brush) or a pipe's or wire's path.
+        /// The active tool when it draws a line or box: an area tool's box (dig, mop, cancel...), a building's line (the
+        /// game's brush, held A only) or a pipe's or wire's path (two presses or held A).
         /// </summary>
         private static DragTool LineTool()
         {

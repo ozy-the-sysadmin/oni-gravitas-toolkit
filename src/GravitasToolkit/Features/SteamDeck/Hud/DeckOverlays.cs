@@ -215,7 +215,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return toolName != null && tools.TryGetValue(toolName, out ToolMenu.ToolInfo found) ? found : null;
         }
 
-        /// <summary>The game's basic tools in its order (one per tool collection).</summary>
+        /// <summary>The game's basic tools in its order, then, in sandbox mode, its sandbox tools (as its tool menu shows).</summary>
         public static List<ToolMenu.ToolInfo> BasicTools()
         {
             List<ToolMenu.ToolInfo> list = new List<ToolMenu.ToolInfo>();
@@ -223,7 +223,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return list;
             }
-            foreach (ToolMenu.ToolCollection collection in ToolMenu.Instance.basicTools)
+            Add(list, ToolMenu.Instance.basicTools);
+            if (Game.Instance != null && Game.Instance.SandboxModeActive)
+            {
+                Add(list, ToolMenu.Instance.sandboxTools);
+            }
+            return list;
+        }
+
+        private static void Add(List<ToolMenu.ToolInfo> list, List<ToolMenu.ToolCollection> collections)
+        {
+            foreach (ToolMenu.ToolCollection collection in collections)
             {
                 foreach (ToolMenu.ToolInfo info in collection.tools)
                 {
@@ -233,7 +243,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     }
                 }
             }
-            return list;
         }
 
         /// <summary>Leaving the colony: the menus are rebuilt with the next one.</summary>

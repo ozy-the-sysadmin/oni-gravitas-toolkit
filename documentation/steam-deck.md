@@ -48,7 +48,7 @@ under "not built" in its section; the specs are in the mock-up's review folder.
 | Input | Does |
 |---|---|
 | D-pad | Steps the cursor one cell (held: again after 0.25 s, then 10 a second); the camera follows near the edges. A step puts the game in gamepad mode (its virtual cursor) |
-| A … A | Two presses draw a line (buildings: the game's brush, a step across a started line of tiles is ignored; pipes and wires: their path) or a box (area tools). Held while the cursor moves, the release ends it, as with a mouse. A on a refused spot: a double pulse |
+| A … A | Two presses draw a path (pipes and wires) or a box (area tools). A building: a tap places one; A held while the cursor moves draws a line (the game's brush, a step across a started line of tiles is ignored). Held while the cursor moves, the release ends any of them, as with a mouse. A on a refused spot: a double pulse |
 | L1 / R1 tap | Placing: the previous / next stocked material (a firm pulse when it wraps); the ghost keeps its turn and the overlay. Cancel, Deconstruct...: the previous / next filter, wrapping with a pulse; under a network overlay the overlay sets the filter and the bumpers zoom. Priority tool: its priority, 1 to Top Priority |
 | L1 / R1 hold | Zooms on while held (from 0.25 s, one game zoom step every 0.15 s; the game eases the camera between them), as everywhere: in the world a tap is one step, given to the game at once |
 | R4 tap | Rotates a building that turns; otherwise the overlay swap, as in the world (and the hold opens the overlays wheel) |
