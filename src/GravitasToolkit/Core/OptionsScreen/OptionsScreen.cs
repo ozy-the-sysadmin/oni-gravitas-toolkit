@@ -105,6 +105,8 @@ namespace GravitasToolkit.Core
             public GameObject Body;
             public CanvasGroup OptionsGroup;
             public GameObject GreyedNote;
+            /// <summary>Its content cannot be used here: the card is greyed whole.</summary>
+            public bool DlcMissing;
             public readonly List<Control> Controls = new List<Control>();
             public bool Expanded;
         }
@@ -120,6 +122,8 @@ namespace GravitasToolkit.Core
             public readonly List<KeyValuePair<object, GameObject>> Segments = new List<KeyValuePair<object, GameObject>>();
             /// <summary>The content this setting alone needs, after its default; empty when none.</summary>
             public string DlcNote = string.Empty;
+            /// <summary>Greys the row when the content it alone needs is missing; null otherwise.</summary>
+            public CanvasGroup DlcGroup;
         }
 
         private readonly OptionsModel model;
@@ -668,7 +672,8 @@ namespace GravitasToolkit.Core
             {
                 card.Root = go;
                 // Content that cannot be used here: greyed whole, still editable (the options serve every colony).
-                if (!OptionsDlc.Usable(entry.Dlc))
+                card.DlcMissing = !OptionsDlc.Usable(entry.Dlc);
+                if (card.DlcMissing)
                 {
                     go.AddComponent<CanvasGroup>().alpha = GreyedAlpha;
                 }
@@ -885,7 +890,7 @@ namespace GravitasToolkit.Core
                 // Greyed when its own content is missing; a card whose content is missing is greyed whole already.
                 if (OptionsDlc.Usable(option.Owner.Dlc) && !OptionsDlc.Usable(option.Dlc))
                 {
-                    go.AddComponent<CanvasGroup>().alpha = GreyedAlpha;
+                    control.DlcGroup = go.AddComponent<CanvasGroup>();
                 }
             });
             if (option.Dlc != FeatureDlc.None)
@@ -1075,8 +1080,17 @@ namespace GravitasToolkit.Core
             bool enabled = entry.Master == null || entry.Master.GetBool(working);
             if (card.OptionsGroup != null)
             {
-                card.OptionsGroup.alpha = enabled ? 1f : GreyedAlpha;
+                // One grey only: a card greyed for its content is not greyed again for being off, and a row greyed
+                // for its content not again inside a card that is off.
+                card.OptionsGroup.alpha = enabled || card.DlcMissing ? 1f : GreyedAlpha;
                 card.OptionsGroup.blocksRaycasts = enabled;
+            }
+            foreach (Control control in card.Controls)
+            {
+                if (control.DlcGroup != null)
+                {
+                    control.DlcGroup.alpha = enabled ? GreyedAlpha : 1f;
+                }
             }
             layoutChanged |= SetActive(card.GreyedNote, !enabled);
             foreach (Control control in card.Controls)
