@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.9.1 - 2026-12-10
+
+### Fixed
+- Steam Deck: the Tools wheel ends with Sandbox mode and Debug mode switches, when the game allows them.
+
 ## v0.9.0 - 2026-12-09
 
 ### New
