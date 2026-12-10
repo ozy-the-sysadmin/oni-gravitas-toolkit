@@ -210,11 +210,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             // Stretched over the face, pivot in the centre: the disc turns about its middle.
             clockTurn = UiKit.Fill(face, "Turn");
             clockTurn.pivot = new Vector2(0.5f, 0.5f);
+            // The first turning part (the asteroid) masks the others: the night wedge's cut edge can otherwise draw past the
+            // disc as a thin diagonal line (seen on the Deck).
+            RectTransform inside = clockTurn;
             foreach (Transform part in game.rotationTransform)
             {
                 if (part.TryGetComponent(out Image source) && source.sprite != null)
                 {
-                    Copy(source, UiKit.Image(UiKit.Fill(clockTurn, part.name), source.color, source.sprite));
+                    Image copy = UiKit.Image(UiKit.Fill(inside, part.name), source.color, source.sprite);
+                    Copy(source, copy);
+                    if (inside == clockTurn)
+                    {
+                        copy.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+                        inside = copy.rectTransform;
+                    }
                 }
             }
             foreach (Transform part in game.transform)
