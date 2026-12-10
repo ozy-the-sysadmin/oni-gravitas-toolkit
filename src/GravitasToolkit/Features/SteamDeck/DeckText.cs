@@ -27,6 +27,7 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The alerts list's title, its first row while Red Alert is on for the asteroid in view, the Screens wheel's Red Alert slot.</summary>
         public static LocString ALERTS = "ALERTS";
         public static LocString HIDDEN_ALERTS = "Hidden alerts";
+        public static LocString ALL_ALERTS = "All alerts ›";
         public static LocString HIDDEN_ALERTS_HEAD = "HIDDEN ALERTS";
         public static LocString ALERTS_HINT = "Y dismiss · hold Y: hide always";
         public static LocString HIDDEN_HINT = "A shows it again · B back";

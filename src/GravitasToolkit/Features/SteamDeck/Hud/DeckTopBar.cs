@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     internal static class DeckTopBar
     {
         public const float Height = 40f;
-        private const float TimeWidth = TimeLeft + 179f;
+        private const float TimeWidth = TimeLeft + 188f;
         public const float MetersLeft = 4f + TimeWidth + 6f;
         /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
         private const float ClockSize = 84f;
@@ -46,7 +46,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly Image[] speedInner = new Image[3];
         private static readonly Image[] speedIcon = new Image[3];
         private static readonly Color SpeedIdle = new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f);
-        private static GlyphBadge viewBadge, screensBadge;
+        private static GlyphBadge screensBadge;
         private static Image newsDot;
         private static LocText batteryText;
         private static Image batteryFill, batteryOutline, batteryBolt;
@@ -107,7 +107,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void BuildTime(Transform front)
         {
             RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
-            Hit(plate, "PauseHit", 0f, -PlateTop, TimeLeft, ClockTop + ClockSize + PlateTop, TogglePause);
             RectTransform face = BuildClock(plate);
             // The cycle is written on the asteroid, as on the game's own clock, in the game's outlined lettering.
             float middle = ClockSize * 0.5f;
@@ -115,10 +114,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 TextAlignmentOptions.Center);
             cycle = DeckLook.Text(DeckLook.Box(face, "Cycle", 0f, middle - 5f, ClockSize, 22f), "", true, 21, Color.white, true, TextAlignmentOptions.Center);
             LocText gameDay = DateTime.Instance != null ? DateTime.Instance.day : null;
-            if (gameDay != null)
+            if (gameDay != null && gameDay.font != null)
             {
-                word.fontSharedMaterial = gameDay.fontSharedMaterial;
-                cycle.fontSharedMaterial = gameDay.fontSharedMaterial;
+                // A material belongs to its font's atlas: the font goes with it, or the glyphs come out as stray bars.
+                foreach (LocText text in new[] { word, cycle })
+                {
+                    text.font = gameDay.font;
+                    text.fontSharedMaterial = gameDay.fontSharedMaterial;
+                }
             }
             Hit(plate, "Pause", TimeLeft, -PlateTop, 40f, Height, TogglePause);
             pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 5f, 4f, 30f, 24f), DeckLook.SpeedOff);
@@ -135,8 +138,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
                 speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
             }
-            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 162f, 16f, true);
+            // View, drawn as a fifth button like the speeds (the layout's glyph carries a frame of its own).
+            float viewX = TimeLeft + 40f + 36f * 3f;
+            Hit(plate, "View", viewX, -PlateTop, 36f, Height, TogglePause);
+            RectTransform view = DeckLook.Box(plate, "ViewInner", viewX + 2f, 4f, 32f, 24f);
+            DeckLook.Plate(view, DeckLook.SpeedOff);
+            Image viewIcon = UiKit.Image(DeckLook.Box(view, "Icon", 7.5f, 3.5f, 17f, 17f), Color.white, ViewSprite);
+            viewIcon.preserveAspect = true;
         }
+
+        /// <summary>The Deck's View button: two overlapping windows.</summary>
+        private static Sprite ViewSprite => UiGlyphs.Make("DeckView", p =>
+        {
+            p.Poly(1.6f, 2f, 3f, 10f, 3f, 10f, 9.5f, 2f, 9.5f, 2f, 3f);
+            p.Box(6f, 6.5f, 14.2f, 13.2f);
+        }, 48);
 
         /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
         private static Image SpeedIcon(RectTransform plate, string name, float x, Sprite sprite)
@@ -541,7 +557,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>A button the bar names was pressed: its badge swells.</summary>
         public static void Pressed(global::Action action)
         {
-            foreach (GlyphBadge badge in new[] { viewBadge, screensBadge })
+            foreach (GlyphBadge badge in new[] { screensBadge })
             {
                 if (badge != null && badge.Action == action)
                 {
@@ -555,7 +571,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             metersPlate = batteryPlate = null;
             cycle = null;
             clockTurn = null;
-            viewBadge = screensBadge = null;
+            screensBadge = null;
         }
     }
 }
