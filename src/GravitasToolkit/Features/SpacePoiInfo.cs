@@ -16,6 +16,13 @@ namespace GravitasToolkit.Features
     /// rate, the time until full and the mass of each element. This feature adds those as rows of the same
     /// kind (SimpleInfoScreen.iconLabelRow) in the same section, plus the full recharge time of an artifact.
     ///
+    /// Rockets parked at the POI with a drillcone (ResourceHarvestModule) take def.harvestSpeed kg/s each,
+    /// continuously, while the refill comes as one step at each new cycle. When such rockets are there, a
+    /// "Rocket Harvest" row shows what they take per cycle and the time row counts with both: "Full In" if
+    /// the refill outpaces them, "Empty In" otherwise. A drillcone counts while its rocket is in flight at
+    /// the POI and has diamond, also while the POI is empty (it resumes at the next refill). The rockets are
+    /// found in ClusterGrid.cellContents of the POI's hex, so only the few entities on that hex are looked at.
+    ///
     /// It runs as a postfix of the panel's Refresh, which the game calls on selection and every 4 s
     /// (SimpleInfoScreen.Sim4000ms); texts are rebuilt only when the numbers change. A POI can only be
     /// selected once its hex is revealed; the rows are also withheld while the hex is not revealed.
@@ -28,8 +35,15 @@ namespace GravitasToolkit.Features
         private static LocString RefillLabel = "Refill Rate";
         private static LocString RefillTooltip = "Mass that returns at the start of each cycle until the point of interest is full again.";
         private static LocString FullInLabel = "Full In";
-        private static LocString FullInTooltip = "Time until the point of interest is full again, if nothing is mined from it meanwhile.";
+        private static LocString FullInTooltip = "Time until the point of interest is full again, at the current refill and harvest rates.";
+        private static LocString EmptyInLabel = "Empty In";
+        private static LocString EmptyInTooltip = "Time until the rockets drilling here empty the point of interest, at the current refill and harvest rates.";
+        private static LocString HarvestLabel = "Rocket Harvest";
+        private static LocString HarvestTooltip = "Mass that the rockets drilling here take each cycle, while they have diamond.";
+        private static LocString HarvestValue = "-{0}";
         private static LocString FullValue = "Full";
+        private static LocString EmptyValue = "Empty";
+        private static LocString NeverValue = "Never";
         private static LocString ElementValue = "{0} ({1})";
         private static LocString ElementTooltip = "{0}\nAvailable now: {1}\nWhen full: {2}\nRefill: {3}";
         // Short enough to leave room for the value in the details panel ("Artifact Recharge Time" ran into it).
@@ -42,8 +56,20 @@ namespace GravitasToolkit.Features
         private sealed class Row
         {
             public GameObject go;
+            public LocText label;
             public LocText value;
             public string text;
+            public string labelText;
+
+            public void SetLabel(string newLabel, string tooltip)
+            {
+                if (!ReferenceEquals(labelText, newLabel))
+                {
+                    labelText = newLabel;
+                    label.text = newLabel;
+                    go.GetComponent<ToolTip>().SetSimpleTooltip(tooltip);
+                }
+            }
 
             public void Set(string newText)
             {
@@ -69,6 +95,7 @@ namespace GravitasToolkit.Features
 
         private Row maxRow;
         private Row refillRow;
+        private Row harvestRow;
         private Row fullRow;
         private Row artifactRow;
 
@@ -80,9 +107,12 @@ namespace GravitasToolkit.Features
         private float harvestCapacity = -1f;
         private float harvestMax = -1f;
         private float harvestRecharge = -1f;
+        private float harvestDrain = -1f;
         private int fullMinutes = -1;
+        private bool fullEmptying;
         private string maxText;
         private string refillText;
+        private string drainText;
         private string fullText;
         private readonly List<ElementEntry> elements = new List<ElementEntry>(8);
 
@@ -135,7 +165,7 @@ namespace GravitasToolkit.Features
             {
                 // Rows of a previous screen went with it.
                 owner = panel;
-                maxRow = refillRow = fullRow = artifactRow = null;
+                maxRow = refillRow = harvestRow = fullRow = artifactRow = null;
                 tooltipped.Clear();
                 harvestId = artifactId = 0;
             }
@@ -160,12 +190,13 @@ namespace GravitasToolkit.Features
 
             if (harvestable != null && harvestable.configuration != null && panel.massHeader != null)
             {
-                ShowHarvestable(panel, section, harvestable, target.GetInstanceID());
+                ShowHarvestable(panel, section, harvestable, target.GetComponent<ClusterGridEntity>(), target.GetInstanceID());
             }
             else
             {
                 Hide(maxRow);
                 Hide(refillRow);
+                Hide(harvestRow);
                 Hide(fullRow);
                 ClearElementTooltips();
             }
@@ -188,10 +219,11 @@ namespace GravitasToolkit.Features
         }
 
         private void ShowHarvestable(SpacePOISimpleInfoPanel panel, CollapsibleDetailContentPanel section,
-            HarvestablePOIStates.Instance harvestable, int id)
+            HarvestablePOIStates.Instance harvestable, ClusterGridEntity poi, int id)
         {
             HarvestablePOIConfigurator.HarvestablePOIInstanceConfiguration config = harvestable.configuration;
-            float capacity = harvestable.poiCapacity;
+            // A drill tick can take the POI slightly below zero (ResourceHarvestModule.HarvestFromPOI).
+            float capacity = Mathf.Max(0f, harvestable.poiCapacity);
             float max = config.GetMaxCapacity();
             float recharge = config.GetRechargeTime();
             Dictionary<SimHashes, float> weights = config.GetElementsWithWeights();
@@ -202,32 +234,49 @@ namespace GravitasToolkit.Features
 
             // The POI gains max * 600 / recharge at each new cycle (HarvestablePOIStates: RechargePOI(600) on NewDay).
             float perCycle = max * Constants.SECONDS_PER_CYCLE / recharge;
-            float secondsToFull = 0f;
-            if (capacity < max)
+            float drain = DrainPerSecond(poi);
+            float untilNextCycle = Constants.SECONDS_PER_CYCLE;
+            if (GameClock.Instance != null)
             {
-                int cycles = Mathf.CeilToInt((max - capacity) / perCycle - 0.0001f);
-                float untilNextCycle = Constants.SECONDS_PER_CYCLE;
-                if (GameClock.Instance != null)
-                {
-                    untilNextCycle -= GameClock.Instance.GetTimeSinceStartOfCycle();
-                }
-                secondsToFull = Mathf.Max(0, cycles - 1) * Constants.SECONDS_PER_CYCLE + untilNextCycle;
+                untilNextCycle -= GameClock.Instance.GetTimeSinceStartOfCycle();
             }
-            int minutes = capacity < max ? Mathf.CeilToInt(secondsToFull / 60f) : 0;
+            bool emptying = false;
+            float seconds = drain > 0f
+                ? TimeWithHarvest(capacity, max, perCycle, drain, untilNextCycle, out emptying)
+                : TimeToFull(capacity, max, perCycle, untilNextCycle);
+            // Past a billion minutes (or infinity: refill and harvest balance) the time reads "Never".
+            int minutes = seconds <= 0f ? 0 : seconds >= 6e10f ? int.MaxValue : Mathf.CeilToInt(seconds / 60f);
 
-            if (id != harvestId || capacity != harvestCapacity || max != harvestMax || recharge != harvestRecharge)
+            if (id != harvestId || capacity != harvestCapacity || max != harvestMax || recharge != harvestRecharge
+                || drain != harvestDrain)
             {
                 harvestId = id;
                 harvestCapacity = capacity;
                 harvestMax = max;
                 harvestRecharge = recharge;
+                harvestDrain = drain;
                 RebuildHarvestTexts(weights, capacity, max, perCycle);
+                drainText = drain > 0f
+                    ? string.Format(HarvestValue, GameUtil.GetFormattedMass(drain, GameUtil.TimeSlice.PerCycle))
+                    : null;
                 fullMinutes = -1;
             }
-            if (minutes != fullMinutes)
+            if (minutes != fullMinutes || emptying != fullEmptying)
             {
                 fullMinutes = minutes;
-                fullText = minutes == 0 ? FullValue : GameUtil.GetFormattedCycles(secondsToFull, "F1", forceCycles: true);
+                fullEmptying = emptying;
+                if (minutes == 0)
+                {
+                    fullText = emptying ? EmptyValue : FullValue;
+                }
+                else if (minutes == int.MaxValue)
+                {
+                    fullText = NeverValue;
+                }
+                else
+                {
+                    fullText = GameUtil.GetFormattedCycles(seconds, "F1", forceCycles: true);
+                }
             }
 
             GameObject template = panel.simpleInfoRoot.iconLabelRow;
@@ -235,7 +284,24 @@ namespace GravitasToolkit.Features
             int index = panel.massHeader.transform.GetSiblingIndex();
             maxRow = Show(maxRow, template, content, MaxMassLabel, MaxMassTooltip, ++index);
             refillRow = Show(refillRow, template, content, RefillLabel, RefillTooltip, ++index);
+            if (drainText != null)
+            {
+                harvestRow = Show(harvestRow, template, content, HarvestLabel, HarvestTooltip, ++index);
+                harvestRow.Set(drainText);
+            }
+            else
+            {
+                Hide(harvestRow);
+            }
             fullRow = Show(fullRow, template, content, FullInLabel, FullInTooltip, ++index);
+            if (fullEmptying)
+            {
+                fullRow.SetLabel(EmptyInLabel, EmptyInTooltip);
+            }
+            else
+            {
+                fullRow.SetLabel(FullInLabel, FullInTooltip);
+            }
             maxRow.Set(maxText);
             refillRow.Set(refillText);
             fullRow.Set(fullText);
@@ -264,6 +330,95 @@ namespace GravitasToolkit.Features
                     tooltipped.Add(row);
                 }
             }
+        }
+
+        /// <summary>
+        /// Kg per second taken by the drillcones of rockets parked at <paramref name="poi"/>: each takes
+        /// def.harvestSpeed per second while its rocket is in flight there and holds diamond.
+        /// </summary>
+        private static float DrainPerSecond(ClusterGridEntity poi)
+        {
+            if (poi == null || ClusterGrid.Instance == null
+                || !ClusterGrid.Instance.cellContents.TryGetValue(poi.Location, out List<ClusterGridEntity> entities))
+            {
+                return 0f;
+            }
+            float drain = 0f;
+            for (int i = 0; i < entities.Count; i++)
+            {
+                if (!(entities[i] is Clustercraft craft) || craft.Status != Clustercraft.CraftStatus.InFlight
+                    || craft.IsFlightInProgress() || craft.ModuleInterface == null)
+                {
+                    continue;
+                }
+                IList<Ref<RocketModuleCluster>> modules = craft.ModuleInterface.ClusterModules;
+                for (int m = 0; m < modules.Count; m++)
+                {
+                    RocketModuleCluster module = modules[m].Get();
+                    ResourceHarvestModule.StatesInstance drill = module != null ? module.GetSMI<ResourceHarvestModule.StatesInstance>() : null;
+                    if (drill != null && drill.IsInsideState(drill.sm.not_grounded) && drill.HasAnyAmountOfDiamond())
+                    {
+                        drain += drill.def.harvestSpeed;
+                    }
+                }
+            }
+            return drain;
+        }
+
+        /// <summary>Seconds until full with no rocket drilling: the refill steps in at each new cycle.</summary>
+        private static float TimeToFull(float capacity, float max, float perCycle, float untilNextCycle)
+        {
+            if (capacity >= max)
+            {
+                return 0f;
+            }
+            int cycles = Mathf.CeilToInt((max - capacity) / perCycle - 0.0001f);
+            return Mathf.Max(0, cycles - 1) * Constants.SECONDS_PER_CYCLE + untilNextCycle;
+        }
+
+        /// <summary>
+        /// Seconds until full (refill per cycle above the harvest) or empty (<paramref name="emptying"/>), with
+        /// rockets taking <paramref name="drain"/> kg/s continuously and the refill coming at each new cycle.
+        /// Infinity when the two balance. Drilling stops at zero, so the mass never goes below it.
+        /// </summary>
+        private static float TimeWithHarvest(float capacity, float max, float perCycle, float drain, float untilNextCycle,
+            out bool emptying)
+        {
+            const float Cycle = Constants.SECONDS_PER_CYCLE;
+            float drainPerCycle = drain * Cycle;
+            float gain = perCycle - drainPerCycle;
+            emptying = gain <= 0f;
+            if (emptying)
+            {
+                if (capacity <= 0f)
+                {
+                    return 0f;
+                }
+                if (capacity <= drain * untilNextCycle)
+                {
+                    return capacity / drain;
+                }
+                // Mass just after the next refill; from there it loses -gain per cycle.
+                float atRefill = Mathf.Min(max, capacity - drain * untilNextCycle + perCycle);
+                if (gain > -0.001f)
+                {
+                    return atRefill <= drainPerCycle ? untilNextCycle + atRefill / drain : float.PositiveInfinity;
+                }
+                int cycles = Mathf.Max(0, Mathf.CeilToInt((atRefill - drainPerCycle) / -gain - 0.0001f));
+                return untilNextCycle + cycles * Cycle + (atRefill + cycles * gain) / drain;
+            }
+            if (capacity >= max)
+            {
+                return 0f;
+            }
+            // Full only at a refill: the first one brings it to first, each later one adds gain.
+            float first = Mathf.Max(0f, capacity - drain * untilNextCycle) + perCycle;
+            if (first >= max)
+            {
+                return untilNextCycle;
+            }
+            int more = Mathf.CeilToInt((max - first) / gain - 0.0001f);
+            return untilNextCycle + more * Cycle;
         }
 
         private void RebuildHarvestTexts(Dictionary<SimHashes, float> weights, float capacity, float max, float perCycle)
@@ -327,7 +482,7 @@ namespace GravitasToolkit.Features
                 LocText value = refs.GetReference<LocText>("ValueLabel");
                 value.alignment = TextAlignmentOptions.MidlineRight;
                 go.AddOrGet<ToolTip>().SetSimpleTooltip(tooltip);
-                row = new Row { go = go, value = value };
+                row = new Row { go = go, label = refs.GetReference<LocText>("NameLabel"), labelText = label, value = value };
             }
             if (!row.go.activeSelf)
             {
