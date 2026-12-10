@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     internal static class DeckColumn
     {
         private const float Right = 6f;
-        private const float Top = 46f;
+        private const float Top = DeckTopBar.Height + 6f;
         private const float Width = 250f;
         private const float SlimWidth = 74f;
         private const float Gap = 8f;

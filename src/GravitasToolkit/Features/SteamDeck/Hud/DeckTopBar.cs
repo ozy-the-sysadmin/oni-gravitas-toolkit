@@ -14,8 +14,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// </summary>
     internal static class DeckTopBar
     {
-        public const float Height = 40f;
-        private const float TimeWidth = TimeLeft + 188f;
+        /// <summary>Tall enough for a finger on the pause and speed buttons.</summary>
+        public const float Height = 52f;
+        /// <summary>A pause, speed or View button's slot, and the button drawn in it.</summary>
+        private const float Slot = 46f;
+        private const float ButtonWidth = 40f;
+        private const float ButtonHeight = 32f;
+        private const float ButtonIcon = 22f;
+        private const float TimeWidth = TimeLeft + Slot * 5f + 4f;
         public const float MetersLeft = 4f + TimeWidth + 6f;
         /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
         private const float ClockSize = 84f;
@@ -24,8 +30,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float TimeLeft = ClockSize + 6f;
         private const float ClockTop = -2f;
         public const float PlatePad = 9f;
-        private const float PlateTop = 4f;
-        private const float PlateHeight = 32f;
+        private const float PlateTop = 5f;
+        private const float PlateHeight = 42f;
+        /// <summary>The battery's parts were placed in a 32 px plate: lowered to stay centred.</summary>
+        private const float BatteryDrop = (PlateHeight - 32f) / 2f;
+        /// <summary>The bar's background is solid to this share of the screen's width, then fades out to the right edge.</summary>
+        private const float FadeFrom = 0.6f;
         private const float BatterySeconds = 5f;
         /// <summary>Battery percentages shown in the warning and the alarm colour (not while charging).</summary>
         private const int BatteryWarn = 25;
@@ -50,7 +60,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         internal static void Build(RectTransform back, RectTransform front)
         {
-            Image strip = UiKit.Image(DeckLook.Box(back, "Bar", 0f, 0f, 0f, Height), DeckLook.Bar);
+            Image strip = UiKit.Image(DeckLook.Box(back, "Bar", 0f, 0f, 0f, Height), DeckLook.Bar, FadeRight);
             RectTransform srt = strip.rectTransform;
             srt.anchorMax = new Vector2(1f, 1f);
             srt.sizeDelta = new Vector2(0f, Height);
@@ -113,29 +123,56 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     text.fontSharedMaterial = gameDay.fontSharedMaterial;
                 }
             }
-            Hit(plate, "Pause", TimeLeft, -PlateTop, 40f, Height, TogglePause);
-            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 5f, 4f, 30f, 24f), DeckLook.SpeedOff);
+            Hit(plate, "Pause", TimeLeft, -PlateTop, Slot, Height, TogglePause);
+            pauseInner = DeckLook.Plate(ButtonBox(plate, "PauseInner", TimeLeft), DeckLook.SpeedOff);
             SpeedControlScreen speeds = SpeedControlScreen.Instance;
-            pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft + 5f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
+            pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
             GameObject[] widgets = speeds != null
                 ? new[] { speeds.speedButtonWidget_slow, speeds.speedButtonWidget_medium, speeds.speedButtonWidget_fast }
                 : new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
                 int speed = i;
-                float x = TimeLeft + 40f + 36f * i;
-                Hit(plate, "Speed" + (i + 1), x, -PlateTop, 36f, Height, () => SetSpeed(speed));
-                speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
-                speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
+                float x = TimeLeft + Slot * (i + 1);
+                Hit(plate, "Speed" + (i + 1), x, -PlateTop, Slot, Height, () => SetSpeed(speed));
+                speedInner[i] = DeckLook.Plate(ButtonBox(plate, "SpeedInner" + (i + 1), x), DeckLook.SpeedOff);
+                speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x, SpriteOf(widgets[i]));
             }
             // View, drawn as a fifth button like the speeds (the layout's glyph carries a frame of its own).
-            float viewX = TimeLeft + 40f + 36f * 3f;
-            Hit(plate, "View", viewX, -PlateTop, 36f, Height, TogglePause);
-            RectTransform view = DeckLook.Box(plate, "ViewInner", viewX + 2f, 4f, 32f, 24f);
-            DeckLook.Plate(view, DeckLook.SpeedOff);
-            Image viewIcon = UiKit.Image(DeckLook.Box(view, "Icon", 7.5f, 3.5f, 17f, 17f), Color.white, ViewSprite);
-            viewIcon.preserveAspect = true;
+            float viewX = TimeLeft + Slot * 4f;
+            Hit(plate, "View", viewX, -PlateTop, Slot, Height, TogglePause);
+            DeckLook.Plate(ButtonBox(plate, "ViewInner", viewX), DeckLook.SpeedOff);
+            SpeedIcon(plate, "ViewIcon", viewX, ViewSprite);
         }
+
+        /// <summary>The button drawn in the slot starting at <paramref name="x"/>, centred in the plate.</summary>
+        private static RectTransform ButtonBox(RectTransform plate, string name, float x)
+        {
+            return DeckLook.Box(plate, name, x + (Slot - ButtonWidth) / 2f, (PlateHeight - ButtonHeight) / 2f, ButtonWidth, ButtonHeight);
+        }
+
+        /// <summary>A strip solid to <see cref="FadeFrom"/> of its width, then fading out.</summary>
+        private static Sprite FadeRight
+        {
+            get
+            {
+                if (fadeRight == null)
+                {
+                    const int width = 256;
+                    Texture2D texture = new Texture2D(width, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                    for (int x = 0; x < width; x++)
+                    {
+                        float t = Mathf.InverseLerp(FadeFrom, 1f, (x + 0.5f) / width);
+                        texture.SetPixel(x, 0, new Color(1f, 1f, 1f, 1f - Mathf.SmoothStep(0f, 1f, t)));
+                    }
+                    texture.Apply();
+                    fadeRight = Sprite.Create(texture, new Rect(0f, 0f, width, 1f), new Vector2(0.5f, 0.5f));
+                }
+                return fadeRight;
+            }
+        }
+
+        private static Sprite fadeRight;
 
         /// <summary>The Deck's View button: two overlapping windows.</summary>
         private static Sprite ViewSprite => UiGlyphs.Make("DeckView", p =>
@@ -144,10 +181,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             p.Box(6f, 6.5f, 14.2f, 13.2f);
         }, 48);
 
-        /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
+        /// <summary>The game's speed or pause sprite, centred in the button of the slot starting at <paramref name="x"/>.</summary>
         private static Image SpeedIcon(RectTransform plate, string name, float x, Sprite sprite)
         {
-            Image icon = UiKit.Image(DeckLook.Box(plate, name, x + 7.5f, 7.5f, 17f, 17f), Color.white, sprite);
+            Image icon = UiKit.Image(DeckLook.Box(plate, name, x + (Slot - ButtonIcon) / 2f, (PlateHeight - ButtonIcon) / 2f, ButtonIcon, ButtonIcon),
+                Color.white, sprite);
             icon.preserveAspect = true;
             return icon;
         }
@@ -371,12 +409,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             // No plate of its own: it sits in the meter plate, after the clock (see PlaceBattery).
             batteryPlate = DeckLook.Box(front, "Battery", metersRight, PlateTop, BatteryWidth, PlateHeight);
             // The bolt before the battery while plugged in (inside, it is lost at this size).
-            batteryBolt = UiKit.Image(DeckLook.Box(batteryPlate, "Bolt", -1f, 8f, 12f, 16f), Charging, BoltSprite);
+            batteryBolt = UiKit.Image(DeckLook.Box(batteryPlate, "Bolt", -1f, 8f + BatteryDrop, 12f, 16f), Charging, BoltSprite);
             batteryBolt.preserveAspect = true;
             batteryBolt.enabled = false;
-            batteryOutline = UiKit.Image(DeckLook.Box(batteryPlate, "Body", BoltRoom, 4f, 24f, 24f), DeckLook.Grey2, BatterySprite);
-            batteryFill = UiKit.Image(DeckLook.Box(batteryPlate, "Fill", BoltRoom + 3.5f, 12.5f, 0f, 7f), DeckLook.Grey2);
-            batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", BoltRoom + 27f, 6f, 34f, 20f), "", true, 15, DeckLook.Grey2);
+            batteryOutline = UiKit.Image(DeckLook.Box(batteryPlate, "Body", BoltRoom, 4f + BatteryDrop, 24f, 24f), DeckLook.Grey2, BatterySprite);
+            batteryFill = UiKit.Image(DeckLook.Box(batteryPlate, "Fill", BoltRoom + 3.5f, 12.5f + BatteryDrop, 0f, 7f), DeckLook.Grey2);
+            batteryText = DeckLook.Text(DeckLook.Box(batteryPlate, "Level", BoltRoom + 27f, 6f + BatteryDrop, 34f, 20f), "", true, 15, DeckLook.Grey2);
             batteryPlate.gameObject.SetActive(false);
             shownBattery = -2;
         }
