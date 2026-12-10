@@ -118,7 +118,7 @@ Columns:
 | `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | — | orig; several Pips: Moono (2026-11-26) |
 | `PipPlantOverlay` | Overlay of where a Pip can plant. | on | no | nothing | screenshots only | orig |
 | `RocketNotices` | Spaced Out: quiet notice (no sound, no slide-in, plain text) when a rocket reaches a destination in space (POI or empty hex), then "idle" when nothing on it can collect any more, with the reasons in the tooltip; the idle one clears when collecting resumes or the rocket leaves; click selects the rocket. None for round-trip rockets. | on | no | nothing (rebuilt on load) | — | Moono (2026-12-03); sound and look on orig pending |
-| `SpacePoiInfo` | More information on space POIs (Spaced Out): maximum mass, refill, rockets drilling there, time until full or empty. | on | no | nothing | — | orig; compile (drilling-rocket change, 2026-12-10) |
+| `SpacePoiInfo` | More information on space POIs (Spaced Out): maximum mass, refill, rockets drilling there, time until full or empty. | on | no | nothing | — | orig; Moono (drilling-rocket change, 2026-12-10) |
 
 ## Interface & controls
 

@@ -257,7 +257,7 @@ namespace GravitasToolkit.Features
                 harvestDrain = drain;
                 RebuildHarvestTexts(weights, capacity, max, perCycle);
                 drainText = drain > 0f
-                    ? string.Format(HarvestValue, GameUtil.GetFormattedMass(drain, GameUtil.TimeSlice.PerCycle))
+                    ? string.Format(HarvestValue, PerCycleOnly(drain * Constants.SECONDS_PER_CYCLE))
                     : null;
                 fullMinutes = -1;
             }
@@ -421,10 +421,15 @@ namespace GravitasToolkit.Features
             return untilNextCycle + more * Cycle;
         }
 
+        /// <summary>A per-cycle mass with no per-second part: the row's value column is too narrow for the
+        /// two-way rate that Unified rates writes when the mass is formatted with a time slice.</summary>
+        private static string PerCycleOnly(float massPerCycle) =>
+            GameUtil.AddTimeSliceText(GameUtil.GetFormattedMass(massPerCycle), GameUtil.TimeSlice.PerCycle);
+
         private void RebuildHarvestTexts(Dictionary<SimHashes, float> weights, float capacity, float max, float perCycle)
         {
             maxText = GameUtil.GetFormattedMass(max);
-            refillText = GameUtil.GetFormattedMass(perCycle / Constants.SECONDS_PER_CYCLE, GameUtil.TimeSlice.PerCycle);
+            refillText = PerCycleOnly(perCycle);
 
             float total = 0f;
             foreach (KeyValuePair<SimHashes, float> pair in weights)
