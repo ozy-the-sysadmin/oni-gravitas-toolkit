@@ -275,7 +275,7 @@ namespace GravitasToolkit.Core
             AddCode(codes, Localization.GetCurrentLanguageCode());
             foreach (string code in codes)
             {
-                // English too: an en.po may reword the English (the TranslationTest pseudo-locale uses it).
+                // English too: an en.po may reword the English (the pseudo-locale check uses it).
                 string path = Path.Combine(folder, code + ".po");
                 if (File.Exists(path))
                 {

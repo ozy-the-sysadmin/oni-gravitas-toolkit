@@ -82,18 +82,8 @@ texts, or a text the game's reader could not read back. Commit the template with
 
 ## Testing a translation
 
-`tools/tests/TranslationTest.cs` writes a pseudo-locale (every text in `[ ]`, letters accented, ~30 % longer,
-placeholders and tags kept) as `translations/en.po` into the run home's mod folder; English is the run home's language,
-so the next start loads it like a real translation. It is test-only and never shipped.
-
-```powershell
-<toolbox>\harness\oniprobe.ps1 test tools\tests\TranslationTest.cs OniTests.TranslationTest.Run "write" -Background -Instance a   # then stop, start
-<toolbox>\harness\oniprobe.ps1 test tools\tests\TranslationTest.cs OniTests.TranslationTest.Run "options;ach;bp" -Background -Instance a
-# main menu: "nc"; colony start: "dupe"; colony: "perf" or "perf:measure" (performance monitor);
-# "scale:1.35" before a step for the large UI; "clean" at the end
-```
-
-Each window step fails on any visible line that is one of the mod's English texts (`LEFTOVER`), lists other non-pseudo
-text for a look (`REVIEW`: game names, numbers) and takes screenshots into `<state>\trshots\` for clipping and overflow.
-`live` loads the file into a running game, which is enough for windows built on open but not for texts the game copied
-at start (room types, chore types, effects, schedule blocks).
+Check with a pseudo-locale (every text in `[ ]`, letters accented, ~30 % longer, placeholders and tags kept) written
+as `translations/en.po` into the run home's mod folder; English is the run home's language, so the next start loads it
+like a real translation. It is test-only and never shipped. A window passes when no visible line is one of the mod's
+English texts; look at screenshots for clipping and overflow. Loading the file into a running game is enough for
+windows built on open but not for texts the game copied at start (room types, chore types, effects, schedule blocks).

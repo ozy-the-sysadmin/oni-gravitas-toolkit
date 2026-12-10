@@ -94,6 +94,6 @@ paths.
   the fork's was removed on 2026-11-25.
 - **Moono detection in this mod**: an `OniMoono*` assembly is loaded, or the `Mono.Runtime` type is missing
   (`PerfEnvironment`).
-- **Last checked**: 2026-11-25, on v2026.11.24.01 in the background: `PerfMonitorTest` (badge, window, cost) passed
+- **Last checked**: 2026-11-25, on v2026.11.24.01 in the background: the performance monitor (badge, window, cost) passed
   6 of 6, 0 errors in the log, the window never took the foreground. That run used `--game-tweak none`; the Colony
   tab's measuring pass and a run with the tweaks on have not been repeated on this version.

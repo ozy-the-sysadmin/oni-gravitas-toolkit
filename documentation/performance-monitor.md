@@ -2,7 +2,6 @@
 
 Option `PerfMonitor` "Frame rate meter" (default **on** since 2026-11-26, live toggle, category Interface). Code:
 `src/GravitasToolkit/Features/PerfMonitor/`.
-Test: `tools/tests/PerfMonitorTest.cs`; texts: `tools/tests/TranslationTest.cs` step `perf[:measure]`.
 
 This feature belongs to this mod and is maintained here like any other (owner's decision, 2026-11-25). It was first
 built in a separate project and ported in; nothing of it lives elsewhere any more.
@@ -162,10 +161,9 @@ noise between measurements.
 
 ## Tests
 
-`PerfMonitorTest.cs` (steps in its header) drives the feature with real input. The meter: `meterrow` (in the game's row
-or the row below, last, the calories entry's font, size, colour, baseline and icon slot, nothing covering it), `meter`
-(a real click opens and closes the window), `meterchange` (the number changes, at most twice a second), `off`/`on`
-(live: nothing left in the row, no window, no timers). Launch with `-LockInput` so hover and clicks reach the game's
+Checked in game with real input. The meter: in the game's row or the row below, last, the calories entry's font, size,
+colour, baseline and icon slot, nothing covering it; a real click opens and closes the window; the number changes, at
+most twice a second; off and on live: nothing left in the row, no window, no timers. Launch with `-LockInput` so hover and clicks reach the game's
 interface. Under Moono it runs in the background
 through Moono's input feed. On the original player it needs a foreground block the owner grants: it sends real OS input
 from inside the game and stops if the game window is not in front. The experiments behind "if all gone" remove things

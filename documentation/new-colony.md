@@ -173,21 +173,21 @@ during a session: generation is disarmed at once.
 - Russell's Teapot is listed as "Encrusted Teapot" (it becomes an artifact in its hex at start).
 - Start worlds disable world traits: "roll other traits" gives none, but ticked traits are generated.
 - Not built: keyboard focus (Del on a row, arrow keys on sliders).
-- Geothermal story trait option off with Ceres replaced (tested 2026-11-26, `OpenItems geo:*`): the window warns
+- Geothermal story trait option off with Ceres replaced (checked in game 2026-11-26): the window warns
   `GeothermalImperative`, the colony generates without a heat pump; with the option on, no warning.
 - The look after the 2026-11-23 alignment fixes, the cursors and real-mouse drags are not yet confirmed on the original
   player (unknown).
 
 ## Tests
 
-| File | Covers | Status |
+| Check | Covers | Status |
 |---|---|---|
-| `ClusterSetupTest.cs` | entry from New Game, Esc, game's screens, Start, failed generation | Moono 2026-12-03: entry, escape, gamescreens, start:123 pass |
-| `ColonyGenTest.cs` | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128; 2026-12-03 ui (toolbar start, Reroll, sliders, a story on, a pack off through their windows) 141/141, cap (30 asteroids, radius 20) 279/279 |
-| `NewColonyUiTest.cs` | every control through the window's methods, screenshots | Moono: 202/202 (Spaced Out, 2026-12-03, Reroll and start button), 109/109 (base game, before the 2026-12-03 layout) |
-| `NewColonyPointerTest.cs` | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding applies a waiting value; starmap drag; capacity slider | Moono 2026-12-03: 102/102 |
-| `NcLayoutTest.cs` | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-03: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
-| `NcSlidersPresetsTest.cs` | asteroid and point of interest counts (landmarks, edited kept, undo), Apply of three waiting values as one step, per-ring scaling, caps, Default, folding applies, presets save/load/rename/delete/import in a temp folder, screenshots | Moono 2026-12-03: 84/84 |
+| Entry and start | entry from New Game, Esc, game's screens, Start, failed generation | Moono 2026-12-03: entry, escape, gamescreens, start:123 pass |
+| Generation | real generations (plain, mix, landmarks, classic, fail, radius), `verify` after embark, reload | Moono: plain 128/128, mix 144/144, radius 40 128/128; 2026-12-03 ui (toolbar start, Reroll, sliders, a story on, a pack off through their windows) 141/141, cap (30 asteroids, radius 20) 279/279 |
+| Window controls | every control through the window's methods, screenshots | Moono: 202/202 (Spaced Out, 2026-12-03, Reroll and start button), 109/109 (base game, before the 2026-12-03 layout) |
+| Pointer | in-process pointer events: count chip unfolds, three slider drags wait for Apply, Apply, folding applies a waiting value; starmap drag; capacity slider | Moono 2026-12-03: 102/102 |
+| Layout | baselines, "?" hover, UI scale, sheet views for screenshots | Moono 2026-12-03: baselines at 2560x1440 (100 %, 135 %) and 1280x800 |
+| Sliders and presets | asteroid and point of interest counts (landmarks, edited kept, undo), Apply of three waiting values as one step, per-ring scaling, caps, Default, folding applies, presets save/load/rename/delete/import in a temp folder, screenshots | Moono 2026-12-03: 84/84 |
 
 Checked in game (Moono): untouched setup equals the game's generation (9/9 asteroids, 32/32 POIs; game's own screens
 65/65), swapped/pinned/duplicated/resized asteroids, geysers, traits, showers, light, moved landmarks incl. teleporter
