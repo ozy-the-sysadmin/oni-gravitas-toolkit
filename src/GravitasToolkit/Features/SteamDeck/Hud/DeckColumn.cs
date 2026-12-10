@@ -11,7 +11,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
     /// (a touch goes to the cause, "+n more" lists them all in place; with Hide alerts, a swipe takes one off: dismissed,
     /// or hidden when the game keeps it up while its cause lasts; the cursor over a row shows hide and dismiss; "n hidden"
-    /// lists the hidden kinds, a swipe or Show bringing one back) and five pinned resources, the one
+    /// lists the hidden kinds, a swipe or Show bringing one back; a finger's first tap on the plate only enlarges it, for
+    /// <see cref="BigSeconds"/> after the last touch, so its rows fit a finger; the cursor's clicks act at once) and five pinned resources, the one
     /// running out soonest first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons,
     /// alert counts, pin amounts; a touch on the counts lets go of the selection) and the game's details panel moves left
     /// of it. Gone only while a screen or the colony panel is open. Read once a second, pins ranked at most every 30 s.
@@ -32,6 +33,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>Rows at most with every alert listed: the plate stays on the screen.</summary>
         private const int MaxExpanded = 13;
         private const float ActionSize = 26f;
+        private const float BigScale = 1.6f;
+        private const float BigSeconds = 8f;
+        /// <summary>Rows at most while enlarged with every alert listed: the plate stays on the screen.</summary>
+        private const int MaxExpandedBig = 8;
         private const float AlertRow = 30f;
         private const float MoreRow = 26f;
         private const int MaxPins = 5;
@@ -52,7 +57,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly List<AlertRowView> alertRows = new List<AlertRowView>();
         private static RectTransform alertMore, hiddenLine;
         private static LocText alertMoreText, hiddenText;
-        private static bool expanded, listHidden;
+        private static bool expanded, listHidden, shownBig;
+        /// <summary>The alerts plate is enlarged for a finger until then.</summary>
+        private static float bigUntil;
         private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
         private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
         private static readonly PinRowView[] pins = new PinRowView[MaxPins];
@@ -130,21 +137,25 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             alertRows.Clear();
             alertMore = DeckLook.Box(alertPlate, "More", 0f, 0f, Width, MoreRow);
             UiKit.Image(DeckLook.Box(alertMore, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
-            Tap(alertMore, () =>
+            Tap(alertMore, ByFinger(() =>
             {
                 expanded = !expanded;
                 nextRefresh = 0f;
-            });
+            }));
             alertMoreText = DeckLook.Text(DeckLook.Box(alertMore, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, true);
             hiddenLine = DeckLook.Box(alertPlate, "Hidden", 0f, 0f, Width, MoreRow);
             UiKit.Image(DeckLook.Box(hiddenLine, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
-            Tap(hiddenLine, () =>
+            Tap(hiddenLine, ByFinger(() =>
             {
                 listHidden = !listHidden;
                 nextRefresh = 0f;
-            });
+            }));
             hiddenText = DeckLook.Text(DeckLook.Box(hiddenLine, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, false);
-            expanded = listHidden = false;
+            expanded = listHidden = shownBig = false;
+            bigUntil = 0f;
+            alertPlate.pivot = new Vector2(1f, 1f);
+            // A touch on the plate between rows enlarges it too.
+            Tap(alertPlate, ByFinger(() => { }));
 
             pinPlate = DeckLook.Box(layer, "Pins", 0f, 0f, Width, 180f);
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
@@ -255,6 +266,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
                 nextRefresh = 0f;
             }
+            if (Big != shownBig)
+            {
+                shownBig = Big;
+                nextRefresh = 0f;
+            }
             if (now >= nextRefresh)
             {
                 nextRefresh = now + 1f;
@@ -284,13 +300,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float alerts = RefreshAlerts(container);
             if (alerts > 0f)
             {
-                alertPlate.anchoredPosition = new Vector2(0f, -y);
-                y += alerts + Gap;
+                float scale = Big ? BigScale : 1f;
+                alertPlate.localScale = new Vector3(scale, scale, 1f);
+                alertPlate.anchoredPosition = new Vector2(Width, -y);
+                y += alerts * scale + Gap;
             }
             pinPlate.anchoredPosition = new Vector2(0f, -y);
             RefreshPins(container, now);
             // Nothing pinned: no plate (the colony panel, R5, still has every resource).
-            pinPlate.gameObject.SetActive(ranked.Count > 0);
+            // While the alerts are enlarged for a finger the pins step aside: pushed down they would cover the corner buttons.
+            pinPlate.gameObject.SetActive(ranked.Count > 0 && !Big);
             moreBadge.gameObject.SetActive(!DeckHud.BuildingInHand && DeckHud.ToolInHand == null);
         }
 
@@ -439,7 +458,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Sorted(screen, entries);
             CountReds();
             bool redAlert = world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
-            int cap = expanded ? MaxExpanded : MaxAlerts;
+            int cap = !expanded ? MaxAlerts : Big ? MaxExpandedBig : MaxExpanded;
             int used = 0;
             if (redAlert)
             {
@@ -553,14 +572,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             row.Fill = UiKit.Image(UiKit.Fill(row.Rect, "Fill"), new Color(0f, 0f, 0f, 0f), null, true);
             AlertRowView pressed = row;
             DeckPress press = row.Rect.gameObject.AddComponent<DeckPress>();
-            press.OnTap = () => pressed.OnTap?.Invoke();
+            press.OnTap = ByFinger(() => pressed.OnTap?.Invoke());
             press.OnHover = over =>
             {
                 pressed.Hovered = over;
                 ShowActions(pressed);
             };
             press.CanSwipe = () => pressed.Title != null && Features.HideAlerts.On;
-            press.OnSwipe = () => Act(pressed, pressed.HiddenKind ? (System.Action<string>)HideAlerts.Show
+            press.OnSwipe = () => ActByFinger(pressed, pressed.HiddenKind ? (System.Action<string>)HideAlerts.Show
                 : pressed.Persistent ? (System.Action<string>)HideAlerts.Hide : HideAlerts.Dismiss);
             row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 7f, 16f, 16f), Color.white);
             row.Icon.preserveAspect = true;
@@ -575,11 +594,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             // The cursor over the row: hide and dismiss in place of the count, bare icons (Show on a hidden kind).
             float actionsWidth = ActionSize * 2f;
             row.Actions = DeckLook.Box(row.Rect, "Actions", Width - actionsWidth - 6f, 2f, actionsWidth, ActionSize);
-            row.Hide = ActionButton(row.Actions, "Hide", HideAlerts.EyeSlash, 0f, () => Act(pressed, HideAlerts.Hide));
-            row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, () => Act(pressed, HideAlerts.Dismiss));
+            row.Hide = ActionButton(row.Actions, "Hide", HideAlerts.EyeSlash, 0f, ByFinger(() => Act(pressed, HideAlerts.Hide)));
+            row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, ByFinger(() => Act(pressed, HideAlerts.Dismiss)));
             row.Show = DeckLook.Box(row.Actions, "Show", 0f, 0f, actionsWidth, ActionSize);
             DeckLook.Text(UiKit.Fill(row.Show, "Text"), HideAlerts.ShowText, true, 13, DeckLook.Soft, true, TextAlignmentOptions.Right);
-            Tap(row.Show, () => Act(pressed, HideAlerts.Show));
+            Tap(row.Show, ByFinger(() => Act(pressed, HideAlerts.Show)));
             row.Actions.gameObject.SetActive(false);
             return row;
         }
@@ -604,6 +623,41 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             UiKit.Image(DeckLook.Box(button, "Icon", 6f, 6f, ActionSize - 12f, ActionSize - 12f), new Color(1f, 1f, 1f, 0.8f), icon).preserveAspect = true;
             Tap(button, click);
             return button;
+        }
+
+        private static bool Big => Time.unscaledTime < bigUntil;
+
+        /// <summary>
+        /// A touch (the Deck's screen gives the game real touches) on the small plate only enlarges it; on the enlarged one it
+        /// acts and keeps it big. A click (the cursor and A) acts at once.
+        /// </summary>
+        private static System.Action ByFinger(System.Action act)
+        {
+            return () =>
+            {
+                if (Input.touchCount == 0)
+                {
+                    act();
+                    return;
+                }
+                bool wasBig = Big;
+                bigUntil = Time.unscaledTime + BigSeconds;
+                if (wasBig)
+                {
+                    act();
+                }
+                nextRefresh = 0f;
+            };
+        }
+
+        /// <summary>A swipe acts at either size; a finger's keeps the plate big.</summary>
+        private static void ActByFinger(AlertRowView row, System.Action<string> action)
+        {
+            if (Input.touchCount > 0 && Big)
+            {
+                bigUntil = Time.unscaledTime + BigSeconds;
+            }
+            Act(row, action);
         }
 
         private static void Act(AlertRowView row, System.Action<string> action)
