@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.10 - 2026-12-09
+
+### Changed
+- Steam Deck: the cycle number is written on the asteroid clock, as in the base game.
+- Steam Deck: holding View climbs from speed 1 to 2 to 3 and stays there; the stick clicks no longer pause or change speed.
+
 ## v0.8.9 - 2026-12-09
 
 ### Changed
