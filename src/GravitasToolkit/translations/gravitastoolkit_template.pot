@@ -8389,6 +8389,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP"
 msgid "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME"
+msgid "Skill queue: wait for morale"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.TOOLTIP"
+msgid "A queued skill is learned only when the Duplicant's morale still meets its morale need after learning it, so the queue never causes stress. Until then the skill stays queued; its tooltip in the Skills screen says it is waiting. Turning this off learns queued skills as soon as a skill point is free."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME"
 msgid "More space POI information"
@@ -12112,6 +12122,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_TOOLTIP"
 msgid "<b>Skill queue:</b>{0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP"
+msgid "Waiting for morale before learning {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP"
+msgid "Waiting for morale: learning it now would raise {0}'s morale need above their morale."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE_POI_INFO.ARTIFACT_RECHARGE_LABEL

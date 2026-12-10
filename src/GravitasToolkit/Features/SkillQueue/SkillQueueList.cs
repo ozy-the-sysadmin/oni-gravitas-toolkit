@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
+using Klei.AI;
 using KSerialization;
 using UnityEngine;
 
@@ -30,6 +31,13 @@ namespace GravitasToolkit.Features
         /// <summary>Queued skill ids, first to learn first. May hold ids already learned; callers prune.</summary>
         public List<string> SkillIds => skillIds;
 
+        /// <summary>A deferred spend is scheduled for this Duplicant (see SkillQueue.OnMoraleChanged).</summary>
+        internal bool spendPending;
+
+        private AttributeInstance morale;
+        private AttributeInstance expectation;
+        private System.Action moraleChanged;
+
         [OnDeserialized]
         private void OnDeserialized()
         {
@@ -53,6 +61,42 @@ namespace GravitasToolkit.Features
             {
                 GameScheduler.Instance.ScheduleNextGameTick("GravitasToolkit.SkillQueue", OnFirstTick, this);
             }
+            // A skill waiting for morale becomes learnable when morale rises or its expectation falls.
+            if (GetComponent<MinionResume>() != null)
+            {
+                moraleChanged = OnMoraleChanged;
+                morale = Db.Get().Attributes.QualityOfLife.Lookup(gameObject);
+                expectation = Db.Get().Attributes.QualityOfLifeExpectation.Lookup(gameObject);
+                if (morale != null)
+                {
+                    morale.OnDirty += moraleChanged;
+                }
+                if (expectation != null)
+                {
+                    expectation.OnDirty += moraleChanged;
+                }
+            }
+        }
+
+        protected override void OnCleanUp()
+        {
+            if (morale != null)
+            {
+                morale.OnDirty -= moraleChanged;
+            }
+            if (expectation != null)
+            {
+                expectation.OnDirty -= moraleChanged;
+            }
+            base.OnCleanUp();
+        }
+
+        private void OnMoraleChanged()
+        {
+            if (skillIds.Count > 0 && !spendPending)
+            {
+                SkillQueue.OnMoraleChanged(this);
+            }
         }
 
         private static void OnFirstTick(object data)
@@ -60,7 +104,7 @@ namespace GravitasToolkit.Features
             SkillQueueList self = data as SkillQueueList;
             if (self != null)
             {
-                SkillQueue.ProcessAfterSpawn(self);
+                SkillQueue.SpendDeferred(self);
             }
         }
 
