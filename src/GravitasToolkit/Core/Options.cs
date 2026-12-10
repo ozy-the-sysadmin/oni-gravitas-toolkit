@@ -226,7 +226,7 @@ namespace GravitasToolkit.Core
         public bool ClassicMagma { get; set; } = false;
 
         // [AllSkins]
-        [Option("All skins", "Every building, clothing and artwork skin can be picked without owning it. Your Supply Closet, owned counts and drops are not changed. Skins from a DLC or cosmetic pack you do not own stay unavailable. Off, skins already in use stay; new choices are limited to the ones you own again.", Interface)]
+        [Option("All skins", "Base game skins only: every base-game building, clothing and artwork skin can be picked without owning it. Skins from a DLC or cosmetic pack are not unlocked. Your Supply Closet, owned counts and drops are not changed. Off, skins already in use stay; new choices are limited to the ones you own again.", Interface)]
         [JsonProperty]
         public bool AllSkins { get; set; } = false;
 
