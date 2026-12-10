@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.7 - 2026-12-09
+
+### Changed
+- Steam Deck: the right column now stays up. It shows every asteroid (tap one to go there), the most urgent alerts and the pins, and turns slim beside the details panel while something is selected. The alerts left the top bar, and the Screens button moved to its right end.
+- Steam Deck: button glyphs are no longer underlined, and the D-pad is drawn as a plain cross.
+
 ## v0.8.6 - 2026-12-09
 
 ### Changed

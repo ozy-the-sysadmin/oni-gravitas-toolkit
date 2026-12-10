@@ -1,1 +1,0 @@
-Steam Deck: the right column now stays up. It shows every asteroid (tap one to go there), the most urgent alerts and the pins, and turns slim beside the details panel while something is selected. The alerts left the top bar, and the Screens button moved to its right end.
