@@ -1,0 +1,1 @@
+Options screen: features and settings for a DLC the game or the colony does not use are greyed, the Prehistoric and Aquatic Planet Packs are named, and typing a chip's name in the search box lists the features that carry it.

@@ -51,6 +51,7 @@ namespace GravitasToolkit.Core
             Default = defaultValue;
             AtOpen = atOpen;
             RestartRequired = property.GetCustomAttribute<RestartRequiredAttribute>() != null;
+            Dlc = property.GetCustomAttribute<OptionDlcAttribute>()?.Dlc ?? FeatureDlc.None;
             Type type = property.PropertyType;
             if (type == typeof(bool))
             {
@@ -123,6 +124,9 @@ namespace GravitasToolkit.Core
         public object AtOpen { get; }
 
         public bool RestartRequired { get; }
+
+        /// <summary>The DLCs this option needs beyond its feature's.</summary>
+        public FeatureDlc Dlc { get; }
 
         public FeatureEntry Owner { get; set; }
 
@@ -393,6 +397,7 @@ namespace GravitasToolkit.Core
             {
                 search.Append('\n').Append(Info.IdeaBy).Append('\n').Append(Info.IdeaMod);
             }
+            AppendTagNames(search);
             if (Master != null)
             {
                 Master.MakeLabel(Title);
@@ -404,7 +409,38 @@ namespace GravitasToolkit.Core
                 RestartRequired |= option.RestartRequired;
                 search.Append('\n').Append(option.Title).Append('\n').Append(option.Help);
             }
+            if (RestartRequired)
+            {
+                search.Append('\n').Append(OptionsText.ChipRestart);
+            }
             SearchText = search.ToString().ToLowerInvariant();
+        }
+
+        /// <summary>The chips' names, so that typing one in the search box lists the features that carry it. A feature
+        /// that adds buildings adds content too.</summary>
+        private void AppendTagNames(StringBuilder search)
+        {
+            FeatureTags tags = Tags;
+            if ((tags & FeatureTags.AddsBuildings) != 0)
+            {
+                search.Append('\n').Append(OptionsText.ChipAddsBuildings);
+            }
+            if ((tags & (FeatureTags.AddsContent | FeatureTags.AddsBuildings)) != 0)
+            {
+                search.Append('\n').Append(OptionsText.ChipContent);
+            }
+            if ((tags & FeatureTags.ChangesBalance) != 0)
+            {
+                search.Append('\n').Append(OptionsText.ChipBalance);
+            }
+            if ((tags & FeatureTags.SavedWithColony) != 0)
+            {
+                search.Append('\n').Append(OptionsText.ChipColony);
+            }
+            if (Dlc != FeatureDlc.None)
+            {
+                search.Append('\n').Append(OptionsDlc.Names(Dlc));
+            }
         }
     }
 

@@ -476,6 +476,7 @@ namespace GravitasToolkit.Core
         [Option("Room: Service Bay", "Bionic Booster Pack only. A Lubrication Station, a decor building, no industrial machinery, 12 to 64 tiles. A Bionic Duplicant lubricated there gets +2 Morale for 8 cycles (they never get a Mess Hall bonus). A Gunk Extractor may stand in it but gives no Washroom bonus there.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
+        [OptionDlc(FeatureDlc.BionicBooster)]
         public bool MoreRoomsServiceBay { get; set; } = true;
 
         [Option("Better Hospital", "In a Hospital, a patient on a Triage Cot heals about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
@@ -541,21 +542,25 @@ namespace GravitasToolkit.Core
 
         [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid.", Buildings)]
         [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
         public bool RemoteWorkOffWorld { get; set; } = true;
 
         [Option("Remote work: off-world databanks per cycle", "Base cost of off-world control, in databanks per cycle of work. One Data Miner makes about 3 per cycle at room temperature, more when kept cold.", Buildings)]
         [Limit(0, 20)]
         [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
         public float RemoteWorkDatabankBase { get; set; } = 1f;
 
         [Option("Remote work: off-world databanks per hex", "Added to the cost for every starmap hex between the controller and the dock. With the defaults: 2 per cycle at 2 hexes, 3.5 at 5, 6 at 10.", Buildings)]
         [Limit(0, 10)]
         [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
         public float RemoteWorkDatabankPerHex { get; set; } = 0.5f;
 
         [Option("Remote work: off-world cost cap", "Highest off-world cost in databanks per cycle of work, however far the dock. 0 means no cap.", Buildings)]
         [Limit(0, 100)]
         [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
         public int RemoteWorkDatabankCap { get; set; } = 0;
 
         [Option("Remote work: farming", "The Remote Worker harvests plants in its reach that are ready and marked for harvest (the plant's own harvest setting decides), and uproots plants in planters and farm tiles that are marked for uprooting. The crop falls where the plant stands. It does not plant seeds, fertilise, tend or carry the crop: automate those, or send a Duplicant.", Buildings)]

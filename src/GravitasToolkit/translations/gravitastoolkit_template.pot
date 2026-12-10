@@ -8844,14 +8844,24 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_COLONY_TOOLTIP"
 msgid "Keeps some of its data in the colony's save file."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_CONTENT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_CONTENT"
+msgid "Adds content"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_CONTENT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_CONTENT_TOOLTIP"
+msgid "Adds something new to the game rather than fixing or explaining it."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_FORMAT"
 msgid "{0} only"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_MISSING
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_MISSING"
-msgid " It is not installed."
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_MISSING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_MISSING_FORMAT"
+msgid "{0} {1}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_DLC_TOOLTIP
@@ -8879,6 +8889,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DEFAULT_FORMAT"
 msgid "Default: {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_AQUATIC_PLANET
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_AQUATIC_PLANET"
+msgid "Aquatic Planet Pack"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_BIONIC_BOOSTER
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_BIONIC_BOOSTER"
 msgid "Bionic Booster Pack"
@@ -8892,6 +8907,26 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_JOIN
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_JOIN"
 msgid " + "
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOTE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOTE_FORMAT"
+msgid "{0}. {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOT_ENABLED
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOT_ENABLED"
+msgid "This content is not installed or is turned off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOT_IN_COLONY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_NOT_IN_COLONY"
+msgid "This colony does not use this content."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_PREHISTORIC_PLANET
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_PREHISTORIC_PLANET"
+msgid "Prehistoric Planet Pack"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.DLC_SPACED_OUT
@@ -8956,7 +8991,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDLE_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDLE_TEXT"
-msgid "Point at a feature or a setting to read about it here. Click a feature to show its settings.\n\n<b>Restart needed</b>: some changes apply after the game restarts.\n<b>Saved with colony</b>: it keeps data in your save.\n<b>Changes balance</b>: it makes the game easier or harder than the base game."
+msgid "Point at a feature or a setting to read about it here. Click a feature to show its settings.\n\n<b>Restart needed</b>: some changes apply after the game restarts.\n<b>Saved with colony</b>: it keeps data in your save.\n<b>Changes balance</b>: it makes the game easier or harder than the base game.\n<b>Adds content</b>: it adds something new to the game.\nGreyed: it needs content this game or colony does not have.\n\nType a chip's name in the search box to list the features that carry it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDLE_TITLE
@@ -9019,6 +9054,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.RESTART_IN_GAME_WARNING"
 msgid "\n\nRestarting now leaves this colony without saving it. Choose the second button, save the colony, then restart the game."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.ROW_DLC_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.ROW_DLC_FORMAT"
+msgid "  -  {0}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SEARCH_PLACEHOLDER
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SEARCH_PLACEHOLDER"
 msgid "Search features and settings (or just start typing)"
@@ -9026,7 +9066,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SEARCH_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SEARCH_TOOLTIP"
-msgid "Finds features by name, description or the names of their settings, in every tab."
+msgid "Finds features by name, description, chip or the names of their settings, in every tab."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SHOW_ALL

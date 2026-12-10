@@ -31,9 +31,13 @@ namespace GravitasToolkit.Core
         ChangesBalance = 2,
         /// <summary>Keeps data in the colony's save file.</summary>
         SavedWithColony = 4,
+        /// <summary>Adds to the game (Duplicants, rooms, mechanics, looks) rather than fixing or informing. Its chip is
+        /// left out beside "Adds buildings", which says as much.</summary>
+        AddsContent = 8,
     }
 
-    /// <summary>The DLCs a feature needs to do anything. Several flags mean all of them.</summary>
+    /// <summary>The DLCs a feature (or one option, <see cref="OptionDlcAttribute"/>) needs to do anything. Several
+    /// flags mean all of them.</summary>
     [Flags]
     internal enum FeatureDlc
     {
@@ -41,6 +45,8 @@ namespace GravitasToolkit.Core
         SpacedOut = 1,
         FrostyPlanet = 2,
         BionicBooster = 4,
+        PrehistoricPlanet = 8,
+        AquaticPlanet = 16,
     }
 
     /// <summary>
@@ -98,5 +104,21 @@ namespace GravitasToolkit.Core
         }
 
         public string FeatureId { get; }
+    }
+
+    /// <summary>
+    /// The DLCs one option needs on top of its feature's <see cref="FeatureInfoAttribute.Dlc"/>, for a setting that
+    /// acts on part of a feature only (off-world remote control needs Spaced Out). The options screen greys its row
+    /// where that content cannot be used.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    internal sealed class OptionDlcAttribute : Attribute
+    {
+        public OptionDlcAttribute(FeatureDlc dlc)
+        {
+            Dlc = dlc;
+        }
+
+        public FeatureDlc Dlc { get; }
     }
 }
