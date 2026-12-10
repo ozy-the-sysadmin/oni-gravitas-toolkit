@@ -376,13 +376,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 batteryPlate.anchoredPosition = new Vector2(metersRight - PlatePad + BatteryGap - (shownCharging ? 0f : BoltRoom), -PlateTop);
             }
-            float right = shown ? metersRight + BatteryGap + BatteryWidth - (shownCharging ? 0f : BoltRoom) - PlatePad : metersRight;
+            float right = shown ? metersRight + BatteryGap + BatteryWidth - (shownCharging ? 0f : BoltRoom) - (shownFull ? LevelRoom : 0f) - PlatePad : metersRight;
             metersPlate.sizeDelta = new Vector2(right - MetersLeft, PlateHeight);
         }
 
         private const float BatteryGap = 10f;
         private const float BatteryWidth = BoltRoom + 62f;
         private const float BoltRoom = 11f;
+        /// <summary>The percentage's room, given back while the plug shows (full: no number).</summary>
+        private const float LevelRoom = 34f;
         /// <summary>The battery's colour while plugged in, as on a phone.</summary>
         private static readonly Color Charging = UiPalette.Hex(0x6ed36a);
 
@@ -519,6 +521,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static int shownBattery = -2;
         private static bool shownCharging;
+        private static bool shownFull;
 
         /// <summary>
         /// The Deck's battery as Linux reports it, through Proton's Z: drive or directly for the game's Linux build (the
@@ -635,6 +638,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             shownBattery = percent;
             shownCharging = charging;
+            shownFull = has && charging && percent >= FullLevel * 100f;
             batteryPlate.gameObject.SetActive(has);
             PlaceBattery();
             if (!has)
@@ -646,7 +650,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             batteryFill.color = colour;
             batteryFill.rectTransform.sizeDelta = new Vector2(14f * percent / 100f, 7f);
             batteryBolt.enabled = charging;
-            batteryBolt.sprite = percent >= FullLevel * 100f ? PlugSprite : BoltSprite;
+            batteryBolt.sprite = shownFull ? PlugSprite : BoltSprite;
+            batteryText.gameObject.SetActive(!shownFull);
             batteryText.color = colour;
             UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(percent));
         }
