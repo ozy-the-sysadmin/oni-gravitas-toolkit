@@ -178,7 +178,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             slimAlerts = DeckLook.Box(layer, "SlimAlerts", Width - SlimWidth, 0f, SlimWidth, 0f);
             DeckLook.Plate(slimAlerts, DeckLook.ColumnPlate, true);
-            Tap(slimAlerts, () => SelectTool.Instance?.Select(null));
+            Tap(slimAlerts, () =>
+            {
+                // The selection goes and the full alerts come back, already big for the finger that asked.
+                if (ByTouch)
+                {
+                    bigUntil = Time.unscaledTime + BigSeconds;
+                }
+                SelectTool.Instance?.Select(null);
+                nextRefresh = 0f;
+            });
             for (int i = 0; i < slimCounts.Length; i++)
             {
                 slimCounts[i] = NewSlimRow(slimAlerts, "Count" + i, i);
@@ -630,15 +639,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return row.Persistent ? (System.Action<string>)HideAlerts.Hide : HideAlerts.Dismiss;
         }
 
+        /// <summary>A finger, not A: a touch the game sees as one, or a click without A (Steam may pass a touch as a mouse click).</summary>
+        private static bool ByTouch => Input.touchCount > 0 || !DeckInput.PadClick;
+
         /// <summary>
-        /// A touch (the Deck's screen gives the game real touches) on the small plate only enlarges it; on the enlarged one it
-        /// acts and keeps it big. A click (the cursor and A) acts at once.
+        /// A touch on the small plate only enlarges it; on the enlarged one it acts and keeps it big. A click with A (the
+        /// cursor) acts at once.
         /// </summary>
         private static System.Action ByFinger(System.Action act)
         {
             return () =>
             {
-                if (Input.touchCount == 0)
+                if (!ByTouch)
                 {
                     act();
                     return;
@@ -656,7 +668,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>A swipe acts at either size; a finger's keeps the plate big.</summary>
         private static void ActByFinger(AlertRowView row, System.Action<string> action)
         {
-            if (Input.touchCount > 0 && Big)
+            if (ByTouch && Big)
             {
                 bigUntil = Time.unscaledTime + BigSeconds;
             }

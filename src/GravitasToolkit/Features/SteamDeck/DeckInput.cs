@@ -760,6 +760,15 @@ namespace GravitasToolkit.Features.SteamDeck
         private static UnityEngine.EventSystems.VirtualInputModule cursorModule;
         private static float leftUpAt = -10f;
 
+        /// <summary>How long after A comes up a click on the interface still counts as A's.</summary>
+        private const float PadClickSeconds = 0.3f;
+
+        /// <summary>
+        /// The click being handled comes from A (the cursor), not from a finger: Steam may hand the game a touch as a
+        /// mouse click, so a touch cannot be told by Input.touchCount alone; a click without A is a finger's (or a mouse's).
+        /// </summary>
+        internal static bool PadClick => pad != null && pad.mActionState[(int)global::Action.MouseLeft] || Time.unscaledTime - leftUpAt < PadClickSeconds;
+
         /// <summary>
         /// The game's virtual cursor takes a press of A only after it saw the previous release, and a drag stops its clicks
         /// until the drag's release: a release that never reached it (swallowed while a wheel or panel opened, a colony
