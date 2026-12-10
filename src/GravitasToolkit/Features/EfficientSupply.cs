@@ -31,7 +31,9 @@ namespace GravitasToolkit.Features
     ///    tags, same-priority storages) is never taken. It stops once the trip covers what the errand and
     ///    its grouped errands need, or the carry capacity. Duplicants only (Bionic ones too); Auto-Sweepers
     ///    and Flydos are left alone, and so are "!" emergency errands, which go straight as before. The work
-    ///    happens once per trip, on the main thread, never in the errand search.
+    ///    happens once per trip, on the main thread, never in the errand search, and walks only the items the
+    ///    scene partitioner holds around the first stack (or the material's own list when that is shorter), so
+    ///    thousands of stacks elsewhere on the map cost nothing.
     ///
     /// 2. Storage bins wait for a worthwhile top-up. A Storage Bin or Conveyor Loader asks
     ///    for material as soon as it is 0.5 kg short of its capacity, so a bin that a conveyor or a
@@ -71,6 +73,7 @@ namespace GravitasToolkit.Features
         }
 
         private static readonly List<Candidate> candidates = new List<Candidate>();
+        private static readonly List<ScenePartitionerEntry> nearby = new List<ScenePartitionerEntry>();
         private static readonly Comparison<Candidate> ByDistance = (a, b) => a.distance.CompareTo(b.distance);
 
         public EfficientSupply()
@@ -244,44 +247,49 @@ namespace GravitasToolkit.Features
                 return;
             }
             int tiles = Options.Instance.EfficientSupplyDetour;
-            // Not much further from the Duplicant than the first stack: walls make a near cell a long walk.
-            int maxCost = rootCost + tiles * NavCostPerTile * 3 / 2;
             Grid.CellToXY(rootCell, out int rootX, out int rootY);
-            byte world = Grid.WorldIdx[rootCell];
-            int workerId = state.prefabid.InstanceID;
+            var search = new Search
+            {
+                root = root,
+                rootItem = rootItem,
+                potential = potential,
+                navigator = navigator,
+                workerId = state.prefabid.InstanceID,
+                world = Grid.WorldIdx[rootCell],
+                rootX = rootX,
+                rootY = rootY,
+                tiles = tiles,
+                // Not much further from the Duplicant than the first stack: walls make a near cell a long walk.
+                maxCost = rootCost + tiles * NavCostPerTile * 3 / 2,
+            };
 
             candidates.Clear();
             List<FetchManager.Fetchable> all = group.fetchables.GetDataList();
-            for (int i = 0; i < all.Count; i++)
+            int side = 2 * tiles + 1;
+            // Whichever is less work: every stack of this material on record, or every item the scene partitioner
+            // holds around the first stack (as Begin itself looks them up); both give the same stacks.
+            if (all.Count <= PartitionerEntries(rootX - tiles, rootY - tiles, side, side))
             {
-                Pickupable item = all[i].pickupable;
-                if (item == null || item == rootItem)
+                for (int i = 0; i < all.Count; i++)
                 {
-                    continue;
+                    search.Consider(all[i].pickupable);
                 }
-                int cell = item.cachedCell;
-                if (!Grid.IsValidCell(cell) || Grid.WorldIdx[cell] != world)
+            }
+            else
+            {
+                Tag prefab = rootItem.KPrefabID.PrefabTag;
+                nearby.Clear();
+                GameScenePartitioner partitioner = GameScenePartitioner.Instance;
+                partitioner.GatherEntries(rootX - tiles, rootY - tiles, side, side, partitioner.pickupablesLayer, nearby);
+                partitioner.GatherEntries(rootX - tiles, rootY - tiles, side, side, partitioner.storedPickupablesLayer, nearby);
+                for (int i = 0; i < nearby.Count; i++)
                 {
-                    continue;
+                    if (nearby[i].obj is Pickupable item && item.KPrefabID.PrefabTag == prefab && IsOnFetchList(item))
+                    {
+                        search.Consider(item);
+                    }
                 }
-                Grid.CellToXY(cell, out int x, out int y);
-                int distance = Math.Abs(x - rootX) + Math.Abs(y - rootY);
-                if (distance > tiles || item.UnreservedFetchAmount <= 0f || !item.CouldBePickedUpByMinion(workerId)
-                    || potential.Contains(item))
-                {
-                    continue;
-                }
-                int cost = item.GetNavigationCost(navigator, cell);
-                if (cost < 0 || cost > maxCost)
-                {
-                    continue;
-                }
-                // Same tests as the errand's own target, destination rules included (WasteNot's filter hooks in here).
-                if (!FetchManager.IsFetchablePickup(item, root, root.destination))
-                {
-                    continue;
-                }
-                candidates.Add(new Candidate { item = item, x = x, y = y, distance = distance });
+                nearby.Clear();
             }
             if (candidates.Count == 0)
             {
@@ -330,6 +338,87 @@ namespace GravitasToolkit.Features
                 }
             }
             candidates.Clear();
+        }
+
+        /// <summary>One trip's search for more stacks around the first one.</summary>
+        private struct Search
+        {
+            public FetchChore root;
+            public Pickupable rootItem;
+            public List<Pickupable> potential;
+            public Navigator navigator;
+            public int workerId;
+            public byte world;
+            public int rootX;
+            public int rootY;
+            public int tiles;
+            public int maxCost;
+
+            /// <summary>Adds the stack to the candidates when it is near enough and the errand may take it.</summary>
+            public void Consider(Pickupable item)
+            {
+                if (item == null || item == rootItem)
+                {
+                    return;
+                }
+                int cell = item.cachedCell;
+                if (!Grid.IsValidCell(cell) || Grid.WorldIdx[cell] != world)
+                {
+                    return;
+                }
+                Grid.CellToXY(cell, out int x, out int y);
+                int distance = Math.Abs(x - rootX) + Math.Abs(y - rootY);
+                if (distance > tiles || item.UnreservedFetchAmount <= 0f || !item.CouldBePickedUpByMinion(workerId)
+                    || potential.Contains(item))
+                {
+                    return;
+                }
+                int cost = item.GetNavigationCost(navigator, cell);
+                if (cost < 0 || cost > maxCost)
+                {
+                    return;
+                }
+                // Same tests as the errand's own target, destination rules included (WasteNot's filter hooks in here).
+                if (!FetchManager.IsFetchablePickup(item, root, root.destination))
+                {
+                    return;
+                }
+                candidates.Add(new Candidate { item = item, x = x, y = y, distance = distance });
+            }
+        }
+
+        /// <summary>
+        /// How many loose and stored items the scene partitioner would walk for a box query: the entries of every
+        /// node the box touches, as ScenePartitioner.GatherEntries visits them.
+        /// </summary>
+        private static int PartitionerEntries(int x, int y, int width, int height)
+        {
+            GameScenePartitioner game = GameScenePartitioner.Instance;
+            ScenePartitioner partitioner = game.partitioner;
+            Extents extents = partitioner.GetNodeExtents(x, y, width, height);
+            int yEnd = Math.Min(extents.y + extents.height, partitioner.nodes.GetLength(1));
+            int xEnd = Math.Min(extents.x + extents.width, partitioner.nodes.GetLength(2));
+            int loose = game.pickupablesLayer.layer;
+            int stored = game.storedPickupablesLayer.layer;
+            int count = 0;
+            for (int ny = Math.Max(extents.y, 0); ny < yEnd; ny++)
+            {
+                for (int nx = Math.Max(extents.x, 0); nx < xEnd; nx++)
+                {
+                    count += partitioner.nodes[loose, ny, nx].entries.Count + partitioner.nodes[stored, ny, nx].entries.Count;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// Whether the stack is on FetchManager's list, that is, its FetchableMonitor is in the fetchable state
+        /// (reachable, not entombed, not private, not equipped).
+        /// </summary>
+        private static bool IsOnFetchList(Pickupable item)
+        {
+            FetchableMonitor.Instance monitor = item.fetchable_monitor;
+            return monitor != null && monitor.IsInsideState(monitor.sm.fetchable);
         }
 
         /// <summary>What the trip can deliver: the errand, plus the errands Begin will group with it (same test as Begin).</summary>
