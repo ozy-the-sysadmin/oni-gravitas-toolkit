@@ -519,6 +519,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 alertRows[i].Rect.gameObject.SetActive(false);
                 alertRows[i].OnTap = null;
                 alertRows[i].Title = null;
+                // A row turned off gets no pointer exit.
+                alertRows[i].Hovered = false;
             }
             foreach (AlertRowView row in alertRows)
             {
@@ -606,8 +608,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static void Act(AlertRowView row, System.Action<string> action)
         {
+            // The cursor stays over the row: the next alert moving up into it shows its icons too, for clicks in a row.
             string title = row.Title;
-            row.Hovered = false;
             if (title != null)
             {
                 action(title);
