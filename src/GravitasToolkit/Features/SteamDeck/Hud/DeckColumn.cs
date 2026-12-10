@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// The column on the right, always up in the world: the asteroid in view (name, Duplicants), every asteroid and rocket
     /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
     /// (a touch goes to the cause, "+n more" lists them all in place; with Hide alerts, a swipe takes one off: dismissed,
-    /// or hidden when the game keeps it up while its cause lasts; the cursor over a row shows hide and dismiss; "n hidden"
+    /// or hidden when the game keeps it up while its cause lasts; the cursor over a row shows a × that does the same; "n hidden"
     /// lists the hidden kinds, a swipe or Show bringing one back; a finger's first tap on the plate only enlarges it, for
     /// <see cref="BigSeconds"/> after the last touch, so its rows fit a finger; the cursor's clicks act at once) and five pinned resources, the one
     /// running out soonest first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons,
@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private sealed class AlertRowView
         {
-            public RectTransform Rect, Actions, Dismiss, Hide, Show;
+            public RectTransform Rect, Actions, Dismiss, Show;
             public Image Fill, Icon;
             public LocText Name, Count;
             public System.Action OnTap;
@@ -579,8 +579,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 ShowActions(pressed);
             };
             press.CanSwipe = () => pressed.Title != null && Features.HideAlerts.On;
-            press.OnSwipe = () => ActByFinger(pressed, pressed.HiddenKind ? (System.Action<string>)HideAlerts.Show
-                : pressed.Persistent ? (System.Action<string>)HideAlerts.Hide : HideAlerts.Dismiss);
+            press.OnSwipe = () => ActByFinger(pressed, pressed.HiddenKind ? (System.Action<string>)HideAlerts.Show : TakeOff(pressed));
             row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 7f, 16f, 16f), Color.white);
             row.Icon.preserveAspect = true;
             row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 33f, 5f, Width - 80f, 20f), "", false, 14, DeckLook.Soft);
@@ -591,11 +590,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 UiKit.Image(DeckLook.Box(row.Rect, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
             }
-            // The cursor over the row: hide and dismiss in place of the count, bare icons (Show on a hidden kind).
+            // The cursor over the row: one bare × in place of the count, which takes it off as a swipe does (Show on a hidden kind).
             float actionsWidth = ActionSize * 2f;
             row.Actions = DeckLook.Box(row.Rect, "Actions", Width - actionsWidth - 6f, 2f, actionsWidth, ActionSize);
-            row.Hide = ActionButton(row.Actions, "Hide", HideAlerts.EyeSlash, 0f, ByFinger(() => Act(pressed, HideAlerts.Hide)));
-            row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, ByFinger(() => Act(pressed, HideAlerts.Dismiss)));
+            row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, ByFinger(() => Act(pressed, TakeOff(pressed))));
             row.Show = DeckLook.Box(row.Actions, "Show", 0f, 0f, actionsWidth, ActionSize);
             DeckLook.Text(UiKit.Fill(row.Show, "Text"), HideAlerts.ShowText, true, 13, DeckLook.Soft, true, TextAlignmentOptions.Right);
             Tap(row.Show, ByFinger(() => Act(pressed, HideAlerts.Show)));
@@ -612,7 +610,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             if (open)
             {
                 row.Dismiss.gameObject.SetActive(!row.HiddenKind);
-                row.Hide.gameObject.SetActive(!row.HiddenKind);
                 row.Show.gameObject.SetActive(row.HiddenKind);
             }
         }
@@ -626,6 +623,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         private static bool Big => Time.unscaledTime < bigUntil;
+
+        /// <summary>Taking an alert off: dismissed, or hidden when the game keeps it up while its cause lasts (it would come straight back).</summary>
+        private static System.Action<string> TakeOff(AlertRowView row)
+        {
+            return row.Persistent ? (System.Action<string>)HideAlerts.Hide : HideAlerts.Dismiss;
+        }
 
         /// <summary>
         /// A touch (the Deck's screen gives the game real touches) on the small plate only enlarges it; on the enlarged one it

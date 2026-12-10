@@ -537,6 +537,35 @@ namespace GravitasToolkit.Features.SteamDeck
             return true;
         }
 
+        /// <summary>
+        /// A corner button touched: a tap does what the button's tap does, a hold opens its wheel, left open for the finger
+        /// to pick from (the button's own hold closes it on release).
+        /// </summary>
+        internal static void Touched(global::Action action, bool held)
+        {
+            if (mode != null)
+            {
+                return;
+            }
+            // Touched before any button was pressed: the game's own controller carries the replayed press.
+            if (pad == null)
+            {
+                pad = Global.GetInputManager()?.GetDefaultController();
+                if (pad == null)
+                {
+                    return;
+                }
+            }
+            if (!held)
+            {
+                Tapped(action);
+            }
+            else if (WheelAllowed(false) && DeckWheels.ForButton(action, tapped: true) is IDeckMode wheel)
+            {
+                Open(wheel);
+            }
+        }
+
         /// <summary>A short press of a button the mod times: what the tap does.</summary>
         private static void Tapped(global::Action action)
         {

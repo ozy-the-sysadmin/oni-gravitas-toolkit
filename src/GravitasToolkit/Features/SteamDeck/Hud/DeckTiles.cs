@@ -1,6 +1,7 @@
 using GravitasToolkit.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.SteamDeck.Hud
@@ -10,17 +11,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// Tools (X) on the right. Each shows what its tap brings back, by its own icon and name: the last building, the
     /// last overlay, the last tool (the button's own icon and name before any was used); a magenta plate when that
     /// overlay or tool is on now. The glyph sits on the top corner (underlined: it also has a hold). Dimmed while a
-    /// management screen is open, gone under the Starmap. Touch: Build and Tools open their wheels, Overlays does what an
-    /// R4 tap does.
+    /// management screen is open, gone under the Starmap. Touch does what the button does: a tap its tap, a hold its wheel
+    /// (left open for the finger). Sized for a finger.
     /// </summary>
     internal static class DeckTiles
     {
         /// <summary>The room kept to the screen's edges.</summary>
         private const float Edge = 8f;
-        private const float TileSize = 64f;
+        private const float TileSize = 80f;
         private const float LabelHeight = 22f;
-        private const float Gap = 10f;
-        private const float IconSize = 40f;
+        private const float Gap = 12f;
+        private const float IconSize = 50f;
+        private const float HoldSeconds = 0.35f;
 
         private static CanvasGroup group;
         private static RectTransform layer;
@@ -68,20 +70,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             digArt = UiArt.Named("icon_action_dig");
 
             float buildX = Edge;
-            buildTile = Tile(left, "Build", buildX, tileTop, OpenBuildWheel);
+            buildTile = Tile(left, "Build", buildX, tileTop, global::Action.BuildingCancel);
             buildIcon = Icon(buildTile);
             buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f);
             buildPill = Label(left, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
 
             float toolX = BandWidth - Edge - TileSize;
             float overlayX = toolX - Gap - TileSize;
-            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, OverlayTap);
+            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, global::Action.RotateBuilding);
             overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
             overlayIcon = Icon(overlays);
             overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f);
             overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
-            RectTransform tools = Tile(right, "Tools", toolX, tileTop, OpenToolsWheel);
+            RectTransform tools = Tile(right, "Tools", toolX, tileTop, global::Action.Dig);
             toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 4f, 4f, TileSize - 8f, TileSize - 8f), DeckLook.Magenta, Diamond);
             toolIcon = Icon(tools);
             toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f);
@@ -96,7 +98,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Refresh();
         }
 
-        private const float BandWidth = 420f;
+        private const float BandWidth = 460f;
         private const float BandHeight = Edge + LabelHeight + 2f + TileSize;
 
         /// <summary>A band at the layer's bottom-left (<paramref name="side"/> 0) or bottom-right (1) corner.</summary>
@@ -117,28 +119,62 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return icon;
         }
 
-        private static RectTransform Tile(Transform parent, string name, float x, float y, System.Action click)
+        private static RectTransform Tile(Transform parent, string name, float x, float y, global::Action button)
         {
             RectTransform rt = DeckLook.Box(parent, name, x, y, TileSize, TileSize);
-            Image frame = DeckLook.Plate(rt, UiPalette.Hex(0x3e4352), true);
+            DeckLook.Plate(rt, UiPalette.Hex(0x3e4352), true);
             Image rim = UiKit.Image(UiKit.Fill(rt, "Rim"), new Color(0f, 0f, 0f, 0.6f), UiGlyphs.Outline);
             rim.type = Image.Type.Sliced;
-            Button button = rt.gameObject.AddComponent<Button>();
-            button.targetGraphic = frame;
-            button.transition = Selectable.Transition.None;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() =>
+            rt.gameObject.AddComponent<TileTouch>().Button = button;
+            return rt;
+        }
+
+        /// <summary>A touch on a tile: a tap or, once held <see cref="HoldSeconds"/>, a hold of its button.</summary>
+        private sealed class TileTouch : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            public global::Action Button;
+            private float downAt = -1f;
+
+            public void OnPointerDown(PointerEventData data)
+            {
+                downAt = Time.unscaledTime;
+            }
+
+            public void OnPointerUp(PointerEventData data)
+            {
+                if (downAt >= 0f)
+                {
+                    downAt = -1f;
+                    Run(false);
+                }
+            }
+
+            public void OnPointerExit(PointerEventData data)
+            {
+                downAt = -1f;
+            }
+
+            private void Update()
+            {
+                if (downAt >= 0f && Time.unscaledTime - downAt >= HoldSeconds)
+                {
+                    downAt = -1f;
+                    Run(true);
+                }
+            }
+
+            private void Run(bool held)
             {
                 try
                 {
-                    click();
+                    Pressed(Button);
+                    DeckInput.Touched(Button, held);
                 }
                 catch (System.Exception e)
                 {
-                    Log.WarnOnce("SteamDeck.TileClick." + name, e);
+                    Log.WarnOnce("SteamDeck.TileTouch." + Button, e);
                 }
-            });
-            return rt;
+            }
         }
 
         /// <summary>The label pill under a button, centred on <paramref name="cx"/>, kept on the screen.</summary>
@@ -174,37 +210,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         });
 
         private static Sprite Diamond => UiGlyphs.Make("DeckDiamond", p => p.Fill(DiamondShape));
-
-        // ---- What touch does ----
-
-        private static void OpenBuildWheel()
-        {
-            if (DeckInput.Mode == null)
-            {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.BuildingCancel, tapped: true);
-                if (wheel != null)
-                {
-                    DeckInput.Open(wheel);
-                }
-            }
-        }
-
-        private static void OpenToolsWheel()
-        {
-            if (DeckInput.Mode == null)
-            {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.Dig, tapped: true);
-                if (wheel != null)
-                {
-                    DeckInput.Open(wheel);
-                }
-            }
-        }
-
-        private static void OverlayTap()
-        {
-            DeckOverlays.Tap();
-        }
 
         // ---- Each frame ----
 
