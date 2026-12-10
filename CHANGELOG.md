@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.9.3 - 2026-12-10
+
+### Changed
+- Steam Deck: swipe an alert in the column to take it off (alerts that stay up while their cause lasts are hidden, the others dismissed); with the cursor over a row, bare hide and dismiss icons replace the long press.
+
 ## v0.9.2 - 2026-12-10
 
 ### Changed
