@@ -2,6 +2,19 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.11.0 - 2026-12-10
+
+### New
+- Steam Deck: the battery in the top bar has a hover window like the other meters: level, charging state, power drawn and time left or to full.
+
+### Changed
+- Steam Deck: a full battery on mains shows a plug instead of the charging bolt, without the percentage.
+- Steam Deck: a tap in the world closes what is open (screens, tutorial windows, the selection) and selects nothing, as on touch screens; A works as before.
+
+### Fixed
+- Steam Deck: the first tap or click on the column's alerts enlarges them instead of opening the alert.
+- Steam Deck: the thin diagonal line by the asteroid clock is gone for good (the turning disc is drawn inside a round window).
+
 ## v0.10.1 - 2026-12-10
 
 ### Fixed
