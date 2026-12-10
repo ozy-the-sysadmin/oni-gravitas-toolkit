@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.8.9 - 2026-12-09
+
+### Changed
+- Steam Deck: the battery sits next to the clock, drawn more cleanly, and turns green with a lightning bolt while plugged in.
+- Steam Deck: with a building in hand, a tap of A places one; only A held while moving draws a line.
+- Steam Deck: the column always shows the asteroid (with its warning dot), and hides the pins plate until something is pinned.
+
+### Fixed
+- Steam Deck: after moving through the colony panel with the D-pad, A acts on the highlighted row even when the cursor was left in the world.
+- Steam Deck: in sandbox mode the Tools wheel lists the sandbox tools.
+
 ## v0.8.8 - 2026-12-09
 
 ### Fixed
