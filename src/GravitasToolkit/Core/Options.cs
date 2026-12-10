@@ -332,7 +332,7 @@ namespace GravitasToolkit.Core
 
         [Option("Duplicant editing: change points", "Lets the Customize window change a Duplicant's points, up to 40 in all; with added points an attribute can reach 20 instead of 12. Off, each Duplicant keeps exactly the points its roll is worth.", Duplicants)]
         [JsonProperty]
-        public bool DupeGenerationPoints { get; set; } = true;
+        public bool DupeGenerationPoints { get; set; } = false;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now, by the game's own rules (cycle, discoveries, DLC). The quantity is the game's.", Duplicants)]
         [JsonProperty]
@@ -405,7 +405,7 @@ namespace GravitasToolkit.Core
         [Option("Auto-Sweepers carry bottles and canisters", "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas (dropped by a filler with Auto-Drop, mopped up, or emptied out of a building) and deliver them like any material: to Conveyor Loaders, Canister and Bottle Emptiers, and buildings in reach that take that liquid or gas by delivery. Conveyor Loaders list liquids and gases in their filter; rails carry them in packets of up to 20 kg and a Conveyor Chute drops them as bottles. Sweepers never take a container out of a filler, a Pitcher Pump, an emptier or a Duplicant's hands, and loaders never ask for one held by a filler or pump. As for any material, Duplicants supply a Conveyor Loader only when its Allow Manual Use box is ticked. Turning this off stops the sweepers at once; the Conveyor Loader filter changes after a restart. A colony loaded without this option drops the bottles held in its Conveyor Loaders beside them.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BottleTransport { get; set; } = true;
+        public bool BottleTransport { get; set; } = false;
 
         // [EfficientSupply]
         [Option("Fuller supply trips", "When a Duplicant sets off on a supply errand and the stack it goes for does not cover the request, it also picks up more stacks of the same material lying near that stack, nearest first, until the request (and any requests for the same material right next to the destination) is covered or it carries all it can. The base game only looks a few tiles around the first stack, so a crumb is often carried alone and the rest becomes another trip. Only material the destination accepts is taken. Emergency (!) errands go straight as before. Auto-Sweepers and Flydos are not affected.", Duplicants)]
@@ -480,15 +480,15 @@ namespace GravitasToolkit.Core
 
         [Option("Better Hospital", "In a Hospital, a patient on a Triage Cot heals about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
         [JsonProperty]
-        public bool MoreRoomsHospitalBonus { get; set; } = true;
+        public bool MoreRoomsHospitalBonus { get; set; } = false;
 
         [Option("Better Kitchen", "Cooking stations in a Kitchen work 10% faster, like science buildings in a Laboratory. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
         [JsonProperty]
-        public bool MoreRoomsKitchenBonus { get; set; } = true;
+        public bool MoreRoomsKitchenBonus { get; set; } = false;
 
         [Option("Better Greenhouse", "Farm Station fertilizer given to a plant in a Greenhouse lasts 25% longer. Fertilizer already given keeps its time when turned off. Takes effect at once. Needs More room types on when the game started.", "Rooms")]
         [JsonProperty]
-        public bool MoreRoomsGreenhouseBonus { get; set; } = true;
+        public bool MoreRoomsGreenhouseBonus { get; set; } = false;
 
         // [BatchStyles]
         [Option("Apply blueprints in bulk", "Adds Apply to All and Apply to Room buttons under Copy Blueprint in a building's Blueprint tab. They give the building's current blueprint to every building of the same type on the asteroid, or in the same room, construction sites included. Only blueprints you own can be applied. The skins are saved by the game itself, so saves load without this mod.", Buildings)]
@@ -499,13 +499,13 @@ namespace GravitasToolkit.Core
         [Option("Rovers take Power Banks", "Spaced Out with the Bionic Booster Pack. A Rover whose battery is low (20%) asks for a Power Bank, and a Duplicant or Flydo brings one on a Repair Supply errand. Its charge goes into the Rover's battery: one Power Bank is about 6.7 cycles of work (a full Rover battery is 10). A Rover that has shut down keeps asking and starts working again when a Power Bank arrives. An emptied Eco Power Bank is left on the floor for recharging; other Power Banks are used up. Atomic Power Banks are never taken. Each Rover has a Disable Delivery button. Rovers cannot fetch Power Banks themselves. Without the Bionic Booster Pack this does nothing. Turning this on takes effect after a restart; turning it off cancels the requests at once.", "Robots")]
         [JsonProperty]
         [RestartRequired]
-        public bool RoverRecharge { get; set; } = true;
+        public bool RoverRecharge { get; set; } = false;
 
         // [RemoteWork]
         [Option("Remote work rework", "Bionic Booster Pack only. Makes the Remote Worker Dock and Remote Controller worth building (see the options below) and adds status lines: a dock lists what its Remote Worker can reach, or says that nothing is and why; a Remote Controller shows which dock it drives and what that costs. The role stays narrow: the Remote Worker operates machines and tends farms where Duplicants are not, with a Duplicant sitting at a controller for every robot at work. It never builds, digs, mops or carries anything, so outposts still need Duplicants to set them up and to haul. Only acts in a colony with the Bionic Booster Pack. Turning this on takes effect after a restart; turning it off takes effect at once.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool RemoteWork { get; set; } = true;
+        public bool RemoteWork { get; set; } = false;
 
         [Option("Remote work: reach left and right (tiles)", "How far left and right of its dock the Remote Worker goes. The game's own reach is 12, on the dock's floor only. The dock's range display follows this value.", Buildings)]
         [Limit(12, 30)]
@@ -583,7 +583,7 @@ namespace GravitasToolkit.Core
         [Option("Boosters for robots", "Bionic Booster Pack: Rovers (Spaced Out), Biobots and Flydos take one Bionic booster each, chosen in their Config tab from the boosters that help that robot; a Duplicant brings it from storage. Rovers and Biobots take the Digging, Extreme Digging, Construction, Advanced Construction, Strength and Suit Training boosters (faster digging or building, harder materials, conveyor and advanced power construction, carrying, speed), Flydos the Strength booster. Unchecking it drops the booster beside the robot, as does the robot's death. Without the Bionic Booster Pack nothing is shown. Turning this on takes effect after a restart. Turning it off removes the bonuses and hides the list; installed boosters stay in their robots until it is turned back on. A colony loaded without this mod, or with this option off, finds each installed booster on the floor beside its robot.", "Robots")]
         [JsonProperty]
         [RestartRequired]
-        public bool RobotBoosters { get; set; } = true;
+        public bool RobotBoosters { get; set; } = false;
 
         [Option("Boosters for robots: battery drain (%)", "How much faster a robot's battery runs down while it has a booster. Boosters cost Bionic Duplicants no power in this version of the game, so the default is 0. At 25 a Rover or Biobot lasts 8 cycles instead of 10, and a Flydo's Power Bank 20% less long. Rovers can be recharged only with the option Rovers take Power Banks; a Biobot cannot be recharged.", "Robots")]
         [Limit(0, 100)]
@@ -604,7 +604,7 @@ namespace GravitasToolkit.Core
         // [PrintRefund]
         [Option("Printing Pod: refund on Reject All", "Rejecting all Printables at the Printing Pod keeps part of its charge, so the next Printables come sooner. Accepting a Duplicant or care package is unchanged. The Reject All confirmation shows the time saved.", Duplicants)]
         [JsonProperty]
-        public bool PrintRefund { get; set; } = true;
+        public bool PrintRefund { get; set; } = false;
 
         // A modest refund: rejecting is no longer a pure loss but still costs more than half a wait. The cap of 50 keeps
         // a reject from ever being worth more than half an interval, so printing stays the better choice whenever an
@@ -617,7 +617,7 @@ namespace GravitasToolkit.Core
         // [AthleticGenerator]
         [Option("Athletic Manual Generator", "A Duplicant running a Manual Generator makes a little more power the higher its Athletics: +1.25% per point, up to the cap below (the default +25%, reached at Athletics 20, gives 500 W instead of 400 W). Low or negative Athletics costs nothing. Remote Workers get no bonus. The generator's status shows the bonus while it is being run, and its wattage, the power overlay and the circuit totals include it.", Buildings)]
         [JsonProperty]
-        public bool AthleticGenerator { get; set; } = true;
+        public bool AthleticGenerator { get; set; } = false;
 
         [Option("Athletic Manual Generator: cap (%)", "The most Athletics can add to a Manual Generator's 400 W. 0 turns the bonus off.", Buildings)]
         [Limit(0, 50)]
@@ -634,7 +634,7 @@ namespace GravitasToolkit.Core
         // is a convenience choice, not a new tier.
         [Option("Storage capacity", "Multiplies how much storage buildings hold, with one multiplier per group below. At 1, the default, a building holds exactly what it does in the base game and nothing is changed. Larger storage means fewer buildings are needed. A change applies at once, to new and existing buildings: the limit slider, fill meter, automation signals and capacity shown follow it. A limit you set with a building's slider is kept, and capped at the capacity. Lowering a multiplier never removes anything: a building holding more than its new capacity keeps it and takes no more until it holds less. Rocket cargo bays, conveyor buildings, critter feeders, canister and bottle buildings and production buildings are not changed. The Codex shows the new figures after a restart.", Buildings)]
         [JsonProperty]
-        public bool StorageCapacity { get; set; } = true;
+        public bool StorageCapacity { get; set; } = false;
 
         [Option("Storage capacity: solid storage", "Multiplier for the Storage Bin (20,000 kg), Smart Storage Bin (20,000 kg), Automatic Dispenser (20,000 kg) and Storage Tile (1,000 kg). 1 is the base game.", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
@@ -670,7 +670,7 @@ namespace GravitasToolkit.Core
         [Option("Buildable Neural Vacillator", "Adds the Neural Vacillator to the Stations menu, next to the Skill Scrubber, researched with Micro-Targeted Medicine (Steel, Plastic and Diamond). It is built empty and needs a Vacillator Recharge before each use; recharges still come only from where the game gives them (Starmap missions, or the Artifact Analysis Station in Spaced Out). Each use gives the Duplicant one of four traits (Regenerative, Deep Diver's Lungs, Sunny Disposition, Beefsteak) they do not have yet; a Duplicant who has all four gains nothing and the charge is kept. Deconstructing a charged one drops its recharge. Vacillators found on the map are unchanged. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ones already built keep working. A colony loaded without this mod loses its built Vacillators, with their materials and charges.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildableVacillator { get; set; } = true;
+        public bool BuildableVacillator { get; set; } = false;
 
         // [GymSchedule]
         [Option("Exercise shifts", "Adds the Gym room: two or more Manual Generators, no other generators, a decor building, 12 to 64 tiles; Duplicants running its generators gain 25% more Athletics experience. Adds an Exercise shift to the Schedule screen, painted like Work or Downtime; nothing changes until you paint one. During it a Duplicant goes to the nearest free Manual Generator in a Gym and runs it until the shift ends, whatever the battery charge: power is made as usual (and lost if the batteries are full), and Athletics is gained as usual, with the Gym's bonus. A Duplicant who finds no Gym, no free generator, or none they can reach, works instead, as in a Work shift. Eating and bathroom breaks follow Work-shift rules, Exercise is not Downtime for Morale, and red alert and urgent errands come first. A colony loaded without this mod keeps Exercise hours as Work hours. Turning this on takes effect after a restart; turning it off at once makes Gyms ordinary rooms, Exercise shifts Work shifts, and hides the button.", Duplicants)]
@@ -743,17 +743,17 @@ namespace GravitasToolkit.Core
         // [BionicStressReactions]
         [Option("Bionic stress and joy reactions", "New Bionic Duplicants get a random stress reaction (Stunner, Destructive or Vomiter) and Overjoyed response (Rainmaker, Flash Mobber, Super Productive or Sparkle Streaker). A Bionic's vomit, from stress or radiation sickness, is gunk taken from its own gunk tank; with the tank empty, nothing comes out. Duplicants already in the colony keep their reactions; a Bionic Banshee or Ugly Crier from an earlier version keeps working, crying gunk from its tank. Turned off, new Bionic Duplicants get the base game's reactions again; those already printed keep theirs, their vomit gunk as in the base game.", Duplicants)]
         [JsonProperty]
-        public bool BionicStressReactions { get; set; } = true;
+        public bool BionicStressReactions { get; set; } = false;
 
         // [PlanWithoutMaterials]
         [Option("Plan without materials", "Build orders can be placed with a material the colony does not have enough of yet: a material you have discovered can be picked even when it is short, and the order waits until Duplicants can bring it. Nothing is built for free. Materials you have not discovered stay hidden, and opening a building still picks one in stock first. Turned off, orders already placed stay and are built as usual.", Buildings)]
         [JsonProperty]
-        public bool PlanWithoutMaterials { get; set; } = false;
+        public bool PlanWithoutMaterials { get; set; } = true;
 
         // [SafeRowDeconstruct]
         [Option("Deconstruct rows from the far end", "A row of tiles or ladders held at one end only is taken apart from its far end, and Duplicants never stand on the part still to go, so they keep their way back. Slower when several Duplicants share such a row.", Duplicants)]
         [JsonProperty]
-        public bool SafeRowDeconstruct { get; set; } = false;
+        public bool SafeRowDeconstruct { get; set; } = true;
 
         // [GermOverlayFilter]
         [Option("Germ overlay filter", "In the germ overlay, click a germ type in the legend to hide it on cells, buildings, items and pipes; click again to show it. The choice lasts until you leave the colony. Turning this off shows every germ again.", Interface)]
@@ -845,7 +845,7 @@ namespace GravitasToolkit.Core
         // [ModCleanup]
         [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. It also keeps a copy of every Workshop mod update waiting for the next start, so the game never switches a mod off because Steam or Mod Updater deleted that file. Turning it off gives back the game's own behaviour.", Interface)]
         [JsonProperty]
-        public bool ModCleanup { get; set; } = true;
+        public bool ModCleanup { get; set; } = false;
 
         // [SteelLadder]
         [Option("Steel Ladder", "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel.", Buildings)]
@@ -863,7 +863,7 @@ namespace GravitasToolkit.Core
         [Option("Holiday decorations", "Adds decorations to build and pick around real-world holidays, only in their season. Christmas (1 December to 6 January): the Holiday Tree (Furniture, after the Floor Lamp, researched with it), lit like a Floor Lamp when powered, where up to four Duplicants gather to chat in Downtime and get Festive Spirit (as good as the Water Cooler's Socialized); a gingerbread house Comfy Bed skin and a bauble Ceiling Light skin; snowman Ice Sculptures that artists may carve. Turning this on takes effect after a restart. Off, or off season, nothing new is offered; what was built, skinned or carved stays. A colony loaded without this mod loses its Holiday Trees with their materials, shows the skins in their usual look, and its snowmen become uncarved blocks again.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool HolidayDecorations { get; set; } = true;
+        public bool HolidayDecorations { get; set; } = false;
 
         [Option("Christmas all year", "Offers the Christmas decorations every day of the year, not only from 1 December to 6 January.", Buildings)]
         [JsonProperty]
@@ -873,7 +873,7 @@ namespace GravitasToolkit.Core
         // [CrittersFallThroughOpenDoors]
         [Option("Critters fall through open doors", "A door set to Open is no longer ground for critters: a critter standing on it falls through, critters no longer walk onto it, and Dreckos and Pips no longer cling to it. Duplicants, and doors that are closed, on Auto or locked, are unchanged. Takes effect at once; turned off, open doors carry critters again.", Buildings)]
         [JsonProperty]
-        public bool CrittersFallThroughOpenDoors { get; set; } = true;
+        public bool CrittersFallThroughOpenDoors { get; set; } = false;
 
         // [ReplacePowerBridges]
         [Option("Replace power bridges", "Build a wire bridge over another wire bridge, or a joint plate over another joint plate, to replace it, as with tiles and wires; a tile can replace a joint plate too. The new one must face the same way. With the Power overlay on, Deconstruct and Cancel also take joint plates, and act on a joint plate only in its own cell, not in its connector cells. Turning this on takes effect after a restart. Unfinished replacements are not kept in saves: after loading they are gone and what was delivered to them lies on the floor. Turned off, nothing new can be replaced; replacements already ordered still finish.", Buildings)]

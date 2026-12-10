@@ -17,7 +17,7 @@ Plus small Printing Pod options: reroll, choose the care package, number of choi
 | Option | Default | What it does |
 |---|---|---|
 | `DupeGeneration` | At colony start only | Where cards get the gear: Never / At colony start only / At colony start and the Printing Pod |
-| `DupeGenerationPoints` | on | Label "Duplicant editing: change points". Lets the editor raise the points, up to 40; with added points an attribute can reach 20 instead of 12 |
+| `DupeGenerationPoints` | off | Label "Duplicant editing: change points". Lets the editor raise the points, up to 40; with added points an attribute can reach 20 instead of 12 |
 | `DupeGenerationCarePackages` | off | Care package cards get a chooser of every package the pod could offer now |
 | `DupeGenerationPodReroll` | off | Pod cards get the colony-start reroll button and filters, and care packages a reroll |
 | `DupeGenerationPodDuplicants` | 0 (game rule) | Duplicants per pod offer, 0-6; more than 4 cards are drawn smaller |
