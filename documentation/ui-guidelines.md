@@ -10,5 +10,4 @@ Particular to Gravitas Toolkit:
 - Mock-ups live in `_previews/<feature>/` (local only, git-ignored: they may hold art extracted from the game).
 - The windows built on the kit: New colony (`Features/NewColony/Ui`, `NcKit`), Duplicant customiser
   (`Features/DupeGeneration/Ui`, `DupeKit`), Blueprints (`Features/Blueprints/Ui`, `BpUi`), the performance window,
-  the options screen (`Core/OptionsScreen`). Layout assertions: `DupeLayoutTest.cs`, `NcLayoutTest.cs`; screenshots of
-  every window: `UiKitShots.cs`.
+  the options screen (`Core/OptionsScreen`). Screenshots of every window: `UiKitShots.cs`.

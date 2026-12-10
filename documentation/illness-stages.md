@@ -135,8 +135,7 @@ measured, they keep pace with it. A vomit due while the last one still runs foll
 
 ## Tests
 
-`tools/tests/GermStagesTest.cs` (steps in its header) and the diagnostic order in `GermsAbsorbedTest.cs` (`diag`); loads
-with the option off and without the mod checked in game. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs),
+Checked in game, with the diagnostic order and the loads with the option off and without the mod. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all DLCs),
 9 launches, final build: all checks passed (168/168 in one run, the others in their own runs).
 Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/33, `spores` measured, the regression
 `lab;ladder;treat;effects;after;notes;diag;toggle` 159/159; base game below.
@@ -161,7 +160,7 @@ Polish of 2026-11-29 (trance errand, puffs, short rows): `lab;zombie;puffs` 33/3
 | Status line and tooltip | "Slimelung: Choking, 2.0 cycles"; "Stage 4 of 4: Choking", the stage's changes, "Fatal if untreated in", "Sick Bay assignment required", "After recovery: Scarred Lungs, 20.0 cycles"; back to the game's own line at stage 1 | same |
 | Diagnostic | Food Poisoning stage 1-2 Concern; Slimelung stage 3 Bad, red; lines "Slimelung: 1, Drowning in Slime" / "Zombie Spores: 1, Fungal Fog" / "Food Poisoning: 1, Dysentery"; stage 4 Duplicant threatening, "Choking, 2.0 cycles", the dying Duplicant first in the click order | same |
 | Shamble | stage 2: the zombie walk at priority 11; off while doctored; back after; none at stage 1 or cured | same |
-| Zombie walk (`ZombieWalkTest` `check;lab;dress;full;walk;hover;off;on`, 2026-11-30) | pre 20 / loop 16 / pst 16 frames, stage-4 file one element more; both hands on glove frame 1 in every loop frame; added frames reached by no game anim; stage 4 skin tint 0.78/0.85/0.62; every worn hand (default, neutronium and gold gloves, Kai's body, Atmo, Lead, Jet suits, bionic) has its own frame 1 in its override; a real walk plays pre, loop, then our pst after the stop, then the game's next anim; jet suit flight the game's; option off: game walk and skin on all, on: back; 4-7 of 13 texture slots per Duplicant; mouth_008 / mouth_006 keep their own Zombie mouth; no slot left (11 + 2 of 13): own Zombie eyes and mouth, no spots | as designed |
+| Zombie walk (checked in game 2026-11-30) | pre 20 / loop 16 / pst 16 frames, stage-4 file one element more; both hands on glove frame 1 in every loop frame; added frames reached by no game anim; stage 4 skin tint 0.78/0.85/0.62; every worn hand (default, neutronium and gold gloves, Kai's body, Atmo, Lead, Jet suits, bionic) has its own frame 1 in its override; a real walk plays pre, loop, then our pst after the stop, then the game's next anim; jet suit flight the game's; option off: game walk and skin on all, on: back; 4-7 of 13 texture slots per Duplicant; mouth_008 / mouth_006 keep their own Zombie mouth; no slot left (11 + 2 of 13): own Zombie eyes and mouth, no spots | as designed |
 | Spore Trance: status lines and errand | one line names it, the illness's "Zombie Spores: Spore Trance"; no "Narcoleptic Nap" (effect) or "Narcoleptic napping" (errand status) line; errand "Spore Trance" (type `GravitasToolkitSporeTrance`); the hidden sleep effect on, not the game's `NarcolepticSleep` | one line, errand "Spore Trance" |
 | Spore Trance | asleep on the spot; 41.9 s and 58.6 s long; next one 158.6 s and 278.1 s later; a doctor ends it at once; 1 trance in a 280 s run (2.1 a cycle) | 30-60 s, 150-300 s, 2-4 a cycle |
 | Guard rails | no trance in carbon dioxide, oxygen at 420 K or 130 K, water at the feet, carrying a Duplicant; a due trance waits | none |

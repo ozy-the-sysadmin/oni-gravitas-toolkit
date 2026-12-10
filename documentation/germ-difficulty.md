@@ -113,8 +113,7 @@ read `GermDifficulty.Level`.
 
 ## Tests
 
-`tools/tests/GermDifficultyTest.cs` (steps in its header); the loads with all options off and without the mod were
-checked in game. Moono, 2026-11-27, `B5_E1_SO.sav` (Spaced Out, all DLCs), 4 launches:
+Checked in game, with the loads with all options off and without the mod. Moono, 2026-11-27, `B5_E1_SO.sav` (Spaced Out, all DLCs), 4 launches:
 
 | Check | Default | Hardy | Virulent |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 # Bionic stress and joy reactions
 
 Option `BionicStressReactions` (default on, live toggle, Bionic Booster Pack only, chip "Changes balance").
-Code: `src/GravitasToolkit/Features/BionicStressReactions.cs`. Test: `tools/tests/BionicStressTest.cs`.
+Code: `src/GravitasToolkit/Features/BionicStressReactions.cs`.
 
 ## Purpose
 
@@ -63,6 +63,6 @@ the model is not Bionic), `TrySetStressReaction`, `TrySetJoyResponse`.
 
 ## Tests
 
-`BionicStressTest.cs` (steps in its header). Under Moono, 2026-11-23, five launches: each reaction forced on a Bionic, gunk mass = tank loss
+Checked in game under Moono, 2026-11-23, five launches: each reaction forced on a Bionic, gunk mass = tank loss
 (cry 0.717 kg, vomit 0.605 kg, radiation vomit 0.581 kg with rads 50 -> 30), empty tank 0 kg, option off. All passed.
 Re-run at the rename: 14/14. Screenshots looked at under Moono only; not seen on the original player.

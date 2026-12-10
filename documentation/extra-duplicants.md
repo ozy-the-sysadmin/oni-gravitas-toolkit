@@ -2,7 +2,7 @@
 
 32 new Duplicants shipped with the mod, one per new hairstyle. Option `ExtraDuplicants`, on by default, live (no
 restart). Code: `src/GravitasToolkit/Features/ExtraDuplicants/`; data: `src/GravitasToolkit/duplicants/extra_duplicants.json`
-and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKanim/`; test: `tools/tests/ExtraDuplicantsTest.cs`.
+and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKanim/`.
 
 ## What the player gets
 

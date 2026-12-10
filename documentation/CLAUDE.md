@@ -67,9 +67,9 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 7. **DLCs.** Guard DLC content (`FeatureDlc` flag, `DlcManager` checks); never reference content that may be absent.
 8. **Quality.** No per-frame allocations or scans of all objects; cache reflection; use the game's events. Verify every
    game member against the decompiled game, not memory.
-9. **Test and document.** Check it in game (below); a test in `tools/tests/` only where a test that pilots the game like
-   a player is wanted, none required per feature ([testing.md](testing.md)); a row in [features.md](features.md); a
-   design file for a big feature.
+9. **Test and document.** Check it in game (below): pilot the changed feature with a small script that plays it like a
+   player, run once; no test suites are kept or re-run ([testing.md](testing.md)). A row in [features.md](features.md);
+   a design file for a big feature.
 10. **Change note.** Anything a player would notice adds `changes/<topic>.<kind>.md` (kind `new`, `changed`, `fixed`)
    in the same commit: one plain line for players ([changes/README.md](../changes/README.md)).
 
@@ -89,7 +89,7 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 
 ```powershell
 <toolbox>\harness\oniprobe.ps1 start -Background -Instance a
-<toolbox>\harness\oniprobe.ps1 test tools\tests\<Id>Test.cs -Background -Instance a
+<toolbox>\harness\oniprobe.ps1 test tools\tests\<Name>.cs -Background -Instance a
 <toolbox>\harness\oniprobe.ps1 log -Background -Instance a
 <toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
 ```
@@ -133,10 +133,11 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - **UI.** HTML mock-up first, approved before building; minimal, values first, very little text. All rules:
   [ui-guidelines.md](ui-guidelines.md). Before showing UI work, review it as a new player and as a veteran and fix what
   you find.
-- **Testing.** Batch checks, few launches; background under Moono in an instance's isolated run home only; never touch
-  the player's real profile, saves or other mods; never launch while the player's own game runs. Several instances may
-  run side by side (one per agent or task) within the harness's memory guard; stop what you start. Looks and real-mouse
-  behaviour must be confirmed on the original player.
+- **Testing.** Pilot only the changed feature; never keep or re-run whole test suites. Batch checks, few launches;
+  background under Moono in an instance's isolated run home only; never touch the player's real profile, saves or other
+  mods; never launch while the player's own game runs. Several instances may run side by side (one per agent or task)
+  within the harness's memory guard; stop what you start. Looks and real-mouse behaviour must be confirmed on the
+  original player.
 - **Other mods.** Never depend on another mod, and do not discuss other Workshop mods' numeric ids with the owner.
   Listing a mod's `staticID` in `ConflictingMods` is fine even when that id is numeric (a Workshop mod without its
   own staticID uses its numeric id).

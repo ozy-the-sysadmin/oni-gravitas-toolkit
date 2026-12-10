@@ -9,7 +9,7 @@ private releases 0.x ([CHANGELOG.md](../CHANGELOG.md)); the version comes from g
 - [x] **String table.** Done (2026-11-26, [translations.md](translations.md)): texts are `LocString` fields keyed
       `STRINGS.GRAVITASTOOLKIT...`, option and feature texts by key from their attributes, `translations/<code>.po`
       loads for the game's language, the template `translations/gravitastoolkit_template.pot` ships and is regenerated
-      by `tools/StringsTemplate`; checked with a pseudo-locale (`TranslationTest.cs`). The performance monitor followed
+      by `tools/StringsTemplate`; checked in game with a pseudo-locale. The performance monitor followed
       the same day (`PERF_MONITOR`, `PERF_MONITOR.PARTS`; its report and log lines stay English). Left:
   - Look of a real translation on the original player (fonts of CJK and Cyrillic in the mod's windows).
 - [x] **Licence.** MIT with an attribution condition (2026-11-29: works using substantial parts of the code credit
@@ -41,7 +41,7 @@ private releases 0.x ([CHANGELOG.md](../CHANGELOG.md)); the version comes from g
   - [ ] A Duplicant on a Gym wheel shows "Exercising".
   - [ ] The Compost and robot Config side screens look as before.
   - [ ] The loading-screen overlay shows and hides when switching windows.
-- [ ] **Open test items.** Run under Moono on 2026-11-26 (`tests/OpenItems.cs`), all passing after two fixes:
+- [ ] **Open test items.** Checked in game under Moono on 2026-11-26, all passing after two fixes:
   - [x] Ceres replaced in New colony: no victory warning (the Geothermal Heat Pump story trait puts the plant back).
   - [x] AchievementTracker at 1280x800: the window fits; the pinned list (top centre) runs under the left end of the
         Overlays bar when a line is long. Click-through, so nothing is blocked; the look is for the owner to judge.

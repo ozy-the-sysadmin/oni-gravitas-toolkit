@@ -92,7 +92,7 @@ Klei's x1/2 step; Default stays the game's.
 
 ## Tests
 
-`tools/tests/InternalContaminationTest.cs` (steps in its header). Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all
+Checked in game. Moono, 2026-11-29, `B5_E1_SO.sav` (Spaced Out, all
 DLCs, Radiation setting Default); final build: 78/78 in one run; save, load on, load with all options off, load without
 the mod in their own launches (checked in game); a base-game colony generated in a `-BaseGame` launch.
 

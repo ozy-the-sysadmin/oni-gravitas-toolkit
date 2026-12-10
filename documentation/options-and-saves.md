@@ -76,7 +76,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 - Option off at load leaves no trace: checked in game, by loading a colony with the option off in the run home's
   `config.json` (see [testing.md](testing.md)), when patches, prefabs or saved data changed.
 - A save made with a feature on loads, and plays, with it off and without the mod (`start -WithoutMod`): checked in game.
-- `tools/tests/KeepOffTest.cs`: Vacillator, Vacillator site and backwall order built with the options on and saved; the
+- Checked in game: Vacillator, Vacillator site and backwall order built with the options on and saved; the
   colony is then loaded after a restart with them off, and the Vacillator is used and deconstructed, the backwall built.
 - Trap: turning a live feature on in a session puts its component on the prefabs until the restart. Check "kept only
   where saved" after a restart, never with an in-session load.
@@ -118,4 +118,4 @@ button in the pause menu (`OptionsScreenHooks`); PLib's own dialog opens if the 
   player's `OptionsShowFilter`, written at once, apart from Apply and Cancel.
 - Every string of the screen is in `OptionsText.cs`; feature texts come from the `[Option]` attributes.
 - Previews in the help pane: `src/GravitasToolkit/previews/<FeatureId>.png` (our own screenshots only).
-- Test: `OptionsScreenTest.cs`; `UiShots opt:open` (and `opt:expand:<Id>`) leaves the screen open for screenshots.
+- `UiShots opt:open` (and `opt:expand:<Id>`) leaves the screen open for screenshots.

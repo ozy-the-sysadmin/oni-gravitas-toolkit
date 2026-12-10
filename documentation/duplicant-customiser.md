@@ -115,16 +115,18 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 - Bionic card trait order follows the roll.
 - Pod choice counts and pod reroll: no result in the 2026-11-23 test notes; status unknown.
 
-## Tests (`tools/tests/`)
+## Tests
 
-| Test | Covers |
+Checked in game:
+
+| Check | Covers |
 |---|---|
-| `DupeUiTest.cs` | `all` (colony start, every editor control), `podall` (pod), `renameesc`, `pointsoff`, `editoff`, `cpoff` |
-| `DupeLayoutTest.cs` | `all`: baselines, nothing cut or outside, hairline underlines, font roles, trait tile grid |
-| `DupeSpawnTest.cs` | `edit` → `ColonyGenTest embark:<name>` → `verify` (spawned = card, also after save/reload); `pod:<i>`; `cp` care-package pick + print + contents |
+| Editor | `all` (colony start, every editor control), `podall` (pod), `renameesc`, `pointsoff`, `editoff`, `cpoff` |
+| Layout | `all`: baselines, nothing cut or outside, hairline underlines, font roles, trait tile grid |
+| Spawn | `edit` → embark → `verify` (spawned = card, also after save/reload); `pod:<i>`; `cp` care-package pick + print + contents |
 
-Status (test 1, 2026-11-23, 16 background launches under Moono): all pass. DupeUiTest 252/252;
-DupeLayoutTest 238/238 (latest) at UI scale 100 % and 135 %, 2560x1440, 1920x1080 and 1280x800; podall 176/176;
+Status (test 1, 2026-11-23, 16 background launches under Moono): all pass. Editor 252/252;
+layout 238/238 (latest) at UI scale 100 % and 135 %, 2560x1440, 1920x1080 and 1280x800; podall 176/176;
 spawn 20/20 and 17/17 after save/reload; care-package pick printed the chosen package; options off restore the
 game's cards. Not yet confirmed on the original player: look, fonts, tooltips and hover states, real mouse and
 keyboard on the rename field (only the game's Esc path was simulated), hold-to-repeat steppers, cost of the live

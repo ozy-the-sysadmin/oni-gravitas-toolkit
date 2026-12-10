@@ -126,11 +126,13 @@ a `BuildingDef.Build` postfix queues the building and the converters apply once 
 
 ## Tests
 
-| Test | Covers | Status |
+Checked in game:
+
+| Check | Covers | Status |
 |---|---|---|
-| `tools/tests/BlueprintsUiTest.cs` (`selector`, `viewer`) | selector through the toolbar entry, library actions through the UI layer, viewer layers and tabs, geometry restored | Pass 31/31 under Moono |
-| `tools/tests/BlueprintsPlacementTest.cs` (`place`, `mirror`, `instant`) | orders per layer, materials, rotation, joins, settings on sites, instant build, undo | Pass 151/151 under Moono (needs research done and Sandstone/Copper discovered: `Lab1 unlock:SandStone,Copper`) |
-| `tools/tests/UiShots.cs` (`bp:setup`, `bp:view`, `bp:tab:*`, `bp:close`) | leaves the windows open for screenshots, temp library | Screenshots taken under Moono |
+| Selector and viewer | selector through the toolbar entry, library actions through the UI layer, viewer layers and tabs, geometry restored | Pass 31/31 under Moono |
+| Placement | orders per layer, materials, rotation, joins, settings on sites, instant build, undo | Pass 151/151 under Moono (needs research done and Sandstone/Copper discovered: `Lab1 unlock:SandStone,Copper`) |
+| Screenshots: `tools/tests/UiShots.cs` (`bp:setup`, `bp:view`, `bp:tab:*`, `bp:close`) | leaves the windows open for screenshots, temp library | Screenshots taken under Moono |
 
 None of these writes into the real `BlueprintLibrary`.
 

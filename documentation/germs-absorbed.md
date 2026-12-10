@@ -111,7 +111,7 @@ germs are not tracked).
 
 ## Tests
 
-`tools/tests/GermsAbsorbedTest.cs` (steps in its header); loads with the option off and without the mod checked in game.
+Checked in game, with the loads with the option off and without the mod.
 Moono, 2026-11-29,
 `B5_E1_SO.sav` (Spaced Out, all DLCs), 8 launches, final build 138/138:
 
