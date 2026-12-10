@@ -57,12 +57,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public Sprite Icon;
         public string Text = string.Empty;
         public bool Current;
-        /// <summary>Lit magenta for a moment (a bookmark just stored).</summary>
-        public bool Flash;
         public bool Underline;
         public bool Dot;
         public System.Action OnA;
-        public System.Action OnY;
     }
 
     /// <summary>
@@ -327,9 +324,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public void ActY()
         {
             PanelRow row = Focused;
-            System.Action act = row == null ? null : row.Kind == PanelRow.Kinds.Cells && row.Cells != null && row.CellFocus < row.Cells.Count
-                ? row.Cells[row.CellFocus].OnY ?? row.OnY : row.OnY;
-            Run(act);
+            Run(row?.OnY);
         }
 
         private static void Run(System.Action act)
@@ -664,7 +659,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
                 PanelCell data = row.Cells[i];
                 cell.Rect.anchoredPosition = new Vector2(x0 + shown * size, -(h - size) / 2f);
-                cell.Back.color = data.Current || data.Flash ? DeckLook.Magenta : new Color(1f, 1f, 1f, 0.06f);
+                cell.Back.color = data.Current ? DeckLook.Magenta : new Color(1f, 1f, 1f, 0.06f);
                 cell.Icon.sprite = data.Icon;
                 cell.Icon.enabled = data.Icon != null;
                 cell.Icon.color = data.Current || data.Icon == null ? Color.white : new Color(1f, 1f, 1f, 0.75f);

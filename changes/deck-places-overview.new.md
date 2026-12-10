@@ -1,0 +1,1 @@
+Steam Deck: L3 opens a places overview, a grid of your stored camera places with a picture of each: the stick or D-pad picks one, A goes there, Y stores the current view, X removes one. It replaces the places row of the colony panel.

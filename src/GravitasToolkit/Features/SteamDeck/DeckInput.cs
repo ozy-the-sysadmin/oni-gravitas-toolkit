@@ -236,6 +236,15 @@ namespace GravitasToolkit.Features.SteamDeck
                 }
                 return action == global::Action.ManageDiagnostics;
             }
+            if (action == global::Action.CameraHome)
+            {
+                // L3 (the mod's layout): the places overview, opened or closed.
+                if (down && Hud.DeckHud.Shown)
+                {
+                    Hud.DeckPlaces.Toggle();
+                }
+                return true;
+            }
             if (mode != null)
             {
                 if (mode.OnButton(action, down))

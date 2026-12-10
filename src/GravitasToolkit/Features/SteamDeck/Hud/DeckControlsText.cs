@@ -145,12 +145,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_COLONY_PANEL = "colony panel";
         public static LocString DETAIL_A_ON_A_ROW_ACTS_ON_IT = "A on a row acts on it";
         public static LocString NAME_WALK_ROWS = "Walk rows";
-        public static LocString DETAIL_STRIP_PLACES_SECTIONS = "← →: strip, places, sections";
+        public static LocString DETAIL_STRIP_SECTIONS = "← →: strip, sections";
         public static LocString DETAIL_AS_THE_D_PAD = "as the D-pad";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_COPY_SETTINGS = "closes it first · hold: Copy Settings";
         public static LocString NAME_PREVIEW_THE_NEXT_ASTEROID = "Preview the next asteroid";
         public static LocString NAME_PIN_UNPIN = "Pin, unpin";
-        public static LocString DETAIL_STORE_A_PLACE_DISMISS_A_MESSAGE = "store a place · dismiss a message";
+        public static LocString DETAIL_DISMISS_A_MESSAGE = "dismiss a message";
+        public static LocString DETAIL_CLICK_PLACES = "click (L3): places overview";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_TOOLS_WHEEL = "closes it first · hold: tools wheel";
         public static LocString NAME_BACK_ONE_LEVEL = "Back one level";
         public static LocString NAME_GO_THERE = "Go there";

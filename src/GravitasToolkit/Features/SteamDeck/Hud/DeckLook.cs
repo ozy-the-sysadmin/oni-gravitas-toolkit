@@ -98,6 +98,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.ManageResources: return "L5";
                 case global::Action.ManageDiagnostics: return DeckLayout.Applied ? "L2" : "R5";
                 case global::Action.CycleSpeed: return "R3";
+                case global::Action.CameraHome: return "L3";
                 case global::Action.TogglePause: return "View";
                 case global::Action.Escape: return "Menu";
                 case global::Action.ManageSkills:

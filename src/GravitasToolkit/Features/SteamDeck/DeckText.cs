@@ -68,7 +68,11 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>The header's line after Y changed a display setting: {0} the diagnostic, {1} its new setting.</summary>
         public static LocString SETTING_CHANGED = "{0}: {1}";
         /// <summary>The places row when all ten camera bookmarks are used.</summary>
-        public static LocString BOOKMARKS_FULL = "All 10 slots used";
+        public static LocString PLACES = "Places";
+        public static LocString PLACES_GO = "Go";
+        public static LocString PLACES_STORE = "Store this view";
+        public static LocString PLACES_REMOVE = "Remove";
+        public static LocString PLACES_NO_PICTURE = "Y here takes its picture";
 
         public static LocString OPEN = "Open";
         public static LocString BUILD = "Build";

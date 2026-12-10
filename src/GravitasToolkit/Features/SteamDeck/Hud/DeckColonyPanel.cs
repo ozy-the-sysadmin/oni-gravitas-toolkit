@@ -6,8 +6,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
     /// The colony panel (R5 tap, or touch the column), in place of the column: the asteroids in the world selector's
-    /// order (left and right, L1 and R1 preview one without moving the camera; A goes there), the places of this asteroid
-    /// (the Printing Pod and the camera bookmarks stored on it; Y stores the camera), its diagnostics, the ones in trouble
+    /// order (left and right, L1 and R1 preview one without moving the camera; A goes there), its diagnostics, the ones in trouble
     /// first (A opens a diagnostic's criteria), and its pins in the order pinned (Y unpins; A opens one held on several
     /// asteroids). Two sub-pages: every diagnostic, those needing attention first with what is wrong, the fine ones quiet,
     /// the never visible ones folded (A opens the criteria, Y changes the display setting); and every discovered resource
@@ -18,7 +17,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float PanelWidth = 384f;
         private const float MaxHeight = 570f;
         private const int MaxPinLines = 4;
-        private const int Bookmarks = 10;
 
         private enum Page { Main, Diagnostics, Resources }
 
@@ -32,9 +30,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private bool showHidden;
         /// <summary>The All resources page shows only resources whose name holds this (empty: all).</summary>
         private string search = string.Empty;
-        /// <summary>The places cell lit after a store (a bookmark slot, or -1 for the + cell), until <see cref="flashUntil"/>.</summary>
-        private int flashSlot = -2;
-        private float flashUntil;
         /// <summary>A short line shown in the header's second line instead of the usual one, until <see cref="noticeUntil"/>.</summary>
         private string notice;
         private float noticeUntil;
@@ -185,12 +180,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             panel.SetHeader(icon, container.GetProperName(), sub);
         }
 
-        /// <summary>Builds the main page; returns the opening focus (the first warning, else the Printing Pod).</summary>
+        /// <summary>Builds the main page; returns the opening focus (the first warning, else the asteroid strip).</summary>
         private int MainRows(WorldContainer container, List<PanelRow> rows)
         {
             rows.Add(StripRow());
-            rows.Add(PlacesRow(container));
-            int opening = 1;
+            int opening = -1;
             ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
             List<ColonyDiagnostic> shown = Diagnostics(container, true);
             ByUrgency(shown);
@@ -200,7 +194,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 foreach (ColonyDiagnostic d in shown)
                 {
                     bool warns = DeckColumn.Warns(d);
-                    if (warns && opening == 1)
+                    if (warns && opening < 0)
                     {
                         opening = rows.Count;
                     }
@@ -234,7 +228,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             });
             rows[rows.Count - 1].ValueColour = DeckLook.Grey;
             PinRows(container, rows);
-            return opening;
+            return opening < 0 ? 0 : opening;
         }
 
         private PanelRow StripRow()
@@ -262,56 +256,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             int index = worlds.IndexOf(id);
             return index >= 0 ? index : 0;
-        }
-
-        private PanelRow PlacesRow(WorldContainer container)
-        {
-            List<PanelCell> cells = new List<PanelCell>();
-            foreach (Telepad pad in Components.Telepads.Items)
-            {
-                if (pad != null && pad.gameObject.GetMyWorldId() == container.id)
-                {
-                    Vector3 at = pad.transform.GetPosition();
-                    Tuple<Sprite, Color> icon = Def.GetUISprite(pad.gameObject);
-                    cells.Add(new PanelCell { Icon = icon?.first, OnA = () => Look(container.id, at, 0f) });
-                    break;
-                }
-            }
-            UserNavigation navigation = SaveGame.Instance != null ? SaveGame.Instance.GetComponent<UserNavigation>() : null;
-            bool full = true;
-            if (navigation != null)
-            {
-                for (int slot = 0; slot < Bookmarks && slot < navigation.hotkeyNavPoints.Count; slot++)
-                {
-                    UserNavigation.NavPoint point = navigation.hotkeyNavPoints[slot];
-                    if (!point.IsValid())
-                    {
-                        full = false;
-                        continue;
-                    }
-                    int cell = Grid.PosToCell(point.pos);
-                    if (!Grid.IsValidCell(cell) || Grid.WorldIdx[cell] != container.id)
-                    {
-                        continue;
-                    }
-                    int index = slot;
-                    cells.Add(new PanelCell
-                    {
-                        Text = ((slot + 1) % 10).ToString(),
-                        Flash = Flashing(slot),
-                        OnA = () => Look(container.id, point.pos, point.orthoSize),
-                        OnY = () => Store(index),
-                    });
-                }
-            }
-            cells.Add(new PanelCell
-            {
-                Text = full ? "<alpha=#59>+" : "+",
-                Flash = Flashing(-1),
-                OnA = () => StoreFirstFree(),
-                OnY = () => StoreFirstFree(),
-            });
-            return new PanelRow { Kind = PanelRow.Kinds.Cells, Height = 49f, Cells = cells, FocusGlyph = global::Action.BuildingCancel };
         }
 
         private static void CriteriaRows(ColonyDiagnosticUtility utility, ColonyDiagnostic d, List<PanelRow> rows)
@@ -770,7 +714,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         /// <summary>Camera to a place (switching asteroid when needed); <paramref name="ortho"/> 0 keeps the zoom.</summary>
-        private static void Look(int id, Vector3 at, float ortho)
+        internal static void Look(int id, Vector3 at, float ortho)
         {
             CameraController camera = CameraController.Instance;
             float size = ortho > 0f ? ortho : camera.targetOrthographicSize;
@@ -784,53 +728,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        private void Store(int slot)
-        {
-            UserNavigation navigation = SaveGame.Instance != null ? SaveGame.Instance.GetComponent<UserNavigation>() : null;
-            if (navigation == null)
-            {
-                return;
-            }
-            Camera camera = CameraController.Instance.baseCamera;
-            navigation.SetHotkeyNavPoint(global::Action.SetUserNav1 + slot, camera.transform.GetPosition(), camera.orthographicSize);
-            DeckHaptics.Tick();
-            Flash(slot);
-        }
-
-        private const float FlashSeconds = 0.5f;
         private const float NoticeSeconds = 2f;
-
-        private bool Flashing(int slot) => flashSlot == slot && Time.unscaledTime < flashUntil;
-
-        private void Flash(int slot)
-        {
-            flashSlot = slot;
-            flashUntil = Time.unscaledTime + FlashSeconds;
-            Refresh(false);
-        }
-
-        private void StoreFirstFree()
-        {
-            UserNavigation navigation = SaveGame.Instance != null ? SaveGame.Instance.GetComponent<UserNavigation>() : null;
-            if (navigation == null)
-            {
-                return;
-            }
-            for (int slot = 0; slot < Bookmarks && slot < navigation.hotkeyNavPoints.Count; slot++)
-            {
-                if (!navigation.hotkeyNavPoints[slot].IsValid())
-                {
-                    Store(slot);
-                    Flash(-1);
-                    return;
-                }
-            }
-            DeckWheels.PlaySound("Negative");
-            DeckHaptics.Firm();
-            notice = DeckText.BOOKMARKS_FULL;
-            noticeUntil = Time.unscaledTime + NoticeSeconds;
-            Refresh(false);
-        }
 
         private void ToggleCriteria(string id)
         {
@@ -1050,8 +948,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                         {
                             return false;
                         }
-                        // Previewing: A on anything but the strip and places goes to the asteroid first.
-                        if (page == Page.Main && Previewing(world) && panel.Focus > 1)
+                        // Previewing: A on anything but the strip goes to the asteroid first.
+                        if (page == Page.Main && Previewing(world) && panel.Focus > 0)
                         {
                             GoTo(world);
                         }
@@ -1100,11 +998,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float now = Time.unscaledTime;
             // A flash or a notice that just ended is redrawn at once, not at the next second.
             bool ended = false;
-            if (flashSlot != -2 && now >= flashUntil)
-            {
-                flashSlot = -2;
-                ended = true;
-            }
             if (notice != null && now >= noticeUntil)
             {
                 notice = null;
