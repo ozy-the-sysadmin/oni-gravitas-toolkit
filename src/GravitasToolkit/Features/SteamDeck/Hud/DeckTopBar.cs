@@ -9,9 +9,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// <summary>
     /// The bar across the top: the time plate (the game's clock, the cycle, pause and speeds, View's glyph), the game's own
     /// meter row (moved in by <see cref="DeckHud"/>),
-    /// the battery, and the Screens button at the right end (the alerts are in <see cref="DeckColumn"/>). Values are read once
-    /// a second and set only when they change. Touch: a speed sets it, the rest of the time plate pauses, Screens opens the
-    /// screens' wheel.
+    /// and the battery (the alerts are in <see cref="DeckColumn"/>, Screens is a corner tile, <see cref="DeckTiles"/>). Values
+    /// are read once a second and set only when they change. Touch: a speed sets it, View pauses.
     /// </summary>
     internal static class DeckTopBar
     {
@@ -27,15 +26,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public const float PlatePad = 9f;
         private const float PlateTop = 4f;
         private const float PlateHeight = 32f;
-        private const float RefreshSeconds = 1f;
         private const float BatterySeconds = 5f;
         /// <summary>Battery percentages shown in the warning and the alarm colour (not while charging).</summary>
         private const int BatteryWarn = 25;
         private const int BatteryBad = 10;
-        /// <summary>The Screens plate at the bar's right end, its right edge on the column's.</summary>
-        private const float ScreensRight = 6f;
-        private const float ScreensWidth = 52f;
-        private const float BadgeScale = 0.72f;
 
         private static RectTransform metersPlate;
         private static RectTransform batteryPlate;
@@ -46,15 +40,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly Image[] speedInner = new Image[3];
         private static readonly Image[] speedIcon = new Image[3];
         private static readonly Color SpeedIdle = new Color(223f / 255f, 226f / 255f, 234f / 255f, 0.6f);
-        private static GlyphBadge screensBadge;
-        private static Image newsDot;
         private static LocText batteryText;
         private static Image batteryFill, batteryOutline, batteryBolt;
 
-        private static float nextRefresh, nextBattery;
+        private static float nextBattery;
         private static float metersRight = MetersLeft + 300f;
         private static int shownCycle = -1, shownSpeed = -1;
-        private static bool shownPaused, newsShown;
+        private static bool shownPaused;
 
         internal static void Build(RectTransform back, RectTransform front)
         {
@@ -67,8 +59,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             BuildTime(front);
             BuildBattery(front);
-            BuildScreens(front);
-            nextRefresh = 0f;
             nextBattery = 0f;
             shownCycle = shownSpeed = -1;
         }
@@ -495,52 +485,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             UiKit.SetText(batteryText, GameUtil.GetFormattedPercent(percent));
         }
 
-        // ---- Screens ----
-
-        private static void BuildScreens(Transform front)
-        {
-            RectTransform plate = PlateAt(front, "Screens", ScreensRight, ScreensWidth, true);
-            Hit(plate, "Open", 0f, -PlateTop, ScreensWidth, Height, OpenScreensWheel);
-            for (int i = 0; i < 9; i++)
-            {
-                UiKit.Image(DeckLook.Box(plate, "Grid" + i, 11f + 7f * (i % 3), 7f + 7f * (i / 3), 4f, 4f), DeckLook.Soft);
-            }
-            // The button, small, on the plate's top-right corner, as the corner tiles carry theirs.
-            RectTransform corner = DeckLook.Box(plate, "Corner", ScreensWidth - 5f, 5f, 0f, 0f);
-            corner.localScale = new Vector3(BadgeScale, BadgeScale, 1f);
-            screensBadge = DeckLook.Badge(corner, global::Action.ManageSkills, 0f, 0f);
-            newsDot = UiKit.Image(DeckLook.Box(plate, "News", -4f, -2f, 12f, 12f), Color.white, UiGlyphs.Dot);
-            newsDot.enabled = false;
-        }
-
-        private static void OpenScreensWheel()
-        {
-            if (DeckInput.Mode == null)
-            {
-                IDeckMode wheel = DeckWheels.ForButton(global::Action.ManageSkills, tapped: true);
-                if (wheel != null)
-                {
-                    DeckInput.Open(wheel);
-                }
-            }
-        }
-
-        private static void RefreshNews()
-        {
-            bool news = false;
-            NotificationManager manager = NotificationManager.Instance;
-            ManagementMenuNotificationDisplayer displayer = manager != null ? manager.GetComponent<ManagementMenuNotificationDisplayer>() : null;
-            if (displayer != null && displayer.displayedManagementMenuNotifications != null)
-            {
-                news = displayer.displayedManagementMenuNotifications.Count > 0;
-            }
-            if (news != newsShown)
-            {
-                newsShown = news;
-                newsDot.enabled = news;
-            }
-        }
-
         // ---- Each frame ----
 
         public static void Tick()
@@ -550,11 +494,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             float now = Time.unscaledTime;
-            if (now >= nextRefresh)
-            {
-                nextRefresh = now + RefreshSeconds;
-                RefreshNews();
-            }
             RefreshTime();
             if (now >= nextBattery)
             {
@@ -563,24 +502,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        /// <summary>A button the bar names was pressed: its badge swells.</summary>
-        public static void Pressed(global::Action action)
-        {
-            foreach (GlyphBadge badge in new[] { screensBadge })
-            {
-                if (badge != null && badge.Action == action)
-                {
-                    badge.Pressed();
-                }
-            }
-        }
-
         public static void Forget()
         {
             metersPlate = batteryPlate = null;
             cycle = null;
             clockTurn = null;
-            screensBadge = null;
         }
     }
 }

@@ -7,12 +7,13 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The three buttons in the bottom corners, close to the screen's edges: Build (Y) on the left, Overlays (R4) and
-    /// Tools (X) on the right. Each shows what its tap brings back, by its own icon and name: the last building, the
+    /// The buttons in the bottom corners, close to the screen's edges: Build (Y) and Screens (the D-pad, an amber dot when
+    /// a screen has news) on the left, Overlays (R4) and Tools (X) on the right. Each shows what its tap brings back, by its own icon and name: the last building, the
     /// last overlay, the last tool (the button's own icon and name before any was used); a magenta plate when that
     /// overlay or tool is on now. The glyph sits on the top corner (underlined: it also has a hold). Dimmed while a
     /// management screen is open, gone under the Starmap. Touch does what the button does: a tap its tap, a hold its wheel
-    /// (left open for the finger). Sized for a finger.
+    /// (left open for the finger); Screens opens its wheel either way, the D-pad's taps each going to a different screen.
+    /// Sized for a finger.
     /// </summary>
     internal static class DeckTiles
     {
@@ -27,10 +28,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static CanvasGroup group;
         private static RectTransform layer;
         private static RectTransform buildTile;
-        private static GlyphBadge buildBadge, overlayBadge, toolBadge;
+        private static GlyphBadge buildBadge, overlayBadge, toolBadge, screensBadge;
+        private static Image newsDot;
+        private static bool newsShown;
+        private static float nextNews;
         private static Image buildIcon, overlayFill, overlayIcon, toolFill, toolIcon;
         private static LocText buildLabel, overlayLabel, toolLabel;
-        private static RectTransform buildPill, overlayPill, toolPill;
+        private static RectTransform buildPill, overlayPill, toolPill, screensPill;
         private static Sprite buildArt, layersArt, digArt;
         private static readonly Vector3[] corners = new Vector3[4];
 
@@ -74,6 +78,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             buildIcon = Icon(buildTile);
             buildBadge = DeckLook.Badge(left, global::Action.BuildingCancel, buildX + TileSize - 6f, tileTop + 4f);
             buildPill = Label(left, DeckText.HOLD_BUILD, buildX + TileSize / 2f, labelTop, out buildLabel);
+
+            float screensX = buildX + TileSize + Gap;
+            RectTransform screens = Tile(left, "Screens", screensX, tileTop, global::Action.ManageSkills, _ => OpenScreensWheel());
+            float cell = Mathf.Round(TileSize * 0.14f), step = Mathf.Round(TileSize * 0.22f);
+            float gridStart = (TileSize - (2f * step + cell)) / 2f;
+            for (int i = 0; i < 9; i++)
+            {
+                UiKit.Image(DeckLook.Box(screens, "Grid" + i, gridStart + step * (i % 3), gridStart + step * (i / 3), cell, cell), DeckLook.Soft);
+            }
+            newsDot = UiKit.Image(DeckLook.Box(screens, "News", 4f, 4f, 14f, 14f), DeckLook.Amber, UiGlyphs.Dot);
+            newsDot.enabled = newsShown = false;
+            nextNews = 0f;
+            screensBadge = DeckLook.Badge(left, global::Action.ManageSkills, screensX + TileSize - 6f, tileTop + 4f);
+            screensPill = Label(left, DeckText.SCREENS, screensX + TileSize / 2f, labelTop, out _);
 
             float toolX = BandWidth - Edge - TileSize;
             float overlayX = toolX - Gap - TileSize;
@@ -119,13 +137,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return icon;
         }
 
-        private static RectTransform Tile(Transform parent, string name, float x, float y, global::Action button)
+        private static RectTransform Tile(Transform parent, string name, float x, float y, global::Action button, System.Action<bool> touch = null)
         {
             RectTransform rt = DeckLook.Box(parent, name, x, y, TileSize, TileSize);
             DeckLook.Plate(rt, UiPalette.Hex(0x3e4352), true);
             Image rim = UiKit.Image(UiKit.Fill(rt, "Rim"), new Color(0f, 0f, 0f, 0.6f), UiGlyphs.Outline);
             rim.type = Image.Type.Sliced;
-            rt.gameObject.AddComponent<TileTouch>().Button = button;
+            TileTouch touched = rt.gameObject.AddComponent<TileTouch>();
+            touched.Button = button;
+            touched.Instead = touch;
             return rt;
         }
 
@@ -133,6 +153,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private sealed class TileTouch : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
             public global::Action Button;
+            /// <summary>What a tap (false) or a hold (true) does instead of the button's own.</summary>
+            public System.Action<bool> Instead;
             private float downAt = -1f;
 
             public void OnPointerDown(PointerEventData data)
@@ -168,7 +190,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 try
                 {
                     Pressed(Button);
-                    DeckInput.Touched(Button, held);
+                    if (Instead != null)
+                    {
+                        Instead(held);
+                    }
+                    else
+                    {
+                        DeckInput.Touched(Button, held);
+                    }
                 }
                 catch (System.Exception e)
                 {
@@ -211,6 +240,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static Sprite Diamond => UiGlyphs.Make("DeckDiamond", p => p.Fill(DiamondShape));
 
+        private static void OpenScreensWheel()
+        {
+            if (DeckInput.Mode == null && DeckWheels.ForButton(global::Action.ManageSkills, tapped: true) is IDeckMode wheel)
+            {
+                DeckInput.Open(wheel);
+            }
+        }
+
         // ---- Each frame ----
 
         public static void Tick()
@@ -220,6 +257,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             Refresh();
+            if (Time.unscaledTime >= nextNews)
+            {
+                nextNews = Time.unscaledTime + 1f;
+                RefreshNews();
+            }
+        }
+
+        /// <summary>The amber dot on Screens: a management screen has news (the game's own menu shows it on that screen's button).</summary>
+        private static void RefreshNews()
+        {
+            NotificationManager manager = NotificationManager.Instance;
+            ManagementMenuNotificationDisplayer displayer = manager != null ? manager.GetComponent<ManagementMenuNotificationDisplayer>() : null;
+            bool news = displayer != null && displayer.displayedManagementMenuNotifications != null && displayer.displayedManagementMenuNotifications.Count > 0;
+            if (news != newsShown)
+            {
+                newsShown = news;
+                newsDot.enabled = news;
+            }
         }
 
         private static void Refresh()
@@ -284,6 +339,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return Edge + TileSize / 2f;
             }
+            if (pill == screensPill)
+            {
+                return Edge + TileSize + Gap + TileSize / 2f;
+            }
             float toolX = BandWidth - Edge - TileSize;
             return pill == toolPill ? toolX + TileSize / 2f : toolX - Gap - TileSize / 2f;
         }
@@ -291,7 +350,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>A button a tile names was pressed: its badge swells.</summary>
         public static void Pressed(global::Action action)
         {
-            foreach (GlyphBadge badge in new[] { buildBadge, overlayBadge, toolBadge })
+            foreach (GlyphBadge badge in new[] { buildBadge, overlayBadge, toolBadge, screensBadge })
             {
                 if (badge != null && badge.Action == action)
                 {

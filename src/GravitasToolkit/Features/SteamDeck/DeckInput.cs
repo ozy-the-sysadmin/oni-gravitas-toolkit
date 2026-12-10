@@ -205,7 +205,6 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             if (down)
             {
-                Hud.DeckTopBar.Pressed(action);
                 Hud.DeckTiles.Pressed(action);
                 Hud.DeckColumn.Pressed(action);
             }
