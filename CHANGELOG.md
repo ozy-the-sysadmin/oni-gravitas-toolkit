@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.10.1 - 2026-12-10
+
+### Fixed
+- Steam Deck: a tap on the column's alerts enlarges them even when Steam passes the touch as a mouse click; a tap on the slim alert counts shows the alerts already enlarged.
+
 ## v0.10.0 - 2026-12-10
 
 ### New
