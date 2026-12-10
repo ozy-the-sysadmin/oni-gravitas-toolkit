@@ -66,6 +66,9 @@ namespace GravitasToolkit.Features
         public static LocString TipStageAt = "{0} at {1:N0}";
         public static LocString NotificationTip = "These Duplicants are getting sicker:";
         public static LocString NotificationCountdown = "{0}: {1}";
+        public static LocString NotificationDying = "{0} is dying of {1}";
+        public static LocString NotificationDyingSoon = "{0} will die of {1} within a cycle";
+        public static LocString NotificationDyingTip = "Without a doctor at a Sick Bay, {0} dies of {1} in {2}.";
 
         public static LocString ContaminationName = "Internal Contamination";
         public static LocString ContaminationStatus = "{0}: +{1}";
