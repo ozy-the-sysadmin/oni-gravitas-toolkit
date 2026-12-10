@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.9.0 - 2026-12-09
+
+### New
+- Hide alerts: dismiss any alert, or hide a kind of alert for good and bring it back from the "hidden" list; on the Steam Deck, Y and hold Y in the Alerts list. Replaces "Hide the Long Commutes alert" (Long Commutes stays hidden).
+
+### Changed
+- Steam Deck: View in the top bar is drawn like the speed buttons; with Hide alerts, the column always has an "All alerts" row.
+
+### Fixed
+- Steam Deck: the cycle on the asteroid clock no longer draws as a stray diagonal bar, and touching the clock no longer pauses the game.
+
 ## v0.8.10 - 2026-12-09
 
 ### Changed
