@@ -278,6 +278,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SkillQueue { get; set; } = true;
 
+        [Option("Skill queue: wait for morale", "A queued skill is learned only when the Duplicant's morale still meets its morale need after learning it, so the queue never causes stress. Until then the skill stays queued; its tooltip in the Skills screen says it is waiting. Turning this off learns queued skills as soon as a skill point is free.", Duplicants)]
+        [JsonProperty]
+        public bool SkillQueueWaitForMorale { get; set; } = true;
+
         // [WrangleAndCarry]
         [Option("Wrangle and carry", "The Duplicant who wrangles a critter, by hand or at a Critter Pick-Up, carries it straight to a Critter Drop-Off that wants it, when one is reachable. Needs, emergencies and \"!\" errands still come first.", Duplicants)]
         [JsonProperty]

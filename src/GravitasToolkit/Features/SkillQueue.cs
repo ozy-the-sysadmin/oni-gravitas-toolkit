@@ -23,8 +23,14 @@ namespace GravitasToolkit.Features
     /// the queue used), after a queue edit, when the option is switched on, on the first game tick
     /// after a Duplicant spawns, and on the game tick after a skill reset (which frees points without
     /// passing through OnSkillPointGained). Each time, the first queued skill the Duplicant can learn is
-    /// learned, until points run out or nothing queued can be learned. Morale is not a condition, as in
-    /// vanilla: queuing is the player's decision. A notification names what was learned; when several
+    /// learned, until points run out or nothing queued can be learned.
+    ///
+    /// With "wait for morale" on (the default), the first learnable skill is learned only if the game's own
+    /// check passes (<c>MinionResume.BelowMoraleExpectation</c>: QualityOfLife, plus 1 with aptitude, at least
+    /// QualityOfLifeExpectation plus the skill's morale cost; the Skills screen's stress warning); otherwise
+    /// spending stops there, so the queue keeps its order and never causes stress. The waiting skill's tooltip
+    /// and the Duplicant's row tooltip say so. A change of either attribute (its <c>OnDirty</c>) of a waiting
+    /// Duplicant with points tries again on the next game tick. A notification names what was learned; when several
     /// Duplicants learn at once (switching the option on, loading a save made while it was off) a single
     /// combined notification lists them all.
     ///
@@ -47,6 +53,8 @@ namespace GravitasToolkit.Features
         private static LocString QueuedStoredTooltip = "<b>Skill queue:</b> {0} of {1}. The queue cannot be changed while {2} is away.";
         private static LocString AddHintTooltip = "Shift+click to add this skill, and any prerequisites it is missing, to {0}'s skill queue.";
         private static LocString RowTooltip = "<b>Skill queue:</b>{0}";
+        private static LocString WaitingTooltip = "Waiting for morale: learning it now would raise {0}'s morale need above their morale.";
+        private static LocString RowWaitingTooltip = "Waiting for morale before learning {0}.";
         private const string ListLine = "\n    • ";
 
         private const string BadgeName = "GravitasToolkitSkillQueueBadge";
@@ -92,6 +100,8 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.SkillQueue;
 
+        private static bool WaitForMorale => Options.Instance != null && Options.Instance.SkillQueueWaitForMorale;
+
         protected override void InstallPatches()
         {
             Postfix(AccessTools.Method(typeof(BaseMinionConfig), nameof(BaseMinionConfig.BaseMinion)),
@@ -124,32 +134,52 @@ namespace GravitasToolkit.Features
             }
             if (Active)
             {
-                // Several Duplicants may learn at once: one combined notification, not one each.
-                foreach (MinionResume resume in Components.MinionResumes.Items)
-                {
-                    SkillQueueList list = resume != null ? resume.GetComponent<SkillQueueList>() : null;
-                    if (list != null && Spend(resume, list) > 0)
-                    {
-                        AddToBatch(resume.GetIdentity, learnedScratch);
-                    }
-                }
-                learnedScratch.Clear();
-                FlushBatch(null);
+                SpendAll();
             }
             RefreshSkillsScreen();
+        }
+
+        public override void OnOptionsChanged()
+        {
+            // Waiting turned off: what waited for morale is learned now.
+            if (Active && Game.Instance != null)
+            {
+                SpendAll();
+                RefreshSkillsScreen();
+            }
+        }
+
+        /// <summary>Spends every Duplicant's points; several may learn at once: one combined notification, not one each.</summary>
+        private static void SpendAll()
+        {
+            foreach (MinionResume resume in Components.MinionResumes.Items)
+            {
+                SkillQueueList list = resume != null ? resume.GetComponent<SkillQueueList>() : null;
+                if (list != null && Spend(resume, list) > 0)
+                {
+                    AddToBatch(resume.GetIdentity, learnedScratch);
+                }
+            }
+            learnedScratch.Clear();
+            FlushBatch(null);
         }
 
         // ---- Spending points --------------------------------------------------------------------
 
         /// <summary>
-        /// Called by <see cref="SkillQueueList"/> on the first game tick after a Duplicant spawned (a load, or a
-        /// return from minion storage). On a load every Duplicant with points and a queue arrives here on the same
-        /// tick, so what they learn is collected and notified once, on the following tick.
+        /// Spends on a game tick after something changed outside the queue: a Duplicant spawned (a load, or a
+        /// return from minion storage), a skill reset, a change of morale or its expectation. On a load every
+        /// Duplicant with points and a queue arrives here on the same tick, so what they learn is collected and
+        /// notified once, on the following tick.
         /// </summary>
-        internal static void ProcessAfterSpawn(SkillQueueList list)
+        internal static void SpendDeferred(SkillQueueList list)
         {
             try
             {
+                if (list != null)
+                {
+                    list.spendPending = false;
+                }
                 if (instance == null || !instance.Active || list == null)
                 {
                     return;
@@ -174,13 +204,39 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 batch.Clear();
-                Log.WarnOnce("SkillQueue.ProcessAfterSpawn", e);
+                Log.WarnOnce("SkillQueue.SpendDeferred", e);
             }
         }
 
         private static void SpendNextTick(object data)
         {
-            ProcessAfterSpawn(data as SkillQueueList);
+            SpendDeferred(data as SkillQueueList);
+        }
+
+        /// <summary>
+        /// Called by <see cref="SkillQueueList"/> when the Duplicant's morale or morale expectation changed: a
+        /// skill waiting for morale may now be learnable. Spent on the next game tick, once whatever changed the
+        /// attribute has finished.
+        /// </summary>
+        internal static void OnMoraleChanged(SkillQueueList list)
+        {
+            try
+            {
+                if (instance == null || !instance.Active || !WaitForMorale || list.spendPending || GameScheduler.Instance == null)
+                {
+                    return;
+                }
+                MinionResume resume = list.GetComponent<MinionResume>();
+                if (resume != null && resume.AvailableSkillpoints > 0)
+                {
+                    list.spendPending = true;
+                    GameScheduler.Instance.ScheduleNextGameTick("GravitasToolkit.SkillQueue.Morale", SpendNextTickAction, list);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SkillQueue.OnMoraleChanged", e);
+            }
         }
 
         /// <summary>
@@ -199,16 +255,8 @@ namespace GravitasToolkit.Features
             RestorePrerequisites(resume, ids);
             while (ids.Count > 0 && resume.AvailableSkillpoints > 0)
             {
-                int next = -1;
-                for (int i = 0; i < ids.Count; i++)
-                {
-                    if (resume.CanMasterSkill(resume.GetSkillMasteryConditions(ids[i])))
-                    {
-                        next = i;
-                        break;
-                    }
-                }
-                if (next < 0)
+                int next = NextLearnable(resume, ids);
+                if (next < 0 || WaitForMorale && IsShortOfMorale(resume, ids[next]))
                 {
                     break;
                 }
@@ -218,6 +266,39 @@ namespace GravitasToolkit.Features
                 learnedScratch.Add(id);
             }
             return learnedScratch.Count;
+        }
+
+        /// <summary>Index of the first queued skill the Duplicant could learn now, morale aside; -1 when none.</summary>
+        private static int NextLearnable(MinionResume resume, List<string> ids)
+        {
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!resume.HasMasteredSkill(ids[i]) && resume.CanMasterSkill(resume.GetSkillMasteryConditions(ids[i])))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        /// <summary>True when learning the skill would put the morale need above morale: the Skills screen's stress warning.</summary>
+        private static bool IsShortOfMorale(MinionResume resume, string skillId)
+        {
+            // BelowMoraleExpectation looks both attributes up without a null check.
+            return Db.Get().Attributes.QualityOfLife.Lookup(resume) != null
+                && Db.Get().Attributes.QualityOfLifeExpectation.Lookup(resume) != null
+                && !resume.BelowMoraleExpectation(Db.Get().Skills.Get(skillId));
+        }
+
+        /// <summary>The queued skill a Duplicant with a free point is waiting on for morale; null when it is not waiting.</summary>
+        private static string WaitingForMorale(MinionResume resume, List<string> ids)
+        {
+            if (!WaitForMorale || resume.AvailableSkillpoints < 1)
+            {
+                return null;
+            }
+            int next = NextLearnable(resume, ids);
+            return next >= 0 && IsShortOfMorale(resume, ids[next]) ? ids[next] : null;
         }
 
         /// <summary>Drops entries that are learned (by a click, a booster, a debug tool) or no longer valid for this Duplicant.</summary>
@@ -721,6 +802,10 @@ namespace GravitasToolkit.Features
                 if (position > 0)
                 {
                     line = string.Format(resume != null ? QueuedTooltip : QueuedStoredTooltip, position, count, name);
+                    if (resume != null && WaitingForMorale(resume, list.SkillIds) == skillID)
+                    {
+                        line += "\n" + string.Format(WaitingTooltip, name);
+                    }
                 }
                 else if (resume != null && !resume.HasMasteredSkill(skillID) && resume.IsAbleToLearnSkill(skillID))
                 {
@@ -772,6 +857,11 @@ namespace GravitasToolkit.Features
                 if (tooltip != null)
                 {
                     // SkillMinionWidget.Refresh has just rebuilt this tooltip, so the line is not added twice.
+                    string waiting = resume != null ? WaitingForMorale(resume, list.SkillIds) : null;
+                    if (waiting != null)
+                    {
+                        text.Append('\n').AppendFormat(RowWaitingTooltip, Db.Get().Skills.Get(waiting).Name);
+                    }
                     tooltip.AddMultiStringTooltip("\n" + string.Format(RowTooltip, text.ToString()), PluginAssets.Instance.defaultTextStyleSetting);
                 }
                 text.Length = 0;
