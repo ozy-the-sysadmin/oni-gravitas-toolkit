@@ -2,6 +2,22 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.10.0 - 2026-12-10
+
+### New
+- Steam Deck: a finger's first tap on the column's alerts enlarges them for a few seconds so the rows fit a finger; taps then act. Cursor clicks act at once.
+
+### Changed
+- Steam Deck: one × on a column alert takes it off as a swipe does (dismissed, or hidden when it would come straight back).
+- Steam Deck: touching Build, Overlays or Tools does what the button does (tap: its tap, hold: its wheel), and the three buttons are bigger.
+- Steam Deck: the Screens button moves from the top-right corner to the bottom-left, beside Build, at the same size as the other corner buttons.
+- Steam Deck: the Screens wheel spaces its screens evenly, Duplicant screens side by side, with no empty stretch.
+- Steam Deck: the top bar is taller, with bigger pause and speed buttons for a finger, and its background fades out toward the right.
+
+### Fixed
+- Steam Deck: after dismissing or hiding an alert with the cursor, the next alert moving into its place shows its icons at once, so you can click again without moving.
+- Steam Deck: the thin diagonal line beside the asteroid clock is gone (the night shadow is kept inside the asteroid).
+
 ## v0.9.3 - 2026-12-10
 
 ### Changed
