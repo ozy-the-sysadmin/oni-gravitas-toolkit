@@ -5,8 +5,8 @@
 // (.oniprobe\<instance>\probe\previews in background mode); copy the good ones to src\GravitasToolkit\previews and shrink them
 // with tools\previews.py. Each scene carves its own stage (open air, granite floor and walls) on a grid of stages away
 // from the start base, so scenes do not see each other. The colony is never saved.
-// Some scenes need options that are off by default and restart-required (NoManualDelivery): set them in the run home's
-// config.json before the launch.
+// Some scenes need options that are off by default and restart-required (NoManualDelivery, RobotBoosters, RoverRecharge):
+// set them in the run home's config.json before the launch.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -813,6 +813,7 @@ namespace OniTests
 
         private static IEnumerator StorageCapacity(Ctx c)
         {
+            SetOption(c, "StorageCapacity", true);
             SetOption(c, "StorageCapacitySolid", 4f);
             yield return Carve(c);
             GameObject b = Build(c, "StorageLocker", 6, 0);
@@ -1422,6 +1423,7 @@ namespace OniTests
         private static IEnumerator DupeGeneration(Ctx c)
         {
             SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStartAndPod);
+            SetOption(c, "DupeGenerationPoints", true);
             yield return OpenPod(c);
             CharacterContainer card = ImmigrantScreen.instance.containers.OfType<CharacterContainer>()
                 .FirstOrDefault(x => x != null && x.isActiveAndEnabled && x.stats.personality.model != GameTags.Minions.Models.Bionic) ?? PodCard();
@@ -1439,6 +1441,7 @@ namespace OniTests
             if (!c.R.Check(Game.IsDlcActiveForCurrentSave("DLC3_ID"), "Bionic Booster Pack in this colony")) yield break;
             SetOption(c, "DupeGeneration", GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStartAndPod);
             SetOption(c, "DupeGenerationPodReroll", true);
+            SetOption(c, "BionicStressReactions", true);
             yield return OpenPod(c);
             CharacterContainer card = PodCard();
             if (!c.R.Check(card != null, "a pod card")) yield break;

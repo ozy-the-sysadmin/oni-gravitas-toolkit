@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.Seasonal
     /// the "all year" option. Saves: the def and the effect are always registered, so built trees and Duplicants'
     /// Festive Spirit load with the option off; without the mod the game skips the unknown building.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:" + HolidayTreeConfig.ID + "|building:FloorLamp", Tags = FeatureTags.AddsBuildings,
+    [FeatureInfo(FeatureCategory.Buildings, "building:" + HolidayTreeConfig.ID + "|building:FloorLamp", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.AddsContent,
         Summary = "Christmas in season: a Holiday Tree where Duplicants gather, a gingerbread bed, a bauble light, snowman ice sculptures.")]
     internal sealed class HolidayDecorations : Feature
     {

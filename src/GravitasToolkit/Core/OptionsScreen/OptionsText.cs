@@ -9,7 +9,7 @@ namespace GravitasToolkit.Core
         public static LocString PauseMenuButton = "Gravitas Toolkit";
 
         public static LocString SearchPlaceholder = "Search features and settings (or just start typing)";
-        public static LocString SearchTooltip = "Finds features by name, description or the names of their settings, in every tab.";
+        public static LocString SearchTooltip = "Finds features by name, description, chip or the names of their settings, in every tab.";
         public static LocString AllOn = "Turn all on";
         public static LocString AllOnTooltip = "Turns on every feature listed below.";
         public static LocString AllOff = "Turn all off";
@@ -87,16 +87,27 @@ namespace GravitasToolkit.Core
         public static LocString ChipBalanceTooltip = "Makes the game easier or harder than the base game, not only more convenient.";
         public static LocString ChipColony = "Saved with colony";
         public static LocString ChipColonyTooltip = "Keeps some of its data in the colony's save file.";
+        public static LocString ChipContent = "Adds content";
+        public static LocString ChipContentTooltip = "Adds something new to the game rather than fixing or explaining it.";
         /// <summary>{0} DLC names joined with " + ".</summary>
         public static LocString ChipDlcFormat = "{0} only";
         public static LocString ChipDlcTooltip = "Does nothing in a colony without this content.";
-        public static LocString ChipDlcMissing = " It is not installed.";
+        public static LocString DlcNotEnabled = "This content is not installed or is turned off.";
+        public static LocString DlcNotInColony = "This colony does not use this content.";
+        /// <summary>The DLC chip's tooltip where the content is missing: {0} = its usual tooltip, {1} = why.</summary>
+        public static LocString ChipDlcMissingFormat = "{0} {1}";
+        /// <summary>In the help pane: {0} = the DLC chip text, {1} = why it cannot be used here.</summary>
+        public static LocString DlcNoteFormat = "{0}. {1}";
+        /// <summary>After an option's default in its row: {0} = the DLC chip text.</summary>
+        public static LocString RowDlcFormat = "  -  {0}";
         public static LocString ChipChanged = "Changed";
         public static LocString ChipChangedTooltip = "A setting of this feature differs from its default value.";
         public static LocString DlcJoin = " + ";
         public static LocString DlcSpacedOut = "Spaced Out";
         public static LocString DlcFrostyPlanet = "Frosty Planet Pack";
         public static LocString DlcBionicBooster = "Bionic Booster Pack";
+        public static LocString DlcPrehistoricPlanet = "Prehistoric Planet Pack";
+        public static LocString DlcAquaticPlanet = "Aquatic Planet Pack";
 
         public static LocString NoMasterTooltip = "Turned on and off by its settings: click the card to see them.";
         public static LocString GreyedNote = "Turn the feature on to change these settings.";
@@ -118,7 +129,9 @@ namespace GravitasToolkit.Core
         public static LocString HelpIdleText = "Point at a feature or a setting to read about it here. Click a feature to show its settings.\n\n"
             + "<b>Restart needed</b>: some changes apply after the game restarts.\n"
             + "<b>Saved with colony</b>: it keeps data in your save.\n"
-            + "<b>Changes balance</b>: it makes the game easier or harder than the base game.";
+            + "<b>Changes balance</b>: it makes the game easier or harder than the base game.\n"
+            + "<b>Adds content</b>: it adds something new to the game.\n"
+            + "Greyed: it needs content this game or colony does not have.\n\nType a chip's name in the search box to list the features that carry it.";
         public static LocString HelpNeedsRestart = "Changing it needs a restart.";
         /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
         public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";

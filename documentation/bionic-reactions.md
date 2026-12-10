@@ -1,6 +1,6 @@
 # Bionic stress and joy reactions
 
-Option `BionicStressReactions` (default on, live toggle, Bionic Booster Pack only, chip "Changes balance").
+Option `BionicStressReactions` (default off, live toggle, Bionic Booster Pack only, chip "Changes balance").
 Code: `src/GravitasToolkit/Features/BionicStressReactions.cs`.
 
 ## Purpose

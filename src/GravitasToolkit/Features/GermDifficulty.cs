@@ -44,7 +44,7 @@ namespace GravitasToolkit.Features
     /// feature is active (Default otherwise), for other features to read.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:overlay_disease|building:LogicDiseaseSensor",
-        Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony,
+        Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony | FeatureTags.AddsContent,
         Summary = "A Germs setting for new colonies: Hardy and Virulent make germs live longer and spread further, and untreated sickness last longer.")]
     internal sealed class GermDifficulty : Feature
     {

@@ -33,7 +33,7 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
    `AutoEject.cs` or `BottlerAutoDrop.cs`:
    - `internal sealed class <Id> : Feature`, with `[FeatureInfo(FeatureCategory.<Cat>, "<icon>", Tags = ..., Dlc = ..., Summary = "...")]`.
      Icon: `sprite:<name>` or `building:<prefab id>`, `|`-separated fallbacks. Tags: `AddsBuildings`, `ChangesBalance`,
-     `SavedWithColony`.
+     `SavedWithColony`, `AddsContent`. A setting that needs a DLC its feature does not: `[OptionDlc(...)]`.
    - `Id` (stable; equals the on/off option's property name), `IsWanted(Options o) => o.<Id>`.
    - `InstallPatches()`: only through `Prefix/Postfix/Finalizer/Transpiler(target, nameof(Method), "Type.Method")`. A
      missing target marks the feature broken; the rest of the mod runs.

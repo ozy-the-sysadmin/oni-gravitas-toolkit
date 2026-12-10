@@ -51,7 +51,7 @@ namespace GravitasToolkit.Features
     /// the monitor states are the game's).
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:crew_state_sick|sprite:overlay_disease",
-        Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony,
+        Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony | FeatureTags.AddsContent,
         Summary = "Duplicants absorb the germs they breathe and eat, shown in their vitals; past a threshold they wake up sick, and on harder Germs levels an untreated illness gets worse.")]
     internal sealed class GermsAbsorbed : Feature
     {

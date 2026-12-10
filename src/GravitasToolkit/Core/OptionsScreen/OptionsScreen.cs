@@ -105,6 +105,8 @@ namespace GravitasToolkit.Core
             public GameObject Body;
             public CanvasGroup OptionsGroup;
             public GameObject GreyedNote;
+            /// <summary>Its content cannot be used here: the card is greyed whole.</summary>
+            public bool DlcMissing;
             public readonly List<Control> Controls = new List<Control>();
             public bool Expanded;
         }
@@ -118,6 +120,10 @@ namespace GravitasToolkit.Core
             public KSlider Slider;
             public TMP_InputField Field;
             public readonly List<KeyValuePair<object, GameObject>> Segments = new List<KeyValuePair<object, GameObject>>();
+            /// <summary>The content this setting alone needs, after its default; empty when none.</summary>
+            public string DlcNote = string.Empty;
+            /// <summary>Greys the row when the content it alone needs is missing; null otherwise.</summary>
+            public CanvasGroup DlcGroup;
         }
 
         private readonly OptionsModel model;
@@ -662,7 +668,16 @@ namespace GravitasToolkit.Core
                 Alignment = TextAnchor.UpperLeft,
                 FlexSize = Vector2.right,
                 BackColor = CardColour,
-            }.AddChild(header).AddOnRealize(go => card.Root = go);
+            }.AddChild(header).AddOnRealize(go =>
+            {
+                card.Root = go;
+                // Content that cannot be used here: greyed whole, still editable (the options serve every colony).
+                card.DlcMissing = !OptionsDlc.Usable(entry.Dlc);
+                if (card.DlcMissing)
+                {
+                    go.AddComponent<CanvasGroup>().alpha = GreyedAlpha;
+                }
+            });
         }
 
         private static PLabel Chip(string name, string text, string tooltip, Color colour)
@@ -701,37 +716,18 @@ namespace GravitasToolkit.Core
                 row.AddChild(Chip("Colony", T.ChipColony, T.ChipColonyTooltip, ChipColonyColour));
                 count++;
             }
+            if ((entry.Tags & FeatureTags.AddsContent) != 0 && (entry.Tags & FeatureTags.AddsBuildings) == 0)
+            {
+                row.AddChild(Chip("Content", T.ChipContent, T.ChipContentTooltip, ChipBuildingColour));
+                count++;
+            }
             if (entry.Dlc != FeatureDlc.None)
             {
-                bool installed = true;
-                string names = DlcNames(entry.Dlc, ref installed);
-                row.AddChild(Chip("Dlc", string.Format(T.ChipDlcFormat, names), T.ChipDlcTooltip + (installed ? string.Empty : T.ChipDlcMissing), ChipDlcColour));
+                string tooltip = OptionsDlc.Usable(entry.Dlc) ? (string)T.ChipDlcTooltip : string.Format(T.ChipDlcMissingFormat, T.ChipDlcTooltip, OptionsDlc.Missing());
+                row.AddChild(Chip("Dlc", string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), tooltip, ChipDlcColour));
                 count++;
             }
             return count > 0 ? row : null;
-        }
-
-        private static string DlcNames(FeatureDlc dlc, ref bool installed)
-        {
-            StringBuilder names = new StringBuilder();
-            AppendDlc(names, dlc, FeatureDlc.SpacedOut, T.DlcSpacedOut, DlcManager.EXPANSION1_ID, ref installed);
-            AppendDlc(names, dlc, FeatureDlc.FrostyPlanet, T.DlcFrostyPlanet, DlcManager.DLC2_ID, ref installed);
-            AppendDlc(names, dlc, FeatureDlc.BionicBooster, T.DlcBionicBooster, DlcManager.DLC3_ID, ref installed);
-            return names.ToString();
-        }
-
-        private static void AppendDlc(StringBuilder names, FeatureDlc all, FeatureDlc one, string name, string dlcId, ref bool installed)
-        {
-            if ((all & one) == 0)
-            {
-                return;
-            }
-            if (names.Length > 0)
-            {
-                names.Append(T.DlcJoin);
-            }
-            names.Append(name);
-            installed &= DlcManager.IsContentSubscribed(dlcId);
         }
 
         private IUIComponent MasterBox(Card card)
@@ -891,7 +887,16 @@ namespace GravitasToolkit.Core
                 {
                     PUIElements.SetToolTip(go, option.Help);
                 }
+                // Greyed when its own content is missing; a card whose content is missing is greyed whole already.
+                if (OptionsDlc.Usable(option.Owner.Dlc) && !OptionsDlc.Usable(option.Dlc))
+                {
+                    control.DlcGroup = go.AddComponent<CanvasGroup>();
+                }
             });
+            if (option.Dlc != FeatureDlc.None)
+            {
+                control.DlcNote = string.Format(T.RowDlcFormat, string.Format(T.ChipDlcFormat, OptionsDlc.Names(option.Dlc)));
+            }
             return row;
         }
 
@@ -1075,8 +1080,17 @@ namespace GravitasToolkit.Core
             bool enabled = entry.Master == null || entry.Master.GetBool(working);
             if (card.OptionsGroup != null)
             {
-                card.OptionsGroup.alpha = enabled ? 1f : GreyedAlpha;
+                // One grey only: a card greyed for its content is not greyed again for being off, and a row greyed
+                // for its content not again inside a card that is off.
+                card.OptionsGroup.alpha = enabled || card.DlcMissing ? 1f : GreyedAlpha;
                 card.OptionsGroup.blocksRaycasts = enabled;
+            }
+            foreach (Control control in card.Controls)
+            {
+                if (control.DlcGroup != null)
+                {
+                    control.DlcGroup.alpha = enabled ? GreyedAlpha : 1f;
+                }
             }
             layoutChanged |= SetActive(card.GreyedNote, !enabled);
             foreach (Control control in card.Controls)
@@ -1095,7 +1109,8 @@ namespace GravitasToolkit.Core
             object value = option.Get(model.Working);
             if (control.Hint != null)
             {
-                string hint = string.Format(T.DefaultFormat, option.FormatValue(option.Default)) + (option.IsChanged(model.Working) ? T.DefaultChangedSuffix : string.Empty);
+                string hint = string.Format(T.DefaultFormat, option.FormatValue(option.Default)) + (option.IsChanged(model.Working) ? T.DefaultChangedSuffix : string.Empty)
+                    + control.DlcNote;
                 control.Hint.SetText(hint);
             }
             switch (option.Kind)
@@ -1431,16 +1446,33 @@ namespace GravitasToolkit.Core
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
         }
 
-        /// <summary>Under a feature's help: the restart note, and who had the idea when it comes from a Workshop mod.</summary>
+        /// <summary>Under a feature's help: content it needs that is missing here, the restart note, and who had the idea
+        /// when it comes from a Workshop mod.</summary>
         private static string FeatureNote(FeatureEntry entry)
         {
-            string restart = entry.RestartRequired ? (string)T.ChipRestartTooltip : null;
-            string idea = string.IsNullOrEmpty(entry.Info?.IdeaBy) ? null : string.Format(T.HelpIdeaFrom, entry.Info.IdeaBy, entry.Info.IdeaMod);
-            if (restart != null && idea != null)
+            StringBuilder note = new StringBuilder();
+            if (!OptionsDlc.Usable(entry.Dlc))
             {
-                return restart + "\n" + idea;
+                note.AppendFormat(T.DlcNoteFormat, string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), OptionsDlc.Missing());
             }
-            return restart ?? idea ?? " ";
+            if (entry.RestartRequired)
+            {
+                AppendLine(note, T.ChipRestartTooltip);
+            }
+            if (!string.IsNullOrEmpty(entry.Info?.IdeaBy))
+            {
+                AppendLine(note, string.Format(T.HelpIdeaFrom, entry.Info.IdeaBy, entry.Info.IdeaMod));
+            }
+            return note.Length > 0 ? note.ToString() : " ";
+        }
+
+        private static void AppendLine(StringBuilder note, string line)
+        {
+            if (note.Length > 0)
+            {
+                note.Append('\n');
+            }
+            note.Append(line);
         }
 
         private string OptionNote(OptionEntry option)
@@ -1458,6 +1490,11 @@ namespace GravitasToolkit.Core
             if (option.RestartRequired)
             {
                 note.Append(' ').Append(T.HelpNeedsRestart);
+            }
+            if (option.Dlc != FeatureDlc.None)
+            {
+                string only = string.Format(T.ChipDlcFormat, OptionsDlc.Names(option.Dlc));
+                note.Append('\n').Append(OptionsDlc.Usable(option.Dlc) ? only : string.Format(T.DlcNoteFormat, only, OptionsDlc.Missing()));
             }
             return note.ToString();
         }

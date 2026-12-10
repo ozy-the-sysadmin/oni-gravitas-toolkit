@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// Drawn only without an overlay: overlays dim the world themselves and must stay readable.
     /// Purely visual: nothing patched, nothing saved.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:overlay_lights|sprite:icon_category_lights", IdeaBy = "Nevir", IdeaMod = "Darkness Not Excluded")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:overlay_lights|sprite:icon_category_lights", Tags = FeatureTags.AddsContent, IdeaBy = "Nevir", IdeaMod = "Darkness Not Excluded")]
     internal sealed class Darkness : Feature
     {
         /// <summary>Lux at which a cell counts as fully lit; a Ceiling Light gives about 450 at the edge of its range.</summary>

@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features
     /// built ladders keep working. Without the mod the game skips the unknown prefab on load: built Steel Ladders
     /// disappear with their steel.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:" + SteelLadderConfig.ID + "|building:LadderFast", Tags = FeatureTags.AddsBuildings,
+    [FeatureInfo(FeatureCategory.Buildings, "building:" + SteelLadderConfig.ID + "|building:LadderFast", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance,
         IdeaBy = "Cairath", IdeaMod = "Steel Ladder", Summary = "A fast Steel Ladder with the look of the Gravitas ruins.")]
     internal sealed class SteelLadder : Feature
     {

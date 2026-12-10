@@ -109,9 +109,16 @@ button in the pause menu (`OptionsScreenHooks`); PLib's own dialog opens if the 
 
 - One card per feature, from `FeatureRegistry`. An option belongs to the feature whose `Id` is the longest prefix of
   its property name, or the one named by `[FeatureOption("Id")]`.
-- Card category, icon, chips (Adds buildings, Changes balance, Saved with colony, DLC), title and summary come from
-  `[FeatureInfo]` on the feature class. "Restart needed" comes from `[RestartRequired]`.
-- Tabs per category and "All features"; search over names, descriptions and setting names, in every tab.
+- Card category, icon, chips (Adds buildings, Changes balance, Saved with colony, Adds content, DLC), title and summary
+  come from `[FeatureInfo]` on the feature class. "Restart needed" comes from `[RestartRequired]`. "Adds content" is
+  left out beside "Adds buildings".
+- Tabs per category and "All features"; search over names, descriptions, setting names and chip names (so "changes
+  balance" lists the features with that chip; "adds content" also finds those that add buildings), in every tab.
+- DLC (`FeatureDlc`, several flags = all of them; `[OptionDlc]` for one setting on top of its feature's): a card whose
+  content cannot be used is greyed whole, a setting alone has its row greyed and "<DLC> only" after its default. In a
+  colony that means the colony's content (`Game.IsDlcActiveForCurrentSave`); at the main menu, what the game has
+  loaded (`DlcManager.IsContentSubscribed`: installed and not turned off with the main menu's content toggle). Greyed
+  options stay editable: the options serve every colony.
 - All / On / Off / Edited buttons over the list, each with its count over the tab or the search: On and Off follow the
   feature's on/off state (sub-options are not filtered), Edited lists features with any setting changed from its default.
   The list is computed when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the
