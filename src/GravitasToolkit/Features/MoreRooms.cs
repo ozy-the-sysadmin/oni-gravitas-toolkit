@@ -151,7 +151,7 @@ namespace GravitasToolkit.Features
     /// serialised, and morale effects stored on Duplicants are skipped by Effects.OnDeserialized when the
     /// mod is gone.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus, and small bonuses for the Hospital, Kitchen and Greenhouse.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:overlay_rooms|sprite:codexIconRooms", Tags = FeatureTags.ChangesBalance | FeatureTags.AddsContent, Summary = "Adds new room types (Workshop, Gallery, Private Washroom, Museum, Pantry, Substation, Locker Room, Mud Room, Bathhouse, Service Bay), each with its own bonus, and small bonuses for the Hospital, Kitchen and Greenhouse.", IdeaBy = "pether.pg", IdeaMod = "Rooms Expanded")]
     internal sealed partial class MoreRooms : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------

@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     /// files named "*personalities.json").
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:dreamIcon_Abe|sprite:codexIconDupes|sprite:ui_duplicant_minion_selection",
-        Tags = FeatureTags.SavedWithColony, Summary = "32 new Duplicants, each with a new hairstyle.")]
+        Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent, Summary = "32 new Duplicants, each with a new hairstyle.")]
     internal sealed class ExtraDuplicants : Feature
     {
         private const string PersonalitiesFile = "extra_duplicants.json";

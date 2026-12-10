@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// Nothing is saved: the components are not written to the save, the gas sits in the fountain's own storage as
     /// hand-delivered gas would, and the stand-down is recomputed on load. The toggle takes effect after a restart.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:SodaFountain|building:GasConduit", IdeaBy = "cybran704", IdeaMod = "Piped Soda Fountain")]
+    [FeatureInfo(FeatureCategory.Buildings, "building:SodaFountain|building:GasConduit", Tags = FeatureTags.ChangesBalance, IdeaBy = "cybran704", IdeaMod = "Piped Soda Fountain")]
     internal sealed class PipedSodaFountain : Feature
     {
         /// <summary>
