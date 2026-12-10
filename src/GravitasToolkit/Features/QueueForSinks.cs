@@ -20,9 +20,17 @@ namespace GravitasToolkit.Features
     /// The feature runs after that poll. If nothing started, and a station in the cell is busy but
     /// would otherwise have accepted this Duplicant (same test, with the "busy" part left out), the
     /// Duplicant is given a private waiting reaction, modelled on the game's own Duplicant Checkpoint:
-    /// it stands idle until the station is free, its route no longer passes here, or a time limit
-    /// runs out. When the wait ends the game polls again in the same cell and the Duplicant washes
-    /// Duplicant washes normally. Other chores can still interrupt the wait, as with a checkpoint.
+    /// it stands idle until the station is free, its route no longer passes here, the station becomes
+    /// unusable (broken, disabled, out of supplies), or a time limit runs out. When the wait ends the game
+    /// polls again in the same cell and the Duplicant washes normally. Other chores can still interrupt the
+    /// wait, as with a checkpoint.
+    ///
+    /// Several waiting Duplicants take turns in arrival order (<see cref="Waiting"/>): only the one waiting
+    /// longest is let go when the station frees, and the others hold for a moment (<see cref="TurnSeconds"/>)
+    /// while it steps up, since the station shows in use only once its reaction has begun.
+    ///
+    /// The poll runs at every step of every Duplicant, so the patch returns at once when there is nothing to do: feature
+    /// off, or Manual mode with no station's switch on (<see cref="EnabledCount"/>).
     ///
     /// In Manual mode (QueueForSinksMode, the default) a Duplicant waits only at a station whose
     /// <see cref="SinkQueueSwitch"/> is on, set with its Enable Queue button. The switch is added to the station prefabs,
@@ -34,6 +42,9 @@ namespace GravitasToolkit.Features
     {
         /// <summary>Longest a Duplicant waits for one station, in game seconds.</summary>
         private const float MaxWaitSeconds = 20f;
+
+        /// <summary>How long the next in line lets the one just let go step up to the station, in game seconds.</summary>
+        private const float TurnSeconds = 1f;
 
         /// <summary>After giving up, how long a Duplicant ignores busy stations, in game seconds.</summary>
         private const float GiveUpCooldownSeconds = 30f;
@@ -53,6 +64,12 @@ namespace GravitasToolkit.Features
 
         /// <summary>Spawned switches, so a change of option or mode reaches the existing stations.</summary>
         internal static readonly List<SinkQueueSwitch> Live = new List<SinkQueueSwitch>();
+
+        /// <summary>Duplicants waiting now, for first come, first served.</summary>
+        private static readonly List<WaitReactable> Waiting = new List<WaitReactable>();
+
+        /// <summary>Spawned switches that are on, kept by <see cref="SinkQueueSwitch"/>.</summary>
+        internal static int EnabledCount;
 
         /// <summary>Wash station prefabs, recorded as they are registered.</summary>
         private static readonly List<Tag> stationPrefabs = new List<Tag>();
@@ -86,7 +103,13 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             // Spawned objects are destroyed without OnCleanUp when the colony is left.
-            ForgetOnSceneLoad(Live.Clear);
+            ForgetOnSceneLoad(() =>
+            {
+                Live.Clear();
+                EnabledCount = 0;
+                Waiting.Clear();
+                instance.gaveUpAt.Clear();
+            });
             Postfix(AccessTools.Method(typeof(BuildingConfigManager), nameof(BuildingConfigManager.RegisterBuilding)),
                 nameof(RegisterBuilding_Postfix), "BuildingConfigManager.RegisterBuilding");
             Postfix(AccessTools.Method(typeof(ReactionMonitor.Instance), nameof(ReactionMonitor.Instance.PollForReactables)),
@@ -155,7 +178,11 @@ namespace GravitasToolkit.Features
             // This runs inside the Duplicant's movement code: nothing may escape.
             try
             {
-                if (instance.Active && !__instance.IsReacting())
+                if (!instance.Active || Manual && EnabledCount == 0)
+                {
+                    return;
+                }
+                if (!__instance.IsReacting())
                 {
                     instance.TryQueue(__instance, transition);
                 }
@@ -169,17 +196,6 @@ namespace GravitasToolkit.Features
         private void TryQueue(ReactionMonitor.Instance monitor, Navigator.ActiveTransition transition)
         {
             GameObject dupe = monitor.gameObject;
-            float now = GameClock.Instance.GetTime();
-            int dupeId = dupe.GetInstanceID();
-            if (gaveUpAt.TryGetValue(dupeId, out float gaveUp))
-            {
-                if (now - gaveUp < GiveUpCooldownSeconds)
-                {
-                    return;
-                }
-                gaveUpAt.Remove(dupeId);
-            }
-
             // The same lookup the game just did: reactables registered on the Duplicant's cell.
             Grid.CellToXY(Grid.PosToCell(dupe), out int x, out int y);
             ListPool<ScenePartitionerEntry, QueueForSinks>.PooledList entries = ListPool<ScenePartitionerEntry, QueueForSinks>.Allocate();
@@ -197,14 +213,26 @@ namespace GravitasToolkit.Features
                 }
             }
             entries.Recycle();
-
-            if (busyStation != null)
+            if (busyStation == null)
             {
-                WaitReactable wait = new WaitReactable(busyStation.workable, busyStation.choreType, dupe);
-                if (!monitor.TryReact(wait, now, transition))
+                return;
+            }
+
+            float now = GameClock.Instance.GetTime();
+            int dupeId = dupe.GetInstanceID();
+            if (gaveUpAt.TryGetValue(dupeId, out float gaveUp))
+            {
+                if (now - gaveUp < GiveUpCooldownSeconds)
                 {
-                    wait.Cleanup();
+                    return;
                 }
+                gaveUpAt.Remove(dupeId);
+            }
+
+            WaitReactable wait = new WaitReactable(busyStation.workable, busyStation.choreType, dupe);
+            if (!monitor.TryReact(wait, now, transition))
+            {
+                wait.Cleanup();
             }
         }
 
@@ -239,30 +267,80 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private static bool IsFree(Workable workable)
+        private enum StationState
+        {
+            Busy,
+            Free,
+            Unusable,
+        }
+
+        /// <summary>
+        /// Free: ready for the next Duplicant. Busy: in use, or just used and about to be ready again. Unusable: broken,
+        /// disabled or out of supplies, so waiting is pointless.
+        /// </summary>
+        private static StationState GetState(Workable workable)
         {
             HandSanitizer sanitizer = workable.GetComponent<HandSanitizer>();
-            if (sanitizer != null)
+            if (sanitizer != null && sanitizer.smi != null)
             {
-                return sanitizer.smi != null && sanitizer.smi.IsInsideState(sanitizer.smi.sm.ready.free);
+                HandSanitizer.States sm = sanitizer.smi.sm;
+                if (sanitizer.smi.IsInsideState(sm.ready.free))
+                {
+                    return StationState.Free;
+                }
+                return sanitizer.smi.IsInsideState(sm.ready) || sanitizer.smi.IsInsideState(sm.notready) && sanitizer.smi.IsReady()
+                    ? StationState.Busy : StationState.Unusable;
             }
             OreScrubber scrubber = workable.GetComponent<OreScrubber>();
-            return scrubber != null && scrubber.smi != null && scrubber.smi.IsInsideState(scrubber.smi.sm.ready.free);
+            if (scrubber != null && scrubber.smi != null)
+            {
+                OreScrubber.States sm = scrubber.smi.sm;
+                if (scrubber.smi.IsInsideState(sm.ready.free))
+                {
+                    return StationState.Free;
+                }
+                return scrubber.smi.IsInsideState(sm.ready) ? StationState.Busy : StationState.Unusable;
+            }
+            return StationState.Unusable;
+        }
+
+        /// <summary>
+        /// No Duplicant has been waiting for this station longer than <paramref name="wait"/>, and none was just let go to
+        /// it (the station shows in use only once that one has stepped up).
+        /// </summary>
+        private static bool FirstInLine(WaitReactable wait, float now)
+        {
+            bool first = true;
+            for (int i = Waiting.Count - 1; i >= 0; i--)
+            {
+                WaitReactable other = Waiting[i];
+                if (other.ReleasedAt >= 0f && now - other.ReleasedAt > TurnSeconds)
+                {
+                    Waiting.RemoveAt(i);
+                }
+                else if (other != wait && other.Station == wait.Station && (other.ReleasedAt >= 0f || other.StartTime < wait.StartTime))
+                {
+                    first = false;
+                }
+            }
+            return first;
         }
 
         /// <summary>One Duplicant standing in line for one station.</summary>
         private sealed class WaitReactable : Reactable
         {
-            private readonly Workable station;
+            internal readonly Workable Station;
+            internal float StartTime;
+            /// <summary>When this Duplicant was let go to the free station; negative while it waits.</summary>
+            internal float ReleasedAt = -1f;
             private readonly GameObject intended;
             private Navigator navigator;
-            private float startTime;
             private bool animating;
 
             public WaitReactable(Workable station, ChoreType choreType, GameObject intended)
                 : base(station.gameObject, WaitId, choreType, 1, 1)
             {
-                this.station = station;
+                Station = station;
                 this.intended = intended;
                 // Like the Duplicant Checkpoint: more important chores may still take the Duplicant away.
                 preventChoreInterruption = false;
@@ -278,7 +356,8 @@ namespace GravitasToolkit.Features
             protected override void InternalBegin()
             {
                 navigator = reactor.GetComponent<Navigator>();
-                startTime = GameClock.Instance.GetTime();
+                StartTime = GameClock.Instance.GetTime();
+                Waiting.Add(this);
                 KBatchedAnimController anim = reactor.GetComponent<KBatchedAnimController>();
                 KAnimFile idle = Assets.GetAnim(WaitAnim);
                 if (anim != null && idle != null)
@@ -294,16 +373,30 @@ namespace GravitasToolkit.Features
             {
                 try
                 {
-                    if (station == null || navigator == null || IsFree(station))
+                    if (Station == null || navigator == null)
                     {
                         Cleanup();
                         return;
                     }
-                    if (GameClock.Instance.GetTime() - startTime > MaxWaitSeconds)
+                    float now = GameClock.Instance.GetTime();
+                    StationState state = GetState(Station);
+                    if (state == StationState.Unusable)
+                    {
+                        Cleanup();
+                        return;
+                    }
+                    // Whoever came first goes first.
+                    if (state == StationState.Free && FirstInLine(this, now))
+                    {
+                        ReleasedAt = now;
+                        Cleanup();
+                        return;
+                    }
+                    if (now - StartTime > MaxWaitSeconds)
                     {
                         if (reactor != null)
                         {
-                            instance.gaveUpAt[reactor.GetInstanceID()] = GameClock.Instance.GetTime();
+                            instance.gaveUpAt[reactor.GetInstanceID()] = now;
                         }
                         Cleanup();
                         return;
@@ -325,6 +418,11 @@ namespace GravitasToolkit.Features
             // Called twice by Reactable.End, so it must be safe to repeat.
             protected override void InternalEnd()
             {
+                // One let go to the station stays listed for a moment, until FirstInLine drops it.
+                if (ReleasedAt < 0f)
+                {
+                    Waiting.Remove(this);
+                }
                 if (animating && reactor != null)
                 {
                     animating = false;
@@ -363,6 +461,9 @@ namespace GravitasToolkit.Features
 
         private Guid statusHandle = Guid.Empty;
 
+        /// <summary>This switch is counted in <see cref="QueueForSinks.EnabledCount"/>.</summary>
+        private bool counted;
+
         private static readonly Action<object, object> OnRefreshUserMenuDelegate = (component, data) => ((SinkQueueSwitch)component).OnRefreshUserMenu();
         private static readonly Action<object, object> OnCopySettingsDelegate = (component, data) => ((SinkQueueSwitch)component).OnCopySettings(data);
 
@@ -372,12 +473,18 @@ namespace GravitasToolkit.Features
             Subscribe((int)GameHashes.RefreshUserMenu, OnRefreshUserMenuDelegate, this);
             Subscribe((int)GameHashes.CopySettings, OnCopySettingsDelegate, this);
             QueueForSinks.Live.Add(this);
+            UpdateCount();
             RefreshStatus();
         }
 
         protected override void OnCleanUp()
         {
-            QueueForSinks.Live.Remove(this);
+            // Not listed: the colony was left and the count already reset.
+            if (QueueForSinks.Live.Remove(this) && counted)
+            {
+                counted = false;
+                QueueForSinks.EnabledCount--;
+            }
             base.OnCleanUp();
         }
 
@@ -423,7 +530,20 @@ namespace GravitasToolkit.Features
         internal void SetQueue(bool value)
         {
             queue = value;
+            if (isSpawned)
+            {
+                UpdateCount();
+            }
             RefreshStatus();
+        }
+
+        private void UpdateCount()
+        {
+            if (queue != counted)
+            {
+                counted = queue;
+                QueueForSinks.EnabledCount += queue ? 1 : -1;
+            }
         }
 
         internal void RefreshStatus()
