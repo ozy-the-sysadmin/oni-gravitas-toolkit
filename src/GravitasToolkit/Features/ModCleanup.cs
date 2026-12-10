@@ -29,11 +29,13 @@ namespace GravitasToolkit.Features
     /// the next start keeps the path of the file to install (KMod.Mod.reinstall_path). Steam stores a single-file
     /// item as &lt;content handle&gt;_legacy.bin, a new name with each upload; a path to an older upload's file (seen
     /// on the Steam Deck, with an update tool rewriting the item) makes the next start switch the mod off or ask for
-    /// a restart again. Such a path is pointed at the file Steam has for the item's current upload. The file is then
-    /// copied to mods\&lt;id&gt;.reinstall.gravitastoolkit.zip and the path pointed at the copy: the given file can still
-    /// vanish before the next start (Steam's next upload; Mod Updater deletes its own download, mods\&lt;id&gt;.zip, as soon
+    /// a restart again. Such a path is pointed at the file Steam has for the item's current upload. Once Steam has
+    /// finished writing that file (the game names it as soon as Steam announces the upload; another tool's file at
+    /// once), it is copied to mods\&lt;id&gt;.reinstall.gravitastoolkit.zip and the path pointed at the copy: the
+    /// given file can still vanish before the next start (Steam's next upload; Mod Updater deletes its own download, mods\&lt;id&gt;.zip, as soon
     /// as Steam reports the item), and the game would then switch the mod off. A copy no pending reinstall names (the
-    /// game used it) is deleted each time this runs.
+    /// game used it) is deleted each time this runs. Steam's file not yet finished, the path stays on it; this runs
+    /// again each time Steam reports subscriptions and when the game quits.
     ///
     /// Steam can drop a still-subscribed item for a moment ("Get details for item failed" then "removing unknown item"
     /// in workshop_log.txt, seen on the Steam Deck right after uploads). The game takes that for an unsubscribe
@@ -249,6 +251,7 @@ namespace GravitasToolkit.Features
             }
             DeleteUsedCopies(manager);
             bool changed = KeepStillSubscribed(manager) > 0;
+            changed |= RepairReinstallPaths(manager) > 0;
             HashSet<string> subscriptions = KnownSubscriptions();
             if (subscriptions == null)
             {
@@ -289,11 +292,12 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// Points every pending Workshop reinstall at the file of the item's current upload, then at a copy of it kept in
-        /// the mods folder (<see cref="KeptCopy"/>); returns how many were moved to a newer upload.
+        /// the mods folder (<see cref="KeptCopy"/>): Steam's own file only once Steam has finished writing it, any other
+        /// file (an update tool's download) at once; returns how many paths changed.
         /// </summary>
         internal static int RepairReinstallPaths(Manager manager)
         {
-            int moved = 0;
+            int changed = 0;
             foreach (Mod mod in manager.mods)
             {
                 string path = mod.reinstall_path;
@@ -303,25 +307,57 @@ namespace GravitasToolkit.Features
                     continue;
                 }
                 string kept = KeptCopy(mod.label.id);
-                string current = string.Equals(path, kept, StringComparison.Ordinal)
-                    ? null
-                    : CurrentUploadFile(mod.label.id, Path.GetDirectoryName(path), path);
+                if (string.Equals(path, kept, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                string current = CurrentUploadFile(mod.label.id, Path.GetDirectoryName(path), path);
                 if (current != null && !string.Equals(current, path, StringComparison.Ordinal))
                 {
                     Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is reinstalled from " + Path.GetFileName(current) +
                         ", the current upload, not " + Path.GetFileName(path));
                     path = current;
                     mod.reinstall_path = current;
-                    moved++;
+                    changed++;
                 }
-                if (!string.Equals(path, kept, StringComparison.Ordinal) && Keep(path, kept))
+                // The game names Steam's file as soon as Steam announces an upload, and Steam can still be writing it then
+                // (seen on the Steam Deck: a copy taken one second early held the previous upload, installed at the next
+                // start as the new one). Until Steam is done the path stays on Steam's file, read as it is at the next start.
+                if (path.EndsWith(SteamFileSuffix, StringComparison.Ordinal) && !SteamFinished(mod, path))
+                {
+                    continue;
+                }
+                if (Keep(path, kept))
                 {
                     Log.Info("mod cleanup: '" + mod.title + "' (" + mod.label.id + ") is reinstalled at the next start from a copy of " +
                         Path.GetFileName(path) + " that no other program deletes");
                     mod.reinstall_path = kept;
+                    changed++;
                 }
             }
-            return moved;
+            return changed;
+        }
+
+        /// <summary>Steam's name ending for a single-file item's upload.</summary>
+        private const string SteamFileSuffix = "_legacy.bin";
+
+        /// <summary>
+        /// Steam has finished writing <paramref name="file"/> for the mod's upload: the item installed, nothing to
+        /// download, its install that file, and that install not older than the upload the game recorded for the mod
+        /// (KMod.Steam.MakeMod records it checking neither).
+        /// </summary>
+        private static bool SteamFinished(Mod mod, string file)
+        {
+            if (!SteamManager.Initialized || !ulong.TryParse(mod.label.id, out ulong n))
+            {
+                return false;
+            }
+            PublishedFileId_t id = new PublishedFileId_t(n);
+            uint state = SteamUGC.GetItemState(id);
+            const uint busy = (uint)(EItemState.k_EItemStateNeedsUpdate | EItemState.k_EItemStateDownloading | EItemState.k_EItemStateDownloadPending);
+            return (state & (uint)EItemState.k_EItemStateInstalled) != 0 && (state & busy) == 0 &&
+                SteamUGC.GetItemInstallInfo(id, out ulong _, out string installed, 1024u, out uint uploaded) &&
+                uploaded >= mod.label.version && string.Equals(Path.GetFullPath(installed), Path.GetFullPath(file), StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -421,7 +457,7 @@ namespace GravitasToolkit.Features
         {
             SteamUGCService.Mod steamMod = SteamUGCService.Instance != null ? SteamUGCService.Instance.FindMod(new PublishedFileId_t(id)) : null;
             return steamMod != null && steamMod.fileContentHandle != UGCHandle_t.Invalid && steamMod.fileContentHandle.m_UGCHandle != 0
-                ? steamMod.fileContentHandle.m_UGCHandle + "_legacy.bin"
+                ? steamMod.fileContentHandle.m_UGCHandle + SteamFileSuffix
                 : null;
         }
 
