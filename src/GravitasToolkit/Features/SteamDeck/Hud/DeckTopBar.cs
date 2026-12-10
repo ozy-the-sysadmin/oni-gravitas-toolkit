@@ -16,12 +16,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     internal static class DeckTopBar
     {
         public const float Height = 40f;
-        private const float TimeWidth = TimeLeft + 221f;
+        private const float TimeWidth = TimeLeft + 179f;
         public const float MetersLeft = 4f + TimeWidth + 6f;
         /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
         private const float ClockSize = 84f;
 
-        /// <summary>Where the cycle number starts, right of the clock; the time plate's parts follow it.</summary>
+        /// <summary>Where the pause and speed buttons start, right of the clock.</summary>
         private const float TimeLeft = ClockSize + 6f;
         private const float ClockTop = -2f;
         public const float PlatePad = 9f;
@@ -80,11 +80,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return rt;
         }
 
-        private static void DividerAt(Transform plate, float x)
-        {
-            UiKit.Image(DeckLook.Box(plate, "Divider", x, 6f, 1f, 20f), DeckLook.Divider);
-        }
-
         private static Button Hit(Transform parent, string name, float x, float y, float w, float h, System.Action click)
         {
             RectTransform rt = DeckLook.Box(parent, name, x, y, w, h);
@@ -112,27 +107,35 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void BuildTime(Transform front)
         {
             RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
-            Hit(plate, "PauseHit", 0f, -PlateTop, TimeLeft + 42f, ClockTop + ClockSize + PlateTop, TogglePause);
-            BuildClock(plate);
-            DeckLook.Text(DeckLook.Box(plate, "CycleWord", TimeLeft, 1f, 40f, 10f), DeckText.CYCLE, true, 10, DeckLook.Grey);
-            cycle = DeckLook.Text(DeckLook.Box(plate, "Cycle", TimeLeft, 11f, 40f, 21f), "", true, 21, Color.white, true);
-            DividerAt(plate, TimeLeft + 42f);
-            Hit(plate, "Pause", TimeLeft + 42f, -PlateTop, 40f, Height, TogglePause);
-            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 47f, 4f, 30f, 24f), DeckLook.SpeedOff);
+            Hit(plate, "PauseHit", 0f, -PlateTop, TimeLeft, ClockTop + ClockSize + PlateTop, TogglePause);
+            RectTransform face = BuildClock(plate);
+            // The cycle is written on the asteroid, as on the game's own clock, in the game's outlined lettering.
+            float middle = ClockSize * 0.5f;
+            LocText word = DeckLook.Text(DeckLook.Box(face, "CycleWord", 0f, middle - 15f, ClockSize, 11f), DeckText.CYCLE, true, 10, Color.white, true,
+                TextAlignmentOptions.Center);
+            cycle = DeckLook.Text(DeckLook.Box(face, "Cycle", 0f, middle - 5f, ClockSize, 22f), "", true, 21, Color.white, true, TextAlignmentOptions.Center);
+            LocText gameDay = DateTime.Instance != null ? DateTime.Instance.day : null;
+            if (gameDay != null)
+            {
+                word.fontSharedMaterial = gameDay.fontSharedMaterial;
+                cycle.fontSharedMaterial = gameDay.fontSharedMaterial;
+            }
+            Hit(plate, "Pause", TimeLeft, -PlateTop, 40f, Height, TogglePause);
+            pauseInner = DeckLook.Plate(DeckLook.Box(plate, "PauseInner", TimeLeft + 5f, 4f, 30f, 24f), DeckLook.SpeedOff);
             SpeedControlScreen speeds = SpeedControlScreen.Instance;
-            pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft + 47f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
+            pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft + 5f, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
             GameObject[] widgets = speeds != null
                 ? new[] { speeds.speedButtonWidget_slow, speeds.speedButtonWidget_medium, speeds.speedButtonWidget_fast }
                 : new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
                 int speed = i;
-                float x = TimeLeft + 82f + 36f * i;
+                float x = TimeLeft + 40f + 36f * i;
                 Hit(plate, "Speed" + (i + 1), x, -PlateTop, 36f, Height, () => SetSpeed(speed));
                 speedInner[i] = DeckLook.Plate(DeckLook.Box(plate, "SpeedInner" + (i + 1), x + 2f, 4f, 32f, 24f), DeckLook.SpeedOff);
                 speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x + 2f, SpriteOf(widgets[i]));
             }
-            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 204f, 16f, true);
+            viewBadge = DeckLook.Badge(plate, global::Action.TogglePause, TimeLeft + 162f, 16f, true);
         }
 
         /// <summary>The game's speed or pause sprite, centred in a 32 x 24 button.</summary>
@@ -164,18 +167,19 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// The game's asteroid clock, larger and hanging below the bar: the day disc with the night's slice turns under the
         /// fixed marker, so day or night and the time within the day read at a glance. Its parts are the game's own images,
         /// placed from their layout settings (the game's clock may not be laid out yet): the marker straddles the top of
-        /// the disc, so the disc is lowered by what sticks out above it.
+        /// the disc, so the disc is lowered by what sticks out above it. Returns the face, the disc's square.
         /// </summary>
-        private static void BuildClock(RectTransform plate)
+        private static RectTransform BuildClock(RectTransform plate)
         {
             AsteroidClock game = Object.FindAnyObjectByType<AsteroidClock>();
             RectTransform whole = game != null ? (RectTransform)game.transform : null;
             Vector2 size = whole != null ? whole.sizeDelta : Vector2.zero;
             if (game == null || game.rotationTransform == null || size.x <= 0f || size.y <= 0f)
             {
-                clockTurn = UiKit.Fill(DeckLook.Box(plate, "Clock", 2f, ClockTop, ClockSize, ClockSize), "Turn");
+                RectTransform plain = DeckLook.Box(plate, "Clock", 2f, ClockTop, ClockSize, ClockSize);
+                clockTurn = UiKit.Fill(plain, "Turn");
                 UiKit.Image(clockTurn, DeckLook.Soft, UiGlyphs.Dot);
-                return;
+                return plain;
             }
             float sx = ClockSize / size.x, sy = ClockSize / size.y;
             float above = 0f;
@@ -206,6 +210,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     Copy(source, UiKit.Image(box, source.color, source.sprite));
                 }
             }
+            return face;
         }
 
         /// <summary>A fixed part of the game's clock that is drawn: active, with an image (the turning disc excluded).</summary>

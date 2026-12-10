@@ -473,7 +473,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_ENDS, "LS");
                 BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_BACK, global::Action.MouseRight);
                 BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_ZOOM, global::Action.ZoomOut, global::Action.ZoomIn);
-                BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_OVERLAYS, global::Action.RotateBuilding, global::Action.CycleSpeed);
+                BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_OVERLAYS, global::Action.RotateBuilding);
                 BlockRow(rt, ref rowY, w, DeckText.BLOCK_JUMP_END_FIRST, global::Action.Dig, global::Action.BuildingCancel,
                     global::Action.CopyBuilding, global::Action.ManageResources);
             }

@@ -96,7 +96,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// Buttons the mod times itself besides the wheels: R5 (tap: the colony panel) and, with the compact interface,
-        /// View (tap: pause, on release; hold: the speed steps 1, 2, 3, 1... while it is held).
+        /// View (tap: pause, on release; hold: speed 1, then 2, then 3 while it is held).
         /// </summary>
         private static bool IsTimedButton(global::Action action)
         {
@@ -601,24 +601,29 @@ namespace GravitasToolkit.Features.SteamDeck
             Replay(action);
         }
 
-        /// <summary>View held: one speed step after the hold is seen, then one at this pace while it stays down.</summary>
-        private const float SpeedStepSeconds = 0.55f;
+        /// <summary>View held: speed 1 once the hold is seen, then one step up at this pace while it stays down, up to 3.</summary>
+        private const float SpeedStepSeconds = 0.6f;
         private static bool speedStepping;
         private static float nextSpeedStep;
 
-        /// <summary>The next speed (3 wraps to 1), with the game's own sound; a paused game runs again.</summary>
-        private static void StepSpeed()
+        /// <summary>
+        /// Sets the speed (0 slow, 2 fast) as the game's speed buttons do, with their sound; a paused game runs again.
+        /// Above the top speed nothing changes: the climb stays there until View is released.
+        /// </summary>
+        private static void SetSpeed(int speed)
         {
             SpeedControlScreen speeds = SpeedControlScreen.Instance;
-            if (speeds == null || pad == null)
+            if (speeds == null || speed > 2)
             {
                 return;
             }
             if (speeds.IsPaused)
             {
-                speeds.Unpause();
+                speeds.Unpause(false);
             }
-            Replay(global::Action.CycleSpeed);
+            speeds.PlaySpeedChangeSound(speed + 1);
+            speeds.SetSpeed(speed);
+            speeds.OnSpeedChange();
         }
 
         /// <summary>A button the mod times was held: its wheel or list opens; true when something did.</summary>
@@ -627,7 +632,7 @@ namespace GravitasToolkit.Features.SteamDeck
             switch (action)
             {
                 case global::Action.TogglePause:
-                    StepSpeed();
+                    SetSpeed(0);
                     speedStepping = true;
                     nextSpeedStep = Time.unscaledTime + SpeedStepSeconds;
                     return true;
@@ -687,7 +692,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 else
                 {
                     nextSpeedStep += SpeedStepSeconds;
-                    StepSpeed();
+                    SetSpeed(SpeedControlScreen.Instance != null ? SpeedControlScreen.Instance.GetSpeed() + 1 : 3);
                 }
             }
             if (bumper != global::Action.NumActions && Time.unscaledTime >= nextZoom && pad != null)

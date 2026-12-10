@@ -5,7 +5,7 @@
 	"title"		"Gravitas Toolkit"
 	"description"		"The game's layout with L2 and R2 carrying actions of their own."
 	"controller_type"		"controller_neptune"
-	"major_revision"		"1"
+	"major_revision"		"2"
 	"minor_revision"		"0"
 	"actions"
 	{
@@ -516,22 +516,6 @@
 		"description"		""
 		"inputs"
 		{
-			"click"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"game_action MainGameActionSet sim_pause"
-						}
-					}
-				}
-				"disabled_activators"
-				{
-				}
-			}
 		}
 		"settings"
 		{
@@ -553,22 +537,6 @@
 		"description"		""
 		"inputs"
 		{
-			"click"
-			{
-				"activators"
-				{
-					"Full_Press"
-					{
-						"bindings"
-						{
-							"binding"		"game_action MainGameActionSet sim_cycle_speed"
-						}
-					}
-				}
-				"disabled_activators"
-				{
-				}
-			}
 		}
 		"settings"
 		{
