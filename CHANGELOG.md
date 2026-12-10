@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.9.2 - 2026-12-10
+
+### Changed
+- Steam Deck: no alerts menu any more. Long-press an alert in the column to hide or dismiss it; "+n more" lists every alert in place; "N hidden" lists the hidden kinds, long-press one to show it again.
+
 ## v0.9.1 - 2026-12-10
 
 ### Fixed
