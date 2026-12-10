@@ -465,14 +465,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 alertRows[i].OnTap = null;
             }
             int more = entries.Count - listed;
-            // With Hide alerts the list is where alerts are dismissed or hidden: always one tap away.
-            bool moreRow = more > 0 || used > 0 && Features.HideAlerts.On;
-            alertMore.gameObject.SetActive(moreRow);
+            alertMore.gameObject.SetActive(more > 0);
             float height = 4f + AlertRow * used;
-            if (moreRow)
+            if (more > 0)
             {
                 alertMore.anchoredPosition = new Vector2(0f, -height);
-                UiKit.SetText(alertMoreText, more > 0 ? string.Format(DeckText.PINS_MORE, more) : (string)DeckText.ALL_ALERTS);
+                UiKit.SetText(alertMoreText, string.Format(DeckText.PINS_MORE, more));
                 height += MoreRow;
             }
             height += 4f;
