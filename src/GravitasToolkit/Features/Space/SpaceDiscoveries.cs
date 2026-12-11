@@ -1,0 +1,455 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using HarmonyLib;
+using UnityEngine;
+
+namespace GravitasToolkit.Features.Space
+{
+    /// <summary>
+    /// "Space discoveries" (Spaced Out, colonies made with a sun): derelict Gravitas ships and drifting cryo pods hidden on
+    /// free hexes of the starmap, rolled once per colony (DiscoveryPlacement) and saved as records (SpaceDiscoveriesData).
+    /// - When a hex with one is revealed, an "Unknown signal" shows there (SpaceMarker, never saved) with a notice.
+    /// - Any rocket that goes there identifies it: its art and name show.
+    /// - A rocket with a Duplicant aboard stopped there gets a notice that opens its event (DiscoveryEvents): one
+    ///   requirement (bring, stay, or have someone aboard), the reward, and "Leave for now". It comes back at each new stop,
+    ///   and when the requirement becomes met while the rocket waits there.
+    /// - Rewards: a stash left in the hex for the cargo bays, plus a flight log, a space trait, a colony bonus or a
+    ///   Vacillator Recharge (SpaceTraits, SpaceBonuses); a cryo pod's sleeper joins the crew (SpaceCryoPod).
+    /// Checked once per second over the few records and rockets; nothing per frame. Off: the markers and notices go; the
+    /// records stay, inert, and come back when it is on again; what the colony got stays. Without the mod: no markers;
+    /// items in hexes stay collectible; the sleeper loads as a base-game look-alike. documentation/space.md.
+    /// </summary>
+    [FeatureInfo(FeatureCategory.WorldGeneration, "building:ClusterTelescope|sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
+        Dlc = FeatureDlc.SpacedOut, Summary = "Signals on the starmap: derelict Gravitas ships and cryo pods for crewed rockets to explore.")]
+    internal sealed class SpaceDiscoveries : Feature
+    {
+        private static SpaceDiscoveries instance;
+
+        /// <summary>The live markers, by record id.</summary>
+        private static readonly Dictionary<int, SpaceMarker> markers = new Dictionary<int, SpaceMarker>();
+
+        /// <summary>The unclaimed records whose marker or event may matter, by hex.</summary>
+        private static readonly Dictionary<AxialI, DiscoveryRecord> byHex = new Dictionary<AxialI, DiscoveryRecord>();
+
+        /// <summary>A crewed rocket stopped at a record's hex: its notice, and whether the requirement was met when last checked.</summary>
+        private sealed class Visit
+        {
+            public Clustercraft Craft;
+            public Notification Notice;
+            public bool Met;
+            public bool Seen;
+        }
+
+        private static readonly Dictionary<int, Visit> visits = new Dictionary<int, Visit>();
+        private static readonly List<int> ended = new List<int>();
+        private static readonly HashSet<int> parkedThisTick = new HashSet<int>();
+        private static readonly List<MinionIdentity> crew = new List<MinionIdentity>();
+        private static readonly List<Notification> notices = new List<Notification>();
+
+        public SpaceDiscoveries()
+        {
+            instance = this;
+        }
+
+        public override string Id => "SpaceDiscoveries";
+
+        public override bool IsWanted(Options options) => options.SpaceDiscoveries;
+
+        public static bool IsActive => instance != null && instance.Active;
+
+        /// <summary>The loaded colony has a sun and the feature is on.</summary>
+        public static bool InColony => IsActive && SpaceColonyData.Instance != null && SpaceColonyData.Instance.HasStar && DlcManager.FeatureClusterSpaceEnabled();
+
+        private static bool CryoPodsOn => Options.Instance.SpaceDiscoveriesCryoPod;
+
+        protected override void InstallPatches()
+        {
+            PrefabComponents.KeepOnSaveGame<SpaceDiscoveriesData>();
+            Postfix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Postfix), "Db.Initialize");
+            // The cryo pods' sleepers are saved as base-game stand-ins (Core/ModPersonalitySaves), whatever the option says.
+            Postfix(AccessTools.Method(typeof(MinionConfig), nameof(MinionConfig.CreatePrefab)), nameof(CreatePrefab_Postfix), "MinionConfig.CreatePrefab");
+            Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)), nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
+            BracketSave(ModPersonalitySaves.BeforeSave, ModPersonalitySaves.AfterSave);
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            ForgetOnSceneLoad(() =>
+            {
+                markers.Clear();
+                byHex.Clear();
+                visits.Clear();
+                notices.Clear();
+                SpaceDiscoveriesData.Forget();
+            });
+        }
+
+        protected override void OnActiveChanged()
+        {
+            Refresh();
+        }
+
+        public override void OnOptionsChanged()
+        {
+            Refresh();
+        }
+
+        private static void Db_Initialize_Postfix()
+        {
+            try
+            {
+                SpaceCryoPod.RegisterPersonalities();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.Personalities", e);
+            }
+        }
+
+        private static void CreatePrefab_Postfix(GameObject __result)
+        {
+            try
+            {
+                PrefabComponents.KeepIfSaved<ExtraDuplicantIdentity>(__result);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.Prefab", e);
+            }
+        }
+
+        private static void Game_OnSpawn_Postfix()
+        {
+            try
+            {
+                Refresh();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.GameSpawn", e);
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Records and markers
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Rolls the colony's records the first time, then puts the markers up or takes them down to match the option.</summary>
+        public static void Refresh()
+        {
+            SpaceBonuses.ApplySurvey();
+            if (!InColony || ClusterGrid.Instance == null || SaveGame.Instance == null)
+            {
+                ClearMarkers();
+                return;
+            }
+            SpaceDiscoveriesData data = SaveGame.Instance.gameObject.AddOrGet<SpaceDiscoveriesData>();
+            if (!data.placed)
+            {
+                DiscoveryPlacement.Place(data, SpaceColonyData.Instance.seed, Options.Instance.SpaceDiscoveriesAmount);
+            }
+            ClearMarkers();
+            byHex.Clear();
+            foreach (DiscoveryRecord record in data.Records)
+            {
+                if (!Shown(record))
+                {
+                    continue;
+                }
+                byHex[record.Hex] = record;
+                if (record.State != DiscoveryState.Hidden)
+                {
+                    MakeMarker(record);
+                }
+            }
+        }
+
+        /// <summary>Cryo pods follow their own option; the rest always shows while the feature is on.</summary>
+        private static bool Shown(DiscoveryRecord record) => record.Kind != DiscoveryKind.CryoPod || CryoPodsOn;
+
+        private static void ClearMarkers()
+        {
+            foreach (SpaceMarker marker in markers.Values)
+            {
+                if (marker != null)
+                {
+                    Util.KDestroyGameObject(marker.gameObject);
+                }
+            }
+            markers.Clear();
+            foreach (Visit visit in visits.Values)
+            {
+                Drop(visit.Notice);
+            }
+            visits.Clear();
+            foreach (Notification notice in notices)
+            {
+                Drop(notice);
+            }
+            notices.Clear();
+        }
+
+        private static void MakeMarker(DiscoveryRecord record)
+        {
+            if (markers.TryGetValue(record.Id, out SpaceMarker old) && old != null)
+            {
+                if (old.State == record.State)
+                {
+                    return;
+                }
+                Util.KDestroyGameObject(old.gameObject);
+            }
+            GameObject go = new GameObject("GravitasToolkitDiscovery" + record.Id);
+            go.SetActive(false);
+            go.AddComponent<KPrefabID>().PrefabTag = new Tag("GravitasToolkitDiscovery");
+            go.AddComponent<KSelectable>();
+            InfoDescription info = go.AddComponent<InfoDescription>();
+            info.description = MarkerDescription(record);
+            SpaceMarker marker = go.AddComponent<SpaceMarker>();
+            marker.Init(record);
+            go.SetActive(true);
+            markers[record.Id] = marker;
+        }
+
+        public static string MarkerName(string kind, DiscoveryState state)
+        {
+            if (state <= DiscoveryState.Signal)
+            {
+                return SpaceDiscoveriesText.SignalName;
+            }
+            string name = kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodName : SpaceDiscoveriesText.DerelictName;
+            return state == DiscoveryState.Claimed ? string.Format(SpaceDiscoveriesText.ExploredFormat, name) : name;
+        }
+
+        private static string MarkerDescription(DiscoveryRecord record)
+        {
+            if (record.State <= DiscoveryState.Signal)
+            {
+                return SpaceDiscoveriesText.SignalDesc;
+            }
+            if (record.State == DiscoveryState.Claimed)
+            {
+                return SpaceDiscoveriesText.ExploredDesc;
+            }
+            return record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodDesc : SpaceDiscoveriesText.DerelictDesc;
+        }
+
+        /// <summary>The station picture: derelicts use station 2, 3 or 7 (never placed by the game's own tables), cryo pods 5 and 6.</summary>
+        public static string StationAnim(string kind, int look)
+        {
+            if (kind == DiscoveryKind.CryoPod)
+            {
+                return look == 0 ? "station_5" : "station_6";
+            }
+            switch (look)
+            {
+                case 0: return "station_2";
+                case 1: return "station_3";
+                default: return "station_7";
+            }
+        }
+
+        private static void SetState(DiscoveryRecord record, DiscoveryState state)
+        {
+            record.State = state;
+            if (Shown(record))
+            {
+                MakeMarker(record);
+            }
+        }
+
+        public static void MarkClaimed(DiscoveryRecord record)
+        {
+            SetState(record, DiscoveryState.Claimed);
+            byHex.Remove(record.Hex);
+            if (visits.TryGetValue(record.Id, out Visit visit))
+            {
+                Drop(visit.Notice);
+                visits.Remove(record.Id);
+            }
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Once per second: reveals, rockets at a record's hex, crewed stops
+        // ------------------------------------------------------------------------------------------------
+
+        public static void Tick(SpaceDiscoveriesData data, float dt)
+        {
+            if (!InColony || byHex.Count == 0)
+            {
+                return;
+            }
+            try
+            {
+                ClusterGrid grid = ClusterGrid.Instance;
+                foreach (DiscoveryRecord record in byHex.Values)
+                {
+                    if (record.State == DiscoveryState.Hidden && grid.GetCellRevealLevel(record.Hex) == ClusterRevealLevel.Visible)
+                    {
+                        SetState(record, DiscoveryState.Signal);
+                        Notice(record, SpaceDiscoveriesText.SignalNotice, SpaceDiscoveriesText.SignalNoticeTooltip);
+                    }
+                }
+                foreach (Visit visit in visits.Values)
+                {
+                    visit.Seen = false;
+                }
+                parkedThisTick.Clear();
+                foreach (Clustercraft craft in Components.Clustercrafts.Items)
+                {
+                    if (craft == null || !byHex.TryGetValue(craft.Location, out DiscoveryRecord record) || craft.Status == Clustercraft.CraftStatus.Grounded)
+                    {
+                        continue;
+                    }
+                    if (record.State <= DiscoveryState.Signal)
+                    {
+                        SetState(record, DiscoveryState.Identified);
+                        Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
+                    }
+                    if (!SpaceCrew.IsStopped(craft))
+                    {
+                        continue;
+                    }
+                    if (parkedThisTick.Add(record.Id))
+                    {
+                        record.ParkedSeconds += dt;
+                    }
+                    SpaceCrew.Get(craft, crew);
+                    if (crew.Count == 0)
+                    {
+                        continue;
+                    }
+                    bool met = DiscoveryEvents.Check(record, craft, crew).Met;
+                    if (!visits.TryGetValue(record.Id, out Visit visit))
+                    {
+                        visit = new Visit { Craft = craft };
+                        visits[record.Id] = visit;
+                        visit.Met = met;
+                        Raise(record, visit);
+                    }
+                    else if (met && !visit.Met)
+                    {
+                        visit.Met = true;
+                        Raise(record, visit);
+                    }
+                    visit.Met = met;
+                    visit.Craft = craft;
+                    visit.Seen = true;
+                }
+                ended.Clear();
+                foreach (KeyValuePair<int, Visit> entry in visits)
+                {
+                    if (!entry.Value.Seen)
+                    {
+                        ended.Add(entry.Key);
+                    }
+                }
+                foreach (int id in ended)
+                {
+                    Drop(visits[id].Notice);
+                    visits.Remove(id);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.Tick", e);
+            }
+        }
+
+        /// <summary>A notice that opens the event (it is not saved: a rocket still there on load gets a new one).</summary>
+        private static void Raise(DiscoveryRecord record, Visit visit)
+        {
+            Drop(visit.Notice);
+            if (NotificationManager.Instance == null)
+            {
+                return;
+            }
+            int id = record.Id;
+            visit.Notice = new Notification(DiscoveryEvents.Title(record), NotificationType.Event,
+                (list, d) => SpaceDiscoveriesText.OpenEventTooltip, expires: false,
+                custom_click_callback: _ => Open(id));
+            NotificationManager.Instance.AddNotification(visit.Notice);
+        }
+
+        /// <summary>A crewed rocket is stopped at the record's hex right now.</summary>
+        public static bool CanOpen(int recordId) => InColony && visits.TryGetValue(recordId, out Visit visit) && visit.Craft != null;
+
+        public static void Open(int recordId)
+        {
+            try
+            {
+                SpaceDiscoveriesData data = SpaceDiscoveriesData.Instance;
+                DiscoveryRecord record = data?.Find(recordId);
+                if (record == null || record.State == DiscoveryState.Claimed || !visits.TryGetValue(recordId, out Visit visit) || visit.Craft == null)
+                {
+                    return;
+                }
+                Drop(visit.Notice);
+                visit.Notice = null;
+                DiscoveryEvents.Show(record, visit.Craft);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.Open", e);
+            }
+        }
+
+        /// <summary>A plain notice; clicking it shows the discovery on the starmap.</summary>
+        private static void Notice(DiscoveryRecord record, string title, string tooltip)
+        {
+            if (NotificationManager.Instance == null)
+            {
+                return;
+            }
+            int id = record.Id;
+            Notification notice = null;
+            notice = new Notification(title, NotificationType.Good, (list, d) => tooltip, expires: false,
+                custom_click_callback: _ =>
+                {
+                    Drop(notice);
+                    notices.Remove(notice);
+                    ShowOnStarmap(id);
+                });
+            notices.Add(notice);
+            NotificationManager.Instance.AddNotification(notice);
+        }
+
+        private static void ShowOnStarmap(int recordId)
+        {
+            try
+            {
+                if (!markers.TryGetValue(recordId, out SpaceMarker marker) || marker == null || ClusterMapScreen.Instance == null)
+                {
+                    return;
+                }
+                if (!ManagementMenu.Instance.IsScreenOpen(ClusterMapScreen.Instance))
+                {
+                    ManagementMenu.Instance.ToggleClusterMap();
+                }
+                ClusterMapScreen.Instance.SelectEntity(marker, frameDelay: true);
+                Ticker.Run(FocusWhenOpen(marker.Location));
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.ShowOnStarmap", e);
+            }
+        }
+
+        /// <summary>The starmap starts its move in a coroutine, which needs the screen active: wait a frame after opening it.</summary>
+        private static System.Collections.IEnumerator FocusWhenOpen(AxialI hex)
+        {
+            yield return null;
+            ClusterMapScreen map = ClusterMapScreen.Instance;
+            if (map != null && map.gameObject.activeInHierarchy)
+            {
+                map.SetTargetFocusPosition(hex);
+            }
+        }
+
+        private static void Drop(Notification notice)
+        {
+            if (notice != null && NotificationManager.Instance != null)
+            {
+                NotificationManager.Instance.RemoveNotification(notice);
+            }
+        }
+    }
+}

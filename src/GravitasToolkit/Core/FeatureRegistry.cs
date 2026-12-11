@@ -108,6 +108,8 @@ namespace GravitasToolkit.Core
             new FoodStorageDefaults(),
             new GravitasToolkit.Features.Space.SpaceSun(),
             new GravitasToolkit.Features.Space.SkyEvents(),
+            new GravitasToolkit.Features.Space.SpaceTraits(),
+            new GravitasToolkit.Features.Space.SpaceDiscoveries(),
         };
 
         public static IReadOnlyList<Feature> All => features;

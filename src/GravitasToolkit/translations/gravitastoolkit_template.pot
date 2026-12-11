@@ -3054,6 +3054,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY"
 msgid "Eclipses on a published schedule and repeating solar flares for colonies with a sun."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY"
+msgid "Signals on the starmap: derelict Gravitas ships and cryo pods for crewed rockets to explore."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
@@ -3062,6 +3067,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY"
 msgid "A sun on the starmap's centre, set in New colony: asteroids placed by climate, light and radiation from their distance."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_TRAITS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_TRAITS.SUMMARY"
+msgid "Space discoveries give Duplicant traits (Star Pilot, Navigator, Void Lungs...) and colony bonuses (Star charts...)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.STEAM_DECK.SUMMARY
@@ -8434,6 +8444,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP"
 msgid "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME"
+msgid "Space discoveries"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. Derelict Gravitas ships hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME"
+msgid "Space discoveries: how many"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.TOOLTIP"
+msgid "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME"
+msgid "Space discoveries: cryo pods"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.TOOLTIP"
+msgid "A colony also gets a drifting cryo pod (two with Many). A Duplicant who knows basic medicine wakes the sleeper, who joins the colony: a Duplicant the Printing Pod never offers, with better attributes, 3 skill points and a space trait. Without this mod he stays, as a Duplicant of the base game who keeps his name and skills. Off: the pods are hidden."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME"
 msgid "More space POI information"
@@ -8452,6 +8492,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.TOOLTIP"
 msgid "Spaced Out. New colony gets a Space sheet: put a red, yellow or blue-white star on the starmap's centre hex. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Left on None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_TRAITS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_TRAITS.NAME"
+msgid "Space traits and colony bonuses"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_TRAITS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_TRAITS.TOOLTIP"
+msgid "Spaced Out. Space discoveries can give a Duplicant one of six traits found nowhere else: Star Pilot (+5 Piloting), Steady Hands (drilling 20% faster from the rocket), Void Lungs (40% less oxygen in rockets), Lead-Lined (25% less radiation), Sun-Hardened (no sunburn) and Navigator (telescopes 50% faster, rockets see one more ring). Or a colony bonus: Star charts (10% less rocket fuel per hex), Harvest techniques (drilling 10% faster), Survey data (telescopes reach one hex farther), Field resonance (points of interest refill 10% faster). Off: discoveries give databanks instead; Steady Hands, Void Lungs, Sun-Hardened, Navigator and the bonuses stop working until it is on again. Without this mod the traits are gone."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.NAME
@@ -9312,6 +9362,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_UI_SIZE.LARGER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_UI_SIZE.LARGER.TOOLTIP"
 msgid "Larger still; some wide windows may need scrolling."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.FEW.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.FEW.NAME"
+msgid "Few"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.MANY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.MANY.NAME"
+msgid "Many"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.NORMAL.NAME"
+msgid "Normal"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.COLONY_START.NAME
@@ -12209,6 +12274,246 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.COLD_NEAR_FORMAT"
 msgid "{0}: a frozen world close to the sun."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_DESC"
+msgid "{0} was a Gravitas deep-space surveyor who went to sleep for one long trip. It was longer than planned."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_NAME"
+msgid "Orrin"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER2_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER2_DESC"
+msgid "{0} was a Gravitas flight engineer. She still checks every hatch twice."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER2_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER2_NAME"
+msgid "Vesna"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ABOARD_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ABOARD_FORMAT"
+msgid "aboard: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BONUS_GAINED_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BONUS_GAINED_FORMAT"
+msgid "Colony bonus: {0}. {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BRING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BRING_FORMAT"
+msgid "{0} of {1} in a cargo bay"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_FORMAT"
+msgid "{0} {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_FLAVOUR"
+msgid "A Gravitas cryo pod, still powered after all this time. Through the frosted glass, a sleeper breathes very slowly."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_POD_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_POD_DESC"
+msgid "A sealed cryo pod. Someone is asleep inside."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_POD_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_POD_NAME"
+msgid "Drifting cryo pod"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_TITLE"
+msgid "Drifting cryo pod"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_DESC"
+msgid "A Gravitas ship, dark and drifting. Its hatch is shut."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FLAVOUR"
+msgid "Gravitas markings, scorched hull plates and a hatch sealed from the inside. The crew is long gone, but the hold may not be empty."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_NAME"
+msgid "Derelict Gravitas ship"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_TITLE"
+msgid "Derelict Gravitas ship"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_DESC"
+msgid "Nothing more to find here."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_FORMAT"
+msgid "{0} (explored)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_TITLE"
+msgid "Derelict explored"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FLIGHT_LOG_EMPTY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FLIGHT_LOG_EMPTY"
+msgid "A flight log, but every place it names is known already."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FLIGHT_LOG_FOUND
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FLIGHT_LOG_FOUND"
+msgid "A flight log: two more signals are marked on the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.GIVE_TRAIT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.GIVE_TRAIT_FORMAT"
+msgid "{0} for {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.IDENTIFIED_NOTICE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.IDENTIFIED_NOTICE_FORMAT"
+msgid "Signal identified: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.IDENTIFIED_NOTICE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.IDENTIFIED_NOTICE_TOOLTIP"
+msgid "A crewed rocket stopped there can explore it. Click to show it on the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ITEMS_LEFT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ITEMS_LEFT_FORMAT"
+msgid "Left in this hex for the cargo bays: {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ITEM_SEPARATOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ITEM_SEPARATOR"
+msgid ", "
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.LEAVE_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.LEAVE_HINT"
+msgid "You can leave and come back at any time."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MET
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MET"
+msgid "ready"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_BRING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_BRING_FORMAT"
+msgid "Bring {0} more {1} in this rocket's cargo bays."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT"
+msgid "Stay parked here {0:0.0} more cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_SKILL_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_SKILL_FORMAT"
+msgid "No one aboard knows {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NEEDS_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NEEDS_FORMAT"
+msgid "Needs: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NO_ONE_FOR_TRAIT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NO_ONE_FOR_TRAIT"
+msgid "Open the hatch"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_EVENT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_EVENT"
+msgid "Open event"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_EVENT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_EVENT_TOOLTIP"
+msgid "Needs a rocket with a Duplicant aboard, stopped at this hex."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_HATCH
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_HATCH"
+msgid "Open the hatch"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARKED_SO_FAR_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARKED_SO_FAR_FORMAT"
+msgid "so far: {0:0.0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT"
+msgid "a rocket parked here for {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_DESC"
+msgid "Something out here answers our scans. Send a rocket to see what it is."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NAME"
+msgid "Unknown signal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NOTICE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NOTICE"
+msgid "Unknown signal found"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NOTICE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_NOTICE_TOOLTIP"
+msgid "A rocket can go and see what it is. Click to show it on the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SKILL_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SKILL_FORMAT"
+msgid "a Duplicant aboard who knows {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_GAINED_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_GAINED_FORMAT"
+msgid "{0} gained {1}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_REWARD_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_REWARD_FORMAT"
+msgid "One Duplicant aboard can gain {0}: {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WAKE_SLEEPER
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WAKE_SLEEPER"
+msgid "Wake the sleeper"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WOKEN_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WOKEN_FORMAT"
+msgid "{0} opens the pod. {1} blinks, shivers and asks what year it is. {1} joins the crew and the colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WOKEN_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WOKEN_TITLE"
+msgid "The sleeper wakes"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES"
 msgid "Eclipses"
@@ -12552,6 +12857,106 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_NONE
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_NONE"
 msgid "Space: no sun (the game's own starmap)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.FIELD_RESONANCE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.FIELD_RESONANCE_DESC"
+msgid "Space points of interest refill 10% faster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.FIELD_RESONANCE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.FIELD_RESONANCE_NAME"
+msgid "Field resonance"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.HARVEST_TECHNIQUES_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.HARVEST_TECHNIQUES_DESC"
+msgid "Drillcones collect 10% faster (with Steady Hands, at most 25%)."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.HARVEST_TECHNIQUES_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.HARVEST_TECHNIQUES_NAME"
+msgid "Harvest techniques"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.LEAD_LINED_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.LEAD_LINED_DESC"
+msgid "Absorbs 25% less radiation."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.LEAD_LINED_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.LEAD_LINED_NAME"
+msgid "Lead-Lined"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.NAVIGATOR_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.NAVIGATOR_DESC"
+msgid "Works telescopes 50% faster. A rocket with this Duplicant aboard sees one more ring of hexes around it as it flies."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.NAVIGATOR_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.NAVIGATOR_NAME"
+msgid "Navigator"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_CHARTS_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_CHARTS_DESC"
+msgid "Rockets burn 10% less fuel per hex."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_CHARTS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_CHARTS_NAME"
+msgid "Star charts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_PILOT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_PILOT_DESC"
+msgid "Learned to fly by the stars: +5 Piloting, so rockets this Duplicant flies go faster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_PILOT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STAR_PILOT_NAME"
+msgid "Star Pilot"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STEADY_HANDS_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STEADY_HANDS_DESC"
+msgid "A rocket with this Duplicant aboard drills space points of interest 20% faster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STEADY_HANDS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.STEADY_HANDS_NAME"
+msgid "Steady Hands"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SUN_HARDENED_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SUN_HARDENED_DESC"
+msgid "Never gets sunburn, however bright the light."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SUN_HARDENED_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SUN_HARDENED_NAME"
+msgid "Sun-Hardened"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SURVEY_DATA_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SURVEY_DATA_DESC"
+msgid "Telescopes reach one hex farther."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SURVEY_DATA_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.SURVEY_DATA_NAME"
+msgid "Survey data"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.VOID_LUNGS_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.VOID_LUNGS_DESC"
+msgid "Breathes 40% less oxygen inside rockets. Does not add to Deeper Diver's Lungs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.VOID_LUNGS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TRAITS.VOID_LUNGS_NAME"
+msgid "Void Lungs"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.WILD_HELP

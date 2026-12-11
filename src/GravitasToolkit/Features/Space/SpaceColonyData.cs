@@ -83,6 +83,7 @@ namespace GravitasToolkit.Features.Space
             Instance = this;
             SkyEvents.Refresh();
             SpaceSun.Refresh();
+            SpaceDiscoveries.Refresh();
         }
 
         protected override void OnCleanUp()

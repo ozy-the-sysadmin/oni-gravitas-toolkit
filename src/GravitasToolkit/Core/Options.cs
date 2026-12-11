@@ -392,6 +392,28 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SkyEvents { get; set; } = true;
 
+        // [SpaceDiscoveries]
+        [Option("Space discoveries", "Spaced Out, for colonies made with a sun. Derelict Gravitas ships hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceDiscoveries { get; set; } = true;
+
+        [Option("Space discoveries: how many", "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public DiscoveryAmount SpaceDiscoveriesAmount { get; set; } = DiscoveryAmount.Normal;
+
+        [Option("Space discoveries: cryo pods", "A colony also gets a drifting cryo pod (two with Many). A Duplicant who knows basic medicine wakes the sleeper, who joins the colony: a Duplicant the Printing Pod never offers, with better attributes, 3 skill points and a space trait. Without this mod he stays, as a Duplicant of the base game who keeps his name and skills. Off: the pods are hidden.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceDiscoveriesCryoPod { get; set; } = true;
+
+        // [SpaceTraits]
+        [Option("Space traits and colony bonuses", "Spaced Out. Space discoveries can give a Duplicant one of six traits found nowhere else: Star Pilot (+5 Piloting), Steady Hands (drilling 20% faster from the rocket), Void Lungs (40% less oxygen in rockets), Lead-Lined (25% less radiation), Sun-Hardened (no sunburn) and Navigator (telescopes 50% faster, rockets see one more ring). Or a colony bonus: Star charts (10% less rocket fuel per hex), Harvest techniques (drilling 10% faster), Survey data (telescopes reach one hex farther), Field resonance (points of interest refill 10% faster). Off: discoveries give databanks instead; Steady Hands, Void Lungs, Sun-Hardened, Navigator and the bonuses stop working until it is on again. Without this mod the traits are gone.", Duplicants)]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceTraits { get; set; } = true;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]
@@ -985,5 +1007,21 @@ namespace GravitasToolkit.Core
         On,
         Off,
         Edited,
+    }
+}
+
+namespace GravitasToolkit.Core
+{
+    /// <summary>How many Space discoveries a colony gets. Saved as numbers: add new ones at the end.</summary>
+    public enum DiscoveryAmount
+    {
+        [Option("Few")]
+        Few,
+
+        [Option("Normal")]
+        Normal,
+
+        [Option("Many")]
+        Many,
     }
 }
