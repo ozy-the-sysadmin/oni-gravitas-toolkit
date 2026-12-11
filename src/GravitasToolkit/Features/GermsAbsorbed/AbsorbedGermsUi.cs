@@ -118,6 +118,7 @@ namespace GravitasToolkit.Features
     {
         private static int hoverDisease = -1;
         private static int hoverRate = -1;
+        private static GermLevel hoverLevel;
         private static string hoverText;
 
         /// <summary>
@@ -161,7 +162,8 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// Under the germ line of a breathable cell in the germ overlay: what a Duplicant breathing there absorbs a second
-        /// at the colony's level, before Germ Resistance.
+        /// at the colony's level, before Germ Resistance, and when a Duplicant starting from none who stays there would
+        /// pass the level's threshold (not shown when clearance keeps it below).
         /// </summary>
         internal static void DrawInhaled(SelectToolHoverTextCard card, int cell)
         {
@@ -183,16 +185,45 @@ namespace GravitasToolkit.Features
             }
             float perKg = Grid.DiseaseCount[cell] / mass - germ.FloorPerKg(GermDifficulty.Level);
             int rate = Mathf.RoundToInt(Mathf.Max(0f, perKg) * AbsorbedGermRules.BaseBreathPerSecond);
-            if (disease != hoverDisease || rate != hoverRate || hoverText == null)
+            GermLevel level = GermDifficulty.Level;
+            if (disease != hoverDisease || rate != hoverRate || level != hoverLevel || hoverText == null)
             {
                 hoverDisease = disease;
                 hoverRate = rate;
-                hoverText = string.Format(T.Inhaled, rate);
+                hoverLevel = level;
+                float seconds = SecondsToSick(germ, level, rate);
+                hoverText = seconds > 0f ? string.Format(T.InhaledSick, rate, GameUtil.GetFormattedCycles(seconds)) : string.Format(T.Inhaled, rate);
             }
             HoverTextDrawer drawer = HoverTextScreen.Instance.drawer;
             drawer.NewLine();
             drawer.DrawIcon(card.iconDash);
             drawer.DrawText(hoverText, card.Styles_BodyText.Standard);
+        }
+
+        /// <summary>
+        /// Seconds for a Duplicant at 0 to reach the threshold breathing <paramref name="rate"/> germs a second all the time,
+        /// awake clearance included; 0 when it never does. At Default a cycle's intake stops at its limit, so the count is
+        /// then in whole cycles.
+        /// </summary>
+        internal static float SecondsToSick(AbsorbedGerm germ, GermLevel level, float rate)
+        {
+            float threshold = germ.Threshold(level);
+            if (rate <= 0f || threshold <= 0f || germ.Sickness == null)
+            {
+                return 0f;
+            }
+            float clearance = AbsorbedGermRules.ClearancePerCycle / Constants.SECONDS_PER_CYCLE;
+            float limit = germ.CycleLimit(level);
+            float perCycle = rate * Constants.SECONDS_PER_CYCLE;
+            if (perCycle > limit && threshold > limit)
+            {
+                // Limited: the cycle's dose comes in, then the rest of the cycle only clears (about q a cycle).
+                float q = 1f - Mathf.Exp(-AbsorbedGermRules.ClearancePerCycle);
+                float left = 1f - threshold * q / limit;
+                return left <= 0f ? 0f : Mathf.Ceil(Mathf.Log(left) / Mathf.Log(1f - q)) * Constants.SECONDS_PER_CYCLE;
+            }
+            float steady = 1f - threshold * clearance / rate;
+            return steady <= 0f ? 0f : -Mathf.Log(steady) / clearance;
         }
 
         internal static void Forget()

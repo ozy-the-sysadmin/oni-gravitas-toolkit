@@ -3194,6 +3194,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.CONTAMINATION_STATUS"
 msgid "{0}: +{1}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_AT_RISK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_AT_RISK"
+msgid "    • At risk: <b>{0}</b>"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK"
 msgid "Check sick"
@@ -3259,6 +3264,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED"
 msgid "Inhaled: +{0:N0}/s"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED_SICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED_SICK"
+msgid "Inhaled: +{0:N0}/s, sick in {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.MILLIONS
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.MILLIONS"
 msgid "{0}M"
@@ -3281,7 +3291,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_DYING_TIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_DYING_TIP"
-msgid "Without a doctor at a Sick Bay, {0} dies of {1} in {2}."
+msgid "Without a doctor at a Triage Cot or medicine, {0} dies of {1} in {2}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_TIP
@@ -3364,6 +3374,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE"
 msgid "{0}: {1}%"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE_WAKING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE_WAKING"
+msgid "{0}: {1}%, sick on waking"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE"
 msgid "{0}: {1}"
@@ -3412,6 +3427,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH"
 msgid "    • Coughs twice as often"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CYCLE_LIMIT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CYCLE_LIMIT"
+msgid "No more absorbed this cycle"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT
@@ -3466,7 +3486,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN"
-msgid "Skin: +{0:N0}/s"
+msgid "Skin, until washed: +{0:N0}/s"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE
@@ -7561,7 +7581,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP"
-msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower, germs on the body are taken in too, and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on."
+msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor, and not at all while sick with that germ's illness and untreated. Past the illness's threshold, which varies a little from one Duplicant to another, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. At Default a Duplicant absorbs at most one heavy dose a cycle, so nobody falls sick sooner than with the game's odds. On Hardy and Virulent germs (the Germs world setting) there is no such limit, the thresholds are lower, germs on the body of illnesses caught by eating or contact are taken in until washed off, radiation germs are absorbed too (Internal Contamination, with Spaced Out), and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor at a Triage Cot stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME

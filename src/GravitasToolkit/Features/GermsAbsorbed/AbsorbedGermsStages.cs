@@ -77,7 +77,10 @@ namespace GravitasToolkit.Features
 
         // ---- Values ---------------------------------------------------------------------------------
 
-        /// <summary>The germ's threshold for this Duplicant: the level's, halved by Weak Stomach for its own illness.</summary>
+        /// <summary>
+        /// The germ's threshold for this Duplicant: the level's times its constitution (two figures), halved by Weak Stomach
+        /// for its own illness.
+        /// </summary>
         internal float Threshold(AbsorbedGerm germ)
         {
             float threshold = germ.Threshold(GermDifficulty.Level);
@@ -85,6 +88,7 @@ namespace GravitasToolkit.Features
             {
                 return threshold;
             }
+            threshold = AbsorbedGermRules.TwoFigures(threshold * Constitution);
             IllnessStages stages = germ.Stages;
             if (stages.AfterEffect != null && stages.AfterThresholdScale != 1f && effects != null && effects.HasEffect(stages.AfterEffect.IdHash))
             {

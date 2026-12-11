@@ -1,0 +1,1 @@
+Germs Absorbed: the status line turns yellow from 75 % of a threshold and says "sick on waking" past it, the Sickness diagnostic counts the Duplicants at risk, and the germ overlay's "Inhaled" line says how soon a Duplicant breathing there would fall sick.

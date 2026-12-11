@@ -31,6 +31,9 @@ namespace GravitasToolkit.Features
         /// <summary>Germs absorbed that make a Duplicant sick at the Default level (two significant figures).</summary>
         public float DefaultThreshold;
 
+        /// <summary>The reference dose the threshold is calibrated on; at Default also the most absorbed in one cycle.</summary>
+        public float ReferenceDose;
+
         /// <summary>Caught by breathing: the hover card shows the inhaled rate.</summary>
         public bool Inhaled;
 
@@ -67,6 +70,12 @@ namespace GravitasToolkit.Features
         /// <summary>Absorbed germs stop rising there: 3 thresholds, a contaminant where it adds its most rads.</summary>
         public float Cap(GermLevel level, float threshold) => Contaminant != null ? Contaminant.Cap(level) : threshold * AbsorbedGermRules.CapInThresholds;
 
+        /// <summary>
+        /// The most absorbed in one cycle: at Default an illness germ's reference dose, the dose of the game's highest
+        /// exposure tier, so no exposure makes a Duplicant sick sooner than the game's odds; no limit on Hardy and Virulent.
+        /// </summary>
+        public float CycleLimit(GermLevel level) => level == GermLevel.Default && Contaminant == null ? ReferenceDose : float.PositiveInfinity;
+
         /// <summary>Germs of one meal, drink or tube ride (or of one standard breath) that are not absorbed.</summary>
         public float Floor(GermLevel level) => (Contaminant != null ? Contaminant.FloorGerms : Exposure.exposure_threshold) * AbsorbedGermRules.FloorScale[(int)level];
 
@@ -97,8 +106,11 @@ namespace GravitasToolkit.Features
     /// The Default threshold makes a Duplicant who takes the game's reference dose every cycle fall sick, on average, as
     /// late as the game's odds say (1 / chance cycles), given the clearance:
     /// T = dose x (1 - (1 - q) ^ (1 / chance)) / q, q = average clearance per cycle, rounded to two figures. Reference
-    /// dose: inhaled 35 s (the game reaches its highest exposure tier in 35 s) in gas at 10,000 germs/kg; eaten one meal
-    /// of 4,000 germs. Hardy and Virulent scale it by Klei's steps of the Disease setting (about x2/3 and x1/2).
+    /// dose: inhaled 35 s (the game reaches its highest exposure tier in 35 s) in gas at 10,000 germs/kg; eaten one Mush
+    /// Bar (1,000 germs, the Microbe Musher's). Hardy and Virulent scale it by Klei's steps of the Disease setting (about
+    /// x2/3 and x1/2). At Default a cycle absorbs at most the reference dose (<see cref="AbsorbedGerm.CycleLimit"/>). Each
+    /// Duplicant's thresholds are the level's times its own constitution, drawn once within <see cref="Spread"/>, so a
+    /// crew exposed together does not fall sick on the same morning.
     /// </summary>
     internal static class AbsorbedGermRules
     {
@@ -112,6 +124,12 @@ namespace GravitasToolkit.Features
         /// <summary>Status line while not sick: shown when germs were absorbed in this many seconds, or from half the threshold.</summary>
         public const float RecentSeconds = 10f;
         public const float StatusFromShare = 0.5f;
+
+        /// <summary>From this share of the threshold the status line turns yellow and the Duplicant counts as at risk.</summary>
+        public const float AtRiskShare = 0.75f;
+
+        /// <summary>A Duplicant's constitution scales its thresholds by 1 ± this at most.</summary>
+        public const float Spread = 0.15f;
 
         internal static readonly float[] ThresholdScale = { 1f, 2f / 3f, 0.5f };
         internal static readonly float[] FloorScale = { 1f, 0.5f, 0.25f };
@@ -147,7 +165,7 @@ namespace GravitasToolkit.Features
 
         private const float ReferenceSeconds = 35f;
         private const float ReferenceGasGermsPerKg = 10000f;
-        private const float ReferenceMealGerms = 4000f;
+        private const float ReferenceMealGerms = 1000f;
 
         /// <summary>The game's digestion rating bonus for the lowest exposure tier: one germy meal adds the tier-1 chance.</summary>
         private const float DigestionTierBonus = 3f;
@@ -237,7 +255,8 @@ namespace GravitasToolkit.Features
                     ? ReferenceMealGerms - floor
                     : ReferenceSeconds * (BaseBreathPerSecond * ReferenceGasGermsPerKg - BreathsPerSecond * floor);
                 float chance = GermExposureMonitor.GetContractionChance(germ.BaseRating);
-                germ.DefaultThreshold = TwoFigures(Math.Max(1f, dose)
+                germ.ReferenceDose = Math.Max(1f, dose);
+                germ.DefaultThreshold = TwoFigures(germ.ReferenceDose
                     * (1f - (float)Math.Pow(1f - AverageClearance, 1f / Math.Max(chance, 0.001f))) / AverageClearance);
                 byDiseaseIndex[diseaseIndex] = germ;
                 all.Add(germ);

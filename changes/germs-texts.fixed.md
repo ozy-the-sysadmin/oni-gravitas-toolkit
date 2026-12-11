@@ -1,0 +1,1 @@
+Germs Absorbed: the dying notification names the Triage Cot, the skin line says germs stop once washed off, and the option's description mentions Internal Contamination and that recovery waits while untreated.

@@ -15,9 +15,10 @@ namespace GravitasToolkit.Features
     /// is on (and on the stored copy of a Duplicant kept in minion storage), only where saved while it is off.
     ///
     /// Intake comes from the game's exposure callbacks (<see cref="OnBreath"/>, <see cref="OnInjected"/>) and, at Hardy and
-    /// Virulent, from germs on the body; every second the amount clears (5 % a cycle, x3 asleep, x5 doctored, none while sick with the germ's
+    /// Virulent, from germs on the body; at Default at most the germ's reference dose a cycle. Every second the amount clears (5 % a cycle, x3 asleep, x5 doctored, none while sick with the germ's
     /// illness and not doctored) and the status line follows it. A cure sets it to 0. Past the threshold the Duplicant
-    /// falls sick at the next wake-up through the game's own path (<see cref="ContractOnWaking"/>).
+    /// falls sick at the next wake-up through the game's own path (<see cref="ContractOnWaking"/>). The thresholds are the
+    /// level's times the Duplicant's constitution, drawn once (<see cref="AbsorbedGermRules.Spread"/>).
     ///
     /// The type name (namespace + class) is the key of the saved data; do not rename or move it.
     /// </summary>
@@ -28,6 +29,30 @@ namespace GravitasToolkit.Features
 
         [Serialize]
         private Dictionary<HashedString, float> amounts = new Dictionary<HashedString, float>();
+
+        /// <summary>Scales this Duplicant's thresholds; 0 until drawn.</summary>
+        [Serialize]
+        private float constitution;
+
+        /// <summary>The constitution, drawn on first use.</summary>
+        private float Constitution
+        {
+            get
+            {
+                if (constitution <= 0f)
+                {
+                    constitution = 1f + UnityEngine.Random.Range(-AbsorbedGermRules.Spread, AbsorbedGermRules.Spread);
+                }
+                return constitution;
+            }
+        }
+
+        /// <summary>Germs absorbed in the cycle <see cref="absorbedCycle"/>, by germ id, for the Default level's limit.</summary>
+        [Serialize]
+        private Dictionary<HashedString, float> absorbedThisCycle = new Dictionary<HashedString, float>();
+
+        [Serialize]
+        private int absorbedCycle = -1;
 
         /// <summary>What a tracked germ did lately on this Duplicant; also the data of its status line. Not saved.</summary>
         internal sealed class GermState
@@ -47,6 +72,7 @@ namespace GravitasToolkit.Features
             public Sickness.InfectionVector LastVector;
             public Vector3 LastPosition;
             public Guid Status;
+            public bool StatusWarns;
             public int StatusPercent = -1;
             public string StatusText;
             public string RowName;
@@ -89,6 +115,7 @@ namespace GravitasToolkit.Features
 
         private static readonly StringBuilder text = new StringBuilder();
         private static StatusItem statusItem;
+        private static StatusItem statusItemWarning;
 
         private GermState[] states;
         private GermExposureMonitor.Instance monitor;
@@ -192,6 +219,26 @@ namespace GravitasToolkit.Features
             return !monitor.IsImmuneToDisease(germ.Exposure.sickness_id) && GermsAbsorbed.ValidForTraits(monitor, germ.Exposure);
         }
 
+        /// <summary>From <see cref="AbsorbedGermRules.AtRiskShare"/> of the threshold up to it, not sick: worth a look.</summary>
+        internal bool AtRisk(AbsorbedGerm germ)
+        {
+            if (germ.Sickness == null)
+            {
+                return false;
+            }
+            float amount = Amount(germ);
+            float threshold = Threshold(germ);
+            return amount >= threshold * AbsorbedGermRules.AtRiskShare && amount < threshold && !IsSick(germ) && CanAbsorb(germ);
+        }
+
+        /// <summary>The Default level's limit for this cycle is used up: more of this germ is not absorbed until the next.</summary>
+        internal bool CycleLimitReached(AbsorbedGerm germ)
+        {
+            float limit = germ.CycleLimit(GermDifficulty.Level);
+            return !float.IsPositiveInfinity(limit) && absorbedCycle == GameClock.Instance.GetCycle()
+                && absorbedThisCycle.TryGetValue(germ.Id, out float taken) && taken >= limit * Epsilon;
+        }
+
         /// <summary>Past the threshold, not sick yet: the next wake-up makes the Duplicant sick (never for a contaminant).</summary>
         internal bool SickOnWaking(AbsorbedGerm germ)
         {
@@ -266,6 +313,23 @@ namespace GravitasToolkit.Features
             if (germs <= 0f)
             {
                 return;
+            }
+            float limit = germ.CycleLimit(GermDifficulty.Level);
+            if (!float.IsPositiveInfinity(limit))
+            {
+                int cycle = GameClock.Instance.GetCycle();
+                if (cycle != absorbedCycle)
+                {
+                    absorbedThisCycle.Clear();
+                    absorbedCycle = cycle;
+                }
+                absorbedThisCycle.TryGetValue(germ.Id, out float taken);
+                germs = Math.Min(germs, limit - taken);
+                if (germs <= 0f)
+                {
+                    return;
+                }
+                absorbedThisCycle[germ.Id] = taken + germs;
             }
             float before = Amount(germ);
             float cap = germ.Cap(GermDifficulty.Level, Threshold(germ));
@@ -393,11 +457,17 @@ namespace GravitasToolkit.Features
                 if (percent != state.StatusPercent || state.StatusText == null)
                 {
                     state.StatusPercent = percent;
-                    state.StatusText = string.Format(T.StatusLine, RowName(state), percent);
+                    state.StatusText = string.Format(percent >= 100 && germ.Sickness != null ? T.StatusLineWaking : T.StatusLine, RowName(state), percent);
+                }
+                bool warns = amount >= threshold * AbsorbedGermRules.AtRiskShare && germ.Sickness != null;
+                if (state.Status != Guid.Empty && warns != state.StatusWarns)
+                {
+                    state.Status = selectable.RemoveStatusItem(state.Status);
                 }
                 if (state.Status == Guid.Empty && selectable != null)
                 {
-                    state.Status = selectable.AddStatusItem(StatusLine, state);
+                    state.StatusWarns = warns;
+                    state.Status = selectable.AddStatusItem(warns ? StatusLineWarning : StatusLine, state);
                 }
             }
             else if (state.Status != Guid.Empty)
@@ -414,22 +484,19 @@ namespace GravitasToolkit.Features
         /// <summary>The name of this germ's rows ("Absorbed Slimelung").</summary>
         internal string RowName(AbsorbedGerm germ) => Bind() ? RowName(states[germ.Index]) : string.Format(T.RowName, germ.Name);
 
-        private static StatusItem StatusLine
+        private static StatusItem StatusLine => statusItem ?? (statusItem = NewStatusItem("GravitasToolkitGermsAbsorbed", StatusItem.IconType.Info, NotificationType.Neutral));
+
+        /// <summary>The same line in yellow, from <see cref="AbsorbedGermRules.AtRiskShare"/> of the threshold.</summary>
+        private static StatusItem StatusLineWarning => statusItemWarning ?? (statusItemWarning = NewStatusItem("GravitasToolkitGermsAbsorbedRisk", StatusItem.IconType.Exclamation, NotificationType.BadMinor));
+
+        private static StatusItem NewStatusItem(string id, StatusItem.IconType icon, NotificationType type)
         {
-            get
+            return new StatusItem(id, "", "", "", icon, type, allow_multiples: true, OverlayModes.Disease.ID, status_overlays: 2)
             {
-                if (statusItem == null)
-                {
-                    statusItem = new StatusItem("GravitasToolkitGermsAbsorbed", "", "", "", StatusItem.IconType.Info,
-                        NotificationType.Neutral, allow_multiples: true, OverlayModes.Disease.ID, status_overlays: 2)
-                    {
-                        resolveStringCallback = (str, data) => (data as GermState)?.StatusText ?? str,
-                        resolveTooltipCallback = (str, data) => data is GermState s ? s.Owner.Tooltip(s.Germ, withClick: true) : str,
-                        statusItemClickCallback = FocusLastExposure,
-                    };
-                }
-                return statusItem;
-            }
+                resolveStringCallback = (str, data) => (data as GermState)?.StatusText ?? str,
+                resolveTooltipCallback = (str, data) => data is GermState s ? s.Owner.Tooltip(s.Germ, withClick: true) : str,
+                statusItemClickCallback = FocusLastExposure,
+            };
         }
 
         /// <summary>As the game's exposure lines: the camera goes to the last intake and the germ overlay opens.</summary>
@@ -601,6 +668,7 @@ namespace GravitasToolkit.Features
             int highest = germ.Contaminant != null ? 0 : HighestStage(germ, level);
             bool recentEvent = now - state.LastEventTime <= EventShownSeconds;
             bool waking = SickOnWaking(germ);
+            bool limited = CycleLimitReached(germ);
             bool contaminant = germ.Contaminant != null;
             long key = Shown(amount);
             key = key * 31 + (long)threshold;
@@ -611,7 +679,7 @@ namespace GravitasToolkit.Features
             key = key * 31 + (recentEvent ? Mathf.RoundToInt(state.LastEvent) + 1 : 0);
             key = key * 31 + (int)multiplier;
             key = key * 31 + Mathf.RoundToInt(resistance * 100f);
-            key = key * 4 + (waking ? 2 : 0) + (withClick && state.HasSource ? 1 : 0);
+            key = key * 8 + (limited ? 4 : 0) + (waking ? 2 : 0) + (withClick && state.HasSource ? 1 : 0);
             if (contaminant)
             {
                 key = key * 1009 + Mathf.RoundToInt(RadsPerCycle(germ));
@@ -666,6 +734,10 @@ namespace GravitasToolkit.Features
             {
                 text.Append('\n').AppendFormat(T.TipResistance, Db.Get().Attributes.GermResistance.Name,
                     GameUtil.AddPositiveSign(GameUtil.GetFormattedSimple(resistance), resistance > 0f), germ.Share(resistance));
+            }
+            if (limited)
+            {
+                text.Append('\n').Append(T.TipCycleLimit);
             }
             if (waking)
             {
@@ -725,6 +797,7 @@ namespace GravitasToolkit.Features
             {
                 AbsorbedGerms copy = destination.gameObject.AddOrGet<AbsorbedGerms>();
                 copy.amounts = new Dictionary<HashedString, float>(amounts);
+                copy.constitution = constitution;
                 copy.peaks = new Dictionary<HashedString, int>(peaks);
                 copy.untreated = new Dictionary<HashedString, float>(untreated);
             }
@@ -736,6 +809,7 @@ namespace GravitasToolkit.Features
             if (stored != null && stored.amounts != null)
             {
                 amounts = new Dictionary<HashedString, float>(stored.amounts);
+                constitution = stored.constitution;
                 peaks = new Dictionary<HashedString, int>(stored.peaks ?? new Dictionary<HashedString, int>());
                 untreated = new Dictionary<HashedString, float>(stored.untreated ?? new Dictionary<HashedString, float>());
             }
