@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     [SerializationConfig(MemberSerialization.OptIn)]
     public sealed class GymScheduleData : KMonoBehaviour
     {
-        private const int CurrentDataVersion = 1;
+        private const int CurrentDataVersion = 2;
 
         public static GymScheduleData Instance { get; private set; }
 
@@ -34,6 +34,13 @@ namespace GravitasToolkit.Features
         [Serialize]
         private List<int> blockIndices = new List<int>();
 
+        /// <summary>
+        /// The whole row of that schedule as saved (its blocks' group ids, Exercise written as Work): an entry is restored
+        /// only if the row is unchanged, so hours repainted while the option was off are left alone. Empty before version 2.
+        /// </summary>
+        [Serialize]
+        private List<string> scheduleRows = new List<string>();
+
         /// <summary>Format of the saved data, for a future migration.</summary>
         [Serialize]
         private int dataVersion = CurrentDataVersion;
@@ -45,20 +52,24 @@ namespace GravitasToolkit.Features
             scheduleIndices.Clear();
             scheduleNames.Clear();
             blockIndices.Clear();
+            scheduleRows.Clear();
         }
 
-        public void Add(int schedule, string name, int block)
+        public void Add(int schedule, string name, int block, string row)
         {
             scheduleIndices.Add(schedule);
             scheduleNames.Add(name ?? string.Empty);
             blockIndices.Add(block);
+            scheduleRows.Add(row ?? string.Empty);
         }
 
-        public void Get(int i, out int schedule, out string name, out int block)
+        /// <summary>One entry; <paramref name="row"/> is null for an entry saved before rows were kept.</summary>
+        public void Get(int i, out int schedule, out string name, out int block, out string row)
         {
             schedule = scheduleIndices[i];
             name = scheduleNames[i];
             block = blockIndices[i];
+            row = i < scheduleRows.Count ? scheduleRows[i] : null;
         }
 
         protected override void OnPrefabInit()
@@ -86,7 +97,11 @@ namespace GravitasToolkit.Features
                 scheduleNames = new List<string>();
                 blockIndices = new List<int>();
             }
-            // Version 1 is the first format: nothing to migrate yet.
+            if (scheduleRows == null || scheduleRows.Count != blockIndices.Count)
+            {
+                // Version 1 kept no rows: its entries are restored on the index and name check alone.
+                scheduleRows = new List<string>();
+            }
             if (dataVersion < CurrentDataVersion)
             {
                 dataVersion = CurrentDataVersion;

@@ -174,7 +174,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool LoadingScreen { get; set; } = true;
 
-        /// <summary>How long each save took to load last time, in seconds, by file path. Feeds the loading progress bar.</summary>
+        /// <summary>Load times that feed the loading progress bar: per colony folder ("colony:"), seconds per MB of save past a fixed 5 s; per scene ("scene:"), seconds.</summary>
         [JsonProperty]
         public Dictionary<string, float> LoadSeconds { get; set; } = new Dictionary<string, float>();
 

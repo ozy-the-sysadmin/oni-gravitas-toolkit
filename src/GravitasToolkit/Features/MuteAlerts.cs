@@ -68,6 +68,7 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             LoadRules(muted);
+            ForgetOnSceneLoad(suppressed.Clear);
             Prefix(AccessTools.Method(typeof(Notifier), nameof(Notifier.Add)),
                 nameof(Notifier_Add_Prefix), "Notifier.Add");
             Prefix(AccessTools.Method(typeof(Notifier), nameof(Notifier.Remove)),

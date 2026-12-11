@@ -254,8 +254,13 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             if (action == global::Action.CameraHome)
             {
-                // L3 (the mod's layout): the places overview, opened or closed.
-                if (down && Hud.DeckHud.Shown)
+                // L3 (the mod's layout): the places overview, opened or closed; without the compact interface the
+                // game's own (back to the Printing Pod).
+                if (!Hud.DeckHud.Shown)
+                {
+                    return false;
+                }
+                if (down)
                 {
                     Hud.DeckPlaces.Toggle();
                 }

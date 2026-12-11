@@ -46,7 +46,7 @@ namespace GravitasToolkit.Features
             // Secondary pipe ports used unrotated by their dispensers and consumers.
             "RailGun", "RailGunPayloadOpener", "WarpConduitSender", "WarpConduitReceiver",
             // Sky, depth or range checks on fixed columns.
-            "ClusterTelescopeEnclosed", "LiquidPumpingStation",
+            "ClusterTelescopeEnclosed", "Telescope", "LiquidPumpingStation",
             // Output, spawn or drop cells fixed in code, outside the mirrored footprint.
             "LiquidCooledFan", "IceCooledFan", "SweepBotStation", "NuclearReactor", "CreatureGroundTrap", "CreatureTrap",
             // Duplicant or seat spots fixed on one side.

@@ -62,11 +62,11 @@ namespace GravitasToolkit.Features
 
         private static bool IsOurs(Personality p) => p != null && HairstyleContentLoader.IsBuiltIn(p);
 
-        /// <summary>Before the save is written: every Duplicant (live or stored) with one of our personalities becomes its stand-in.</summary>
+        /// <summary>Before the save is written: every Duplicant (living, dead with a body in the world, or stored) with one of our personalities becomes its stand-in.</summary>
         internal static void BeforeSave()
         {
             swapped.Clear();
-            foreach (MinionIdentity m in Components.LiveMinionIdentities.Items)
+            foreach (MinionIdentity m in Components.MinionIdentities.Items)
             {
                 if (m != null)
                 {

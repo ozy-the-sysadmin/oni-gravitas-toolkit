@@ -60,6 +60,7 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             ReadCap();
+            ForgetOnSceneLoad(bonuses.Clear);
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnStartWork)),
                 nameof(OnStartWork_Postfix), "ManualGenerator.OnStartWork");
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnWorkTick)),

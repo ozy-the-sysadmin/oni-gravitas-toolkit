@@ -57,7 +57,7 @@ Columns:
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | — | Moono |
 | `PipedSuperComputer` | Liquid input for Water on the Super Computer. | on | yes | nothing | — | orig |
 | `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock, and with none in stock picks a discovered material (last used, else most held) so the build tool comes. | on | no | nothing (orders are the game's own) | — | Moono (2026-11-25) |
-| `SuitTrashOutput` | Suit docks get a rail output, a gas output and (Jet Suit Dock) a liquid output for worn suits and leftovers. | on | yes | nothing | — | rail: orig; gas and liquid: Moono |
+| `SuitTrashOutput` | Suit docks get a rail output, a gas output and (Jet Suit Dock) a liquid output for worn suits and leftovers, sent to the nearest dock with a rail or pipe built. | on | yes | nothing | — | rail: orig; gas and liquid: Moono |
 | `TubeCrossings` | Transit tubes cross ladders and fire poles. | on | no | nothing beyond the buildings | — | orig |
 
 ## Automation
@@ -117,7 +117,7 @@ Columns:
 | `MaterialProperties` | Conductivity, heat capacity, melting point where a material is chosen. | on | no | nothing | — | orig |
 | `PipPlantNotice` + `…Sound` | Notice when a Pip plants a seed. | on | no | nothing | — | orig; several Pips: Moono (2026-11-26) |
 | `PipPlantOverlay` | Overlay of where a Pip can plant. | on | no | nothing | screenshots only | orig |
-| `RocketNotices` | Spaced Out: quiet notice (no sound, no slide-in, plain text) when a rocket reaches a destination in space (POI or empty hex), then "idle" when nothing on it can collect any more, with the reasons in the tooltip; the idle one clears when collecting resumes or the rocket leaves; click selects the rocket. None for round-trip rockets. | on | no | nothing (rebuilt on load) | — | Moono (2026-12-03); sound and look on orig pending |
+| `RocketNotices` | Spaced Out: quiet notice (no sound, no slide-in, plain text) when a rocket reaches a destination in space (POI or empty hex), then "idle" when nothing on it can collect any more (a Drillcone drilling while every cargo bay is full counts as idle), with the reasons in the tooltip; the idle one clears when collecting resumes or the rocket leaves; click selects the rocket. None for round-trip rockets. | on | no | nothing (rebuilt on load) | — | Moono (2026-12-03); sound and look on orig pending |
 | `SpacePoiInfo` | More information on space POIs (Spaced Out): maximum mass, refill, rockets drilling there, time until full or empty. | on | no | nothing | — | orig; Moono (drilling-rocket change, 2026-12-10) |
 
 ## Interface & controls
@@ -126,7 +126,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | — | orig |
 | `DraggableUI` | ALT+drag moves interface panels. | on | no | panel offsets in the options file | `oniprobe.ps1 os drag` (no test file) | orig |
-| `LoadingScreen` | Lines about the Duplicants while loading; on Windows they change during the load, with a progress bar. | on | no | load times in the options file | none (`oscapture.ps1`) | orig |
+| `LoadingScreen` | Lines about the Duplicants while loading; on Windows they change during the load, with a progress bar. | on | no | load times per colony folder in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | — | orig |
 | `HideAlerts` | Dismiss any alert, or hide a kind of alert for good (desktop: icons on the pointed entry, "N hidden" line and window; Deck: a swipe on a row of the column's alerts dismisses it, or hides it when the game keeps it up (status alerts); the cursor over a row shows a × that does the same; "N hidden" lists the hidden kinds in place, a swipe or Show brings one back). Replaces NoLongCommutes, whose on setting becomes Long Commutes hidden. | on | no | hidden titles in the options file | — | orig |
 | `PerfMonitor` | Frame rate meter in the game's colony meters; click for the Performance window. See [performance-monitor.md](performance-monitor.md). | on | no | window place in the options file; recordings in `mods/config/GravitasToolkit/PerfRecordings` | — | orig (2026-11-23: Frame, Hitches, via the old badge), Moono; meter (2026-11-26) and Colony tab's measuring pass: Moono only |
