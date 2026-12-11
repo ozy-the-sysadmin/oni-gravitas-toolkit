@@ -178,7 +178,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;
 
-        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press.", Buildings)]
+        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press. The view stays where it is: no camera move or switch to the destination asteroid, and the Vacillator's new trait is told in a notification instead of a window.", Buildings)]
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
 
@@ -307,7 +307,7 @@ namespace GravitasToolkit.Core
         public bool PipedSodaFountain { get; set; } = true;
 
         // [AutoSuitDelivery]
-        [Option("Automatic suit delivery", "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept.", Buildings)]
+        [Option("Automatic suit delivery", "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. A dock that already stood empty when this was turned on is left empty until Deliver Suit is pressed on it. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept.", Buildings)]
         [JsonProperty]
         public bool AutoSuitDelivery { get; set; } = true;
 
@@ -541,7 +541,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RemoteWorkRealPower { get; set; } = true;
 
-        [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid.", Buildings)]
+        [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid. A link to another asteroid is not part of the game's own save: with Remote work off at start-up, or without the mod, such a controller is unlinked; turned back on, it links again.", Buildings)]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool RemoteWorkOffWorld { get; set; } = true;

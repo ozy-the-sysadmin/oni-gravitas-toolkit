@@ -40,7 +40,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | **off** | no | nothing | — | orig |
-| `AutoEject` | Neural Vacillator and Teleporter finish without the button press. | on | no | nothing | — | orig |
+| `AutoEject` | Neural Vacillator and Teleporter finish without the button press; the automatic finish leaves the camera alone (trait shown as a notification, not a dialog). | on | no | nothing | — | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | — | orig |
 | `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | — | orig, Moono |
 | `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs carry the rotation once the option has ever been on (`RotateBuildingsUsed`; options files from before the flag count as used), so a save keeps mirrored buildings with the option off; a player who never used it gets no `Rotatable` on these buildings; the option gates only the build tool (blueprints keep their saved orientation). | on | yes | orientation of mirrored or turned buildings (the game's `Rotatable`) | — | Moono (2026-12-02) |
@@ -81,7 +81,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | **off** | yes | `TerminalLink` on controllers (off-world home dock) | — | orig; rocket interior: Moono (2026-11-26) |
+| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | **off** | yes | `TerminalLink` on controllers (off-world home dock; kept while off); off-world links kept out of the game's saved link (save bracket) | — | orig; rocket interior: Moono (2026-11-26) |
 | `RobotBoosters` + `…BatteryDrain` (0) | Rovers, Biobots and Flydos take one Bionic booster. | **off** | yes | `RobotBoosterSlot` + an extra storage on robots | — | orig; Flydo: Moono (2026-11-26) |
 | `RoverRecharge` | Low Rovers ask for Power Banks (Spaced Out + Bionic). | **off** | yes | `RoverPowerBankUser` + an extra storage on Rovers | — | orig |
 | `SweepyDockPorts` | Conveyor and liquid outputs on Sweepy's Dock. | on | yes | nothing | — | Moono |
@@ -90,7 +90,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait. | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | — | orig |
+| `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait; never a dock set to Leave Empty (a dock already empty when first seen counts as one). | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | — | orig |
 | `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | — | orig |
 | `DispenserDropGuard` | Protect Drops button on the Automatic Dispenser: only higher-priority storage (and Sweepys from a higher-priority dock) collect what it drops. | on | no | `DispenserDropGuardSetting` on dispensers | — | Moono |
 | `FoodStorageDefaults` | New Ration Boxes accept only foods that never spoil (and medicine), new Refrigerators and Mini Fridges only foods that spoil; foods discovered later follow while the filter is untouched. | on | no | `FoodStorageDefaultFilter` marker on storages built with the default | — | Moono |
