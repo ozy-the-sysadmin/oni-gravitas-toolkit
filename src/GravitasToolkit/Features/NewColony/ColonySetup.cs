@@ -227,6 +227,9 @@ namespace GravitasToolkit.Features.NewColony
 
         public bool HasStar => Star != StarClass.None;
 
+        /// <summary>Wormhole pairs with a star, 0-2 (Features/Space/Wormholes).</summary>
+        public int Wormholes = 1;
+
         public SpaceSetup Clone() => (SpaceSetup)MemberwiseClone();
 
         public bool SameAs(SpaceSetup other)
@@ -235,6 +238,11 @@ namespace GravitasToolkit.Features.NewColony
             {
                 return false;
             }
+            if (HasStar && Wormholes != other.Wormholes)
+            {
+                return false;
+            }
+
             return !HasStar || (Eclipses == other.Eclipses && Flares == other.Flares && HazardStart == other.HazardStart
                 && (HazardStart != 2 || HazardCycle == other.HazardCycle) && SkyVariety == other.SkyVariety);
         }

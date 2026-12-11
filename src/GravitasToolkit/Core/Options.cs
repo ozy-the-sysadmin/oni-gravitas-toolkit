@@ -443,6 +443,24 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RocketSolarDistance { get; set; } = true;
 
+        // [Wormholes]
+        [Option("Wormholes", "Spaced Out, for colonies made with a sun. New colony's Space sheet sets how many wormholes the starmap gets (none, 1 or 2). A rocket that flies into a wormhole comes out at once at its white hole, farther out on the map, without using fuel; one way only, and nothing can fly into a white hole. They never close. Where a wormhole leads is unknown until a rocket goes through, so carry fuel for the way home. Off: the wormholes and white holes are hidden and rockets fly through those hexes; they come back when it is on again.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool Wormholes { get; set; } = true;
+
+        // [ProbeTheTear]
+        [Option("Probe the Tear", "Spaced Out, for colonies made with a sun. Once the Temporal Tear is open, a rocket stopped at it can be sent into the Tear for 5 cycles, once per colony. It stays on the Tear's hex, lost in time, and comes back with 200 kg of Fullerene and 50 Data Banks left in the hex, plus a space trait for each Duplicant aboard (up to 3) and a rare artifact in the cabin, or a colony bonus for a rocket without crew. The crew keeps eating and breathing: pack food and oxygen. It can be recalled at any time, without reward. The Tear's own Enter button is unchanged. Off: no offer, and a rocket in the Tear is released at once without reward.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool ProbeTheTear { get; set; } = true;
+
+        // [SpaceArk]
+        [Option("Colony ark", "Spaced Out, for colonies made with a sun and Space discoveries on. One far, rare discovery: a Gravitas seed and egg vault. A crewed rocket with a solid cargo bay that stays parked there 1 cycle gets 3 seeds each of up to 4 plants and 2 eggs each of up to 2 critters that no asteroid of the colony has, left in the hex for the cargo bay. Eggs do not hatch in a cargo bay but keep only about 10 cycles there. Placed the first time this runs in a colony. Off: the ark is hidden; it comes back when it is on again.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceArk { get; set; } = true;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]

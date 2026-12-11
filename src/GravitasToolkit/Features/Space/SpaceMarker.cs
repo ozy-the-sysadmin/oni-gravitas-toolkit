@@ -54,6 +54,10 @@ namespace GravitasToolkit.Features.Space
             {
                 return new AnimConfig { animFile = Assets.GetAnim("temporal_tear_kanim"), initialAnim = "closed_loop", playMode = KAnim.PlayMode.Loop };
             }
+            if (Kind == SpaceArk.Kind)
+            {
+                return SpaceArk.MarkerAnim();
+            }
             return new AnimConfig { animFile = Assets.GetAnim("gravitas_space_poi_kanim"), initialAnim = SpaceDiscoveries.StationAnim(Kind, Look), playMode = KAnim.PlayMode.Loop };
         }
 

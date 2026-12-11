@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (102), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (105), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -159,6 +159,9 @@ Columns:
 | `SpaceComet` (code in `Features/Space/`) | Spaced Out, colonies with a sun: a comet (ice, solid CO2, ~2 % fullerene, 15-25 t, no refill) stops on a free outer hex for 10-20 cycles, every 60-100 cycles from 30-60 cycles after sky events start; notice 2 cycles ahead, hex revealed on arrival, leaves only when no rocket is on its hex. See [space.md](space.md). | on | no | `SpaceCometData` on the SaveGame object (schedule, next hex); the comet itself (skipped without the mod) | — | Moono (2026-12-11) |
 | `SpaceForecasts` (code in `Features/Space/`) | Spaced Out, colonies with a sun: with a built telescope, comets announced 10 cycles ahead instead of 2, and each planetoid's panel adds the two eclipses after the next and the next solar flare. | on | no | no | — | Moono (2026-12-11) |
 | `RocketSolarDistance` (code in `Features/Space/`) | Spaced Out, colonies with a sun: a rocket's solar panel module in flight makes 60 W × clamp(lux / 40,000, 0.25, 1.25) at its hex (15 W at the rim, 75 W beside the sun) instead of a flat 60 W; landed unchanged. | on | no | no | — | Moono (2026-12-11) |
+| `Wormholes` (code in `Features/Space/`) | Spaced Out, colonies with a sun: 0-2 wormhole pairs chosen on the New colony Space sheet (default 1). A wormhole is an entrance found like any POI; a rocket flying into it comes out at once at its white hole elsewhere (one way, no fuel, no collapse); the white hole cannot be entered or chosen as a destination; rockets path around both. Until a rocket has gone through, the wormhole does not say where it leads; then "Show white hole" / "Show wormhole" buttons. Round trips continue home from the white hole. See [space.md](space.md). | on | no | `WormholeData` on the SaveGame object (pair hexes, which links are known); markers never saved | — | Moono, trips forced (2026-12-11) |
+| `ProbeTheTear` (code in `Features/Space/`) | Spaced Out, colonies with a sun: a rocket stopped at the open Temporal Tear can be sent in for 5 cycles instead of being lost ("Lost in time" countdown, recall at any time for nothing); back with 200 kg Fullerene and 50 Data Banks in the hex, a missing space trait for up to 3 crew (else 20 Data Banks each) and a rare artifact in the cabin, or a colony bonus when uncrewed. Once per colony. See [space.md](space.md). | on | no | `ProbeTheTearData` on the SaveGame object (held rocket, start, done) | — | Moono, hold forced (2026-12-11) |
+| `SpaceArk` (code in `Features/Space/`; needs `SpaceDiscoveries`) | Spaced Out, colonies with a sun: one Gravitas seed vault on an outer-ring hex holding seeds (3 each, up to 4 species) and eggs (2 each, up to 2 species) of plants and critters absent from the cluster at placement; a crewed rocket with a solid cargo bay parked 1 cycle unloads it into the hex for the cargo bays (eggs do not hatch there and keep about 10 cycles). See [space.md](space.md). | on | no | a discovery record in `SpaceDiscoveriesData` | — | Moono (2026-12-11) |
 
 ## Sandbox
 

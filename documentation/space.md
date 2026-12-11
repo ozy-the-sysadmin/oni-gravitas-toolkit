@@ -238,3 +238,74 @@ stay and can still be harvested (inert data); no new comet comes, forecasts and 
 Known gaps: no run-time placement of new fields in an existing colony; Frozen Nursery holds no seeds (harvested
 matter is elements only); a rocket's solar panel output is not shown in the starmap panel (the player sees it in the
 rocket interior's power).
+# Space: wormholes, Probe the Tear and the colony ark
+
+Spaced Out only, colonies made with a star.
+
+| Feature | Option | Code |
+|---|---|---|
+| Wormholes | `Wormholes`; pairs on the New colony Space sheet | `Features/Space/Wormholes.cs`, `WormholeData.cs`, `WormholeMarker.cs`, `WormholeTeleport.cs`; `NewColony/Ui/NcSpace.cs` (row), `ColonySetup.cs`, `ColonyCode.cs` (`wh`) |
+| Probe the Tear | `ProbeTheTear` | `Features/Space/ProbeTheTear.cs` (with `ProbeTheTearData`, `ProbeTheTearText`) |
+| Colony ark | `SpaceArk` (needs `SpaceDiscoveries`) | `Features/Space/SpaceArk.cs`; hooks in `SpaceDiscoveries.cs`, `DiscoveryEvents.cs`, `SpaceMarker.cs` |
+
+Texts: `WormholeText.cs` (`SPACE.WORMHOLES`), `SPACE.PROBE_THE_TEAR`, `SPACE.ARK`.
+
+## What the player sees
+
+- Space sheet: a "Wormholes" row (None / 1 / 2, default 1), only with a star; kept in colony codes.
+- A wormhole shows as a silhouette when its hex is peeked, like a game POI, and in full once seen. Its panel says where
+  it leads only after a rocket has gone through ("Leads to its white hole, 11 hexes from home"); until then
+  "unknown" and how far home can be from the far side. Then a "Show white hole" button (and "Show wormhole" on the
+  white hole) moves the starmap there.
+- A rocket sent to a wormhole flies in like to any hex and comes out at once at the white hole; a notice "... came out
+  of a white hole" selects it. A one-way trip stops there; a round trip flies home from there. Fuel is used only for
+  the hexes flown.
+- The white hole cannot be chosen as a destination ("Nothing can enter a white hole"); rockets path around both
+  mouths. A rocket left at a white hole without fuel is stranded the game's normal way.
+- Probe the Tear: once the Temporal Tear is open, a rocket stopped on it raises a notice; the event offers "Send it in
+  (5 cycles)" or "Let me think about it" (the notice comes back). While held the rocket cannot move, shows "Lost in
+  time: n cycles" and a notice that offers "Recall now" (nothing gained, may try again). After 5 cycles: 200 kg
+  Fullerene and 50 Data Banks left in the hex for the cargo bays; each crew member (up to 3) gets a space trait they
+  lack, else 20 Data Banks; a rare artifact (tier 4-5) appears in the cabin. Uncrewed: a missing colony bonus instead,
+  else 50 Data Banks. Once per colony. The Tear's own "Enter" stays available.
+- Colony ark: a discovery like a derelict, on the outer third of the map. Its event lists the seeds and eggs inside and
+  needs a solid cargo bay aboard and the rocket parked 1 cycle; "Load the racks" leaves them in the hex for the cargo
+  bays (their filter must allow seeds or eggs).
+
+## Rules
+
+- Wormholes: placed once per colony, seeded, on empty hexes not next to an asteroid, not on discoveries, at least the
+  sun's inner distance from the centre. A wormhole is 3+ hexes from the start and 2+ from any other mouth; its white
+  hole is at least half the radius from it, farther from the start than it, at most radius - 1 from the start, and 2+
+  hexes from the rarest places (tier-3 discoveries, the Temporal Tear, radioactive and gilded fields).
+- Every Clustercraft in flight that reaches a wormhole hex goes through (checked on location change and every second).
+- Probe numbers (the balance pass the design asked for): 5 cycles away, crew must have food and oxygen for that time;
+  rewards about one tier-3 derelict's worth, given once.
+- Ark: up to 4 plant species (3 seeds each) and 2 critter species (2 eggs each), only species with no live plant,
+  critter, seed or egg in the cluster at placement, only species of the colony's DLCs. If none are missing it holds
+  50 Data Banks. Eggs in a cargo bay do not incubate and lose viability (about 10 cycles).
+
+## Saves
+
+- `WormholeData` and `ProbeTheTearData` on the SaveGame object (`PrefabComponents.KeepOnSaveGame`), added only in a
+  colony that uses them; markers and the probe clock are never saved. The ark is a record in `SpaceDiscoveriesData`.
+- Without the mod: loads and plays; a rocket at a white hole is an ordinary rocket in empty space; a held rocket is free.
+
+## Option off
+
+- `Wormholes` off: markers go, rockets no longer go through or path around; the pairs stay saved and return when on.
+- `ProbeTheTear` off: a held rocket is released without reward; the offer is no longer made.
+- `SpaceArk` off: the ark is hidden; its record stays.
+
+## Art to request
+
+Placeholders from the game: wormhole and white hole are the Temporal Tear's animation tinted blue / white; the ark
+uses the space POI field art; the popups reuse `warpworldreveal_kanim` and `cryofriend_kanim` (the frosted vault shares the cryo pod picture). Own art (Gemini
+edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`, a Gravitas seed vault from
+`gravitas_space_poi_kanim`.
+
+## Known gaps
+
+- The white hole's clearance from vaults (WP5) is not applied: vaults are not built.
+- Cargo bays collect only when the hex's contents change while they are there, so set the filter before unloading
+  the ark (game behaviour for every hex stash).

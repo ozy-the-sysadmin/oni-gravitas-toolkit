@@ -115,6 +115,10 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SpaceComet(),
             new GravitasToolkit.Features.Space.SpaceForecasts(),
             new GravitasToolkit.Features.Space.RocketSolarDistance(),
+            // Space phases 5-6 (wormholes, Probe the Tear, the colony ark)
+            new GravitasToolkit.Features.Space.Wormholes(),
+            new GravitasToolkit.Features.Space.ProbeTheTear(),
+            new GravitasToolkit.Features.Space.SpaceArk(),
         };
 
         public static IReadOnlyList<Feature> All => features;

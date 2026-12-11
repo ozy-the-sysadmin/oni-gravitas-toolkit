@@ -142,7 +142,7 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>Nothing on it (markers of hidden records are not there yet), no asteroid next to it, not the sun or its neighbours, not the start.</summary>
-        private static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
+        internal static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
         {
             if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance)
             {

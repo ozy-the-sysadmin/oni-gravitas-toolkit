@@ -168,6 +168,7 @@ namespace GravitasToolkit.Features.Space
             {
                 SpaceStations.PlaceVault(data, SpaceColonyData.Instance.seed);
             }
+            SpaceArk.EnsurePlaced(data);
             ClearMarkers();
             byHex.Clear();
             foreach (DiscoveryRecord record in data.Records)
@@ -200,6 +201,7 @@ namespace GravitasToolkit.Features.Space
                 case DiscoveryKind.CryoPod: return CryoPodsOn;
                 case DiscoveryKind.Anomaly: return AnomaliesOn;
                 case DiscoveryKind.Vault: return VaultOn;
+                case SpaceArk.Kind: return SpaceArk.IsActive;
                 default: return true;
             }
         }
@@ -262,6 +264,7 @@ namespace GravitasToolkit.Features.Space
                 case DiscoveryKind.CryoPod: name = SpaceDiscoveriesText.CryoPodName; break;
                 case DiscoveryKind.Anomaly: name = SpaceDiscoveriesText.AnomalyName; break;
                 case DiscoveryKind.Vault: name = SpaceDiscoveriesText.VaultName; break;
+                case SpaceArk.Kind: name = SpaceArkText.Name; break;
                 default: name = SpaceDiscoveriesText.DerelictName; break;
             }
             return state == DiscoveryState.Claimed ? string.Format(SpaceDiscoveriesText.ExploredFormat, name) : name;
@@ -282,6 +285,7 @@ namespace GravitasToolkit.Features.Space
                 case DiscoveryKind.CryoPod: return SpaceDiscoveriesText.CryoPodDesc;
                 case DiscoveryKind.Anomaly: return SpaceDiscoveriesText.AnomalyDesc + "\n" + SpaceAnomalies.Progress(record);
                 case DiscoveryKind.Vault: return SpaceDiscoveriesText.VaultDesc;
+                case SpaceArk.Kind: return SpaceArkText.Desc;
                 default: return SpaceDiscoveriesText.DerelictDesc;
             }
         }

@@ -37,6 +37,8 @@ namespace GravitasToolkit.Features.NewColony
             public int[] sp;
             /// <summary>Sky variety with a star (absent: Vanilla).</summary>
             public int sv;
+            /// <summary>Wormhole pairs with a star (absent: none).</summary>
+            public int? wh;
         }
 
         private sealed class AsteroidDto
@@ -138,6 +140,10 @@ namespace GravitasToolkit.Features.NewColony
                 SpaceSetup sp = setup.Space;
                 dto.sp = new[] { (int)sp.Star, sp.Eclipses, sp.Flares, sp.HazardStart, sp.HazardCycle };
                 dto.sv = sp.SkyVariety;
+            }
+            if (setup.Space.HasStar)
+            {
+                dto.wh = setup.Space.Wormholes;
             }
             dto.g = Differences(setup.GameSettings, CustomGameSettings.Instance?.QualitySettings);
             dto.m = Differences(setup.Mixing, CustomGameSettings.Instance?.MixingSettings);
@@ -345,6 +351,10 @@ namespace GravitasToolkit.Features.NewColony
                     HazardCycle = Math.Max(1, dto.sp[4]),
                     SkyVariety = Math.Max(0, Math.Min(2, dto.sv)),
                 };
+            }
+            if (setup.Space.HasStar)
+            {
+                setup.Space.Wormholes = Math.Max(0, Math.Min(2, dto.wh ?? 0));
             }
             if (dto.i != null)
             {
