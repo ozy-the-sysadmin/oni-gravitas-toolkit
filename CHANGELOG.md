@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.15.2 - 2026-12-11
+
+### Changed
+- Steam Deck: a building that lacks materials (with Plan without materials off) is refused with a sound instead of giving an empty square that places nothing.
+
 ## v0.15.1 - 2026-12-11
 
 ### Fixed
