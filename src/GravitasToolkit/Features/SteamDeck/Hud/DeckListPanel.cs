@@ -69,6 +69,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private List<PanelRow> rows = new List<PanelRow>();
         private int focus = -1;
         private float scroll;
+        private float dragFrom, dragY;
+        /// <summary>Scrolled by hand: the rows stay where the player put them until the D-pad moves the focus again.</summary>
+        private bool freeScroll;
 
         public int Focus => focus;
         public PanelRow Focused => focus >= 0 && focus < rows.Count ? rows[focus] : null;
@@ -99,6 +102,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             headerSub.overflowMode = TextOverflowModes.Ellipsis;
             body = DeckLook.Box(root, "Body", 0f, 52f, width, maxHeight - 52f);
             body.gameObject.AddComponent<RectMask2D>();
+            // A finger dragging the rows (or the wheel) scrolls them; the rows' buttons pass the drag up to the body.
+            UiPointer drag = body.gameObject.AddComponent<UiPointer>();
+            drag.BeginDrag = e =>
+            {
+                dragFrom = scroll;
+                dragY = e.position.y;
+            };
+            drag.Dragging = e => ScrollTo(dragFrom + (e.position.y - dragY) / Mathf.Max(0.01f, body.lossyScale.y));
+            drag.Scroll = e => ScrollTo(scroll - e.scrollDelta.y * 44f);
             maxBody = maxHeight - 52f;
             fade = UiKit.Image(DeckLook.Box(root, "Fade", 0f, maxHeight - 16f, width, 16f), new Color(0f, 0f, 0f, 0.35f));
             fade.raycastTarget = false;
@@ -213,6 +225,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             focus = next;
             focusAt = Time.unscaledTime;
+            freeScroll = false;
             DeckWheels.PlaySound("HUD_Mouseover");
             Layout();
             return true;
@@ -222,6 +235,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             focus = Clamp(index, 1);
             focusAt = Time.unscaledTime;
+            freeScroll = false;
+            Layout();
+        }
+
+        private void ScrollTo(float offset)
+        {
+            freeScroll = true;
+            scroll = offset;
             Layout();
         }
 
@@ -272,11 +293,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 total += h + RowGap;
             }
             float visible = Mathf.Min(total, maxBody);
-            if (focusTop < scroll)
+            if (!freeScroll && focusTop < scroll)
             {
                 scroll = focusTop;
             }
-            else if (focusBottom > scroll + visible)
+            else if (!freeScroll && focusBottom > scroll + visible)
             {
                 scroll = focusBottom - visible;
             }

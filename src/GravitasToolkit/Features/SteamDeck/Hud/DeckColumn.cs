@@ -654,7 +654,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 UiKit.Image(DeckLook.Box(row.Rect, "Rule", 0f, 0f, Width, 1f), DeckLook.RowRule);
             }
-            // The cursor over the row: one bare × in place of the count, which takes it off as a swipe does (Show on a hidden kind).
+            // One bare × at the row's end, which takes it off as a swipe does (Show on a hidden kind).
             float actionsWidth = ActionSize * 2f;
             row.Actions = DeckLook.Box(row.Rect, "Actions", Width - actionsWidth - 6f, 2f, actionsWidth, ActionSize);
             row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, ByFinger(() => Act(pressed, TakeOff(pressed))));
@@ -665,12 +665,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return row;
         }
 
-        /// <summary>Hide and dismiss (or Show) while the cursor is over a row of an alert kind, the count otherwise.</summary>
+        /// <summary>
+        /// The × (or Show on a hidden kind) on a row of an alert kind while the cursor is over it, and on every such row
+        /// while the column is enlarged for a finger; the count moves left of it.
+        /// </summary>
         private static void ShowActions(AlertRowView row)
         {
-            bool open = row.Hovered && row.Rect.gameObject.activeSelf && row.Title != null && Features.HideAlerts.On;
+            bool open = (row.Hovered || Big) && row.Rect.gameObject.activeSelf && row.Title != null && Features.HideAlerts.On;
             row.Actions.gameObject.SetActive(open);
-            row.Count.gameObject.SetActive(!open);
+            float shift = open ? ActionSize - 4f : 0f;
+            ((RectTransform)row.Count.transform.parent).anchoredPosition = new Vector2(Width - 50f - shift, -4f);
+            ((RectTransform)row.Name.transform.parent).sizeDelta = new Vector2(Width - 80f - shift, 20f);
             if (open)
             {
                 row.Dismiss.gameObject.SetActive(!row.HiddenKind);
