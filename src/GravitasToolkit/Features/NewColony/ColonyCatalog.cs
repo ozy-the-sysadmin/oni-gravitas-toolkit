@@ -998,6 +998,7 @@ namespace GravitasToolkit.Features.NewColony
             {
                 AddPoiNames(SettingsCache.GetCachedDlcMixingSettings(id)?.spacePois, ids);
             }
+            Space.SkyVariety.AddPoiTypes(setup, ids);
             List<PoiTypeInfo> result = new List<PoiTypeInfo>();
             foreach (string id in ids)
             {

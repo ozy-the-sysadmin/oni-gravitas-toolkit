@@ -110,6 +110,11 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SkyEvents(),
             new GravitasToolkit.Features.Space.SpaceTraits(),
             new GravitasToolkit.Features.Space.SpaceDiscoveries(),
+            // After SkyEvents: SpaceForecasts' panel rows follow the sky events' rows.
+            new GravitasToolkit.Features.Space.SpaceFields(),
+            new GravitasToolkit.Features.Space.SpaceComet(),
+            new GravitasToolkit.Features.Space.SpaceForecasts(),
+            new GravitasToolkit.Features.Space.RocketSolarDistance(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -3034,6 +3034,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_NOTICES.SUMMARY"
 msgid "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_SOLAR_DISTANCE.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_SOLAR_DISTANCE.SUMMARY"
+msgid "Colonies with a sun: rocket solar panels make 15 W at the edge of the starmap and up to 75 W beside the sun."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY"
 msgid "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one."
@@ -3054,9 +3059,24 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY"
 msgid "Eclipses on a published schedule and repeating solar flares for colonies with a sun."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_COMET.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_COMET.SUMMARY"
+msgid "Colonies with a sun: a comet passes now and then, a field to drill for a few cycles before it leaves."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY"
 msgid "Signals on the starmap: derelict Gravitas ships and cryo pods for crewed rockets to explore."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_FIELDS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_FIELDS.SUMMARY"
+msgid "Sky variety in New colony's Space sheet: rare vanilla fields, small slow fields of lime, fossil, peat and abyssalite, gas anomalies."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_FORECASTS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_FORECASTS.SUMMARY"
+msgid "Colonies with a sun: a telescope forecasts comets 10 cycles ahead and shows the coming eclipses and the next solar flare."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
@@ -8324,6 +8344,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP"
 msgid "Spaced Out: when a rocket reaches a destination where it stays in space (a space POI or an empty hex), a notice appears at the top left. A second one says when nothing on the rocket can collect any more (Drillcone out of diamond, POI depleted, cargo bays full, nothing left in the hex) and goes away when it collects again or leaves. No sound. Clicking a notice selects the rocket. Rockets on a round trip get none. Turning this off removes the notices."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME"
+msgid "Rocket solar panels by distance"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. In flight, a rocket's solar panel module makes 15 W at the edge of the starmap and up to 75 W beside the sun, instead of 60 W everywhere. Landed panels are unchanged. Off: 60 W in flight."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME"
 msgid "Rotate buildings"
@@ -8444,6 +8474,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP"
 msgid "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.NAME"
+msgid "Comet pass"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. Every 60 to 100 cycles a comet stops on the outer starmap for 10 to 20 cycles: a field of ice, solid carbon dioxide and a little fullerene to drill before it leaves. It starts with the eclipses and flares (after the first launch by default) and is announced 2 cycles ahead. Off: no new comet; one on the starmap leaves once no rocket is on its hex."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME"
 msgid "Space discoveries"
@@ -8492,6 +8532,26 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.TOOLTIP"
 msgid "The game's Gravitas space stations each hold a code fragment, given on the first stop of a rocket with a Duplicant aboard (on a starmap with fewer than three stations, far derelicts give them). Three fragments reveal a hidden Gravitas vault. Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy; it holds a schematic, a lost record, a colony bonus, Niobium and Fullerene. Placed the first time this is on in a colony. Off: no fragments, the vault is hidden; fragments found are kept."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FIELDS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FIELDS.NAME"
+msgid "Sky variety and new fields"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FIELDS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FIELDS.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. New colony's Space sheet gets a Sky variety row. Varied adds, now and then, fields the cluster never has; Wild adds small slow fields of lime, fossil, peat and abyssalite, gas clouds for gases no asteroid has (they refill three times as fast during a comet pass or an eclipse of the nearest planetoid), and new mixed fields. Off: no row, new colonies get the cluster's own fields; fields already on a starmap stay."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FORECASTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FORECASTS.NAME"
+msgid "Telescope forecasts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FORECASTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_FORECASTS.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. With a telescope built, comets are announced 10 cycles ahead instead of 2, and each planetoid's starmap panel shows its next three eclipses and its next solar flare. Off: as without a telescope."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME
@@ -12747,6 +12807,246 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.EVERY_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.EVERY_FORMAT"
 msgid "Every {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.ABYSSALITE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.ABYSSALITE_DESC"
+msgid "Dense shards of abyssalite and granite at the edge of the system. Small and very slow to refill."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.ABYSSALITE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.ABYSSALITE_NAME"
+msgid "Abyssalite Field"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHANGE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHANGE_FORMAT"
+msgid "Sky variety: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHLORINE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHLORINE_DESC"
+msgid "A thin chlorine cloud. Densest during a comet pass or an eclipse of the nearest planetoid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHLORINE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.CHLORINE_NAME"
+msgid "Chlorine Anomaly"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_ARRIVED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_ARRIVED"
+msgid "Comet arrived"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_ARRIVED_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_ARRIVED_TOOLTIP_FORMAT"
+msgid "A comet is on the starmap for about {0:0} cycles: ice, solid carbon dioxide and a little fullerene. It does not refill. Click to see it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_DESC"
+msgid "A comet passing through for a few cycles: ice, dirty ice, solid carbon dioxide and a little fullerene. It does not refill, and it leaves."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_FORECAST
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_FORECAST"
+msgid "Comet approaching"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_FORECAST_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_FORECAST_TOOLTIP_FORMAT"
+msgid "A comet will pass {1:0.#} hexes from the sun in about {0:0.#} cycles and stay a few cycles. Send a rocket with a drillcone. Click to see where."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_LEFT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_LEFT"
+msgid "The comet left"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_LEFT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_LEFT_TOOLTIP"
+msgid "The comet has left the system. What your rockets drilled stays in their cargo bays."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_NAME"
+msgid "Comet"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_REMNANT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_REMNANT_DESC"
+msgid "What an old comet left behind: ice, dirty ice, solid carbon dioxide and a trace of fullerene."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_REMNANT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.COMET_REMNANT_NAME"
+msgid "Comet Remnant"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FOSSIL_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FOSSIL_DESC"
+msgid "Fragments of ancient shells drifting far from the sun: fossil, lime and sedimentary rock. Small and slow to refill."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FOSSIL_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FOSSIL_NAME"
+msgid "Fossil Field"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FROZEN_NURSERY_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FROZEN_NURSERY_DESC"
+msgid "Ice laced with dormant algae and dirt."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FROZEN_NURSERY_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.FROZEN_NURSERY_NAME"
+msgid "Frozen Nursery"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.HYDROGEN_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.HYDROGEN_DESC"
+msgid "A thin hydrogen cloud. Densest during a comet pass or an eclipse of the nearest planetoid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.HYDROGEN_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.HYDROGEN_NAME"
+msgid "Hydrogen Anomaly"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.INFO_LATER_ECLIPSES
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.INFO_LATER_ECLIPSES"
+msgid "Then"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.INFO_NEXT_FLARE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.INFO_NEXT_FLARE"
+msgid "Next flare"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LATER_ECLIPSES_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LATER_ECLIPSES_FORMAT"
+msgid "In {0:0.0} and {1:0.0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LIME_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LIME_DESC"
+msgid "A small, slow field of lime and sedimentary rock. It refills over a hundred cycles or more."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LIME_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.LIME_NAME"
+msgid "Lime Field"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.METHANE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.METHANE_DESC"
+msgid "A thin natural gas cloud. Densest during a comet pass or an eclipse of the nearest planetoid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.METHANE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.METHANE_NAME"
+msgid "Natural Gas Anomaly"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NEXT_FLARE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NEXT_FLARE_FORMAT"
+msgid "In {0:0.0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NICKEL_IRON_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NICKEL_IRON_DESC"
+msgid "The broken core of a small body: iron ore with a share of nickel."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NICKEL_IRON_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.NICKEL_IRON_NAME"
+msgid "Nickel-Iron Shard"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OUTER_RING_DETAIL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OUTER_RING_DETAIL"
+msgid "The last two rings usually hold a gilded, radioactive or other rare field. Pinned fields keep their place, so none could move there."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OUTER_RING_EMPTY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OUTER_RING_EMPTY"
+msgid "Nothing rare at the edge of the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OXYGEN_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OXYGEN_DESC"
+msgid "A thin oxygen cloud. Densest during a comet pass or an eclipse of the nearest planetoid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OXYGEN_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.OXYGEN_NAME"
+msgid "Oxygen Anomaly"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.PEAT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.PEAT_DESC"
+msgid "Dried organic mass: peat and dirt. Small; it refills over fifty to a hundred cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.PEAT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.PEAT_NAME"
+msgid "Peat Field"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.SKY_VARIETY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.SKY_VARIETY"
+msgid "Sky variety"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.SKY_VARIETY_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.SKY_VARIETY_HELP"
+msgid "Which points of interest fill the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.STELLAR_ASH_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.STELLAR_ASH_DESC"
+msgid "Matter blown off a hot star: sulfur, rust and a little gold amalgam."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.STELLAR_ASH_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.STELLAR_ASH_NAME"
+msgid "Stellar Ash"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.TELESCOPE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.TELESCOPE_TOOLTIP"
+msgid "Forecast by your telescope."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VANILLA_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VANILLA_HELP"
+msgid "the cluster's own"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIED_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIED_HELP"
+msgid "plus, now and then, fields this cluster never has"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_VANILLA
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_VANILLA"
+msgid "Vanilla"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_VARIED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_VARIED"
+msgid "Varied"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_WILD
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.VARIETY_WILD"
+msgid "Wild"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.WILD_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FIELDS.WILD_HELP"
+msgid "plus small slow fields of lime, fossil, peat and abyssalite, gas clouds the asteroids lack, and new mixed fields"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_EVERY_FORMAT

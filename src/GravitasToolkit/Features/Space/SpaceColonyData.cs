@@ -232,19 +232,24 @@ namespace GravitasToolkit.Features.Space
 
         public bool InFlare(int entry, float now)
         {
+            float start = FlareStartAtOrAfter(entry, now);
+            return start >= 0f && now >= start && now < start + FlareLength;
+        }
+
+        /// <summary>The start (in cycles) of the flare running at <paramref name="now"/> or of the next one; -1 when there is none to come yet.</summary>
+        public float FlareStartAtOrAfter(int entry, float now)
+        {
             if (FlareLevel(entry) == SpaceRules.FlareNone || !HazardsStarted)
             {
-                return false;
+                return -1f;
             }
             int period = FlarePeriod(entry);
             int first = hazardsFrom + 1 + Mathf.FloorToInt(SpaceRules.Hash01(seed, Key(entry), 4) * period);
-            if (now < first)
-            {
-                return false;
-            }
-            int k = Mathf.FloorToInt((now - first) / period);
-            float start = first + k * period + 0.1f + 0.5f * SpaceRules.Hash01(seed, Key(entry), 1000 + k);
-            return now >= start && now < start + FlareLength;
+            int k = now < first ? 0 : Mathf.FloorToInt((now - first) / period);
+            float start = FlareStart(entry, first, period, k);
+            return now < start + FlareLength ? start : FlareStart(entry, first, period, k + 1);
         }
+
+        private float FlareStart(int entry, int first, int period, int k) => first + k * period + 0.1f + 0.5f * SpaceRules.Hash01(seed, Key(entry), 1000 + k);
     }
 }

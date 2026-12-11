@@ -119,6 +119,12 @@ namespace GravitasToolkit.Features.NewColony
                 }
             }
 
+            // Sky variety: something rare in the last two rings
+            if (Space.SkyVariety.OuterRingEmpty(setup))
+            {
+                Add(ProblemSeverity.Warning, "OuterRing", Space.SpaceFieldsText.OuterRingEmpty, detail: Space.SpaceFieldsText.OuterRingDetail);
+            }
+
             // Mixing
             foreach (string id in ColonyStarmap.MixingShortfall(setup))
             {

@@ -201,3 +201,40 @@ edits: a violet anomaly from `temporal_tear_kanim`, a sealed vault from `gravita
 
 - Schematic rewards fall back to data banks until the schematics feature sets the hook.
 - The discovery log window (WP3) has a mock-up only.
+- The sky darkening during an eclipse was not looked at on a surface in game yet.
+
+## Fields, comets, forecasts and rocket solar panels
+
+Four more options (Spaced Out only, "World generation" category, live toggles), in `Features/Space/`:
+
+- **`SpaceFields`** (`SpaceFieldsConfig`, `SkyVariety`, `SpaceFields`): new harvestable points of interest, built as
+  `HarvestablePOIConfigurator` types with their own prefabs (`GravitasToolkit_<Name>`), so they behave like the game's
+  fields (drillcone, gas cargo, capacity and refill in the panel).
+  - Small slow fields: Lime, Fossil, Peat, Abyssalite. 4-6 t, refill 100-150 cycles (Peat 50-100).
+  - Gas anomalies: Hydrogen, Chlorine, Methane, Oxygen. 10-20 t, refill 50-100 cycles; they refill three times as fast
+    while the nearest asteroid is in eclipse or a comet is in the sky.
+  - Mixed fields: Nickel-Iron Shard (iron ore and nickel ore with the Prehistoric Planet Pack, rust instead
+    without it), Comet Remnant, Stellar Ash (blue star only), Frozen Nursery. 15-40 t.
+  - **Sky variety** on the New colony Space sheet (with a star only), saved in the colony code (`sv`):
+    Vanilla (as the game), Varied (each missing vanilla extra field 30 % if its pack is in the colony, plus one slow
+    field at 50 %), Wild (four slow fields, up to two gas anomalies for gases none of the worlds' biomes hold, mixed
+    fields). Extras go to their distance band, at least three hexes from an asteroid, and respect removed and pinned
+    points of interest. Varied and Wild: the rarest ranked field is moved to the outer two rings; a warning says when
+    those rings hold none.
+- **`SpaceComet`** (`SpaceComet`, `SpaceCometData` on the SaveGame object, kept with `KeepOnSaveGame`): once sky events
+  have started, a comet comes every 60-100 cycles (first 30-60 cycles after the start), stays 10-20 cycles on a free
+  outer hex (u ≥ 0.6, no asteroid beside it), comes full (15-25 t of ice, polluted ice, solid carbon dioxide and a
+  little fullerene) and never refills. It waits while a rocket is on its hex. Notices on arrival and departure; the
+  hex is revealed.
+- **`SpaceForecasts`**: a telescope (either kind) gives ten cycles' warning of a comet instead of two, and adds two rows
+  to the planetoid panel: the two eclipses after the next one, and the next solar flare.
+- **`RocketSolarDistance`**: a rocket's solar panels in flight make 60 W × the light at their hex / 40,000 lux, between
+  15 W at the rim and 75 W beside the sun (transpiler on `ModuleSolarPanel.EnergySim200ms`). On a pad: 60 W as before.
+
+Saves: our field types are only on our own prefabs; no component of ours goes on a game prefab. Without the mod the
+fields and the comet are dropped at load and the colony plays on (checked in game). With the options off the fields
+stay and can still be harvested (inert data); no new comet comes, forecasts and the solar change stop.
+
+Known gaps: no run-time placement of new fields in an existing colony; Frozen Nursery holds no seeds (harvested
+matter is elements only); a rocket's solar panel output is not shown in the starmap panel (the player sees it in the
+rocket interior's power).

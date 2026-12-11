@@ -423,6 +423,25 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool SpaceTraits { get; set; } = true;
+        // [SpaceFields]
+        [Option("Sky variety and new fields", "Spaced Out, for colonies made with a sun. New colony's Space sheet gets a Sky variety row. Varied adds, now and then, fields the cluster never has; Wild adds small slow fields of lime, fossil, peat and abyssalite, gas clouds for gases no asteroid has (they refill three times as fast during a comet pass or an eclipse of the nearest planetoid), and new mixed fields. Off: no row, new colonies get the cluster's own fields; fields already on a starmap stay.", "World generation")]
+        [JsonProperty]
+        public bool SpaceFields { get; set; } = true;
+
+        // [SpaceComet]
+        [Option("Comet pass", "Spaced Out, for colonies made with a sun. Every 60 to 100 cycles a comet stops on the outer starmap for 10 to 20 cycles: a field of ice, solid carbon dioxide and a little fullerene to drill before it leaves. It starts with the eclipses and flares (after the first launch by default) and is announced 2 cycles ahead. Off: no new comet; one on the starmap leaves once no rocket is on its hex.", "World generation")]
+        [JsonProperty]
+        public bool SpaceComet { get; set; } = true;
+
+        // [SpaceForecasts]
+        [Option("Telescope forecasts", "Spaced Out, for colonies made with a sun. With a telescope built, comets are announced 10 cycles ahead instead of 2, and each planetoid's starmap panel shows its next three eclipses and its next solar flare. Off: as without a telescope.", "World generation")]
+        [JsonProperty]
+        public bool SpaceForecasts { get; set; } = true;
+
+        // [RocketSolarDistance]
+        [Option("Rocket solar panels by distance", "Spaced Out, for colonies made with a sun. In flight, a rocket's solar panel module makes 15 W at the edge of the starmap and up to 75 W beside the sun, instead of 60 W everywhere. Landed panels are unchanged. Off: 60 W in flight.", "World generation")]
+        [JsonProperty]
+        public bool RocketSolarDistance { get; set; } = true;
 
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]

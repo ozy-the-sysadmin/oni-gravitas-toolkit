@@ -326,7 +326,7 @@ namespace GravitasToolkit.Features.Space
         private static LocText Value(GameObject row) => row.GetComponent<HierarchyReferences>().GetReference<LocText>("ValueLabel");
 
         /// <summary>A row like the game's light row; kept in surfaceConditionRows so the next refresh removes it with them.</summary>
-        private static void Row(SimpleInfoScreen screen, string icon, string name, string value, string tooltip)
+        internal static GameObject Row(SimpleInfoScreen screen, string icon, string name, string value, string tooltip)
         {
             GameObject row = Util.KInstantiateUI(screen.iconLabelRow, screen.worldTraitsPanel.Content.gameObject, force_active: true);
             HierarchyReferences refs = row.GetComponent<HierarchyReferences>();
@@ -337,6 +337,7 @@ namespace GravitasToolkit.Features.Space
             valueLabel.alignment = TextAlignmentOptions.MidlineRight;
             row.AddOrGet<ToolTip>().SetSimpleTooltip(tooltip);
             screen.surfaceConditionRows.Add(row);
+            return row;
         }
     }
 }
