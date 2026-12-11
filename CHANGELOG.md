@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.3 - 2026-12-10
+
+### Changed
+- Steam Deck: the Menu marker at the top right has a bigger gear with the Menu button as a small key on its corner, and the View button is a small key on the pause button instead of a button of its own, like the corner tiles' buttons.
+- Steam Deck: the three speed buttons in the top bar have matching icons.
+
 ## v0.13.2 - 2026-12-10
 
 ### Changed
