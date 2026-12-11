@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.4 - 2026-12-10
+
+### Changed
+- Steam Deck: the top bar is one even dark shade, without lighter boxes behind the time, meters and battery.
+- Steam Deck: the asteroid clock sits on a soft dark shade that blends it into the top bar.
+- Steam Deck: the pinned resources in the side column are one list you scroll with a finger when they do not all fit.
+
+### Fixed
+- Steam Deck: A (or a click) on the top bar's gear, pause or speed buttons now works like a tap.
+- Steam Deck: a finger tap works again after the pad was used; before, taps could stay ignored until the trackpad moved.
+- Steam Deck: holding View speeds up from the current speed instead of dropping to speed 1 first.
+
 ## v0.13.3 - 2026-12-10
 
 ### Changed
