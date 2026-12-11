@@ -56,6 +56,9 @@ namespace GravitasToolkit.Features.Space
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
             DiscoveryRewards.ExtraIcons += AddIcons;
             DiscoveryRewards.ExtraClaim += Claim;
+            SpaceSchematicRewards.Grant = Grant;
+            Postfix(AccessTools.Method(typeof(Db), nameof(Db.Initialize)), nameof(Db_Initialize_Goal), "Db.Initialize");
+            Postfix(AccessTools.Method(typeof(RetiredColonyInfoScreen), "IsAchievementValidForDLCContext"), nameof(IsAchievementValidForDLCContext_Postfix), "RetiredColonyInfoScreen.IsAchievementValidForDLCContext");
             ForgetOnSceneLoad(SpaceSchematicsData.Forget);
         }
 
@@ -75,6 +78,7 @@ namespace GravitasToolkit.Features.Space
             {
                 RocketParts.Forget();
                 StarGlobe.Forget();
+                StellarCollector.Forget();
             });
         }
 
@@ -234,7 +238,7 @@ namespace GravitasToolkit.Features.Space
                     return;
                 }
                 Dictionary<string, string> sorting = TUNING.BUILDINGS.PLANSUBCATEGORYSORTING;
-                foreach (Schematic schematic in SchematicPool.All)
+                foreach (Schematic schematic in SchematicPool.Everything())
                 {
                     if (schematic.RocketPart)
                     {
@@ -350,6 +354,30 @@ namespace GravitasToolkit.Features.Space
             catch (Exception e)
             {
                 Log.WarnOnce("SpaceSchematics.Effect", e);
+            }
+        }
+
+        private static void Db_Initialize_Goal()
+        {
+            try
+            {
+                if (DlcManager.IsExpansion1Active())
+                {
+                    StellarCollector.AddGoal();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.Goal", e);
+            }
+        }
+
+        /// <summary>The colony goal is listed for colonies with a sun only (the Stellar Collector needs one).</summary>
+        private static void IsAchievementValidForDLCContext_Postfix(IHasDlcRestrictions restrictions, ref bool __result)
+        {
+            if (__result && SaveLoader.Instance != null && StellarCollector.IsGoal(restrictions))
+            {
+                __result = SpaceColonyData.Instance != null && SpaceColonyData.Instance.HasStar;
             }
         }
 

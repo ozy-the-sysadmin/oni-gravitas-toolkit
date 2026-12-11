@@ -361,6 +361,24 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
 Off at load: no deal, nothing new offered; built buildings and modules keep working (they are the colony's), saved
 parts keep their identity.
 
+## Stellar Collector (the vault's schematic)
+
+- Opening the vault unlocks two buildings, outside the deal of six: the **Stellar Collector Array** (a rocket module,
+  the Solar Panel Module's frame and masses, tinted) and the **Stellar Relay Receiver** (a 1 by 3 mast with the Landing
+  Beacon's art, Power menu next to the Solar Panel).
+- Linked while a rocket carrying an array is parked (in space, not travelling) within one hex of the sun. The array and
+  its rocket show "Relaying starlight".
+- While linked, each receiver on an asteroid other than the starting one makes 380 W (one Solar Panel's peak) x the
+  star's light factor (red 0.75, yellow 1, blue-white 1.25), day and night; at most 2 per asteroid work (the others say
+  so). On the starting asteroid it says "The relay only reaches outposts" and makes 0; inside a rocket it makes 0.
+- Colony goal **Starlight Harvest** (a colony achievement of ours, no Steam unlock): receivers wired and working on 3
+  outposts at the same time, for 10 cycles in total (not necessarily in a row). Listed only in colonies with a sun.
+- Worked out every 4 s by `SpaceSchematicsData` (link, receivers' share, goal time); receivers read the result in
+  their power tick. Code: `Schematics/StellarCollector.cs`.
+- Saves: the array is written as a Solar Panel Module with its `GravitasRocketPart` marker (without the mod: a Solar
+  Panel Module); receivers are lost without the mod; the goal's status is dropped by the game (unknown id) and its
+  time stays in `SpaceSchematicsData`.
+
 ## Art to request
 
 All placeholders use the game's art. Gemini edits worth asking for:

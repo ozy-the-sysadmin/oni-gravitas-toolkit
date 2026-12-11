@@ -31,6 +31,7 @@ namespace GravitasToolkit.Features.Space
             new KeyValuePair<string, string>(SchematicPool.Nosecone, NoseconeHarvestConfig.ID),
             new KeyValuePair<string, string>(SchematicPool.Collector, SolarPanelModuleConfig.ID),
             new KeyValuePair<string, string>(SchematicPool.Habitat, HabitatModuleMediumConfig.ID),
+            new KeyValuePair<string, string>(SchematicPool.StellarArray, SolarPanelModuleConfig.ID),
         };
 
         public const float DrillSpeed = 1.25f;
@@ -274,6 +275,10 @@ namespace GravitasToolkit.Features.Space
                 {
                     gameObject.AddOrGet<RadiationCollector>();
                 }
+                else if (part == StellarCollector.ArrayPart)
+                {
+                    gameObject.AddOrGet<StellarArray>();
+                }
             }
             catch (Exception e)
             {
@@ -293,6 +298,7 @@ namespace GravitasToolkit.Features.Space
             {
                 case RocketParts.NoseconePart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.NoseconeName);
                 case RocketParts.CollectorPart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.CollectorName);
+                case StellarCollector.ArrayPart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.ArrayName);
                 default: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.HabitatName);
             }
         }

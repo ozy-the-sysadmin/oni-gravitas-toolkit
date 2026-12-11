@@ -8611,7 +8611,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP"
-msgid "Spaced Out, with Space discoveries. Six derelicts of each colony hold a Gravitas schematic, drawn from eleven: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Deep-Field Telescope, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the derelict unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew)."
+msgid "Spaced Out, with Space discoveries. Six anomalies and derelicts of each colony hold a Gravitas schematic, drawn from eleven: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Deep-Field Telescope, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the find unlocks its building at once; none of them is ever in the research tree. The Gravitas vault adds the Stellar Collector: an array parked next to the sun powers Stellar Relay Receivers on outposts (never on the starting asteroid), with a colony goal, Starlight Harvest. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials and the goal is dropped; the rocket parts stay as the game's Drillcone, Solar Panel Module (also the array) and Spacefarer Module (the habitat keeps its large cabin and its crew)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME
@@ -13469,6 +13469,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.REQUIRED_LIST"
 msgid "Always part of a colony with a sun: Water, Superconductive, Tundra and Marshy Asteroids."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_AWAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_AWAY"
+msgid "Relays only when parked next to the sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_DESC"
+msgid "A Gravitas mirror array built to sit beside a star and beam its light home."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_EFFECT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_EFFECT_FORMAT"
+msgid "Parked within one hex of the sun, powers every Stellar Relay Receiver on the colony's other asteroids, up to {0} per asteroid. Also makes power like a Solar Panel Module."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_NAME"
+msgid "Stellar Collector Array"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_RELAYING
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_RELAYING"
+msgid "Relaying starlight"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.ARRAY_TOOLTIP"
+msgid "Park the rocket within one hex of the sun: Stellar Relay Receivers on the outposts then make power."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_DESC"
 msgid "A Gravitas lab table for studying what comes back from space."
@@ -13599,6 +13629,21 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_NAME"
 msgid "Star Globe"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_DESC"
+msgid "Power three outposts with Stellar Relay Receivers at the same time, for 10 cycles in all."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_NAME"
+msgid "Starlight Harvest"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_PROGRESS_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GOAL_PROGRESS_FORMAT"
+msgid "{0} of {1} cycles with {2} outposts powered"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_DESC"
 msgid "A Gravitas crew module with a roomy cabin."
@@ -13646,7 +13691,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOT_RESEARCHED
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOT_RESEARCHED"
-msgid "Found only in space: a schematic from a derelict."
+msgid "Found only in space: a Gravitas schematic."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_DESC
@@ -13662,6 +13707,51 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_NAME"
 msgid "Shielded Sleep Pod"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_DESC"
+msgid "A Gravitas mast that catches the array's beam."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_EFFECT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_EFFECT_FORMAT"
+msgid "Makes {0} day and night while a Stellar Collector Array is parked next to the sun (more around a blue-white star, less around a red dwarf). Works on outposts only, not on the starting asteroid. Up to {1} per asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_HOME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_HOME"
+msgid "The relay only reaches outposts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_IN_ROCKET
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_IN_ROCKET"
+msgid "Does not work inside a rocket"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_NAME"
+msgid "Stellar Relay Receiver"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_NO_LINK
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_NO_LINK"
+msgid "No array next to the sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_TOOLTIP"
+msgid "Power comes from a Stellar Collector Array parked within one hex of the sun, on asteroids other than the starting one."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_TOO_MANY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVER_TOO_MANY_FORMAT"
+msgid "Only {0} receivers per asteroid"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECEIVING_FORMAT"
+msgid "Receiving {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECOVERED_BUILDING_FORMAT
