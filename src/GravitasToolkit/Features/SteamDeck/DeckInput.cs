@@ -654,7 +654,7 @@ namespace GravitasToolkit.Features.SteamDeck
             Replay(action);
         }
 
-        /// <summary>View held: speed 1 once the hold is seen, then one step up at this pace while it stays down, up to 3.</summary>
+        /// <summary>View held: one speed up from the current one once the hold is seen (running again if paused), then one more step at this pace while it stays down, up to 3.</summary>
         private const float SpeedStepSeconds = 0.6f;
         private static bool speedStepping;
         private static float nextSpeedStep;
@@ -685,7 +685,9 @@ namespace GravitasToolkit.Features.SteamDeck
             switch (action)
             {
                 case global::Action.TogglePause:
-                    SetSpeed(0);
+                    SpeedControlScreen speeds = SpeedControlScreen.Instance;
+                    int current = speeds != null ? speeds.GetSpeed() : 0;
+                    SetSpeed(Mathf.Min(current + 1, 2));
                     speedStepping = true;
                     nextSpeedStep = Time.unscaledTime + SpeedStepSeconds;
                     return true;

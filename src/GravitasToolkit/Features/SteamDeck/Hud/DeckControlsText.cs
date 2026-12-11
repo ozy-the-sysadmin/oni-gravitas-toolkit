@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_ZOOM_OUT = "Zoom out";
         public static LocString DETAIL_TAP_A_STEP_HOLD_REPEATS = "tap: a step · hold: keeps zooming";
         public static LocString NAME_PAUSE = "Pause";
-        public static LocString DETAIL_HOLD_SPEED_1_2_3 = "hold: speed 1 → 2 → 3";
+        public static LocString DETAIL_HOLD_SPEED_1_2_3 = "hold: faster, step by step up to 3";
         public static LocString NAME_SCREENS = "Screens";
         public static LocString DETAIL_SKILLS_RESEARCH_STARMAP_PRIORITIES_HOLD_WHEEL = "↑ Skills → Research ↓ Starmap\n← Priorities · hold: wheel, same places";
         public static LocString NAME_CURSOR = "Cursor";
