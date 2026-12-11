@@ -11,9 +11,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
     /// (a touch goes to the cause, "+n more" lists them all in place; with Hide alerts, a swipe takes one off: dismissed,
     /// or hidden when the game keeps it up while its cause lasts; the cursor over a row shows a × that does the same; "n hidden"
-    /// lists the hidden kinds, a swipe or Show bringing one back; a finger's first tap on the plate only enlarges it, for
-    /// <see cref="BigSeconds"/> after the last touch, so its rows fit a finger; the cursor's clicks act at once) and five pinned resources, the one
-    /// running out soonest first (R5 opens the colony panel). While something is selected it turns slim (asteroid icons,
+    /// lists the hidden kinds, a swipe or Show bringing one back), the diagnostics needing attention and the pinned
+    /// resources (a list a finger scrolls). A finger's first tap anywhere on the column only enlarges the whole column, for
+    /// <see cref="BigSeconds"/> after the last touch, so its rows fit a finger (A counts as a tap: the Deck hands both over as a click). While something is selected it turns slim (asteroid icons,
     /// alert counts, pin amounts; a touch on the counts lets go of the selection) and the game's details panel moves left
     /// of it. Gone only while a screen or the colony panel is open. Read once a second, pins ranked at most every 30 s.
     /// </summary>
@@ -36,7 +36,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float BigScale = 1.6f;
         private const float BigSeconds = 8f;
         /// <summary>Rows at most while enlarged with every alert listed: the plate stays on the screen.</summary>
-        private const int MaxExpandedBig = 8;
+        private const int MaxExpandedBig = 6;
         private const float AlertRow = 30f;
         private const float MoreRow = 26f;
         /// <summary>Pins in the slim column at most (the full column shows every pin that fits).</summary>
@@ -192,18 +192,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 row.Value = DeckLook.Text(DeckLook.Box(row.Rect, "Value", Width - 74f, 4f, 64f, 20f), "", true, 14, Color.white, true,
                     TextAlignmentOptions.Right);
                 DiagRowView tapped = row;
-                Tap(row.Rect, () =>
+                Tap(row.Rect, ByFinger(() =>
                 {
                     if (tapped.Id != null)
                     {
                         DeckColonyPanel.OpenDiagnostic(tapped.Id);
                     }
-                });
+                }));
             }
 
             pinPlate = DeckLook.Box(layer, "Pins", 0f, 0f, Width, 180f);
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
-            Tap(pinPlate, () => DeckColonyPanel.OpenResources());
+            Tap(pinPlate, ByFinger(DeckColonyPanel.OpenResources));
             pins.Clear();
             pinScroll = UiScroll.Create(pinPlate, "PinScroll", 0f, 0f, Width, 0f);
             // A drag moves the list with the finger; a tap without a drag opens every resource, as the plate does.
@@ -215,11 +215,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             };
             pinDrag.Dragging = e => pinScroll.SetOffset(pinDragOffset + (e.position.y - pinDragY) / Mathf.Max(0.01f, pinScroll.Viewport.lossyScale.y));
             pinDrag.EndDrag = e => { };
+            System.Action openResources = ByFinger(DeckColonyPanel.OpenResources);
             pinDrag.Click = e =>
             {
                 if (!e.dragging && e.button == UnityEngine.EventSystems.PointerEventData.InputButton.Left)
                 {
-                    DeckColonyPanel.OpenResources();
+                    openResources();
                 }
             };
             // The pin button: every resource, to pin more.
@@ -344,6 +345,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static void Refresh(WorldContainer container, bool slim, float now)
         {
+            // Enlarged for a finger, the whole column grows from its top-right corner.
+            float scale = Big && !slim ? BigScale : 1f;
+            layer.localScale = new Vector3(scale, scale, 1f);
             float y = RefreshWorlds(container, slim) + Gap;
             alertPlate.gameObject.SetActive(!slim);
             pinPlate.gameObject.SetActive(!slim);
@@ -359,14 +363,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float alerts = RefreshAlerts(container);
             if (alerts > 0f)
             {
-                float scale = Big ? BigScale : 1f;
-                alertPlate.localScale = new Vector3(scale, scale, 1f);
                 alertPlate.anchoredPosition = new Vector2(Width, -y);
-                y += alerts * scale + Gap;
+                y += alerts + Gap;
             }
-            // While the alerts are enlarged for a finger the diagnostics and pins step aside: pushed down they would cover
-            // the corner buttons.
-            float diagnostics = Big ? 0f : RefreshDiagnostics(container);
+            float diagnostics = RefreshDiagnostics(container);
             diagPlate.gameObject.SetActive(diagnostics > 0f);
             if (diagnostics > 0f)
             {
@@ -375,7 +375,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             pinPlate.anchoredPosition = new Vector2(0f, -y);
             RefreshPins(container, now, y);
-            pinPlate.gameObject.SetActive(!Big);
         }
 
         // ---- Asteroids ----
@@ -482,7 +481,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             c.Icon.preserveAspect = true;
             c.Dot = UiKit.Image(DeckLook.Box(c.Rect, "Dot", Cell - 12f, 1f, 9f, 9f), DeckLook.Amber, UiGlyphs.Dot);
             WorldCell tapped = c;
-            Tap(c.Rect, () => GoTo(tapped.World));
+            Tap(c.Rect, ByFinger(() => GoTo(tapped.World)));
             return c;
         }
 
@@ -689,19 +688,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static bool Big => Time.unscaledTime < bigUntil;
 
-        /// <summary>A tap anywhere but on the enlarged alerts plate gives it back its normal size at once.</summary>
+        /// <summary>A tap anywhere but on the enlarged column gives it back its normal size at once.</summary>
         private static void ShrinkOnTapElsewhere()
         {
             // Not while slim: a tap on the slim alerts deselects and brings the plate back already big.
-            if (!Big || !Input.GetMouseButtonDown(0) || !alertPlate.gameObject.activeInHierarchy)
+            if (!Big || !Input.GetMouseButtonDown(0) || shownSlim)
             {
                 return;
             }
             Camera camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            if (!RectTransformUtility.RectangleContainsScreenPoint(alertPlate, Input.mousePosition, camera))
+            if (!On(worldPlate, camera) && !On(alertPlate, camera) && !On(diagPlate, camera) && !On(pinPlate, camera))
             {
                 bigUntil = 0f;
             }
+        }
+
+        private static bool On(RectTransform plate, Camera camera)
+        {
+            return plate.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(plate, Input.mousePosition, camera);
         }
 
         /// <summary>Taking an alert off: dismissed, or hidden when the game keeps it up while its cause lasts (it would come straight back).</summary>
@@ -1148,7 +1152,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 Fill(row, tag, amount, PerCycle(world.id, tag));
             }
             float screen = ((RectTransform)layer.parent).rect.height;
-            float room = Mathf.Max(0f, screen - Top - BottomClear - top - PinButton);
+            float room = Mathf.Max(0f, (screen - Top - BottomClear) / layer.localScale.y - top - PinButton);
             float list = count > 0 ? 8f + PinRow * count : 0f;
             float view = Mathf.Min(list, Mathf.Max(PinRow, Mathf.Floor((room - 8f) / PinRow) * PinRow + 8f));
             if (!Mathf.Approximately(pinScroll.ViewHeight, view))
@@ -1162,6 +1166,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             moreRow.anchoredPosition = new Vector2(0f, -view);
             moreRule.enabled = count > 0;
             pinPlate.sizeDelta = new Vector2(Width, view + PinButton);
+            // Enlarged with a long alerts list, pins that would cover the corner buttons step aside.
+            pinPlate.gameObject.SetActive(count == 0 || room >= PinRow + 8f);
         }
 
         /// <summary>The pin row at <paramref name="index"/>, made when first needed.</summary>
