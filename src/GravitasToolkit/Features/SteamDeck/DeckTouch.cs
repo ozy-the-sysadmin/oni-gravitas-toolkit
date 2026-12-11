@@ -50,6 +50,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 KInputManager.currentControllerIsGamepad = false;
                 KInputManager.InputChange.Invoke();
             }
+            DeckInputLog.Note("touch replay armed (module " + events.currentInputModule?.GetType().Name + ")");
             replay.Armed = true;
             replay.ArmedFrame = Time.frameCount;
             replay.ReleasedEarly = false;
@@ -86,8 +87,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 if (Time.frameCount - ArmedFrame > KeepFrames)
                 {
                     ReleasedEarly = false;
+                    DeckInputLog.Note("touch replay dropped: too late");
                     return real;
                 }
+                DeckInputLog.Note("touch replayed" + (ReleasedEarly ? " with its release" : ""));
                 releaseNext = ReleasedEarly;
                 ReleasedEarly = false;
                 return true;

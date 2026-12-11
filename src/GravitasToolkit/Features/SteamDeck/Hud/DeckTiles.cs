@@ -194,6 +194,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             public void OnPointerDown(PointerEventData data)
             {
+                DeckInputLog.Pointer("tile down", this, data);
                 if (data.button == PointerEventData.InputButton.Left)
                 {
                     downAt = Time.unscaledTime;
@@ -202,6 +203,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             public void OnPointerUp(PointerEventData data)
             {
+                DeckInputLog.Pointer("tile up", this, data);
                 if (downAt >= 0f && data.button == PointerEventData.InputButton.Left)
                 {
                     downAt = -1f;

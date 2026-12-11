@@ -8464,6 +8464,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HUD.TOOLTIP"
 msgid "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (L2 or R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_INPUT_LOG.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_INPUT_LOG.NAME"
+msgid "Steam Deck: input log"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_INPUT_LOG.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_INPUT_LOG.TOOLTIP"
+msgid "For finding a problem: writes every press, touch and switch between controller and mouse to deck-input.log in the mod's config folder (mods/config/GravitasToolkit), up to 8 MB. Leave it off otherwise."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_MAIN_MENU.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_MAIN_MENU.NAME"
 msgid "Steam Deck: main menu"

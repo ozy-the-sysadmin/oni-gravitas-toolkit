@@ -126,6 +126,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(Precache_Prefix), "SteamInputInterpreter.Precache");
             Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Update)),
                 nameof(SteamInputUpdate_Prefix), "SteamInputInterpreter.Update");
+            Postfix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Update)),
+                nameof(SteamInputUpdate_Postfix), "SteamInputInterpreter.Update");
             Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.OnKeyDown)),
                 nameof(PlayerKeyDown_Prefix), "PlayerController.OnKeyDown");
             Prefix(AccessTools.Method(typeof(PlayerController), nameof(PlayerController.OnKeyUp)),
@@ -157,6 +159,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 return;
             }
             DeckScreen.Tick();
+            DeckInputLog.Tick();
             if (Serves)
             {
                 BackButtons.Ensure();
@@ -176,6 +179,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static void Forget()
         {
             DeckScreen.Forget();
+            DeckInputLog.Close();
             DeckTouch.Forget();
             DeckInput.Close();
             DeckPanel.Forget();
@@ -204,6 +208,18 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>Runs while the mod's layout is in use, even with the option turned off since: Steam keeps it.</summary>
+        private static void SteamInputUpdate_Postfix(SteamInputInterpreter __instance)
+        {
+            try
+            {
+                DeckInputLog.AfterSteamInput(__instance);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SteamDeck.SteamInputUpdate.Log", e);
+            }
+        }
+
         private static void SteamInputUpdate_Prefix(SteamInputInterpreter __instance)
         {
             try

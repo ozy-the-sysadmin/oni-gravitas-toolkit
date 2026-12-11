@@ -158,6 +158,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static bool Filter(KInputController controller, global::Action action, bool down)
         {
             pad = controller;
+            DeckInputLog.Action(action, down);
             // Set before routing: a mode that closes on this event reads which buttons are still down.
             controller.mActionState[(int)action] = down;
             if (action == global::Action.MouseLeft && !down)

@@ -836,6 +836,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
             public void OnPointerClick(PointerEventData data)
             {
+                DeckInputLog.Pointer("wheel click", this, data);
                 if (data.button != PointerEventData.InputButton.Left || Hud.DeckTiles.TapThrough(data.position))
                 {
                     return;
