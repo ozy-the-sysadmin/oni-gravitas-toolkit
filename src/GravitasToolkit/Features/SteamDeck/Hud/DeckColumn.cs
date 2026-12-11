@@ -60,6 +60,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static bool expanded, listHidden, shownBig;
         /// <summary>The alerts plate is enlarged for a finger until then.</summary>
         private static float bigUntil;
+        /// <summary>The canvas the column is drawn on, to test where a tap landed.</summary>
+        private static Canvas canvas;
         private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
         private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
         private static readonly PinRowView[] pins = new PinRowView[MaxPins];
@@ -119,6 +121,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         internal static void Build(RectTransform root)
         {
             layer = DeckLook.BoxRight(root, "Column", Right, Top, Width, 640f);
+            canvas = root.GetComponentInParent<Canvas>();
             group = layer.gameObject.AddComponent<CanvasGroup>();
 
             worldPlate = DeckLook.Box(layer, "Asteroids", 0f, 0f, Width, NameHeight);
@@ -259,6 +262,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             Flash();
+            ShrinkOnTapElsewhere();
             int world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorldId : -1;
             float now = Time.unscaledTime;
             if (slim != shownSlim || world != shownWorld)
@@ -629,6 +633,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         private static bool Big => Time.unscaledTime < bigUntil;
+
+        /// <summary>A tap anywhere but on the enlarged alerts plate gives it back its normal size at once.</summary>
+        private static void ShrinkOnTapElsewhere()
+        {
+            // Not while slim: a tap on the slim alerts deselects and brings the plate back already big.
+            if (!Big || !Input.GetMouseButtonDown(0) || !alertPlate.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+            Camera camera = canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(alertPlate, Input.mousePosition, camera))
+            {
+                bigUntil = 0f;
+            }
+        }
 
         /// <summary>Taking an alert off: dismissed, or hidden when the game keeps it up while its cause lasts (it would come straight back).</summary>
         private static System.Action<string> TakeOff(AlertRowView row)
