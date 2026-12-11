@@ -74,6 +74,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public NcCards Cards { get; private set; }
         public NcPanels Panels { get; private set; }
         public NcPresets Presets { get; private set; }
+        public NcSpace SpaceSheet { get; private set; }
 
         /// <summary>The window's frame (the presets list is drawn in it).</summary>
         public RectTransform WindowRect => window;
@@ -85,6 +86,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public UiButton StartAsteroidButton { get; private set; }
         public UiButton StoriesButton { get; private set; }
         public UiButton ContentButton { get; private set; }
+        /// <summary>The Space sheet's button (the star), null when the sun feature is off or in the base game.</summary>
+        public UiButton SpaceButton { get; private set; }
         public UiButton RerollButton { get; private set; }
         private RectTransform toolGroup;
         private float toolGroupX;
@@ -207,6 +210,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Cards = new NcCards(this);
             Panels = new NcPanels(this);
             Presets = new NcPresets(this);
+            SpaceSheet = new NcSpace(this);
             root.gameObject.AddComponent<UiResize>().Changed = Refit;
             // Only a generation that reported an error is a failure; a start left at Duplicant selection just reopens on its setup.
             if (service.LastStartFailed && service.LastFailure != null)
@@ -444,7 +448,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             bool fixedSeed = cluster != null && cluster.FixedSeed != -1;
             string startName = start != null ? AsteroidName(Setup, Setup.StartIndex) : "";
             string key = startName + "|" + start?.World + "|" + string.Join(",", stories.ConvertAll(st => st.Id).ToArray()) + "|"
-                + string.Join(",", packs.ConvertAll(m => m.Id).ToArray()) + "|" + fixedSeed;
+                + string.Join(",", packs.ConvertAll(m => m.Id).ToArray()) + "|" + fixedSeed + "|" + Space.SpaceSun.Offered + Setup.Space.Star;
             if (key == toolGroupKey)
             {
                 return;
@@ -500,6 +504,23 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 ContentButton = UiButton.Create(toolGroup, "Content", T.Content, NcGlyphs.Box, x, y, w, h, () => Panels.OpenContent(), contentTip, UiButtonKind.Blue, font);
             }
             x += w;
+
+            // Space: the star (a dimmed one when there is none); opens the Space sheet.
+            SpaceButton = null;
+            if (Space.SpaceSun.Offered)
+            {
+                bool star = Setup.Space.HasStar;
+                List<Sprite> sun = new List<Sprite>();
+                if (star)
+                {
+                    sun.Add(Space.SpaceArt.Sun(Setup.Space.Star, 32));
+                }
+                x += 6f;
+                SpaceButton = IconRow(x, y, h, "Space", sun, 20f, 3f, () => SpaceSheet.Open(),
+                    star ? string.Format(Space.SpaceText.ToolbarFormat, Space.SpaceArt.StarName(Setup.Space.Star)) : (string)Space.SpaceText.ToolbarNone,
+                    Space.SpaceArt.Sun(StarClass.Yellow, 32), out w);
+                x += w;
+            }
 
             x = ToolSeparator(toolGroup, x);
             w = UiButton.WidthFor(T.Reroll, font, 0f, true);
@@ -714,6 +735,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 }
                 if (shown.Count > 0)
                 {
+                    string fix = shown[0].FixWorld;
+                    if (fix != null)
+                    {
+                        actionLabel = string.Format(Space.SpaceText.AddWorldFormat, ColonyCatalog.WorldName(fix));
+                        action = () => Edit(actionLabel, s => Service.AddAsteroid(s, fix, null));
+                    }
                     text = shown[0].Text;
                     key = shown[0].Code + ":" + shown[0].Text;
                     iconColour = errors ? UiPalette.Bad : UiPalette.Warn;

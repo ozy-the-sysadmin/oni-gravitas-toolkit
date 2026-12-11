@@ -44,6 +44,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private bool dragCancelled;
         private HexPos? dragTarget;
         private bool dragValid;
+        private Image sun;
 
         public bool Dragging => dragging != null;
 
@@ -173,6 +174,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 hexes[i].gameObject.SetActive(false);
             }
+            ShowSun(setup);
             itemUsed = 0;
             float poiSize = Mathf.Clamp(scale * 1.7f, 10f, 44f);
             float asteroidSize = Mathf.Clamp(scale * 2.8f, 16f, 80f);
@@ -315,11 +317,42 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
         }
 
+        /// <summary>The star on the centre hex, under the objects, at the size the game's starmap gives it.</summary>
+        private void ShowSun(ColonySetup setup)
+        {
+            bool on = Space.SpaceSun.InSetup(setup);
+            if (!on)
+            {
+                if (sun != null)
+                {
+                    sun.gameObject.SetActive(false);
+                }
+                return;
+            }
+            if (sun == null)
+            {
+                RectTransform rt = UiKit.Rect(markLayer, "Sun");
+                sun = UiKit.Image(rt, Color.white);
+                sun.preserveAspect = true;
+                sun.raycastTarget = false;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+            }
+            sun.gameObject.SetActive(true);
+            Sprite sprite = Space.SpaceArt.Sun(setup.Space.Star);
+            sun.sprite = sprite;
+            float d = 2.9f * scale * (sprite != null ? sprite.rect.width / 604f : 1f);
+            PlaceCentred(sun.rectTransform, Centre(new HexPos(0, 0)), d);
+        }
+
         private bool Occupied(HexPos hex)
         {
             if (shown == null)
             {
                 return false;
+            }
+            if (hex == Space.SpaceRules.Centre && Space.SpaceSun.InSetup(shown))
+            {
+                return true;
             }
             foreach (AsteroidSetup a in shown.Asteroids)
             {

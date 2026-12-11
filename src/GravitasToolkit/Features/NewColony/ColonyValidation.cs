@@ -22,6 +22,17 @@ namespace GravitasToolkit.Features.NewColony
 
         private delegate void Adder(ProblemSeverity severity, string code, string text, int asteroid, int poi, string detail);
 
+        private static string MissingDetail(string path)
+        {
+            switch (Space.SpaceRules.ShortName(path))
+            {
+                case "WaterMoonlet": return Space.SpaceText.MissingWater;
+                case "NiobiumMoonlet": return Space.SpaceText.MissingNiobium;
+                case "MarshyMoonlet": return Space.SpaceText.MissingMarshy;
+                default: return Space.SpaceText.MissingTundra;
+            }
+        }
+
         public static List<SetupProblem> Validate(ColonySetup setup)
         {
             List<SetupProblem> problems = new List<SetupProblem>();
@@ -81,6 +92,32 @@ namespace GravitasToolkit.Features.NewColony
 
             // Landmarks and the cluster's goals
             ValidateLandmarks(setup, layout, spacedOut, Add);
+
+            // The sun: required worlds (warnings with an Add action), worlds placed against their climate
+            if (Space.SpaceSun.InSetup(setup))
+            {
+                foreach (string path in Space.SpaceRules.MissingWorlds(setup))
+                {
+                    string name = ColonyCatalog.WorldName(path);
+                    problems.Add(new SetupProblem
+                    {
+                        Severity = ProblemSeverity.Warning,
+                        Code = "RequiredWorld",
+                        Text = string.Format(Space.SpaceText.MissingWorldFormat, name),
+                        Detail = MissingDetail(path) + " " + Space.SpaceText.RequiredList,
+                        FixWorld = path,
+                    });
+                }
+                for (int i = 0; i < setup.Asteroids.Count; i++)
+                {
+                    AsteroidSetup asteroid = setup.Asteroids[i];
+                    if (Space.SpaceRules.AgainstClimate(asteroid.World, Space.SpaceRules.AreaShare(asteroid.Hex, setup.Radius), out bool cold))
+                    {
+                        Add(ProblemSeverity.Warning, "AgainstClimate", string.Format(cold ? Space.SpaceText.ColdNearFormat : Space.SpaceText.HotFarFormat,
+                            ColonyCatalog.WorldName(asteroid.World)), i, detail: Space.SpaceText.ClimateDetail);
+                    }
+                }
+            }
 
             // Mixing
             foreach (string id in ColonyStarmap.MixingShortfall(setup))

@@ -1,0 +1,174 @@
+using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Features.Space;
+using TMPro;
+using UnityEngine;
+using T = GravitasToolkit.Features.NewColony.Ui.NcText;
+
+namespace GravitasToolkit.Features.NewColony.Ui
+{
+    /// <summary>
+    /// The Space sheet (toolbar star button, Spaced Out with the sun feature on): the star on the centre hex, then the
+    /// sky events and when they start. Edits a draft; OK applies it as one undo step. The rows below the star are off
+    /// while there is no star.
+    /// </summary>
+    internal sealed class NcSpace
+    {
+        private const float Width = 600f;
+        private const float LabelX = 2f;
+        private const float ControlX = 160f;
+        private const float RowH = 32f;
+
+        private readonly NcWindow host;
+        private ColonySetup draft;
+
+        public NcSpace(NcWindow host)
+        {
+            this.host = host;
+        }
+
+        private UiSheet M => host.Modal;
+
+        public bool IsOpen => draft != null && M.IsOpen;
+
+        public ColonySetup Draft => draft;
+
+        public void Open()
+        {
+            host.Popover.Close();
+            draft = host.Setup.Clone();
+            M.Open(SpaceText.Title, Width);
+            Show();
+        }
+
+        public void Cancel()
+        {
+            draft = null;
+            M.Close();
+        }
+
+        public void Apply()
+        {
+            ColonySetup result = draft;
+            bool grew = false;
+            if (SpaceSun.InSetup(result) && result.Asteroids.Count >= SpaceRules.ManyWorlds && result.Radius < SpaceRules.MinRadiusMany)
+            {
+                result.Radius = SpaceRules.MinRadiusMany;
+                grew = true;
+            }
+            Cancel();
+            if (host.Service.ToCode(result) != host.Service.ToCode(host.Setup))
+            {
+                host.Service.Refresh(result);
+                host.Replace(SpaceText.StepSpace, result);
+                if (grew)
+                {
+                    host.Message(SpaceText.RadiusRaised);
+                }
+            }
+        }
+
+        /// <summary>Picks a star (tests use it as the tiles do).</summary>
+        public void SetStar(StarClass star)
+        {
+            draft.Space.Star = star;
+            Show();
+        }
+
+        public void SetEclipses(int level)
+        {
+            draft.Space.Eclipses = Mathf.Clamp(level, 0, 3);
+            Show();
+        }
+
+        public void SetFlares(int level)
+        {
+            draft.Space.Flares = Mathf.Clamp(level, 0, 3);
+            Show();
+        }
+
+        public void SetHazardStart(int mode, int cycle)
+        {
+            draft.Space.HazardStart = Mathf.Clamp(mode, 0, 2);
+            draft.Space.HazardCycle = Mathf.Max(1, cycle);
+            Show();
+        }
+
+        private void Show()
+        {
+            M.Begin(SpaceText.Title, Width);
+            M.Escape = Cancel;
+            M.Outside = Cancel;
+            RectTransform body = M.Body;
+            float w = M.BodyWidth;
+            SpaceSetup space = draft.Space;
+            float y = 0f;
+            NcUi.Caption(body, SpaceText.StarCaption, 2f, y, w);
+            y += 20f;
+            StarClass[] stars = { StarClass.None, StarClass.Red, StarClass.Yellow, StarClass.Blue };
+            float tw = (w - 3f * 8f) / 4f;
+            const float th = 112f;
+            for (int i = 0; i < stars.Length; i++)
+            {
+                StarClass star = stars[i];
+                bool none = star == StarClass.None;
+                Sprite icon = none ? NcGlyphs.HexDashed : SpaceArt.Sun(star, 116);
+                string tip = none ? (string)SpaceText.StarNoneTooltip : string.Format(SpaceText.StarTooltipFormat, SpaceArt.StarName(star));
+                RectTransform tile = NcTiles.Tile(body, i * (tw + 8f), y, tw, th, icon, none ? new Color(1f, 1f, 1f, 0.35f) : Color.white, SpaceArt.StarName(star),
+                    UiPalette.Text, space.Star == star, false, () => SetStar(star), null, tip, null, true, 56f);
+                Transform label = tile.Find("Label");
+                if (label != null)
+                {
+                    ((RectTransform)label).sizeDelta = new Vector2(tw - 8f, 20f);
+                }
+                string note = none ? (string)SpaceText.StarNoneNote : string.Format(SpaceText.StarFactorFormat, SpaceRules.StarFactor(star).ToString("0.##"));
+                NcUi.Label(tile, note, 4f, th - 24f, tw - 8f, 18f, 11, UiPalette.Soft, false, TextAlignmentOptions.Center);
+            }
+            y += th + 14f;
+            bool off = !space.HasStar;
+            string[] levels = { SpaceText.LevelOff, SpaceText.LevelCalm, SpaceText.LevelNormal, SpaceText.LevelWild };
+            string[][] levelRows =
+            {
+                new[] { (string)SpaceText.LevelCalm, (string)SpaceText.CalmHelp },
+                new[] { (string)SpaceText.LevelNormal, (string)SpaceText.NormalHelp },
+                new[] { (string)SpaceText.LevelWild, (string)SpaceText.WildHelp },
+            };
+            Segments(body, ref y, w, SpaceText.Eclipses, levels, space.Eclipses, off, SetEclipses, SpaceText.EclipsesHelp + " " + SpaceText.LevelsHelp, levelRows);
+            Segments(body, ref y, w, SpaceText.SolarFlares, levels, space.Flares, off, SetFlares, SpaceText.FlaresHelp + " " + SpaceText.LevelsHelp, levelRows);
+            string[] starts = { SpaceText.StartAfterLaunch, SpaceText.StartAtOnce, SpaceText.StartAtCycle };
+            string[][] startRows =
+            {
+                new[] { (string)SpaceText.StartAfterLaunch, (string)SpaceText.AfterLaunchHelp },
+                new[] { (string)SpaceText.StartAtOnce, (string)SpaceText.AtOnceHelp },
+                new[] { (string)SpaceText.StartAtCycle, (string)SpaceText.AtCycleHelp },
+            };
+            bool noEvents = off || (space.Eclipses == 0 && space.Flares == 0);
+            UiSegments seg = Segments(body, ref y, w, SpaceText.EventsStart, starts, space.HazardStart, noEvents, v => SetHazardStart(v, space.HazardCycle),
+                SpaceText.EventsStartHelp, startRows);
+            if (space.HazardStart == 2 && !noEvents)
+            {
+                UiStepper.Create(body, ControlX + seg.Width + 10f, y - RowH + 5f, space.HazardCycle, v => draft.Space.HazardCycle = v, 1, 999);
+            }
+            M.FooterButton(T.Ok, UiButtonKind.Pink, Apply, false);
+            M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
+            M.Finish(y);
+        }
+
+        private UiSegments Segments(RectTransform body, ref float y, float w, string label, string[] options, int selected, bool off, System.Action<int> changed,
+            string intro, string[][] rows)
+        {
+            host.Popover.HelpButton(body, w - 22f, y + 6f, b => host.Popover.Toggle(b, intro, rows));
+            NcUi.Label(body, label, LabelX, y, 150f, RowH, 12, off ? UiPalette.Dim : UiPalette.Text, true);
+            UiSegments seg = UiSegments.Create(body, ControlX, y + 4f, 24f, options, selected);
+            seg.Changed = changed;
+            if (off)
+            {
+                for (int k = 0; k < options.Length; k++)
+                {
+                    seg.SetDisabled(k, true);
+                }
+            }
+            y += RowH;
+            return seg;
+        }
+    }
+}

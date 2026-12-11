@@ -192,7 +192,13 @@ namespace GravitasToolkit.Features.NewColony
                     asteroid.World = slots[asteroid.Source].world;
                 }
             }
-            ColonyStarmap.Resolve(setup, ColonyStarmap.Predict(setup, setup.Radius));
+            ColonyStarmap.Prediction prediction = ColonyStarmap.Predict(setup, setup.Radius);
+            bool sun = Space.SpaceSun.InSetup(setup);
+            if (sun)
+            {
+                Space.SpaceRules.Place(setup, prediction);
+            }
+            ColonyStarmap.Resolve(setup, prediction, sun);
             for (int i = 0; i < setup.Asteroids.Count; i++)
             {
                 AsteroidSetup asteroid = setup.Asteroids[i];
@@ -220,6 +226,7 @@ namespace GravitasToolkit.Features.NewColony
             asteroid.Sunlight = null;
             asteroid.Radiation = null;
             asteroid.NorthernLights = null;
+            asteroid.Flares = null;
             asteroid.SizePercent = 100;
             asteroid.Geysers = new GeyserSetup();
         }
@@ -517,6 +524,10 @@ namespace GravitasToolkit.Features.NewColony
                 drawn.Add(round[k]);
                 round.RemoveAt(k);
             }
+            if (Space.SpaceSun.InSetup(setup))
+            {
+                Space.SpaceRules.KeepRequired(drawn, random);
+            }
             List<WorldPlacement> slots = ColonyStarmap.BasePlacements(setup);
             // A set that keeps the teleporter draws a world that places it by itself (as every shipped cluster does), in the
             // teleporter's own slot when the set reaches it: a moved far end may not fit.
@@ -616,7 +627,7 @@ namespace GravitasToolkit.Features.NewColony
 
         private static bool Edited(AsteroidSetup a) =>
             a.Pinned || a.TraitsChosen || a.SizePercent != 100 || a.Seasons != null || a.Sunlight != null || a.Radiation != null
-            || a.NorthernLights != null || !a.Geysers.IsEmpty;
+            || a.NorthernLights != null || a.Flares != null || !a.Geysers.IsEmpty;
 
         private static bool Edited(PoiSetup p) => p.Pinned || p.CapacityKg != null || p.RefillCycles != null || (p.Source >= 0 && p.TypeChosen);
 
@@ -894,6 +905,10 @@ namespace GravitasToolkit.Features.NewColony
                     taken.Add(setup.Pois[i].Hex);
                 }
             }
+            if (Space.SpaceSun.InSetup(setup))
+            {
+                taken.Add(Space.SpaceRules.Centre);
+            }
             return taken;
         }
 
@@ -902,6 +917,10 @@ namespace GravitasToolkit.Features.NewColony
             if (!ColonyStarmap.OnMap(hex, setup.Radius))
             {
                 return ColonyText.HexOffMap;
+            }
+            if (hex == Space.SpaceRules.Centre && Space.SpaceSun.InSetup(setup))
+            {
+                return Space.SpaceText.HexIsSun;
             }
             for (int i = 0; i < setup.Asteroids.Count; i++)
             {
@@ -1059,6 +1078,10 @@ namespace GravitasToolkit.Features.NewColony
             {
                 lines.Add(new ChangeLine { Scope = ChangeScope.Cluster, Kind = "Pois", Text = string.Format(ColonyText.ChangePoisFormat, poiChanges) });
             }
+            if (Space.SpaceSun.InSetup(setup))
+            {
+                lines.Add(new ChangeLine { Scope = ChangeScope.Cluster, Kind = "Space", Text = string.Format(Space.SpaceText.ChangeFormat, Space.SpaceArt.StarName(setup.Space.Star)) });
+            }
             if (setup.RemoveGeothermal)
             {
                 lines.Add(new ChangeLine { Scope = ChangeScope.Cluster, Kind = "SetPiece", Text = ColonyText.ChangeGeothermal });
@@ -1138,6 +1161,10 @@ namespace GravitasToolkit.Features.NewColony
             if (asteroid.NorthernLights != null)
             {
                 Add("NorthernLights", ColonyText.ChangeNorthernLights);
+            }
+            if (asteroid.Flares != null && Space.SpaceSun.InSetup(setup))
+            {
+                Add("Flares", Space.SpaceText.SolarFlares);
             }
             if (asteroid.SizePercent != 100)
             {

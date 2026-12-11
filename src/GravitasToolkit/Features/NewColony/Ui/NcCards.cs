@@ -269,6 +269,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 case "traits": ShowTraits(); break;
                 case "showers": ShowShowers(); break;
                 case "light": ShowLight(); break;
+                case "flares": ShowFlares(); break;
                 case "size": ShowSize(); break;
                 case "geysers": ShowGeysers(); break;
                 case "geyadd": ShowGeyserAdd(); break;
@@ -365,6 +366,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Row(ref y, T.RowSize, SizeValue, () => Enter("size"));
             Row(ref y, T.RowTraits, TraitsValue, () => Enter("traits"));
             Row(ref y, T.RowShowers, ShowersValue, () => Enter("showers"));
+            if (Sun)
+            {
+                Row(ref y, Space.SpaceText.SolarFlares, FlaresValue, () => Enter("flares"));
+            }
             Row(ref y, T.RowLight, LightValue, () => Enter("light"));
             Row(ref y, T.RowGeysers, GeysersValue, () => Enter("geysers"));
             if (DlcManager.FeatureClusterSpaceEnabled())
@@ -382,11 +387,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
             M.Finish(y + 4f);
         }
 
-        private int RowCount() => DlcManager.FeatureClusterSpaceEnabled() ? 7 : 6;
+        private int RowCount() => (DlcManager.FeatureClusterSpaceEnabled() ? 7 : 6) + (Sun ? 1 : 0);
+
+        /// <summary>The colony has a sun: light follows the distance, solar flares get a row.</summary>
+        private bool Sun => Space.SpaceSun.InSetup(draft);
 
         private static bool Edited(AsteroidSetup a)
         {
-            return a.TraitsChosen || a.Seasons != null || a.Sunlight != null || a.Radiation != null || a.NorthernLights != null
+            return a.TraitsChosen || a.Seasons != null || a.Sunlight != null || a.Radiation != null || a.NorthernLights != null || a.Flares != null
                 || a.SizePercent != 100 || !a.Geysers.IsEmpty || a.Landmarks != null;
         }
 
@@ -562,6 +570,16 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void LightValue(RectTransform area, float w)
         {
             float x = 0f;
+            if (Sun)
+            {
+                float u = Space.SpaceRules.AreaShare(A.Hex, draft.Radius);
+                StarClass star = draft.Space.Star;
+                x = Pair(area, NcArt.Sunlight, Color.white, string.Format(Space.SpaceText.LuxShortFormat, Space.SpaceArt.Short(Space.SpaceRules.Lux(u, star))), x, T.Sunlight);
+                x = Pair(area, NcArt.Radiation, Color.white, string.Format(Space.SpaceText.RadsShortFormat, Space.SpaceArt.Short(Space.SpaceRules.Rads(u, star))), x, T.CosmicRadiation);
+                LocText far = NcUi.Label(area, string.Format(Space.SpaceText.HexesFromSunFormat, Space.SpaceRules.Distance(A.Hex)), x, 0f, 160f, RowH, 11, UiPalette.Soft);
+                far.raycastTarget = false;
+                return;
+            }
             x = Pair(area, NcArt.Sunlight, Color.white, LevelName(ColonyCatalog.SunlightCategory, S.FixedLevel(draft, index, ColonyCatalog.SunlightCategory)), x, T.Sunlight);
             x = Pair(area, NcArt.Radiation, Color.white, LevelName(ColonyCatalog.RadiationCategory, S.FixedLevel(draft, index, ColonyCatalog.RadiationCategory)), x, T.CosmicRadiation);
             bool on = S.FixedLevel(draft, index, ColonyCatalog.NorthernLightsCategory) == ColonyCatalog.NorthernLightsLevels[1];
@@ -1163,6 +1181,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void ShowLight()
         {
+            if (Sun)
+            {
+                ShowSunLight();
+                return;
+            }
             Begin("light", T.RowLight);
             lightSliders.Clear();
             AsteroidSetup a = A;
@@ -1199,6 +1222,150 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 A.Radiation = null;
                 A.NorthernLights = null;
             }, a.Sunlight != null || a.Radiation != null || a.NorthernLights != null);
+            M.Finish(y);
+        }
+
+        /// <summary>
+        /// Light with a sun: one step slider each for light and radiation; picking a step moves (and pins) the asteroid to the
+        /// nearest hex at that distance, and both values follow. Northern lights stay the asteroid's choice.
+        /// </summary>
+        private void ShowSunLight()
+        {
+            Begin("light", T.RowLight);
+            lightSliders.Clear();
+            AsteroidSetup a = A;
+            RectTransform body = M.Body;
+            float w = M.BodyWidth;
+            float y = 4f;
+            LocText far = null;
+            LocText luxText = null;
+            LocText radText = null;
+            UiSlider luxSlider = null;
+            UiSlider radSlider = null;
+            LocText note = null;
+            void Refresh()
+            {
+                float u = Space.SpaceRules.AreaShare(A.Hex, draft.Radius);
+                StarClass star = draft.Space.Star;
+                int li = Space.SpaceRules.LuxIndex(u, star);
+                int ri = Space.SpaceRules.RadIndex(u, star);
+                UiKit.SetText(luxText, GameUtil.GetFormattedLux(Space.SpaceRules.LuxSteps[li]));
+                UiKit.SetText(radText, GameUtil.GetFormattedRads(Space.SpaceRules.RadSteps[ri]));
+                UiKit.SetText(far, string.Format(Space.SpaceText.HexesFromSunFormat, Space.SpaceRules.Distance(A.Hex)));
+                if (luxSlider.Value != li)
+                {
+                    luxSlider.SetValue(li);
+                }
+                if (radSlider.Value != ri)
+                {
+                    radSlider.SetValue(ri);
+                }
+            }
+            void Pick(bool radiation, int step)
+            {
+                float before = Space.SpaceRules.Distance(A.Hex);
+                if (Space.SpaceRules.MoveToStep(draft, index, radiation, step))
+                {
+                    Changed();
+                    UiKit.SetText(note, string.Format(Space.SpaceText.MovedFormat, before, Space.SpaceRules.Distance(A.Hex)));
+                }
+                else
+                {
+                    UiKit.SetText(note, Space.SpaceText.NoHexForStep);
+                }
+                Refresh();
+            }
+            const float valueW = 110f;
+            UiKit.Icon(body, "Icon", NcArt.Sunlight, Color.white, 0f, y + 4f, 18f);
+            NcUi.Label(body, T.Sunlight, 26f, y, 140f, 26f, 13, UiPalette.Text, true);
+            luxText = NcUi.Label(body, "", w - valueW, y, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
+            luxSlider = UiSlider.Create(body, 166f, y + 3f, w - 166f - valueW - 16f, Space.SpaceRules.LuxSteps.Length, 0, null, true);
+            luxSlider.Changed = v => Pick(false, v);
+            lightSliders[ColonyCatalog.SunlightCategory] = luxSlider;
+            y += 34f;
+            UiKit.Icon(body, "Icon", NcArt.Radiation, Color.white, 0f, y + 4f, 18f);
+            NcUi.Label(body, T.CosmicRadiation, 26f, y, 140f, 26f, 13, UiPalette.Text, true);
+            radText = NcUi.Label(body, "", w - valueW, y, valueW, 26f, 12, UiPalette.Text, false, TextAlignmentOptions.MidlineRight);
+            radSlider = UiSlider.Create(body, 166f, y + 3f, w - 166f - valueW - 16f, Space.SpaceRules.RadSteps.Length, 0, null, true);
+            radSlider.Changed = v => Pick(true, v);
+            lightSliders[ColonyCatalog.RadiationCategory] = radSlider;
+            y += 34f;
+            far = NcUi.Label(body, "", 26f, y, 200f, 20f, 12, UiPalette.Text);
+            note = NcUi.Label(body, "", 0f, y + 22f, w, 20f, 12, UiPalette.Soft);
+            UiKit.SetText(note, string.Format(Space.SpaceText.LightSetByDistanceFormat, Space.SpaceRules.Distance(A.Hex)));
+            y += 50f;
+            Refresh();
+            PickerFooter(() =>
+            {
+                A.Pinned = false;
+                A.NorthernLights = null;
+            }, a.Pinned);
+            M.Finish(y);
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Solar flares (with a sun)
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>The flare level the asteroid has: its choice, or the one rolled from its distance.</summary>
+        private int FlareLevel() =>
+            A.Flares ?? Space.SpaceRules.RolledFlare(draft.Seed, index, Space.SpaceRules.AreaShare(A.Hex, draft.Radius));
+
+        private static string FlareName(int level) =>
+            level == Space.SpaceRules.FlareStrong ? Space.SpaceText.FlareStrong : level == Space.SpaceRules.FlareMild ? (string)Space.SpaceText.FlareMild : Space.SpaceText.FlareNone;
+
+        private void FlaresValue(RectTransform area, float w)
+        {
+            int level = FlareLevel();
+            string text;
+            if (draft.Space.Flares == 0)
+            {
+                text = Space.SpaceText.FlaresOff;
+            }
+            else if (level == Space.SpaceRules.FlareNone)
+            {
+                text = Space.SpaceText.FlareNone;
+            }
+            else
+            {
+                text = string.Format(Space.SpaceText.FlareChipFormat, FlareName(level),
+                    Mathf.RoundToInt(Space.SpaceColonyData.TypicalFlarePeriod(level, draft.Space.Flares)));
+            }
+            Pair(area, NcArt.Radiation, new Color(1f, 0.8f, 0.4f), text, 0f, A.Flares == null ? (string)Space.SpaceText.FlareRolled : Space.SpaceText.SolarFlares);
+        }
+
+        private void ShowFlares()
+        {
+            Begin("flares", Space.SpaceText.SolarFlares);
+            RectTransform body = M.Body;
+            float w = M.BodyWidth;
+            int level = FlareLevel();
+            int[] levels = { Space.SpaceRules.FlareNone, Space.SpaceRules.FlareMild, Space.SpaceRules.FlareStrong };
+            string[] helps = { Space.SpaceText.FlareNoneHelp, Space.SpaceText.FlareMildHelp, Space.SpaceText.FlareStrongHelp };
+            float tw = (w - 2f * 8f) / 3f;
+            const float th = 64f;
+            for (int i = 0; i < levels.Length; i++)
+            {
+                int captured = levels[i];
+                NcTiles.Tile(body, i * (tw + 8f), 4f, tw, th, captured == Space.SpaceRules.FlareNone ? UiArt.Named("NoTraits") : NcArt.Radiation,
+                    captured == Space.SpaceRules.FlareNone ? UiPalette.Dim : captured == Space.SpaceRules.FlareStrong ? new Color(1f, 0.55f, 0.3f) : new Color(1f, 0.8f, 0.4f),
+                    FlareName(captured), UiPalette.Text, level == captured, false, () =>
+                    {
+                        int rolled = Space.SpaceRules.RolledFlare(draft.Seed, index, Space.SpaceRules.AreaShare(A.Hex, draft.Radius));
+                        A.Flares = captured == rolled ? (int?)null : captured;
+                        Changed();
+                        ShowFlares();
+                    }, null, helps[i], null, true, 24f);
+            }
+            float y = th + 14f;
+            string sub = A.Flares == null ? (string)Space.SpaceText.FlareRolled : helps[level];
+            if (draft.Space.Flares == 0)
+            {
+                sub = Space.SpaceText.FlaresOff;
+            }
+            NcUi.Label(body, sub, 0f, y, w, 20f, 12, UiPalette.Soft);
+            y += 28f;
+            PickerFooter(() => A.Flares = null, A.Flares != null);
             M.Finish(y);
         }
 

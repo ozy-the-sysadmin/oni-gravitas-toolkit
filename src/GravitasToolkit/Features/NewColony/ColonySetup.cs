@@ -82,6 +82,9 @@ namespace GravitasToolkit.Features.NewColony
         /// <summary>Leave out the Demolior impactor that an asteroid brings (Prehistoric clusters: the Demolior setting Off).</summary>
         public bool RemoveDemolior;
 
+        /// <summary>The Space sheet (Spaced Out): the sun and the sky events. Star None = the game's own starmap.</summary>
+        public SpaceSetup Space = new SpaceSetup();
+
         public int StartIndex
         {
             get
@@ -110,6 +113,7 @@ namespace GravitasToolkit.Features.NewColony
                 Stories = new HashSet<string>(Stories),
                 RemoveGeothermal = RemoveGeothermal,
                 RemoveDemolior = RemoveDemolior,
+                Space = Space.Clone(),
             };
             foreach (AsteroidSetup asteroid in Asteroids)
             {
@@ -157,6 +161,9 @@ namespace GravitasToolkit.Features.NewColony
         public string Radiation;
         public string NorthernLights;
 
+        /// <summary>Solar flare level (SpaceRules.Flare*); null = rolled from the seed and the distance to the sun.</summary>
+        public int? Flares;
+
         public GeyserSetup Geysers = new GeyserSetup();
 
         /// <summary>Landmark ids (ColonyLandmarks.*) on this asteroid; null = the asteroid's own.</summary>
@@ -182,10 +189,51 @@ namespace GravitasToolkit.Features.NewColony
                 Sunlight = Sunlight,
                 Radiation = Radiation,
                 NorthernLights = NorthernLights,
+                Flares = Flares,
                 Geysers = Geysers.Clone(),
                 Landmarks = Landmarks != null ? new List<string>(Landmarks) : null,
                 OutsideOwnRings = OutsideOwnRings,
             };
+        }
+    }
+
+    /// <summary>The star in the starmap's centre.</summary>
+    public enum StarClass
+    {
+        None = 0,
+        Red = 1,
+        Yellow = 2,
+        Blue = 3,
+    }
+
+    /// <summary>
+    /// The Space sheet's settings. With a star, every asteroid is placed by its climate around the centre hex and takes its
+    /// light and radiation from its distance; eclipses and flares are run-time events of the colony (Features/Space).
+    /// </summary>
+    public sealed class SpaceSetup
+    {
+        public StarClass Star;
+
+        /// <summary>Event intensity: 0 off, 1 calm, 2 normal, 3 wild.</summary>
+        public int Eclipses = 2;
+        public int Flares = 2;
+
+        /// <summary>When eclipses and flares begin: 0 after the first rocket launch, 1 at once, 2 at cycle <see cref="HazardCycle"/>.</summary>
+        public int HazardStart;
+        public int HazardCycle = 100;
+
+        public bool HasStar => Star != StarClass.None;
+
+        public SpaceSetup Clone() => (SpaceSetup)MemberwiseClone();
+
+        public bool SameAs(SpaceSetup other)
+        {
+            if (Star != other.Star)
+            {
+                return false;
+            }
+            return !HasStar || (Eclipses == other.Eclipses && Flares == other.Flares && HazardStart == other.HazardStart
+                && (HazardStart != 2 || HazardCycle == other.HazardCycle));
         }
     }
 

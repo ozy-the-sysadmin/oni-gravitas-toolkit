@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+using GravitasToolkit.Core;
+using GravitasToolkit.Features.NewColony;
+using HarmonyLib;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GravitasToolkit.Features.Space
+{
+    /// <summary>
+    /// "The sun" (Spaced Out): New colony's Space sheet offers a star for the starmap's centre hex. With one, every asteroid
+    /// is placed by its climate (hottest nearest) and takes its light and radiation from its distance, written into the
+    /// world at generation (SpaceRules; New colony carries it out). In game, for a colony with a star (SpaceColonyData):
+    /// - the sun stands on hex (0,0) (<see cref="SunEntity"/>, never saved), revealed from the start;
+    /// - rockets path around it and cannot target it (ClusterGrid.HasVisibleAsteroidAtCell, ClusterGrid.GetPath);
+    /// - each planetoid's starmap label carries its light and radiation on a second line, also zoomed out.
+    /// Off: no sun, labels as the game's; the worlds keep their generated light. documentation/space.md.
+    /// </summary>
+    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:sun|sprite:overlay_lights", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
+        Dlc = FeatureDlc.SpacedOut, Summary = "A sun on the starmap's centre, set in New colony: asteroids placed by climate, light and radiation from their distance.")]
+    internal sealed class SpaceSun : Feature
+    {
+        private const string LineName = "GravitasToolkitLight";
+        private static readonly Color Warm = new Color(1f, 0.86f, 0.45f);
+        private static readonly Color Plain = new Color(0.92f, 0.92f, 0.92f);
+        private static readonly Color Dim = new Color(0.62f, 0.66f, 0.78f);
+
+        private static SpaceSun instance;
+        private static SunEntity sun;
+
+        /// <summary>The sun stands in this colony: rockets avoid its hex.</summary>
+        private static bool sunUp;
+
+        public SpaceSun()
+        {
+            instance = this;
+        }
+
+        public override string Id => "SpaceSun";
+
+        public override bool IsWanted(Options options) => options.SpaceSun;
+
+        public static bool IsActive => instance != null && instance.Active;
+
+        /// <summary>New colony offers the Space sheet.</summary>
+        public static bool Offered => IsActive && DlcManager.FeatureClusterSpaceEnabled();
+
+        /// <summary>The setup has a star and the feature is on: placement and light follow the sun.</summary>
+        public static bool InSetup(ColonySetup setup) => Offered && setup?.Space != null && setup.Space.HasStar;
+
+        /// <summary>The loaded colony has a star and the feature is on.</summary>
+        public static bool InColony => IsActive && SpaceColonyData.Instance != null && SpaceColonyData.Instance.HasStar;
+
+        protected override void InstallPatches()
+        {
+            PrefabComponents.KeepOnSaveGame<SpaceColonyData>();
+            Postfix(AccessTools.Method(typeof(ClusterGrid), nameof(ClusterGrid.HasVisibleAsteroidAtCell)), nameof(HasVisibleAsteroidAtCell_Postfix), "ClusterGrid.HasVisibleAsteroidAtCell");
+            Prefix(AccessTools.Method(typeof(ClusterGrid), nameof(ClusterGrid.GetPath),
+                new[] { typeof(AxialI), typeof(AxialI), typeof(ClusterDestinationSelector), typeof(string).MakeByRefType(), typeof(bool) }),
+                nameof(GetPath_Prefix), "ClusterGrid.GetPath");
+            Postfix(AccessTools.Method(typeof(ClusterNameDisplayScreen), nameof(ClusterNameDisplayScreen.UpdateName)), nameof(UpdateName_Postfix), "ClusterNameDisplayScreen.UpdateName");
+            Postfix(AccessTools.Method(typeof(ClusterMapScreen), nameof(ClusterMapScreen.GetGridEntityNameTarget)), nameof(GetGridEntityNameTarget_Postfix), "ClusterMapScreen.GetGridEntityNameTarget");
+            Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            ForgetOnSceneLoad(() =>
+            {
+                sun = null;
+                sunUp = false;
+                SpaceColonyData.Forget();
+            });
+        }
+
+        protected override void OnActiveChanged()
+        {
+            Refresh();
+            RefreshLabels();
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // The sun
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Puts the sun up or takes it down to match the option and the colony.</summary>
+        public static void Refresh()
+        {
+            bool want = InColony && ClusterGrid.Instance != null;
+            sunUp = want;
+            if (!want)
+            {
+                if (sun != null)
+                {
+                    Util.KDestroyGameObject(sun.gameObject);
+                    sun = null;
+                }
+                return;
+            }
+            StarClass star = SpaceColonyData.Instance.Star;
+            if (sun == null)
+            {
+                GameObject go = new GameObject("GravitasToolkitSunEntity");
+                go.SetActive(false);
+                go.AddComponent<KPrefabID>().PrefabTag = new Tag("GravitasToolkitSun");
+                // Named on the starmap's hover, but not selectable: it has no details to show.
+                go.AddComponent<KSelectable>().IsSelectable = false;
+                sun = go.AddComponent<SunEntity>();
+                sun.Star = star;
+                go.SetActive(true);
+            }
+            sun.Star = star;
+            // Telescopes would otherwise aim at the hidden centre hex; revealing it is harmless without the mod.
+            ClusterGrid.Instance.GetFOWManager()?.RevealLocation(AxialI.ZERO, 0, 0);
+        }
+
+        private static void Game_OnSpawn_Postfix()
+        {
+            try
+            {
+                Refresh();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("Space.GameSpawn", e);
+            }
+        }
+
+        private static void HasVisibleAsteroidAtCell_Postfix(AxialI cell, ref bool __result)
+        {
+            if (sunUp && !__result && cell == AxialI.ZERO)
+            {
+                __result = true;
+            }
+        }
+
+        private static bool GetPath_Prefix(AxialI end, ref string fail_reason, ref List<AxialI> __result)
+        {
+            if (!sunUp || end != AxialI.ZERO)
+            {
+                return true;
+            }
+            fail_reason = SpaceText.SunPathBlocked;
+            __result = null;
+            return false;
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Starmap labels: a second line with light and radiation, kept when zoomed out
+        // ------------------------------------------------------------------------------------------------
+
+        private static void GetGridEntityNameTarget_Postfix(ClusterMapScreen __instance, ClusterGridEntity entity, ref Transform __result)
+        {
+            try
+            {
+                if (__result == null && sunUp && entity is AsteroidGridEntity && __instance.m_gridEntityVis.TryGetValue(entity, out ClusterMapVisualizer vis))
+                {
+                    __result = vis.nameTarget;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("Space.NameTarget", e);
+            }
+        }
+
+        public static void RefreshLabels()
+        {
+            ClusterNameDisplayScreen screen = ClusterNameDisplayScreen.Instance;
+            if (screen == null || ClusterManager.Instance == null)
+            {
+                return;
+            }
+            foreach (WorldContainer world in ClusterManager.Instance.WorldContainers)
+            {
+                AsteroidGridEntity asteroid = world.GetComponent<AsteroidGridEntity>();
+                if (asteroid != null && !world.IsModuleInterior)
+                {
+                    screen.UpdateName(asteroid);
+                }
+            }
+        }
+
+        public static void RefreshLabel(WorldContainer world)
+        {
+            AsteroidGridEntity asteroid = world != null ? world.GetComponent<AsteroidGridEntity>() : null;
+            if (asteroid != null && ClusterNameDisplayScreen.Instance != null)
+            {
+                ClusterNameDisplayScreen.Instance.UpdateName(asteroid);
+            }
+        }
+
+        private static void UpdateName_Postfix(ClusterNameDisplayScreen __instance, ClusterGridEntity representedObject)
+        {
+            try
+            {
+                if (!(representedObject is AsteroidGridEntity))
+                {
+                    return;
+                }
+                ClusterNameDisplayScreen.Entry entry = __instance.GetEntry(representedObject);
+                if (entry?.display_go == null)
+                {
+                    return;
+                }
+                Transform line = entry.display_go.transform.Find(LineName);
+                WorldContainer world = representedObject.GetComponent<WorldContainer>();
+                if (!InColony || world == null)
+                {
+                    if (line != null)
+                    {
+                        line.gameObject.SetActive(false);
+                    }
+                    return;
+                }
+                if (line == null)
+                {
+                    line = MakeLine(entry.display_go.transform);
+                    if (line == null)
+                    {
+                        return;
+                    }
+                }
+                line.gameObject.SetActive(true);
+                SkyEvents.Factors(world.id, out float lightFactor, out float radFactor);
+                LocText lux = line.Find("Lux").GetComponent<LocText>();
+                LocText rads = line.Find("Rads").GetComponent<LocText>();
+                if (lightFactor <= 0f)
+                {
+                    lux.text = SpaceText.EclipseLabel;
+                    lux.color = Dim;
+                }
+                else
+                {
+                    lux.text = string.Format(SpaceText.LuxShortFormat, SpaceArt.Short(world.sunlight * lightFactor));
+                    lux.color = lightFactor > 1.001f ? Warm : Plain;
+                }
+                rads.text = string.Format(SpaceText.RadsShortFormat, SpaceArt.Short(world.cosmicRadiation * radFactor));
+                rads.color = radFactor > 1.001f ? Warm : Plain;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("Space.Label", e);
+            }
+        }
+
+        /// <summary>The line under the name: light icon and value, radiation icon and value; it does not take part in the label's layout.</summary>
+        private static Transform MakeLine(Transform root)
+        {
+            LocText name = root.GetComponentInChildren<LocText>(true);
+            RectTransform nameRow = root.Find("Name") as RectTransform;
+            if (name == null)
+            {
+                return null;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)root);
+            GameObject go = new GameObject(LineName, typeof(RectTransform));
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.SetParent(root, false);
+            go.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform reference = nameRow != null ? nameRow : name.rectTransform;
+            rt.anchorMin = reference.anchorMin;
+            rt.anchorMax = reference.anchorMax;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(320f, 30f);
+            rt.anchoredPosition = reference.anchoredPosition + new Vector2(0f, -25f);
+            HorizontalLayoutGroup row = go.AddComponent<HorizontalLayoutGroup>();
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.spacing = 3f;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            Part(rt, name, Assets.GetSprite("overlay_lights"), "Lux");
+            GameObject gap = new GameObject("Gap", typeof(RectTransform), typeof(LayoutElement));
+            gap.transform.SetParent(rt, false);
+            gap.GetComponent<LayoutElement>().preferredWidth = 8f;
+            Part(rt, name, Assets.GetSprite("overlay_radiation"), "Rads");
+            return rt;
+        }
+
+        private static void Part(Transform parent, LocText like, Sprite icon, string name)
+        {
+            GameObject iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            iconGo.transform.SetParent(parent, false);
+            Image image = iconGo.GetComponent<Image>();
+            image.sprite = icon;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            LayoutElement element = iconGo.GetComponent<LayoutElement>();
+            element.preferredWidth = 26f;
+            element.preferredHeight = 26f;
+            LocText text = UnityEngine.Object.Instantiate(like, parent, false);
+            text.name = name;
+            foreach (Transform child in text.transform)
+            {
+                UnityEngine.Object.Destroy(child.gameObject);
+            }
+            text.key = "";
+            ContentSizeFitter fitter = text.GetComponent<ContentSizeFitter>();
+            if (fitter != null)
+            {
+                UnityEngine.Object.DestroyImmediate(fitter);
+            }
+            text.fontSize = like.fontSize;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.raycastTarget = false;
+            text.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+        }
+    }
+}

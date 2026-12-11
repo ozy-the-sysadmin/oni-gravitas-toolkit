@@ -45,6 +45,8 @@
     <None Include="anim\**\*.png;anim\**\*.bytes;duplicants\*.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Steam Deck controls: the mod's Steam Input manifest and Deck layout (Features/SteamDeck/DeckLayout.cs). -->
     <None Include="steam_input\*.vdf" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The sun (Features/Space/SpaceArt.cs): edits of the game's own sun art. -->
+    <None Include="space\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Opt-in: dotnet build -c Release -p:Deploy=true copies the mod into mods\Dev\GravitasToolkit.
@@ -72,5 +74,9 @@
       <DeploySteamInput Include="$(OutDir)steam_input\*.vdf" />
     </ItemGroup>
     <Copy SourceFiles="@(DeploySteamInput)" DestinationFolder="$(OniUserDir)\mods\Dev\GravitasToolkit\steam_input" />
+    <ItemGroup>
+      <DeploySpace Include="$(OutDir)space\*.png" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeploySpace)" DestinationFolder="$(OniUserDir)\mods\Dev\GravitasToolkit\space" />
   </Target>
 </Project>

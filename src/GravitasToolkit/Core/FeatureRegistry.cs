@@ -106,6 +106,8 @@ namespace GravitasToolkit.Core
             new RocketNotices(),
             new GravitasToolkit.Features.Discord.DiscordStatus(),
             new FoodStorageDefaults(),
+            new GravitasToolkit.Features.Space.SpaceSun(),
+            new GravitasToolkit.Features.Space.SkyEvents(),
         };
 
         public static IReadOnlyList<Feature> All => features;

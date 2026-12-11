@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features.NewColony
             public List<string> y;
             public bool rg;
             public bool rd;
+            /// <summary>The Space sheet: star, eclipses, flares, hazard start, hazard cycle (absent: no star).</summary>
+            public int[] sp;
         }
 
         private sealed class AsteroidDto
@@ -51,6 +53,7 @@ namespace GravitasToolkit.Features.NewColony
             public Dictionary<string, int> go;
             public int? gr;
             public List<string> l;
+            public int? fl;
         }
 
         private sealed class PoiDto
@@ -98,11 +101,12 @@ namespace GravitasToolkit.Features.NewColony
                     go = asteroid.Geysers.Own.Count > 0 ? asteroid.Geysers.Own : null,
                     gr = asteroid.Geysers.Random,
                     l = asteroid.Landmarks,
+                    fl = setup.Space.HasStar ? asteroid.Flares : null,
                 };
                 dto.a.Add(a);
             }
             if (ownComposition && dto.a.TrueForAll(a => a.h == null && a.z == 0 && a.t == null && a.se == null && a.su == null && a.ra == null
-                && a.nl == null && a.ga == null && a.go == null && a.gr == null && a.l == null))
+                && a.nl == null && a.ga == null && a.go == null && a.gr == null && a.l == null && a.fl == null))
             {
                 dto.a = null;
             }
@@ -126,6 +130,11 @@ namespace GravitasToolkit.Features.NewColony
             {
                 dto.x = new List<int>(setup.RemovedPois);
                 dto.x.Sort();
+            }
+            if (setup.Space.HasStar)
+            {
+                SpaceSetup sp = setup.Space;
+                dto.sp = new[] { (int)sp.Star, sp.Eclipses, sp.Flares, sp.HazardStart, sp.HazardCycle };
             }
             dto.g = Differences(setup.GameSettings, CustomGameSettings.Instance?.QualitySettings);
             dto.m = Differences(setup.Mixing, CustomGameSettings.Instance?.MixingSettings);
@@ -303,6 +312,7 @@ namespace GravitasToolkit.Features.NewColony
                         Radiation = a.ra,
                         NorthernLights = a.nl,
                         Landmarks = a.l,
+                        Flares = a.fl,
                     };
                     if (asteroid.Pinned)
                     {
@@ -320,6 +330,17 @@ namespace GravitasToolkit.Features.NewColony
             if (dto.x != null)
             {
                 setup.RemovedPois.UnionWith(dto.x);
+            }
+            if (dto.sp != null && dto.sp.Length >= 5 && dto.sp[0] > 0 && dto.sp[0] <= (int)StarClass.Blue)
+            {
+                setup.Space = new SpaceSetup
+                {
+                    Star = (StarClass)dto.sp[0],
+                    Eclipses = Math.Max(0, Math.Min(3, dto.sp[1])),
+                    Flares = Math.Max(0, Math.Min(3, dto.sp[2])),
+                    HazardStart = Math.Max(0, Math.Min(2, dto.sp[3])),
+                    HazardCycle = Math.Max(1, dto.sp[4]),
+                };
             }
             if (dto.i != null)
             {

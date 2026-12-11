@@ -451,14 +451,20 @@ namespace GravitasToolkit.Features.NewColony
         }
 
         /// <summary>
+        /// With <paramref name="reserveCentre"/> nothing may stay on the centre hex (the sun).
         /// Puts the prediction and the player's pins together: pinned objects keep their hex (one that is
         /// off the map or doubly taken is unpinned), everything else takes the seed's hex, and whatever lands
         /// on a taken hex moves to the nearest free one.
         /// </summary>
-        public static void Resolve(ColonySetup setup, Prediction prediction)
+        public static void Resolve(ColonySetup setup, Prediction prediction, bool reserveCentre = false)
         {
             int radius = setup.Radius;
             HashSet<HexPos> taken = new HashSet<HexPos>();
+            if (reserveCentre)
+            {
+                // The sun's hex.
+                taken.Add(new HexPos(0, 0));
+            }
             for (int i = 0; i < setup.Asteroids.Count; i++)
             {
                 AsteroidSetup asteroid = setup.Asteroids[i];

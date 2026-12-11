@@ -113,6 +113,10 @@ namespace GravitasToolkit.Features.NewColony
             {
                 min++;
             }
+            if (Space.SpaceSun.InSetup(setup) && setup.Asteroids.Count >= Space.SpaceRules.ManyWorlds)
+            {
+                min = Math.Max(min, Space.SpaceRules.MinRadiusMany);
+            }
         }
 
         private string radiiKey;
@@ -237,6 +241,14 @@ namespace GravitasToolkit.Features.NewColony
                 return null;
             }
             AsteroidSetup asteroid = setup.Asteroids[index];
+            if (Space.SpaceSun.InSetup(setup) && category != ColonyCatalog.NorthernLightsCategory)
+            {
+                // With a sun the distance decides.
+                float u = Space.SpaceRules.AreaShare(asteroid.Hex, setup.Radius);
+                return category == ColonyCatalog.SunlightCategory
+                    ? Space.SpaceRules.SunlightTrait(Space.SpaceRules.LuxIndex(u, setup.Space.Star))
+                    : Space.SpaceRules.RadiationTrait(Space.SpaceRules.RadIndex(u, setup.Space.Star));
+            }
             string chosen = category == ColonyCatalog.SunlightCategory ? asteroid.Sunlight : category == ColonyCatalog.RadiationCategory ? asteroid.Radiation : asteroid.NorthernLights;
             return chosen ?? ColonyCatalog.OwnFixed(AsteroidWorld(setup, index), category);
         }

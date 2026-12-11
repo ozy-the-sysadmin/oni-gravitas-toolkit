@@ -23,6 +23,8 @@ namespace GravitasToolkit.Features.NewColony
         public int Asteroid = -1;
         /// <summary>Point of interest index it concerns, or -1.</summary>
         public int Poi = -1;
+        /// <summary>A world path the band offers to add ("Add ..."), or null.</summary>
+        public string FixWorld;
 
         public override string ToString() => Severity + " " + Code + ": " + Text;
     }

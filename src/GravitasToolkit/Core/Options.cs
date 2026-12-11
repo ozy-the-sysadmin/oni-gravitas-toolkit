@@ -382,6 +382,16 @@ namespace GravitasToolkit.Core
         [FeatureOption("ClusterSetup")]
         public int ClusterSetupMostAsteroids { get; set; } = 30;
 
+        // [SpaceSun]
+        [Option("The sun", "Spaced Out. New colony gets a Space sheet: put a red, yellow or blue-white star on the starmap's centre hex. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Left on None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light.", "World generation")]
+        [JsonProperty]
+        public bool SpaceSun { get; set; } = true;
+
+        // [SkyEvents]
+        [Option("Eclipses and solar flares", "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes.", "World generation")]
+        [JsonProperty]
+        public bool SkyEvents { get; set; } = true;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]

@@ -3049,9 +3049,19 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SANDBOX_DEBUG.SUMMARY"
 msgid "A Debug button beside Sandbox turns the game's debug keys on and off."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY"
+msgid "Eclipses on a published schedule and repeating solar flares for colonies with a sun."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY"
+msgid "A sun on the starmap's centre, set in New colony: asteroids placed by climate, light and radiation from their distance."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.STEAM_DECK.SUMMARY
@@ -8414,6 +8424,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.TOOLTIP"
 msgid "A queued skill is learned only when the Duplicant's morale still meets its morale need after learning it, so the queue never causes stress. Until then the skill stays queued; its tooltip in the Skills screen says it is waiting. Turning this off learns queued skills as soon as a skill point is free."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.NAME"
+msgid "Eclipses and solar flares"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME"
 msgid "More space POI information"
@@ -8422,6 +8442,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.TOOLTIP"
 msgid "Spaced Out: a space point of interest's information also shows its maximum mass, refill rate, time until full and the mass of each element, and how long an artifact takes to recharge."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME"
+msgid "The sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.TOOLTIP"
+msgid "Spaced Out. New colony gets a Space sheet: put a red, yellow or blue-white star on the starmap's centre hex. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Left on None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.NAME
@@ -12132,6 +12162,401 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP"
 msgid "Waiting for morale: learning it now would raise {0}'s morale need above their morale."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ADD_WORLD_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ADD_WORLD_FORMAT"
+msgid "Add {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.AFTER_FIRST_LAUNCH
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AFTER_FIRST_LAUNCH"
+msgid "After the first launch"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.AFTER_LAUNCH_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AFTER_LAUNCH_HELP"
+msgid "once your first rocket leaves"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.AT_CYCLE_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AT_CYCLE_HELP"
+msgid "from the cycle you choose"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.AT_ONCE_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AT_ONCE_HELP"
+msgid "from the first cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CALM_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CALM_HELP"
+msgid "rarer and milder"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CHANGE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CHANGE_FORMAT"
+msgid "Space: {0} star"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.CLIMATE_DETAIL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CLIMATE_DETAIL"
+msgid "It is placed against its climate. That works; its light and radiation follow its distance."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.COLD_NEAR_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.COLD_NEAR_FORMAT"
+msgid "{0}: a frozen world close to the sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES"
+msgid "Eclipses"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSES_HELP"
+msgid "Each asteroid has its own eclipse schedule, shown in its starmap panel. No sunlight during an eclipse; radiation stays."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_IN_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_IN_FORMAT"
+msgid "In {0:0.0} cycles (cycle {1})"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_LABEL"
+msgid "Eclipse"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOTIFICATION_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOTIFICATION_FORMAT"
+msgid "Eclipse on {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOTIFICATION_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOTIFICATION_TOOLTIP_FORMAT"
+msgid "No sunlight on {0} for about {1}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_NOW"
+msgid "Now"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ECLIPSE_TOOLTIP_FORMAT"
+msgid "No sunlight while it lasts (about {0}); radiation stays. Plan batteries for solar panels and light for plants."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.EVENTS_START
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.EVENTS_START"
+msgid "Events start"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.EVENTS_START_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.EVENTS_START_HELP"
+msgid "When eclipses and solar flares begin."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.EVERY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.EVERY_FORMAT"
+msgid "Every {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_EVERY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_EVERY_FORMAT"
+msgid "{0}, every ~{1} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_HELP"
+msgid "Some asteroids have solar flares, set on each asteroid's card next to meteor showers. A flare raises light and radiation for a while, then repeats. Flares never break buildings."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_OFF
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_OFF"
+msgid "off in Space settings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_CHIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_CHIP_FORMAT"
+msgid "{0}  {1}c"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_LABEL"
+msgid "Flare"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_MILD
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_MILD"
+msgid "Mild"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_MILD_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_MILD_HELP"
+msgid "A flare about every 40 cycles: light and radiation ×1.5 for a quarter cycle."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NONE"
+msgid "None"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NONE_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NONE_HELP"
+msgid "No solar flares on this asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOTIFICATION_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOTIFICATION_FORMAT"
+msgid "Solar flare on {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOTIFICATION_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOTIFICATION_TOOLTIP_FORMAT"
+msgid "Light and radiation on {0} are ×{1:0.#} for about {2}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOW_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOW_FORMAT"
+msgid "Flare now: ×{0:0.#}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_ROLLED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_ROLLED"
+msgid "rolled from the distance to the sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_STRONG
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_STRONG"
+msgid "Strong"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_STRONG_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_STRONG_HELP"
+msgid "A flare about every 25 cycles: light and radiation ×2 for a quarter cycle."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.HEXES_FROM_SUN_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HEXES_FROM_SUN_FORMAT"
+msgid "{0:0.#} hexes from the sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.HEX_IS_SUN
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HEX_IS_SUN"
+msgid "The sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.HOT_FAR_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HOT_FAR_FORMAT"
+msgid "{0}: a hot world far from the sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.INFO_ECLIPSES
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.INFO_ECLIPSES"
+msgid "Eclipses"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.INFO_FLARES
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.INFO_FLARES"
+msgid "Solar flares"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.INFO_NEXT_ECLIPSE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.INFO_NEXT_ECLIPSE"
+msgid "Next"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LEVELS_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LEVELS_HELP"
+msgid "How often, and how long or strong:"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_CALM
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_CALM"
+msgid "Calm"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_NORMAL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_NORMAL"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_OFF
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_OFF"
+msgid "Off"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_WILD
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LEVEL_WILD"
+msgid "Wild"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LIGHT_SET_BY_DISTANCE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LIGHT_SET_BY_DISTANCE_FORMAT"
+msgid "Set by the distance from the sun: {0:0.#} hexes. Picking another step moves the asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.LUX_SHORT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LUX_SHORT_FORMAT"
+msgid "{0} lux"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_MARSHY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_MARSHY"
+msgid "Experiment 52B and the tungsten volcano come only from the Marshy Asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_NIOBIUM
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_NIOBIUM"
+msgid "The niobium volcano comes only from the Superconductive Asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_TUNDRA
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_TUNDRA"
+msgid "The Temporal Tear Opener's lab comes with the Tundra Asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_WATER
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_WATER"
+msgid "Graphite comes only from the Water Asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_WORLD_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MISSING_WORLD_FORMAT"
+msgid "No {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT"
+msgid "Moved from {0:0.#} to {1:0.#} hexes from the sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.NORMAL_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.NORMAL_HELP"
+msgid "the default"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.NO_HEX_FOR_STEP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.NO_HEX_FOR_STEP"
+msgid "No hex of this starmap gives that step."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.RADIUS_RAISED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.RADIUS_RAISED"
+msgid "The starmap grew to radius 8 to leave room around the sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.RADS_SHORT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.RADS_SHORT_FORMAT"
+msgid "{0} rads"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.REQUIRED_LIST
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.REQUIRED_LIST"
+msgid "Always part of a colony with a sun: Water, Superconductive, Tundra and Marshy Asteroids."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SOLAR_FLARES
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SOLAR_FLARES"
+msgid "Solar flares"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.START_AFTER_LAUNCH
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.START_AFTER_LAUNCH"
+msgid "After first launch"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.START_AT_CYCLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.START_AT_CYCLE"
+msgid "At cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.START_AT_ONCE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.START_AT_ONCE"
+msgid "At once"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_BLUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_BLUE"
+msgid "Blue-white"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_CAPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_CAPTION"
+msgid "STAR"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_FACTOR_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_FACTOR_FORMAT"
+msgid "×{0} light"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE"
+msgid "None"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE_NOTE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE_NOTE"
+msgid "No sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE_TOOLTIP"
+msgid "No sun: the starmap stays as the game makes it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_RED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_RED"
+msgid "Red dwarf"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_TOOLTIP_FORMAT"
+msgid "{0} star on the centre hex. Every asteroid is placed by its climate, hottest nearest; its light and radiation come from its distance."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_YELLOW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_YELLOW"
+msgid "Yellow"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.STEP_SPACE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STEP_SPACE"
+msgid "Space"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SUN_NAME_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SUN_NAME_FORMAT"
+msgid "Sun ({0})"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SUN_PATH_BLOCKED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SUN_PATH_BLOCKED"
+msgid "Rockets cannot fly into the sun"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TITLE"
+msgid "Space"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_FORMAT"
+msgid "Space: {0} star"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_NONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.TOOLBAR_NONE"
+msgid "Space: no sun (the game's own starmap)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WILD_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WILD_HELP"
+msgid "more often and stronger"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE_POI_INFO.ARTIFACT_RECHARGE_LABEL

@@ -17,6 +17,7 @@ namespace GravitasToolkit.Core
             T(typeof(OptionsText), "OPTIONS_SCREEN"),
             T(typeof(GravitasToolkit.Features.NewColony.Ui.NcText), "NEW_COLONY.WINDOW"),
             T(typeof(GravitasToolkit.Features.NewColony.ColonyText), "NEW_COLONY.COLONY"),
+            T(typeof(GravitasToolkit.Features.Space.SpaceText), "SPACE"),
             T(typeof(GravitasToolkit.Features.DupeGeneration.Ui.DupeText), "DUPLICANT_CUSTOMISER"),
             T(typeof(GravitasToolkit.Features.Blueprints.BlueprintsText), "BLUEPRINTS.DATA"),
             T(typeof(GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText), "BLUEPRINTS.UI"),

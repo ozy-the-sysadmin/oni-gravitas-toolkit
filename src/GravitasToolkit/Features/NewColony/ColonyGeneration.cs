@@ -174,7 +174,8 @@ namespace GravitasToolkit.Features.NewColony
         {
             ClusterLayout layout = ColonyCatalog.Layout(setup.ClusterId);
             if (layout == null || setup.Radius != Math.Max(1, layout.numRings) || setup.RemovedPois.Count > 0
-                || setup.RemoveGeothermal || setup.RemoveDemolior || setup.Asteroids.Count != layout.worldPlacements.Count)
+                || setup.RemoveGeothermal || setup.RemoveDemolior || setup.Asteroids.Count != layout.worldPlacements.Count
+                || Space.SpaceSun.InSetup(setup))
             {
                 return false;
             }
@@ -294,8 +295,18 @@ namespace GravitasToolkit.Features.NewColony
                     }
                     world.ReplaceSeasons(seasons);
                 }
-                SetFixed(world, ColonyCatalog.SunlightCategory, asteroid.Sunlight);
-                SetFixed(world, ColonyCatalog.RadiationCategory, asteroid.Radiation);
+                if (Space.SpaceSun.InSetup(setup))
+                {
+                    // The sun: the distance decides light and radiation, written into the world so the colony keeps them.
+                    float u = Space.SpaceRules.AreaShare(asteroid.Hex, setup.Radius);
+                    SetFixed(world, ColonyCatalog.SunlightCategory, Space.SpaceRules.SunlightTrait(Space.SpaceRules.LuxIndex(u, setup.Space.Star)));
+                    SetFixed(world, ColonyCatalog.RadiationCategory, Space.SpaceRules.RadiationTrait(Space.SpaceRules.RadIndex(u, setup.Space.Star)));
+                }
+                else
+                {
+                    SetFixed(world, ColonyCatalog.SunlightCategory, asteroid.Sunlight);
+                    SetFixed(world, ColonyCatalog.RadiationCategory, asteroid.Radiation);
+                }
                 SetFixed(world, ColonyCatalog.NorthernLightsCategory, asteroid.NorthernLights);
                 if (setup.RemoveGeothermal)
                 {
@@ -520,10 +531,16 @@ namespace GravitasToolkit.Features.NewColony
         /// <summary>The new colony exists: the start succeeded. Tell the player about a Temporal Tear Opener that found no room.</summary>
         public static void ColonySpawned()
         {
-            bool checkTear = armed != null && tearOpenerWanted;
+            ColonySetup setup = armed;
+            bool checkTear = setup != null && tearOpenerWanted;
             if (SaveLoader.Instance == null || SaveLoader.Instance.loadedFromSave)
             {
                 return;
+            }
+            if (setup != null && Space.SpaceSun.InSetup(setup))
+            {
+                Space.SpaceColonyData.Create(setup);
+                Space.SpaceSun.Refresh();
             }
             LastStartFailed = false;
             Disarm();
