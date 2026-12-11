@@ -96,13 +96,15 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             float toolX = BandWidth - Edge - TileSize;
             float overlayX = toolX - Gap - TileSize;
-            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, DeckInput.OverlayButton);
+            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, DeckInput.OverlayButton,
+                held => CloseOr(held, DeckInput.OverlayButton, OverlayOn, () => OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID)));
             overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
             overlayIcon = Icon(overlays);
             overlayBadge = DeckLook.Badge(right, DeckInput.OverlayButton, overlayX + TileSize - 6f, tileTop + 4f);
             overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
-            RectTransform tools = Tile(right, "Tools", toolX, tileTop, global::Action.Dig);
+            RectTransform tools = Tile(right, "Tools", toolX, tileTop, global::Action.Dig,
+                held => CloseOr(held, global::Action.Dig, () => DeckHud.ToolInHand != null, PutToolAway));
             toolFill = UiKit.Image(DeckLook.Box(tools, "Fill", 4f, 4f, TileSize - 8f, TileSize - 8f), DeckLook.Magenta, Diamond);
             toolIcon = Icon(tools);
             toolBadge = DeckLook.Badge(right, global::Action.Dig, toolX + TileSize - 6f, tileTop + 4f);
@@ -115,6 +117,38 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             shownAny = false;
             shownAlpha = -1f;
             Refresh();
+        }
+
+        /// <summary>A tap on a tile whose overlay or tool is on turns it off, as B does; otherwise the button's own tap or hold.</summary>
+        private static void CloseOr(bool held, global::Action button, System.Func<bool> isOn, System.Action close)
+        {
+            if (!held && isOn())
+            {
+                close();
+            }
+            else
+            {
+                DeckInput.Touched(button, held);
+            }
+        }
+
+        /// <summary>An overlay of its own is on (not one the tool in hand brought: the Tools tile carries that).</summary>
+        private static bool OverlayOn()
+        {
+            OverlayScreen screen = OverlayScreen.Instance;
+            return screen != null && screen.mode != OverlayModes.None.ID && !DeckOverlays.ToolBrought(DeckHud.ToolInHand, screen.mode);
+        }
+
+        /// <summary>The tool in hand put away as the game's Escape does: its sound, the tool menu cleared, the select tool back.</summary>
+        private static void PutToolAway()
+        {
+            string sound = GlobalAssets.GetSound(PlayerController.Instance.ActiveTool.GetDeactivateSound());
+            if (sound != null)
+            {
+                KMonoBehaviour.PlaySound(sound);
+            }
+            ToolMenu.Instance?.ClearSelection();
+            SelectTool.Instance.Activate();
         }
 
         private const float BandWidth = 460f;
