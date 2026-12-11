@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.14.1 - 2026-12-11
+
+### Changed
+- Steam Deck: with the column enlarged by a tap, every alert shows its × to dismiss it.
+- Steam Deck: tapping Overlays with an overlay on, or Tools with a tool in hand, turns it off as B does.
+
+### Fixed
+- Steam Deck: the All resources list scrolls by dragging a finger (or the mouse wheel).
+
 ## v0.14.0 - 2026-12-11
 
 ### New
