@@ -105,35 +105,31 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return button;
         }
 
-        /// <summary>The Menu marker's bottom edge: the side column starts under it.</summary>
-        public const float MenuBottom = PlateTop + ClockSize;
-
         /// <summary>
-        /// Top right, as big as the clock: a gear with the Deck's Menu button (three lines) at its corner; Menu or a tap opens
-        /// the options (the pause menu).
+        /// Top right, in the bar: a gear filling the plate's height with the Deck's Menu button (three lines) beside it;
+        /// Menu or a tap opens the options (the pause menu).
         /// </summary>
         private static void BuildMenuMarker(Transform front)
         {
-            const float size = ClockSize;
-            const float gearSize = 58f;
-            RectTransform plate = DeckLook.BoxRight(front, "Menu", 6f, PlateTop, size, size);
-            DeckLook.Plate(plate, DeckLook.Bar);
-            Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", (size - gearSize) / 2f, 6f, gearSize, gearSize), Color.white,
+            const float width = 76f;
+            const float gearSize = 36f;
+            RectTransform plate = PlateAt(front, "Menu", 6f, width, true);
+            Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", 6f, (PlateHeight - gearSize) / 2f, gearSize, gearSize), Color.white,
                 Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"));
             gear.preserveAspect = true;
-            BuildMenuGlyph(plate, size - 34f, size - 28f);
-            Hit(plate, "Open", 0f, 0f, size, size, OpenPauseMenu);
+            BuildMenuGlyph(plate, width - 30f, (PlateHeight - 18f) / 2f);
+            Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu);
         }
 
         /// <summary>The Deck's Menu button as it looks: a dark rounded key with three white lines.</summary>
         private static void BuildMenuGlyph(RectTransform plate, float x, float y)
         {
-            RectTransform key = DeckLook.Box(plate, "MenuKey", x, y, 30f, 24f);
+            RectTransform key = DeckLook.Box(plate, "MenuKey", x, y, 24f, 18f);
             DeckLook.Plate(key, DeckLook.BadgeFill);
             UiKit.Image(UiKit.Fill(key, "Edge"), DeckLook.Divider, UiGlyphs.Outline).type = Image.Type.Sliced;
             for (int i = 0; i < 3; i++)
             {
-                UiKit.Image(DeckLook.Box(key, "Line" + i, 8f, 6f + i * 5f, 14f, 2.2f), Color.white, null);
+                UiKit.Image(DeckLook.Box(key, "Line" + i, 6f, 4.5f + i * 4f, 12f, 2f), Color.white, null);
             }
         }
 
