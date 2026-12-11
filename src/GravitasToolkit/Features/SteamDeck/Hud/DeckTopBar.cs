@@ -106,31 +106,39 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         /// <summary>
-        /// Top right, in the bar: a gear filling the plate's height with the Deck's Menu button (three lines) beside it;
-        /// Menu or a tap opens the options (the pause menu).
+        /// Top right, in the bar, styled like the corner tiles: a gear with the Deck's Menu button (three lines) as a smaller
+        /// badge on its top-right corner; Menu or a tap opens the options (the pause menu).
         /// </summary>
         private static void BuildMenuMarker(Transform front)
         {
-            const float width = 76f;
+            const float width = 58f;
             const float gearSize = 36f;
+            const float gearX = 6f;
+            const float gearY = 4f;
             RectTransform plate = PlateAt(front, "Menu", 6f, width, true);
-            Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", 6f, (PlateHeight - gearSize) / 2f, gearSize, gearSize), Color.white,
+            Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", gearX, gearY, gearSize, gearSize), Color.white,
                 Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"));
             gear.preserveAspect = true;
-            BuildMenuGlyph(plate, width - 30f, (PlateHeight - 18f) / 2f);
+            BuildMenuGlyph(plate, gearX + gearSize - 2f, gearY + 6f);
             Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu);
         }
 
-        /// <summary>The Deck's Menu button as it looks: a dark rounded key with three white lines.</summary>
-        private static void BuildMenuGlyph(RectTransform plate, float x, float y)
+        private static Sprite MenuLines => UiGlyphs.Make("DeckMenuLines", p =>
         {
-            RectTransform key = DeckLook.Box(plate, "MenuKey", x, y, 24f, 18f);
+            p.Line(3f, 4f, 13f, 4f, 1.8f);
+            p.Line(3f, 8f, 13f, 8f, 1.8f);
+            p.Line(3f, 12f, 13f, 12f, 1.8f);
+        });
+
+        /// <summary>The Deck's Menu button as a corner badge centred on (cx, cy): a dark key with three white lines.</summary>
+        private static void BuildMenuGlyph(RectTransform plate, float cx, float cy)
+        {
+            const float w = 20f, h = 16f;
+            RectTransform key = DeckLook.Box(plate, "MenuKey", cx - w / 2f, cy - h / 2f, w, h);
             DeckLook.Plate(key, DeckLook.BadgeFill);
-            UiKit.Image(UiKit.Fill(key, "Edge"), DeckLook.Divider, UiGlyphs.Outline).type = Image.Type.Sliced;
-            for (int i = 0; i < 3; i++)
-            {
-                UiKit.Image(DeckLook.Box(key, "Line" + i, 6f, 4.5f + i * 4f, 12f, 2f), Color.white, null);
-            }
+            // One drawn sprite, so the three lines scale alike (separate thin boxes round to unequal widths).
+            Image lines = UiKit.Image(DeckLook.Box(key, "Lines", 3f, 1f, 14f, 14f), Color.white, MenuLines);
+            lines.preserveAspect = true;
         }
 
                 /// <summary>The pause menu, as Escape opens it from the world (the game's own check that it may open now).</summary>
