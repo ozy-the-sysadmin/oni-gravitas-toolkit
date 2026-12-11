@@ -78,3 +78,68 @@ picture, would be Gemini edits of the same sun (none asked for yet; no rings aro
 
 - Rocket interiors keep the game's light (no events inside rockets).
 - The sky darkening during an eclipse was not looked at on a surface in game yet.
+
+# Space: discoveries, space traits and the cryo pod
+
+Spaced Out only, colonies made with a star.
+
+| Feature | Option | Code |
+|---|---|---|
+| Discoveries | `SpaceDiscoveries`, `SpaceDiscoveriesAmount`, `SpaceDiscoveriesCryoPod` | `Features/Space/SpaceDiscoveries.cs`, `SpaceDiscoveriesData.cs`, `SpaceMarker.cs`, `DiscoveryPlacement.cs`, `DiscoveryEvents.cs`, `DiscoveryRewards.cs`, `SpaceCrew.cs`, `SpaceCryoPod.cs` |
+| Space traits and colony bonuses | `SpaceTraits` | `Features/Space/SpaceTraits.cs`, `SpaceTraitPatches.cs`, `SpaceBonuses.cs` |
+
+Texts: `SpaceDiscoveriesText.cs` (`SPACE.DISCOVERIES`), `SpaceTraitsText.cs` (`SPACE.TRAITS`), `SpaceCryoPod.cs`
+(`SPACE.CRYO_POD`).
+
+## What the player sees
+
+- A discovery hex shows nothing until it is fully revealed; then "Unknown signal" (a question mark) and a notice.
+- A rocket in the hex identifies it (derelict ship or cryo pod art, name, a notice).
+- A crewed rocket stopped there raises an event notice, again when its requirement becomes met; the starmap details
+  panel has "Open event". The event says what it needs, how far along it is, and greys the option with the reason;
+  "Let me think about it" leaves, nothing is ever lost.
+- Requirements: bring 500 kg Steel in the cargo bays (used up), park 2 cycles, or a Duplicant aboard with a skill
+  (Improved Construction II; Medicine Compounding for a cryo pod).
+- Derelict rewards: a stash by tier (steel, metals, plastic, fullerene or niobium, data banks) left in the hex for the
+  cargo bays, plus one of: a flight log (reveals the two farthest hidden discoveries), a space trait for a chosen crew
+  member, a colony bonus, or a Vacillator recharge item.
+- Cryo pod: wakes Orrin or Vesna (own looks, Ancient Knowledge, +5 every attribute, a space trait, 3 skill points),
+  who joins the crew and the colony.
+
+## Rules
+
+- Placement once per colony, seeded: empty hexes not next to an asteroid, at least 2 from the centre; count by amount
+  (4 / 7 / 10 on a 12-ring map, scaled by area); thirds by distance from the start are tiers 1-3; cryo pods (1, 2 on
+  Many) on tier 2 or more; Vacillator recharges (1, 2 on Many) on the highest tiers.
+- Checked every second: reveal, identification, parked time, crew aboard.
+- Space traits: Star pilot +5 Piloting (Space navigation); Steady hands +20 % space harvesting; Void lungs -40 % oxygen
+  inside rockets (not with Deeper Diver's Lungs); Lead-lined +25 % radiation resistance; Sun-hardened never sunburnt;
+  Navigator +50 % telescope speed and the rocket's sight radius 3. Never in the Printing Pod or Vacillator pools.
+- Colony bonuses: Star charts -10 % fuel per hex; Harvest techniques +10 % space harvesting; Survey data +1 telescope
+  radius; Field resonance +10 % space POI recharge.
+
+## Saves
+
+- `SpaceDiscoveriesData` on the SaveGame object (`PrefabComponents.KeepOnSaveGame`), added the first time discoveries
+  run in a colony with a star: the records (as JSON) and the bonuses. Markers are never saved.
+- Woken Duplicants use mod personalities (`Core/ModPersonalitySaves.cs`): saved under a base-game stand-in, so without
+  the mod they load and play under their name.
+- Without the mod: loads and plays; stashes stay in the hexes; space traits do nothing.
+
+## Option off
+
+- `SpaceDiscoveries` off: markers and notices go, nothing new is placed; records stay and come back when on again.
+  `SpaceDiscoveriesCryoPod` off hides cryo pods only.
+- `SpaceTraits` off: traits and bonuses stay recorded but do nothing (live, no restart).
+
+## Art to request
+
+Derelict and cryo pod markers reuse the game's space POI stations; the events reuse the game's event pictures. Own
+art (a derelict Gravitas ship in three states of wear, a drifting cryo pod) would be Gemini edits of
+`gravitas_space_poi_kanim` stations.
+
+## Known gaps
+
+- The discovery log window (WP3) is not built: it needs a mock-up first.
+- The amount is a mod option, not a Space-sheet setting.
+- Cargo bays collect the stash only for the materials their filter allows (game behaviour).
