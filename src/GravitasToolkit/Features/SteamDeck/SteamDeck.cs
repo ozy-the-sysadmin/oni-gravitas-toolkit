@@ -162,6 +162,7 @@ namespace GravitasToolkit.Features.SteamDeck
             if (Serves)
             {
                 BackButtons.Ensure();
+                DeckTouch.Tick();
                 DeckInput.Tick();
                 DeckHaptics.Update();
                 DeckPanel.Tick();
@@ -177,6 +178,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static void Forget()
         {
             DeckScreen.Forget();
+            DeckTouch.Forget();
             DeckInput.Close();
             DeckPanel.Forget();
             DeckScroll.Forget();
