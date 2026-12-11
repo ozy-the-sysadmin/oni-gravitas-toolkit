@@ -83,6 +83,36 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return rt;
         }
 
+        /// <summary>A touch area of the bar and what it does.</summary>
+        private sealed class HitArea
+        {
+            public RectTransform Rect;
+            public string Name;
+            public System.Action Click;
+            private float firedAt = -1f;
+
+            /// <summary>Runs the action once per press: the pad's A and the button's own click may both report it.</summary>
+            public void Fire()
+            {
+                float now = Time.unscaledTime;
+                if (now - firedAt < 0.4f)
+                {
+                    return;
+                }
+                firedAt = now;
+                try
+                {
+                    Click();
+                }
+                catch (System.Exception e)
+                {
+                    Log.WarnOnce("SteamDeck.BarClick." + Name, e);
+                }
+            }
+        }
+
+        private static readonly List<HitArea> hitAreas = new List<HitArea>();
+
         private static Button Hit(Transform parent, string name, float x, float y, float w, float h, System.Action click)
         {
             RectTransform rt = DeckLook.Box(parent, name, x, y, w, h);
@@ -91,18 +121,33 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(() =>
-            {
-                try
-                {
-                    click();
-                }
-                catch (System.Exception e)
-                {
-                    Log.WarnOnce("SteamDeck.BarClick." + name, e);
-                }
-            });
+            HitArea area = new HitArea { Rect = rt, Name = name, Click = click };
+            hitAreas.Add(area);
+            button.onClick.AddListener(area.Fire);
             return button;
+        }
+
+        /// <summary>
+        /// A press of the pad's A (the game's left click) with the cursor on one of the bar's buttons acts on it: the
+        /// game's virtual input module does not hand such a press to the bar as a click. True when one was under it.
+        /// </summary>
+        internal static bool PressAt(Vector2 screen)
+        {
+            foreach (HitArea area in hitAreas)
+            {
+                if (area.Rect == null || !area.Rect.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                Canvas canvas = area.Rect.GetComponentInParent<Canvas>();
+                Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+                if (RectTransformUtility.RectangleContainsScreenPoint(area.Rect, screen, camera))
+                {
+                    area.Fire();
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -728,6 +773,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             metersPlate = batteryPlate = null;
             cycle = null;
             clockTurn = null;
+            hitAreas.Clear();
         }
     }
 }

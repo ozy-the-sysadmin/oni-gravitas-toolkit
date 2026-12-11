@@ -179,6 +179,12 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 return true;
             }
+            if (action == global::Action.MouseLeft && down && Hud.DeckHud.Shown
+                && Hud.DeckTopBar.PressAt(new Vector2(KInputManager.virtualCursorPos.x, KInputManager.virtualCursorPos.y)))
+            {
+                swallowUp[(int)action] = true;
+                return true;
+            }
             if (action == global::Action.MouseRight && down && CloseGameMessage())
             {
                 swallowUp[(int)action] = true;
