@@ -452,6 +452,21 @@ namespace GravitasToolkit.Features.SteamDeck
                 SelectTool.Instance.Select(null, true);
             }
             PlanScreen.Instance.CopyBuildingOrder(def, null);
+            RefuseUnplaceable();
+        }
+
+        /// <summary>
+        /// The game handed out its missing-resources tool (the building lacks materials and nothing lets it be planned
+        /// anyway): it places nothing, so it is taken back at once, with the refusal sound.
+        /// </summary>
+        internal static void RefuseUnplaceable()
+        {
+            if (PlayerController.Instance != null && PlayerController.Instance.ActiveTool is PrebuildTool)
+            {
+                PlanScreen.Instance.CloseRecipe();
+                SelectTool.Instance.Activate();
+                DeckWheels.PlaySound("Negative");
+            }
         }
     }
 }

@@ -526,6 +526,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 SelectTool.Instance.Select(null, true);
             }
             PlanScreen.Instance.CopyBuildingOrder(source);
+            BuildWheel.RefuseUnplaceable();
         }
 
         /// <summary>L4 hold: the game's Copy Settings from the building under the cursor, else the one selected.</summary>
@@ -619,6 +620,7 @@ namespace GravitasToolkit.Features.SteamDeck
                         {
                             PlanScreen.Instance.CopyBuildingOrder(last, DeckWheels.Facade(last));
                         }
+                        BuildWheel.RefuseUnplaceable();
                     }
                     else if (DeckWheels.ForButton(action, tapped: true) is IDeckMode wheel)
                     {
