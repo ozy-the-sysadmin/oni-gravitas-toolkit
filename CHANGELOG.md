@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.5 - 2026-12-11
+
+### Changed
+- Steam Deck: the first tap on the right-hand column enlarges the whole column, not only the alerts.
+- Steam Deck: with a wheel open, tapping another corner button opens that one instead of only closing the wheel.
+- The pause menu no longer has a Gravitas Toolkit row (the options stay on the Mods screen), and its Deck controls row has the menu's usual colour.
+
+### Fixed
+- Steam Deck: B no longer presses the corner buttons or the wheels; only A, a click or a tap does.
+- Steam Deck: a touch reaches the button or list under the finger even right after the pad was used, drags included; before, it could be lost.
+
 ## v0.13.4 - 2026-12-10
 
 ### Changed
