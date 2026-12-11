@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GravitasToolkit.Core;
 using TMPro;
 using UnityEngine;
@@ -146,25 +147,62 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             TileTouch touched = rt.gameObject.AddComponent<TileTouch>();
             touched.Button = button;
             touched.Instead = touch;
+            touches.Add(touched);
             return rt;
         }
 
-        /// <summary>A touch on a tile: a tap or, once held <see cref="HoldSeconds"/>, a hold of its button.</summary>
+        private static readonly List<TileTouch> touches = new List<TileTouch>();
+
+        /// <summary>
+        /// A tap on a tile under an open wheel's veil goes to the tile. False when no tile is under the point.
+        /// </summary>
+        internal static bool TapThrough(Vector2 screen)
+        {
+            foreach (TileTouch tile in touches)
+            {
+                if (tile == null || !tile.isActiveAndEnabled)
+                {
+                    continue;
+                }
+                RectTransform rect = (RectTransform)tile.transform;
+                Canvas canvas = rect.GetComponentInParent<Canvas>();
+                Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+                if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, camera))
+                {
+                    continue;
+                }
+                tile.Tap();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A touch on a tile: a tap or, once held <see cref="HoldSeconds"/>, a hold of its button. The left button only:
+        /// B reaches the interface as a right click and must not press a tile.
+        /// </summary>
         private sealed class TileTouch : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
             public global::Action Button;
             /// <summary>What a tap (false) or a hold (true) does instead of the button's own.</summary>
             public System.Action<bool> Instead;
+            /// <summary>The wheel this tile's last touch opened.</summary>
+            public IDeckMode Opened;
             private float downAt = -1f;
+
+            public void Tap() => Run(false);
 
             public void OnPointerDown(PointerEventData data)
             {
-                downAt = Time.unscaledTime;
+                if (data.button == PointerEventData.InputButton.Left)
+                {
+                    downAt = Time.unscaledTime;
+                }
             }
 
             public void OnPointerUp(PointerEventData data)
             {
-                if (downAt >= 0f)
+                if (downAt >= 0f && data.button == PointerEventData.InputButton.Left)
                 {
                     downAt = -1f;
                     Run(false);
@@ -185,10 +223,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
 
+            /// <summary>
+            /// With a wheel or panel open, a tap closes it; it then acts unless this tile opened what was open (a second
+            /// tap on the opener only closes, as the pad's button does).
+            /// </summary>
             private void Run(bool held)
             {
                 try
                 {
+                    if (!held && DeckInput.Mode != null)
+                    {
+                        bool own = DeckInput.Mode == Opened;
+                        DeckInput.Open(null);
+                        if (own)
+                        {
+                            Opened = null;
+                            return;
+                        }
+                    }
                     Pressed(Button);
                     if (Instead != null)
                     {
@@ -198,6 +250,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     {
                         DeckInput.Touched(Button, held);
                     }
+                    Opened = DeckInput.Mode;
                 }
                 catch (System.Exception e)
                 {
@@ -363,6 +416,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             layer = null;
             group = null;
+            touches.Clear();
             buildTile = null;
             buildBadge = overlayBadge = toolBadge = null;
         }

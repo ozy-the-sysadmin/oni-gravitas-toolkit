@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public void OnPointerClick(PointerEventData data)
         {
-            if (!data.dragging)
+            if (!data.dragging && data.button == PointerEventData.InputButton.Left)
             {
                 Run(OnTap);
             }

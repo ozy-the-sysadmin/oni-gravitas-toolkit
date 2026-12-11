@@ -826,13 +826,20 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>A touch or click on the veil or the disc.</summary>
+        /// <summary>
+        /// A touch or left click on the veil or the disc (B arrives as a right click and steps back through the pad). A
+        /// touch on a corner tile under the veil goes to the tile.
+        /// </summary>
         private sealed class WheelTouch : MonoBehaviour, IPointerClickHandler
         {
             public DeckWheelView View;
 
             public void OnPointerClick(PointerEventData data)
             {
+                if (data.button != PointerEventData.InputButton.Left || Hud.DeckTiles.TapThrough(data.position))
+                {
+                    return;
+                }
                 View?.OnTouched(data.position);
             }
         }
