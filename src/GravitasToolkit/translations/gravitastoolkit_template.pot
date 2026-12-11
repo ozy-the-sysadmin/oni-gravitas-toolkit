@@ -3064,6 +3064,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_POI_INFO.SUMMARY"
 msgid "Shows more about a space point of interest: its maximum mass, refill rate, time until full and the mass of each element."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SCHEMATICS.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SCHEMATICS.SUMMARY"
+msgid "Derelicts in space hold Gravitas schematics: buildings and rocket parts found nowhere else."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_SUN.SUMMARY"
 msgid "A sun on the starmap's centre, set in New colony: asteroids placed by climate, light and radiation from their distance."
@@ -8484,6 +8489,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.TOOLTIP"
 msgid "Spaced Out: a space point of interest's information also shows its maximum mass, refill rate, time until full and the mass of each element, and how long an artifact takes to recharge."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.NAME"
+msgid "Recovered schematics"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP"
+msgid "Spaced Out, with Space discoveries. Six derelicts of each colony hold a Gravitas schematic, drawn from eleven: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Deep-Field Telescope, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the derelict unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew)."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME"
 msgid "The sun"
@@ -12762,6 +12777,256 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.REQUIRED_LIST
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.REQUIRED_LIST"
 msgid "Always part of a colony with a sun: Water, Superconductive, Tundra and Marshy Asteroids."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_DESC"
+msgid "A Gravitas lab table for studying what comes back from space."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_EFFECT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_EFFECT_FORMAT"
+msgid "A researcher studies a space artifact once: {0} Orbital research for the current research, when it needs Orbital research. The artifact is returned. Each kind of artifact can be studied once per colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NAME"
+msgid "Xenology Bench"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NO_ORBITAL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NO_ORBITAL"
+msgid "No research needs Orbital research"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NO_ORBITAL_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_NO_ORBITAL_TOOLTIP"
+msgid "Pick a research that needs Orbital research: the bench waits until then."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_STUDIED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.BENCH_STUDIED"
+msgid "Studied artifact kinds: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_DESC"
+msgid "The great hall's centrepiece, recovered piece by piece."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_EFFECT"
+msgid "Hangs from the ceiling. Lights a wide circle and gives a lot of decor."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CHANDELIER_NAME"
+msgid "Gravitas Chandelier"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTING_FORMAT"
+msgid "Collecting {0} radbolts per cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTING_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTING_TOOLTIP"
+msgid "From the radiation around the rocket: more near the sun and during a solar flare. The radbolts go to the rocket's Radbolt Engine."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_DESC"
+msgid "A Gravitas panel that catches stray particles in space."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_EFFECT"
+msgid "In space, slowly turns the radiation around the rocket into radbolts for the rocket's Radbolt Engine: more near the sun and during a solar flare. Also makes power like a Solar Panel Module."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_FULL
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_FULL"
+msgid "Radbolt storage full"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_IDLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_IDLE"
+msgid "Collects radiation in space only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_NAME"
+msgid "Radiation Collector Module"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_NO_STORAGE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.COLLECTOR_NO_STORAGE"
+msgid "No Radbolt Engine on this rocket"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_DESC"
+msgid "A Gravitas cargo crate with a vacuum seal."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_EFFECT"
+msgid "Stores 2,000 kg of solid materials, sealed and insulated: nothing off-gasses, sublimates or exchanges heat."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.CONTAINER_NAME"
+msgid "Sealed Gravitas Container"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_DESC"
+msgid "A Gravitas field fridge, built to run on little power."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_EFFECT"
+msgid "Stores 200 kg of food, always deep-frozen: food does not spoil. Uses 60 W."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.FRIDGE_NAME"
+msgid "Gravitas Fridge"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_DESC"
+msgid "A Gravitas globe of the stars around the asteroid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_EFFECT"
+msgid "Gives decor. Telescopes within 4 tiles reach one hex farther (not with Survey data)."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.GLOBE_NAME"
+msgid "Star Globe"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_DESC"
+msgid "A Gravitas crew module with a roomy cabin."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_EFFECT"
+msgid "Like the Spacefarer Module, with a 16 by 12 cabin, open from the start."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_NAME"
+msgid "Large Gravitas Habitat"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.KNOWN_ALREADY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.KNOWN_ALREADY_FORMAT"
+msgid "A schematic for {0}, known already: its data banks are left in the hex."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_DESC"
+msgid "A Gravitas drill head, harder and better balanced than ours."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_EFFECT"
+msgid "Like the Drillcone: harvests from space points of interest, 25% faster, using a fifth less diamond."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_NAME"
+msgid "Gravitas Drillcone"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOTICE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOTICE_FORMAT"
+msgid "Schematic recovered: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOTICE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOTICE_TOOLTIP"
+msgid "A Gravitas building can now be built. Found in space only, never in the research tree."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOT_RESEARCHED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOT_RESEARCHED"
+msgid "Found only in space: a schematic from a derelict."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_DESC"
+msgid "A Gravitas crew bunk lined with lead."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_EFFECT"
+msgid "A bed. A Duplicant asleep in it takes in no radiation and recovers from radiation twice as fast."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_NAME"
+msgid "Shielded Sleep Pod"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECOVERED_BUILDING_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECOVERED_BUILDING_FORMAT"
+msgid "Schematic recovered: {0}. It is now in the build menu."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECOVERED_PART_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.RECOVERED_PART_FORMAT"
+msgid "Schematic recovered: {0}. It can now be added to rockets."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SCHEMATIC_ICON_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SCHEMATIC_ICON_FORMAT"
+msgid "Schematic: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_DESC"
+msgid "Asleep in a Shielded Sleep Pod: no radiation taken in, radiation recovery doubled."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_NAME"
+msgid "Shielded Sleep"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_DESC"
+msgid "A Gravitas survey telescope with a very long reach."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_EFFECT"
+msgid "Like the Enclosed Telescope, but reveals hexes up to 5 away. Unknown signals in its reach show what kind of find they are."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_NAME"
+msgid "Deep-Field Telescope"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_DESC"
+msgid "A Gravitas lab lamp with a germicidal tube."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_EFFECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_EFFECT"
+msgid "Lights the area below like a Ceiling Light. Germs in the lit cells die off quickly."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_NAME"
+msgid "UV Lab Light"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SOLAR_FLARES

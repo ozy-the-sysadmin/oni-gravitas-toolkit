@@ -218,6 +218,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     option.AddPositiveIcon(DiscoveryRewards.Icon(GeneShufflerRechargeConfig.ID), new Tag(GeneShufflerRechargeConfig.ID).ProperName());
                 }
+                DiscoveryRewards.AddExtraIcons(record, option);
             }
             option.callback = () =>
             {
@@ -309,6 +310,7 @@ namespace GravitasToolkit.Features.Space
                     break;
                 }
             }
+            DiscoveryRewards.ClaimExtras(record, lines, left);
             DiscoveryRewards.LeaveInHex(record.Hex, left);
             lines.Insert(0, string.Format(SpaceDiscoveriesText.ItemsLeftFormat, DiscoveryRewards.Describe(left)));
             SpaceDiscoveries.MarkClaimed(record);

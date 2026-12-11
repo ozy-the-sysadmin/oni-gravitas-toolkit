@@ -77,5 +77,17 @@ namespace GravitasToolkit.Features.Space
             }
             return revealed;
         }
+
+        // ---- Rewards added by other Space features (schematics) ---------------------------------------
+
+        /// <summary>Adds reward icons to a discovery's event option (its tooltip names the reward).</summary>
+        public static event System.Action<DiscoveryRecord, EventInfoData.Option> ExtraIcons;
+
+        /// <summary>A discovery is claimed: add lines to the result and items to leave in the hex.</summary>
+        public static event System.Action<DiscoveryRecord, List<string>, List<RewardItem>> ExtraClaim;
+
+        public static void AddExtraIcons(DiscoveryRecord record, EventInfoData.Option option) => ExtraIcons?.Invoke(record, option);
+
+        public static void ClaimExtras(DiscoveryRecord record, List<string> lines, List<RewardItem> left) => ExtraClaim?.Invoke(record, lines, left);
     }
 }

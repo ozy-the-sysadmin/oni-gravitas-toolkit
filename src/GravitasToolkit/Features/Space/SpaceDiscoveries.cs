@@ -451,5 +451,22 @@ namespace GravitasToolkit.Features.Space
                 NotificationManager.Instance.RemoveNotification(notice);
             }
         }
+
+        /// <summary>Unknown signals within <paramref name="radius"/> hexes of <paramref name="from"/> show their kind (a Deep-Field Telescope's reach).</summary>
+        public static void IdentifyWithin(AxialI from, int radius)
+        {
+            if (!InColony)
+            {
+                return;
+            }
+            foreach (DiscoveryRecord record in byHex.Values)
+            {
+                if (record.State == DiscoveryState.Signal && AxialUtil.GetDistance(record.Hex, from) <= radius)
+                {
+                    SetState(record, DiscoveryState.Identified);
+                    Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
+                }
+            }
+        }
     }
 }
