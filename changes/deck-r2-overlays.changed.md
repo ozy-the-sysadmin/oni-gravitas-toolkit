@@ -1,1 +1,0 @@
-Steam Deck: R2 is now the overlays button (tap: last overlay, hold: overlays wheel) and R4 only rotates; Options left the Screens wheel, since Menu opens it, and a gear with the Menu button sits at the top right of the top bar.

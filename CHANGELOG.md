@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.1 - 2026-12-10
+
+### Changed
+- Steam Deck: R2 is now the overlays button (tap: last overlay, hold: overlays wheel) and R4 only rotates; Options left the Screens wheel, since Menu opens it, and a gear with the Menu button sits at the top right of the top bar.
+- Queue for wash stations: the Enable Queue button is on every wash station, and the option now only sets whether newly built stations start with it on (off by default, as in the base game); the Manual/Always mode is gone.
+
+### Fixed
+- Steam Deck: the enlarged alerts list goes back to its normal size as soon as you tap anywhere else.
+
 ## v0.13.0 - 2026-12-10
 
 ### New
