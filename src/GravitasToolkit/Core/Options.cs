@@ -407,6 +407,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SpaceForecasts { get; set; } = true;
 
+        // [RocketSolarDistance]
+        [Option("Rocket solar panels by distance", "Spaced Out, for colonies made with a sun. In flight, a rocket's solar panel module makes 15 W at the edge of the starmap and up to 75 W beside the sun, instead of 60 W everywhere. Landed panels are unchanged. Off: 60 W in flight.", "World generation")]
+        [JsonProperty]
+        public bool RocketSolarDistance { get; set; } = true;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]

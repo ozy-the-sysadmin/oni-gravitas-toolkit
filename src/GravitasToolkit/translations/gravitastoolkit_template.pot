@@ -3034,6 +3034,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_NOTICES.SUMMARY"
 msgid "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_SOLAR_DISTANCE.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROCKET_SOLAR_DISTANCE.SUMMARY"
+msgid "Colonies with a sun: rocket solar panels make 15 W at the edge of the starmap and up to 75 W beside the sun."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ROVER_RECHARGE.SUMMARY"
 msgid "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one."
@@ -8327,6 +8332,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP"
 msgid "Spaced Out: when a rocket reaches a destination where it stays in space (a space POI or an empty hex), a notice appears at the top left. A second one says when nothing on the rocket can collect any more (Drillcone out of diamond, POI depleted, cargo bays full, nothing left in the hex) and goes away when it collects again or leaves. No sound. Clicking a notice selects the rocket. Rockets on a round trip get none. Turning this off removes the notices."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME"
+msgid "Rocket solar panels by distance"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. In flight, a rocket's solar panel module makes 15 W at the edge of the starmap and up to 75 W beside the sun, instead of 60 W everywhere. Landed panels are unchanged. Off: 60 W in flight."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.NAME

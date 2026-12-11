@@ -112,6 +112,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SpaceFields(),
             new GravitasToolkit.Features.Space.SpaceComet(),
             new GravitasToolkit.Features.Space.SpaceForecasts(),
+            new GravitasToolkit.Features.Space.RocketSolarDistance(),
         };
 
         public static IReadOnlyList<Feature> All => features;
