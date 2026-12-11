@@ -72,9 +72,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
         private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
         private static readonly List<PinRowView> pins = new List<PinRowView>();
-        private static LocText moreText;
-        private static Image pinIcon, moreRule;
+        private static Image moreRule;
         private static RectTransform moreRow;
+        /// <summary>The pins' list: every pin, scrolled by a finger's drag (or the wheel) when they do not all fit.</summary>
+        private static UiScroll pinScroll;
+        private static float pinDragOffset, pinDragY;
         private static RectTransform diagPlate;
         private static readonly DiagRowView[] diagRows = new DiagRowView[MaxDiagnostics];
         private static readonly List<ColonyDiagnostic> troubled = new List<ColonyDiagnostic>();
@@ -203,12 +205,28 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
             Tap(pinPlate, () => DeckColonyPanel.OpenResources());
             pins.Clear();
+            pinScroll = UiScroll.Create(pinPlate, "PinScroll", 0f, 0f, Width, 0f);
+            // A drag moves the list with the finger; a tap without a drag opens every resource, as the plate does.
+            UiPointer pinDrag = pinScroll.Viewport.gameObject.AddComponent<UiPointer>();
+            pinDrag.BeginDrag = e =>
+            {
+                pinDragOffset = pinScroll.Offset;
+                pinDragY = e.position.y;
+            };
+            pinDrag.Dragging = e => pinScroll.SetOffset(pinDragOffset + (e.position.y - pinDragY) / Mathf.Max(0.01f, pinScroll.Viewport.lossyScale.y));
+            pinDrag.EndDrag = e => { };
+            pinDrag.Click = e =>
+            {
+                if (!e.dragging && e.button == UnityEngine.EventSystems.PointerEventData.InputButton.Left)
+                {
+                    DeckColonyPanel.OpenResources();
+                }
+            };
             // The pin button: every resource, to pin more.
             moreRow = DeckLook.Box(pinPlate, "More", 0f, 0f, Width, PinButton);
             moreRule = UiKit.Image(DeckLook.Box(moreRow, "Rule", 0f, 0f, Width, 1f), new Color(1f, 1f, 1f, 0.08f));
-            pinIcon = UiKit.Image(DeckLook.Box(moreRow, "Add", 12f, 9f, 16f, 16f), DeckLook.Soft, UiGlyphs.Plus);
-            pinIcon.preserveAspect = true;
-            moreText = DeckLook.Text(DeckLook.Box(moreRow, "Text", 10f, 7f, Width - 20f, 20f), "", false, 14, DeckLook.Grey, false);
+            UiKit.Image(DeckLook.Box(moreRow, "Add", 12f, 9f, 16f, 16f), DeckLook.Soft, UiGlyphs.Plus).preserveAspect = true;
+            DeckLook.Text(DeckLook.Box(moreRow, "Text", 36f, 7f, Width - 46f, 20f), DeckText.PIN_MORE, false, 14, DeckLook.Soft, false);
 
             slimAlerts = DeckLook.Box(layer, "SlimAlerts", Width - SlimWidth, 0f, SlimWidth, 0f);
             DeckLook.Plate(slimAlerts, DeckLook.ColumnPlate, true);
@@ -1104,7 +1122,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return ranked.Count;
         }
 
-        /// <summary>Every pin that fits between <paramref name="top"/> (the plate's top in the column) and the corner buttons.</summary>
+        /// <summary>
+        /// Every pin, in a list as tall as the room between <paramref name="top"/> (the plate's top in the column) and the
+        /// corner buttons allows; more than fits scroll. "+ Pin resources" follows.
+        /// </summary>
         private static void RefreshPins(WorldContainer world, float now, float top)
         {
             WorldInventory inventory = world.worldInventory;
@@ -1113,13 +1134,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 return;
             }
             int count = RankIfDue(inventory, world.id, now);
-            float screen = ((RectTransform)layer.parent).rect.height;
-            int fit = Mathf.Max(0, Mathf.FloorToInt((screen - Top - BottomClear - top - 4f - PinButton) / PinRow));
-            int shown = Mathf.Min(count, fit);
-            for (int i = 0; i < Mathf.Max(shown, pins.Count); i++)
+            for (int i = 0; i < Mathf.Max(count, pins.Count); i++)
             {
                 PinRowView row = PinAt(i);
-                if (i >= shown)
+                if (i >= count)
                 {
                     row.Rect.gameObject.SetActive(false);
                     continue;
@@ -1129,16 +1147,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 float amount = inventory.GetAmount(tag, false);
                 Fill(row, tag, amount, PerCycle(world.id, tag));
             }
-            float rows = shown > 0 ? 4f + PinRow * shown : 0f;
-            moreRow.anchoredPosition = new Vector2(0f, -rows);
-            // Pins that do not fit: "+N more" says where the rest are. Otherwise "+ Pin resources".
-            bool hiddenPins = count > shown;
-            pinIcon.enabled = !hiddenPins;
-            moreRule.enabled = shown > 0;
-            moreText.color = hiddenPins ? DeckLook.Grey : DeckLook.Soft;
-            ((RectTransform)moreText.transform.parent).anchoredPosition = new Vector2(hiddenPins ? 10f : 36f, -7f);
-            UiKit.SetText(moreText, hiddenPins ? string.Format(DeckText.PINS_MORE, count - shown) : (string)DeckText.PIN_MORE);
-            pinPlate.sizeDelta = new Vector2(Width, rows + PinButton);
+            float screen = ((RectTransform)layer.parent).rect.height;
+            float room = Mathf.Max(0f, screen - Top - BottomClear - top - PinButton);
+            float list = count > 0 ? 8f + PinRow * count : 0f;
+            float view = Mathf.Min(list, Mathf.Max(PinRow, Mathf.Floor((room - 8f) / PinRow) * PinRow + 8f));
+            if (!Mathf.Approximately(pinScroll.ViewHeight, view))
+            {
+                pinScroll.Resize(0f, 0f, Width, view);
+            }
+            if (!Mathf.Approximately(pinScroll.ContentHeight, list))
+            {
+                pinScroll.ContentHeight = list;
+            }
+            moreRow.anchoredPosition = new Vector2(0f, -view);
+            moreRule.enabled = count > 0;
+            pinPlate.sizeDelta = new Vector2(Width, view + PinButton);
         }
 
         /// <summary>The pin row at <paramref name="index"/>, made when first needed.</summary>
@@ -1147,7 +1170,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             while (pins.Count <= index)
             {
                 int i = pins.Count;
-                PinRowView row = new PinRowView { Rect = DeckLook.Box(pinPlate, "Pin" + i, 10f, 4f + PinRow * i, Width - 20f, PinRow) };
+                PinRowView row = new PinRowView { Rect = DeckLook.Box(pinScroll.Content, "Pin" + i, 10f, 4f + PinRow * i, Width - 20f, PinRow) };
                 row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 0f, 3.5f, 18f, 18f), Color.white);
                 row.Icon.preserveAspect = true;
                 row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 24f, 4f, 96f, 17f), "", false, 12, DeckLook.Grey3);
