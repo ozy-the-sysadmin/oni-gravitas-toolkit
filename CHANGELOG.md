@@ -2,6 +2,22 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.0 - 2026-12-10
+
+### New
+- On Virulent germs, a notification names a Duplicant who is dying of an untreated illness, and turns into an alarm in its last cycle.
+
+### Changed
+- All skins unlocks base game skins only; skins from DLCs and cosmetic packs are never unlocked by it.
+- Several features that change balance or add content now start off, and Plan without materials and Deconstruct rows from the far end start on; options already saved keep their values.
+- Options screen: features and settings for a DLC the game or the colony does not use are greyed, the Prehistoric and Aquatic Planet Packs are named, and typing a chip's name in the search box lists the features that carry it.
+- Options screen: a new "Adds content" chip, and the "Changes balance" chip on more features (Steel Ladder, Exercise shifts, Piped Soda Fountain, Holiday decorations, Auto-Sweepers carry bottles).
+- The skill queue waits until a Duplicant's morale can take the next skill, so queued skills no longer cause stress (option "Skill queue: wait for morale").
+
+### Fixed
+- Duplicants queueing for a wash station now take turns in the order they arrived, and stop waiting at once when the station breaks or runs out of water.
+- The space point of interest panel now counts rockets drilling there: it shows what they take per cycle and the time until full, or until empty when they take more than comes back.
+
 ## v0.12.0 - 2026-12-10
 
 ### New
