@@ -123,7 +123,7 @@ namespace GravitasToolkit.Features.Space
             Log.Info("Space discoveries: " + records.Count + " placed (" + amount + ", " + grid.numRings + " rings)");
         }
 
-        private static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
+        internal static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
         {
             if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance)
             {
@@ -146,7 +146,7 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>A random hex of the band, unrevealed first, at least <see cref="MinSpacing"/> from those taken (closer only if nothing else is left).</summary>
-        private static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, ClusterGrid grid, System.Random random)
+        internal static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, ClusterGrid grid, System.Random random)
         {
             for (int pass = 0; pass < 3; pass++)
             {

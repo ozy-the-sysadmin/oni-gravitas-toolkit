@@ -50,6 +50,10 @@ namespace GravitasToolkit.Features.Space
             {
                 return new AnimConfig { animFile = Assets.GetAnim("shower_question_mark_kanim"), initialAnim = "idle", playMode = KAnim.PlayMode.Once };
             }
+            if (Kind == SpaceArk.Kind)
+            {
+                return SpaceArk.MarkerAnim();
+            }
             return new AnimConfig { animFile = Assets.GetAnim("gravitas_space_poi_kanim"), initialAnim = SpaceDiscoveries.StationAnim(Kind, Look), playMode = KAnim.PlayMode.Loop };
         }
 

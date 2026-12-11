@@ -148,9 +148,33 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 UiStepper.Create(body, ControlX + seg.Width + 10f, y - RowH + 5f, space.HazardCycle, v => draft.Space.HazardCycle = v, 1, 999);
             }
+            if (Wormholes.Offered)
+            {
+                WormholesRow(body, ref y, w, off);
+            }
             M.FooterButton(T.Ok, UiButtonKind.Pink, Apply, false);
             M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
             M.Finish(y);
+        }
+
+        // ---- Wormholes (Features/Space/Wormholes) ------------------------------------------------------
+
+        public void SetWormholes(int pairs)
+        {
+            draft.Space.Wormholes = Mathf.Clamp(pairs, 0, 2);
+            Show();
+        }
+
+        private void WormholesRow(RectTransform body, ref float y, float w, bool off)
+        {
+            string[] counts = { WormholeText.None, "1", "2" };
+            string[][] rows =
+            {
+                new[] { (string)WormholeText.None, (string)WormholeText.NoneHelp },
+                new[] { "1", (string)WormholeText.OneHelp },
+                new[] { "2", (string)WormholeText.TwoHelp },
+            };
+            Segments(body, ref y, w, WormholeText.SheetRow, counts, draft.Space.Wormholes, off, SetWormholes, WormholeText.SheetHelp, rows);
         }
 
         private UiSegments Segments(RectTransform body, ref float y, float w, string label, string[] options, int selected, bool off, System.Action<int> changed,

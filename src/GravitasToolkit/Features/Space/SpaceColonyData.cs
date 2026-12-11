@@ -31,6 +31,9 @@ namespace GravitasToolkit.Features.Space
         [Serialize] public List<int> hexQ = new List<int>();
         [Serialize] public List<int> flareLevel = new List<int>();
 
+        /// <summary>Wormhole pairs chosen in the Space sheet (Wormholes); 0 for colonies made before.</summary>
+        [Serialize] public int wormholePairs;
+
         public StarClass Star => (StarClass)star;
 
         /// <summary>Asteroid entries by world id (-1: none), rebuilt when the worlds change.</summary>
@@ -69,6 +72,7 @@ namespace GravitasToolkit.Features.Space
                 data.flareLevel.Add(asteroid.Flares ?? SpaceRules.RolledFlare(setup.Seed, i, SpaceRules.AreaShare(asteroid.Hex, setup.Radius)));
             }
             data.worldCountSeen = -1;
+            data.wormholePairs = setup.Space.Wormholes;
         }
 
         protected override void OnPrefabInit()
@@ -84,6 +88,7 @@ namespace GravitasToolkit.Features.Space
             SkyEvents.Refresh();
             SpaceSun.Refresh();
             SpaceDiscoveries.Refresh();
+            Wormholes.Refresh();
         }
 
         protected override void OnCleanUp()

@@ -35,6 +35,10 @@ namespace GravitasToolkit.Features.Space
 
         public static Status Check(DiscoveryRecord record, Clustercraft craft, List<MinionIdentity> crew)
         {
+            if (record.ReqKind == SpaceArk.ParkWithBay)
+            {
+                return SpaceArk.Check(record, craft);
+            }
             Status status = default;
             string need;
             string state;
@@ -151,7 +155,7 @@ namespace GravitasToolkit.Features.Space
         // ------------------------------------------------------------------------------------------------
 
         public static string Title(DiscoveryRecord record) =>
-            record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoTitle : SpaceDiscoveriesText.DerelictTitle;
+            record.Kind == SpaceArk.Kind ? (string)SpaceArkText.Title : record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoTitle : SpaceDiscoveriesText.DerelictTitle;
 
         public static void Show(DiscoveryRecord record, Clustercraft craft)
         {
@@ -159,10 +163,15 @@ namespace GravitasToolkit.Features.Space
             SpaceCrew.Get(craft, crew);
             Status status = Check(record, craft, crew);
             bool cryo = record.Kind == DiscoveryKind.CryoPod;
+            bool ark = record.Kind == SpaceArk.Kind;
             StringBuilder text = new StringBuilder();
-            text.Append(cryo ? (string)SpaceDiscoveriesText.CryoFlavour : SpaceDiscoveriesText.DerelictFlavour);
+            text.Append(ark ? (string)SpaceArkText.Flavour : cryo ? (string)SpaceDiscoveriesText.CryoFlavour : SpaceDiscoveriesText.DerelictFlavour);
             text.Append("\n\n").Append(status.Line);
-            bool traitChoice = !cryo && record.Extra == ExtraReward.Trait && SpaceTraits.Offered && !string.IsNullOrEmpty(record.TraitId);
+            if (ark)
+            {
+                text.Append('\n').Append(SpaceArk.Contents(record));
+            }
+            bool traitChoice = !cryo && !ark && record.Extra == ExtraReward.Trait && SpaceTraits.Offered && !string.IsNullOrEmpty(record.TraitId);
             if (traitChoice)
             {
                 text.Append('\n').Append(string.Format(SpaceDiscoveriesText.TraitRewardFormat, SpaceTraits.Name(record.TraitId), SpaceTraits.Description(record.TraitId)));
@@ -171,7 +180,7 @@ namespace GravitasToolkit.Features.Space
             {
                 text.Append('\n').Append(SpaceDiscoveriesText.LeaveHint);
             }
-            EventInfoData data = new EventInfoData(Title(record), text.ToString(), cryo ? CryoArt : DerelictArt);
+            EventInfoData data = new EventInfoData(Title(record), text.ToString(), ark ? SpaceArk.Art : cryo ? CryoArt : DerelictArt);
             data.location = craft.Name;
             List<GameObject> shown = new List<GameObject>();
             for (int i = 0; i < crew.Count && i < 2; i++)
@@ -197,7 +206,7 @@ namespace GravitasToolkit.Features.Space
             }
             if (choices == 0)
             {
-                EventInfoData.Option option = data.AddOption(cryo ? (string)SpaceDiscoveriesText.WakeSleeper : SpaceDiscoveriesText.OpenHatch);
+                EventInfoData.Option option = data.AddOption(ark ? (string)SpaceArkText.OpenButton : cryo ? (string)SpaceDiscoveriesText.WakeSleeper : SpaceDiscoveriesText.OpenHatch);
                 Finish(option, status, record, craft, null);
             }
             data.AddDefaultConsiderLaterOption();
@@ -208,7 +217,7 @@ namespace GravitasToolkit.Features.Space
         {
             option.allowed = status.Met;
             option.tooltip = status.Met ? null : status.Missing;
-            if (record.Kind == DiscoveryKind.Derelict)
+            if (record.Kind == DiscoveryKind.Derelict || record.Kind == SpaceArk.Kind)
             {
                 foreach (RewardItem item in record.Items)
                 {
@@ -252,6 +261,11 @@ namespace GravitasToolkit.Features.Space
             if (record.ReqKind == RequirementKind.Bring)
             {
                 Consume(craft, new Tag(record.ReqTag), record.ReqAmount);
+            }
+            if (record.Kind == SpaceArk.Kind)
+            {
+                SpaceArk.Claim(record, craft);
+                return;
             }
             if (record.Kind == DiscoveryKind.CryoPod)
             {

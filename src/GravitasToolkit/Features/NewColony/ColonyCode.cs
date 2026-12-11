@@ -35,6 +35,8 @@ namespace GravitasToolkit.Features.NewColony
             public bool rd;
             /// <summary>The Space sheet: star, eclipses, flares, hazard start, hazard cycle (absent: no star).</summary>
             public int[] sp;
+            /// <summary>Wormhole pairs with a star (absent: none).</summary>
+            public int? wh;
         }
 
         private sealed class AsteroidDto
@@ -135,6 +137,10 @@ namespace GravitasToolkit.Features.NewColony
             {
                 SpaceSetup sp = setup.Space;
                 dto.sp = new[] { (int)sp.Star, sp.Eclipses, sp.Flares, sp.HazardStart, sp.HazardCycle };
+            }
+            if (setup.Space.HasStar)
+            {
+                dto.wh = setup.Space.Wormholes;
             }
             dto.g = Differences(setup.GameSettings, CustomGameSettings.Instance?.QualitySettings);
             dto.m = Differences(setup.Mixing, CustomGameSettings.Instance?.MixingSettings);
@@ -341,6 +347,10 @@ namespace GravitasToolkit.Features.NewColony
                     HazardStart = Math.Max(0, Math.Min(2, dto.sp[3])),
                     HazardCycle = Math.Max(1, dto.sp[4]),
                 };
+            }
+            if (setup.Space.HasStar)
+            {
+                setup.Space.Wormholes = Math.Max(0, Math.Min(2, dto.wh ?? 0));
             }
             if (dto.i != null)
             {

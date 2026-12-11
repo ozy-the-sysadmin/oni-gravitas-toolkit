@@ -146,6 +146,7 @@ namespace GravitasToolkit.Features.Space
             {
                 DiscoveryPlacement.Place(data, SpaceColonyData.Instance.seed, Options.Instance.SpaceDiscoveriesAmount);
             }
+            SpaceArk.EnsurePlaced(data);
             ClearMarkers();
             byHex.Clear();
             foreach (DiscoveryRecord record in data.Records)
@@ -163,7 +164,7 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>Cryo pods follow their own option; the rest always shows while the feature is on.</summary>
-        private static bool Shown(DiscoveryRecord record) => record.Kind != DiscoveryKind.CryoPod || CryoPodsOn;
+        private static bool Shown(DiscoveryRecord record) => record.Kind == SpaceArk.Kind ? SpaceArk.IsActive : record.Kind != DiscoveryKind.CryoPod || CryoPodsOn;
 
         private static void ClearMarkers()
         {
@@ -215,7 +216,7 @@ namespace GravitasToolkit.Features.Space
             {
                 return SpaceDiscoveriesText.SignalName;
             }
-            string name = kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodName : SpaceDiscoveriesText.DerelictName;
+            string name = kind == SpaceArk.Kind ? (string)SpaceArkText.Name : kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodName : SpaceDiscoveriesText.DerelictName;
             return state == DiscoveryState.Claimed ? string.Format(SpaceDiscoveriesText.ExploredFormat, name) : name;
         }
 
@@ -228,6 +229,10 @@ namespace GravitasToolkit.Features.Space
             if (record.State == DiscoveryState.Claimed)
             {
                 return SpaceDiscoveriesText.ExploredDesc;
+            }
+            if (record.Kind == SpaceArk.Kind)
+            {
+                return SpaceArkText.Desc;
             }
             return record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodDesc : SpaceDiscoveriesText.DerelictDesc;
         }

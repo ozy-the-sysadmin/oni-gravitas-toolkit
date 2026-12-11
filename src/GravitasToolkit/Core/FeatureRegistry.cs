@@ -110,6 +110,10 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SkyEvents(),
             new GravitasToolkit.Features.Space.SpaceTraits(),
             new GravitasToolkit.Features.Space.SpaceDiscoveries(),
+            // Space phases 5-6 (wormholes, Probe the Tear, the colony ark)
+            new GravitasToolkit.Features.Space.Wormholes(),
+            new GravitasToolkit.Features.Space.ProbeTheTear(),
+            new GravitasToolkit.Features.Space.SpaceArk(),
         };
 
         public static IReadOnlyList<Feature> All => features;

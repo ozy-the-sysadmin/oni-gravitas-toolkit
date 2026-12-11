@@ -2994,6 +2994,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.PLAN_WITHOUT_MATERIALS.SUMMARY"
 msgid "Place build orders before the material is in stock."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.PROBE_THE_TEAR.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.PROBE_THE_TEAR.SUMMARY"
+msgid "Once the Temporal Tear is open, send a rocket into it for 5 cycles, once per colony, for a reward."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.REAL_TIME_CLOCK.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.REAL_TIME_CLOCK.SUMMARY"
 msgid "Shows your computer's time next to the frame rate at the top of the screen."
@@ -3052,6 +3057,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SKY_EVENTS.SUMMARY"
 msgid "Eclipses on a published schedule and repeating solar flares for colonies with a sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_ARK.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_ARK.SUMMARY"
+msgid "A rare seed and egg vault far out on the starmap: species your asteroids do not have."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY
@@ -3117,6 +3127,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.WASTE_NOT.TITLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.WASTE_NOT.TITLE"
 msgid "Food freshness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.WORMHOLES.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.WORMHOLES.SUMMARY"
+msgid "Wormholes on the starmap, set in New colony: a rocket that flies in comes out at its white hole, for free."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.AUTO_TEXT
@@ -8044,6 +8059,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND_PERCENT.TOOLTIP"
 msgid "Share of the wait given back on Reject All. At 30 the usual 3-cycle wait becomes 2.1 cycles. 0 keeps the game's behaviour."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PROBE_THE_TEAR.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PROBE_THE_TEAR.NAME"
+msgid "Probe the Tear"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PROBE_THE_TEAR.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PROBE_THE_TEAR.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. Once the Temporal Tear is open, a rocket stopped at it can be sent into the Tear for 5 cycles, once per colony. It stays on the Tear's hex, lost in time, and comes back with 200 kg of Fullerene and 50 Data Banks left in the hex, plus a space trait for each Duplicant aboard (up to 3) and a rare artifact in the cabin, or a colony bonus for a rocket without crew. The crew keeps eating and breathing: pack food and oxygen. It can be recalled at any time, without reward. The Tear's own Enter button is unchanged. Off: no offer, and a rocket in the Tear is released at once without reward."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS.NAME"
 msgid "Queue for wash stations"
@@ -8444,6 +8469,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP"
 msgid "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.NAME"
+msgid "Colony ark"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun and Space discoveries on. One far, rare discovery: a Gravitas seed and egg vault. A crewed rocket with a solid cargo bay that stays parked there 1 cycle gets 3 seeds each of up to 4 plants and 2 eggs each of up to 2 critters that no asteroid of the colony has, left in the hex for the cargo bay. Eggs do not hatch in a cargo bay but keep only about 10 cycles there. Placed the first time this runs in a colony. Off: the ark is hidden; it comes back when it is on again."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME"
 msgid "Space discoveries"
@@ -8792,6 +8827,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS.TOOLTIP"
 msgid "Adds a Minimum Freshness slider to Refrigerators, Ration Boxes and Mini Fridges. Duplicants and Auto-Sweepers do not bring food under that freshness there; food already inside stays, and food that cannot rot is always accepted. At 0% (the default) a storage takes all food, as usual. Saved with each building and copied with Copy Settings. Turning this off hides the sliders and accepts all food again; the settings are kept."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.WORMHOLES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WORMHOLES.NAME"
+msgid "Wormholes"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.WORMHOLES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WORMHOLES.TOOLTIP"
+msgid "Spaced Out, for colonies made with a sun. New colony's Space sheet sets how many wormholes the starmap gets (none, 1 or 2). A rocket that flies into a wormhole comes out at once at its white hole, farther out on the map, without using fuel; one way only, and nothing can fly into a white hole. They never close. Where a wormhole leads is unknown until a rocket goes through, so carry fuel for the way home. Off: the wormholes and white holes are hidden and rockets fly through those hexes; they come back when it is on again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.WRANGLE_AND_CARRY.NAME
@@ -12244,6 +12289,61 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AFTER_LAUNCH_HELP"
 msgid "once your first rocket leaves"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.DESC"
+msgid "A Gravitas seed and egg vault, still cold. Its racks hold species no asteroid here has."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.EGG_NOTE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.EGG_NOTE"
+msgid "Eggs do not hatch in a cargo bay, and keep only about 10 cycles there."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.FLAVOUR"
+msgid "A Gravitas vault drifts here, its racks still frosted. Seeds and eggs sleep inside, labelled for a colony that never came."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.INSIDE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.INSIDE_FORMAT"
+msgid "Inside: {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.MISSING_BAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.MISSING_BAY"
+msgid "This rocket has no solid cargo bay."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NAME"
+msgid "Colony ark"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NEEDS_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NEEDS_FORMAT"
+msgid "a solid cargo bay aboard, and a rocket parked here for {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NO_BAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NO_BAY"
+msgid "no solid cargo bay"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.OPENED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.OPENED_TITLE"
+msgid "Ark unloaded"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.OPEN_BUTTON
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.OPEN_BUTTON"
+msgid "Load the racks"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.TITLE"
+msgid "Colony ark"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.AT_CYCLE_HELP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.AT_CYCLE_HELP"
 msgid "from the cycle you choose"
@@ -12749,6 +12849,116 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.NO_HEX_FOR_STEP"
 msgid "No hex of this starmap gives that step."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.ARTIFACT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.ARTIFACT_FORMAT"
+msgid "Found in the cabin: {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.BACK_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.BACK_FLAVOUR"
+msgid "The rocket shudders back into the present, its hull frosted with something that is not quite ice."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.BACK_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.BACK_TITLE"
+msgid "Back from the Tear"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.CREW_LINE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.CREW_LINE_FORMAT"
+msgid "The crew keeps eating and breathing: pack food and oxygen for {0} cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_LINE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_LINE_FORMAT"
+msgid "The rocket stays here, lost in time, for {0} cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_FORMAT"
+msgid "{0} is lost in time"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_TOOLTIP_FORMAT"
+msgid "Back in {0} cycles. Click to recall it now, without reward."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.KEEP_WAITING
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.KEEP_WAITING"
+msgid "Keep waiting"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.NO_CREW_LINE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.NO_CREW_LINE"
+msgid "No one is aboard."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_FLAVOUR"
+msgid "The Tear hums beside the hull. The rocket could ride its edge a little way out of time and bring back whatever it finds there."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_NOTICE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_NOTICE"
+msgid "Probe the Temporal Tear"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_NOTICE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_NOTICE_TOOLTIP"
+msgid "A rocket is stopped at the open Temporal Tear. Click to see what it could do."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.OFFER_TITLE"
+msgid "Probe the Temporal Tear"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_LINE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_LINE"
+msgid "You can recall it at any time, but then it brings nothing back. Only once per colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_NOW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_NOW"
+msgid "Recall now"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TEXT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TEXT_FORMAT"
+msgid "{0} has {1} cycles left in the Tear. Recalled now, it brings nothing back, and it can try again later."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TITLE"
+msgid "Recall the rocket?"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.REWARD_CREW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.REWARD_CREW"
+msgid "It brings back Fullerene and Data Banks, a rare artifact, and a space trait for each Duplicant aboard (up to 3)."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.REWARD_NO_CREW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.REWARD_NO_CREW"
+msgid "It brings back Fullerene and Data Banks, and a colony bonus."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.SEND_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.SEND_FORMAT"
+msgid "Send it in ({0} cycles)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_NAME"
+msgid "Lost in time: {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_TOOLTIP"
+msgid "Held in the Temporal Tear for {0} more cycles. It cannot move until then. Its notice recalls it."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.RADIUS_RAISED
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.RADIUS_RAISED"
 msgid "The starmap grew to radius 8 to leave room around the sun."
@@ -12962,6 +13172,106 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.WILD_HELP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WILD_HELP"
 msgid "more often and stronger"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.CAME_OUT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.CAME_OUT_FORMAT"
+msgid "{0} came out of a white hole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.CAME_OUT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.CAME_OUT_TOOLTIP"
+msgid "The wormhole's far end is now marked on the starmap. Click to show the rocket."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.EXIT_UNKNOWN_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.EXIT_UNKNOWN_TOOLTIP"
+msgid "Send a rocket through first."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.NONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.NONE"
+msgid "None"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.NONE_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.NONE_HELP"
+msgid "No wormholes."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.ONE_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.ONE_HELP"
+msgid "One wormhole and its white hole."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHEET_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHEET_HELP"
+msgid "Pairs of wormhole and white hole on the starmap. A rocket that flies into a wormhole comes out at its white hole, farther from home, for free. One way; they never close. Where one leads is unknown until a rocket goes through."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHEET_ROW
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHEET_ROW"
+msgid "Wormholes"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_ENTRY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_ENTRY"
+msgid "Show wormhole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_ENTRY_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_ENTRY_TOOLTIP"
+msgid "Selects the wormhole that leads here."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_EXIT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_EXIT"
+msgid "Show white hole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_EXIT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.SHOW_EXIT_TOOLTIP"
+msgid "Selects the white hole this wormhole leads to."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.TWO_HELP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.TWO_HELP"
+msgid "Two pairs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_BLOCKED
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_BLOCKED"
+msgid "Nothing can enter a white hole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_DESC"
+msgid "The far end of a wormhole. Rockets come out here. Nothing can fly into it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WHITE_HOLE_NAME"
+msgid "White hole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_DESC"
+msgid "A tear in space that leads somewhere else on the starmap. A rocket sent here comes out at its white hole, at once and without fuel. One way only."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_KNOWN_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_KNOWN_FORMAT"
+msgid "Leads to its white hole, {0} hexes from home."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_NAME"
+msgid "Wormhole"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_UNKNOWN_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.WORMHOLES.WORMHOLE_UNKNOWN_FORMAT"
+msgid "Where it leads: unknown. Carry fuel for up to {0} hexes to fly home from the far side."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE_POI_INFO.ARTIFACT_RECHARGE_LABEL
