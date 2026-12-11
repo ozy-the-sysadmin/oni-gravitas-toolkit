@@ -80,11 +80,14 @@ namespace GravitasToolkit.Features.Space
             return null;
         }
 
-        /// <summary>Gives up to six derelicts a schematic each, from the colony's seed (the same answer whenever it runs).</summary>
+        /// <summary>
+        /// Gives up to six derelicts not yet claimed a schematic each, from the colony's seed (the same answer whenever it
+        /// runs).
+        /// </summary>
         public static void Assign(SpaceSchematicsData data, List<DiscoveryRecord> records, int seed)
         {
             System.Random random = new System.Random(unchecked(seed * 31 + 7177));
-            List<DiscoveryRecord> derelicts = records.FindAll(r => r.Kind == DiscoveryKind.Derelict);
+            List<DiscoveryRecord> derelicts = records.FindAll(r => r.Kind == DiscoveryKind.Derelict && r.State != DiscoveryState.Claimed);
             derelicts.Sort((a, b) => a.Id.CompareTo(b.Id));
             Shuffle(derelicts, random);
 

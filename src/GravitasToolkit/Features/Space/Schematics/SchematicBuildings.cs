@@ -298,6 +298,9 @@ namespace GravitasToolkit.Features.Space
 
         public const string EffectId = "GravitasToolkit_ShieldedSleep";
 
+        /// <summary>Rads shed per second asleep (as the Radiation Eater trait): a Duplicant's own recovery is 0 in the game.</summary>
+        public const float RadsShedPerSecond = 0.25f;
+
         public override string[] GetRequiredDlcIds() => DlcManager.EXPANSION1;
 
         public override BuildingDef CreateBuildingDef()
@@ -335,7 +338,7 @@ namespace GravitasToolkit.Features.Space
             Klei.AI.Effect effect = new Klei.AI.Effect(EffectId, SpaceSchematicsText.ShieldedSleepName, SpaceSchematicsText.ShieldedSleepDesc, 0f,
                 show_in_ui: true, trigger_floating_text: false, is_bad: false);
             effect.Add(new Klei.AI.AttributeModifier(Db.Get().Attributes.RadiationResistance.Id, 1f, () => SpaceSchematicsText.ShieldedSleepName));
-            effect.Add(new Klei.AI.AttributeModifier(Db.Get().Attributes.RadiationRecovery.Id, 1f, () => SpaceSchematicsText.ShieldedSleepName, is_multiplier: true));
+            effect.Add(new Klei.AI.AttributeModifier(Db.Get().Attributes.RadiationRecovery.Id, -RadsShedPerSecond, () => SpaceSchematicsText.ShieldedSleepName));
             Db.Get().effects.Add(effect);
         }
     }

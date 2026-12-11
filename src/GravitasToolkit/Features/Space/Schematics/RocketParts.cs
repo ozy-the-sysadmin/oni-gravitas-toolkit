@@ -48,6 +48,29 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>The game modules may come back from a save with our component: let the game add it to them then.</summary>
+        /// <summary>
+        /// The drilling status line shows the def's speed, shared with the game's drillcone: a Gravitas one shows its own.
+        /// </summary>
+        public static void ShowDrillSpeed()
+        {
+            StatusItem item = Db.Get().BuildingStatusItems.SpacePOIHarvesting;
+            Func<string, object, string> game = item.resolveStringCallback;
+            if (game == null)
+            {
+                return;
+            }
+            item.resolveStringCallback = (str, data) =>
+            {
+                string text = game(str, data);
+                if (data is ResourceHarvestModule.StatesInstance smi && FastDrills.Contains(smi.gameObject))
+                {
+                    text = text.Replace(GameUtil.GetFormattedMass(smi.def.harvestSpeed, GameUtil.TimeSlice.PerSecond),
+                        GameUtil.GetFormattedMass(smi.def.harvestSpeed * DrillSpeed, GameUtil.TimeSlice.PerSecond));
+                }
+                return text;
+            };
+        }
+
         public static void KeepOnGameModules()
         {
             foreach (KeyValuePair<string, string> pair in SavedAs)
@@ -298,6 +321,9 @@ namespace GravitasToolkit.Features.Space
 
         private Guid statusHandle;
         private StatusItem shown;
+        /// <summary>The rocket showing our collecting line (a module in space has no panel of its own).</summary>
+        private KSelectable craftShowing;
+        private Guid craftHandle;
         /// <summary>Radbolts per cycle at the last check, for the status line.</summary>
         public float PerCycle { get; private set; }
 
@@ -341,6 +367,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     PerCycle = 0f;
                     Show(idle);
+                    ShowOnCraft(null);
                     return;
                 }
                 PerCycle = RadsAt(craft.Location) * RadboltsPerRadCycle;
@@ -359,7 +386,9 @@ namespace GravitasToolkit.Features.Space
                         amount -= tank.hepStorage.Store(amount);
                     }
                 }
-                Show(!anyTank ? noStorage : amount > 0f ? full : collecting);
+                StatusItem item = !anyTank ? noStorage : amount > 0f ? full : collecting;
+                Show(item);
+                ShowOnCraft(item == collecting ? craft.GetComponent<KSelectable>() : null);
             }
             catch (Exception e)
             {
@@ -379,6 +408,26 @@ namespace GravitasToolkit.Features.Space
             }
             statusHandle = selectable.AddStatusItem(item, this);
             shown = item;
+        }
+
+        private void ShowOnCraft(KSelectable craft)
+        {
+            if (craft == craftShowing)
+            {
+                return;
+            }
+            if (craftShowing != null)
+            {
+                craftShowing.RemoveStatusItem(craftHandle);
+            }
+            craftShowing = craft;
+            craftHandle = craft != null ? craft.AddStatusItem(collecting, this) : Guid.Empty;
+        }
+
+        protected override void OnCleanUp()
+        {
+            ShowOnCraft(null);
+            base.OnCleanUp();
         }
 
         /// <summary>Rads per cycle at a starmap hex.</summary>

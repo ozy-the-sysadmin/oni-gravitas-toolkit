@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features.Space
 
         public static LocString PodName = "Shielded Sleep Pod";
         public static LocString PodDesc = "A Gravitas crew bunk lined with lead.";
-        public static LocString PodEffect = "A bed. A Duplicant asleep in it takes in no radiation and recovers from radiation twice as fast.";
+        public static LocString PodEffect = "A bed. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
 
         public static LocString TelescopeName = "Deep-Field Telescope";
         public static LocString TelescopeDesc = "A Gravitas survey telescope with a very long reach.";
@@ -75,6 +75,6 @@ namespace GravitasToolkit.Features.Space
         public static LocString BenchNoOrbitalTooltip = "Pick a research that needs Orbital research: the bench waits until then.";
         public static LocString BenchStudied = "Studied artifact kinds: {0}";
         public static LocString ShieldedSleepName = "Shielded Sleep";
-        public static LocString ShieldedSleepDesc = "Asleep in a Shielded Sleep Pod: no radiation taken in, radiation recovery doubled.";
+        public static LocString ShieldedSleepDesc = "Asleep in a Shielded Sleep Pod: no radiation taken in, some shed.";
     }
 }

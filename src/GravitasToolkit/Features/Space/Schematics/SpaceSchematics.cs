@@ -308,6 +308,7 @@ namespace GravitasToolkit.Features.Space
                 if (DlcManager.IsExpansion1Active())
                 {
                     ShieldedSleepPodSchematicConfig.RegisterEffect();
+                    RocketParts.ShowDrillSpeed();
                 }
             }
             catch (Exception e)
