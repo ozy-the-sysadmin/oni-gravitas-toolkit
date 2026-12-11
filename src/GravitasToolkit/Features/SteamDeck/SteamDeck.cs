@@ -274,6 +274,13 @@ namespace GravitasToolkit.Features.SteamDeck
                 {
                     return true;
                 }
+                if (DeckTouch.Snapped)
+                {
+                    // A near miss: the button beside it takes the tap; nothing in the world, and nothing closes.
+                    e.TryConsume(e.GetAction());
+                    tapTaken = true;
+                    return false;
+                }
                 UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
                 if (events != null && events.IsPointerOverGameObject())
                 {

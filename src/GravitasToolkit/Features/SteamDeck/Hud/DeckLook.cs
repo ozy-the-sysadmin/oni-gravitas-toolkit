@@ -42,6 +42,17 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return rt;
         }
 
+        /// <summary>
+        /// An invisible margin around a button that a finger's tap also counts on (the press goes up to the button). Only
+        /// where no other button is within it: the margin, drawn after, would take that one's taps.
+        /// </summary>
+        public static void Reach(RectTransform button, float left, float top, float right, float bottom)
+        {
+            RectTransform margin = UiKit.Fill(button, "Reach", -left, -top, -right, -bottom);
+            margin.SetAsFirstSibling();
+            UiKit.Image(margin, new Color(0f, 0f, 0f, 0f), null, true);
+        }
+
         /// <summary>A rectangle at (x, y) from its parent's top-right corner (x leftwards, y down), w × h.</summary>
         public static RectTransform BoxRight(Transform parent, string name, float right, float y, float w, float h)
         {

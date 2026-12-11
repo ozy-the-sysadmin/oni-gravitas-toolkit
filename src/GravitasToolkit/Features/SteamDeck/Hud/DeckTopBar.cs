@@ -163,7 +163,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"));
             gear.preserveAspect = true;
             CornerKey(plate, "MenuKey", gearX + gearSize - 2f, gearY + 6f, MenuLines);
-            Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu);
+            // Alone in its corner: taps a little under or beside it count too.
+            DeckLook.Reach((RectTransform)Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu).transform, 6f, 6f, 6f, 12f);
         }
 
         /// <summary>

@@ -658,6 +658,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             float actionsWidth = ActionSize * 2f;
             row.Actions = DeckLook.Box(row.Rect, "Actions", Width - actionsWidth - 6f, 2f, actionsWidth, ActionSize);
             row.Dismiss = ActionButton(row.Actions, "Dismiss", UiGlyphs.Close, ActionSize, ByFinger(() => Act(pressed, TakeOff(pressed))));
+            // To the column's edge and the row's full height.
+            DeckLook.Reach(row.Dismiss, 4f, 2f, 6f, 2f);
             row.Show = DeckLook.Box(row.Actions, "Show", 0f, 0f, actionsWidth, ActionSize);
             DeckLook.Text(UiKit.Fill(row.Show, "Text"), HideAlerts.ShowText, true, 13, DeckLook.Soft, true, TextAlignmentOptions.Right);
             Tap(row.Show, ByFinger(() => Act(pressed, HideAlerts.Show)));
@@ -710,7 +712,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static bool On(RectTransform plate, Camera camera)
         {
-            return plate.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(plate, Input.mousePosition, camera);
+            return plate.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(plate, DeckTouch.Pointer, camera);
         }
 
         /// <summary>Taking an alert off: dismissed, or hidden when the game keeps it up while its cause lasts (it would come straight back).</summary>
