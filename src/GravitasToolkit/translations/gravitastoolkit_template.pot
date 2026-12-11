@@ -8331,7 +8331,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP"
-msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are."
+msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turning this on takes effect after a restart. Turned off, the build tool places new buildings unturned (blueprints keep the orientation they were saved with); ones already mirrored or turned stay as they are."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.NAME

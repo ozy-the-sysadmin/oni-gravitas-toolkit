@@ -242,9 +242,14 @@ namespace GravitasToolkit.Core
         public bool BetterAirFilters { get; set; } = true;
 
         // [RotateBuildings]
-        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are.", Buildings)]
+        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turning this on takes effect after a restart. Turned off, the build tool places new buildings unturned (blueprints keep the orientation they were saved with); ones already mirrored or turned stay as they are.", Buildings)]
         [JsonProperty]
+        [RestartRequired]
         public bool RotateBuildings { get; set; } = true;
+
+        /// <summary>Set once Rotate Buildings has been on: from then on the defs stay rotatable, so mirrored buildings keep their side.</summary>
+        [JsonProperty]
+        public bool RotateBuildingsUsed { get; set; }
 
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
@@ -864,7 +869,7 @@ namespace GravitasToolkit.Core
         [Option("Steel Ladder", "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool SteelLadder { get; set; } = true;
+        public bool SteelLadder { get; set; }
 
         // [BuildableWoodPile]
         [Option("Buildable Wood Pile", "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working.", Buildings)]
