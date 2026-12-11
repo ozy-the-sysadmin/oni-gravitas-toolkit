@@ -1,0 +1,1 @@
+Spaced Out with a sun: derelicts can hold Gravitas schematics; a found one adds a Gravitas building or rocket module (drillcone, radiation collector, large habitat) to the build menu without research.

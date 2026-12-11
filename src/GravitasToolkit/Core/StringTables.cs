@@ -25,6 +25,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.Space.WormholeText), "SPACE.WORMHOLES"),
             T(typeof(GravitasToolkit.Features.Space.ProbeTheTearText), "SPACE.PROBE_THE_TEAR"),
             T(typeof(GravitasToolkit.Features.Space.SpaceArkText), "SPACE.ARK"),
+            T(typeof(GravitasToolkit.Features.Space.SpaceSchematicsText), "SPACE.SCHEMATICS"),
             T(typeof(GravitasToolkit.Features.DupeGeneration.Ui.DupeText), "DUPLICANT_CUSTOMISER"),
             T(typeof(GravitasToolkit.Features.Blueprints.BlueprintsText), "BLUEPRINTS.DATA"),
             T(typeof(GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText), "BLUEPRINTS.UI"),

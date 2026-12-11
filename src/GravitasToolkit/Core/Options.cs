@@ -461,6 +461,13 @@ namespace GravitasToolkit.Core
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool SpaceArk { get; set; } = true;
 
+        // [SpaceSchematics]
+        [Option("Recovered schematics", "Spaced Out, with Space discoveries. Six derelicts of each colony hold a Gravitas schematic, drawn from eleven: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Deep-Field Telescope, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the derelict unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew).", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceSchematics { get; set; } = true;
+
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged.", Interface)]
         [JsonProperty]

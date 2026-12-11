@@ -309,3 +309,77 @@ edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`, a Gr
 - The white hole's clearance from vaults (WP5) is not applied: vaults are not built.
 - Cargo bays collect only when the hex's contents change while they are there, so set the filter before unloading
   the ark (game behaviour for every hex stash).
+# Space: recovered schematics
+
+Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Features/Space/Schematics/`. Design:
+`space-schematics.md` and WP6-8 of the space build plan (both in the owner's local `_previews/plans/`).
+
+## What the player sees
+
+- Some derelicts carry a Gravitas schematic. The derelict's event shows its icon among the rewards; claiming it adds
+  the building to its build menu category (rocket parts: the rocket module list) at once, with a notice. No research,
+  no restart. A schematic the colony already has gives 20 databanks instead.
+- Buildings (tinted violet, the Gravitas props' art where the game has it):
+  - Gravitas Container: smart storage locker, 2 t, insulated.
+  - Gravitas Fridge: 2x2 refrigerator, 200 kg, keeps food at -23 C, full-signal port.
+  - UV Lab Light: ceiling light that kills germs in a cone below it (10 % per second per cell, at least 100).
+  - Gravitas Chandelier: big ceiling light, decor +30 over 8 tiles.
+  - Star Globe: decor; a telescope within 4 tiles sees one hex farther.
+  - Xenology Bench: a Duplicant who can study artifacts studies one (60 s): +100 orbital research points into the
+    active research. Each artifact kind once per colony; deliveries pause unless the active research needs orbital
+    points.
+  - Shielded Sleep Pod: a bed whose sleeper takes in no radiation and sheds radiation (as the Radiation Eater trait).
+  - Deep-Field Telescope: enclosed telescope with radius 5 that also names unknown signals within 5 hexes.
+- Rocket parts:
+  - Gravitas Drillcone: drills 25 % faster on 20 % less diamond per kilogram.
+  - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's
+    Radbolt Engine (0.1 radbolt per rad per cycle: 50 per cycle next to a sun, about 6 at the rim, double in a
+    flare); also a solar panel module. Its line shows on the rocket's panel, beside the drilling line.
+  - Large Gravitas Habitat: the medium habitat's frame with a 16 by 12 cabin, all usable from the start (no walls to
+    dig), windows in both side walls, two liquid and two gas ports.
+
+## Rules
+
+- Dealt once per colony, when discoveries are first placed, from the colony seed: at most 6 schematics, at most 2
+  rocket parts, tier 3 to the farthest derelicts. Only derelicts carry them.
+- Our buildings are in no tech. `IsTechItemComplete` answers from the unlocked set; the build menu and the rocket
+  module list hide them until found.
+
+## Saves
+
+- `SpaceSchematicsData` on the SaveGame object: the deal, what is unlocked, the artifact kinds studied.
+- Our buildings are new prefabs: without the mod they are gone (their materials are lost).
+- Rocket parts are written under their vanilla module (drillcone as the Drillcone, collector as the Solar Panel
+  Module, habitat as the Spacefarer Module) with a `GravitasRocketPart` marker. With the mod they load as ours;
+  without it as the vanilla module, so the rocket keeps all its modules and the crew a door. The large cabin keeps
+  its size (the interior is saved with the world). A rocket part still under construction is not converted.
+
+## Option off
+
+Off at load: no deal, nothing new offered; built buildings and modules keep working (they are the colony's), saved
+parts keep their identity.
+
+## Art to request
+
+All placeholders use the game's art. Gemini edits worth asking for:
+
+- Deep-Field Telescope: the enclosed telescope (`telescope_kanim`) reworked as a larger Gravitas instrument.
+- Shielded Sleep Pod: the comfy bed (`bedlg_kanim`) as a lead-lined pod with a closed lid.
+- Rocket parts: tinted vanilla modules; Gravitas versions of `rocket_nosecone_harvest`, `rocket_solar_panel_module`
+  and `rocket_habitat_medium_module` would be the next requests.
+
+## Tested (Moono, 2026-12-11)
+
+Claim a derelict's schematic (icon and tooltip in the event, line in the result, building in its menu at once);
+every building built and working (lights, globe +1 radius, deep-field naming a signal 4 hexes off, bench +100 orbital
+points, pod effect); drill 9.37 kg/s at 0.040 diamond/kg against the game's 7.50 at 0.050; collector 49/cycle beside
+the sun, 6.3 at the rim, 12.2 in a flare at the rim; large cabin 192 open cells with crew aboard. A save with the
+rocket in flight and two Duplicants in the cabin: with the mod the parts come back as ours; without it the rocket has
+all four modules (Spacefarer, Solar Panel, Drillcone), the exterior door leads to the cabin, the crew breathe and
+walk; with the option off the parts and buildings keep working and nothing is offered.
+
+## Known gaps
+
+- Ceiling arm, medical cabinet and clearance scanner from the design are not built (scanner: needs a mock-up).
+- A new large cabin is vacuum, as the game's habitats are.
+- The Space POI info feature still counts a Gravitas drillcone at the game's rate.

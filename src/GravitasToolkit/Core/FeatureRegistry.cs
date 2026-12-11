@@ -119,6 +119,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.Wormholes(),
             new GravitasToolkit.Features.Space.ProbeTheTear(),
             new GravitasToolkit.Features.Space.SpaceArk(),
+            new GravitasToolkit.Features.Space.SpaceSchematics(),
         };
 
         public static IReadOnlyList<Feature> All => features;
