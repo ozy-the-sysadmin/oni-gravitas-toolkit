@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.15.0 - 2026-12-11
+
+### New
+- Steam Deck: a tap just beside a button (in the game's windows too) presses that button, for big fingers; the gear and the alerts' × take taps a little around them.
+
 ## v0.14.1 - 2026-12-11
 
 ### Changed
