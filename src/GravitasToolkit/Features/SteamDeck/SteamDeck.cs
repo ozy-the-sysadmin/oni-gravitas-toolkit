@@ -165,6 +165,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 BackButtons.Ensure();
                 DeckTouch.Tick();
                 DeckInput.Tick();
+                DeckLongPress.Tick();
                 DeckHaptics.Update();
                 DeckPanel.Tick();
                 DeckScroll.Tick();
@@ -182,6 +183,7 @@ namespace GravitasToolkit.Features.SteamDeck
             DeckInputLog.Close();
             DeckTouch.Forget();
             DeckInput.Close();
+            DeckLongPress.Forget();
             DeckPanel.Forget();
             DeckScroll.Forget();
             DeckWindows.Forget();
@@ -292,6 +294,8 @@ namespace GravitasToolkit.Features.SteamDeck
                 ManagementMenu.Instance?.CloseAll();
                 SelectTool.Instance?.Select(null);
                 CloseMessage();
+                // Held still, the finger flips a switch under it (DeckLongPress).
+                DeckLongPress.TouchDown();
                 return false;
             }
             catch (Exception ex)
@@ -319,6 +323,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 return true;
             }
             tapTaken = false;
+            DeckLongPress.Up();
             e.TryConsume(e.GetAction());
             return false;
         }

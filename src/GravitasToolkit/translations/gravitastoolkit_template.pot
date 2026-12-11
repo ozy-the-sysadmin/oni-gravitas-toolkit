@@ -3021,7 +3021,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY"
-msgid "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree."
+msgid "In the Research screen, click technologies to queue them, with their missing prerequisites, in any branch of the tree."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.ROBOT_BOOSTERS.SUMMARY
@@ -7691,7 +7691,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP"
-msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it."
+msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. On a Steam Deck, hold A or a finger on it instead. While the game is paused, the flip is queued until you unpause; flip it again to cancel it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME
@@ -8291,7 +8291,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP"
-msgid "In the Research screen, Shift+click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. A plain click keeps its normal effect and replaces the queue; clicking a queued technology cancels it and any queued research that needs it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
+msgid "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS.NAME
@@ -8421,7 +8421,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP"
-msgid "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off."
+msgid "In the Skills screen, click a skill the Duplicant cannot learn yet to add it, with any prerequisites it is missing, to the Duplicant's queue; click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A skill that can be learned now is learned at once, as usual; Shift+click queues or removes any skill. Queues are saved with the colony and kept, unused, while this option is off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME
@@ -11796,7 +11796,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP"
-msgid "Shift+click to research it after everything already queued."
+msgid "Click to research it after everything already queued."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP
@@ -12101,7 +12101,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP"
-msgid "Shift+click to add this skill, and any prerequisites it is missing, to {0}'s skill queue."
+msgid "Click to add this skill, and any prerequisites it is missing, to {0}'s skill queue."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.LEARNED_BATCH_TITLE
@@ -12136,7 +12136,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.QUEUED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.QUEUED_TOOLTIP"
-msgid "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free.\nShift+click to remove it, with any queued skills that need it."
+msgid "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.REMOVE_HINT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.REMOVE_HINT_TOOLTIP"
+msgid "Click to remove it, with any queued skills that need it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_TOOLTIP
@@ -12147,6 +12152,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP"
 msgid "Waiting for morale before learning {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP"
+msgid "Shift+click to remove it, with any queued skills that need it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP
@@ -13091,7 +13101,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_NEXT_IN_THE_CELL
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_NEXT_IN_THE_CELL"
-msgid "again: the next in the cell"
+msgid "again: the next in the cell\nhold on a switch: flip it"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_TOOL_HOLD_BACK_TO
@@ -13506,7 +13516,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SAME_CELL_THE_NEXT_OBJECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SAME_CELL_THE_NEXT_OBJECT"
-msgid "same cell: the next object"
+msgid "same cell: the next object\nhold on a switch: flip it"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SCHEDULE_HOLD_A_TO_PAINT_POD

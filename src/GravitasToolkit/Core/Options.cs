@@ -252,7 +252,7 @@ namespace GravitasToolkit.Core
         public bool RotateBuildingsUsed { get; set; }
 
         // [InstantSwitchToggle]
-        [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
+        [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. On a Steam Deck, hold A or a finger on it instead. While the game is paused, the flip is queued until you unpause; flip it again to cancel it.", Automation)]
         [JsonProperty]
         public bool InstantSwitchToggle { get; set; } = true;
 
@@ -279,7 +279,7 @@ namespace GravitasToolkit.Core
         public bool MaterialProperties { get; set; } = true;
 
         // [SkillQueue]
-        [Option("Skill queue", "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off.", Duplicants)]
+        [Option("Skill queue", "In the Skills screen, click a skill the Duplicant cannot learn yet to add it, with any prerequisites it is missing, to the Duplicant's queue; click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A skill that can be learned now is learned at once, as usual; Shift+click queues or removes any skill. Queues are saved with the colony and kept, unused, while this option is off.", Duplicants)]
         [JsonProperty]
         public bool SkillQueue { get; set; } = true;
 
@@ -639,7 +639,7 @@ namespace GravitasToolkit.Core
         public int AthleticGeneratorCap { get; set; } = 25;
 
         // [ResearchQueue]
-        [Option("Research queue", "In the Research screen, Shift+click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. A plain click keeps its normal effect and replaces the queue; clicking a queued technology cancels it and any queued research that needs it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
+        [Option("Research queue", "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
         [JsonProperty]
         public bool ResearchQueue { get; set; } = true;
 

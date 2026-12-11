@@ -170,7 +170,24 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 KInputManager.SetUserActive();
             }
+            if (action == global::Action.MouseLeft)
+            {
+                if (!down)
+                {
+                    DeckLongPress.Up();
+                }
+                else if (!swallow && mode == null)
+                {
+                    DeckLongPress.PadDown();
+                }
+            }
             return swallow;
+        }
+
+        /// <summary>The pad's button for this action is down now.</summary>
+        public static bool IsDown(global::Action action)
+        {
+            return pad != null && pad.mActionState[(int)action];
         }
 
         private static bool Route(global::Action action, bool down)
