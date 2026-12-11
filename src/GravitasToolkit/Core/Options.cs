@@ -59,13 +59,13 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool NoManualDelivery { get; set; } = false;
 
-        [Option("Queue for wash stations", "A Duplicant passing a wash station or Ore Scrubber that is in use waits for it instead of walking past. Turning it off stops the waiting at once; each station's Enable Queue setting is kept.", Buildings)]
+        [Option("Queue for wash stations", "Adds an Enable Queue button to wash stations and Ore Scrubbers: at a station where it is on, a Duplicant passing while the station is in use waits for it instead of walking past. Turning it off stops the waiting at once; each station keeps its setting.", Buildings)]
         [JsonProperty]
         public bool QueueForSinks { get; set; } = true;
 
-        [Option("Queue mode", "Manual: Duplicants wait only at stations where Enable Queue was pressed; each station starts with it off. Always: they wait at every busy wash station, and each station keeps its setting for when you switch back.", Buildings)]
+        [Option("Queue at new stations", "Wash stations built from now on start with Enable Queue on. Off, they start like in the base game, and you turn the queue on per station.", Buildings)]
         [JsonProperty]
-        public SinkQueueMode QueueForSinksMode { get; set; } = SinkQueueMode.Manual;
+        public bool QueueForSinksNewStations { get; set; } = false;
 
         [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]
@@ -962,16 +962,6 @@ namespace GravitasToolkit.Core
 
         [Option("17h20")]
         HourLetter,
-    }
-
-    /// <summary>Where Duplicants queue for a busy wash station.</summary>
-    public enum SinkQueueMode
-    {
-        [Option("Manual", "Duplicants wait only at stations where Enable Queue was pressed")]
-        Manual,
-
-        [Option("Always", "Duplicants wait at every busy wash station")]
-        Always,
     }
 
     /// <summary>Which features the options window lists. Values are saved as numbers: add new ones at the end.</summary>

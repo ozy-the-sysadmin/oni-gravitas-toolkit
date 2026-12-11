@@ -1,0 +1,1 @@
+Queue for wash stations: the Enable Queue button is on every wash station, and the option now only sets whether newly built stations start with it on (off by default, as in the base game); the Manual/Always mode is gone.

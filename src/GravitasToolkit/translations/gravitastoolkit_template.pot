@@ -8031,17 +8031,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS.TOOLTIP"
-msgid "A Duplicant passing a wash station or Ore Scrubber that is in use waits for it instead of walking past. Turning it off stops the waiting at once; each station's Enable Queue setting is kept."
+msgid "Adds an Enable Queue button to wash stations and Ore Scrubbers: at a station where it is on, a Duplicant passing while the station is in use waits for it instead of walking past. Turning it off stops the waiting at once; each station keeps its setting."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MODE.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MODE.NAME"
-msgid "Queue mode"
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.NAME"
+msgid "Queue at new stations"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MODE.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MODE.TOOLTIP"
-msgid "Manual: Duplicants wait only at stations where Enable Queue was pressed; each station starts with it off. Always: they wait at every busy wash station, and each station keeps its setting for when you switch back."
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.TOOLTIP"
+msgid "Wash stations built from now on start with Enable Queue on. Off, they start like in the base game, and you turn the queue on per station."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REAL_TIME_CLOCK.NAME
@@ -9307,26 +9307,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.NEVER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.NEVER.TOOLTIP"
 msgid "No Customize button."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.ALWAYS.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.ALWAYS.NAME"
-msgid "Always"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.ALWAYS.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.ALWAYS.TOOLTIP"
-msgid "Duplicants wait at every busy wash station"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.MANUAL.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.MANUAL.NAME"
-msgid "Manual"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.MANUAL.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SINK_QUEUE_MODE.MANUAL.TOOLTIP"
-msgid "Duplicants wait only at stations where Enable Queue was pressed"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PERF_MONITOR.ABOUT_PERCENT

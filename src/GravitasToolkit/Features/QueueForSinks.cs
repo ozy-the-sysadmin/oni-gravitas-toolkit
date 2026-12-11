@@ -30,12 +30,12 @@ namespace GravitasToolkit.Features
     /// while it steps up, since the station shows in use only once its reaction has begun.
     ///
     /// The poll runs at every step of every Duplicant, so the patch returns at once when there is nothing to do: feature
-    /// off, or Manual mode with no station's switch on (<see cref="EnabledCount"/>).
+    /// off, or no station's switch on (<see cref="EnabledCount"/>).
     ///
-    /// In Manual mode (QueueForSinksMode, the default) a Duplicant waits only at a station whose
-    /// <see cref="SinkQueueSwitch"/> is on, set with its Enable Queue button. The switch is added to the station prefabs,
-    /// and to the stations already built, only while the feature is on in Manual mode; otherwise only stations loaded
-    /// with a saved switch keep it, unused.
+    /// A Duplicant waits only at a station whose <see cref="SinkQueueSwitch"/> is on, set with its Enable Queue button.
+    /// A station starts with the QueueForSinksNewStations option's value, off by default as the base game does not queue.
+    /// The switch is added to the station prefabs, and to the stations already built, only while the feature is on;
+    /// otherwise only stations loaded with a saved switch keep it, unused.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "building:WashBasin", Tags = FeatureTags.SavedWithColony, IdeaBy = "Peter Han", IdeaMod = "Queue for Sinks")]
     internal sealed class QueueForSinks : Feature
@@ -93,9 +93,11 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.QueueForSinks;
 
-        /// <summary>The feature is on in Manual mode: Duplicants wait only where a station's switch is on.</summary>
-        internal static bool Manual => instance != null && instance.Active && Options.Instance != null
-            && Options.Instance.QueueForSinksMode == SinkQueueMode.Manual;
+        /// <summary>The feature is on: stations show their switch, and Duplicants wait where it is on.</summary>
+        internal static bool On => instance != null && instance.Active;
+
+        /// <summary>Enable Queue for a station that has never had its own setting.</summary>
+        internal static bool NewStationDefault => Options.Instance != null && Options.Instance.QueueForSinksNewStations;
 
         internal static StatusItem QueueStatus => queueStatus ?? (queueStatus = new StatusItem("GravitasToolkit_SinkQueue", StatusName,
             StatusTooltip, "", StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID));
@@ -118,18 +120,13 @@ namespace GravitasToolkit.Features
 
         protected override void OnActiveChanged()
         {
-            ApplyMode();
+            ApplyActive();
         }
 
-        public override void OnOptionsChanged()
+        /// <summary>Adds the switches when the feature is turned on, and shows or hides their status and button.</summary>
+        private static void ApplyActive()
         {
-            ApplyMode();
-        }
-
-        /// <summary>Adds the switches when Manual mode starts, and shows or hides their status and button.</summary>
-        private static void ApplyMode()
-        {
-            if (Manual)
+            if (On)
             {
                 PrefabComponents.Attach(stationPrefabs, go => go.AddOrGet<SinkQueueSwitch>());
             }
@@ -149,8 +146,8 @@ namespace GravitasToolkit.Features
             }
         }
 
-        // The switch is on the station prefabs only while the feature is on in Manual mode; otherwise only stations
-        // loaded with a saved switch keep it, unused. Manual mode turned on later: ApplyMode adds it.
+        // The switch is on the station prefabs only while the feature is on; otherwise only stations loaded with a saved
+        // switch keep it, unused. Turned on later: ApplyActive adds it.
         private static void RegisterBuilding_Postfix(BuildingConfigManager __instance, IBuildingConfig config)
         {
             try
@@ -164,7 +161,7 @@ namespace GravitasToolkit.Features
                 if (prefab.GetComponent<HandSanitizer>() != null || prefab.GetComponent<OreScrubber>() != null)
                 {
                     stationPrefabs.Add(prefab.PrefabID());
-                    PrefabComponents.AddOrKeep<SinkQueueSwitch>(prefab, Manual);
+                    PrefabComponents.AddOrKeep<SinkQueueSwitch>(prefab, On);
                 }
             }
             catch (Exception e)
@@ -178,7 +175,7 @@ namespace GravitasToolkit.Features
             // This runs inside the Duplicant's movement code: nothing may escape.
             try
             {
-                if (!instance.Active || Manual && EnabledCount == 0)
+                if (!instance.Active || EnabledCount == 0)
                 {
                     return;
                 }
@@ -205,7 +202,7 @@ namespace GravitasToolkit.Features
             foreach (ScenePartitionerEntry entry in entries)
             {
                 if (entry.obj is WorkableReactable reactable && reactable.IsReacting && reactable.workable != null
-                    && IsWashStation(reactable.workable) && QueueAllowed(reactable.workable)
+                    && IsWashStation(reactable.workable) && QueueOn(reactable.workable)
                     && WouldAcceptIfFree(reactable, dupe, transition))
                 {
                     busyStation = reactable;
@@ -241,13 +238,8 @@ namespace GravitasToolkit.Features
             return workable.GetComponent<HandSanitizer>() != null || workable.GetComponent<OreScrubber>() != null;
         }
 
-        /// <summary>Always mode: every station; Manual mode: a station whose switch is on.</summary>
-        private static bool QueueAllowed(Workable workable)
+        private static bool QueueOn(Workable workable)
         {
-            if (!Manual)
-            {
-                return true;
-            }
             SinkQueueSwitch station = workable.GetComponent<SinkQueueSwitch>();
             return station != null && station.queue;
         }
@@ -442,16 +434,24 @@ namespace GravitasToolkit.Features
     }
 
     /// <summary>
-    /// A wash station's Enable Queue switch for Manual mode, saved with the colony; its button and status show only in
-    /// Manual mode. Top-level class: the save file names components by type name, so this name and the field name must
-    /// not change. A save loads without the mod: the game skips the unknown component.
+    /// A wash station's Enable Queue switch, saved with the colony; its button and status show only while the feature is
+    /// on. Top-level class: the save file names components by type name, so this name and the field names must not
+    /// change. A save loads without the mod: the game skips the unknown component.
     /// </summary>
     [SerializationConfig(MemberSerialization.OptIn)]
     public sealed class SinkQueueSwitch : KMonoBehaviour
     {
-        /// <summary>Duplicants wait for this station when it is busy. Off for new stations.</summary>
+        /// <summary>Duplicants wait for this station when it is busy.</summary>
         [Serialize]
         public bool queue;
+
+        /// <summary>
+        /// <see cref="queue"/> holds this station's own setting. False for a station built, or first loaded, since the
+        /// feature was on: it then takes the new-station default. Saves from before this field have it false too; a
+        /// switch turned on there stays on.
+        /// </summary>
+        [Serialize]
+        public bool queueSet;
 
         // Filled in by the game when the component spawns.
 #pragma warning disable CS0649
@@ -473,6 +473,11 @@ namespace GravitasToolkit.Features
             Subscribe((int)GameHashes.RefreshUserMenu, OnRefreshUserMenuDelegate, this);
             Subscribe((int)GameHashes.CopySettings, OnCopySettingsDelegate, this);
             QueueForSinks.Live.Add(this);
+            if (!queueSet)
+            {
+                queueSet = true;
+                queue = queue || QueueForSinks.NewStationDefault;
+            }
             UpdateCount();
             RefreshStatus();
         }
@@ -492,7 +497,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!QueueForSinks.Manual || Game.Instance == null)
+                if (!QueueForSinks.On || Game.Instance == null)
                 {
                     return;
                 }
@@ -530,6 +535,7 @@ namespace GravitasToolkit.Features
         internal void SetQueue(bool value)
         {
             queue = value;
+            queueSet = true;
             if (isSpawned)
             {
                 UpdateCount();
@@ -554,7 +560,7 @@ namespace GravitasToolkit.Features
             }
             try
             {
-                statusHandle = selectable.ToggleStatusItem(QueueForSinks.QueueStatus, statusHandle, queue && QueueForSinks.Manual, this);
+                statusHandle = selectable.ToggleStatusItem(QueueForSinks.QueueStatus, statusHandle, queue && QueueForSinks.On, this);
             }
             catch (Exception e)
             {
