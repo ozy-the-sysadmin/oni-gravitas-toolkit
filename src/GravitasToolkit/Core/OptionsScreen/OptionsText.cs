@@ -6,7 +6,6 @@ namespace GravitasToolkit.Core
     internal static class OptionsText
     {
         public static LocString WindowTitle = "Gravitas Toolkit options";
-        public static LocString PauseMenuButton = "Gravitas Toolkit";
 
         public static LocString SearchPlaceholder = "Search features and settings (or just start typing)";
         public static LocString SearchTooltip = "Finds features by name, description, chip or the names of their settings, in every tab.";

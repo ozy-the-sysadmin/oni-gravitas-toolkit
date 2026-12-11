@@ -135,40 +135,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             screen.buttons = list.ToArray();
         }
 
-        private static ColorStyleSetting rowStyle;
-
-        /// <summary>Paints the row magenta once the pause menu has made its buttons.</summary>
-        public static void PaintPauseRow(KButtonMenu menu)
-        {
-            if (!(menu is PauseScreen) || menu.buttons == null || menu.buttonObjects == null)
-            {
-                return;
-            }
-            string row = DeckText.CONTROLS_ROW;
-            for (int i = 0; i < menu.buttons.Count && i < menu.buttonObjects.Length; i++)
-            {
-                if (menu.buttons[i] == null || menu.buttons[i].text != row || menu.buttonObjects[i] == null)
-                {
-                    continue;
-                }
-                KButton button = menu.buttonObjects[i].GetComponent<KButton>();
-                KImage image = button != null ? button.bgImage : null;
-                if (image == null || image.colorStyleSetting == null)
-                {
-                    return;
-                }
-                if (rowStyle == null)
-                {
-                    rowStyle = Object.Instantiate(image.colorStyleSetting);
-                    rowStyle.inactiveColor = Pink;
-                    rowStyle.activeColor = new Color32(150, 80, 115, 255);
-                    rowStyle.hoverColor = new Color32(160, 88, 124, 255);
-                }
-                image.colorStyleSetting = rowStyle;
-                image.ApplyColorStyleSetting();
-            }
-        }
-
         // ---- Window ----
 
         public static void Open(Tab start)

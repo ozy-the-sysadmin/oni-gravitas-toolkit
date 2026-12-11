@@ -122,8 +122,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 nameof(RefreshResumeButton_Postfix), "MainMenu.RefreshResumeButton");
             Postfix(AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)),
                 nameof(ConfigureButtonInfos_Postfix), "PauseScreen.ConfigureButtonInfos");
-            Postfix(AccessTools.Method(typeof(KButtonMenu), nameof(KButtonMenu.RefreshButtons)),
-                nameof(RefreshButtons_Postfix), "KButtonMenu.RefreshButtons");
             Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Precache)),
                 nameof(Precache_Prefix), "SteamInputInterpreter.Precache");
             Prefix(AccessTools.Method(typeof(SteamInputInterpreter), nameof(SteamInputInterpreter.Update)),
@@ -344,21 +342,6 @@ namespace GravitasToolkit.Features.SteamDeck
             catch (Exception e)
             {
                 Log.WarnOnce("SteamDeck.ConfigureButtonInfos", e);
-            }
-        }
-
-        private static void RefreshButtons_Postfix(KButtonMenu __instance)
-        {
-            try
-            {
-                if (instance.Active)
-                {
-                    DeckControls.PaintPauseRow(__instance);
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("SteamDeck.RefreshButtons", e);
             }
         }
 

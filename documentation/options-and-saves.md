@@ -104,8 +104,8 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 
 ## The options screen
 
-`Core/OptionsScreen/` replaces PLib's dialog: opened from the Mods screen's Options button and a "Gravitas Toolkit"
-button in the pause menu (`OptionsScreenHooks`); PLib's own dialog opens if the screen cannot be built.
+`Core/OptionsScreen/` replaces PLib's dialog: opened from the Mods screen's Options button (`OptionsScreenHooks`; no
+row in the pause menu); PLib's own dialog opens if the screen cannot be built.
 
 - One card per feature, from `FeatureRegistry`. An option belongs to the feature whose `Id` is the longest prefix of
   its property name, or the one named by `[FeatureOption("Id")]`.

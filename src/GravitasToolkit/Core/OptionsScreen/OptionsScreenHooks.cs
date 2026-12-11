@@ -8,8 +8,8 @@ using PeterHan.PLib.Options;
 namespace GravitasToolkit.Core
 {
     /// <summary>
-    /// Opens <see cref="OptionsScreen"/> where the game would show PLib's dialog (the Mods screen's Options button),
-    /// and from a "GravitasToolkit options" button in the pause menu. If the screen cannot be built, PLib's dialog opens.
+    /// Opens <see cref="OptionsScreen"/> where the game would show PLib's dialog (the Mods screen's Options button). If the
+    /// screen cannot be built, PLib's dialog opens.
     /// </summary>
     internal static class OptionsScreenHooks
     {
@@ -22,8 +22,6 @@ namespace GravitasToolkit.Core
             // this mod's own POptions, which then builds PLib's OptionsDialog. A prefix here replaces only that step.
             Patching.TryPatch(harmony, AccessTools.Method(typeof(POptions), nameof(POptions.Process)), "POptions.Process",
                 typeof(OptionsScreenHooks), "options screen", prefix: nameof(Process_Prefix));
-            Patching.TryPatch(harmony, AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.ConfigureButtonInfos)), "PauseScreen.ConfigureButtonInfos",
-                typeof(OptionsScreenHooks), "options screen", postfix: nameof(ConfigureButtonInfos_Postfix));
         }
 
         /// <summary>Opens the screen, or PLib's dialog when it cannot be built.</summary>
@@ -58,36 +56,6 @@ namespace GravitasToolkit.Core
                 Log.WarnOnce("OptionsScreenHooks.Process", e);
             }
             return true;
-        }
-
-        /// <summary>The pause menu rebuilds its button list on every show; the GravitasToolkit button goes after Options.</summary>
-        private static void ConfigureButtonInfos_Postfix(PauseScreen __instance)
-        {
-            try
-            {
-                IList<KButtonMenu.ButtonInfo> buttons = __instance.buttons;
-                if (buttons == null)
-                {
-                    return;
-                }
-                string options = STRINGS.UI.FRONTEND.PAUSE_SCREEN.OPTIONS;
-                int insertAt = buttons.Count;
-                for (int i = 0; i < buttons.Count; i++)
-                {
-                    if (buttons[i] != null && buttons[i].text == options)
-                    {
-                        insertAt = i + 1;
-                        break;
-                    }
-                }
-                List<KButtonMenu.ButtonInfo> list = new List<KButtonMenu.ButtonInfo>(buttons);
-                list.Insert(insertAt, new KButtonMenu.ButtonInfo(OptionsText.PauseMenuButton, global::Action.NumActions, Open));
-                __instance.buttons = list.ToArray();
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("OptionsScreenHooks.PauseMenu", e);
-            }
         }
     }
 }
