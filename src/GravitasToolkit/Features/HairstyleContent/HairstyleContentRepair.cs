@@ -15,7 +15,8 @@ namespace GravitasToolkit.Features
     ///  - Accessorizer.OnSpawn, SpeechMonitor, SkillsScreen and others call Personalities.Get(personalityResourceId),
     ///    which logs an error (shown as a crash) and returns null when the personality is gone.
     /// So the base game cannot load such a colony. Here, when the colony loads, a missing personality is replaced by
-    /// a base-game one of the same model (name, traits, skills and everything else of the Duplicant are kept), and
+    /// a game one (not from a content mod) of the same model and gender, picked by a hash of the saved personality id so that several
+    /// orphaned Duplicants do not all get the same face (name, traits, skills and everything else are kept), and
     /// missing head and body parts are filled from that personality. Nothing is changed for a Duplicant whose
     /// personality and head parts all resolve, which is every Duplicant of a colony that never used content mods.
     /// </summary>
@@ -27,7 +28,7 @@ namespace GravitasToolkit.Features
         /// The personality to use for this Duplicant: the saved one when it exists (null when the save names none
         /// the game can resolve otherwise), or a base-game replacement (<paramref name="replaced"/> true).
         /// </summary>
-        internal static Personality RepairPersonality(HashedString savedId, string nameKey, Tag model, out bool replaced)
+        internal static Personality RepairPersonality(HashedString savedId, string nameKey, Tag model, string gender, out bool replaced)
         {
             replaced = false;
             Database.Personalities all = Db.Get().Personalities;
@@ -49,7 +50,8 @@ namespace GravitasToolkit.Features
             {
                 return saved;
             }
-            Personality fallback = Fallback(all, model.IsValid ? model : GameTags.Minions.Models.Standard);
+            Personality fallback = Fallback(all, model.IsValid ? model : GameTags.Minions.Models.Standard, gender,
+                savedId.IsValid ? (uint)savedId.HashValue : (uint)new HashedString(nameKey).HashValue);
             if (fallback != null)
             {
                 replaced = true;
@@ -59,9 +61,17 @@ namespace GravitasToolkit.Features
             return fallback;
         }
 
-        /// <summary>The first enabled base-game personality of the model, else any base-game one.</summary>
-        private static Personality Fallback(Database.Personalities all, Tag model)
+        /// <summary>
+        /// An enabled game personality of the model and gender, varied by <paramref name="hash"/> (the stand-ins of Extra
+        /// Duplicants); else the first enabled one of the model, else any game one.
+        /// </summary>
+        private static Personality Fallback(Database.Personalities all, Tag model, string gender, uint hash)
         {
+            Personality standIn = ExtraDuplicantSaves.StandIn(model, gender, hash, withDlc: true);
+            if (standIn != null)
+            {
+                return standIn;
+            }
             Personality any = null;
             foreach (Personality p in all.resources)
             {
