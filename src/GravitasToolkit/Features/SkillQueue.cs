@@ -118,6 +118,8 @@ namespace GravitasToolkit.Features
                 nameof(ResetSkillLevels_Postfix), "MinionResume.ResetSkillLevels");
             Prefix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.OnPointerClick)),
                 nameof(OnPointerClick_Prefix), "SkillWidget.OnPointerClick");
+            Postfix(AccessTools.Method(typeof(MinionResume), nameof(MinionResume.MasterSkill), new[] { typeof(string) }),
+                nameof(MasterSkill_Postfix), "MinionResume.MasterSkill");
             Prefix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.OnPointerDown)),
                 nameof(OnPointerDown_Prefix), "SkillWidget.OnPointerDown");
             Postfix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.Refresh)),
@@ -768,6 +770,22 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("SkillQueue.ResetSkillLevels", e);
+            }
+        }
+
+        /// <summary>A skill learned by any path (the game's click on a queued skill, a book) leaves the queue at once.</summary>
+        private static void MasterSkill_Postfix(MinionResume __instance, string skillId)
+        {
+            try
+            {
+                if (instance.Active && __instance.TryGetComponent(out SkillQueueList list))
+                {
+                    list.SkillIds.Remove(skillId);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SkillQueue.MasterSkill", e);
             }
         }
 
