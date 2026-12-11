@@ -304,7 +304,7 @@ namespace GravitasToolkit.Features.SteamDeck
             bool pinned = Pinned(tag);
             items.Add(new WheelItem
             {
-                Icon = Assets.GetSprite("icon_pin") ?? Assets.GetSprite("pin"),
+                Icon = GravitasToolkit.Features.AchievementTrackerWindow.PinGlyph,
                 Name = string.Format(pinned ? DeckText.PINNED_UNPIN : DeckText.PIN_ON, UiText.Plain(name)),
                 Label = pinned ? DeckText.PINNED_TICK : DeckText.PIN,
                 Id = PinId,

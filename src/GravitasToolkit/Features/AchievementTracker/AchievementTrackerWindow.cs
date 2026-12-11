@@ -166,7 +166,7 @@ namespace GravitasToolkit.Features
             p.Box(4.3f, 13.2f, 11.7f, 14.8f);
         });
 
-        private static Sprite PinGlyph => UiGlyphs.Make("AchievementPin", p =>
+        internal static Sprite PinGlyph => UiGlyphs.Make("AchievementPin", p =>
         {
             p.Fill(PinHead);
             p.Fill(PinCollar);
