@@ -14,6 +14,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [ui-guidelines.md](ui-guidelines.md) | UI rules and patterns from the New colony and Duplicant windows |
 | [translations.md](translations.md) | String table: how texts are organised and keyed, adding a text, making and testing a translation, the template |
 | [new-colony.md](new-colony.md) | Design of the New colony window (`ClusterSetup`) |
+| [space.md](space.md) | The sun, eclipses and solar flares: placement and light rules, run-time events, saves (`SpaceSun`, `SkyEvents`) |
 | [duplicant-customiser.md](duplicant-customiser.md) | Design of the Duplicant customiser and Printing Pod options (`DupeGeneration`) |
 | [blueprints.md](blueprints.md) | Design of Blueprints (capture, library, file format, placement) |
 | [germ-difficulty.md](germ-difficulty.md) | The Germs world setting: levels, how a level is applied, saves (`GermDifficulty`) |

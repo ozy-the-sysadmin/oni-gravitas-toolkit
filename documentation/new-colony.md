@@ -41,6 +41,9 @@ loads without the mod.
   slider's (a point of interest that becomes an artifact is listed, not counted).
 - **Asteroid card** (click a row or map object): asteroid, size, world traits, meteor showers, light & radiation, geysers,
   landmarks. Each opens a chooser with Back / Done / Reset.
+- **Space** (toolbar star button after Content, Spaced Out with `SpaceSun` on): the star on the centre hex, eclipses and
+  solar flares, when they start; with a star the card gains a Solar flares row and its light chooser moves the asteroid.
+  See [space.md](space.md).
 - **Sheets**: asteroid size (the two kinds side by side with the game's category art and a "?"; a click switches at
   once), story traits (incl. Demolior time), point of interest chooser and card (capacity/refill), game settings
   (presets, "?" per row), content & mixing (modelled on the game's Mixing panel).

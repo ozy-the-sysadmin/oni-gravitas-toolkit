@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (94), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (96), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -150,6 +150,8 @@ Columns:
 |---|---|---|---|---|---|---|
 | `ClusterSetup` (feature id; code in `Features/NewColony/`) | New Game opens one window for the whole colony set-up; adds the Demolior and Geothermal Heat Pump story traits. See [new-colony.md](new-colony.md). | on | yes | an ordinary colony; story trait ids `GravitasToolkit_Demolior` / `GravitasToolkit_GeothermalHeatPump` / `GravitasToolkit_Cycles_<n>` when used | — | Moono; first look on the original player 2026-11-23 |
 | `GermDifficulty` | A "Germs" game setting for new colonies (game's settings screen after Disease, New colony World group): Default (base game), Hardy, Virulent change Slimelung's life in oxygen and liquids, food germ growth, untreated recovery, Food Poisoning length and stamina, germs grown by a Food Poisoning patient's body, germy irrigation on harvests, wading (Virulent) and biome germs at generation. See [germ-difficulty.md](germ-difficulty.md). | on | yes | the level in the game's settings dictionary when not Default; nothing at Default | — | Moono (2026-11-30) |
+| `SpaceSun` (code in `Features/Space/`) | Spaced Out. New colony's Space sheet puts a red, yellow or blue-white star on the starmap's centre hex: asteroids placed by climate (hottest nearest), light and radiation from the distance written into the worlds, required-world and climate warnings; in game the sun on hex (0,0) (never saved), rockets path around it, planetoid labels with lux and rads also zoomed out. See [space.md](space.md). | on | no | `SpaceColonyData` on the SaveGame object (star, seed, sky event settings, asteroid hexes, flare levels) for a colony made with a star; worlds keep their light and radiation without the mod | — | Moono (2026-12-11) |
+| `SkyEvents` (code in `Features/Space/`) | Spaced Out, colonies with a sun: per-planetoid eclipses on a schedule shown in the planetoid's panel (no sunlight while one lasts) and per-asteroid solar flares (light and radiation raised for a quarter cycle); notices while they run; start after the first launch by default. Run-time factors only. See [space.md](space.md). | on | no | the first-launch cycle in `SpaceColonyData` | — | Moono, events forced (2026-12-11) |
 
 ## Sandbox
 
