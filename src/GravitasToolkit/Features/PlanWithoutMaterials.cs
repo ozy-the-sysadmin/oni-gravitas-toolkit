@@ -25,7 +25,8 @@ namespace GravitasToolkit.Features
     /// install folder by the game's developer world-generation path, and the one-line getter may be inlined.
     ///
     /// Kept as in the base game: undiscovered materials stay hidden; auto-selection when a building is opened picks
-    /// a material in stock (the last one used if it is still in stock); short materials keep their red amount,
+    /// a material in stock (the last one used if it is still in stock), and only when none is enough a discovered one
+    /// (the last used, else the most in stock), so the building still comes with a build tool; short materials keep their red amount,
     /// grey icon and the "insufficient" header; the plan menu still greys buildings lacking materials; the pop-up
     /// when an order is placed without enough material. Sandbox and debug instant-build are untouched.
     /// </summary>
@@ -67,6 +68,53 @@ namespace GravitasToolkit.Features
                 nameof(ActivateAppropriateTool_Prefix), "ProductInfoScreen.ActivateAppropriateTool");
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.IsDefBuildableForMaterialSelectionPanel)),
                 nameof(IsDefBuildableForMaterialSelectionPanel_Postfix), "PlanScreen.IsDefBuildableForMaterialSelectionPanel");
+            Postfix(AccessTools.Method(typeof(MaterialSelector), nameof(MaterialSelector.AutoSelectAvailableMaterial)),
+                nameof(AutoSelectAvailableMaterial_Postfix), "MaterialSelector.AutoSelectAvailableMaterial");
+        }
+
+        // The game picks only a material with the full amount in stock; with none, the building opens with nothing chosen
+        // and no build tool. Pick a discovered one instead: the last used, else the most in stock, else the first in the
+        // game's order.
+        private static void AutoSelectAvailableMaterial_Postfix(MaterialSelector __instance, ref bool __result)
+        {
+            try
+            {
+                if (__result || !Applies || __instance.activeRecipe == null || DiscoveredResources.Instance == null)
+                {
+                    return;
+                }
+                Tag previous = SaveGame.Instance.materialSelectorSerializer.GetPreviousElement(ClusterManager.Instance.activeWorldId,
+                    __instance.selectorIndex, __instance.activeRecipe.Result);
+                Tag chosen = Tag.Invalid;
+                float most = -1f;
+                foreach (var pair in __instance.ElementToggles)
+                {
+                    if (pair.Value == null || !pair.Value.gameObject.activeSelf || !DiscoveredResources.Instance.IsDiscovered(pair.Key))
+                    {
+                        continue;
+                    }
+                    if (pair.Key == previous)
+                    {
+                        chosen = previous;
+                        break;
+                    }
+                    float held = ClusterManager.Instance.activeWorld.worldInventory.GetAmount(pair.Key, includeRelatedWorlds: true);
+                    if (held > most || (held == most && __instance.ElementSorterComparison(pair.Key, chosen) < 0))
+                    {
+                        most = held;
+                        chosen = pair.Key;
+                    }
+                }
+                if (chosen.IsValid)
+                {
+                    __instance.OnSelectMaterial(chosen, __instance.activeRecipe, focusScrollRect: true);
+                    __result = true;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PlanWithoutMaterials.AutoSelect", e);
+            }
         }
 
         /// <summary>Rebuilds an open build card, so its buttons and selection follow the new setting at once.</summary>

@@ -56,7 +56,7 @@ Columns:
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out). | on | no | nothing | — | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | — | Moono |
 | `PipedSuperComputer` | Liquid input for Water on the Super Computer. | on | yes | nothing | — | orig |
-| `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock. | on | no | nothing (orders are the game's own) | — | Moono (2026-11-25) |
+| `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock, and with none in stock picks a discovered material (last used, else most held) so the build tool comes. | on | no | nothing (orders are the game's own) | — | Moono (2026-11-25) |
 | `SuitTrashOutput` | Suit docks get a rail output, a gas output and (Jet Suit Dock) a liquid output for worn suits and leftovers. | on | yes | nothing | — | rail: orig; gas and liquid: Moono |
 | `TubeCrossings` | Transit tubes cross ladders and fire poles. | on | no | nothing beyond the buildings | — | orig |
 
