@@ -1,1 +1,1 @@
-Steam Deck: the Menu marker at the top right has a bigger gear, and its button looks like the Deck's Menu button (three lines).
+Steam Deck: the Menu marker at the top right has a bigger gear with the Menu button as a small key on its corner, and the View button is a small key on the pause button instead of a button of its own, like the corner tiles' buttons.

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The bar across the top: the time plate (the game's clock, the cycle, pause and speeds, View's glyph), the game's own
+    /// The bar across the top: the time plate (the game's clock, the cycle, pause and speeds, View's key on the pause button), the game's own
     /// meter row (moved in by <see cref="DeckHud"/>),
     /// and the battery (the alerts are in <see cref="DeckColumn"/>, Screens is a corner tile, <see cref="DeckTiles"/>). Values
     /// are read once a second and set only when they change. Touch: a speed sets it, View pauses.
@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float ButtonWidth = 40f;
         private const float ButtonHeight = 32f;
         private const float ButtonIcon = 22f;
-        private const float TimeWidth = TimeLeft + Slot * 5f + 4f;
+        private const float TimeWidth = TimeLeft + Slot * 4f + 4f;
         public const float MetersLeft = 4f + TimeWidth + 6f;
         /// <summary>The clock hangs below the bar: taller than the plates, as the game's own is.</summary>
         private const float ClockSize = 84f;
@@ -119,26 +119,30 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", gearX, gearY, gearSize, gearSize), Color.white,
                 Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"));
             gear.preserveAspect = true;
-            BuildMenuGlyph(plate, gearX + gearSize - 2f, gearY + 6f);
+            CornerKey(plate, "MenuKey", gearX + gearSize - 2f, gearY + 6f, MenuLines);
             Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu);
         }
 
-        private static Sprite MenuLines => UiGlyphs.Make("DeckMenuLines", p =>
+        /// <summary>
+        /// The Deck's Menu button: three lines, drawn on a texture near the size it is shown at, each line two texels on the
+        /// texel grid (a larger texture shrunk without mipmaps shows the lines at unequal weights).
+        /// </summary>
+        private static Sprite MenuLines => UiGlyphs.Make("DeckMenuLines16", p =>
         {
-            p.Line(3f, 4f, 13f, 4f, 1.8f);
-            p.Line(3f, 8f, 13f, 8f, 1.8f);
-            p.Line(3f, 12f, 13f, 12f, 1.8f);
-        });
+            p.Box(3f, 3f, 13f, 5f);
+            p.Box(3f, 7f, 13f, 9f);
+            p.Box(3f, 11f, 13f, 13f);
+        }, 16);
 
-        /// <summary>The Deck's Menu button as a corner badge centred on (cx, cy): a dark key with three white lines.</summary>
-        private static void BuildMenuGlyph(RectTransform plate, float cx, float cy)
+        /// <summary>A Deck button as a corner badge centred on (cx, cy): a dark key with the button's drawn sign.</summary>
+        private static void CornerKey(RectTransform plate, string name, float cx, float cy, Sprite sign)
         {
             const float w = 20f, h = 16f;
-            RectTransform key = DeckLook.Box(plate, "MenuKey", cx - w / 2f, cy - h / 2f, w, h);
+            RectTransform key = DeckLook.Box(plate, name, cx - w / 2f, cy - h / 2f, w, h);
             DeckLook.Plate(key, DeckLook.BadgeFill);
-            // One drawn sprite, so the three lines scale alike (separate thin boxes round to unequal widths).
-            Image lines = UiKit.Image(DeckLook.Box(key, "Lines", 3f, 1f, 14f, 14f), Color.white, MenuLines);
-            lines.preserveAspect = true;
+            // One drawn sprite per sign, so its strokes scale alike (separate thin boxes round to unequal widths).
+            Image image = UiKit.Image(DeckLook.Box(key, "Sign", 2f, 0f, 16f, 16f), Color.white, sign);
+            image.preserveAspect = true;
         }
 
                 /// <summary>The pause menu, as Escape opens it from the world (the game's own check that it may open now).</summary>
@@ -188,11 +192,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 speedInner[i] = DeckLook.Plate(ButtonBox(plate, "SpeedInner" + (i + 1), x), DeckLook.SpeedOff);
                 speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x, SpriteOf(widgets[i]));
             }
-            // View, drawn as a fifth button like the speeds (the layout's glyph carries a frame of its own).
-            float viewX = TimeLeft + Slot * 4f;
-            Hit(plate, "View", viewX, -PlateTop, Slot, Height, TogglePause);
-            DeckLook.Plate(ButtonBox(plate, "ViewInner", viewX), DeckLook.SpeedOff);
-            SpeedIcon(plate, "ViewIcon", viewX, ViewSprite);
+            // View pauses: its key is a badge on the pause button's top-right corner, as on the corner tiles.
+            float pauseRight = TimeLeft + (Slot + ButtonWidth) / 2f;
+            CornerKey(plate, "ViewKey", pauseRight - 2f, (PlateHeight - ButtonHeight) / 2f + 2f, ViewSprite);
         }
 
         /// <summary>The button drawn in the slot starting at <paramref name="x"/>, centred in the plate.</summary>
@@ -224,12 +226,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         private static Sprite fadeRight;
 
-        /// <summary>The Deck's View button: two overlapping windows.</summary>
-        private static Sprite ViewSprite => UiGlyphs.Make("DeckView", p =>
+        /// <summary>The Deck's View button: two overlapping windows, on the texel grid at about the size shown (see MenuLines).</summary>
+        private static Sprite ViewSprite => UiGlyphs.Make("DeckView16", p =>
         {
-            p.Poly(1.6f, 2f, 3f, 10f, 3f, 10f, 9.5f, 2f, 9.5f, 2f, 3f);
-            p.Box(6f, 6.5f, 14.2f, 13.2f);
-        }, 48);
+            // The back window's frame, two texels wide, where the front one does not cover it; the front window filled.
+            p.Box(1f, 2f, 11f, 4f);
+            p.Box(1f, 2f, 3f, 11f);
+            p.Box(9f, 2f, 11f, 5f);
+            p.Box(1f, 9f, 5f, 11f);
+            p.Box(6f, 6f, 15f, 14f);
+        }, 16);
 
         /// <summary>The game's speed or pause sprite, centred in the button of the slot starting at <paramref name="x"/>.</summary>
         private static Image SpeedIcon(RectTransform plate, string name, float x, Sprite sprite)
