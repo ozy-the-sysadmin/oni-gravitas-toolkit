@@ -8,8 +8,9 @@ namespace GravitasToolkit.Features.Space
 {
     /// <summary>
     /// "Recovered schematics" (Spaced Out, colonies with Space discoveries): six of the eleven Gravitas buildings and
-    /// rocket parts (<see cref="SchematicPool"/>) are hidden in six derelicts, drawn once per colony. Claiming such a
-    /// derelict unlocks its building at once, without a restart; a schematic already known gives data banks instead.
+    /// rocket parts (<see cref="SchematicPool"/>) are hidden in anomalies and derelicts, drawn once per colony. Claiming such
+    /// a find unlocks its building at once, without a restart; a schematic already known gives data banks instead. The
+    /// vault's Stellar Collector comes outside the six (SpaceSchematicRewards).
     /// - Find only: the defs are in no research (TechItems then has no item for them), and while not found they are
     ///   hidden from the build menu and the rocket module list; found ones count as researched.
     /// - The buildings (<see cref="SchematicBuildings"/>) and rocket parts (<see cref="RocketParts"/>) are registered at
@@ -113,14 +114,49 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
+        /// <summary>The schematic a record gives: the vault's fixed one, or the one dealt to it (an anomaly placed after the deal draws now).</summary>
         private static string HeldBy(DiscoveryRecord record)
         {
             if (!IsActive)
             {
                 return null;
             }
+            if (record.SchematicId == SpaceSchematicRewards.StellarCollector)
+            {
+                return SchematicPool.StellarArray;
+            }
             Refresh();
-            return SpaceSchematicsData.Instance?.SchematicOf(record.Id);
+            SpaceSchematicsData data = SpaceSchematicsData.Instance;
+            if (data == null)
+            {
+                return null;
+            }
+            return data.SchematicOf(record.Id) ?? SchematicPool.DealLate(data, record, SpaceColonyData.Instance.seed);
+        }
+
+        /// <summary>
+        /// An anomaly's or the vault's schematic reward (SpaceSchematicRewards.Grant): unlocks it and returns its name;
+        /// null when there is none or it is known already (the caller leaves data banks instead).
+        /// </summary>
+        private static string Grant(DiscoveryRecord record)
+        {
+            string id = HeldBy(record);
+            BuildingDef def = Assets.GetBuildingDef(id ?? "");
+            if (def == null || SpaceSchematicsData.IsUnlocked(id))
+            {
+                return null;
+            }
+            Unlock(def);
+            if (id == SchematicPool.StellarArray)
+            {
+                BuildingDef receiver = Assets.GetBuildingDef(SchematicPool.StellarReceiver);
+                if (receiver != null)
+                {
+                    SpaceSchematicsData.Instance.unlocked.Add(receiver.PrefabID);
+                    Game.Instance.Trigger((int)GameHashes.ResearchComplete, receiver);
+                }
+            }
+            return STRINGS.UI.StripLinkFormatting(def.Name);
         }
 
         private static void AddIcons(DiscoveryRecord record, EventInfoData.Option option)

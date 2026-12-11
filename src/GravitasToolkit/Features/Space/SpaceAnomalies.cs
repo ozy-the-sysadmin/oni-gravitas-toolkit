@@ -136,6 +136,10 @@ namespace GravitasToolkit.Features.Space
             {
                 option.AddPositiveIcon(DiscoveryRewards.Icon(item.Tag), DiscoveryRewards.Describe(item));
             }
+            if (record.Extra == ExtraReward.Schematic)
+            {
+                DiscoveryRewards.AddExtraIcons(record, option);
+            }
             option.callback = () =>
             {
                 try

@@ -174,10 +174,11 @@ Spaced Out only, colonies made with a star; part of the discoveries (same saved 
 
 ## Schematic hook
 
-`SpaceSchematicRewards.Grant` is a `Func<DiscoveryRecord, string>`: the schematics feature sets it while it is active
-(and clears it when it goes off). It receives the record: `SchematicId` empty means "the next one from the colony's
-pool", the vault passes `StellarCollector`. It returns the unlocked building's name, or null when nothing was granted.
-Without a hook (or on null) the reward falls back to 20 Data Banks left in the hex.
+`SpaceSchematicRewards.Grant` is a `Func<DiscoveryRecord, string>` the schematics feature sets at start; it answers
+null while that feature is off. It receives the record: `SchematicId` empty means "the one the colony's deal gave this
+anomaly" (anomalies with a schematic reward are dealt first, within the six; one placed after the deal draws from what
+is left), the vault passes `StellarCollector` (outside the six). It returns the unlocked building's name, or null when
+nothing was granted (feature off, known already, six dealt): the reward is then 20 Data Banks left in the hex.
 
 ## Saves
 
@@ -199,7 +200,6 @@ edits: a violet anomaly from `temporal_tear_kanim`, a sealed vault from `gravita
 
 ## Known gaps
 
-- Schematic rewards fall back to data banks until the schematics feature sets the hook.
 - The discovery log window (WP3) has a mock-up only.
 - The sky darkening during an eclipse was not looked at on a surface in game yet.
 
@@ -316,7 +316,7 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
 
 ## What the player sees
 
-- Some derelicts carry a Gravitas schematic. The derelict's event shows its icon among the rewards; claiming it adds
+- Some anomalies and derelicts carry a Gravitas schematic. The event shows its icon among the rewards; claiming it adds
   the building to its build menu category (rocket parts: the rocket module list) at once, with a notice. No research,
   no restart. A schematic the colony already has gives 20 databanks instead.
 - Buildings (tinted violet, the Gravitas props' art where the game has it):
@@ -341,7 +341,9 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
 ## Rules
 
 - Dealt once per colony, when discoveries are first placed, from the colony seed: at most 6 schematics, at most 2
-  rocket parts, tier 3 to the farthest derelicts. Only derelicts carry them.
+  rocket parts: first to the anomalies whose reward is a schematic, then tier 3 to the farthest derelicts. An anomaly
+  placed later (its option turned on afterwards) draws from what is left while fewer than 6 are dealt. The vault's
+  Stellar Collector is outside the deal and the six.
 - Our buildings are in no tech. `IsTechItemComplete` answers from the unlocked set; the build menu and the rocket
   module list hide them until found.
 

@@ -3,9 +3,10 @@ using System;
 namespace GravitasToolkit.Features.Space
 {
     /// <summary>
-    /// Where discoveries hand out Gravitas schematics. Anomalies (tier 2-3) and the vault roll a Schematic reward; the
-    /// schematics feature fills <see cref="Grant"/> while it is active. Until then, or when it has nothing to give, the
-    /// record gives <see cref="DatabanksInstead"/> data banks in the hex instead.
+    /// Where anomalies and the vault hand out Gravitas schematics. Anomalies (tier 2-3) roll a Schematic reward and take
+    /// part in the colony's deal of six (SchematicPool); the vault gives the Stellar Collector outside the six. The
+    /// schematics feature fills <see cref="Grant"/>; while it is off, or when the schematic is known already or the six
+    /// are dealt, the record gives <see cref="DatabanksInstead"/> data banks in the hex instead.
     /// </summary>
     internal static class SpaceSchematicRewards
     {
