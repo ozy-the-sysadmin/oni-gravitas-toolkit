@@ -222,6 +222,9 @@ namespace GravitasToolkit.Features.NewColony
         public int HazardStart;
         public int HazardCycle = 100;
 
+        /// <summary>Sky variety (with a star): 0 Vanilla, 1 Varied, 2 Wild (Features/Space/SkyVariety).</summary>
+        public int SkyVariety;
+
         public bool HasStar => Star != StarClass.None;
 
         public SpaceSetup Clone() => (SpaceSetup)MemberwiseClone();
@@ -233,7 +236,7 @@ namespace GravitasToolkit.Features.NewColony
                 return false;
             }
             return !HasStar || (Eclipses == other.Eclipses && Flares == other.Flares && HazardStart == other.HazardStart
-                && (HazardStart != 2 || HazardCycle == other.HazardCycle));
+                && (HazardStart != 2 || HazardCycle == other.HazardCycle) && SkyVariety == other.SkyVariety);
         }
     }
 

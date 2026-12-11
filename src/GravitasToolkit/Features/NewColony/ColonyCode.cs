@@ -35,6 +35,8 @@ namespace GravitasToolkit.Features.NewColony
             public bool rd;
             /// <summary>The Space sheet: star, eclipses, flares, hazard start, hazard cycle (absent: no star).</summary>
             public int[] sp;
+            /// <summary>Sky variety with a star (absent: Vanilla).</summary>
+            public int sv;
         }
 
         private sealed class AsteroidDto
@@ -135,6 +137,7 @@ namespace GravitasToolkit.Features.NewColony
             {
                 SpaceSetup sp = setup.Space;
                 dto.sp = new[] { (int)sp.Star, sp.Eclipses, sp.Flares, sp.HazardStart, sp.HazardCycle };
+                dto.sv = sp.SkyVariety;
             }
             dto.g = Differences(setup.GameSettings, CustomGameSettings.Instance?.QualitySettings);
             dto.m = Differences(setup.Mixing, CustomGameSettings.Instance?.MixingSettings);
@@ -340,6 +343,7 @@ namespace GravitasToolkit.Features.NewColony
                     Flares = Math.Max(0, Math.Min(3, dto.sp[2])),
                     HazardStart = Math.Max(0, Math.Min(2, dto.sp[3])),
                     HazardCycle = Math.Max(1, dto.sp[4]),
+                    SkyVariety = Math.Max(0, Math.Min(2, dto.sv)),
                 };
             }
             if (dto.i != null)

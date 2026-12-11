@@ -148,9 +148,33 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 UiStepper.Create(body, ControlX + seg.Width + 10f, y - RowH + 5f, space.HazardCycle, v => draft.Space.HazardCycle = v, 1, 999);
             }
+            if (SkyVariety.Offered)
+            {
+                SkyVarietyRow(body, ref y, w, off);
+            }
             M.FooterButton(T.Ok, UiButtonKind.Pink, Apply, false);
             M.FooterButton(T.Cancel, UiButtonKind.Blue, Cancel, false);
             M.Finish(y);
+        }
+
+        // ---- Sky variety (Features/Space/SkyVariety) ----------------------------------------------------
+
+        public void SetSkyVariety(int variety)
+        {
+            draft.Space.SkyVariety = Mathf.Clamp(variety, SkyVariety.Vanilla, SkyVariety.Wild);
+            Show();
+        }
+
+        private void SkyVarietyRow(RectTransform body, ref float y, float w, bool off)
+        {
+            string[] varieties = { SpaceFieldsText.VarietyVanilla, SpaceFieldsText.VarietyVaried, SpaceFieldsText.VarietyWild };
+            string[][] rows =
+            {
+                new[] { (string)SpaceFieldsText.VarietyVanilla, (string)SpaceFieldsText.VanillaHelp },
+                new[] { (string)SpaceFieldsText.VarietyVaried, (string)SpaceFieldsText.VariedHelp },
+                new[] { (string)SpaceFieldsText.VarietyWild, (string)SpaceFieldsText.WildHelp },
+            };
+            Segments(body, ref y, w, SpaceFieldsText.SkyVariety, varieties, draft.Space.SkyVariety, off, SetSkyVariety, SpaceFieldsText.SkyVarietyHelp, rows);
         }
 
         private UiSegments Segments(RectTransform body, ref float y, float w, string label, string[] options, int selected, bool off, System.Action<int> changed,

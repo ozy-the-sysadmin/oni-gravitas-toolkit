@@ -197,6 +197,7 @@ namespace GravitasToolkit.Features.NewColony
             if (sun)
             {
                 Space.SpaceRules.Place(setup, prediction);
+                Space.SkyVariety.Apply(setup, prediction);
             }
             ColonyStarmap.Resolve(setup, prediction, sun);
             for (int i = 0; i < setup.Asteroids.Count; i++)
@@ -1081,6 +1082,10 @@ namespace GravitasToolkit.Features.NewColony
             if (Space.SpaceSun.InSetup(setup))
             {
                 lines.Add(new ChangeLine { Scope = ChangeScope.Cluster, Kind = "Space", Text = string.Format(Space.SpaceText.ChangeFormat, Space.SpaceArt.StarName(setup.Space.Star)) });
+            }
+            if (Space.SkyVariety.InSetup(setup))
+            {
+                lines.Add(new ChangeLine { Scope = ChangeScope.Cluster, Kind = "Space", Text = string.Format(Space.SpaceFieldsText.ChangeFormat, Space.SkyVariety.Label(setup.Space.SkyVariety)) });
             }
             if (setup.RemoveGeothermal)
             {

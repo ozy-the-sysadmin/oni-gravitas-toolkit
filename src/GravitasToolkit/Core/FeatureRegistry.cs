@@ -108,6 +108,10 @@ namespace GravitasToolkit.Core
             new FoodStorageDefaults(),
             new GravitasToolkit.Features.Space.SpaceSun(),
             new GravitasToolkit.Features.Space.SkyEvents(),
+            // After SkyEvents: SpaceForecasts' panel rows follow the sky events' rows.
+            new GravitasToolkit.Features.Space.SpaceFields(),
+            new GravitasToolkit.Features.Space.SpaceComet(),
+            new GravitasToolkit.Features.Space.SpaceForecasts(),
         };
 
         public static IReadOnlyList<Feature> All => features;
