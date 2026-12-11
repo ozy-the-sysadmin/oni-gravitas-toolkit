@@ -12,7 +12,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
     {
         public static readonly Color Magenta = UiPalette.Hex(0x854564);
         public static readonly Color Bar = new Color32(22, 24, 32, 242);
-        public static readonly Color BarPlate = new Color(1f, 1f, 1f, 0.10f);
         public static readonly Color ColumnPlate = new Color32(28, 31, 40, 199);
         public static readonly Color PanelBack = new Color32(30, 34, 45, 247);
         public static readonly Color Divider = new Color(1f, 1f, 1f, 0.12f);

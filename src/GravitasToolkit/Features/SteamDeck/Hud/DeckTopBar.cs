@@ -67,7 +67,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             srt.anchorMax = new Vector2(1f, 1f);
             srt.sizeDelta = new Vector2(0f, Height);
             metersPlate = DeckLook.Box(back, "MetersPlate", MetersLeft, PlateTop, 300f, PlateHeight);
-            DeckLook.Plate(metersPlate, DeckLook.BarPlate);
 
             BuildTime(front);
             BuildBattery(front);
@@ -76,11 +75,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             shownCycle = shownSpeed = -1;
         }
 
+        /// <summary>A group's box in the bar; no fill of its own, the bar's dark shade shows through.</summary>
         private static RectTransform PlateAt(Transform parent, string name, float x, float w, bool right = false)
         {
-            RectTransform rt = right ? DeckLook.BoxRight(parent, name, x, PlateTop, w, PlateHeight) : DeckLook.Box(parent, name, x, PlateTop, w, PlateHeight);
-            DeckLook.Plate(rt, DeckLook.BarPlate);
-            return rt;
+            return right ? DeckLook.BoxRight(parent, name, x, PlateTop, w, PlateHeight) : DeckLook.Box(parent, name, x, PlateTop, w, PlateHeight);
         }
 
         /// <summary>A touch area of the bar and what it does.</summary>
