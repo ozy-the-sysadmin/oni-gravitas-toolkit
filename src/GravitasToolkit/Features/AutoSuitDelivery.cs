@@ -25,7 +25,9 @@ namespace GravitasToolkit.Features
     /// Duplicant carrying the fetched suit drops it, unassigned, for later use.
     ///
     /// The player's last choice on the dock decides whether it asks: Deliver Suit opts in; Leave
-    /// Empty, Cancel Request and Undock Suit opt out. While an automatic request is open the side
+    /// Empty, Cancel Request and Undock Suit opt out. A dock whose choice was never seen (built before the
+    /// feature was on, or saved by an earlier version) is left empty unless it is new or waiting for a suit
+    /// (see <see cref="AutoSuitDock.choiceKnown"/>): a dock set to Leave Empty is never filled. While an automatic request is open the side
     /// screen shows it as the game's "Awaiting Delivery" status and offers Cancel Request. Docks beside a
     /// checkpoint set to Clearance: Vacancy, and docks switched off, are never filled automatically.
     /// Each checkpoint also gets a button (<see cref="AutoSuitCheckpoint"/>, saved per checkpoint,
@@ -216,7 +218,7 @@ namespace GravitasToolkit.Features
                     return false;
                 }
                 dock.StopAutoRequest();
-                dock.wantsSuit = true;
+                dock.SetChoice(true);
             }
             catch (Exception e)
             {
@@ -294,13 +296,18 @@ namespace GravitasToolkit.Features
     [SerializationConfig(MemberSerialization.OptIn)]
     public sealed class AutoSuitDock : KMonoBehaviour, ISim4000ms
     {
-        /// <summary>
-        /// The player wants this dock kept stocked. New docks, and docks from colonies saved without the
-        /// feature, start opted in: the game saves the same state for "Leave Empty" and for "the suit is
-        /// out with a Duplicant", so an older colony's choice cannot be recovered.
-        /// </summary>
+        /// <summary>The player wants this dock kept stocked. Only meaningful once <see cref="choiceKnown"/> is set.</summary>
         [Serialize]
         public bool wantsSuit = true;
+
+        /// <summary>
+        /// <see cref="wantsSuit"/> comes from a choice seen on this dock. When it does not (a dock that existed before
+        /// this component, or one saved by an earlier version), the choice is read from the dock's own state once:
+        /// the game keeps the same state for "Leave Empty" and for "the suit came and was taken", so such a dock is
+        /// treated as Leave Empty unless it is new or waiting for a suit it was asked to fetch.
+        /// </summary>
+        [Serialize]
+        public bool choiceKnown;
 
         /// <summary>An automatic request is open. Saved so that it is placed again at once after loading.</summary>
         [Serialize]
@@ -357,6 +364,41 @@ namespace GravitasToolkit.Features
             base.OnSpawn();
             Subscribe((int)GameHashes.CopySettings, OnCopySettingsDelegate, this);
             Subscribe((int)GameHashes.OnStorageChange, OnStorageChangeDelegate, this);
+            try
+            {
+                EnsureChoiceKnown();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("AutoSuitDelivery.Spawn", e);
+            }
+        }
+
+        /// <summary>Records the player's choice: true for Deliver Suit, false for Leave Empty and the like.</summary>
+        internal void SetChoice(bool wants)
+        {
+            wantsSuit = wants;
+            choiceKnown = true;
+        }
+
+        /// <summary>
+        /// Reads the choice from the dock's state when none was seen (<see cref="choiceKnown"/>). The dock's
+        /// SuitLocker spawns before this component, so its state machine has started.
+        /// </summary>
+        internal void EnsureChoiceKnown()
+        {
+            if (choiceKnown || locker == null || locker.smi == null)
+            {
+                return;
+            }
+            SetChoice(wantsSuit && ChoiceFromState(locker));
+        }
+
+        /// <summary>A dock never set up, or one waiting for a suit, wants one; any other may have been set to Leave Empty.</summary>
+        private static bool ChoiceFromState(SuitLocker dock)
+        {
+            SuitLocker.StatesInstance smi = dock.smi;
+            return !smi.sm.isConfigured.Get(smi) || smi.sm.isWaitingForSuit.Get(smi);
         }
 
         protected override void OnCleanUp()
@@ -376,7 +418,7 @@ namespace GravitasToolkit.Features
         /// <summary>The player chose to keep this dock empty.</summary>
         internal void OptOut()
         {
-            wantsSuit = false;
+            SetChoice(false);
             StopAutoRequest();
         }
 
@@ -427,14 +469,18 @@ namespace GravitasToolkit.Features
             try
             {
                 UnityEngine.GameObject source = data as UnityEngine.GameObject;
-                AutoSuitDock sourceDock = source != null ? source.GetComponent<AutoSuitDock>() : null;
-                if (sourceDock == null)
+                SuitLocker sourceLocker = source != null ? source.GetComponent<SuitLocker>() : null;
+                if (sourceLocker == null || sourceLocker.smi == null)
                 {
                     return;
                 }
-                wantsSuit = sourceDock.wantsSuit;
-                SuitLocker sourceLocker = source.GetComponent<SuitLocker>();
-                bool sourceWaiting = sourceLocker != null && sourceLocker.smi != null && sourceLocker.smi.sm.isWaitingForSuit.Get(sourceLocker.smi);
+                AutoSuitDock sourceDock = source.GetComponent<AutoSuitDock>();
+                if (sourceDock != null)
+                {
+                    sourceDock.EnsureChoiceKnown();
+                }
+                SetChoice(sourceDock != null && sourceDock.choiceKnown ? sourceDock.wantsSuit : ChoiceFromState(sourceLocker));
+                bool sourceWaiting = sourceLocker.smi.sm.isWaitingForSuit.Get(sourceLocker.smi);
                 // The game's own copy may just have placed a request on this dock; never run two.
                 if (!wantsSuit || sourceWaiting)
                 {
@@ -478,6 +524,7 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            EnsureChoiceKnown();
             bool waiting = smi.sm.isWaitingForSuit.Get(smi);
             bool hasOutfit = locker.GetStoredOutfit() != null;
             if (waiting && autoRequested && fetchChore == null && !hasOutfit)
@@ -488,7 +535,7 @@ namespace GravitasToolkit.Features
                 smi.sm.isWaitingForSuit.Set(false, smi);
                 waiting = false;
             }
-            if (waiting || hasOutfit || !wantsSuit || IsSwitchedOff() || CheckpointHoldsBack())
+            if (waiting || hasOutfit || !choiceKnown || !wantsSuit || IsSwitchedOff() || CheckpointHoldsBack())
             {
                 if (fetchChore != null || autoRequested)
                 {
