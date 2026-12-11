@@ -150,7 +150,7 @@ namespace GravitasToolkit.Features
                     return;
                 }
                 Personality personality = HairstyleContentRepair.RepairPersonality(identity.personalityResourceId,
-                    identity.nameStringKey, identity.model, out bool replaced);
+                    identity.nameStringKey, identity.model, identity.genderStringKey, out bool replaced);
                 if (replaced)
                 {
                     identity.personalityResourceId = personality.IdHash;
@@ -173,7 +173,7 @@ namespace GravitasToolkit.Features
                     return;
                 }
                 Personality personality = HairstyleContentRepair.RepairPersonality(__instance.personalityResourceId,
-                    __instance.nameStringKey, __instance.model, out bool replaced);
+                    __instance.nameStringKey, __instance.model, __instance.genderStringKey, out bool replaced);
                 if (replaced)
                 {
                     __instance.personalityResourceId = personality.IdHash;

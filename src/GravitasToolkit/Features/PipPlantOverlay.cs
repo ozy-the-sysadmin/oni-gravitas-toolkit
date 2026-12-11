@@ -15,6 +15,13 @@ namespace GravitasToolkit.Features
     /// hardness 150 and of the kind the seed accepts; the plant must fit and survive there; and there
     /// may be at most two other plants in the 12 x 12 cells around the ground cell.
     ///
+    /// Back walls (PlantableCellQuery.CheckValidBackWallPlotCell): a Pip whose planting def has canPlantBackWall (the
+    /// aquatic Pip) also plants back-wall seeds (GameTags.BackwallSeed) in a free cell in front of a natural back wall,
+    /// or in a free back-wall plot (a building in the Backwall layer); the 12 x 12 count is then around the plant's own
+    /// cell. A cell is plantable when either the ground rules or the back-wall rules allow it. The back-wall rules are
+    /// shown with a back-wall seed or such a Pip selected; without a seed, cells not under water count as unsuitable
+    /// (every back-wall plant is aquatic).
+    ///
     /// By default the overlay applies the rules common to every seed. Select a seed to apply that
     /// seed's own rules (the game's PlantableSeed.TestSuitableGround), and select a Pip to also mark
     /// the places that Pip cannot reach.
@@ -298,6 +305,8 @@ namespace GravitasToolkit.Features
                     ? selected.GetComponent<Navigator>()
                     : null;
                 bool hanging = seed != null && seed.Direction == SingleEntityReceptacle.ReceptacleDirection.Bottom;
+                // Only a Pip that plants on back walls picks up back-wall seeds (SeedPlantingStates.FindSeed).
+                bool backWall = seed != null ? seed.requireBackWallPlantable : pip != null && PlantsOnBackWalls(pip);
                 byte activeWorld = (byte)ClusterManager.Instance.activeWorldId;
 
                 Grid.GetVisibleExtents(out int minX, out int minY, out int maxX, out int maxY);
@@ -312,7 +321,7 @@ namespace GravitasToolkit.Features
                         int cell = Grid.XYToCell(x, y);
                         if (Grid.WorldIdx[cell] == activeWorld && Grid.IsVisible(cell))
                         {
-                            buffer[cell] = (byte)Classify(cell, seed, hanging, pip);
+                            buffer[cell] = (byte)Classify(cell, seed, hanging, pip, backWall);
                         }
                     }
                 }
@@ -320,7 +329,33 @@ namespace GravitasToolkit.Features
             published = buffer;
         }
 
-        private static Reason Classify(int cell, PlantableSeed seed, bool hanging, Navigator pip)
+        /// <summary>Whether this Pip's planting behaviour may use back walls (SeedPlantingStates.Def.canPlantBackWall).</summary>
+        private static bool PlantsOnBackWalls(Navigator pip)
+        {
+            ChoreTable table = pip.TryGetComponent(out ChoreConsumer consumer) ? consumer.choreTable : null;
+            return table != null && table.GetEntry<SeedPlantingStates.Def>().stateMachineDef is SeedPlantingStates.Def def && def.canPlantBackWall;
+        }
+
+        private static Reason Classify(int cell, PlantableSeed seed, bool hanging, Navigator pip, bool backWall)
+        {
+            Reason reason = ClassifyGround(cell, seed, hanging);
+            if (backWall && reason != Reason.CanPlant)
+            {
+                Reason wall = ClassifyBackWall(cell, seed);
+                if (wall == Reason.CanPlant || reason == Reason.None)
+                {
+                    reason = wall;
+                }
+            }
+            if (reason == Reason.CanPlant && pip != null && pip.PathGrid != null && pip.PathGrid.GetCost(cell) == -1)
+            {
+                return Reason.Unreachable;
+            }
+            return reason;
+        }
+
+        /// <summary>PlantableCellQuery.CheckValidPlotCell: on the ground below (or the ceiling above).</summary>
+        private static Reason ClassifyGround(int cell, PlantableSeed seed, bool hanging)
         {
             int ground = hanging ? Grid.CellAbove(cell) : Grid.CellBelow(cell);
             if (Grid.Solid[cell] || !Grid.IsValidCell(ground) || !Grid.Solid[ground])
@@ -351,6 +386,18 @@ namespace GravitasToolkit.Features
                 if (plot.Direction != wanted || (seed != null && !plot.IsValidEntity(seed.gameObject)))
                 {
                     return Reason.Unsuitable;
+                }
+            }
+            else if (seed != null && seed.requireBackWallPlantable)
+            {
+                // A back-wall seed's own test looks at the plant's cell, not at the ground (PlantableSeed.TestSuitableGround).
+                if (!seed.TestSuitableGround(cell))
+                {
+                    return Reason.Unsuitable;
+                }
+                if (CountNearbyPlants(ground) > MaxNearbyPlants)
+                {
+                    return Reason.Crowded;
                 }
             }
             else
@@ -385,18 +432,55 @@ namespace GravitasToolkit.Features
                     return Reason.Crowded;
                 }
             }
-
-            if (pip != null && pip.PathGrid != null && pip.PathGrid.GetCost(cell) == -1)
-            {
-                return Reason.Unreachable;
-            }
             return Reason.CanPlant;
         }
 
-        /// <summary>The game's density test: plants (tree branches excepted) in the 12 x 12 cells around the ground cell.</summary>
-        private static int CountNearbyPlants(int groundCell)
+        /// <summary>PlantableCellQuery.CheckValidBackWallPlotCell: in front of a back wall or in a back-wall plot.</summary>
+        private static Reason ClassifyBackWall(int cell, PlantableSeed seed)
         {
-            Grid.CellToXY(groundCell, out int x, out int y);
+            if (Grid.Solid[cell])
+            {
+                return Reason.None;
+            }
+            GameObject plotBuilding = Grid.Objects[cell, (int)ObjectLayer.Backwall];
+            bool natural = plotBuilding == null && BackwallManager.HasBackwall(cell);
+            if (plotBuilding == null && !natural)
+            {
+                return Reason.None;
+            }
+            if (Grid.Objects[cell, (int)ObjectLayer.Plants] != null)
+            {
+                return Reason.Occupied;
+            }
+            if (plotBuilding != null)
+            {
+                // A back-wall building: only a free farm plot that takes the seed will do.
+                PlantablePlot plot = plotBuilding.GetComponent<PlantablePlot>();
+                if (plot == null)
+                {
+                    return Reason.BuiltTile;
+                }
+                if (plot.Occupant != null)
+                {
+                    return Reason.Occupied;
+                }
+                return seed != null && !plot.IsValidEntity(seed.gameObject) ? Reason.Unsuitable : Reason.CanPlant;
+            }
+            if (Grid.Foundation[cell])
+            {
+                return Reason.BuiltTile;
+            }
+            if (seed != null ? !seed.TestSuitableGround(cell) : !Grid.IsLiquid(cell))
+            {
+                return Reason.Unsuitable;
+            }
+            return CountNearbyPlants(cell) > MaxNearbyPlants ? Reason.Crowded : Reason.CanPlant;
+        }
+
+        /// <summary>The game's density test: plants (tree branches excepted) in the 12 x 12 cells around a cell.</summary>
+        private static int CountNearbyPlants(int centre)
+        {
+            Grid.CellToXY(centre, out int x, out int y);
             ListPool<ScenePartitionerEntry, PipPlantOverlay>.PooledList entries = ListPool<ScenePartitionerEntry, PipPlantOverlay>.Allocate();
             GameScenePartitioner.Instance.GatherEntries(x - PlantCountRadius, y - PlantCountRadius,
                 PlantCountRadius * 2, PlantCountRadius * 2, GameScenePartitioner.Instance.plants, entries);

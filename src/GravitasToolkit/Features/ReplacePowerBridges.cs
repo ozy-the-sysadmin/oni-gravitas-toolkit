@@ -38,8 +38,8 @@ namespace GravitasToolkit.Features
     /// finish: the base game cannot load a wire bridge order at all. Other orders (a tile over a plate) are the game's
     /// own and are saved as usual.
     ///
-    /// Tools: with the Wires filter on (as the Power overlay sets it) and Buildings off, Deconstruct and Cancel take joint
-    /// plates; and they act on a joint plate only in its own cell, not in its connector cells.
+    /// Tools: Deconstruct and Cancel act on a joint plate only in its own cell, not in its connector cells. Its filter stays
+    /// the game's (Buildings): a plate is a foundation tile, so the Wires filter must not take it out of a wall.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:WireBridgeHighWattage|building:WireBridge",
         IdeaBy = "yalpgg", IdeaMod = "ReplaceWireBridges",
@@ -556,7 +556,7 @@ namespace GravitasToolkit.Features
             return __exception;
         }
 
-        private static void GetFilterLayerFromGameObject_Postfix(FilteredDragTool __instance, GameObject input, ref string __result)
+        private static void GetFilterLayerFromGameObject_Postfix(GameObject input, ref string __result)
         {
             try
             {
@@ -568,10 +568,6 @@ namespace GravitasToolkit.Features
                 if (Grid.PosToCell(input) != toolCell)
                 {
                     __result = NoLayer;
-                }
-                else if (__instance.IsActiveLayer(ToolParameterMenu.FILTERLAYERS.WIRES) && !__instance.IsActiveLayer(ToolParameterMenu.FILTERLAYERS.BUILDINGS))
-                {
-                    __result = ToolParameterMenu.FILTERLAYERS.WIRES;
                 }
             }
             catch (Exception e)
