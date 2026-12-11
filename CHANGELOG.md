@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.14.0 - 2026-12-11
+
+### New
+- Steam Deck: an input log option, off by default, records presses, touches and controller or mouse switches to a file, to track down touch problems.
+
 ## v0.13.5 - 2026-12-11
 
 ### Changed
