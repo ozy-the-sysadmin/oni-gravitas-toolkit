@@ -43,12 +43,12 @@ namespace GravitasToolkit.Features
                 nameof(CreateBodyData_Postfix), "MinionStartingStats.CreateBodyData");
             Postfix(AccessTools.Method(typeof(Accessorizer), nameof(Accessorizer.AddAccessory)),
                 nameof(Accessorizer_AddAccessory_Postfix), "Accessorizer.AddAccessory");
-            // Save safety (ExtraDuplicantIdentity): stand-ins in the file, the real identity back right after.
+            // Save safety (Core/ModPersonalitySaves): stand-ins in the file, the real identity back right after.
             Postfix(AccessTools.Method(typeof(MinionConfig), nameof(MinionConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "MinionConfig.CreatePrefab");
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
-            BracketSave(ExtraDuplicantSaves.BeforeSave, ExtraDuplicantSaves.AfterSave);
+            BracketSave(ModPersonalitySaves.BeforeSave, ModPersonalitySaves.AfterSave);
             Prefix(AccessTools.Method(typeof(UIDupeRandomizer), nameof(UIDupeRandomizer.GetNewBody)),
                 nameof(GetNewBody_Prefix), "UIDupeRandomizer.GetNewBody");
             Finalizer(AccessTools.Method(typeof(UIDupeRandomizer), nameof(UIDupeRandomizer.GetNewBody)),

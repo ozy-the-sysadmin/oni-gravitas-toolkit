@@ -5,18 +5,13 @@ using System.Runtime.Serialization;
 using KSerialization;
 using GravitasToolkit.Core;
 
+// The component keeps the namespace and name saves know it by.
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// Save safety for Extra Duplicants. A save must load without this mod, and the game cannot spawn a Duplicant whose
-    /// personality or hairstyle it does not know (MinionIdentity.OnSpawn throws). So, around every save
-    /// (<see cref="ExtraDuplicants"/> save bracket), each Duplicant with one of our personalities is written as a
-    /// base-game stand-in (personality, name key and hairstyle of a base-game Duplicant of the same gender) and its real
-    /// identity goes into this component. Loaded with the mod, this component puts the real identity back
-    /// (<see cref="OnDeserialized"/>, which runs after the identity's and the accessorizer's own data are read, and
-    /// before anything spawns). Loaded without the mod, the game skips this component's data and the Duplicant is a
-    /// base-game one that keeps its name. The component is declared optional on the Duplicant prefabs
-    /// (<see cref="PrefabComponents.KeepIfSaved{T}"/>): only Duplicants saved with it get it back.
+    /// The real identity of a Duplicant with one of this mod's personalities, saved beside the base-game stand-in the
+    /// save file holds (<see cref="ModPersonalitySaves"/>). Its type name, GravitasToolkit.Features.ExtraDuplicantIdentity,
+    /// is what saves store: it must not change.
     /// </summary>
     [SerializationConfig(MemberSerialization.OptIn)]
     internal sealed class ExtraDuplicantIdentity : KMonoBehaviour
@@ -34,17 +29,28 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                ExtraDuplicantSaves.Restore(this);
+                ModPersonalitySaves.Restore(this);
             }
             catch (Exception e)
             {
-                Log.WarnOnce("ExtraDuplicants.Restore", e);
+                Log.WarnOnce("ModPersonalitySaves.Restore", e);
             }
         }
     }
 
-    /// <summary>The stand-in swap around a save, and the restore on load (see <see cref="ExtraDuplicantIdentity"/>).</summary>
-    internal static class ExtraDuplicantSaves
+    /// <summary>
+    /// Save safety for Duplicants with one of this mod's personalities (Extra Duplicants, the Space cryo pod's sleepers).
+    /// A save must load without this mod, and the game cannot spawn a Duplicant whose personality or hairstyle it does
+    /// not know (MinionIdentity.OnSpawn throws; Accessorizer.OnSpawn calls Debug.LogError). So, around every save (the
+    /// save bracket of each feature that uses this), each such Duplicant is written as a base-game stand-in
+    /// (personality, name key and hairstyle of a base-game Duplicant of the same gender) and its real identity goes into
+    /// <see cref="ExtraDuplicantIdentity"/>. Loaded with the mod, that component puts the real identity back (its
+    /// OnDeserialized runs after the identity's and the accessorizer's own data are read, and before anything spawns).
+    /// Loaded without the mod, the game skips the component's data and the Duplicant is a base-game one that keeps its
+    /// name. The component is declared optional on the Duplicant prefabs (<see cref="PrefabComponents.KeepIfSaved{T}"/>):
+    /// only Duplicants saved with it get it back. Several features may install the bracket: it swaps once.
+    /// </summary>
+    internal static class ModPersonalitySaves
     {
         private const string HatPrefix = "hat_";
 
@@ -60,11 +66,28 @@ namespace GravitasToolkit.Features
 
         private static readonly List<Swapped> swapped = new List<Swapped>();
 
-        private static bool IsOurs(Personality p) => p != null && HairstyleContentLoader.IsBuiltIn(p);
+        /// <summary>Personality ids registered by features other than Extra Duplicants (whose own come from its loader).</summary>
+        private static readonly HashSet<string> registered = new HashSet<string>();
+
+        /// <summary>The swap is done for the save being written (a second bracket does nothing).</summary>
+        private static bool inSave;
+
+        /// <summary>Marks a personality of this mod: Duplicants with it are saved as stand-ins. Register it at every start.</summary>
+        internal static void Register(string personalityId)
+        {
+            registered.Add(personalityId);
+        }
+
+        internal static bool IsOurs(Personality p) => p != null && (registered.Contains(p.Id) || HairstyleContentLoader.IsBuiltIn(p));
 
         /// <summary>Before the save is written: every Duplicant (live or stored) with one of our personalities becomes its stand-in.</summary>
         internal static void BeforeSave()
         {
+            if (inSave)
+            {
+                return;
+            }
+            inSave = true;
             swapped.Clear();
             foreach (MinionIdentity m in Components.LiveMinionIdentities.Items)
             {
@@ -87,6 +110,11 @@ namespace GravitasToolkit.Features
         /// <summary>After the save is written: everything back as it was.</summary>
         internal static void AfterSave()
         {
+            if (!inSave)
+            {
+                return;
+            }
+            inSave = false;
             foreach (Swapped s in swapped)
             {
                 if (s.Owner == null)
@@ -215,7 +243,7 @@ namespace GravitasToolkit.Features
         private static Personality StandIn(Personality ours)
         {
             List<Personality> pool = Db.Get().Personalities.resources
-                .Where(p => p.model == ours.model && string.IsNullOrEmpty(p.requiredDlcId) && !HairstyleContentLoader.IsContentPersonality(p))
+                .Where(p => p.model == ours.model && string.IsNullOrEmpty(p.requiredDlcId) && !p.Disabled && !IsOurs(p) && !HairstyleContentLoader.IsContentPersonality(p))
                 .ToList();
             List<Personality> same = pool.Where(p => p.genderStringKey == ours.genderStringKey).ToList();
             if (same.Count > 0)

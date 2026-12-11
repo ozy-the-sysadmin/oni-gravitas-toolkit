@@ -46,7 +46,7 @@ every content personality's name and bio there (this also fixed other mods' Dupl
 ## Save safety
 
 The game cannot spawn a Duplicant whose personality or hairstyle it does not know. Around every save
-(`ExtraDuplicantSaves`, save bracket) each of these Duplicants (live or stored) is written as a base-game stand-in of
+(`Core/ModPersonalitySaves.cs`, save bracket) each of these Duplicants (live or stored) is written as a base-game stand-in of
 the same model and gender (fixed per personality) with that Duplicant's hairstyle, and its real identity goes into
 `ExtraDuplicantIdentity` (declared optional on the Minion and StoredMinion prefabs). Loaded with the mod, the component
 restores personality, name key and hair before anything spawns; without the mod the game skips it and the Duplicant is a
