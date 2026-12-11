@@ -38,7 +38,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_QUICK_ACCESS = "Quick access";
         public static LocString NAME_LAST_OVERLAY = "Last overlay";
         public static LocString DETAIL_ON_SWAP_TO_THE_ONE_BEFORE = "on: swap to the one before\nhold: overlays wheel";
-        public static LocString NAME_COLONY_PANEL = "Colony panel";
+        public static LocString NAME_THE_CELL_S_RING = "The cell's ring";
+        public static LocString DETAIL_HOLD_A_TAP_DOES_NOTHING = "hold · a tap does nothing";
+        public static LocString NAME_CLOSE_THE_SCREEN = "Close the screen";
         public static LocString DETAIL_HOLD_THE_CELL_S_RING = "hold: the cell's ring";
         public static LocString NAME_PREVIOUS_MATERIAL = "Previous material";
         public static LocString DETAIL_HOLD_ZOOM_OUT = "hold: zoom out";
@@ -85,7 +87,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_A_A_A_BOX_HOLD_A = "A … A: a box · hold A and drag too";
         public static LocString DETAIL_HOLD_WHEEL_DROPS_OVERLAY_TOOLS = "hold: wheel · drops overlay tools";
         public static LocString NAME_TOOL_OPTIONS = "Tool options";
-        public static LocString DETAIL_FILTER_OR_TOGGLES_ELSE_COLONY_PANEL = "filter or toggles · else colony panel\nhold: the cell's ring";
+        public static LocString DETAIL_FILTER_OR_TOGGLES_ELSE_COLONY_PANEL = "filter or toggles\nhold: the cell's ring";
         public static LocString NAME_INTO_THE_SETTINGS = "Into the settings";
         public static LocString DETAIL_DUPLICANT_THE_DETAILS = "Duplicant: the details";
         public static LocString DETAIL_THE_SELECTION_CLOSES = "the selection closes";
@@ -143,22 +145,20 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_PICK = "Pick";
         public static LocString DETAIL_CENTRE_WHAT_THE_HUB_NAMES = "centre: what the hub names";
         public static LocString DETAIL_BUILD_WHEEL_OVERLAY_THE_WHEEL_STAYS = "Build wheel: overlay, the wheel stays\nhold: overlays wheel, B back";
-        public static LocString DETAIL_TAPPED_CLOSES_ITS_RING_OTHER_WHEELS = "tapped: closes its ring · other wheels: closes, then colony panel";
-        public static LocString NAME_PREVIEW_THE_ASTEROID_BEFORE = "Preview the asteroid before";
+        public static LocString DETAIL_TAPPED_CLOSES_ITS_RING_OTHER_WHEELS = "tapped: closes its ring · other wheels: closes";
         public static LocString DETAIL_COLONY_PANEL = "colony panel";
+        public static LocString DETAIL_SECTIONS = "← →: sections";
         public static LocString DETAIL_A_ON_A_ROW_ACTS_ON_IT = "A on a row acts on it";
         public static LocString NAME_WALK_ROWS = "Walk rows";
-        public static LocString DETAIL_STRIP_SECTIONS = "← →: strip, sections";
         public static LocString DETAIL_AS_THE_D_PAD = "as the D-pad";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_COPY_SETTINGS = "closes it first · hold: Copy Settings";
-        public static LocString NAME_PREVIEW_THE_NEXT_ASTEROID = "Preview the next asteroid";
         public static LocString NAME_PIN_UNPIN = "Pin, unpin";
         public static LocString DETAIL_DISMISS_A_MESSAGE = "dismiss a message";
         public static LocString DETAIL_CLICK_PLACES = "click (L3): places overview";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_TOOLS_WHEEL = "closes it first · hold: tools wheel";
         public static LocString NAME_BACK_ONE_LEVEL = "Back one level";
         public static LocString NAME_GO_THERE = "Go there";
-        public static LocString DETAIL_DIAGNOSTIC_ITS_CRITERIA_SEE_ALL_OPEN = "diagnostic: its criteria · See all: open";
+        public static LocString DETAIL_DIAGNOSTIC_ITS_CRITERIA_SEE_ALL_OPEN = "diagnostic: its criteria · resource: its largest store";
         public static LocString DETAIL_CLOSES_IT_FIRST_HOLD_OVERLAYS_WHEEL = "closes it first · hold: overlays wheel";
         public static LocString DETAIL_THE_JUMP_STAYS = "the jump stays";
         public static LocString NAME_PLACE_SETTINGS = "← → place · ↓ settings";
@@ -191,6 +191,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_ACT_STEP_UP = "Act, step up";
         public static LocString DETAIL_SCHEDULE_HOLD_A_TO_PAINT_POD = "schedule: hold A to paint · pod: print";
         public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_OVERLAYS = "closes the screen first · hold: overlays wheel · Pod: nothing (a game modal)";
-        public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_THE = "closes the screen first · hold: the cell's ring · Pod: nothing (a game modal)";
+        public static LocString DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_THE = "hold: the cell's ring · Pod: nothing (a game modal)";
     }
 }

@@ -5,25 +5,22 @@ using UnityEngine;
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
-    /// The colony panel (R5 tap, or touch the column), in place of the column: the asteroids in the world selector's
-    /// order (left and right, L1 and R1 preview one without moving the camera; A goes there), its diagnostics, the ones in trouble
-    /// first (A opens a diagnostic's criteria), and its pins in the order pinned (Y unpins; A opens one held on several
-    /// asteroids). Two sub-pages: every diagnostic, those needing attention first with what is wrong, the fine ones quiet,
-    /// the never visible ones folded (A opens the criteria, Y changes the display setting); and every discovered resource
-    /// (Y pins).
+    /// The colony panel, in place of the column, opened from it on one of two pages. The pin button opens every discovered
+    /// resource (A goes to the largest pile, Y pins or unpins, a search row filters). A diagnostic opens every diagnostic
+    /// with its criteria open: those needing attention first with what is wrong, the fine ones quiet, the never visible ones
+    /// folded (A opens the criteria, Y changes the display setting). B closes the panel.
     /// </summary>
     internal sealed class DeckColonyPanel : IDeckMode
     {
         private const float PanelWidth = 384f;
         private const float MaxHeight = 570f;
-        private const int MaxPinLines = 4;
 
-        private enum Page { Main, Diagnostics, Resources }
+        private enum Page { Diagnostics, Resources }
 
         private static DeckColonyPanel open;
 
         private readonly DeckListPanel panel;
-        private Page page = Page.Main;
+        private Page page;
         private int world;
         private string openDiagnostic;
         /// <summary>The Diagnostics page shows the never visible diagnostics, not only their count.</summary>
@@ -33,31 +30,41 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         /// <summary>A short line shown in the header's second line instead of the usual one, until <see cref="noticeUntil"/>.</summary>
         private string notice;
         private float noticeUntil;
-        private Tag openPin = Tag.Invalid;
         private float nextRefresh;
         private readonly Dictionary<Tag, ResourceTracker> trackers = new Dictionary<Tag, ResourceTracker>();
-        private readonly List<int> worlds = new List<int>();
 
         public static bool IsOpen => open != null && DeckInput.Mode == open;
 
-        public static void Open()
-        {
-            if (IsOpen || !DeckHud.Shown || ModalScreens.AnyShown())
-            {
-                return;
-            }
-            DeckInput.Open(new DeckColonyPanel());
-        }
+        /// <summary>Straight on every resource, to pin more (the column's pin button).</summary>
+        public static void OpenResources() => OpenOn(Page.Resources, null);
 
-        public static void Toggle()
+        /// <summary>Straight on every diagnostic with <paramref name="id"/>'s criteria open (a diagnostic in the column).</summary>
+        public static void OpenDiagnostic(string id) => OpenOn(Page.Diagnostics, id);
+
+        private static void OpenOn(Page page, string diagnostic)
         {
-            if (IsOpen)
+            if (!IsOpen)
             {
-                DeckInput.Open(null);
+                if (!DeckHud.Shown || ModalScreens.AnyShown())
+                {
+                    return;
+                }
+                DeckInput.Open(new DeckColonyPanel());
+                if (!IsOpen)
+                {
+                    return;
+                }
+            }
+            open.page = page;
+            open.openDiagnostic = diagnostic;
+            open.Refresh(false);
+            if (diagnostic != null)
+            {
+                open.FocusKey(diagnostic);
             }
             else
             {
-                Open();
+                open.panel.FocusOn(0);
             }
         }
 
@@ -74,12 +81,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Refresh(true);
         }
 
-        private void OnTap(int index, int cell)
+        private void OnTap(int index)
         {
-            panel.TapFocusThenAct(index, cell);
+            panel.TapFocusThenAct(index);
         }
-
-        private static bool Previewing(int id) => ClusterManager.Instance != null && id != ClusterManager.Instance.activeWorldId;
 
         // ---- Rows ----
 
@@ -94,21 +99,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Header(container);
             List<PanelRow> rows = new List<PanelRow>();
             int focus = panel.Focus;
-            switch (page)
+            if (page == Page.Diagnostics)
             {
-                case Page.Main:
-                    int opening = MainRows(container, rows);
-                    if (first)
-                    {
-                        focus = opening;
-                    }
-                    break;
-                case Page.Diagnostics:
-                    DiagnosticRows(container, rows);
-                    break;
-                case Page.Resources:
-                    ResourceRows(container, rows);
-                    break;
+                DiagnosticRows(container, rows);
+            }
+            else
+            {
+                ResourceRows(container, rows);
             }
             // Keep the focus on the same diagnostic when the rows come back in another order.
             string key = !first ? panel.Focused?.Key : null;
@@ -120,16 +117,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     focus = same;
                 }
             }
-            // Keep the cells' focus across a rebuild.
-            if (!first && focus >= 0 && focus < panel.Rows.Count && focus < rows.Count && rows[focus].Kind == PanelRow.Kinds.Cells
-                && panel.Rows[focus].Kind == PanelRow.Kinds.Cells && rows[focus].Cells != null)
-            {
-                rows[focus].CellFocus = Mathf.Min(panel.Rows[focus].CellFocus, rows[focus].Cells.Count - 1);
-            }
-            if (!first && page == Page.Main && rows.Count > 0 && panel.Rows.Count > 0 && panel.Rows[0].Kind == PanelRow.Kinds.Cells)
-            {
-                rows[0].CellFocus = StripIndex(world);
-            }
             panel.SetRows(rows, focus);
         }
 
@@ -137,125 +124,22 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             ClusterGridEntity entity = container.GetComponent<ClusterGridEntity>();
             Sprite icon = entity != null ? entity.GetUISprite() : null;
-            bool preview = page == Page.Main && Previewing(world);
-            panel.SetPreview(preview, page != Page.Main);
-            bool noticed = notice != null && Time.unscaledTime < noticeUntil;
             if (page == Page.Resources)
             {
                 panel.SetHeader(icon, DeckText.ALL_RESOURCES, container.GetProperName());
                 return;
             }
-            if (page == Page.Diagnostics)
+            int trouble = 0;
+            foreach (ColonyDiagnostic d in Diagnostics(container))
             {
-                int trouble = 0;
-                foreach (ColonyDiagnostic d in Diagnostics(container, false))
+                if (Setting(container, d) != ColonyDiagnosticUtility.DisplaySetting.Never && InTrouble(container, d))
                 {
-                    if (Setting(container, d) != ColonyDiagnosticUtility.DisplaySetting.Never && InTrouble(container, d))
-                    {
-                        trouble++;
-                    }
-                }
-                string count = trouble == 0 ? (string)DeckText.ALL_FINE : trouble == 1 ? (string)DeckText.ATTENTION_ONE : string.Format(DeckText.ATTENTION_COUNT, trouble);
-                panel.SetHeader(icon, DeckText.DIAGNOSTICS, noticed ? notice : container.GetProperName() + " · " + count);
-                return;
-            }
-            int duplicants = Components.LiveMinionIdentities.GetWorldItems(world).Count;
-            string sub = duplicants == 1 ? (string)DeckText.ONE_DUPLICANT : string.Format(DeckText.DUPLICANTS, duplicants);
-            if (preview)
-            {
-                sub += " · " + string.Format(DeckText.CAMERA_ON, ClusterManager.Instance.activeWorld.GetProperName());
-            }
-            else
-            {
-                ColonyDiagnostic warning = FirstWarning(container);
-                if (warning != null)
-                {
-                    sub += " · ● " + DeckColumn.Name(warning);
+                    trouble++;
                 }
             }
-            if (noticed)
-            {
-                sub = notice;
-            }
-            panel.SetHeader(icon, container.GetProperName(), sub);
-        }
-
-        /// <summary>Builds the main page; returns the opening focus (the first warning, else the asteroid strip).</summary>
-        private int MainRows(WorldContainer container, List<PanelRow> rows)
-        {
-            rows.Add(StripRow());
-            int opening = -1;
-            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            List<ColonyDiagnostic> shown = Diagnostics(container, true);
-            ByUrgency(shown);
-            if (shown.Count > 0)
-            {
-                rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = DeckText.DIAGNOSTICS });
-                foreach (ColonyDiagnostic d in shown)
-                {
-                    bool warns = DeckColumn.Warns(d);
-                    if (warns && opening < 0)
-                    {
-                        opening = rows.Count;
-                    }
-                    bool isOpen = d.id == openDiagnostic;
-                    string id = d.id;
-                    rows.Add(new PanelRow
-                    {
-                        Icon = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null,
-                        IconTint = new Color(1f, 1f, 1f, 0.9f),
-                        Key = id,
-                        Bar = warns ? Severity(d) : Color.clear,
-                        Name = DeckColumn.Name(d),
-                        Sub = warns ? DeckColumn.Message(d.LatestResult.Message) : string.Empty,
-                        SubColour = DeckLook.Soft,
-                        Value = Previewing(world) ? string.Empty : DeckColumn.Value(d),
-                        Chevron = true,
-                        Open = isOpen,
-                        OnA = () => ToggleCriteria(id),
-                    });
-                    if (isOpen)
-                    {
-                        CriteriaRows(utility, d, rows);
-                    }
-                }
-            }
-            rows.Add(new PanelRow
-            {
-                Name = string.Format(DeckText.SEE_ALL_COUNT, Diagnostics(container, false).Count),
-                Height = 40f,
-                OnA = () => OpenPage(Page.Diagnostics),
-            });
-            rows[rows.Count - 1].ValueColour = DeckLook.Grey;
-            PinRows(container, rows);
-            return opening < 0 ? 0 : opening;
-        }
-
-        private PanelRow StripRow()
-        {
-            DeckColumn.WorldsInOrder(worlds);
-            List<PanelCell> cells = new List<PanelCell>(worlds.Count);
-            foreach (int id in worlds)
-            {
-                WorldContainer w = ClusterManager.Instance.GetWorld(id);
-                ClusterGridEntity entity = w != null ? w.GetComponent<ClusterGridEntity>() : null;
-                int target = id;
-                cells.Add(new PanelCell
-                {
-                    Icon = entity != null ? entity.GetUISprite() : null,
-                    Current = id == ClusterManager.Instance.activeWorldId,
-                    Underline = id == world && Previewing(id),
-                    Dot = w != null && FirstWarning(w) != null,
-                    OnA = () => GoTo(target),
-                });
-            }
-            return new PanelRow { Kind = PanelRow.Kinds.Cells, Height = 48f, Cells = cells, CellFocus = StripIndex(world) };
-        }
-
-        private int StripIndex(int id)
-        {
-            int index = worlds.IndexOf(id);
-            return index >= 0 ? index : 0;
+            string count = trouble == 0 ? (string)DeckText.ALL_FINE : trouble == 1 ? (string)DeckText.ATTENTION_ONE : string.Format(DeckText.ATTENTION_COUNT, trouble);
+            bool noticed = notice != null && Time.unscaledTime < noticeUntil;
+            panel.SetHeader(icon, DeckText.DIAGNOSTICS, noticed ? notice : container.GetProperName() + " · " + count);
         }
 
         private static void CriteriaRows(ColonyDiagnosticUtility utility, ColonyDiagnostic d, List<PanelRow> rows)
@@ -281,76 +165,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                     FocusGlyph = fails && target != null ? global::Action.MouseLeft : global::Action.NumActions,
                     OnA = fails && target != null ? () => Jump(target, at) : (System.Action)null,
                 });
-            }
-        }
-
-        private void PinRows(WorldContainer container, List<PanelRow> rows)
-        {
-            WorldInventory inventory = container.worldInventory;
-            if (inventory == null)
-            {
-                return;
-            }
-            rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Name = DeckText.PINNED });
-            foreach (Tag tag in inventory.pinnedResources)
-            {
-                List<KeyValuePair<int, float>> holders = Holders(tag);
-                bool several = holders.Count > 1;
-                bool isOpen = several && tag == openPin;
-                float amount = inventory.GetAmount(tag, false);
-                Tag pinned = tag;
-                PanelRow row = ResourceRow(container.id, tag, amount);
-                row.Sub = holders.Count == 1 && holders[0].Key != container.id
-                    ? string.Format(DeckText.ONLY_ON, ClusterManager.Instance.GetWorld(holders[0].Key).GetProperName()) : string.Empty;
-                row.Chevron = several;
-                row.Open = isOpen;
-                row.FocusGlyph = global::Action.BuildingCancel;
-                row.OnA = several ? () => TogglePin(pinned) : (System.Action)null;
-                row.OnY = () => Unpin(pinned);
-                rows.Add(row);
-                if (isOpen)
-                {
-                    PinLines(tag, holders, rows);
-                }
-            }
-            rows.Add(new PanelRow
-            {
-                Name = string.Format(DeckText.SEE_ALL_COUNT, DiscoveredResources.Instance != null ? DiscoveredResources.Instance.GetDiscovered().Count : 0),
-                Height = 40f,
-                OnA = () => OpenPage(Page.Resources),
-            });
-        }
-
-        private void PinLines(Tag tag, List<KeyValuePair<int, float>> holders, List<PanelRow> rows)
-        {
-            int shown = holders.Count > MaxPinLines ? MaxPinLines - 1 : holders.Count;
-            for (int i = 0; i < shown; i++)
-            {
-                WorldContainer w = ClusterManager.Instance.GetWorld(holders[i].Key);
-                ClusterGridEntity entity = w.GetComponent<ClusterGridEntity>();
-                DeckColumn.Amount(tag, Assets.TryGetPrefab(tag), holders[i].Value, out string number, out string unit);
-                int target = w.id;
-                rows.Add(new PanelRow
-                {
-                    Indent = 32f,
-                    Height = 40f,
-                    Icon = entity != null ? entity.GetUISprite() : null,
-                    Name = w.GetProperName(),
-                    Value = number + " " + unit,
-                    FocusGlyph = global::Action.MouseLeft,
-                    OnA = () =>
-                    {
-                        DeckInput.Open(null);
-                        if (target != ClusterManager.Instance.activeWorldId)
-                        {
-                            CameraController.Instance.ActiveWorldStarWipe(target);
-                        }
-                    },
-                });
-            }
-            if (holders.Count > shown)
-            {
-                rows.Add(new PanelRow { Kind = PanelRow.Kinds.Section, Indent = 32f, Name = string.Format(DeckText.MORE_WORLDS, holders.Count - shown) });
             }
         }
 
@@ -391,31 +205,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return tracker;
         }
 
-        /// <summary>The asteroids holding any <paramref name="tag"/>, most first.</summary>
-        private static List<KeyValuePair<int, float>> Holders(Tag tag)
-        {
-            List<KeyValuePair<int, float>> holders = new List<KeyValuePair<int, float>>();
-            foreach (WorldContainer w in ClusterManager.Instance.WorldContainers)
-            {
-                if (w != null && w.IsDiscovered && w.worldInventory != null)
-                {
-                    float amount = w.worldInventory.GetAmount(tag, false);
-                    if (amount > 0f)
-                    {
-                        holders.Add(new KeyValuePair<int, float>(w.id, amount));
-                    }
-                }
-            }
-            holders.Sort((a, b) => b.Value.CompareTo(a.Value));
-            return holders;
-        }
-
         // ---- Sub-pages ----
 
         private void DiagnosticRows(WorldContainer container, List<PanelRow> rows)
         {
             ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            List<ColonyDiagnostic> all = Diagnostics(container, false);
+            List<ColonyDiagnostic> all = Diagnostics(container);
             if (all.Count == 0)
             {
                 return;
@@ -600,8 +395,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         // ---- Data ----
 
-        /// <summary>The asteroid's diagnostics: the ones the game shows now (<paramref name="visibleOnly"/>), or all of them.</summary>
-        private static List<ColonyDiagnostic> Diagnostics(WorldContainer container, bool visibleOnly)
+        /// <summary>The asteroid's diagnostics that have a display setting there.</summary>
+        private static List<ColonyDiagnostic> Diagnostics(WorldContainer container)
         {
             List<ColonyDiagnostic> list = new List<ColonyDiagnostic>();
             ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
@@ -609,7 +404,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             {
                 return list;
             }
-            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(container.id).Count > 0;
             foreach (ColonyDiagnostic d in all)
             {
                 if (d is WorkTimeDiagnostic || d is ChoreGroupDiagnostic || utility.IsDiagnosticTutorialDisabled(d.id))
@@ -621,26 +415,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 {
                     continue;
                 }
-                if (visibleOnly && (!inhabited && DeckColumn.ForDuplicants(d) || !DeckColumn.Visible(utility, container.id, d)))
-                {
-                    continue;
-                }
                 list.Add(d);
             }
             return list;
         }
 
-        private static ColonyDiagnostic FirstWarning(WorldContainer container)
-        {
-            foreach (ColonyDiagnostic d in Diagnostics(container, true))
-            {
-                if (DeckColumn.Warns(d))
-                {
-                    return d;
-                }
-            }
-            return null;
-        }
 
         /// <summary>Its display setting (listed diagnostics always have one).</summary>
         private static ColonyDiagnosticUtility.DisplaySetting Setting(WorldContainer container, ColonyDiagnostic d)
@@ -668,7 +447,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static int Urgency(ColonyDiagnostic d) => DeckColumn.Warns(d) ? (int)d.LatestResult.opinion : int.MaxValue;
 
         /// <summary>Red for the game's warnings and worse, amber for a concern, grey for a suggestion.</summary>
-        private static Color Severity(ColonyDiagnostic d)
+        internal static Color Severity(ColonyDiagnostic d)
         {
             ColonyDiagnostic.DiagnosticResult.Opinion opinion = d.LatestResult.opinion;
             return opinion <= ColonyDiagnostic.DiagnosticResult.Opinion.Warning ? DeckLook.Red
@@ -676,42 +455,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         // ---- Actions ----
-
-        private void Preview(int id)
-        {
-            if (id == world)
-            {
-                return;
-            }
-            world = id;
-            openDiagnostic = null;
-            openPin = Tag.Invalid;
-            trackers.Clear();
-            Refresh(false);
-        }
-
-        private void StepWorld(int direction)
-        {
-            if (worlds.Count < 2)
-            {
-                DeckHaptics.Firm();
-                return;
-            }
-            int index = (StripIndex(world) + direction + worlds.Count) % worlds.Count;
-            DeckWheels.PlaySound("HUD_Mouseover");
-            Preview(worlds[index]);
-        }
-
-        /// <summary>Star wipe to the asteroid; the panel stays, now on it.</summary>
-        private void GoTo(int id)
-        {
-            if (id != ClusterManager.Instance.activeWorldId)
-            {
-                CameraController.Instance.ActiveWorldStarWipe(id);
-            }
-            world = id;
-            Refresh(false);
-        }
 
         /// <summary>Camera to a place (switching asteroid when needed); <paramref name="ortho"/> 0 keeps the zoom.</summary>
         internal static void Look(int id, Vector3 at, float ortho)
@@ -762,22 +505,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
         }
 
-        private void TogglePin(Tag tag)
-        {
-            openPin = openPin == tag ? Tag.Invalid : tag;
-            Refresh(false);
-        }
-
-        private void Unpin(Tag tag)
-        {
-            WorldContainer container = ClusterManager.Instance.GetWorld(world);
-            container?.worldInventory?.pinnedResources.Remove(tag);
-            if (openPin == tag)
-            {
-                openPin = Tag.Invalid;
-            }
-            Refresh(false);
-        }
 
         private void TogglePinned(WorldInventory inventory, Tag tag)
         {
@@ -850,14 +577,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Refresh(false);
         }
 
-        private void OpenPage(Page next)
-        {
-            page = next;
-            openDiagnostic = null;
-            showHidden = false;
-            Refresh(false);
-            panel.FocusOn(0);
-        }
 
         /// <summary>D-pad left / right on a list row: the next (or previous) section's first row, else eight rows.</summary>
         private void JumpSection(int direction)
@@ -923,22 +642,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.ManageResearch:
                     if (down)
                     {
-                        int dx = action == global::Action.ManageResearch ? 1 : -1;
-                        if (page == Page.Main && panel.Focus == 0)
-                        {
-                            StepWorld(dx);
-                        }
-                        else if (!panel.StepCell(dx))
-                        {
-                            JumpSection(dx);
-                        }
-                    }
-                    return true;
-                case global::Action.ZoomIn:
-                case global::Action.ZoomOut:
-                    if (down && page == Page.Main)
-                    {
-                        StepWorld(action == global::Action.ZoomIn ? 1 : -1);
+                        JumpSection(action == global::Action.ManageResearch ? 1 : -1);
                     }
                     return true;
                 case global::Action.MouseLeft:
@@ -948,15 +652,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                         {
                             return false;
                         }
-                        // Previewing: A on anything but the strip goes to the asteroid first.
-                        if (page == Page.Main && Previewing(world) && panel.Focus > 0)
-                        {
-                            GoTo(world);
-                        }
-                        else
-                        {
-                            panel.ActA();
-                        }
+                        panel.ActA();
                     }
                     return true;
                 case global::Action.BuildingCancel:
@@ -968,22 +664,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.MouseRight:
                     if (down)
                     {
-                        if (openDiagnostic != null)
-                        {
-                            string closed = openDiagnostic;
-                            openDiagnostic = null;
-                            Refresh(false);
-                            FocusKey(closed);
-                        }
-                        else if (page != Page.Main)
-                        {
-                            page = Page.Main;
-                            Refresh(true);
-                        }
-                        else
-                        {
-                            DeckInput.Open(null);
-                        }
+                        DeckInput.Open(null);
                     }
                     return true;
                 default:

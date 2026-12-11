@@ -621,15 +621,15 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.ManageDiagnostics:
                     if (Hud.DeckHud.Shown && !ModalScreens.AnyShown())
                     {
-                        // R5 tap: the Actions of what is selected, else the colony panel.
+                        // L2 (R5 in Klei's layout) tap: the Actions of what is selected; an open colony panel closes.
                         ActionsWheel actions = Hud.DeckHud.Selected && !(mode is WheelMode) ? ActionsWheel.ForSelection(action, true) : null;
                         if (actions != null)
                         {
                             Open(actions);
                         }
-                        else
+                        else if (Hud.DeckColonyPanel.IsOpen)
                         {
-                            Hud.DeckColonyPanel.Toggle();
+                            Open(null);
                         }
                     }
                     return;

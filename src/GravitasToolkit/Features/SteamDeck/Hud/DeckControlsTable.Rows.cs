@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 new Row(Key.RPad, false, NAME_MOUSE_CURSOR, DETAIL_STEAM_LAYOUT),
                 new Row(Key.Qam, false, NAME_QUICK_ACCESS, null),
                 new Row(Key.R4, false, NAME_LAST_OVERLAY, DETAIL_ON_SWAP_TO_THE_ONE_BEFORE),
-                new Row(Key.R5, false, NAME_COLONY_PANEL, DETAIL_HOLD_THE_CELL_S_RING),
+                new Row(Key.R5, false, NAME_THE_CELL_S_RING, DETAIL_HOLD_A_TAP_DOES_NOTHING),
             },
             new[] // Placing
             {
@@ -202,16 +202,16 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             new[] // Panels
             {
                 new Row(Key.L2, false, NAME_BACK, DETAIL_AS_B_HOLD_AS_B_HELD),
-                new Row(Key.L1, true, NAME_PREVIEW_THE_ASTEROID_BEFORE, DETAIL_COLONY_PANEL),
+                new Row(Key.L1, false, NAME_ZOOM_OUT, DETAIL_TAP_A_STEP_HOLD_REPEATS),
                 new Row(Key.View, false, NAME_PAUSE, DETAIL_HOLD_SPEED_1_2_3),
-                new Row(Key.DPad, true, NAME_WALK_ROWS, DETAIL_STRIP_SECTIONS),
+                new Row(Key.DPad, true, NAME_WALK_ROWS, DETAIL_SECTIONS),
                 new Row(Key.LStick, true, NAME_CURSOR, DETAIL_A_ON_A_ROW_ACTS_ON_IT),
                 new Row(Key.LPad, false, NAME_MOUSE_CURSOR, DETAIL_STEAM_LAYOUT),
                 new Row(Key.Steam, false, NAME_STEAM, null),
                 new Row(Key.L4, true, NAME_COPY_BUILDING, DETAIL_CLOSES_IT_FIRST_HOLD_COPY_SETTINGS),
                 new Row(Key.L5, true, NAME_CANCEL_TOOL, DETAIL_CLOSES_IT_FIRST),
                 new Row(Key.R2, false, NAME_SELECT_PLACE, DETAIL_AS_A),
-                new Row(Key.R1, true, NAME_PREVIEW_THE_NEXT_ASTEROID, DETAIL_COLONY_PANEL),
+                new Row(Key.R1, false, NAME_ZOOM_IN, DETAIL_TAP_A_STEP_HOLD_REPEATS),
                 new Row(Key.Menu, false, NAME_PAUSE_MENU, DETAIL_DECK_CONTROLS),
                 new Row(Key.Y, true, NAME_PIN_UNPIN, DETAIL_DISMISS_A_MESSAGE),
                 new Row(Key.X, true, NAME_DIG, DETAIL_CLOSES_IT_FIRST_HOLD_TOOLS_WHEEL),
@@ -269,7 +269,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 new Row(Key.RPad, false, NAME_MOUSE_CURSOR, DETAIL_STEAM_LAYOUT),
                 new Row(Key.Qam, false, NAME_QUICK_ACCESS, null),
                 new Row(Key.R4, true, NAME_LAST_OVERLAY, DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_OVERLAYS),
-                new Row(Key.R5, true, NAME_COLONY_PANEL, DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_THE),
+                new Row(Key.R5, true, NAME_CLOSE_THE_SCREEN, DETAIL_CLOSES_THE_SCREEN_FIRST_HOLD_THE),
             },
         };
     }

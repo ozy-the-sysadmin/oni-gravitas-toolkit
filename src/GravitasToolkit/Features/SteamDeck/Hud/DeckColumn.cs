@@ -39,7 +39,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const int MaxExpandedBig = 8;
         private const float AlertRow = 30f;
         private const float MoreRow = 26f;
+        /// <summary>Pins in the slim column at most (the full column shows every pin that fits).</summary>
         private const int MaxPins = 5;
+        /// <summary>Kept clear at the bottom of the screen for the corner buttons (DeckTiles' band: 112 px) and a gap.</summary>
+        private const float BottomClear = 120f;
+        /// <summary>Diagnostics needing attention listed at most.</summary>
+        private const int MaxDiagnostics = 3;
+        private const float DiagRow = 28f;
+        private const float PinButton = 34f;
         private const float PinRow = 25f;
         private const float SlimRow = 28f;
         private const float RankSeconds = 30f;
@@ -64,10 +71,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static Canvas canvas;
         private static readonly SlimRowView[] slimCounts = new SlimRowView[3];
         private static readonly SlimRowView[] slimPinRows = new SlimRowView[MaxPins];
-        private static readonly PinRowView[] pins = new PinRowView[MaxPins];
+        private static readonly List<PinRowView> pins = new List<PinRowView>();
         private static LocText moreText;
+        private static Image pinIcon, moreRule;
         private static RectTransform moreRow;
-        private static GlyphBadge moreBadge;
+        private static RectTransform diagPlate;
+        private static readonly DiagRowView[] diagRows = new DiagRowView[MaxDiagnostics];
+        private static readonly List<ColonyDiagnostic> troubled = new List<ColonyDiagnostic>();
 
         private static float nextRefresh, nextRank, flashUntil;
         private static int shownWorld = -1, shownReds = -1;
@@ -111,6 +121,14 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             public LocText Value;
         }
 
+        private sealed class DiagRowView
+        {
+            public RectTransform Rect;
+            public Image Bar, Icon;
+            public LocText Name, Value;
+            public string Id;
+        }
+
         private sealed class PinRowView
         {
             public RectTransform Rect;
@@ -127,7 +145,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             worldPlate = DeckLook.Box(layer, "Asteroids", 0f, 0f, Width, NameHeight);
             DeckLook.Plate(worldPlate, DeckLook.ColumnPlate, true);
             nameRow = DeckLook.Box(worldPlate, "Name", 0f, 0f, Width, NameHeight);
-            Tap(nameRow, () => DeckColonyPanel.Open());
             worldName = DeckLook.Text(DeckLook.Box(nameRow, "Name", 10f, 6f, Width - 120f, 22f), "", true, 17, Color.white, true);
             worldName.overflowMode = TextOverflowModes.Ellipsis;
             worldDupes = DeckLook.Text(DeckLook.Box(nameRow, "Duplicants", Width - 110f, 9f, 100f, 18f), "", false, 12, DeckLook.Grey,
@@ -160,24 +177,38 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             // A touch on the plate between rows enlarges it too.
             Tap(alertPlate, ByFinger(() => { }));
 
+            diagPlate = DeckLook.Box(layer, "Diagnostics", 0f, 0f, Width, 0f);
+            DeckLook.Plate(diagPlate, DeckLook.ColumnPlate, true);
+            for (int i = 0; i < MaxDiagnostics; i++)
+            {
+                DiagRowView row = diagRows[i] = new DiagRowView { Rect = DeckLook.Box(diagPlate, "Diagnostic" + i, 0f, 4f + DiagRow * i, Width, DiagRow) };
+                row.Bar = UiKit.Image(DeckLook.Box(row.Rect, "Bar", 0f, 4f, 3f, DiagRow - 8f), Color.white);
+                row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 10f, 5f, 18f, 18f), new Color(1f, 1f, 1f, 0.9f));
+                row.Icon.preserveAspect = true;
+                row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 34f, 4f, Width - 110f, 20f), "", false, 14, DeckLook.Soft);
+                row.Name.overflowMode = TextOverflowModes.Ellipsis;
+                row.Value = DeckLook.Text(DeckLook.Box(row.Rect, "Value", Width - 74f, 4f, 64f, 20f), "", true, 14, Color.white, true,
+                    TextAlignmentOptions.Right);
+                DiagRowView tapped = row;
+                Tap(row.Rect, () =>
+                {
+                    if (tapped.Id != null)
+                    {
+                        DeckColonyPanel.OpenDiagnostic(tapped.Id);
+                    }
+                });
+            }
+
             pinPlate = DeckLook.Box(layer, "Pins", 0f, 0f, Width, 180f);
             DeckLook.Plate(pinPlate, DeckLook.ColumnPlate, true);
-            Tap(pinPlate, () => DeckColonyPanel.Open());
-            for (int i = 0; i < MaxPins; i++)
-            {
-                PinRowView row = pins[i] = new PinRowView { Rect = DeckLook.Box(pinPlate, "Pin" + i, 10f, 4f + PinRow * i, Width - 20f, PinRow) };
-                row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 0f, 3.5f, 18f, 18f), Color.white);
-                row.Icon.preserveAspect = true;
-                row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 24f, 4f, 96f, 17f), "", false, 12, DeckLook.Grey3);
-                row.Name.overflowMode = TextOverflowModes.Ellipsis;
-                row.Amount = DeckLook.Text(DeckLook.Box(row.Rect, "Amount", 110f, 2f, 52f, 20f), "", false, 15, Color.white, true, TextAlignmentOptions.Right);
-                row.Unit = DeckLook.Text(DeckLook.Box(row.Rect, "Unit", 166f, 5f, 16f, 16f), "", false, 12, DeckLook.Grey);
-                row.Runway = DeckLook.Text(DeckLook.Box(row.Rect, "Runway", 182f, 4f, 48f, 17f), "", false, 13, DeckLook.Grey, false, TextAlignmentOptions.Right);
-            }
-            moreRow = DeckLook.Box(pinPlate, "More", 0f, 0f, Width, 44f);
-            UiKit.Image(DeckLook.Box(moreRow, "Rule", 0f, 0f, Width, 1f), new Color(1f, 1f, 1f, 0.08f));
-            moreText = DeckLook.Text(DeckLook.Box(moreRow, "Text", 10f, 11f, 180f, 22f), "", true, 15, DeckLook.Grey, true);
-            moreBadge = DeckLook.Badge(moreRow, global::Action.ManageDiagnostics, Width - 24f, 22f);
+            Tap(pinPlate, () => DeckColonyPanel.OpenResources());
+            pins.Clear();
+            // The pin button: every resource, to pin more.
+            moreRow = DeckLook.Box(pinPlate, "More", 0f, 0f, Width, PinButton);
+            moreRule = UiKit.Image(DeckLook.Box(moreRow, "Rule", 0f, 0f, Width, 1f), new Color(1f, 1f, 1f, 0.08f));
+            pinIcon = UiKit.Image(DeckLook.Box(moreRow, "Add", 12f, 9f, 16f, 16f), DeckLook.Soft, UiGlyphs.Plus);
+            pinIcon.preserveAspect = true;
+            moreText = DeckLook.Text(DeckLook.Box(moreRow, "Text", 10f, 7f, Width - 20f, 20f), "", false, 14, DeckLook.Grey, false);
 
             slimAlerts = DeckLook.Box(layer, "SlimAlerts", Width - SlimWidth, 0f, SlimWidth, 0f);
             DeckLook.Plate(slimAlerts, DeckLook.ColumnPlate, true);
@@ -194,7 +225,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             }
             slimPins = DeckLook.Box(layer, "SlimPins", Width - SlimWidth, 0f, SlimWidth, 4f + SlimRow * MaxPins + 4f);
             DeckLook.Plate(slimPins, DeckLook.ColumnPlate, true);
-            Tap(slimPins, () => DeckColonyPanel.Open());
+            Tap(slimPins, () => DeckColonyPanel.OpenResources());
             for (int i = 0; i < MaxPins; i++)
             {
                 slimPinRows[i] = NewSlimRow(slimPins, "Pin" + i, i);
@@ -315,12 +346,18 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 alertPlate.anchoredPosition = new Vector2(Width, -y);
                 y += alerts * scale + Gap;
             }
+            // While the alerts are enlarged for a finger the diagnostics and pins step aside: pushed down they would cover
+            // the corner buttons.
+            float diagnostics = Big ? 0f : RefreshDiagnostics(container);
+            diagPlate.gameObject.SetActive(diagnostics > 0f);
+            if (diagnostics > 0f)
+            {
+                diagPlate.anchoredPosition = new Vector2(0f, -y);
+                y += diagnostics + Gap;
+            }
             pinPlate.anchoredPosition = new Vector2(0f, -y);
-            RefreshPins(container, now);
-            // Nothing pinned: no plate (the colony panel, R5, still has every resource).
-            // While the alerts are enlarged for a finger the pins step aside: pushed down they would cover the corner buttons.
-            pinPlate.gameObject.SetActive(ranked.Count > 0 && !Big);
-            moreBadge.gameObject.SetActive(!DeckHud.BuildingInHand && DeckHud.ToolInHand == null);
+            RefreshPins(container, now, y);
+            pinPlate.gameObject.SetActive(!Big);
         }
 
         // ---- Asteroids ----
@@ -831,7 +868,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void RefreshSlimPins(WorldContainer world, float now)
         {
             WorldInventory inventory = world.worldInventory;
-            int shown = inventory != null ? RankIfDue(inventory, world.id, now) : 0;
+            int shown = inventory != null ? Mathf.Min(MaxPins, RankIfDue(inventory, world.id, now)) : 0;
             for (int i = 0; i < MaxPins; i++)
             {
                 SlimRowView row = slimPinRows[i];
@@ -953,6 +990,52 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return string.Empty;
         }
 
+        // ---- Diagnostics ----
+
+        /// <summary>The asteroid's diagnostics needing attention, the worst first; the plate's height, 0 when there are none.</summary>
+        private static float RefreshDiagnostics(WorldContainer world)
+        {
+            troubled.Clear();
+            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
+            if (utility != null && utility.worldDiagnostics.TryGetValue(world.id, out List<ColonyDiagnostic> list))
+            {
+                bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world.id).Count > 0;
+                foreach (ColonyDiagnostic d in list)
+                {
+                    if ((inhabited || !ForDuplicants(d)) && Visible(utility, world.id, d) && Warns(d))
+                    {
+                        troubled.Add(d);
+                    }
+                }
+                troubled.Sort((a, b) => a.LatestResult.opinion.CompareTo(b.LatestResult.opinion));
+            }
+            int shown = Mathf.Min(MaxDiagnostics, troubled.Count);
+            for (int i = 0; i < MaxDiagnostics; i++)
+            {
+                DiagRowView row = diagRows[i];
+                row.Rect.gameObject.SetActive(i < shown);
+                if (i >= shown)
+                {
+                    row.Id = null;
+                    continue;
+                }
+                ColonyDiagnostic d = troubled[i];
+                row.Id = d.id;
+                row.Bar.color = DeckColonyPanel.Severity(d);
+                row.Icon.sprite = !string.IsNullOrEmpty(d.icon) ? Assets.GetSprite(d.icon) : null;
+                row.Icon.enabled = row.Icon.sprite != null;
+                UiKit.SetText(row.Name, Name(d));
+                UiKit.SetText(row.Value, Value(d));
+            }
+            if (shown == 0)
+            {
+                return 0f;
+            }
+            float height = 8f + DiagRow * shown;
+            diagPlate.sizeDelta = new Vector2(Width, height);
+            return height;
+        }
+
         // ---- Pins ----
 
         private static ResourceTracker Tracker(int world, Tag tag)
@@ -1018,20 +1101,24 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 nextRank = now + RankSeconds;
                 Rank(inventory, world);
             }
-            return Mathf.Min(MaxPins, ranked.Count);
+            return ranked.Count;
         }
 
-        private static void RefreshPins(WorldContainer world, float now)
+        /// <summary>Every pin that fits between <paramref name="top"/> (the plate's top in the column) and the corner buttons.</summary>
+        private static void RefreshPins(WorldContainer world, float now, float top)
         {
             WorldInventory inventory = world.worldInventory;
             if (inventory == null)
             {
                 return;
             }
-            int shown = RankIfDue(inventory, world.id, now);
-            for (int i = 0; i < MaxPins; i++)
+            int count = RankIfDue(inventory, world.id, now);
+            float screen = ((RectTransform)layer.parent).rect.height;
+            int fit = Mathf.Max(0, Mathf.FloorToInt((screen - Top - BottomClear - top - 4f - PinButton) / PinRow));
+            int shown = Mathf.Min(count, fit);
+            for (int i = 0; i < Mathf.Max(shown, pins.Count); i++)
             {
-                PinRowView row = pins[i];
+                PinRowView row = PinAt(i);
                 if (i >= shown)
                 {
                     row.Rect.gameObject.SetActive(false);
@@ -1042,10 +1129,35 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 float amount = inventory.GetAmount(tag, false);
                 Fill(row, tag, amount, PerCycle(world.id, tag));
             }
-            float top = 4f + PinRow * shown;
-            moreRow.anchoredPosition = new Vector2(0f, -top);
-            UiKit.SetText(moreText, ranked.Count > MaxPins ? string.Format(DeckText.PINS_MORE, ranked.Count - MaxPins) : (string)DeckText.SEE_ALL);
-            pinPlate.sizeDelta = new Vector2(Width, top + 44f);
+            float rows = shown > 0 ? 4f + PinRow * shown : 0f;
+            moreRow.anchoredPosition = new Vector2(0f, -rows);
+            // Pins that do not fit: "+N more" says where the rest are. Otherwise "+ Pin resources".
+            bool hiddenPins = count > shown;
+            pinIcon.enabled = !hiddenPins;
+            moreRule.enabled = shown > 0;
+            moreText.color = hiddenPins ? DeckLook.Grey : DeckLook.Soft;
+            ((RectTransform)moreText.transform.parent).anchoredPosition = new Vector2(hiddenPins ? 10f : 36f, -7f);
+            UiKit.SetText(moreText, hiddenPins ? string.Format(DeckText.PINS_MORE, count - shown) : (string)DeckText.PIN_MORE);
+            pinPlate.sizeDelta = new Vector2(Width, rows + PinButton);
+        }
+
+        /// <summary>The pin row at <paramref name="index"/>, made when first needed.</summary>
+        private static PinRowView PinAt(int index)
+        {
+            while (pins.Count <= index)
+            {
+                int i = pins.Count;
+                PinRowView row = new PinRowView { Rect = DeckLook.Box(pinPlate, "Pin" + i, 10f, 4f + PinRow * i, Width - 20f, PinRow) };
+                row.Icon = UiKit.Image(DeckLook.Box(row.Rect, "Icon", 0f, 3.5f, 18f, 18f), Color.white);
+                row.Icon.preserveAspect = true;
+                row.Name = DeckLook.Text(DeckLook.Box(row.Rect, "Name", 24f, 4f, 96f, 17f), "", false, 12, DeckLook.Grey3);
+                row.Name.overflowMode = TextOverflowModes.Ellipsis;
+                row.Amount = DeckLook.Text(DeckLook.Box(row.Rect, "Amount", 110f, 2f, 52f, 20f), "", false, 15, Color.white, true, TextAlignmentOptions.Right);
+                row.Unit = DeckLook.Text(DeckLook.Box(row.Rect, "Unit", 166f, 5f, 16f, 16f), "", false, 12, DeckLook.Grey);
+                row.Runway = DeckLook.Text(DeckLook.Box(row.Rect, "Runway", 182f, 4f, 48f, 17f), "", false, 13, DeckLook.Grey, false, TextAlignmentOptions.Right);
+                pins.Add(row);
+            }
+            return pins[index];
         }
 
         private static void Fill(PinRowView row, Tag tag, float amount, float delta)
@@ -1132,13 +1244,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return has;
         }
 
-        /// <summary>R5 pressed: its badge swells.</summary>
         public static void Pressed(global::Action action)
         {
-            if (moreBadge != null && moreBadge.Action == action)
-            {
-                moreBadge.Pressed();
-            }
         }
 
         public static void Forget()
@@ -1146,7 +1253,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             PlaceDetails(false);
             layer = null;
             group = null;
-            moreBadge = null;
             alertEdge = null;
             cells.Clear();
             ranked.Clear();

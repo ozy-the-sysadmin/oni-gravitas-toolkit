@@ -26,6 +26,7 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString MINUTES = "{0} min";
         public static LocString SHOW_LESS = "Show less";
         public static LocString SEE_ALL = "See all ›";
+        public static LocString PIN_MORE = "Pin resources";
         /// <summary>The word over the cycle number beside the top bar's clock.</summary>
         public static LocString CYCLE = "Cycle";
         /// <summary>Short units after a number: cycles left, counted items, tonnes, kilograms, pounds.</summary>
@@ -40,20 +41,12 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString ON = "On";
         public static LocString OFF = "Off";
 
-        /// <summary>Colony panel: the header's second line ({0} Duplicants on the asteroid), its warning, the preview pill.</summary>
+        /// <summary>The column's asteroid line: {0} Duplicants on the asteroid.</summary>
         public static LocString DUPLICANTS = "{0} Duplicants";
         public static LocString ONE_DUPLICANT = "1 Duplicant";
-        public static LocString CAMERA_ON = "camera on {0}";
-        public static LocString PREVIEW = "PREVIEW";
-        public static LocString GO = "GO";
-        /// <summary>Colony panel sections, "See all" rows ({0}, how many) and sub-page titles.</summary>
+        /// <summary>The colony panel's page titles.</summary>
         public static LocString DIAGNOSTICS = "Diagnostics";
-        public static LocString PINNED = "Pinned";
-        public static LocString SEE_ALL_COUNT = "See all ({0}) ›";
         public static LocString ALL_RESOURCES = "All resources";
-        /// <summary>A pin held on one other asteroid only ({0}); a pin's lines beyond four ({0} more asteroids).</summary>
-        public static LocString ONLY_ON = "only on {0}";
-        public static LocString MORE_WORLDS = "{0} more";
         /// <summary>A diagnostic's display setting, as the game's diagnostics screen names it.</summary>
         public static LocString ALWAYS_VISIBLE = "Always Visible";
         public static LocString ALERT_ONLY = "Visible On Alert Only";
