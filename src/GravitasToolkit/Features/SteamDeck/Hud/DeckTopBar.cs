@@ -181,16 +181,13 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             pauseInner = DeckLook.Plate(ButtonBox(plate, "PauseInner", TimeLeft), DeckLook.SpeedOff);
             SpeedControlScreen speeds = SpeedControlScreen.Instance;
             pauseIcon = SpeedIcon(plate, "PauseIcon", TimeLeft, speeds != null && speeds.pauseIcon != null ? speeds.pauseIcon.sprite : null);
-            GameObject[] widgets = speeds != null
-                ? new[] { speeds.speedButtonWidget_slow, speeds.speedButtonWidget_medium, speeds.speedButtonWidget_fast }
-                : new GameObject[3];
             for (int i = 0; i < 3; i++)
             {
                 int speed = i;
                 float x = TimeLeft + Slot * (i + 1);
                 Hit(plate, "Speed" + (i + 1), x, -PlateTop, Slot, Height, () => SetSpeed(speed));
                 speedInner[i] = DeckLook.Plate(ButtonBox(plate, "SpeedInner" + (i + 1), x), DeckLook.SpeedOff);
-                speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x, SpriteOf(widgets[i]));
+                speedIcon[i] = SpeedIcon(plate, "SpeedIcon" + (i + 1), x, SpeedSprite(i + 1));
             }
             // View pauses: its key is a badge on the pause button's top-right corner, as on the corner tiles.
             float pauseRight = TimeLeft + (Slot + ButtonWidth) / 2f;
@@ -246,22 +243,21 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return icon;
         }
 
-        /// <summary>The icon a speed button of the game's draws (its first image with a sprite).</summary>
-        private static Sprite SpriteOf(GameObject widget)
+        /// <summary>
+        /// A speed's sign: 1, 2 or 3 filled triangles of one height and weight. The game's own three sprites differ (its
+        /// fastest is drawn thinner), so they are drawn here alike.
+        /// </summary>
+        private static Sprite SpeedSprite(int count) => UiGlyphs.Make("DeckSpeedB" + count, p =>
         {
-            if (widget == null)
+            const float low = 2f, high = 14f;
+            float width = count == 1 ? 10f : 15f / count;
+            float left = (16f - width * count) / 2f;
+            for (int n = 0; n < count; n++)
             {
-                return null;
+                float x = left + n * width;
+                p.Triangle(x, low, x + width, 8f, x, high);
             }
-            foreach (Image image in widget.GetComponentsInChildren<Image>(true))
-            {
-                if (image.sprite != null)
-                {
-                    return image.sprite;
-                }
-            }
-            return null;
-        }
+        });
 
         /// <summary>
         /// The game's asteroid clock, larger and hanging below the bar: the day disc with the night's slice turns under the
