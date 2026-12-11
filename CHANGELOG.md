@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.13.2 - 2026-12-10
+
+### Changed
+- Steam Deck: the colony panel's content is now in the side column: diagnostics that need attention show under the alerts, every pin that fits is listed, and a "+ Pin resources" row opens the list to pin more; L2 with nothing selected no longer opens a panel.
+
+### Fixed
+- Steam Deck: the Pin entry of the Actions wheel shows its pin icon again.
+
 ## v0.13.1 - 2026-12-10
 
 ### Changed
