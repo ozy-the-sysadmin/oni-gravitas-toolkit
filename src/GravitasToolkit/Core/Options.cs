@@ -30,7 +30,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool ZoomOut { get; set; } = true;
 
-        [Option("Zoom out limit", "How far the camera can zoom out. The game's own limit is 20.", Camera)]
+        [Option("Zoom out limit", "How far the camera can zoom out. The game's own limit is 20. Very high limits cost frame rate.", Camera)]
         [Limit(20, 500)]
         [JsonProperty]
         public float ZoomOutMax { get; set; } = 100f;
@@ -67,12 +67,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool QueueForSinksNewStations { get; set; } = false;
 
-        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
+        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
 
-        [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else.", Buildings)]
+        [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else. A rebuilt Mini-Pod must be activated again.", Buildings)]
         [JsonProperty]
         public bool MiniPodDeconstruct { get; set; } = true;
 
@@ -137,7 +137,7 @@ namespace GravitasToolkit.Core
         public bool UnifiedRates { get; set; } = true;
 
         // [Darkness]
-        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once.", Interface)]
+        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. A Duplicant's own light only shows the way: it gives no Lit Workspace bonus. Turning it off brings the normal view back at once.", Interface)]
         [JsonProperty]
         public bool Darkness { get; set; } = false;
 
@@ -146,7 +146,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public int DarknessStrength { get; set; } = 70;
 
-        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off.", Interface)]
+        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it gives no Lit Workspace bonus and lights nothing for plants or buildings. 0 turns it off.", Interface)]
         [Limit(0, 200)]
         [JsonProperty]
         public int DarknessDupeLightRange { get; set; } = 100;
@@ -368,7 +368,7 @@ namespace GravitasToolkit.Core
         public bool WasteNotFreshness { get; set; } = true;
 
         // [ClusterSetup]
-        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart.", "World generation")]
+        [Option("New colony", "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds two story traits for any cluster: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump (Frosty Planet Pack). Takes effect after a restart.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;
@@ -788,7 +788,7 @@ namespace GravitasToolkit.Core
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; L2 (or R5) opens the Actions of what is selected and the D-pad walks its settings, R2 (or L4) copies a building; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. L2 and R2 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck: hold Y for the Build wheel, X for the tools, R2 for the overlays and the D-pad for the management screens. A tap of Y takes the last building again; other taps do what the game does. L4 copies a building and L5 gives the Cancel tool. Lines and boxes take two presses instead of a hold. The cursor slows over buttons, and two fingers on the touchscreen zoom and move the camera. Only with the compact interface: L2 (or R5) opens the Actions of what is selected, the D-pad walks its settings, holding L4 copies settings, a tap of R2 swaps back to the last overlay, holding View speeds the game up, L3 opens the places overview, and the D-pad steps one cell with something in hand. L2, R2 and L3 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -796,11 +796,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckOnPc { get; set; }
 
-        [Option("Steam Deck: wheels", "Holding Copy Building, Dig, Rotate (except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did.", Interface)]
+        [Option("Steam Deck: wheels", "Holding Y, X, R2 or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap of Y takes the last building again; other taps do what they always did. L5 gives the Cancel tool.", Interface)]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 
-        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (L2 or R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
+        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and your pinned resources in a column on the right (a touch opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
 
