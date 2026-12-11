@@ -204,6 +204,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private static void BuildTime(Transform front)
         {
             RectTransform plate = PlateAt(front, "Time", 4f, TimeWidth);
+            // A soft disc of the bar's shade behind the clock, so the part hanging below the bar grows out of it.
+            const float halo = 20f;
+            UiKit.Image(DeckLook.Box(plate, "ClockShade", 2f - halo, ClockTop - halo, ClockSize + 2f * halo, ClockSize + 2f * halo), DeckLook.Bar, SoftDisc);
             RectTransform face = BuildClock(plate);
             // The cycle is written on the asteroid, as on the game's own clock, in the game's outlined lettering.
             float middle = ClockSize * 0.5f;
@@ -265,6 +268,35 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         }
 
         private static Sprite fadeRight;
+
+        /// <summary>A white disc solid to <see cref="SoftDiscSolid"/> of its radius, then fading out to its edge.</summary>
+        private static Sprite SoftDisc
+        {
+            get
+            {
+                if (softDisc == null)
+                {
+                    const int size = 128;
+                    Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                    float centre = size / 2f;
+                    for (int y = 0; y < size; y++)
+                    {
+                        for (int x = 0; x < size; x++)
+                        {
+                            float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(centre, centre)) / centre;
+                            float t = Mathf.InverseLerp(SoftDiscSolid, 1f, d);
+                            texture.SetPixel(x, y, new Color(1f, 1f, 1f, 1f - Mathf.SmoothStep(0f, 1f, t)));
+                        }
+                    }
+                    texture.Apply();
+                    softDisc = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+                }
+                return softDisc;
+            }
+        }
+
+        private const float SoftDiscSolid = 0.8f;
+        private static Sprite softDisc;
 
         /// <summary>The Deck's View button: two overlapping windows, on the texel grid at about the size shown (see MenuLines).</summary>
         private static Sprite ViewSprite => UiGlyphs.Make("DeckView16", p =>
