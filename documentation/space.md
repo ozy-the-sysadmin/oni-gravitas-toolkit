@@ -77,7 +77,12 @@ picture, would be Gemini edits of the same sun (none asked for yet; no rings aro
 ## Known gaps
 
 - Rocket interiors keep the game's light (no events inside rockets).
-- The sky darkening during an eclipse was not looked at on a surface in game yet.
+- A solar flare does not show on a surface: the light doubles but a lit surface already looks fully lit (with or
+  without the Darkness feature) and the sky tint only follows factors below 1. The flare is seen through its warm
+  panel label and its notice. Checked in game (Moono, 2026-12-11): a normal day, a forced eclipse with Darkness off
+  (the sky turns to its night look, the ground keeps the game's lighting), with Darkness on (the surface goes dark),
+  and a flare at x2 (lux 38 000 to 76 000, no visible change). Darkness reads the world's current light every frame,
+  so it always sees the factored value.
 
 # Space: discoveries, space traits and the cryo pod
 
@@ -140,6 +145,59 @@ art (a derelict Gravitas ship in three states of wear, a drifting cryo pod) woul
 
 ## Known gaps
 
-- The discovery log window (WP3) is not built: it needs a mock-up first.
+- The discovery log window (WP3) is not built: its mock-up awaits approval.
 - The amount is a mod option, not a Space-sheet setting.
 - Cargo bays collect the stash only for the materials their filter allows (game behaviour).
+
+# Space: anomalies, Gravitas stations and the vault
+
+Spaced Out only, colonies made with a star; part of the discoveries (same saved data, same tick).
+
+| Feature | Option | Code |
+|---|---|---|
+| Anomalies | `SpaceDiscoveriesAnomalies` | `Features/Space/SpaceAnomalies.cs` |
+| Station fragments and the vault | `SpaceDiscoveriesVault` | `Features/Space/SpaceStations.cs` |
+| Schematic rewards (hook) | none | `Features/Space/SpaceSchematicRewards.cs` |
+
+## What the player sees
+
+- Anomalies: 2 / 3 / 4 per colony (by amount, scaled by area), purple tear markers, "Unknown signal" first like any
+  discovery. Requirement: a rocket with a research module parked there 3 / 5 / 8 cycles by tier (the time counts with
+  or without crew, only with the module; the marker's panel shows "Studied: x / n cycles"). A crewed stop opens the
+  event. Reward: tier 1 lore (50 %) or a colony bonus; tiers 2-3 a schematic (50 %), lore or a colony bonus.
+- Lore: the next locked Gravitas journal, research note or e-mail, with "Read it" opening it in the database.
+- Gravitas stations: the first crewed stop at each of the game's Gravitas space stations gives a code fragment (an
+  event notice, "n of 3"). With fewer than 3 stations in the cluster, tier 2-3 derelicts give the missing fragments.
+- Third fragment: the vault's hex is revealed with a gold marker and a notice. Opening it needs 10 Data Banks in the
+  rocket's modules (used up) and a Duplicant aboard who knows Astronomy. Contents: 500 kg Niobium and 200 kg Fullerene
+  left in the hex, a schematic (the Stellar collector), a lore record and a colony bonus.
+
+## Schematic hook
+
+`SpaceSchematicRewards.Grant` is a `Func<DiscoveryRecord, string>`: the schematics feature sets it while it is active
+(and clears it when it goes off). It receives the record: `SchematicId` empty means "the next one from the colony's
+pool", the vault passes `StellarCollector`. It returns the unlocked building's name, or null when nothing was granted.
+Without a hook (or on null) the reward falls back to 20 Data Banks left in the hex.
+
+## Saves
+
+- `SpaceDiscoveriesData` gains `anomaliesPlaced`, `vaultPlaced` and `fragments` (`station:r,q` or `derelict:id`);
+  anomaly and vault records are ordinary records (`Anomaly`, `Vault`, requirement `Study`, extra `Schematic` or
+  `Lore`). Lore unlocks are the game's own (profile-wide, as when a Duplicant reads a journal).
+- Without the mod: loads and plays; items stay in their hexes.
+
+## Option off
+
+- `SpaceDiscoveriesAnomalies` / `SpaceDiscoveriesVault` off: their markers go and nothing new is placed or counted;
+  records and fragments stay and come back when on again (live, no restart).
+
+## Art to request
+
+The anomaly marker is the Temporal Tear's closed-loop frame tinted purple, the vault a station tinted gold; the events
+reuse `warpworldreveal_kanim` (anomaly) and `printerceptordiscovered_kanim` (vault, fragments). Own art would be Gemini
+edits: a violet anomaly from `temporal_tear_kanim`, a sealed vault from `gravitas_space_poi_kanim` station 8.
+
+## Known gaps
+
+- Schematic rewards fall back to data banks until the schematics feature sets the hook.
+- The discovery log window (WP3) has a mock-up only.

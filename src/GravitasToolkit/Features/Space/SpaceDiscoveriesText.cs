@@ -71,6 +71,49 @@ namespace GravitasToolkit.Features.Space
         public static LocString WokenFormat = "{0} opens the pod. {1} blinks, shivers and asks what year it is. {1} joins the crew and the colony.";
         public static LocString ItemSeparator = ", ";
         /// <summary>{0}: count, {1}: item name.</summary>
-        public static LocString CountFormat = "{0} {1}";
+        public static LocString CountFormat = "{1} x{0}";
+
+        // ---- Anomalies, Gravitas stations and the vault ----------------------------------------------
+        public static LocString AnomalyName = "Space anomaly";
+        public static LocString AnomalyDesc = "Space folds strangely here. A rocket with a research module parked here can study it.";
+        public static LocString VaultName = "Gravitas vault";
+        public static LocString VaultDesc = "A sealed Gravitas vault, found with the stations' code fragments.";
+        /// <summary>Study progress on the anomaly's panel. {0}: cycles so far, {1}: cycles needed.</summary>
+        public static LocString StudiedFormat = "Studied: {0:0.0} / {1} cycles";
+        /// <summary>{0}: cycles.</summary>
+        public static LocString StudyFormat = "a rocket with a research module parked here for {0} cycles";
+        /// <summary>{0}: cycles.</summary>
+        public static LocString MissingStudyFormat = "Bring a research module and stay parked here {0:0.0} more cycles.";
+        /// <summary>{0}: the items ("10 Data Banks").</summary>
+        public static LocString BringItemsFormat = "{0} in the rocket's modules";
+        /// <summary>{0}: the items missing.</summary>
+        public static LocString MissingBringItemsFormat = "Bring {0} more in this rocket's modules.";
+        public static LocString AnomalyTitle = "Space anomaly";
+        public static LocString AnomalyFlavour = "Starlight bends around nothing at all, and the instruments read numbers that make no sense yet. A research module, given time, could make sense of them.";
+        public static LocString AnomalySchematic = "Studying it may recover a Gravitas schematic.";
+        public static LocString AnomalyLore = "Studying it may recover a lost Gravitas record.";
+        public static LocString AnomalyBonus = "Studying it may give the colony a lasting bonus.";
+        public static LocString RecordFindings = "Record the findings";
+        public static LocString AnomalyStudiedTitle = "Anomaly studied";
+        public static LocString VaultTitle = "Gravitas vault";
+        public static LocString VaultFlavour = "A Gravitas vault, its door keyed to the three code fragments. A researcher can read the lock; the data banks feed it.";
+        public static LocString VaultContents = "Inside: a Gravitas schematic, a lost record, a colony bonus, Niobium and Fullerene.";
+        public static LocString OpenVault = "Open the vault";
+        public static LocString VaultOpenedTitle = "Vault opened";
+        /// <summary>{0}: the building.</summary>
+        public static LocString SchematicFoundFormat = "Schematic recovered: {0}.";
+        public static LocString LoreFound = "A lost Gravitas record, now in the database.";
+        public static LocString ReadLore = "Read it";
+        /// <summary>Station event. {0}: fragments found, {1}: fragments needed.</summary>
+        public static LocString FragmentTitleFormat = "Code fragment recovered ({0}/{1})";
+        public static LocString FragmentFlavour = "Behind a panel of this old Gravitas station, a data chip still holds part of a code.";
+        /// <summary>{0}: fragments still to find.</summary>
+        public static LocString FragmentMoreFormat = "{0} more fragments to find: other Gravitas stations hold them.";
+        public static LocString FragmentOneMore = "One more fragment to find: another Gravitas station holds it.";
+        public static LocString FragmentLast = "The fragments fit together into coordinates: a Gravitas vault is now marked on the starmap.";
+        /// <summary>A derelict's result line. {0}: fragments found, {1}: needed.</summary>
+        public static LocString FragmentFromDerelictFormat = "A code fragment ({0}/{1}).";
+        public static LocString VaultNotice = "Gravitas vault located";
+        public static LocString VaultNoticeTooltip = "The code fragments point to a sealed vault. Click to show it on the starmap.";
     }
 }

@@ -8464,6 +8464,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.TOOLTIP"
 msgid "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.NAME"
+msgid "Space discoveries: anomalies"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.TOOLTIP"
+msgid "A colony also gets space anomalies to study (2 to 4): a rocket carrying a research module parks there 3 to 8 cycles, over as many visits as you like, and a crewed stop then records the findings: a Gravitas schematic, a lost Gravitas record for the database, or a colony bonus. Placed the first time this is on in a colony. Off: the anomalies are hidden; study time is kept."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME"
 msgid "Space discoveries: cryo pods"
@@ -8472,6 +8482,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.TOOLTIP"
 msgid "A colony also gets a drifting cryo pod (two with Many). A Duplicant who knows basic medicine wakes the sleeper, who joins the colony: a Duplicant the Printing Pod never offers, with better attributes, 3 skill points and a space trait. Without this mod he stays, as a Duplicant of the base game who keeps his name and skills. Off: the pods are hidden."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.NAME"
+msgid "Space discoveries: Gravitas vault"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.TOOLTIP"
+msgid "The game's Gravitas space stations each hold a code fragment, given on the first stop of a rocket with a Duplicant aboard (on a starmap with fewer than three stations, far derelicts give them). Three fragments reveal a hidden Gravitas vault. Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy; it holds a schematic, a lost record, a colony bonus, Niobium and Fullerene. Placed the first time this is on in a colony. Off: no fragments, the vault is hidden; fragments found are kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_POI_INFO.NAME
@@ -12299,6 +12319,46 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ABOARD_FORMAT"
 msgid "aboard: {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_BONUS
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_BONUS"
+msgid "Studying it may give the colony a lasting bonus."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_DESC"
+msgid "Space folds strangely here. A rocket with a research module parked here can study it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_FLAVOUR"
+msgid "Starlight bends around nothing at all, and the instruments read numbers that make no sense yet. A research module, given time, could make sense of them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_LORE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_LORE"
+msgid "Studying it may recover a lost Gravitas record."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_NAME"
+msgid "Space anomaly"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_SCHEMATIC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_SCHEMATIC"
+msgid "Studying it may recover a Gravitas schematic."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_STUDIED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_STUDIED_TITLE"
+msgid "Anomaly studied"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ANOMALY_TITLE"
+msgid "Space anomaly"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BONUS_GAINED_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BONUS_GAINED_FORMAT"
 msgid "Colony bonus: {0}. {1}"
@@ -12309,9 +12369,14 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BRING_FORMAT"
 msgid "{0} of {1} in a cargo bay"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BRING_ITEMS_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.BRING_ITEMS_FORMAT"
+msgid "{0} in the rocket's modules"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_FORMAT"
-msgid "{0} {1}"
+msgid "{1} x{0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_FLAVOUR
@@ -12379,6 +12444,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FLIGHT_LOG_FOUND"
 msgid "A flight log: two more signals are marked on the starmap."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_FLAVOUR"
+msgid "Behind a panel of this old Gravitas station, a data chip still holds part of a code."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_FROM_DERELICT_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_FROM_DERELICT_FORMAT"
+msgid "A code fragment ({0}/{1})."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_LAST
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_LAST"
+msgid "The fragments fit together into coordinates: a Gravitas vault is now marked on the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_MORE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_MORE_FORMAT"
+msgid "{0} more fragments to find: other Gravitas stations hold them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_ONE_MORE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_ONE_MORE"
+msgid "One more fragment to find: another Gravitas station holds it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_TITLE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.FRAGMENT_TITLE_FORMAT"
+msgid "Code fragment recovered ({0}/{1})"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.GIVE_TRAIT_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.GIVE_TRAIT_FORMAT"
 msgid "{0} for {1}"
@@ -12409,6 +12504,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.LEAVE_HINT"
 msgid "You can leave and come back at any time."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.LORE_FOUND
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.LORE_FOUND"
+msgid "A lost Gravitas record, now in the database."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MET
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MET"
 msgid "ready"
@@ -12419,6 +12519,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_BRING_FORMAT"
 msgid "Bring {0} more {1} in this rocket's cargo bays."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_BRING_ITEMS_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_BRING_ITEMS_FORMAT"
+msgid "Bring {0} more in this rocket's modules."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT"
 msgid "Stay parked here {0:0.0} more cycles."
@@ -12427,6 +12532,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_SKILL_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_SKILL_FORMAT"
 msgid "No one aboard knows {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_STUDY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_STUDY_FORMAT"
+msgid "Bring a research module and stay parked here {0:0.0} more cycles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NEEDS_FORMAT
@@ -12454,6 +12564,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_HATCH"
 msgid "Open the hatch"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_VAULT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_VAULT"
+msgid "Open the vault"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARKED_SO_FAR_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARKED_SO_FAR_FORMAT"
 msgid "so far: {0:0.0}"
@@ -12462,6 +12577,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT"
 msgid "a rocket parked here for {0} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.READ_LORE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.READ_LORE"
+msgid "Read it"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.RECORD_FINDINGS
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.RECORD_FINDINGS"
+msgid "Record the findings"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SCHEMATIC_FOUND_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SCHEMATIC_FOUND_FORMAT"
+msgid "Schematic recovered: {0}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SIGNAL_DESC
@@ -12489,6 +12619,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.SKILL_FORMAT"
 msgid "a Duplicant aboard who knows {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDIED_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDIED_FORMAT"
+msgid "Studied: {0:0.0} / {1} cycles"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDY_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDY_FORMAT"
+msgid "a rocket with a research module parked here for {0} cycles"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_GAINED_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_GAINED_FORMAT"
 msgid "{0} gained {1}."
@@ -12497,6 +12637,46 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_REWARD_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_REWARD_FORMAT"
 msgid "One Duplicant aboard can gain {0}: {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_CONTENTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_CONTENTS"
+msgid "Inside: a Gravitas schematic, a lost record, a colony bonus, Niobium and Fullerene."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_DESC
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_DESC"
+msgid "A sealed Gravitas vault, found with the stations' code fragments."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_FLAVOUR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_FLAVOUR"
+msgid "A Gravitas vault, its door keyed to the three code fragments. A researcher can read the lock; the data banks feed it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NAME"
+msgid "Gravitas vault"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NOTICE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NOTICE"
+msgid "Gravitas vault located"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NOTICE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_NOTICE_TOOLTIP"
+msgid "The code fragments point to a sealed vault. Click to show it on the starmap."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_OPENED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_OPENED_TITLE"
+msgid "Vault opened"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.VAULT_TITLE"
+msgid "Gravitas vault"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.WAKE_SLEEPER

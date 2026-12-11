@@ -45,9 +45,19 @@ namespace GravitasToolkit.Features.Space
                     Tag tag = new Tag(record.ReqTag);
                     float aboard = MassAboard(craft, tag);
                     status.Met = aboard >= record.ReqAmount - 0.01f;
-                    need = string.Format(SpaceDiscoveriesText.BringFormat, GameUtil.GetFormattedMass(record.ReqAmount), tag.ProperName());
-                    state = string.Format(SpaceDiscoveriesText.AboardFormat, GameUtil.GetFormattedMass(aboard));
-                    status.Missing = string.Format(SpaceDiscoveriesText.MissingBringFormat, GameUtil.GetFormattedMass(record.ReqAmount - aboard), tag.ProperName());
+                    if (ElementLoader.GetElement(tag) != null)
+                    {
+                        need = string.Format(SpaceDiscoveriesText.BringFormat, GameUtil.GetFormattedMass(record.ReqAmount), tag.ProperName());
+                        state = string.Format(SpaceDiscoveriesText.AboardFormat, GameUtil.GetFormattedMass(aboard));
+                        status.Missing = string.Format(SpaceDiscoveriesText.MissingBringFormat, GameUtil.GetFormattedMass(record.ReqAmount - aboard), tag.ProperName());
+                    }
+                    else
+                    {
+                        // Items (data banks): counted, not weighed.
+                        need = string.Format(SpaceDiscoveriesText.BringItemsFormat, DiscoveryRewards.Describe(new RewardItem { Tag = record.ReqTag, Amount = record.ReqAmount }));
+                        state = string.Format(SpaceDiscoveriesText.AboardFormat, GameUtil.GetFormattedInt(Mathf.Floor(aboard)));
+                        status.Missing = string.Format(SpaceDiscoveriesText.MissingBringItemsFormat, DiscoveryRewards.Describe(new RewardItem { Tag = record.ReqTag, Amount = Mathf.Ceil(record.ReqAmount - aboard) }));
+                    }
                     break;
                 }
                 case RequirementKind.Park:
@@ -57,6 +67,17 @@ namespace GravitasToolkit.Features.Space
                     need = string.Format(SpaceDiscoveriesText.ParkFormat, record.ReqAmount);
                     state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
                     status.Missing = string.Format(SpaceDiscoveriesText.MissingParkFormat, Mathf.Max(0.1f, record.ReqAmount - cycles));
+                    break;
+                }
+                case RequirementKind.Study:
+                {
+                    float cycles = record.ParkedSeconds / SecondsPerCycle;
+                    status.Met = cycles >= record.ReqAmount;
+                    need = string.Format(SpaceDiscoveriesText.StudyFormat, record.ReqAmount);
+                    state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
+                    status.Missing = HasResearchModule(craft)
+                        ? string.Format(SpaceDiscoveriesText.MissingParkFormat, Mathf.Max(0.1f, record.ReqAmount - cycles))
+                        : string.Format(SpaceDiscoveriesText.MissingStudyFormat, Mathf.Max(0.1f, record.ReqAmount - cycles));
                     break;
                 }
                 default:
@@ -71,8 +92,41 @@ namespace GravitasToolkit.Features.Space
             }
             string detail = status.Met ? SpaceDiscoveriesText.Met : state;
             status.Line = string.Format(SpaceDiscoveriesText.NeedsFormat, detail == null ? need : need + " (" + detail + ")");
+            if (!string.IsNullOrEmpty(record.AlsoSkill))
+            {
+                string also = SkillName(record.AlsoSkill);
+                bool known = crew.Exists(m => m != null && Knows(m, record.AlsoSkill));
+                string line = string.Format(SpaceDiscoveriesText.SkillFormat, also);
+                status.Line += "\n" + string.Format(SpaceDiscoveriesText.NeedsFormat, known ? line + " (" + SpaceDiscoveriesText.Met + ")" : line);
+                if (!known)
+                {
+                    string missing = string.Format(SpaceDiscoveriesText.MissingSkillFormat, also);
+                    status.Missing = status.Met ? missing : status.Missing + "\n" + missing;
+                    status.Met = false;
+                }
+            }
             return status;
         }
+
+        /// <summary>The craft carries a research module (for a Study requirement).</summary>
+        public static bool HasResearchModule(Clustercraft craft)
+        {
+            if (craft == null || craft.ModuleInterface == null)
+            {
+                return false;
+            }
+            foreach (Ref<RocketModuleCluster> module in craft.ModuleInterface.ClusterModules)
+            {
+                RocketModuleCluster part = module.Get();
+                if (part != null && part.PrefabID() == ResearchModuleTag)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static readonly Tag ResearchModuleTag = new Tag(ResearchClusterModuleConfig.ID);
 
         public static string SkillName(string id) => Db.Get().Skills.TryGet(id)?.Name ?? id;
 
@@ -103,7 +157,7 @@ namespace GravitasToolkit.Features.Space
             return true;
         }
 
-        private static float MassAboard(Clustercraft craft, Tag tag)
+        internal static float MassAboard(Clustercraft craft, Tag tag)
         {
             float mass = 0f;
             foreach (Ref<RocketModuleCluster> module in craft.ModuleInterface.ClusterModules)
@@ -123,7 +177,7 @@ namespace GravitasToolkit.Features.Space
             return mass;
         }
 
-        private static void Consume(Clustercraft craft, Tag tag, float amount)
+        internal static void Consume(Clustercraft craft, Tag tag, float amount)
         {
             foreach (Ref<RocketModuleCluster> module in craft.ModuleInterface.ClusterModules)
             {
@@ -150,11 +204,24 @@ namespace GravitasToolkit.Features.Space
         // The event
         // ------------------------------------------------------------------------------------------------
 
-        public static string Title(DiscoveryRecord record) =>
-            record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoTitle : SpaceDiscoveriesText.DerelictTitle;
+        public static string Title(DiscoveryRecord record)
+        {
+            switch (record.Kind)
+            {
+                case DiscoveryKind.CryoPod: return SpaceDiscoveriesText.CryoTitle;
+                case DiscoveryKind.Anomaly: return SpaceDiscoveriesText.AnomalyTitle;
+                case DiscoveryKind.Vault: return SpaceDiscoveriesText.VaultTitle;
+                default: return SpaceDiscoveriesText.DerelictTitle;
+            }
+        }
 
         public static void Show(DiscoveryRecord record, Clustercraft craft)
         {
+            if (record.Kind == DiscoveryKind.Anomaly || record.Kind == DiscoveryKind.Vault)
+            {
+                SpaceAnomalies.Show(record, craft);
+                return;
+            }
             List<MinionIdentity> crew = new List<MinionIdentity>();
             SpaceCrew.Get(craft, crew);
             Status status = Check(record, craft, crew);
@@ -311,6 +378,11 @@ namespace GravitasToolkit.Features.Space
             }
             DiscoveryRewards.LeaveInHex(record.Hex, left);
             lines.Insert(0, string.Format(SpaceDiscoveriesText.ItemsLeftFormat, DiscoveryRewards.Describe(left)));
+            string fragment = SpaceStations.FromDerelict(data, record);
+            if (fragment != null)
+            {
+                lines.Add(fragment);
+            }
             SpaceDiscoveries.MarkClaimed(record);
 
             EventInfoData result = new EventInfoData(SpaceDiscoveriesText.ExploredTitle, string.Join("\n\n", lines), DerelictArt);

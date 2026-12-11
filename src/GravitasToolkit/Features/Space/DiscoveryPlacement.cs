@@ -40,20 +40,7 @@ namespace GravitasToolkit.Features.Space
             AxialI start = startAsteroid.Location;
             System.Random random = new System.Random(unchecked(seed * 7919 + 104729));
 
-            List<AxialI> free = new List<AxialI>();
-            foreach (KeyValuePair<AxialI, List<ClusterGridEntity>> cell in grid.cellContents)
-            {
-                if (IsFree(grid, cell.Key, start))
-                {
-                    free.Add(cell.Key);
-                }
-            }
-            // A full order (distance, then position): the dictionary's order is not part of the seed.
-            free.Sort((a, b) =>
-            {
-                int d = AxialUtil.GetDistance(a, start).CompareTo(AxialUtil.GetDistance(b, start));
-                return d != 0 ? d : a.r != b.r ? a.r.CompareTo(b.r) : a.q.CompareTo(b.q);
-            });
+            List<AxialI> free = FreeHexes(grid, start, null);
             if (free.Count == 0)
             {
                 data.placed = true;
@@ -123,6 +110,38 @@ namespace GravitasToolkit.Features.Space
             Log.Info("Space discoveries: " + records.Count + " placed (" + amount + ", " + grid.numRings + " rings)");
         }
 
+        /// <summary>
+        /// The free hexes (see <see cref="IsFree"/>) minus <paramref name="taken"/> (records whose hidden hexes still look
+        /// empty), nearest the start first, in a full order (distance, then position): the dictionary's order is not part
+        /// of the seed.
+        /// </summary>
+        public static List<AxialI> FreeHexes(ClusterGrid grid, AxialI start, ICollection<AxialI> taken)
+        {
+            List<AxialI> free = new List<AxialI>();
+            foreach (KeyValuePair<AxialI, List<ClusterGridEntity>> cell in grid.cellContents)
+            {
+                if ((taken == null || !taken.Contains(cell.Key)) && IsFree(grid, cell.Key, start))
+                {
+                    free.Add(cell.Key);
+                }
+            }
+            free.Sort((a, b) =>
+            {
+                int d = AxialUtil.GetDistance(a, start).CompareTo(AxialUtil.GetDistance(b, start));
+                return d != 0 ? d : a.r != b.r ? a.r.CompareTo(b.r) : a.q.CompareTo(b.q);
+            });
+            return free;
+        }
+
+        /// <summary>The starting asteroid's hex, or null before the cluster exists.</summary>
+        public static AxialI? StartHex()
+        {
+            WorldContainer startWorld = ClusterManager.Instance?.GetStartWorld();
+            AsteroidGridEntity startAsteroid = startWorld != null ? startWorld.GetComponent<AsteroidGridEntity>() : null;
+            return startAsteroid != null ? startAsteroid.Location : (AxialI?)null;
+        }
+
+        /// <summary>Nothing on it (markers of hidden records are not there yet), no asteroid next to it, not the sun or its neighbours, not the start.</summary>
         private static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
         {
             if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance)
@@ -146,7 +165,7 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>A random hex of the band, unrevealed first, at least <see cref="MinSpacing"/> from those taken (closer only if nothing else is left).</summary>
-        private static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, ClusterGrid grid, System.Random random)
+        public static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, ClusterGrid grid, System.Random random)
         {
             for (int pass = 0; pass < 3; pass++)
             {

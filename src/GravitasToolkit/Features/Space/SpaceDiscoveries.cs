@@ -16,6 +16,8 @@ namespace GravitasToolkit.Features.Space
     ///   and when the requirement becomes met while the rocket waits there.
     /// - Rewards: a stash left in the hex for the cargo bays, plus a flight log, a space trait, a colony bonus or a
     ///   Vacillator Recharge (SpaceTraits, SpaceBonuses); a cryo pod's sleeper joins the crew (SpaceCryoPod).
+    /// - Anomalies studied by a parked research module, code fragments from the Gravitas stations and the vault they reveal
+    ///   are records of the same kind, with their own sub-options (SpaceAnomalies, SpaceStations).
     /// Checked once per second over the few records and rockets; nothing per frame. Off: the markers and notices go; the
     /// records stay, inert, and come back when it is on again; what the colony got stays. Without the mod: no markers;
     /// items in hexes stay collectible; the sleeper loads as a base-game look-alike. documentation/space.md.
@@ -47,6 +49,11 @@ namespace GravitasToolkit.Features.Space
         private static readonly List<MinionIdentity> crew = new List<MinionIdentity>();
         private static readonly List<Notification> notices = new List<Notification>();
 
+        /// <summary>Markers whose starmap picture has its tint (anomalies, the vault): the picture is made when the starmap first shows it.</summary>
+        private static readonly HashSet<int> tinted = new HashSet<int>();
+        private static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
+        private static readonly Color VaultTint = new Color(1f, 0.82f, 0.4f);
+
         public SpaceDiscoveries()
         {
             instance = this;
@@ -63,6 +70,11 @@ namespace GravitasToolkit.Features.Space
 
         private static bool CryoPodsOn => Options.Instance.SpaceDiscoveriesCryoPod;
 
+        public static bool AnomaliesOn => Options.Instance.SpaceDiscoveriesAnomalies;
+
+        /// <summary>Gravitas stations give code fragments, and the vault exists.</summary>
+        public static bool VaultOn => Options.Instance.SpaceDiscoveriesVault;
+
         protected override void InstallPatches()
         {
             PrefabComponents.KeepOnSaveGame<SpaceDiscoveriesData>();
@@ -78,6 +90,8 @@ namespace GravitasToolkit.Features.Space
                 byHex.Clear();
                 visits.Clear();
                 notices.Clear();
+                tinted.Clear();
+                SpaceStations.Forget();
                 SpaceDiscoveriesData.Forget();
             });
         }
@@ -146,6 +160,14 @@ namespace GravitasToolkit.Features.Space
             {
                 DiscoveryPlacement.Place(data, SpaceColonyData.Instance.seed, Options.Instance.SpaceDiscoveriesAmount);
             }
+            if (data.placed && !data.anomaliesPlaced && AnomaliesOn)
+            {
+                SpaceAnomalies.Place(data, SpaceColonyData.Instance.seed, Options.Instance.SpaceDiscoveriesAmount);
+            }
+            if (data.placed && !data.vaultPlaced && VaultOn)
+            {
+                SpaceStations.PlaceVault(data, SpaceColonyData.Instance.seed);
+            }
             ClearMarkers();
             byHex.Clear();
             foreach (DiscoveryRecord record in data.Records)
@@ -154,16 +176,33 @@ namespace GravitasToolkit.Features.Space
                 {
                     continue;
                 }
-                byHex[record.Hex] = record;
+                // A claimed record keeps its marker (a landmark) but has no event any more.
+                if (record.State != DiscoveryState.Claimed)
+                {
+                    byHex[record.Hex] = record;
+                }
                 if (record.State != DiscoveryState.Hidden)
                 {
                     MakeMarker(record);
                 }
             }
+            if (VaultOn)
+            {
+                SpaceStations.RevealVault(data, notify: false);
+            }
         }
 
         /// <summary>Cryo pods follow their own option; the rest always shows while the feature is on.</summary>
-        private static bool Shown(DiscoveryRecord record) => record.Kind != DiscoveryKind.CryoPod || CryoPodsOn;
+        private static bool Shown(DiscoveryRecord record)
+        {
+            switch (record.Kind)
+            {
+                case DiscoveryKind.CryoPod: return CryoPodsOn;
+                case DiscoveryKind.Anomaly: return AnomaliesOn;
+                case DiscoveryKind.Vault: return VaultOn;
+                default: return true;
+            }
+        }
 
         private static void ClearMarkers()
         {
@@ -175,6 +214,7 @@ namespace GravitasToolkit.Features.Space
                 }
             }
             markers.Clear();
+            tinted.Clear();
             foreach (Visit visit in visits.Values)
             {
                 Drop(visit.Notice);
@@ -197,6 +237,7 @@ namespace GravitasToolkit.Features.Space
                 }
                 Util.KDestroyGameObject(old.gameObject);
             }
+            tinted.Remove(record.Id);
             GameObject go = new GameObject("GravitasToolkitDiscovery" + record.Id);
             go.SetActive(false);
             go.AddComponent<KPrefabID>().PrefabTag = new Tag("GravitasToolkitDiscovery");
@@ -215,7 +256,14 @@ namespace GravitasToolkit.Features.Space
             {
                 return SpaceDiscoveriesText.SignalName;
             }
-            string name = kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodName : SpaceDiscoveriesText.DerelictName;
+            string name;
+            switch (kind)
+            {
+                case DiscoveryKind.CryoPod: name = SpaceDiscoveriesText.CryoPodName; break;
+                case DiscoveryKind.Anomaly: name = SpaceDiscoveriesText.AnomalyName; break;
+                case DiscoveryKind.Vault: name = SpaceDiscoveriesText.VaultName; break;
+                default: name = SpaceDiscoveriesText.DerelictName; break;
+            }
             return state == DiscoveryState.Claimed ? string.Format(SpaceDiscoveriesText.ExploredFormat, name) : name;
         }
 
@@ -229,15 +277,25 @@ namespace GravitasToolkit.Features.Space
             {
                 return SpaceDiscoveriesText.ExploredDesc;
             }
-            return record.Kind == DiscoveryKind.CryoPod ? (string)SpaceDiscoveriesText.CryoPodDesc : SpaceDiscoveriesText.DerelictDesc;
+            switch (record.Kind)
+            {
+                case DiscoveryKind.CryoPod: return SpaceDiscoveriesText.CryoPodDesc;
+                case DiscoveryKind.Anomaly: return SpaceDiscoveriesText.AnomalyDesc + "\n" + SpaceAnomalies.Progress(record);
+                case DiscoveryKind.Vault: return SpaceDiscoveriesText.VaultDesc;
+                default: return SpaceDiscoveriesText.DerelictDesc;
+            }
         }
 
-        /// <summary>The station picture: derelicts use station 2, 3 or 7 (never placed by the game's own tables), cryo pods 5 and 6.</summary>
+        /// <summary>The station picture: derelicts use station 2, 3 or 7 (never placed by the game's own tables), cryo pods 5 and 6, the vault 8 (tinted).</summary>
         public static string StationAnim(string kind, int look)
         {
             if (kind == DiscoveryKind.CryoPod)
             {
                 return look == 0 ? "station_5" : "station_6";
+            }
+            if (kind == DiscoveryKind.Vault)
+            {
+                return "station_8";
             }
             switch (look)
             {
@@ -247,7 +305,7 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        private static void SetState(DiscoveryRecord record, DiscoveryState state)
+        internal static void SetState(DiscoveryRecord record, DiscoveryState state)
         {
             record.State = state;
             if (Shown(record))
@@ -273,16 +331,21 @@ namespace GravitasToolkit.Features.Space
 
         public static void Tick(SpaceDiscoveriesData data, float dt)
         {
-            if (!InColony || byHex.Count == 0)
+            if (!InColony)
             {
                 return;
             }
             try
             {
+                if (VaultOn)
+                {
+                    SpaceStations.EnsureFound();
+                }
                 ClusterGrid grid = ClusterGrid.Instance;
                 foreach (DiscoveryRecord record in byHex.Values)
                 {
-                    if (record.State == DiscoveryState.Hidden && grid.GetCellRevealLevel(record.Hex) == ClusterRevealLevel.Visible)
+                    // The vault stays hidden until the code fragments reveal it (SpaceStations).
+                    if (record.State == DiscoveryState.Hidden && record.Kind != DiscoveryKind.Vault && grid.GetCellRevealLevel(record.Hex) == ClusterRevealLevel.Visible)
                     {
                         SetState(record, DiscoveryState.Signal);
                         Notice(record, SpaceDiscoveriesText.SignalNotice, SpaceDiscoveriesText.SignalNoticeTooltip);
@@ -295,7 +358,15 @@ namespace GravitasToolkit.Features.Space
                 parkedThisTick.Clear();
                 foreach (Clustercraft craft in Components.Clustercrafts.Items)
                 {
-                    if (craft == null || !byHex.TryGetValue(craft.Location, out DiscoveryRecord record) || craft.Status == Clustercraft.CraftStatus.Grounded)
+                    if (craft == null || craft.Status == Clustercraft.CraftStatus.Grounded)
+                    {
+                        continue;
+                    }
+                    if (VaultOn)
+                    {
+                        SpaceStations.CheckStation(data, craft);
+                    }
+                    if (!byHex.TryGetValue(craft.Location, out DiscoveryRecord record) || (record.Kind == DiscoveryKind.Vault && record.State == DiscoveryState.Hidden))
                     {
                         continue;
                     }
@@ -308,9 +379,14 @@ namespace GravitasToolkit.Features.Space
                     {
                         continue;
                     }
-                    if (parkedThisTick.Add(record.Id))
+                    // A study counts only while the rocket carries a research module.
+                    if ((record.ReqKind != RequirementKind.Study || DiscoveryEvents.HasResearchModule(craft)) && parkedThisTick.Add(record.Id))
                     {
                         record.ParkedSeconds += dt;
+                        if (record.Kind == DiscoveryKind.Anomaly && markers.TryGetValue(record.Id, out SpaceMarker studied) && studied != null)
+                        {
+                            studied.GetComponent<InfoDescription>().description = MarkerDescription(record);
+                        }
                     }
                     SpaceCrew.Get(craft, crew);
                     if (crew.Count == 0)
@@ -334,6 +410,7 @@ namespace GravitasToolkit.Features.Space
                     visit.Craft = craft;
                     visit.Seen = true;
                 }
+                TintMarkers();
                 ended.Clear();
                 foreach (KeyValuePair<int, Visit> entry in visits)
                 {
@@ -352,6 +429,52 @@ namespace GravitasToolkit.Features.Space
             {
                 Log.WarnOnce("SpaceDiscoveries.Tick", e);
             }
+        }
+
+        /// <summary>Anomalies and the vault reuse game pictures; a tint tells them apart (until their own art exists).</summary>
+        private static void TintMarkers()
+        {
+            ClusterMapScreen map = ClusterMapScreen.Instance;
+            if (map == null || tinted.Count == markers.Count)
+            {
+                return;
+            }
+            foreach (SpaceMarker marker in markers.Values)
+            {
+                if (marker == null || tinted.Contains(marker.RecordId))
+                {
+                    continue;
+                }
+                if (marker.Kind != DiscoveryKind.Anomaly && marker.Kind != DiscoveryKind.Vault || marker.State == DiscoveryState.Signal)
+                {
+                    tinted.Add(marker.RecordId);
+                    continue;
+                }
+                KBatchedAnimController anim = map.GetEntityVisAnim(marker)?.GetFirstAnimController();
+                if (anim != null)
+                {
+                    anim.TintColour = marker.Kind == DiscoveryKind.Vault ? VaultTint : AnomalyTint;
+                    tinted.Add(marker.RecordId);
+                }
+            }
+        }
+
+        /// <summary>An event notice that opens the game's event window (a Gravitas station's code fragment); removed when clicked or when the feature goes off.</summary>
+        internal static void AddEventNotice(EventInfoData popup)
+        {
+            if (NotificationManager.Instance == null)
+            {
+                return;
+            }
+            Notification notice = null;
+            notice = EventInfoScreen.CreateNotification(popup, _ =>
+            {
+                Drop(notice);
+                notices.Remove(notice);
+                EventInfoScreen.ShowPopup(popup);
+            });
+            notices.Add(notice);
+            NotificationManager.Instance.AddNotification(notice);
         }
 
         /// <summary>A notice that opens the event (it is not saved: a rocket still there on load gets a new one).</summary>
@@ -393,7 +516,7 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>A plain notice; clicking it shows the discovery on the starmap.</summary>
-        private static void Notice(DiscoveryRecord record, string title, string tooltip)
+        internal static void Notice(DiscoveryRecord record, string title, string tooltip)
         {
             if (NotificationManager.Instance == null)
             {

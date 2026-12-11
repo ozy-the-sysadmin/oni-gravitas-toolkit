@@ -63,6 +63,28 @@ namespace GravitasToolkit.Features.Space
 
         public static Sprite Icon(string tag) => Def.GetUISprite(new Tag(tag)).first;
 
+        /// <summary>The game's Gravitas lore collections, in the order a lore reward draws from them.</summary>
+        private static readonly string[] LoreCollections = { "journals", "researchnotes", "emails" };
+
+        /// <summary>Unlocks the next locked Gravitas journal, research note or e-mail (the game's own); its id, or null when all are read.</summary>
+        public static string UnlockLore()
+        {
+            Unlocks unlocks = Game.Instance != null ? Game.Instance.unlocks : null;
+            if (unlocks == null)
+            {
+                return null;
+            }
+            foreach (string collection in LoreCollections)
+            {
+                string id = unlocks.UnlockNext(collection);
+                if (id != null)
+                {
+                    return id;
+                }
+            }
+            return null;
+        }
+
         /// <summary>Reveals up to two hidden discoveries, farthest from <paramref name="from"/> first. Returns how many.</summary>
         public static int FlightLog(SpaceDiscoveriesData data, AxialI from)
         {

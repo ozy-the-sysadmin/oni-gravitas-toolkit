@@ -408,6 +408,16 @@ namespace GravitasToolkit.Core
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool SpaceDiscoveriesCryoPod { get; set; } = true;
 
+        [Option("Space discoveries: anomalies", "A colony also gets space anomalies to study (2 to 4): a rocket carrying a research module parks there 3 to 8 cycles, over as many visits as you like, and a crewed stop then records the findings: a Gravitas schematic, a lost Gravitas record for the database, or a colony bonus. Placed the first time this is on in a colony. Off: the anomalies are hidden; study time is kept.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceDiscoveriesAnomalies { get; set; } = true;
+
+        [Option("Space discoveries: Gravitas vault", "The game's Gravitas space stations each hold a code fragment, given on the first stop of a rocket with a Duplicant aboard (on a starmap with fewer than three stations, far derelicts give them). Three fragments reveal a hidden Gravitas vault. Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy; it holds a schematic, a lost record, a colony bonus, Niobium and Fullerene. Placed the first time this is on in a colony. Off: no fragments, the vault is hidden; fragments found are kept.", "World generation")]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool SpaceDiscoveriesVault { get; set; } = true;
+
         // [SpaceTraits]
         [Option("Space traits and colony bonuses", "Spaced Out. Space discoveries can give a Duplicant one of six traits found nowhere else: Star Pilot (+5 Piloting), Steady Hands (drilling 20% faster from the rocket), Void Lungs (40% less oxygen in rockets), Lead-Lined (25% less radiation), Sun-Hardened (no sunburn) and Navigator (telescopes 50% faster, rockets see one more ring). Or a colony bonus: Star charts (10% less rocket fuel per hex), Harvest techniques (drilling 10% faster), Survey data (telescopes reach one hex farther), Field resonance (points of interest refill 10% faster). Off: discoveries give databanks instead; Steady Hands, Void Lungs, Sun-Hardened, Navigator and the bonuses stop working until it is on again. Without this mod the traits are gone.", Duplicants)]
         [JsonProperty]
