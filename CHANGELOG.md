@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.15.1 - 2026-12-11
+
+### Fixed
+- Plan without materials: a building none of whose materials are in stock now opens with a discovered material picked and can be placed, instead of giving no build tool.
+
 ## v0.15.0 - 2026-12-11
 
 ### New
