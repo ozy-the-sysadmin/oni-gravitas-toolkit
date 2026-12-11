@@ -4,59 +4,105 @@ using UnityEngine.EventSystems;
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// A finger's tap while the game is in controller mode. The game hands the pointer back to the mouse only when the mouse
-    /// position changes, and while it stays in controller mode its virtual input module clicks at the game cursor, not
-    /// under the finger, and the mouse's events reach nothing: every tap is lost. A tap then puts the game back in mouse
-    /// mode and clicks the control under the finger itself (the standalone module, coming on mid-press, does not).
+    /// A finger's touch while the game is in controller mode. The game hands the pointer back to the mouse's module only
+    /// when the mouse moves, and the event system skips the frame it changes modules on: a press landing on that frame, or
+    /// while the controller's module is still on, never reaches the interface (no tap, no drag). Such a press switches the
+    /// game to mouse mode and is replayed to the mouse's module on the first frame it runs, through its input override; a
+    /// release that came before is replayed with it.
     /// </summary>
     internal static class DeckTouch
     {
-        private static GameObject pressed;
-        private static PointerEventData data;
+        private static StandaloneInputModule module;
+        private static ReplayInput replay;
 
         public static void Tick()
         {
-            if (Input.GetMouseButtonDown(0) && KInputManager.currentControllerIsGamepad)
+            if (replay != null && replay.Armed && Input.GetMouseButtonUp(0))
             {
-                KInputManager.currentControllerIsGamepad = false;
-                KInputManager.InputChange.Invoke();
-                GameObject hit = DeckPanel.HitAt(Input.mousePosition);
-                pressed = hit != null ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit) : null;
-                return;
+                replay.ReleasedEarly = true;
             }
-            if (pressed == null || !Input.GetMouseButtonUp(0))
-            {
-                return;
-            }
-            GameObject target = pressed;
-            pressed = null;
-            GameObject under = DeckPanel.HitAt(Input.mousePosition);
-            if (under == null || ExecuteEvents.GetEventHandler<IPointerClickHandler>(under) != target)
+            if (!Input.GetMouseButtonDown(0))
             {
                 return;
             }
             UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
-            if (events == null)
+            if (events == null || events.currentInputModule is StandaloneInputModule)
             {
                 return;
             }
-            if (data == null || data.GetType() != typeof(PointerEventData))
+            if (module == null)
             {
-                data = new PointerEventData(events);
+                module = events.GetComponent<StandaloneInputModule>();
+                if (module == null)
+                {
+                    InputModuleSwitch modes = Object.FindAnyObjectByType<InputModuleSwitch>();
+                    module = modes != null ? modes.standaloneInput : null;
+                }
+                if (module == null)
+                {
+                    return;
+                }
+                replay = module.GetComponent<ReplayInput>() ?? module.gameObject.AddComponent<ReplayInput>();
+                module.inputOverride = replay;
             }
-            data.Reset();
-            data.position = Input.mousePosition;
-            data.button = PointerEventData.InputButton.Left;
-            data.dragging = false;
-            data.eligibleForClick = true;
-            data.pointerPress = target;
-            ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+            if (KInputManager.currentControllerIsGamepad)
+            {
+                KInputManager.currentControllerIsGamepad = false;
+                KInputManager.InputChange.Invoke();
+            }
+            replay.Armed = true;
+            replay.ArmedFrame = Time.frameCount;
+            replay.ReleasedEarly = false;
         }
 
         public static void Forget()
         {
-            pressed = null;
-            data = null;
+            if (replay != null)
+            {
+                replay.Armed = false;
+            }
+            module = null;
+            replay = null;
+        }
+
+        /// <summary>The mouse module's input: the real one, plus one replayed press of the left button.</summary>
+        private sealed class ReplayInput : BaseInput
+        {
+            /// <summary>A press not taken within these frames is dropped, never replayed onto a later one.</summary>
+            private const int KeepFrames = 10;
+            public bool Armed;
+            public int ArmedFrame;
+            public bool ReleasedEarly;
+            private bool releaseNext;
+
+            public override bool GetMouseButtonDown(int button)
+            {
+                bool real = base.GetMouseButtonDown(button);
+                if (button != 0 || !Armed)
+                {
+                    return real;
+                }
+                Armed = false;
+                if (Time.frameCount - ArmedFrame > KeepFrames)
+                {
+                    ReleasedEarly = false;
+                    return real;
+                }
+                releaseNext = ReleasedEarly;
+                ReleasedEarly = false;
+                return true;
+            }
+
+            public override bool GetMouseButtonUp(int button)
+            {
+                bool real = base.GetMouseButtonUp(button);
+                if (button != 0 || !releaseNext)
+                {
+                    return real;
+                }
+                releaseNext = false;
+                return true;
+            }
         }
     }
 }
