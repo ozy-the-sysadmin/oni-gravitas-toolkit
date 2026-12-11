@@ -7424,16 +7424,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP"
 msgid "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME"
-msgid "Movable panels"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.TOOLTIP"
-msgid "Hold ALT and drag with the left mouse button to move an interface panel. ALT + right click puts it back."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.NAME"
 msgid "Drywall hides pipes"
@@ -8701,7 +8691,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP"
-msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once."
+msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units and rads; calories show per cycle only. Turning it off gives back the single rate at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME

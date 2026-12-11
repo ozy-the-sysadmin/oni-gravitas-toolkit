@@ -96,14 +96,6 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool LogicLabels { get; set; } = true;
 
-        [Option("Movable panels", "Hold ALT and drag with the left mouse button to move an interface panel. ALT + right click puts it back.", Interface)]
-        [JsonProperty]
-        public bool DraggableUI { get; set; } = true;
-
-        /// <summary>Remembered panel positions: offset (x, y) from the game's own position, by panel. Edited by dragging, not in the dialog.</summary>
-        [JsonProperty]
-        public Dictionary<string, float[]> PanelOffsets { get; set; } = new Dictionary<string, float[]>();
-
         // [PerfMonitor]
         [Option("Frame rate meter", "Shows the frame rate next to the colony's calories at the top of the screen. Click it for the Performance window: whether the game keeps up with the speed you chose, how often it stutters and what costs the most in your colony. Turning it off removes the meter at once.", Interface)]
         [JsonProperty]
@@ -140,7 +132,7 @@ namespace GravitasToolkit.Core
         public bool DiscordStatusTime { get; set; } = true;
 
         // [UnifiedRates]
-        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once.", Interface)]
+        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units and rads; calories show per cycle only. Turning it off gives back the single rate at once.", Interface)]
         [JsonProperty]
         public bool UnifiedRates { get; set; } = true;
 

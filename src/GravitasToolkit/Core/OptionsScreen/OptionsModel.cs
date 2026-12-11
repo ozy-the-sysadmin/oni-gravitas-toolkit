@@ -623,7 +623,7 @@ namespace GravitasToolkit.Core
         }
 
         /// <summary>
-        /// The [JsonProperty] members without [Option] are written by the game while it runs (MuteAlerts, DraggableUI,
+        /// The [JsonProperty] members without [Option] are written by the game while it runs (MuteAlerts,
         /// LoadingScreen save Options.Instance at once), so the running copy is newer than the file read at open.
         /// </summary>
         private static void CopyGameData(Options from, Options to)

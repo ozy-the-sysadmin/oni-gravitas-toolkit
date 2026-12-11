@@ -9,14 +9,16 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// Shows every rate both ways: "1.2 kg/s (720 kg/cycle)" for a per-second rate, "(1.2 kg/s) 720 kg/cycle" for a
-    /// per-cycle one. Covers masses, units, calories and rads.
+    /// per-cycle one. Covers masses, units and rads. Calories are shown per cycle only ("-1,000 kcal/cycle"): nobody
+    /// plans food in kcal per second.
     ///
     /// Every such text, from GameUtil.GetFormatted* or written straight into a KleiStringBuilder (geysers, Ice
     /// Liquefier, building effects, diagnostics), ends in the formatter struct's AppendValue overload that takes every
     /// argument; the other overloads forward to it. A transpiler puts in front of that method's body:
-    ///   mode = Mode(args)            0: leave the text alone; 1: per second; 2: per cycle (and the guard is set)
+    ///   mode = Mode(args)            0: leave the text alone; 1: per second; 2: per cycle; 3: per cycle only
+    ///                                (the guard is set unless 0)
     ///   if (mode != 0) try { this.AppendValue(ref builder, With(args, 0)); ' '; '('; this.AppendValue(ref builder,
-    ///       With(args, 1)); ')'  (per cycle: '(' S ')' ' ' C) } finally { EndWrite(); } return;
+    ///       With(args, 1)); ')'  (per cycle: '(' S ')' ' ' C; per cycle only: C) } finally { EndWrite(); } return;
     /// The calls back into the method run its original body, because the guard is set. KleiStringBuilder is a ref struct
     /// built against netstandard 2.1, which this mod (net48) cannot name, so it is only ever used by reflection here.
     /// Texts written without a formatter (the radiation overlay's "Rads per cycle") stay as they are. A rate with its unit
@@ -30,6 +32,12 @@ namespace GravitasToolkit.Features
 
         private const GameUtil.TimeSlice PerSecond = GameUtil.TimeSlice.PerSecond;
         private const GameUtil.TimeSlice PerCycle = GameUtil.TimeSlice.PerCycle;
+
+        /// <summary>The mode that writes only the per-cycle half.</summary>
+        private const int CycleOnly = 3;
+
+        /// <summary>Calories from which the game writes kcal rather than cal.</summary>
+        private const float KcalThreshold = 1000f;
 
         private static UnifiedRates instance;
 
@@ -87,6 +95,7 @@ namespace GravitasToolkit.Features
             LocalBuilder mode = il.DeclareLocal(typeof(int));
             Label body = il.DefineLabel();
             Label perCycle = il.DefineLabel();
+            Label cycleOnly = il.DefineLabel();
             Label end = il.DefineLabel();
 
             var code = new List<CodeInstruction>
@@ -102,6 +111,9 @@ namespace GravitasToolkit.Features
             code.Add(tryStart);
             code.Add(new CodeInstruction(OpCodes.Ldc_I4_2));
             code.Add(new CodeInstruction(OpCodes.Beq, perCycle));
+            code.Add(new CodeInstruction(OpCodes.Ldloc, mode));
+            code.Add(new CodeInstruction(OpCodes.Ldc_I4, CycleOnly));
+            code.Add(new CodeInstruction(OpCodes.Beq, cycleOnly));
             // Per second: "S (C)".
             Half(code, help.Value, self, 0);
             Char(code, ' ');
@@ -117,6 +129,11 @@ namespace GravitasToolkit.Features
             Char(code, ')');
             Char(code, ' ');
             Half(code, help.Value, self, 1);
+            code.Add(new CodeInstruction(OpCodes.Leave, end));
+            // Per cycle only: "C".
+            int onlyStart = code.Count;
+            Half(code, help.Value, self, 1);
+            code[onlyStart].labels.Add(cycleOnly);
             code.Add(new CodeInstruction(OpCodes.Leave, end));
             var finallyStart = new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(UnifiedRates), nameof(EndWrite)));
             finallyStart.blocks.Add(new ExceptionBlock(ExceptionBlockType.BeginFinallyBlock));
@@ -205,15 +222,21 @@ namespace GravitasToolkit.Features
             return a;
         }
 
+        /// <summary>A per-cycle text is left as it is; a per-second one is rewritten per cycle only.</summary>
         private static int CaloriesMode((float calories, bool showSuffix, GameUtil.TimeSlice timeSlice, bool forceKcal) a)
         {
-            return Mode(a.timeSlice, a.showSuffix);
+            return a.timeSlice == PerSecond && Mode(a.timeSlice, a.showSuffix) != 0 ? CycleOnly : 0;
         }
 
         private static (float, bool, GameUtil.TimeSlice, bool) CaloriesWith(
             (float calories, bool showSuffix, GameUtil.TimeSlice timeSlice, bool forceKcal) a, int half)
         {
             a.timeSlice = Half(half);
+            // The game picks cal or kcal from the per-second value; a cycle's worth of a few cal/s is already kcal.
+            if (half == 1 && Math.Abs(GameUtil.ApplyTimeSlice(a.calories, PerCycle)) >= KcalThreshold)
+            {
+                a.forceKcal = true;
+            }
             return a;
         }
 

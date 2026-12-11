@@ -23,7 +23,6 @@ namespace GravitasToolkit.Core
             new BuildingRanges(),
             new PipPlantOverlay(),
             new LogicLabels(),
-            new DraggableUI(),
             new NoManualDelivery(),
             new QueueForSinks(),
             new InstantSandbox(),
