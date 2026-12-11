@@ -93,8 +93,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 case global::Action.BuildingCancel: return "Y";
                 case global::Action.ZoomOut: return "L1";
                 case global::Action.ZoomIn: return "R1";
-                case global::Action.CopyBuilding: return DeckLayout.Applied ? "R2" : "L4";
+                case global::Action.CopyBuilding: return "L4";
                 case global::Action.RotateBuilding: return "R4";
+                case global::Action.Overlay1: return "R2";
                 case global::Action.ManageResources: return "L5";
                 case global::Action.ManageDiagnostics: return DeckLayout.Applied ? "L2" : "R5";
                 case global::Action.CycleSpeed: return "R3";

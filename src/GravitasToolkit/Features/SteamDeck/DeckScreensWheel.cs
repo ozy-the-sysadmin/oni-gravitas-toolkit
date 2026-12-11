@@ -6,7 +6,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// D-pad hold: the management screens evenly round the ring, in an order that keeps the four the D-pad taps open
     /// near their arrows (Skills up, Research right, Starmap down, Priorities left) and the Duplicant screens together,
-    /// with Options (the pause menu) and Red Alert for the asteroid in view (the game's own Red Alert button is in the row
+    /// with Red Alert for the asteroid in view (the game's own Red Alert button is in the row
     /// the compact interface hides) among them; an amber dot on a screen with news. Choosing a screen presses its hotkey,
     /// so locks and toggling stay the game's. A screen added by another mod comes last. Released in the centre, it closes.
     /// </summary>
@@ -14,13 +14,12 @@ namespace GravitasToolkit.Features.SteamDeck
     {
         private const float Radius = 170f;
 
-        /// <summary>Clockwise from the top, evenly spaced: with all eleven, Research falls at 98°, Starmap at 196°, Priorities at 262°.</summary>
+        /// <summary>Clockwise from the top, evenly spaced: with all ten, Research falls at 108°, Starmap at 180°, Priorities at 252°.</summary>
         private static readonly global::Action[] Order =
         {
             global::Action.ManageSkills, global::Action.ManageVitals, global::Action.ManageDatabase,
-            global::Action.ManageResearch, global::Action.ManageReport, RedAlertSlot,
-            global::Action.ManageStarmap, global::Action.Escape,
-            global::Action.ManagePriorities, global::Action.ManageSchedule, global::Action.ManageConsumables,
+            global::Action.ManageResearch, global::Action.ManageReport, global::Action.ManageStarmap,
+            RedAlertSlot, global::Action.ManagePriorities, global::Action.ManageSchedule, global::Action.ManageConsumables,
         };
 
         /// <summary>Red Alert's place in <see cref="Order"/> (no hotkey of its own).</summary>
@@ -64,12 +63,6 @@ namespace GravitasToolkit.Features.SteamDeck
                     extra.Add(item);
                 }
             }
-            known[global::Action.Escape] = new WheelItem
-            {
-                Icon = Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"),
-                Name = DeckText.SCREEN_OPTIONS,
-                Choose = () => DeckInput.Tap(global::Action.Escape),
-            };
             if (Hud.DeckHud.Shown)
             {
                 WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;

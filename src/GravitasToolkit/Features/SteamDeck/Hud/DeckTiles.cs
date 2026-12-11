@@ -95,10 +95,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             float toolX = BandWidth - Edge - TileSize;
             float overlayX = toolX - Gap - TileSize;
-            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, global::Action.RotateBuilding);
+            RectTransform overlays = Tile(right, "Overlays", overlayX, tileTop, DeckInput.OverlayButton);
             overlayFill = DeckLook.Plate(DeckLook.Box(overlays, "Fill", 6f, 6f, TileSize - 12f, TileSize - 12f), DeckLook.Magenta);
             overlayIcon = Icon(overlays);
-            overlayBadge = DeckLook.Badge(right, global::Action.RotateBuilding, overlayX + TileSize - 6f, tileTop + 4f);
+            overlayBadge = DeckLook.Badge(right, DeckInput.OverlayButton, overlayX + TileSize - 6f, tileTop + 4f);
             overlayPill = Label(right, DeckText.HOLD_OVERLAYS, overlayX + TileSize / 2f, labelTop, out overlayLabel);
 
             RectTransform tools = Tile(right, "Tools", toolX, tileTop, global::Action.Dig);

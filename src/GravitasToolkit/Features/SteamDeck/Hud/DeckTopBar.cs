@@ -71,6 +71,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
             BuildTime(front);
             BuildBattery(front);
+            BuildMenuMarker(front);
             nextBattery = 0f;
             shownCycle = shownSpeed = -1;
         }
@@ -104,7 +105,31 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return button;
         }
 
-        // ---- Time and speed ----
+        /// <summary>Top right: a gear with the Menu button's glyph, which opens the options (the pause menu); a tap does too.</summary>
+        private static void BuildMenuMarker(Transform front)
+        {
+            const float width = 64f;
+            const float icon = 22f;
+            RectTransform plate = PlateAt(front, "Menu", 6f, width, true);
+            Image gear = UiKit.Image(DeckLook.Box(plate, "Icon", 8f, (PlateHeight - icon) / 2f, icon, icon), Color.white,
+                Assets.GetSprite("icon_gear") ?? Assets.GetSprite("iconSettings"));
+            gear.preserveAspect = true;
+            DeckLook.Badge(plate, global::Action.Escape, width - 19f, PlateHeight / 2f, true);
+            Hit(plate, "Open", 0f, 0f, width, PlateHeight, OpenPauseMenu);
+        }
+
+                /// <summary>The pause menu, as Escape opens it from the world (the game's own check that it may open now).</summary>
+        private static void OpenPauseMenu()
+        {
+            RootMenu root = RootMenu.Instance;
+            if (root != null && root.canTogglePauseScreen && PauseScreen.Instance != null && !PauseScreen.Instance.IsActive())
+            {
+                SelectTool.Instance?.Select(null);
+                root.TogglePauseScreen();
+            }
+        }
+
+                // ---- Time and speed ----
 
         private static void BuildTime(Transform front)
         {

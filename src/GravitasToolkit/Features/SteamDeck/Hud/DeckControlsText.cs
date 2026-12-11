@@ -60,6 +60,9 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_PLACE = "Place";
         public static LocString DETAIL_A_A_A_LINE_HOLD_A = "hold A and drag: a line · pipes: A … A too";
         public static LocString NAME_ROTATE_OR_FLIP_IF_IT_TURNS = "Rotate or flip, if it turns";
+        public static LocString NAME_ROTATE = "Rotate";
+        public static LocString DETAIL_WHILE_PLACING_OVERLAYS_ON_R2 = "while placing a building that turns\noverlays: R2";
+        public static LocString DETAIL_HOLD_OVERLAYS_WHEEL = "hold: overlays wheel";
         public static LocString DETAIL_ELSE_LAST_OVERLAY_HOLD_OVERLAYS_WHEEL = "else: last overlay\nhold: overlays wheel";
         public static LocString NAME_MATERIAL_TABLE = "Material table";
         public static LocString NAME_ROW_UP = "Row up";

@@ -1,3 +1,5 @@
+using static GravitasToolkit.Features.SteamDeck.Hud.DeckControlsText;
+
 namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
@@ -50,6 +52,10 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 
         public static Row Get(Tab tab, Key key)
         {
+            if ((key == Key.R2 || key == Key.R4) && DeckInput.OverlayButton == global::Action.Overlay1)
+            {
+                return key == Key.R2 ? OverlaysOnR2(tab) : RotateOnR4(tab);
+            }
             if (key == Key.L2 || key == Key.R2)
             {
                 Key twin = TwinOf(key);
@@ -67,6 +73,38 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 }
             }
             return Get(Tab.World, key);
+        }
+
+        /// <summary>The mod's layout with R2 as the overlays button: R4's overlay rows, but no rotating while placing.</summary>
+        private static Row OverlaysOnR2(Tab tab)
+        {
+            if (Parent(tab) == Tab.Placing)
+            {
+                return new Row(Key.R2, false, NAME_LAST_OVERLAY, DETAIL_HOLD_OVERLAYS_WHEEL);
+            }
+            Row row = Get(tab, Key.R4, true);
+            return new Row(Key.R2, row.Pink, row.Name, row.Detail);
+        }
+
+        /// <summary>R4 when R2 gives the overlays: the game's Rotate only.</summary>
+        private static Row RotateOnR4(Tab tab)
+        {
+            return Parent(tab) == Tab.Placing
+                ? new Row(Key.R4, true, NAME_ROTATE_OR_FLIP_IF_IT_TURNS, DETAIL_WHILE_PLACING_OVERLAYS_ON_R2)
+                : new Row(Key.R4, false, NAME_ROTATE, DETAIL_WHILE_PLACING_OVERLAYS_ON_R2);
+        }
+
+        /// <summary>The row the table holds for an input, without the layout's changes.</summary>
+        private static Row Get(Tab tab, Key key, bool fromTable)
+        {
+            foreach (Row row in Rows[(int)tab])
+            {
+                if (row.Key == key)
+                {
+                    return row;
+                }
+            }
+            return Get(Tab.World, key, fromTable);
         }
 
         /// <summary>The tab a sub-block belongs to (itself for a main tab).</summary>

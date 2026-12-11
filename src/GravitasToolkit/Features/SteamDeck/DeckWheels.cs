@@ -32,6 +32,7 @@ namespace GravitasToolkit.Features.SteamDeck
                     return PlanScreen.Instance != null ? new BuildWheel(button, tapped) : null;
                 case global::Action.Dig:
                     return ToolMenu.Instance != null ? new ToolWheel(button, tapped) : null;
+                case global::Action.Overlay1:
                 case global::Action.RotateBuilding:
                     return OverlayMenu.Instance != null && OverlayScreen.Instance != null ? new OverlayWheel(button, tapped) : null;
                 case global::Action.ManageSkills:

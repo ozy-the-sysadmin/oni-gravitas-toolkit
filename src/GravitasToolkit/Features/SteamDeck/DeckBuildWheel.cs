@@ -425,10 +425,10 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
-        /// <summary>R4 tap: the overlay swap; the wheel stays.</summary>
+        /// <summary>The overlays button's tap: the overlay swap; the wheel stays.</summary>
         protected override bool OtherButton(global::Action action, bool down)
         {
-            if (action != global::Action.RotateBuilding)
+            if (action != DeckInput.OverlayButton)
             {
                 return false;
             }

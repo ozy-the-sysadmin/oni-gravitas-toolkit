@@ -114,7 +114,7 @@ namespace GravitasToolkit.Features.SteamDeck
             HashedString on = On;
             if (OpenedByHold && DeckOverlays.Usable(on) && mode == DeckOverlays.TapTarget(on))
             {
-                DeckNudges.Show(DeckNudges.TapR4, DeckText.NUDGE_TAP_R4);
+                DeckNudges.Show(DeckNudges.TapR4, string.Format(DeckText.NUDGE_TAP_OVERLAYS, Hud.DeckLook.ButtonName(DeckInput.OverlayButton)));
             }
             OverlayScreen.Instance.ToggleOverlay(on == mode ? OverlayModes.None.ID : mode);
         }

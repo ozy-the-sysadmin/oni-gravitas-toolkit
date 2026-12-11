@@ -140,7 +140,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>One-time tips, shown at the cursor the first time the long way is taken.</summary>
         public static LocString NUDGE_HOLD_B = "Hold B: back to the world";
-        public static LocString NUDGE_TAP_R4 = "Tap R4 to swap back";
+        public static LocString NUDGE_TAP_OVERLAYS = "Tap {0} to swap back";
 
         /// <summary>Hold X, steered to the tool the centre already gives ({0}, the tool's name).</summary>
         public static LocString NUDGE_X_CENTRE = "Hold X, A in the centre: {0}";
@@ -163,7 +163,6 @@ namespace GravitasToolkit.Features.SteamDeck
         public static LocString FAVOURITE_COUNT = "★ {0} favourites";
         /// <summary>The screens wheel's hub, its slot for the pause menu.</summary>
         public static LocString SCREENS = "Screens";
-        public static LocString SCREEN_OPTIONS = "Options";
         /// <summary>The Build wheel: its first ring's centre, a category's last slot ({0} more buildings), Search's lines.</summary>
         public static LocString PICK_CATEGORY = "Pick a category";
         public static LocString MORE = "More";

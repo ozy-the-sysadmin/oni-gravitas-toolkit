@@ -41,7 +41,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private static readonly global::Action[] modeButtons =
         {
             global::Action.MouseLeft, global::Action.MouseRight, global::Action.ZoomIn, global::Action.ZoomOut,
-            global::Action.CopyBuilding, global::Action.Dig, global::Action.RotateBuilding, global::Action.BuildingCancel,
+            global::Action.CopyBuilding, global::Action.Dig, global::Action.RotateBuilding, global::Action.Overlay1, global::Action.BuildingCancel,
             global::Action.ManageSkills, global::Action.ManageResearch, global::Action.ManageStarmap, global::Action.ManagePriorities,
         };
 
@@ -64,6 +64,13 @@ namespace GravitasToolkit.Features.SteamDeck
 
         public static IDeckMode Mode => mode;
 
+        /// <summary>
+        /// The action of the overlays button: the Oxygen overlay's, which the mod's layout sends from R2; else Rotate (R4 in
+        /// Klei's layout), which gives the overlays only when nothing in hand turns.
+        /// </summary>
+        public static global::Action OverlayButton => DeckLayout.TriggerAction(true) == global::Action.Overlay1
+            ? global::Action.Overlay1 : global::Action.RotateBuilding;
+
         /// <summary>The wheel button being held before its wheel opens, or NumActions.</summary>
         public static global::Action Held => held;
 
@@ -72,9 +79,9 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// The actions whose hold opens a wheel, whichever button Steam's layout sends them from (the default Deck layout:
-        /// an upper back button for Copy Building and Rotate, X for Dig): Y (Building Cancel) builds, Dig tools, Rotate
-        /// overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
-        /// screens. Rotate is left to the game while a building is being placed, where it rotates.
+        /// an upper back button for Copy Building and Rotate, X for Dig): Y (Building Cancel) builds, Dig tools,
+        /// <see cref="OverlayButton"/> overlays, any D-pad direction (Skills, Research, Starmap, Priorities) the management
+        /// screens. Rotate as the overlays button is left to the game while a building is being placed, where it rotates.
         /// </summary>
         public static bool IsWheelButton(global::Action action)
         {
@@ -87,8 +94,10 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.ManageStarmap:
                 case global::Action.ManagePriorities:
                     return true;
+                case global::Action.Overlay1:
+                    return OverlayButton == global::Action.Overlay1;
                 case global::Action.RotateBuilding:
-                    return !Turns();
+                    return OverlayButton == global::Action.RotateBuilding && !Turns();
                 default:
                     return false;
             }
@@ -627,8 +636,9 @@ namespace GravitasToolkit.Features.SteamDeck
                 case global::Action.CopyBuilding:
                     CopyBuilding();
                     return;
+                case global::Action.Overlay1:
                 case global::Action.RotateBuilding:
-                    if (Hud.DeckHud.Shown && !Turns())
+                    if (Hud.DeckHud.Shown && action == OverlayButton && !(action == global::Action.RotateBuilding && Turns()))
                     {
                         Hud.DeckOverlays.Tap();
                         return;

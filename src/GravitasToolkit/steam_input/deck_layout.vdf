@@ -5,7 +5,7 @@
 	"title"		"Gravitas Toolkit"
 	"description"		"The game's layout with L2 and R2 carrying actions of their own."
 	"controller_type"		"controller_neptune"
-	"major_revision"		"2"
+	"major_revision"		"3"
 	"minor_revision"		"0"
 	"actions"
 	{
@@ -128,7 +128,7 @@
 			"Action_starmap_menu"		"Starmap"
 			"Action_colony_menu"		"Colony report"
 			"Action_codex_menu"		"Database"
-			"Action_oxygen_overlay"		"Oxygen overlay"
+			"Action_oxygen_overlay"		"Overlays (Gravitas Toolkit)"
 			"Action_power_overlay"		"Power overlay"
 			"Action_temperature_overlay"		"Temperature overlay"
 			"Action_materials_overlay"		"Materials overlay"
@@ -191,7 +191,7 @@
 					{
 						"bindings"
 						{
-							"binding"		"game_action MainGameActionSet copy_building"
+							"binding"		"game_action MainGameActionSet oxygen_overlay"
 						}
 						"settings"
 						{
