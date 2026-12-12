@@ -183,10 +183,10 @@ namespace GravitasToolkit.Features.Space
         // ------------------------------------------------------------------------------------------------
 
         public const string HabitatTemplate = "gravitastoolkit::interiors/habitat_large";
-        private const int Left = -16;
-        private const int Right = 15;
-        private const int Bottom = -16;
-        private const int Top = 15;
+        private const int Left = -15;
+        private const int Right = 14;
+        private const int Bottom = -15;
+        private const int Top = 14;
         private const int PortX = 8;
         private const int LiquidPortY = Top - 3;
         private const float Kelvin = 293.15f;
@@ -194,9 +194,10 @@ namespace GravitasToolkit.Features.Space
         private static TemplateContainer habitatTemplate;
 
         /// <summary>
-        /// The cabin, drawn like the game's Spacefarer cabin (habitat_medium.yaml) but filling the whole 32 by 32 world the
-        /// game gives every rocket cabin (ROCKETRY.ROCKET_INTERIOR_SIZE, stamped at its centre), so its wall ring is the
-        /// world's edge and 30 by 30 cells are open, no steel to dig out: the hatch low on the left, the control station on
+        /// The cabin, drawn like the game's Spacefarer cabin (habitat_medium.yaml) but filling the 32 by 32 world the game
+        /// gives every rocket cabin (ROCKETRY.ROCKET_INTERIOR_SIZE, stamped at its centre) up to one cell from its edge:
+        /// the game darkens that outer ring in a closed world (ClusterCoverPostFX), so walls on it would not show. 28 by 28
+        /// cells are open, no steel to dig out: the hatch low on the left, the control station on
         /// the floor, gas ports in the floor, liquid ports high on the sides, a glass ceiling (the game's sunlight comes straight
         /// down from the world's top row) and five windows on each side. Rocket worlds are
         /// always placed 2 cells apart (BestFit.Rect), so no wall touches another world.
