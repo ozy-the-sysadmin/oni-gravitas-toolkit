@@ -189,6 +189,7 @@ namespace GravitasToolkit.Features.Space
         private const int Bottom = -16;
         private const int Top = 15;
         private const int PortX = 8;
+        private const int LiquidPortY = Top - 3;
         private const float Kelvin = 293.15f;
 
         private static TemplateContainer habitatTemplate;
@@ -197,7 +198,8 @@ namespace GravitasToolkit.Features.Space
         /// The cabin, drawn like the game's Spacefarer cabin (habitat_medium.yaml) but filling the whole 32 by 32 world the
         /// game gives every rocket cabin (ROCKETRY.ROCKET_INTERIOR_SIZE, stamped at its centre), so its wall ring is the
         /// world's edge and 30 by 30 cells are open, no steel to dig out: the hatch low on the left, the control station on
-        /// the floor, gas ports in the floor and liquid ports in the ceiling, five windows on each side. Rocket worlds are
+        /// the floor, gas ports in the floor, liquid ports high on the sides, a glass ceiling (the game's sunlight comes straight
+        /// down from the world's top row) and five windows on each side. Rocket worlds are
         /// always placed 2 cells apart (BestFit.Rect), so no wall touches another world.
         /// </summary>
         public static TemplateContainer HabitatCabin()
@@ -220,10 +222,9 @@ namespace GravitasToolkit.Features.Space
                         cells.Add(new Cell(x, y, SimHashes.Vacuum, 0f, 0f, null, 0));
                         continue;
                     }
-                    bool window = side && y >= -2 && y <= 2;
-                    SimHashes element = window ? SimHashes.Diamond : SimHashes.Steel;
+                    string building = WallAt(x, y);
+                    SimHashes element = building == RocketEnvelopeWindowTileConfig.ID ? SimHashes.Diamond : SimHashes.Steel;
                     cells.Add(new Cell(x, y, element, Kelvin, 100f, null, 0));
-                    string building = WallAt(x, y, window);
                     buildings.Add(new Prefab(building, Prefab.Type.Building, x, y, element, Kelvin));
                 }
             }
@@ -236,15 +237,14 @@ namespace GravitasToolkit.Features.Space
             return template;
         }
 
-        private static string WallAt(int x, int y, bool window)
+        /// <summary>The wall piece at a cell of the wall ring: a port, a window (the whole ceiling, for sunlight on solar
+        /// panels and beach chairs, and a band on each side) or plain wall.</summary>
+        private static string WallAt(int x, int y)
         {
-            if (y == Top && x == -PortX)
+            bool side = x == Left || x == Right;
+            if (side && y == LiquidPortY)
             {
-                return RocketInteriorLiquidOutputPortConfig.ID;
-            }
-            if (y == Top && x == PortX)
-            {
-                return RocketInteriorLiquidInputPortConfig.ID;
+                return x == Left ? RocketInteriorLiquidOutputPortConfig.ID : RocketInteriorLiquidInputPortConfig.ID;
             }
             if (y == Bottom && x == -PortX)
             {
@@ -254,6 +254,7 @@ namespace GravitasToolkit.Features.Space
             {
                 return RocketInteriorGasInputPortConfig.ID;
             }
+            bool window = side ? y >= -2 && y <= 2 : y == Top;
             return window ? RocketEnvelopeWindowTileConfig.ID : RocketWallTileConfig.ID;
         }
     }

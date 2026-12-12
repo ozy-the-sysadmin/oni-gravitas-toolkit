@@ -48,7 +48,7 @@ namespace GravitasToolkit.Features.Space
 
         public static LocString HabitatName = "Large Gravitas Habitat";
         public static LocString HabitatDesc = "A Gravitas crew module with a roomy cabin.";
-        public static LocString HabitatEffect = "Like the Spacefarer Module, with a 30 by 30 cabin that fills its whole space, open from the start.";
+        public static LocString HabitatEffect = "Like the Spacefarer Module, with a 30 by 30 cabin that fills its whole space, open from the start, under a glass ceiling that lets sunlight in.";
 
         // ---- The vault's Stellar Collector ------------------------------------------------------------
         public static LocString ArrayName = "Stellar Collector Array";

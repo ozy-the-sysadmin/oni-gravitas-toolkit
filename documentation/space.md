@@ -334,7 +334,7 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
   - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's
     Radbolt Engine (0.1 radbolt per rad per cycle: 50 per cycle next to a sun, about 6 at the rim, double in a
     flare); also a solar panel module. Its line shows on the rocket's panel, beside the drilling line.
-  - Large Gravitas Habitat: the medium habitat's frame with a 30 by 30 cabin filling the whole rocket interior, all usable from the start (no walls to
+  - Large Gravitas Habitat: the medium habitat's frame with a 30 by 30 cabin filling the whole rocket interior under a glass ceiling (sunlight for solar panels and beach chairs), all usable from the start (no walls to
     dig), windows in both side walls, two liquid and two gas ports.
 
 ## Rules

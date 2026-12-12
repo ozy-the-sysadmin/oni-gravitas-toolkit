@@ -13666,7 +13666,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_EFFECT"
-msgid "Like the Spacefarer Module, with a 30 by 30 cabin that fills its whole space, open from the start."
+msgid "Like the Spacefarer Module, with a 30 by 30 cabin that fills its whole space, open from the start, under a glass ceiling that lets sunlight in."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.HABITAT_NAME
