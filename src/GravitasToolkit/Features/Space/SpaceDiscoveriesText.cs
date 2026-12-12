@@ -109,7 +109,7 @@ namespace GravitasToolkit.Features.Space
         public static LocString AnomalyStudiedTitle = "Anomaly studied";
         public static LocString VaultTitle = "Gravitas vault";
         public static LocString VaultFlavour = "A Gravitas vault, its door keyed to the three code fragments. A researcher can read the lock; the data banks feed it.";
-        public static LocString VaultContents = "Inside: a Gravitas schematic, a lost record, a colony bonus, Niobium and Fullerene.";
+        public static LocString VaultContents = "Inside: a lost record, a colony bonus, Niobium and Fullerene.";
         public static LocString OpenVault = "Open the vault";
         public static LocString VaultOpenedTitle = "Vault opened";
         /// <summary>{0}: the building.</summary>

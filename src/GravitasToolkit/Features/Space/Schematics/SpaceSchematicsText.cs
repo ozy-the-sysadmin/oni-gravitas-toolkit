@@ -50,34 +50,6 @@ namespace GravitasToolkit.Features.Space
         public static LocString HabitatDesc = "A Gravitas crew module with a roomy cabin.";
         public static LocString HabitatEffect = "Like the Spacefarer Module, with a 30 by 30 cabin that fills its whole space, open from the start, under a glass ceiling that lets sunlight in.";
 
-        // ---- The vault's Stellar Collector ------------------------------------------------------------
-        public static LocString ArrayName = "Stellar Collector Array";
-        public static LocString ArrayDesc = "A Gravitas mirror array built to sit beside a star and beam its light home.";
-        /// <summary>{0}: receivers per asteroid.</summary>
-        public static LocString ArrayEffectFormat = "Parked within one hex of the sun, powers every Stellar Relay Receiver on the colony's other asteroids, up to {0} per asteroid. Also makes power like a Solar Panel Module.";
-
-        public static LocString ReceiverName = "Stellar Relay Receiver";
-        public static LocString ReceiverDesc = "A Gravitas mast that catches the array's beam.";
-        /// <summary>{0}: watts; {1}: receivers per asteroid.</summary>
-        public static LocString ReceiverEffectFormat = "Makes {0} day and night while a Stellar Collector Array is parked next to the sun (more around a blue-white star, less around a red dwarf). Works on outposts only, not on the starting asteroid. Up to {1} per asteroid.";
-
-        /// <summary>{0}: watts.</summary>
-        public static LocString ReceivingFormat = "Receiving {0}";
-        public static LocString ReceiverNoLink = "No array next to the sun";
-        public static LocString ReceiverHome = "The relay only reaches outposts";
-        public static LocString ReceiverInRocket = "Does not work inside a rocket";
-        /// <summary>{0}: receivers per asteroid.</summary>
-        public static LocString ReceiverTooManyFormat = "Only {0} receivers per asteroid";
-        public static LocString ReceiverTooltip = "Power comes from a Stellar Collector Array parked within one hex of the sun, on asteroids other than the starting one.";
-        public static LocString ArrayRelaying = "Relaying starlight";
-        public static LocString ArrayAway = "Relays only when parked next to the sun";
-        public static LocString ArrayTooltip = "Park the rocket within one hex of the sun: Stellar Relay Receivers on the outposts then make power.";
-
-        public static LocString GoalName = "Starlight Harvest";
-        public static LocString GoalDesc = "Power three outposts with Stellar Relay Receivers at the same time, for 10 cycles in all.";
-        /// <summary>{0}: cycles so far; {1}: cycles needed; {2}: outposts.</summary>
-        public static LocString GoalProgressFormat = "{0} of {1} cycles with {2} outposts powered";
-
         // ---- Finding one ------------------------------------------------------------------------------
         /// <summary>A reward icon's tooltip. {0}: the building.</summary>
         public static LocString SchematicIconFormat = "Schematic: {0}";

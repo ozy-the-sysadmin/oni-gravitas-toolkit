@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.Space
     /// Without the mod the game skips this data; the buildings themselves are gone then.
     /// </summary>
     [SerializationConfig(MemberSerialization.OptIn)]
-    internal sealed class SpaceSchematicsData : KMonoBehaviour, ISim4000ms
+    internal sealed class SpaceSchematicsData : KMonoBehaviour
     {
         public static SpaceSchematicsData Instance { get; private set; }
 
@@ -27,27 +27,7 @@ namespace GravitasToolkit.Features.Space
         /// <summary>Artifact prefab ids studied at a Xenology Bench.</summary>
         [Serialize] public List<string> studied = new List<string>();
 
-        /// <summary>Time receivers worked on 3 outposts at once (the Starlight harvest goal), and whether it is reached.</summary>
-        [Serialize] public float starlightSeconds;
-        [Serialize] public bool starlightDone;
-
         public static void Forget() => Instance = null;
-
-        public void Sim4000ms(float dt)
-        {
-            if (StellarCollector.Arrays.Count == 0 && StellarCollector.Receivers.Count == 0)
-            {
-                return;
-            }
-            try
-            {
-                StellarCollector.Tick(this, dt);
-            }
-            catch (System.Exception e)
-            {
-                Log.WarnOnce("SpaceSchematics.Stellar", e);
-            }
-        }
 
         public static bool IsUnlocked(string id) => Instance != null && Instance.unlocked.Contains(id);
 

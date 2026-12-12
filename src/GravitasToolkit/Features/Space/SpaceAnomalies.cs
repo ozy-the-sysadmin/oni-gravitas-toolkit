@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features.Space
     ///   (SpaceSchematicRewards). Anything that cannot be given (all records read, every bonus owned, traits off, no
     ///   schematic) becomes data banks in the hex.
     /// - The vault (SpaceStations): 10 data banks in the rocket's modules and a Duplicant aboard with Researching III; it
-    ///   gives the Stellar collector schematic, a record, a colony bonus, 500 kg Niobium and 200 kg Fullerene.
+    ///   gives a record, a colony bonus, 500 kg Niobium and 200 kg Fullerene.
     /// </summary>
     internal static class SpaceAnomalies
     {
@@ -85,7 +85,6 @@ namespace GravitasToolkit.Features.Space
                     else
                     {
                         record.Extra = roll < 50 ? ExtraReward.Schematic : roll < 75 ? ExtraReward.Lore : ExtraReward.Bonus;
-                        record.SchematicId = "";
                     }
                     data.Records.Add(record);
                     placed++;
@@ -136,7 +135,7 @@ namespace GravitasToolkit.Features.Space
             {
                 option.AddPositiveIcon(DiscoveryRewards.Icon(item.Tag), DiscoveryRewards.Describe(item));
             }
-            if (record.Extra == ExtraReward.Schematic)
+            if (record.Extra == ExtraReward.Schematic && !vault)
             {
                 DiscoveryRewards.AddExtraIcons(record, option);
             }
@@ -187,7 +186,7 @@ namespace GravitasToolkit.Features.Space
             List<string> lines = new List<string>();
             List<RewardItem> left = new List<RewardItem>(record.Items);
             string lore = null;
-            if (record.Extra == ExtraReward.Schematic)
+            if (record.Extra == ExtraReward.Schematic && !vault)
             {
                 string name = SpaceSchematicRewards.TryGrant(record);
                 if (name != null)

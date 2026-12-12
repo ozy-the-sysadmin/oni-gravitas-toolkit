@@ -93,8 +93,6 @@ namespace GravitasToolkit.Features.Space
                 ReqTag = DatabankHelper.ID,
                 ReqAmount = VaultDatabanks,
                 AlsoSkill = VaultSkill,
-                Extra = ExtraReward.Schematic,
-                SchematicId = SpaceSchematicRewards.StellarCollector,
             };
             vault.Items.Add(new RewardItem { Tag = SimHashes.Niobium.CreateTag().Name, Amount = 500f });
             vault.Items.Add(new RewardItem { Tag = SimHashes.Fullerene.CreateTag().Name, Amount = 200f });

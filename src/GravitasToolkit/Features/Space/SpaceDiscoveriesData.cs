@@ -88,8 +88,6 @@ namespace GravitasToolkit.Features.Space
         public string ReqSkill;
         /// <summary>A second requirement on top of the first: a Duplicant aboard with this skill (the vault).</summary>
         public string AlsoSkill;
-        /// <summary>The schematic a Schematic reward gives; empty for one from the colony's pool.</summary>
-        public string SchematicId;
         /// <summary>Seconds a rocket stood at the hex (for a Park requirement).</summary>
         public float ParkedSeconds;
 

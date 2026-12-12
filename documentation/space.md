@@ -170,21 +170,21 @@ Spaced Out only, colonies made with a star; part of the discoveries (same saved 
   event notice, "n of 3"). With fewer than 3 stations in the cluster, tier 2-3 derelicts give the missing fragments.
 - Third fragment: the vault's hex is revealed with a gold marker and a notice. Opening it needs 10 Data Banks in the
   rocket's modules (used up) and a Duplicant aboard who knows Astronomy. Contents: 500 kg Niobium and 200 kg Fullerene
-  left in the hex, a schematic (the Stellar collector), a lore record and a colony bonus.
+  left in the hex, a lore record and a colony bonus.
 
 ## Schematic hook
 
 `SpaceSchematicRewards.Grant` is a `Func<DiscoveryRecord, string>` the schematics feature sets at start; it answers
-null while that feature is off. It receives the record: `SchematicId` empty means "the one the colony's deal gave this
-anomaly" (anomalies with a schematic reward are dealt first, within the six; one placed after the deal draws from what
-is left), the vault passes `StellarCollector` (outside the six). It returns the unlocked building's name, or null when
+null while that feature is off. It receives the anomaly's record and grants the schematic the colony's deal gave it
+(anomalies with a schematic reward are dealt first, within the six; one placed after the deal draws from what is
+left). It returns the unlocked building's name, or null when
 nothing was granted (feature off, known already, six dealt): the reward is then 20 Data Banks left in the hex.
 
 ## Saves
 
 - `SpaceDiscoveriesData` gains `anomaliesPlaced`, `vaultPlaced` and `fragments` (`station:r,q` or `derelict:id`);
-  anomaly and vault records are ordinary records (`Anomaly`, `Vault`, requirement `Study`, extra `Schematic` or
-  `Lore`). Lore unlocks are the game's own (profile-wide, as when a Duplicant reads a journal).
+  anomaly and vault records are ordinary records (`Anomaly` with requirement `Study` and extra `Schematic`, `Lore` or
+  `Bonus`; `Vault` with requirement `Bring`). Lore unlocks are the game's own (profile-wide, as when a Duplicant reads a journal).
 - Without the mod: loads and plays; items stay in their hexes.
 
 ## Option off
@@ -341,8 +341,7 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
 
 - Dealt once per colony, when discoveries are first placed, from the colony seed: at most 6 schematics, at most 2
   rocket parts: first to the anomalies whose reward is a schematic, then tier 3 to the farthest derelicts. An anomaly
-  placed later (its option turned on afterwards) draws from what is left while fewer than 6 are dealt. The vault's
-  Stellar Collector is outside the deal and the six.
+  placed later (its option turned on afterwards) draws from what is left while fewer than 6 are dealt.
 - Our buildings are in no tech. `IsTechItemComplete` answers from the unlocked set; the build menu and the rocket
   module list hide them until found.
 
@@ -359,24 +358,6 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
 
 Off at load: no deal, nothing new offered; built buildings and modules keep working (they are the colony's), saved
 parts keep their identity.
-
-## Stellar Collector (the vault's schematic)
-
-- Opening the vault unlocks two buildings, outside the deal of six: the **Stellar Collector Array** (a rocket module,
-  the Solar Panel Module's frame and masses, tinted) and the **Stellar Relay Receiver** (a 1 by 3 mast with the Landing
-  Beacon's art, Power menu next to the Solar Panel).
-- Linked while a rocket carrying an array is parked (in space, not travelling) within one hex of the sun. The array and
-  its rocket show "Relaying starlight".
-- While linked, each receiver on an asteroid other than the starting one makes 380 W (one Solar Panel's peak) x the
-  star's light factor (red 0.75, yellow 1, blue-white 1.25), day and night; at most 2 per asteroid work (the others say
-  so). On the starting asteroid it says "The relay only reaches outposts" and makes 0; inside a rocket it makes 0.
-- Colony goal **Starlight Harvest** (a colony achievement of ours, no Steam unlock): receivers wired and working on 3
-  outposts at the same time, for 10 cycles in total (not necessarily in a row). Listed only in colonies with a sun.
-- Worked out every 4 s by `SpaceSchematicsData` (link, receivers' share, goal time); receivers read the result in
-  their power tick. Code: `Schematics/StellarCollector.cs`.
-- Saves: the array is written as a Solar Panel Module with its `GravitasRocketPart` marker (without the mod: a Solar
-  Panel Module); receivers are lost without the mod; the goal's status is dropped by the game (unknown id) and its
-  time stays in `SpaceSchematicsData`.
 
 ## Art to request
 
@@ -409,15 +390,11 @@ mod's personalities (Tova).
 
 - Layout: 12 records (6 derelicts, cryo pod, 3 anomalies, vault, ark), one wormhole pair, nothing sharing a hex, only
   the sun at the centre, no record on the sun's ring or beside an asteroid, the white hole at least 2 hexes from tier-3
-  records and the vault, no wormhole on a record. Six schematics dealt, none twice, schematic anomalies first, the
-  Stellar Collector not in the deal.
-- Stellar Collector: 25/25 (the vault grants the array once; receivers on the home asteroid, three outposts and a third
-  on one outpost; 380 W around a yellow star; home and over-the-limit receivers say why; the rocket shows the relay).
-- 3 cycles at speed 3 with a crewed rocket flying and the array parked beside the sun; saved at cycle 4.
+  records and the vault, no wormhole on a record. Six schematics dealt, none twice, schematic anomalies first.
+- 3 cycles at speed 3 with a crewed rocket flying and a second rocket parked beside the sun; saved at cycle 4.
 - That save with every Space option off: loads and plays, dead Tova there, no sun, wormhole or markers, both rockets
   fly; 0 errors, 0 exceptions. Without the mod: loads and plays, Tova shown as a dead Duplicant, no crash screen; 0
-  errors, 0 exceptions. With the options on again: layout as before, the array module back as ours, the link and three
-  powered outposts after the first 4 s tick; 0 errors, 0 exceptions.
+  errors, 0 exceptions. With the options on again: layout as before; 0 errors, 0 exceptions.
 - Frame rate: all Space options on against all off (switched in game), same colony, speed 3, Moono capped at 60:
   measured frame 16.67 ms both ways, game work about 0.7 ms a frame both ways (the monitor puts the mod's own parts at
   0.001 ms), process CPU 5.4 against 6.1 ms a frame with the starmap closed, 11.5 against 11.3 ms with it open (noise).

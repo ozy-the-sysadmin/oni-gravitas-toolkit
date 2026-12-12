@@ -31,7 +31,6 @@ namespace GravitasToolkit.Features.Space
             new KeyValuePair<string, string>(SchematicPool.Nosecone, NoseconeHarvestConfig.ID),
             new KeyValuePair<string, string>(SchematicPool.Collector, SolarPanelModuleConfig.ID),
             new KeyValuePair<string, string>(SchematicPool.Habitat, HabitatModuleMediumConfig.ID),
-            new KeyValuePair<string, string>(SchematicPool.StellarArray, SolarPanelModuleConfig.ID),
         };
 
         public const float DrillSpeed = 1.25f;
@@ -274,10 +273,15 @@ namespace GravitasToolkit.Features.Space
             base.OnSpawn();
             try
             {
+                string name = Name(part);
+                if (name == null)
+                {
+                    return;
+                }
                 KSelectable selectable = GetComponent<KSelectable>();
                 if (selectable != null)
                 {
-                    selectable.SetName(Name(part));
+                    selectable.SetName(name);
                 }
                 SchematicBuildings.TintPrefab(gameObject);
                 if (part == RocketParts.NoseconePart)
@@ -287,10 +291,6 @@ namespace GravitasToolkit.Features.Space
                 else if (part == RocketParts.CollectorPart)
                 {
                     gameObject.AddOrGet<RadiationCollector>();
-                }
-                else if (part == StellarCollector.ArrayPart)
-                {
-                    gameObject.AddOrGet<StellarArray>();
                 }
             }
             catch (Exception e)
@@ -305,14 +305,15 @@ namespace GravitasToolkit.Features.Space
             base.OnCleanUp();
         }
 
+        /// <summary>The part's name; null for a part this version does not have (the game module then stays plain).</summary>
         private static string Name(string part)
         {
             switch (part)
             {
                 case RocketParts.NoseconePart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.NoseconeName);
                 case RocketParts.CollectorPart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.CollectorName);
-                case StellarCollector.ArrayPart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.ArrayName);
-                default: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.HabitatName);
+                case RocketParts.HabitatPart: return STRINGS.UI.StripLinkFormatting(SpaceSchematicsText.HabitatName);
+                default: return null;
             }
         }
     }
