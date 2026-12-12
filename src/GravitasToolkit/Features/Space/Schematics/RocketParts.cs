@@ -184,19 +184,21 @@ namespace GravitasToolkit.Features.Space
         // ------------------------------------------------------------------------------------------------
 
         public const string HabitatTemplate = "gravitastoolkit::interiors/habitat_large";
-        private const int Left = -8;
-        private const int Right = 9;
-        private const int Bottom = -6;
-        private const int Top = 7;
+        private const int Left = -16;
+        private const int Right = 15;
+        private const int Bottom = -16;
+        private const int Top = 15;
+        private const int PortX = 8;
         private const float Kelvin = 293.15f;
 
         private static TemplateContainer habitatTemplate;
 
         /// <summary>
-        /// The cabin, drawn like the game's Spacefarer cabin (habitat_medium.yaml) but 18 by 14 with its wall ring, so 16 by
-        /// 12 open cells, no steel to dig out: the hatch low on the left, the control station on the floor, gas ports in
-        /// the floor and liquid ports in the ceiling, three windows on each side. The game makes every rocket cabin a
-        /// 32 by 32 world whatever the module, so a larger cabin takes no extra room on the map.
+        /// The cabin, drawn like the game's Spacefarer cabin (habitat_medium.yaml) but filling the whole 32 by 32 world the
+        /// game gives every rocket cabin (ROCKETRY.ROCKET_INTERIOR_SIZE, stamped at its centre), so its wall ring is the
+        /// world's edge and 30 by 30 cells are open, no steel to dig out: the hatch low on the left, the control station on
+        /// the floor, gas ports in the floor and liquid ports in the ceiling, five windows on each side. Rocket worlds are
+        /// always placed 2 cells apart (BestFit.Rect), so no wall touches another world.
         /// </summary>
         public static TemplateContainer HabitatCabin()
         {
@@ -218,7 +220,7 @@ namespace GravitasToolkit.Features.Space
                         cells.Add(new Cell(x, y, SimHashes.Vacuum, 0f, 0f, null, 0));
                         continue;
                     }
-                    bool window = side && y >= 1 && y <= 3;
+                    bool window = side && y >= -2 && y <= 2;
                     SimHashes element = window ? SimHashes.Diamond : SimHashes.Steel;
                     cells.Add(new Cell(x, y, element, Kelvin, 100f, null, 0));
                     string building = WallAt(x, y, window);
@@ -236,19 +238,19 @@ namespace GravitasToolkit.Features.Space
 
         private static string WallAt(int x, int y, bool window)
         {
-            if (y == Top && x == -4)
+            if (y == Top && x == -PortX)
             {
                 return RocketInteriorLiquidOutputPortConfig.ID;
             }
-            if (y == Top && x == 5)
+            if (y == Top && x == PortX)
             {
                 return RocketInteriorLiquidInputPortConfig.ID;
             }
-            if (y == Bottom && x == -4)
+            if (y == Bottom && x == -PortX)
             {
                 return RocketInteriorGasOutputPortConfig.ID;
             }
-            if (y == Bottom && x == 5)
+            if (y == Bottom && x == PortX)
             {
                 return RocketInteriorGasInputPortConfig.ID;
             }
