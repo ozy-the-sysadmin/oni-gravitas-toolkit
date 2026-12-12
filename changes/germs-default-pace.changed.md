@@ -1,1 +1,0 @@
-Germs Absorbed: at Default a Duplicant absorbs at most one heavy dose of a germ a cycle, so nobody falls sick sooner than with the game's odds; Food Poisoning is calibrated on a Mush Bar again, so eating them every day makes a Duplicant sick in about 13 cycles; each Duplicant's thresholds vary a little, so a crew no longer falls sick on the same morning.

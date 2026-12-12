@@ -1,1 +1,0 @@
-Clearer option descriptions: the Steam Deck controls list the current buttons and say which need the compact interface; New colony is shorter; Deconstructable Mini-Pod, Suit dock waste output, Darkness and the zoom-out limit say what they left out.
