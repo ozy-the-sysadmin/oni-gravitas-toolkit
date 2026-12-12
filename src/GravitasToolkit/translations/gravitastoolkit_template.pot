@@ -11789,6 +11789,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP"
 msgid "Click to research it after everything already queued."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP"
+msgid "Cancel all research ({0} queued)."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP"
 msgid "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it."

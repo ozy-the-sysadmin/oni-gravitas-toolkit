@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using GravitasToolkit.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GravitasToolkit.Features
 {
@@ -32,8 +33,10 @@ namespace GravitasToolkit.Features
     {
         private static LocString QueuedTooltip = "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it.";
         private static LocString AddHintTooltip = "Click to research it after everything already queued.";
+        private static LocString ClearTooltip = "Cancel all research ({0} queued).";
 
         private const string BadgeName = "GravitasToolkitResearchQueueBadge";
+        private const string ClearButtonName = "GravitasToolkitResearchQueueClear";
         private const float BadgeHeight = 28f;
         private const float BadgeDigitWidth = 9f;
         private const float BadgePadding = 14f;
@@ -345,6 +348,7 @@ namespace GravitasToolkit.Features
             screenDirty = false;
             BuildOrder();
             bool active = instance.Active;
+            UpdateClearButton(screen, active ? order.Count : 0);
             foreach (KeyValuePair<Tech, ResearchEntry> pair in screen.entryMap)
             {
                 ResearchEntry entry = pair.Value;
@@ -364,6 +368,67 @@ namespace GravitasToolkit.Features
             if (screen.sideBar != null)
             {
                 screen.sideBar.RefreshWidgets();
+            }
+        }
+
+        /// <summary>
+        /// The Cancel all button beside the zoom buttons, made from the zoom-out button the first time it is needed;
+        /// shown only while something is queued.
+        /// </summary>
+        private static void UpdateClearButton(ResearchScreen screen, int count)
+        {
+            KButton zoomOut = screen.zoomOutButton;
+            if (zoomOut == null)
+            {
+                return;
+            }
+            Transform parent = zoomOut.transform.parent;
+            Transform existing = parent.Find(ClearButtonName);
+            if (existing == null)
+            {
+                if (count == 0)
+                {
+                    return;
+                }
+                GameObject go = Util.KInstantiateUI(zoomOut.gameObject, parent.gameObject, force_active: true);
+                go.name = ClearButtonName;
+                go.transform.SetAsFirstSibling();
+                KButton button = go.GetComponent<KButton>();
+                button.ClearOnClick();
+                button.ClearOnPointerEvents();
+                button.onClick += CancelAll;
+                // The filter's clear cross over the zoom buttons' dark square.
+                Image glyph = go.transform.Find("FG")?.GetComponent<Image>();
+                Sprite cross = Assets.GetSprite("cancel");
+                if (glyph != null && cross != null)
+                {
+                    glyph.sprite = cross;
+                }
+                existing = go.transform;
+            }
+            existing.gameObject.SetActive(count > 0);
+            if (count > 0)
+            {
+                ToolTip tip = existing.GetComponent<ToolTip>() ?? existing.gameObject.AddComponent<ToolTip>();
+                tip.UseFixedStringKey = false;
+                tip.SetSimpleTooltip(string.Format(ClearTooltip, count));
+            }
+        }
+
+        private static void CancelAll()
+        {
+            try
+            {
+                if (ResearchQueueData.Instance != null)
+                {
+                    ResearchQueueData.Instance.TargetIds.Clear();
+                }
+                // Refreshes the screen through ResearchScreen.OnActiveResearchChanged.
+                Research.Instance?.SetActiveResearch(null);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ResearchQueue.CancelAll", e);
             }
         }
 
