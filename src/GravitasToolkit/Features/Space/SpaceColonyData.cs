@@ -81,14 +81,41 @@ namespace GravitasToolkit.Features.Space
             Instance = this;
         }
 
+        /// <summary>
+        /// The starmap's points of interest are on their hexes: a new colony's are made during the load and only reach
+        /// ClusterGrid.cellContents when they spawn, a frame or two later. Nothing is placed on the starmap before.
+        /// </summary>
+        public static bool StarmapReady { get; private set; }
+
         protected override void OnSpawn()
         {
             base.OnSpawn();
             Instance = this;
+            StarmapReady = false;
             SkyEvents.Refresh();
             SpaceSun.Refresh();
             SpaceDiscoveries.Refresh();
             Wormholes.Refresh();
+            UIScheduler.Instance.ScheduleNextFrame("Space.Starmap", _ => UIScheduler.Instance.ScheduleNextFrame("Space.StarmapReady", __ => OnStarmapReady()));
+        }
+
+        private void OnStarmapReady()
+        {
+            if (Instance != this)
+            {
+                return;
+            }
+            StarmapReady = true;
+            try
+            {
+                SpaceDiscoveries.Refresh();
+                Wormholes.Refresh();
+                SpaceSchematics.Refresh();
+            }
+            catch (System.Exception e)
+            {
+                Log.WarnOnce("Space.StarmapReady", e);
+            }
         }
 
         protected override void OnCleanUp()
@@ -100,7 +127,11 @@ namespace GravitasToolkit.Features.Space
             base.OnCleanUp();
         }
 
-        public static void Forget() => Instance = null;
+        public static void Forget()
+        {
+            Instance = null;
+            StarmapReady = false;
+        }
 
         public bool HasStar => star != (int)StarClass.None;
 

@@ -156,7 +156,7 @@ namespace GravitasToolkit.Features.Space
                 return;
             }
             SpaceDiscoveriesData data = SaveGame.Instance.gameObject.AddOrGet<SpaceDiscoveriesData>();
-            if (!data.placed)
+            if (!data.placed && SpaceColonyData.StarmapReady)
             {
                 DiscoveryPlacement.Place(data, SpaceColonyData.Instance.seed, Options.Instance.SpaceDiscoveriesAmount);
             }
@@ -168,7 +168,10 @@ namespace GravitasToolkit.Features.Space
             {
                 SpaceStations.PlaceVault(data, SpaceColonyData.Instance.seed);
             }
-            SpaceArk.EnsurePlaced(data);
+            if (data.placed)
+            {
+                SpaceArk.EnsurePlaced(data);
+            }
             ClearMarkers();
             byHex.Clear();
             foreach (DiscoveryRecord record in data.Records)

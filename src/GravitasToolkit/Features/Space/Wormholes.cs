@@ -118,6 +118,10 @@ namespace GravitasToolkit.Features.Space
             }
             if (!data.placed)
             {
+                if (!SpaceColonyData.StarmapReady)
+                {
+                    return;
+                }
                 data.Place(SpaceColonyData.Instance.seed, pairs);
             }
             for (int i = 0; i < data.Count; i++)
