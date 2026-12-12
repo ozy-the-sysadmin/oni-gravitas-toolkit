@@ -401,3 +401,29 @@ walk; with the option off the parts and buildings keep working and nothing is of
 
 - Ceiling arm, medical cabinet and clearance scanner from the design are not built (scanner: needs a mock-up).
 - A new large cabin is vacuum, as the game's habitats are.
+
+# Space: integration check (Moono, 2026-12-11)
+
+One new colony with every Space feature on: yellow star, Wild sky, one wormhole pair, a dead Duplicant with one of the
+mod's personalities (Tova).
+
+- Layout: 12 records (6 derelicts, cryo pod, 3 anomalies, vault, ark), one wormhole pair, nothing sharing a hex, only
+  the sun at the centre, no record on the sun's ring or beside an asteroid, the white hole at least 2 hexes from tier-3
+  records and the vault, no wormhole on a record. Six schematics dealt, none twice, schematic anomalies first, the
+  Stellar Collector not in the deal.
+- Stellar Collector: 25/25 (the vault grants the array once; receivers on the home asteroid, three outposts and a third
+  on one outpost; 380 W around a yellow star; home and over-the-limit receivers say why; the rocket shows the relay).
+- 3 cycles at speed 3 with a crewed rocket flying and the array parked beside the sun; saved at cycle 4.
+- That save with every Space option off: loads and plays, dead Tova there, no sun, wormhole or markers, both rockets
+  fly; 0 errors, 0 exceptions. Without the mod: loads and plays, Tova shown as a dead Duplicant, no crash screen; 0
+  errors, 0 exceptions. With the options on again: layout as before, the array module back as ours, the link and three
+  powered outposts after the first 4 s tick; 0 errors, 0 exceptions.
+- Frame rate: all Space options on against all off (switched in game), same colony, speed 3, Moono capped at 60:
+  measured frame 16.67 ms both ways, game work about 0.7 ms a frame both ways (the monitor puts the mod's own parts at
+  0.001 ms), process CPU 5.4 against 6.1 ms a frame with the starmap closed, 11.5 against 11.3 ms with it open (noise).
+  Space has no per-frame callbacks; its ticks are Sim200ms (wormholes) to Sim4000ms. The 1-4 fps of an earlier run,
+  even at the main menu, was not the mod: the harness minimises the game window and, with the game's default vertical
+  sync (vSyncCount 1), Moono's Vulkan output then waits about 250 ms a frame (4.1 fps at 8 % of one core); vertical
+  sync off in the same window gives 60 fps.
+- Seen, not fixed: right after the options are switched off and on in game, the light and radiation line can overlap
+  the asteroid names until the next load.
