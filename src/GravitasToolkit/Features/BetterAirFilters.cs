@@ -40,6 +40,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "BetterAirFilters";
 
+        public override string[] ConflictingMods => new[] { "better_air_filters", "BetterAirFilterv2" };
+
         public override bool IsWanted(Options options) => options.BetterAirFilters;
 
         protected override void InstallPatches()

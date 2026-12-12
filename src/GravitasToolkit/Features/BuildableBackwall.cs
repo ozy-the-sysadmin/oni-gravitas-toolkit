@@ -40,6 +40,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "BuildableBackwall";
 
+        public override string[] ConflictingMods => new[] { "NaturalBackwallPlacer" };
+
         public override bool IsWanted(Options options) => options.BuildableBackwall;
 
         /// <summary>Called by the config before the game reads the building's names. Whatever the option: orders may exist.</summary>

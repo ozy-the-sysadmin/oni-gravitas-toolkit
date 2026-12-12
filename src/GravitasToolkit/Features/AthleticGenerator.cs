@@ -49,6 +49,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "AthleticGenerator";
 
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.AthleticsGenerator" };
+
         public override bool IsWanted(Options options) => options.AthleticGenerator;
 
         public override void OnOptionsChanged()

@@ -66,6 +66,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "AutoSuitDelivery";
 
+        public override string[] ConflictingMods => new[] { "llunak.AutoSuitDelivery" };
+
         public override bool IsWanted(Options options) => options.AutoSuitDelivery;
 
         internal static bool IsActive => instance != null && instance.Active;

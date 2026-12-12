@@ -51,6 +51,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "WasteNot";
 
+        public override string[] ConflictingMods => new[] { "PeterHan.NoWasteWant" };
+
         public override bool IsWanted(Options options) => options.WasteNotEatOldest || options.WasteNotFreshness;
 
         internal static bool EatOldestOn => instance != null && instance.Active && Options.Instance.WasteNotEatOldest;

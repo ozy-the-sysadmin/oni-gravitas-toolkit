@@ -70,6 +70,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "GeyserCalculator";
 
+        public override string[] ConflictingMods => new[] { "AutomaticGeyserCalculation" };
+
         public override bool IsWanted(Options options) => options.GeyserCalculator;
 
         protected override void InstallPatches()

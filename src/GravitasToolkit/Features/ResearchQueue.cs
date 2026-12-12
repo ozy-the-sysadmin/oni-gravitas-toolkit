@@ -62,6 +62,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "ResearchQueue";
 
+        public override string[] ConflictingMods => new[] { "PeterHan.ResearchQueue" };
+
         public override bool IsWanted(Options options) => options.ResearchQueue;
 
         protected override void InstallPatches()

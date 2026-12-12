@@ -58,6 +58,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "RenameAsteroids";
 
+        public override string[] ConflictingMods => new[] { "asquared31415.RenameAsteroids" };
+
         public override bool IsWanted(Options options) => options.RenameAsteroids;
 
         protected override void InstallPatches()

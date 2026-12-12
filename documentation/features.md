@@ -162,9 +162,8 @@ Columns:
 ## Conflicts with other mods
 
 `ConflictingMods` on a feature lists other mods' `staticID`s; when one of them is enabled the feature stands down
-(log line `feature '<id>' stands down`). Thirty features declare one: AllSkins, AutoEject, AutosaveDragFix,
-BuildableWoodPile, BuildingRanges, CritterInventory, CrittersFallThroughOpenDoors, Darkness, DebrisCard, DiscordStatus,
-DispenserDropGuard, DrywallHidesPipes, HairstyleContent, InstantSandbox, LogicLabels, MiniPodDeconstruct,
-MuteAlerts, NoManualDelivery, PipPlantOverlay, PlanWithoutMaterials, QueueForSinks, ReplacePowerBridges, RocketNotices,
-RotateBuildings, SandboxTools, SandboxUnlock, SensorLimits, SweepByType, UnifiedRates, ZoomOut.
-Read the list in each feature's file.
+(log line `feature '<id>' stands down`). Every feature whose idea comes from a Workshop mod declares that mod (61 features; read the list in each feature's
+file), except where the original only overlaps in part and standing down would switch off more than it replaces:
+HideAlerts (No 'Long Commutes'), MoreRooms (Rooms Expanded), RefuelWhenDisabled (No Manual Delivery), StuckRecovery
+(AI Improvements); and BottlerAutoDrop, whose original uses the generic id `testMod`. The ids were read from each mod's
+`mod.yaml` (the game ignores a `staticID` in `mod_info.yaml`; without `mod.yaml` the id is `<Workshop id>.Steam`).

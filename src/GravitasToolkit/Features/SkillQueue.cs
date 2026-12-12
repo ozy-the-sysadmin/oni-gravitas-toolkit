@@ -102,6 +102,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "SkillQueue";
 
+        public override string[] ConflictingMods => new[] { "SkillingQueue" };
+
         public override bool IsWanted(Options options) => options.SkillQueue;
 
         private static bool WaitForMorale => Options.Instance != null && Options.Instance.SkillQueueWaitForMorale;

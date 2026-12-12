@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "InstantSwitchToggle";
 
+        public override string[] ConflictingMods => new[] { "InstantSwitchToggle" };
+
         public override bool IsWanted(Options options) => options.InstantSwitchToggle;
 
         protected override void InstallPatches()

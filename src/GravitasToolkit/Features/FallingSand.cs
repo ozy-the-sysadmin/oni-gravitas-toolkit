@@ -81,6 +81,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "FallingSand";
 
+        public override string[] ConflictingMods => new[] { "PeterHan.FallingSand" };
+
         public override bool IsWanted(Options options) => options.FallingSand;
 
         protected override void InstallPatches()

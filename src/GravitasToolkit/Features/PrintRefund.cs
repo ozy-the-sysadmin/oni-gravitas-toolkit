@@ -57,6 +57,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "PrintRefund";
 
+        public override string[] ConflictingMods => new[] { "1872801058", "1872801058.Steam" };
+
         public override bool IsWanted(Options options) => options.PrintRefund;
 
         protected override void InstallPatches()

@@ -76,6 +76,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "WrangleAndCarry";
 
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.WrangleCarry" };
+
         public override bool IsWanted(Options options) => options.WrangleAndCarry;
 
         protected override void InstallPatches()

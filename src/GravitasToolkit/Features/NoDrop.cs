@@ -83,6 +83,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "NoDrop";
 
+        public override string[] ConflictingMods => new[] { "NoDrop" };
+
         public override bool IsWanted(Options options) => options.NoDrop;
 
         protected override void InstallPatches()

@@ -58,6 +58,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "BuildableVacillator";
 
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.BuildableGeneShuffler" };
+
         public override bool IsWanted(Options options) => options.BuildableVacillator;
 
         protected override void InstallPatches()

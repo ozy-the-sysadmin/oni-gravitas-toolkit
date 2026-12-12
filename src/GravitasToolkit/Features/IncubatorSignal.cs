@@ -61,6 +61,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "IncubatorSignal";
 
+        public override string[] ConflictingMods => new[] { "2206905516", "2206905516.Steam" };
+
         public override bool IsWanted(Options options) => options.IncubatorSignal;
 
         protected override void InstallPatches()
