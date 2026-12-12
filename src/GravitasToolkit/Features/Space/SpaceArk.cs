@@ -245,12 +245,12 @@ namespace GravitasToolkit.Features.Space
             float cycles = record.ParkedSeconds / DiscoveryEvents.SecondsPerCycle;
             bool parked = cycles >= record.ReqAmount;
             status.Met = bay && parked;
-            string need = string.Format(SpaceArkText.NeedsFormat, record.ReqAmount);
+            string need = string.Format(SpaceArkText.NeedsFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
             string state = status.Met ? (string)SpaceDiscoveriesText.Met
                 : !bay ? (string)SpaceArkText.NoBay
                 : string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
             status.Line = string.Format(SpaceDiscoveriesText.NeedsFormat, need + " (" + state + ")");
-            status.Missing = !bay ? (string)SpaceArkText.MissingBay : string.Format(SpaceDiscoveriesText.MissingParkFormat, Mathf.Max(0.1f, record.ReqAmount - cycles));
+            status.Missing = !bay ? (string)SpaceArkText.MissingBay : string.Format(SpaceDiscoveriesText.MissingParkFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"));
             return status;
         }
 
@@ -287,8 +287,8 @@ namespace GravitasToolkit.Features.Space
         public static LocString Desc = "A Gravitas seed and egg vault, still cold. Its racks hold species no asteroid here has.";
         public static LocString Title = "Colony ark";
         public static LocString Flavour = "A Gravitas vault drifts here, its racks still frosted. Seeds and eggs sleep inside, labelled for a colony that never came.";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString NeedsFormat = "a solid cargo bay aboard, and a rocket parked here for {0} cycles";
+        /// <summary>{0}: a duration (SpaceDiscoveriesText.Cycles).</summary>
+        public static LocString NeedsFormat = "a solid cargo bay aboard, and a rocket parked here for {0}";
         public static LocString NoBay = "no solid cargo bay";
         public static LocString MissingBay = "This rocket has no solid cargo bay.";
         /// <summary>{0}: the seeds and eggs.</summary>

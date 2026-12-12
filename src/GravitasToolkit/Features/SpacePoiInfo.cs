@@ -16,7 +16,8 @@ namespace GravitasToolkit.Features
     /// rate, the time until full and the mass of each element. This feature adds those as rows of the same
     /// kind (SimpleInfoScreen.iconLabelRow) in the same section, plus the full recharge time of an artifact.
     ///
-    /// Rockets parked at the POI with a drillcone (ResourceHarvestModule) take def.harvestSpeed kg/s each,
+    /// Rockets parked at the POI with a drillcone (ResourceHarvestModule) take their drilling rate each (a
+    /// Gravitas Drillcone and Space traits included),
     /// continuously, while the refill comes as one step at each new cycle. When such rockets are there, a
     /// "Rocket Harvest" row shows what they take per cycle and the time row counts with both: "Full In" if
     /// the refill outpaces them, "Empty In" otherwise. A drillcone counts while its rocket is in flight at
@@ -333,8 +334,9 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>
-        /// Kg per second taken by the drillcones of rockets parked at <paramref name="poi"/>: each takes
-        /// def.harvestSpeed per second while its rocket is in flight there and holds diamond.
+        /// Kg per second taken by the drillcones of rockets parked at <paramref name="poi"/>: each takes its real rate
+        /// (Space.RocketParts.HarvestPerSecond: a Gravitas Drillcone and the space traits included) while its rocket is in
+        /// flight there and holds diamond.
         /// </summary>
         private static float DrainPerSecond(ClusterGridEntity poi)
         {
@@ -358,7 +360,7 @@ namespace GravitasToolkit.Features
                     ResourceHarvestModule.StatesInstance drill = module != null ? module.GetSMI<ResourceHarvestModule.StatesInstance>() : null;
                     if (drill != null && drill.IsInsideState(drill.sm.not_grounded) && drill.HasAnyAmountOfDiamond())
                     {
-                        drain += drill.def.harvestSpeed;
+                        drain += Space.RocketParts.HarvestPerSecond(drill);
                     }
                 }
             }

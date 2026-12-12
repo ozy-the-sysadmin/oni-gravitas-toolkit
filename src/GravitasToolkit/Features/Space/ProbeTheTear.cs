@@ -208,7 +208,7 @@ namespace GravitasToolkit.Features.Space
             if (holdNotice == null && NotificationManager.Instance != null)
             {
                 holdNotice = new Notification(string.Format(ProbeTheTearText.HoldNoticeFormat, craft.Name), NotificationType.Neutral,
-                    (list, d) => string.Format(ProbeTheTearText.HoldNoticeTooltipFormat, CyclesLeft().ToString("0.0")), expires: false,
+                    (list, d) => string.Format(ProbeTheTearText.HoldNoticeTooltipFormat, SpaceDiscoveriesText.Cycles(CyclesLeft(), "0.0")), expires: false,
                     custom_click_callback: _ => ShowRecall());
                 NotificationManager.Instance.AddNotification(holdNotice);
             }
@@ -234,8 +234,8 @@ namespace GravitasToolkit.Features.Space
             {
                 lostInTime = new StatusItem("GravitasToolkit_LostInTime", ProbeTheTearText.StatusName, ProbeTheTearText.StatusTooltip, "",
                     StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID, 129022, false);
-                lostInTime.resolveStringCallback = (text, _) => string.Format(text, CyclesLeft().ToString("0.0"));
-                lostInTime.resolveTooltipCallback = (text, _) => string.Format(text, CyclesLeft().ToString("0.0"));
+                lostInTime.resolveStringCallback = (text, _) => string.Format(text, SpaceDiscoveriesText.Cycles(CyclesLeft(), "0.0"));
+                lostInTime.resolveTooltipCallback = (text, _) => string.Format(text, SpaceDiscoveriesText.Cycles(CyclesLeft(), "0.0"));
             }
             return lostInTime;
         }
@@ -283,8 +283,8 @@ namespace GravitasToolkit.Features.Space
                 Drop(notice);
                 List<MinionIdentity> crew = new List<MinionIdentity>();
                 SpaceCrew.Get(craft, crew);
-                string text = ProbeTheTearText.OfferFlavour + "\n\n" + string.Format(ProbeTheTearText.HoldLineFormat, HoldCycles)
-                    + "\n" + (crew.Count > 0 ? string.Format(ProbeTheTearText.CrewLineFormat, HoldCycles) : (string)ProbeTheTearText.NoCrewLine)
+                string text = ProbeTheTearText.OfferFlavour + "\n\n" + string.Format(ProbeTheTearText.HoldLineFormat, SpaceDiscoveriesText.Cycles(HoldCycles))
+                    + "\n" + (crew.Count > 0 ? string.Format(ProbeTheTearText.CrewLineFormat, SpaceDiscoveriesText.Cycles(HoldCycles)) : (string)ProbeTheTearText.NoCrewLine)
                     + "\n" + ProbeTheTearText.RecallLine + "\n\n" + (crew.Count > 0 ? (string)ProbeTheTearText.RewardCrew : ProbeTheTearText.RewardNoCrew);
                 EventInfoData data = new EventInfoData(ProbeTheTearText.OfferTitle, text, Art);
                 data.location = craft.Name;
@@ -297,9 +297,9 @@ namespace GravitasToolkit.Features.Space
                     }
                     data.minions = shown.ToArray();
                 }
-                EventInfoData.Option send = data.AddOption(string.Format(ProbeTheTearText.SendFormat, HoldCycles));
+                EventInfoData.Option send = data.AddOption(string.Format(ProbeTheTearText.SendFormat, SpaceDiscoveriesText.Cycles(HoldCycles)));
                 send.AddPositiveIcon(DiscoveryRewards.Icon(SimHashes.Fullerene.CreateTag().Name), GameUtil.GetFormattedMass(FullereneKg) + " " + SimHashes.Fullerene.CreateTag().ProperName());
-                send.AddPositiveIcon(DiscoveryRewards.Icon(DatabankHelper.ID), string.Format(SpaceDiscoveriesText.CountFormat, GameUtil.GetFormattedInt(Databanks), new Tag(DatabankHelper.ID).ProperName()));
+                send.AddPositiveIcon(DiscoveryRewards.Icon(DatabankHelper.ID), DiscoveryRewards.Describe(new RewardItem { Tag = DatabankHelper.ID, Amount = Databanks }));
                 send.callback = () => Start(craft);
                 data.AddDefaultConsiderLaterOption(() => { offers.Remove(craft); });
                 EventInfoScreen.ShowPopup(data);
@@ -348,7 +348,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     return;
                 }
-                EventInfoData popup = new EventInfoData(ProbeTheTearText.RecallTitle, string.Format(ProbeTheTearText.RecallTextFormat, craft.Name, CyclesLeft().ToString("0.0")), Art);
+                EventInfoData popup = new EventInfoData(ProbeTheTearText.RecallTitle, string.Format(ProbeTheTearText.RecallTextFormat, craft.Name, SpaceDiscoveriesText.Cycles(CyclesLeft(), "0.0")), Art);
                 popup.location = craft.Name;
                 popup.AddOption(ProbeTheTearText.RecallNow).callback = () =>
                 {
@@ -529,27 +529,27 @@ namespace GravitasToolkit.Features.Space
         public static LocString OfferNoticeTooltip = "A rocket is stopped at the open Temporal Tear. Click to see what it could do.";
         public static LocString OfferTitle = "Probe the Temporal Tear";
         public static LocString OfferFlavour = "The Tear hums beside the hull. The rocket could ride its edge a little way out of time and bring back whatever it finds there.";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString HoldLineFormat = "The rocket stays here, lost in time, for {0} cycles.";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString CrewLineFormat = "The crew keeps eating and breathing: pack food and oxygen for {0} cycles.";
+        /// <summary>{0}: a duration (SpaceDiscoveriesText.Cycles).</summary>
+        public static LocString HoldLineFormat = "The rocket stays here, lost in time, for {0}.";
+        /// <summary>{0}: a duration.</summary>
+        public static LocString CrewLineFormat = "The crew keeps eating and breathing: pack food and oxygen for {0}.";
         public static LocString NoCrewLine = "No one is aboard.";
         public static LocString RecallLine = "You can recall it at any time, but then it brings nothing back. Only once per colony.";
         public static LocString RewardCrew = "It brings back Fullerene and Data Banks, a rare artifact, and a space trait for each Duplicant aboard (up to 3).";
         public static LocString RewardNoCrew = "It brings back Fullerene and Data Banks, and a colony bonus.";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString SendFormat = "Send it in ({0} cycles)";
+        /// <summary>{0}: a duration.</summary>
+        public static LocString SendFormat = "Send it in ({0})";
         /// <summary>{0}: the rocket.</summary>
         public static LocString HoldNoticeFormat = "{0} is lost in time";
-        /// <summary>{0}: cycles left.</summary>
-        public static LocString HoldNoticeTooltipFormat = "Back in {0} cycles. Click to recall it now, without reward.";
-        /// <summary>{0}: cycles left.</summary>
-        public static LocString StatusName = "Lost in time: {0} cycles";
-        /// <summary>{0}: cycles left.</summary>
-        public static LocString StatusTooltip = "Held in the Temporal Tear for {0} more cycles. It cannot move until then. Its notice recalls it.";
+        /// <summary>{0}: the time left.</summary>
+        public static LocString HoldNoticeTooltipFormat = "Back in {0}. Click to recall it now, without reward.";
+        /// <summary>{0}: the time left.</summary>
+        public static LocString StatusName = "Lost in time: {0}";
+        /// <summary>{0}: the time left.</summary>
+        public static LocString StatusTooltip = "Held in the Temporal Tear for {0} more. It cannot move until then. Its notice recalls it.";
         public static LocString RecallTitle = "Recall the rocket?";
-        /// <summary>{0}: the rocket, {1}: cycles left.</summary>
-        public static LocString RecallTextFormat = "{0} has {1} cycles left in the Tear. Recalled now, it brings nothing back, and it can try again later.";
+        /// <summary>{0}: the rocket, {1}: the time left.</summary>
+        public static LocString RecallTextFormat = "{0} has {1} left in the Tear. Recalled now, it brings nothing back, and it can try again later.";
         public static LocString RecallNow = "Recall now";
         public static LocString KeepWaiting = "Keep waiting";
         public static LocString BackTitle = "Back from the Tear";

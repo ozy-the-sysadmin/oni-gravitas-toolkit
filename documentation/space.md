@@ -306,7 +306,6 @@ edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`, a Gr
 
 ## Known gaps
 
-- The white hole's clearance from vaults (WP5) is not applied: vaults are not built.
 - Cargo bays collect only when the hex's contents change while they are there, so set the filter before unloading
   the ark (game behaviour for every hex stash).
 # Space: recovered schematics
@@ -402,4 +401,3 @@ walk; with the option off the parts and buildings keep working and nothing is of
 
 - Ceiling arm, medical cabinet and clearance scanner from the design are not built (scanner: needs a mock-up).
 - A new large cabin is vacuum, as the game's habitats are.
-- The Space POI info feature still counts a Gravitas drillcone at the game's rate.

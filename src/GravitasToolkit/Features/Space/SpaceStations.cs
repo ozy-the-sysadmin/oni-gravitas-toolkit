@@ -59,7 +59,7 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        /// <summary>Places the vault once per colony: a free hex of the outer third, away from the other records.</summary>
+        /// <summary>Places the vault once per colony: a free hex of the outer third, away from the other records and not next to a white hole.</summary>
         public static void PlaceVault(SpaceDiscoveriesData data, int seed)
         {
             ClusterGrid grid = ClusterGrid.Instance;
@@ -74,6 +74,7 @@ namespace GravitasToolkit.Features.Space
                 taken.Add(record.Hex);
             }
             List<AxialI> free = DiscoveryPlacement.FreeHexes(grid, start.Value, taken);
+            free.RemoveAll(WormholeData.NearExit);
             System.Random random = new System.Random(unchecked(seed * 3571 + 49979687));
             AxialI? hex = free.Count == 0 ? null : DiscoveryPlacement.Pick(free, free.Count * 2 / 3, free.Count, taken, grid, random);
             data.vaultPlaced = true;

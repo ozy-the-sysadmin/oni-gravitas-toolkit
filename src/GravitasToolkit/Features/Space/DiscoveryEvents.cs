@@ -68,20 +68,20 @@ namespace GravitasToolkit.Features.Space
                 {
                     float cycles = record.ParkedSeconds / SecondsPerCycle;
                     status.Met = cycles >= record.ReqAmount;
-                    need = string.Format(SpaceDiscoveriesText.ParkFormat, record.ReqAmount);
+                    need = string.Format(SpaceDiscoveriesText.ParkFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
                     state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
-                    status.Missing = string.Format(SpaceDiscoveriesText.MissingParkFormat, Mathf.Max(0.1f, record.ReqAmount - cycles));
+                    status.Missing = string.Format(SpaceDiscoveriesText.MissingParkFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"));
                     break;
                 }
                 case RequirementKind.Study:
                 {
                     float cycles = record.ParkedSeconds / SecondsPerCycle;
                     status.Met = cycles >= record.ReqAmount;
-                    need = string.Format(SpaceDiscoveriesText.StudyFormat, record.ReqAmount);
+                    need = string.Format(SpaceDiscoveriesText.StudyFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
                     state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
                     status.Missing = HasResearchModule(craft)
-                        ? string.Format(SpaceDiscoveriesText.MissingParkFormat, Mathf.Max(0.1f, record.ReqAmount - cycles))
-                        : string.Format(SpaceDiscoveriesText.MissingStudyFormat, Mathf.Max(0.1f, record.ReqAmount - cycles));
+                        ? string.Format(SpaceDiscoveriesText.MissingParkFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"))
+                        : string.Format(SpaceDiscoveriesText.MissingStudyFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"));
                     break;
                 }
                 default:

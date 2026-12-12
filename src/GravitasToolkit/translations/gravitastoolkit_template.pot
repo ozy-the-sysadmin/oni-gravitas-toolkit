@@ -12416,7 +12416,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NEEDS_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NEEDS_FORMAT"
-msgid "a solid cargo bay aboard, and a rocket parked here for {0} cycles"
+msgid "a solid cargo bay aboard, and a rocket parked here for {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.ARK.NO_BAY
@@ -12554,6 +12554,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_FORMAT"
 msgid "{1} x{0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_NAME_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.COUNT_NAME_FORMAT"
+msgid "{0} {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_FLAVOUR
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_FLAVOUR"
 msgid "A Gravitas cryo pod, still powered after all this time. Through the frosted glass, a sleeper breathes very slowly."
@@ -12572,6 +12577,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_TITLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CRYO_TITLE"
 msgid "Drifting cryo pod"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CYCLES_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CYCLES_FORMAT"
+msgid "{0} cycles"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_DESC
@@ -12701,7 +12711,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_PARK_FORMAT"
-msgid "Stay parked here {0:0.0} more cycles."
+msgid "Stay parked here for {0} more."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_SKILL_FORMAT
@@ -12711,7 +12721,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_STUDY_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.MISSING_STUDY_FORMAT"
-msgid "Bring a research module and stay parked here {0:0.0} more cycles."
+msgid "Bring a research module and stay parked here for {0} more."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NEEDS_FORMAT
@@ -12722,6 +12732,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NO_ONE_FOR_TRAIT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.NO_ONE_FOR_TRAIT"
 msgid "Open the hatch"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ONE_CYCLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.ONE_CYCLE"
+msgid "1 cycle"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.OPEN_EVENT
@@ -12751,7 +12766,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.PARK_FORMAT"
-msgid "a rocket parked here for {0} cycles"
+msgid "a rocket parked here for {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.READ_LORE
@@ -12801,7 +12816,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDY_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.STUDY_FORMAT"
-msgid "a rocket with a research module parked here for {0} cycles"
+msgid "a rocket with a research module parked here for {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.TRAIT_GAINED_FORMAT
@@ -13166,7 +13181,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_EVERY_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_EVERY_FORMAT"
-msgid "{0}, every ~{1} cycles"
+msgid "{0}, ~{1} cycles"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.FLARES_HELP
@@ -13221,7 +13236,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOW_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_NOW_FORMAT"
-msgid "Flare now: ×{0:0.#}"
+msgid "Now: ×{0:0.#}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.FLARE_ROLLED
@@ -13361,12 +13376,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.CREW_LINE_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.CREW_LINE_FORMAT"
-msgid "The crew keeps eating and breathing: pack food and oxygen for {0} cycles."
+msgid "The crew keeps eating and breathing: pack food and oxygen for {0}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_LINE_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_LINE_FORMAT"
-msgid "The rocket stays here, lost in time, for {0} cycles."
+msgid "The rocket stays here, lost in time, for {0}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_FORMAT
@@ -13376,7 +13391,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_TOOLTIP_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.HOLD_NOTICE_TOOLTIP_FORMAT"
-msgid "Back in {0} cycles. Click to recall it now, without reward."
+msgid "Back in {0}. Click to recall it now, without reward."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.KEEP_WAITING
@@ -13421,7 +13436,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TEXT_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TEXT_FORMAT"
-msgid "{0} has {1} cycles left in the Tear. Recalled now, it brings nothing back, and it can try again later."
+msgid "{0} has {1} left in the Tear. Recalled now, it brings nothing back, and it can try again later."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.RECALL_TITLE
@@ -13441,17 +13456,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.SEND_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.SEND_FORMAT"
-msgid "Send it in ({0} cycles)"
+msgid "Send it in ({0})"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_NAME"
-msgid "Lost in time: {0} cycles"
+msgid "Lost in time: {0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.PROBE_THE_TEAR.STATUS_TOOLTIP"
-msgid "Held in the Temporal Tear for {0} more cycles. It cannot move until then. Its notice recalls it."
+msgid "Held in the Temporal Tear for {0} more. It cannot move until then. Its notice recalls it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.RADIUS_RAISED

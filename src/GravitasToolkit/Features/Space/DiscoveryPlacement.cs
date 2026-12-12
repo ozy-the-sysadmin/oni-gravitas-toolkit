@@ -141,10 +141,14 @@ namespace GravitasToolkit.Features.Space
             return startAsteroid != null ? startAsteroid.Location : (AxialI?)null;
         }
 
-        /// <summary>Nothing on it (markers of hidden records are not there yet), no asteroid next to it, not the sun or its neighbours, not the start.</summary>
+        /// <summary>
+        /// Nothing on it (markers of hidden records are not there yet), no asteroid next to it, not the sun or its
+        /// neighbours, not the start, not a wormhole or white hole (rolled before or after the discoveries).
+        /// </summary>
         internal static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
         {
-            if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance)
+            if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance
+                || WormholeData.NearMouth(hex, 1))
             {
                 return false;
             }

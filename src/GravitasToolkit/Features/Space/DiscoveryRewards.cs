@@ -58,6 +58,11 @@ namespace GravitasToolkit.Features.Space
             {
                 return GameUtil.GetFormattedMass(item.Amount) + " " + tag.ProperName();
             }
+            if (item.Tag == DatabankHelper.ID)
+            {
+                string name = item.Amount == 1f ? DatabankHelper.NAME : DatabankHelper.NAME_PLURAL;
+                return string.Format(SpaceDiscoveriesText.CountNameFormat, GameUtil.GetFormattedInt(item.Amount), STRINGS.UI.StripLinkFormatting(name));
+            }
             return string.Format(SpaceDiscoveriesText.CountFormat, GameUtil.GetFormattedInt(item.Amount), tag.ProperName());
         }
 

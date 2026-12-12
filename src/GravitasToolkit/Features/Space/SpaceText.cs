@@ -103,10 +103,10 @@ namespace GravitasToolkit.Features.Space
         /// <summary>{0}: cycles until it starts, {1}: the cycle it starts in.</summary>
         public static LocString EclipseInFormat = "In {0:0.0} cycles (cycle {1})";
         public static LocString AfterFirstLaunch = "After the first launch";
-        /// <summary>{0}: the flare level, {1}: cycles between flares.</summary>
-        public static LocString FlaresEveryFormat = "{0}, every ~{1} cycles";
+        /// <summary>The planetoid panel's short value (it shares the row with its label). {0}: the flare level, {1}: cycles between flares.</summary>
+        public static LocString FlaresEveryFormat = "{0}, ~{1} cycles";
         /// <summary>{0}: the light and radiation factor.</summary>
-        public static LocString FlareNowFormat = "Flare now: ×{0:0.#}";
+        public static LocString FlareNowFormat = "Now: ×{0:0.#}";
         /// <summary>{0}: how long an eclipse lasts.</summary>
         public static LocString EclipseTooltipFormat = "No sunlight while it lasts (about {0}); radiation stays. Plan batteries for solar panels and light for plants.";
         /// <summary>{0}: the asteroid's name.</summary>

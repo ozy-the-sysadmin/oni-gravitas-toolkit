@@ -41,6 +41,16 @@ namespace GravitasToolkit.Features.Space
         /// <summary>Gravitas drillcones in the colony (the drilling patches look them up).</summary>
         public static readonly HashSet<GameObject> FastDrills = new HashSet<GameObject>();
 
+        /// <summary>
+        /// Kg per second a drillcone takes while drilling: the def's speed, a Gravitas Drillcone's 25 % more, and the space
+        /// traits' and bonuses' factor (both applied to the drilling tick's time).
+        /// </summary>
+        public static float HarvestPerSecond(ResourceHarvestModule.StatesInstance drill)
+        {
+            float speed = drill.def.harvestSpeed * SpaceTraits.HarvestRate(drill);
+            return FastDrills.Contains(drill.gameObject) ? speed * DrillSpeed : speed;
+        }
+
         public static void Forget()
         {
             FastDrills.Clear();

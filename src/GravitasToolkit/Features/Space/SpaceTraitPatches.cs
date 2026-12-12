@@ -53,22 +53,28 @@ namespace GravitasToolkit.Features.Space
         {
             try
             {
-                if (!IsActive)
-                {
-                    return;
-                }
-                float rate = SpaceBonuses.Has(SpaceBonuses.HarvestTechniques) ? SpaceBonuses.HarvestTechniquesRate : 1f;
-                Clustercraft craft = __instance.GetComponent<RocketModuleCluster>()?.CraftInterface?.GetComponent<Clustercraft>();
-                if (craft != null && SpaceCrew.AnyoneTagged(craft, SteadyHandsTag, crewScratch))
-                {
-                    rate *= SteadyHandsRate;
-                }
-                dt *= Mathf.Min(rate, SpaceBonuses.HarvestCap);
+                dt *= HarvestRate(__instance);
             }
             catch (Exception e)
             {
                 Log.WarnOnce("SpaceTraits.Harvest", e);
             }
+        }
+
+        /// <summary>The traits' and bonuses' drilling factor for one drillcone (1 while the option is off).</summary>
+        public static float HarvestRate(ResourceHarvestModule.StatesInstance drill)
+        {
+            if (!IsActive || drill == null)
+            {
+                return 1f;
+            }
+            float rate = SpaceBonuses.Has(SpaceBonuses.HarvestTechniques) ? SpaceBonuses.HarvestTechniquesRate : 1f;
+            Clustercraft craft = drill.GetComponent<RocketModuleCluster>()?.CraftInterface?.GetComponent<Clustercraft>();
+            if (craft != null && SpaceCrew.AnyoneTagged(craft, SteadyHandsTag, crewScratch))
+            {
+                rate *= SteadyHandsRate;
+            }
+            return Mathf.Min(rate, SpaceBonuses.HarvestCap);
         }
 
         private static void TelescopeEfficiency_Postfix(WorkerBase worker, ref float __result)

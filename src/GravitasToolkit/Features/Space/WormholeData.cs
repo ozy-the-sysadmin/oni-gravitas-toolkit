@@ -31,6 +31,42 @@ namespace GravitasToolkit.Features.Space
 
         public static void Forget() => Instance = null;
 
+        /// <summary>A wormhole or white hole of this colony lies within <paramref name="distance"/> - 1 hexes of <paramref name="hex"/> (0: none).</summary>
+        public static bool NearMouth(AxialI hex, int distance)
+        {
+            WormholeData data = Instance;
+            if (data == null || distance <= 0)
+            {
+                return false;
+            }
+            for (int i = 0; i < data.Count; i++)
+            {
+                if (AxialUtil.GetDistance(hex, data.Entry(i)) < distance || AxialUtil.GetDistance(hex, data.Exit(i)) < distance)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A white hole lies within <see cref="ClearOfRare"/> - 1 hexes of <paramref name="hex"/>: where the vault may not go.</summary>
+        public static bool NearExit(AxialI hex)
+        {
+            WormholeData data = Instance;
+            if (data == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < data.Count; i++)
+            {
+                if (AxialUtil.GetDistance(hex, data.Exit(i)) < ClearOfRare)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         protected override void OnPrefabInit()
         {
             base.OnPrefabInit();
@@ -98,7 +134,7 @@ namespace GravitasToolkit.Features.Space
                 foreach (DiscoveryRecord record in discoveries.Records)
                 {
                     taken.Add(record.Hex);
-                    if (record.Tier >= 3)
+                    if (record.Tier >= 3 || record.Kind == DiscoveryKind.Vault)
                     {
                         rare.Add(record.Hex);
                     }

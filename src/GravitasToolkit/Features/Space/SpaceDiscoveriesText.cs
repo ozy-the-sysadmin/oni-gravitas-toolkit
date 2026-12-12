@@ -42,16 +42,16 @@ namespace GravitasToolkit.Features.Space
         public static LocString AboardFormat = "aboard: {0}";
         /// <summary>{0}: the skill.</summary>
         public static LocString SkillFormat = "a Duplicant aboard who knows {0}";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString ParkFormat = "a rocket parked here for {0} cycles";
+        /// <summary>{0}: a duration (<see cref="Cycles"/>).</summary>
+        public static LocString ParkFormat = "a rocket parked here for {0}";
         /// <summary>{0}: cycles so far.</summary>
         public static LocString ParkedSoFarFormat = "so far: {0:0.0}";
         /// <summary>Tooltip of an option that cannot be taken yet. {0}: mass missing, {1}: material.</summary>
         public static LocString MissingBringFormat = "Bring {0} more {1} in this rocket's cargo bays.";
         /// <summary>{0}: the skill.</summary>
         public static LocString MissingSkillFormat = "No one aboard knows {0}.";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString MissingParkFormat = "Stay parked here {0:0.0} more cycles.";
+        /// <summary>{0}: a duration (<see cref="Cycles"/>).</summary>
+        public static LocString MissingParkFormat = "Stay parked here for {0} more.";
         public static LocString LeaveHint = "You can leave and come back at any time.";
         /// <summary>The trait reward line. {0}: the trait, {1}: what it does.</summary>
         public static LocString TraitRewardFormat = "One Duplicant aboard can gain {0}: {1}";
@@ -72,6 +72,18 @@ namespace GravitasToolkit.Features.Space
         public static LocString ItemSeparator = ", ";
         /// <summary>{0}: count, {1}: item name.</summary>
         public static LocString CountFormat = "{1} x{0}";
+        /// <summary>{0}: count, {1}: the item's name, singular or plural to match.</summary>
+        public static LocString CountNameFormat = "{0} {1}";
+        public static LocString OneCycle = "1 cycle";
+        /// <summary>{0}: a number of cycles other than 1.</summary>
+        public static LocString CyclesFormat = "{0} cycles";
+
+        /// <summary>"1 cycle", "3 cycles", "0.4 cycles" (<paramref name="format"/> for the number).</summary>
+        public static string Cycles(float cycles, string format = "0.#")
+        {
+            string number = cycles.ToString(format);
+            return number == "1" ? (string)OneCycle : string.Format(CyclesFormat, number);
+        }
 
         // ---- Anomalies, Gravitas stations and the vault ----------------------------------------------
         public static LocString AnomalyName = "Space anomaly";
@@ -80,10 +92,10 @@ namespace GravitasToolkit.Features.Space
         public static LocString VaultDesc = "A sealed Gravitas vault, found with the stations' code fragments.";
         /// <summary>Study progress on the anomaly's panel. {0}: cycles so far, {1}: cycles needed.</summary>
         public static LocString StudiedFormat = "Studied: {0:0.0} / {1} cycles";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString StudyFormat = "a rocket with a research module parked here for {0} cycles";
-        /// <summary>{0}: cycles.</summary>
-        public static LocString MissingStudyFormat = "Bring a research module and stay parked here {0:0.0} more cycles.";
+        /// <summary>{0}: a duration (<see cref="Cycles"/>).</summary>
+        public static LocString StudyFormat = "a rocket with a research module parked here for {0}";
+        /// <summary>{0}: a duration (<see cref="Cycles"/>).</summary>
+        public static LocString MissingStudyFormat = "Bring a research module and stay parked here for {0} more.";
         /// <summary>{0}: the items ("10 Data Banks").</summary>
         public static LocString BringItemsFormat = "{0} in the rocket's modules";
         /// <summary>{0}: the items missing.</summary>
