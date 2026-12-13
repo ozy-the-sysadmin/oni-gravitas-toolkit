@@ -11,7 +11,8 @@ namespace GravitasToolkit.Features
     ///  front    the hair outside the head (and below the mouth in the middle of the face), behind the whole body;
     ///  back     the whole hairstyle, in front of the whole Duplicant (the game's hair layer stays empty);
     ///  profile  the whole hairstyle, in front of the Duplicant (the game's hair layer stays empty).
-    /// Under a hat it follows snapto_hat_hair; with neither shown (helmets, suits) it hides.
+    /// Under a hat it follows snapto_hat_hair; with neither shown (helmets, suits) it hides. A style whose behind-body
+    /// part is all above the head (a bun) has a "_front_hat" anim, blank, played in the front view under a hat.
     /// Not saved: added again when the Duplicant spawns (<see cref="ExtraDuplicants"/>).
     /// </summary>
     internal sealed class HairLayer : MonoBehaviour
@@ -29,6 +30,7 @@ namespace GravitasToolkit.Features
         private KBatchedAnimController layer;
         private KBatchedAnimTracker tracker;
         private int shownView = -1;
+        private bool shownHat;
         private bool ui;
         private KAnimHashedString trackedSymbol;
         private string[] animNames;
@@ -63,7 +65,7 @@ namespace GravitasToolkit.Features
 
         private void SetStyle(string id)
         {
-            animNames = id == null ? null : new[] { id + Views[0], id + Views[1], id + Views[2] };
+            animNames = id == null ? null : new[] { id + Views[0], id + Views[1], id + Views[2], id + "_front_hat" };
             shownView = -1;
         }
 
@@ -160,10 +162,12 @@ namespace GravitasToolkit.Features
                     tracker.symbol = symbol;
                 }
                 view = Mathf.Clamp(view, 0, 2);
-                if (view != shownView)
+                bool hat = view == 0 && symbol == SnapHatHair;
+                if (view != shownView || hat != shownHat)
                 {
                     shownView = view;
-                    layer.Play(animNames[view], KAnim.PlayMode.Loop);
+                    shownHat = hat;
+                    layer.Play(hat && layer.HasAnimation(animNames[3]) ? animNames[3] : animNames[view], KAnim.PlayMode.Loop);
                     if (!ui)
                     {
                         Vector3 p = layer.transform.GetPosition();

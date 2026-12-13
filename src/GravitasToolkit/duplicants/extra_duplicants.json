@@ -62,5 +62,13 @@
   "BEATRIX": { "Name": "Beatrix", "Gender": "Female", "PersonalityType": "Sweet", "StressTrait": "UglyCrier", "JoyTrait": "SparkleStreaker", "HeadShape": 3, "Mouth": 3, "Eyes": 4, "Body": 4, "Hair": "gt_f_t05",
     "Description": "A {0} wears her pearls to dig through Abyssalite. If you have to suffer, you may as well look nice." },
   "SUNNY": { "Name": "Sunny", "Gender": "Female", "PersonalityType": "Doofy", "StressTrait": "Banshee", "JoyTrait": "BalloonArtist", "HeadShape": 4, "Mouth": 4, "Eyes": 2, "Body": 1, "Hair": "gt_f_t06",
-    "Description": "{0}s jog laps around the colony to stay fit. Nobody has had the heart to tell them it's the same lap." }
+    "Description": "{0}s jog laps around the colony to stay fit. Nobody has had the heart to tell them it's the same lap." },
+  "REGGIE": { "Name": "Reggie", "Gender": "Male", "PersonalityType": "Cool", "StressTrait": "Aggressive", "JoyTrait": "SparkleStreaker", "HeadShape": 2, "Mouth": 2, "Eyes": 5, "Body": 3, "Hair": "gt_g_t02",
+    "Description": "This {0} checks his hair with a level every morning. It has never once been off." },
+  "PETRA": { "Name": "Petra", "Gender": "Female", "PersonalityType": "Cool", "StressTrait": "Banshee", "JoyTrait": "SuperProductive", "HeadShape": 1, "Mouth": 1, "Eyes": 4, "Body": 4, "Hair": "gt_s8_t02",
+    "Description": "{0}s read the whole manual before building anything, then build it right the first time." },
+  "AUGUSTIN": { "Name": "Augustin", "Gender": "Male", "PersonalityType": "Sweet", "StressTrait": "UglyCrier", "JoyTrait": "HappySinger", "HeadShape": 4, "Mouth": 4, "Eyes": 3, "Body": 1, "Hair": "gt_s8_t03",
+    "Description": "{0}s carry themselves as if they once ran something important. Nobody remembers what, least of all them." },
+  "JINX": { "Name": "Jinx", "Gender": "NB", "PersonalityType": "Grumpy", "StressTrait": "StressVomiter", "JoyTrait": "StickerBomber", "StickerType": "glowinthedark", "HeadShape": 5, "Mouth": 5, "Eyes": 6, "Body": 2, "Hair": "gt_s8_t04",
+    "Description": "This {0} dyed their hair the exact color of a warning light, so everyone knows when to stand back." }
 }
