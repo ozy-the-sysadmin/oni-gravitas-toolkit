@@ -20,7 +20,7 @@ namespace GravitasToolkit.Features.Space
     /// gone with their materials; the rocket parts load as the game's Drillcone, Solar Panel Module and Spacefarer
     /// Module. documentation/space.md.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:" + SchematicPool.Telescope + "|building:ClusterTelescopeEnclosed",
+    [FeatureInfo(FeatureCategory.Buildings, "building:" + SchematicPool.Habitat + "|building:HabitatModuleMedium",
         Tags = FeatureTags.AddsBuildings | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut,
         Summary = "Derelicts in space hold Gravitas schematics: buildings and rocket parts found nowhere else.")]
     internal sealed class SpaceSchematics : Feature

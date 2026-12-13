@@ -18,8 +18,8 @@ namespace GravitasToolkit.Features.Space
     /// <summary>
     /// The schematics a colony can find and how they are dealt out. At most six per colony, drawn once from the
     /// colony's seed and given to the anomalies whose reward is a schematic, then to derelicts, by tier (props near the
-    /// start, rocket parts and the big pieces far out): at least one of the Deep-Field Telescope and the Shielded Sleep
-    /// Pod when a far find exists, at most two rocket parts. Saved ids: never rename.
+    /// start, rocket parts and the big pieces far out): the Shielded Sleep Pod first when a far find exists, at most two
+    /// rocket parts. Saved ids: never rename.
     /// </summary>
     internal static class SchematicPool
     {
@@ -30,7 +30,6 @@ namespace GravitasToolkit.Features.Space
         public const string Globe = "GravitasToolkit_StarGlobe";
         public const string Bench = "GravitasToolkit_XenologyBench";
         public const string Pod = "GravitasToolkit_ShieldedSleepPod";
-        public const string Telescope = "GravitasToolkit_DeepFieldTelescope";
         public const string Nosecone = "GravitasToolkit_NoseconeHarvest";
         public const string Collector = "GravitasToolkit_RadiationCollector";
         public const string Habitat = "GravitasToolkit_HabitatLarge";
@@ -50,7 +49,6 @@ namespace GravitasToolkit.Features.Space
             new Schematic { Id = Nosecone, Tier = 2, RocketPart = true, Neighbour = "NoseconeHarvest" },
             new Schematic { Id = Collector, Tier = 2, RocketPart = true, Neighbour = "SolarPanelModule" },
             new Schematic { Id = Pod, Tier = 3, Category = "Furniture", Neighbour = "Bed" },
-            new Schematic { Id = Telescope, Tier = 3, Category = "Rocketry", Neighbour = "ClusterTelescopeEnclosed" },
             new Schematic { Id = Habitat, Tier = 3, RocketPart = true, Neighbour = "HabitatModuleMedium" },
         };
 
@@ -160,8 +158,8 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>
-        /// The tier's schematic, or the nearest tier's: a Deep-Field Telescope or Shielded Sleep Pod for the first far one
-        /// while neither is dealt, at most two rocket parts.
+        /// The tier's schematic, or the nearest tier's: the Shielded Sleep Pod for the first far one while it is not dealt,
+        /// at most two rocket parts.
         /// </summary>
         private static Schematic Pick(SpaceSchematicsData data, List<Schematic> left, int tier, System.Random random)
         {
@@ -170,12 +168,12 @@ namespace GravitasToolkit.Features.Space
             foreach (string id in data.recordSchematics)
             {
                 rocketParts += Get(id)?.RocketPart == true ? 1 : 0;
-                farPieceDealt |= id == Telescope || id == Pod;
+                farPieceDealt |= id == Pod;
             }
             Schematic pick = null;
             if (!farPieceDealt && tier == 3)
             {
-                pick = PickFrom(left, s => s.Id == Telescope || s.Id == Pod, random);
+                pick = PickFrom(left, s => s.Id == Pod, random);
             }
             for (int spread = 0; pick == null && spread <= 2; spread++)
             {

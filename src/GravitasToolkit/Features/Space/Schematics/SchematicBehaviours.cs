@@ -140,24 +140,6 @@ namespace GravitasToolkit.Features.Space
         }
     }
 
-    /// <summary>Deep-Field Telescope: while it works, unknown signals within its reach of its asteroid show their kind.</summary>
-    [SkipSaveFileSerialization]
-    public sealed class DeepFieldTelescope : KMonoBehaviour, ISim4000ms
-    {
-#pragma warning disable CS0649
-        [MyCmpReq]
-        private Operational operational;
-#pragma warning restore CS0649
-
-        public void Sim4000ms(float dt)
-        {
-            if (operational != null && operational.IsOperational && SpaceDiscoveries.InColony)
-            {
-                SpaceDiscoveries.IdentifyWithin(this.GetMyWorldLocation(), DeepFieldTelescopeSchematicConfig.Radius);
-            }
-        }
-    }
-
     /// <summary>
     /// Xenology Bench: asks for a space artifact of a kind the colony has not studied yet, only while the current research
     /// needs Orbital research. A researcher who can study artifacts works it for a minute: +100 Orbital research, the

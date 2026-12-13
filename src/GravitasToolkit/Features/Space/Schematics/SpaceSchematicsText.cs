@@ -33,10 +33,6 @@ namespace GravitasToolkit.Features.Space
         public static LocString PodDesc = "A Gravitas crew bunk lined with lead.";
         public static LocString PodEffect = "A bed. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
 
-        public static LocString TelescopeName = "Deep-Field Telescope";
-        public static LocString TelescopeDesc = "A Gravitas survey telescope with a very long reach.";
-        public static LocString TelescopeEffect = "Like the Enclosed Telescope, but reveals hexes up to 5 away. Unknown signals in its reach show what kind of find they are.";
-
         // ---- Rocket parts -----------------------------------------------------------------------------
         public static LocString NoseconeName = "Gravitas Drillcone";
         public static LocString NoseconeDesc = "A Gravitas drill head, harder and better balanced than ours.";

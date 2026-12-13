@@ -10,7 +10,8 @@ namespace GravitasToolkit.Features.Space
     /// "Space discoveries" (Spaced Out, colonies made with a sun): derelict Gravitas ships and drifting cryo pods hidden on
     /// free hexes of the starmap, rolled once per colony (DiscoveryPlacement) and saved as records (SpaceDiscoveriesData).
     /// - When a hex with one is revealed, an "Unknown signal" shows there (SpaceMarker, never saved) with a notice.
-    /// - Any rocket that goes there identifies it: its art and name show.
+    /// - Any rocket that goes there identifies it: its art and name show. So does an operational telescope (either kind)
+    ///   whose reach covers it.
     /// - A rocket with a Duplicant aboard stopped there gets a notice that opens its event (DiscoveryEvents): one
     ///   requirement (bring, stay, or have someone aboard), the reward, and "Leave for now". It comes back at each new stop,
     ///   and when the requirement becomes met while the rocket waits there.
@@ -49,6 +50,9 @@ namespace GravitasToolkit.Features.Space
         private static readonly List<MinionIdentity> crew = new List<MinionIdentity>();
         private static readonly List<Notification> notices = new List<Notification>();
 
+        /// <summary>The built telescopes (either kind), kept from their workable's spawn and clean-up.</summary>
+        private static readonly List<ClusterTelescope.ClusterTelescopeWorkable> telescopes = new List<ClusterTelescope.ClusterTelescopeWorkable>();
+
         /// <summary>Markers whose starmap picture has its tint (anomalies, the vault): the picture is made when the starmap first shows it.</summary>
         private static readonly HashSet<int> tinted = new HashSet<int>();
         private static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
@@ -84,8 +88,12 @@ namespace GravitasToolkit.Features.Space
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)), nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
             BracketSave(ModPersonalitySaves.BeforeSave, ModPersonalitySaves.AfterSave);
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Type telescope = typeof(ClusterTelescope.ClusterTelescopeWorkable);
+            Postfix(AccessTools.Method(telescope, "OnSpawn"), nameof(Telescope_OnSpawn_Postfix), "ClusterTelescope.ClusterTelescopeWorkable.OnSpawn");
+            Postfix(AccessTools.Method(telescope, "OnCleanUp"), nameof(Telescope_OnCleanUp_Postfix), "ClusterTelescope.ClusterTelescopeWorkable.OnCleanUp");
             ForgetOnSceneLoad(() =>
             {
+                telescopes.Clear();
                 markers.Clear();
                 byHex.Clear();
                 visits.Clear();
@@ -358,6 +366,7 @@ namespace GravitasToolkit.Features.Space
                         Notice(record, SpaceDiscoveriesText.SignalNotice, SpaceDiscoveriesText.SignalNoticeTooltip);
                     }
                 }
+                IdentifyByTelescopes();
                 foreach (Visit visit in visits.Values)
                 {
                     visit.Seen = false;
@@ -582,13 +591,47 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        /// <summary>Unknown signals within <paramref name="radius"/> hexes of <paramref name="from"/> show their kind (a Deep-Field Telescope's reach).</summary>
-        public static void IdentifyWithin(AxialI from, int radius)
+        private static void Telescope_OnSpawn_Postfix(ClusterTelescope.ClusterTelescopeWorkable __instance) => telescopes.Add(__instance);
+
+        private static void Telescope_OnCleanUp_Postfix(ClusterTelescope.ClusterTelescopeWorkable __instance) => telescopes.Remove(__instance);
+
+        /// <summary>Each operational telescope names the unknown signals within its reach (the game's radius, with Survey data's +1).</summary>
+        private static void IdentifyByTelescopes()
         {
-            if (!InColony)
+            if (telescopes.Count == 0 || !AnySignal())
             {
                 return;
             }
+            foreach (ClusterTelescope.ClusterTelescopeWorkable telescope in telescopes)
+            {
+                Operational operational = telescope != null ? telescope.GetComponent<Operational>() : null;
+                if (operational == null || !operational.IsOperational)
+                {
+                    continue;
+                }
+                ClusterTelescope.Instance smi = telescope.GetSMI<ClusterTelescope.Instance>();
+                if (smi != null)
+                {
+                    IdentifyWithin(telescope.GetMyWorldLocation(), smi.def.analyzeClusterRadius);
+                }
+            }
+        }
+
+        private static bool AnySignal()
+        {
+            foreach (DiscoveryRecord record in byHex.Values)
+            {
+                if (record.State == DiscoveryState.Signal)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Unknown signals within <paramref name="radius"/> hexes of <paramref name="from"/> show their kind.</summary>
+        private static void IdentifyWithin(AxialI from, int radius)
+        {
             foreach (DiscoveryRecord record in byHex.Values)
             {
                 if (record.State == DiscoveryState.Signal && AxialUtil.GetDistance(record.Hex, from) <= radius)

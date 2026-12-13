@@ -8531,7 +8531,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP"
-msgid "Spaced Out, for colonies made with a sun. Derelict Gravitas ships hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again."
+msgid "Spaced Out, for colonies made with a sun. Derelict Gravitas ships hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it, and so does a working telescope that reaches it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME
@@ -8611,7 +8611,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SCHEMATICS.TOOLTIP"
-msgid "Spaced Out, with Space discoveries. Six anomalies and derelicts of each colony hold a Gravitas schematic, drawn from eleven: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Deep-Field Telescope, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the find unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew)."
+msgid "Spaced Out, with Space discoveries. Six anomalies and derelicts of each colony hold a Gravitas schematic, drawn from ten: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the find unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_SUN.NAME
@@ -13702,21 +13702,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_NAME"
 msgid "Shielded Sleep"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_DESC
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_DESC"
-msgid "A Gravitas survey telescope with a very long reach."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_EFFECT
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_EFFECT"
-msgid "Like the Enclosed Telescope, but reveals hexes up to 5 away. Unknown signals in its reach show what kind of find they are."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.TELESCOPE_NAME"
-msgid "Deep-Field Telescope"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.UV_LIGHT_DESC

@@ -99,7 +99,8 @@ Texts: `SpaceDiscoveriesText.cs` (`SPACE.DISCOVERIES`), `SpaceTraitsText.cs` (`S
 ## What the player sees
 
 - A discovery hex shows nothing until it is fully revealed; then "Unknown signal" (a question mark) and a notice.
-- A rocket in the hex identifies it (derelict ship or cryo pod art, name, a notice).
+- A rocket in the hex identifies it (derelict ship or cryo pod art, name, a notice). So does an operational telescope
+  (either kind) whose reach covers the hex: radius 3 or 4, +1 with Survey data.
 - A crewed rocket stopped there raises an event notice, again when its requirement becomes met; the starmap details
   panel has "Open event". The event says what it needs, how far along it is, and greys the option with the reason;
   "Let me think about it" leaves, nothing is ever lost.
@@ -328,7 +329,6 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
     active research. Each artifact kind once per colony; deliveries pause unless the active research needs orbital
     points.
   - Shielded Sleep Pod: a bed whose sleeper takes in no radiation and sheds radiation (as the Radiation Eater trait).
-  - Deep-Field Telescope: enclosed telescope with radius 5 that also names unknown signals within 5 hexes.
 - Rocket parts:
   - Gravitas Drillcone: drills 25 % faster on 20 % less diamond per kilogram.
   - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's
@@ -363,7 +363,6 @@ parts keep their identity.
 
 All placeholders use the game's art. Gemini edits worth asking for:
 
-- Deep-Field Telescope: the enclosed telescope (`telescope_kanim`) reworked as a larger Gravitas instrument.
 - Shielded Sleep Pod: the comfy bed (`bedlg_kanim`) as a lead-lined pod with a closed lid.
 - Rocket parts: tinted vanilla modules; Gravitas versions of `rocket_nosecone_harvest`, `rocket_solar_panel_module`
   and `rocket_habitat_medium_module` would be the next requests.
