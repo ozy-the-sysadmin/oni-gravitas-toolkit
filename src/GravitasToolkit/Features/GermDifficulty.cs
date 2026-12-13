@@ -313,16 +313,19 @@ namespace GravitasToolkit.Features
 
         private static void GetWetFeet_Postfix(SteppedInMonitor.Instance smi)
         {
-            Wade(smi, WetFeet, WetFeetKgPerSecond);
+            Wade(smi, WetFeetKgPerSecond);
         }
 
         private static void GetSoaked_Postfix(SteppedInMonitor.Instance smi)
         {
-            Wade(smi, SoakingWet, SoakedKgPerSecond);
+            Wade(smi, SoakedKgPerSecond);
         }
 
-        /// <summary>Called once a second while the Duplicant stands in liquid; boots and suits block the effect, and so this.</summary>
-        private static void Wade(SteppedInMonitor.Instance smi, HashedString effect, float kg)
+        /// <summary>
+        /// Called once a second while the Duplicant stands in liquid. Boots and suits block the wet effects, and so this;
+        /// either effect counts, as the game gives no Wet Feet while Soaking Wet lasts.
+        /// </summary>
+        private static void Wade(SteppedInMonitor.Instance smi, float kg)
         {
             if (!GermRules.WadingPicksUpGerms[(int)Level])
             {
@@ -330,7 +333,7 @@ namespace GravitasToolkit.Features
             }
             try
             {
-                if (smi.effects == null || !smi.effects.HasEffect(effect))
+                if (smi.effects == null || !smi.effects.HasEffect(WetFeet) && !smi.effects.HasEffect(SoakingWet))
                 {
                     return;
                 }

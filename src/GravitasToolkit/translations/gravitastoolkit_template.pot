@@ -3026,7 +3026,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.RESEARCH_QUEUE.SUMMARY"
-msgid "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree."
+msgid "In the Research screen, click technologies to queue them, with their missing prerequisites, in any branch of the tree."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.ROBOT_BOOSTERS.SUMMARY
@@ -3254,6 +3254,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.CONTAMINATION_STATUS"
 msgid "{0}: +{1}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_AT_RISK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_AT_RISK"
+msgid "    • At risk: <b>{0}</b>"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.DIAGNOSTIC_CHECK_SICK"
 msgid "Check sick"
@@ -3319,6 +3324,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED"
 msgid "Inhaled: +{0:N0}/s"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED_SICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.INHALED_SICK"
+msgid "Inhaled: +{0:N0}/s, sick in {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.MILLIONS
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.MILLIONS"
 msgid "{0}M"
@@ -3341,7 +3351,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_DYING_TIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_DYING_TIP"
-msgid "Without a doctor at a Sick Bay, {0} dies of {1} in {2}."
+msgid "Without a doctor at a Triage Cot or medicine, {0} dies of {1} in {2}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.NOTIFICATION_TIP
@@ -3424,6 +3434,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE"
 msgid "{0}: {1}%"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE_WAKING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_LINE_WAKING"
+msgid "{0}: {1}%, sick on waking"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.STATUS_STAGE"
 msgid "{0}: {1}"
@@ -3472,6 +3487,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_COUGH"
 msgid "    • Coughs twice as often"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CYCLE_LIMIT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_CYCLE_LIMIT"
+msgid "No more absorbed this cycle"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_EVENT
@@ -3526,7 +3546,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_SKIN"
-msgid "Skin: +{0:N0}/s"
+msgid "Skin, until washed: +{0:N0}/s"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.TIP_STAGE
@@ -7181,7 +7201,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT.TOOLTIP"
-msgid "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press."
+msgid "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press. The view stays where it is: no camera move or switch to the destination asteroid, and the Vacillator's new trait is told in a notification instead of a window."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_SUIT_DELIVERY.NAME
@@ -7191,7 +7211,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_SUIT_DELIVERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_SUIT_DELIVERY.TOOLTIP"
-msgid "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept."
+msgid "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. A dock that already stood empty when this was turned on is left empty until Deliver Suit is pressed on it. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_SUIT_DELIVERY_DELAY.NAME
@@ -7341,7 +7361,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP"
-msgid "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart."
+msgid "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds two story traits for any cluster: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump (Frosty Planet Pack). Takes effect after a restart."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP_MOST_ASTEROIDS.NAME
@@ -7381,7 +7401,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS.TOOLTIP"
-msgid "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once."
+msgid "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. A Duplicant's own light only shows the way: it gives no Lit Workspace bonus. Turning it off brings the normal view back at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.NAME
@@ -7391,7 +7411,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP"
-msgid "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off."
+msgid "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it gives no Lit Workspace bonus and lights nothing for plants or buildings. 0 turns it off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME
@@ -7462,16 +7482,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DISPENSER_DROP_GUARD.TOOLTIP"
 msgid "Adds a Protect Drops button to the Automatic Dispenser. With it on, only storage with a higher priority than the dispenser collects the items it drops, so Duplicants and Auto-Sweepers stop carrying them straight back in to be dropped again. Errands that use the items, such as building and cooking, still take them. Off for each dispenser until you press the button; saved with the building and copied with Copy Settings. Turning this option off hides the button and lets any storage collect the drops again; each dispenser's setting is kept."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.NAME"
-msgid "Movable panels"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRAGGABLE_UI.TOOLTIP"
-msgid "Hold ALT and drag with the left mouse button to move an interface panel. ALT + right click puts it back."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.NAME
@@ -7621,7 +7631,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP"
-msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower, germs on the body are taken in too, and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on."
+msgid "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor, and not at all while sick with that germ's illness and untreated. Past the illness's threshold, which varies a little from one Duplicant to another, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. At Default a Duplicant absorbs at most one heavy dose a cycle, so nobody falls sick sooner than with the game's odds. On Hardy and Virulent germs (the Germs world setting) there is no such limit, the thresholds are lower, germs on the body of illnesses caught by eating or contact are taken in until washed off, radiation germs are absorbed too (Internal Contamination, with Spaced Out), and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor at a Triage Cot stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME
@@ -7731,7 +7741,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP"
-msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it."
+msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. On a Steam Deck, hold A or a finger on it instead. While the game is paused, the flip is queued until you unpause; flip it again to cancel it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME
@@ -7801,7 +7811,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MINI_POD_DECONSTRUCT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINI_POD_DECONSTRUCT.TOOLTIP"
-msgid "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else."
+msgid "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else. A rebuilt Mini-Pod must be activated again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MOD_CLEANUP.NAME
@@ -8271,7 +8281,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REMOTE_WORK_OFF_WORLD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REMOTE_WORK_OFF_WORLD.TOOLTIP"
-msgid "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid."
+msgid "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid. A link to another asteroid is not part of the game's own save: with Remote work off at start-up, or without the mod, such a controller is unlinked; turned back on, it links again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REMOTE_WORK_OIL_PER_CYCLE.NAME
@@ -8341,7 +8351,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP"
-msgid "In the Research screen, Shift+click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. A plain click keeps its normal effect and replaces the queue; clicking a queued technology cancels it and any queued research that needs it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
+msgid "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS.NAME
@@ -8391,7 +8401,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROTATE_BUILDINGS.TOOLTIP"
-msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are."
+msgid "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turning this on takes effect after a restart. Turned off, the build tool places new buildings unturned (blueprints keep the orientation they were saved with); ones already mirrored or turned stay as they are."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.NAME
@@ -8481,7 +8491,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP"
-msgid "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off."
+msgid "In the Skills screen, click a skill the Duplicant cannot learn yet to add it, with any prerequisites it is missing, to the Duplicant's queue; click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A skill that can be learned now is learned at once, as usual; Shift+click queues or removes any skill. Queues are saved with the colony and kept, unused, while this option is off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME
@@ -8641,7 +8651,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP"
-msgid "On a Steam Deck: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; L2 (or R5) opens the Actions of what is selected and the D-pad walks its settings, R2 (or L4) copies a building; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. L2 and R2 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck."
+msgid "On a Steam Deck: hold Y for the Build wheel, X for the tools, R2 for the overlays and the D-pad for the management screens. A tap of Y takes the last building again; other taps do what the game does. L4 copies a building and L5 gives the Cancel tool. Lines and boxes take two presses instead of a hold. The cursor slows over buttons, and two fingers on the touchscreen zoom and move the camera. Only with the compact interface: L2 (or R5) opens the Actions of what is selected, the D-pad walks its settings, holding L4 copies settings, a tap of R2 swaps back to the last overlay, holding View speeds the game up, L3 opens the places overview, and the D-pad steps one cell with something in hand. L2, R2 and L3 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME
@@ -8671,7 +8681,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HUD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HUD.TOOLTIP"
-msgid "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (L2 or R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button."
+msgid "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and your pinned resources in a column on the right (a touch opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_INPUT_LOG.NAME
@@ -8761,7 +8771,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_WHEELS.TOOLTIP"
-msgid "Holding Copy Building, Dig, Rotate (except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did."
+msgid "Holding Y, X, R2 or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap of Y takes the last building again; other taps do what they always did. L5 gives the Cancel tool."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.NAME
@@ -8841,7 +8851,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT.TOOLTIP"
-msgid "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing."
+msgid "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEPY_DOCK_PORTS.NAME
@@ -8891,7 +8901,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.UNIFIED_RATES.TOOLTIP"
-msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once."
+msgid "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units and rads; calories show per cycle only. Turning it off gives back the single rate at once."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.VSYNC_SETTING.NAME
@@ -8961,7 +8971,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ZOOM_OUT_MAX.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ZOOM_OUT_MAX.TOOLTIP"
-msgid "How far the camera can zoom out. The game's own limit is 20."
+msgid "How far the camera can zoom out. The game's own limit is 20. Very high limits cost frame rate."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.ALL_OFF
@@ -12011,7 +12021,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP"
-msgid "Shift+click to research it after everything already queued."
+msgid "Click to research it after everything already queued."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP"
+msgid "Cancel all research ({0} queued)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP
@@ -12316,7 +12331,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ADD_HINT_TOOLTIP"
-msgid "Shift+click to add this skill, and any prerequisites it is missing, to {0}'s skill queue."
+msgid "Click to add this skill, and any prerequisites it is missing, to {0}'s skill queue."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.LEARNED_BATCH_TITLE
@@ -12351,7 +12366,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.QUEUED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.QUEUED_TOOLTIP"
-msgid "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free.\nShift+click to remove it, with any queued skills that need it."
+msgid "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.REMOVE_HINT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.REMOVE_HINT_TOOLTIP"
+msgid "Click to remove it, with any queued skills that need it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_TOOLTIP
@@ -12362,6 +12382,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.ROW_WAITING_TOOLTIP"
 msgid "Waiting for morale before learning {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP"
+msgid "Shift+click to remove it, with any queued skills that need it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP
@@ -14956,7 +14981,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_NEXT_IN_THE_CELL
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_NEXT_IN_THE_CELL"
-msgid "again: the next in the cell"
+msgid "again: the next in the cell\nhold on a switch: flip it"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_AGAIN_THE_TOOL_HOLD_BACK_TO
@@ -15371,7 +15396,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SAME_CELL_THE_NEXT_OBJECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SAME_CELL_THE_NEXT_OBJECT"
-msgid "same cell: the next object"
+msgid "same cell: the next object\nhold on a switch: flip it"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STEAM_DECK_CONTROLS.DETAIL_SCHEDULE_HOLD_A_TO_PAINT_POD

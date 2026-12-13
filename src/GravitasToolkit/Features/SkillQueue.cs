@@ -12,11 +12,13 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// A per-Duplicant queue of skills to learn once skill points allow.
     ///
-    /// In the Skills screen, Shift+click on a skill adds it to the selected Duplicant's queue, preceded
-    /// by any prerequisites that are neither learned nor queued; Shift+click on a queued skill removes it
-    /// and the queued skills that need it. A plain click keeps its vanilla meaning (learn now), so the
-    /// queue never changes by accident. Queued skills carry a numbered badge on their icon, and the
-    /// Duplicant's row a badge with the queue length.
+    /// In the Skills screen, a click on a skill the selected Duplicant cannot learn right now (no free point, a
+    /// prerequisite missing) adds it to their queue, preceded by any prerequisites that are neither learned nor
+    /// queued; a click on a queued skill removes it and the queued skills that need it. A skill that can be learned
+    /// now keeps the game's click (learn it at once), so no click that does something in the game changes; the game
+    /// does nothing on the others. Shift+click queues or removes whatever the skill (no Shift on a Steam Deck: the
+    /// plain click is enough there). Debug instant-build mode keeps the game's click. Queued skills carry a numbered
+    /// badge on their icon, and the Duplicant's row a badge with the queue length.
     ///
     /// Spending happens in <c>MinionResume.OnSkillPointGained</c> (a prefix, so the vanilla "earned a
     /// skill point" notification, shown only when exactly one point is unspent, is not raised for a point
@@ -49,9 +51,11 @@ namespace GravitasToolkit.Features
         private static LocString LearnedBatchTitle = "{0} Duplicants learned queued skills";
         private static LocString LearnedBatchTooltip = "Skill points were spent on queued skills:";
         private const string BatchDuplicantLine = "\n\n<b>{0}</b>{1}";
-        private static LocString QueuedTooltip = "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free.\nShift+click to remove it, with any queued skills that need it.";
+        private static LocString QueuedTooltip = "<b>Skill queue:</b> {0} of {1}. {2} learns it as soon as a skill point is free.";
+        private static LocString RemoveHintTooltip = "Click to remove it, with any queued skills that need it.";
+        private static LocString ShiftRemoveHintTooltip = "Shift+click to remove it, with any queued skills that need it.";
         private static LocString QueuedStoredTooltip = "<b>Skill queue:</b> {0} of {1}. The queue cannot be changed while {2} is away.";
-        private static LocString AddHintTooltip = "Shift+click to add this skill, and any prerequisites it is missing, to {0}'s skill queue.";
+        private static LocString AddHintTooltip = "Click to add this skill, and any prerequisites it is missing, to {0}'s skill queue.";
         private static LocString RowTooltip = "<b>Skill queue:</b>{0}";
         private static LocString WaitingTooltip = "Waiting for morale: learning it now would raise {0}'s morale need above their morale.";
         private static LocString RowWaitingTooltip = "Waiting for morale before learning {0}.";
@@ -98,6 +102,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "SkillQueue";
 
+        public override string[] ConflictingMods => new[] { "SkillingQueue" };
+
         public override bool IsWanted(Options options) => options.SkillQueue;
 
         private static bool WaitForMorale => Options.Instance != null && Options.Instance.SkillQueueWaitForMorale;
@@ -114,6 +120,8 @@ namespace GravitasToolkit.Features
                 nameof(ResetSkillLevels_Postfix), "MinionResume.ResetSkillLevels");
             Prefix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.OnPointerClick)),
                 nameof(OnPointerClick_Prefix), "SkillWidget.OnPointerClick");
+            Postfix(AccessTools.Method(typeof(MinionResume), nameof(MinionResume.MasterSkill), new[] { typeof(string) }),
+                nameof(MasterSkill_Postfix), "MinionResume.MasterSkill");
             Prefix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.OnPointerDown)),
                 nameof(OnPointerDown_Prefix), "SkillWidget.OnPointerDown");
             Postfix(AccessTools.Method(typeof(SkillWidget), nameof(SkillWidget.Refresh)),
@@ -641,9 +649,46 @@ namespace GravitasToolkit.Features
             KFMOD.PlayUISound(GlobalAssets.GetSound(changed ? "HUD_Click" : "Negative"));
         }
 
-        private static bool IsQueueClick(PointerEventData eventData)
+        /// <summary>
+        /// A left click that edits the queue: Shift+click always; a plain click on a skill the Duplicant cannot learn now
+        /// (the game's click does nothing there). A plain click on a skill learnable now, or in debug instant-build mode,
+        /// is the game's.
+        /// </summary>
+        private static bool IsQueueClick(SkillWidget widget, PointerEventData eventData)
         {
-            return instance.Active && eventData != null && eventData.button == PointerEventData.InputButton.Left && KeyInput.ShiftHeld();
+            if (!instance.Active || eventData == null || eventData.button != PointerEventData.InputButton.Left)
+            {
+                return false;
+            }
+            if (KeyInput.ShiftHeld())
+            {
+                return true;
+            }
+            if (DebugHandler.InstantBuildMode)
+            {
+                return false;
+            }
+            MinionResume resume = LiveResume(widget);
+            return resume != null && !resume.HasMasteredSkill(widget.skillID) && !CanLearnNow(resume, widget.skillID);
+        }
+
+        /// <summary>The resume of the Duplicant the Skills screen shows, when it is live and has a queue; null otherwise.</summary>
+        private static MinionResume LiveResume(SkillWidget widget)
+        {
+            SkillsScreen screen = widget.skillsScreen;
+            if (screen == null || Db.Get().Skills.TryGet(widget.skillID) == null)
+            {
+                return null;
+            }
+            screen.GetMinionIdentity(screen.CurrentlySelectedMinion, out MinionIdentity identity, out _);
+            MinionResume resume = identity != null ? identity.GetComponent<MinionResume>() : null;
+            return resume != null && identity.GetComponent<SkillQueueList>() != null && !resume.HasTag(GameTags.Dead) ? resume : null;
+        }
+
+        /// <summary>The game's own test for its click: a free point, the prerequisites learned, no trait forbidding it.</summary>
+        private static bool CanLearnNow(MinionResume resume, string skillId)
+        {
+            return resume.CanMasterSkill(resume.GetSkillMasteryConditions(skillId));
         }
 
         // ---- Patches ----------------------------------------------------------------------------
@@ -730,11 +775,27 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>A skill learned by any path (the game's click on a queued skill, a book) leaves the queue at once.</summary>
+        private static void MasterSkill_Postfix(MinionResume __instance, string skillId)
+        {
+            try
+            {
+                if (instance.Active && __instance.TryGetComponent(out SkillQueueList list))
+                {
+                    list.SkillIds.Remove(skillId);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SkillQueue.MasterSkill", e);
+            }
+        }
+
         private static bool OnPointerClick_Prefix(SkillWidget __instance, PointerEventData eventData)
         {
             try
             {
-                if (!IsQueueClick(eventData))
+                if (!IsQueueClick(__instance, eventData))
                 {
                     return true;
                 }
@@ -749,11 +810,11 @@ namespace GravitasToolkit.Features
         }
 
         // The vanilla press plays "Negative" for a skill that cannot be learned now; the click plays the queue's own sound instead.
-        private static bool OnPointerDown_Prefix(PointerEventData eventData)
+        private static bool OnPointerDown_Prefix(SkillWidget __instance, PointerEventData eventData)
         {
             try
             {
-                return !IsQueueClick(eventData);
+                return !IsQueueClick(__instance, eventData);
             }
             catch (Exception e)
             {
@@ -806,8 +867,14 @@ namespace GravitasToolkit.Features
                     {
                         line += "\n" + string.Format(WaitingTooltip, name);
                     }
+                    if (resume != null)
+                    {
+                        // Learnable now (waiting for morale): the plain click learns it, as in the game.
+                        line += "\n" + (CanLearnNow(resume, skillID) ? ShiftRemoveHintTooltip : RemoveHintTooltip);
+                    }
                 }
-                else if (resume != null && !resume.HasMasteredSkill(skillID) && resume.IsAbleToLearnSkill(skillID))
+                else if (resume != null && !resume.HasMasteredSkill(skillID) && resume.IsAbleToLearnSkill(skillID)
+                    && !CanLearnNow(resume, skillID))
                 {
                     line = string.Format(AddHintTooltip, name);
                 }

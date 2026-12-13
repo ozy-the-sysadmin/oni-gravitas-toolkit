@@ -45,6 +45,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "PipedSuperComputer";
 
+        public override string[] ConflictingMods => new[] { "PipedSuperComputer" };
+
         public override bool IsWanted(Options options) => options.PipedSuperComputer;
 
         protected override void InstallPatches()

@@ -53,6 +53,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "UnburyItems";
 
+        public override string[] ConflictingMods => new[] { "UndigYourself" };
+
         public override bool IsWanted(Options options) => options.UnburyItems;
 
         protected override void InstallPatches()

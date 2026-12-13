@@ -67,6 +67,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "FilterableCompost";
 
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.AutoComposter" };
+
         public override bool IsWanted(Options options) => options.FilterableCompost;
 
         protected override void InstallPatches()

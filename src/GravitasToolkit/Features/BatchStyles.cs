@@ -81,6 +81,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "BatchStyles";
 
+        public override string[] ConflictingMods => new[] { "BatchModifyStyles" };
+
         public override bool IsWanted(Options options) => options.BatchStyles;
 
         protected override void InstallPatches()

@@ -107,7 +107,7 @@ python tools\previews.py .oniprobe\a\probe\previews src\GravitasToolkit\previews
 - `NoManualDelivery` needs the option on at launch (set it in the run home's `config.json`); the other scenes turn it
   off for their own picture.
 - `tools/previews.py` (Pillow) turns each picture into a 256-colour PNG without metadata, about a third of the size.
-- No picture (pure behaviour, nothing to show in a still): AutoEject, AutosaveDragFix, BottleTransport, DraggableUI,
+- No picture (pure behaviour, nothing to show in a still): AutoEject, AutosaveDragFix, BottleTransport,
   EfficientSupply, FallingSand, InstantSandbox, InstantSwitchToggle, NoDrop, NoLongCommutes, PollenMood, QueueForSinks,
   RefuelWhenDisabled, SafeRowDeconstruct, StuckRecovery, UnburyItems, WrangleAndCarry; LoadingScreen (a native window
   the in-game capture cannot see); HairstyleContent (needs a content mod).

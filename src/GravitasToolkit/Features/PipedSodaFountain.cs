@@ -49,6 +49,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "PipedSodaFountain";
 
+        public override string[] ConflictingMods => new[] { "PipedSodaFountain" };
+
         public override bool IsWanted(Options options) => options.PipedSodaFountain;
 
         protected override void InstallPatches()

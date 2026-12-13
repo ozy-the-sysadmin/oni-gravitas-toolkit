@@ -49,6 +49,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "AthleticGenerator";
 
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.AthleticsGenerator" };
+
         public override bool IsWanted(Options options) => options.AthleticGenerator;
 
         public override void OnOptionsChanged()
@@ -60,6 +62,7 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             ReadCap();
+            ForgetOnSceneLoad(bonuses.Clear);
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnStartWork)),
                 nameof(OnStartWork_Postfix), "ManualGenerator.OnStartWork");
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnWorkTick)),

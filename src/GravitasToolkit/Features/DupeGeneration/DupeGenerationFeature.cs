@@ -69,6 +69,8 @@ namespace GravitasToolkit.Features.DupeGeneration
 
         public override string Id => "DupeGeneration";
 
+        public override string[] ConflictingMods => new[] { "DGSM2" };
+
         public override bool IsWanted(Options options)
         {
             return options.DupeGeneration != DupeEditingMode.Never || options.DupeGenerationPodReroll || options.DupeGenerationCarePackages

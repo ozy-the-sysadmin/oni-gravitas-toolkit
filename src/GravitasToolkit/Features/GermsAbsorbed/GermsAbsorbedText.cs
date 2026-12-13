@@ -8,15 +8,17 @@ namespace GravitasToolkit.Features
         public static LocString Thousands = "{0}k";
         public static LocString Millions = "{0}M";
         public static LocString StatusLine = "{0}: {1}%";
+        public static LocString StatusLineWaking = "{0}: {1}%, sick on waking";
         public static LocString TipValue = "{0:N0} / {1:N0}";
         public static LocString TipBreathing = "Breathing: +{0:N0}/s";
-        public static LocString TipSkin = "Skin: +{0:N0}/s";
+        public static LocString TipSkin = "Skin, until washed: +{0:N0}/s";
         public static LocString TipEvent = "{0}: +{1:N0}";
         public static LocString TipClearing = "Clearing: -{0}%/cycle";
         public static LocString TipClearingAsleep = "Clearing, asleep: -{0}%/cycle";
         public static LocString TipClearingDoctored = "Clearing, doctored: -{0}%/cycle";
         public static LocString TipResistance = "{0} {1}: ×{2:0.00}";
         public static LocString TipSickOnWaking = "Sick on waking";
+        public static LocString TipCycleLimit = "No more absorbed this cycle";
         public static LocString TipClick = "<i>Click to jump to the last exposure location</i>";
         public static LocString ImmuneTitle = "IMMUNE SYSTEM";
         public static LocString ImmuneLine = "    • {0}: {1:N0}";
@@ -24,11 +26,13 @@ namespace GravitasToolkit.Features
         public static LocString ImmuneTipSickAt = "Sick at: {0:N0}";
         public static LocString ImmuneTipShare = "Share absorbed: {0}%";
         public static LocString Inhaled = "Inhaled: +{0:N0}/s";
+        public static LocString InhaledSick = "Inhaled: +{0:N0}/s, sick in {1}";
 
         public static LocString DiagnosticName = "Sickness";
         public static LocString DiagnosticCheckSick = "Check sick";
         public static LocString DiagnosticIllness = "    • {0}: <b>{1}</b>";
         public static LocString DiagnosticWaking = "    • Sick on waking: <b>{0}</b>";
+        public static LocString DiagnosticAtRisk = "    • At risk: <b>{0}</b>";
         public static LocString DiagnosticNone = "    • No sickness";
         public static LocString DiagnosticStage = ", {0}";
         public static LocString DiagnosticCountdown = ", <b>{0}</b>";
@@ -68,7 +72,7 @@ namespace GravitasToolkit.Features
         public static LocString NotificationCountdown = "{0}: {1}";
         public static LocString NotificationDying = "{0} is dying of {1}";
         public static LocString NotificationDyingSoon = "{0} will die of {1} within a cycle";
-        public static LocString NotificationDyingTip = "Without a doctor at a Sick Bay, {0} dies of {1} in {2}.";
+        public static LocString NotificationDyingTip = "Without a doctor at a Triage Cot or medicine, {0} dies of {1} in {2}.";
 
         public static LocString ContaminationName = "Internal Contamination";
         public static LocString ContaminationStatus = "{0}: +{1}";

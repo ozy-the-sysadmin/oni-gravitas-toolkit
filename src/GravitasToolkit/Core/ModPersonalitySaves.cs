@@ -246,10 +246,26 @@ namespace GravitasToolkit.Features
         /// <summary>A base-game Duplicant of the same model, of the same gender when there is one, always the same for one of ours.</summary>
         private static Personality StandIn(Personality ours)
         {
+            uint hash = 0;
+            foreach (char c in ours.Id)
+            {
+                hash = hash * 31 + c;
+            }
+            return StandIn(ours.model, ours.genderStringKey, hash, withDlc: false);
+        }
+
+        /// <summary>
+        /// A game personality of <paramref name="model"/>, of <paramref name="gender"/> when there is one, picked by
+        /// <paramref name="hash"/>: the same hash always gives the same one, different hashes spread over the pool.
+        /// Without <paramref name="withDlc"/> only base-game ones (no required DLC), else any enabled one.
+        /// </summary>
+        internal static Personality StandIn(Tag model, string gender, uint hash, bool withDlc)
+        {
             List<Personality> pool = Db.Get().Personalities.resources
-                .Where(p => p.model == ours.model && string.IsNullOrEmpty(p.requiredDlcId) && !p.Disabled && !IsOurs(p) && !HairstyleContentLoader.IsContentPersonality(p))
+                .Where(p => p.model == model && (withDlc || string.IsNullOrEmpty(p.requiredDlcId)) && !p.Disabled && !IsOurs(p)
+                    && !HairstyleContentLoader.IsContentPersonality(p))
                 .ToList();
-            List<Personality> same = pool.Where(p => p.genderStringKey == ours.genderStringKey).ToList();
+            List<Personality> same = pool.Where(p => p.genderStringKey == gender).ToList();
             if (same.Count > 0)
             {
                 pool = same;
@@ -257,11 +273,6 @@ namespace GravitasToolkit.Features
             if (pool.Count == 0)
             {
                 return null;
-            }
-            uint hash = 0;
-            foreach (char c in ours.Id)
-            {
-                hash = hash * 31 + c;
             }
             int index = (int)(hash % (uint)pool.Count);
             return pool.OrderBy(p => p.Id, StringComparer.Ordinal).ElementAt(index);

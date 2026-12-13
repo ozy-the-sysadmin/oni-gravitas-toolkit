@@ -83,6 +83,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "EfficientSupply";
 
+        public override string[] ConflictingMods => new[] { "PeterHan.EfficientFetch" };
+
         public override bool IsWanted(Options options) => options.EfficientSupply;
 
         protected override void InstallPatches()

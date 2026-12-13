@@ -326,9 +326,11 @@ namespace GravitasToolkit.Features
                 GymScheduleData data = GymScheduleData.Instance;
                 data?.Clear();
                 List<Schedule> schedules = ScheduleManager.Instance.GetSchedules();
+                List<int> swappedHere = new List<int>();
                 for (int i = 0; i < schedules.Count; i++)
                 {
                     List<ScheduleBlock> blocks = schedules[i].GetBlocks();
+                    swappedHere.Clear();
                     for (int j = 0; j < blocks.Count; j++)
                     {
                         ScheduleBlock block = blocks[j];
@@ -340,7 +342,15 @@ namespace GravitasToolkit.Features
                         swappedForSave.Add(block);
                         block.GroupId = work.Id;
                         block.name = work.Name;
-                        data?.Add(i, schedules[i].name, j);
+                        swappedHere.Add(j);
+                    }
+                    if (swappedHere.Count > 0 && data != null)
+                    {
+                        string row = Row(blocks);
+                        foreach (int j in swappedHere)
+                        {
+                            data.Add(i, schedules[i].name, j, row);
+                        }
                     }
                 }
             }
@@ -348,6 +358,17 @@ namespace GravitasToolkit.Features
             {
                 Log.WarnOnce("GymSchedule.SwapForSave", e);
             }
+        }
+
+        /// <summary>A schedule's blocks as one string of group ids, to tell whether the row changed since it was saved.</summary>
+        private static string Row(List<ScheduleBlock> blocks)
+        {
+            System.Text.StringBuilder row = new System.Text.StringBuilder(blocks.Count * 9);
+            foreach (ScheduleBlock block in blocks)
+            {
+                row.Append(block?.GroupId).Append(',');
+            }
+            return row.ToString();
         }
 
         private static void SwapBackAfterSave()
@@ -379,14 +400,20 @@ namespace GravitasToolkit.Features
                 }
                 string workId = Db.Get().ScheduleGroups.Worktime.Id;
                 List<Schedule> schedules = __instance.GetSchedules();
+                string[] rows = new string[schedules.Count];
                 for (int k = 0; k < data.Count; k++)
                 {
-                    data.Get(k, out int s, out string name, out int b);
+                    data.Get(k, out int s, out string name, out int b, out string row);
                     if (s < 0 || s >= schedules.Count || schedules[s].name != name)
                     {
                         continue;
                     }
                     List<ScheduleBlock> blocks = schedules[s].GetBlocks();
+                    // The row must be as saved: a block repainted while the option was off may be back on Work.
+                    if (row != null && row != (rows[s] ?? (rows[s] = Row(blocks))))
+                    {
+                        continue;
+                    }
                     // Only a block still on Work: anything else was repainted while the mod or option was off.
                     if (b >= 0 && b < blocks.Count && blocks[b] != null && blocks[b].GroupId == workId)
                     {

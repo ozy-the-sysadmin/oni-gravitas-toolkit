@@ -35,7 +35,8 @@ namespace GravitasToolkit.Features
     /// - More targets (RemoteWorkTargets.cs): harvesting and uprooting planted crops, toggle errands.
     ///
     /// Save data: the controller remembers its home dock in a component; without the mod that component is
-    /// skipped on load. The dock gets a ManualDeliveryKG (its pause state is all it saves). Nothing else.
+    /// skipped on load. A link to a dock on another world is kept out of the game's own saved link (save bracket,
+    /// RemoteWorkOffWorld.cs), so it does not outlive the option or the mod. The dock gets a ManualDeliveryKG (its pause state is all it saves). Nothing else.
     ///
     /// Off: the prefabs (robot, dock, controller) are changed only when the option is on at start-up, and the
     /// feature acts only in a colony with the Bionic Booster Pack active. Turned off during play, the added
@@ -156,6 +157,28 @@ namespace GravitasToolkit.Features
             InstallUpkeepPatches();
             InstallOffWorldPatches();
             InstallTargetPatches();
+        }
+
+        /// <summary>
+        /// Off at start-up: controllers keep their saved <see cref="TerminalLink"/> (home dock), inert, so that a link to
+        /// another world from an older save is dropped on load and the home dock comes back when the option does.
+        /// </summary>
+        protected override void KeepWhileOff()
+        {
+            Postfix(AccessTools.Method(typeof(RemoteWorkTerminalConfig), nameof(RemoteWorkTerminalConfig.DoPostConfigureComplete)),
+                nameof(TerminalKeep_Postfix), "RemoteWorkTerminalConfig.DoPostConfigureComplete");
+        }
+
+        private static void TerminalKeep_Postfix(GameObject go)
+        {
+            try
+            {
+                PrefabComponents.KeepIfSaved<TerminalLink>(go);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("RemoteWork.TerminalKeep", e);
+            }
         }
 
         protected override void OnActiveChanged()

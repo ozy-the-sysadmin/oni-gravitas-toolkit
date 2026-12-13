@@ -129,6 +129,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "SpacePoiInfo";
 
+        public override string[] ConflictingMods => new[] { "Digzol.SpacePOIExtraInfo" };
+
         public override bool IsWanted(Options options) => options.SpacePoiInfo;
 
         protected override void InstallPatches()

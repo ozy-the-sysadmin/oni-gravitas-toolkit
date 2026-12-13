@@ -21,7 +21,9 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 
 | | Default | Hardy | Virulent |
 |---|---|---|---|
-| Threshold Slimelung / Food Poisoning / Zombie Spores | 120,000 / 36,000 / 47,000 | 80,000 / 24,000 / 31,000 | 60,000 / 18,000 / 24,000 |
+| Threshold Slimelung / Food Poisoning / Zombie Spores | 120,000 / 8,300 / 47,000 | 80,000 / 5,500 / 31,000 | 60,000 / 4,200 / 24,000 |
+| Thresholds per Duplicant | x its constitution, 0.85 to 1.15, two figures | same | same |
+| Most absorbed in one cycle | the reference dose: Slimelung 17,500, Food Poisoning 900 | no limit | no limit |
 | Floor of a meal, drink or tube ride (x the entry's exposure threshold) | x1 (100 Food Poisoning) | x0.5 | x0.25 |
 | Floor of a breath, as a concentration | Slimelung 5,000/kg, Zombie Spores 50/kg | x0.5 | x0.25 |
 | Germs on the body taken in a second (illnesses caught by eating or contact) | 0 | 0.01 % | 0.03 % |
@@ -33,8 +35,15 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
   tracked as a contaminant ([internal-contamination.md](internal-contamination.md)).
 - **Thresholds** come from the game's own odds: `T = dose x (1 - (1 - q) ^ (1 / chance)) / q`, `q` = 6.25 % (average
   clearance on the default schedule), two significant figures, then x2/3 (Hardy) and x1/2 (Virulent). Reference dose:
-  inhaled 35 s at 10,000 germs/kg (17,500 Slimelung), eaten one meal of 4,000 germs (3,900 Food Poisoning). A modded
-  germ gets its threshold from the same formula.
+  inhaled 35 s at 10,000 germs/kg (17,500 Slimelung), eaten one Mush Bar (1,000 germs, the Microbe Musher's; 900 Food
+  Poisoning above the floor). A modded germ gets its threshold from the same formula.
+- **Constitution**: each Duplicant's thresholds are the level's times a factor drawn once between 0.85 and 1.15 (saved),
+  rounded to two figures, so a crew on the same route does not fall sick on the same morning.
+- **Cycle limit (Default only)**: a Duplicant absorbs at most the reference dose of a germ per cycle (the dose of the
+  game's highest exposure tier, which the game's own odds never exceed in a cycle). So at Default no exposure makes
+  anyone sick sooner than the game's mean: Slimelung in 9 cycles of heavy exposure, Food Poisoning in 13 cycles of one
+  Mush Bar a day (the game: 8.4 and 13.2 on average). Hardy and Virulent have no limit: heavy exposure there is a
+  matter of minutes.
 - **Intake** per event: `(germs - floor) x share`, `share = c(r0 + R) / c(r0)` with the game's contraction curve `c`,
   `R` the Germ Resistance total, `r0` the entry's base resistance (+3 for an illness caught only by eating). Germ
   Resistance +1 absorbs x0.64 of Slimelung, Total Immunity nothing. The game's gates still apply (innate immunity,
@@ -56,10 +65,10 @@ at the next wake-up (`OnSleepFinished`). So the game already pays out an expecte
 | Place | Content |
 |---|---|
 | Condition panel (Status tab) | "Absorbed Slimelung: 74k / 120k" after Absorbed Rad Dose, one row per tracked germ at 1 germ or more, the game's germ icon (`ui_icon_immunelevel`) and trend arrow (net intake less clearance); values short (exact below 1,000, then "7.4k", "74k", "1.2M"), full in the tooltip, so the row keeps the panel's own text size (owner decision 11) |
-| Row and status tooltip | name, value / threshold, then only what applies: Breathing +n/s, Skin +n/s, the last meal/drink/ride "Mush Bar: +3,900" (120 s), Clearing -5/-15/-25 %/cycle, "Germ Resistance +1: ×0.64", "Sick on waking"; the status line adds "Click to jump to the last exposure location" |
-| Status line | "Absorbed Slimelung: 62%" while germs came in during the last 10 s or from half the threshold, not while sick with it; a click centres the camera on the last intake and opens the germ overlay (as the game's exposure lines) |
+| Row and status tooltip | name, value / threshold, then only what applies: Breathing +n/s, "Skin, until washed: +n/s", the last meal/drink/ride "Mush Bar: +900" (120 s), Clearing -5/-15/-25 %/cycle, "Germ Resistance +1: ×0.64", "No more absorbed this cycle" (Default's limit reached), "Sick on waking"; the status line adds "Click to jump to the last exposure location" |
+| Status line | "Absorbed Slimelung: 62%" while germs came in during the last 10 s or from half the threshold, not while sick with it; yellow with the game's exclamation icon from 75 %, "Absorbed Slimelung: 104%, sick on waking" past the threshold; a click centres the camera on the last intake and opens the germ overlay (as the game's exposure lines) |
 | Details tab | the panel titled "IMMUNE SYSTEM" (the game's "CONTRACTION RATES" while off): "• Slimelung: 120,000", with " · ×0.64" when Germ Resistance is not 0 (×0.00 when immune); tooltip "Sick at", "Share absorbed" |
-| Germ overlay hover card | under the cell's germ line, breathable gas only: "Inhaled: +500/s" at the colony's level, before Germ Resistance |
+| Germ overlay hover card | under the cell's germ line, breathable gas only: "Inhaled: +500/s, sick in 0.4 cycles" at the colony's level, before Germ Resistance (a Duplicant without a suit); the time for a Duplicant starting from none who stays there, awake clearance included (in whole cycles when Default's limit applies); "Inhaled: +20/s" alone when clearance keeps it below the threshold |
 | Sickness diagnostic | right-hand sidebar, see below |
 
 ### Sickness diagnostic
@@ -71,7 +80,7 @@ Duplicants on the world sick with a tracked illness (Radiation Sickness, Allergi
 Opinion of the sickest: Concern (yellow) for a minor illness at stage 1-2, Bad (red) for a major one (Zombie Spores) or
 at stage 3, Duplicant threatening at stage 4. Tooltip: one line per illness, worst stage first, then by count
 ("• Slimelung: **2**", from stage 2 with the stage's name, at stage 4 with the shortest time left: see
-[illness-stages.md](illness-stages.md)), then "• Sick on waking: **1**" (a line only,
+[illness-stages.md](illness-stages.md)), then "• Sick on waking: **1**" and "• At risk: **2**" (Duplicants from 75 % of a threshold, not sick: lines only,
 never an alert), or "• No sickness". One criterion, "Check sick". A click selects the sick Duplicants in turn, worst
 first. Display: alert only (the game's default for a new diagnostic). Evaluated every 4 s with the game's diagnostics,
 one pass over the world's Duplicants; the message is rebuilt only when a count, a stage or a countdown changes.
@@ -95,8 +104,8 @@ diagnostic leaves every world, the sidebar and See All rows go; the display choi
 | Germ names | plain in rows, status, tooltips and the diagnostic; with the game's codex link in the immune panel | The immune panel's other lines (Floral Scent) keep the game's link style. |
 
 Built later in [illness-stages.md](illness-stages.md): stages 2-4, growth while sick, after-effects (Weak Stomach among
-them), stage names in the diagnostic. Not built yet: the stage in the Vitals screen, Internal Contamination (radiation
-germs are not tracked).
+them), stage names in the diagnostic. Built later in [internal-contamination.md](internal-contamination.md): radiation
+germs at Hardy and Virulent. Not built yet: the stage in the Vitals screen.
 
 ## Saves and options
 
@@ -136,6 +145,20 @@ Moono, 2026-11-29,
 | Load without the mod, then save | no component, no diagnostic, See All without the row, the game's Contact path, no warning in the log | same |
 | Condition rows, short values (2026-11-29) | "Absorbed Slimelung: 74k / 120k", "Absorbed Food Poisoning: 3.9k / 36k" at the panel's own text size; 0 / 999 / 1,000 / 7,449 / 9,960 / 74,000 / 999,400 / 1,240,000 / 12,000,000 shown 0 / 999 / 1k / 7.4k / 10k / 74k / 999k / 1.2M / 12M; tooltip "74,000 / 120,000" | game-style short values, full in the tooltip |
 
+Review changes, Moono, 2026-12-11, `YT21_LateGame.sav`, 14/14 (the rows above predate them: Food Poisoning's
+thresholds were then 36,000 / 24,000 / 18,000, calibrated on a 4,000-germ meal):
+
+| Check | Got | Want |
+|---|---|---|
+| Thresholds Default / Hardy / Virulent | Food Poisoning 8,300 / 5,500 / 4,200; Slimelung and Zombie Spores unchanged | Mush Bar calibration |
+| Cycle limit at Default | Slimelung 17,500, Food Poisoning 900, Zombie Spores 34,825; none on Hardy and Virulent | reference doses |
+| Two Mush Bars in a cycle at Default | 900, "No more absorbed this cycle" in the tooltip | 900 |
+| 2,000 heavy breaths, Default / Hardy | 17,500 / 255,000 | limit / none |
+| Constitution | drawn once (1.059), Slimelung 130,000, Food Poisoning 8,800 for that Duplicant | 0.85-1.15, two figures |
+| Status line at 59 % / 79 % / 104 % | neutral / yellow, at risk / yellow "104%, sick on waking" | same |
+| Diagnostic, one Duplicant at 80 % | "• At risk: **1**" | same |
+| Hover estimate, Slimelung 500/s Default / Hardy, 5/s Default | 9.0 cycles / 0.3 cycles / none | same |
+
 Screenshots (local, `_testshots/germs/absorbed/`): Condition rows, immune panel, hover card and the diagnostic with its
 tooltip at 100 %, 135 % and 1280x800; a row tooltip at 135 %.
 
@@ -144,3 +167,4 @@ tooltip at 100 %, 135 % and 1280x800; a row tooltip at 135 %.
 - The Condition rows' width (shrunk text) and the tooltips' look at 100 %, 135 % and 1280x800.
 - The diagnostic's icon and row in the sidebar, its attention bounce and sound on a real mouse.
 - A colony played for some cycles at Default: whether falling sick feels like the game's pace.
+- The yellow status line from 75 % and the "At risk" line in the diagnostic's tooltip.

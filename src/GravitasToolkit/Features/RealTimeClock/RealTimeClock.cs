@@ -23,6 +23,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "RealTimeClock";
 
+        public override string[] ConflictingMods => new[] { "nid-RealTimeClock" };
+
         public override bool IsWanted(Options options) => options.RealTimeClock;
 
         protected override void InstallPatches()

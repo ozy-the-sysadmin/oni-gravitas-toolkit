@@ -2,6 +2,37 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.16.0 - 2026-12-12
+
+### New
+- Germs Absorbed: the status line turns yellow from 75 % of a threshold and says "sick on waking" past it, the Sickness diagnostic counts the Duplicants at risk, and the germ overlay's "Inhaled" line says how soon a Duplicant breathing there would fall sick.
+- Research screen: a cross beside the zoom buttons cancels all queued research at once.
+
+### Changed
+- Features standing in for a Workshop mod now step aside when that mod is enabled too, instead of both running at once.
+- Steam Deck: hold A or a finger on a switch to flip it, and open Blueprints from the Tools wheel.
+- Movable panels (ALT + drag) is gone: the option and its remembered panel positions are no longer used.
+- Germs Absorbed: at Default a Duplicant absorbs at most one heavy dose of a germ a cycle, so nobody falls sick sooner than with the game's odds; Food Poisoning is calibrated on a Mush Bar again, so eating them every day makes a Duplicant sick in about 13 cycles; each Duplicant's thresholds vary a little, so a crew no longer falls sick on the same morning.
+- Steel Ladder is now off by default; Rotate Buildings needs a restart to turn on, and adds nothing to colonies of players who never turned it on.
+- In the Research screen, a click on a technology while research is under way adds it to the research queue: no Shift needed. To research something else first, cancel the current target.
+- In the Skills screen, a click on a skill a Duplicant cannot learn yet adds it to their skill queue, and a click on a queued skill removes it: no Shift needed.
+- Rates per second and per cycle: calories now read per cycle only, such as "-1,000 kcal/cycle", without the kcal per second.
+
+### Fixed
+- Auto-complete Vacillator and Teleporter no longer moves the camera or switches asteroid, and the Vacillator's new trait shows as a notification instead of a window.
+- Automatic suit delivery never fills a suit dock set to Leave Empty, including docks that already stood empty when the option was turned on.
+- When a Duplicant content mod is removed, the affected Duplicants no longer all get the same face: each takes a game Duplicant of the same body type and gender.
+- Steam Deck: with the compact interface off, L3 returns the camera to the Printing Pod again.
+- Extra Duplicants: a colony with a dead Extra Duplicant still lying in the world now loads without the mod.
+- Germs Absorbed: the dying notification names the Triage Cot, the skin line says germs stop once washed off, and the option's description mentions Internal Contamination and that recovery waits while untreated.
+- Replace Power Bridges: deconstructing with only the Wires filter no longer removes Heavi-Watt Joint Plates, so it cannot open holes in walls or floors.
+- Clearer option descriptions: the Steam Deck controls list the current buttons and say which need the compact interface; New colony is shorter; Deconstructable Mini-Pod, Suit dock waste output, Darkness and the zoom-out limit say what they left out.
+- Pip Planting Overlay: with a back-wall seed or an aquatic Pip selected, it now shows the back walls and back-wall plots where it can plant.
+- Remote work: a Remote Controller linked to a dock on another asteroid no longer keeps working it for free with the option off or the mod removed.
+- Rocket Notices: a rocket with a Drillcone whose cargo bays are all full is now reported idle (cargo bays full).
+- Small fixes: Rotate Buildings no longer mirrors the Telescope (its sky scan stayed put); Gym Schedule no longer turns hours repainted while it was off back into Exercise; Safe Row Deconstruct re-orders a row when a middle piece is finished first; on Virulent germs a Duplicant still soaked from deep water picks up germs from germy puddles; the loading bar learns each colony's load time, autosaves included.
+- Suit Trash Output: worn suits and leftovers go to the nearest suit dock that has a rail or pipe, not to a nearer one with nothing connected.
+
 ## v0.15.2 - 2026-12-11
 
 ### Changed

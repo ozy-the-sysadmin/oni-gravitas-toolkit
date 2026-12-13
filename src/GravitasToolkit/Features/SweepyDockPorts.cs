@@ -52,6 +52,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "SweepyDockPorts";
 
+        public override string[] ConflictingMods => new[] { "ModsNotIncluded.SweepyDockPorts" };
+
         public override bool IsWanted(Options options) => options.SweepyDockPorts;
 
         private static bool IsActive => instance != null && instance.Active;

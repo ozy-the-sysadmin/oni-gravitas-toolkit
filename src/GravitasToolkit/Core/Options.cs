@@ -30,7 +30,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool ZoomOut { get; set; } = true;
 
-        [Option("Zoom out limit", "How far the camera can zoom out. The game's own limit is 20.", Camera)]
+        [Option("Zoom out limit", "How far the camera can zoom out. The game's own limit is 20. Very high limits cost frame rate.", Camera)]
         [Limit(20, 500)]
         [JsonProperty]
         public float ZoomOutMax { get; set; } = 100f;
@@ -67,12 +67,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool QueueForSinksNewStations { get; set; } = false;
 
-        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
+        [Option("Suit dock waste output", "Adds a conveyor output and a gas output to suit docks, and a liquid output to the Jet Suit Dock, so worn-out suits and what was left in them do not lie on the floor. Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs. Worn suits leave on the rail. Leftover oxygen leaves through the gas pipe and leftover jet fuel through the liquid pipe; a dock without that pipe puts the canister or bottle on the rail instead. Takes effect after a restart; a colony loaded without it keeps its docks, waste lies on the floor again, and rails or pipes left on the outputs simply carry nothing.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
 
-        [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else.", Buildings)]
+        [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed so it can be rebuilt somewhere else. A rebuilt Mini-Pod must be activated again.", Buildings)]
         [JsonProperty]
         public bool MiniPodDeconstruct { get; set; } = true;
 
@@ -95,14 +95,6 @@ namespace GravitasToolkit.Core
         [Option("Settings in the automation overlay", "In the automation overlay, writes each sensor's or gate's setting on the building.", Interface)]
         [JsonProperty]
         public bool LogicLabels { get; set; } = true;
-
-        [Option("Movable panels", "Hold ALT and drag with the left mouse button to move an interface panel. ALT + right click puts it back.", Interface)]
-        [JsonProperty]
-        public bool DraggableUI { get; set; } = true;
-
-        /// <summary>Remembered panel positions: offset (x, y) from the game's own position, by panel. Edited by dragging, not in the dialog.</summary>
-        [JsonProperty]
-        public Dictionary<string, float[]> PanelOffsets { get; set; } = new Dictionary<string, float[]>();
 
         // [PerfMonitor]
         [Option("Frame rate meter", "Shows the frame rate next to the colony's calories at the top of the screen. Click it for the Performance window: whether the game keeps up with the speed you chose, how often it stutters and what costs the most in your colony. Turning it off removes the meter at once.", Interface)]
@@ -140,12 +132,12 @@ namespace GravitasToolkit.Core
         public bool DiscordStatusTime { get; set; } = true;
 
         // [UnifiedRates]
-        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units, calories and rads. Turning it off gives back the single rate at once.", Interface)]
+        [Option("Rates per second and per cycle", "Every rate the game writes per second also shows per cycle, and the other way round: 1.2 kg/s (720 kg/cycle). Masses, units and rads; calories show per cycle only. Turning it off gives back the single rate at once.", Interface)]
         [JsonProperty]
         public bool UnifiedRates { get; set; } = true;
 
         // [Darkness]
-        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. Turning it off brings the normal view back at once.", Interface)]
+        [Option("Darkness", "Darkens the world where no light falls, so lamps and sunlight matter. Shown only without an overlay; changes nothing in the game itself. A Duplicant's own light only shows the way: it gives no Lit Workspace bonus. Turning it off brings the normal view back at once.", Interface)]
         [JsonProperty]
         public bool Darkness { get; set; } = false;
 
@@ -154,7 +146,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public int DarknessStrength { get; set; } = 70;
 
-        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it lights nothing for plants, buildings or bonuses. 0 turns it off.", Interface)]
+        [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 %. Walls stop the light. Only what you see: it gives no Lit Workspace bonus and lights nothing for plants or buildings. 0 turns it off.", Interface)]
         [Limit(0, 200)]
         [JsonProperty]
         public int DarknessDupeLightRange { get; set; } = 100;
@@ -174,7 +166,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool LoadingScreen { get; set; } = true;
 
-        /// <summary>How long each save took to load last time, in seconds, by file path. Feeds the loading progress bar.</summary>
+        /// <summary>Load times that feed the loading progress bar: per colony folder ("colony:"), seconds per MB of save past a fixed 5 s; per scene ("scene:"), seconds.</summary>
         [JsonProperty]
         public Dictionary<string, float> LoadSeconds { get; set; } = new Dictionary<string, float>();
 
@@ -186,7 +178,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;
 
-        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press.", Buildings)]
+        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves instead of waiting for a button press. The view stays where it is: no camera move or switch to the destination asteroid, and the Vacillator's new trait is told in a notification instead of a window.", Buildings)]
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
 
@@ -242,12 +234,17 @@ namespace GravitasToolkit.Core
         public bool BetterAirFilters { get; set; } = true;
 
         // [RotateBuildings]
-        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turned off, new buildings are placed unturned; ones already mirrored or turned stay as they are.", Buildings)]
+        [Option("Rotate buildings", "Most buildings can be mirrored with the Rotate key while placing them, and single-cell ones such as sensors, switches and vents can be turned to any side. Ports move with the building. Turning this on takes effect after a restart. Turned off, the build tool places new buildings unturned (blueprints keep the orientation they were saved with); ones already mirrored or turned stay as they are.", Buildings)]
         [JsonProperty]
+        [RestartRequired]
         public bool RotateBuildings { get; set; } = true;
 
+        /// <summary>Set once Rotate Buildings has been on: from then on the defs stay rotatable, so mirrored buildings keep their side.</summary>
+        [JsonProperty]
+        public bool RotateBuildingsUsed { get; set; }
+
         // [InstantSwitchToggle]
-        [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. While the game is paused, the flip is queued until you unpause; shift-click again to cancel it.", Automation)]
+        [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it. On a Steam Deck, hold A or a finger on it instead. While the game is paused, the flip is queued until you unpause; flip it again to cancel it.", Automation)]
         [JsonProperty]
         public bool InstantSwitchToggle { get; set; } = true;
 
@@ -274,7 +271,7 @@ namespace GravitasToolkit.Core
         public bool MaterialProperties { get; set; } = true;
 
         // [SkillQueue]
-        [Option("Skill queue", "In the Skills screen, Shift+click a skill to add it, with any prerequisites it is missing, to the Duplicant's queue; Shift+click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A plain click keeps its normal effect, so the queue never changes by accident. Queues are saved with the colony and kept, unused, while this option is off.", Duplicants)]
+        [Option("Skill queue", "In the Skills screen, click a skill the Duplicant cannot learn yet to add it, with any prerequisites it is missing, to the Duplicant's queue; click a queued skill to remove it. Whenever the Duplicant has a skill point, the first queued skill it can learn is learned. A skill that can be learned now is learned at once, as usual; Shift+click queues or removes any skill. Queues are saved with the colony and kept, unused, while this option is off.", Duplicants)]
         [JsonProperty]
         public bool SkillQueue { get; set; } = true;
 
@@ -310,7 +307,7 @@ namespace GravitasToolkit.Core
         public bool PipedSodaFountain { get; set; } = true;
 
         // [AutoSuitDelivery]
-        [Option("Automatic suit delivery", "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept.", Buildings)]
+        [Option("Automatic suit delivery", "A suit dock that has stayed empty for a while asks for a suit by itself, and a new dock asks at once. While it waits, a Duplicant can still return a suit to it. Leave Empty, Cancel Request or Undock Suit keeps a dock empty until Deliver Suit is pressed again. A dock that already stood empty when this was turned on is left empty until Deliver Suit is pressed on it. Docks at a checkpoint set to Clearance: Vacancy, and docks switched off, are left alone. Each checkpoint has a Stop Auto-Delivery button for the docks beside it. Turning this off cancels the automatic requests; the docks' choices are kept.", Buildings)]
         [JsonProperty]
         public bool AutoSuitDelivery { get; set; } = true;
 
@@ -371,7 +368,7 @@ namespace GravitasToolkit.Core
         public bool WasteNotFreshness { get; set; } = true;
 
         // [ClusterSetup]
-        [Option("New colony", "New Game opens one window instead of the game's setup screens: cluster and seed, the starmap (radius, any asteroid or point of interest on any hex), every asteroid (any world, copies, size, world traits, meteor showers, light and radiation, geysers, landmarks), story traits including the Demolior impact time, game settings, content and remixes. Only technical limits apply, and the window says what may fail. Untouched, it generates exactly what the game would. Its menu can still open the game's own setup screens. The colony is an ordinary save that loads without the mod. Adds two story traits: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump with its Geo Vents (Frosty Planet Pack), so they can be generated on any cluster; neither is added to a cluster that already has it or ticked by the random story choice, and one that fits on no asteroid is left out. Takes effect after a restart.", "World generation")]
+        [Option("New colony", "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds two story traits for any cluster: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump (Frosty Planet Pack). Takes effect after a restart.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;
@@ -630,7 +627,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RemoteWorkRealPower { get; set; } = true;
 
-        [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid.", Buildings)]
+        [Option("Remote work: off-world control", "Spaced Out only. A Remote Controller can be linked to a dock on another asteroid or in a rocket: the controller's list shows them under their asteroid's name. Working there costs databanks per cycle of work, taken from the controller while the job runs: the base below plus the amount per starmap hex between the two (a rocket counts from where it is). There is no distance limit. A job does not start without a databank in the controller and stops when they run out. Control on the same asteroid stays free. Controllers only follow work and link themselves on their own asteroid. A link to another asteroid is not part of the game's own save: with Remote work off at start-up, or without the mod, such a controller is unlinked; turned back on, it links again.", Buildings)]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool RemoteWorkOffWorld { get; set; } = true;
@@ -720,7 +717,7 @@ namespace GravitasToolkit.Core
         public int AthleticGeneratorCap { get; set; } = 25;
 
         // [ResearchQueue]
-        [Option("Research queue", "In the Research screen, Shift+click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. A plain click keeps its normal effect and replaces the queue; clicking a queued technology cancels it and any queued research that needs it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
+        [Option("Research queue", "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
         [JsonProperty]
         public bool ResearchQueue { get; set; } = true;
 
@@ -872,12 +869,12 @@ namespace GravitasToolkit.Core
         public bool GermDifficulty { get; set; } = true;
 
         // [GermsAbsorbed]
-        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor. Past the illness's threshold, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. On Hardy and Virulent germs (the Germs world setting) the thresholds are lower, germs on the body are taken in too, and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
+        [Option("Germs Absorbed", "Each Duplicant absorbs the germs it breathes, eats and drinks, shown per germ in its vitals; the amount falls a little every cycle, faster asleep or with a doctor, and not at all while sick with that germ's illness and untreated. Past the illness's threshold, which varies a little from one Duplicant to another, the Duplicant wakes up sick. This replaces the game's hidden contraction roll, which picks a Duplicant at random from everyone exposed. At Default a Duplicant absorbs at most one heavy dose a cycle, so nobody falls sick sooner than with the game's odds. On Hardy and Virulent germs (the Germs world setting) there is no such limit, the thresholds are lower, germs on the body of illnesses caught by eating or contact are taken in until washed off, radiation germs are absorbed too (Internal Contamination, with Spaced Out), and an untreated illness gets worse in named stages (Hardy: one more stage; Virulent: up to death, except Food Poisoning); a doctor at a Triage Cot stops it, and a cure after a bad stage leaves an after-effect for some cycles. Adds a Sickness diagnostic. Turned off, the game's roll returns at once and stages stop; absorbed amounts stay in the save, unused, until it is back on.", Duplicants)]
         [JsonProperty]
         public bool GermsAbsorbed { get; set; } = false;
 
         // [SteamDeck]
-        [Option("Steam Deck controls", "On a Steam Deck: hold Y for a wheel of build categories (tapped: the last building), X for tools (tapped: Dig), Rotate for overlays and the D-pad for the management screens (a tap does what it did); lines and boxes take two presses instead of a hold, and the D-pad steps one cell with something in hand; L2 (or R5) opens the Actions of what is selected and the D-pad walks its settings, R2 (or L4) copies a building; a compact interface with one bar across the top; the cursor slows over buttons; the interface is sized for the small screen and two fingers on the touchscreen zoom and move the camera. L2 and R2 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck.", Interface)]
+        [Option("Steam Deck controls", "On a Steam Deck: hold Y for the Build wheel, X for the tools, R2 for the overlays and the D-pad for the management screens. A tap of Y takes the last building again; other taps do what the game does. L4 copies a building and L5 gives the Cancel tool. Lines and boxes take two presses instead of a hold. The cursor slows over buttons, and two fingers on the touchscreen zoom and move the camera. Only with the compact interface: L2 (or R5) opens the Actions of what is selected, the D-pad walks its settings, holding L4 copies settings, a tap of R2 swaps back to the last overlay, holding View speeds the game up, L3 opens the places overview, and the D-pad steps one cell with something in hand. L2, R2 and L3 come from the mod's own controller layout, which Steam takes at the next game start in place of the game's (a layout you edited yourself is replaced too). Turning it off gives back the game's controls and interface size at once; the game's controller layout comes back after the next restart of the Deck.", Interface)]
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
@@ -885,11 +882,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeckOnPc { get; set; }
 
-        [Option("Steam Deck: wheels", "Holding Copy Building, Dig, Rotate (except while placing a building) or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap does what it always did.", Interface)]
+        [Option("Steam Deck: wheels", "Holding Y, X, R2 or a D-pad direction opens a wheel of build categories, tools, overlays or management screens. A tap of Y takes the last building again; other taps do what they always did. L5 gives the Cancel tool.", Interface)]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 
-        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and five pinned resources in a column on the right (L2 or R5 opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
+        [Option("Steam Deck: compact interface", "In a colony: one bar across the top (time and speed, the asteroid's meters, the screens, the alerts), the asteroid's diagnostics and your pinned resources in a column on the right (a touch opens all of them), and the build menu, the tools and the overlays as three buttons in the bottom corners. The game's own rows of buttons are hidden, not removed. The Controls page in the pause menu shows every button.", Interface)]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
 
@@ -950,7 +947,7 @@ namespace GravitasToolkit.Core
         [Option("Steel Ladder", "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool SteelLadder { get; set; } = true;
+        public bool SteelLadder { get; set; }
 
         // [BuildableWoodPile]
         [Option("Buildable Wood Pile", "Frosty Planet: adds the Wood Pile to the Base menu, after the Storage Bin, researched with Refined Renovations. It is the game's own storage found on the map: built from 400 kg of Wood, it holds 20 t of Wood. Turning this on takes effect after a restart. Turned off, it leaves the build menu; piles already built stay and keep working.", Buildings)]

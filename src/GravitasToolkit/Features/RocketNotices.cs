@@ -16,6 +16,7 @@ namespace GravitasToolkit.Features
     /// "Can collect" is the game's own test for a round-trip rocket's return
     /// (RocketClusterDestinationSelector.CanRocketDrill || CanCollectFromHexCellInventory): a Drillcone that can drill,
     /// an artifact module that can harvest, or a cargo bay that can take something from the hex's inventory.
+    /// A Drillcone drilling while every cargo bay is full counts as idle (it only fills the hex).
     /// Rockets in round-trip mode come back by themselves when that test fails, so they get no notification.
     ///
     /// Arrival is RocketClusterDestinationSelector.OnClusterLocationChanged reaching the destination (once per arrival;
@@ -263,7 +264,7 @@ namespace GravitasToolkit.Features
                     Forget(watch);
                     return;
                 }
-                if (watch.Selector.CanRocketDrill() || watch.Selector.CanCollectFromHexCellInventory())
+                if ((watch.Selector.CanRocketDrill() || watch.Selector.CanCollectFromHexCellInventory()) && !OnlyFillsTheHex(craft))
                 {
                     Clear(ref watch.Idle);
                     return;
@@ -278,6 +279,21 @@ namespace GravitasToolkit.Features
             {
                 Log.WarnOnce("RocketNotices.Check", e);
             }
+        }
+
+        /// <summary>
+        /// Every cargo bay is full and no artifact module waits for an artifact: a Drillcone still drills (the game's
+        /// test asks only for diamond and a minable point), but into the hex, where nothing on the rocket can take it.
+        /// </summary>
+        private static bool OnlyFillsTheHex(Clustercraft craft)
+        {
+            List<RocketModuleHexCellCollector.Instance> bays = craft.GetAllHexCellCollectorModules();
+            if (bays.Count == 0 || !bays.TrueForAll(bay => bay.storage.RemainingCapacity() <= 0f))
+            {
+                return false;
+            }
+            List<ArtifactHarvestModule.StatesInstance> modules = craft.GetAllArtifactHarvestModules();
+            return modules.TrueForAll(module => module.receptacle.Occupant != null);
         }
 
         private static bool HasCollectors(Clustercraft craft)

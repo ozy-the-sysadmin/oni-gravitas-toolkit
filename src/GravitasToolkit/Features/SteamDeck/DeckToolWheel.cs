@@ -8,7 +8,8 @@ namespace GravitasToolkit.Features.SteamDeck
     /// <summary>
     /// X hold: the player's favourite tools (as many as marked, in the game's order) and All. The centre is the tool last picked
     /// here (Dig until another is). A pick puts the tool in hand as the tool menu does. L1 / R1 step the one tool priority
-    /// the game shares between its tools, 1 to 9 then Top Priority. Both rings end with the Sandbox switch when the colony
+    /// the game shares between its tools, 1 to 9 then Top Priority. Both rings end with Blueprints when that feature is on
+    /// (its button sits in the game's tool row, which the Deck interface hides), the Sandbox switch when the colony
     /// allows sandbox, and the Debug switch when the game runs with debug enabled: the game's own buttons for them are in
     /// the top-left row the Deck interface hides, and Debug has no button but Backspace.
     /// </summary>
@@ -53,11 +54,23 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private const string SandboxId = "switch:sandbox";
         private const string DebugId = "switch:debug";
+        private const string BlueprintsId = "switch:blueprints";
 
-        private static bool IsSwitch(object id) => (string)id == SandboxId || (string)id == DebugId;
+        /// <summary>A slot after the tools: never a favourite, no priority.</summary>
+        private static bool IsSwitch(object id) => (string)id == SandboxId || (string)id == DebugId || (string)id == BlueprintsId;
 
         private static void AddSwitches(List<WheelItem> items)
         {
+            if (Features.Blueprints.BlueprintsFeature.IsActive)
+            {
+                items.Add(new WheelItem
+                {
+                    Icon = Features.Blueprints.Ui.BpIcons.Blueprint,
+                    Name = Features.Blueprints.Ui.BlueprintsUiText.ButtonName,
+                    Id = BlueprintsId,
+                    Choose = Features.Blueprints.Ui.BpHost.ToolbarClicked,
+                });
+            }
             if (SaveGame.Instance != null && SaveGame.Instance.sandboxEnabled)
             {
                 items.Add(new WheelItem

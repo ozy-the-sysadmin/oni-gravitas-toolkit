@@ -100,6 +100,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "AchievementTracker";
 
+        public override string[] ConflictingMods => new[] { "3656635556", "3656635556.Steam" };
+
         public override bool IsWanted(Options options) => options.AchievementTracker;
 
         protected override void InstallPatches()

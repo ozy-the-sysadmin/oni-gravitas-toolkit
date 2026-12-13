@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString NAME_DESELECT = "Deselect";
         public static LocString DETAIL_THEN_OVERLAY_OFF_HOLD_BACK_TO = "then: overlay off\nhold: back to the world";
         public static LocString NAME_SELECT = "Select";
-        public static LocString DETAIL_AGAIN_THE_NEXT_IN_THE_CELL = "again: the next in the cell";
+        public static LocString DETAIL_AGAIN_THE_NEXT_IN_THE_CELL = "again: the next in the cell\nhold on a switch: flip it";
         public static LocString NAME_CAMERA = "Camera";
         public static LocString NAME_QUICK_ACCESS = "Quick access";
         public static LocString NAME_LAST_OVERLAY = "Last overlay";
@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         public static LocString DETAIL_THE_SELECTION_CLOSES = "the selection closes";
         public static LocString DETAIL_THE_SELECTION_CLOSES_HOLD_TOOLS_WHEEL = "the selection closes · hold: tools wheel";
         public static LocString DETAIL_HOLD_BACK_TO_THE_WORLD = "hold: back to the world";
-        public static LocString DETAIL_SAME_CELL_THE_NEXT_OBJECT = "same cell: the next object";
+        public static LocString DETAIL_SAME_CELL_THE_NEXT_OBJECT = "same cell: the next object\nhold on a switch: flip it";
         public static LocString DETAIL_THE_SELECTION_STAYS_HOLD_OVERLAYS_WHEEL = "the selection stays · hold: overlays wheel";
         public static LocString NAME_ACTIONS = "Actions";
         public static LocString DETAIL_CONTEXT_WHEEL_MORE_RENAME_CODEX_HOLD = "context wheel · More: Rename, Codex\nhold: same wheel";

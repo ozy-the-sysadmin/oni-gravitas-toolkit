@@ -170,7 +170,24 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 KInputManager.SetUserActive();
             }
+            if (action == global::Action.MouseLeft)
+            {
+                if (!down)
+                {
+                    DeckLongPress.Up();
+                }
+                else if (!swallow && mode == null)
+                {
+                    DeckLongPress.PadDown();
+                }
+            }
             return swallow;
+        }
+
+        /// <summary>The pad's button for this action is down now.</summary>
+        public static bool IsDown(global::Action action)
+        {
+            return pad != null && pad.mActionState[(int)action];
         }
 
         private static bool Route(global::Action action, bool down)
@@ -254,8 +271,13 @@ namespace GravitasToolkit.Features.SteamDeck
             }
             if (action == global::Action.CameraHome)
             {
-                // L3 (the mod's layout): the places overview, opened or closed.
-                if (down && Hud.DeckHud.Shown)
+                // L3 (the mod's layout): the places overview, opened or closed; without the compact interface the
+                // game's own (back to the Printing Pod).
+                if (!Hud.DeckHud.Shown)
+                {
+                    return false;
+                }
+                if (down)
                 {
                     Hud.DeckPlaces.Toggle();
                 }

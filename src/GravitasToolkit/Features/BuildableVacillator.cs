@@ -26,6 +26,10 @@ namespace GravitasToolkit.Features
     /// item) and built ones keep working, deconstruct normally and return their charge. Without the mod
     /// the game skips the unknown prefab on load (a warning in the log): built Vacillators and
     /// construction sites disappear with their materials and charge.
+    ///
+    /// Mirrored (RotateBuildings gives it FlipH): the Duplicant works from the origin cell, which a mirror keeps, and
+    /// StandardWorker faces a worker left at a FlipH Rotatable, which mirrors the seated anim about that cell; the
+    /// machine's art and its "_fg" layer are flipped by Rotatable (KAnimLayering copies FlipX). So all of it follows.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:GeneShuffler", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance, IdeaBy = "Sanchozz", IdeaMod = "Buildable Neural Vacillator")]
     internal sealed class BuildableVacillator : Feature
@@ -53,6 +57,8 @@ namespace GravitasToolkit.Features
         }
 
         public override string Id => "BuildableVacillator";
+
+        public override string[] ConflictingMods => new[] { "Sanchozz.ONIMods.BuildableGeneShuffler" };
 
         public override bool IsWanted(Options options) => options.BuildableVacillator;
 

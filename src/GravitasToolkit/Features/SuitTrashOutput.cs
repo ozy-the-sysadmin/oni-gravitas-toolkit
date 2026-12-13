@@ -225,6 +225,10 @@ namespace GravitasToolkit.Features
 
             public int Cell => Grid.PosToCell(this);
 
+            /// <summary>A rail or a pipe is built on one of its outputs.</summary>
+            public bool Connected => (railCell != Grid.InvalidCell && Game.Instance.solidConduitFlow.HasConduit(railCell))
+                || (gas != null && gas.Piped) || (liquid != null && liquid.Piped);
+
             // Matched by type, not by null: the serializer never leaves a serialized class field null on instantiation,
             // so the Atmo and Lead docks get a default liquid port (type Invalid, offset 0,0) that would claim the
             // liquid connection under their origin cell.
@@ -559,12 +563,14 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>The nearest dock on the same world within MaxDistance, one with a rail or pipe before one without.</summary>
         private static Output NearestDock(int cell)
         {
             Grid.CellToXY(cell, out int x, out int y);
             byte world = Grid.WorldIdx[cell];
             Output best = null;
             int bestDistance = MaxDistance + 1;
+            bool bestConnected = false;
             foreach (Output dock in Output.All)
             {
                 if (dock == null)
@@ -578,9 +584,16 @@ namespace GravitasToolkit.Features
                 }
                 Grid.CellToXY(dockCell, out int dockX, out int dockY);
                 int distance = Mathf.Abs(dockX - x) + Mathf.Abs(dockY - y);
-                if (distance < bestDistance)
+                if (distance > MaxDistance)
+                {
+                    continue;
+                }
+                // A dock with a rail or pipe wins over a nearer one without: there the waste would stay on the floor.
+                bool connected = dock.Connected;
+                if (connected && !bestConnected || connected == bestConnected && distance < bestDistance)
                 {
                     bestDistance = distance;
+                    bestConnected = connected;
                     best = dock;
                 }
             }

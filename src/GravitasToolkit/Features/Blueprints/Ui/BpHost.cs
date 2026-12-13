@@ -1036,8 +1036,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
     /// <summary>
     /// The UI's input handler in the game's screen stack: Escape for menus, drags, dialogs and renames, and the mouse
     /// wheel kept from zooming the camera while the pointer is over our panels. It sits on an empty child of the
-    /// overlay root, not on the panels' ancestors, so GravitasToolkit's DraggableUI (which moves the KScreen above what is
-    /// clicked) never finds our windows: the viewer keeps its own move/resize/park rule.
+    /// overlay root, not on the panels' ancestors, so a panel-moving mod (which moves the KScreen above what is clicked)
+    /// never finds our windows: the viewer keeps its own move/resize/park rule.
     /// </summary>
     internal sealed class BpInputScreen : KScreen
     {

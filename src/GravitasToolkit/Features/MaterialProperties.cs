@@ -56,6 +56,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "MaterialProperties";
 
+        public override string[] ConflictingMods => new[] { "MaterialSelectionProperties" };
+
         public override bool IsWanted(Options options) => options.MaterialProperties;
 
         protected override void InstallPatches()

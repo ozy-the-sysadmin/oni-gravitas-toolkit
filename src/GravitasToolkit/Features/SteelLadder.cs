@@ -41,6 +41,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "SteelLadder";
 
+        public override string[] ConflictingMods => new[] { "Cairath.SteelLadder" };
+
         public override bool IsWanted(Options options) => options.SteelLadder;
 
         protected override void InstallPatches()

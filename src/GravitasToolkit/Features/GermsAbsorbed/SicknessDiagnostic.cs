@@ -15,7 +15,7 @@ namespace GravitasToolkit.Features
     /// nor Allergies or Sunburn). Opinion of the sickest: Concern (yellow) for a minor illness, Bad (red) for a major one or
     /// from stage 3, Duplicant threatening at stage 4; Internal Contamination by the game's radiation stage it is at
     /// (Concern, Bad from Extreme, threatening at Deadly), its line naming that stage. Tooltip: one line per illness, worst stage first (then major before minor, then by count), with its worst stage's name and, at stage 4, the shortest time
-    /// left ("Slimelung: 1, Choking, 1.4 cycles"), then "Sick on waking" (a line only, never an alert). A click selects
+    /// left ("Slimelung: 1, Choking, 1.4 cycles"), then "Sick on waking" and "At risk" (from 75 % of a threshold; lines only, never an alert). A click selects
     /// the sick Duplicants in turn, worst first. Shown on alert only by default, as any new diagnostic.
     ///
     /// Evaluated with the game's diagnostics every 4 s in one pass over the world's Duplicants; the tooltip text is
@@ -44,6 +44,7 @@ namespace GravitasToolkit.Features
         private readonly int[] shownCountdown;
         private readonly int[] shownTenths;
         private int shownWaking = -1;
+        private int shownAtRisk = -1;
         private int sick;
         private int shownValue = -1;
         private string valueText;
@@ -118,6 +119,7 @@ namespace GravitasToolkit.Features
             clickRank.Clear();
             sick = 0;
             int waking = 0;
+            int atRisk = 0;
             foreach (MinionIdentity minion in minions)
             {
                 if (minion == null)
@@ -128,6 +130,7 @@ namespace GravitasToolkit.Features
                 AbsorbedGerms absorbed = minion.GetComponent<AbsorbedGerms>();
                 int rank = 0;
                 bool wakesSick = false;
+                bool risky = false;
                 for (int i = 0; i < germs.Count; i++)
                 {
                     AbsorbedGerm germ = germs[i];
@@ -167,6 +170,10 @@ namespace GravitasToolkit.Features
                     {
                         wakesSick = true;
                     }
+                    else if (absorbed != null && absorbed.AtRisk(germ))
+                    {
+                        risky = true;
+                    }
                 }
                 if (rank > 0)
                 {
@@ -183,20 +190,24 @@ namespace GravitasToolkit.Features
                 {
                     waking++;
                 }
+                else if (risky && rank == 0)
+                {
+                    atRisk++;
+                }
             }
-            result.Message = minions.Count == 0 ? NO_MINIONS : Message(waking);
+            result.Message = minions.Count == 0 ? NO_MINIONS : Message(waking, atRisk);
             result.clickThroughObjects = clickThrough;
             return result;
         }
 
         /// <summary>The tooltip lines; rebuilt only when a count, a worst stage or a countdown changed.</summary>
-        private string Message(int waking)
+        private string Message(int waking, int atRisk)
         {
             for (int i = 0; i < countdown.Length; i++)
             {
                 shownTenths[i] = countdown[i] >= 0f ? Mathf.CeilToInt(countdown[i] / Constants.SECONDS_PER_CYCLE * 10f) : -1;
             }
-            if (message != null && waking == shownWaking && Same(counts, shownCounts) && Same(worst, shownWorst) && Same(shownTenths, shownCountdown))
+            if (message != null && waking == shownWaking && atRisk == shownAtRisk && Same(counts, shownCounts) && Same(worst, shownWorst) && Same(shownTenths, shownCountdown))
             {
                 return message;
             }
@@ -204,6 +215,7 @@ namespace GravitasToolkit.Features
             Array.Copy(worst, shownWorst, worst.Length);
             Array.Copy(shownTenths, shownCountdown, shownTenths.Length);
             shownWaking = waking;
+            shownAtRisk = atRisk;
             lines.Clear();
             List<AbsorbedGerm> germs = AbsorbedGermRules.All;
             for (int i = 0; i < germs.Count; i++)
@@ -243,6 +255,10 @@ namespace GravitasToolkit.Features
             if (waking > 0)
             {
                 Line().AppendFormat(T.DiagnosticWaking, waking);
+            }
+            if (atRisk > 0)
+            {
+                Line().AppendFormat(T.DiagnosticAtRisk, atRisk);
             }
             if (text.Length == 0)
             {

@@ -84,6 +84,8 @@ namespace GravitasToolkit.Features
 
         public override string Id => "PipPlantNotice";
 
+        public override string[] ConflictingMods => new[] { "PipPlantNotify" };
+
         public override bool IsWanted(Options options) => options.PipPlantNotice;
 
         protected override void InstallPatches()

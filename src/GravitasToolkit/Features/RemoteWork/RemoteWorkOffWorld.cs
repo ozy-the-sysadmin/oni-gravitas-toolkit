@@ -21,6 +21,12 @@ namespace GravitasToolkit.Features
     /// uses its rocket's). A rocket landed on the controller's own asteroid counts as the same place.
     /// Follow-the-work and auto-link only ever pick docks on the controller's own world; an off-world dock is
     /// linked only by the player.
+    ///
+    /// The game saves a controller's link itself (RemoteWorkTerminal.dock), so a link to another world would outlive
+    /// the option and the mod and keep working for free. It never reaches the save body: a save bracket empties it
+    /// while the body is written and puts it back after; the controller's <see cref="TerminalLink"/> keeps it as the
+    /// home dock and links it again on load while the feature is on. Off (in game or at start-up), a link to another
+    /// world is dropped and the home dock kept for later. Links on the controller's own world are the game's, untouched.
     /// </summary>
     internal sealed partial class RemoteWork
     {
@@ -64,6 +70,7 @@ namespace GravitasToolkit.Features
 
         private void InstallOffWorldPatches()
         {
+            BracketSave(TerminalLink.LeaveOtherWorldLinksOutOfSave, TerminalLink.PutOtherWorldLinksBack);
             PatchPart(AccessTools.Constructor(typeof(RemoteChore), new[] { typeof(RemoteWorkTerminal) }),
                 null, nameof(RemoteChoreCtor_Postfix), "RemoteChore(RemoteWorkTerminal)", ref offWorldBroken);
             PatchPart(AccessTools.Method(typeof(RemoteWorkTerminalSidescreen), nameof(RemoteWorkTerminalSidescreen.RefreshOptions)),
@@ -100,6 +107,13 @@ namespace GravitasToolkit.Features
             }
             hexes = AxialUtil.GetDistance(a.GetMyWorldLocation(), b.GetMyWorldLocation());
             return true;
+        }
+
+        /// <summary>The controller's link goes to a dock on another world (rocket interiors included): a link the game cannot make.</summary>
+        private static bool LinksOtherWorld(RemoteWorkTerminal terminal)
+        {
+            RemoteWorkerDock dock = terminal.CurrentDock;
+            return dock != null && dock.GetMyWorldId() != terminal.GetMyWorldId();
         }
 
         private static string WorldName(int worldId)
@@ -261,6 +275,10 @@ namespace GravitasToolkit.Features
         {
             private static readonly List<TerminalLink> All = new List<TerminalLink>();
 
+            /// <summary>Links taken out of the game's state while a save body is written.</summary>
+            private static readonly List<KeyValuePair<RemoteWorkTerminal, Ref<RemoteWorkerDock>>> heldForSave =
+                new List<KeyValuePair<RemoteWorkTerminal, Ref<RemoteWorkerDock>>>();
+
             [Serialize]
             private Ref<RemoteWorkerDock> home = new Ref<RemoteWorkerDock>();
 
@@ -332,6 +350,38 @@ namespace GravitasToolkit.Features
             public static void ForgetAll()
             {
                 All.Clear();
+                heldForSave.Clear();
+            }
+
+            /// <summary>
+            /// Save bracket, before: empties the game's link field of controllers linked to another world. The field is
+            /// set directly, not through CurrentDock, so a running job goes on.
+            /// </summary>
+            public static void LeaveOtherWorldLinksOutOfSave()
+            {
+                heldForSave.Clear();
+                foreach (TerminalLink link in All)
+                {
+                    RemoteWorkTerminal terminal = link != null ? link.terminal : null;
+                    if (terminal != null && LinksOtherWorld(terminal))
+                    {
+                        heldForSave.Add(new KeyValuePair<RemoteWorkTerminal, Ref<RemoteWorkerDock>>(terminal, terminal.dock));
+                        terminal.dock = new Ref<RemoteWorkerDock>();
+                    }
+                }
+            }
+
+            /// <summary>Save bracket, after: puts back the links taken out.</summary>
+            public static void PutOtherWorldLinksBack()
+            {
+                foreach (KeyValuePair<RemoteWorkTerminal, Ref<RemoteWorkerDock>> held in heldForSave)
+                {
+                    if (held.Key != null && held.Key.CurrentDock == null)
+                    {
+                        held.Key.dock = held.Value;
+                    }
+                }
+                heldForSave.Clear();
             }
 
             protected override void OnSpawn()
@@ -345,6 +395,19 @@ namespace GravitasToolkit.Features
                 if (!IsOn)
                 {
                     SetScheduled(this, false);
+                    try
+                    {
+                        // A save from a version that wrote links to other worlds, loaded with the feature off: no free
+                        // off-world work. Nobody works at a controller that is just loading, so the field is simply emptied.
+                        if (terminal != null && LinksOtherWorld(terminal))
+                        {
+                            terminal.dock = new Ref<RemoteWorkerDock>();
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Log.WarnOnce("RemoteWork.TerminalLink.Spawn", e);
+                    }
                 }
             }
 
@@ -444,7 +507,7 @@ namespace GravitasToolkit.Features
                     offWorld = true;
                     Hexes = hexes;
                 }
-                if (!IsOn && dock != null && IsOffWorld(gameObject, dock.gameObject, out _))
+                if (!IsOn && LinksOtherWorld(terminal))
                 {
                     // Turned off in game: a link to another asteroid is something only this option allows, so it
                     // is dropped rather than left as free off-world work.
@@ -527,6 +590,13 @@ namespace GravitasToolkit.Features
                     home = new Ref<RemoteWorkerDock>(current);
                     homeDock = current;
                 }
+                int myWorld = this.GetMyWorldId();
+                if (current == null && homeDock != null && homeDock.GetMyWorldId() != myWorld)
+                {
+                    // A link to another world is never saved by the game's own field (see the save bracket): link it again.
+                    Relink(terminal, homeDock);
+                    return;
+                }
                 if (current == null && homeDock == null)
                 {
                     if (AutoLink)
@@ -542,7 +612,6 @@ namespace GravitasToolkit.Features
                 }
                 // Only among docks on this asteroid, and only while the home dock is here too: a controller the player
                 // linked to a dock elsewhere stays with it.
-                int myWorld = this.GetMyWorldId();
                 if (!FollowWork || (homeDock != null && homeDock.GetMyWorldId() != myWorld)
                     || (current != null && current.GetMyWorldId() != myWorld))
                 {

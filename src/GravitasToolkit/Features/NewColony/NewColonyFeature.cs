@@ -35,6 +35,8 @@ namespace GravitasToolkit.Features.NewColony
 
         public override string Id => "ClusterSetup";
 
+        public override string[] ConflictingMods => new[] { "ClusterTraitGenerationManager" };
+
         public override bool IsWanted(Options options) => options.ClusterSetup;
 
         private static bool IsActive => instance != null && instance.Active;

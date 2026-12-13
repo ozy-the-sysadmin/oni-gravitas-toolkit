@@ -179,9 +179,36 @@ namespace GravitasToolkit.Features
 
         private static void OnCompleteWork_Postfix(Deconstructable __instance)
         {
-            if (members.Count != 0)
+            try
             {
+                if (members.Count == 0 || !members.TryGetValue(__instance, out Member member))
+                {
+                    return;
+                }
                 members.Remove(__instance);
+                // Finished before a piece farther out (the player raised its priority): the run is split, rank the
+                // rest again as on a cancel. In the usual order, from the far end, nothing changes.
+                Deconstructable[] pieces = member.Run.Pieces;
+                bool farLeft = false;
+                for (int i = member.Rank; i < pieces.Length && !farLeft; i++)
+                {
+                    farLeft = pieces[i] != null && pieces[i].chore != null;
+                }
+                if (!farLeft)
+                {
+                    return;
+                }
+                foreach (Deconstructable other in pieces)
+                {
+                    if (other != null && other != __instance && other.chore != null)
+                    {
+                        pending.Add(other);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SafeRowDeconstruct.Complete", e);
             }
         }
 

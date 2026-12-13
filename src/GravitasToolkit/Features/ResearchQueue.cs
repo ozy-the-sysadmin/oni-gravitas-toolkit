@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using GravitasToolkit.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GravitasToolkit.Features
 {
@@ -17,22 +18,25 @@ namespace GravitasToolkit.Features
     /// on for the current target: one that lacks the research type it needs idles, as in vanilla, and nothing
     /// is skipped ahead.
     ///
-    /// In the Research screen a plain click keeps its vanilla meaning (replace everything with this target);
-    /// Shift+click adds a target after everything queued. Clicking a queued technology cancels it and every
-    /// target that needs it; prerequisites needed only by cancelled targets drop out because the visible
+    /// In the Research screen, while something is being researched, a click on a technology that is not queued adds it
+    /// as a target after everything queued (Shift+click too; the game's click replaced the target, which now takes
+    /// cancelling the current one first). With nothing being researched, and in debug instant-build mode, the click is
+    /// the game's. Clicking a queued technology cancels it and every target that needs it; prerequisites needed only by cancelled targets drop out because the visible
     /// order is derived from the targets, while targets sharing them keep them. Each queued technology shows
     /// its position in a numbered badge, and its name tooltip says how to cancel or queue.
     ///
     /// Nothing runs per frame. The screen is refreshed when the queue changes while it is shown, or when it is
     /// next opened.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, Shift+click technologies to queue them, with their missing prerequisites, in any branch of the tree.", IdeaBy = "Peter Han", IdeaMod = "Research Queue")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, click technologies to queue them, with their missing prerequisites, in any branch of the tree.", IdeaBy = "Peter Han", IdeaMod = "Research Queue")]
     internal sealed class ResearchQueue : Feature
     {
         private static LocString QueuedTooltip = "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it.";
-        private static LocString AddHintTooltip = "Shift+click to research it after everything already queued.";
+        private static LocString AddHintTooltip = "Click to research it after everything already queued.";
+        private static LocString ClearTooltip = "Cancel all research ({0} queued).";
 
         private const string BadgeName = "GravitasToolkitResearchQueueBadge";
+        private const string ClearButtonName = "GravitasToolkitResearchQueueClear";
         private const float BadgeHeight = 28f;
         private const float BadgeDigitWidth = 9f;
         private const float BadgePadding = 14f;
@@ -60,6 +64,8 @@ namespace GravitasToolkit.Features
         }
 
         public override string Id => "ResearchQueue";
+
+        public override string[] ConflictingMods => new[] { "PeterHan.ResearchQueue" };
 
         public override bool IsWanted(Options options) => options.ResearchQueue;
 
@@ -149,7 +155,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Shift+click: adds a target after everything queued. False when the game has no target (the plain click then applies).</summary>
+        /// <summary>A click: adds a target after everything queued. False when the game has no target (the game's click then applies).</summary>
         private static bool TryAddTarget(Tech tech)
         {
             Research research = Research.Instance;
@@ -342,6 +348,7 @@ namespace GravitasToolkit.Features
             screenDirty = false;
             BuildOrder();
             bool active = instance.Active;
+            UpdateClearButton(screen, active ? order.Count : 0);
             foreach (KeyValuePair<Tech, ResearchEntry> pair in screen.entryMap)
             {
                 ResearchEntry entry = pair.Value;
@@ -364,6 +371,67 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>
+        /// The Cancel all button beside the zoom buttons, made from the zoom-out button the first time it is needed;
+        /// shown only while something is queued.
+        /// </summary>
+        private static void UpdateClearButton(ResearchScreen screen, int count)
+        {
+            KButton zoomOut = screen.zoomOutButton;
+            if (zoomOut == null)
+            {
+                return;
+            }
+            Transform parent = zoomOut.transform.parent;
+            Transform existing = parent.Find(ClearButtonName);
+            if (existing == null)
+            {
+                if (count == 0)
+                {
+                    return;
+                }
+                GameObject go = Util.KInstantiateUI(zoomOut.gameObject, parent.gameObject, force_active: true);
+                go.name = ClearButtonName;
+                go.transform.SetAsFirstSibling();
+                KButton button = go.GetComponent<KButton>();
+                button.ClearOnClick();
+                button.ClearOnPointerEvents();
+                button.onClick += CancelAll;
+                // The filter's clear cross over the zoom buttons' dark square.
+                Image glyph = go.transform.Find("FG")?.GetComponent<Image>();
+                Sprite cross = Assets.GetSprite("cancel");
+                if (glyph != null && cross != null)
+                {
+                    glyph.sprite = cross;
+                }
+                existing = go.transform;
+            }
+            existing.gameObject.SetActive(count > 0);
+            if (count > 0)
+            {
+                ToolTip tip = existing.GetComponent<ToolTip>() ?? existing.gameObject.AddComponent<ToolTip>();
+                tip.UseFixedStringKey = false;
+                tip.SetSimpleTooltip(string.Format(ClearTooltip, count));
+            }
+        }
+
+        private static void CancelAll()
+        {
+            try
+            {
+                if (ResearchQueueData.Instance != null)
+                {
+                    ResearchQueueData.Instance.TargetIds.Clear();
+                }
+                // Refreshes the screen through ResearchScreen.OnActiveResearchChanged.
+                Research.Instance?.SetActiveResearch(null);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ResearchQueue.CancelAll", e);
+            }
+        }
+
         private static void SetTooltip(ResearchEntry entry, Tech tech, bool active, int position, int count)
         {
             ToolTip tooltip = entry.researchName != null ? entry.researchName.GetComponent<ToolTip>() : null;
@@ -381,6 +449,11 @@ namespace GravitasToolkit.Features
             }
             if (!active || tech.IsComplete())
             {
+                return;
+            }
+            if (position == 0 && count == 0)
+            {
+                // Nothing queued: the click starts researching it, as in the game.
                 return;
             }
             string line = position > 0 ? string.Format(QueuedTooltip, position, count) : AddHintTooltip;
@@ -475,11 +548,11 @@ namespace GravitasToolkit.Features
                 {
                     return true;
                 }
-                if (KeyInput.ShiftHeld() && TryAddTarget(tech))
+                if (!DebugHandler.InstantBuildMode && TryAddTarget(tech))
                 {
                     return false;
                 }
-                // A plain click replaces the whole queue, as in vanilla.
+                // Nothing researched yet, or instant build: the game's click, which replaces the whole queue.
                 data.TargetIds.Clear();
                 data.TargetIds.Add(tech.Id);
                 return true;

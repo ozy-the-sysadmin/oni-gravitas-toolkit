@@ -75,7 +75,6 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Material properties when choosing a material | Material Selection Properties | mesi |
 | More room types | Rooms Expanded | pether.pg |
 | More space POI information | Space POI Additional Info | That Arousing Platypus Elder God |
-| Movable panels | DraggableUI | Swistak |
 | Mute alerts by building type | Suppress Notifications | Aze |
 | New colony | Cluster Generation Manager | Sgt_Imalas |
 | Pip planting notice | Pip Planting Notification | Sgt_Imalas |

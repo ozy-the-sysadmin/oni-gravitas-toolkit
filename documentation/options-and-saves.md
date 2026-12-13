@@ -61,7 +61,8 @@ Result:
 - A save loaded without the mod: the game skips unknown component blocks and unknown building ids with a warning, no error.
 
 Features using it: SkillQueue, AutoSuitDelivery, BottlerAutoDrop, WasteNot (freshness slider), RenameAsteroids, GermSensorFilter,
-GermsAbsorbed (prefab components); ResearchQueue, CritterInventory, AchievementTracker, FilterableCompost, GymSchedule (colony-wide).
+GermsAbsorbed, RemoteWork (controllers' home dock) (prefab components); ResearchQueue, CritterInventory,
+AchievementTracker, FilterableCompost, GymSchedule (colony-wide).
 
 Hidden buildings: BuildableBackwall and BuildableVacillator always register their building defs, hidden (no build menu,
 no research, no codex) when the option is off, so built ones and orders still load and work.
@@ -69,7 +70,7 @@ no research, no codex) when the option is off, so built ones and orders still lo
 Not kept on purpose (the change is to a base-game building type): ports of PipedSodaFountain, PipedSuperComputer,
 SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); RobotBoosters and RoverRecharge storages
 (items drop beside the robot); BottleTransport (bottles in Conveyor Loaders drop beside them); NoManualDelivery
-(unticked boxes forgotten: keeping them would block deliveries); RemoteWork off-world home dock; MoreRooms room types.
+(unticked boxes forgotten: keeping them would block deliveries); MoreRooms room types.
 
 ## Testing "off"
 
@@ -88,7 +89,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
 - Only `[JsonProperty]` members are written. Some are edited by using the game, not as options:
-  `PanelOffsets`, `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
+  `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
   `OptionsShowFilter` (the options screen's list filter).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.

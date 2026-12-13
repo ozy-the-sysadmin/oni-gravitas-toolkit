@@ -139,7 +139,7 @@ namespace GravitasToolkit.Features
                 self.saveFile = filename;
                 if (self.scene != null)
                 {
-                    self.scene.ExpectedSeconds = self.Expected(filename, GuessFromSize(filename));
+                    self.scene.ExpectedSeconds = ExpectedForSave(filename, 25f);
                 }
             }
             catch (Exception e)
@@ -203,7 +203,7 @@ namespace GravitasToolkit.Features
             MeasureText(text, next);
             // The window writes the lines itself; the game's text must not show through underneath.
             text.SetText(string.Empty);
-            next.ExpectedSeconds = Expected(SaveLoader.GetActiveSaveFilePath(), 25f);
+            next.ExpectedSeconds = ExpectedForSave(SaveLoader.GetActiveSaveFilePath(), 25f);
 
             holding = true;
             holdFrames = 0;
@@ -361,17 +361,30 @@ namespace GravitasToolkit.Features
             }
             try
             {
-                string key = sceneRequested == BackendScene ? (saveFile ?? SaveLoader.GetActiveSaveFilePath()) : "scene:" + sceneRequested;
+                string key;
+                float value = seconds;
+                if (sceneRequested == BackendScene)
+                {
+                    // A colony: its seconds per MB past the fixed start, so the next save of it (an autosave, a bigger
+                    // file later on) is predicted from its own size.
+                    string file = saveFile ?? SaveLoader.GetActiveSaveFilePath();
+                    key = ColonyKey(file);
+                    value = Math.Max(0f, seconds - FixedSeconds) / Math.Max(0.1f, Megabytes(file));
+                }
+                else
+                {
+                    key = "scene:" + sceneRequested;
+                }
                 if (string.IsNullOrEmpty(key))
                 {
                     return;
                 }
                 Dictionary<string, float> history = Options.Instance.LoadSeconds;
-                if (history.Count > 60)
+                if (history.Count > 60 && !history.ContainsKey(key))
                 {
-                    history.Clear(); // old saves pile up; start over rather than track ages
+                    history.Clear(); // old colonies pile up; start over rather than track ages
                 }
-                history[key] = seconds;
+                history[key] = value;
                 POptions.WriteSettings(Options.Instance);
             }
             catch (Exception e)
@@ -389,18 +402,59 @@ namespace GravitasToolkit.Features
             return fallback;
         }
 
-        /// <summary>A first guess for a save never loaded before: bigger files take longer.</summary>
-        private static float GuessFromSize(string filename)
+        /// <summary>Seconds every load takes whatever the save's size.</summary>
+        private const float FixedSeconds = 5f;
+
+        /// <summary>
+        /// The colony a save belongs to: its folder (the game keeps a colony's saves in one folder, its autosaves in
+        /// an auto_save folder inside it). Old keys by file path are left unused.
+        /// </summary>
+        private static string ColonyKey(string file)
+        {
+            if (string.IsNullOrEmpty(file))
+            {
+                return null;
+            }
+            string folder = Path.GetDirectoryName(file);
+            if (string.Equals(Path.GetFileName(folder), "auto_save", StringComparison.OrdinalIgnoreCase))
+            {
+                folder = Path.GetDirectoryName(folder);
+            }
+            return string.IsNullOrEmpty(folder) ? null : "colony:" + folder;
+        }
+
+        /// <summary>A save's expected load time: the colony's learned rate times this file's size, else a guess from the size.</summary>
+        private static float ExpectedForSave(string file, float fallback)
+        {
+            string key = ColonyKey(file);
+            float megabytes = Megabytes(file);
+            if (megabytes <= 0f)
+            {
+                return fallback;
+            }
+            if (key != null && Options.Instance.LoadSeconds.TryGetValue(key, out float perMegabyte) && perMegabyte >= 0f)
+            {
+                return Mathf.Clamp(FixedSeconds + perMegabyte * megabytes, 1f, 600f);
+            }
+            return GuessFromSize(megabytes);
+        }
+
+        private static float Megabytes(string file)
         {
             try
             {
-                float megabytes = new FileInfo(filename).Length / (1024f * 1024f);
-                return Mathf.Clamp(8f + megabytes * 1.5f, 8f, 180f);
+                return string.IsNullOrEmpty(file) ? 0f : new FileInfo(file).Length / (1024f * 1024f);
             }
             catch (Exception)
             {
-                return 25f;
+                return 0f;
             }
+        }
+
+        /// <summary>A first guess for a save never loaded before: bigger files take longer.</summary>
+        private static float GuessFromSize(float megabytes)
+        {
+            return Mathf.Clamp(8f + megabytes * 1.5f, 8f, 180f);
         }
     }
 }

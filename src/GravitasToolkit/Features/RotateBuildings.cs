@@ -26,8 +26,10 @@ namespace GravitasToolkit.Features
     /// not offered a mirror (excludedIds: secondary pipe ports read raw, sky checks, fixed drop or spawn cells, fixed
     /// Duplicant spots, a pedestal whose item placement breaks).
     ///
-    /// The defs are changed whatever the option, so a building mirrored while the option was on keeps its orientation
-    /// in a save loaded with the option off; at Neutral a Rotatable changes nothing. Only the build tool follows the
+    /// The defs are changed once the option has ever been on (Options.RotateBuildingsUsed), off or not, so a building
+    /// mirrored while the option was on keeps its orientation in a save loaded with the option off; at Neutral a
+    /// Rotatable changes nothing. A player who never turned it on gets no Rotatable on these buildings, so turning it on
+    /// needs a restart (the defs are read once, when the prefabs are made). Only the build tool follows the
     /// option: off, it offers no rotation for the defs changed here and places them unturned. Removing the mod loads
     /// mirrored buildings unturned, which moves the ports and, for an even width, the footprint by one cell.
     /// </summary>
@@ -46,7 +48,7 @@ namespace GravitasToolkit.Features
             // Secondary pipe ports used unrotated by their dispensers and consumers.
             "RailGun", "RailGunPayloadOpener", "WarpConduitSender", "WarpConduitReceiver",
             // Sky, depth or range checks on fixed columns.
-            "ClusterTelescopeEnclosed", "LiquidPumpingStation",
+            "ClusterTelescopeEnclosed", "Telescope", "LiquidPumpingStation",
             // Output, spawn or drop cells fixed in code, outside the mirrored footprint.
             "LiquidCooledFan", "IceCooledFan", "SweepBotStation", "NuclearReactor", "CreatureGroundTrap", "CreatureTrap",
             // Duplicant or seat spots fixed on one side.
@@ -68,8 +70,46 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.RotateBuildings;
 
+        /// <summary>Off at load: the defs still change if the option was ever on, so mirrored buildings keep their side.</summary>
+        protected override void KeepWhileOff()
+        {
+            if (!Options.Instance.RotateBuildingsUsed && OptionsPredateUsedFlag())
+            {
+                // Options written before the flag existed: the option may have been on then, and mirrored buildings exist.
+                MarkUsed();
+            }
+            if (Options.Instance.RotateBuildingsUsed)
+            {
+                InstallPatches();
+            }
+        }
+
+        private static bool OptionsPredateUsedFlag()
+        {
+            try
+            {
+                string path = PeterHan.PLib.Options.POptions.GetConfigFilePath(typeof(Options));
+                return System.IO.File.Exists(path) && !System.IO.File.ReadAllText(path).Contains("\"" + nameof(Options.RotateBuildingsUsed) + "\"");
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("RotateBuildings.UsedFlag", e);
+                return true;
+            }
+        }
+
+        private static void MarkUsed()
+        {
+            Options.Instance.RotateBuildingsUsed = true;
+            PeterHan.PLib.Options.POptions.WriteSettings(Options.Instance);
+        }
+
         protected override void InstallPatches()
         {
+            if (Wanted && !Options.Instance.RotateBuildingsUsed)
+            {
+                MarkUsed();
+            }
             Prefix(AccessTools.Method(typeof(BuildTool), nameof(BuildTool.CanRotate)),
                 nameof(CanRotate_Prefix), "BuildTool.CanRotate");
             Prefix(AccessTools.Method(typeof(BuildTool), nameof(BuildTool.GetPermittedRotations)),
