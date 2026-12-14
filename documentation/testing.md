@@ -9,7 +9,8 @@ over a loopback HTTP server, run C# tests inside the game, take screenshots. It 
 | Part | What |
 |---|---|
 | `oniprobe.json` | The harness's view of this mod: id, project, test saves `ToolkitTest`, default saves, the feature registry, `tools/tests/ModKit.cs` |
-| `.mcp.json` | Registers the `oniprobe` MCP server (tools `instances`, `start`, `test`, `send`, `log`, `screenshot`, `stop`) |
+| `.mcp.json` | Registers the `oniprobe` MCP server (tools `instances`, `start`, `test`, `accept`, `send`, `log`, `screenshot`, `stop`) |
+| `tools/acceptance/` | Acceptance specs (Gherkin `.feature` files), this mod's steps and hooks (`steps/`), the last results (`results/`) |
 | `tools/tests/` | Helpers kept between changes (namespace `OniTests`); `ModKit.cs`: `Kit.Feature(id)`, `Kit.GravitasToolkitConfig`, `TestLab.SetOpt("Prop=value", o)` |
 | `.oniprobe/<instance>/` | Each instance's run home, state and screenshots (git-ignored) |
 
@@ -62,6 +63,19 @@ Some requirements are checked by running the game, not by a test file:
   -NoBuild`, load a colony and play it.
 - A save made with the feature on loads, and plays, with it off (same way) and without the mod (`start -WithoutMod
   -Save <file>`).
+
+## Acceptance runs
+
+Behaviour specs in Gherkin, run in the game by the toolbox's `accept` (MCP) or
+`<toolbox>\harness\oniprobe.ps1 accept -Background -Instance a`: by hand, above all after a game update, never per
+change. How specs, steps and tags work: `<toolbox>/harness/ACCEPTANCE.md`.
+
+- `Health.feature` is the load sweep: every option on, saved and loaded, then that save without the mod.
+- One `.feature` per feature worth one, named after the feature's Id, tagged `@option:<Id>`: its control run (the
+  option off) must fail, which proves the spec observes the feature.
+- This mod's steps and its hooks for options (`GravitasAcceptance`): `tools/acceptance/steps/`.
+- Commit `results/` after a run: it records the game build and mod version each feature last passed on.
+- On a machine whose test saves sit in an older-named folder, set `ONIPROBE_TEST_SAVES` for the run.
 
 ## Writing a test
 

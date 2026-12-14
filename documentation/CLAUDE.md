@@ -133,7 +133,8 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - **UI.** HTML mock-up first, approved before building; minimal, values first, very little text. All rules:
   [ui-guidelines.md](ui-guidelines.md). Before showing UI work, review it as a new player and as a veteran and fix what
   you find.
-- **Testing.** Pilot only the changed feature; never keep or re-run whole test suites. Batch checks, few launches;
+- **Testing.** Pilot only the changed feature; never keep or re-run whole test suites. The one exception: the acceptance
+  specs in `tools/acceptance/`, run by hand after a game update ([testing.md](testing.md)). Batch checks, few launches;
   background under Moono in an instance's isolated run home only; never touch the player's real profile, saves or other
   mods; never launch while the player's own game runs. Several instances may run side by side (one per agent or task)
   within the harness's memory guard; stop what you start. Looks and real-mouse behaviour must be confirmed on the
