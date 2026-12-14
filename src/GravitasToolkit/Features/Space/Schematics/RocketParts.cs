@@ -24,6 +24,8 @@ namespace GravitasToolkit.Features.Space
         public const string NoseconePart = "Nosecone";
         public const string CollectorPart = "Collector";
         public const string HabitatPart = "Habitat";
+        /// <summary>The Radiation Collector Module's own art, in the Solar Panel Module's place (tools/SpaceArt/collector_module.py).</summary>
+        public const string CollectorArt = "gt_collector_module_kanim";
 
         /// <summary>Our module and the game module it is saved as.</summary>
         public static readonly KeyValuePair<string, string>[] SavedAs =
@@ -284,19 +286,42 @@ namespace GravitasToolkit.Features.Space
                 {
                     selectable.SetName(name);
                 }
+                if (part == RocketParts.CollectorPart)
+                {
+                    UseArt(RocketParts.CollectorArt);
+                    gameObject.AddOrGet<RadiationCollector>();
+                    return;
+                }
                 SchematicBuildings.TintPrefab(gameObject);
                 if (part == RocketParts.NoseconePart)
                 {
                     RocketParts.FastDrills.Add(gameObject);
                 }
-                else if (part == RocketParts.CollectorPart)
-                {
-                    gameObject.AddOrGet<RadiationCollector>();
-                }
             }
             catch (Exception e)
             {
                 Log.WarnOnce("SpaceSchematics.RocketPart", e);
+            }
+        }
+
+        /// <summary>
+        /// Our art on a module loaded as the game's (saved under its name): on the module and on the meter the game module
+        /// may already have attached (the ones showing the game module's art); a meter made later copies the module's art.
+        /// </summary>
+        private void UseArt(string kanim)
+        {
+            KAnimFile art = Assets.GetAnim(kanim);
+            KAnimFile game = GetComponent<Building>()?.Def.AnimFiles[0];
+            if (art == null || game == null || game == art)
+            {
+                return;
+            }
+            foreach (KBatchedAnimController anim in GetComponentsInChildren<KBatchedAnimController>(true))
+            {
+                if (anim.AnimFiles != null && anim.AnimFiles.Length > 0 && anim.AnimFiles[0] == game)
+                {
+                    anim.SwapAnims(new[] { art });
+                }
             }
         }
 
@@ -535,7 +560,7 @@ namespace GravitasToolkit.Features.Space
         public override BuildingDef CreateBuildingDef()
         {
             SchematicBuildings.AddStrings(SchematicPool.Collector, SpaceSchematicsText.CollectorName, SpaceSchematicsText.CollectorDesc, SpaceSchematicsText.CollectorEffect);
-            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Collector, 3, 1, "rocket_solar_panel_module_kanim", 1000, 30f,
+            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Collector, 3, 1, RocketParts.CollectorArt, 1000, 30f,
                 BUILDINGS.ROCKETRY_MASS_KG.HOLLOW_TIER1, new[] { SimHashes.Lead.ToString() }, 9999f,
                 BuildLocationRule.Anywhere, BUILDINGS.DECOR.NONE, NOISE_POLLUTION.NOISY.TIER2);
             BuildingTemplates.CreateRocketBuildingDef(def);

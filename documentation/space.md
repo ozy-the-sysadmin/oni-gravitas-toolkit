@@ -346,6 +346,10 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
   - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's
     Radbolt Engine (0.1 radbolt per rad per cycle: 50 per cycle next to a sun, about 6 at the rim, double in a
     flare); also a solar panel module. Its line shows on the rocket's panel, beside the drilling line.
+    Its own art (`gt_collector_module`, built by `tools/SpaceArt/collector_module.py` from an approved Gemini picture):
+    the Solar Panel Module's outline in Gravitas white with a lead frame and green collector cells, still apart from the
+    game's glint across the glass; the anims keep the game module's names, and a module loaded as the Solar Panel
+    Module gets the art back with its marker.
   - Large Gravitas Habitat: the medium habitat's frame with a 28 by 28 cabin filling the whole rocket interior under a glass ceiling (sunlight for solar panels and beach chairs), all usable from the start (no walls to
     dig), windows in both side walls, two liquid and two gas ports.
 
