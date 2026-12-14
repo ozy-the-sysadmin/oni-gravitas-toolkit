@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features.Space
         public const string RepairSkill = "Building2";
         public const float CyclesToPark = 2f;
         public const string WakeSkill = "Medicine1";
-        public const int StationLooks = 3;
+        public const int StationLooks = 7;
 
         private static readonly SimHashes[] RefinedMetals = { SimHashes.Copper, SimHashes.Iron, SimHashes.Gold };
 
@@ -98,6 +98,7 @@ namespace GravitasToolkit.Features.Space
                 }
             }
             List<DiscoveryRecord> derelicts = records.FindAll(r => r.Kind == DiscoveryKind.Derelict);
+            DealLooks(derelicts, random);
             derelicts.Sort((a, b) => b.Tier.CompareTo(a.Tier));
             for (int i = 0; i < recharges && i < derelicts.Count; i++)
             {
@@ -195,10 +196,28 @@ namespace GravitasToolkit.Features.Space
             return null;
         }
 
+        /// <summary>Gives each derelict a different picture; only a map with more derelicts than pictures repeats one.</summary>
+        private static void DealLooks(List<DiscoveryRecord> derelicts, System.Random random)
+        {
+            List<int> deck = new List<int>();
+            foreach (DiscoveryRecord record in derelicts)
+            {
+                if (deck.Count == 0)
+                {
+                    for (int i = 0; i < StationLooks; i++)
+                    {
+                        deck.Add(i);
+                    }
+                    Shuffle(deck, random);
+                }
+                record.Look = deck[deck.Count - 1];
+                deck.RemoveAt(deck.Count - 1);
+            }
+        }
+
         /// <summary>A derelict's stash by tier, one requirement, and one extra reward.</summary>
         private static void RollDerelict(DiscoveryRecord record, System.Random random)
         {
-            record.Look = random.Next(StationLooks);
             string databanks = DatabankHelper.ID;
             switch (record.Tier)
             {

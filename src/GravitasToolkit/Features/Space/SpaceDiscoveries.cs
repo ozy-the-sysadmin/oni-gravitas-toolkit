@@ -56,7 +56,6 @@ namespace GravitasToolkit.Features.Space
         /// <summary>Markers whose starmap picture has its tint (anomalies, the vault): the picture is made when the starmap first shows it.</summary>
         private static readonly HashSet<int> tinted = new HashSet<int>();
         private static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
-        private static readonly Color VaultTint = new Color(1f, 0.82f, 0.4f);
 
         public SpaceDiscoveries()
         {
@@ -301,23 +300,24 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        /// <summary>The station picture: derelicts use station 2, 3 or 7 (never placed by the game's own tables), cryo pods 5 and 6, the vault 8 (tinted).</summary>
-        public static string StationAnim(string kind, int look)
+        /// <summary>The mod's starmap pictures (<see cref="MarkerKanim"/>); derelicts have <see cref="DiscoveryPlacement.StationLooks"/> of them.</summary>
+        private static readonly string[] DerelictPictures =
+            { "research_ship", "cargo_tug", "mining_drone", "observatory", "comms_relay", "fuel_depot", "station_section" };
+
+        public const string MarkerKanim = "gt_space_markers_kanim";
+
+        /// <summary>The picture in <see cref="MarkerKanim"/> for a found derelict, cryo pod or vault.</summary>
+        public static string MarkerPicture(string kind, int look)
         {
             if (kind == DiscoveryKind.CryoPod)
             {
-                return look == 0 ? "station_5" : "station_6";
+                return look == 0 ? "cryo_pod_1" : "cryo_pod_2";
             }
             if (kind == DiscoveryKind.Vault)
             {
-                return "station_8";
+                return "vault";
             }
-            switch (look)
-            {
-                case 0: return "station_2";
-                case 1: return "station_3";
-                default: return "station_7";
-            }
+            return DerelictPictures[Mathf.Clamp(look, 0, DerelictPictures.Length - 1)];
         }
 
         internal static void SetState(DiscoveryRecord record, DiscoveryState state)
@@ -447,7 +447,7 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        /// <summary>Anomalies and the vault reuse game pictures; a tint tells them apart (until their own art exists).</summary>
+        /// <summary>Anomalies reuse the Temporal Tear's picture; a tint tells them apart from it.</summary>
         private static void TintMarkers()
         {
             ClusterMapScreen map = ClusterMapScreen.Instance;
@@ -461,7 +461,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     continue;
                 }
-                if (marker.Kind != DiscoveryKind.Anomaly && marker.Kind != DiscoveryKind.Vault || marker.State == DiscoveryState.Signal)
+                if (marker.Kind != DiscoveryKind.Anomaly || marker.State == DiscoveryState.Signal)
                 {
                     tinted.Add(marker.RecordId);
                     continue;
@@ -469,7 +469,7 @@ namespace GravitasToolkit.Features.Space
                 KBatchedAnimController anim = map.GetEntityVisAnim(marker)?.GetFirstAnimController();
                 if (anim != null)
                 {
-                    anim.TintColour = marker.Kind == DiscoveryKind.Vault ? VaultTint : AnomalyTint;
+                    anim.TintColour = AnomalyTint;
                     tinted.Add(marker.RecordId);
                 }
             }

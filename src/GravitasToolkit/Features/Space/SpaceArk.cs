@@ -256,9 +256,9 @@ namespace GravitasToolkit.Features.Space
 
         public static ClusterGridEntity.AnimConfig MarkerAnim() => new ClusterGridEntity.AnimConfig
         {
-            animFile = Assets.GetAnim("harvestable_space_poi_kanim"),
-            initialAnim = "organic_mass_field",
-            playMode = KAnim.PlayMode.Loop,
+            animFile = Assets.GetAnim(SpaceDiscoveries.MarkerKanim),
+            initialAnim = "seed_vault",
+            playMode = KAnim.PlayMode.Once,
         };
 
         // ------------------------------------------------------------------------------------------------

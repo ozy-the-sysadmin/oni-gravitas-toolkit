@@ -58,7 +58,7 @@ namespace GravitasToolkit.Features.Space
             {
                 return SpaceArk.MarkerAnim();
             }
-            return new AnimConfig { animFile = Assets.GetAnim("gravitas_space_poi_kanim"), initialAnim = SpaceDiscoveries.StationAnim(Kind, Look), playMode = KAnim.PlayMode.Loop };
+            return new AnimConfig { animFile = Assets.GetAnim(SpaceDiscoveries.MarkerKanim), initialAnim = SpaceDiscoveries.MarkerPicture(Kind, Look), playMode = KAnim.PlayMode.Once };
         }
 
         public override Sprite GetUISprite()

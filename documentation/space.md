@@ -140,9 +140,11 @@ Texts: `SpaceDiscoveriesText.cs` (`SPACE.DISCOVERIES`), `SpaceTraitsText.cs` (`S
 
 ## Art to request
 
-Derelict and cryo pod markers reuse the game's space POI stations; the events reuse the game's event pictures. Own
-art (a derelict Gravitas ship in three states of wear, a drifting cryo pod) would be Gemini edits of
-`gravitas_space_poi_kanim` stations.
+Found derelicts, cryo pods, the vault and the ark have their own starmap pictures, one static kanim
+(`anim/gravitas/gt_space_markers`, built by `tools/SpaceArt/space_markers.py` from the approved Gemini cut-outs; the
+art job is local). Seven derelict pictures (research ship, cargo tug, mining drone, observatory, comms relay, fuel depot,
+station section) are dealt from a shuffled deck at placement, so a map repeats one only past seven derelicts; the two
+cryo pods have one each. Unknown signals keep the game's question mark. The events reuse the game's event pictures.
 
 ## Known gaps
 
@@ -195,9 +197,9 @@ nothing was granted (feature off, known already, six dealt): the reward is then 
 
 ## Art to request
 
-The anomaly marker is the Temporal Tear's closed-loop frame tinted purple, the vault a station tinted gold; the events
-reuse `warpworldreveal_kanim` (anomaly) and `printerceptordiscovered_kanim` (vault, fragments). Own art would be Gemini
-edits: a violet anomaly from `temporal_tear_kanim`, a sealed vault from `gravitas_space_poi_kanim` station 8.
+The anomaly marker is the Temporal Tear's closed-loop frame tinted purple, the vault its own sealed-vault picture
+(`gt_space_markers`); the events reuse `warpworldreveal_kanim` (anomaly) and `printerceptordiscovered_kanim` (vault,
+fragments).
 
 ## Known gaps
 
@@ -301,9 +303,8 @@ Texts: `WormholeText.cs` (`SPACE.WORMHOLES`), `SPACE.PROBE_THE_TEAR`, `SPACE.ARK
 ## Art to request
 
 Placeholders from the game: wormhole and white hole are the Temporal Tear's animation tinted blue / white; the ark
-uses the space POI field art; the popups reuse `warpworldreveal_kanim` and `cryofriend_kanim` (the frosted vault shares the cryo pod picture). Own art (Gemini
-edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`, a Gravitas seed vault from
-`gravitas_space_poi_kanim`.
+has its own seed-vault picture (`gt_space_markers`); the popups reuse `warpworldreveal_kanim` and `cryofriend_kanim` (the frosted vault shares the cryo pod picture). Own art (Gemini
+edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`.
 
 ## Known gaps
 
