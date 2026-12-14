@@ -6,6 +6,7 @@ Feature: Auto eject
   Background:
     Given a lab
     And a finished Neural Vacillator in the lab
+    And the Neural Vacillator is charged
     And a Duplicant in the lab
 
   Scenario: The Neural Vacillator finishes on its own

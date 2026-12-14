@@ -30,6 +30,20 @@ namespace OniTests
 
     public static class GravitasSteps
     {
+        // A Neural Vacillator built with BuildableVacillator starts empty: a Vacillator Recharge delivered to its storage
+        // charges it, as a Duplicant's delivery does.
+        [Given("the Neural Vacillator is charged")]
+        public static IEnumerator VacillatorCharged()
+        {
+            ScenarioContext.SetupOnly("charging the vacillator");
+            GeneShuffler vac = ScenarioContext.Get("the Neural Vacillator").GetComponent<GeneShuffler>();
+            if (vac.IsConsumed)
+            {
+                vac.storage.Store(TestLab.Spawn("GeneShufflerRecharge", Grid.PosToCell(vac)), true);
+            }
+            yield return Wait.GameTime(30f, () => !vac.IsConsumed && vac.geneShufflerSMI.IsInsideState(vac.geneShufflerSMI.sm.idle), "the vacillator charged and ready");
+        }
+
         // AutoEject: the Neural Vacillator. Assigning is what the building's assignment side screen does.
         [When("the Duplicant is assigned to the Neural Vacillator")]
         public static IEnumerator AssignToVacillator()
@@ -47,7 +61,7 @@ namespace OniTests
         public static IEnumerator VacillatorUsedUp(int minutes)
         {
             GeneShuffler vac = ScenarioContext.Get("the Neural Vacillator").GetComponent<GeneShuffler>();
-            yield return Wait.GameTime(minutes * 60f, () => vac.IsConsumed, "the vacillator used up (state " + vac.geneShufflerSMI.GetCurrentState().name + ")");
+            yield return Wait.GameTime(minutes * 60f, () => vac.IsConsumed, () => "the vacillator used up (it is in state " + vac.geneShufflerSMI.GetCurrentState().name + ")");
         }
     }
 }
