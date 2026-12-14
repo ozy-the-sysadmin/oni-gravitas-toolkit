@@ -52,7 +52,7 @@ namespace OniTests
             MinionIdentity dupe = ScenarioContext.Get("the Duplicant").GetComponent<MinionIdentity>();
             Klei.AI.Traits traits = dupe.GetComponent<Klei.AI.Traits>();
             Expect.That(TUNING.DUPLICANTSTATS.GENESHUFFLERTRAITS.Any(t => !traits.HasTrait(t.id)),
-                dupe.GetProperName() + " can still gain a vacillator trait");
+                dupe.GetProperName() + " already has every trait the vacillator gives");
             vac.assignable.Assign(dupe.assignableProxy.Get());
             yield return Kit.Frames(5);
         }

@@ -40,7 +40,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | **off** | no | nothing | — | orig |
-| `AutoEject` | Neural Vacillator and Teleporter finish without the button press; the automatic finish leaves the camera alone (trait shown as a notification, not a dialog). | on | no | nothing | — | orig |
+| `AutoEject` | Neural Vacillator and Teleporter finish without the button press; the automatic finish leaves the camera alone (trait shown as a notification, not a dialog). | on | no | nothing | acceptance/AutoEject.feature | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | — | orig |
 | `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | — | orig, Moono |
 | `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs carry the rotation once the option has ever been on (`RotateBuildingsUsed`; options files from before the flag count as used), so a save keeps mirrored buildings with the option off; a player who never used it gets no `Rotatable` on these buildings; the option gates only the build tool (blueprints keep their saved orientation). | on | yes | orientation of mirrored or turned buildings (the game's `Rotatable`) | — | Moono (2026-12-02) |
@@ -93,14 +93,14 @@ Columns:
 | `AutoSuitDelivery` + `…Delay` (1 cycle) | An empty suit dock asks for a suit by itself after a wait; never a dock set to Leave Empty (a dock already empty when first seen counts as one). | on | no | `AutoSuitDock`, `AutoSuitCheckpoint` | — | orig |
 | `BottlerAutoDrop` | Enable Auto-Drop button on Canister and Bottle Fillers. | on | no | `BottlerAutoDropper` on fillers | — | orig |
 | `DispenserDropGuard` | Protect Drops button on the Automatic Dispenser: only higher-priority storage (and Sweepys from a higher-priority dock) collect what it drops. | on | no | `DispenserDropGuardSetting` on dispensers | — | Moono |
-| `FoodStorageDefaults` | New Ration Boxes accept only foods that never spoil (and medicine), new Refrigerators and Mini Fridges only foods that spoil; foods discovered later follow while the filter is untouched. | on | no | `FoodStorageDefaultFilter` marker on storages built with the default | — | Moono |
+| `FoodStorageDefaults` | New Ration Boxes accept only foods that never spoil (and medicine), new Refrigerators and Mini Fridges only foods that spoil; foods discovered later follow while the filter is untouched. | on | no | `FoodStorageDefaultFilter` marker on storages built with the default | acceptance/FoodStorageDefaults.feature | Moono |
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | **off** | yes | bottles held in Conveyor Loaders (game storage) | — | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | — | orig |
 | `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | — | orig |
 | `NoManualDelivery` | "Allow Manual Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | — | orig |
 | `RefuelWhenDisabled` | Duplicants keep supplying buildings that are switched off. | on | no | nothing | — | orig |
 | `StorageCapacity` + `…Solid`, `…Food`, `…Liquid`, `…Gas` (1×) | Storage capacity multipliers; 1 = base game. | **off** | no | nothing | — | orig |
-| `UnburyItems` | Items stuck in Neutronium move to the nearest free cell (max 4). | on | no | nothing | — | Moono |
+| `UnburyItems` | Items stuck in Neutronium move to the nearest free cell (max 4). | on | no | nothing | acceptance/UnburyItems.feature | Moono |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`, "Food freshness") | Eat older food first; minimum-freshness slider on food storages. | both on | no | `FoodFreshnessFilter` on food storages | — | orig |
 
 ## Information & overlays
@@ -154,7 +154,7 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `InstantSandbox` | Dig, deconstruct, mop and harvest act at once with Instant Build. | on | no | nothing | — | orig, Moono |
+| `InstantSandbox` | Dig, deconstruct, mop and harvest act at once with Instant Build. | on | no | nothing | acceptance/InstantSandbox.feature | orig, Moono |
 | `SandboxTools` | Destroy-tool filter and more Spawner items. | on | no | filter choice in the game's player prefs (`GravitasToolkit.SandboxDestroyFilter`) | — | orig, Moono |
 | `SandboxUnlock` | The sandbox button also turns sandbox off again. | on | no | nothing | none | orig |
 | `SandboxDebug` | A DEBUG button beside SANDBOX turns the game's debug mode (developer keys, Ctrl+` tools) on and off; off on every colony load, on sandbox lock and on leaving. | on | no | nothing | — | Moono |
