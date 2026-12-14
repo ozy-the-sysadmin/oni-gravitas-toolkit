@@ -2926,7 +2926,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY"
-msgid "32 new Duplicants, each with a new hairstyle."
+msgid "36 new Duplicants, each with a new hairstyle."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.FALLING_SAND.SUMMARY
@@ -7531,7 +7531,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.TOOLTIP"
-msgid "Adds 32 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are."
+msgid "Adds 36 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FALLING_SAND.NAME

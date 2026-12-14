@@ -715,7 +715,7 @@ namespace GravitasToolkit.Core
         public bool HairstyleContent { get; set; } = true;
 
         // [ExtraDuplicants]
-        [Option("Extra Duplicants", "Adds 32 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are.", Duplicants)]
+        [Option("Extra Duplicants", "Adds 36 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are.", Duplicants)]
         [JsonProperty]
         public bool ExtraDuplicants { get; set; } = true;
 
