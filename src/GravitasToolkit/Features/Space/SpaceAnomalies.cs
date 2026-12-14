@@ -119,8 +119,8 @@ namespace GravitasToolkit.Features.Space
             bool vault = record.Kind == DiscoveryKind.Vault;
             StringBuilder text = new StringBuilder();
             text.Append(vault ? (string)SpaceDiscoveriesText.VaultFlavour : SpaceDiscoveriesText.AnomalyFlavour);
-            text.Append("\n\n").Append(status.Line);
-            text.Append("\n\n").Append(RewardLine(record));
+            text.Append(' ').Append(RewardLine(record));
+            text.Append('\n').Append(status.Line);
             if (!status.Met)
             {
                 text.Append('\n').Append(SpaceDiscoveriesText.LeaveHint);

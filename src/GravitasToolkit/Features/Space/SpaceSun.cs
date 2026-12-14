@@ -90,7 +90,7 @@ namespace GravitasToolkit.Features.Space
             {
                 if (sun != null)
                 {
-                    Util.KDestroyGameObject(sun.gameObject);
+                    StarmapEntities.Destroy(sun);
                     sun = null;
                 }
                 return;
@@ -201,7 +201,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     return;
                 }
-                Transform line = entry.display_go.transform.Find(LineName);
+                Transform line = LineParent(entry.display_go.transform)?.Find(LineName);
                 WorldContainer world = representedObject.GetComponent<WorldContainer>();
                 if (!InColony || world == null)
                 {
@@ -242,26 +242,32 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
+        /// <summary>The name text the line hangs under, so it follows the name wherever the label's layout puts it (the
+        /// "Name" row is shorter than its text).</summary>
+        private static RectTransform LineParent(Transform root)
+        {
+            LocText name = root.GetComponentInChildren<LocText>(true);
+            return name != null ? name.rectTransform : null;
+        }
+
         /// <summary>The line under the name: light icon and value, radiation icon and value; it does not take part in the label's layout.</summary>
         private static Transform MakeLine(Transform root)
         {
             LocText name = root.GetComponentInChildren<LocText>(true);
-            RectTransform nameRow = root.Find("Name") as RectTransform;
-            if (name == null)
+            RectTransform parent = LineParent(root);
+            if (name == null || parent == null)
             {
                 return null;
             }
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)root);
             GameObject go = new GameObject(LineName, typeof(RectTransform));
             RectTransform rt = go.GetComponent<RectTransform>();
-            rt.SetParent(root, false);
+            rt.SetParent(parent, false);
             go.AddComponent<LayoutElement>().ignoreLayout = true;
-            RectTransform reference = nameRow != null ? nameRow : name.rectTransform;
-            rt.anchorMin = reference.anchorMin;
-            rt.anchorMax = reference.anchorMax;
-            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 1f);
             rt.sizeDelta = new Vector2(320f, 30f);
-            rt.anchoredPosition = reference.anchoredPosition + new Vector2(0f, -25f);
+            rt.anchoredPosition = Vector2.zero;
             HorizontalLayoutGroup row = go.AddComponent<HorizontalLayoutGroup>();
             row.childAlignment = TextAnchor.MiddleCenter;
             row.spacing = 3f;

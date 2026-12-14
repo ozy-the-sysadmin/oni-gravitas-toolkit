@@ -402,5 +402,8 @@ mod's personalities (Tova).
   even at the main menu, was not the mod: the harness minimises the game window and, with the game's default vertical
   sync (vSyncCount 1), Moono's Vulkan output then waits about 250 ms a frame (4.1 fps at 8 % of one core); vertical
   sync off in the same window gives 60 fps.
-- Seen, not fixed: right after the options are switched off and on in game, the light and radiation line can overlap
-  the asteroid names until the next load.
+- Starmap labels (2026-12-14): the light and radiation line hangs under the asteroid's name text, so it no longer
+  overlaps the name (it did on a fresh colony and after switching the options in game). Identifying a signal, or switching
+  Space discoveries or Wormholes off, used to leave the old marker pictures drawn on an open starmap; markers now leave
+  the grid before they are destroyed (`StarmapEntities.Destroy`). Checked in game: 0 left-over pictures after identifying
+  12 signals and after both options off and on.

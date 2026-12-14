@@ -220,10 +220,7 @@ namespace GravitasToolkit.Features.Space
         {
             foreach (SpaceMarker marker in markers.Values)
             {
-                if (marker != null)
-                {
-                    Util.KDestroyGameObject(marker.gameObject);
-                }
+                StarmapEntities.Destroy(marker);
             }
             markers.Clear();
             tinted.Clear();
@@ -247,7 +244,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     return;
                 }
-                Util.KDestroyGameObject(old.gameObject);
+                StarmapEntities.Destroy(old);
             }
             tinted.Remove(record.Id);
             GameObject go = new GameObject("GravitasToolkitDiscovery" + record.Id);

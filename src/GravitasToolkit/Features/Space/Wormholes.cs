@@ -150,10 +150,7 @@ namespace GravitasToolkit.Features.Space
         {
             foreach (WormholeMarker marker in markers)
             {
-                if (marker != null)
-                {
-                    Util.KDestroyGameObject(marker.gameObject);
-                }
+                StarmapEntities.Destroy(marker);
             }
             markers.Clear();
             entries.Clear();
@@ -231,7 +228,7 @@ namespace GravitasToolkit.Features.Space
             int index = pair * 2;
             if (index < markers.Count && markers[index] != null)
             {
-                Util.KDestroyGameObject(markers[index].gameObject);
+                StarmapEntities.Destroy(markers[index]);
                 markers[index] = MakeMarker(data, pair, false);
             }
         }
