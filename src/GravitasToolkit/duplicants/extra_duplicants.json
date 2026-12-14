@@ -31,7 +31,7 @@
     "Description": "{0}s are always running late, which is impressive in a colony where nobody has anywhere to be." },
   "MARGOT": { "Name": "Margot", "Gender": "Female", "PersonalityType": "Sweet", "StressTrait": "Banshee", "JoyTrait": "StickerBomber", "StickerType": "glowinthedark", "HeadShape": 1, "Mouth": 1, "Eyes": 4, "Body": 4, "Hair": "gt_c_t02",
     "Description": "This {0} trims her own bangs with a pair of Hatch claws. Somehow they always come out perfectly straight." },
-  "INGRID": { "Name": "Ingrid", "Gender": "Female", "PersonalityType": "Grumpy", "StressTrait": "Aggressive", "JoyTrait": "SuperProductive", "HeadShape": 3, "Mouth": 3, "Eyes": 4, "Body": 2, "Hair": "gt_c_t03",
+  "INGRID": { "Name": "Ingmar", "Gender": "Male", "PersonalityType": "Grumpy", "StressTrait": "Aggressive", "JoyTrait": "SuperProductive", "HeadShape": 3, "Mouth": 3, "Eyes": 3, "Body": 2, "Hair": "gt_c_t03",
     "Description": "{0}s don't take breaks. They take short, intense moments of disappointment in everyone else." },
   "PELL": { "Name": "Pell", "Gender": "Female", "PersonalityType": "Sweet", "StressTrait": "BingeEater", "JoyTrait": "BalloonArtist", "HeadShape": 2, "Mouth": 2, "Eyes": 2, "Body": 3, "Hair": "gt_c_t04",
     "Description": "This {0} braids her hair whenever she's nervous, which is why it's always braided." },
