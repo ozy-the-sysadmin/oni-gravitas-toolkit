@@ -144,7 +144,7 @@ Found derelicts, cryo pods, the vault and the ark have their own starmap picture
 (`anim/gravitas/gt_space_markers`, built by `tools/SpaceArt/space_markers.py` from the approved Gemini cut-outs; the
 art job is local). Seven derelict pictures (research ship, cargo tug, mining drone, observatory, comms relay, fuel depot,
 station section) are dealt from a shuffled deck at placement, so a map repeats one only past seven derelicts; the two
-cryo pods have one each. Unknown signals keep the game's question mark. The events reuse the game's event pictures.
+cryo pods have one each. A derelict's name follows its picture ("Derelict fuel depot"). Unknown signals keep the game's question mark. The events reuse the game's event pictures.
 
 ## Known gaps
 

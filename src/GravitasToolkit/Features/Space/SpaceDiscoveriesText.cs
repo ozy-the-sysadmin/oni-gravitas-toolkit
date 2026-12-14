@@ -6,8 +6,14 @@ namespace GravitasToolkit.Features.Space
         // ---- Starmap ----------------------------------------------------------------------------------
         public static LocString SignalName = "Unknown signal";
         public static LocString SignalDesc = "Something out here answers our scans. Send a rocket to see what it is.";
-        public static LocString DerelictName = "Derelict Gravitas ship";
-        public static LocString DerelictDesc = "A Gravitas ship, dark and drifting. Its hatch is shut.";
+        public static LocString DerelictResearchShip = "Derelict research ship";
+        public static LocString DerelictCargoTug = "Derelict cargo tug";
+        public static LocString DerelictMiningDrone = "Derelict mining drone";
+        public static LocString DerelictObservatory = "Derelict observatory";
+        public static LocString DerelictCommsRelay = "Derelict comms relay";
+        public static LocString DerelictFuelDepot = "Derelict fuel depot";
+        public static LocString DerelictStationSection = "Derelict station section";
+        public static LocString DerelictDesc = "Gravitas hardware, dark and drifting. Its hatch is shut.";
         public static LocString CryoPodName = "Drifting cryo pod";
         public static LocString CryoPodDesc = "A sealed cryo pod. Someone is asleep inside.";
         /// <summary>{0}: the discovery's name.</summary>
@@ -24,8 +30,7 @@ namespace GravitasToolkit.Features.Space
         public static LocString IdentifiedNoticeTooltip = "A crewed rocket stopped there can explore it. Click to show it on the starmap.";
 
         // ---- Events -----------------------------------------------------------------------------------
-        public static LocString DerelictTitle = "Derelict Gravitas ship";
-        public static LocString DerelictFlavour = "Gravitas markings, scorched hull plates and a hatch sealed from the inside. The crew is long gone, but the hold may not be empty.";
+        public static LocString DerelictFlavour = "Gravitas markings, scorched hull plates and a hatch sealed tight. Whoever ran it is long gone, but its stores may not be empty.";
         public static LocString CryoTitle = "Drifting cryo pod";
         public static LocString CryoFlavour = "A Gravitas cryo pod, still powered after all this time. Through the frosted glass, a sleeper breathes very slowly.";
         public static LocString OpenHatch = "Open the hatch";

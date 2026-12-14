@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features.Space
             m_location = record.Hex;
         }
 
-        public override string Name => SpaceDiscoveries.MarkerName(Kind, State);
+        public override string Name => SpaceDiscoveries.MarkerName(Kind, State, Look);
 
         public override EntityLayer Layer => EntityLayer.POI;
 

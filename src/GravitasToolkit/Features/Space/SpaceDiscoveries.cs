@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.Space
 {
     /// <summary>
-    /// "Space discoveries" (Spaced Out, colonies made with a sun): derelict Gravitas ships and drifting cryo pods hidden on
+    /// "Space discoveries" (Spaced Out, colonies made with a sun): derelict Gravitas wrecks and drifting cryo pods hidden on
     /// free hexes of the starmap, rolled once per colony (DiscoveryPlacement) and saved as records (SpaceDiscoveriesData).
     /// - When a hex with one is revealed, an "Unknown signal" shows there (SpaceMarker, never saved) with a notice.
     /// - Any rocket that goes there identifies it: its art and name show. So does an operational telescope (either kind)
@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features.Space
     /// items in hexes stay collectible; the sleeper loads as a base-game look-alike. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "building:ClusterTelescope|sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Signals on the starmap: derelict Gravitas ships and cryo pods for crewed rockets to explore.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Signals on the starmap: derelict Gravitas wrecks and cryo pods for crewed rockets to explore.")]
     internal sealed class SpaceDiscoveries : Feature
     {
         private static SpaceDiscoveries instance;
@@ -262,7 +262,7 @@ namespace GravitasToolkit.Features.Space
             markers[record.Id] = marker;
         }
 
-        public static string MarkerName(string kind, DiscoveryState state)
+        public static string MarkerName(string kind, DiscoveryState state, int look)
         {
             if (state <= DiscoveryState.Signal)
             {
@@ -275,7 +275,7 @@ namespace GravitasToolkit.Features.Space
                 case DiscoveryKind.Anomaly: name = SpaceDiscoveriesText.AnomalyName; break;
                 case DiscoveryKind.Vault: name = SpaceDiscoveriesText.VaultName; break;
                 case SpaceArk.Kind: name = SpaceArkText.Name; break;
-                default: name = SpaceDiscoveriesText.DerelictName; break;
+                default: name = DerelictName(look); break;
             }
             return state == DiscoveryState.Claimed ? string.Format(SpaceDiscoveriesText.ExploredFormat, name) : name;
         }
@@ -303,6 +303,21 @@ namespace GravitasToolkit.Features.Space
         /// <summary>The mod's starmap pictures (<see cref="MarkerKanim"/>); derelicts have <see cref="DiscoveryPlacement.StationLooks"/> of them.</summary>
         private static readonly string[] DerelictPictures =
             { "research_ship", "cargo_tug", "mining_drone", "observatory", "comms_relay", "fuel_depot", "station_section" };
+
+        /// <summary>A derelict's name, after its picture.</summary>
+        public static string DerelictName(int look)
+        {
+            switch (look)
+            {
+                case 0: return SpaceDiscoveriesText.DerelictResearchShip;
+                case 1: return SpaceDiscoveriesText.DerelictCargoTug;
+                case 2: return SpaceDiscoveriesText.DerelictMiningDrone;
+                case 3: return SpaceDiscoveriesText.DerelictObservatory;
+                case 4: return SpaceDiscoveriesText.DerelictCommsRelay;
+                case 5: return SpaceDiscoveriesText.DerelictFuelDepot;
+                default: return SpaceDiscoveriesText.DerelictStationSection;
+            }
+        }
 
         public const string MarkerKanim = "gt_space_markers_kanim";
 
@@ -389,7 +404,7 @@ namespace GravitasToolkit.Features.Space
                     if (record.State <= DiscoveryState.Signal)
                     {
                         SetState(record, DiscoveryState.Identified);
-                        Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
+                        Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State, record.Look)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
                     }
                     if (!SpaceCrew.IsStopped(craft))
                     {
@@ -637,7 +652,7 @@ namespace GravitasToolkit.Features.Space
                 if (record.State == DiscoveryState.Signal && AxialUtil.GetDistance(record.Hex, from) <= radius)
                 {
                     SetState(record, DiscoveryState.Identified);
-                    Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
+                    Notice(record, string.Format(SpaceDiscoveriesText.IdentifiedNoticeFormat, MarkerName(record.Kind, record.State, record.Look)), SpaceDiscoveriesText.IdentifiedNoticeTooltip);
                 }
             }
         }

@@ -216,7 +216,7 @@ namespace GravitasToolkit.Features.Space
                 case DiscoveryKind.Anomaly: return SpaceDiscoveriesText.AnomalyTitle;
                 case DiscoveryKind.Vault: return SpaceDiscoveriesText.VaultTitle;
                 case SpaceArk.Kind: return SpaceArkText.Title;
-                default: return SpaceDiscoveriesText.DerelictTitle;
+                default: return SpaceDiscoveries.DerelictName(record.Look);
             }
         }
 

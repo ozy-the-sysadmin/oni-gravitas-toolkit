@@ -3076,7 +3076,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_DISCOVERIES.SUMMARY"
-msgid "Signals on the starmap: derelict Gravitas ships and cryo pods for crewed rockets to explore."
+msgid "Signals on the starmap: derelict Gravitas wrecks and cryo pods for crewed rockets to explore."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.SPACE_FIELDS.SUMMARY
@@ -8541,7 +8541,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.TOOLTIP"
-msgid "Spaced Out, for colonies made with a sun. Derelict Gravitas ships hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it, and so does a working telescope that reaches it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again."
+msgid "Spaced Out, for colonies made with a sun. Derelict Gravitas wrecks (ships, stations, drones) hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it, and so does a working telescope that reaches it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME
@@ -12609,24 +12609,49 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.CYCLES_FORMAT"
 msgid "{0} cycles"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_CARGO_TUG
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_CARGO_TUG"
+msgid "Derelict cargo tug"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_COMMS_RELAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_COMMS_RELAY"
+msgid "Derelict comms relay"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_DESC"
-msgid "A Gravitas ship, dark and drifting. Its hatch is shut."
+msgid "Gravitas hardware, dark and drifting. Its hatch is shut."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FLAVOUR
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FLAVOUR"
-msgid "Gravitas markings, scorched hull plates and a hatch sealed from the inside. The crew is long gone, but the hold may not be empty."
+msgid "Gravitas markings, scorched hull plates and a hatch sealed tight. Whoever ran it is long gone, but its stores may not be empty."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_NAME
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_NAME"
-msgid "Derelict Gravitas ship"
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FUEL_DEPOT
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_FUEL_DEPOT"
+msgid "Derelict fuel depot"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_TITLE
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_TITLE"
-msgid "Derelict Gravitas ship"
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_MINING_DRONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_MINING_DRONE"
+msgid "Derelict mining drone"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_OBSERVATORY
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_OBSERVATORY"
+msgid "Derelict observatory"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_RESEARCH_SHIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_RESEARCH_SHIP"
+msgid "Derelict research ship"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_STATION_SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.DERELICT_STATION_SECTION"
+msgid "Derelict station section"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.DISCOVERIES.EXPLORED_DESC
