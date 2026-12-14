@@ -73,6 +73,16 @@ Local job folder (git-ignored): `_previews/art/hair-triples/`.
 6. `tools/HairKanim/hair-kanim.ps1 -Source _previews/art/hair-triples` writes the two kanims (style list and colour
    choices in `tools/HairKanim/hairstyles.json`).
 
+### Catalog faces
+
+The Duplicant catalog, the Skills and Jobs tables and other lists show a small front face per personality
+(`Personality.GetMiniIcon`, sprite `dreamIcon_<Name>`). Ours are `src/GravitasToolkit/dreamicons/dreamicon_<id>.png`,
+registered under that sprite name by the loader. Made in `_previews/art/dupe-icons/` (local): a game render of each
+Duplicant's head, a blank front-facing catalog head drawn beside it in its skin colour, Gemini adds the simplified hair
+(Klei's faces as a style-only reference; a render-to-face example sheet made it copy Klei's Duplicants), then cut and
+placed like Klei's (`final.py`): 128x128 canvas, head 88 px wide, centred, chin 13 px above the bottom; hair that
+would leave the canvas shrinks the whole face. The loader clamps the texture (a repeating edge bleeds onto the top). A new personality needs its face, or it shows the "unknown" icon.
+
 ## Follow-ups
 
 - Personality names and bios are English only, in the JSON; translation keys could come from a `strings` table.

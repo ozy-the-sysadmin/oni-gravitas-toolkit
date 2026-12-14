@@ -489,7 +489,8 @@ namespace GravitasToolkit.Features
         private static void RegisterDreamIcon(ContentPack pack, string id, Dictionary<string, string> icons)
         {
             // Same casing as Personality.GetMiniIcon (culture ToLower included).
-            HashedString key = new HashedString("dreamIcon_" + id[0] + id.Substring(1).ToLowerInvariant());
+            string name = "dreamIcon_" + id[0] + id.Substring(1).ToLowerInvariant();
+            HashedString key = new HashedString(name);
             if (Assets.Sprites == null || Assets.Sprites.ContainsKey(key))
             {
                 return;
@@ -500,6 +501,12 @@ namespace GravitasToolkit.Features
                 try
                 {
                     sprite = PUIUtils.LoadSpriteFile(path);
+                    if (sprite != null)
+                    {
+                        // Repeating edges bleed a solid bottom row onto the top of the icon; Klei's atlas clamps.
+                        sprite.texture.wrapMode = TextureWrapMode.Clamp;
+                        sprite.name = name;
+                    }
                 }
                 catch (Exception e)
                 {
