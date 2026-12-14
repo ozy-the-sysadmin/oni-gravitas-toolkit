@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.17.0 - 2026-12-14
+
+### New
+- Four new Duplicants with new hairstyles: Reggie, Petra, Augustin and Jinx.
+- The Extra Duplicants have their own faces in the Duplicant catalog and the Duplicant lists.
+
 ## v0.16.0 - 2026-12-12
 
 ### New
