@@ -395,6 +395,10 @@ namespace GravitasToolkit.Core
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool SpaceDiscoveries { get; set; } = true;
 
+        /// <summary>The starmap's discovery log is folded to its title bar (the player's choice, kept between colonies).</summary>
+        [JsonProperty]
+        public bool SpaceDiscoveriesLogFolded { get; set; }
+
         [Option("Space discoveries: how many", "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony.", "World generation")]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]

@@ -1,0 +1,1 @@
+The starmap has a discovery log in its bottom-left corner: how many discoveries are explored, the nearest unread signal, what each found one still needs, and the bonuses and traits collected; a tap shows a discovery on the map.

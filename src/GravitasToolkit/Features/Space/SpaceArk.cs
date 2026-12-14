@@ -245,7 +245,7 @@ namespace GravitasToolkit.Features.Space
             float cycles = record.ParkedSeconds / DiscoveryEvents.SecondsPerCycle;
             bool parked = cycles >= record.ReqAmount;
             status.Met = bay && parked;
-            string need = string.Format(SpaceArkText.NeedsFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
+            string need = DiscoveryEvents.Need(record);
             string state = status.Met ? (string)SpaceDiscoveriesText.Met
                 : !bay ? (string)SpaceArkText.NoBay
                 : string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));

@@ -70,6 +70,19 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
+        /// <summary>What the bonus does, in a few words (the discovery log's value column).</summary>
+        public static string Effect(string id)
+        {
+            switch (id)
+            {
+                case StarCharts: return SpaceDiscoveriesText.LogStarChartsEffect;
+                case HarvestTechniques: return SpaceDiscoveriesText.LogHarvestTechniquesEffect;
+                case SurveyData: return SpaceDiscoveriesText.LogSurveyDataEffect;
+                case FieldResonance: return SpaceDiscoveriesText.LogFieldResonanceEffect;
+                default: return "";
+            }
+        }
+
         public static string Description(string id)
         {
             switch (id)

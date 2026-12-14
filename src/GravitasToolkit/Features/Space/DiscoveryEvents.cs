@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features.Space
                 return SpaceArk.Check(record, craft);
             }
             Status status = default;
-            string need;
+            string need = Need(record);
             string state;
             switch (record.ReqKind)
             {
@@ -51,14 +51,12 @@ namespace GravitasToolkit.Features.Space
                     status.Met = aboard >= record.ReqAmount - 0.01f;
                     if (ElementLoader.GetElement(tag) != null)
                     {
-                        need = string.Format(SpaceDiscoveriesText.BringFormat, GameUtil.GetFormattedMass(record.ReqAmount), tag.ProperName());
                         state = string.Format(SpaceDiscoveriesText.AboardFormat, GameUtil.GetFormattedMass(aboard));
                         status.Missing = string.Format(SpaceDiscoveriesText.MissingBringFormat, GameUtil.GetFormattedMass(record.ReqAmount - aboard), tag.ProperName());
                     }
                     else
                     {
                         // Items (data banks): counted, not weighed.
-                        need = string.Format(SpaceDiscoveriesText.BringItemsFormat, DiscoveryRewards.Describe(new RewardItem { Tag = record.ReqTag, Amount = record.ReqAmount }));
                         state = string.Format(SpaceDiscoveriesText.AboardFormat, GameUtil.GetFormattedInt(Mathf.Floor(aboard)));
                         status.Missing = string.Format(SpaceDiscoveriesText.MissingBringItemsFormat, DiscoveryRewards.Describe(new RewardItem { Tag = record.ReqTag, Amount = Mathf.Ceil(record.ReqAmount - aboard) }));
                     }
@@ -68,7 +66,6 @@ namespace GravitasToolkit.Features.Space
                 {
                     float cycles = record.ParkedSeconds / SecondsPerCycle;
                     status.Met = cycles >= record.ReqAmount;
-                    need = string.Format(SpaceDiscoveriesText.ParkFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
                     state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
                     status.Missing = string.Format(SpaceDiscoveriesText.MissingParkFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"));
                     break;
@@ -77,7 +74,6 @@ namespace GravitasToolkit.Features.Space
                 {
                     float cycles = record.ParkedSeconds / SecondsPerCycle;
                     status.Met = cycles >= record.ReqAmount;
-                    need = string.Format(SpaceDiscoveriesText.StudyFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
                     state = string.Format(SpaceDiscoveriesText.ParkedSoFarFormat, Mathf.Min(cycles, record.ReqAmount));
                     status.Missing = HasResearchModule(craft)
                         ? string.Format(SpaceDiscoveriesText.MissingParkFormat, SpaceDiscoveriesText.Cycles(Mathf.Max(0.1f, record.ReqAmount - cycles), "0.0"))
@@ -88,7 +84,6 @@ namespace GravitasToolkit.Features.Space
                 {
                     string skill = SkillName(record.ReqSkill);
                     status.Met = crew.Exists(m => m != null && Knows(m, record.ReqSkill));
-                    need = string.Format(SpaceDiscoveriesText.SkillFormat, skill);
                     state = null;
                     status.Missing = string.Format(SpaceDiscoveriesText.MissingSkillFormat, skill);
                     break;
@@ -110,6 +105,29 @@ namespace GravitasToolkit.Features.Space
                 }
             }
             return status;
+        }
+
+        /// <summary>What a record asks for, as its event says it ("a rocket parked here for 3 cycles").</summary>
+        public static string Need(DiscoveryRecord record)
+        {
+            switch (record.ReqKind)
+            {
+                case SpaceArk.ParkWithBay:
+                    return string.Format(SpaceArkText.NeedsFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
+                case RequirementKind.Bring:
+                {
+                    Tag tag = new Tag(record.ReqTag);
+                    return ElementLoader.GetElement(tag) != null
+                        ? string.Format(SpaceDiscoveriesText.BringFormat, GameUtil.GetFormattedMass(record.ReqAmount), tag.ProperName())
+                        : string.Format(SpaceDiscoveriesText.BringItemsFormat, DiscoveryRewards.Describe(new RewardItem { Tag = record.ReqTag, Amount = record.ReqAmount }));
+                }
+                case RequirementKind.Park:
+                    return string.Format(SpaceDiscoveriesText.ParkFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
+                case RequirementKind.Study:
+                    return string.Format(SpaceDiscoveriesText.StudyFormat, SpaceDiscoveriesText.Cycles(record.ReqAmount));
+                default:
+                    return string.Format(SpaceDiscoveriesText.SkillFormat, SkillName(record.ReqSkill));
+            }
         }
 
         /// <summary>The craft carries a research module (for a Study requirement).</summary>

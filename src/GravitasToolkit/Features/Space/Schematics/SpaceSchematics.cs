@@ -43,6 +43,9 @@ namespace GravitasToolkit.Features.Space
 
         private static bool IsActive => instance != null && instance.Active;
 
+        /// <summary>Schematics are on (for the discovery log's count).</summary>
+        internal static bool On => IsActive;
+
         protected override void InstallPatches()
         {
             KeepWhileOff();

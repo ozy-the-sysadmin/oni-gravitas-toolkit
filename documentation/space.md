@@ -112,6 +112,19 @@ Texts: `SpaceDiscoveriesText.cs` (`SPACE.DISCOVERIES`), `SpaceTraitsText.cs` (`S
 - Cryo pod: wakes Orrin or Vesna (own looks, Ancient Knowledge, +5 every attribute, a space trait, 3 skill points),
   who joins the crew and the colony.
 
+## Discovery log
+
+A panel in the starmap's bottom-left corner (`Features/Space/DiscoveryLog.cs`), part of this option, shown only on the
+starmap in a colony with discoveries. Built from the parts of the starmap's right-hand panels (`PinnedResourcesPanel`:
+title bar, fold arrow, rows), with 44 px rows for touch.
+- Title: explored / all discoveries of the kinds that are on, the hidden vault included, so the goal never moves. Its
+  arrow folds the log to the bar; the choice is a player setting (`SpaceDiscoveriesLogFolded`).
+- Rows: the nearest unread signal (distance from the home asteroid, in hexes, and the unread count), each identified
+  discovery with its picture and need (`DiscoveryEvents.Need`) and parked time, then "Explored" and "Bonuses and
+  traits" counts that open their list in place (one at a time), code fragments (vault on) and schematics (schematics on).
+- A tap on a discovery row selects its marker and moves the starmap there (the notices' `ShowOnStarmap`).
+- Rebuilt once per second while shown; the body stops at 55 % of the screen's height and scrolls.
+
 ## Rules
 
 - Placement once per colony, seeded: empty hexes not next to an asteroid, at least 2 from the centre; count by amount
@@ -148,7 +161,6 @@ cryo pods have one each. A derelict's name follows its picture ("Derelict fuel d
 
 ## Known gaps
 
-- The discovery log window (WP3) is not built: its mock-up awaits approval.
 - The amount is a mod option, not a Space-sheet setting.
 - Cargo bays collect the stash only for the materials their filter allows (game behaviour).
 
@@ -203,7 +215,6 @@ fragments).
 
 ## Known gaps
 
-- The discovery log window (WP3) has a mock-up only.
 - The sky darkening during an eclipse was not looked at on a surface in game yet.
 
 ## Fields, comets, forecasts and rocket solar panels

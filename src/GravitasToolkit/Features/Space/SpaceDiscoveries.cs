@@ -55,7 +55,7 @@ namespace GravitasToolkit.Features.Space
 
         /// <summary>Markers whose starmap picture has its tint (anomalies, the vault): the picture is made when the starmap first shows it.</summary>
         private static readonly HashSet<int> tinted = new HashSet<int>();
-        private static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
+        internal static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
 
         public SpaceDiscoveries()
         {
@@ -87,6 +87,7 @@ namespace GravitasToolkit.Features.Space
             Postfix(AccessTools.Method(typeof(StoredMinionConfig), nameof(StoredMinionConfig.CreatePrefab)), nameof(CreatePrefab_Postfix), "StoredMinionConfig.CreatePrefab");
             BracketSave(ModPersonalitySaves.BeforeSave, ModPersonalitySaves.AfterSave);
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Postfix(AccessTools.Method(typeof(ClusterMapScreen), "OnShow"), nameof(ClusterMapScreen_OnShow_Postfix), "ClusterMapScreen.OnShow");
             Type telescope = typeof(ClusterTelescope.ClusterTelescopeWorkable);
             Postfix(AccessTools.Method(telescope, "OnSpawn"), nameof(Telescope_OnSpawn_Postfix), "ClusterTelescope.ClusterTelescopeWorkable.OnSpawn");
             Postfix(AccessTools.Method(telescope, "OnCleanUp"), nameof(Telescope_OnCleanUp_Postfix), "ClusterTelescope.ClusterTelescopeWorkable.OnCleanUp");
@@ -100,6 +101,7 @@ namespace GravitasToolkit.Features.Space
                 tinted.Clear();
                 SpaceStations.Forget();
                 SpaceDiscoveriesData.Forget();
+                DiscoveryLog.Forget();
             });
         }
 
@@ -137,6 +139,18 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
+        private static void ClusterMapScreen_OnShow_Postfix(bool show)
+        {
+            try
+            {
+                DiscoveryLog.OnStarmapShown(show);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceDiscoveries.Log", e);
+            }
+        }
+
         private static void Game_OnSpawn_Postfix()
         {
             try
@@ -160,6 +174,7 @@ namespace GravitasToolkit.Features.Space
             if (!InColony || ClusterGrid.Instance == null || SaveGame.Instance == null)
             {
                 ClearMarkers();
+                DiscoveryLog.Sync();
                 return;
             }
             SpaceDiscoveriesData data = SaveGame.Instance.gameObject.AddOrGet<SpaceDiscoveriesData>();
@@ -201,10 +216,14 @@ namespace GravitasToolkit.Features.Space
             {
                 SpaceStations.RevealVault(data, notify: false);
             }
+            DiscoveryLog.Sync();
         }
 
+        /// <summary>The live marker of a record, or null.</summary>
+        internal static SpaceMarker Marker(int recordId) => markers.TryGetValue(recordId, out SpaceMarker marker) ? marker : null;
+
         /// <summary>Cryo pods follow their own option; the rest always shows while the feature is on.</summary>
-        private static bool Shown(DiscoveryRecord record)
+        internal static bool Shown(DiscoveryRecord record)
         {
             switch (record.Kind)
             {
@@ -563,7 +582,7 @@ namespace GravitasToolkit.Features.Space
             NotificationManager.Instance.AddNotification(notice);
         }
 
-        private static void ShowOnStarmap(int recordId)
+        internal static void ShowOnStarmap(int recordId)
         {
             try
             {

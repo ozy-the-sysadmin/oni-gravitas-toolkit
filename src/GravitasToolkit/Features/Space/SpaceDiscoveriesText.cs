@@ -131,6 +131,34 @@ namespace GravitasToolkit.Features.Space
         /// <summary>A derelict's result line. {0}: fragments found, {1}: needed.</summary>
         public static LocString FragmentFromDerelictFormat = "A code fragment ({0}/{1}).";
         public static LocString VaultNotice = "Gravitas vault located";
+        // ---- Discovery log (bottom-left corner of the starmap) ---------------------------------------
+        /// <summary>{0}: discoveries explored, {1}: all the colony's discoveries.</summary>
+        public static LocString LogTitleFormat = "Discoveries  {0} / {1}";
+        public static LocString LogNearestSignal = "Nearest signal";
+        /// <summary>{0}: signals not yet identified.</summary>
+        public static LocString LogUnreadFormat = "{0} unread";
+        /// <summary>Distance from the home asteroid. {0}: hexes.</summary>
+        public static LocString LogHexesFormat = "{0} hexes";
+        /// <summary>Time parked so far. {0}: cycles so far, {1}: cycles needed.</summary>
+        public static LocString LogCyclesFormat = "{0:0.0} / {1} cycles";
+        public static LocString LogExplored = "Explored";
+        public static LocString LogBonusesAndTraits = "Bonuses and traits";
+        public static LocString LogCodeFragments = "Code fragments";
+        public static LocString LogSchematics = "Schematics";
+        /// <summary>{0}: found, {1}: out of.</summary>
+        public static LocString LogCountFormat = "{0} / {1}";
+        /// <summary>Short needs under a discovery's name. {0}: the skill.</summary>
+        public static LocString LogNeedSkillFormat = "{0} aboard";
+        public static LocString LogNeedPark = "A rocket parked here";
+        public static LocString LogNeedStudy = "A research module parked here";
+        public static LocString LogNeedArk = "A solid cargo bay parked here";
+        /// <summary>{0}: mass and material, or the items ("500 kg Steel", "10 Data Banks").</summary>
+        public static LocString LogNeedBringFormat = "{0} in the rocket";
+        public static LocString LogStarChartsEffect = "-10% fuel";
+        public static LocString LogHarvestTechniquesEffect = "+10% drilling";
+        public static LocString LogSurveyDataEffect = "+1 telescope hex";
+        public static LocString LogFieldResonanceEffect = "+10% refill";
+
         public static LocString VaultNoticeTooltip = "The code fragments point to a sealed vault. Click to show it on the starmap.";
     }
 }
