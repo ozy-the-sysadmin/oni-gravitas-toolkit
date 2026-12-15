@@ -4,8 +4,10 @@
 # printed Duplicant is an ordinary one: the colony loads without the mod. Without the feature, pod cards have no
 # Customize button, no reroll and no chooser, and the pod offers at most 3 Duplicants.
 #
-# The colony start screen exists only while a new colony is made, which the harness cannot reach: every scenario works
-# on the Printing Pod's offer, with editing set to "At colony start and the Printing Pod" where it needs the window.
+# Most scenarios work on the Printing Pod's offer, with editing set to "At colony start and the Printing Pod" where they
+# need the window. The colony start's Duplicant selection is reached from the main menu with New Game and Start in the
+# New colony window (ClusterSetup, on by default); those scenarios leave the run's colony, which the runner loads again
+# after them, and the new colony's saves are deleted.
 # "Duplicant editing" is a setting with three values and the pod's choices are numbers: they are set by Given steps, so
 # those scenarios have no control run; the on/off sub-options are @option tags.
 Feature: Duplicant editing and Printing Pod
@@ -21,6 +23,27 @@ Feature: Duplicant editing and Printing Pod
     And the Printing Pod has a new offer waiting
     When the player opens the Printing Pod's offer
     Then no Duplicant card of the offer has a Customize button
+
+  @timeout:1800
+  Scenario: The colony start's Duplicant cards have a Customize button, and an edit comes into the new colony
+    Given the player is at the main menu
+    And the game's default cluster is chosen for a new game
+    And Duplicant editing is set to "At colony start only"
+    When the player starts a new colony from the main menu
+    Then every Duplicant card of the colony start has a Customize button
+    When the player customizes a Duplicant card
+    And the player renames the Duplicant Gravitina in the Customize window
+    And the player presses OK in the Customize window
+    And the player embarks with the Duplicants
+    Then the colony has a Duplicant called Gravitina
+
+  @timeout:1800
+  Scenario: With editing set to Never, the colony start's cards have no Customize button
+    Given the player is at the main menu
+    And the game's default cluster is chosen for a new game
+    And Duplicant editing is set to "Never"
+    When the player starts a new colony from the main menu
+    Then no Duplicant card of the colony start has a Customize button
 
   Scenario: An untouched Duplicant stays the game's roll
     Given Duplicant editing is set to "At colony start and the Printing Pod"

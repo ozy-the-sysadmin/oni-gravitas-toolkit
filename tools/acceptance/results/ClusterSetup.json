@@ -3,7 +3,7 @@
   "file": "tools/acceptance/ClusterSetup.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.54\u002B7122428.dirty",
   "scenarios": [
     {
       "name": "New Game opens the New colony window and none of the game\u0027s setup screens",

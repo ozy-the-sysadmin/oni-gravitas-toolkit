@@ -1,6 +1,7 @@
 // DupeGeneration ("Duplicant editing and Printing Pod"): the Customize window on the Printing Pod's Duplicant cards, the
-// pod's numbers of choices, its rerolls and the care package chooser. The colony start screen exists only while a new
-// colony is made, which the harness cannot reach: every scenario works on the Printing Pod's offer.
+// pod's numbers of choices, its rerolls and the care package chooser; and the colony start's Duplicant selection, reached
+// from the main menu with New Game (New colony's window, then Start), which leaves the run's colony: the runner loads it
+// again after those scenarios.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,11 +25,20 @@ namespace OniTests
 
         private static ImmigrantScreen Screen => Expect.NotNull(ImmigrantScreen.instance, "the Printing Pod screen");
 
+        /// <summary>The colony start's Duplicant selection while it is up (a new colony being made), else the Printing Pod's screen.</summary>
+        private static CharacterSelectionController Selection => ColonyStartScreen() ?? (CharacterSelectionController)Screen;
+
+        private static MinionSelectScreen ColonyStartScreen()
+        {
+            MinionSelectScreen s = UnityEngine.Object.FindObjectOfType<MinionSelectScreen>();
+            return s != null && s.isActiveAndEnabled ? s : null;
+        }
+
         private static List<CharacterContainer> DuplicantCards() =>
-            (Screen.containers ?? new List<ITelepadDeliverableContainer>()).OfType<CharacterContainer>().Where(c => c != null).ToList();
+            (Selection.containers ?? new List<ITelepadDeliverableContainer>()).OfType<CharacterContainer>().Where(c => c != null).ToList();
 
         private static List<CarePackageContainer> PackageCards() =>
-            (Screen.containers ?? new List<ITelepadDeliverableContainer>()).OfType<CarePackageContainer>().Where(c => c != null).ToList();
+            (Selection.containers ?? new List<ITelepadDeliverableContainer>()).OfType<CarePackageContainer>().Where(c => c != null).ToList();
 
         private static string CardName(CharacterContainer card) => card.stats == null ? "(no Duplicant yet)" : Names.Plain(card.stats.Name);
 
@@ -185,6 +195,37 @@ namespace OniTests
             List<CharacterContainer> with = cards.Where(HasGear).ToList();
             Expect.That(with.Count == 0, "a Customize button shows on " + string.Join(", ", with.Select(CardName).ToArray()));
         }
+
+        // ---------------------------------------------------------------- the colony start
+
+        /// <summary>New Game, Start in the New colony window, and world generation: the colony start's Duplicant selection.</summary>
+        [When("the player starts a new colony from the main menu")]
+        public static IEnumerator StartsNewColony()
+        {
+            yield return NewColonySteps.OpenWindowBody();
+            yield return NewColonySteps.StartToDuplicantSelection();
+            MinionSelectScreen select = Expect.NotNull(ColonyStartScreen(), "the colony start's Duplicant selection");
+            yield return Wait.Until(() => DuplicantCards().Count > 0 && DuplicantCards().All(c => c.stats != null), 20f, "the colony start's Duplicant cards to be drawn");
+            yield return Kit.Frames(5);
+            ScenarioContext.Note("the colony start offers " + string.Join(", ", DuplicantCards().Select(CardName).ToArray()) + (select.IsStarterMinion ? "" : " (not marked as the colony start)"));
+        }
+
+        [Then("every Duplicant card of the colony start has a Customize button")]
+        public static IEnumerator EveryStartCardHasCustomize()
+        {
+            Expect.NotNull(ColonyStartScreen(), "the colony start's Duplicant selection");
+            return EveryCardHasCustomize();
+        }
+
+        [Then("no Duplicant card of the colony start has a Customize button")]
+        public static IEnumerator NoStartCardHasCustomize()
+        {
+            Expect.NotNull(ColonyStartScreen(), "the colony start's Duplicant selection");
+            return NoCardHasCustomize();
+        }
+
+        [When("the player embarks with the Duplicants")]
+        public static IEnumerator Embarks() => NewColonySteps.Embark();
 
         // ---------------------------------------------------------------- the Customize window
 

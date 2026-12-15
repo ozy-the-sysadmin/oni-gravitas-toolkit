@@ -34,6 +34,12 @@ namespace OniTests
         public static IEnumerator AtMainMenu()
         {
             ScenarioContext.SetupOnly("leaving the colony for the main menu");
+            return QuitToMainMenu();
+        }
+
+        /// <summary>The pause menu's Quit, then the main menu once it is up.</summary>
+        internal static IEnumerator QuitToMainMenu()
+        {
             Kit.Pause();
             // What the pause menu's Quit does once its loading overlay is up.
             PauseScreen.TriggerQuitGame();
@@ -61,10 +67,13 @@ namespace OniTests
                 {
                     return;
                 }
-                string prefix = Path.GetFullPath(SaveLoader.GetSavePrefix()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 string dir = Path.GetDirectoryName(Path.GetFullPath(path));
                 string homeDir = Path.GetDirectoryName(Path.GetFullPath(home));
-                if (dir != null && dir.StartsWith(prefix + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && !SamePath(dir, homeDir))
+                // A new colony's folder is under the local saves, or under the cloud saves when the game keeps them there.
+                bool underSaves = new[] { SaveLoader.GetSavePrefix(), SaveLoader.GetCloudSavePrefix() }.Where(p => !string.IsNullOrEmpty(p))
+                    .Select(p => Path.GetFullPath(p).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+                    .Any(p => dir != null && dir.StartsWith(p + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+                if (underSaves && !SamePath(dir, homeDir))
                 {
                     if (Directory.Exists(dir))
                     {
@@ -129,7 +138,7 @@ namespace OniTests
         [When("the player opens the New colony window")]
         public static IEnumerator OpenWindow() => OpenWindowBody();
 
-        private static IEnumerator OpenWindowBody()
+        internal static IEnumerator OpenWindowBody()
         {
             yield return ClickNewGameBody();
             NcWindow w = NcWindow.Current;
@@ -562,6 +571,13 @@ namespace OniTests
 
         private static IEnumerator StartAndEmbarkBody()
         {
+            yield return StartToDuplicantSelection();
+            yield return Embark();
+        }
+
+        /// <summary>Start in the open New colony window, then world generation, until the colony start's Duplicant selection is up.</summary>
+        internal static IEnumerator StartToDuplicantSelection()
+        {
             NcWindow w = Window();
             Expect.That(!w.StartButton.Disabled, "Start is disabled; the band shows: " + (w.BandText ?? "nothing"));
             ScenarioContext.Values[StartedKey] = w.Setup.Clone();
@@ -585,6 +601,14 @@ namespace OniTests
                 yield return null;
             }
             yield return Kit.Frames(10);
+        }
+
+        /// <summary>The colony start's Embark button, then the new colony once loaded and first saved.</summary>
+        internal static IEnumerator Embark()
+        {
+            MinionSelectScreen select = UnityEngine.Object.FindObjectOfType<MinionSelectScreen>();
+            Expect.That(select != null && select.isActiveAndEnabled, "no Duplicant selection is open");
+            Expect.That(select.proceedButton.isInteractable, "the Embark button is disabled");
             select.proceedButton.SignalClick(KKeyCode.Mouse0);
             yield return Wait.Until(() => Game.Instance != null && !Game.Instance.IsLoading() && SpeedControlScreen.Instance != null && GameClock.Instance != null
                 && ClusterManager.Instance != null && Kit.Dupes().Count > 0, 300f, "the new colony with its Duplicants");
@@ -593,6 +617,12 @@ namespace OniTests
             // The game saves a new colony once its welcome message shows: let that save finish before leaving.
             float saveEnd = Time.realtimeSinceStartup + 120f;
             while (!string.IsNullOrEmpty(path) && !File.Exists(path) && Time.realtimeSinceStartup < saveEnd)
+            {
+                yield return null;
+            }
+            // Its preview picture is written after it: deleted before that, the folder would come back with the picture alone.
+            string preview = string.IsNullOrEmpty(path) ? null : Path.ChangeExtension(path, ".png");
+            while (preview != null && !File.Exists(preview) && Time.realtimeSinceStartup < saveEnd)
             {
                 yield return null;
             }
