@@ -44,19 +44,19 @@ without a passing record; `none` = no spec.
 
 | Option | Tier | Rules | Specs | Status | For the player |
 |---|---|---|---|---|---|
-| `ZoomOut` | A | The camera zooms out past the game's limit | — | none | Frame rate at the widest zoom |
-| `SensorLimits` | A | A sensor accepts a typed threshold above the game's maximum | — | none | — |
+| `ZoomOut` | A | The camera zooms out past the game's limit | `ZoomOut.feature` | written | Frame rate at the widest zoom |
+| `SensorLimits` | A | A sensor accepts a typed threshold above the game's maximum | `SensorLimits.feature` | written | — |
 | `MiniPodDeconstruct` | A | A Mini-Pod can be deconstructed (Spaced Out) | — | none | — |
-| `SandboxUnlock` | A | The sandbox button turns sandbox off again | — | none | — |
-| `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | — | none | Draw order and looks |
-| `DebrisCard` | A | Selecting loose items on a tile lists them all in one card | — | none | Card layout |
-| `MuteAlerts` | A | An alert of a muted building type makes no sound | — | none | — |
+| `SandboxUnlock` | A | The sandbox button turns sandbox off again | `SandboxUnlock.feature` | written | — |
+| `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | `DrywallHidesPipes.feature` | written | Draw order and looks |
+| `DebrisCard` | A | Selecting loose items on a tile lists them all in one card | `DebrisCard.feature` | written | Card layout |
+| `MuteAlerts` | A | An alert of a muted building type makes no sound | `MuteAlerts.feature` | written | — |
 | `AutoEject` | A | The Neural Vacillator finishes on its own | `AutoEject.feature` | passes (build 766861) | — |
-| `GeyserCalculator` | A | A geyser's panel shows the extra figures | — | none | — |
+| `GeyserCalculator` | A | A geyser's panel shows the extra figures | `GeyserCalculator.feature` | written | — |
 | `AutosaveDragFix` | A | An autosave due during a drag waits for the drag to end | — | none | Real mouse drag |
-| `BuildingRanges` | A | Selecting a pump, Tepidizer or fan shows the area it acts on | — | none | Looks of the area |
-| `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | — | none | Looks |
-| `LogicLabels` | A | The automation overlay writes a sensor's setting on it | — | none | Font and placement |
+| `BuildingRanges` | A | Selecting a pump, Tepidizer or fan shows the area it acts on | `BuildingRanges.feature` | written | Looks of the area |
+| `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | `PipPlantOverlay.feature` | written | Looks |
+| `LogicLabels` | A | The automation overlay writes a sensor's setting on it | `LogicLabels.feature` | written | Font and placement |
 | `NoManualDelivery` (R) | B | A hand-supplied building has an "Allow Manual Deliveries" box; unticked, Duplicants stop delivering to it by hand; the box is kept through save and load | `NoManualDelivery.feature` | passes (build 766861) | — |
 | `QueueForSinks` | B | A Duplicant waits for a busy wash station whose queue is on; a wait ends after 20 s (no spec yet: needs a station kept busy past 20 s); a new station starts with the "Queue at new stations" value; the queue setting is kept through save and load | `QueueForSinks.feature` | passes (build 766861) | — |
 | `InstantSandbox` | A | Digging acts at once with Instant Build | `InstantSandbox.feature` | passes (build 766861) | — |
@@ -68,8 +68,8 @@ without a passing record; `none` = no spec.
 | `SweepByType` | A | A sweep with a kind filter marks only items of that kind | — | none | — |
 | `BetterAirFilters` (R) | A | A Deodorizer can be built on a wall or a ceiling | — | none | — |
 | `InstantSwitchToggle` | A | Shift+click flips a switch without selecting it | — | none | Real mouse; Deck long press |
-| `HideAlerts` | A | A hidden kind of alert no longer shows | — | none | Hover icons; Deck swipe |
-| `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | — | none | Tooltip layout |
+| `HideAlerts` | A | A hidden kind of alert no longer shows | `HideAlerts.feature` | written | Hover icons; Deck swipe |
+| `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | `MaterialProperties.feature` | written | Tooltip layout |
 | `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | passes (build 766861) | — |
 | `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | — | none | — |
 | `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | `FilterableCompost.feature` | passes (build 766861) | — |
@@ -115,7 +115,7 @@ without a passing record; `none` = no spec.
 | `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | — | none | Meter placement at 100 % and 135 %; window looks |
 | `RealTimeClock` | A | The computer's time shows after the frame rate meter | — | none | Looks |
 | `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | — | none | — |
-| `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | — | none | — |
+| `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | written | — |
 | `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | passes (build 766861) | — |
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | — | none | — |
@@ -126,7 +126,7 @@ without a passing record; `none` = no spec.
 | `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
 | `AllSkins` | A | A base-game skin not owned can be chosen | — | none | — |
 | `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | `SteelLadder.feature` | passes (build 766861) | Looks |
-| `UnifiedRates` | A | A rate shows per second and per cycle | — | none | — |
+| `UnifiedRates` | A | A rate shows per second and per cycle | `UnifiedRates.feature` | written | — |
 | `Darkness` | Generic | Only looks: nothing in the game changes | — | none | Darkness and Duplicant light looks |
 | `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | `DispenserDropGuard.feature` | passes (build 766861) | — |
 | `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | `BuildableWoodPile.feature` | passes (build 766861) | — |
