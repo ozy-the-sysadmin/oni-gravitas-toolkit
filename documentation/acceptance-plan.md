@@ -81,7 +81,7 @@ without a passing record; `none` = no spec.
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | passes (build 766861) | — |
-| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861) | The colony start screen's Customize button; the Customize window, choosers, real mouse |
+| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861) | The colony start screen's Customize button looks; the Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
 | `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | passes (build 766861) | The New colony window, real mouse, 1280x800 |
@@ -107,7 +107,7 @@ without a passing record; `none` = no spec.
 | `PipPlantNotice` | A | A notice appears when a Pip plants a seed | `PipPlantNotice.feature` | passes (build 766861) | Sound |
 | `PipedSodaFountain` (R) | B | The Soda Fountain takes its CO2 by pipe; turned off, the port leaves existing fountains and nothing is destroyed | `PipedSodaFountain.feature` | passes (build 766861) | — |
 | `SweepyDockPorts` (R) | B | Sweepy's Dock sends what it collects out by conveyor and pipe; turned off, the ports leave existing docks and nothing is destroyed | `SweepyDockPorts.feature` | passes (build 766861) | — |
-| `HairstyleContent` | Generic | Nothing to observe without a Dupery-made content mod installed | — | none | With a content mod: its hairstyles show |
+| `HairstyleContent` | Generic | Nothing to observe in a harness game: it needs a Dupery-made content mod enabled when the game starts, and each harness start writes a fresh mod list enabling only the mod and OniProbe (a mod found in the mods folder starts disabled). Needs a toolbox way to enable a content-only mod at start | — | none | With a content mod: its hairstyles show |
 | `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | `ExtraDuplicants.feature` | passes (build 766861) | Faces, hair layers in 3 views |
 | `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | `StuckRecovery.feature` | passes (build 766861) | — |
 | `UnburyItems` | A | Ore buried in Neutronium comes out | `UnburyItems.feature` | passes (build 766861) | — |
@@ -124,13 +124,13 @@ without a passing record; `none` = no spec.
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | passes (build 766861) | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
 | `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | passes (build 766861) | Everything by controller and touch on a real Deck |
-| `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |
+| `ModCleanup` | Generic | Nothing to observe in a harness game: the offline Steam stand-in lists no subscriptions and sends no Workshop callbacks, and the cleanup acts only when Steam lists at least one item; its reinstall copy shows only at the next start, which rewrites the mod list | — | none | A removed Workshop mod leaves the list |
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | passes (build 766861) | — |
-| `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
+| `ClassicMagma` | A | Once the colony is loaded again, magma is drawn smooth, without the crust's seams (the drawn frame: brightness spread along each row of a pool) | `ClassicMagma.feature` | passes (build 766861) | Magma's looks on the original player |
 | `AllSkins` | A | A base-game skin not owned can be chosen | `AllSkins.feature` | passes (build 766861) | — |
 | `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | `SteelLadder.feature` | passes (build 766861) | Looks |
 | `UnifiedRates` | A | A rate shows per second and per cycle | `UnifiedRates.feature` | passes (build 766861) | — |
-| `Darkness` | Generic | Only looks: nothing in the game changes | — | none | Darkness and Duplicant light looks |
+| `Darkness` | A | The unlit end of a room is drawn darker than its lamp's end; a Duplicant's own light brightens the dark around it (the drawn frame, against the game's own lux per cell) | `Darkness.feature` | passes (build 766861) | Darkness and Duplicant light looks on the original player |
 | `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | `DispenserDropGuard.feature` | passes (build 766861) | — |
 | `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | `BuildableWoodPile.feature` | passes (build 766861) | — |
 | `RotateBuildings` (R) | A | A building the game keeps one way can be mirrored | `RotateBuildings.feature` | passes (build 766861) | Looks of mirrored buildings |
@@ -138,7 +138,7 @@ without a passing record; `none` = no spec.
 | `CrittersFallThroughOpenDoors` | A | A critter on an open door falls through | `CrittersFallThroughOpenDoors.feature` | passes (build 766861) | — |
 | `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | `ReplacePowerBridges.feature` | passes (build 766861) | — |
 | `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
-| `DiscordStatus` | Generic | Shown in Discord only | — | none | The Discord status |
+| `DiscordStatus` | A | Discord shows the colony's name, cycle and Duplicants, follows a new cycle, and shows "In the main menu" after leaving (a Discord stand-in on a local pipe; the harness game never reaches the real Discord app) | `DiscordStatus.feature` | passes (build 766861) | The status in the real Discord app |
 | `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861) | — |
 | `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |
 | `SpaceSun` | B | A colony made with a star has it on the centre hex; asteroids take their light from their distance; the star is kept through save and load | — | none | Star art |
@@ -223,7 +223,7 @@ on/off sub-options.
 
 | Rule | Scenarios |
 |---|---|
-| At colony start, a Duplicant card has a Customize button; at `Never` it has none | Checked on the Printing Pod's cards (the harness cannot reach the colony start screen): A Printing Pod Duplicant card has a Customize button when editing covers the pod; With editing set to Never, no card has a Customize button |
+| At colony start, a Duplicant card has a Customize button; at `Never` it has none | The colony start's Duplicant cards have a Customize button, and an edit comes into the new colony; With editing set to Never, the colony start's cards have no Customize button (both through New Game and New colony's Start); on the pod: A Printing Pod Duplicant card has a Customize button when editing covers the pod; With editing set to Never, no card has a Customize button |
 | An untouched Duplicant is the game's; every change is a trade within the roll's points | An untouched Duplicant stays the game's roll; Every change is a trade within the roll's points |
 | With `DupeGenerationPoints`, points can be added up to 40 and an attribute can reach 20 | With change points, a Duplicant takes up to 40 points and an attribute reaches 20 |
 | The Printing Pod offers the set number of Duplicants and care packages (`DupeGenerationPodDuplicants`, `...PodCarePackages`) | The Printing Pod offers the set numbers of Duplicants and care packages |
