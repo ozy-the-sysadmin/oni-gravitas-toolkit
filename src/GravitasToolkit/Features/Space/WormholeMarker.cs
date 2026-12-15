@@ -8,13 +8,11 @@ namespace GravitasToolkit.Features.Space
     /// <see cref="Wormholes"/> makes one per mouth on load and removes them when the option goes off, so a save without
     /// the mod has nothing at those hexes. Shown like the game's points of interest: a silhouette when the hex is peeked,
     /// the picture once it is revealed. The details panel gets a button that selects the other mouth once the link is
-    /// known. Placeholder art: the Temporal Tear's own picture, tinted (a Gemini edit is listed for the owner).
+    /// known. Art: <c>gt_wormholes</c> (tools/SpaceArt/wormholes.py), one still picture per mouth.
     /// </summary>
     internal sealed class WormholeMarker : ClusterGridEntity, ISidescreenButtonControl
     {
-        private static readonly Color32 WormholeTint = new Color32(150, 210, 255, 255);
-        private static readonly Color32 WhiteHoleTint = new Color32(255, 255, 255, 255);
-        private static readonly Color32 WhiteHoleGlow = new Color32(120, 120, 120, 0);
+        private const string Art = "gt_wormholes_kanim";
 
         public int Pair;
         public bool IsExit;
@@ -34,7 +32,7 @@ namespace GravitasToolkit.Features.Space
 
         public override List<AnimConfig> AnimConfigs => anims ?? (anims = new List<AnimConfig>
         {
-            new AnimConfig { animFile = Assets.GetAnim("temporal_tear_kanim"), initialAnim = "open_loop", playMode = KAnim.PlayMode.Loop },
+            new AnimConfig { animFile = Assets.GetAnim(Art), initialAnim = Picture, playMode = KAnim.PlayMode.Once },
         });
 
         public override bool IsVisible => true;
@@ -43,18 +41,11 @@ namespace GravitasToolkit.Features.Space
 
         public override bool ShowName() => true;
 
-        public override void onClustermapVisualizerAnimCreated(KBatchedAnimController controller, AnimConfig config)
-        {
-            controller.TintColour = IsExit ? WhiteHoleTint : WormholeTint;
-            if (IsExit)
-            {
-                controller.HighlightColour = WhiteHoleGlow;
-            }
-        }
+        private string Picture => IsExit ? "white_hole" : "wormhole";
 
         public override Sprite GetUISprite()
         {
-            Sprite sprite = Def.GetUISpriteFromMultiObjectAnim(Assets.GetAnim("temporal_tear_kanim"), "open_loop");
+            Sprite sprite = Def.GetUISpriteFromMultiObjectAnim(Assets.GetAnim(Art), Picture);
             return sprite != null ? sprite : base.GetUISprite();
         }
 

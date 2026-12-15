@@ -313,9 +313,10 @@ Texts: `WormholeText.cs` (`SPACE.WORMHOLES`), `SPACE.PROBE_THE_TEAR`, `SPACE.ARK
 
 ## Art to request
 
-Placeholders from the game: wormhole and white hole are the Temporal Tear's animation tinted blue / white; the ark
-has its own seed-vault picture (`gt_space_markers`); the popups reuse `warpworldreveal_kanim` and `cryofriend_kanim` (the frosted vault shares the cryo pod picture). Own art (Gemini
-edits): a wormhole swirl and a white-hole burst from `temporal_tear_kanim`.
+Wormhole and white hole have their own still pictures (`gt_wormholes`, built by `tools/SpaceArt/wormholes.py` from
+the approved cut-outs): a dark funnel in a gold rim, and its bright counterpart, centred and smaller than the hex. The
+ark has its own seed-vault picture (`gt_space_markers`); the popups reuse `warpworldreveal_kanim` and
+`cryofriend_kanim` (the frosted vault shares the cryo pod picture).
 
 ## Known gaps
 
