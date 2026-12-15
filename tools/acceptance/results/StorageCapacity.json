@@ -1,0 +1,21 @@
+{
+  "feature": "Storage capacity",
+  "file": "tools/acceptance/StorageCapacity.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "scenarios": [
+    {
+      "name": "A Storage Bin holds its capacity times the multiplier",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Back at 1, a Storage Bin holds the game\u0027s capacity",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
