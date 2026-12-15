@@ -20,6 +20,7 @@ Current information about the mod in this repository. Start with `CLAUDE.md`.
 | [germs-absorbed.md](germs-absorbed.md) | Germs Absorbed and the Sickness diagnostic as built: intake, thresholds, clearance, UI, saves, tests (`GermsAbsorbed`) |
 | [illness-stages.md](illness-stages.md) | Illness stages 2-4, death and after-effects of Germs Absorbed: ladder, stages per illness, symptoms, UI, saves, tests |
 | [internal-contamination.md](internal-contamination.md) | Internal Contamination (radiation germs, Spaced Out): threshold, rads, treatment, Irradiated Marrow, UI, saves, tests |
+| [dupe-life.md](dupe-life.md) | Dupe Life: ties, days, Fulfilment, Life tab, Colony life, planned events, shared bed, Game Table; options, saves, the standalone mod's saves (`DupeLife`) |
 | [bionic-reactions.md](bionic-reactions.md) | Bionic stress and joy reactions (`BionicStressReactions`) |
 | [steam-deck.md](steam-deck.md) | Design of the Steam Deck compact interface and controls page (`SteamDeck`) |
 | [seasonal-content.md](seasonal-content.md) | Design of seasonal content: date windows, skins, artworks, decor buildings, Christmas pilot |

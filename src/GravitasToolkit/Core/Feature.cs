@@ -186,6 +186,16 @@ namespace GravitasToolkit.Core
             }
         }
 
+        /// <summary>
+        /// A patch whose methods live on <paramref name="owner"/>, one of a big feature's own classes, for a part of the
+        /// feature that can fail alone: a missing target or a failed patch leaves that part off (one warning) instead of
+        /// marking the feature broken. Returns whether it applied.
+        /// </summary>
+        internal bool PatchPartOn(Type owner, MethodBase target, string targetName, string prefix = null, string postfix = null, string transpiler = null)
+        {
+            return !Broken && Patching.TryPatch(harmony, target, targetName, owner, Id + ": a part stays off", prefix, postfix, transpiler: transpiler);
+        }
+
         /// <summary>A transpiler for a part of the feature that can fail alone, as <see cref="PatchPart(MethodBase, string, string, string, ref bool)"/>.</summary>
         protected void TranspilerPart(MethodBase target, string transpiler, string targetName, ref bool partBroken)
         {

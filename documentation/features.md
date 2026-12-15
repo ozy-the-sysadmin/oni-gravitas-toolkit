@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (94), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (95), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -34,6 +34,7 @@ Columns:
 | `SkillQueue` | Click a skill that cannot be learned yet to queue it (click again to remove; a learnable one is learned at once as in the game; Shift+click queues any); learned when points allow and (sub-option, on) morale stays at or above its need. | on | no | `SkillQueueList` on Duplicants | — | orig, Moono |
 | `StuckRecovery` | An entombed Duplicant steps back to a recent spot (max 4 tiles) instead of a sealed pocket. | on | no | nothing (spots kept in memory) | — | Moono |
 | `WrangleAndCarry` | The wrangler carries the critter straight to a Drop-Off that wants it. | on | no | nothing | — | orig |
+| `DupeLife` + `DupeLifeSocial`, `…LifeTab`, `…ColonyLife`, `…SharedBed`, `…Affinity`, `…Fulfilment`, `…SocialNeed`, `…PartnerBedroom`, `…Parties`, `…GameTable` (all on), `…YearCycles` (50) | Duplicants make friends, best friends, partners and rivals from what happens in the colony (meals, breaks, chats, rockets, matches at the Arcade Cabinet, arguments at the Water Cooler); friends relax and eat near each other; each Duplicant records its days, has a Social need, likes and a pet peeve, and follows two of six Fulfilment tracks with perks at 33/66/100 and Thriving; a Life tab on each Duplicant; a Colony life screen with a calendar of planned parties (party cake, Frosty Planet Pack), celebrations, dinners and memorials; a shared Comfy Bed for partners and a partner bedroom; a Game Table. Never changes morale. Was the standalone mod Dupe Life (stands down while it is enabled; its saves load with their data). See [dupe-life.md](dupe-life.md). | **off** | yes (every sub-option too) | `SocialLedger`, `LifePlanner`, `LifeColony` on the SaveGame; `LifeRecord` on Duplicants; `SharedBed` on Comfy Beds; Game Tables, party cakes, side B | acceptance `DupeLife*.feature` | Moono (2026-12-14) |
 
 ## Buildings
 

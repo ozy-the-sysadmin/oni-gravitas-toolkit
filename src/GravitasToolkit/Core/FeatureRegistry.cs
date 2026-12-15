@@ -105,6 +105,7 @@ namespace GravitasToolkit.Core
             new RocketNotices(),
             new GravitasToolkit.Features.Discord.DiscordStatus(),
             new FoodStorageDefaults(),
+            new GravitasToolkit.Features.DupeLife.DupeLifeFeature(),
         };
 
         public static IReadOnlyList<Feature> All => features;
