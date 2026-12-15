@@ -293,7 +293,8 @@ namespace GravitasToolkit.Features.Space
 
     /// <summary>
     /// Shielded Sleep Pod: a bed in the Comfy Bed's footprint, lined with lead, whose sleeper takes in no radiation and sheds
-    /// some. It rests like a Cot and counts as one in rooms (no Private Bedroom), so the shielding is its only gain. Its own
+    /// some. It rests like a Cot, counts as one in rooms (no Private Bedroom) and its lead casing is slightly ugly (decor
+    /// -5), so the shielding is its only gain. Its own
     /// still art (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
     /// </summary>
     public sealed class ShieldedSleepPodSchematicConfig : IBuildingConfig
@@ -312,7 +313,7 @@ namespace GravitasToolkit.Features.Space
             SchematicBuildings.AddStrings(SchematicPool.Pod, SpaceSchematicsText.PodName, SpaceSchematicsText.PodDesc, SpaceSchematicsText.PodEffect);
             BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Pod, 4, 2, "gt_sleep_pod_kanim", 30, 30f,
                 Masses, new[] { MATERIALS.PLASTICS[0], SimHashes.Lead.ToString() }, 1600f, BuildLocationRule.OnFloor,
-                BUILDINGS.DECOR.BONUS.TIER2, NOISE_POLLUTION.NONE);
+                BUILDINGS.DECOR.PENALTY.TIER0, NOISE_POLLUTION.NONE);
             def.Overheatable = false;
             def.AudioCategory = "Metal";
             return def;
