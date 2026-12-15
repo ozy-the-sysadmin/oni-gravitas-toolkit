@@ -1,0 +1,21 @@
+{
+  "feature": "Germs world setting",
+  "file": "tools/acceptance/GermDifficulty.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "At Virulent, Slimelung lives longer in oxygen",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The colony\u0027s Germs level is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "feature": "Real-time clock",
+  "file": "tools/acceptance/RealTimeClock.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "The computer\u0027s time shows at the end of the colony meters",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

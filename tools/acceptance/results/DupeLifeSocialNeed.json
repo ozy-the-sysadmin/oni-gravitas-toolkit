@@ -1,0 +1,27 @@
+{
+  "feature": "Dupe Life: the Social need",
+  "file": "tools/acceptance/DupeLifeSocialNeed.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A break spent together fills the Social need",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The Social need drains when the cycle ends",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A third cycle ending with the Social need low makes a Duplicant lonely",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

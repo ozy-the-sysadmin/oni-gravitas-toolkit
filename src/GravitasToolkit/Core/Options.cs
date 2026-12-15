@@ -213,7 +213,7 @@ namespace GravitasToolkit.Core
         public bool SandboxDebug { get; set; } = true;
 
         // [ClassicMagma]
-        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Off, magma looks as the game draws it.", Interface)]
+        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Takes effect the next time a colony is loaded. Off, magma looks as the game draws it again from the next load.", Interface)]
         [JsonProperty]
         public bool ClassicMagma { get; set; } = false;
 
@@ -880,7 +880,7 @@ namespace GravitasToolkit.Core
         public bool PollenMood { get; set; } = false;
 
         // [GermDifficulty]
-        [Option("Germs world setting", "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, every colony plays as the base game and a chosen level stays in its save until the option is back on.", "World generation")]
+        [Option("Germs world setting", "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, a colony plays as the base game from the next time it is loaded, and a chosen level stays in its save until the option is back on.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool GermDifficulty { get; set; } = true;
@@ -1025,7 +1025,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool DupeLifeAffinity { get; set; } = true;
 
-        [Option("Fulfilment", "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10 % faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept.", Duplicants)]
+        [Option("Fulfilment", "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10% faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeFulfilment { get; set; } = true;

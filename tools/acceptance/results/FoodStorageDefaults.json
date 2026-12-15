@@ -1,21 +1,27 @@
 {
-    "feature":  "Food storage defaults",
-    "file":  "tools/acceptance/FoodStorageDefaults.feature",
-    "date":  "2026-12-14",
-    "gameBuild":  "766861",
-    "modVersion":  "0.16.1-dev.3+673aa86.dirty",
-    "scenarios":  [
-                      {
-                          "name":  "A new Ration Box takes the food that keeps",
-                          "verdict":  "pass",
-                          "control":  "ok",
-                          "reason":  ""
-                      },
-                      {
-                          "name":  "A new Refrigerator takes the food that spoils",
-                          "verdict":  "pass",
-                          "control":  "ok",
-                          "reason":  ""
-                      }
-                  ]
+  "feature": "Food storage defaults",
+  "file": "tools/acceptance/FoodStorageDefaults.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A new Ration Box takes the food that keeps",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A new Refrigerator takes the food that spoils",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The default filter is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
 }

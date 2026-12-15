@@ -1,0 +1,21 @@
+{
+  "feature": "Bottler auto-drop",
+  "file": "tools/acceptance/BottlerAutoDrop.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "With Auto-Drop on, a filler drops its full canister",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Auto-Drop is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

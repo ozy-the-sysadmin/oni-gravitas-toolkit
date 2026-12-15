@@ -1,0 +1,15 @@
+{
+  "feature": "Show building ranges",
+  "file": "tools/acceptance/BuildingRanges.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "Selecting a pump shows the area it draws from",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

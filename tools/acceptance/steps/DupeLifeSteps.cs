@@ -29,20 +29,13 @@ namespace OniTests
 
         private static string Name(MinionIdentity m) => m.GetProperName();
 
-        private static List<MinionIdentity> Ordinary() =>
-            Kit.Dupes().Where(m => !m.HasTag(GameTags.Minions.Models.Bionic) && m.GetMyWorldId() == Lab.World).OrderBy(m => m.GetProperName()).ToList();
-
         [Given("two Duplicants in the lab")]
         public static IEnumerator TwoDuplicants()
         {
-            ScenarioContext.SetupOnly("moving two Duplicants");
-            if (!Lab.Exists) throw new Exception("no lab: start the scenario with \"Given a lab\"");
+            // New Duplicants: no ties, memories or records from the colony or an earlier scenario.
             KeepLife();
-            List<MinionIdentity> d = Ordinary();
-            if (d.Count < 2) throw new Exception("two non-Bionic Duplicants on the lab's world are needed; there are " + d.Count);
-            Place(d[0], "the first Duplicant", Lab.W - 3);
-            Place(d[1], "the second Duplicant", Lab.W - 2);
-            yield return Kit.Frames(5);
+            yield return LabDupes.New("the first Duplicant", Lab.W - 3);
+            yield return LabDupes.New("the second Duplicant", Lab.W - 2);
         }
 
         [Given("the Duplicant has closed a day")]
@@ -58,20 +51,6 @@ namespace OniTests
             ScenarioContext.Values["noted"] = Fields(rec);
             ScenarioContext.Values["noted name"] = Name(TheDuplicant);
             ScenarioContext.Note(Name(TheDuplicant) + ": " + Fields(rec));
-        }
-
-        private static void Place(MinionIdentity m, string name, int x)
-        {
-            Vector3 home = m.transform.position;
-            TestLab.FillDupe(m);
-            Teleport(m, x);
-            ScenarioContext.Objects[name] = m.gameObject;
-            ScenarioContext.OnCleanup(() =>
-            {
-                if (m == null) return;
-                m.GetComponent<ChoreDriver>().StopChore();
-                m.transform.SetPosition(home);
-            });
         }
 
         private static void Teleport(MinionIdentity m, int x)
@@ -336,8 +315,15 @@ namespace OniTests
         {
             LifePanel life = Expect.NotNull(Panel(), "the Life tab is not open");
             CollapsibleDetailContentPanel[] order = { life.moraleSection, life.needsSection, life.likesSection, life.relSection, life.latelySection };
-            string shown = string.Join(", ", order.Where(s => s.gameObject.activeSelf).Select(s => s.HeaderLabel.text).ToArray());
+            string shown = string.Join(", ", order.Where(s => s.gameObject.activeSelf).Select(s => SectionName(s.HeaderLabel.text)).ToArray());
             Expect.Equal(list, shown, "the Life tab's sections");
+        }
+
+        /// <summary>A header's name without what may follow it in smaller text (a count such as "2 known").</summary>
+        private static string SectionName(string header)
+        {
+            int tag = header.IndexOf('<');
+            return (tag < 0 ? header : header.Substring(0, tag)).Trim();
         }
 
         [Then("the Duplicant still has its days and its two Fulfilment tracks")]

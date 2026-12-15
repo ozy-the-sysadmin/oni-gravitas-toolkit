@@ -1,0 +1,27 @@
+{
+  "feature": "Automation-only deliveries",
+  "file": "tools/acceptance/NoManualDelivery.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A hand-supplied building has an Allow Manual Deliveries box",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Unticked, Duplicants stop delivering to it by hand",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The unticked box is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

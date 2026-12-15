@@ -1,0 +1,15 @@
+{
+  "feature": "Zoom out further",
+  "file": "tools/acceptance/ZoomOut.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "The camera zooms out past the game\u0027s limit",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

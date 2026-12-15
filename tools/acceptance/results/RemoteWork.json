@@ -1,0 +1,27 @@
+{
+  "feature": "Remote work rework",
+  "file": "tools/acceptance/RemoteWork.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
+  "scenarios": [
+    {
+      "name": "A Remote Worker Dock reaches a job 16 tiles away",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Remote Controller offers a dock on another asteroid",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A link to a dock on another asteroid is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

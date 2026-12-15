@@ -256,6 +256,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             {
                 g.raycastTarget = false;
             }
+            PortraitClip.Attach(go, holder);
             CrewPortrait portrait = go.GetComponent<CrewPortrait>();
             if (portrait != null)
             {

@@ -1,0 +1,27 @@
+{
+  "feature": "Rovers take Power Banks",
+  "file": "tools/acceptance/RoverRecharge.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A low Rover asks for a Power Bank",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A low Rover recharges from the Power Bank a Duplicant brings",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Power Bank delivered to the Rover is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

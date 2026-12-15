@@ -202,7 +202,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                 row.gameObject.AddComponent<CanvasRenderer>();
                 row.gameObject.AddComponent<Image>().color = UiBits.CardBack;
                 Root = row.gameObject;
-                portrait = ColonyLifeScreen.Portrait(row.transform, null, 28f, 30f);
+                // Wider than the head: hats and helmets reach about a third of the head's width past each side.
+                portrait = ColonyLifeScreen.Portrait(row.transform, null, 40f, 28f);
                 VerticalLayoutGroup col = UiBits.Column(row.transform, "Text", 1f);
                 UiBits.Size(col, flexWidth: 1f);
                 HorizontalLayoutGroup top = UiBits.Row(col.transform, "Top", 4f);

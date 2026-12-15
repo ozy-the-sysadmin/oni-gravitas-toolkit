@@ -1,0 +1,27 @@
+{
+  "feature": "Gym and Exercise shifts",
+  "file": "tools/acceptance/GymSchedule.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "Manual Generators and a decoration in a room of their own make a Gym",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant on an Exercise shift runs the Gym\u0027s Manual Generators",
+      "verdict": "pass",
+      "control": "blocked: setup failed: the lab has become a \u0022Gym\u0022: not within 60 s of game time: the lab is a Miscellaneous Room, not a Gym",
+      "reason": ""
+    },
+    {
+      "name": "The Exercise shift is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

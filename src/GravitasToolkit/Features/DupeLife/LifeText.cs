@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString Fulfilment = "Fulfilment";
         public static LocString Thriving = "Thriving";
         public static LocString FulfilmentTooltip = "Average of their tracks: ({0} + {1}) / 2 = {2}. Thriving from 50, lost below 40.";
-        public static LocString ThrivingTooltip = "Learns 10 % faster. Overjoyed from 4 morale above expectation instead of 8.";
+        public static LocString ThrivingTooltip = "Learns 10% faster. Overjoyed from 4 morale above expectation instead of 8.";
         public static LocString NoTracksYet = "Their two tracks are picked on their first day.";
         public static LocString TrackCraftDesc = "work in their interests, skills, level-ups.";
         public static LocString TrackComfortDesc = "good sleep, meals, rooms, showers.";
@@ -63,7 +63,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString TodayTooltipHead = "<b>Today so far</b>";
         public static LocString TodayGood = "{0}: {1} {2}";
         public static LocString TodayBoth = "{0}: both {1}";
-        public static LocString TodayPeeve = "{0} (pet peeve, x2): both {1}";
+        public static LocString TodayPeeve = "{0} (pet peeve, x2): {1} {2}";
         public static LocString TodayOther = "{0}: {1}, not one of their tracks";
         public static LocString TodayNothing = "Nothing for {0} yet: -1 at day end";
         public static LocString TodayEmpty = "Nothing yet today.";
@@ -98,7 +98,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString LikePastimeTooltip = "Their most used recreation ({0} times). Feeds both their tracks a little, never morale.";
         public static LocString LikeNotYetTooltip = "Learned from their own cycles, once something comes back three times.";
         public static LocString LikeInterestsTooltip = "Work in an interest feeds {0}.";
-        public static LocString LikePetPeeveTooltip = "The bad event they meet most ({0} days). Counts double, against both their tracks.";
+        public static LocString LikePetPeeveTooltip = "The bad event they meet most ({0} days). Counts double, against {1}.";
 
         // ---- Relationships ----
         public static LocString Known = "{0} known";
@@ -320,9 +320,11 @@ namespace GravitasToolkit.Features.DupeLife
 
         // ---- Perk window ----
         public static LocString PerkWindowTitle = "{0}: {1} {2}";
-        public static LocString PerkWindowSubtitle = "Choose a perk. They hold it while {0} stays at {1} or more.";
+        public static LocString PerkWindowSubtitle = "Choose a perk. It is lost if {0} drops below {1}.";
         public static LocString PerkReasonWork = "{0} work on {1} days.";
+        public static LocString PerkReasonWorkOne = "{0} work on 1 day.";
         public static LocString PerkReasonEvent = "{0}: {1} days.";
+        public static LocString PerkReasonEventOne = "{0}: 1 day.";
         public static LocString PerkReasonOther = "A good fit for {0}.";
         public static LocString PerkLater = "Later";
 
@@ -376,7 +378,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString PerkSureBuilder = "Sure Builder";
         public static LocString PerkTinkerer = "Tinkerer";
         public static LocString PerkQuickStudy = "Quick Study";
-        public static LocString PerkQuickStudyEffect = "Gains skill experience 10 % faster.";
+        public static LocString PerkQuickStudyEffect = "Gains skill experience 10% faster.";
         public static LocString PerkStrongBack = "Strong Back";
         public static LocString PerkSoundSleeper = "Sound Sleeper";
         public static LocString PerkSoundSleeperEffect = "Light no longer wakes them.";
@@ -387,21 +389,21 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString PerkSteadyEars = "Steady Ears";
         public static LocString PerkSteadyEarsEffect = "High pressure no longer pops their eardrums.";
         public static LocString PerkDeepRest = "Deep Rest";
-        public static LocString PerkDeepRestEffect = "Stamina lasts 10 % longer.";
+        public static LocString PerkDeepRestEffect = "Stamina lasts 10% longer.";
         public static LocString PerkGoodListener = "Good Listener";
-        public static LocString PerkGoodListenerEffect = "Social fills 25 % faster.";
+        public static LocString PerkGoodListenerEffect = "Social fills 25% faster.";
         public static LocString PerkComforter = "Comforter";
-        public static LocString PerkComforterEffect = "Showing concern takes 5 % stress off a stressed Duplicant.";
+        public static LocString PerkComforterEffect = "Showing concern takes 5% stress off a stressed Duplicant.";
         public static LocString PerkFastFriends = "Fast Friends";
-        public static LocString PerkFastFriendsEffect = "Good chats bring others closer 25 % faster.";
+        public static LocString PerkFastFriendsEffect = "Good chats bring others closer 25% faster.";
         public static LocString PerkEasygoing = "Easygoing";
-        public static LocString PerkEasygoingEffect = "Disagreements weigh 25 % less.";
+        public static LocString PerkEasygoingEffect = "Disagreements weigh 25% less.";
         public static LocString PerkThickSkinned = "Thick Skinned";
         public static LocString PerkThickSkinnedEffect = "Stinky Duplicants no longer bother them.";
         public static LocString PerkLabRegular = "Lab Regular";
         public static LocString PerkNavigator = "Navigator";
         public static LocString PerkSteadyLungs = "Steady Lungs";
-        public static LocString PerkSteadyLungsEffect = "Uses 10 % less oxygen.";
+        public static LocString PerkSteadyLungsEffect = "Uses 10% less oxygen.";
         public static LocString PerkFrostHardy = "Frost Hardy";
         public static LocString PerkFrostHardyEffect = "Cold air no longer bothers them.";
         public static LocString PerkExplorer = "Explorer";
@@ -413,7 +415,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString PerkArtistsEye = "Artist's Eye";
         public static LocString PerkSnazzy = "Snazzy";
         public static LocString PerkFreeSpirit = "Free Spirit";
-        public static LocString PerkFreeSpiritEffect = "Stress falls 5 % more each cycle.";
+        public static LocString PerkFreeSpiritEffect = "Stress falls 5% more each cycle.";
         public static LocString PerkCleanLook = "Clean Look";
         public static LocString PerkCleanLookEffect = "A soiled suit no longer bothers them.";
         public static LocString PerkGraceful = "Graceful";

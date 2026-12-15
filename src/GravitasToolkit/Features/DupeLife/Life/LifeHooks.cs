@@ -41,8 +41,16 @@ namespace GravitasToolkit.Features.DupeLife.Life
 
         /// <summary>Effects whose arrival is an event (effect id hash to event).</summary>
         private static Dictionary<HashedString, LifeEvent> effectEvents;
-        /// <summary>Recreation effects: one per use of a recreation building.</summary>
-        private static HashSet<HashedString> pastimeEffects;
+        /// <summary>Recreation effects (one per use of a recreation building) and the building that gives each.</summary>
+        internal static readonly Dictionary<string, string> PastimeBuildings = new Dictionary<string, string>
+        {
+            { "PlayedArcade", ArcadeMachineConfig.ID }, { "Danced", PhonoboxConfig.ID }, { "Espresso", EspressoMachineConfig.ID },
+            { "Juicer", JuicerConfig.ID }, { "SodaFountain", SodaFountainConfig.ID }, { "HotTub", HotTubConfig.ID },
+            { "Sauna", SaunaConfig.ID }, { "MechanicalSurfboard", MechanicalSurfboardConfig.ID },
+            { "BeachChairLit", BeachChairConfig.ID }, { "BeachChairUnlit", BeachChairConfig.ID },
+            { "VerticalWindTunnel", VerticalWindTunnelConfig.ID }, { "Trampoline", TrampolineConfig.ID },
+            { "PlayedSandbox", SandboxBuildingConfig.ID }, { Places.GameTable.PlayedEffect, Places.GameTableConfig.ID },
+        };
 
         private static GameClock clock;
         private static Game game;
@@ -296,11 +304,6 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 { "BionicWaterStress", LifeEvent.WaterDamage },
                 { "DupeMosquitoBite", LifeEvent.MosquitoBite },
             };
-            pastimeEffects = new HashSet<HashedString>
-            {
-                "PlayedArcade", "Danced", "Espresso", "Juicer", "SodaFountain", "HotTub", "Sauna", "MechanicalSurfboard",
-                "BeachChairLit", "BeachChairUnlit", "VerticalWindTunnel", "Trampoline", "PlayedSandbox", Places.GameTable.PlayedEffect,
-            };
             return effectEvents;
         }
 
@@ -317,7 +320,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 {
                     r.Add(e);
                 }
-                else if (pastimeEffects.Contains(effect.IdHash))
+                else if (PastimeBuildings.ContainsKey(effect.Id))
                 {
                     r.NotePastime(effect.Id);
                 }
@@ -660,13 +663,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 {
                     return;
                 }
-                string group = __instance.skillExperienceSkillGroup;
-                r.NoteWorkGroup(group);
-                if (!string.IsNullOrEmpty(group) && worker.TryGetComponent(out MinionResume resume)
-                    && resume.AptitudeBySkillGroup.TryGetValue(new HashedString(group), out float aptitude) && aptitude > 0f)
-                {
-                    r.Add(LifeEvent.WorkedInInterest);
-                }
+                r.NoteWorkGroup(__instance.skillExperienceSkillGroup);
                 if (__instance.lightEfficiencyBonus)
                 {
                     int cell = Grid.PosToCell(worker);
@@ -683,8 +680,9 @@ namespace GravitasToolkit.Features.DupeLife.Life
         }
 
         /// <summary>
-        /// Started work: anyone already working a few cells away works side by side with them. Research is counted here:
-        /// a research station's work never completes (its work time is endless).
+        /// Started work: anyone already working a few cells away works side by side with them. Research and work in one
+        /// of their interests are counted here: much of it never completes (a research station's work time is endless,
+        /// operating a generator or a machine runs until the Duplicant is called away).
         /// </summary>
         private static void StartWork_Postfix(Workable __instance, WorkerBase worker_to_start)
         {
@@ -695,10 +693,16 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 {
                     return;
                 }
-                if (__instance.skillExperienceSkillGroup == ResearchGroup)
+                string group = __instance.skillExperienceSkillGroup;
+                if (group == ResearchGroup)
                 {
                     r.Add(LifeEvent.Researched);
                     r.NoteWorkGroup(ResearchGroup);
+                }
+                if (!string.IsNullOrEmpty(group) && worker_to_start.TryGetComponent(out MinionResume resume)
+                    && resume.AptitudeBySkillGroup.TryGetValue(new HashedString(group), out float aptitude) && aptitude > 0f)
+                {
+                    r.Add(LifeEvent.WorkedInInterest);
                 }
                 int cell = Grid.PosToCell(worker_to_start);
                 if (!Grid.IsValidCell(cell))

@@ -1,0 +1,27 @@
+{
+  "feature": "Auto suit delivery",
+  "file": "tools/acceptance/AutoSuitDelivery.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "An empty suit dock asks for a suit after the wait",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A dock set to Leave Empty never asks for a suit",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A dock\u0027s request is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

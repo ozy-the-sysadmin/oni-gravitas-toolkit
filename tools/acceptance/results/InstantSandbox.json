@@ -1,15 +1,15 @@
 {
-    "feature":  "Instant sandbox",
-    "file":  "tools/acceptance/InstantSandbox.feature",
-    "date":  "2026-12-14",
-    "gameBuild":  "766861",
-    "modVersion":  "0.16.1-dev.3+673aa86",
-    "scenarios":  [
-                      {
-                          "name":  "Digging acts at once",
-                          "verdict":  "pass",
-                          "control":  "ok",
-                          "reason":  ""
-                      }
-                  ]
+  "feature": "Instant sandbox",
+  "file": "tools/acceptance/InstantSandbox.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "Digging acts at once",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
 }

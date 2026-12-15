@@ -102,6 +102,22 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             return effect != null ? effect.Name : id ?? "";
         }
 
+        /// <summary>A pastime by the building it is done at ("Arcade Cabinet"), from its recreation effect's id; the
+        /// effect's name when the building is unknown.</summary>
+        public static string PastimeName(string effectId)
+        {
+            BuildingDef def = null;
+            if (effectId != null && !pastimeDefs.TryGetValue(effectId, out def))
+            {
+                def = LifeHooks.PastimeBuildings.TryGetValue(effectId, out string building) ? Assets.GetBuildingDef(building) : null;
+                pastimeDefs[effectId] = def;
+            }
+            return def != null ? STRINGS.UI.StripLinkFormatting(def.Name) : EffectName(effectId);
+        }
+
+        /// <summary>Building of each pastime effect asked about (Assets.GetBuildingDef scans every building).</summary>
+        private static readonly Dictionary<string, BuildingDef> pastimeDefs = new Dictionary<string, BuildingDef>();
+
         public static string SkillGroupName(string id)
         {
             Database.SkillGroup group = Db.Get().SkillGroups.TryGet(id);
@@ -152,11 +168,11 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             switch (card.Kind)
             {
                 case LifeCardKind.Work:
-                    return string.Format(LifeText.PerkReasonWork, SkillGroupName(card.Subject), card.Times);
+                    return string.Format(card.Times == 1 ? LifeText.PerkReasonWorkOne : LifeText.PerkReasonWork, SkillGroupName(card.Subject), card.Times);
                 case LifeCardKind.Event:
                     if (int.TryParse(card.Subject, out int e))
                     {
-                        return string.Format(LifeText.PerkReasonEvent, LifeEvents.Describe((LifeEvent)e), card.Times);
+                        return string.Format(card.Times == 1 ? LifeText.PerkReasonEventOne : LifeText.PerkReasonEvent, LifeEvents.Describe((LifeEvent)e), card.Times);
                     }
                     break;
             }

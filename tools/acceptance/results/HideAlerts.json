@@ -1,0 +1,15 @@
+{
+  "feature": "Hide alerts",
+  "file": "tools/acceptance/HideAlerts.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A hidden kind of alert no longer shows",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

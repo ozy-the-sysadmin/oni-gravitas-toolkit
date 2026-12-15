@@ -1,0 +1,15 @@
+{
+  "feature": "Mute alerts by building type",
+  "file": "tools/acceptance/MuteAlerts.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "An alert of a muted building type is taken off the screen",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

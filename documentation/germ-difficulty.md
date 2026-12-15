@@ -78,7 +78,7 @@ germs/kg, Hardy 120, Virulent 1,200 germs on the fruit.
   kept inert and saved again; the level returns with the mod and option back. Nothing else of the feature is saved.
 - Option: `[RestartRequired]` (the setting is registered once, components are added at database init), default on (it
   only offers the row; Default is the base game). Off at load: nothing is patched, the row is absent, every colony plays
-  the base game. Turned off in a session: the colony gets the base game's rules at once.
+  the base game. Turned off in a session: the colony keeps its rules until it is next loaded, then plays the base game (the native sim reads the disease table on its own thread, so the table is only sent while a colony loads).
 
 ## Applying a level (load order)
 

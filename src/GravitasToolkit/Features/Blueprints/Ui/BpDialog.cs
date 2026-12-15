@@ -208,7 +208,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
             private void Build(BpDialog d)
             {
-                d.Frame(T.SaveTitle, null, 460f);
+                d.Frame(T.SaveTitle, null, 500f);
                 float w = d.BodyWidth;
                 float y = BuildFields(d, w);
                 y = BuildLayerChips(d, w, y);
@@ -259,18 +259,18 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     }
                     BlueprintLayer captured = layer;
                     bool on = BlueprintLayers.Contains(included, layer);
-                    float chipW = Chip(d.Body, layer, n, on, cx, y, () =>
+                    RectTransform chip = Chip(d.Body, layer, n, on, cx, y, () =>
                     {
                         Read();
                         included ^= BlueprintLayers.Bit(captured);
                         d.Rebuild();
                     });
+                    float chipW = chip.sizeDelta.x;
                     if (cx + chipW > w && cx > 0f)
                     {
                         cx = 0f;
                         y += 28f;
-                        Transform last = d.Body.GetChild(d.Body.childCount - 1);
-                        ((RectTransform)last).anchoredPosition = new Vector2(0f, -y);
+                        chip.anchoredPosition = new Vector2(0f, -y);
                     }
                     cx += chipW + 5f;
                 }
@@ -328,8 +328,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        /// <summary>A layer chip (icon, short name, count); returns its width.</summary>
-        private static float Chip(RectTransform parent, BlueprintLayer layer, int count, bool on, float x, float y, System.Action toggle)
+        /// <summary>A layer chip (icon, short name, count) placed at x, y.</summary>
+        private static RectTransform Chip(RectTransform parent, BlueprintLayer layer, int count, bool on, float x, float y, System.Action toggle)
         {
             RectTransform rt = UiKit.Rect(parent, "Chip");
             LocText label = UiKit.Text(rt, "Label", BpViewer.ShortName(layer), UiText.Body(12, UiPalette.Text));
@@ -353,7 +353,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Stretch(number.rectTransform);
             UiKit.Tip(rt.gameObject, string.Format(T.LayerChipTooltipFormat, BlueprintLayers.DisplayName(layer)));
             button.Refresh();
-            return width;
+            return rt;
         }
 
         // ---- Import ------------------------------------------------------------------------------------

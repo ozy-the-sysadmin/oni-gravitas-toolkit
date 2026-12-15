@@ -1,0 +1,51 @@
+{
+  "feature": "Blueprints",
+  "file": "tools/acceptance/Blueprints.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274.dirty",
+  "scenarios": [
+    {
+      "name": "A captured area is saved as a blueprint file",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Placing a blueprint orders its parts",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The rotate key mirrors a blueprint while it is placed",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A part whose cells are taken is left out",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Dig open space orders digs where the blueprint was open",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Storage Bin built from a blueprint gets its saved capacity",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A material swapped in the Materials tab is the one ordered",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

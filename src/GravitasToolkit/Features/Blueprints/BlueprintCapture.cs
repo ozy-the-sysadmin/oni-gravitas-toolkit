@@ -171,7 +171,7 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 ReadCarried(bp, x0, y0);
             }
-            bp.Name = SuggestName(bp);
+            bp.Name = SuggestName(bp, worldId, x0, y0, x1, y1);
             bp.Touch();
             result.Blueprint = bp;
             return result;
@@ -525,21 +525,85 @@ namespace GravitasToolkit.Features.Blueprints
             mass[key] = v + value;
         }
 
-        /// <summary>"Electrolyzer setup" after the largest building, else "New blueprint".</summary>
-        public static string SuggestName(Blueprint bp)
+        /// <summary>The room type that fills most of the box ("Barracks"), else "Electrolyzer setup" after the most
+        /// numerous building (the larger one on a tie), else "New blueprint".</summary>
+        public static string SuggestName(Blueprint bp, int worldId, int x0, int y0, int x1, int y1)
         {
-            BuildingDef best = null;
-            foreach (BlueprintPart part in bp.Parts)
+            string name = MainRoomType(worldId, x0, y0, x1, y1);
+            if (name == null)
             {
-                BuildingDef def = BlueprintGame.Def(part.PrefabId);
-                if (def != null && !def.isUtility && BlueprintLayers.Of(def) == BlueprintLayer.Buildings
-                    && (best == null || def.WidthInCells * def.HeightInCells > best.WidthInCells * best.HeightInCells))
+                Dictionary<BuildingDef, int> counts = new Dictionary<BuildingDef, int>();
+                BuildingDef best = null;
+                int bestCount = 0;
+                foreach (BlueprintPart part in bp.Parts)
                 {
-                    best = def;
+                    BuildingDef def = BlueprintGame.Def(part.PrefabId);
+                    if (def == null || def.isUtility || BlueprintLayers.Of(def) != BlueprintLayer.Buildings)
+                    {
+                        continue;
+                    }
+                    counts.TryGetValue(def, out int count);
+                    counts[def] = ++count;
+                    if (best == null || count > bestCount
+                        || (count == bestCount && def.WidthInCells * def.HeightInCells > best.WidthInCells * best.HeightInCells))
+                    {
+                        best = def;
+                        bestCount = count;
+                    }
+                }
+                name = best != null ? string.Format(BlueprintsText.SuggestedNameFormat, best.Name) : BlueprintsText.NewBlueprint;
+            }
+            return BlueprintLibrary.MakeSafeName(STRINGS.UI.StripLinkFormatting(name), BlueprintsText.NewBlueprint);
+        }
+
+        /// <summary>The name of the room type covering the most cells of the box when rooms cover at least a third of
+        /// it, else null. Plain cavities (no room type) do not count.</summary>
+        private static string MainRoomType(int worldId, int x0, int y0, int x1, int y1)
+        {
+            RoomProber prober = Game.Instance != null ? Game.Instance.roomProber : null;
+            if (prober == null)
+            {
+                return null;
+            }
+            RoomType neutral = Db.Get().RoomTypes.Neutral;
+            Dictionary<RoomType, int> cells = new Dictionary<RoomType, int>();
+            int inRooms = 0;
+            int total = 0;
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    int cell = Grid.XYToCell(x, y);
+                    if (!Grid.IsValidCell(cell) || Grid.WorldIdx[cell] != worldId)
+                    {
+                        continue;
+                    }
+                    total++;
+                    RoomType type = prober.GetCavityForCell(cell)?.room?.roomType;
+                    if (type == null || type == neutral)
+                    {
+                        continue;
+                    }
+                    cells.TryGetValue(type, out int n);
+                    cells[type] = n + 1;
+                    inRooms++;
                 }
             }
-            string name = best != null ? string.Format(BlueprintsText.SuggestedNameFormat, best.Name) : BlueprintsText.NewBlueprint;
-            return BlueprintLibrary.MakeSafeName(STRINGS.UI.StripLinkFormatting(name), BlueprintsText.NewBlueprint);
+            if (inRooms * 3 < total)
+            {
+                return null;
+            }
+            RoomType best = null;
+            int bestCells = 0;
+            foreach (KeyValuePair<RoomType, int> pair in cells)
+            {
+                if (pair.Value > bestCells)
+                {
+                    best = pair.Key;
+                    bestCells = pair.Value;
+                }
+            }
+            return best?.Name;
         }
     }
 }

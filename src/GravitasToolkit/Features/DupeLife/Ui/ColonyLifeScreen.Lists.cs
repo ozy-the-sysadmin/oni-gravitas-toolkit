@@ -186,12 +186,14 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                 HorizontalLayoutGroup row = UiBits.Row(parent, "Tie" + index, 8f);
                 UiBits.Pad(row, 0, 0, 3, 3);
                 Root = row.gameObject;
+                // Fixed columns from the left and the free width after them, so the tie stays next to the names on a wide screen.
                 Names = UiBits.Label(row.transform, "Names", 0.95f, UiBits.DarkName);
-                UiBits.Size(Names, flexWidth: 1f);
-                Tie = UiBits.Label(row.transform, "Tie", 0.9f, UiBits.DarkDim, align: TextAlignmentOptions.Right);
+                UiBits.Size(Names, 260f);
+                Tie = UiBits.Label(row.transform, "Tie", 0.9f, UiBits.DarkDim);
                 UiBits.Size(Tie, 110f);
                 Value = UiBits.Label(row.transform, "Value", 0.95f, UiBits.DarkText, bold: true, align: TextAlignmentOptions.Right);
                 UiBits.Size(Value, 40f);
+                UiBits.Size(UiBits.Rect(row.transform, "Rest"), flexWidth: 1f);
                 UiBits.Tip(Root, () => pair != null && a != null && b != null ? LifeLook.PairTooltip(pair, a, b, live) : "");
             }
 

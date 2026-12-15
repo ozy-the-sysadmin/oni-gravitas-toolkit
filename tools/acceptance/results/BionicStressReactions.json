@@ -1,0 +1,21 @@
+{
+  "feature": "Bionic stress and joy reactions",
+  "file": "tools/acceptance/BionicStressReactions.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "New Bionic Duplicants roll the added stress reactions",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Bionic\u0027s vomit is gunk from its own tank",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

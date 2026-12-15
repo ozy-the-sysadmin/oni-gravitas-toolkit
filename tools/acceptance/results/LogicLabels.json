@@ -1,0 +1,15 @@
+{
+  "feature": "Settings in the automation overlay",
+  "file": "tools/acceptance/LogicLabels.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "The automation overlay writes a sensor\u0027s setting on it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

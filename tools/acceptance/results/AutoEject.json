@@ -1,9 +1,9 @@
 {
   "feature": "Auto eject",
   "file": "tools/acceptance/AutoEject.feature",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.17.1-dev.0\u002B45d480f.dirty",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
   "scenarios": [
     {
       "name": "The Neural Vacillator finishes on its own",

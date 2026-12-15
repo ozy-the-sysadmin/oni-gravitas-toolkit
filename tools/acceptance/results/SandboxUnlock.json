@@ -1,0 +1,15 @@
+{
+  "feature": "Sandbox can be locked again",
+  "file": "tools/acceptance/SandboxUnlock.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "The sandbox button turns sandbox off again",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

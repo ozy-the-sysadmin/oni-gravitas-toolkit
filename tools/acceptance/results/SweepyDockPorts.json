@@ -1,0 +1,33 @@
+{
+  "feature": "Sweepy\u0027s Dock ports",
+  "file": "tools/acceptance/SweepyDockPorts.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "What Sweepy swept leaves the dock by conveyor rail",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "What Sweepy mopped leaves the dock by pipe",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A dock with a rail keeps sending by it after save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, the ports leave existing docks and nothing is destroyed",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}

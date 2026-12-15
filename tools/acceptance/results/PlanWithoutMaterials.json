@@ -1,0 +1,15 @@
+{
+  "feature": "Plan without materials",
+  "file": "tools/acceptance/PlanWithoutMaterials.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A build order can be placed in a material the colony has none of, and waits",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

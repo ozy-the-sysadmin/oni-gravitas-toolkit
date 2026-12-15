@@ -19,7 +19,7 @@
          MCP server). Each machine keeps a read-only copy of the tag; fetching, upgrading and trying a toolbox change are
          in the toolbox's oni-modding skill, reference/toolbox-versions.md. .config/dotnet-tools.json pins oniprobe at the
          same version. -->
-    <OniToolboxVersion>0.10.2</OniToolboxVersion>
+    <OniToolboxVersion>0.13.0</OniToolboxVersion>
     <OniToolboxDir Condition="'$(OniToolboxDir)' == ''">$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/oni-modding-toolbox/v$(OniToolboxVersion)</OniToolboxDir>
     <OniToolboxDir>$(OniToolboxDir.TrimEnd('\').TrimEnd('/'))</OniToolboxDir>
     <!-- The kit's sources sit in the toolbox folder, outside this repository: map that path away too. -->

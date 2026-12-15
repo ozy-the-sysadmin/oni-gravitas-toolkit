@@ -1,0 +1,15 @@
+{
+  "feature": "Entombed Duplicants step back",
+  "file": "tools/acceptance/StuckRecovery.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "An entombed Duplicant steps back to a recent open spot",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

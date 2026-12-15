@@ -303,7 +303,7 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 return null;
             }
-            return element != null ? element.name : tag.ProperNameStripLink();
+            return element != null ? STRINGS.UI.StripLinkFormatting(element.name) : tag.ProperNameStripLink();
         }
 
         /// <summary>Elements and material prefabs that satisfy a recipe ingredient's category ("Metal", or

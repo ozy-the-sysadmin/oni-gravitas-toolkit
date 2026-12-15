@@ -53,14 +53,38 @@ where they like to be and feed their Fulfilment. Dupe Life adds nothing to the g
   rooms, recreation, chats, work, wet feet, popped eardrums...), each counting once a day. At each new cycle the day is
   scored (clamped to -3..+3) into a 20-cycle history. Favourite meal and pastime are learned from what they eat and use
   most; the bad event met on most days is their pet peeve and counts double.
-- **Fulfilment**: each Duplicant follows two of six tracks (Craft, Comfort, Company, Discovery, Care, Expression), fed
-  by the day's events of that kind. At 33, 66 and 100 a perk choice waits (three cards, from the Life tab's gold row or
+- **Fulfilment**: each Duplicant follows two of six tracks (Craft, Comfort, Company, Discovery, Care, Expression), one
+  led by work and one by lifestyle, fed by the day's events of that kind (work in one of their interests feeds the
+  work track). Bad events, the pet peeve doubled, take half their value off the lifestyle track only: work
+  satisfaction comes only from doing work they like. A track nothing fed loses 1 a day. At 33, 66 and 100 a perk choice waits (three cards, from the Life tab's gold row or
   the colony screen); a perk holds while the track stays within 5 of its level. Thriving (Fulfilment 50, until 40):
   learns 10 % faster, overjoyed more easily.
 - **Social need**: chats, greetings, meals and breaks with others fill it, each cycle drains it. It feeds the Company
   track (no morale); "Lonely" shows after three cycles low.
 
 Every number is in `Social/Tuning.cs`, `Social/Moments.cs`, `Life/LifeEvent.cs` and `Life/LifeRecord*.cs`.
+
+### Tuning check (2026-12-15)
+
+Transdimensional test colony (11 Duplicants, cycle 347, records fresh at load), about 9 cycles at speed 3 with the
+game's time scale raised to 8 to save time.
+
+- **Ties.** Before: compatibility `0.25 x shared interests - 0.25 + 0.35 x noise`, weight 20. Most pairs share no
+  interest, so compatibility sat between -0.54 and +0.26 (mean -0.2). Pairs in daily contact reach about +30 from mood
+  (up to 15-18) and memories (meal 6, break 8, thumbs-up 3-4, up to about 21), so the best bond was 37.7 and no tie
+  formed in 9 cycles. After: no offset, noise 0.5, weight 40. Compatibility alone still makes no tie (at most
+  40 x 0.75 = 30), but it picks which of the pairs in daily contact become friends: 3 friendships by cycle 356 (bonds
+  54.6, 52.1, 42.0; best pair without a tie 42.8), lowest bond -12.3, no rival yet (rivals come from arguments over
+  time).
+- **Fulfilment.** Work in an interest was counted only when the work completed, and much of it never completes (dug
+  tiles, building, harvests interrupted): it now counts when the work starts. It fed Craft whatever the Duplicant's
+  work track; it now feeds the followed work track (picked from the interests). In that colony every Duplicant also
+  gets the game's "Ugly" decor effect each night, so Dull surroundings is everyone's pet peeve; x2 and halved by the bad
+  share it took 1 a day off both tracks, as much as a day of interest work brings. Owner's decision: bad events now
+  count against the lifestyle track only. At cycle 356, before (all three changes absent): work tracks 0 for all 11,
+  lifestyle tracks mean 12.4 (0 to 24.8), Fulfilment mean 4.4. After: work tracks mean 3.7, moving for 8 of 11 (up to
+  9.5; interest work met on up to 8 of 9 days), lifestyle tracks mean 8.8 (0 to 22.5, run to run spread), Fulfilment
+  mean 6.3. A Duplicant who rarely does work in an interest still sees the idle decay hold its work track near 0.
 
 ## Options
 
