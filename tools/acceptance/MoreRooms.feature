@@ -27,8 +27,7 @@ Feature: More room types
     And the two Batteries are still there
 
   # Base game (no Spaced Out, no content pack): the same rooms are made, and the room overlay leaves out the Service Bay,
-  # which needs the Bionic Booster Pack in the colony. The legend scenario's control run is weak: turned off in game, the
-  # legend still lists the new room types (a feature bug, reported), though no room can be one.
+  # which needs the Bionic Booster Pack in the colony. Turned off in game, the legend leaves the new room types out.
   @base-game
   Scenario: Base game: two batteries and no generator in a room of their own make a Substation
     When 10 seconds of game time pass

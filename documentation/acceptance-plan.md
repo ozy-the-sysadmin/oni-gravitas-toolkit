@@ -188,7 +188,7 @@ the mod) in that launch, since the toolbox's own copy runs only on the Spaced Ou
 | `ClusterSetup` (R) | The window offers the base game's clusters only; Start makes a one-asteroid colony | A colony started from the window is a base-game colony with the start and story traits chosen; Demolior and the Geothermal Heat Pump can be ticked | passes (build 766861, 3 runs) |
 | `DupeGeneration` | Rerolls must skip personalities of packs the colony lacks; the care package list is the base game's | Rerolled Printing Pod cards show no Duplicant of a pack the colony lacks; a care package can be chosen | passes (build 766861, 3 runs) |
 | `GermsAbsorbed` | No radiation: the radiation harm is left out | A Duplicant breathing Slimelung absorbs it; past its threshold it wakes up sick | passes (build 766861, 3 runs) |
-| `MoreRooms` (R) | The Service Bay (Bionic Booster Pack) is left out of the room overlay | Two batteries make a Substation; the room overlay lists the new rooms but not the Service Bay | passes (build 766861, 3 runs); the legend scenario's control is weak: turned off in game, the legend keeps the new room types |
+| `MoreRooms` (R) | The Service Bay (Bionic Booster Pack) is left out of the room overlay | Two batteries make a Substation; the room overlay lists the new rooms but not the Service Bay | passes (build 766861, 3 runs) |
 | `PipPlantNotice` | One asteroid: the notice names the plant alone | A notice naming the new plant appears when a Pip plants a seed | passes (build 766861, 3 runs) |
 | `SteamDeck` | One asteroid, the base game's build categories, for the colony panel, places and Build wheel | Deck mode replaces the game's HUD parts; Y opens the Build wheel and a building picked is in hand | passes (build 766861, 3 runs) |
 

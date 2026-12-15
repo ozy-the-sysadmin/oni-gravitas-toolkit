@@ -237,7 +237,8 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// The Rooms overlay legend sorts room types by sortKey with List.Sort, which is not stable and does not group by
-        /// category: moves each of these types right after its anchor, and drops types whose DLC is not active in this save.
+        /// category: moves each of these types right after its anchor, and drops types that are switched off or whose DLC
+        /// is not active in this save.
         /// </summary>
         private static void RoomsLegend_Postfix(List<LegendEntry> __result)
         {
@@ -256,7 +257,7 @@ namespace GravitasToolkit.Features
                     }
                     LegendEntry entry = __result[from];
                     __result.RemoveAt(from);
-                    if (type.requiredDlc != null && !Game.IsDlcActiveForCurrentSave(type.requiredDlc))
+                    if (!type.enabled || (type.requiredDlc != null && !Game.IsDlcActiveForCurrentSave(type.requiredDlc)))
                     {
                         continue;
                     }
