@@ -1,0 +1,33 @@
+{
+  "feature": "Skill queue",
+  "file": "tools/acceptance/SkillQueue.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "scenarios": [
+    {
+      "name": "A skill not learnable yet can be queued",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A queued skill is learned once a skill point allows",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With \u0022wait for morale\u0022, a queued skill waits for enough morale",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The queue is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
