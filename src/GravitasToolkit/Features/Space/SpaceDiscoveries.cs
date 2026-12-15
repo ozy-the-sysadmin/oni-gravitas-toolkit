@@ -54,8 +54,6 @@ namespace GravitasToolkit.Features.Space
         private static readonly List<ClusterTelescope.ClusterTelescopeWorkable> telescopes = new List<ClusterTelescope.ClusterTelescopeWorkable>();
 
         /// <summary>Markers whose starmap picture has its tint (anomalies, the vault): the picture is made when the starmap first shows it.</summary>
-        private static readonly HashSet<int> tinted = new HashSet<int>();
-        internal static readonly Color AnomalyTint = new Color(0.8f, 0.55f, 1f);
 
         public SpaceDiscoveries()
         {
@@ -98,7 +96,6 @@ namespace GravitasToolkit.Features.Space
                 byHex.Clear();
                 visits.Clear();
                 notices.Clear();
-                tinted.Clear();
                 SpaceStations.Forget();
                 SpaceDiscoveriesData.Forget();
                 DiscoveryLog.Forget();
@@ -242,7 +239,6 @@ namespace GravitasToolkit.Features.Space
                 StarmapEntities.Destroy(marker);
             }
             markers.Clear();
-            tinted.Clear();
             foreach (Visit visit in visits.Values)
             {
                 Drop(visit.Notice);
@@ -265,7 +261,6 @@ namespace GravitasToolkit.Features.Space
                 }
                 StarmapEntities.Destroy(old);
             }
-            tinted.Remove(record.Id);
             GameObject go = new GameObject("GravitasToolkitDiscovery" + record.Id);
             go.SetActive(false);
             go.AddComponent<KPrefabID>().PrefabTag = new Tag("GravitasToolkitDiscovery");
@@ -457,7 +452,6 @@ namespace GravitasToolkit.Features.Space
                     visit.Craft = craft;
                     visit.Seen = true;
                 }
-                TintMarkers();
                 ended.Clear();
                 foreach (KeyValuePair<int, Visit> entry in visits)
                 {
@@ -475,34 +469,6 @@ namespace GravitasToolkit.Features.Space
             catch (Exception e)
             {
                 Log.WarnOnce("SpaceDiscoveries.Tick", e);
-            }
-        }
-
-        /// <summary>Anomalies reuse the Temporal Tear's picture; a tint tells them apart from it.</summary>
-        private static void TintMarkers()
-        {
-            ClusterMapScreen map = ClusterMapScreen.Instance;
-            if (map == null || tinted.Count == markers.Count)
-            {
-                return;
-            }
-            foreach (SpaceMarker marker in markers.Values)
-            {
-                if (marker == null || tinted.Contains(marker.RecordId))
-                {
-                    continue;
-                }
-                if (marker.Kind != DiscoveryKind.Anomaly || marker.State == DiscoveryState.Signal)
-                {
-                    tinted.Add(marker.RecordId);
-                    continue;
-                }
-                KBatchedAnimController anim = map.GetEntityVisAnim(marker)?.GetFirstAnimController();
-                if (anim != null)
-                {
-                    anim.TintColour = AnomalyTint;
-                    tinted.Add(marker.RecordId);
-                }
             }
         }
 

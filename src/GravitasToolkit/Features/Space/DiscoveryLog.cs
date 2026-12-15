@@ -329,7 +329,7 @@ namespace GravitasToolkit.Features.Space
                 Sorted(data, DiscoveryState.Identified, home);
                 foreach (DiscoveryRecord record in sorted)
                 {
-                    Add(Picture(record, out Color tint), tint, WithLine(SpaceDiscoveries.MarkerName(record.Kind, record.State, record.Look), ShortNeed(record)),
+                    Add(Picture(record), Color.white, WithLine(SpaceDiscoveries.MarkerName(record.Kind, record.State, record.Look), ShortNeed(record)),
                         Progress(record), record.Id);
                 }
                 AddExpander(Assets.GetSprite("icon_positive"), SpaceDiscoveriesText.LogExplored, explored, Open.Explored);
@@ -338,7 +338,7 @@ namespace GravitasToolkit.Features.Space
                     Sorted(data, DiscoveryState.Claimed, home);
                     foreach (DiscoveryRecord record in sorted)
                     {
-                        Add(Picture(record, out Color tint), tint, SpaceDiscoveries.MarkerName(record.Kind, DiscoveryState.Identified, record.Look), Hexes(record, home), record.Id, indent: true);
+                        Add(Picture(record), Color.white, SpaceDiscoveries.MarkerName(record.Kind, DiscoveryState.Identified, record.Look), Hexes(record, home), record.Id, indent: true);
                     }
                 }
                 AddCollected(data);
@@ -561,10 +561,9 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        /// <summary>The marker's own starmap picture (anomalies with their tint).</summary>
-        private static Sprite Picture(DiscoveryRecord record, out Color tint)
+        /// <summary>The marker's own starmap picture.</summary>
+        private static Sprite Picture(DiscoveryRecord record)
         {
-            tint = record.Kind == DiscoveryKind.Anomaly ? SpaceDiscoveries.AnomalyTint : Color.white;
             SpaceMarker marker = SpaceDiscoveries.Marker(record.Id);
             return marker != null ? marker.GetUISprite() : SignalSprite();
         }

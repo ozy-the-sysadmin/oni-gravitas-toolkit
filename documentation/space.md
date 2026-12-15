@@ -176,7 +176,7 @@ Spaced Out only, colonies made with a star; part of the discoveries (same saved 
 
 ## What the player sees
 
-- Anomalies: 2 / 3 / 4 per colony (by amount, scaled by area), purple tear markers, "Unknown signal" first like any
+- Anomalies: 2 / 3 / 4 per colony (by amount, scaled by area), a glowing crack in space, "Unknown signal" first like any
   discovery. Requirement: a rocket with a research module parked there 3 / 5 / 8 cycles by tier (the time counts with
   or without crew, only with the module; the marker's panel shows "Studied: x / n cycles"). A crewed stop opens the
   event. Reward: tier 1 lore (50 %) or a colony bonus; tiers 2-3 a schematic (50 %), lore or a colony bonus.
@@ -209,7 +209,8 @@ nothing was granted (feature off, known already, six dealt): the reward is then 
 
 ## Art to request
 
-The anomaly marker is the Temporal Tear's closed-loop frame tinted purple, the vault its own sealed-vault picture
+The anomaly marker has its own still picture, a glowing violet crack (`gt_anomaly`, built by
+`tools/SpaceArt/anomaly.py` from the approved cut-out); the vault its own sealed-vault picture
 (`gt_space_markers`); the events reuse `warpworldreveal_kanim` (anomaly) and `printerceptordiscovered_kanim` (vault,
 fragments).
 

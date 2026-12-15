@@ -52,7 +52,7 @@ namespace GravitasToolkit.Features.Space
             }
             if (Kind == DiscoveryKind.Anomaly)
             {
-                return new AnimConfig { animFile = Assets.GetAnim("temporal_tear_kanim"), initialAnim = "closed_loop", playMode = KAnim.PlayMode.Loop };
+                return new AnimConfig { animFile = Assets.GetAnim("gt_anomaly_kanim"), initialAnim = "anomaly", playMode = KAnim.PlayMode.Once };
             }
             if (Kind == SpaceArk.Kind)
             {
