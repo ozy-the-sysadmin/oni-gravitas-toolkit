@@ -3,7 +3,7 @@
   "file": "tools/acceptance/DupeLifeDays.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.18.1-dev.73\u002Beecf89e.dirty",
   "scenarios": [
     {
       "name": "Every Duplicant closes its day when the cycle ends",
@@ -25,9 +25,9 @@
     },
     {
       "name": "A Duplicant\u0027s days come back with it from a rocket trip",
-      "verdict": "flaky",
-      "control": "",
-      "reason": "failed, then passed: the Duplicant still has its days and its two Fulfilment tracks: Nails\u0027s days and tracks: got history ; today ; tracks Care 0, Company 0, want history 1; today WetFeet; tracks Expression 0, Company 0"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     }
   ]
 }

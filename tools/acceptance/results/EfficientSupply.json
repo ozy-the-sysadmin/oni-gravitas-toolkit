@@ -3,13 +3,13 @@
   "file": "tools/acceptance/EfficientSupply.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.18.1-dev.73\u002Beecf89e.dirty",
   "scenarios": [
     {
       "name": "A supply trip picks up several nearby stacks of the same material",
-      "verdict": "flaky",
-      "control": "",
-      "reason": "failed, then passed: the Duplicant carries all the Sandstone to the Storage Bin in one trip within 120 seconds: not within 120 s of game time: the most the Duplicant carried at once was 20 of 30 kg of Sandstone; the Storage Bin holds 30 kg; the Duplicant does IdleChore at x 2, y 1"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     }
   ]
 }

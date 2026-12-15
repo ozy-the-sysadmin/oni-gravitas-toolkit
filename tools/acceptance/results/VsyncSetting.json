@@ -3,7 +3,7 @@
   "file": "tools/acceptance/VsyncSetting.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.18.1-dev.73\u002Beecf89e.dirty",
   "scenarios": [
     {
       "name": "The Vertical Sync row applies at once",

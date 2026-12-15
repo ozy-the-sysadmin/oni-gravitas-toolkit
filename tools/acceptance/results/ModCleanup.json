@@ -3,7 +3,7 @@
   "file": "tools/acceptance/ModCleanup.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1.dirty",
+  "modVersion": "0.18.1-dev.73\u002Beecf89e",
   "scenarios": [
     {
       "name": "A Workshop mod the player is no longer subscribed to goes when Steam next reports",
