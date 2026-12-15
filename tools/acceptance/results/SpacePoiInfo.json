@@ -3,13 +3,13 @@
   "file": "tools/acceptance/SpacePoiInfo.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
   "scenarios": [
     {
       "name": "A space POI\u0027s details show its maximum mass, refill rate and time until full",
-      "verdict": "blocked",
-      "control": "",
-      "reason": "setup failed: a revealed space POI with resources to harvest: Exception: no harvestable point of interest is revealed on this colony\u0027s starmap at OniTests.SystemSpecsSteps.RevealedPoi()"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     }
   ]
 }

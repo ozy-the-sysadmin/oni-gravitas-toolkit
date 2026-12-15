@@ -36,7 +36,7 @@ owner's test save folder (`testSaves`). "to record": the fact is not written dow
 | `YT21_LateGame.sav` | to record | to record | Late-game colony (used once for a GermsAbsorbed review) | Candidate for the mid-game slot below, once checked: no research in progress |
 | `AcceptanceHealth.sav` | as the launch | as the launch | Not a base save: written by the generic specs during a run | The generic specs' `@every-option-off` and `@without-mod` scenarios |
 | Base game (to make) | Base game, no DLC | — | A cycle-1 colony, base game only | `@base-game` scenarios: options that behave differently without Spaced Out |
-| Mid-game, every DLC (to make) | Spaced Out, every DLC | — | Steel, power, plastics, a Recreation Room, rockets researched; Bionic and Frosty Planet content | Industry and rocket specs: RemoteWork, RobotBoosters, RoverRecharge, RocketNotices, SpacePoiInfo, BottleTransport, GymSchedule |
+| Mid-game, every DLC (to make) | Spaced Out, every DLC | — | Steel, power, plastics, a Recreation Room, rockets researched; Bionic and Frosty Planet content | Industry specs: RobotBoosters, RoverRecharge, BottleTransport, GymSchedule (RemoteWork, RocketNotices and SpacePoiInfo make their rocket, discovered asteroid or revealed POI in the base save instead) |
 | Expanded starmap colony (to make) | Spaced Out, every DLC | — | A colony made with New colony's Space sheet: a sun, wormholes, discoveries placed | The space family (`ExpandedStarmap` and its settings) |
 
 ## Options
@@ -79,7 +79,7 @@ without a passing record; `none` = no spec.
 | `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | `CritterInventory.feature` | passes (build 766861) | — |
 | `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | `PipedSuperComputer.feature` | passes (build 766861) | — |
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
-| `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
+| `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | passes (build 766861) | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | passes (build 766861) | — |
 | `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861) | The colony start screen's Customize button; the Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
@@ -92,7 +92,7 @@ without a passing record; `none` = no spec.
 | `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | `MoreRooms.feature` | passes (build 766861) | Room names and tooltips |
 | `BatchStyles` | A | Apply to All gives every building of the type the chosen skin | `BatchStyles.feature` | passes (build 766861) | — |
 | `RoverRecharge` (R) | B | A low Rover asks for a Power Bank; it recharges from it; its Power Bank is kept through save and load (Spaced Out and Bionic) | `RoverRecharge.feature` | passes (build 766861) | — |
-| `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | `RemoteWork.feature` | 1 of 3 pass (build 766861), the rest blocked | — |
+| `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | `RemoteWork.feature` | passes (build 766861) | — |
 | `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | `RobotBoosters.feature` | passes (build 766861) | — |
 | `NoDrop` | A | A Duplicant keeps its load through a short interruption | `NoDrop.feature` | passes (build 766861) | — |
 | `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | `IncubatorSignal.feature` | passes (build 766861) | — |
@@ -137,7 +137,7 @@ without a passing record; `none` = no spec.
 | `HolidayDecorations` (R) | B | The Holiday Tree is offered all year with the setting (its season alone is not checked: the date cannot be set in game); it lights like a Lamp; a built one is kept through save and load | `HolidayDecorations.feature` | passes (build 766861) | Tree art |
 | `CrittersFallThroughOpenDoors` | A | A critter on an open door falls through | `CrittersFallThroughOpenDoors.feature` | passes (build 766861) | — |
 | `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | `ReplacePowerBridges.feature` | passes (build 766861) | — |
-| `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
+| `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | passes (build 766861) | — |
 | `DiscordStatus` | Generic | Shown in Discord only | — | none | The Discord status |
 | `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861) | — |
 | `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |

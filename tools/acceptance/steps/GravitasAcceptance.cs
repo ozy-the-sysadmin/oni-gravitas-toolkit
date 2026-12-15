@@ -36,6 +36,18 @@ namespace OniTests
 
         public override bool NeedsRestart(string id) => OffOnlyAtRestart.Contains(id);
 
+        // The starmap, which the runner's own comparison does not cover: the rocket and space specs build a rocket,
+        // discover an asteroid or reveal a hex for their scenario, and a leftover has the launch's save loaded again.
+        public override IDictionary<string, string> State()
+        {
+            var s = new Dictionary<string, string>();
+            if (Game.Instance == null || !DlcManager.FeatureClusterSpaceEnabled() || ClusterGrid.Instance == null) return s;
+            s["rockets"] = Components.Clustercrafts.Items.Count(c => c != null).ToString();
+            s["discovered worlds"] = ClusterManager.Instance.WorldContainers.Count(w => w != null && w.IsDiscovered).ToString();
+            s["revealed hexes"] = ClusterGrid.Instance.cellContents.Keys.Count(ClusterGrid.Instance.IsCellVisible).ToString();
+            return s;
+        }
+
         // Written as the options screen writes them; applied by the next start, so nothing is applied now.
         public override void SetOptionsAtLoad(IDictionary<string, bool> values)
         {
