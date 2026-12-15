@@ -123,7 +123,7 @@ without a passing record; `none` = no spec.
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | written | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
-| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | — | none | Everything by controller and touch on a real Deck |
+| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | written | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | written | — |
 | `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
@@ -189,16 +189,16 @@ feels is for the player.
 
 | Rule | Scenarios |
 |---|---|
-| With `SteamDeckOnPc`, the compact HUD replaces the game's HUD parts (scaled away, still running) | none |
-| Y opens the Build wheel; a building picked from it is in hand | none |
-| X opens the Tools wheel; R2 opens the overlays wheel | none |
-| A tap and a hold of the same button do different things (0.25 s) | none |
-| View held raises the speed one step every 0.6 s, up to 3 | none |
-| B closes the game's message dialog | none |
-| A long press on a switch flips it (with `InstantSwitchToggle`) | none |
-| No wheel or panel opens over a modal screen | none |
-| The pause menu has a "Deck controls" page | none |
-| Off, the game's own HUD and controls come back | none |
+| With `SteamDeckOnPc`, the compact HUD replaces the game's HUD parts (scaled away, still running) | `SteamDeck.feature`: Deck mode on a PC replaces the game's HUD parts (written) |
+| Y opens the Build wheel; a building picked from it is in hand | `SteamDeck.feature`: Holding Y opens the Build wheel (written) |
+| X opens the Tools wheel; R2 opens the overlays wheel | `SteamDeck.feature`: Holding X opens the Tools wheel; Holding the overlays button (R4: R2 needs Steam Input) (written) |
+| A tap and a hold of the same button do different things (0.25 s) | `SteamDeck.feature`: A tap of X is still the game's Dig tool (written) |
+| View held raises the speed one step every 0.6 s, up to 3 | `SteamDeck.feature`: View held speeds the game up (written) |
+| B closes the game's message dialog | `SteamDeck.feature`: B closes the game's message window (written) |
+| A long press on a switch flips it (with `InstantSwitchToggle`) | `SteamDeck.feature`: A held on a Signal Switch flips it (written; the finger's long press is for the player) |
+| No wheel or panel opens over a modal screen | `SteamDeck.feature`: No wheel opens over the pause menu (written) |
+| The pause menu has a "Deck controls" page | `SteamDeck.feature`: The pause menu has a Deck controls page (written) |
+| Off, the game's own HUD and controls come back | `SteamDeck.feature`: Turned off in game, the game's own HUD comes back; a held button is the game's own press again (written) |
 
 ## Rule map: ClusterSetup
 
