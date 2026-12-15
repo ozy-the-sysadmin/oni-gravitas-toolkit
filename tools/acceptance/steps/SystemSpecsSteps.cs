@@ -5,7 +5,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using GravitasToolkit.Core;
 using GravitasToolkit.Features;
 using Klei.AI;
@@ -576,18 +575,14 @@ namespace OniTests
 
         private static readonly string[] GermLevels = { "Default", "Hardy", "Virulent" };
 
-        /// <summary>What a colony load does: the colony's level applied, or the game's rules while the option is off.</summary>
-        private static void ApplyGermLevel()
-        {
-            Feature feature = FeatureRegistry.All.FirstOrDefault(f => f.Id == "GermDifficulty");
-            // No static field of the mod's types here: the class must load in a launch without the mod.
-            MethodInfo apply = typeof(GermDifficulty).GetMethod("ApplyToColony", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            if (feature != null && Game.Instance != null && SaveLoader.Instance != null) apply.Invoke(feature, null);
-        }
-
-        /// <summary>As if the colony had been created at that level (New colony); put back after.</summary>
+        /// <summary>
+        /// As if the colony had been created at that level (New colony): the setting changed, then the colony saved and
+        /// loaded again, as the mod applies a colony's level (or the game's rules while the option is off) only when a
+        /// colony loads. The loaded colony is not the launch's, so the runner loads the launch's save again after the
+        /// scenario, which brings back its level and rules.
+        /// </summary>
         [Given("the colony's Germs level is {word}")]
-        public static void GermsLevelIs(string level)
+        public static IEnumerator GermsLevelIs(string level)
         {
             ScenarioContext.SetupOnly("setting the colony's Germs level");
             Expect.That(GermLevels.Contains(level), "the Germs levels are " + string.Join(", ", GermLevels) + ", not " + level);
@@ -595,17 +590,9 @@ namespace OniTests
             CustomGameSettings settings = CustomGameSettings.Instance;
             Expect.That(settings.QualitySettings.TryGetValue(id, out SettingConfig config),
                 "the colony's game settings have no Germs setting (it is added at start-up while the option is on)");
-            bool had = settings.CurrentQualityLevelsBySetting.TryGetValue(id, out string before);
-            ScenarioContext.OnCleanup(() =>
-            {
-                CustomGameSettings now = CustomGameSettings.Instance;
-                if (now == null || !now.QualitySettings.TryGetValue(id, out SettingConfig c)) return;
-                now.SetQualitySetting(c, had ? before : GermLevels[0], false);
-                if (!had) now.CurrentQualityLevelsBySetting.Remove(id);
-                ApplyGermLevel();
-            });
             settings.SetQualitySetting(config, level, false);
-            ApplyGermLevel();
+            yield return CommonSteps.SaveAndLoad();
+            ScenarioContext.Note("germ level in play after the load: " + GermDifficulty.Level);
         }
 
         private static long LabGerms(byte idx)
