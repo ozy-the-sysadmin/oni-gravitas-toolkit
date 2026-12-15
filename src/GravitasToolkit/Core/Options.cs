@@ -379,94 +379,107 @@ namespace GravitasToolkit.Core
         [FeatureOption("ClusterSetup")]
         public int ClusterSetupMostAsteroids { get; set; } = 30;
 
+        // [ExpandedStarmap]
+        [Option("Expanded starmap", "Spaced Out only. Adds a sun to the starmap and everything that goes with it: eclipses and solar flares, Gravitas derelicts to discover, anomalies, a vault, space traits, new fields, comets, wormholes, probing the Tear, a seed ark and recovered Gravitas schematics, each with its own switch below. The sun is chosen in New colony; a colony made without one is the game's own. Turning it on takes effect after a restart. Off: none of it is offered; a colony that used it keeps what it has and gets the rest back when it is on again.", "World generation")]
+        [JsonProperty]
+        [RestartRequired]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool ExpandedStarmap { get; set; }
+
         // [SpaceSun]
         [Option("The sun", "Spaced Out. New colony gets a Space sheet: put a red, yellow or blue-white star on the starmap's centre hex. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Left on None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceSun { get; set; } = true;
 
         // [SkyEvents]
         [Option("Eclipses and solar flares", "Spaced Out, for colonies made with a sun. Each planetoid has eclipses on a schedule shown in its starmap panel: no sunlight while one lasts. Asteroids with solar flares (set on the asteroid's card in New colony) get more light and radiation for a quarter cycle now and then. Nothing breaks. By default they start after the first rocket launch. Off: no eclipses or flares; nothing else changes.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool SkyEvents { get; set; } = true;
 
         // [SpaceDiscoveries]
         [Option("Space discoveries", "Spaced Out, for colonies made with a sun. Derelict Gravitas wrecks (ships, stations, drones) hide on empty hexes of the starmap. A revealed one shows as an unknown signal; any rocket that goes there identifies it, and so does a working telescope that reaches it. A rocket with a Duplicant aboard stopped there opens its event: it asks for one thing (bring some material, stay a while, or have someone with a skill aboard), says plainly what is missing, and can be left and finished later. Rewards: materials left in the hex for cargo bays, plus a flight log that marks other signals, a space trait, a colony bonus or a Vacillator Recharge. Nothing can be lost. They are placed the first time this runs in a colony. Off: the signals go away; what the colony got stays, and the rest comes back when it is on again.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveries { get; set; } = true;
 
         /// <summary>The starmap's discovery log is folded to its title bar (the player's choice, kept between colonies).</summary>
         [JsonProperty]
         public bool SpaceDiscoveriesLogFolded { get; set; }
 
-        [Option("Space discoveries: how many", "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony.", "World generation")]
+        [Option("Number of discoveries", "How many discoveries a colony gets, on a starmap of radius 12 (scaled by the starmap's size): Few 4, Normal 7, Many 10. Read once, when they are placed in a colony.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public DiscoveryAmount SpaceDiscoveriesAmount { get; set; } = DiscoveryAmount.Normal;
 
-        [Option("Space discoveries: cryo pods", "A colony also gets a drifting cryo pod (two with Many). A Duplicant who knows basic medicine wakes the sleeper, who joins the colony: a Duplicant the Printing Pod never offers, with better attributes, 3 skill points and a space trait. Without this mod he stays, as a Duplicant of the base game who keeps his name and skills. Off: the pods are hidden.", "World generation")]
+        [Option("Cryo pods", "A colony also gets a drifting cryo pod (two with Many). A Duplicant who knows basic medicine wakes the sleeper, who joins the colony: a Duplicant the Printing Pod never offers, with better attributes, 3 skill points and a space trait. Without this mod he stays, as a Duplicant of the base game who keeps his name and skills. Off: the pods are hidden.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesCryoPod { get; set; } = true;
 
-        [Option("Space discoveries: anomalies", "A colony also gets space anomalies to study (2 to 4): a rocket carrying a research module parks there 3 to 8 cycles, over as many visits as you like, and a crewed stop then records the findings: a Gravitas schematic, a lost Gravitas record for the database, or a colony bonus. Placed the first time this is on in a colony. Off: the anomalies are hidden; study time is kept.", "World generation")]
+        [Option("Space anomalies", "A colony also gets space anomalies to study (2 to 4): a rocket carrying a research module parks there 3 to 8 cycles, over as many visits as you like, and a crewed stop then records the findings: a Gravitas schematic, a lost Gravitas record for the database, or a colony bonus. Placed the first time this is on in a colony. Off: the anomalies are hidden; study time is kept.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesAnomalies { get; set; } = true;
 
-        [Option("Space discoveries: Gravitas vault", "The game's Gravitas space stations each hold a code fragment, given on the first stop of a rocket with a Duplicant aboard (on a starmap with fewer than three stations, far derelicts give them). Three fragments reveal a hidden Gravitas vault. Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy; it holds a lost record, a colony bonus, Niobium and Fullerene. Placed the first time this is on in a colony. Off: no fragments, the vault is hidden; fragments found are kept.", "World generation")]
+        [Option("Gravitas vault", "The game's Gravitas space stations each hold a code fragment, given on the first stop of a rocket with a Duplicant aboard (on a starmap with fewer than three stations, far derelicts give them). Three fragments reveal a hidden Gravitas vault. Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy; it holds a lost record, a colony bonus, Niobium and Fullerene. Placed the first time this is on in a colony. Off: no fragments, the vault is hidden; fragments found are kept.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesVault { get; set; } = true;
 
         // [SpaceTraits]
         [Option("Space traits and colony bonuses", "Spaced Out. Space discoveries can give a Duplicant one of six traits found nowhere else: Star Pilot (+5 Piloting), Steady Hands (drilling 20% faster from the rocket), Void Lungs (40% less oxygen in rockets), Lead-Lined (25% less radiation), Sun-Hardened (no sunburn) and Navigator (telescopes 50% faster, rockets see one more ring). Or a colony bonus: Star charts (10% less rocket fuel per hex), Harvest techniques (drilling 10% faster), Survey data (telescopes reach one hex farther), Field resonance (points of interest refill 10% faster). Off: discoveries give databanks instead; Steady Hands, Void Lungs, Sun-Hardened, Navigator and the bonuses stop working until it is on again. Without this mod the traits are gone.", Duplicants)]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceTraits { get; set; } = true;
         // [SpaceFields]
         [Option("Sky variety and new fields", "Spaced Out, for colonies made with a sun. New colony's Space sheet gets a Sky variety row. Varied adds, now and then, fields the cluster never has; Wild adds small slow fields of lime, fossil, peat and abyssalite, gas clouds for gases no asteroid has (they refill three times as fast during a comet pass or an eclipse of the nearest planetoid), and new mixed fields. Off: no row, new colonies get the cluster's own fields; fields already on a starmap stay.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceFields { get; set; } = true;
 
         // [SpaceComet]
         [Option("Comet pass", "Spaced Out, for colonies made with a sun. Every 60 to 100 cycles a comet stops on the outer starmap for 10 to 20 cycles: a field of ice, solid carbon dioxide and a little fullerene to drill before it leaves. It starts with the eclipses and flares (after the first launch by default) and is announced 2 cycles ahead. Off: no new comet; one on the starmap leaves once no rocket is on its hex.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceComet { get; set; } = true;
 
         // [SpaceForecasts]
         [Option("Telescope forecasts", "Spaced Out, for colonies made with a sun. With a telescope built, comets are announced 10 cycles ahead instead of 2, and each planetoid's starmap panel shows its next three eclipses and its next solar flare. Off: as without a telescope.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceForecasts { get; set; } = true;
 
         // [RocketSolarDistance]
         [Option("Rocket solar panels by distance", "Spaced Out, for colonies made with a sun. In flight, a rocket's solar panel module makes 15 W at the edge of the starmap and up to 75 W beside the sun, instead of 60 W everywhere. Landed panels are unchanged. Off: 60 W in flight.", "World generation")]
         [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
         public bool RocketSolarDistance { get; set; } = true;
 
         // [Wormholes]
         [Option("Wormholes", "Spaced Out, for colonies made with a sun. New colony's Space sheet sets how many wormholes the starmap gets (none, 1 or 2). A rocket that flies into a wormhole comes out at once at its white hole, farther out on the map, without using fuel; one way only, and nothing can fly into a white hole. They never close. Where a wormhole leads is unknown until a rocket goes through, so carry fuel for the way home. Off: the wormholes and white holes are hidden and rockets fly through those hexes; they come back when it is on again.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool Wormholes { get; set; } = true;
 
         // [ProbeTheTear]
         [Option("Probe the Tear", "Spaced Out, for colonies made with a sun. Once the Temporal Tear is open, a rocket stopped at it can be sent into the Tear for 5 cycles, once per colony. It stays on the Tear's hex, lost in time, and comes back with 200 kg of Fullerene and 50 Data Banks left in the hex, plus a space trait for each Duplicant aboard (up to 3) and a rare artifact in the cabin, or a colony bonus for a rocket without crew. The crew keeps eating and breathing: pack food and oxygen. It can be recalled at any time, without reward. The Tear's own Enter button is unchanged. Off: no offer, and a rocket in the Tear is released at once without reward.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool ProbeTheTear { get; set; } = true;
 
         // [SpaceArk]
         [Option("Colony ark", "Spaced Out, for colonies made with a sun and Space discoveries on. One far, rare discovery: a Gravitas seed and egg vault. A crewed rocket with a solid cargo bay that stays parked there 1 cycle gets 3 seeds each of up to 4 plants and 2 eggs each of up to 2 critters that no asteroid of the colony has, left in the hex for the cargo bay. Eggs do not hatch in a cargo bay but keep only about 10 cycles there. Placed the first time this runs in a colony. Off: the ark is hidden; it comes back when it is on again.", "World generation")]
         [JsonProperty]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceArk { get; set; } = true;
 
         // [SpaceSchematics]
         [Option("Recovered schematics", "Spaced Out, with Space discoveries. Six anomalies and derelicts of each colony hold a Gravitas schematic, drawn from ten: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, and three rocket parts (Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat). Claiming the find unlocks its building at once; none of them is ever in the research tree. Turning this on takes effect after a restart. Off: no new schematics; found ones stay buildable and built ones keep working. Without this mod the buildings are lost with their materials; the rocket parts stay as the game's Drillcone, Solar Panel Module and Spacefarer Module (the habitat keeps its large cabin and its crew).", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        [OptionDlc(FeatureDlc.SpacedOut)]
+        [FeatureOption("ExpandedStarmap")]
         public bool SpaceSchematics { get; set; } = true;
 
         // [MaterialFinder]

@@ -1,3 +1,13 @@
+# Space: the Expanded starmap switch
+
+Every feature in this file runs only while `ExpandedStarmap` is on (off by default, restart to turn on) and the game
+runs Spaced Out: each one's `IsWanted` goes through `ExpandedStarmap.On`, which also needs the switch installed (on at
+load), so turning it on takes effect for all of them at the restart and turning it off works at once. Their own switches and settings carry
+`[FeatureOption("ExpandedStarmap")]`, so the options window shows them as settings of one Expanded starmap card and
+drops their own cards. Off at load, `SpaceSchematics` installs only `KeepWhileOff` (saved parts come back as the
+game's modules); the others install their patches inert. New colony's Space sheet shows only while the sun feature is
+active, so it is hidden too. "More space POI information" (`SpacePoiInfo`) is separate.
+
 # Space: the sun, eclipses and solar flares
 
 Spaced Out only. Two features, both off-effect free for a colony made without a star:

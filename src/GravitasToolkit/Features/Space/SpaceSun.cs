@@ -40,7 +40,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceSun";
 
-        public override bool IsWanted(Options options) => options.SpaceSun;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceSun;
 
         public static bool IsActive => instance != null && instance.Active;
 

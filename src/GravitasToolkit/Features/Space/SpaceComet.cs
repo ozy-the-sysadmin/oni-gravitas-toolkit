@@ -37,7 +37,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceComet";
 
-        public override bool IsWanted(Options options) => options.SpaceComet;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceComet;
 
         public static bool IsActive => instance != null && instance.Active;
 

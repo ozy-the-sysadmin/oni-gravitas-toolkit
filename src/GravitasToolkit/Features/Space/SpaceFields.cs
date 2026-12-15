@@ -27,7 +27,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceFields";
 
-        public override bool IsWanted(Options options) => options.SpaceFields;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceFields;
 
         public static bool IsActive => instance != null && instance.Active;
 

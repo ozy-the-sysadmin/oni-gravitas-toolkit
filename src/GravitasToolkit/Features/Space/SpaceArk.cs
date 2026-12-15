@@ -38,7 +38,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceArk";
 
-        public override bool IsWanted(Options options) => options.SpaceArk;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceArk;
 
         public static bool IsActive => instance != null && instance.Active;
 

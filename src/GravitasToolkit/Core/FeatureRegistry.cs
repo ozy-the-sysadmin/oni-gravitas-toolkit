@@ -105,6 +105,7 @@ namespace GravitasToolkit.Core
             new RocketNotices(),
             new GravitasToolkit.Features.Discord.DiscordStatus(),
             new FoodStorageDefaults(),
+            new GravitasToolkit.Features.Space.ExpandedStarmap(),
             new GravitasToolkit.Features.Space.SpaceSun(),
             new GravitasToolkit.Features.Space.SkyEvents(),
             new GravitasToolkit.Features.Space.SpaceTraits(),

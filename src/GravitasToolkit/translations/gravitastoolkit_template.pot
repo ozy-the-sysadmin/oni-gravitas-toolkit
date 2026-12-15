@@ -2924,6 +2924,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EFFICIENT_SUPPLY.SUMMARY"
 msgid "A Duplicant on a supply errand also picks up more of the same material lying near the first stack, so fewer trips carry crumbs."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.EXPANDED_STARMAP.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EXPANDED_STARMAP.SUMMARY"
+msgid "A sun on the starmap, with eclipses, Gravitas derelicts, anomalies, comets, wormholes and recovered schematics."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.EXTRA_DUPLICANTS.SUMMARY"
 msgid "32 new Duplicants, each with a new hairstyle."
@@ -7584,6 +7589,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EFFICIENT_SUPPLY_DETOUR.TOOLTIP"
 msgid "How many tiles from the first stack a Duplicant may look for more of the same material. The base game looks about 3 tiles around it."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXPANDED_STARMAP.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXPANDED_STARMAP.NAME"
+msgid "Expanded starmap"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXPANDED_STARMAP.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXPANDED_STARMAP.TOOLTIP"
+msgid "Spaced Out only. Adds a sun to the starmap and everything that goes with it: eclipses and solar flares, Gravitas derelicts to discover, anomalies, a vault, space traits, new fields, comets, wormholes, probing the Tear, a seed ark and recovered Gravitas schematics, each with its own switch below. The sun is chosen in New colony; a colony made without one is the game's own. Turning it on takes effect after a restart. Off: none of it is offered; a colony that used it keeps what it has and gets the rest back when it is on again."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EXTRA_DUPLICANTS.NAME"
 msgid "Extra Duplicants"
@@ -8546,7 +8561,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.NAME"
-msgid "Space discoveries: how many"
+msgid "Number of discoveries"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_AMOUNT.TOOLTIP
@@ -8556,7 +8571,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.NAME"
-msgid "Space discoveries: anomalies"
+msgid "Space anomalies"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_ANOMALIES.TOOLTIP
@@ -8566,7 +8581,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.NAME"
-msgid "Space discoveries: cryo pods"
+msgid "Cryo pods"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_CRYO_POD.TOOLTIP
@@ -8576,7 +8591,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.NAME"
-msgid "Space discoveries: Gravitas vault"
+msgid "Gravitas vault"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES_VAULT.TOOLTIP

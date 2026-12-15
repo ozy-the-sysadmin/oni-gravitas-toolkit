@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceSchematics";
 
-        public override bool IsWanted(Options options) => options.SpaceSchematics;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceSchematics;
 
         private static bool IsActive => instance != null && instance.Active;
 

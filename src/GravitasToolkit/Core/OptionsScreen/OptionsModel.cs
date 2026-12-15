@@ -522,6 +522,8 @@ namespace GravitasToolkit.Core
                     owner.Options.Add(option);
                 }
             }
+            // A feature whose switch is a setting of another card ([FeatureOption]) has no card of its own.
+            Features.RemoveAll(entry => entry.Feature != null && entry.Master == null && entry.Options.Count == 0);
             foreach (FeatureEntry entry in Features)
             {
                 entry.Finish();

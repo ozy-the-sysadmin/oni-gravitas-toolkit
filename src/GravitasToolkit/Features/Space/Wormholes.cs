@@ -46,7 +46,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "Wormholes";
 
-        public override bool IsWanted(Options options) => options.Wormholes;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.Wormholes;
 
         public static bool IsActive => instance != null && instance.Active;
 

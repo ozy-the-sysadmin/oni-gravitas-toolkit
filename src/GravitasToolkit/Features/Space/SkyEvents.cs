@@ -43,7 +43,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SkyEvents";
 
-        public override bool IsWanted(Options options) => options.SkyEvents;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SkyEvents;
 
         public static bool IsActive => instance != null && instance.Active;
 

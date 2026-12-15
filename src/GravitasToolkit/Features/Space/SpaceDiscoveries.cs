@@ -62,7 +62,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "SpaceDiscoveries";
 
-        public override bool IsWanted(Options options) => options.SpaceDiscoveries;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.SpaceDiscoveries;
 
         public static bool IsActive => instance != null && instance.Active;
 

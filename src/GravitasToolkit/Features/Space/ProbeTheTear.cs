@@ -58,7 +58,7 @@ namespace GravitasToolkit.Features.Space
 
         public override string Id => "ProbeTheTear";
 
-        public override bool IsWanted(Options options) => options.ProbeTheTear;
+        public override bool IsWanted(Options options) => ExpandedStarmap.On(options) && options.ProbeTheTear;
 
         public static bool IsActive => instance != null && instance.Active;
 
