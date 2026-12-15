@@ -3131,7 +3131,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.LIKE_PET_PEEVE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.LIKE_PET_PEEVE_TOOLTIP"
-msgid "The bad event they meet most ({0} days). Counts double, against both their tracks."
+msgid "The bad event they meet most ({0} days). Counts double, against {1}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.MOMENT_ARGUED
@@ -4171,7 +4171,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_PEEVE
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_PEEVE"
-msgid "{0} (pet peeve, x2): both {1}"
+msgid "{0} (pet peeve, x2): {1} {2}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_TOOLTIP_HEAD

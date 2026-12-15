@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             UiBits.Tip(likePeeve.Root, () =>
             {
                 LifeEvent? peeve = record?.PetPeeve;
-                return peeve.HasValue ? string.Format(LifeText.LikePetPeeveTooltip, record.DaysMet(peeve.Value)) : (string)LifeText.LikeNotYetTooltip;
+                return peeve.HasValue ? string.Format(LifeText.LikePetPeeveTooltip, record.DaysMet(peeve.Value), LifeTracks.Name(record.TrackB)) : (string)LifeText.LikeNotYetTooltip;
             });
         }
 

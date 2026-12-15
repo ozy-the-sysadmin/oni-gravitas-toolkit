@@ -63,7 +63,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString TodayTooltipHead = "<b>Today so far</b>";
         public static LocString TodayGood = "{0}: {1} {2}";
         public static LocString TodayBoth = "{0}: both {1}";
-        public static LocString TodayPeeve = "{0} (pet peeve, x2): both {1}";
+        public static LocString TodayPeeve = "{0} (pet peeve, x2): {1} {2}";
         public static LocString TodayOther = "{0}: {1}, not one of their tracks";
         public static LocString TodayNothing = "Nothing for {0} yet: -1 at day end";
         public static LocString TodayEmpty = "Nothing yet today.";
@@ -98,7 +98,7 @@ namespace GravitasToolkit.Features.DupeLife
         public static LocString LikePastimeTooltip = "Their most used recreation ({0} times). Feeds both their tracks a little, never morale.";
         public static LocString LikeNotYetTooltip = "Learned from their own cycles, once something comes back three times.";
         public static LocString LikeInterestsTooltip = "Work in an interest feeds {0}.";
-        public static LocString LikePetPeeveTooltip = "The bad event they meet most ({0} days). Counts double, against both their tracks.";
+        public static LocString LikePetPeeveTooltip = "The bad event they meet most ({0} days). Counts double, against {1}.";
 
         // ---- Relationships ----
         public static LocString Known = "{0} known";

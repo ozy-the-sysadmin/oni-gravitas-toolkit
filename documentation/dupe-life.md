@@ -53,8 +53,10 @@ where they like to be and feed their Fulfilment. Dupe Life adds nothing to the g
   rooms, recreation, chats, work, wet feet, popped eardrums...), each counting once a day. At each new cycle the day is
   scored (clamped to -3..+3) into a 20-cycle history. Favourite meal and pastime are learned from what they eat and use
   most; the bad event met on most days is their pet peeve and counts double.
-- **Fulfilment**: each Duplicant follows two of six tracks (Craft, Comfort, Company, Discovery, Care, Expression), fed
-  by the day's events of that kind. At 33, 66 and 100 a perk choice waits (three cards, from the Life tab's gold row or
+- **Fulfilment**: each Duplicant follows two of six tracks (Craft, Comfort, Company, Discovery, Care, Expression), one
+  led by work and one by lifestyle, fed by the day's events of that kind (work in one of their interests feeds the
+  work track). Bad events, the pet peeve doubled, take half their value off the lifestyle track only: work
+  satisfaction comes only from doing work they like. A track nothing fed loses 1 a day. At 33, 66 and 100 a perk choice waits (three cards, from the Life tab's gold row or
   the colony screen); a perk holds while the track stays within 5 of its level. Thriving (Fulfilment 50, until 40):
   learns 10 % faster, overjoyed more easily.
 - **Social need**: chats, greetings, meals and breaks with others fill it, each cycle drains it. It feeds the Company
@@ -77,13 +79,12 @@ game's time scale raised to 8 to save time.
 - **Fulfilment.** Work in an interest was counted only when the work completed, and much of it never completes (dug
   tiles, building, harvests interrupted): it now counts when the work starts. It fed Craft whatever the Duplicant's
   work track; it now feeds the followed work track (picked from the interests). In that colony every Duplicant also
-  gets the game's "Ugly" decor effect each night, so Dull surroundings is everyone's pet peeve: x2 and halved by the
-  bad share, it takes 1 a day off both tracks, as much as a day of interest work brings. Work tracks stayed at 0 for
-  all 11 in the 9 cycles before the change (lifestyle tracks 12-25 for those on Comfort or Company, 0 for those whose
-  lifestyle track is Expression). With interest work counted at the start, it was met on 5-6 of 9 days by most
-  Duplicants (twice in all before), and with it feeding the work track the Expression and Discovery work tracks moved
-  off 0 for the first time; they still barely grow while the pet peeve costs 1 a day. The bad share, the pet peeve's
-  weight and the idle decay are left for the owner to decide.
+  gets the game's "Ugly" decor effect each night, so Dull surroundings is everyone's pet peeve; x2 and halved by the bad
+  share it took 1 a day off both tracks, as much as a day of interest work brings. Owner's decision: bad events now
+  count against the lifestyle track only. At cycle 356, before (all three changes absent): work tracks 0 for all 11,
+  lifestyle tracks mean 12.4 (0 to 24.8), Fulfilment mean 4.4. After: work tracks mean 3.7, moving for 8 of 11 (up to
+  9.5; interest work met on up to 8 of 9 days), lifestyle tracks mean 8.8 (0 to 22.5, run to run spread), Fulfilment
+  mean 6.3. A Duplicant who rarely does work in an interest still sees the idle decay hold its work track near 0.
 
 ## Options
 

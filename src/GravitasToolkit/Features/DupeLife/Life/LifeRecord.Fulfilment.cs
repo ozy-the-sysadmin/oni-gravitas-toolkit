@@ -12,7 +12,8 @@ namespace GravitasToolkit.Features.DupeLife.Life
     /// one led by lifestyle (<see cref="TrackPicker"/>), picked when Fulfilment first meets the record and then only at a
     /// review every <see cref="ReviewCycles"/> cycles, where a new track must beat the one it replaces by
     /// <see cref="ReplaceMargin"/>. Records picked by the first rule are picked again once. At each day end a good event feeds only its own track, a like feeds both a little,
-    /// a bad event takes half its value off both (the pet peeve counts double), and a track nothing fed loses
+    /// a bad event takes half its value off the lifestyle track only (the pet peeve counts double: work satisfaction
+    /// comes only from work they like), and a track nothing fed loses
     /// <see cref="DecayPerIdleDay"/>; a track moves at most <see cref="LifeRecord.DailyCap"/> a day.
     /// At 33, 66 and 100 a track offers one perk card of three from its list (<see cref="LifePerks"/>). The card chosen
     /// is remembered; the perk is held while the track stays at the level, lost <see cref="PerkMargin"/> below it, back
@@ -34,7 +35,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
         public const float PerkMargin = 5f;
         /// <summary>Share of a like's value given to each followed track.</summary>
         public const float LikeShare = 0.5f;
-        /// <summary>Share of a bad event's value taken off each followed track.</summary>
+        /// <summary>Share of a bad event's value taken off the lifestyle track (never the work track).</summary>
         public const float BadShare = 0.5f;
         public const int ReviewCycles = 25;
         /// <summary>Track score per point of daily activity (0 to 3).</summary>
@@ -431,10 +432,10 @@ namespace GravitasToolkit.Features.DupeLife.Life
         public LifeTrack TrackFed(LifeEvent e) =>
             e == LifeEvent.WorkedInInterest && LifeTracks.Valid((LifeTrack)trackA) ? (LifeTrack)trackA : LifeEvents.TrackOf(e);
 
-        private static float Gain(float good, float like, float bad)
+        private float Gain(int track, float good, float like, float bad)
         {
             float fed = good + like * LikeShare;
-            float gain = fed + bad * BadShare - (fed > 0f ? 0f : DecayPerIdleDay);
+            float gain = fed + (track == trackB ? bad * BadShare : 0f) - (fed > 0f ? 0f : DecayPerIdleDay);
             return Mathf.Clamp(gain, -DailyCap, DailyCap);
         }
 
@@ -446,7 +447,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 return 0f;
             }
             SumDay(today, goodScratch, out float like, out float bad);
-            return Gain(goodScratch[(int)t], like, bad);
+            return Gain((int)t, goodScratch[(int)t], like, bad);
         }
 
         /// <summary>Day end, Fulfilment on: moves the followed tracks and every track's activity, then the rewards.</summary>
@@ -464,7 +465,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 ts.Activity += (Mathf.Min(goodScratch[t], DailyCap) - ts.Activity) / ActivityDays;
                 if (t == trackA || t == trackB)
                 {
-                    ts.Value = Mathf.Clamp(ts.Value + Gain(goodScratch[t], like, bad), 0f, TrackMax);
+                    ts.Value = Mathf.Clamp(ts.Value + Gain(t, goodScratch[t], like, bad), 0f, TrackMax);
                 }
                 trackLog.Add(ts.Value);
             }
