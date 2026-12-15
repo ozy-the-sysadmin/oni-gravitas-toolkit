@@ -30,24 +30,30 @@ namespace GravitasToolkit.Features.Space
 
         public static void Place(SpaceDiscoveriesData data, int seed, DiscoveryAmount amount)
         {
-            ClusterGrid grid = ClusterGrid.Instance;
-            WorldContainer startWorld = ClusterManager.Instance?.GetStartWorld();
-            AsteroidGridEntity startAsteroid = startWorld != null ? startWorld.GetComponent<AsteroidGridEntity>() : null;
-            if (grid == null || startAsteroid == null)
+            SpaceMap map = SpaceMap.Live();
+            if (map == null)
             {
                 return;
             }
-            AxialI start = startAsteroid.Location;
-            System.Random random = new System.Random(unchecked(seed * 7919 + 104729));
+            List<DiscoveryRecord> records = Roll(map, seed, amount);
+            data.Records.Clear();
+            data.Records.AddRange(records);
+            data.placed = true;
+            Log.Info("Space discoveries: " + records.Count + " placed (" + amount + ", " + map.Rings + " rings)");
+        }
 
-            List<AxialI> free = FreeHexes(grid, start, null);
+        /// <summary>The derelicts and cryo pods this map and seed give (New colony draws them from its setup's map).</summary>
+        public static List<DiscoveryRecord> Roll(SpaceMap map, int seed, DiscoveryAmount amount)
+        {
+            System.Random random = new System.Random(unchecked(seed * 7919 + 104729));
+            List<DiscoveryRecord> records = new List<DiscoveryRecord>();
+            List<AxialI> free = FreeHexes(map, null);
             if (free.Count == 0)
             {
-                data.placed = true;
-                return;
+                return records;
             }
 
-            float scale = (float)grid.numRings * grid.numRings / (ReferenceRings * ReferenceRings);
+            float scale = (float)map.Rings * map.Rings / (ReferenceRings * ReferenceRings);
             int total = Mathf.Clamp(Mathf.RoundToInt(BaseCount[(int)amount] * scale), 3, free.Count);
             int cryoPods = amount == DiscoveryAmount.Many ? 2 : 1;
             int recharges = amount == DiscoveryAmount.Many ? 2 : 1;
@@ -59,14 +65,13 @@ namespace GravitasToolkit.Features.Space
                 perTier[2 - i]++;
             }
             List<AxialI> taken = new List<AxialI>();
-            List<DiscoveryRecord> records = new List<DiscoveryRecord>();
             for (int tier = 1; tier <= 3; tier++)
             {
                 int from = free.Count * (tier - 1) / 3;
                 int to = free.Count * tier / 3;
                 for (int n = 0; n < perTier[tier - 1]; n++)
                 {
-                    AxialI? hex = Pick(free, from, to, taken, grid, random);
+                    AxialI? hex = Pick(free, from, to, taken, map, random);
                     if (hex == null)
                     {
                         break;
@@ -105,10 +110,7 @@ namespace GravitasToolkit.Features.Space
                 derelicts[i].Extra = ExtraReward.Recharge;
                 derelicts[i].TraitId = null;
             }
-            data.Records.Clear();
-            data.Records.AddRange(records);
-            data.placed = true;
-            Log.Info("Space discoveries: " + records.Count + " placed (" + amount + ", " + grid.numRings + " rings)");
+            return records;
         }
 
         /// <summary>
@@ -116,14 +118,15 @@ namespace GravitasToolkit.Features.Space
         /// empty), nearest the start first, in a full order (distance, then position): the dictionary's order is not part
         /// of the seed.
         /// </summary>
-        public static List<AxialI> FreeHexes(ClusterGrid grid, AxialI start, ICollection<AxialI> taken)
+        public static List<AxialI> FreeHexes(SpaceMap map, ICollection<AxialI> taken)
         {
+            AxialI start = map.Start;
             List<AxialI> free = new List<AxialI>();
-            foreach (KeyValuePair<AxialI, List<ClusterGridEntity>> cell in grid.cellContents)
+            foreach (AxialI cell in map.Cells)
             {
-                if ((taken == null || !taken.Contains(cell.Key)) && IsFree(grid, cell.Key, start))
+                if ((taken == null || !taken.Contains(cell)) && IsFree(map, cell))
                 {
-                    free.Add(cell.Key);
+                    free.Add(cell);
                 }
             }
             free.Sort((a, b) =>
@@ -146,31 +149,10 @@ namespace GravitasToolkit.Features.Space
         /// Nothing on it (markers of hidden records are not there yet), no asteroid next to it, not the sun or its
         /// neighbours, not the start, not a wormhole or white hole (rolled before or after the discoveries).
         /// </summary>
-        internal static bool IsFree(ClusterGrid grid, AxialI hex, AxialI start)
-        {
-            if (hex == start || grid.cellContents[hex].Count != 0 || AxialUtil.GetDistance(hex, AxialI.ZERO) < SpaceRules.InnerDistance
-                || WormholeData.NearMouth(hex, 1))
-            {
-                return false;
-            }
-            foreach (AxialI direction in AxialI.DIRECTIONS)
-            {
-                if (grid.cellContents.TryGetValue(hex + direction, out List<ClusterGridEntity> next))
-                {
-                    foreach (ClusterGridEntity entity in next)
-                    {
-                        if (entity != null && entity.Layer == EntityLayer.Asteroid)
-                        {
-                            return false;
-                        }
-                    }
-                }
-            }
-            return true;
-        }
+        internal static bool IsFree(SpaceMap map, AxialI hex) => map.IsFree(hex) && !map.NearMouth(hex, 1);
 
         /// <summary>A random hex of the band, unrevealed first, at least <see cref="MinSpacing"/> from those taken (closer only if nothing else is left).</summary>
-        public static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, ClusterGrid grid, System.Random random)
+        public static AxialI? Pick(List<AxialI> free, int from, int to, List<AxialI> taken, SpaceMap map, System.Random random)
         {
             for (int pass = 0; pass < 3; pass++)
             {
@@ -178,7 +160,7 @@ namespace GravitasToolkit.Features.Space
                 for (int i = from; i < to; i++)
                 {
                     AxialI hex = free[i];
-                    if (taken.Contains(hex) || (pass == 0 && grid.IsCellVisible(hex)))
+                    if (taken.Contains(hex) || (pass == 0 && map.IsVisible(hex)))
                     {
                         continue;
                     }

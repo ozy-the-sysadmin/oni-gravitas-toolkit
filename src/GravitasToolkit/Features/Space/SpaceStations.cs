@@ -62,29 +62,33 @@ namespace GravitasToolkit.Features.Space
         /// <summary>Places the vault once per colony: a free hex of the outer third, away from the other records and not next to a white hole.</summary>
         public static void PlaceVault(SpaceDiscoveriesData data, int seed)
         {
-            ClusterGrid grid = ClusterGrid.Instance;
-            AxialI? start = DiscoveryPlacement.StartHex();
-            if (grid == null || start == null)
+            SpaceMap map = SpaceMap.Live();
+            if (map == null)
             {
                 return;
             }
-            List<AxialI> taken = new List<AxialI>();
-            foreach (DiscoveryRecord record in data.Records)
-            {
-                taken.Add(record.Hex);
-            }
-            List<AxialI> free = DiscoveryPlacement.FreeHexes(grid, start.Value, taken);
-            free.RemoveAll(WormholeData.NearExit);
-            System.Random random = new System.Random(unchecked(seed * 3571 + 49979687));
-            AxialI? hex = free.Count == 0 ? null : DiscoveryPlacement.Pick(free, free.Count * 2 / 3, free.Count, taken, grid, random);
             data.vaultPlaced = true;
+            if (RollVault(map, data.Records, seed))
+            {
+                Log.Info("Space discoveries: vault placed");
+            }
+        }
+
+        /// <summary>Adds the vault to <paramref name="records"/> on a free hex of the outer third; false if none is left.</summary>
+        public static bool RollVault(SpaceMap map, List<DiscoveryRecord> records, int seed)
+        {
+            List<AxialI> taken = records.ConvertAll(r => r.Hex);
+            List<AxialI> free = DiscoveryPlacement.FreeHexes(map, taken);
+            free.RemoveAll(h => map.NearExit(h, WormholeData.ClearOfRare));
+            System.Random random = new System.Random(unchecked(seed * 3571 + 49979687));
+            AxialI? hex = free.Count == 0 ? null : DiscoveryPlacement.Pick(free, free.Count * 2 / 3, free.Count, taken, map, random);
             if (hex == null)
             {
-                return;
+                return false;
             }
             DiscoveryRecord vault = new DiscoveryRecord
             {
-                Id = data.NextId(),
+                Id = SpaceAnomalies.NextId(records),
                 Kind = DiscoveryKind.Vault,
                 R = hex.Value.r,
                 Q = hex.Value.q,
@@ -96,8 +100,8 @@ namespace GravitasToolkit.Features.Space
             };
             vault.Items.Add(new RewardItem { Tag = SimHashes.Niobium.CreateTag().Name, Amount = 500f });
             vault.Items.Add(new RewardItem { Tag = SimHashes.Fullerene.CreateTag().Name, Amount = 200f });
-            data.Records.Add(vault);
-            Log.Info("Space discoveries: vault placed");
+            records.Add(vault);
+            return true;
         }
 
         /// <summary>Once per second for each rocket in space: a crewed stop at a station not visited yet gives a fragment.</summary>

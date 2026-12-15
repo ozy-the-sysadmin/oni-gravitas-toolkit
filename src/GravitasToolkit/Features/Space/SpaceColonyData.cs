@@ -34,6 +34,14 @@ namespace GravitasToolkit.Features.Space
         /// <summary>Wormhole pairs chosen in the Space sheet (Wormholes); 0 for colonies made before.</summary>
         [Serialize] public int wormholePairs;
 
+        /// <summary>The starmap New colony showed (<see cref="SpaceMap"/>), so space places what it drew; 0 rings: none.</summary>
+        [Serialize] public int mapRings;
+        [Serialize] public int mapStartR;
+        [Serialize] public int mapStartQ;
+        [Serialize] public List<int> mapOccupied = new List<int>();
+        [Serialize] public List<int> mapAsteroids = new List<int>();
+        [Serialize] public List<int> mapRare = new List<int>();
+
         public StarClass Star => (StarClass)star;
 
         /// <summary>Asteroid entries by world id (-1: none), rebuilt when the worlds change.</summary>
@@ -73,7 +81,18 @@ namespace GravitasToolkit.Features.Space
             }
             data.worldCountSeen = -1;
             data.wormholePairs = setup.Space.Wormholes;
+            SpaceMap map = SpaceMap.FromSetup(setup);
+            data.mapRings = map != null ? map.Rings : 0;
+            if (map != null)
+            {
+                data.mapStartR = map.Start.r;
+                data.mapStartQ = map.Start.q;
+                map.Save(data.mapOccupied, data.mapAsteroids, data.mapRare);
+            }
         }
+
+        /// <summary>The starmap New colony showed, or null (a colony made without it, or before this was kept).</summary>
+        public SpaceMap KeptMap() => mapRings > 0 ? SpaceMap.Load(mapRings, new AxialI(mapStartR, mapStartQ), mapOccupied, mapAsteroids, mapRare) : null;
 
         protected override void OnPrefabInit()
         {

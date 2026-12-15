@@ -49,6 +49,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private readonly List<Image> blurs = new List<Image>();
         private int blurUsed;
         private RectTransform veil;
+        private readonly List<Image> marksOfSpace = new List<Image>();
+        private int spaceUsed;
+        private readonly HashSet<HexPos> spaceHexes = new HashSet<HexPos>();
+        private readonly Dictionary<string, Sprite> spaceSprites = new Dictionary<string, Sprite>();
         private UiButton hideButton;
 
         /// <summary>Copies of an icon drawn around it while the map is hidden: the offsets (in icon sizes) make the blur.</summary>
@@ -244,10 +248,51 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 items[i].gameObject.SetActive(false);
             }
+            ShowSpace(setup, poiSize);
             ShowBlur();
             ClearHighlight();
             hovered = null;
             hoverRing.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// What space will place (derelicts, anomalies, the vault, the ark, wormholes), on the hexes the colony will give
+        /// them: shown with their name on hover, not editable; they move when the map around them changes.
+        /// </summary>
+        private void ShowSpace(ColonySetup setup, float size)
+        {
+            spaceUsed = 0;
+            spaceHexes.Clear();
+            foreach (Space.SpacePreview.Mark mark in Space.SpacePreview.For(setup))
+            {
+                string key = mark.Kanim + "/" + mark.Anim;
+                if (!spaceSprites.TryGetValue(key, out Sprite sprite))
+                {
+                    sprite = Space.SpacePreview.Sprite(mark);
+                    spaceSprites[key] = sprite;
+                }
+                Image image;
+                if (spaceUsed < marksOfSpace.Count)
+                {
+                    image = marksOfSpace[spaceUsed];
+                    image.gameObject.SetActive(true);
+                }
+                else
+                {
+                    image = UiKit.Image(UiKit.Rect(objectLayer, "Space"), Color.white, null, true);
+                    image.preserveAspect = true;
+                    marksOfSpace.Add(image);
+                }
+                spaceUsed++;
+                image.sprite = sprite;
+                PlaceCentred(image.rectTransform, Centre(mark.Hex), size);
+                UiKit.Tip(image.gameObject, mark.Name);
+                spaceHexes.Add(mark.Hex);
+            }
+            for (int i = spaceUsed; i < marksOfSpace.Count; i++)
+            {
+                marksOfSpace[i].gameObject.SetActive(false);
+            }
         }
 
         /// <summary>Hidden map: each icon drawn as soft overlapping copies instead of itself, under the shade.</summary>
@@ -260,9 +305,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             blurUsed = 0;
             if (hidden)
             {
-                for (int i = 0; i < itemUsed; i++)
+                for (int i = 0; i < itemUsed + spaceUsed; i++)
                 {
-                    Image icon = items[i].Image;
+                    Image icon = i < itemUsed ? items[i].Image : marksOfSpace[i - itemUsed];
                     RectTransform rt = icon.rectTransform;
                     float size = rt.sizeDelta.x * 1.3f;
                     foreach (Vector2 tap in BlurTaps)
@@ -442,7 +487,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 return false;
             }
-            if (hex == Space.SpaceRules.Centre && Space.SpaceSun.InSetup(shown))
+            if ((hex == Space.SpaceRules.Centre && Space.SpaceSun.InSetup(shown)) || spaceHexes.Contains(hex))
             {
                 return true;
             }

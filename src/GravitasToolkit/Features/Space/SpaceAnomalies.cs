@@ -28,25 +28,27 @@ namespace GravitasToolkit.Features.Space
 
         public static void Place(SpaceDiscoveriesData data, int seed, DiscoveryAmount amount)
         {
-            ClusterGrid grid = ClusterGrid.Instance;
-            AxialI? start = DiscoveryPlacement.StartHex();
-            if (grid == null || start == null)
+            SpaceMap map = SpaceMap.Live();
+            if (map == null)
             {
                 return;
             }
-            List<AxialI> taken = new List<AxialI>();
-            foreach (DiscoveryRecord record in data.Records)
-            {
-                taken.Add(record.Hex);
-            }
-            List<AxialI> free = DiscoveryPlacement.FreeHexes(grid, start.Value, taken);
             data.anomaliesPlaced = true;
+            int placed = Roll(map, data.Records, seed, amount);
+            Log.Info("Space discoveries: " + placed + " anomalies placed");
+        }
+
+        /// <summary>Adds this map's anomalies to <paramref name="records"/>, away from those there; returns how many.</summary>
+        public static int Roll(SpaceMap map, List<DiscoveryRecord> records, int seed, DiscoveryAmount amount)
+        {
+            List<AxialI> taken = records.ConvertAll(r => r.Hex);
+            List<AxialI> free = DiscoveryPlacement.FreeHexes(map, taken);
             if (free.Count == 0)
             {
-                return;
+                return 0;
             }
             System.Random random = new System.Random(unchecked(seed * 6271 + 15485863));
-            float scale = (float)grid.numRings * grid.numRings / (ReferenceRings * ReferenceRings);
+            float scale = (float)map.Rings * map.Rings / (ReferenceRings * ReferenceRings);
             int total = Mathf.Clamp(Mathf.RoundToInt(BaseCount[(int)amount] * scale), 1, free.Count);
             // The far tiers first: two anomalies are tiers 2 and 3.
             int[] perTier = { total / 3, total / 3, total / 3 };
@@ -61,7 +63,7 @@ namespace GravitasToolkit.Features.Space
                 int to = free.Count * tier / 3;
                 for (int n = 0; n < perTier[tier - 1]; n++)
                 {
-                    AxialI? hex = DiscoveryPlacement.Pick(free, from, to, taken, grid, random);
+                    AxialI? hex = DiscoveryPlacement.Pick(free, from, to, taken, map, random);
                     if (hex == null)
                     {
                         break;
@@ -69,7 +71,7 @@ namespace GravitasToolkit.Features.Space
                     taken.Add(hex.Value);
                     DiscoveryRecord record = new DiscoveryRecord
                     {
-                        Id = data.NextId(),
+                        Id = NextId(records),
                         Kind = DiscoveryKind.Anomaly,
                         R = hex.Value.r,
                         Q = hex.Value.q,
@@ -86,11 +88,21 @@ namespace GravitasToolkit.Features.Space
                     {
                         record.Extra = roll < 50 ? ExtraReward.Schematic : roll < 75 ? ExtraReward.Lore : ExtraReward.Bonus;
                     }
-                    data.Records.Add(record);
+                    records.Add(record);
                     placed++;
                 }
             }
-            Log.Info("Space discoveries: " + placed + " anomalies placed");
+            return placed;
+        }
+
+        internal static int NextId(List<DiscoveryRecord> records)
+        {
+            int id = 0;
+            foreach (DiscoveryRecord record in records)
+            {
+                id = System.Math.Max(id, record.Id);
+            }
+            return id + 1;
         }
 
         /// <summary>The line under an anomaly's name on its panel: what it may give and how far the study is.</summary>

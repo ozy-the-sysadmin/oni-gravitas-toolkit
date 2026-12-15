@@ -8,6 +8,13 @@ drops their own cards. Off at load, `SpaceSchematics` installs only `KeepWhileOf
 game's modules); the others install their patches inert. New colony's Space sheet shows only while the sun feature is
 active, so it is hidden too. "More space POI information" (`SpacePoiInfo`) is separate.
 
+Placement on New colony's map: the discoveries, anomalies, vault, ark and wormholes are rolled on a `SpaceMap`
+(`Features/Space/SpaceMap.cs`), made from the live grid or from a New colony setup. New colony draws what
+`SpacePreview` rolls on the setup's map (blurred with the rest until Show starmap); the colony keeps that map in
+`SpaceColonyData` (`map*` fields), and the in-game placements use it, so they land on the hexes New colony showed
+(checked in game 2026-12-15: 14 of 14). A colony made without New colony, or before the map was kept, rolls on the live
+grid as before.
+
 # Space: the sun, eclipses and solar flares
 
 Spaced Out only. Two features, both off-effect free for a colony made without a star:

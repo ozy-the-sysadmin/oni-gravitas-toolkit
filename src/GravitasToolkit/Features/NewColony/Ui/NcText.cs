@@ -176,7 +176,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString BiomesNoneFormat = "A {0} asteroid.";
         /// <summary>The end of the game's biome names, left out inside a list (with its leading space).</summary>
         public static LocString BiomeWord = " Biome";
-        public static LocString BiomeOneFormat = "{0} Biome";
+        public static LocString BiomeOneFormat = "only the {0} Biome";
         public static LocString BiomesManyFormat = "{0} Biomes";
         public static LocString ListFormat = "{0}, {1}";
         public static LocString ListLastFormat = "{0} and {1}";

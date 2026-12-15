@@ -12,7 +12,7 @@ namespace GravitasToolkit.Features.Space
     /// </summary>
     internal sealed class WormholeMarker : ClusterGridEntity, ISidescreenButtonControl
     {
-        private const string Art = "gt_wormholes_kanim";
+        internal const string Art = "gt_wormholes_kanim";
 
         public int Pair;
         public bool IsExit;

@@ -64,24 +64,9 @@ namespace GravitasToolkit.Features.Space
             }
             try
             {
-                ClusterGrid grid = ClusterGrid.Instance;
-                AxialI start = Wormholes.StartHex();
-                List<AxialI> free = new List<AxialI>();
-                foreach (KeyValuePair<AxialI, List<ClusterGridEntity>> cell in grid.cellContents)
-                {
-                    if (DiscoveryPlacement.IsFree(grid, cell.Key, start) && !data.Records.Exists(r => r.Hex == cell.Key))
-                    {
-                        free.Add(cell.Key);
-                    }
-                }
-                free.Sort((a, b) =>
-                {
-                    int d = AxialUtil.GetDistance(a, start).CompareTo(AxialUtil.GetDistance(b, start));
-                    return d != 0 ? d : a.r != b.r ? a.r.CompareTo(b.r) : a.q.CompareTo(b.q);
-                });
-                List<AxialI> taken = data.Records.ConvertAll(r => r.Hex);
+                SpaceMap map = SpaceMap.Live();
                 System.Random random = new System.Random(unchecked(SpaceColonyData.Instance.seed * 6151 + 911));
-                AxialI? hex = DiscoveryPlacement.Pick(free, free.Count * 2 / 3, free.Count, taken, grid, random);
+                AxialI? hex = map != null ? PickHex(map, data.Records, random) : null;
                 if (hex == null)
                 {
                     return;
@@ -109,6 +94,14 @@ namespace GravitasToolkit.Features.Space
             {
                 Log.WarnOnce("SpaceArk.Place", e);
             }
+        }
+
+        /// <summary>The ark's hex: a free one of the outer third, away from the other records (New colony draws it from the same seed).</summary>
+        public static AxialI? PickHex(SpaceMap map, List<DiscoveryRecord> records, System.Random random)
+        {
+            List<AxialI> taken = records.ConvertAll(r => r.Hex);
+            List<AxialI> free = DiscoveryPlacement.FreeHexes(map, taken);
+            return DiscoveryPlacement.Pick(free, free.Count * 2 / 3, free.Count, taken, map, random);
         }
 
         /// <summary>Seeds and eggs of species the cluster lacks right now, picked with <paramref name="random"/>.</summary>
