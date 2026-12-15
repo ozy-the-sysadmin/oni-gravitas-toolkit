@@ -30,6 +30,12 @@ namespace OniTests
 
         public override bool NeedsRestartToTurnOn(string id) => Property(id).IsDefined(typeof(RestartRequiredAttribute), true);
 
+        // Options whose effect is built into a building definition at start-up: turned off in game, nothing changes until
+        // a restart, so a control run cannot test them.
+        private static readonly HashSet<string> OffOnlyAtRestart = new HashSet<string> { "PipedSuperComputer", "PipedSodaFountain" };
+
+        public override bool NeedsRestart(string id) => OffOnlyAtRestart.Contains(id);
+
         // Written as the options screen writes them; applied by the next start, so nothing is applied now.
         public override void SetOptionsAtLoad(IDictionary<string, bool> values)
         {

@@ -57,7 +57,7 @@ without a passing record; `none` = no spec.
 | `BuildingRanges` | A | Selecting a pump, Tepidizer or fan shows the area it acts on | — | none | Looks of the area |
 | `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | — | none | Looks |
 | `LogicLabels` | A | The automation overlay writes a sensor's setting on it | — | none | Font and placement |
-| `NoManualDelivery` (R) | B | A hand-supplied building has an "Allow Manual Deliveries" box; unticked, Duplicants stop delivering to it by hand; the box is kept through save and load | — | none | — |
+| `NoManualDelivery` (R) | B | A hand-supplied building has an "Allow Manual Deliveries" box; unticked, Duplicants stop delivering to it by hand; the box is kept through save and load | `NoManualDelivery.feature` | written | — |
 | `QueueForSinks` | B | A Duplicant waits for a busy wash station whose queue is on; a wait ends after 20 s; a new station starts with the "Queue at new stations" value; the queue setting is kept through save and load | — | none | — |
 | `InstantSandbox` | A | Digging acts at once with Instant Build | `InstantSandbox.feature` | passes (build 766861) | — |
 | `SandboxTools` | A | The Destroy tool with a filter removes only the chosen kind | — | none | — |
@@ -74,7 +74,7 @@ without a passing record; `none` = no spec.
 | `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | — | none | — |
 | `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | — | none | — |
 | `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | — | none | — |
-| `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | — | none | — |
+| `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | `PipedSuperComputer.feature` | written | — |
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | — | none | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | — | none | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | — | none | — |
@@ -88,9 +88,9 @@ without a passing record; `none` = no spec.
 | `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | — | none | — |
 | `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | — | none | Room names and tooltips |
 | `BatchStyles` | A | Apply to All gives every building of the type the chosen skin | — | none | — |
-| `RoverRecharge` (R) | B | A low Rover asks for a Power Bank; it recharges from it; its Power Bank is kept through save and load (Spaced Out and Bionic) | — | none | — |
+| `RoverRecharge` (R) | B | A low Rover asks for a Power Bank; it recharges from it; its Power Bank is kept through save and load (Spaced Out and Bionic) | `RoverRecharge.feature` | written | — |
 | `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | — | none | — |
-| `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | — | none | — |
+| `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | `RobotBoosters.feature` | written | — |
 | `NoDrop` | A | A Duplicant keeps its load through a short interruption | — | none | — |
 | `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | — | none | — |
 | `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | — | none | — |
@@ -102,8 +102,8 @@ without a passing record; `none` = no spec.
 | `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | — | none | Schedule screen |
 | `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | — | none | Window looks, real mouse |
 | `PipPlantNotice` | A | A notice appears when a Pip plants a seed | — | none | Sound |
-| `PipedSodaFountain` (R) | B | The Soda Fountain takes its CO2 by pipe; turned off, the port leaves existing fountains and nothing is destroyed | — | none | — |
-| `SweepyDockPorts` (R) | B | Sweepy's Dock sends what it collects out by conveyor and pipe; turned off, the ports leave existing docks and nothing is destroyed | — | none | — |
+| `PipedSodaFountain` (R) | B | The Soda Fountain takes its CO2 by pipe; turned off, the port leaves existing fountains and nothing is destroyed | `PipedSodaFountain.feature` | written | — |
+| `SweepyDockPorts` (R) | B | Sweepy's Dock sends what it collects out by conveyor and pipe; turned off, the ports leave existing docks and nothing is destroyed | `SweepyDockPorts.feature` | written | — |
 | `HairstyleContent` | Generic | Nothing to observe without a Dupery-made content mod installed | — | none | With a content mod: its hairstyles show |
 | `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | — | none | Faces, hair layers in 3 views |
 | `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | — | none | — |
