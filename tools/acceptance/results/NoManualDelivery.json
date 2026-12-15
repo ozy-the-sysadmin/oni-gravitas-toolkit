@@ -3,7 +3,7 @@
   "file": "tools/acceptance/NoManualDelivery.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "A hand-supplied building has an Allow Manual Deliveries box",

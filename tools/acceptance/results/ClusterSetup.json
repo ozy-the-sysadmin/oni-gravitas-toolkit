@@ -3,7 +3,7 @@
   "file": "tools/acceptance/ClusterSetup.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.54\u002B7122428.dirty",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "New Game opens the New colony window and none of the game\u0027s setup screens",
@@ -55,6 +55,18 @@
     },
     {
       "name": "Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: a colony started from the window is a base-game colony with the start and story traits chosen",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

@@ -3,7 +3,7 @@
   "file": "tools/acceptance/MoreRooms.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "Two batteries and no generator in a room of their own make a Substation",
@@ -21,6 +21,18 @@
       "name": "Turned off, a Substation is a Miscellaneous Room again and nothing is destroyed",
       "verdict": "pass",
       "control": "blocked: setup failed: the lab has become a \u0022Substation\u0022: not within 60 s of game time: the lab is a Miscellaneous Room, not a Substation",
+      "reason": ""
+    },
+    {
+      "name": "Base game: two batteries and no generator in a room of their own make a Substation",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: the room overlay lists the new rooms but not the Service Bay of a pack the colony lacks",
+      "verdict": "pass",
+      "control": "ok",
       "reason": ""
     }
   ]

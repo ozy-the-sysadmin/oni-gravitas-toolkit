@@ -1,0 +1,39 @@
+{
+  "feature": "Mod health in the base game",
+  "file": "tools/acceptance/ModHealthBaseGame.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "scenarios": [
+    {
+      "name": "Base game: every option on at load",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Base game: every option turns off and on again in game",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Base game: a colony played with every option on is saved and loaded",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Base game: the colony saved with every option on loads with every option off",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Base game: the colony saved with every option on loads without the mod",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}

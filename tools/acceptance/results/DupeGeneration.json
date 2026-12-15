@@ -3,7 +3,7 @@
   "file": "tools/acceptance/DupeGeneration.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.54\u002B7122428.dirty",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "A Printing Pod Duplicant card has a Customize button when editing covers the pod",
@@ -67,6 +67,18 @@
     },
     {
       "name": "A care package can be chosen among those the pod could offer",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: rerolled Printing Pod cards show no Duplicant of a pack the colony lacks",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: a care package can be chosen among those the pod could offer",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

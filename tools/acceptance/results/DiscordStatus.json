@@ -3,7 +3,7 @@
   "file": "tools/acceptance/DiscordStatus.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.54\u002B7122428.dirty",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "Discord shows the colony",
