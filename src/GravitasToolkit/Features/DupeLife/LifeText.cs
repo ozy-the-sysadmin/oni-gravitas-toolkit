@@ -320,9 +320,11 @@ namespace GravitasToolkit.Features.DupeLife
 
         // ---- Perk window ----
         public static LocString PerkWindowTitle = "{0}: {1} {2}";
-        public static LocString PerkWindowSubtitle = "Choose a perk. They hold it while {0} stays at {1} or more.";
+        public static LocString PerkWindowSubtitle = "Choose a perk. It is lost if {0} drops below {1}.";
         public static LocString PerkReasonWork = "{0} work on {1} days.";
+        public static LocString PerkReasonWorkOne = "{0} work on 1 day.";
         public static LocString PerkReasonEvent = "{0}: {1} days.";
+        public static LocString PerkReasonEventOne = "{0}: 1 day.";
         public static LocString PerkReasonOther = "A good fit for {0}.";
         public static LocString PerkLater = "Later";
 

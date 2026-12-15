@@ -41,8 +41,16 @@ namespace GravitasToolkit.Features.DupeLife.Life
 
         /// <summary>Effects whose arrival is an event (effect id hash to event).</summary>
         private static Dictionary<HashedString, LifeEvent> effectEvents;
-        /// <summary>Recreation effects: one per use of a recreation building.</summary>
-        private static HashSet<HashedString> pastimeEffects;
+        /// <summary>Recreation effects (one per use of a recreation building) and the building that gives each.</summary>
+        internal static readonly Dictionary<string, string> PastimeBuildings = new Dictionary<string, string>
+        {
+            { "PlayedArcade", ArcadeMachineConfig.ID }, { "Danced", PhonoboxConfig.ID }, { "Espresso", EspressoMachineConfig.ID },
+            { "Juicer", JuicerConfig.ID }, { "SodaFountain", SodaFountainConfig.ID }, { "HotTub", HotTubConfig.ID },
+            { "Sauna", SaunaConfig.ID }, { "MechanicalSurfboard", MechanicalSurfboardConfig.ID },
+            { "BeachChairLit", BeachChairConfig.ID }, { "BeachChairUnlit", BeachChairConfig.ID },
+            { "VerticalWindTunnel", VerticalWindTunnelConfig.ID }, { "Trampoline", TrampolineConfig.ID },
+            { "PlayedSandbox", SandboxBuildingConfig.ID }, { Places.GameTable.PlayedEffect, Places.GameTableConfig.ID },
+        };
 
         private static GameClock clock;
         private static Game game;
@@ -296,11 +304,6 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 { "BionicWaterStress", LifeEvent.WaterDamage },
                 { "DupeMosquitoBite", LifeEvent.MosquitoBite },
             };
-            pastimeEffects = new HashSet<HashedString>
-            {
-                "PlayedArcade", "Danced", "Espresso", "Juicer", "SodaFountain", "HotTub", "Sauna", "MechanicalSurfboard",
-                "BeachChairLit", "BeachChairUnlit", "VerticalWindTunnel", "Trampoline", "PlayedSandbox", Places.GameTable.PlayedEffect,
-            };
             return effectEvents;
         }
 
@@ -317,7 +320,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 {
                     r.Add(e);
                 }
-                else if (pastimeEffects.Contains(effect.IdHash))
+                else if (PastimeBuildings.ContainsKey(effect.Id))
                 {
                     r.NotePastime(effect.Id);
                 }
