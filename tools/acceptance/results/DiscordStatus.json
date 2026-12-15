@@ -1,0 +1,27 @@
+{
+  "feature": "Discord status",
+  "file": "tools/acceptance/DiscordStatus.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.54\u002B7122428.dirty",
+  "scenarios": [
+    {
+      "name": "Discord shows the colony",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Discord follows the colony into a new cycle",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Discord shows the main menu once the player leaves the colony",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

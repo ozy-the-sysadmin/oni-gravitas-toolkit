@@ -13,17 +13,34 @@ namespace OniTests
     /// <summary>An on/off option is the property named after its feature's Id.</summary>
     public sealed class GravitasAcceptance : AcceptanceMod
     {
+        /// <summary>A Discord pipe name nothing serves: the harness game never shows its colony in the player's own Discord.</summary>
+        internal const string NoDiscord = "gravitas-acceptance-no-discord-";
+
+        /// <summary>
+        /// Points the DiscordStatus feature's connection away from the real Discord app before any option is set, unless a
+        /// scenario's Discord stand-in holds it (DiscordSteps).
+        /// </summary>
+        private static void KeepOffRealDiscord()
+        {
+            if (!GravitasToolkit.Features.Discord.DiscordIpc.BaseName.StartsWith(FakeDiscord.Prefix, StringComparison.Ordinal))
+                GravitasToolkit.Features.Discord.DiscordIpc.BaseName = NoDiscord;
+        }
+
         private static PropertyInfo Property(string id) =>
             typeof(Options).GetProperty(id, BindingFlags.Public | BindingFlags.Instance) is PropertyInfo p && p.PropertyType == typeof(bool)
                 ? p : throw new Exception("no on/off option " + id);
 
-        public override IEnumerable<string> OptionIds() =>
-            FeatureRegistry.All.Select(f => f.Id).Where(id => typeof(Options).GetProperty(id)?.PropertyType == typeof(bool)).ToList();
+        public override IEnumerable<string> OptionIds()
+        {
+            KeepOffRealDiscord();
+            return FeatureRegistry.All.Select(f => f.Id).Where(id => typeof(Options).GetProperty(id)?.PropertyType == typeof(bool)).ToList();
+        }
 
         public override bool GetOption(string id) => (bool)Property(id).GetValue(Options.Instance);
 
         public override void SetOption(string id, bool on)
         {
+            KeepOffRealDiscord();
             Property(id).SetValue(Options.Instance, on);
             FeatureRegistry.ApplyOptions();
         }
