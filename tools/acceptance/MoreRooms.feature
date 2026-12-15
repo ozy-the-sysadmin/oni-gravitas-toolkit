@@ -1,0 +1,27 @@
+# MoreRooms: new room types the room overlay, the room details and the codex show like the game's own, each with a
+# bonus. The Substation is the example: two or more batteries and no generator, 12 to 96 tiles; its batteries lose half
+# as much charge over time. Without the feature such a room is a Miscellaneous Room and its batteries leak as usual.
+#
+# Needs a restart to turn on, so these run in the launch started with every option on. Turned off in game, every new
+# room type becomes a Miscellaneous Room at once and its bonuses stop, so each scenario has its control run (the last
+# one is blocked there: the lab never becomes a Substation).
+@option:MoreRooms
+Feature: More room types
+
+  Background:
+    Given a lab
+    And two Batteries in the lab
+
+  Scenario: Two batteries and no generator in a room of their own make a Substation
+    When 10 seconds of game time pass
+    Then the room overlay shows the lab as a "Substation" within 30 seconds
+
+  Scenario: Batteries in a Substation lose half as much charge
+    When 10 seconds of game time pass
+    Then the Batteries in the lab lose half as much charge as other Batteries
+
+  Scenario: Turned off, a Substation is a Miscellaneous Room again and nothing is destroyed
+    Given the lab has become a "Substation"
+    When the player turns the option MoreRooms off
+    Then the room overlay shows the lab as a "Miscellaneous Room" within 10 seconds
+    And the two Batteries are still there
