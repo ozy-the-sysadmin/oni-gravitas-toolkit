@@ -74,6 +74,8 @@ namespace GravitasToolkit.Features.Space
             Postfix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.GetMaxExtractKGFromDiamondAvailable)), nameof(GetMaxExtract_Postfix), "ResourceHarvestModule.StatesInstance.GetMaxExtractKGFromDiamondAvailable");
             Postfix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.HasAnyAmountOfDiamond)), nameof(HasAnyAmountOfDiamond_Postfix), "ResourceHarvestModule.StatesInstance.HasAnyAmountOfDiamond");
             Postfix(AccessTools.Method(typeof(HarvestModuleSideScreen), nameof(HarvestModuleSideScreen.SimEveryTick)), nameof(HarvestSideScreen_Postfix), "HarvestModuleSideScreen.SimEveryTick");
+            Postfix(AccessTools.Method(typeof(Def), nameof(Def.GetUISprite), new[] { typeof(object), typeof(string), typeof(bool) }), nameof(GetUISprite_Postfix), "Def.GetUISprite");
+            Postfix(AccessTools.Method(typeof(BuildingDef), nameof(BuildingDef.GetUISprite)), nameof(BuildingDefUISprite_Postfix), "BuildingDef.GetUISprite");
             Postfix(AccessTools.Method(typeof(ClusterTelescope.Instance), nameof(ClusterTelescope.Instance.CheckHasAnalyzeTarget)), nameof(CheckHasAnalyzeTarget_Postfix), "ClusterTelescope.Instance.CheckHasAnalyzeTarget");
             BracketSave(RocketParts.BeforeSave, RocketParts.AfterSave);
             ForgetOnSceneLoad(() =>
@@ -432,6 +434,53 @@ namespace GravitasToolkit.Features.Space
                 Log.WarnOnce("SpaceSchematics.HasDiamond", e);
             }
         }
+
+        /// <summary>
+        /// The Large Gravitas Habitat keeps the game habitat's kanim (for its door): its icon comes from our art instead,
+        /// for the building, its prefab and a game habitat loaded as ours.
+        /// </summary>
+        private static void GetUISprite_Postfix(object item, string animName, bool centered, ref Tuple<Sprite, Color> __result)
+        {
+            try
+            {
+                if (animName == "ui" && item is GameObject go && go != null && IsHabitat(go))
+                {
+                    __result = new Tuple<Sprite, Color>(HabitatIcon(centered), Color.white);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.HabitatIcon", e);
+            }
+        }
+
+        private static void BuildingDefUISprite_Postfix(BuildingDef __instance, string animName, bool centered, ref Sprite __result)
+        {
+            try
+            {
+                if (animName == "ui" && __instance.PrefabID == SchematicPool.Habitat)
+                {
+                    __result = HabitatIcon(centered);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.HabitatDefIcon", e);
+            }
+        }
+
+        private static bool IsHabitat(GameObject go)
+        {
+            if (go.PrefabID() == SchematicPool.Habitat)
+            {
+                return true;
+            }
+            GravitasRocketPart part = go.GetComponent<GravitasRocketPart>();
+            return part != null && part.part == RocketParts.HabitatPart;
+        }
+
+        private static Sprite HabitatIcon(bool centered) =>
+            Def.GetUISpriteFromMultiObjectAnim(Assets.GetAnim(RocketParts.HabitatArt), "ui", centered);
 
         /// <summary>The drill panel's second bar names diamond: a Gravitas Drillcone's names its methane.</summary>
         private static void HarvestSideScreen_Postfix(HarvestModuleSideScreen __instance)

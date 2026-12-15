@@ -386,18 +386,26 @@ The Shielded Sleep Pod (`gt_sleep_pod`, built by `tools/SpaceArt/sleep_pod.py`: 
 the Comfy Bed's sleep animation), the radiation collector module and the Gravitas Drillcone (`gt_drillcone`,
 `tools/SpaceArt/drillcone.py`: still, with the game's own meter over it) have their own art; the other
 buildings use the game's art. The Large Gravitas Habitat keeps the game habitat's kanim and anims (door, gas): its
-hull, windows and base are overridden at run time with `gt_habitat` (`tools/SpaceArt/habitat.py`).
+hull, windows and base are overridden at run time with `gt_habitat` (`tools/SpaceArt/habitat.py`), and its icon
+(build menu, module list, details) is taken from `gt_habitat`'s `ui` anim (`Def.GetUISprite` and
+`BuildingDef.GetUISprite` postfixes).
 
 ## Tested (Moono, 2026-12-11)
 
 Claim a derelict's schematic (icon and tooltip in the event, line in the result, building in its menu at once);
 every building built and working (lights, globe +1 radius, deep-field naming a signal 4 hexes off, bench +100 orbital
-points, pod effect); drill 9.37 kg/s at 0.040 diamond/kg against the game's 7.50 at 0.050; collector 49/cycle beside
+points, pod effect); drill 9.37 kg/s against the game's 7.50 (on methane since 2026-12-14, below); collector 49/cycle beside
 the sun, 6.3 at the rim, 12.2 in a flare at the rim; large cabin 192 open cells with crew aboard. A save with the
 rocket in flight and two Duplicants in the cabin: with the mod the parts come back as ours; without it the rocket has
 all four modules (Spacefarer, Solar Panel, Drillcone), the exterior door leads to the cabin, the crew breathe and
 walk; with the option off the parts and buildings keep working and nothing is offered.
 
+
+Gravitas Drillcone on methane (Moono, 2026-12-14): a pipe at the port fills the tank, the launch check asks for
+400 kg, no diamond delivery; saved and reloaded as the game's Drillcone it gets its port back and keeps filling. A
+robo-piloted rocket flown to an asteroid field drilled 1687.5 kg on 33.75 kg of methane (0.02 per kg), the drill
+panel read "Liquid Methane: 388.7 kg", and after landing on another pad at home the port refilled the tank. The
+habitat's icon comes from our art for its building, prefab and a loaded game habitat; the game's habitat keeps its own.
 ## Known gaps
 
 - Ceiling arm, medical cabinet and clearance scanner from the design are not built (scanner: needs a mock-up).
