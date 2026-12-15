@@ -315,8 +315,15 @@ namespace OniTests
         {
             LifePanel life = Expect.NotNull(Panel(), "the Life tab is not open");
             CollapsibleDetailContentPanel[] order = { life.moraleSection, life.needsSection, life.likesSection, life.relSection, life.latelySection };
-            string shown = string.Join(", ", order.Where(s => s.gameObject.activeSelf).Select(s => s.HeaderLabel.text).ToArray());
+            string shown = string.Join(", ", order.Where(s => s.gameObject.activeSelf).Select(s => SectionName(s.HeaderLabel.text)).ToArray());
             Expect.Equal(list, shown, "the Life tab's sections");
+        }
+
+        /// <summary>A header's name without what may follow it in smaller text (a count such as "2 known").</summary>
+        private static string SectionName(string header)
+        {
+            int tag = header.IndexOf('<');
+            return (tag < 0 ? header : header.Substring(0, tag)).Trim();
         }
 
         [Then("the Duplicant still has its days and its two Fulfilment tracks")]

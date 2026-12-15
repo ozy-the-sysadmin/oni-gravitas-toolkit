@@ -95,7 +95,7 @@ namespace OniTests
             return e;
         }
 
-        [Given("the Duplicant's morale is noted")]
+        [Given("the Duplicant's morale is written down")]
         public static void MoraleNoted()
         {
             ScenarioContext.Values["gb.morale"] = Morale(ScenarioContext.Get("the Duplicant")).GetTotalValue();
@@ -130,7 +130,7 @@ namespace OniTests
         public static void MoraleDropped(int by)
         {
             float before = ScenarioContext.Values.TryGetValue("gb.morale", out object v) ? (float)v
-                : throw new Exception("no morale noted: \"Given the Duplicant's morale is noted\" first");
+                : throw new Exception("no morale noted: \"Given the Duplicant's morale is written down\" first");
             float now = Morale(Duplicant()).GetTotalValue();
             Expect.That(Mathf.Abs(before - now - by) < 0.01f, "morale went from " + before.ToString("0.##") + " to " + now.ToString("0.##"));
         }

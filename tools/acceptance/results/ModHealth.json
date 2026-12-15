@@ -1,9 +1,9 @@
 {
   "feature": "Mod health",
-  "file": "../../../../oni-modding-toolbox-acceptance/tool/OniProbe.Cli/bin/Release/net10.0/harness/acceptance/generic/ModHealth.feature",
+  "file": "../../../../../AppData/Local/Temp/claude/s/549403394860/scratchpad/tool6/harness/acceptance/generic/ModHealth.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.1\u002B1c7b4e1",
+  "modVersion": "0.18.1-dev.11\u002B4e3385d",
   "scenarios": [
     {
       "name": "Every option on at load",

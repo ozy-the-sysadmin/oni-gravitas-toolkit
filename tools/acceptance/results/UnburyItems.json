@@ -1,15 +1,15 @@
 {
-    "feature":  "Unbury items",
-    "file":  "tools/acceptance/UnburyItems.feature",
-    "date":  "2026-12-14",
-    "gameBuild":  "766861",
-    "modVersion":  "0.16.1-dev.3+673aa86",
-    "scenarios":  [
-                      {
-                          "name":  "Ore buried in Neutronium comes out",
-                          "verdict":  "pass",
-                          "control":  "ok",
-                          "reason":  ""
-                      }
-                  ]
+  "feature": "Unbury items",
+  "file": "tools/acceptance/UnburyItems.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.11\u002B4e3385d",
+  "scenarios": [
+    {
+      "name": "Ore buried in Neutronium comes out",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
 }

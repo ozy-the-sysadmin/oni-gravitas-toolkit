@@ -3,7 +3,7 @@
   "file": "tools/acceptance/PipedSodaFountain.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "modVersion": "0.18.1-dev.11\u002B4e3385d",
   "scenarios": [
     {
       "name": "The Soda Fountain takes its Carbon Dioxide by pipe",
@@ -15,6 +15,12 @@
       "name": "A piped Soda Fountain keeps its pipe through save and load",
       "verdict": "pass",
       "control": "n/a: the option PipedSodaFountain needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, the port leaves existing Soda Fountains and nothing is destroyed",
+      "verdict": "pass",
+      "control": "",
       "reason": ""
     }
   ]
