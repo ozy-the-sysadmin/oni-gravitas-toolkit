@@ -60,7 +60,7 @@ base-game one that keeps its name. Tested 2026-11-30: reload with the mod restor
 Local job folder (git-ignored): `_previews/art/hair-triples/`.
 
 1. Gemini fills a template of triples (front, back, profile per hairstyle) on a darker-green Duplicant silhouette with
-   the chin dashed (`make-long-triples.ps1`, `hair-long.png`); `art.ps1 cut` cuts it.
+   the chin dashed (`make-long-triples.ps1`, `hair-long.png`); `oni-art cut` cuts it.
 2. `fix-fringe.ps1`: the cutter's green-spill removal and Gemini's JPEG leave olive edge pixels; they take the colour of
    the nearest clean pixel.
 3. The owner fits each kept hairstyle in a layered PSD (`make-psd.ps1`, `PsdTool.cs`): bald Duplicant in the three

@@ -76,7 +76,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 
 - Option off at load leaves no trace: checked in game, by loading a colony with the option off in the run home's
   `config.json` (see [testing.md](testing.md)), when patches, prefabs or saved data changed.
-- A save made with a feature on loads, and plays, with it off and without the mod (`start -WithoutMod`): checked in game.
+- A save made with a feature on loads, and plays, with it off and without the mod (`start --without-mod`): checked in game.
 - Checked in game: Vacillator, Vacillator site and backwall order built with the options on and saved; the
   colony is then loaded after a restart with them off, and the Vacillator is used and deconstructed, the backwall built.
 - Trap: turning a live feature on in a session puts its component on the prefabs until the restart. Check "kept only

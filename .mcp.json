@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "oniprobe": {
-      "command": "${LOCALAPPDATA}\\oni-modding-toolbox\\v0.9.1\\mcp\\oniprobe-mcp.cmd"
+      "command": "dotnet",
+      "args": ["tool", "run", "oniprobe", "mcp"]
     }
   }
 }

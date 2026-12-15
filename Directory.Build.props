@@ -17,17 +17,18 @@
     <GameManaged Condition="'$(GameManaged)' == '' and Exists('$(MSBuildThisFileDirectory)_refs\managed-764025')">$(MSBuildThisFileDirectory)_refs\managed-764025</GameManaged>
     <!-- The ONI Modding Toolbox version this mod uses (the build against the game, the shared kit, the test harness, the
          MCP server). Each machine keeps a read-only copy of the tag; fetching, upgrading and trying a toolbox change are
-         in the toolbox's oni-modding skill, reference/toolbox-versions.md. .mcp.json names the same version. -->
-    <OniToolboxVersion>0.9.1</OniToolboxVersion>
-    <OniToolboxDir Condition="'$(OniToolboxDir)' == ''">$(LOCALAPPDATA)\oni-modding-toolbox\v$(OniToolboxVersion)</OniToolboxDir>
-    <OniToolboxDir>$(OniToolboxDir.TrimEnd('\'))</OniToolboxDir>
+         in the toolbox's oni-modding skill, reference/toolbox-versions.md. .config/dotnet-tools.json pins oniprobe at the
+         same version. -->
+    <OniToolboxVersion>0.10.0</OniToolboxVersion>
+    <OniToolboxDir Condition="'$(OniToolboxDir)' == ''">$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/oni-modding-toolbox/v$(OniToolboxVersion)</OniToolboxDir>
+    <OniToolboxDir>$(OniToolboxDir.TrimEnd('\').TrimEnd('/'))</OniToolboxDir>
     <!-- The kit's sources sit in the toolbox folder, outside this repository: map that path away too. -->
-    <PathMap>$(PathMap),$(OniToolboxDir)\=/toolbox/</PathMap>
+    <PathMap>$(PathMap),$(OniToolboxDir)/=/toolbox/</PathMap>
   </PropertyGroup>
 
   <!-- Stops before anything else when the toolbox version is missing, with what to do, instead of a wall of
        compile errors. -->
-  <Target Name="CheckOniToolbox" BeforeTargets="Restore;CollectPackageReferences;PrepareForBuild" Condition="!Exists('$(OniToolboxDir)\kit\OniGame.props')">
-    <Error Text="ONI Modding Toolbox v$(OniToolboxVersion) not found at $(OniToolboxDir). Fetch it (oni-modding skill, reference/toolbox-versions.md): git clone --depth 1 --branch v$(OniToolboxVersion) git@github.com:ozy-the-sysadmin/oni-modding-toolbox.git &quot;$(OniToolboxDir)&quot; (or the https://github.com/ozy-the-sysadmin/oni-modding-toolbox.git address)" />
+  <Target Name="CheckOniToolbox" BeforeTargets="Restore;CollectPackageReferences;PrepareForBuild" Condition="!Exists('$(OniToolboxDir)/kit/OniGame.props')">
+    <Error Text="ONI Modding Toolbox v$(OniToolboxVersion) not found at $(OniToolboxDir). Fetch it (oni-modding skill, reference/toolbox-versions.md): git clone --depth 1 --branch v$(OniToolboxVersion) https://github.com/ozy-the-sysadmin/oni-modding-toolbox.git &quot;$(OniToolboxDir)&quot;" />
   </Target>
 </Project>

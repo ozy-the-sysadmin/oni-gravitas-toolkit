@@ -10,7 +10,7 @@ tools/.state/
 tools/.testbuild/
 # Background mode's isolated run home (Moono --run-home: game profile, test save copies, Player.log)
 tools/.runhome/
-# Workshop upload: staging folder and SteamCMD with its cached login (tools/workshop/publish.ps1)
+# Workshop upload: staging folder and SteamCMD with its cached login (the toolbox's oni-publishing publisher)
 tools/.workshop/
 tools/.steamcmd/
 tools/dumps/
@@ -26,5 +26,5 @@ _refs/
 # Empty stray files at the root
 /DupeEditSession.cs
 /MaterialFinder.cs
-# Test harness instances: run homes, state and screenshots (toolbox/harness/oniprobe.ps1)
+# Test harness instances: run homes, state and screenshots (oniprobe)
 .oniprobe/
