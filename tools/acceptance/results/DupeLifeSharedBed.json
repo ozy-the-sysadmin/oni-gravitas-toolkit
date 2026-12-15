@@ -1,9 +1,9 @@
 {
   "feature": "Dupe Life: the shared Comfy Bed",
   "file": "tools/acceptance/DupeLifeSharedBed.feature",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.17.1-dev.6\u002B0030dc1",
+  "modVersion": "0.17.1-dev.8\u002Bf16803c",
   "scenarios": [
     {
       "name": "Partners share a Comfy Bed",
