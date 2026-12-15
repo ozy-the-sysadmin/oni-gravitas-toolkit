@@ -88,7 +88,7 @@ namespace GravitasToolkit.Features
                     row.ShownAmount = shown;
                     row.ShownThreshold = threshold;
                     row.Text.SetText(threshold > 0
-                        ? string.Format(T.RowValue, target.RowName(germ), AbsorbedGerms.Short(shown), AbsorbedGerms.Short(threshold))
+                        ? string.Format(T.StatusLine, target.RowName(germ), (int)((float)shown / threshold * 100f))
                         : string.Format(T.RowValueNoThreshold, target.RowName(germ), AbsorbedGerms.Short(shown)));
                 }
                 SetTrend(row, target.NetRate(germ));

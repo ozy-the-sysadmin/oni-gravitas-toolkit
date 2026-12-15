@@ -24,8 +24,8 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Automation, "sprite:overlay_logic", IdeaBy = "Aze", IdeaMod = "Better Automation Overlay")]
     internal sealed class LogicLabels : Feature
     {
-        /// <summary>Where the label sits above the building's origin cell, in cells.</summary>
-        private const float LabelHeight = 0.85f;
+        /// <summary>Where the label's middle sits above the building's top edge, in cells: clear of its ports.</summary>
+        private const float LabelAbove = 0.3f;
 
         private enum Kind
         {
@@ -45,6 +45,8 @@ namespace GravitasToolkit.Features
         {
             public Kind kind;
             public Transform transform;
+            /// <summary>World height of the building's top edge.</summary>
+            public float top;
             public object source;
             public float a = float.NaN;
             public float b = float.NaN;
@@ -210,7 +212,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             Vector3 position = entry.transform.GetPosition();
-            position.y += LabelHeight;
+            position.y = entry.top + LabelAbove;
             position.z = OverlayScreen.Instance.powerLabelOffset.z;
             label.rectTransform.SetPosition(position);
             // Reference comparison is enough: the entry keeps handing back the same string until its setting changes.
@@ -226,6 +228,15 @@ namespace GravitasToolkit.Features
         private static Entry Resolve(GameObject building)
         {
             Entry entry = new Entry { transform = building.transform };
+            if (building.TryGetComponent(out Building b))
+            {
+                Extents extents = b.GetExtents();
+                entry.top = (extents.y + extents.height) * Grid.CellSizeInMeters;
+            }
+            else
+            {
+                entry.top = building.transform.GetPosition().y + Grid.CellSizeInMeters;
+            }
             Component component;
             if ((component = building.GetComponent<LogicGateBuffer>()) != null || (component = building.GetComponent<LogicGateFilter>()) != null)
             {

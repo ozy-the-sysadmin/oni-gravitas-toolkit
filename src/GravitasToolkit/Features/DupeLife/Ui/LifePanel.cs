@@ -305,7 +305,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                 {
                     bool isPeeve = peeve.HasValue && peeve.Value == e;
                     string amount = STRINGS.UI.FormatAsNegativeModifier(UiBits.Signed(v * LifeRecord.BadShare * (isPeeve ? 2f : 1f), "0.#"));
-                    sb.Append(string.Format(isPeeve ? LifeText.TodayPeeve : LifeText.TodayBoth, what, amount));
+                    sb.Append(string.Format(isPeeve ? LifeText.TodayPeeve : LifeText.TodayGood, what, LifeTracks.Name(b), amount));
                 }
                 else if (LifeEvents.IsLike(e))
                 {
@@ -314,7 +314,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                 }
                 else
                 {
-                    LifeTrack t = LifeEvents.TrackOf(e);
+                    LifeTrack t = record.TrackFed(e);
                     if (record.Follows(t))
                     {
                         sb.Append(string.Format(LifeText.TodayGood, what, LifeTracks.Name(t), STRINGS.UI.FormatAsPositiveModifier(UiBits.Signed(v, "0.#"))));

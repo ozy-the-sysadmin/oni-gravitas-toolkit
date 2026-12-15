@@ -41,6 +41,9 @@ namespace GravitasToolkit.Features.DupeLife.Places
         private static readonly CellOffset[] SeatCells = { new CellOffset(0, 0), new CellOffset(1, 0) };
         /// <summary>Sideways nudge of each seated anim (anim units) so the players sit on the picture's chairs.</summary>
         private static readonly float[] SeatNudge = { -6f, 6f };
+        /// <summary>Sideways shift of each seat's progress bar (cells): the seated anims draw the players half a cell
+        /// outside their seat cell.</summary>
+        private static readonly float[] BarShift = { -0.5f, 0.5f };
 
         private static Chore.Precondition giveUpPrecondition;
         private static bool preconditionMade;
@@ -91,6 +94,7 @@ namespace GravitasToolkit.Features.DupeLife.Places
                 seat.Table = this;
                 seat.Index = i;
                 seat.Nudge = SeatNudge[i];
+                seat.BarShift = BarShift[i];
                 KAnimFile file = Assets.GetAnim(anims[i]);
                 seat.overrideAnims = file != null ? new[] { file } : null;
                 seats[i] = seat;
@@ -361,6 +365,7 @@ namespace GravitasToolkit.Features.DupeLife.Places
         public GameTable Table;
         public int Index;
         public float Nudge;
+        public float BarShift;
         public int basePriority = RELAXATION.PRIORITY.TIER4;
 
         /// <summary>Seated (the sit-down done) for this session.</summary>
@@ -383,7 +388,8 @@ namespace GravitasToolkit.Features.DupeLife.Places
             base.OnPrefabInit();
             SetReportType(ReportManager.ReportType.PersonalTime);
             synchronizeAnims = false;
-            showProgressBar = true;
+            // Made in OnStartWork, over the player rather than over the seat cell; the base class still removes it.
+            showProgressBar = false;
             resetProgressOnStop = true;
             lightEfficiencyBonus = false;
             workLayer = Grid.SceneLayer.BuildingFront;
@@ -394,6 +400,25 @@ namespace GravitasToolkit.Features.DupeLife.Places
             SetOffsets(new[] { new CellOffset(0, 0) });
             SetWorkTime(GameTable.GameSeconds);
             enabled = false;
+        }
+
+        public override void OnSpawn()
+        {
+            base.OnSpawn();
+            // Work can start in the frame the seat is made, before the base class's spawn removes every bar.
+            if (worker != null)
+            {
+                ShowBar();
+            }
+        }
+
+        private void ShowBar()
+        {
+            if (progressBar == null)
+            {
+                progressBar = ProgressBar.CreateProgressBar(gameObject, GetPercentComplete, new Vector3(BarShift, 0f, 0f));
+            }
+            progressBar.SetVisibility(true);
         }
 
         public override Vector3 GetWorkOffset() => new Vector3(Nudge * KGlobalAnimParser.ANIM_SCALE, 0f, 0f);
@@ -409,6 +434,7 @@ namespace GravitasToolkit.Features.DupeLife.Places
             Talked = 0;
             phase = Phase.Sitting;
             aloneSince = Now;
+            ShowBar();
             workerAnim = worker != null ? worker.GetComponent<KBatchedAnimController>() : null;
             if (workerAnim != null)
             {

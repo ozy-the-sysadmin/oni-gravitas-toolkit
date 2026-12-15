@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             UiBits.Tip(likePeeve.Root, () =>
             {
                 LifeEvent? peeve = record?.PetPeeve;
-                return peeve.HasValue ? string.Format(LifeText.LikePetPeeveTooltip, record.DaysMet(peeve.Value)) : (string)LifeText.LikeNotYetTooltip;
+                return peeve.HasValue ? string.Format(LifeText.LikePetPeeveTooltip, record.DaysMet(peeve.Value), LifeTracks.Name(record.TrackB)) : (string)LifeText.LikeNotYetTooltip;
             });
         }
 
@@ -168,7 +168,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             Tally meal = record.FavouriteMeal;
             likeMeal.Fill(meal != null ? LifeLook.PrefabName(meal.Id) : LifeText.LikeNotYet, meal != null ? UiBits.Strong : UiBits.Dim);
             Tally pastime = record.FavouritePastime;
-            likePastime.Fill(pastime != null ? LifeLook.EffectName(pastime.Id) : LifeText.LikeNotYet, pastime != null ? UiBits.Strong : UiBits.Dim);
+            likePastime.Fill(pastime != null ? LifeLook.PastimeName(pastime.Id) : LifeText.LikeNotYet, pastime != null ? UiBits.Strong : UiBits.Dim);
             interestNames.Clear();
             interestTracks.Clear();
             if (minion.TryGetComponent(out MinionResume resume))

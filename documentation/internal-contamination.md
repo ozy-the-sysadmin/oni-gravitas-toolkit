@@ -65,7 +65,7 @@ Klei's x1/2 step; Default stays the game's.
 
 | Place | Content |
 |---|---|
-| Condition row | "Absorbed Radioactive Contaminants: 60k / 15k" (at Default, where not tracked, the amount alone if any is left) |
+| Condition row | "Absorbed Radioactive Contaminants: 400%" (share of the threshold; at Default, where not tracked, the amount alone if any is left) |
 | Status line | "Internal Contamination: +80 rads/cycle" (red, exclamation), beside the game's "Major Radiation Sickness"; before contamination the usual "Absorbed Radioactive Contaminants: 62%" |
 | Its tooltip | **Internal Contamination**, "Absorbed Radioactive Contaminants: 60,000 / 15,000", intake lines, "Clearing: -5%/cycle", "Irradiating: +80 rads/cycle", Radiation Resistance when not 0, the game's current stage name, "If it reaches Extreme: Irradiated Marrow, 10.0 cycles" |
 | Notification | "Internal Contamination" (red, expires like the game's), when it starts |

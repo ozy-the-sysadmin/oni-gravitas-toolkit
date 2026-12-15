@@ -12,8 +12,11 @@ namespace GravitasToolkit.Features.DupeLife.Social
         public const float BondMax = 100f;
         /// <summary>Time constant of the bond following its target (seconds).</summary>
         public const float BondLag = 1f * Cycle;
-        /// <summary>Baseline = compatibility (-1..1) times this.</summary>
-        public const float CompatibilityWeight = 20f;
+        /// <summary>
+        /// Baseline = compatibility (-1..1) times this. Below <see cref="FriendForm"/>: compatibility alone never makes a
+        /// tie, but it sets which of the pairs in daily contact (mood and memories hold them near +30) become friends.
+        /// </summary>
+        public const float CompatibilityWeight = 40f;
 
         // ---- Mood: today's feeling, moved by chat lines. ----
         /// <summary>Chat lines pull the mood towards plus or minus this, never past it: chats alone make no tie.</summary>

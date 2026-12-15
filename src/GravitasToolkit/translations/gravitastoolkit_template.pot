@@ -3131,7 +3131,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.LIKE_PET_PEEVE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.LIKE_PET_PEEVE_TOOLTIP"
-msgid "The bad event they meet most ({0} days). Counts double, against both their tracks."
+msgid "The bad event they meet most ({0} days). Counts double, against {1}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.MOMENT_ARGUED
@@ -3516,7 +3516,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_COMFORTER_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_COMFORTER_EFFECT"
-msgid "Showing concern takes 5 % stress off a stressed Duplicant."
+msgid "Showing concern takes 5% stress off a stressed Duplicant."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_CRITTER_FRIEND
@@ -3536,7 +3536,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DEEP_REST_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DEEP_REST_EFFECT"
-msgid "Stamina lasts 10 % longer."
+msgid "Stamina lasts 10% longer."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DESC
@@ -3566,7 +3566,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EASYGOING_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EASYGOING_EFFECT"
-msgid "Disagreements weigh 25 % less."
+msgid "Disagreements weigh 25% less."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EXPLORER
@@ -3581,7 +3581,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FAST_FRIENDS_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FAST_FRIENDS_EFFECT"
-msgid "Good chats bring others closer 25 % faster."
+msgid "Good chats bring others closer 25% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT
@@ -3591,7 +3591,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT_EFFECT"
-msgid "Stress falls 5 % more each cycle."
+msgid "Stress falls 5% more each cycle."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FROST_HARDY
@@ -3616,7 +3616,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GOOD_LISTENER_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GOOD_LISTENER_EFFECT"
-msgid "Social fills 25 % faster."
+msgid "Social fills 25% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GRACEFUL
@@ -3676,12 +3676,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_QUICK_STUDY_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_QUICK_STUDY_EFFECT"
-msgid "Gains skill experience 10 % faster."
+msgid "Gains skill experience 10% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_EVENT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_EVENT"
 msgid "{0}: {1} days."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_EVENT_ONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_EVENT_ONE"
+msgid "{0}: 1 day."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_OTHER
@@ -3692,6 +3697,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_WORK
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_WORK"
 msgid "{0} work on {1} days."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_WORK_ONE
+msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_WORK_ONE"
+msgid "{0} work on 1 day."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_SNAZZY
@@ -3726,7 +3736,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STEADY_LUNGS_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STEADY_LUNGS_EFFECT"
-msgid "Uses 10 % less oxygen."
+msgid "Uses 10% less oxygen."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STRONG_BACK
@@ -3766,7 +3776,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_WINDOW_SUBTITLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_WINDOW_SUBTITLE"
-msgid "Choose a perk. They hold it while {0} stays at {1} or more."
+msgid "Choose a perk. It is lost if {0} drops below {1}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_WINDOW_TITLE
@@ -4101,7 +4111,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.THRIVING_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.THRIVING_TOOLTIP"
-msgid "Learns 10 % faster. Overjoyed from 4 morale above expectation instead of 8."
+msgid "Learns 10% faster. Overjoyed from 4 morale above expectation instead of 8."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TIE_BEST_FRIEND
@@ -4161,7 +4171,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_PEEVE
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_PEEVE"
-msgid "{0} (pet peeve, x2): both {1}"
+msgid "{0} (pet peeve, x2): {1} {2}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TODAY_TOOLTIP_HEAD
@@ -5702,11 +5712,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_NAME"
 msgid "Absorbed {0}"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE
-msgctxt "STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE"
-msgid "{0}: {1} / {2}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GERMS_ABSORBED.ROW_VALUE_NO_THRESHOLD
@@ -9931,7 +9936,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_FULFILMENT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_FULFILMENT.TOOLTIP"
-msgid "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10 % faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept."
+msgid "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10% faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_GAME_TABLE.NAME
@@ -10111,7 +10116,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.TOOLTIP"
-msgid "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, every colony plays as the base game and a chosen level stays in its save until the option is back on."
+msgid "Adds a Germs setting after Disease to the game settings of a new colony, in the game's screen and the New colony window. Default plays as the base game. Hardy and Virulent make Slimelung live longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning lasts longer and its patients carry its germs, germy irrigation reaches the harvest, and biomes start with more germs; Virulent also puts the germs of liquid on Duplicants who wade through it. Chosen when the colony is created and saved with it; a Default colony saves nothing. Takes effect after a restart. Turned off, a colony plays as the base game from the next time it is loaded, and a chosen level stays in its save until the option is back on."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_OVERLAY_FILTER.NAME
@@ -15962,6 +15967,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT"
 msgid "Moved from {0:0.#} to {1:0.#} hexes from the sun."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SPACE.NEEDS_STAR
+msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.NEEDS_STAR"
+msgid "Needs a star: choose one above."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.NORMAL_HELP

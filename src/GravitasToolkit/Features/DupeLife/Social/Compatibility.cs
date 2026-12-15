@@ -5,14 +5,13 @@ namespace GravitasToolkit.Features.DupeLife.Social
 {
     /// <summary>
     /// How well two Duplicants are matched, from -1 to 1, fixed per pair: shared interests raise it, and a stable
-    /// per-pair spread (from the two ids) keeps it from being the same for everyone. Most pairs land near 0.
+    /// per-pair spread (from the two ids) keeps it from being the same for everyone. Most pairs share no interest (each
+    /// Duplicant has one to three of about a dozen) and land within ±0.5 of 0; a shared interest adds a quarter.
     /// </summary>
     internal static class Compatibility
     {
         private const float PerSharedInterest = 0.25f;
-        /// <summary>Taken off so that one shared interest, the usual case, is neutral.</summary>
-        private const float Offset = 0.25f;
-        private const float Spread = 0.35f;
+        private const float Spread = 0.5f;
 
         public static float Of(MinionIdentity x, MinionIdentity y)
         {
@@ -31,7 +30,7 @@ namespace GravitasToolkit.Features.DupeLife.Social
                     }
                 }
             }
-            float value = shared * PerSharedInterest - Offset + Spread * Noise(SocialLedger.IdOf(x), SocialLedger.IdOf(y));
+            float value = shared * PerSharedInterest + Spread * Noise(SocialLedger.IdOf(x), SocialLedger.IdOf(y));
             return Mathf.Clamp(value, -1f, 1f);
         }
 

@@ -20,7 +20,9 @@ Four pillars, set at the start:
   Search box. Tree of folders and blueprints with a quiet `W×H` fact per row; `⋯` on hover. Row menus at the cursor.
   Drag and drop between folders. Keys F2, Del, arrows, Enter. The Resources and Diagnostics panels hide while it shows.
 - **Capture tool**: a drag box with a hover card (`W × H · N parts · N cut by the edge`). Release opens the Save dialog
-  (name, Created by, folder, layer chips with counts; Back / Cancel / Save).
+  (name, Created by, folder, layer chips with counts; Back / Cancel / Save). The suggested name is the room type that
+  fills most of the box when rooms cover a third of it or more ("Barracks"), else the most numerous building ("Wash
+  Basin setup").
 - **Viewer** (opens on Details, 600×440 default, resizable, can be parked off screen by dragging or double-clicking the
   title): layer bar (All + present layers), the drawing in the game's own art, zoom − + Fit, Place button.
   Side bar tabs: **Details** (part card, facts, what it needs and makes, circuits, Show in Explorer), **Steps** (build order

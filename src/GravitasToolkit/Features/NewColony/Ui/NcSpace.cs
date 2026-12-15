@@ -204,7 +204,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private UiSegments Segments(RectTransform body, ref float y, float w, string label, string[] options, int selected, bool off, System.Action<int> changed,
             string intro, string[][] rows)
         {
-            host.Popover.HelpButton(body, w - 22f, y + 6f, b => host.Popover.Toggle(b, intro, rows));
+            bool noStar = !draft.Space.HasStar;
+            string help = noStar ? SpaceText.NeedsStar + " " + intro : intro;
+            host.Popover.HelpButton(body, w - 22f, y + 6f, b => host.Popover.Toggle(b, help, rows));
             NcUi.Label(body, label, LabelX, y, 150f, RowH, 12, off ? UiPalette.Dim : UiPalette.Text, true);
             UiSegments seg = UiSegments.Create(body, ControlX, y + 4f, 24f, options, selected);
             seg.Changed = changed;
@@ -214,6 +216,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     seg.SetDisabled(k, true);
                 }
+                if (noStar)
+                {
+                    UiKit.Tip(seg.gameObject, SpaceText.NeedsStar);
+                }
+                // The segments' own disabled look only dims the selected choice: fade the whole row.
+                seg.gameObject.AddComponent<CanvasGroup>().alpha = 0.45f;
             }
             y += RowH;
             return seg;

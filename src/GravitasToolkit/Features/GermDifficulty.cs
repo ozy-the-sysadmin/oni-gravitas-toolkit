@@ -38,7 +38,9 @@ namespace GravitasToolkit.Features
     /// The native sim receives the growth rules before a loaded colony's settings are read, and the database outlives a
     /// colony, so on every load (Default included) a <c>Game.Load</c> postfix restores the game's rules, applies the
     /// level, sends the disease table again and re-reads the rules cached on each germ container. A new colony gets its
-    /// level before the game sends its first table; leaving a colony restores the game's rules.
+    /// level before the game sends its first table; leaving a colony restores the game's rules. Turning the option off in
+    /// a running colony takes effect at its next load: the native sim reads the disease table on its own thread while
+    /// the table is rebuilt, so the table is only sent while a colony loads.
     ///
     /// Patches: postfixes only, none on the core germ methods. <see cref="Level"/> is the colony's level while the
     /// feature is active (Default otherwise), for other features to read.
@@ -74,7 +76,7 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.GermDifficulty;
 
-        /// <summary>The colony's Germs level while this feature is active; Default otherwise and outside a colony.</summary>
+        /// <summary>The Germs level applied when the colony was loaded (Default with the feature inactive then, and outside a colony).</summary>
         internal static GermLevel Level { get; private set; }
 
         protected override void InstallPatches()
@@ -96,14 +98,6 @@ namespace GravitasToolkit.Features
                 Level = GermLevel.Default;
                 GermRules.Restore();
             });
-        }
-
-        protected override void OnActiveChanged()
-        {
-            if (Game.Instance != null && SaveLoader.Instance != null)
-            {
-                ApplyToColony();
-            }
         }
 
         /// <summary>The colony's chosen level, from the game's settings (Default when the setting is not registered).</summary>

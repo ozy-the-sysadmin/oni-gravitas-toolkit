@@ -9,6 +9,8 @@ namespace GravitasToolkit.Features.Space
         public static LocString StarYellow = "Yellow";
         public static LocString StarBlue = "Blue-white";
         public static LocString StarNoneNote = "No sun";
+        /// <summary>Tooltip and help of a Space sheet row that is greyed out while the star is None.</summary>
+        public static LocString NeedsStar = "Needs a star: choose one above.";
         /// <summary>{0}: the light factor, e.g. 0.75.</summary>
         public static LocString StarFactorFormat = "×{0} light";
         public static LocString StarNoneTooltip = "No sun: the starmap stays as the game makes it.";
