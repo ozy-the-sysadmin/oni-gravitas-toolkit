@@ -257,6 +257,10 @@ namespace OniTests
         public static void CycleAboutToEnd()
         {
             ScenarioContext.SetupOnly("moving the clock to the end of the cycle");
+            // A record still on an earlier cycle closes that day at its next event or NewDay: one that missed a NewDay
+            // (Dupe Life was off then, as in an earlier scenario's control run) would close two days at this cycle's end.
+            // Its pending day is closed first, as its next event would, so the count below is that of a record up to date.
+            foreach (MinionIdentity m in Kit.Dupes()) LifeRecord.Of(m)?.RollIfNewDay();
             KeepLife();
             GameClock.Instance.timeSinceStartOfCycle = Mathf.Max(GameClock.Instance.timeSinceStartOfCycle, 590f);
             int cycle = GameClock.Instance.GetCycle();
