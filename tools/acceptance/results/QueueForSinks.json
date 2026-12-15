@@ -1,0 +1,27 @@
+{
+  "feature": "Queue for sinks",
+  "file": "tools/acceptance/QueueForSinks.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "scenarios": [
+    {
+      "name": "A Duplicant waits for a busy Wash Basin whose queue is on",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A new station starts with the \u0022Queue at new stations\u0022 value",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The queue setting is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

@@ -58,7 +58,7 @@ without a passing record; `none` = no spec.
 | `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | — | none | Looks |
 | `LogicLabels` | A | The automation overlay writes a sensor's setting on it | — | none | Font and placement |
 | `NoManualDelivery` (R) | B | A hand-supplied building has an "Allow Manual Deliveries" box; unticked, Duplicants stop delivering to it by hand; the box is kept through save and load | `NoManualDelivery.feature` | written | — |
-| `QueueForSinks` | B | A Duplicant waits for a busy wash station whose queue is on; a wait ends after 20 s; a new station starts with the "Queue at new stations" value; the queue setting is kept through save and load | — | none | — |
+| `QueueForSinks` | B | A Duplicant waits for a busy wash station whose queue is on; a wait ends after 20 s (no spec yet: needs a station kept busy past 20 s); a new station starts with the "Queue at new stations" value; the queue setting is kept through save and load | `QueueForSinks.feature` | written | — |
 | `InstantSandbox` | A | Digging acts at once with Instant Build | `InstantSandbox.feature` | passes (build 766861) | — |
 | `SandboxTools` | A | The Destroy tool with a filter removes only the chosen kind | — | none | — |
 | `SuitTrashOutput` (R) | A | A worn suit leaves the suit dock by its rail output | — | none | — |
@@ -70,12 +70,12 @@ without a passing record; `none` = no spec.
 | `InstantSwitchToggle` | A | Shift+click flips a switch without selecting it | — | none | Real mouse; Deck long press |
 | `HideAlerts` | A | A hidden kind of alert no longer shows | — | none | Hover icons; Deck swipe |
 | `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | — | none | Tooltip layout |
-| `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | — | none | — |
+| `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | written | — |
 | `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | — | none | — |
-| `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | — | none | — |
+| `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | `FilterableCompost.feature` | written | — |
 | `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | — | none | — |
 | `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | `PipedSuperComputer.feature` | written | — |
-| `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | — | none | — |
+| `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | written | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | — | none | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | — | none | — |
 | `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | — | none | The Customize window, choosers, real mouse |
@@ -83,7 +83,7 @@ without a passing record; `none` = no spec.
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | — | none | Slider feel |
 | `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | — | none | The New colony window, real mouse, 1280x800 |
 | `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | — | none | Looks |
-| `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | — | none | — |
+| `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | written | — |
 | `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | — | none | — |
 | `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | — | none | — |
 | `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | — | none | Room names and tooltips |
@@ -95,7 +95,7 @@ without a passing record; `none` = no spec.
 | `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | — | none | — |
 | `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | — | none | — |
 | `AthleticGenerator` | B | A Manual Generator makes more power with a more athletic runner; the gain stops at the cap | — | none | — |
-| `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | — | none | Real mouse on the tree |
+| `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | `ResearchQueue.feature` | written | Real mouse on the tree |
 | `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | — | none | — |
 | `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | — | none | — |
 | `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | written | Mirrored look |
@@ -116,7 +116,7 @@ without a passing record; `none` = no spec.
 | `RealTimeClock` | A | The computer's time shows after the frame rate meter | — | none | Looks |
 | `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | — | none | — |
 | `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | — | none | — |
-| `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | — | none | — |
+| `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | written | — |
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | — | none | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | — | none | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | — | none | Status line colours; zombie walk looks |
@@ -128,7 +128,7 @@ without a passing record; `none` = no spec.
 | `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | `SteelLadder.feature` | written | Looks |
 | `UnifiedRates` | A | A rate shows per second and per cycle | — | none | — |
 | `Darkness` | Generic | Only looks: nothing in the game changes | — | none | Darkness and Duplicant light looks |
-| `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | — | none | — |
+| `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | `DispenserDropGuard.feature` | written | — |
 | `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | `BuildableWoodPile.feature` | written | — |
 | `RotateBuildings` (R) | A | A building the game keeps one way can be mirrored | — | none | Looks of mirrored buildings |
 | `HolidayDecorations` (R) | B | The Holiday Tree is offered only in its season (or all year with the setting); it lights like a Floor Lamp; a built one is kept through save and load | `HolidayDecorations.feature` | written | Tree art |
