@@ -291,10 +291,13 @@ namespace GravitasToolkit.Features.Space
         }
     }
 
-    /// <summary>Shielded Sleep Pod: a cot whose sleeper takes in no radiation and recovers from it twice as fast.</summary>
+    /// <summary>
+    /// Shielded Sleep Pod: a Comfy Bed lined with lead, whose sleeper takes in no radiation and sheds some. Its own still
+    /// art (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
+    /// </summary>
     public sealed class ShieldedSleepPodSchematicConfig : IBuildingConfig
     {
-        private static readonly float[] Masses = { 400f, 200f };
+        private static readonly float[] Masses = { BUILDINGS.CONSTRUCTION_MASS_KG.TIER3[0], 200f };
 
         public const string EffectId = "GravitasToolkit_ShieldedSleep";
 
@@ -306,9 +309,9 @@ namespace GravitasToolkit.Features.Space
         public override BuildingDef CreateBuildingDef()
         {
             SchematicBuildings.AddStrings(SchematicPool.Pod, SpaceSchematicsText.PodName, SpaceSchematicsText.PodDesc, SpaceSchematicsText.PodEffect);
-            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Pod, 2, 2, "bedlg_kanim", 30, 30f,
-                Masses, new[] { MATERIALS.REFINED_METALS[0], SimHashes.Lead.ToString() }, 1600f, BuildLocationRule.OnFloor,
-                BUILDINGS.DECOR.NONE, NOISE_POLLUTION.NONE);
+            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Pod, 4, 2, "gt_sleep_pod_kanim", 30, 30f,
+                Masses, new[] { MATERIALS.PLASTICS[0], SimHashes.Lead.ToString() }, 1600f, BuildLocationRule.OnFloor,
+                BUILDINGS.DECOR.BONUS.TIER2, NOISE_POLLUTION.NONE);
             def.Overheatable = false;
             def.AudioCategory = "Metal";
             return def;
@@ -316,16 +319,15 @@ namespace GravitasToolkit.Features.Space
 
         public override void ConfigureBuildingTemplate(GameObject go, Tag prefab_tag)
         {
-            new BedConfig().ConfigureBuildingTemplate(go, prefab_tag);
+            new LuxuryBedConfig().ConfigureBuildingTemplate(go, prefab_tag);
         }
 
         public override void DoPostConfigureComplete(GameObject go)
         {
-            new BedConfig().DoPostConfigureComplete(go);
+            new LuxuryBedConfig().DoPostConfigureComplete(go);
             Bed bed = go.GetComponent<Bed>();
             List<string> effects = new List<string>(bed.effects) { EffectId };
             bed.effects = effects.ToArray();
-            SchematicBuildings.TintPrefab(go);
         }
 
         /// <summary>The sleep effect (data: the game skips an unknown effect on load). Registered with the database.</summary>
