@@ -82,6 +82,22 @@ Feature: Duplicant editing and Printing Pod
     And the player chooses another care package on a care package card
     Then that card holds the chosen care package
 
+  # Base game, no content pack: the Bionic Booster Pack is installed but not in this colony, so a reroll never shows
+  # one of its Duplicants; the chooser offers the base game's own care packages.
+  @base-game @option:DupeGenerationPodReroll
+  Scenario: Base game: rerolled Printing Pod cards show no Duplicant of a pack the colony lacks
+    Given the Printing Pod has a new offer waiting
+    When the player opens the Printing Pod's offer
+    And the player rerolls every Duplicant card of the offer 8 times
+    Then none of the Duplicants the cards showed needs a content pack this colony lacks
+
+  @base-game @option:DupeGenerationCarePackages
+  Scenario: Base game: a care package can be chosen among those the pod could offer
+    Given the Printing Pod has a new offer waiting
+    When the player opens the Printing Pod's offer
+    And the player chooses another care package on a care package card
+    Then that card holds the chosen care package
+
   # Writes the save the last scenario loads without the mod.
   Scenario: A customized Duplicant is printed as edited and kept through save and load
     Given Duplicant editing is set to "At colony start and the Printing Pod"

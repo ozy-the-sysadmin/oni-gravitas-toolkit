@@ -25,3 +25,18 @@ Feature: More room types
     When the player turns the option MoreRooms off
     Then the room overlay shows the lab as a "Miscellaneous Room" within 10 seconds
     And the two Batteries are still there
+
+  # Base game (no Spaced Out, no content pack): the same rooms are made, and the room overlay leaves out the Service Bay,
+  # which needs the Bionic Booster Pack in the colony. The legend scenario's control run is weak: turned off in game, the
+  # legend still lists the new room types (a feature bug, reported), though no room can be one.
+  @base-game
+  Scenario: Base game: two batteries and no generator in a room of their own make a Substation
+    When 10 seconds of game time pass
+    Then the room overlay shows the lab as a "Substation" within 30 seconds
+
+  @base-game
+  Scenario: Base game: the room overlay lists the new rooms but not the Service Bay of a pack the colony lacks
+    Given the game has the "Service Bay" room type
+    When the player opens the room overlay
+    Then the room overlay's legend lists "Substation"
+    And the room overlay's legend does not list "Service Bay"

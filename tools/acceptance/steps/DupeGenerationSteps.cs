@@ -533,5 +533,35 @@ namespace OniTests
             Expect.That(card.info == chosen && card.carePackageInstanceData != null && card.carePackageInstanceData.info == chosen,
                 "the card holds " + card.info.id + " x " + card.info.quantity + "; chosen was " + chosen.id + " x " + chosen.quantity);
         }
+
+        /// <summary>Every roll the cards show along the way, as "name (personality, model)".</summary>
+        [When("the player rerolls every Duplicant card of the offer {int} times")]
+        public static IEnumerator RerollsEveryCard(int times)
+        {
+            List<CharacterContainer> cards = DuplicantCards();
+            Expect.That(cards.Count > 0, "the offer has no Duplicant card");
+            var seen = new List<MinionStartingStats>(cards.Select(c => c.stats));
+            for (int i = 0; i < times; i++)
+            {
+                foreach (CharacterContainer card in cards)
+                {
+                    Expect.That(card.reshuffleButton != null && card.reshuffleButton.gameObject.activeInHierarchy, CardName(card) + "'s card has no reroll button");
+                    card.reshuffleButton.SignalClick(KKeyCode.Mouse0);
+                    yield return Kit.Frames(3);
+                    seen.Add(card.stats);
+                }
+            }
+            ScenarioContext.Values["dg.rolls seen"] = seen;
+        }
+
+        [Then("none of the Duplicants the cards showed needs a content pack this colony lacks")]
+        public static void NoRollNeedsMissingPack()
+        {
+            var seen = Value<List<MinionStartingStats>>("dg.rolls seen", "no card was rerolled");
+            List<string> wrong = seen.Where(s => s != null && !Game.IsDlcActiveForCurrentSave(s.personality.requiredDlcId))
+                .Select(s => Names.Plain(s.Name) + " (" + s.personality.Id + ", needs " + s.personality.requiredDlcId + ")").Distinct().ToList();
+            Expect.That(wrong.Count == 0, "the cards showed Duplicants of a pack this colony lacks: " + string.Join(", ", wrong.ToArray()));
+            ScenarioContext.Note(seen.Count + " roll(s) seen, " + seen.Where(s => s != null).Select(s => s.personality.Id).Distinct().Count() + " personalities");
+        }
     }
 }

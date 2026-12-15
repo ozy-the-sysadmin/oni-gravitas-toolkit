@@ -485,6 +485,22 @@ namespace OniTests
                     + Components.PlantableSeeds.Items.Count(s => s != null && InLab(Grid.PosToCell(s))));
         }
 
+        /// <summary>The notice's tooltip as the notification bar shows it (one line per plant, its asteroid after it in Spaced Out).</summary>
+        [Then("the Pip planting notice names the new plant with no asteroid")]
+        public static void PipNoticeNoAsteroid()
+        {
+            string title = Names.Plain(PipPlantNotice.Title);
+            Notification n = Notices().FirstOrDefault(x => Names.Plain(x.titleText) == title);
+            Expect.That(n != null, "there is no \"" + title + "\" notice");
+            Expect.That(n.ToolTip != null, "the notice has no tooltip");
+            string tip = Names.Plain(n.ToolTip(new List<Notification> { n }, n.tooltipData));
+            string plant = Names.Plain(((PipPlantNotice.Planting)n.tooltipData).CurrentName);
+            string line = Names.Plain(string.Format(PipPlantNotice.TooltipLine, plant));
+            string onWorld = Names.Plain(string.Format(PipPlantNotice.TooltipLineOnWorld, plant, ""));
+            Expect.That(tip.Contains(line), "the notice's tooltip does not name the " + plant + ": " + tip.Replace("\n", " / "));
+            Expect.That(!tip.Contains(onWorld), "the notice's tooltip names an asteroid in the base game: " + tip.Replace("\n", " / "));
+        }
+
         // ---------------------------------------------------------------- IncubatorSignal
 
         /// <summary>The egg as a Duplicant's delivery leaves it (SingleEntityReceptacle.ForceDeposit).</summary>

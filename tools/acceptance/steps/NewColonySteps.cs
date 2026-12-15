@@ -638,6 +638,31 @@ namespace OniTests
         });
 
         // ------------------------------------------------------------------------------------------------
+        // Base game (a launch without Spaced Out)
+        // ------------------------------------------------------------------------------------------------
+
+        private static bool SpacedOutOnly(ClusterInfo c) =>
+            c.Id.StartsWith("expansion1::", StringComparison.Ordinal) || c.RequiredDlcs.Contains(DlcManager.EXPANSION1_ID);
+
+        [Then("the New colony window offers only base-game clusters")]
+        public static IEnumerator OnlyBaseGameClusters() => Run(() =>
+        {
+            List<ClusterInfo> offered = Window().Service.Clusters();
+            Expect.That(offered.Count > 0, "the New colony window offers no cluster at all");
+            List<string> spacedOut = offered.Where(SpacedOutOnly).Select(c => UiText.Plain(c.Name) + " (" + c.Id + ")").ToList();
+            Expect.That(spacedOut.Count == 0, "the window offers " + spacedOut.Count + " Spaced Out cluster(s) in the base game: " + string.Join(", ", spacedOut.Take(8).ToArray()));
+            ScenarioContext.Note(offered.Count + " clusters offered");
+        });
+
+        [Then("the new colony is a base-game colony with one asteroid")]
+        public static IEnumerator NewIsBaseGame() => Run(() =>
+        {
+            Expect.That(!Game.IsDlcActiveForCurrentSave(DlcManager.EXPANSION1_ID), "the new colony has Spaced Out content");
+            List<WorldContainer> worlds = ClusterManager.Instance.WorldContainers.Where(x => x != null && !x.IsModuleInterior).ToList();
+            Expect.That(worlds.Count == 1, "the new colony has " + worlds.Count + " asteroids: " + string.Join(", ", worlds.Select(x => NoPrefix(x.worldName)).ToArray()));
+        });
+
+        // ------------------------------------------------------------------------------------------------
         // Helpers
         // ------------------------------------------------------------------------------------------------
 

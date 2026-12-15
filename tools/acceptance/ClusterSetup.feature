@@ -118,6 +118,34 @@ Feature: New colony
       Then the New colony window has the "Demolior" story trait on
       And the New colony window has the "Geothermal Heat Pump" story trait on
 
+  Rule: In the base game, the window makes base-game colonies
+
+    # A launch without Spaced Out: the window offers the base game's clusters only, and Start makes a one-asteroid
+    # colony on the starting asteroid and with the story traits chosen.
+    @option:ClusterSetup @base-game @timeout:1800
+    Scenario: Base game: a colony started from the window is a base-game colony with the start and story traits chosen
+      Given the player is at the main menu
+      And the game's default cluster is chosen for a new game
+      When the player opens the New colony window
+      Then the New colony window offers only base-game clusters
+      When the player picks another cluster's starting asteroid in the New colony window
+      And the player ticks a story trait that is not on in the New colony window
+      And the player starts the colony and embarks with the offered Duplicants
+      Then the new colony's starting asteroid is the one chosen in the window
+      And the new colony has the story traits chosen in the window
+      And the new colony is a base-game colony with one asteroid
+
+    @option:ClusterSetup @base-game
+    Scenario: Base game: Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither
+      Given the player is at the main menu
+      And the game's default cluster is chosen for a new game
+      When the player opens the New colony window
+      And the player turns on every content pack in the New colony window
+      And the player ticks the "Demolior" story trait in the New colony window
+      And the player ticks the "Geothermal Heat Pump" story trait in the New colony window
+      Then the New colony window has the "Demolior" story trait on
+      And the New colony window has the "Geothermal Heat Pump" story trait on
+
   Rule: Off at load, New Game opens the game's own screens
 
     @every-option-off @no-control
