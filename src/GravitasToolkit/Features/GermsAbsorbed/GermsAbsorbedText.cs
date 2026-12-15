@@ -4,9 +4,9 @@ namespace GravitasToolkit.Features
     internal static class GermsAbsorbedText
     {
         public static LocString RowName = "Absorbed {0}";
-        public static LocString RowValue = "{0}: {1} / {2}";
         public static LocString Thousands = "{0}k";
         public static LocString Millions = "{0}M";
+        /// <summary>The status line and the Condition row: {1} is the share of the amount that makes them sick.</summary>
         public static LocString StatusLine = "{0}: {1}%";
         public static LocString StatusLineWaking = "{0}: {1}%, sick on waking";
         public static LocString TipValue = "{0:N0} / {1:N0}";
