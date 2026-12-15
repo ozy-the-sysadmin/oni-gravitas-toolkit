@@ -1,0 +1,27 @@
+{
+  "feature": "Dupe Life: ties between Duplicants",
+  "file": "tools/acceptance/DupeLifeTies.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.8\u002Bf16803c",
+  "scenarios": [
+    {
+      "name": "A break spent together is remembered",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Close friends become best friends",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant relaxes beside a friend rather than on the nearest chair",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

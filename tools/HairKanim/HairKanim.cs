@@ -5,7 +5,9 @@
 //              the head), 1 back, 2 profile; back and profile are blank, the hair layer below draws them.
 // gt_hairlayer our extra layer (Features/ExtraDuplicants/HairLayer.cs): per style symbol gtl_<s>, frames 0 front
 //              (the part behind the body), 1 back, 2 profile (whole hair); anims "<s>_front|back|profile", one frame,
-//              one element at identity, played on a tracker that follows the Duplicant's snapto_hair.
+//              one element at identity, played on a tracker that follows the Duplicant's snapto_hair. A style marked
+//              "hatHidesLow" (its behind-body part is all above the head, a bun) also gets frame 3 blank and anim
+//              "<s>_front_hat", which the layer plays under a hat.
 // Boxes are in anim units around the hair pivot (y down), the same space as the parts' boxes.
 using System;
 using System.Collections.Generic;
@@ -45,8 +47,8 @@ public static class HairKanim
 
     static Bitmap Load(string path) { using (var b = new Bitmap(path)) return new Bitmap(b); }
 
-    // manifest: [{ "style": "t02", "color": null | "blue" }, ...]; parts from <src>\layered (parts.json + PNGs),
-    // colour variants from <src>\colors\<key>__<color>.png (same boxes).
+    // manifest: [{ "style": "t02", "color": null | "blue", "hatHidesLow": true }, ...]; parts from <src>\layered
+    // (parts.json + PNGs), colour variants from <src>\colors\<key>__<color>.png (same boxes).
     public static string Build(string src, string manifestPath, string outAnimDir)
     {
         var js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
@@ -74,7 +76,9 @@ public static class HairKanim
             Region front = part(s + "_front");
             hair.Add(new Symbol { Name = "hair_" + id, Frames = new[] { front, blank, blank } });
             hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { front, blank, blank } });
-            layer.Add(new Symbol { Name = "gtl_" + s, Frames = new[] { part(s + "_front_low"), part(s + "_back"), part(s + "_profile") } });
+            bool hatHidesLow = entry.ContainsKey("hatHidesLow") && (bool)entry["hatHidesLow"];
+            Region low = part(s + "_front_low"), back = part(s + "_back"), profile = part(s + "_profile");
+            layer.Add(new Symbol { Name = "gtl_" + s, Frames = hatHidesLow ? new[] { low, back, profile, blank } : new[] { low, back, profile } });
             styles.Add(s);
         }
         report.AppendLine(Write(Path.Combine(outAnimDir, "gt_hair"), "gt_hair", hair, null, blank));
@@ -155,8 +159,12 @@ public static class HairKanim
             var anims = new List<Tuple<string, Symbol, int>>();
             if (animStyles != null)
                 for (int k = 0; k < animStyles.Count; k++)
+                {
                     for (int v = 0; v < Views.Length; v++)
                         anims.Add(Tuple.Create(animStyles[k] + "_" + Views[v], symbols[k], v));
+                    if (symbols[k].Frames.Length > Views.Length)
+                        anims.Add(Tuple.Create(animStyles[k] + "_front_hat", symbols[k], Views.Length));
+                }
             f.Write(anims.Count);
             foreach (var a in anims)
             {

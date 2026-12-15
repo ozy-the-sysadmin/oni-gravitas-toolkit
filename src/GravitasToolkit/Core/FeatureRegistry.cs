@@ -120,6 +120,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.ProbeTheTear(),
             new GravitasToolkit.Features.Space.SpaceArk(),
             new GravitasToolkit.Features.Space.SpaceSchematics(),
+            new GravitasToolkit.Features.DupeLife.DupeLifeFeature(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -1,0 +1,1 @@
+Dupe Life (off by default): Duplicants make friends, partners and rivals, follow two Fulfilment tracks with perks, and the colony plans parties and dinners; with a Life tab, a Colony life screen, a shared Comfy Bed and a Game Table.

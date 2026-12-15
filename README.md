@@ -12,7 +12,8 @@ Work in progress: not released. Mod id (staticID) `GravitasToolkit`.
 - The ONI Modding Toolbox (https://github.com/ozy-the-sysadmin/oni-modding-toolbox, version in `Directory.Build.props`):
   the build against the game and the shared kit compiled into the mod (core helpers, UI kit, PLib by Peter Han, MIT),
   the test harness and its MCP server, the Claude Code skills. Each machine keeps a copy of that version in
-  `%LOCALAPPDATA%\oni-modding-toolbox\v<version>`; `documentation/CLAUDE.md` says how to get it.
+  `%LOCALAPPDATA%\oni-modding-toolbox\v<version>` (`~/.local/share/...` on Linux) and the `oniprobe` tool
+  (`dotnet tool restore`); `documentation/CLAUDE.md` says how to get them.
 - `tools/` — in-game tests, translation template, preview and Workshop files. See `tools/README.md`.
 - `documentation/` — current documentation of the mod; start with `documentation/README.md`.
 

@@ -6,5 +6,6 @@
   "logTag": "GravitasToolkit",
   "featureRegistry": "GravitasToolkit.Core.FeatureRegistry",
   "defaultSaves": ["ToolkitTest.sav", "B5_E1_SO.sav"],
-  "testKit": ["tools/tests/ModKit.cs"]
+  "testKit": ["tools/tests/ModKit.cs"],
+  "acceptance": "tools/acceptance"
 }

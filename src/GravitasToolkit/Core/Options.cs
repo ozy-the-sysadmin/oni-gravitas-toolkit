@@ -818,7 +818,7 @@ namespace GravitasToolkit.Core
         public bool HairstyleContent { get; set; } = true;
 
         // [ExtraDuplicants]
-        [Option("Extra Duplicants", "Adds 32 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are.", Duplicants)]
+        [Option("Extra Duplicants", "Adds 36 new Duplicants, each with their own new hairstyle, name and personality, to the ones the Printing Pod and a new colony can offer. Long hair falls behind the shoulders and over the back. Turned off, they are no longer offered, but ones already in a colony stay as they are.", Duplicants)]
         [JsonProperty]
         public bool ExtraDuplicants { get; set; } = true;
 
@@ -993,6 +993,67 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool ReplacePowerBridges { get; set; } = true;
+
+        // [DupeLife]
+        [Option("Dupe Life", "Duplicants make friends, partners and rivals, have a Social need, likes and a pet peeve, and follow two Fulfilment tracks with perks; a Life tab on each Duplicant, a Colony life screen with planned parties, dinners and memorials, a shared Comfy Bed and a Game Table. Never changes morale. Its parts have their own settings below. Takes effect after a restart. Turned off, nothing new happens; ties, records, plans, cakes and tables stay in the colony, unused, until it is back on.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLife { get; set; } = false;
+
+        [Option("Ties between Duplicants", "Chats, shared meals, breaks and work build friendships, partnerships and rivalries, which Duplicants remember. Needed by the partner bed, the partner bedroom, seating near friends and the planned events. Turning this on takes effect after a restart. Turned off, ties stop changing; they are kept.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeSocial { get; set; } = true;
+
+        [Option("Life tab", "A Life tab in a Duplicant's details: morale, Fulfilment, needs, likes and the people they know. Turning this on takes effect after a restart.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeLifeTab { get; set; } = true;
+
+        [Option("Colony life screen", "A Colony life button in the top-right menu: the colony's figures, the coming cycles and their planned events, who to keep an eye on, the perk order and the chronicle. Turning this on takes effect after a restart.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeColonyLife { get; set; } = true;
+
+        [Option("Shared Comfy Bed", "A Comfy Bed gets a second sleep spot for its owner's partner; a room with one shared bed is a Private Bedroom for both. Needs the ties. Turning this on takes effect after a restart. Turned off, the second sleeper loses the spot; who it was is kept.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeSharedBed { get; set; } = true;
+
+        [Option("Seats near friends", "Friends and partners prefer to relax and eat near each other, rivals apart. Needs the ties. Turning this on takes effect after a restart.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeAffinity { get; set; } = true;
+
+        [Option("Fulfilment", "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10 % faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeFulfilment { get; set; } = true;
+
+        [Option("Social need", "A Social need filled by time with others and drained each cycle; well socialised or lonely days feed the Company track. Turning this on takes effect after a restart.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeSocialNeed { get; set; } = true;
+
+        [Option("Partner bedroom", "A room with exactly two Comfy Beds owned by two partners counts as a Private Bedroom. Needs the ties. Turning this on takes effect after a restart.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifePartnerBedroom { get; set; } = true;
+
+        [Option("Planned events", "Parties and celebrations with a party cake, dinners and memorials, and their standing orders (print days, anniversaries, a regular party), planned from the Colony life screen. Parties need the Frosty Planet Pack. Needs the ties. Turning this on takes effect after a restart. Turned off, nothing is offered or run; plans and a cake already placed stay as they are.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeParties { get; set; } = true;
+
+        [Option("Game Table", "A recreation building where two Duplicants play a board game: it fills their Social need and adds a calm day event. Turning this on takes effect after a restart. Turned off, it leaves the build menu; tables already built stay, unused.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeGameTable { get; set; } = true;
+
+        [Option("Cycles in a year", "A Duplicant's print day and a partnership's anniversary come round once a year.", Duplicants)]
+        [Limit(10, 500)]
+        [JsonProperty]
+        public int DupeLifeYearCycles { get; set; } = 50;
 
         /// <summary>Which features the options window lists: all, only those on, off or changed from their defaults. Set
         /// with the window's All / On / Off / Edited buttons and written at once, apart from Apply.</summary>

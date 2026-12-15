@@ -1,6 +1,6 @@
 // Option preview pictures (src/GravitasToolkit/previews/<FeatureId>.png, 480x270): builds a small scene per feature in the
 // loaded colony, frames it and writes the picture. Run in the background on B5_E1_SO.sav (Spaced Out, all DLCs):
-//   <toolbox>\harness\oniprobe.ps1 test tools\tests\PreviewShots.cs OniTests.PreviewShots.Run "<ids>" -Background -TimeoutSec 320
+//   dotnet oniprobe test tools/tests/PreviewShots.cs OniTests.PreviewShots.Run "<ids>" --timeout 320
 // arg: ','-separated feature ids (scene names below), or "list". Pictures go to <OniProbe state folder>\previews
 // (.oniprobe\<instance>\probe\previews in background mode); copy the good ones to src\GravitasToolkit\previews and shrink them
 // with tools\previews.py. Each scene carves its own stage (open air, granite floor and walls) on a grid of stages away
@@ -133,7 +133,7 @@ namespace OniTests
                 output.Append("> ").Append(id).Append(" stage ").Append(c.X0).Append(',').Append(c.Y0).Append('\n');
                 if (MainMenuScenes.Contains(id) != !inColony)
                 {
-                    r.Check(false, id + ": " + (inColony ? "taken at the main menu (start -MainMenu)" : "taken in a colony"));
+                    r.Check(false, id + ": " + (inColony ? "taken at the main menu (start --main-menu)" : "taken in a colony"));
                     continue;
                 }
                 if (id != "NoManualDelivery" && Options.Instance.NoManualDelivery)
@@ -1553,7 +1553,7 @@ namespace OniTests
             c.MinWidth = 0;
         }
 
-        // ---------------------------------------------------------------- main menu (start -MainMenu)
+        // ---------------------------------------------------------------- main menu (start --main-menu)
 
         private static readonly HashSet<string> MainMenuScenes = new HashSet<string> { "ClusterSetup" };
 

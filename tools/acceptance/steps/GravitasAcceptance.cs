@@ -1,0 +1,77 @@
+// Gravitas Toolkit's hooks and steps for the toolbox's acceptance runs (the toolbox's harness/ACCEPTANCE.md).
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using GravitasToolkit.Core;
+using OniTests.Acceptance;
+using PeterHan.PLib.Options;
+
+namespace OniTests
+{
+    /// <summary>An on/off option is the property named after its feature's Id.</summary>
+    public sealed class GravitasAcceptance : AcceptanceMod
+    {
+        private static PropertyInfo Property(string id) =>
+            typeof(Options).GetProperty(id, BindingFlags.Public | BindingFlags.Instance) is PropertyInfo p && p.PropertyType == typeof(bool)
+                ? p : throw new Exception("no on/off option " + id);
+
+        public override IEnumerable<string> OptionIds() =>
+            FeatureRegistry.All.Select(f => f.Id).Where(id => typeof(Options).GetProperty(id)?.PropertyType == typeof(bool)).ToList();
+
+        public override bool GetOption(string id) => (bool)Property(id).GetValue(Options.Instance);
+
+        public override void SetOption(string id, bool on)
+        {
+            Property(id).SetValue(Options.Instance, on);
+            FeatureRegistry.ApplyOptions();
+        }
+
+        public override bool NeedsRestartToTurnOn(string id) => Property(id).IsDefined(typeof(RestartRequiredAttribute), true);
+
+        // Written as the options screen writes them; applied by the next start, so nothing is applied now.
+        public override void SetOptionsAtLoad(IDictionary<string, bool> values)
+        {
+            foreach (KeyValuePair<string, bool> kv in values) Property(kv.Key).SetValue(Options.Instance, kv.Value);
+            POptions.WriteSettings(Options.Instance);
+        }
+    }
+
+    public static class GravitasSteps
+    {
+        // A Neural Vacillator built with BuildableVacillator starts empty: a Vacillator Recharge delivered to its storage
+        // charges it, as a Duplicant's delivery does.
+        [Given("the Neural Vacillator is charged")]
+        public static IEnumerator VacillatorCharged()
+        {
+            ScenarioContext.SetupOnly("charging the vacillator");
+            GeneShuffler vac = ScenarioContext.Get("the Neural Vacillator").GetComponent<GeneShuffler>();
+            if (vac.IsConsumed)
+            {
+                vac.storage.Store(TestLab.Spawn("GeneShufflerRecharge", Grid.PosToCell(vac)), true);
+            }
+            yield return Wait.GameTime(30f, () => !vac.IsConsumed && vac.geneShufflerSMI.IsInsideState(vac.geneShufflerSMI.sm.idle), "the vacillator charged and ready");
+        }
+
+        // AutoEject: the Neural Vacillator. Assigning is what the building's assignment side screen does.
+        [When("the Duplicant is assigned to the Neural Vacillator")]
+        public static IEnumerator AssignToVacillator()
+        {
+            GeneShuffler vac = ScenarioContext.Get("the Neural Vacillator").GetComponent<GeneShuffler>();
+            MinionIdentity dupe = ScenarioContext.Get("the Duplicant").GetComponent<MinionIdentity>();
+            Klei.AI.Traits traits = dupe.GetComponent<Klei.AI.Traits>();
+            Expect.That(TUNING.DUPLICANTSTATS.GENESHUFFLERTRAITS.Any(t => !traits.HasTrait(t.id)),
+                dupe.GetProperName() + " already has every trait the vacillator gives");
+            vac.assignable.Assign(dupe.assignableProxy.Get());
+            yield return Kit.Frames(5);
+        }
+
+        [Then("the Neural Vacillator is used up within {int} minute(s)")]
+        public static IEnumerator VacillatorUsedUp(int minutes)
+        {
+            GeneShuffler vac = ScenarioContext.Get("the Neural Vacillator").GetComponent<GeneShuffler>();
+            yield return Wait.GameTime(minutes * 60f, () => vac.IsConsumed, () => "the vacillator used up (it is in state " + vac.geneShufflerSMI.GetCurrentState().name + ")");
+        }
+    }
+}

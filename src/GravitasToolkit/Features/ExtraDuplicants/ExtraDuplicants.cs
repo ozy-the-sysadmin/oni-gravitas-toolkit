@@ -6,7 +6,7 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// 32 new Duplicant personalities, each with its own new hairstyle, shipped with this mod: the personalities in
+    /// 36 new Duplicant personalities, each with its own new hairstyle, shipped with this mod: the personalities in
     /// duplicants\extra_duplicants.json (the format of <see cref="HairstyleContentPersonalities"/>), the hair in the
     /// mod's anims gt_hair (the game's hair layer: hair_gt_* and hat_hair_gt_*) and gt_hairlayer (the second hair layer,
     /// <see cref="HairLayer"/>). Art pipeline and layering rules: documentation/extra-duplicants.md.
@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     /// files named "*personalities.json").
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:dreamIcon_Abe|sprite:codexIconDupes|sprite:ui_duplicant_minion_selection",
-        Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent, Summary = "32 new Duplicants, each with a new hairstyle.")]
+        Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent, Summary = "36 new Duplicants, each with a new hairstyle.")]
     internal sealed class ExtraDuplicants : Feature
     {
         private const string PersonalitiesFile = "extra_duplicants.json";

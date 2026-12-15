@@ -1,12 +1,12 @@
 # Extra Duplicants
 
-32 new Duplicants shipped with the mod, one per new hairstyle. Option `ExtraDuplicants`, on by default, live (no
+36 new Duplicants shipped with the mod, one per new hairstyle. Option `ExtraDuplicants`, on by default, live (no
 restart). Code: `src/GravitasToolkit/Features/ExtraDuplicants/`; data: `src/GravitasToolkit/duplicants/extra_duplicants.json`
 and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKanim/`.
 
 ## What the player gets
 
-- The Printing Pod, a new colony and the Duplicant browser can offer the 32 personalities (names, one-sentence bios in
+- The Printing Pod, a new colony and the Duplicant browser can offer the 36 personalities (names, one-sentence bios in
   Klei's style, gender, personality type, stress and joy reactions, head/skin 1-5, eyes 1-6, mouth = head), each with its
   own hairstyle in its own colour.
 - Faces follow Klei's own split: women always have eyes 2 or 4 (the lashed ones), men 1, 3, 5 or 6; long hair goes to
@@ -36,7 +36,10 @@ per style ("Hair front (over body)" / "Hair front (behind body)").
 hidden when neither shows), plays `<style>_front|back|profile` from the frame of snapto_hair in the body's current frame,
 and sits at depth +0.004 (behind) or -0.004 (in front). Known limits: in profile it is in front of the near arm too (one
 depth per layer); the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before or after it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since their Duplicants turn and would show no hair; the hat versions reuse the
-front art.
+front art. Under a hat, a style marked `hatHidesLow` in `hairstyles.json` (its behind-body part is all above the head:
+a bun, a flat-top) plays a blank `<style>_front_hat` in the front view, so nothing pokes out above the hat; the others
+keep their behind-body part. In the back and profile views under a hat the whole hairstyle is still drawn over the hat
+(seen 2026-12-13).
 
 Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until
 its symbol overrides were re-applied after the load (`HairLayer` re-applies them 3, 30, 90 and 240 frames after it
@@ -57,7 +60,7 @@ base-game one that keeps its name. Tested 2026-11-30: reload with the mod restor
 Local job folder (git-ignored): `_previews/art/hair-triples/`.
 
 1. Gemini fills a template of triples (front, back, profile per hairstyle) on a darker-green Duplicant silhouette with
-   the chin dashed (`make-long-triples.ps1`, `hair-long.png`); `art.ps1 cut` cuts it.
+   the chin dashed (`make-long-triples.ps1`, `hair-long.png`); `oni-art cut` cuts it.
 2. `fix-fringe.ps1`: the cutter's green-spill removal and Gemini's JPEG leave olive edge pixels; they take the colour of
    the nearest clean pixel.
 3. The owner fits each kept hairstyle in a layered PSD (`make-psd.ps1`, `PsdTool.cs`): bald Duplicant in the three
@@ -69,6 +72,16 @@ Local job folder (git-ignored): `_previews/art/hair-triples/`.
 5. `overview.html` and `personalities.html` preview everything animated from the game's exported frames.
 6. `tools/HairKanim/hair-kanim.ps1 -Source _previews/art/hair-triples` writes the two kanims (style list and colour
    choices in `tools/HairKanim/hairstyles.json`).
+
+### Catalog faces
+
+The Duplicant catalog, the Skills and Jobs tables and other lists show a small front face per personality
+(`Personality.GetMiniIcon`, sprite `dreamIcon_<Name>`). Ours are `src/GravitasToolkit/dreamicons/dreamicon_<id>.png`,
+registered under that sprite name by the loader. Made in `_previews/art/dupe-icons/` (local): a game render of each
+Duplicant's head, a blank front-facing catalog head drawn beside it in its skin colour, Gemini adds the simplified hair
+(Klei's faces as a style-only reference; a render-to-face example sheet made it copy Klei's Duplicants), then cut and
+placed like Klei's (`final.py`): 128x128 canvas, head 88 px wide, centred, chin 13 px above the bottom; hair that
+would leave the canvas shrinks the whole face. The loader clamps the texture (a repeating edge bleeds onto the top). A new personality needs its face, or it shows the "unknown" icon.
 
 ## Follow-ups
 

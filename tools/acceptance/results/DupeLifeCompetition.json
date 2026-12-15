@@ -1,0 +1,21 @@
+{
+  "feature": "Dupe Life: matches and arguments",
+  "file": "tools/acceptance/DupeLifeCompetition.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.8\u002Bf16803c",
+  "scenarios": [
+    {
+      "name": "Two friends play a match at the arcade",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Rivals at the water cooler argue",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

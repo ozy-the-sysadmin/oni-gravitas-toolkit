@@ -7,7 +7,9 @@ holds what our mods share: the build against the game and the kit (core helpers,
 its MCP server, and the Claude Code plugin with the skills `oni-modding`, `oni-testing` and `oni-publishing` (enabled
 for this repository in `.claude/settings.json`). This mod uses the version named by `OniToolboxVersion` in
 `Directory.Build.props` (and in `.mcp.json`); **`<toolbox>`** below is that version's read-only folder,
-`%LOCALAPPDATA%\oni-modding-toolbox\v<version>`. Fetching it, upgrading, trying a toolbox change: the `oni-modding`
+`%LOCALAPPDATA%\oni-modding-toolbox\v<version>` (`~/.local/share/oni-modding-toolbox/v<version>` on Linux); the
+test tool `oniprobe` is pinned at the same version in `.config/dotnet-tools.json` (`dotnet tool restore` once after a
+clone). Fetching it, upgrading, trying a toolbox change: the `oni-modding`
 skill, `reference/toolbox-versions.md`.
 
 ## What this is
@@ -85,13 +87,14 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - `-p:Deploy=true` also copies the mod into `<OniUserDir>\mods\Dev\GravitasToolkit` (default: the game's Documents folder,
   `%USERPROFILE%\Documents\Klei\OxygenNotIncluded`). That is the owner's real profile: do not deploy there unless asked.
   The test harness deploys into its own run home instead.
-- Test in the background only, with the `oniprobe` MCP tools (`start`, `test`, `screenshot`, `stop`) or:
+- Test in the background only, with the `oniprobe` MCP tools (`start`, `test`, `screenshot`, `stop`) or, from any shell
+  at the repository root (background is the default):
 
-```powershell
-<toolbox>\harness\oniprobe.ps1 start -Background -Instance a
-<toolbox>\harness\oniprobe.ps1 test tools\tests\<Name>.cs -Background -Instance a
-<toolbox>\harness\oniprobe.ps1 log -Background -Instance a
-<toolbox>\harness\oniprobe.ps1 stop -Background -Instance a
+```sh
+dotnet oniprobe start -i a
+dotnet oniprobe test tools/tests/<Name>.cs -i a
+dotnet oniprobe log -i a
+dotnet oniprobe stop -i a
 ```
 
   Rules, switches and how to write a test: [testing.md](testing.md). What Moono is: [moono.md](moono.md).
@@ -117,7 +120,7 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - Every push to main carries the change notes of what it changes for players (step 10 above).
 - Every Workshop upload is a release, made only with the toolbox's `oni-publishing` script: it picks the version,
   writes [CHANGELOG.md](../CHANGELOG.md), tags `v<version>`, uploads and pushes. Never move or delete a release tag.
-- What is new on main since the last release: `<toolbox>\plugin\skills\oni-publishing\scripts\whats-new.ps1`.
+- What is new on main since the last release: `dotnet run --project <toolbox>/plugin/skills/oni-publishing/publisher -- whats-new`.
 
 ## Project rules
 
@@ -133,7 +136,8 @@ dotnet build src/GravitasToolkit/GravitasToolkit.csproj -c Release          # ex
 - **UI.** HTML mock-up first, approved before building; minimal, values first, very little text. All rules:
   [ui-guidelines.md](ui-guidelines.md). Before showing UI work, review it as a new player and as a veteran and fix what
   you find.
-- **Testing.** Pilot only the changed feature; never keep or re-run whole test suites. Batch checks, few launches;
+- **Testing.** Pilot only the changed feature; never keep or re-run whole test suites. The one exception: the acceptance
+  specs in `tools/acceptance/`, run by hand after a game update ([testing.md](testing.md)). Batch checks, few launches;
   background under Moono in an instance's isolated run home only; never touch the player's real profile, saves or other
   mods; never launch while the player's own game runs. Several instances may run side by side (one per agent or task)
   within the harness's memory guard; stop what you start. Looks and real-mouse behaviour must be confirmed on the
