@@ -905,7 +905,8 @@ namespace OniTests
 
         /// <summary>
         /// Opens the Graphics options screen (as the Options menu's Graphics button does) and clicks its Vertical Sync row.
-        /// The screen is closed with its Done button after; the game's vertical sync and the remembered choice go back.
+        /// The screen is closed after, deactivated as a modal screen (its Done button only destroys it, which keeps the pause
+        /// it took: in the game it opens over the pause menu, which holds one anyway); vertical sync and the choice go back.
         /// </summary>
         [When("the player clicks Vertical Sync in the Graphics options")]
         public static IEnumerator ClicksVsync()
@@ -917,7 +918,7 @@ namespace OniTests
             GraphicsOptionsScreen screen = null;
             ScenarioContext.OnCleanup(() =>
             {
-                if (screen != null) screen.OnDone();
+                if (screen != null) screen.Deactivate();
                 Options.Instance.VsyncSettingOn = chosen;
                 POptions.WriteSettings(Options.Instance);
                 QualitySettings.vSyncCount = vsync;
