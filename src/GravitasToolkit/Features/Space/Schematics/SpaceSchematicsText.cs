@@ -35,8 +35,8 @@ namespace GravitasToolkit.Features.Space
 
         // ---- Rocket parts -----------------------------------------------------------------------------
         public static LocString NoseconeName = "Gravitas Drillcone";
-        public static LocString NoseconeDesc = "A Gravitas drill head, harder and better balanced than ours.";
-        public static LocString NoseconeEffect = "Like the Drillcone: harvests from space points of interest, 25% faster, using a fifth less diamond.";
+        public static LocString NoseconeDesc = "A Gravitas drill head that burns its way through rock.";
+        public static LocString NoseconeEffect = "Like the Drillcone: harvests from space points of interest, 25% faster, burning Liquid Methane piped into it instead of diamond.";
 
         public static LocString CollectorName = "Radiation Collector Module";
         public static LocString CollectorDesc = "A Gravitas panel that catches stray particles in space.";

@@ -45,8 +45,6 @@ namespace GravitasToolkit.Features.Space
         };
 
         public const float DrillSpeed = 1.25f;
-        /// <summary>Diamond per kg drilled: 0.04 against the game's 0.05.</summary>
-        public const float DiamondUse = 0.8f;
 
         /// <summary>Gravitas drillcones in the colony (the drilling patches look them up).</summary>
         public static readonly HashSet<GameObject> FastDrills = new HashSet<GameObject>();
@@ -272,7 +270,7 @@ namespace GravitasToolkit.Features.Space
 
     /// <summary>
     /// What makes a game rocket module one of ours; saved with it. On spawn: our name and art, and for each kind its
-    /// behaviour (a faster drill, radbolt collection). Kept by the game modules only where a save holds it
+    /// behaviour (a faster drill on methane, radbolt collection). Kept by the game modules only where a save holds it
     /// (<see cref="RocketParts.KeepOnGameModules"/>), so the game's own modules are untouched.
     /// </summary>
     [SerializationConfig(MemberSerialization.OptIn)]
@@ -305,6 +303,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     UseArt(RocketParts.DrillconeArt, RocketParts.DrillconeGameArt);
                     RocketParts.FastDrills.Add(gameObject);
+                    gameObject.AddOrGet<MethaneDrill>();
                     return;
                 }
                 if (part == RocketParts.HabitatPart)
@@ -571,8 +570,8 @@ namespace GravitasToolkit.Features.Space
     }
 
     /// <summary>
-    /// Gravitas Drillcone: the Drillcone's set-up; faster and lighter on diamond through <see cref="GravitasRocketPart"/>,
-    /// which also gives its diamond meter back the game's art.
+    /// Gravitas Drillcone: the Drillcone's set-up; faster and on Liquid Methane (<see cref="MethaneDrill"/>) through
+    /// <see cref="GravitasRocketPart"/>, which also gives its meter back the game's art.
     /// </summary>
     public sealed class GravitasNoseconeSchematicConfig : IBuildingConfig
     {

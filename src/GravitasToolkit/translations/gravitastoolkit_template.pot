@@ -13781,12 +13781,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_DESC"
-msgid "A Gravitas drill head, harder and better balanced than ours."
+msgid "A Gravitas drill head that burns its way through rock."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_EFFECT"
-msgid "Like the Drillcone: harvests from space points of interest, 25% faster, using a fifth less diamond."
+msgid "Like the Drillcone: harvests from space points of interest, 25% faster, burning Liquid Methane piped into it instead of diamond."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.NOSECONE_NAME

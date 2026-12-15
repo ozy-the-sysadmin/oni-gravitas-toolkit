@@ -72,6 +72,8 @@ namespace GravitasToolkit.Features.Space
             Prefix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.HarvestFromPOI)), nameof(HarvestFromPOI_Prefix), "ResourceHarvestModule.StatesInstance.HarvestFromPOI");
             Prefix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.ConsumeDiamond)), nameof(ConsumeDiamond_Prefix), "ResourceHarvestModule.StatesInstance.ConsumeDiamond");
             Postfix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.GetMaxExtractKGFromDiamondAvailable)), nameof(GetMaxExtract_Postfix), "ResourceHarvestModule.StatesInstance.GetMaxExtractKGFromDiamondAvailable");
+            Postfix(AccessTools.Method(typeof(ResourceHarvestModule.StatesInstance), nameof(ResourceHarvestModule.StatesInstance.HasAnyAmountOfDiamond)), nameof(HasAnyAmountOfDiamond_Postfix), "ResourceHarvestModule.StatesInstance.HasAnyAmountOfDiamond");
+            Postfix(AccessTools.Method(typeof(HarvestModuleSideScreen), nameof(HarvestModuleSideScreen.SimEveryTick)), nameof(HarvestSideScreen_Postfix), "HarvestModuleSideScreen.SimEveryTick");
             Postfix(AccessTools.Method(typeof(ClusterTelescope.Instance), nameof(ClusterTelescope.Instance.CheckHasAnalyzeTarget)), nameof(CheckHasAnalyzeTarget_Postfix), "ClusterTelescope.Instance.CheckHasAnalyzeTarget");
             BracketSave(RocketParts.BeforeSave, RocketParts.AfterSave);
             ForgetOnSceneLoad(() =>
@@ -384,19 +386,73 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
-        private static void ConsumeDiamond_Prefix(ResourceHarvestModule.StatesInstance __instance, ref float amount)
+        private static bool ConsumeDiamond_Prefix(ResourceHarvestModule.StatesInstance __instance, float amount)
         {
-            if (RocketParts.FastDrills.Count > 0 && __instance != null && RocketParts.FastDrills.Contains(__instance.gameObject))
+            try
             {
-                amount *= RocketParts.DiamondUse;
+                if (MethaneDrill.Is(__instance))
+                {
+                    MethaneDrill.Consume(__instance, amount);
+                    return false;
+                }
             }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.Consume", e);
+            }
+            return true;
         }
 
         private static void GetMaxExtract_Postfix(ResourceHarvestModule.StatesInstance __instance, ref float __result)
         {
-            if (RocketParts.FastDrills.Count > 0 && __instance != null && RocketParts.FastDrills.Contains(__instance.gameObject))
+            try
             {
-                __result /= RocketParts.DiamondUse;
+                if (MethaneDrill.Is(__instance))
+                {
+                    __result = MethaneDrill.Available(__instance) / MethaneDrill.UsePerKg;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.MaxExtract", e);
+            }
+        }
+
+        private static void HasAnyAmountOfDiamond_Postfix(ResourceHarvestModule.StatesInstance __instance, ref bool __result)
+        {
+            try
+            {
+                if (MethaneDrill.Is(__instance))
+                {
+                    __result = MethaneDrill.Available(__instance) > 0f;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.HasDiamond", e);
+            }
+        }
+
+        /// <summary>The drill panel's second bar names diamond: a Gravitas Drillcone's names its methane.</summary>
+        private static void HarvestSideScreen_Postfix(HarvestModuleSideScreen __instance)
+        {
+            try
+            {
+                if (RocketParts.FastDrills.Count == 0 || __instance.targetCraft.IsNullOrDestroyed())
+                {
+                    return;
+                }
+                ResourceHarvestModule.StatesInstance drill = __instance.GetResourceHarvestModule(__instance.targetCraft);
+                if (!MethaneDrill.Is(drill))
+                {
+                    return;
+                }
+                GenericUIProgressBar bar = __instance.GetComponent<HierarchyReferences>().GetReference<GenericUIProgressBar>("diamondProgressBar");
+                bar.label.SetText(ElementLoader.FindElementByHash(SimHashes.LiquidMethane).name + ": " + GameUtil.GetFormattedMass(MethaneDrill.Available(drill)));
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("SpaceSchematics.HarvestSideScreen", e);
             }
         }
 

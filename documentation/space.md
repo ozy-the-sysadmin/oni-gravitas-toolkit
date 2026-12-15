@@ -345,7 +345,9 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
   - Shielded Sleep Pod: a bed in the Comfy Bed's footprint (4 by 2, plastic and lead, decor -5) that rests as a plain bed
   (its own "Shielded Sleep" effect, the Cot's values) and counts as a plain bed in rooms; its sleeper takes in no radiation and sheds radiation (as the Radiation Eater trait).
 - Rocket parts:
-  - Gravitas Drillcone: drills 25 % faster on 20 % less diamond per kilogram.
+  - Gravitas Drillcone: drills 25 % faster, on Liquid Methane instead of diamond (0.02 kg per kg drilled, 400 kg tank,
+    20 t per load like the game's), fed through a liquid input in its bottom-left cell (`MethaneDrill`, added at spawn,
+    so it works on the module saved as the game's Drillcone; without the mod it is a plain Drillcone).
   - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's
     Radbolt Engine (0.1 radbolt per rad per cycle: 50 per cycle next to a sun, about 6 at the rim, double in a
     flare); also a solar panel module. Its line shows on the rocket's panel, beside the drilling line.
@@ -382,7 +384,7 @@ parts keep their identity.
 
 The Shielded Sleep Pod (`gt_sleep_pod`, built by `tools/SpaceArt/sleep_pod.py`: a white capsule whose cushion meets
 the Comfy Bed's sleep animation), the radiation collector module and the Gravitas Drillcone (`gt_drillcone`,
-`tools/SpaceArt/drillcone.py`: still, with the game's own diamond meter over it) have their own art; the other
+`tools/SpaceArt/drillcone.py`: still, with the game's own meter over it) have their own art; the other
 buildings use the game's art. The Large Gravitas Habitat keeps the game habitat's kanim and anims (door, gas): its
 hull, windows and base are overridden at run time with `gt_habitat` (`tools/SpaceArt/habitat.py`).
 
