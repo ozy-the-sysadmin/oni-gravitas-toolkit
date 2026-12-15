@@ -1,0 +1,15 @@
+{
+  "feature": "Loading screen messages",
+  "file": "tools/acceptance/LoadingScreen.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "Loading a colony shows a line about one of its Duplicants",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

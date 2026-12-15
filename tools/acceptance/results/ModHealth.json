@@ -1,9 +1,9 @@
 {
   "feature": "Mod health",
-  "file": "../../../../../AppData/Local/Temp/claude/s/549403394860/scratchpad/tool6/harness/acceptance/generic/ModHealth.feature",
+  "file": "../../../../../AppData/Local/Temp/claude/s/549403394860/scratchpad/tool9/harness/acceptance/generic/ModHealth.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.11\u002B4e3385d",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
   "scenarios": [
     {
       "name": "Every option on at load",

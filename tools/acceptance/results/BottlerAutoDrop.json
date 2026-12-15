@@ -3,7 +3,7 @@
   "file": "tools/acceptance/BottlerAutoDrop.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.11\u002B4e3385d",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
   "scenarios": [
     {
       "name": "With Auto-Drop on, a filler drops its full canister",

@@ -1,0 +1,15 @@
+{
+  "feature": "Wrangle and carry",
+  "file": "tools/acceptance/WrangleAndCarry.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "The wrangler carries the critter straight to the Critter Drop-Off",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

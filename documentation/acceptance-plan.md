@@ -47,97 +47,97 @@ without a passing record; `none` = no spec.
 
 | Option | Tier | Rules | Specs | Status | For the player |
 |---|---|---|---|---|---|
-| `ZoomOut` | A | The camera zooms out past the game's limit | `ZoomOut.feature` | written | Frame rate at the widest zoom |
-| `SensorLimits` | A | A sensor accepts a typed threshold above the game's maximum | `SensorLimits.feature` | written | — |
-| `MiniPodDeconstruct` | A | A Mini-Pod can be deconstructed (Spaced Out) | `MiniPodDeconstruct.feature` | written | — |
-| `SandboxUnlock` | A | The sandbox button turns sandbox off again | `SandboxUnlock.feature` | written | — |
-| `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | `DrywallHidesPipes.feature` | written | Draw order and looks |
-| `DebrisCard` | A | Selecting loose items on a tile lists them all in one card | `DebrisCard.feature` | written | Card layout |
-| `MuteAlerts` | A | An alert of a muted building type makes no sound | `MuteAlerts.feature` | written | — |
+| `ZoomOut` | A | The camera zooms out past the game's limit | `ZoomOut.feature` | passes (build 766861) | Frame rate at the widest zoom |
+| `SensorLimits` | A | A sensor accepts a typed threshold above the game's maximum | `SensorLimits.feature` | passes (build 766861) | — |
+| `MiniPodDeconstruct` | A | A Mini-Pod can be deconstructed (Spaced Out) | `MiniPodDeconstruct.feature` | passes (build 766861) | — |
+| `SandboxUnlock` | A | The sandbox button turns sandbox off again | `SandboxUnlock.feature` | passes (build 766861) | — |
+| `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | `DrywallHidesPipes.feature` | passes (build 766861) | Draw order and looks |
+| `DebrisCard` | A | Selecting loose items on a tile lists them all in one card | `DebrisCard.feature` | passes (build 766861) | Card layout |
+| `MuteAlerts` | A | An alert of a muted building type makes no sound | `MuteAlerts.feature` | passes (build 766861) | — |
 | `AutoEject` | A | The Neural Vacillator finishes on its own | `AutoEject.feature` | passes (build 766861) | — |
-| `GeyserCalculator` | A | A geyser's panel shows the extra figures | `GeyserCalculator.feature` | written | — |
-| `AutosaveDragFix` | A | An autosave due during a drag waits for the drag to end | `AutosaveDragFix.feature` | written | Real mouse drag |
-| `BuildingRanges` | A | Selecting a pump, Tepidizer or fan shows the area it acts on | `BuildingRanges.feature` | written | Looks of the area |
-| `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | `PipPlantOverlay.feature` | written | Looks |
-| `LogicLabels` | A | The automation overlay writes a sensor's setting on it | `LogicLabels.feature` | written | Font and placement |
+| `GeyserCalculator` | A | A geyser's panel shows the extra figures | `GeyserCalculator.feature` | passes (build 766861) | — |
+| `AutosaveDragFix` | A | An autosave due during a drag waits for the drag to end | `AutosaveDragFix.feature` | passes (build 766861) | Real mouse drag |
+| `BuildingRanges` | A | Selecting a pump, Tepidizer or fan shows the area it acts on | `BuildingRanges.feature` | passes (build 766861) | Looks of the area |
+| `PipPlantOverlay` | A | The overlay marks the cells where a Pip can plant | `PipPlantOverlay.feature` | passes (build 766861) | Looks |
+| `LogicLabels` | A | The automation overlay writes a sensor's setting on it | `LogicLabels.feature` | passes (build 766861) | Font and placement |
 | `NoManualDelivery` (R) | B | A hand-supplied building has an "Allow Manual Deliveries" box; unticked, Duplicants stop delivering to it by hand; the box is kept through save and load | `NoManualDelivery.feature` | passes (build 766861) | — |
 | `QueueForSinks` | B | A Duplicant waits for a busy wash station whose queue is on; a wait ends after 20 s (no spec yet: needs a station kept busy past 20 s); a new station starts with the "Queue at new stations" value; the queue setting is kept through save and load | `QueueForSinks.feature` | passes (build 766861) | — |
 | `InstantSandbox` | A | Digging acts at once with Instant Build | `InstantSandbox.feature` | passes (build 766861) | — |
-| `SandboxTools` | A | The Destroy tool with a filter removes only the chosen kind | `SandboxTools.feature` | written | — |
-| `SuitTrashOutput` (R) | A | A worn suit leaves the suit dock by its rail output | `SuitTrashOutput.feature` | written | — |
-| `RefuelWhenDisabled` | A | Duplicants keep supplying a building that is switched off | `RefuelWhenDisabled.feature` | written | — |
+| `SandboxTools` | A | The Destroy tool with a filter removes only the chosen kind | `SandboxTools.feature` | passes (build 766861) | — |
+| `SuitTrashOutput` (R) | A | A worn suit leaves the suit dock by its rail output | `SuitTrashOutput.feature` | passes (build 766861) | — |
+| `RefuelWhenDisabled` | A | Duplicants keep supplying a building that is switched off | `RefuelWhenDisabled.feature` | passes (build 766861) | — |
 | `BuildableBackwall` (R) | B | Natural Backwall is in the Base menu and gets built; a built backwall is kept through save and load; turned off, built backwalls stay | `BuildableBackwall.feature` | passes (build 766861) | Looks of the backwall |
-| `LoadingScreen` | A | Loading a colony shows lines about its Duplicants | `LoadingScreen.feature` | written | Looks, progress bar |
-| `SweepByType` | A | A sweep with a kind filter marks only items of that kind | `SweepByType.feature` | written | — |
-| `BetterAirFilters` (R) | A | A Deodorizer can be built on a wall or a ceiling | `BetterAirFilters.feature` | written | — |
-| `InstantSwitchToggle` | A | Shift+click flips a switch without selecting it | `InstantSwitchToggle.feature` | written | Real mouse; Deck long press |
-| `HideAlerts` | A | A hidden kind of alert no longer shows | `HideAlerts.feature` | written | Hover icons; Deck swipe |
-| `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | `MaterialProperties.feature` | written | Tooltip layout |
+| `LoadingScreen` | A | Loading a colony shows lines about its Duplicants | `LoadingScreen.feature` | passes (build 766861) | Looks, progress bar |
+| `SweepByType` | A | A sweep with a kind filter marks only items of that kind | `SweepByType.feature` | passes (build 766861) | — |
+| `BetterAirFilters` (R) | A | A Deodorizer can be built on a wall or a ceiling | `BetterAirFilters.feature` | passes (build 766861) | — |
+| `InstantSwitchToggle` | A | Shift+click flips a switch without selecting it | `InstantSwitchToggle.feature` | passes (build 766861) | Real mouse; Deck long press |
+| `HideAlerts` | A | A hidden kind of alert no longer shows | `HideAlerts.feature` | passes (build 766861) | Hover icons; Deck swipe |
+| `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | `MaterialProperties.feature` | passes (build 766861) | Tooltip layout |
 | `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | passes (build 766861) | — |
-| `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | `WrangleAndCarry.feature` | written | — |
+| `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | `WrangleAndCarry.feature` | passes (build 766861) | — |
 | `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | `FilterableCompost.feature` | passes (build 766861) | — |
-| `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | `CritterInventory.feature` | written | — |
+| `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | `CritterInventory.feature` | passes (build 766861) | — |
 | `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | `PipedSuperComputer.feature` | passes (build 766861) | — |
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
-| `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | written | — |
-| `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | written | — |
+| `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
+| `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | passes (build 766861) | — |
 | `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | — | none | The Customize window, choosers, real mouse |
-| `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | written | — |
-| `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | written | Slider feel |
+| `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
+| `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
 | `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | — | none | The New colony window, real mouse, 1280x800 |
-| `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | written | Looks |
+| `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | passes (build 766861) | Looks |
 | `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | passes (build 766861) | — |
-| `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | written | — |
-| `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | `EfficientSupply.feature` | written | — |
-| `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | `MoreRooms.feature` | written | Room names and tooltips |
-| `BatchStyles` | A | Apply to All gives every building of the type the chosen skin | `BatchStyles.feature` | written | — |
+| `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | passes (build 766861) | — |
+| `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | `EfficientSupply.feature` | passes (build 766861) | — |
+| `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | `MoreRooms.feature` | passes (build 766861) | Room names and tooltips |
+| `BatchStyles` | A | Apply to All gives every building of the type the chosen skin | `BatchStyles.feature` | passes (build 766861) | — |
 | `RoverRecharge` (R) | B | A low Rover asks for a Power Bank; it recharges from it; its Power Bank is kept through save and load (Spaced Out and Bionic) | `RoverRecharge.feature` | passes (build 766861) | — |
-| `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | `RemoteWork.feature` | written | — |
+| `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | `RemoteWork.feature` | 1 of 3 pass (build 766861), the rest blocked | — |
 | `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | `RobotBoosters.feature` | passes (build 766861) | — |
-| `NoDrop` | A | A Duplicant keeps its load through a short interruption | `NoDrop.feature` | written | — |
-| `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | `IncubatorSignal.feature` | written | — |
+| `NoDrop` | A | A Duplicant keeps its load through a short interruption | `NoDrop.feature` | passes (build 766861) | — |
+| `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | `IncubatorSignal.feature` | passes (build 766861) | — |
 | `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | `PrintRefund.feature` | passes (build 766861) | — |
 | `AthleticGenerator` | B | A Manual Generator makes more power with a more athletic runner; the gain stops at the cap | `AthleticGenerator.feature` | passes (build 766861) | — |
 | `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | `ResearchQueue.feature` | passes (build 766861) | Real mouse on the tree |
 | `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | `StorageCapacity.feature` | passes (build 766861) | — |
-| `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | `RenameAsteroids.feature` | written | — |
+| `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | `RenameAsteroids.feature` | passes (build 766861) | — |
 | `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | passes (build 766861) | Mirrored look |
-| `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | `GymSchedule.feature` | written | Schedule screen |
-| `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | `AchievementTracker.feature` | written | Window looks, real mouse |
-| `PipPlantNotice` | A | A notice appears when a Pip plants a seed | `PipPlantNotice.feature` | written | Sound |
+| `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | `GymSchedule.feature` | passes (build 766861) | Schedule screen |
+| `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | `AchievementTracker.feature` | passes (build 766861) | Window looks, real mouse |
+| `PipPlantNotice` | A | A notice appears when a Pip plants a seed | `PipPlantNotice.feature` | passes (build 766861) | Sound |
 | `PipedSodaFountain` (R) | B | The Soda Fountain takes its CO2 by pipe; turned off, the port leaves existing fountains and nothing is destroyed | `PipedSodaFountain.feature` | passes (build 766861) | — |
 | `SweepyDockPorts` (R) | B | Sweepy's Dock sends what it collects out by conveyor and pipe; turned off, the ports leave existing docks and nothing is destroyed | `SweepyDockPorts.feature` | passes (build 766861) | — |
 | `HairstyleContent` | Generic | Nothing to observe without a Dupery-made content mod installed | — | none | With a content mod: its hairstyles show |
-| `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | `ExtraDuplicants.feature` | written | Faces, hair layers in 3 views |
-| `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | `StuckRecovery.feature` | written | — |
+| `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | `ExtraDuplicants.feature` | passes (build 766861) | Faces, hair layers in 3 views |
+| `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | `StuckRecovery.feature` | passes (build 766861) | — |
 | `UnburyItems` | A | Ore buried in Neutronium comes out | `UnburyItems.feature` | passes (build 766861) | — |
 | `Blueprints` | C | [Rule map](#rule-map-blueprints) | — | none | Selector, viewer, placement ghost, real mouse |
-| `BionicStressReactions` | B | A new Bionic rolls one of the added stress reactions; a Bionic's vomit is gunk (Bionic) | `BionicStressReactions.feature` | written | — |
-| `PlanWithoutMaterials` | A | A build order can be placed with a discovered material that is out of stock, and waits | `PlanWithoutMaterials.feature` | written | — |
-| `SafeRowDeconstruct` | A | A row of tiles held at one end is taken down from its far end | `SafeRowDeconstruct.feature` | written | — |
+| `BionicStressReactions` | B | A new Bionic rolls one of the added stress reactions; a Bionic's vomit is gunk (Bionic) | `BionicStressReactions.feature` | passes (build 766861) | — |
+| `PlanWithoutMaterials` | A | A build order can be placed with a discovered material that is out of stock, and waits | `PlanWithoutMaterials.feature` | passes (build 766861) | — |
+| `SafeRowDeconstruct` | A | A row of tiles held at one end is taken down from its far end | `SafeRowDeconstruct.feature` | passes (build 766861) | — |
 | `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | — | none | Meter placement at 100 % and 135 %; window looks |
-| `RealTimeClock` | A | The computer's time shows after the frame rate meter | `RealTimeClock.feature` | written | Looks |
-| `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | `VsyncSetting.feature` | written | — |
-| `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | written | — |
+| `RealTimeClock` | A | The computer's time shows after the frame rate meter | `RealTimeClock.feature` | passes (build 766861) | Looks |
+| `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | `VsyncSetting.feature` | passes (build 766861) | — |
+| `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | passes (build 766861) | — |
 | `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | passes (build 766861) | — |
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
-| `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | written | — |
+| `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | 1 of 2 pass (build 766861), the rest blocked | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
 | `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | — | none | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |
-| `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | written | — |
+| `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | passes (build 766861) | — |
 | `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
-| `AllSkins` | A | A base-game skin not owned can be chosen | `AllSkins.feature` | written | — |
+| `AllSkins` | A | A base-game skin not owned can be chosen | `AllSkins.feature` | passes (build 766861) | — |
 | `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | `SteelLadder.feature` | passes (build 766861) | Looks |
-| `UnifiedRates` | A | A rate shows per second and per cycle | `UnifiedRates.feature` | written | — |
+| `UnifiedRates` | A | A rate shows per second and per cycle | `UnifiedRates.feature` | passes (build 766861) | — |
 | `Darkness` | Generic | Only looks: nothing in the game changes | — | none | Darkness and Duplicant light looks |
 | `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | `DispenserDropGuard.feature` | passes (build 766861) | — |
 | `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | `BuildableWoodPile.feature` | passes (build 766861) | — |
-| `RotateBuildings` (R) | A | A building the game keeps one way can be mirrored | `RotateBuildings.feature` | written | Looks of mirrored buildings |
+| `RotateBuildings` (R) | A | A building the game keeps one way can be mirrored | `RotateBuildings.feature` | passes (build 766861) | Looks of mirrored buildings |
 | `HolidayDecorations` (R) | B | The Holiday Tree is offered all year with the setting (its season alone is not checked: the date cannot be set in game); it lights like a Lamp; a built one is kept through save and load | `HolidayDecorations.feature` | passes (build 766861) | Tree art |
-| `CrittersFallThroughOpenDoors` | A | A critter on an open door falls through | `CrittersFallThroughOpenDoors.feature` | written | — |
-| `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | `ReplacePowerBridges.feature` | written | — |
-| `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | written | — |
+| `CrittersFallThroughOpenDoors` | A | A critter on an open door falls through | `CrittersFallThroughOpenDoors.feature` | passes (build 766861) | — |
+| `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | `ReplacePowerBridges.feature` | passes (build 766861) | — |
+| `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
 | `DiscordStatus` | Generic | Shown in Discord only | — | none | The Discord status |
 | `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861); save-and-load scenario written | — |
 | `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |

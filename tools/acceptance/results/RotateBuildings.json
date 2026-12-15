@@ -1,0 +1,15 @@
+{
+  "feature": "Rotate buildings",
+  "file": "tools/acceptance/RotateBuildings.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "A Storage Bin can be built mirrored",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

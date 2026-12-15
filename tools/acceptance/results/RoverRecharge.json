@@ -3,7 +3,7 @@
   "file": "tools/acceptance/RoverRecharge.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.11\u002B4e3385d",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
   "scenarios": [
     {
       "name": "A low Rover asks for a Power Bank",

@@ -1,0 +1,15 @@
+{
+  "feature": "Deodorizers on walls and ceilings",
+  "file": "tools/acceptance/BetterAirFilters.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "A Deodorizer can be built on a ceiling",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

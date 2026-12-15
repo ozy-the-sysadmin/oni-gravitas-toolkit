@@ -1,0 +1,15 @@
+{
+  "feature": "Deconstruct rows from the far end",
+  "file": "tools/acceptance/SafeRowDeconstruct.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "A row of tiles held at one end is taken down from its far end",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

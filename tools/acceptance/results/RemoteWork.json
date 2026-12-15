@@ -1,0 +1,27 @@
+{
+  "feature": "Remote work rework",
+  "file": "tools/acceptance/RemoteWork.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "scenarios": [
+    {
+      "name": "A Remote Worker Dock reaches a job 16 tiles away",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Remote Controller offers a dock on another asteroid",
+      "verdict": "blocked",
+      "control": "",
+      "reason": "setup failed: a finished Remote Worker Dock on another asteroid: Exception: no other discovered asteroid with a revealed floor for a dock: this needs a colony that has reached a second asteroid at OniTests.SystemSpecsSteps.DockOnAnotherAsteroid()\u002BMoveNext()"
+    },
+    {
+      "name": "A link to a dock on another asteroid is kept through save and load",
+      "verdict": "blocked",
+      "control": "",
+      "reason": "setup failed: a finished Remote Worker Dock on another asteroid: Exception: no other discovered asteroid with a revealed floor for a dock: this needs a colony that has reached a second asteroid at OniTests.SystemSpecsSteps.DockOnAnotherAsteroid()\u002BMoveNext()"
+    }
+  ]
+}
