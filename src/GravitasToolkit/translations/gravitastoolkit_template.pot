@@ -3516,7 +3516,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_COMFORTER_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_COMFORTER_EFFECT"
-msgid "Showing concern takes 5 % stress off a stressed Duplicant."
+msgid "Showing concern takes 5% stress off a stressed Duplicant."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_CRITTER_FRIEND
@@ -3536,7 +3536,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DEEP_REST_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DEEP_REST_EFFECT"
-msgid "Stamina lasts 10 % longer."
+msgid "Stamina lasts 10% longer."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_DESC
@@ -3566,7 +3566,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EASYGOING_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EASYGOING_EFFECT"
-msgid "Disagreements weigh 25 % less."
+msgid "Disagreements weigh 25% less."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_EXPLORER
@@ -3581,7 +3581,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FAST_FRIENDS_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FAST_FRIENDS_EFFECT"
-msgid "Good chats bring others closer 25 % faster."
+msgid "Good chats bring others closer 25% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT
@@ -3591,7 +3591,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FREE_SPIRIT_EFFECT"
-msgid "Stress falls 5 % more each cycle."
+msgid "Stress falls 5% more each cycle."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_FROST_HARDY
@@ -3616,7 +3616,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GOOD_LISTENER_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GOOD_LISTENER_EFFECT"
-msgid "Social fills 25 % faster."
+msgid "Social fills 25% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_GRACEFUL
@@ -3676,7 +3676,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_QUICK_STUDY_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_QUICK_STUDY_EFFECT"
-msgid "Gains skill experience 10 % faster."
+msgid "Gains skill experience 10% faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_REASON_EVENT
@@ -3736,7 +3736,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STEADY_LUNGS_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STEADY_LUNGS_EFFECT"
-msgid "Uses 10 % less oxygen."
+msgid "Uses 10% less oxygen."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.PERK_STRONG_BACK
@@ -4111,7 +4111,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.THRIVING_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.THRIVING_TOOLTIP"
-msgid "Learns 10 % faster. Overjoyed from 4 morale above expectation instead of 8."
+msgid "Learns 10% faster. Overjoyed from 4 morale above expectation instead of 8."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.DUPE_LIFE.TIE_BEST_FRIEND
@@ -9936,7 +9936,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_FULFILMENT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_FULFILMENT.TOOLTIP"
-msgid "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10 % faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept."
+msgid "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10% faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_GAME_TABLE.NAME

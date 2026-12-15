@@ -15,6 +15,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
     internal sealed class PerkWindow : KModalScreen
     {
         private const float Width = 540f;
+        private const float CardPad = 12f;
+        private const float CardGap = 8f;
 
         /// <summary>The window open now, or null.</summary>
         public static PerkWindow Current { get; private set; }
@@ -107,12 +109,14 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             LocText sub = UiBits.Label(words.transform, "Sub", 0.9f, UiBits.DarkDim, wrap: true);
             UiBits.SetText(sub, string.Format(LifeText.PerkWindowSubtitle, LifeTracks.Name(track), level - (int)LifeRecord.PerkMargin));
 
-            HorizontalLayoutGroup row = UiBits.Row(win.transform, "Cards", 8f, TextAnchor.UpperLeft);
-            UiBits.Pad(row, 12, 12, 10, 10);
+            HorizontalLayoutGroup row = UiBits.Row(win.transform, "Cards", CardGap, TextAnchor.UpperLeft);
+            UiBits.Pad(row, (int)CardPad, (int)CardPad, 10, 10);
             row.childForceExpandHeight = true;
+            // A fixed width per card: a flexible width would add each card's longest line to its share.
+            float cardWidth = (Width - 2f * CardPad - CardGap * (cards.Count - 1)) / cards.Count;
             for (int i = 0; i < cards.Count; i++)
             {
-                Card(row.transform, i);
+                Card(row.transform, i, cardWidth);
             }
 
             HorizontalLayoutGroup buttons = UiBits.Row(win.transform, "Buttons", 8f, TextAnchor.MiddleRight);
@@ -126,13 +130,13 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             Select(0);
         }
 
-        private void Card(Transform parent, int index)
+        private void Card(Transform parent, int index, float width)
         {
             LifeCard card = cards[index];
             LifePerks.Perk perk = LifePerks.Find(card.TraitId);
             VerticalLayoutGroup col = UiBits.Column(parent, "Card" + index, 2f);
             UiBits.Pad(col, 8, 8, 8, 8);
-            UiBits.Size(col, flexWidth: 1f);
+            UiBits.Size(col, width);
             col.childForceExpandHeight = false;
             col.gameObject.AddComponent<CanvasRenderer>();
             Image box = col.gameObject.AddComponent<Image>();
@@ -141,7 +145,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             line.effectDistance = new Vector2(1f, -1f);
             cardBoxes.Add(box);
             cardLines.Add(line);
-            LocText name = UiBits.Label(col.transform, "Name", 1.05f, UiBits.DarkText, bold: true);
+            LocText name = UiBits.Label(col.transform, "Name", 1.05f, UiBits.DarkText, bold: true, wrap: true);
             UiBits.SetText(name, perk != null ? perk.Name() : card.TraitId);
             LocText fx = UiBits.Label(col.transform, "Effect", 0.9f, UiBits.Friend, wrap: true);
             UiBits.SetText(fx, perk != null ? perk.Effect() : "");

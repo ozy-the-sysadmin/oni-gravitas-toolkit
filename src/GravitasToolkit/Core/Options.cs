@@ -1025,7 +1025,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool DupeLifeAffinity { get; set; } = true;
 
-        [Option("Fulfilment", "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10 % faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept.", Duplicants)]
+        [Option("Fulfilment", "Each Duplicant's days bring good and bad events, likes and a pet peeve, which feed the two Fulfilment tracks they follow (of six). Rewards: a perk at 33, 66 and 100 on each track while it holds the level, and Thriving (learns 10% faster, overjoyed more easily). Turning this on takes effect after a restart. Turned off, perks and Thriving stop applying; tracks and chosen perks are kept.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeFulfilment { get; set; } = true;
