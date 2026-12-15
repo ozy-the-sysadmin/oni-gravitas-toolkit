@@ -46,7 +46,7 @@ namespace OniTests
         }
 
         /// <summary>Opens an overlay as its button in the overlay menu does; back to no overlay after the scenario.</summary>
-        private static void OpenOverlay(HashedString mode)
+        internal static void OpenOverlay(HashedString mode)
         {
             OverlayScreen screen = Expect.NotNull(OverlayScreen.Instance, "the overlay screen");
             ScenarioContext.OnCleanup(() =>

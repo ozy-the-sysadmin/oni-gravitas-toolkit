@@ -12,3 +12,15 @@ Feature: Achievement tracker
     When the player pins the first achievement in progress
     And the colony is saved and loaded again
     Then that achievement is still pinned
+
+  # Base game (no Spaced Out, no content pack): the window works on the base game's achievements, and those of the
+  # packs installed but not in this colony read as needing their pack.
+  @base-game
+  Scenario: Base game: the trophy button opens the colony's achievements with their progress
+    When the player clicks the Achievements button under the colony name
+    Then the Achievements window lists the colony's achievements with their progress
+
+  @base-game
+  Scenario: Base game: the achievements of a pack the colony lacks read as needing that pack
+    When the player opens the Achievements window's Not available tab
+    Then the Achievements window shows the achievements of a content pack this colony lacks as needing that pack

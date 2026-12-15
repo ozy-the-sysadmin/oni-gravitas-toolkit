@@ -225,6 +225,43 @@ namespace OniTests
             return "; " + room.cavity.NumCells + " cells; " + type + " criteria missed: " + (missed.Length == 0 ? "none" : missed) + "; buildings: " + (inside.Length == 0 ? "none" : inside);
         }
 
+        [When("the player opens the room overlay")]
+        public static IEnumerator OpensRoomOverlay()
+        {
+            InterfaceSpecsSteps.OpenOverlay(OverlayModes.Rooms.ID);
+            yield return Kit.Frames(10);
+        }
+
+        /// <summary>The legend's rows; each starts with a room type and goes on with its effect ("Latrine - Morale bonus").</summary>
+        private static List<string> RoomLegend() =>
+            (Expect.NotNull(OverlayLegend.Instance, "the overlay legend").activeUnitObjs ?? new List<GameObject>())
+                .Where(u => u != null && u.activeInHierarchy).Select(u => u.GetComponentInChildren<LocText>()).Where(l => l != null)
+                .Select(l => Names.Plain(l.text)).ToList();
+
+        private static bool LegendRowIs(string row, string type) =>
+            row.StartsWith(type, StringComparison.OrdinalIgnoreCase) && (row.Length == type.Length || !char.IsLetterOrDigit(row[type.Length]));
+
+        /// <summary>A room type of a pack is registered whenever the pack is installed, whatever the colony has.</summary>
+        [Given("the game has the {string} room type")]
+        public static void GameHasRoomType(string type) =>
+            Expect.That(Db.Get().RoomTypes.resources.Any(t => string.Equals(Names.Plain(t.Name), type, StringComparison.OrdinalIgnoreCase)),
+                "the game has no " + type + " room type (its pack is not installed, or its setting is off)");
+
+        [Then("the room overlay's legend lists {string}")]
+        public static void LegendLists(string type)
+        {
+            List<string> rows = RoomLegend();
+            Expect.That(rows.Any(r => LegendRowIs(r, type)), "the room overlay's legend has no " + type + "; it lists " + string.Join(", ", rows.ToArray()));
+        }
+
+        [Then("the room overlay's legend does not list {string}")]
+        public static void LegendLacks(string type)
+        {
+            List<string> rows = RoomLegend();
+            Expect.That(rows.Count > 0, "the room overlay's legend is empty");
+            Expect.That(!rows.Any(r => LegendRowIs(r, type)), "the room overlay's legend lists " + type + " among " + string.Join(", ", rows.ToArray()));
+        }
+
         [Then("the Batteries in the lab lose half as much charge as other Batteries")]
         public static IEnumerator BatteriesLoseHalf()
         {
@@ -365,6 +402,49 @@ namespace OniTests
             List<GameObject> rows = AchievementRows(window);
             Expect.That(listed(), "the window shows " + rows.Count + " row(s), none an achievement of the colony with a progress: "
                 + string.Join(" | ", rows.Take(6).Select(r => TextOf(r, "Name") + " " + TextOf(r, "Value")).ToArray()));
+        }
+
+        /// <summary>One segment of the window's tab bar ("Seg0", "Seg1"...; their parent is "Segments").</summary>
+        private static bool IsTab(Transform t) => t.name.Length > 3 && t.name.StartsWith("Seg", StringComparison.Ordinal) && char.IsDigit(t.name[3]);
+
+        [When("the player opens the Achievements window's Not available tab")]
+        public static IEnumerator OpensUnavailableTab()
+        {
+            yield return OpenAchievements();
+            // The window keeps its tab for the next time it opens, as a player left it: back to the first tab after.
+            ScenarioContext.OnCleanup(() => AchievementTrackerWindow.tab = AchievementTrackerWindow.Tab.InProgress);
+            GameObject window = AchievementWindow();
+            string label = Names.Plain(AchievementTrackerText.TabUnavailable);
+            Func<Transform> tab = () => window.GetComponentsInChildren<Transform>(false)
+                .FirstOrDefault(t => IsTab(t) && OniProbe.Ui.StripTags(t.GetComponentInChildren<LocText>()?.text ?? "").Trim().StartsWith(label, StringComparison.Ordinal));
+            yield return UiUntil(() => tab() != null, 10f);
+            Transform found = tab();
+            Expect.That(found != null, "the Achievements window has no \"" + label + "\" tab; its tabs read: "
+                + string.Join(" | ", window.GetComponentsInChildren<Transform>(false).Where(t => IsTab(t))
+                    .Select(t => OniProbe.Ui.StripTags(t.GetComponentInChildren<LocText>()?.text ?? "").Trim()).ToArray()));
+            ExecuteEvents.Execute(found.gameObject, new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
+            yield return Kit.Frames(5);
+        }
+
+        /// <summary>The game registers the achievements of every pack installed; a colony made without one cannot earn them.</summary>
+        [Then("the Achievements window shows the achievements of a content pack this colony lacks as needing that pack")]
+        public static IEnumerator ShowsPackAchievementsUnavailable()
+        {
+            GameObject window = Expect.NotNull(AchievementWindow(), "the Achievements window");
+            Dictionary<string, string> needs = Db.Get().ColonyAchievements.resources
+                .Where(a => DlcManager.IsDlcId(a.dlcIdFrom) && !Game.IsDlcActiveForCurrentSave(a.dlcIdFrom))
+                .GroupBy(a => Names.Plain(a.Name), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => DlcManager.GetDlcTitleNoFormatting(g.First().dlcIdFrom), StringComparer.OrdinalIgnoreCase);
+            Expect.That(needs.Count > 0, "the game has no achievement of a content pack this colony lacks (this colony has every pack installed)");
+            Func<List<GameObject>> packRows = () => AchievementRows(window).Where(r => needs.ContainsKey(TextOf(r, "Name"))).ToList();
+            yield return UiUntil(() => packRows().Count > 0, 10f);
+            List<GameObject> rows = packRows();
+            Expect.That(rows.Count > 0, "the window lists none of the " + needs.Count + " achievements of packs this colony lacks; it shows: "
+                + string.Join(" | ", AchievementRows(window).Take(6).Select(r => TextOf(r, "Name") + " " + TextOf(r, "Value")).ToArray()));
+            List<string> wrong = rows.Where(r => !TextOf(r, "Value").Contains(needs[TextOf(r, "Name")]))
+                .Select(r => TextOf(r, "Name") + ": \"" + TextOf(r, "Value") + "\" (wants " + needs[TextOf(r, "Name")] + ")").ToList();
+            Expect.That(wrong.Count == 0, "these rows do not name the pack they need: " + string.Join(" | ", wrong.Take(6).ToArray()));
+            ScenarioContext.Note(rows.Count + " pack achievement(s) shown as needing their pack");
         }
 
         /// <summary>The pin appears when the pointer is over a row in progress; a click on it pins the achievement.</summary>

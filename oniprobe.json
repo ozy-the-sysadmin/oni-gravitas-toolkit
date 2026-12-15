@@ -9,5 +9,6 @@
   "testKit": ["tools/tests/ModKit.cs"],
   "acceptance": "tools/acceptance",
   "saves": "tools/acceptance/saves",
-  "acceptanceSave": "AcceptanceBase.sav"
+  "acceptanceSave": "AcceptanceBase.sav",
+  "acceptanceBaseGameSave": "AcceptanceBaseGame.sav"
 }

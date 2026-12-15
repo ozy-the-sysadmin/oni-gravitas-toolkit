@@ -112,3 +112,24 @@ Feature: Steam Deck
     And the player holds X on the controller
     Then the Dig tool is in hand
     And no Deck wheel is open
+
+  # Base game: one asteroid, no content pack; the compact interface's colony panel and places and the Build wheel's
+  # categories are built from what this colony has.
+  @base-game
+  Scenario: Base game: Deck mode on a PC replaces the game's HUD parts with the compact interface
+    When the player turns on Deck mode for this PC
+    Then the compact Deck interface is up
+    And the game's build menu, overlay menu and management menu are shrunk away but still running
+
+  @base-game
+  Scenario: Base game: holding Y opens the Build wheel, and a building picked from it is in hand
+    Given sandbox mode is on with Instant Build
+    And Deck mode is on for this PC
+    And the player plays with a controller
+    When the player holds Y on the controller
+    Then the Deck's Build wheel is open
+    When the player presses up on the D-pad
+    And the player taps A on the controller
+    And the player taps A on the controller
+    Then a building from the Build wheel is in hand
+    And no Deck wheel is open

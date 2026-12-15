@@ -9,3 +9,13 @@ Feature: Pip planting notice
     And a Mealwood Seed lies near the Pip
     When the Pip goes looking for a seed to plant
     Then the player gets a notice that a Pip planted a seed within 5 minutes
+
+  # Base game: one asteroid, so the notice's tooltip names the plant alone (in Spaced Out it adds the asteroid).
+  @base-game
+  Scenario: Base game: a notice naming the new plant appears when a Pip plants a seed
+    Given a lab
+    And a wild Pip in the lab
+    And a Mealwood Seed lies near the Pip
+    When the Pip goes looking for a seed to plant
+    Then the player gets a notice that a Pip planted a seed within 5 minutes
+    And the Pip planting notice names the new plant with no asteroid

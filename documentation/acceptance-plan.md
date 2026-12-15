@@ -35,9 +35,22 @@ owner's test save folder (`testSaves`). "to record": the fact is not written dow
 | `B5_E1_SO.sav` | Spaced Out, every DLC | to record | Cycle-1 Ceres colony | Second default save; the source of `AcceptanceBase.sav` |
 | `YT21_LateGame.sav` | to record | to record | Late-game colony (used once for a GermsAbsorbed review) | Candidate for the mid-game slot below, once checked: no research in progress |
 | `AcceptanceHealth.sav` | as the launch | as the launch | Not a base save: written by the generic specs during a run | The generic specs' `@every-option-off` and `@without-mod` scenarios |
-| Base game (to make) | Base game, no DLC | — | A cycle-1 colony, base game only | `@base-game` scenarios: options that behave differently without Spaced Out |
+| `AcceptanceHealthBaseGame.sav` | Base game | as the launch | Not a base save: written by `ModHealthBaseGame.feature` during a run | Its `@every-option-off` and `@without-mod` scenarios |
+| `AcceptanceBaseGame.sav` (repository) | Base game, no content pack | 766861 | A new Terra colony (seed 1, cycle 1) with every cell revealed (1,697 buildings once its templates spawned), no pending orders, no research; made as below | Every `@base-game` scenario (`acceptanceBaseGameSave`) |
 | Mid-game, every DLC (to make) | Spaced Out, every DLC | — | Steel, power, plastics, a Recreation Room, rockets researched; Bionic and Frosty Planet content | Industry specs: RobotBoosters, RoverRecharge, BottleTransport, GymSchedule (RemoteWork, RocketNotices and SpacePoiInfo make their rocket, discovered asteroid or revealed POI in the base save instead) |
 | Expanded starmap colony (to make) | Spaced Out, every DLC | — | A colony made with New colony's Space sheet: a sun, wormholes, discoveries placed | The space family (`ExpandedStarmap` and its settings) |
+
+Making `AcceptanceBaseGame.sav` again (after a game update that breaks old saves, or to change it), in a harness run
+home only:
+
+1. `dotnet oniprobe start -i <instance> --base-game --main-menu` (the launch without Spaced Out).
+2. New Game (the New colony window, `ClusterSetup` on): Terra, the game's default; Content: the four packs off; the seed
+   set to 1 (`dotnet oniprobe send "set?p=GravitasToolkit.Features.NewColony.Ui.NcWindow.Current.Setup.Seed&v=1" -i <instance>`);
+   Start, then Embark with the Duplicants offered.
+3. Paused, from a test run in the game: `Grid.Reveal(cell, byte.MaxValue, true)` on every cell, about 2 s of frames for
+   the revealed templates to spawn, then `SaveLoader.Instance.Save(<save folder>\AcceptanceBaseGame.sav, false, false)`.
+4. Copy the file from the run home's save folder into `tools/acceptance/saves/`; check its header names
+   `clusters/SandstoneDefault` and `"dlcIds":[""]`.
 
 ## Options
 
@@ -81,15 +94,15 @@ without a passing record; `none` = no spec.
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | passes (build 766861) | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | passes (build 766861) | — |
-| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861) | The colony start screen's Customize button looks; the Customize window, choosers, real mouse |
+| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | The colony start screen's Customize button looks; the Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
-| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | passes (build 766861) | The New colony window, real mouse, 1280x800 |
+| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | The New colony window, real mouse, 1280x800 |
 | `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | passes (build 766861) | Looks |
 | `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | passes (build 766861) | — |
 | `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | passes (build 766861) | — |
 | `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | `EfficientSupply.feature` | passes (build 766861) | — |
-| `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | `MoreRooms.feature` | passes (build 766861) | Room names and tooltips |
+| `MoreRooms` (R) | B | A room built to a new type's rules shows that type; its bonus applies inside; turned off, the room reads as the game's type again and nothing is destroyed | `MoreRooms.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | Room names and tooltips |
 | `BatchStyles` | A | Apply to All gives every building of the type the chosen skin | `BatchStyles.feature` | passes (build 766861) | — |
 | `RoverRecharge` (R) | B | A low Rover asks for a Power Bank; it recharges from it; its Power Bank is kept through save and load (Spaced Out and Bionic) | `RoverRecharge.feature` | passes (build 766861) | — |
 | `RemoteWork` (R) | B | A Remote Worker Dock reaches farther; a controller works a dock on another world; the link is kept through save and load (Bionic) | `RemoteWork.feature` | passes (build 766861) | — |
@@ -103,8 +116,8 @@ without a passing record; `none` = no spec.
 | `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | `RenameAsteroids.feature` | passes (build 766861) | — |
 | `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | passes (build 766861) | Mirrored look |
 | `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | `GymSchedule.feature` | passes (build 766861) | Schedule screen |
-| `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | `AchievementTracker.feature` | passes (build 766861) | Window looks, real mouse |
-| `PipPlantNotice` | A | A notice appears when a Pip plants a seed | `PipPlantNotice.feature` | passes (build 766861) | Sound |
+| `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | `AchievementTracker.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | Window looks, real mouse |
+| `PipPlantNotice` | A | A notice appears when a Pip plants a seed | `PipPlantNotice.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | Sound |
 | `PipedSodaFountain` (R) | B | The Soda Fountain takes its CO2 by pipe; turned off, the port leaves existing fountains and nothing is destroyed | `PipedSodaFountain.feature` | passes (build 766861) | — |
 | `SweepyDockPorts` (R) | B | Sweepy's Dock sends what it collects out by conveyor and pipe; turned off, the ports leave existing docks and nothing is destroyed | `SweepyDockPorts.feature` | passes (build 766861) | — |
 | `HairstyleContent` | Generic | Nothing to observe in a harness game: it needs a Dupery-made content mod enabled when the game starts, and each harness start writes a fresh mod list enabling only the mod and OniProbe (a mod found in the mods folder starts disabled). Needs a toolbox way to enable a content-only mod at start | — | none | With a content mod: its hairstyles show |
@@ -122,8 +135,8 @@ without a passing record; `none` = no spec.
 | `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | passes (build 766861) | — |
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | passes (build 766861) | — |
-| `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
-| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | passes (build 766861) | Everything by controller and touch on a real Deck |
+| `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | Status line colours; zombie walk looks |
+| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game: the offline Steam stand-in lists no subscriptions and sends no Workshop callbacks, and the cleanup acts only when Steam lists at least one item; its reinstall copy shows only at the next start, which rewrites the mod list | — | none | A removed Workshop mod leaves the list |
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | passes (build 766861) | — |
 | `ClassicMagma` | A | Once the colony is loaded again, magma is drawn smooth, without the crust's seams (the drawn frame: brightness spread along each row of a pool) | `ClassicMagma.feature` | passes (build 766861) | Magma's looks on the original player |
@@ -159,6 +172,33 @@ Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) ta
 feature's `Id`. `DupeGeneration` is a mode and `WasteNot` has two options and no property of its own; their specs need
 a step that sets the option, or a hook that maps the feature to its options. `DupeGeneration.feature` sets the mode and
 the pod's numbers with Given steps (no control run for those scenarios) and tags its on/off sub-options.
+
+## Base game
+
+The mod also runs without Spaced Out. `@base-game` scenarios run in a launch without it, on `AcceptanceBaseGame.sav`
+(no content pack either, so the packs' own differences show too). Each option below behaves differently there; its
+base-game scenarios sit in its own spec, named "Base game: ...". `ModHealthBaseGame.feature` repeats the generic
+checks (every option on at load, each turned off and on, saved and loaded, loaded with every option off and without
+the mod) in that launch, since the toolbox's own copy runs only on the Spaced Out save.
+
+| Option | What differs without Spaced Out (and without packs) | Base-game scenarios | Status |
+|---|---|---|---|
+| (every option) | Options for Spaced Out or a pack stand by; the rest load, toggle, save and load | `ModHealthBaseGame.feature`: all five | passes (build 766861, 2 runs) |
+| `AchievementTracker` | The base game's achievements; those of packs the colony lacks are "needs <pack> in this colony" | The trophy button opens the colony's achievements; the achievements of a pack the colony lacks read as needing that pack | passes (build 766861, 3 runs) |
+| `ClusterSetup` (R) | The window offers the base game's clusters only; Start makes a one-asteroid colony | A colony started from the window is a base-game colony with the start and story traits chosen; Demolior and the Geothermal Heat Pump can be ticked | passes (build 766861, 3 runs) |
+| `DupeGeneration` | Rerolls must skip personalities of packs the colony lacks; the care package list is the base game's | Rerolled Printing Pod cards show no Duplicant of a pack the colony lacks; a care package can be chosen | passes (build 766861, 3 runs) |
+| `GermsAbsorbed` | No radiation: the radiation harm is left out | A Duplicant breathing Slimelung absorbs it; past its threshold it wakes up sick | passes (build 766861, 3 runs) |
+| `MoreRooms` (R) | The Service Bay (Bionic Booster Pack) is left out of the room overlay | Two batteries make a Substation; the room overlay lists the new rooms but not the Service Bay | passes (build 766861, 3 runs); the legend scenario's control is weak: turned off in game, the legend keeps the new room types |
+| `PipPlantNotice` | One asteroid: the notice names the plant alone | A notice naming the new plant appears when a Pip plants a seed | passes (build 766861, 3 runs) |
+| `SteamDeck` | One asteroid, the base game's build categories, for the colony panel, places and Build wheel | Deck mode replaces the game's HUD parts; Y opens the Build wheel and a building picked is in hand | passes (build 766861, 3 runs) |
+
+Not given base-game scenarios: the options for Spaced Out only (`MiniPodDeconstruct`, `RenameAsteroids`,
+`RocketNotices`, `SpacePoiInfo`, `RoverRecharge`) and for a pack only (`BionicStressReactions`, `RemoteWork`,
+`RobotBoosters`, `BuildableWoodPile`): they stand by in the base game, which `ModHealthBaseGame` covers. The space
+family (`ExpandedStarmap` and its members) has its own plan. Options that only read the active asteroid
+(`CritterInventory`, `MaterialFinder`, `DebrisCard`, `PlanWithoutMaterials`, `BatchStyles`, `PipPlantOverlay`,
+`Blueprints`) work on the base game's single asteroid the same way; the generic checks cover them there. `DupeLife`'s
+pack-dependent parts (party cake art, the Bionic side of a shared bed) are not covered in the base game.
 
 ## Rule map: DupeLife
 
@@ -270,8 +310,8 @@ Design: [space.md](space.md). One switch over the space family: `SpaceSun`, `Sky
 
 ## Order of work
 
-1. Base saves: record the facts of `ToolkitTest.sav` and `B5_E1_SO.sav`; make the base-game, mid-game and Expanded
-   starmap saves.
+1. Base saves: record the facts of `ToolkitTest.sav` and `B5_E1_SO.sav`; make the mid-game and Expanded starmap saves
+   (the base-game save is made).
 2. `FoodStorageDefaults`: add the save-and-load scenario its tier needs (done: "The default filter is kept through save and load", passing).
 3. Tier C with no spec, by risk: `ExpandedStarmap` and the space family (saved data, restart, a whole colony type),
    `ClusterSetup` (makes every colony), `SteamDeck`, `DupeGeneration`, `Blueprints`, `PerfMonitor`.
