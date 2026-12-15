@@ -1,0 +1,21 @@
+{
+  "feature": "Darkness",
+  "file": "tools/acceptance/Darkness.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
+  "scenarios": [
+    {
+      "name": "The unlit end of a room is drawn darker than the lamp\u0027s end",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant\u0027s own light shows the way in the dark",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

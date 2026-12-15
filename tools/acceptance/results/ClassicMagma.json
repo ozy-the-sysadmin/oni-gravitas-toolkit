@@ -1,0 +1,15 @@
+{
+  "feature": "Classic magma",
+  "file": "tools/acceptance/ClassicMagma.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
+  "scenarios": [
+    {
+      "name": "Magma is drawn smooth once the colony is loaded",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
