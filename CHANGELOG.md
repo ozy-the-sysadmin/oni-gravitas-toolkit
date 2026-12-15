@@ -2,6 +2,31 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.18.0 - 2026-12-15
+
+### New
+- Dupe Life (off by default): Duplicants make friends, partners and rivals, follow two Fulfilment tracks with perks, and the colony plans parties and dinners; with a Life tab, a Colony life screen, a shared Comfy Bed and a Game Table.
+- Spaced Out: all the space additions (the sun, sky events, discoveries, comets, wormholes, schematics and the rest) sit behind one new option, Expanded starmap, off by default.
+- Spaced Out with a sun: anomalies to study with a research module, code fragments from the Gravitas space stations, and a hidden Gravitas vault they open.
+- Spaced Out with a sun: a Gravitas colony ark on the outer rings holds seeds and eggs of species your cluster lacks.
+- A comet now passes through the starmap every 60 to 100 cycles once sky events have started: drill it before it leaves.
+- Spaced Out with a sun: derelict Gravitas wrecks of seven kinds and drifting cryo pods to find on the starmap (a working telescope names the signals in its reach), with events, rewards and a sleeper to wake.
+- The starmap has a discovery log in its bottom-left corner: how many discoveries are explored, the nearest unread signal, what each found one still needs, and the bonuses and traits collected; a tap shows a discovery on the map.
+- New small slow fields (lime, fossil, peat, abyssalite), gas anomalies and mixed fields in space, with a Sky variety choice (Vanilla, Varied, Wild) on the New colony Space sheet.
+- A telescope now warns of comets ten cycles ahead and shows the coming eclipses and the next solar flare in the planetoid panel.
+- Spaced Out with a sun: a rocket at the open Temporal Tear can probe it for 5 cycles and come back with Fullerene, Data Banks, space traits and a rare artifact.
+- Rocket solar panels in flight now make more power near the sun and less at the edge of the starmap (15 to 75 W).
+- Spaced Out with a sun: derelicts can hold Gravitas schematics; a found one adds a Gravitas building or rocket module (drillcone, radiation collector, large habitat, Shielded Sleep Pod) to the build menu without research.
+- Colonies made with a sun get eclipses on a published schedule and solar flares that raise light and radiation for a while.
+- New colony (Spaced Out): put a sun on the starmap. Asteroids are placed by climate and get their light and radiation from their distance, and rockets fly around it.
+- Spaced Out: six space traits and four colony bonuses, earned only from space discoveries.
+- Spaced Out with a sun: wormholes on the starmap (0-2 pairs on the Space sheet); a rocket flying in comes out at the white hole elsewhere.
+
+### Fixed
+- A dead Duplicant with a new personality (grave or corpse) no longer breaks a save loaded without the mod.
+- Space POI info counts a Gravitas drillcone at its real mining rate.
+- Spaced Out: asteroid names on the starmap no longer overlap their light and radiation line, and old discovery pictures no longer stay on the map after a signal is identified.
+
 ## v0.17.0 - 2026-12-14
 
 ### New
