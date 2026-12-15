@@ -213,7 +213,7 @@ namespace GravitasToolkit.Core
         public bool SandboxDebug { get; set; } = true;
 
         // [ClassicMagma]
-        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Off, magma looks as the game draws it.", Interface)]
+        [Option("Classic magma", "Draws magma as it looked before U59: a smooth glowing liquid, orange at the surface and red below, instead of the cracked-crust texture. Only the look changes. Molten metals keep their texture. Takes effect the next time a colony is loaded. Off, magma looks as the game draws it again from the next load.", Interface)]
         [JsonProperty]
         public bool ClassicMagma { get; set; } = false;
 
