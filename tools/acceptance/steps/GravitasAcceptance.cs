@@ -65,10 +65,13 @@ namespace OniTests
             return s;
         }
 
-        // Written as the options screen writes them; applied by the next start, so nothing is applied now.
+        // Written as the options screen writes them; applied by the next start, so nothing is applied now. DiscordStatus is
+        // never written on: at start-up it would connect to the player's own Discord before any test code could redirect it
+        // (it needs no restart, so the scenarios that use it turn it on in game, after KeepOffRealDiscord).
         public override void SetOptionsAtLoad(IDictionary<string, bool> values)
         {
-            foreach (KeyValuePair<string, bool> kv in values) Property(kv.Key).SetValue(Options.Instance, kv.Value);
+            foreach (KeyValuePair<string, bool> kv in values)
+                Property(kv.Key).SetValue(Options.Instance, kv.Value && kv.Key != nameof(Options.DiscordStatus));
             POptions.WriteSettings(Options.Instance);
         }
     }
