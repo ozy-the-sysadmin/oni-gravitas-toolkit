@@ -1,0 +1,39 @@
+{
+  "feature": "Mod health",
+  "file": "../../../../oni-modding-toolbox-acceptance/tool/OniProbe.Cli/bin/Release/net10.0/harness/acceptance/generic/ModHealth.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1",
+  "scenarios": [
+    {
+      "name": "Every option on at load",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Every option turns off and on again in game",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "A colony played with every option on is saved and loaded",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "The colony saved with every option on loads with every option off",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "The colony saved with every option on loads without the mod",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}
