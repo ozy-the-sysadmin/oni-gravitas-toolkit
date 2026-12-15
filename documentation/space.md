@@ -383,10 +383,8 @@ parts keep their identity.
 The Shielded Sleep Pod (`gt_sleep_pod`, built by `tools/SpaceArt/sleep_pod.py`: a white capsule whose cushion meets
 the Comfy Bed's sleep animation), the radiation collector module and the Gravitas Drillcone (`gt_drillcone`,
 `tools/SpaceArt/drillcone.py`: still, with the game's own diamond meter over it) have their own art; the other
-buildings use the game's art. Gemini edits worth asking for:
-
-- Rocket parts: the large habitat is a tinted vanilla module; a Gravitas version of
-  `rocket_habitat_medium_module` would be the next request.
+buildings use the game's art. The Large Gravitas Habitat keeps the game habitat's kanim and anims (door, gas): its
+hull, windows and base are overridden at run time with `gt_habitat` (`tools/SpaceArt/habitat.py`).
 
 ## Tested (Moono, 2026-12-11)
 

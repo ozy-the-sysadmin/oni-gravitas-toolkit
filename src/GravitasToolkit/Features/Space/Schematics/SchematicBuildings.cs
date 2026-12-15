@@ -12,24 +12,12 @@ namespace GravitasToolkit.Features.Space
     /// </summary>
     internal static class SchematicBuildings
     {
-        /// <summary>A faint Gravitas violet over art borrowed from a game building, to tell them apart.</summary>
-        public static readonly Color32 Tint = new Color32(226, 210, 255, 255);
-
         public static void AddStrings(string id, string name, string desc, string effect)
         {
             string key = "STRINGS.BUILDINGS.PREFABS." + id.ToUpperInvariant();
             Strings.Add(key + ".NAME", STRINGS.UI.FormatAsLink(name, id));
             Strings.Add(key + ".DESC", desc);
             Strings.Add(key + ".EFFECT", effect);
-        }
-
-        public static void TintPrefab(GameObject go)
-        {
-            KBatchedAnimController anim = go.GetComponent<KBatchedAnimController>();
-            if (anim != null)
-            {
-                anim.TintColour = Tint;
-            }
         }
     }
 

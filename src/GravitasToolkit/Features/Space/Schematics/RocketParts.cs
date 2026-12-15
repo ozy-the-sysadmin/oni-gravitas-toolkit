@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.Space
     /// The three rocket parts a schematic unlocks: the Gravitas Drillcone, the Radiation Collector Module and the Large
     /// Gravitas Habitat. Each is built from the game's own module of the same size and set-up (Drillcone, Solar Panel
     /// Module, Spacefarer Module), with the same material slots and masses, plus a saved <see cref="GravitasRocketPart"/>
-    /// that carries what differs (name, colour, drilling speed, radbolt collection).
+    /// that carries what differs (name, art, drilling speed, radbolt collection).
     ///
     /// A finished one is written to the save as that game module (<see cref="BeforeSave"/>): a rocket loaded without the
     /// mod keeps every module, so no crew is ever shut in a habitat with no door; the habitat keeps its large cabin, the
@@ -29,6 +29,12 @@ namespace GravitasToolkit.Features.Space
         /// <summary>The Gravitas Drillcone's own art, in the Drillcone's place (tools/SpaceArt/drillcone.py); its meter stays the game's.</summary>
         public const string DrillconeArt = "gt_drillcone_kanim";
         public const string DrillconeGameArt = "rocket_nosecone_gathering_kanim";
+        /// <summary>
+        /// The Large Gravitas Habitat's still symbols (tools/SpaceArt/habitat.py), laid over the game habitat's own, whose
+        /// door and gas anims stay.
+        /// </summary>
+        public const string HabitatArt = "gt_habitat_kanim";
+        public static readonly string[] HabitatSymbols = { "part", "windows", "floor", "railing_fg" };
 
         /// <summary>Our module and the game module it is saved as.</summary>
         public static readonly KeyValuePair<string, string>[] SavedAs =
@@ -265,7 +271,7 @@ namespace GravitasToolkit.Features.Space
     }
 
     /// <summary>
-    /// What makes a game rocket module one of ours; saved with it. On spawn: our name and art (or colour), and for each kind its
+    /// What makes a game rocket module one of ours; saved with it. On spawn: our name and art, and for each kind its
     /// behaviour (a faster drill, radbolt collection). Kept by the game modules only where a save holds it
     /// (<see cref="RocketParts.KeepOnGameModules"/>), so the game's own modules are untouched.
     /// </summary>
@@ -301,7 +307,10 @@ namespace GravitasToolkit.Features.Space
                     RocketParts.FastDrills.Add(gameObject);
                     return;
                 }
-                SchematicBuildings.TintPrefab(gameObject);
+                if (part == RocketParts.HabitatPart)
+                {
+                    UseSymbols(RocketParts.HabitatArt, RocketParts.HabitatSymbols);
+                }
             }
             catch (Exception e)
             {
@@ -343,6 +352,37 @@ namespace GravitasToolkit.Features.Space
             if (swapped)
             {
                 Trigger((int)GameHashes.OnStorageChange);
+            }
+        }
+
+        /// <summary>
+        /// Our art for some symbols of the module's own kanim, which keeps its anims: on the module and on its foreground
+        /// part (the "_fg" symbols, drawn by a child with the same kanim).
+        /// </summary>
+        private void UseSymbols(string kanim, string[] symbols)
+        {
+            KAnim.Build build = Assets.GetAnim(kanim)?.GetData().build;
+            KBatchedAnimController module = GetComponent<KBatchedAnimController>();
+            if (build == null || module == null || module.AnimFiles == null || module.AnimFiles.Length == 0)
+            {
+                return;
+            }
+            KAnimFile game = module.AnimFiles[0];
+            foreach (KBatchedAnimController anim in GetComponentsInChildren<KBatchedAnimController>(true))
+            {
+                if (anim.AnimFiles == null || anim.AnimFiles.Length == 0 || anim.AnimFiles[0] != game)
+                {
+                    continue;
+                }
+                SymbolOverrideController overrides = anim.SetupSymbolOverriding();
+                foreach (string symbol in symbols)
+                {
+                    KAnim.Build.Symbol source = build.GetSymbol(symbol);
+                    if (source != null)
+                    {
+                        overrides.AddSymbolOverride(symbol, source);
+                    }
+                }
             }
         }
 
