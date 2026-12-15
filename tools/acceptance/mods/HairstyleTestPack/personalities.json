@@ -1,0 +1,10 @@
+{
+  "ACCEPTANCETESTER": {
+    "Name": "Testa",
+    "Description": "{0} exists to check that hairstyle mods load.",
+    "Gender": "NB",
+    "Hair": "hair_acceptance",
+    "Printable": true,
+    "StartingMinion": true
+  }
+}

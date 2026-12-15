@@ -1,6 +1,6 @@
 // Steps for the specs of rooms, rockets and Bionic options (tools/acceptance/<Option>.feature): BottleTransport,
-// MoreRooms, GymSchedule, AchievementTracker, RenameAsteroids, ExtraDuplicants, BionicStressReactions, GermDifficulty,
-// RemoteWork, RocketNotices, SpacePoiInfo.
+// MoreRooms, GymSchedule, AchievementTracker, RenameAsteroids, ExtraDuplicants, HairstyleContent,
+// BionicStressReactions, GermDifficulty, RemoteWork, RocketNotices, SpacePoiInfo.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -571,12 +571,15 @@ namespace OniTests
 
         /// <summary>As LabDupes.New, with that personality: no trait of its own, fed and rested, named "the Duplicant".</summary>
         [Given("the new Duplicant {word} in the lab")]
-        public static IEnumerator NewDuplicantNamed(string name)
+        public static IEnumerator NewDuplicantNamed(string name) =>
+            PrintInLab(p => HairstyleContentLoader.IsBuiltIn(p) && string.Equals(Names.Plain(p.Name), name, StringComparison.OrdinalIgnoreCase),
+                "none of the mod's new Duplicants is called " + name);
+
+        private static IEnumerator PrintInLab(Func<Personality, bool> which, string missing)
         {
             ScenarioContext.SetupOnly("printing a Duplicant");
             if (!Lab.Exists) throw new Exception("no lab: start the scenario with \"Given a lab\"");
-            Personality personality = Db.Get().Personalities.resources.FirstOrDefault(p => HairstyleContentLoader.IsBuiltIn(p) && string.Equals(Names.Plain(p.Name), name, StringComparison.OrdinalIgnoreCase))
-                ?? throw new Exception("none of the mod's new Duplicants is called " + name);
+            Personality personality = Db.Get().Personalities.resources.FirstOrDefault(which) ?? throw new Exception(missing);
             var stats = new MinionStartingStats(personality);
             stats.Traits.RemoveRange(1, stats.Traits.Count - 1);
             GameObject prefab = Assets.GetPrefab(BaseMinionConfig.GetMinionIDForModel(personality.model));
@@ -603,6 +606,50 @@ namespace OniTests
                 go.GetProperName() + " has the personality " + (personality == null ? "none" : Names.Plain(personality.Name) + " (" + personality.Id + ")"));
             string hair = Value<string>("sss.hair", "the Duplicant's hairstyle was not noted");
             Expect.Equal(hair, HairOf(go), go.GetProperName() + "'s hairstyle");
+        }
+
+        // ---------------------------------------------------------------- HairstyleContent
+
+        /// <summary>The hairstyle and the anim of the acceptance runs' content mod (tools/acceptance/mods/HairstyleTestPack).</summary>
+        private const string TestPackHair = "hair_acceptance", TestPackAnim = "acceptance_hair";
+
+        /// <summary>A Duplicant another mod's personalities.json adds (not one of this mod's own, Extra Duplicants).</summary>
+        private static bool FromHairstyleMod(Personality p) =>
+            p != null && HairstyleContentLoader.IsContentPersonality(p) && !HairstyleContentLoader.IsBuiltIn(p);
+
+        private static string HairstyleOf(Personality p) =>
+            Db.Get().AccessorySlots.Hair.Lookup(MinionStartingStats.CreateBodyData(p).hair)?.Id ?? "none";
+
+        [Then("some of the offers are the hairstyle mod's Duplicants, wearing its hairstyle")]
+        public static void SomeOffersFromHairstyleMod()
+        {
+            List<Personality> offers = Value<List<Personality>>("sss.offers", "no offers were looked at");
+            List<Personality> theirs = offers.Where(FromHairstyleMod).ToList();
+            Expect.That(theirs.Count > 0, "none of the " + offers.Count + " offers is a Duplicant of the hairstyle mod (loaded: "
+                + string.Join(", ", HairstyleContentLoader.Packs.Select(p => "'" + p.Title + "' " + p.PersonalityCount + " Duplicant(s), " + p.HairstyleCount + " hairstyle(s)").ToArray()) + ")");
+            foreach (Personality p in theirs.Distinct())
+                Expect.Equal(TestPackHair, HairstyleOf(p), Names.Plain(p.Name) + "'s hairstyle");
+            ScenarioContext.Note(theirs.Count + " of " + offers.Count + " offers were the hairstyle mod's Duplicant " + Names.Plain(theirs[0].Name));
+        }
+
+        /// <summary>As LabDupes.New, with that personality: no trait of its own, fed and rested, named "the Duplicant".</summary>
+        [Given("the hairstyle mod's Duplicant {word} in the lab")]
+        public static IEnumerator HairstyleModDuplicant(string name) =>
+            PrintInLab(p => FromHairstyleMod(p) && string.Equals(Names.Plain(p.Name), name, StringComparison.OrdinalIgnoreCase),
+                "none of the hairstyle mod's Duplicants is called " + name);
+
+        /// <summary>The accessory the Duplicant wears, and the anim its hair is drawn from: of the overrides on its hair
+        /// symbol, the one of highest priority (the first of equals), as SymbolOverrideController draws it.</summary>
+        [Then("the Duplicant is drawn with the hairstyle mod's hairstyle")]
+        public static void DrawnWithModHair()
+        {
+            GameObject go = Dupe();
+            Expect.Equal(TestPackHair, HairOf(go), go.GetProperName() + "'s hairstyle");
+            HashedString target = new HashedString(Db.Get().AccessorySlots.Hair.targetSymbolId.HashValue);
+            SymbolOverrideController.SymbolEntry entry = go.GetComponent<SymbolOverrideController>().GetSymbolOverrides
+                .Where(e => e.targetSymbol == target).OrderByDescending(e => e.priority).FirstOrDefault();
+            string drawnFrom = entry.sourceSymbol?.build?.name ?? "nothing";
+            Expect.That(drawnFrom == TestPackAnim, go.GetProperName() + "'s hair is drawn from " + drawnFrom + ", not from the hairstyle mod's anim " + TestPackAnim);
         }
 
         // ---------------------------------------------------------------- BionicStressReactions
