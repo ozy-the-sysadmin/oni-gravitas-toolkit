@@ -135,7 +135,8 @@ namespace OniTests
             ImmigrantScreen screen = ImmigrantScreen.instance;
             if (screen == null) return;
             if (screen.rejectConfirmationScreen != null) screen.rejectConfirmationScreen.SetActive(false);
-            if (screen.IsActive()) screen.Show(false);
+            // Shown with Show(), never Activate(): IsActive() stays false while the screen is up, holding the input and a pause.
+            if (screen.gameObject.activeSelf) screen.Show(false);
             if (screen.containers == null) return;
             foreach (ITelepadDeliverableContainer c in screen.containers)
             {

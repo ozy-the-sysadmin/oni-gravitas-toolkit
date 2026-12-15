@@ -340,7 +340,7 @@ namespace OniTests
             ScenarioContext.OnCleanup(() =>
             {
                 ImmigrantScreen screen = ImmigrantScreen.instance;
-                if (screen != null && screen.IsActive())
+                if (screen != null && screen.gameObject.activeSelf)
                 {
                     screen.rejectConfirmationScreen.SetActive(false);
                     screen.Show(false);
