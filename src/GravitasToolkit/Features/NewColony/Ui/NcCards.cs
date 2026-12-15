@@ -357,10 +357,16 @@ namespace GravitasToolkit.Features.NewColony.Ui
             WorldInfo world = S.World(a.World);
             UiKit.Icon(body, "Art", NcArt.World(S, a.World), Color.white, 0f, 0f, 64f).preserveAspect = true;
             NcUi.Label(body, Name, 76f, 6f, w - 80f, 26f, 18, UiPalette.Text, true);
-            LocText sentence = NcUi.Label(body, UiText.FirstSentence(UiText.Plain(world?.Description)), 76f, 34f, w - 80f, 20f, 12, UiPalette.Soft);
+            // The biomes, from the world file; the game's own description is the hover.
+            string biomes = NcBiomes.Summary(a.World, a.IsStart, a.SizePercent) ?? UiText.FirstSentence(UiText.Plain(world?.Description));
+            LocText sentence = NcUi.Label(body, biomes, 76f, 32f, w - 80f, 20f, 12, UiPalette.Soft);
+            sentence.textWrappingMode = TextWrappingModes.Normal;
+            sentence.alignment = TextAlignmentOptions.TopLeft;
+            float textH = Mathf.Max(20f, sentence.GetPreferredValues(biomes, w - 80f, 0f).y);
+            sentence.rectTransform.sizeDelta = new Vector2(sentence.rectTransform.sizeDelta.x, textH);
             sentence.raycastTarget = true;
             UiKit.Tip(sentence.gameObject, UiText.Plain(world?.Description));
-            float y = 76f;
+            float y = Mathf.Max(76f, 32f + textH + 10f);
             WindowUi.Box(body, "Rows", 0f, y, w, RowH * RowCount(), NcColors.Row, UiGlyphs.Rounded);
             Row(ref y, T.RowAsteroid, AsteroidValue, () => Enter("pick"));
             Row(ref y, T.RowSize, SizeValue, () => Enter("size"));
@@ -890,10 +896,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             worldScroll.SetOffset(0f);
         }
 
-        private static string WorldTip(WorldChoice c)
+        private string WorldTip(WorldChoice c)
         {
             string facts = string.Format(T.SizeFormat, c.World.Width, c.World.Height) + (c.IsOwn ? "  ·  " + T.ClusterOwn : "");
-            return NcTiles.Tip(facts, c.Unavailable ?? UiText.FirstSentence(UiText.Plain(c.World.Description)));
+            string biomes = NcBiomes.Summary(c.World.Path, A != null && A.IsStart, 100) ?? UiText.FirstSentence(UiText.Plain(c.World.Description));
+            return NcTiles.Tip(facts, c.Unavailable ?? biomes);
         }
 
         private void FilterMenu(UiButton anchor)

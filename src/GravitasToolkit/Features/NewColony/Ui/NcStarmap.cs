@@ -45,6 +45,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private HexPos? dragTarget;
         private bool dragValid;
         private Image sun;
+        private RectTransform blurLayer;
+        private readonly List<Image> blurs = new List<Image>();
+        private int blurUsed;
+        private RectTransform veil;
+        private UiButton hideButton;
+
+        /// <summary>Copies of an icon drawn around it while the map is hidden: the offsets (in icon sizes) make the blur.</summary>
+        private static readonly Vector2[] BlurTaps = BuildTaps();
+        private const float BlurAlpha = 0.11f;
 
         public bool Dragging => dragging != null;
 
@@ -62,6 +71,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             map.hexLayer = Layer(rt, "Hexes");
             map.markLayer = Layer(rt, "Marks");
             map.objectLayer = Layer(rt, "Objects");
+            map.blurLayer = Layer(rt, "Blur");
             map.topLayer = Layer(rt, "Top");
             map.hoverRing = map.Ring(map.topLayer, "Hover", NcGlyphs.HexRing, NcColors.HexHover);
             map.targetRing = map.Ring(map.topLayer, "Target", NcGlyphs.HexRing, Color.white);
@@ -75,11 +85,44 @@ namespace GravitasToolkit.Features.NewColony.Ui
             map.reason = UiKit.Text(map.reasonBack, "Text", "", UiText.Body(12, UiPalette.Text));
             UiKit.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
             map.reasonBack.gameObject.SetActive(false);
+            map.BuildVeil(rt);
             UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Enter = e => map.pointerInside = true;
             pointer.Exit = e => map.Leave();
             pointer.Click = map.ClickEmpty;
             return map;
+        }
+
+        /// <summary>Over the blurred map: a shade that takes every click, and Show starmap in its middle; Hide in the corner once shown.</summary>
+        private void BuildVeil(RectTransform rt)
+        {
+            veil = UiKit.Rect(rt, "Veil");
+            UiKit.Stretch(veil, 0f, 0f, 0f, 0f);
+            UiKit.Image(veil, new Color(NcColors.MapBack.r, NcColors.MapBack.g, NcColors.MapBack.b, 0.35f), null, true);
+            const float bw = 170f;
+            const float bh = 34f;
+            UiButton show = UiButton.Create(veil, "Show", NcText.ShowStarmap, null, 0f, 0f, bw, bh, () => host.SetMapHidden(false), NcText.ShowStarmapTooltip, UiButtonKind.Blue, 14);
+            RectTransform showRt = (RectTransform)show.transform;
+            showRt.anchorMin = showRt.anchorMax = showRt.pivot = new Vector2(0.5f, 0.5f);
+            showRt.anchoredPosition = Vector2.zero;
+            veil.gameObject.SetActive(false);
+            hideButton = UiButton.Create(rt, "Hide", NcText.HideStarmap, null, 0f, 0f, 64f, 24f, () => host.SetMapHidden(true), NcText.HideStarmapTooltip, UiButtonKind.Flat, 12);
+            RectTransform hideRt = (RectTransform)hideButton.transform;
+            hideRt.anchorMin = hideRt.anchorMax = hideRt.pivot = new Vector2(1f, 0f);
+            hideRt.anchoredPosition = new Vector2(-8f, 8f);
+            hideButton.gameObject.SetActive(false);
+        }
+
+        private static Vector2[] BuildTaps()
+        {
+            var taps = new List<Vector2> { Vector2.zero };
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI / 3f;
+                taps.Add(0.16f * new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
+                taps.Add(0.34f * new Vector2(Mathf.Cos(a + Mathf.PI / 6f), Mathf.Sin(a + Mathf.PI / 6f)));
+            }
+            return taps.ToArray();
         }
 
         private static RectTransform Layer(RectTransform parent, string name)
@@ -201,9 +244,58 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 items[i].gameObject.SetActive(false);
             }
+            ShowBlur();
             ClearHighlight();
             hovered = null;
             hoverRing.gameObject.SetActive(false);
+        }
+
+        /// <summary>Hidden map: each icon drawn as soft overlapping copies instead of itself, under the shade.</summary>
+        private void ShowBlur()
+        {
+            bool hidden = host.MapHidden;
+            objectLayer.gameObject.SetActive(!hidden);
+            veil.gameObject.SetActive(hidden);
+            hideButton.gameObject.SetActive(!hidden && host.CanHideMap);
+            blurUsed = 0;
+            if (hidden)
+            {
+                for (int i = 0; i < itemUsed; i++)
+                {
+                    Image icon = items[i].Image;
+                    RectTransform rt = icon.rectTransform;
+                    float size = rt.sizeDelta.x * 1.3f;
+                    foreach (Vector2 tap in BlurTaps)
+                    {
+                        Image copy = NextBlur();
+                        copy.sprite = icon.sprite;
+                        PlaceCentred(copy.rectTransform, rt.anchoredPosition + tap * size, size);
+                    }
+                }
+            }
+            for (int i = blurUsed; i < blurs.Count; i++)
+            {
+                blurs[i].gameObject.SetActive(false);
+            }
+        }
+
+        private Image NextBlur()
+        {
+            Image copy;
+            if (blurUsed < blurs.Count)
+            {
+                copy = blurs[blurUsed];
+                copy.gameObject.SetActive(true);
+            }
+            else
+            {
+                copy = UiKit.Image(UiKit.Rect(blurLayer, "Blur"), new Color(1f, 1f, 1f, BlurAlpha));
+                copy.preserveAspect = true;
+                copy.raycastTarget = false;
+                blurs.Add(copy);
+            }
+            blurUsed++;
+            return copy;
         }
 
         private Image NextHex()
@@ -373,7 +465,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Update()
         {
-            if (!pointerInside || dragging != null || shown == null)
+            if (!pointerInside || dragging != null || shown == null || host.MapHidden)
             {
                 return;
             }
@@ -402,7 +494,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void ClickEmpty(PointerEventData e)
         {
-            if (shown == null || dragging != null || e.dragging)
+            if (shown == null || dragging != null || e.dragging || host.MapHidden)
             {
                 return;
             }

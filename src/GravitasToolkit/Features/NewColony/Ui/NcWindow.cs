@@ -62,6 +62,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public Camera Cam { get; private set; }
         public bool ObjectHovered { get; set; }
 
+        /// <summary>
+        /// The starmap is blurred and the points of interest are not listed, so the layout is not spoiled; every window
+        /// opens so (Spaced Out only), and Show starmap reveals it until the window closes.
+        /// </summary>
+        public bool MapHidden { get; private set; }
+
+        /// <summary>The starmap can be blurred (Spaced Out).</summary>
+        public bool CanHideMap => spacedOut;
+
         private RectTransform layerRoot;
         private RectTransform stage;
         private RectTransform window;
@@ -186,6 +195,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             canvas = canvas != null ? canvas.rootCanvas : null;
             Cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             spacedOut = DlcManager.FeatureClusterSpaceEnabled();
+            MapHidden = spacedOut;
             stage = UiStage.Create(root, "Stage");
             Modal = UiSheet.Create(root, "Modal", true);
             Menu = UiMenu.Create(root, true);
@@ -972,6 +982,19 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         /// <summary>The list's tab changed: "+ Add" and "Add random" add to it.</summary>
+        /// <summary>Blurs or shows the starmap and the points of interest.</summary>
+        public void SetMapHidden(bool hidden)
+        {
+            if (MapHidden == hidden || !spacedOut)
+            {
+                return;
+            }
+            MapHidden = hidden;
+            Popover.Close();
+            Map.Show(Setup, Service);
+            List.Show(View);
+        }
+
         internal void TabChanged()
         {
             Map.Highlight(null);

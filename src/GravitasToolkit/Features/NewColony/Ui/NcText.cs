@@ -122,6 +122,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString AddRandomNone = "No asteroid can be added.";
         public static LocString RerollTooltip = "Reroll asteroid";
         public static LocString RerollPoiTooltip = "Another point of interest";
+        public static LocString OtherAsteroids = "Other asteroids";
+        public static LocString ShowStarmap = "Show starmap";
+        public static LocString ShowStarmapTooltip = "Shows where every asteroid and point of interest is.";
+        public static LocString HideStarmap = "Hide";
+        public static LocString HideStarmapTooltip = "Blur the starmap again.";
+        public static LocString PoisHidden = "Hidden with the starmap.";
         public static LocString PoiNearby = "Nearby";
         public static LocString PoiDistant = "Distant";
         public static LocString RingFormat = "Ring {0}";
@@ -149,6 +155,31 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString NoMeteors = "No meteors";
         public static LocString ShowersOff = "off in game settings";
         public static LocString SizeFormat = "{0} × {1}";
+
+        // Asteroid biomes ({0}: a size word; biome names are the game's)
+        public static LocString BiomeSizeLarge = "large";
+        public static LocString BiomeSizeMedium = "medium";
+        public static LocString BiomeSizeSmall = "small";
+        public static LocString BiomeSizeTiny = "tiny";
+        /// <summary>{0}: size, {1}: the start's biome ("Sandstone Biome").</summary>
+        public static LocString BiomesStartFormat = "A {0} starting asteroid with its start in the {1}.";
+        /// <summary>{0}: the biome list ("Marsh, Jungle and Tundra Biomes").</summary>
+        public static LocString BiomesAroundFormat = "The starting area is surrounded by {0}.";
+        /// <summary>{0}: the biome list, {1}: "Magma Biome".</summary>
+        public static LocString BiomesAroundMagmaFormat = "The starting area is surrounded by {0}, with the {1} at the bottom.";
+        /// <summary>{0}: "Magma Biome".</summary>
+        public static LocString BiomesMagmaFormat = "The {0} is at the bottom.";
+        /// <summary>{0}: size, {1}: the biome list.</summary>
+        public static LocString BiomesWorldFormat = "A {0} asteroid with {1}.";
+        /// <summary>{0}: size, {1}: the biome list, {2}: "Magma Biome".</summary>
+        public static LocString BiomesWorldMagmaFormat = "A {0} asteroid with {1}, and the {2} at the bottom.";
+        public static LocString BiomesNoneFormat = "A {0} asteroid.";
+        /// <summary>The end of the game's biome names, left out inside a list (with its leading space).</summary>
+        public static LocString BiomeWord = " Biome";
+        public static LocString BiomeOneFormat = "{0} Biome";
+        public static LocString BiomesManyFormat = "{0} Biomes";
+        public static LocString ListFormat = "{0}, {1}";
+        public static LocString ListLastFormat = "{0} and {1}";
         public static LocString PercentFormat = "{0} %";
         public static LocString MoreFormat = "+{0}";
         public static LocString UsuallyFormat = "+ {0} usually";

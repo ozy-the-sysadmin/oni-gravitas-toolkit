@@ -84,27 +84,38 @@ namespace GravitasToolkit.Features.NewColony.Ui
             tabs[1].Show(ShowsPois, host.Service.MapPoiCount(view.Setup));
             entries.Clear();
             float y = 6f;
-            if (ShowsPois)
+            // A hidden starmap keeps distances and points of interest to itself.
+            if (ShowsPois && host.MapHidden)
+            {
+                entries.Add(new Entry { Header = NcText.PoisHidden, Index = -1, Y = y, H = HeadH });
+                y += HeadH;
+            }
+            else if (ShowsPois)
             {
                 AddPois(view, true, NcText.PoiNearby, ref y);
                 AddPois(view, false, NcText.PoiDistant, ref y);
             }
+            else if (host.MapHidden)
+            {
+                AddGroup(view, 0, 0, NcText.Starting, ref y);
+                AddGroup(view, 1, 2, NcText.OtherAsteroids, ref y);
+            }
             else
             {
-                AddGroup(view, 0, NcText.Starting, ref y);
-                AddGroup(view, 1, NcText.Nearby, ref y);
-                AddGroup(view, 2, NcText.Distant, ref y);
+                AddGroup(view, 0, 0, NcText.Starting, ref y);
+                AddGroup(view, 1, 1, NcText.Nearby, ref y);
+                AddGroup(view, 2, 2, NcText.Distant, ref y);
             }
             scroll.ContentHeight = y + 4f;
             Bind();
         }
 
-        private void AddGroup(NcView view, int group, string header, ref float y)
+        private void AddGroup(NcView view, int first, int last, string header, ref float y)
         {
             bool any = false;
             for (int i = 0; i < view.Setup.Asteroids.Count; i++)
             {
-                if (view.Group[i] != group)
+                if (view.Group[i] < first || view.Group[i] > last)
                 {
                     continue;
                 }
