@@ -1,0 +1,11 @@
+# PipPlantNotice: when a Pip plants a seed, a notice appears at the top of the screen naming the new plant. Without the
+# feature the game says nothing.
+@option:PipPlantNotice
+Feature: Pip planting notice
+
+  Scenario: A notice appears when a Pip plants a seed
+    Given a lab
+    And a wild Pip in the lab
+    And a Mealwood Seed lies near the Pip
+    When the Pip goes looking for a seed to plant
+    Then the player gets a notice that a Pip planted a seed within 5 minutes
