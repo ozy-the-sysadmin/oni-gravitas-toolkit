@@ -18,3 +18,9 @@ Feature: Food storage defaults
     When the player builds a Refrigerator in the lab
     Then the Refrigerator accepts Meal Lice
     And the Refrigerator does not accept Nutrient Bar
+
+  Scenario: The default filter is kept through save and load
+    Given a finished Refrigerator in the lab
+    When the colony is saved and loaded again
+    Then the Refrigerator accepts Meal Lice
+    And the Refrigerator does not accept Nutrient Bar

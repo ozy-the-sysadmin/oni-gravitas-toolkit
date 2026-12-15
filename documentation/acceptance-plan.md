@@ -93,10 +93,10 @@ without a passing record; `none` = no spec.
 | `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | `RobotBoosters.feature` | written | — |
 | `NoDrop` | A | A Duplicant keeps its load through a short interruption | — | none | — |
 | `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | — | none | — |
-| `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | — | none | — |
-| `AthleticGenerator` | B | A Manual Generator makes more power with a more athletic runner; the gain stops at the cap | — | none | — |
+| `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | `PrintRefund.feature` | written | — |
+| `AthleticGenerator` | B | A Manual Generator makes more power with a more athletic runner; the gain stops at the cap | `AthleticGenerator.feature` | written | — |
 | `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | `ResearchQueue.feature` | written | Real mouse on the tree |
-| `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | — | none | — |
+| `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | `StorageCapacity.feature` | written | — |
 | `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | — | none | — |
 | `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | written | Mirrored look |
 | `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | — | none | Schedule screen |
@@ -117,9 +117,9 @@ without a passing record; `none` = no spec.
 | `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | — | none | — |
 | `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | — | none | — |
 | `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | written | — |
-| `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | — | none | — |
+| `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | written | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | — | none | — |
-| `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | — | none | Status line colours; zombie walk looks |
+| `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | written | Status line colours; zombie walk looks |
 | `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | — | none | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | — | none | — |
@@ -136,7 +136,7 @@ without a passing record; `none` = no spec.
 | `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | — | none | — |
 | `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | — | none | — |
 | `DiscordStatus` | Generic | Shown in Discord only | — | none | The Discord status |
-| `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861) | — |
+| `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861); save-and-load scenario written | — |
 | `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |
 | `SpaceSun` | B | A colony made with a star has it on the centre hex; asteroids take their light from their distance; the star is kept through save and load | — | none | Star art |
 | `SkyEvents` | B | An eclipse stops sunlight on its planetoid while it lasts; a solar flare raises light and radiation; the schedule is kept through save and load | — | none | — |
