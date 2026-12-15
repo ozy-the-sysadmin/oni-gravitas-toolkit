@@ -13816,7 +13816,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_EFFECT"
-msgid "Rests like a Cot. A Duplicant asleep in it takes in no radiation and sheds some of what it has."
+msgid "A plain bed. A Duplicant asleep in it takes in no radiation and sheds some of what it has."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.POD_NAME
@@ -13841,7 +13841,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_DESC"
-msgid "Asleep in a Shielded Sleep Pod: no radiation taken in, some shed."
+msgid "Asleep in a Shielded Sleep Pod: adequate rest, no radiation taken in, some shed."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.SCHEMATICS.SHIELDED_SLEEP_NAME

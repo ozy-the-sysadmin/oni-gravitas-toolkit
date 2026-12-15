@@ -293,9 +293,9 @@ namespace GravitasToolkit.Features.Space
 
     /// <summary>
     /// Shielded Sleep Pod: a bed in the Comfy Bed's footprint, lined with lead, whose sleeper takes in no radiation and sheds
-    /// some. It rests like a Cot, counts as one in rooms (no Private Bedroom) and its lead casing is slightly ugly (decor
-    /// -5), so the shielding is its only gain. Its own
-    /// still art (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
+    /// some. It rests as the game's plainest bed (under its own effect), counts as a plain bed in rooms (no Private Bedroom)
+    /// and its lead casing is slightly ugly (decor -5), so the shielding is its only gain. Its own still art
+    /// (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
     /// </summary>
     public sealed class ShieldedSleepPodSchematicConfig : IBuildingConfig
     {
@@ -328,10 +328,13 @@ namespace GravitasToolkit.Features.Space
         public override void DoPostConfigureComplete(GameObject go)
         {
             new LuxuryBedConfig().DoPostConfigureComplete(go);
-            go.GetComponent<Bed>().effects = new[] { "BedStamina", "BedHealth", EffectId };
+            go.GetComponent<Bed>().effects = new[] { "BedHealth", EffectId };
         }
 
-        /// <summary>The sleep effect (data: the game skips an unknown effect on load). Registered with the database.</summary>
+        /// <summary>
+        /// The sleep effect (data: the game skips an unknown effect on load), registered with the database after the game's
+        /// effects: the rest of the game's plainest bed under the pod's own name, plus the shielding.
+        /// </summary>
         public static void RegisterEffect()
         {
             if (Db.Get().effects.TryGet(EffectId) != null)
@@ -340,6 +343,10 @@ namespace GravitasToolkit.Features.Space
             }
             Klei.AI.Effect effect = new Klei.AI.Effect(EffectId, SpaceSchematicsText.ShieldedSleepName, SpaceSchematicsText.ShieldedSleepDesc, 0f,
                 show_in_ui: true, trigger_floating_text: false, is_bad: false);
+            foreach (Klei.AI.AttributeModifier rest in Db.Get().effects.Get("BedStamina").SelfModifiers)
+            {
+                effect.Add(new Klei.AI.AttributeModifier(rest.AttributeId, rest.Value, () => SpaceSchematicsText.ShieldedSleepName, rest.IsMultiplier));
+            }
             effect.Add(new Klei.AI.AttributeModifier(Db.Get().Attributes.RadiationResistance.Id, 1f, () => SpaceSchematicsText.ShieldedSleepName));
             effect.Add(new Klei.AI.AttributeModifier(Db.Get().Attributes.RadiationRecovery.Id, -RadsShedPerSecond, () => SpaceSchematicsText.ShieldedSleepName));
             Db.Get().effects.Add(effect);

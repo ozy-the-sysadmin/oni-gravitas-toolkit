@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features.Space
 
         public static LocString PodName = "Shielded Sleep Pod";
         public static LocString PodDesc = "A Gravitas sleeping capsule lined with lead.";
-        public static LocString PodEffect = "Rests like a Cot. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
+        public static LocString PodEffect = "A plain bed. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
 
         // ---- Rocket parts -----------------------------------------------------------------------------
         public static LocString NoseconeName = "Gravitas Drillcone";
@@ -71,6 +71,6 @@ namespace GravitasToolkit.Features.Space
         public static LocString BenchNoOrbitalTooltip = "Pick a research that needs Orbital research: the bench waits until then.";
         public static LocString BenchStudied = "Studied artifact kinds: {0}";
         public static LocString ShieldedSleepName = "Shielded Sleep";
-        public static LocString ShieldedSleepDesc = "Asleep in a Shielded Sleep Pod: no radiation taken in, some shed.";
+        public static LocString ShieldedSleepDesc = "Asleep in a Shielded Sleep Pod: adequate rest, no radiation taken in, some shed.";
     }
 }
