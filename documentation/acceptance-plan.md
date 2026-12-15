@@ -81,7 +81,7 @@ without a passing record; `none` = no spec.
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | written | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | written | — |
-| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | — | none | The Customize window, choosers, real mouse |
+| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | written | The colony start screen's Customize button; the Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | written | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | written | Slider feel |
 | `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | — | none | The New colony window, real mouse, 1280x800 |
@@ -157,7 +157,8 @@ without a passing record; `none` = no spec.
 
 Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) take the bool property named after a
 feature's `Id`. `DupeGeneration` is a mode and `WasteNot` has two options and no property of its own; their specs need
-a step that sets the option, or a hook that maps the feature to its options.
+a step that sets the option, or a hook that maps the feature to its options. `DupeGeneration.feature` sets the mode and
+the pod's numbers with Given steps (no control run for those scenarios) and tags its on/off sub-options.
 
 ## Rule map: DupeLife
 
@@ -222,13 +223,13 @@ on/off sub-options.
 
 | Rule | Scenarios |
 |---|---|
-| At colony start, a Duplicant card has a Customize button; at `Never` it has none | none |
-| An untouched Duplicant is the game's; every change is a trade within the roll's points | none |
-| With `DupeGenerationPoints`, points can be added up to 40 and an attribute can reach 20 | none |
-| The Printing Pod offers the set number of Duplicants and care packages (`DupeGenerationPodDuplicants`, `...PodCarePackages`) | none |
-| With `DupeGenerationPodReroll`, the pod's cards can be rerolled | none |
-| With `DupeGenerationCarePackages`, a care package can be chosen from the game's list | none |
-| A printed Duplicant loads without the mod | none |
+| At colony start, a Duplicant card has a Customize button; at `Never` it has none | Checked on the Printing Pod's cards (the harness cannot reach the colony start screen): A Printing Pod Duplicant card has a Customize button when editing covers the pod; With editing set to Never, no card has a Customize button |
+| An untouched Duplicant is the game's; every change is a trade within the roll's points | An untouched Duplicant stays the game's roll; Every change is a trade within the roll's points |
+| With `DupeGenerationPoints`, points can be added up to 40 and an attribute can reach 20 | With change points, a Duplicant takes up to 40 points and an attribute reaches 20 |
+| The Printing Pod offers the set number of Duplicants and care packages (`DupeGenerationPodDuplicants`, `...PodCarePackages`) | The Printing Pod offers the set numbers of Duplicants and care packages |
+| With `DupeGenerationPodReroll`, the pod's cards can be rerolled | A Printing Pod Duplicant card can be rerolled; A Printing Pod care package card can be rerolled |
+| With `DupeGenerationCarePackages`, a care package can be chosen from the game's list | A care package can be chosen among those the pod could offer |
+| A printed Duplicant loads without the mod | A customized Duplicant is printed as edited and kept through save and load; A colony with a customized Duplicant loads without the mod |
 
 ## Rule map: Blueprints
 
