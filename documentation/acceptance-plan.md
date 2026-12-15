@@ -81,10 +81,10 @@ without a passing record; `none` = no spec.
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
 | `SpacePoiInfo` | A | A space POI's panel shows its mass, refill and time until full (Spaced Out) | `SpacePoiInfo.feature` | 0 of 1 pass (build 766861), the rest blocked | — |
 | `FallingSand` | A | Sand that falls after a dig is marked for digging where it lands | `FallingSand.feature` | passes (build 766861) | — |
-| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | written | The colony start screen's Customize button; the Customize window, choosers, real mouse |
+| `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | `DupeGeneration.feature` | passes (build 766861) | The colony start screen's Customize button; the Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
-| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | written | The New colony window, real mouse, 1280x800 |
+| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | passes (build 766861) | The New colony window, real mouse, 1280x800 |
 | `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | passes (build 766861) | Looks |
 | `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | passes (build 766861) | — |
 | `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | passes (build 766861) | — |
@@ -111,11 +111,11 @@ without a passing record; `none` = no spec.
 | `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | `ExtraDuplicants.feature` | passes (build 766861) | Faces, hair layers in 3 views |
 | `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | `StuckRecovery.feature` | passes (build 766861) | — |
 | `UnburyItems` | A | Ore buried in Neutronium comes out | `UnburyItems.feature` | passes (build 766861) | — |
-| `Blueprints` | C | [Rule map](#rule-map-blueprints) | `Blueprints.feature` | written | Selector, viewer, placement ghost, real mouse |
+| `Blueprints` | C | [Rule map](#rule-map-blueprints) | `Blueprints.feature` | passes (build 766861) | Selector, viewer, placement ghost, real mouse |
 | `BionicStressReactions` | B | A new Bionic rolls one of the added stress reactions; a Bionic's vomit is gunk (Bionic) | `BionicStressReactions.feature` | passes (build 766861) | — |
 | `PlanWithoutMaterials` | A | A build order can be placed with a discovered material that is out of stock, and waits | `PlanWithoutMaterials.feature` | passes (build 766861) | — |
 | `SafeRowDeconstruct` | A | A row of tiles held at one end is taken down from its far end | `SafeRowDeconstruct.feature` | passes (build 766861) | — |
-| `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | `PerfMonitor.feature` | written | Meter placement at 100 % and 135 %; window looks |
+| `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | `PerfMonitor.feature` | passes (build 766861) | Meter placement at 100 % and 135 %; window looks |
 | `RealTimeClock` | A | The computer's time shows after the frame rate meter | `RealTimeClock.feature` | passes (build 766861) | Looks |
 | `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | `VsyncSetting.feature` | passes (build 766861) | — |
 | `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | passes (build 766861) | — |
@@ -123,7 +123,7 @@ without a passing record; `none` = no spec.
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
 | `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | passes (build 766861) | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
-| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | written | Everything by controller and touch on a real Deck |
+| `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | `SteamDeck.feature` | passes (build 766861) | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | `SandboxDebug.feature` | passes (build 766861) | — |
 | `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
@@ -153,7 +153,7 @@ without a passing record; `none` = no spec.
 | `ProbeTheTear` | B | A rocket sent into the Temporal Tear comes back after 5 cycles with its reward; a recall brings it back with nothing; the probe is kept through save and load | — | none | — |
 | `SpaceArk` | B | A crewed rocket at the seed vault brings back its seeds and eggs; the vault is kept through save and load | — | none | — |
 | `SpaceSchematics` (R) | B | A claimed schematic adds its building to the build menu without research; a built one is kept through save and load; turned off, saved parts load as the game's modules | — | none | Building art |
-| `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties`, `DupeLifeSocialNeed`, `DupeLifeGrief` (`.feature`) | passes (build 766861); `DupeLifeSocialNeed`, `DupeLifeGrief` written | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
+| `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties`, `DupeLifeSocialNeed`, `DupeLifeGrief` (`.feature`) | passes (build 766861) | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
 
 Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) take the bool property named after a
 feature's `Id`. `DupeGeneration` is a mode and `WasteNot` has two options and no property of its own; their specs need
@@ -190,16 +190,16 @@ feels is for the player.
 
 | Rule | Scenarios |
 |---|---|
-| With `SteamDeckOnPc`, the compact HUD replaces the game's HUD parts (scaled away, still running) | `SteamDeck.feature`: Deck mode on a PC replaces the game's HUD parts (written) |
-| Y opens the Build wheel; a building picked from it is in hand | `SteamDeck.feature`: Holding Y opens the Build wheel (written) |
-| X opens the Tools wheel; R2 opens the overlays wheel | `SteamDeck.feature`: Holding X opens the Tools wheel; Holding the overlays button (R4: R2 needs Steam Input) (written) |
-| A tap and a hold of the same button do different things (0.25 s) | `SteamDeck.feature`: A tap of X is still the game's Dig tool (written) |
-| View held raises the speed one step every 0.6 s, up to 3 | `SteamDeck.feature`: View held speeds the game up (written) |
-| B closes the game's message dialog | `SteamDeck.feature`: B closes the game's message window (written) |
-| A long press on a switch flips it (with `InstantSwitchToggle`) | `SteamDeck.feature`: A held on a Signal Switch flips it (written; the finger's long press is for the player) |
-| No wheel or panel opens over a modal screen | `SteamDeck.feature`: No wheel opens over the pause menu (written) |
-| The pause menu has a "Deck controls" page | `SteamDeck.feature`: The pause menu has a Deck controls page (written) |
-| Off, the game's own HUD and controls come back | `SteamDeck.feature`: Turned off in game, the game's own HUD comes back; a held button is the game's own press again (written) |
+| With `SteamDeckOnPc`, the compact HUD replaces the game's HUD parts (scaled away, still running) | `SteamDeck.feature`: Deck mode on a PC replaces the game's HUD parts (passes) |
+| Y opens the Build wheel; a building picked from it is in hand | `SteamDeck.feature`: Holding Y opens the Build wheel (passes) |
+| X opens the Tools wheel; R2 opens the overlays wheel | `SteamDeck.feature`: Holding X opens the Tools wheel; Holding the overlays button (R4: R2 needs Steam Input) (passes) |
+| A tap and a hold of the same button do different things (0.25 s) | `SteamDeck.feature`: A tap of X is still the game's Dig tool (passes) |
+| View held raises the speed one step every 0.6 s, up to 3 | `SteamDeck.feature`: View held speeds the game up (passes) |
+| B closes the game's message dialog | `SteamDeck.feature`: B closes the game's message window (passes) |
+| A long press on a switch flips it (with `InstantSwitchToggle`) | `SteamDeck.feature`: A held on a Signal Switch flips it (passes; the finger's long press is for the player) |
+| No wheel or panel opens over a modal screen | `SteamDeck.feature`: No wheel opens over the pause menu (passes) |
+| The pause menu has a "Deck controls" page | `SteamDeck.feature`: The pause menu has a Deck controls page (passes) |
+| Off, the game's own HUD and controls come back | `SteamDeck.feature`: Turned off in game, the game's own HUD comes back; a held button is the game's own press again (passes) |
 
 ## Rule map: ClusterSetup
 

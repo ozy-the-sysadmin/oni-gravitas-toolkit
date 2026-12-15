@@ -1,0 +1,81 @@
+{
+  "feature": "Steam Deck",
+  "file": "tools/acceptance/SteamDeck.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "Deck mode on a PC replaces the game\u0027s HUD parts with the compact interface",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Holding Y opens the Build wheel, and a building picked from it is in hand",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Holding X opens the Tools wheel instead of the Dig tool",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Holding the overlays button opens the overlays wheel",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A tap of X is still the game\u0027s Dig tool, a hold opens the Tools wheel",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "View held speeds the game up one step at a time to 3",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "B closes the game\u0027s message window",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A held on a Signal Switch flips it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "No wheel opens over the pause menu",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The pause menu has a Deck controls page",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turned off in game, the game\u0027s own HUD comes back",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turned off in game, a held button is the game\u0027s own press again",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

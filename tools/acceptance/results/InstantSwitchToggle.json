@@ -3,7 +3,7 @@
   "file": "tools/acceptance/InstantSwitchToggle.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "modVersion": "0.18.1-dev.34\u002B69dc274.dirty",
   "scenarios": [
     {
       "name": "Shift\u002Bclick flips a Signal Switch without selecting it",

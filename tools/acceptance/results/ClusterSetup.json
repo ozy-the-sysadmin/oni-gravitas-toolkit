@@ -1,0 +1,69 @@
+{
+  "feature": "New colony",
+  "file": "tools/acceptance/ClusterSetup.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "New Game opens the New colony window and none of the game\u0027s setup screens",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A colony started from the window has the starting asteroid, asteroid count and story traits chosen",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Reroll changes the outer asteroids and points of interest, not the start or the counts",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The count sliders add asteroids and points of interest",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The count sliders remove every asteroid but the starting one",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Demolior without a Temporal Tear shows an error and disables Start",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A saved preset loads the setup it was saved with",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A preset\u0027s settings code imports as the same setup",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With the option off at load, New Game opens the game\u0027s own setup screens",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}

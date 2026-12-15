@@ -1,0 +1,75 @@
+{
+  "feature": "Duplicant editing and Printing Pod",
+  "file": "tools/acceptance/DupeGeneration.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "scenarios": [
+    {
+      "name": "A Printing Pod Duplicant card has a Customize button when editing covers the pod",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "With editing set to Never, no card has a Customize button",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "An untouched Duplicant stays the game\u0027s roll",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "Every change is a trade within the roll\u0027s points",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "With change points, a Duplicant takes up to 40 points and an attribute reaches 20",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The Printing Pod offers the set numbers of Duplicants and care packages",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "A Printing Pod Duplicant card can be rerolled",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Printing Pod care package card can be rerolled",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A care package can be chosen among those the pod could offer",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A customized Duplicant is printed as edited and kept through save and load",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    },
+    {
+      "name": "A colony with a customized Duplicant loads without the mod",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}
