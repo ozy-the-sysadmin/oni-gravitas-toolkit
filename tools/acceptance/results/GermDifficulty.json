@@ -3,13 +3,13 @@
   "file": "tools/acceptance/GermDifficulty.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.24\u002B9ca3899",
+  "modVersion": "0.18.1-dev.29\u002Bb19d17e.dirty",
   "scenarios": [
     {
       "name": "At Virulent, Slimelung lives longer in oxygen",
-      "verdict": "blocked",
-      "control": "",
-      "reason": "setup failed: the lab\u0027s air is Oxygen at 30 degrees Celsius carrying Slimelung germs: Exception: radiation reaches the lab (4.1 rads), and it kills germs: this needs a lab out of its reach at OniTests.SystemSpecsSteps.AirAtTemperature(Element element, Int32 celsius, Disease germ)\u002BMoveNext()"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     },
     {
       "name": "The colony\u0027s Germs level is kept through save and load",

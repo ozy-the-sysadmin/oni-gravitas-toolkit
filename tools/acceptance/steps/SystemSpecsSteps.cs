@@ -645,30 +645,34 @@ namespace OniTests
         }
 
         /// <summary>
-        /// Insulite instead of the lab's granite shell, put back after: the air keeps its temperature whatever the rock
-        /// around the lab (a cold asteroid otherwise cools it below a germ's growth range, where the germ dies in seconds).
+        /// Neutronium instead of the lab's granite shell, 20,000 kg a cell, put back after. It conducts no heat, so the air
+        /// keeps its temperature whatever the rock around the lab (a cold asteroid otherwise cools it below a germ's growth
+        /// range, where the germ dies in seconds). And it stops all radiation, which kills germs too: a natural tile absorbs
+        /// factor x (0.3 + 0.7 x mass / 2,000 kg), capped at 100 % (GameUtil.GetRadiationAbsorptionPercentage);
+        /// Neutronium's factor is 0.9, so 20,000 kg absorbs everything (Lead at its 2,000 kg cap stops 85 %, Insulite 39 %
+        /// at 1,000 kg).
         /// </summary>
-        [Given("the lab's walls are Insulite")]
-        public static IEnumerator WallsAreInsulite()
+        [Given("the lab's walls are Neutronium")]
+        public static IEnumerator WallsAreNeutronium()
         {
-            ScenarioContext.SetupOnly("insulating the lab");
+            ScenarioContext.SetupOnly("shielding the lab");
             if (!Lab.Exists) throw new Exception("no lab: start the scenario with \"Given a lab\"");
             List<int> walls = LabWalls().ToList();
             ScenarioContext.OnCleanup(() =>
             {
                 foreach (int c in walls)
-                    if (Grid.IsValidCell(c) && Grid.Element[c].id == SimHashes.SuperInsulator)
+                    if (Grid.IsValidCell(c) && Grid.Element[c].id == SimHashes.Unobtanium)
                         SimMessages.ReplaceAndDisplaceElement(c, SimHashes.Granite, CellEventLogger.Instance.SandBoxTool, 1000f, 293f);
             });
             foreach (int c in walls)
-                SimMessages.ReplaceAndDisplaceElement(c, SimHashes.SuperInsulator, CellEventLogger.Instance.SandBoxTool, 1000f, 293f);
-            yield return Wait.Until(() => walls.All(c => Grid.Element[c].id == SimHashes.SuperInsulator), 10f, "the lab's walls to turn to Insulite");
+                SimMessages.ReplaceAndDisplaceElement(c, SimHashes.Unobtanium, CellEventLogger.Instance.SandBoxTool, 20000f, 293f);
+            yield return Wait.Until(() => walls.All(c => Grid.Element[c].id == SimHashes.Unobtanium), 10f, "the lab's walls to turn to Neutronium");
         }
 
         /// <summary>
         /// As "the lab's air is {element} with {germ} germs" (10,000 germs in 1.2 kg per cell), at a chosen temperature: a
         /// germ also dies by its temperature rule below its growth range (Slimelung: below 20 degrees C, down to a half-life of 10 s at 10 degrees C).
-        /// Blocks when radiation reaches the lab: it kills germs too.
+        /// Blocks when radiation still reaches the lab after a few seconds: it kills germs too.
         /// </summary>
         [Given("the lab's air is {element} at {int} degrees Celsius carrying {germ} germs")]
         public static IEnumerator AirAtTemperature(Element element, int celsius, Disease germ)
@@ -683,8 +687,9 @@ namespace OniTests
                 SimMessages.ReplaceElement(c, element.id, CellEventLogger.Instance.SandBoxTool, 1.2f, kelvin, idx, GermsPerAirCell);
             yield return Wait.Until(() => cells.All(c => Grid.Element[c].id == element.id && Grid.DiseaseIdx[c] == idx), 10f,
                 "the lab filled with " + Names.Plain(element.name) + " carrying " + Names.Plain(germ.Name));
-            float rads = cells.Max(c => Grid.Radiation[c]);
-            if (rads > 0f) throw new Exception("radiation reaches the lab (" + rads.ToString("0.#") + " rads), and it kills germs: this needs a lab out of its reach");
+            // The sim recomputes radiation every tick: give it a moment after the walls changed.
+            yield return Wait.GameTime(10f, () => cells.All(c => Grid.Radiation[c] <= 0f),
+                () => "radiation still reaches the lab (" + cells.Max(c => Grid.Radiation[c]).ToString("0.#") + " rads at most), and it kills germs");
         }
 
         private static string LabAir()

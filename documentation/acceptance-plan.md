@@ -121,7 +121,7 @@ without a passing record; `none` = no spec.
 | `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | passes (build 766861) | — |
 | `GermSensorFilter` | B | An unticked germ type reads as no germs on a Germ Sensor; the ticks are kept through save and load | `GermSensorFilter.feature` | passes (build 766861) | — |
 | `PollenMood` | B | A Duplicant who smelled flowers gets +1 morale; turned off, it loses it at once | `PollenMood.feature` | passes (build 766861) | — |
-| `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | 1 of 2 pass (build 766861), the rest blocked | — |
+| `GermDifficulty` (R) | B | New colony settings offer a Germs level; at Virulent, Slimelung lives longer in oxygen; the level is kept in the save | `GermDifficulty.feature` | passes (build 766861) | — |
 | `GermsAbsorbed` | B | A Duplicant breathing Slimelung absorbs it, shown in its vitals; past its threshold it falls sick; absorbed germs clear over cycles; the amounts are kept through save and load | `GermsAbsorbed.feature` | passes (build 766861) | Status line colours; zombie walk looks |
 | `SteamDeck` | C | [Rule map](#rule-map-steamdeck) | — | none | Everything by controller and touch on a real Deck |
 | `ModCleanup` | Generic | Nothing to observe in a harness game (needs Steam subscriptions) | — | none | A removed Workshop mod leaves the list |

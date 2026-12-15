@@ -9,13 +9,14 @@
 # rules come back at once, so each scenario has its control run. Over 300 s Slimelung in oxygen keeps 84 % of itself at
 # the game's rules and 97 % at Virulent, inside its growth range (20 to 90 degrees C). Below 20 degrees C its
 # temperature rule kills it as well (half-life 1,200 s at 20, 10 s at 10): a lab carved in a cold asteroid cools its
-# air there, so the lab gets Insulite walls and warm air.
+# air there. Radiation kills it too, and reaches labs near radioactive rock or space. So the lab gets Neutronium walls
+# (no heat flow, every ray stopped) and warm air.
 @option:GermDifficulty
 Feature: Germs world setting
 
   Scenario: At Virulent, Slimelung lives longer in oxygen
     Given a lab
-    And the lab's walls are Insulite
+    And the lab's walls are Neutronium
     And the colony's Germs level is Virulent
     And the lab's air is Oxygen at 30 degrees Celsius carrying Slimelung germs
     And the germs in the lab's air are counted
