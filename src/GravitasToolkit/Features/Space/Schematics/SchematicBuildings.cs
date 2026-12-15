@@ -292,8 +292,9 @@ namespace GravitasToolkit.Features.Space
     }
 
     /// <summary>
-    /// Shielded Sleep Pod: a Comfy Bed lined with lead, whose sleeper takes in no radiation and sheds some. Its own still
-    /// art (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
+    /// Shielded Sleep Pod: a bed in the Comfy Bed's footprint, lined with lead, whose sleeper takes in no radiation and sheds
+    /// some. It rests like a Cot and counts as one in rooms (no Private Bedroom), so the shielding is its only gain. Its own
+    /// still art (<c>gt_sleep_pod</c>, tools/SpaceArt/sleep_pod.py) fits the Comfy Bed's sleep animation.
     /// </summary>
     public sealed class ShieldedSleepPodSchematicConfig : IBuildingConfig
     {
@@ -319,15 +320,14 @@ namespace GravitasToolkit.Features.Space
 
         public override void ConfigureBuildingTemplate(GameObject go, Tag prefab_tag)
         {
-            new LuxuryBedConfig().ConfigureBuildingTemplate(go, prefab_tag);
+            go.AddOrGet<LoopingSounds>();
+            go.GetComponent<KPrefabID>().AddTag(RoomConstraints.ConstraintTags.BedType);
         }
 
         public override void DoPostConfigureComplete(GameObject go)
         {
             new LuxuryBedConfig().DoPostConfigureComplete(go);
-            Bed bed = go.GetComponent<Bed>();
-            List<string> effects = new List<string>(bed.effects) { EffectId };
-            bed.effects = effects.ToArray();
+            go.GetComponent<Bed>().effects = new[] { "BedStamina", "BedHealth", EffectId };
         }
 
         /// <summary>The sleep effect (data: the game skips an unknown effect on load). Registered with the database.</summary>

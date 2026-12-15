@@ -342,8 +342,8 @@ Option `SpaceSchematics` (Spaced Out, restart). Code in `src/GravitasToolkit/Fea
   - Xenology Bench: a Duplicant who can study artifacts studies one (60 s): +100 orbital research points into the
     active research. Each artifact kind once per colony; deliveries pause unless the active research needs orbital
     points.
-  - Shielded Sleep Pod: a Comfy Bed (4 by 2, plastic and lead, its rest and decor) whose sleeper takes in no radiation
-  and sheds radiation (as the Radiation Eater trait).
+  - Shielded Sleep Pod: a bed in the Comfy Bed's footprint (4 by 2, plastic and lead, its decor) that rests like a Cot
+  and counts as one in rooms; its sleeper takes in no radiation and sheds radiation (as the Radiation Eater trait).
 - Rocket parts:
   - Gravitas Drillcone: drills 25 % faster on 20 % less diamond per kilogram.
   - Radiation Collector Module: in flight, turns the radiation around the rocket into radbolts for the rocket's

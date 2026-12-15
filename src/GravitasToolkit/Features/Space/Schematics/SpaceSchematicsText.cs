@@ -30,8 +30,8 @@ namespace GravitasToolkit.Features.Space
         public static LocString BenchEffectFormat = "A researcher studies a space artifact once: {0} Orbital research for the current research, when it needs Orbital research. The artifact is returned. Each kind of artifact can be studied once per colony.";
 
         public static LocString PodName = "Shielded Sleep Pod";
-        public static LocString PodDesc = "A Gravitas comfy bed lined with lead.";
-        public static LocString PodEffect = "A comfy bed. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
+        public static LocString PodDesc = "A Gravitas sleeping capsule lined with lead.";
+        public static LocString PodEffect = "Rests like a Cot. A Duplicant asleep in it takes in no radiation and sheds some of what it has.";
 
         // ---- Rocket parts -----------------------------------------------------------------------------
         public static LocString NoseconeName = "Gravitas Drillcone";
