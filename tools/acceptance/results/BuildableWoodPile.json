@@ -1,0 +1,27 @@
+{
+  "feature": "Buildable Wood Pile",
+  "file": "tools/acceptance/BuildableWoodPile.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "scenarios": [
+    {
+      "name": "The Wood Pile is in the Base menu",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The Wood Pile is built from Wood",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Duplicants fill a built Wood Pile with Wood",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

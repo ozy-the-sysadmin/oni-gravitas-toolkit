@@ -63,7 +63,7 @@ without a passing record; `none` = no spec.
 | `SandboxTools` | A | The Destroy tool with a filter removes only the chosen kind | — | none | — |
 | `SuitTrashOutput` (R) | A | A worn suit leaves the suit dock by its rail output | — | none | — |
 | `RefuelWhenDisabled` | A | Duplicants keep supplying a building that is switched off | — | none | — |
-| `BuildableBackwall` (R) | B | Natural Backwall is in the Base menu and gets built; a built backwall is kept through save and load; turned off, built backwalls stay | — | none | Looks of the backwall |
+| `BuildableBackwall` (R) | B | Natural Backwall is in the Base menu and gets built; a built backwall is kept through save and load; turned off, built backwalls stay | `BuildableBackwall.feature` | written | Looks of the backwall |
 | `LoadingScreen` | A | Loading a colony shows lines about its Duplicants | — | none | Looks, progress bar |
 | `SweepByType` | A | A sweep with a kind filter marks only items of that kind | — | none | — |
 | `BetterAirFilters` (R) | A | A Deodorizer can be built on a wall or a ceiling | — | none | — |
@@ -98,7 +98,7 @@ without a passing record; `none` = no spec.
 | `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | — | none | Real mouse on the tree |
 | `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | — | none | — |
 | `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | — | none | — |
-| `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | — | none | Mirrored look |
+| `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | written | Mirrored look |
 | `GymSchedule` (R) | B | A room with a Manual Generator built to the Gym's rules is a Gym; Duplicants on an Exercise shift run its generators; the shift is kept through save and load | — | none | Schedule screen |
 | `AchievementTracker` | B | The trophy button opens the colony's achievements with their progress; a pinned achievement is kept through save and load | — | none | Window looks, real mouse |
 | `PipPlantNotice` | A | A notice appears when a Pip plants a seed | — | none | Sound |
@@ -125,13 +125,13 @@ without a passing record; `none` = no spec.
 | `SandboxDebug` | A | The DEBUG button turns debug mode on and off | — | none | — |
 | `ClassicMagma` | Generic | Only looks: magma drawn as before U59 | — | none | Magma's looks |
 | `AllSkins` | A | A base-game skin not owned can be chosen | — | none | — |
-| `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | — | none | Looks |
+| `SteelLadder` (R) | B | The Steel Ladder is in the Base menu and gets built from Steel; Duplicants climb it faster than a ladder; a built one is kept through save and load | `SteelLadder.feature` | written | Looks |
 | `UnifiedRates` | A | A rate shows per second and per cycle | — | none | — |
 | `Darkness` | Generic | Only looks: nothing in the game changes | — | none | Darkness and Duplicant light looks |
 | `DispenserDropGuard` | B | With Protect Drops on, only higher-priority storage collects what the dispenser drops; the setting is kept through save and load | — | none | — |
-| `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | — | none | — |
+| `BuildableWoodPile` (R) | B | The Wood Pile is in the Base menu once researched and gets built; a built one works as the game's (Frosty Planet) | `BuildableWoodPile.feature` | written | — |
 | `RotateBuildings` (R) | A | A building the game keeps one way can be mirrored | — | none | Looks of mirrored buildings |
-| `HolidayDecorations` (R) | B | The Holiday Tree is offered only in its season (or all year with the setting); it lights like a Floor Lamp; a built one is kept through save and load | — | none | Tree art |
+| `HolidayDecorations` (R) | B | The Holiday Tree is offered only in its season (or all year with the setting); it lights like a Floor Lamp; a built one is kept through save and load | `HolidayDecorations.feature` | written | Tree art |
 | `CrittersFallThroughOpenDoors` | A | A critter on an open door falls through | — | none | — |
 | `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | — | none | — |
 | `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | — | none | — |

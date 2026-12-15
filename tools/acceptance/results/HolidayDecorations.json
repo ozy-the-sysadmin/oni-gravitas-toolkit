@@ -1,0 +1,27 @@
+{
+  "feature": "Holiday decorations",
+  "file": "tools/acceptance/HolidayDecorations.feature",
+  "date": "2026-12-15",
+  "gameBuild": "766861",
+  "modVersion": "0.18.1-dev.1\u002B1c7b4e1.dirty",
+  "scenarios": [
+    {
+      "name": "With Christmas all year, the Holiday Tree is offered any day",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The Holiday Tree lights like a Lamp",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A built Holiday Tree is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
