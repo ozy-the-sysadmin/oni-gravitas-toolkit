@@ -2,6 +2,28 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.18.1 - 2026-12-15
+
+### Changed
+- Dupe Life: bad events (and the pet peeve) now count only against a Duplicant's lifestyle track; their work track grows only from doing work they like.
+- Turning the Germs world setting off in a running colony now takes effect the next time the colony is loaded, so it can no longer crash the game.
+
+### Fixed
+- Blueprints: the Materials tab shows material names instead of raw link tags.
+- Blueprints: in the Save dialog the layer chips wrap tidily under their label, and the suggested name is the room captured ("Barracks") or its most common building.
+- Turning Classic magma on or off in a running colony no longer can crash the game; the change now shows the next time a colony is loaded.
+- Dupe Life: the Colony life screen's Relationships page shows each tie next to the names, without a wide gap.
+- Dupe Life: Duplicants who spend their days together now become friends, and work in their interests feeds their work track, even when the work is never finished.
+- Dupe Life: the Game Table's progress bars sit over the two players.
+- Germs absorbed: the Condition rows show the share of the sickness threshold ("Absorbed Food Poisoning: 35%"), so they stay on one line at large UI scales; the amounts are in the tooltip.
+- Dupe Life: portraits in the Life tab no longer draw over the tabs when their row is scrolled out of view.
+- Dupe Life: the Life tab names a favourite pastime by its building ("Jukebot"), not by its effect.
+- Dupe Life: hats and helmets in the Life tab's relationship cards no longer cover the Friendship label.
+- Automation labels: the settings are written above the sensors and gates, no longer over their ports.
+- New colony: Space rows that need a star fade out with star None, and say so in their tooltip and help.
+- Dupe Life: the three perk cards are the same width, and percentages read "5%" without a space.
+- Dupe Life: the perk choice window says plainly when the perk is lost, and counts "1 day" without a plural.
+
 ## v0.18.0 - 2026-12-15
 
 ### New
