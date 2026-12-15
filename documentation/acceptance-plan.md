@@ -84,7 +84,7 @@ without a passing record; `none` = no spec.
 | `DupeGeneration` (a mode, not on/off) | C | [Rule map](#rule-map-dupegeneration) | — | none | The Customize window, choosers, real mouse |
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
-| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | — | none | The New colony window, real mouse, 1280x800 |
+| `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | written | The New colony window, real mouse, 1280x800 |
 | `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | passes (build 766861) | Looks |
 | `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | passes (build 766861) | — |
 | `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | passes (build 766861) | — |
@@ -206,14 +206,14 @@ Design: [new-colony.md](new-colony.md).
 
 | Rule | Scenarios |
 |---|---|
-| New Game opens one New colony window | none |
-| Start makes a colony with the setup chosen (start asteroid, counts, settings, story traits) | none |
-| Reroll gives new outer asteroids and POIs around the same start | none |
-| Count sliders add or remove asteroids and POIs, never the start asteroid | none |
-| Start is disabled while an error is shown | none |
-| A preset saved and loaded gives the same setup (and its settings code imports) | none |
-| The Demolior and Geothermal Heat Pump story traits can be chosen | none |
-| Off at load, New Game opens the game's own screens | none |
+| New Game opens one New colony window | New Game opens the New colony window and none of the game's setup screens |
+| Start makes a colony with the setup chosen (start asteroid, counts, settings, story traits) | A colony started from the window has the starting asteroid, asteroid count and story traits chosen (game settings and point of interest counts not checked) |
+| Reroll gives new outer asteroids and POIs around the same start | Reroll changes the outer asteroids and points of interest, not the start or the counts |
+| Count sliders add or remove asteroids and POIs, never the start asteroid | The count sliders add asteroids and points of interest; The count sliders remove every asteroid but the starting one |
+| Start is disabled while an error is shown | Demolior without a Temporal Tear shows an error and disables Start |
+| A preset saved and loaded gives the same setup (and its settings code imports) | A saved preset loads the setup it was saved with; A preset's settings code imports as the same setup |
+| The Demolior and Geothermal Heat Pump story traits can be chosen | Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither |
+| Off at load, New Game opens the game's own screens | With the option off at load, New Game opens the game's own setup screens (`@every-option-off`) |
 
 ## Rule map: DupeGeneration
 
