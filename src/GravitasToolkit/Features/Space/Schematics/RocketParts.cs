@@ -26,6 +26,9 @@ namespace GravitasToolkit.Features.Space
         public const string HabitatPart = "Habitat";
         /// <summary>The Radiation Collector Module's own art, in the Solar Panel Module's place (tools/SpaceArt/collector_module.py).</summary>
         public const string CollectorArt = "gt_collector_module_kanim";
+        /// <summary>The Gravitas Drillcone's own art, in the Drillcone's place (tools/SpaceArt/drillcone.py); its meter stays the game's.</summary>
+        public const string DrillconeArt = "gt_drillcone_kanim";
+        public const string DrillconeGameArt = "rocket_nosecone_gathering_kanim";
 
         /// <summary>Our module and the game module it is saved as.</summary>
         public static readonly KeyValuePair<string, string>[] SavedAs =
@@ -262,7 +265,7 @@ namespace GravitasToolkit.Features.Space
     }
 
     /// <summary>
-    /// What makes a game rocket module one of ours; saved with it. On spawn: our name and colour, and for each kind its
+    /// What makes a game rocket module one of ours; saved with it. On spawn: our name and art (or colour), and for each kind its
     /// behaviour (a faster drill, radbolt collection). Kept by the game modules only where a save holds it
     /// (<see cref="RocketParts.KeepOnGameModules"/>), so the game's own modules are untouched.
     /// </summary>
@@ -292,11 +295,13 @@ namespace GravitasToolkit.Features.Space
                     gameObject.AddOrGet<RadiationCollector>();
                     return;
                 }
-                SchematicBuildings.TintPrefab(gameObject);
                 if (part == RocketParts.NoseconePart)
                 {
+                    UseArt(RocketParts.DrillconeArt, RocketParts.DrillconeGameArt);
                     RocketParts.FastDrills.Add(gameObject);
+                    return;
                 }
+                SchematicBuildings.TintPrefab(gameObject);
             }
             catch (Exception e)
             {
@@ -305,23 +310,39 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>
-        /// Our art on a module loaded as the game's (saved under its name): on the module and on the meter the game module
-        /// may already have attached (the ones showing the game module's art); a meter made later copies the module's art.
+        /// Our art on the module, whether it is ours or loaded as the game's (saved under its name), and on its meters
+        /// (made with the module's first art, before spawn) <paramref name="meterKanim"/>, or our art when null; a swapped
+        /// meter plays its anim again and is told to refresh its level.
         /// </summary>
-        private void UseArt(string kanim)
+        private void UseArt(string kanim, string meterKanim = null)
         {
             KAnimFile art = Assets.GetAnim(kanim);
-            KAnimFile game = GetComponent<Building>()?.Def.AnimFiles[0];
-            if (art == null || game == null || game == art)
+            KAnimFile meterArt = meterKanim == null ? art : Assets.GetAnim(meterKanim);
+            KBatchedAnimController module = GetComponent<KBatchedAnimController>();
+            if (art == null || meterArt == null || module == null || module.AnimFiles == null || module.AnimFiles.Length == 0)
             {
                 return;
             }
-            foreach (KBatchedAnimController anim in GetComponentsInChildren<KBatchedAnimController>(true))
+            KAnimFile first = module.AnimFiles[0];
+            if (first != art)
             {
-                if (anim.AnimFiles != null && anim.AnimFiles.Length > 0 && anim.AnimFiles[0] == game)
+                module.SwapAnims(new[] { art });
+            }
+            bool swapped = false;
+            foreach (KBatchedAnimController meter in GetComponentsInChildren<KBatchedAnimController>(true))
+            {
+                if (meter != module && meter.AnimFiles != null && meter.AnimFiles.Length > 0
+                    && (meter.AnimFiles[0] == first || meter.AnimFiles[0] == art) && meter.AnimFiles[0] != meterArt)
                 {
-                    anim.SwapAnims(new[] { art });
+                    string anim = meter.initialAnim;
+                    meter.SwapAnims(new[] { meterArt });
+                    meter.Play(anim, KAnim.PlayMode.Paused);
+                    swapped = true;
                 }
+            }
+            if (swapped)
+            {
+                Trigger((int)GameHashes.OnStorageChange);
             }
         }
 
@@ -509,7 +530,10 @@ namespace GravitasToolkit.Features.Space
         }
     }
 
-    /// <summary>Gravitas Drillcone: the Drillcone's set-up; faster and lighter on diamond through <see cref="GravitasRocketPart"/>.</summary>
+    /// <summary>
+    /// Gravitas Drillcone: the Drillcone's set-up; faster and lighter on diamond through <see cref="GravitasRocketPart"/>,
+    /// which also gives its diamond meter back the game's art.
+    /// </summary>
     public sealed class GravitasNoseconeSchematicConfig : IBuildingConfig
     {
         public override string[] GetRequiredDlcIds() => DlcManager.EXPANSION1;
@@ -518,7 +542,7 @@ namespace GravitasToolkit.Features.Space
         {
             SchematicBuildings.AddStrings(SchematicPool.Nosecone, SpaceSchematicsText.NoseconeName, SpaceSchematicsText.NoseconeDesc, SpaceSchematicsText.NoseconeEffect);
             // Same slots and masses as the Drillcone it is saved as (the game refunds by its own def's masses).
-            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Nosecone, 5, 4, "rocket_nosecone_gathering_kanim", 1000, 60f,
+            BuildingDef def = BuildingTemplates.CreateBuildingDef(SchematicPool.Nosecone, 5, 4, RocketParts.DrillconeArt, 1000, 60f,
                 new[] { BUILDINGS.ROCKETRY_MASS_KG.NOSE_CONE_TIER2[0], 4f }, new[] { SimHashes.Steel.ToString(), "BuildingGasket" }, 9999f,
                 BuildLocationRule.Anywhere, BUILDINGS.DECOR.NONE, NOISE_POLLUTION.NOISY.TIER2);
             RocketDef(def);

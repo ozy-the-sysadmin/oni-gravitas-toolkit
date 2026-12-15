@@ -381,11 +381,12 @@ parts keep their identity.
 ## Art to request
 
 The Shielded Sleep Pod (`gt_sleep_pod`, built by `tools/SpaceArt/sleep_pod.py`: a white capsule whose cushion meets
-the Comfy Bed's sleep animation) and the radiation collector module have their own art; the other buildings use the
-game's art. Gemini edits worth asking for:
+the Comfy Bed's sleep animation), the radiation collector module and the Gravitas Drillcone (`gt_drillcone`,
+`tools/SpaceArt/drillcone.py`: still, with the game's own diamond meter over it) have their own art; the other
+buildings use the game's art. Gemini edits worth asking for:
 
-- Rocket parts: the drillcone and the large habitat are tinted vanilla modules; Gravitas versions of
-  `rocket_nosecone_harvest` and `rocket_habitat_medium_module` would be the next requests.
+- Rocket parts: the large habitat is a tinted vanilla module; a Gravitas version of
+  `rocket_habitat_medium_module` would be the next request.
 
 ## Tested (Moono, 2026-12-11)
 
