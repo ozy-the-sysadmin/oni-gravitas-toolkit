@@ -3,10 +3,16 @@
   "file": "tools/acceptance/PipPlantNotice.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "A notice appears when a Pip plants a seed",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: a notice naming the new plant appears when a Pip plants a seed",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

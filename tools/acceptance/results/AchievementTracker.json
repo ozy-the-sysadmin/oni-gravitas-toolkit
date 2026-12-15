@@ -3,7 +3,7 @@
   "file": "tools/acceptance/AchievementTracker.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "The trophy button opens the colony\u0027s achievements with their progress",
@@ -13,6 +13,18 @@
     },
     {
       "name": "A pinned achievement is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: the trophy button opens the colony\u0027s achievements with their progress",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: the achievements of a pack the colony lacks read as needing that pack",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

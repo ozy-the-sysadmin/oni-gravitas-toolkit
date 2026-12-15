@@ -3,7 +3,7 @@
   "file": "tools/acceptance/SpacePoiInfo.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "A space POI\u0027s details show its maximum mass, refill rate and time until full",

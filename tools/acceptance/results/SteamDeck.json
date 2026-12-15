@@ -3,7 +3,7 @@
   "file": "tools/acceptance/SteamDeck.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.68\u002B4a816e1",
   "scenarios": [
     {
       "name": "Deck mode on a PC replaces the game\u0027s HUD parts with the compact interface",
@@ -73,6 +73,18 @@
     },
     {
       "name": "Turned off in game, a held button is the game\u0027s own press again",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: Deck mode on a PC replaces the game\u0027s HUD parts with the compact interface",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: holding Y opens the Build wheel, and a building picked from it is in hand",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
