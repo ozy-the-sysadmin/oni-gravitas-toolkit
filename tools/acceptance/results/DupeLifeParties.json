@@ -1,0 +1,15 @@
+{
+  "feature": "Dupe Life: parties",
+  "file": "tools/acceptance/DupeLifeParties.feature",
+  "date": "2026-12-14",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.1\u002B90b4448.dirty",
+  "scenarios": [
+    {
+      "name": "A party planned for today is baked and held",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

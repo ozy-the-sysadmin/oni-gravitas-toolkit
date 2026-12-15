@@ -1,0 +1,33 @@
+{
+  "feature": "Dupe Life: a Duplicant\u0027s days",
+  "file": "tools/acceptance/DupeLifeDays.feature",
+  "date": "2026-12-14",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.1\u002B90b4448.dirty",
+  "scenarios": [
+    {
+      "name": "Every Duplicant closes its day when the cycle ends",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The Life tab",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant\u0027s days are kept when the colony is saved and loaded",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant\u0027s days come back with it from a rocket trip",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

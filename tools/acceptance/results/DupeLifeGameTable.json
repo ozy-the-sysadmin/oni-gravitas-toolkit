@@ -1,0 +1,15 @@
+{
+  "feature": "Dupe Life: the Game Table",
+  "file": "tools/acceptance/DupeLifeGameTable.feature",
+  "date": "2026-12-14",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.1\u002B90b4448.dirty",
+  "scenarios": [
+    {
+      "name": "Two friends play a board game on their break",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

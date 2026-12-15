@@ -1,0 +1,27 @@
+{
+  "feature": "Dupe Life: the shared Comfy Bed",
+  "file": "tools/acceptance/DupeLifeSharedBed.feature",
+  "date": "2026-12-14",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.1\u002B90b4448.dirty",
+  "scenarios": [
+    {
+      "name": "Partners share a Comfy Bed",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Only the owner\u0027s partner may take the second sleeper spot",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Two partners\u0027 Comfy Beds make a Private Bedroom",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

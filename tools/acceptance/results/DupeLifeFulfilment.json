@@ -1,0 +1,21 @@
+{
+  "feature": "Dupe Life: Fulfilment",
+  "file": "tools/acceptance/DupeLifeFulfilment.feature",
+  "date": "2026-12-14",
+  "gameBuild": "766861",
+  "modVersion": "0.17.1-dev.1\u002B90b4448.dirty",
+  "scenarios": [
+    {
+      "name": "A new Duplicant follows two tracks",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A good day that takes a track to 33 offers a perk the player chooses",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
