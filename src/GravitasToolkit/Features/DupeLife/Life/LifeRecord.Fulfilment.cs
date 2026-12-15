@@ -415,7 +415,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 }
                 else
                 {
-                    LifeTrack t = LifeEvents.TrackOf(e);
+                    LifeTrack t = TrackFed(e);
                     if (LifeTracks.Valid(t))
                     {
                         good[(int)t] += v;
@@ -423,6 +423,13 @@ namespace GravitasToolkit.Features.DupeLife.Life
                 }
             }
         }
+
+        /// <summary>
+        /// The track a good event feeds. Work in an interest feeds the followed work track, which is picked from the
+        /// interests: an artist painting feeds Expression, not Craft.
+        /// </summary>
+        public LifeTrack TrackFed(LifeEvent e) =>
+            e == LifeEvent.WorkedInInterest && LifeTracks.Valid((LifeTrack)trackA) ? (LifeTrack)trackA : LifeEvents.TrackOf(e);
 
         private static float Gain(float good, float like, float bad)
         {

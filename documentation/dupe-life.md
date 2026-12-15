@@ -62,6 +62,29 @@ where they like to be and feed their Fulfilment. Dupe Life adds nothing to the g
 
 Every number is in `Social/Tuning.cs`, `Social/Moments.cs`, `Life/LifeEvent.cs` and `Life/LifeRecord*.cs`.
 
+### Tuning check (2026-12-15)
+
+Transdimensional test colony (11 Duplicants, cycle 347, records fresh at load), about 9 cycles at speed 3 with the
+game's time scale raised to 8 to save time.
+
+- **Ties.** Before: compatibility `0.25 x shared interests - 0.25 + 0.35 x noise`, weight 20. Most pairs share no
+  interest, so compatibility sat between -0.54 and +0.26 (mean -0.2). Pairs in daily contact reach about +30 from mood
+  (up to 15-18) and memories (meal 6, break 8, thumbs-up 3-4, up to about 21), so the best bond was 37.7 and no tie
+  formed in 9 cycles. After: no offset, noise 0.5, weight 40. Compatibility alone still makes no tie (at most
+  40 x 0.75 = 30), but it picks which of the pairs in daily contact become friends: 3 friendships by cycle 356 (bonds
+  54.6, 52.1, 42.0; best pair without a tie 42.8), lowest bond -12.3, no rival yet (rivals come from arguments over
+  time).
+- **Fulfilment.** Work in an interest was counted only when the work completed, and much of it never completes (dug
+  tiles, building, harvests interrupted): it now counts when the work starts. It fed Craft whatever the Duplicant's
+  work track; it now feeds the followed work track (picked from the interests). In that colony every Duplicant also
+  gets the game's "Ugly" decor effect each night, so Dull surroundings is everyone's pet peeve: x2 and halved by the
+  bad share, it takes 1 a day off both tracks, as much as a day of interest work brings. Work tracks stayed at 0 for
+  all 11 in the 9 cycles before the change (lifestyle tracks 12-25 for those on Comfort or Company, 0 for those whose
+  lifestyle track is Expression). With interest work counted at the start, it was met on 5-6 of 9 days by most
+  Duplicants (twice in all before), and with it feeding the work track the Expression and Discovery work tracks moved
+  off 0 for the first time; they still barely grow while the pet peeve costs 1 a day. The bad share, the pet peeve's
+  weight and the idle decay are left for the owner to decide.
+
 ## Options
 
 `DupeLife` (off, restart) and one sub-option per part, all on by default and all `[RestartRequired]`: `DupeLifeSocial`

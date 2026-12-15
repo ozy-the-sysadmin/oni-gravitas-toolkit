@@ -314,7 +314,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                 }
                 else
                 {
-                    LifeTrack t = LifeEvents.TrackOf(e);
+                    LifeTrack t = record.TrackFed(e);
                     if (record.Follows(t))
                     {
                         sb.Append(string.Format(LifeText.TodayGood, what, LifeTracks.Name(t), STRINGS.UI.FormatAsPositiveModifier(UiBits.Signed(v, "0.#"))));
