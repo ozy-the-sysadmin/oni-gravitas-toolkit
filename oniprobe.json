@@ -7,5 +7,7 @@
   "featureRegistry": "GravitasToolkit.Core.FeatureRegistry",
   "defaultSaves": ["ToolkitTest.sav", "B5_E1_SO.sav"],
   "testKit": ["tools/tests/ModKit.cs"],
-  "acceptance": "tools/acceptance"
+  "acceptance": "tools/acceptance",
+  "saves": "tools/acceptance/saves",
+  "acceptanceSave": "AcceptanceBase.sav"
 }

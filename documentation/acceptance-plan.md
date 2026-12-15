@@ -22,14 +22,17 @@ on top of that.
 
 ## Base saves
 
-Shared fixtures: nobody changes them; every scenario builds its own lab. No research in progress in any of them. They
-sit in the test save folder (`testSaves` in `oniprobe.json`). "to record": the fact is not written down yet; fill it in
-from the save when it is next opened.
+Shared fixtures: nobody changes them; every scenario builds its own lab. Nothing pending in them (research,
+construction, digs) and the whole map revealed (the game creates a world's ruins and items only when their cells are
+first uncovered, so a lab carved into unexplored rock would make them appear mid-run). Base saves are kept in the
+repository, `tools/acceptance/saves/` (`saves` in `oniprobe.json`, copied into every run home); the others sit in the
+owner's test save folder (`testSaves`). "to record": the fact is not written down yet.
 
 | Save | DLC | Game build | Contains | Used by |
 |---|---|---|---|---|
-| `ToolkitTest.sav` | to record | to record | First default save in `oniprobe.json`; contents to record | Every spec today (the default launch) |
-| `B5_E1_SO.sav` | Spaced Out, every DLC | to record | Cycle-1 Ceres colony | Second default save; Spaced Out and DLC specs |
+| `AcceptanceBase.sav` (repository) | Spaced Out, every DLC | 766861 | `B5_E1_SO.sav` with every cell revealed (1,154 buildings once its ruins spawned), no pending orders, no research | Every spec (`acceptanceSave`) |
+| `ToolkitTest.sav` | to record | to record | First default save in `oniprobe.json`; contents to record | `start` without `--save` |
+| `B5_E1_SO.sav` | Spaced Out, every DLC | to record | Cycle-1 Ceres colony | Second default save; the source of `AcceptanceBase.sav` |
 | `YT21_LateGame.sav` | to record | to record | Late-game colony (used once for a GermsAbsorbed review) | Candidate for the mid-game slot below, once checked: no research in progress |
 | `AcceptanceHealth.sav` | as the launch | as the launch | Not a base save: written by the generic specs during a run | The generic specs' `@every-option-off` and `@without-mod` scenarios |
 | Base game (to make) | Base game, no DLC | — | A cycle-1 colony, base game only | `@base-game` scenarios: options that behave differently without Spaced Out |
