@@ -3,13 +3,13 @@
   "file": "tools/acceptance/RocketNotices.feature",
   "date": "2026-12-15",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.34\u002B69dc274",
+  "modVersion": "0.18.1-dev.52\u002B877a0b2.dirty",
   "scenarios": [
     {
       "name": "A notice appears when a rocket reaches its destination in space",
-      "verdict": "blocked",
-      "control": "",
-      "reason": "setup failed: a rocket in space: Exception: no rocket in space in this colony: this needs a save with a rocket in flight at OniTests.SystemSpecsSteps.RocketInSpace()"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     }
   ]
 }

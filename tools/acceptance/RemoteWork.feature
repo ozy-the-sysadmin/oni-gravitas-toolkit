@@ -4,7 +4,8 @@
 #
 # Needs a restart to turn on, so these run in the launch started with every option on. Turned off in game, docks see
 # the game's reach again and off-world docks leave the controller's list at once, so each scenario has its control run.
-# The last two need a colony that has reached a second asteroid; in a save without one they are blocked.
+# The last two put a dock on another asteroid: one the colony has discovered, or else the nearest, discovered for the
+# scenario as a landing would and undiscovered again after.
 @option:RemoteWork
 Feature: Remote work rework
 

@@ -10,6 +10,7 @@ using GravitasToolkit.Features;
 using Klei.AI;
 using Klei.CustomSettings;
 using OniTests.Acceptance;
+using TUNING;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -53,6 +54,23 @@ namespace OniTests
         private static void RequireBionicColony()
         {
             if (!Game.IsDlcActiveForCurrentSave(DlcManager.DLC3_ID)) throw new Exception("this colony was not started with the Bionic Booster Pack");
+        }
+
+        private static string Hex(AxialI h) => "hex " + h.r + "," + h.q;
+
+        /// <summary>Puts the starmap's fog back as it is now when the scenario ends (once per scenario).</summary>
+        private static void KeepStarmapFog()
+        {
+            if (ScenarioContext.Values.ContainsKey("sss.fog")) return;
+            var before = new Dictionary<AxialI, float>(ClusterGrid.Instance.GetFOWManager().m_revealPointsByCell);
+            ScenarioContext.Values["sss.fog"] = before;
+            ScenarioContext.OnCleanup(() =>
+            {
+                ClusterFogOfWarManager.Instance now = ClusterGrid.Instance?.GetFOWManager();
+                if (now == null) return;
+                now.m_revealPointsByCell.Clear();
+                foreach (KeyValuePair<AxialI, float> kv in before) now.m_revealPointsByCell[kv.Key] = kv.Value;
+            });
         }
 
         // ---------------------------------------------------------------- BottleTransport
@@ -740,21 +758,26 @@ namespace OniTests
 
         private const string OtherDockName = "the Remote Worker Dock on the other asteroid";
 
-        /// <summary>The first revealed floor spot of that world where the building can stand.</summary>
-        private static int FreeSpotOn(WorldContainer world, BuildingDef def)
+        /// <summary>The first floor spot of that world where the building can stand, revealed ones first.</summary>
+        private static int FreeSpotOn(WorldContainer world, BuildingDef def, bool revealedOnly)
         {
             Vector2I o = world.WorldOffset, size = world.WorldSize;
             for (int y = o.y + 2; y < o.y + size.y - 4; y++)
                 for (int x = o.x + 2; x < o.x + size.x - 4; x++)
                 {
                     int cell = Grid.XYToCell(x, y);
-                    if (!Grid.IsValidCell(cell) || !Grid.IsVisible(cell) || Grid.Solid[cell] || !Grid.Solid[Grid.CellBelow(cell)]) continue;
+                    if (!Grid.IsValidCell(cell) || (revealedOnly && !Grid.IsVisible(cell)) || Grid.Solid[cell] || !Grid.Solid[Grid.CellBelow(cell)]) continue;
                     if (def.IsValidPlaceLocation(null, cell, Orientation.Neutral, out string _) && def.IsValidBuildLocation(null, cell, Orientation.Neutral, false, out string _))
                         return cell;
                 }
             return Grid.InvalidCell;
         }
 
+        /// <summary>
+        /// A dock on an asteroid the colony has discovered, as a Duplicant who reached it would have built it. In a colony
+        /// that has reached no other asteroid, the one nearest the colony's on the starmap counts as reached for the
+        /// scenario (discovered, as a landing makes it) and goes back to undiscovered after.
+        /// </summary>
         [Given("a finished Remote Worker Dock on another asteroid")]
         public static IEnumerator DockOnAnotherAsteroid()
         {
@@ -763,17 +786,37 @@ namespace OniTests
             RequireSpacedOut("a dock on another asteroid");
             BuildingDef def = Assets.GetBuildingDef(RemoteWorkerDockConfig.ID);
             int home = Lab.Exists ? Lab.World : ClusterManager.Instance.activeWorldId;
-            foreach (WorldContainer world in ClusterManager.Instance.WorldContainers)
+            AxialI homeHex = ClusterManager.Instance.GetWorld(home).GetMyWorldLocation();
+            List<WorldContainer> others = ClusterManager.Instance.WorldContainers
+                .Where(w => w != null && w.id != home && !w.IsModuleInterior)
+                .OrderBy(w => w.IsDiscovered ? 0 : 1).ThenBy(w => AxialUtil.GetDistance(homeHex, w.GetMyWorldLocation())).ToList();
+            foreach (WorldContainer world in others)
             {
-                if (world == null || world.id == home || !world.IsDiscovered || world.IsModuleInterior) continue;
-                int cell = FreeSpotOn(world, def);
+                int cell = FreeSpotOn(world, def, true);
+                if (cell == Grid.InvalidCell) cell = FreeSpotOn(world, def, false);
                 if (cell == Grid.InvalidCell) continue;
+                if (!world.IsDiscovered)
+                {
+                    KeepStarmapFog();
+                    int id = world.id;
+                    float stamp = world.discoveryTimestamp;
+                    ScenarioContext.OnCleanup(() =>
+                    {
+                        WorldContainer w = ClusterManager.Instance?.GetWorld(id);
+                        if (w == null) return;
+                        w.isDiscovered = false;
+                        w.discoveryTimestamp = stamp;
+                        Game.Instance.Trigger((int)GameHashes.DiscoveredWorldsChanged, w);
+                    });
+                    world.SetDiscovered();
+                    ScenarioContext.Note(world.GetProperName() + " discovered for the scenario");
+                }
                 Place(def.PrefabID, cell, OtherDockName);
                 ScenarioContext.Note("dock on " + world.GetProperName());
                 yield return Kit.Frames(5);
                 yield break;
             }
-            throw new Exception("no other discovered asteroid with a revealed floor for a dock: this needs a colony that has reached a second asteroid");
+            throw new Exception("no other asteroid has a floor for a dock");
         }
 
         private static List<GameObject> ControllerRows(RemoteWorkTerminalSidescreen screen)
@@ -830,16 +873,103 @@ namespace OniTests
 
         // ---------------------------------------------------------------- RocketNotices
 
+        /// <summary>
+        /// A rocket of the colony in flight, or else one built for the scenario as a player in sandbox does: a Launch Pad
+        /// on the surface, a CO2 engine, a Robo-Pilot and a nosecone placed with Instant Build, launched toward a hex two
+        /// rings away (revealed for it). Without fuel it stops one hex out, short of that destination, so it has arrived
+        /// nowhere yet. Removed after.
+        /// </summary>
         [Given("a rocket in space")]
-        public static void RocketInSpace()
+        public static IEnumerator RocketInSpace()
         {
             ScenarioContext.SetupOnly("picking a rocket");
             RequireSpacedOut("a rocket in space");
             Clustercraft craft = Components.Clustercrafts.Items.FirstOrDefault(c => c != null && c.Status == Clustercraft.CraftStatus.InFlight
-                && c.GetComponent<RocketClusterDestinationSelector>() != null);
-            if (craft == null) throw new Exception("no rocket in space in this colony: this needs a save with a rocket in flight");
+                && c.GetComponent<RocketClusterDestinationSelector>() != null && c.ModuleInterface.ClusterModules.Any(m => m.Get() != null));
+            if (craft == null)
+            {
+                Clustercraft[] built = new Clustercraft[1];
+                yield return LaunchNewRocket(built);
+                craft = built[0];
+            }
             ScenarioContext.Values["sss.rocket"] = craft;
-            ScenarioContext.Note("the rocket: " + craft.Name);
+            ScenarioContext.Note("the rocket: " + craft.Name + " at " + Hex(craft.Location));
+        }
+
+        private static string LaunchState(Clustercraft craft)
+        {
+            foreach (Ref<RocketModuleCluster> part in craft.ModuleInterface.ClusterModules)
+            {
+                LaunchableRocketCluster launch = part.Get() == null ? null : part.Get().GetComponent<LaunchableRocketCluster>();
+                if (launch == null || launch.smi == null) continue;
+                return ", launch state " + launch.smi.GetCurrentState().name + ", " + launch.smi.DistanceAboveGround.ToString("0.0") + " of "
+                    + launch.smi.sm.distanceToSpace.Get(launch.smi).ToString("0.0") + " cells up, game " + (SpeedControlScreen.Instance.IsPaused ? "paused" : "running");
+            }
+            return ", no launch state machine";
+        }
+
+        private static IEnumerator LaunchNewRocket(Clustercraft[] built)
+        {
+            WorldContainer home = ClusterManager.Instance.GetStartWorld();
+            if (ClusterManager.Instance.activeWorldId != home.id) ClusterManager.Instance.SetActiveWorld(home.id);
+            int surface = ClusterManager.Instance.GetRandomSurfaceCell(home.id, 9);
+            if (surface < 0) throw new Exception("no 9-cell stretch of surface under open sky on " + home.GetProperName() + " for a Launch Pad");
+            var made = new List<GameObject>();
+            ScenarioContext.OnCleanup(() =>
+            {
+                for (int i = made.Count - 1; i >= 0; i--)
+                    if (made[i] != null) Util.KDestroyGameObject(made[i]);
+            });
+            GameObject pad = Place(LaunchPadConfig.ID, Grid.OffsetCell(surface, -4, 0), "the Launch Pad");
+            made.Add(pad);
+            yield return Kit.Frames(5);
+            bool instant = DebugHandler.InstantBuildMode;
+            DebugHandler.InstantBuildMode = true;
+            try
+            {
+                BuildingDef engineDef = Assets.GetBuildingDef("CO2Engine");
+                GameObject top = pad.GetComponent<LaunchPad>().AddBaseModule(engineDef, engineDef.DefaultElements());
+                if (top == null) throw new Exception("the Launch Pad took no engine");
+                made.Add(top);
+                yield return Kit.Frames(5);
+                foreach (string id in new[] { RoboPilotModuleConfig.ID, "NoseconeBasic" })
+                {
+                    BuildingDef def = Assets.GetBuildingDef(id);
+                    top = top.GetComponent<ReorderableBuilding>().AddModule(def, def.DefaultElements());
+                    if (top == null) throw new Exception("the rocket took no " + Names.Plain(def.Name));
+                    made.Add(top);
+                    yield return Kit.Frames(5);
+                }
+            }
+            finally
+            {
+                DebugHandler.InstantBuildMode = instant;
+            }
+            yield return Kit.Frames(20);
+            Clustercraft craft = pad.GetComponent<LaunchPad>().LandedRocket?.CraftInterface.GetComponent<Clustercraft>();
+            if (craft == null) throw new Exception("the Launch Pad holds no rocket after placing its modules");
+            made.Insert(0, craft.gameObject);
+            AxialI from = craft.Location;
+            List<AxialI> ring2 = AxialUtil.GetRing(from, 2).Where(h => ClusterGrid.Instance.IsValidCell(h) && ClusterGrid.Instance.GetEntitiesOnCell(h).Count == 0).ToList();
+            if (ring2.Count == 0) throw new Exception("no empty hex two rings from " + home.GetProperName());
+            AxialI destination = ring2[0];
+            KeepStarmapFog();
+            ClusterGrid.Instance.GetFOWManager().RevealLocation(destination, 0, 0);
+            ClusterDestinationSelector selector = craft.ModuleInterface.GetClusterDestinationSelector();
+            selector.SetDestination(destination);
+            yield return Kit.Frames(5);
+            DebugHandler.InstantBuildMode = true;
+            try
+            {
+                craft.Launch(false);
+            }
+            finally
+            {
+                DebugHandler.InstantBuildMode = instant;
+            }
+            yield return Wait.GameTime(120f, () => craft.Status == Clustercraft.CraftStatus.InFlight, () => "the new rocket is " + craft.Status + ", not in flight (at " + Hex(craft.Location) + ", destination " + Hex(selector.GetDestination())
+                    + (craft.HasTag(GameTags.RocketNotOnGround) ? ", tagged not on ground" : "") + (selector.IsAtDestination() ? ", at its destination" : "") + LaunchState(craft) + ")");
+            built[0] = craft;
         }
 
         /// <summary>
@@ -884,21 +1014,30 @@ namespace OniTests
 
         // ---------------------------------------------------------------- SpacePoiInfo
 
+        /// <summary>
+        /// A harvestable point of interest whose hex is revealed: one already revealed, or else the one nearest the
+        /// colony's asteroid, revealed as a telescope reveals a hex. The starmap's fog is put back after.
+        /// </summary>
         [Given("a revealed space POI with resources to harvest")]
         public static void RevealedPoi()
         {
             ScenarioContext.SetupOnly("picking a point of interest");
             RequireSpacedOut("a space point of interest");
-            foreach (KeyValuePair<AxialI, List<ClusterGridEntity>> hex in ClusterGrid.Instance.cellContents)
+            List<HarvestablePOIClusterGridEntity> pois = ClusterGrid.Instance.cellContents.Values.SelectMany(l => l)
+                .Select(e => e == null ? null : e.GetComponent<HarvestablePOIClusterGridEntity>()).Where(p => p != null).Distinct().ToList();
+            HarvestablePOIClusterGridEntity poi = pois.FirstOrDefault(p => ClusterGrid.Instance.GetCellRevealLevel(p.Location) == ClusterRevealLevel.Visible);
+            if (poi == null)
             {
-                if (ClusterGrid.Instance.GetCellRevealLevel(hex.Key) != ClusterRevealLevel.Visible) continue;
-                HarvestablePOIClusterGridEntity poi = hex.Value.Select(e => e == null ? null : e.GetComponent<HarvestablePOIClusterGridEntity>()).FirstOrDefault(p => p != null);
-                if (poi == null) continue;
-                ScenarioContext.Values["sss.poi"] = poi;
-                ScenarioContext.Note("the point of interest: " + poi.GetProperName());
-                return;
+                AxialI home = ClusterManager.Instance.GetStartWorld().GetMyWorldLocation();
+                poi = pois.OrderBy(p => AxialUtil.GetDistance(home, p.Location)).FirstOrDefault();
+                if (poi == null) throw new Exception("this colony's starmap has no harvestable point of interest");
+                KeepStarmapFog();
+                ClusterGrid.Instance.GetFOWManager().EarnRevealPointsForLocation(poi.Location, ROCKETRY.CLUSTER_FOW.POINTS_TO_REVEAL);
+                if (ClusterGrid.Instance.GetCellRevealLevel(poi.Location) != ClusterRevealLevel.Visible)
+                    throw new Exception("the hex of " + poi.GetProperName() + " stayed hidden after revealing it");
             }
-            throw new Exception("no harvestable point of interest is revealed on this colony's starmap");
+            ScenarioContext.Values["sss.poi"] = poi;
+            ScenarioContext.Note("the point of interest: " + poi.GetProperName() + " at " + Hex(poi.Location));
         }
 
         [When("the player selects the space POI on the starmap")]

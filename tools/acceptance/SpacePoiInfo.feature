@@ -2,7 +2,8 @@
 # (or empty, while rockets drill it) to the game's "Point of Interest" section. Without the feature the section shows
 # only the mass left and each element's share.
 #
-# Needs a harvestable point of interest revealed on the starmap; in a save without one the scenario is blocked.
+# Uses a harvestable point of interest revealed on the starmap, or reveals the one nearest the colony as a telescope
+# would; the starmap's fog is put back after.
 @option:SpacePoiInfo
 Feature: Space POI info
 
