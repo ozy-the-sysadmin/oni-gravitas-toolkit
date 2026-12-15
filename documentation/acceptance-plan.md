@@ -111,11 +111,11 @@ without a passing record; `none` = no spec.
 | `ExtraDuplicants` | B | The new Duplicants are among those printed; a colony with one loads without the mod (a game stand-in); its identity is kept through save and load | `ExtraDuplicants.feature` | written | Faces, hair layers in 3 views |
 | `StuckRecovery` | A | An entombed Duplicant steps back to a recent open spot | `StuckRecovery.feature` | written | — |
 | `UnburyItems` | A | Ore buried in Neutronium comes out | `UnburyItems.feature` | passes (build 766861) | — |
-| `Blueprints` | C | [Rule map](#rule-map-blueprints) | — | none | Selector, viewer, placement ghost, real mouse |
+| `Blueprints` | C | [Rule map](#rule-map-blueprints) | `Blueprints.feature` | written | Selector, viewer, placement ghost, real mouse |
 | `BionicStressReactions` | B | A new Bionic rolls one of the added stress reactions; a Bionic's vomit is gunk (Bionic) | `BionicStressReactions.feature` | written | — |
 | `PlanWithoutMaterials` | A | A build order can be placed with a discovered material that is out of stock, and waits | `PlanWithoutMaterials.feature` | written | — |
 | `SafeRowDeconstruct` | A | A row of tiles held at one end is taken down from its far end | `SafeRowDeconstruct.feature` | written | — |
-| `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | — | none | Meter placement at 100 % and 135 %; window looks |
+| `PerfMonitor` | C | [Rule map](#rule-map-perfmonitor) | `PerfMonitor.feature` | written | Meter placement at 100 % and 135 %; window looks |
 | `RealTimeClock` | A | The computer's time shows after the frame rate meter | `RealTimeClock.feature` | written | Looks |
 | `VsyncSetting` | A | The Graphics options have a Vertical Sync row that applies at once | `VsyncSetting.feature` | written | — |
 | `GermOverlayFilter` | A | Clicking a germ type in the overlay legend hides it | `GermOverlayFilter.feature` | written | — |
@@ -139,7 +139,7 @@ without a passing record; `none` = no spec.
 | `ReplacePowerBridges` (R) | A | A wire bridge built over another replaces it | `ReplacePowerBridges.feature` | written | — |
 | `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | written | — |
 | `DiscordStatus` | Generic | Shown in Discord only | — | none | The Discord status |
-| `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861); save-and-load scenario written | — |
+| `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861) | — |
 | `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |
 | `SpaceSun` | B | A colony made with a star has it on the centre hex; asteroids take their light from their distance; the star is kept through save and load | — | none | Star art |
 | `SkyEvents` | B | An eclipse stops sunlight on its planetoid while it lasts; a solar flare raises light and radiation; the schedule is kept through save and load | — | none | — |
@@ -153,7 +153,7 @@ without a passing record; `none` = no spec.
 | `ProbeTheTear` | B | A rocket sent into the Temporal Tear comes back after 5 cycles with its reward; a recall brings it back with nothing; the probe is kept through save and load | — | none | — |
 | `SpaceArk` | B | A crewed rocket at the seed vault brings back its seeds and eggs; the vault is kept through save and load | — | none | — |
 | `SpaceSchematics` (R) | B | A claimed schematic adds its building to the build menu without research; a built one is kept through save and load; turned off, saved parts load as the game's modules | — | none | Building art |
-| `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties` (`.feature`) | passes (build 766861) | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
+| `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties`, `DupeLifeSocialNeed`, `DupeLifeGrief` (`.feature`) | passes (build 766861); `DupeLifeSocialNeed`, `DupeLifeGrief` written | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
 
 Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) take the bool property named after a
 feature's `Id`. `DupeGeneration` is a mode and `WasteNot` has two options and no property of its own; their specs need
@@ -177,10 +177,10 @@ Design: [dupe-life.md](dupe-life.md). Sub-options are all on by default; a rule 
 | Two partners' Comfy Beds make a Private Bedroom | `DupeLifePartnerBedroom` | `DupeLifeSharedBed`: Two partners' Comfy Beds make a Private Bedroom |
 | Each Duplicant follows two Fulfilment tracks; a track at 33 offers a perk the player picks | `DupeLifeFulfilment` | `DupeLifeFulfilment`: both scenarios |
 | A party planned in the calendar is baked and held (Frosty Planet) | `DupeLifeParties` | `DupeLifeParties`: A party planned for today is baked and held |
-| The Social need fills with company and drains each cycle; "Lonely" after three low cycles | `DupeLifeSocialNeed` | none |
-| Grief when a friend or partner dies; a memorial is planned | `DupeLifeColonyLife` | none |
+| The Social need fills with company and drains each cycle; "Lonely" after three low cycles | `DupeLifeSocialNeed` | `DupeLifeSocialNeed`: A break spent together fills the Social need; The Social need drains when the cycle ends; A third cycle ending with the Social need low makes a Duplicant lonely |
+| Grief when a friend or partner dies; a memorial is planned | `DupeLifeColonyLife` | `DupeLifeGrief`: A Duplicant grieves when a friend dies; A memorial is planned for a Duplicant who dies |
 | Never changes morale | — | none (a check inside the scenarios above would do) |
-| A save of the standalone Dupe Life mod loads with its data | — | none |
+| A save of the standalone Dupe Life mod loads with its data | — | none (no such save to load) |
 
 ## Rule map: SteamDeck
 
@@ -236,12 +236,12 @@ Design: [blueprints.md](blueprints.md).
 
 | Rule | Scenarios |
 |---|---|
-| Capture saves an area as a blueprint file | none |
-| Placing a blueprint makes build orders for its parts | none |
-| Placement mirrors with the rotate key | none |
-| Blocked cells are not ordered; dig orders open space when asked | none |
-| Saved building settings are applied to the finished buildings | none |
-| Material swap places the blueprint with another material | none |
+| Capture saves an area as a blueprint file | A captured area is saved as a blueprint file |
+| Placing a blueprint makes build orders for its parts | Placing a blueprint orders its parts |
+| Placement mirrors with the rotate key | The rotate key mirrors a blueprint while it is placed |
+| Blocked cells are not ordered; dig orders open space when asked | A part whose cells are taken is left out; Dig open space orders digs where the blueprint was open |
+| Saved building settings are applied to the finished buildings | A Storage Bin built from a blueprint gets its saved capacity |
+| Material swap places the blueprint with another material | A material swapped in the Materials tab is the one ordered |
 
 ## Rule map: PerfMonitor
 
@@ -249,10 +249,10 @@ Design: [performance-monitor.md](performance-monitor.md). Display only: it must 
 
 | Rule | Scenarios |
 |---|---|
-| The colony meters show the frame rate | none |
-| A click on the meter opens and closes the Performance window | none |
-| The window's tabs (Colony, Frame, Hitches) show readings after a short wait | none |
-| Nothing it does changes the colony (the runner's state check covers it) | none |
+| The colony meters show the frame rate | The frame rate shows in the colony meters |
+| A click on the meter opens and closes the Performance window | A click on the frame rate meter opens the Performance window; ... closes the open Performance window |
+| The window's tabs (Colony, Frame, Hitches) show readings after a short wait | The <tab> tab shows readings (outline: Colony, Frame, Hitches) |
+| Nothing it does changes the colony (the runner's state check covers it) | none needed |
 
 ## Rule map: ExpandedStarmap
 
@@ -271,7 +271,7 @@ Design: [space.md](space.md). One switch over the space family: `SpaceSun`, `Sky
 
 1. Base saves: record the facts of `ToolkitTest.sav` and `B5_E1_SO.sav`; make the base-game, mid-game and Expanded
    starmap saves.
-2. `FoodStorageDefaults`: add the save-and-load scenario its tier needs.
+2. `FoodStorageDefaults`: add the save-and-load scenario its tier needs (done: "The default filter is kept through save and load", passing).
 3. Tier C with no spec, by risk: `ExpandedStarmap` and the space family (saved data, restart, a whole colony type),
    `ClusterSetup` (makes every colony), `SteamDeck`, `DupeGeneration`, `Blueprints`, `PerfMonitor`.
 4. Tier B that add buildings or keep data, all restart options: `SpaceSchematics`, `BuildableVacillator`,
