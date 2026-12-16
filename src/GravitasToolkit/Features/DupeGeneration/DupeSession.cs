@@ -57,6 +57,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         private readonly CharacterContainer card;
         private readonly bool aquatic;
         private readonly bool pointsOption;
+        private readonly bool startPoints;
         private readonly Random random;
         private readonly List<HistoryStep> history = new List<HistoryStep>();
         private readonly List<HistoryStep> future = new List<HistoryStep>();
@@ -78,6 +79,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             this.pointsOption = pointsOption;
             Starter = starter;
             CanReroll = canReroll;
+            startPoints = starter && DupeStartPoints.AppliesTo(card);
             Catalog = DupeCatalog.Current;
             random = new Random(seed);
             roller = new DupeTraitRoller(Catalog, random);
@@ -551,38 +553,14 @@ namespace GravitasToolkit.Features.DupeGeneration
                 s.Interests.AddRange(allowed.GetRange(0, count));
                 Array.Clear(s.Extra, 0, s.Extra.Length);
                 Array.Clear(s.Raised, 0, s.Raised.Length);
-                int cap = DupeRules.Cap(s);
-                for (int guard = 0; points > 0 && guard < 400; guard++)
-                {
-                    int a = s.Interests[random.Next(s.Interests.Count)].MainAttribute;
-                    if (DupeRules.Level(s, a) < cap)
-                    {
-                        s.Extra[a]++;
-                        points--;
-                    }
-                    else if (AllAtCap(s, cap))
-                    {
-                        break;
-                    }
-                }
+                DupeRules.Spread(s, points, random);
             });
         }
 
-        private static bool AllAtCap(DupeState s, int cap)
-        {
-            foreach (DupeInterestInfo interest in s.Interests)
-            {
-                if (DupeRules.Level(s, interest.MainAttribute) < cap)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
         /// <summary>
-        /// A fresh game-like trait roll for this card (colony start: 1 positive + 1 negative; pod: the pod's deck). Of up
-        /// to 80 rolls, the one whose points are closest to the old traits' without exceeding them plus what is left.
+        /// A fresh game-like trait roll for this card (colony start: 1 positive + 1 negative, or 3 to 5 traits under the
+        /// start points rule; pod: the pod's deck). Of up to 80 rolls, the one whose points are closest to the old traits'
+        /// without exceeding them plus what is left.
         /// </summary>
         public bool RerollTraits()
         {
@@ -601,7 +579,7 @@ namespace GravitasToolkit.Features.DupeGeneration
                 List<DupeTraitInfo> rolled = null;
                 for (int t = 0; t < TraitRollTries && (rolled == null || rolled.Count == 0); t++)
                 {
-                    rolled = roller.Roll(Starter, state.Interests, state.Locked);
+                    rolled = RollTraits();
                 }
                 if (rolled == null || rolled.Count == 0)
                 {
@@ -622,6 +600,17 @@ namespace GravitasToolkit.Features.DupeGeneration
                 s.Traits.Clear();
                 s.Traits.AddRange(best);
             });
+        }
+
+        private List<DupeTraitInfo> RollTraits()
+        {
+            string archetype = card != null ? card.guaranteedAptitudeID : null;
+            if (!startPoints)
+            {
+                return roller.Roll(Starter, state.Interests, state.Locked, archetype);
+            }
+            DupeStartPoints.TraitCounts(random, out int good, out int bad);
+            return roller.RollCount(Starter, state.Interests, state.Locked, good, bad, archetype);
         }
 
         public bool RerollStress() => CanReroll && RerollFrom(StressChoices(), state.Stress, StressLabel, (s, t) => s.Stress = t);
@@ -781,8 +770,9 @@ namespace GravitasToolkit.Features.DupeGeneration
     }
 
     /// <summary>
-    /// MinionStartingStats.GenerateTraits' trait roll, ported for the section reroll: own copies of the rarity and pod
-    /// decks (the game's shared decks are not drawn), the same rarity balance, skips and exclusions.
+    /// MinionStartingStats.GenerateTraits' trait roll, ported for the section reroll and the colony-start points rule:
+    /// own copies of the rarity and pod decks (the game's shared decks are not drawn), the same rarity balance, skips and
+    /// exclusions (a starter with an interest filter also skips the game's ARCHETYPE_TRAIT_EXCLUSIONS).
     /// </summary>
     internal sealed class DupeTraitRoller
     {
@@ -799,14 +789,42 @@ namespace GravitasToolkit.Features.DupeGeneration
             this.random = random;
         }
 
-        /// <summary>New traits (locked ones not included), or an empty list.</summary>
-        internal List<DupeTraitInfo> Roll(bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> locked)
+        internal DupeCatalog Catalog => catalog;
+
+        /// <summary>The game's roll (starter: 1 positive + 1 negative; pod: the pod's deck). New traits (locked ones not included), or an empty list.</summary>
+        internal List<DupeTraitInfo> Roll(bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> locked, string archetype = null)
+        {
+            int goodWanted = 1, badWanted = 1;
+            if (!starter)
+            {
+                global::Tuple<int, int> config = Draw(podDeck, DUPLICANTSTATS.POD_TRAIT_CONFIGURATIONS_DECK);
+                goodWanted = config.first;
+                badWanted = config.second;
+            }
+            return Roll(starter, interests, locked, goodWanted, badWanted, lockedCount: true, DUPLICANTSTATS.MAX_TRAITS, archetype);
+        }
+
+        /// <summary>
+        /// Exactly this many new positive and negative traits drawn the game's way, beside the locked ones (which neither
+        /// count toward them nor toward the game's 4-trait limit). Fewer when the pools run dry.
+        /// </summary>
+        internal List<DupeTraitInfo> RollCount(bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> locked, int goodWanted, int badWanted, string archetype)
+        {
+            return Roll(starter, interests, locked, goodWanted, badWanted, lockedCount: false, locked.Count + goodWanted + badWanted, archetype);
+        }
+
+        private List<DupeTraitInfo> Roll(bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> locked, int goodWanted, int badWanted,
+            bool lockedCount, int maxTraits, string archetype)
         {
             var selected = new List<DupeTraitInfo>(locked);
             int balance = 0, good = 0, bad = 0;
             foreach (DupeTraitInfo t in locked)
             {
                 balance += t.Positive ? -t.Rarity : t.Rarity;
+                if (!lockedCount)
+                {
+                    continue;
+                }
                 if (t.Positive)
                 {
                     good++;
@@ -816,20 +834,18 @@ namespace GravitasToolkit.Features.DupeGeneration
                     bad++;
                 }
             }
-            int goodWanted = 1, badWanted = 1;
-            if (!starter)
+            List<string> archetypeExclusions = null;
+            if (starter && archetype != null)
             {
-                global::Tuple<int, int> config = Draw(podDeck, DUPLICANTSTATS.POD_TRAIT_CONFIGURATIONS_DECK);
-                goodWanted = config.first;
-                badWanted = config.second;
+                DUPLICANTSTATS.ARCHETYPE_TRAIT_EXCLUSIONS.TryGetValue(archetype, out archetypeExclusions);
             }
             for (int tries = (goodWanted + badWanted) * 4; tries > 0 && (bad < badWanted || good < goodWanted); tries--)
             {
-                if (bad < badWanted && Pick(false, starter, interests, selected, ref balance))
+                if (bad < badWanted && Pick(false, starter, interests, selected, maxTraits, archetypeExclusions, ref balance))
                 {
                     bad++;
                 }
-                if (good < goodWanted && Pick(true, starter, interests, selected, ref balance))
+                if (good < goodWanted && Pick(true, starter, interests, selected, maxTraits, archetypeExclusions, ref balance))
                 {
                     good++;
                 }
@@ -838,9 +854,10 @@ namespace GravitasToolkit.Features.DupeGeneration
             return selected;
         }
 
-        private bool Pick(bool positive, bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> selected, ref int balance)
+        private bool Pick(bool positive, bool starter, List<DupeInterestInfo> interests, List<DupeTraitInfo> selected, int maxTraits,
+            List<string> archetypeExclusions, ref int balance)
         {
-            if (selected.Count >= DUPLICANTSTATS.MAX_TRAITS)
+            if (selected.Count >= maxTraits)
             {
                 return false;
             }
@@ -874,7 +891,8 @@ namespace GravitasToolkit.Features.DupeGeneration
             }
             foreach (DupeTraitInfo t in candidates)
             {
-                if (selected.Contains(t) || (starter && !t.ValidStarter) || Excluded(t, interests, selected))
+                if (selected.Contains(t) || (starter && !t.ValidStarter) || Excluded(t, interests, selected)
+                    || (archetypeExclusions != null && archetypeExclusions.Contains(t.Id)))
                 {
                     continue;
                 }

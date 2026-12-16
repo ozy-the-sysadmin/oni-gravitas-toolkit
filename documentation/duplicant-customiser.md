@@ -2,8 +2,8 @@
 
 Feature id `DupeGeneration` (card title "Duplicant editing and Printing Pod", category Duplicants, chip "Changes balance").
 Code: `src/GravitasToolkit/Features/DupeGeneration/DupeGenerationFeature.cs` (hooks, pod options) and `Features/DupeGeneration/`
-(`DupeModel.cs` points engine, `DupeCatalog.cs` game tables, `DupeSession.cs` undo/actions/rerolls, `DupeGame.cs`
-read/write of the card, `DupeCarePackages.cs`, `DupeContract.cs` entry points (`DupeCustomiser`) and shared types, `Ui/` the windows).
+(`DupeModel.cs` points engine, `DupeCatalog.cs` game tables, `DupeSession.cs` undo/actions/rerolls and the trait roller,
+`DupeGame.cs` read/write of the card, `DupeStartPoints.cs` the colony-start points rule, `DupeCarePackages.cs`, `DupeContract.cs` entry points (`DupeCustomiser`) and shared types, `Ui/` the windows).
 Mock-up (local only, not committed): `_previews/dupes/customise/index.html`.
 
 ## Purpose
@@ -18,6 +18,7 @@ Plus small Printing Pod options: reroll, choose the care package, number of choi
 |---|---|---|
 | `DupeGeneration` | At colony start only | Where cards get the gear: Never / At colony start only / At colony start and the Printing Pod |
 | `DupeGenerationPoints` | off | Label "Duplicant editing: change points". Lets the editor raise the points, up to 40; with added points an attribute can reach 20 instead of 12 |
+| `DupeGenerationStartPoints` | 10 | Label "Starting Duplicant points", 0-40. Colony-start Duplicants are built from this many points (below); 0 keeps the game's rolls. Only while `DupeGeneration` is not Never |
 | `DupeGenerationCarePackages` | off | Care package cards get a chooser of every package the pod could offer now |
 | `DupeGenerationPodReroll` | off | Pod cards get the colony-start reroll button and filters, and care packages a reroll |
 | `DupeGenerationPodDuplicants` | 0 (game rule) | Duplicants per pod offer, 0-6; more than 4 cards are drawn smaller |
@@ -58,7 +59,8 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 | Each trait past the game's 4 | 1 (`TraitSurcharge`), shown inside the pill |
 
 - Spent = trait prices + trait surcharge + levels above base + interest surcharge. Left = Budget − Spent.
-- Budget = what the roll is worth: an untouched roll opens with 0 left. Rolls are never changed.
+- Budget = what the roll is worth: an untouched roll opens with 0 left. Rolls are the game's, except at colony start
+  under the start points rule (next section).
 - Limits: 8 traits, 6 interests (game rolls 1-3), budget 0-40 (`MaxPoints`), never below what is spent.
 - Attribute cap: 12 (`APTITUDE_ATTRIBUTE_BONUSES[0] + HUGE_STATPOINT_BONUS`, vanilla's best starting level) while the
   budget equals the roll; 20 (`MAX_GAINED_ATTRIBUTE_LEVEL`) once points were added. An attribute at 20 never gains
@@ -74,6 +76,29 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 - Reactions and outfits are free. Personality traits (congenital) are locked ("Comes with X").
 - Care package choice: exactly the game's eligible set at that moment (base or Spaced Out list + each active DLC's
   list, each entry's cycle / discovery / living-Bionic requirement). Quantity is the game's. Free pick, one per card.
+
+## Colony start points
+
+`DupeGenerationStartPoints` (default 10, 0 = off). Hook: a prefix on `CharacterContainer.GenerateCharacter` marks a
+colony-start card, and a postfix on the `MinionStartingStats(List<Tag>, bool, ...)` constructor rebuilds each roll it
+makes before the card draws it (first fill, the card's Reroll, the start screen's reroll-all); the customiser's whole
+Duplicant reroll goes through `DupeGame.RollFor`, which applies the same rule. The Printing Pod and Bionic Duplicants
+keep the game's rolls.
+
+- Kept from the game's roll: personality, interests, reactions, locked traits (personality's own, the aquatic start's
+  Basic Swimming, added before the rule so it is kept).
+- New traits: 3 to 5 (uniform), at least one positive and one negative, drawn by `DupeTraitRoller` the game's way
+  (rarity deck and balance, starter-valid, exclusions with traits and interests, DLC, the interest filter's
+  `ARCHETYPE_TRAIT_EXCLUSIONS`). Locked traits count neither toward the 3-5 nor toward the game's 4-trait limit.
+- Left = points − new traits' prices − the surcharge past 4 traits. A roll that would leave less than 0 is drawn again;
+  of up to 100 rolls the first that fits wins, else the one that wastes fewest points.
+- Left is spread one level at a time on random interests (`DupeRules.Spread`, as `GenerateAttributes` spreads a
+  negative trait's points), up to 12. A single interest holds only 5 above its base of 7, so points that find no
+  room are lost; the roll then reads as worth what it holds.
+- The customiser reads the result as any roll: worth exactly the points (plus Basic Swimming's price on an aquatic
+  start, which the rule does not charge), 0 left, Reset returns to it.
+- The trait section reroll on such a card also rolls 3 to 5 traits, with its usual choice (closest to the old traits'
+  points without exceeding them plus what is left). Interest reroll unchanged.
 
 ## Decisions and why
 
@@ -98,7 +123,7 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 
 - The game's attribute swap for disabled chore groups (`MinionStartingStats` 502-538) is not applied to edited levels;
   read-back lifts interest levels below base and keeps the total, and an untouched card keeps the game's values.
-- `ARCHETYPE_TRAIT_EXCLUSIONS` is a roll preference, not a rule: not enforced.
+- `ARCHETYPE_TRAIT_EXCLUSIONS` is a roll preference, not a rule: the trait roller follows it, editing does not.
 - On an aquatic start the game inserts Basic Swimming after each reshuffle; it is read as locked, not charged.
 - The game's card reroll always rolls a starter; at the pod the feature makes it roll a pod Duplicant, and calls the
   card's selection-limit handler after a reroll (the game otherwise leaves a plain select handler that hits a

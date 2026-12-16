@@ -176,23 +176,19 @@ namespace GravitasToolkit.Features.DupeGeneration
         internal static void Write(DupeState s, MinionStartingStats stats, Origin origin)
         {
             stats.Name = s.Name;
-            stats.Traits.Clear();
             if (s.SameTraits(origin.Roll))
             {
+                stats.Traits.Clear();
                 stats.Traits.AddRange(origin.Traits);
             }
             else
             {
-                stats.Traits.Add(Db.Get().traits.Get(BaseMinionConfig.GetMinionBaseTraitIDForModel(stats.personality.model)));
-                foreach (DupeTraitInfo t in s.Traits)
-                {
-                    stats.Traits.Add(t.Trait);
-                }
+                WriteTraits(s, stats);
             }
-            stats.skillAptitudes.Clear();
-            stats.StartingLevels.Clear();
             if (s.SameInterestsAndLevels(origin.Roll))
             {
+                stats.skillAptitudes.Clear();
+                stats.StartingLevels.Clear();
                 foreach (KeyValuePair<SkillGroup, float> pair in origin.Aptitudes)
                 {
                     stats.skillAptitudes.Add(pair.Key, pair.Value);
@@ -204,15 +200,12 @@ namespace GravitasToolkit.Features.DupeGeneration
             }
             else
             {
+                stats.skillAptitudes.Clear();
                 foreach (DupeInterestInfo interest in s.Interests)
                 {
                     stats.skillAptitudes.Add(interest.Group, DUPLICANTSTATS.APTITUDE_BONUS);
                 }
-                string[] ids = DUPLICANTSTATS.ALL_ATTRIBUTES;
-                for (int a = 0; a < ids.Length; a++)
-                {
-                    stats.StartingLevels[ids[a]] = DupeRules.HasAttribute(s, a) ? DupeRules.Level(s, a) : 0;
-                }
+                WriteLevels(s, stats);
             }
             if (s.Stress != null)
             {
@@ -224,6 +217,28 @@ namespace GravitasToolkit.Features.DupeGeneration
             }
             stats.overrideOutfitID = s.Outfit;
             origin.Committed = s.SameAs(origin.Roll) ? null : s.Clone();
+        }
+
+        /// <summary>The model's base trait, then the state's traits in order.</summary>
+        internal static void WriteTraits(DupeState s, MinionStartingStats stats)
+        {
+            stats.Traits.Clear();
+            stats.Traits.Add(Db.Get().traits.Get(BaseMinionConfig.GetMinionBaseTraitIDForModel(stats.personality.model)));
+            foreach (DupeTraitInfo t in s.Traits)
+            {
+                stats.Traits.Add(t.Trait);
+            }
+        }
+
+        /// <summary>Every attribute's starting level: base + points above it on the interests' attributes, 0 elsewhere.</summary>
+        internal static void WriteLevels(DupeState s, MinionStartingStats stats)
+        {
+            stats.StartingLevels.Clear();
+            string[] ids = DUPLICANTSTATS.ALL_ATTRIBUTES;
+            for (int a = 0; a < ids.Length; a++)
+            {
+                stats.StartingLevels[ids[a]] = DupeRules.HasAttribute(s, a) ? DupeRules.Level(s, a) : 0;
+            }
         }
 
         /// <summary>Redraws the card as CharacterContainer.SetMinion does, keeping its selection; the outfit cycler follows the state.</summary>
@@ -272,7 +287,11 @@ namespace GravitasToolkit.Features.DupeGeneration
                 tries++;
             }
             while (Invalid(card, stats) && tries < 20);
-            if (aquaticStart)
+            if (starter && DupeStartPoints.AppliesTo(card))
+            {
+                DupeStartPoints.Apply(stats, aquaticStart, card.guaranteedAptitudeID);
+            }
+            else if (aquaticStart)
             {
                 EnsureSwimming(stats);
             }

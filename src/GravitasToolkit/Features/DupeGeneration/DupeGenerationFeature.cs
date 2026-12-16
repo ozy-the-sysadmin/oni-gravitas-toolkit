@@ -27,7 +27,8 @@ namespace GravitasToolkit.Features.DupeGeneration
     ///  - The Duplicant customiser (start screen and/or Printing Pod, per option): a points model of the card's
     ///    Duplicant (Features\DupeGeneration\Dupe*.cs, entry points in DupeCustomiser) and hooks where its UI attaches to the
     ///    cards. An edit writes the card's MinionStartingStats only, so the printed Duplicant is built by the game's own
-    ///    MinionStartingStats.Apply and holds nothing of the mod. Rolls are never changed: an untouched card is the game's.
+    ///    MinionStartingStats.Apply and holds nothing of the mod. An untouched card is the game's roll.
+    ///  - The colony-start points rule (DupeStartPoints, own setting): starting Duplicants rebuilt from a number of points.
     ///  - Choosing a care package among those the pod could offer right now (own option, off by default).
     ///  - Rerolling at the Printing Pod. The cards already have the start screen's reroll button and filters;
     ///    ImmigrantScreen.Initialize hides them. The feature shows them again, makes the reroll generate a pod
@@ -58,6 +59,12 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// <summary>Care package cards whose reroll button already has the feature's handler.</summary>
         private static readonly ConditionalWeakTable<CarePackageContainer, object> hookedCarePackages =
             new ConditionalWeakTable<CarePackageContainer, object>();
+
+        /// <summary>The colony-start card whose GenerateCharacter is running while the start points rule applies, else null.</summary>
+        private static CharacterContainer startCard;
+
+        /// <summary>Whether <see cref="startCard"/>'s colony starts on an aquatic asteroid.</summary>
+        private static bool startCardAquatic;
 
         /// <summary>Set once the pod's card row was scaled, so the game's own scale is only touched after that.</summary>
         private static bool scaledPodRow;
@@ -93,6 +100,12 @@ namespace GravitasToolkit.Features.DupeGeneration
                 nameof(CarePackageContainer_Refresh_Postfix), "CarePackageContainer.OnCmpEnable");
             Postfix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.GenerateCharacter), new[] { typeof(bool), typeof(string) }),
                 nameof(CharacterContainer_GenerateCharacter_Postfix), "CharacterContainer.GenerateCharacter");
+            Prefix(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.GenerateCharacter), new[] { typeof(bool), typeof(string) }),
+                nameof(CharacterContainer_GenerateCharacter_Prefix), "CharacterContainer.GenerateCharacter");
+            Finalizer(AccessTools.Method(typeof(CharacterContainer), nameof(CharacterContainer.GenerateCharacter), new[] { typeof(bool), typeof(string) }),
+                nameof(CharacterContainer_GenerateCharacter_Finalizer), "CharacterContainer.GenerateCharacter");
+            Postfix(AccessTools.Constructor(typeof(MinionStartingStats), new[] { typeof(List<Tag>), typeof(bool), typeof(string), typeof(string), typeof(bool) }),
+                nameof(MinionStartingStats_Ctor_Postfix), "MinionStartingStats(List<Tag>, bool, ...)");
             Postfix(AccessTools.Method(typeof(CarePackageContainer), nameof(CarePackageContainer.GenerateCharacter), new[] { typeof(bool) }),
                 nameof(CarePackageContainer_GenerateCharacter_Postfix), "CarePackageContainer.GenerateCharacter");
             Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.Initialize), new[] { typeof(Telepad) }),
@@ -237,6 +250,48 @@ namespace GravitasToolkit.Features.DupeGeneration
             catch (Exception e)
             {
                 Log.WarnOnce("DupeGeneration.GenerateCharacter", e);
+            }
+        }
+
+        /// <summary>The card's roll (first fill, the card's Reroll) is about to be made: the start points rule applies to it when set.</summary>
+        private static void CharacterContainer_GenerateCharacter_Prefix(CharacterContainer __instance)
+        {
+            try
+            {
+                startCard = null;
+                if (DupeStartPoints.AppliesTo(__instance))
+                {
+                    startCardAquatic = DupeGame.AquaticStart(__instance);
+                    startCard = __instance;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("DupeGeneration.StartPointsCard", e);
+            }
+        }
+
+        private static void CharacterContainer_GenerateCharacter_Finalizer()
+        {
+            startCard = null;
+        }
+
+        /// <summary>
+        /// Each Duplicant the card rolls (its validity loop may roll several) is rebuilt by the start points rule before the
+        /// card draws it, so the card shows the result and the start screen's own Basic Swimming finds it already there.
+        /// </summary>
+        private static void MinionStartingStats_Ctor_Postfix(MinionStartingStats __instance, bool is_starter_minion, string guaranteedAptitudeID)
+        {
+            try
+            {
+                if (startCard != null && is_starter_minion && IsActive)
+                {
+                    DupeStartPoints.Apply(__instance, startCardAquatic, guaranteedAptitudeID);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("DupeGeneration.StartPoints", e);
             }
         }
 

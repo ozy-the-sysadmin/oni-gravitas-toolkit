@@ -327,13 +327,18 @@ namespace GravitasToolkit.Core
         public bool FallingSand { get; set; } = true;
 
         // [DupeGeneration]
-        [Option("Duplicant editing", "Where Duplicant cards get a Customize button. It edits the Duplicant's name, interests, attribute levels, traits, reactions and outfit within the points its roll is worth: an untouched Duplicant is exactly the game's, and every change is a trade. The game's rules still apply (traits that exclude each other or an interest, traits allowed at colony start). The printed Duplicant is an ordinary one: the colony does not need this mod to load.", Duplicants)]
+        [Option("Duplicant editing", "Where Duplicant cards get a Customize button. It edits the Duplicant's name, interests, attribute levels, traits, reactions and outfit within the points its roll is worth: an untouched Duplicant is exactly as rolled, and every change is a trade. The game's rules still apply (traits that exclude each other or an interest, traits allowed at colony start). The printed Duplicant is an ordinary one: the colony does not need this mod to load.", Duplicants)]
         [JsonProperty]
         public GravitasToolkit.Features.DupeGeneration.DupeEditingMode DupeGeneration { get; set; } = GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStart;
 
         [Option("Duplicant editing: change points", "Lets the Customize window change a Duplicant's points, up to 40 in all; with added points an attribute can reach 20 instead of 12. Off, each Duplicant keeps exactly the points its roll is worth.", Duplicants)]
         [JsonProperty]
         public bool DupeGenerationPoints { get; set; } = false;
+
+        [Option("Starting Duplicant points", "Starting Duplicants are built from this many points: 3 to 5 random traits, the rest spent on their interests (up to 12). Also on rerolls; not Bionic Duplicants or the Printing Pod. Needs Duplicant editing at colony start. 0 keeps the game's rolls.", Duplicants)]
+        [Limit(0, 40)]
+        [JsonProperty]
+        public int DupeGenerationStartPoints { get; set; } = 10;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now, by the game's own rules (cycle, discoveries, DLC). The quantity is the game's.", Duplicants)]
         [JsonProperty]

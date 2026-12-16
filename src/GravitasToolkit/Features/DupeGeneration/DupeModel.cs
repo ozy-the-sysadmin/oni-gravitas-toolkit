@@ -577,6 +577,41 @@ namespace GravitasToolkit.Features.DupeGeneration
             return Math.Max(b, Math.Min(value, Math.Max(b, max)));
         }
 
+        /// <summary>
+        /// Puts <paramref name="points"/> levels on the interests one at a time, each on a random interest's attribute below
+        /// the cap (GenerateAttributes' spread). Returns the points that found no room.
+        /// </summary>
+        internal static int Spread(DupeState s, int points, Random random)
+        {
+            int cap = Cap(s);
+            for (int guard = 0; points > 0 && guard < 400 && s.Interests.Count > 0; guard++)
+            {
+                int a = s.Interests[random.Next(s.Interests.Count)].MainAttribute;
+                if (Level(s, a) < cap)
+                {
+                    s.Extra[a]++;
+                    points--;
+                }
+                else if (AllAtCap(s, cap))
+                {
+                    break;
+                }
+            }
+            return points;
+        }
+
+        private static bool AllAtCap(DupeState s, int cap)
+        {
+            foreach (DupeInterestInfo interest in s.Interests)
+            {
+                if (Level(s, interest.MainAttribute) < cap)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         // ---------------------------------------------------------------- budget
 
         /// <summary>One point more (+1) or less (−1) to spend.</summary>
