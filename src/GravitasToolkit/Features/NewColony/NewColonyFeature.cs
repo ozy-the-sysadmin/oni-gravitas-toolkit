@@ -17,7 +17,9 @@ namespace GravitasToolkit.Features.NewColony
     ///
     /// Through "Use the game's setup screens" the game's own flow runs and
     /// no generation hook acts (they only act on an armed setup). Option id stays "ClusterSetup".
-    /// Also hosts the Demolior, Geothermal Heat Pump and Finding Minnow scenario story traits.
+    /// Also hosts the Demolior, Geothermal Heat Pump and Finding Minnow scenario story traits, and keeps the game's
+    /// own story traits from failing a generation (left out when no asteroid has room; also through the game's
+    /// own setup screens).
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.", IdeaBy = "Sgt_Imalas", IdeaMod = "Cluster Generation Manager")]
     internal sealed class NewColonyFeature : ScenarioTraitHost
@@ -56,6 +58,7 @@ namespace GravitasToolkit.Features.NewColony
             RegisterScenarioTrait(DemoliorStoryTrait.Create(() => IsActive));
             RegisterScenarioTrait(GeothermalStoryTrait.Create(() => IsActive));
             RegisterScenarioTrait(MinnowStoryTrait.Create(() => IsActive));
+            KeepGameStoryTraitsNonFatal(() => IsActive);
 
             Prefix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.NewGame)), nameof(MainMenu_NewGame_Prefix), "MainMenu.NewGame");
             Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.OnSpawn)), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");

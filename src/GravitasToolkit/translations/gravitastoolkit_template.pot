@@ -7471,7 +7471,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_DETAIL
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_DETAIL"
-msgid "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, so Minnow is left out."
+msgid "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, and no teleporter's asteroid can take them, so Minnow is left out."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_FORMAT
@@ -7686,7 +7686,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.STORIES_UNSTABLE_DETAIL
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.STORIES_UNSTABLE_DETAIL"
-msgid "Some may find no room, and generation then fails."
+msgid "Those that find no room on any asteroid are left out of the colony."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.STORY_UNAVAILABLE_FORMAT
@@ -18726,7 +18726,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION"
-msgid "A buried Gravitas geothermal power plant. Its Geothermal Heat Pump uses the heat of the core to raise the temperature of liquids sent into it and releases them at three Geo Vents, one of which is blocked.\n\nPlaced near the bottom of the starting asteroid. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump."
+msgid "A buried Gravitas geothermal power plant. Its Geothermal Heat Pump uses the heat of the core to raise the temperature of liquids sent into it and releases them at three Geo Vents, one of which is blocked.\n\nPlaced near the bottom of the starting asteroid, or of the teleporter's asteroid if the start has no room. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION_SHORT
@@ -18746,12 +18746,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP"
-msgid "The Geothermal Heat Pump story trait did not fit on the starting asteroid, so the colony was generated without it."
+msgid "The Geothermal Heat Pump story trait fitted neither on the starting asteroid nor on the teleporter's asteroid, so the colony was generated without it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION"
-msgid "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\nPlaced on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them, on top of the biome remixes. Requires Aquatic Planet Pack content in the colony; not added to clusters that already have Minnow."
+msgid "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\nPlaced on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them, on top of the biome remixes; if it has no room, on the teleporter's asteroid the same way. Requires Aquatic Planet Pack content in the colony; not added to clusters that already have Minnow."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION_SHORT
@@ -18771,7 +18771,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP"
-msgid "Minnow's sites did not fit on the starting asteroid, so the colony was generated without them."
+msgid "Minnow's sites fitted neither on the starting asteroid nor on the teleporter's asteroid, so the colony was generated without them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.NOT_PLACED.NOT_PLACED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.NOT_PLACED.NOT_PLACED_TITLE"
+msgid "{0} not placed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.NOT_PLACED.NOT_PLACED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.NOT_PLACED.NOT_PLACED_TOOLTIP"
+msgid "No asteroid had room for this story trait, so the colony was generated without it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.ALL_ITEMS_LABEL

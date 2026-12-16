@@ -81,6 +81,9 @@ namespace GravitasToolkit.Features.NewColony
         private static bool BaseHas(World world, string marker) =>
             world?.startingBaseTemplate != null && world.startingBaseTemplate.IndexOf(marker, StringComparison.Ordinal) >= 0;
 
+        /// <summary>The world is a teleporter's far end: it lands Duplicants on a warp base.</summary>
+        public static bool IsTeleporterWorld(World world) => BaseHas(world, WarpBaseMarker);
+
         /// <summary>Landmarks a world places by its own rules (the far end of a teleporter only on warp worlds).</summary>
         public static List<string> OwnLandmarks(World world)
         {
@@ -94,7 +97,7 @@ namespace GravitasToolkit.Features.NewColony
             {
                 result.Add(TearOpener);
             }
-            if (BaseHas(world, WarpBaseMarker))
+            if (IsTeleporterWorld(world))
             {
                 result.Add(Teleporter);
             }

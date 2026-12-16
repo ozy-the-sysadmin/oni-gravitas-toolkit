@@ -19,11 +19,19 @@ namespace GravitasToolkit.Features
     /// the chosen keys go to ProcGenGame.Cluster, which places the trait's templates on the first world
     /// (nearest the start first) where they all fit.
     ///
-    /// Unlike the game's traits, these can never fail a world generation: they are kept out of the
-    /// cluster's must-place list and offered to each world last (to the starting asteroid only for
-    /// ScenarioStoryTrait.StartWorldOnly); one that no world takes is left out
-    /// and the player gets a notice in the new colony. The screen's random story choice never ticks
-    /// them, and the destination summary does not list one where it would not be generated.
+    /// These can never fail a world generation: they are kept out of the cluster's must-place list and
+    /// offered to each world last (to the starting asteroid, then the teleporter's asteroid, for
+    /// ScenarioStoryTrait.StartOrTeleporterOnly); one that no world takes is left out and the player gets a
+    /// notice in the new colony. The screen's random story choice never ticks them, and the destination
+    /// summary does not list one where it would not be generated.
+    ///
+    /// While the deriving feature asks for it (<see cref="KeepGameStoryTraitsNonFatal"/>), the game's own story
+    /// traits get the same treatment: the game fails the whole generation ("Story trait failure, unable to place
+    /// on any world") when one fits on no world; here they are offered to each world as the game does (same
+    /// order, before the other scenario traits), and one that fits nowhere is left out with the same notice.
+    /// The colony then is one generated without it: a colony's stories (StoryManager) come only from the story
+    /// trait ids of the worlds that placed them. The story setting itself is left ticked in the colony's
+    /// settings, which only telemetry reads, so the settings code still reproduces the same colony.
     ///
     /// Every feature that offers or uses such traits derives from this class; whichever of them is
     /// installed first installs the patches, once. The patches act per entry, gated on the entry's
@@ -53,6 +61,43 @@ namespace GravitasToolkit.Features
 
         /// <summary>The cluster being generated has more than one world, so a game story trait that a start-only trait crowds out can go to another.</summary>
         private static volatile bool startFirst;
+
+        /// <summary>The settings of the asteroid at the far end of the teleporter (none: null), found on the worldgen thread before the remixes.</summary>
+        private static volatile WorldGenSettings teleporterSettings;
+
+        /// <summary>
+        /// Worlds given a stand-in cluster location for the generation order, with their own (worldgen thread).
+        /// Cluster.GenerateClusterWorlds generates the worlds by distance from the start, but no world has its location
+        /// yet (all are equal until AssignClusterLocations, after the generation), so the order is the cluster's list,
+        /// where the far end may come before the start (the mini clusters). For the start-then-teleporter fallback the
+        /// far end gets a location one hex from the start and the others two, just for that sort (List.Sort keeps
+        /// the list order of equals up to 16 worlds): start, far end, then the others in list order, which is the game's own order on clusters that
+        /// list the start then the far end. Their own locations come back at once.
+        /// </summary>
+        private static readonly List<KeyValuePair<ProcGenGame.WorldGen, AxialI>> movedWorlds = new List<KeyValuePair<ProcGenGame.WorldGen, AxialI>>();
+
+        /// <summary>True while the game's own story traits must not fail a generation (set by the deriving feature).</summary>
+        private static Func<bool> gameTraitsNonFatal;
+
+        /// <summary>The game's story traits not placed yet, in the game's order. Filled on the main thread before the worldgen thread starts, then used on that thread.</summary>
+        private static readonly List<WorldTrait> pendingGameTraits = new List<WorldTrait>();
+
+        /// <summary>Name keys of the game's story traits left out of the colony just generated, for the notice.</summary>
+        private static readonly List<string> notPlacedGameTraits = new List<string>();
+
+        internal static class HostText
+        {
+            public static LocString NotPlacedTitle = "{0} not placed";
+            public static LocString NotPlacedTooltip = "No asteroid had room for this story trait, so the colony was generated without it.";
+        }
+
+        /// <summary>The game's own story traits stop failing the generation while <paramref name="active"/> is true. Call from InstallPatches.</summary>
+        protected static void KeepGameStoryTraitsNonFatal(Func<bool> active)
+        {
+            gameTraitsNonFatal = active;
+        }
+
+        private static bool GameTraitsNonFatal() => hostState == HostState.Installed && gameTraitsNonFatal != null && gameTraitsNonFatal();
 
         /// <summary>Adds a scenario trait. Call from InstallPatches, before the game loads its settings.</summary>
         protected static void RegisterScenarioTrait(ScenarioStoryTrait entry)
@@ -400,37 +445,63 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>
-        /// Offers each still-pending trait to each world as it is generated, after every other story trait (the
-        /// list is a fresh copy made by the caller for this world). A <see cref="ScenarioStoryTrait.StartWorldOnly"/>
-        /// trait is offered to the starting asteroid only, and there before the game's story traits when the cluster
-        /// has other worlds for those (the game places a world's story traits in list order, each where the earlier
-        /// ones left room); on a single world it stays last, so it never crowds out a game trait, which would fail
-        /// the generation.
+        /// Offers each still-pending trait to each world as it is generated (the list is a fresh copy made by the
+        /// caller for this world): first the game's own traits held back from its must-place list, in the game's
+        /// order, then the scenario traits. A <see cref="ScenarioStoryTrait.StartOrTeleporterOnly"/> trait is offered
+        /// to the starting asteroid and then the teleporter's asteroid only, and there before the game's story traits
+        /// when the cluster has other worlds for those (the game places a world's story traits in list order, each
+        /// where the earlier ones left room); on a single world it stays last, so it never crowds out a game trait.
         /// </summary>
         private static void Host_SetStoryTraitCandidates_Prefix(WorldGenSettings __instance, List<WorldTrait> storyTraits)
         {
+            RestoreMovedWorld();
             if (storyTraits == null)
             {
                 return;
+            }
+            try
+            {
+                foreach (WorldTrait trait in pendingGameTraits)
+                {
+                    if (!storyTraits.Contains(trait))
+                    {
+                        storyTraits.Add(trait);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.GameCandidates", e);
             }
             foreach (ScenarioStoryTrait entry in entries)
             {
                 try
                 {
                     WorldTrait trait = entry.PendingTrait;
-                    if (entry.StartWorldOnly && (startSettings == null || __instance != startSettings))
+                    if (trait == null || storyTraits.Contains(trait))
                     {
                         continue;
                     }
-                    if (trait != null && !storyTraits.Contains(trait))
+                    if (entry.StartOrTeleporterOnly)
                     {
-                        if (entry.StartWorldOnly && startFirst)
+                        bool start = startSettings != null && __instance == startSettings;
+                        bool teleporter = !start && teleporterSettings != null && __instance == teleporterSettings;
+                        if (!start && !teleporter)
                         {
-                            storyTraits.Insert(FirstGameTrait(storyTraits), trait);
                             continue;
                         }
-                        storyTraits.Add(trait);
+                        if (teleporter)
+                        {
+                            Log.Info(entry.LogName + ": did not fit on the starting asteroid; offered to the teleporter's asteroid " + __instance.world?.filePath + ".");
+                            entry.BeforeTeleporterWorld?.Invoke(__instance.world);
+                        }
                     }
+                    if (entry.StartOrTeleporterOnly && startFirst)
+                    {
+                        storyTraits.Insert(FirstGameTrait(storyTraits), trait);
+                        continue;
+                    }
+                    storyTraits.Add(trait);
                 }
                 catch (Exception e)
                 {
@@ -460,6 +531,34 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            if (before)
+            {
+                try
+                {
+                    ProcGenGame.WorldGen teleporter = TeleporterWorld(cluster);
+                    teleporterSettings = teleporter?.Settings;
+                    if (teleporter != null && cluster.currentWorld != null && entries.Exists(e => e.StartOrTeleporterOnly && e.PendingTrait != null))
+                    {
+                        AxialI start = cluster.currentWorld.GetClusterLocation();
+                        foreach (ProcGenGame.WorldGen world in cluster.worlds)
+                        {
+                            AxialI own = world == null || world == cluster.currentWorld ? start : world.GetClusterLocation();
+                            if (world == null || world == cluster.currentWorld || AxialUtil.GetDistance(start, own) != 0)
+                            {
+                                continue;
+                            }
+                            movedWorlds.Add(new KeyValuePair<ProcGenGame.WorldGen, AxialI>(world, own));
+                            world.SetClusterLocation(new AxialI(start.R + (world == teleporter ? 1 : 2), start.Q));
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    teleporterSettings = null;
+                    RestoreMovedWorld();
+                    Log.WarnOnce("ScenarioTraits.TeleporterWorld", e);
+                }
+            }
             foreach (ScenarioStoryTrait entry in entries)
             {
                 try
@@ -476,11 +575,61 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>Gives the worlds their own cluster locations back, once the generation order is made.</summary>
+        private static void RestoreMovedWorld()
+        {
+            if (movedWorlds.Count == 0)
+            {
+                return;
+            }
+            try
+            {
+                foreach (KeyValuePair<ProcGenGame.WorldGen, AxialI> moved in movedWorlds)
+                {
+                    moved.Key.SetClusterLocation(moved.Value);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.RestoreLocation", e);
+            }
+            movedWorlds.Clear();
+        }
+
+        /// <summary>
+        /// The asteroid at the far end of the starting asteroid's teleporter: the world that lands Duplicants on a
+        /// warp base (its starting base template, as every Spaced Out warp world and New colony's moved far end
+        /// have). In game the teleporter targets the world holding the receiver that base comes with.
+        /// </summary>
+        internal static ProcGenGame.WorldGen TeleporterWorld(ProcGenGame.Cluster cluster)
+        {
+            if (cluster?.worlds == null || cluster.worlds.Count < 2)
+            {
+                return null;
+            }
+            foreach (ProcGenGame.WorldGen world in cluster.worlds)
+            {
+                if (world != null && !world.isStartingWorld && NewColony.ColonyLandmarks.IsTeleporterWorld(world.Settings?.world))
+                {
+                    return world;
+                }
+            }
+            return null;
+        }
+
         private static void Host_RenderOffline_Postfix(ref List<WorldTrait> placedStoryTraits)
         {
             if (placedStoryTraits == null)
             {
                 return;
+            }
+            try
+            {
+                pendingGameTraits.RemoveAll(placedStoryTraits.Contains);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.GamePlaced", e);
             }
             foreach (ScenarioStoryTrait entry in entries)
             {
@@ -502,11 +651,34 @@ namespace GravitasToolkit.Features
         /// <summary>After all worlds: a trait no world took is left out, and the colony is still generated.</summary>
         private static void Host_GenerateClusterWorlds_Postfix(ProcGenGame.Cluster __instance)
         {
+            RestoreMovedWorld();
             startSettings = null;
+            teleporterSettings = null;
+            try
+            {
+                if (__instance.Status == ProcGenGame.Cluster.WorldGenStatus.Complete)
+                {
+                    lock (notPlacedGameTraits)
+                    {
+                        foreach (WorldTrait trait in pendingGameTraits)
+                        {
+                            notPlacedGameTraits.Add(trait.name);
+                            __instance.chosenStoryTraitIds?.Remove(trait.filePath);
+                            Log.Info("story trait " + trait.filePath + " fitted on no world of the cluster; the colony is generated without it.");
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.GameGenerate", e);
+            }
+            pendingGameTraits.Clear();
             foreach (ScenarioStoryTrait entry in entries)
             {
                 try
                 {
+                    entry.GenerationEnded?.Invoke();
                     if (entry.PendingTrait == null)
                     {
                         continue;
@@ -528,32 +700,61 @@ namespace GravitasToolkit.Features
         /// <summary>Tells the player, in the colony just generated, which traits were left out.</summary>
         private static void Host_Game_OnSpawn_Postfix()
         {
+            try
+            {
+                List<string> names;
+                lock (notPlacedGameTraits)
+                {
+                    names = new List<string>(notPlacedGameTraits);
+                    notPlacedGameTraits.Clear();
+                }
+                if (names.Count > 0 && SaveLoader.Instance != null && !SaveLoader.Instance.loadedFromSave)
+                {
+                    foreach (string name in names)
+                    {
+                        string title = string.Format(HostText.NotPlacedTitle, Strings.Get(name).String);
+                        ScheduleNotice("GravitasToolkit.NotPlaced." + name, title, HostText.NotPlacedTooltip);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.GameNotice", e);
+            }
             foreach (ScenarioStoryTrait entry in entries)
             {
                 try
                 {
                     bool notice = entry.NotPlacedNotice;
                     entry.NotPlacedNotice = false;
-                    if (!notice || SaveLoader.Instance == null || SaveLoader.Instance.loadedFromSave || GameScheduler.Instance == null)
+                    if (!notice || SaveLoader.Instance == null || SaveLoader.Instance.loadedFromSave)
                     {
                         continue;
                     }
-                    string title = entry.NotPlacedTitle?.Invoke();
-                    string tooltip = entry.NotPlacedTooltip?.Invoke();
-                    GameScheduler.Instance.Schedule("GravitasToolkit.NotPlaced." + entry.StoryId, 3f, _ =>
-                    {
-                        if (NotificationManager.Instance != null)
-                        {
-                            NotificationManager.Instance.AddNotification(new Notification(title, NotificationType.BadMinor,
-                                (notifications, data) => tooltip, expires: false, clear_on_click: true, show_dismiss_button: true));
-                        }
-                    });
+                    ScheduleNotice("GravitasToolkit.NotPlaced." + entry.StoryId, entry.NotPlacedTitle?.Invoke(), entry.NotPlacedTooltip?.Invoke());
                 }
                 catch (Exception e)
                 {
                     Log.WarnOnce(entry.LogName + ".Notice", e);
                 }
             }
+        }
+
+        /// <summary>A notice that stays until dismissed, a few seconds into the new colony.</summary>
+        private static void ScheduleNotice(string key, string title, string tooltip)
+        {
+            if (GameScheduler.Instance == null)
+            {
+                return;
+            }
+            GameScheduler.Instance.Schedule(key, 3f, _ =>
+            {
+                if (NotificationManager.Instance != null)
+                {
+                    NotificationManager.Instance.AddNotification(new Notification(title, NotificationType.BadMinor,
+                        (notifications, data) => tooltip, expires: false, clear_on_click: true, show_dismiss_button: true));
+                }
+            });
         }
 
         /// <summary>
@@ -570,6 +771,12 @@ namespace GravitasToolkit.Features
         {
             startSettings = __instance.currentWorld?.Settings;
             startFirst = __instance.worlds.Count > 1;
+            teleporterSettings = null;
+            pendingGameTraits.Clear();
+            lock (notPlacedGameTraits)
+            {
+                notPlacedGameTraits.Clear();
+            }
             foreach (ScenarioStoryTrait entry in entries)
             {
                 entry.PendingTrait = null;
@@ -615,6 +822,21 @@ namespace GravitasToolkit.Features
                 {
                     Log.WarnOnce(entry.LogName + ".Cluster", e);
                 }
+            }
+            // What is left are the game's own traits: offered to the worlds the same way, never fatal.
+            try
+            {
+                if (GameTraitsNonFatal() && __instance.unplacedStoryTraits != null && __instance.unplacedStoryTraits.Count > 0)
+                {
+                    pendingGameTraits.AddRange(__instance.unplacedStoryTraits);
+                    __instance.unplacedStoryTraits.Clear();
+                    Log.Info(pendingGameTraits.Count + " game story trait(s) offered to the worlds; one that fits nowhere is left out.");
+                }
+            }
+            catch (Exception e)
+            {
+                pendingGameTraits.Clear();
+                Log.WarnOnce("ScenarioTraits.GameCluster", e);
             }
         }
 

@@ -17,7 +17,8 @@ namespace GravitasToolkit.Features
     /// Without the Frosty Planet Pack enabled nothing is registered. The trait is dropped at
     /// generation when the colony will not have Frosty Planet content or when a world of the cluster
     /// already places the heat pump (every Ceres cluster), so a cluster never gets two. Placed on the
-    /// starting asteroid only, like the game's Ceres asteroids, which are starts.
+    /// starting asteroid, like the game's Ceres asteroids, which are starts; if it has no room there, on the
+    /// teleporter's asteroid.
     /// </summary>
     internal static class GeothermalStoryTrait
     {
@@ -28,11 +29,11 @@ namespace GravitasToolkit.Features
             public static LocString Name = "Geothermal Heat Pump";
             public static LocString Description =
                 "A buried Gravitas geothermal power plant. Its Geothermal Heat Pump uses the heat of the core to raise the temperature of liquids sent into it and releases them at three Geo Vents, one of which is blocked.\n\n" +
-                "Placed near the bottom of the starting asteroid. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump.";
+                "Placed near the bottom of the starting asteroid, or of the teleporter's asteroid if the start has no room. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump.";
             public static LocString DescriptionShort = "A buried geothermal power plant: a Geothermal Heat Pump and three Geo Vents, near the bottom of the starting asteroid.";
             public static LocString NotPlacedTitle = "Geothermal Heat Pump not placed";
             public static LocString NotPlacedTooltip =
-                "The Geothermal Heat Pump story trait did not fit on the starting asteroid, so the colony was generated without it.";
+                "The Geothermal Heat Pump story trait fitted neither on the starting asteroid nor on the teleporter's asteroid, so the colony was generated without it.";
         }
 
         private const string StringsRoot = "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP";
@@ -68,9 +69,8 @@ namespace GravitasToolkit.Features
         // Rules adapted from the DLC2 world files (CeresSpacedOutAsteroid, MiniShatteredGeoAsteroid):
         // the heat pump just above the bottom layer, three vents in or near it. Like the game's own
         // story traits, it stays out of the start biome and its neighbours (ignored on worlds without a
-        // start). Story traits are placed after the world's own templates, and this one after every
-        // other story trait of that world, so it cannot crowd anything out; if it does not fit on the
-        // starting asteroid, the colony is generated without it (see ScenarioTraitHost).
+        // start). Story traits are placed after the world's own templates; the order among them and what
+        // happens to one that fits nowhere are ScenarioTraitHost's.
         private const string TraitYaml =
             "name: " + NameKey + "\n" +
             "description: " + DescriptionKey + "\n" +
@@ -165,7 +165,7 @@ namespace GravitasToolkit.Features
                 ForceFor = cluster => cluster.clusterLayout?.clusterTags != null && cluster.clusterLayout.clusterTags.Contains(GeothermalClusterTag)
                     && !ClusterHasController(cluster),
                 LayoutForces = LayoutForcesPlant,
-                StartWorldOnly = true,
+                StartOrTeleporterOnly = true,
             };
         }
 

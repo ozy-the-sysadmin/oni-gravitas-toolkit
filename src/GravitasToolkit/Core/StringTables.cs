@@ -42,6 +42,7 @@ namespace GravitasToolkit.Core
             T(typeof(DemoliorStoryTrait.Text), "STORY_TRAITS.DEMOLIOR"),
             T(typeof(GeothermalStoryTrait.Text), "STORY_TRAITS.GEOTHERMAL_HEAT_PUMP"),
             T(typeof(MinnowStoryTrait.Text), "STORY_TRAITS.MINNOW"),
+            T(typeof(ScenarioTraitHost.HostText), "STORY_TRAITS.NOT_PLACED"),
 
             // Features, under their ids.
             T(typeof(AchievementTrackerText), "ACHIEVEMENT_TRACKER"),

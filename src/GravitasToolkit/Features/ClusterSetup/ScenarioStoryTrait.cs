@@ -67,10 +67,11 @@ namespace GravitasToolkit.Features
         public Action<ProcGenGame.Cluster> ApplyToCluster;
 
         /// <summary>
-        /// Offered to the starting asteroid only: if it does not fit there, the colony is generated without it
-        /// (story traits belong on the main asteroid). False: offered to every world, nearest the start first.
+        /// Offered to the starting asteroid, then, if it did not fit there, to the asteroid at the far end of the
+        /// teleporter; if neither takes it, the colony is generated without it (story traits belong on the main
+        /// asteroids). False: offered to every world, nearest the start first.
         /// </summary>
-        public bool StartWorldOnly;
+        public bool StartOrTeleporterOnly;
 
         /// <summary>
         /// Optional: called on the worldgen thread just before and just after the game applies the biome
@@ -79,6 +80,16 @@ namespace GravitasToolkit.Features
         /// </summary>
         public Action<ProcGenGame.Cluster> BeforeSubworldMixing;
         public Action<ProcGenGame.Cluster> AfterSubworldMixing;
+
+        /// <summary>
+        /// Optional, for a <see cref="StartOrTeleporterOnly"/> trait: called on the worldgen thread just before the
+        /// teleporter's asteroid is generated, when the trait did not fit on the starting asteroid. Acts on that
+        /// world's generation copy (its subworld lists are read when its layout is made, right after).
+        /// </summary>
+        public Action<ProcGen.World> BeforeTeleporterWorld;
+
+        /// <summary>Optional: called on the worldgen thread when the cluster's generation ends, whatever the result.</summary>
+        public System.Action GenerationEnded;
 
         /// <summary>
         /// Optional: true when the cluster needs this set-piece although the player did not tick the

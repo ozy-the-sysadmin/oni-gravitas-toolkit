@@ -92,11 +92,11 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString MixingShortfallFormat = "Too few remix slots for {0}";
         public static LocString MixingShortfallDetail = "Its Guaranteed level is treated as Likely.";
         public static LocString StoriesUnstable = "More than 5 story traits";
-        public static LocString StoriesUnstableDetail = "Some may find no room, and generation then fails.";
+        public static LocString StoriesUnstableDetail = "Those that find no room on any asteroid are left out of the colony.";
         public static LocString StoryUnavailableFormat = "{0}: {1}";
         public static LocString MinnowLost = "No Minnow's sites on the start";
         public static LocString MinnowNoRoomFormat = "{0} has no room for Minnow";
-        public static LocString MinnowNoRoomDetail = "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, so Minnow is left out.";
+        public static LocString MinnowNoRoomDetail = "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, and no teleporter's asteroid can take them, so Minnow is left out.";
         public static LocString VictoryLost = "This cluster's victory cannot be completed.";
         public static LocString DemoliorImperativeLost = "Demolior is off";
         public static LocString GeothermalStaysFormat = "Geothermal Heat Pump stays";
