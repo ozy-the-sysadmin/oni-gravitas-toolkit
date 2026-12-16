@@ -206,28 +206,20 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 float x = (i % cols) * (tw + 6f);
                 float ty = y + (i / cols) * (th + 6f);
                 bool on = StoryOn(draft, s);
-                bool keep = s.SetPiece && s.ClusterBrings;
                 string id = s.Id;
                 RectTransform tile = NcTiles.Tile(body, x, ty, tw, th, UiArt.Named(s.Icon) ?? UiArt.Named("codexIconStoryTraits"), Color.white, UiText.Plain(s.Name), UiPalette.Text,
-                    s.Id == storySel, s.Unavailable != null, () => SelectStory(id), null, s.Unavailable, keep ? (bool?)null : on, false, 26f);
+                    s.Id == storySel, s.Unavailable != null, () => SelectStory(id), null, s.Unavailable, on, false, 26f);
                 if (s.Unavailable != null)
                 {
                     continue;
                 }
-                if (keep)
+                // The check box toggles (a set-piece the cluster brings starts ticked; unticked, it is left out); the rest of the tile selects (shows the details).
+                UiButton tick = UiButton.Create(tile, "Toggle", null, null, tw - 28f, 4f, 26f, th - 8f, () => ToggleStory(id), null, UiButtonKind.Dashed);
+                tick.transform.SetAsLastSibling();
+                Transform dash = tick.transform.Find("Dash");
+                if (dash != null)
                 {
-                    UiSwitch.Create(tile, tw - 36f, (th - 15f) / 2f, on, _ => ToggleStory(id), T.KeepTooltip);
-                }
-                else
-                {
-                    // The check box toggles; the rest of the tile selects (shows the details).
-                    UiButton tick = UiButton.Create(tile, "Toggle", null, null, tw - 28f, 4f, 26f, th - 8f, () => ToggleStory(id), null, UiButtonKind.Dashed);
-                    tick.transform.SetAsLastSibling();
-                    Transform dash = tick.transform.Find("Dash");
-                    if (dash != null)
-                    {
-                        dash.gameObject.SetActive(false);
-                    }
+                    dash.gameObject.SetActive(false);
                 }
             }
             y += ((stories.Count + cols - 1) / cols) * (th + 6f) + 4f;
@@ -271,7 +263,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 UiKit.Tip(desc.gameObject, UiText.Plain(s.Description));
             }
             float ly = 32f + Mathf.Min(dh, descMaxH) + 4f;
-            string state = s.Imperative ? (string)T.ImperativeNote : s.ClusterBrings ? (string)T.InThisCluster : null;
+            string state = s.Imperative ? (string)T.ImperativeNote : s.ClusterBrings ? (s.Unavailable == null ? (string)T.InThisClusterUntick : T.InThisCluster) : null;
             if (state != null)
             {
                 NcUi.Label(box, state, x, ly, tw, 18f, 12, UiPalette.Dim).fontStyle = FontStyles.Italic;

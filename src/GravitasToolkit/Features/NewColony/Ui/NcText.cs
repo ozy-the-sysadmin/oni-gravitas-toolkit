@@ -259,9 +259,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString Shuffle = "Shuffle";
         public static LocString ShuffleTooltip = "Pick five story traits at random";
         public static LocString Keep = "Keep";
-        public static LocString KeepTooltip = "This cluster has it. Off: leave it out.";
         public static LocString ImperativeNote = "Part of this cluster's victory.";
         public static LocString InThisCluster = "Already in this cluster.";
+        public static LocString InThisClusterUntick = "Already in this cluster: untick to leave it out.";
         public static LocString TimeToImpact = "Time until impact";
         public static LocString CyclesFormat = "{0} cycles";
         public static LocString CyclesPresetFormat = "{0} cycles · {1}";

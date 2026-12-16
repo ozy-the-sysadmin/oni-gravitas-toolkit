@@ -197,7 +197,7 @@ them: a colony's stories (`StoryManager.InitialSaveSetup`) come from each world'
 (`WorldContainer.StoryTraitIds`), so the colony is one generated without the trait and loads without the mod. The story
 setting stays ticked in the colony's `CustomGameSettings` (only telemetry reads it), so the settings code still
 reproduces the same colony. The window's rows come from one
-table, `ColonyCatalog.SetPieces` (story id, content pack, "the cluster already brings it", victory tag, Keep/Off switch).
+table, `ColonyCatalog.SetPieces` (story id, content pack, "the cluster already brings it", victory tag, "left out" flag: the row is the same check box as any story, ticked when the cluster brings it and unticked to leave it out).
 
 | Story | Content | Where the cluster brings it | Victory |
 |---|---|---|---|
