@@ -1,7 +1,8 @@
 # New colony (option `ClusterSetup`)
 
 Code: `src/GravitasToolkit/Features/NewColony/` (model, service, generation patches) and `NewColony/Ui/` (the window).
-`Features/ClusterSetup/` keeps the Demolior and Geothermal Heat Pump story traits and a small read-only facade they use.
+`Features/ClusterSetup/` keeps the Demolior, Geothermal Heat Pump and Finding Minnow story traits and a small read-only facade
+they use.
 Feature id `ClusterSetup`, category World generation, `[RestartRequired]`, default on.
 
 ## Purpose
@@ -157,10 +158,34 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 | A mod segment in the game's coordinate | The game rejects extra parts; our own code carries the rest. |
 | Asteroid too small / too many stories | Warning; if generation fails, the game's error dialog shows, New Game reopens on the same setup and the band gives the reason. |
 
+## Set-piece story traits
+
+Three set-pieces the game only generates in particular clusters are offered as story traits for any cluster
+(`ScenarioStoryTrait`, run by `ScenarioTraitHost`: worldgen trait from YAML, Db story, never picked at random, placed
+last and non-fatally, a "not placed" notice in the colony when no asteroid takes it). The window's rows come from one
+table, `ColonyCatalog.SetPieces` (story id, content pack, "the cluster already brings it", victory tag, Keep/Off switch).
+
+| Story | Content | Where the cluster brings it | Victory |
+|---|---|---|---|
+| Demolior `GravitasToolkit_Demolior` | Prehistoric | Keep/Off row (`RemoveDemolior`) | `DemoliorImperative` clusters only |
+| Geothermal Heat Pump `GravitasToolkit_GeothermalHeatPump` | Frosty | Keep/Off row (`RemoveGeothermal`); forced back in Ceres clusters | `GeothermalImperative` clusters only |
+| Finding Minnow `GravitasToolkit_Minnow` | Aquatic | Row unavailable ("This cluster already has Minnow.") | Better Together, in any colony with the story |
+
+Finding Minnow places the Aquatic asteroids' three survivor sites (`dlc5::poi/imperative/minnowPOI_A`, `_B`,
+`_C_small`) on one asteroid, in its Reef, Kelp Forest and Abyss biomes (relaxed filtering, out of the start biome and its
+neighbours). Outside the Aquatic asteroids those biomes come from the Aquatic biome remixes, and the game picks which
+asteroid each remix lands on, so the trait often fits nowhere on clusters with many asteroids: the colony is then
+generated without it ("Minnow not placed"). `MinnowNoBiomes` warns only when no asteroid can have all three (neither in
+its own biomes nor through a remix that is on and that it has slots for). The victory "Better Together" is gated on the
+cluster tag `MinnowRecruitedAchievement`; the game's tracker completes it in any colony, and the host makes
+`ColonyAchievement.IsValidForSave` and the colony summary's `RetiredColonyInfoScreen.IsAchievementValidForDLCContext`
+accept the tag where the colony has the story (`ScenarioStoryTrait.AchievementClusterTag`), so the Printing Pod and the
+summary list it.
+
 Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorld`, `WorldMissing`, `WorldDlc`, `TooMany`,
 `NoStarmap`, `TooFewHexes`, `OffMap`, `HexTaken`, `PoiOnAsteroid`, `PoiMissing`, `TraitMissing`, `SeasonMissing`,
 `Landmark`, `NoTearDemolior`; warnings `SizeSmall`, `SizeFixed`, `NoTear`, `NoTearOpener`, `TeleporterMoved`,
-`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
+`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `MinnowNoBiomes`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
 `OutsideRings`, `ExtraTears`, `ManyTeleporters`, `TeleporterOff`, `LandmarkMoved`, `GeysersMayNotFit`, `StoryUnavailable`,
 `GeothermalStays`.
 
@@ -178,6 +203,8 @@ during a session: generation is disarmed at once.
 - Not built: keyboard focus (Del on a row, arrow keys on sliders).
 - Geothermal story trait option off with Ceres replaced (checked in game 2026-11-26): the window warns
   `GeothermalImperative`, the colony generates without a heat pump; with the option on, no warning.
+- Finding Minnow is not yet checked in game: placement on a remixed asteroid, the sites' quest, the victory listed and
+  completed, the not-placed notice.
 - The look after the 2026-11-23 alignment fixes, the cursors and real-mouse drags are not yet confirmed on the original
   player (unknown).
 

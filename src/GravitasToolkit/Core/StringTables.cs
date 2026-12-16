@@ -41,6 +41,7 @@ namespace GravitasToolkit.Core
             // Story traits: keys named in their YAML, kept as they were.
             T(typeof(DemoliorStoryTrait.Text), "STORY_TRAITS.DEMOLIOR"),
             T(typeof(GeothermalStoryTrait.Text), "STORY_TRAITS.GEOTHERMAL_HEAT_PUMP"),
+            T(typeof(MinnowStoryTrait.Text), "STORY_TRAITS.MINNOW"),
 
             // Features, under their ids.
             T(typeof(AchievementTrackerText), "ACHIEVEMENT_TRACKER"),

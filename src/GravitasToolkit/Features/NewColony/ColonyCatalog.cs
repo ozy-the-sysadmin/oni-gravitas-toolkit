@@ -1185,20 +1185,76 @@ namespace GravitasToolkit.Features.NewColony
                 {
                     info.Unavailable = ColonyText.NoStoriesInCluster;
                 }
-                if (info.SetPiece)
+                SetPiece piece = info.SetPiece ? FindSetPiece(story.Id) : null;
+                if (piece != null)
                 {
-                    bool geothermal = story.Id.IndexOf("Geothermal", StringComparison.Ordinal) >= 0;
-                    string dlc = geothermal ? DlcManager.DLC2_ID : DlcManager.DLC4_ID;
-                    if (!dlcs.Contains(dlc))
+                    if (!dlcs.Contains(piece.Dlc))
                     {
-                        info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(dlc));
+                        info.Unavailable = string.Format(ColonyText.NeedsContentFormat, DlcNames.Title(piece.Dlc));
                     }
-                    info.ClusterBrings = setup != null && (geothermal ? ColonyLandmarks.SetupHasGeothermal(setup) : ColonyLandmarks.SetupHasDemolior(setup));
-                    info.Imperative = layout?.clusterTags != null && layout.clusterTags.Contains(geothermal ? GeothermalImperativeTag : DemoliorImperativeTag);
+                    bool brings = setup != null && piece.Brings(setup);
+                    if (brings && piece.Removed == null)
+                    {
+                        info.Unavailable = info.Unavailable ?? piece.AlreadyThere();
+                    }
+                    else
+                    {
+                        info.ClusterBrings = brings;
+                    }
+                    info.Imperative = layout?.clusterTags != null && layout.clusterTags.Contains(piece.ImperativeTag);
                 }
                 result.Add(info);
             }
             return result;
+        }
+
+        /// <summary>A GravitasToolkit set-piece story as the setup sees it.</summary>
+        private sealed class SetPiece
+        {
+            public string StoryId;
+            public string Dlc;
+            /// <summary>An asteroid (or the cluster) of the setup already brings it.</summary>
+            public Func<ColonySetup, bool> Brings;
+            /// <summary>The cluster tag of the victory that needs it.</summary>
+            public string ImperativeTag;
+            /// <summary>The setup's "left out" switch where the cluster brings it; null: it cannot be left out, and the row is unavailable there.</summary>
+            public Func<ColonySetup, bool> Removed;
+            public Action<ColonySetup, bool> SetRemoved;
+            /// <summary>Why the row is unavailable where the cluster brings it (pieces without <see cref="Removed"/>).</summary>
+            public Func<string> AlreadyThere;
+        }
+
+        private static readonly SetPiece[] SetPieces =
+        {
+            new SetPiece
+            {
+                StoryId = GeothermalStoryTrait.StoryId, Dlc = DlcManager.DLC2_ID, Brings = ColonyLandmarks.SetupHasGeothermal, ImperativeTag = GeothermalImperativeTag,
+                Removed = s => s.RemoveGeothermal, SetRemoved = (s, v) => s.RemoveGeothermal = v,
+            },
+            new SetPiece
+            {
+                StoryId = DemoliorStoryTrait.StoryId, Dlc = DlcManager.DLC4_ID, Brings = ColonyLandmarks.SetupHasDemolior, ImperativeTag = DemoliorImperativeTag,
+                Removed = s => s.RemoveDemolior, SetRemoved = (s, v) => s.RemoveDemolior = v,
+            },
+            new SetPiece
+            {
+                StoryId = MinnowStoryTrait.StoryId, Dlc = DlcManager.DLC5_ID, Brings = ColonyLandmarks.SetupHasMinnow, ImperativeTag = MinnowImperativeTag,
+                AlreadyThere = () => ColonyText.MinnowInCluster,
+            },
+        };
+
+        private static SetPiece FindSetPiece(string storyId) => Array.Find(SetPieces, p => p.StoryId == storyId);
+
+        /// <summary>A set-piece the cluster brings is left out of this setup.</summary>
+        public static bool SetPieceRemoved(ColonySetup setup, string storyId)
+        {
+            SetPiece piece = FindSetPiece(storyId);
+            return piece?.Removed != null && piece.Removed(setup);
+        }
+
+        public static void SetSetPieceRemoved(ColonySetup setup, string storyId, bool removed)
+        {
+            FindSetPiece(storyId)?.SetRemoved?.Invoke(setup, removed);
         }
     }
 }

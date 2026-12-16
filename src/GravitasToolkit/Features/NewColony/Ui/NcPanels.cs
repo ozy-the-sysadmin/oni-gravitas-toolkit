@@ -113,14 +113,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
             ShowStories();
         }
 
-        private static bool IsDemolior(StoryInfo s) => s.SetPiece && s.Id.IndexOf("Demolior", StringComparison.Ordinal) >= 0;
+        private static bool IsDemolior(StoryInfo s) => s.Id == DemoliorStoryTrait.StoryId;
 
         /// <summary>The story is part of the colony: ticked, or brought by the cluster and kept.</summary>
         internal static bool StoryOn(ColonySetup setup, StoryInfo s)
         {
             if (s.SetPiece && s.ClusterBrings)
             {
-                return IsDemolior(s) ? !setup.RemoveDemolior : !setup.RemoveGeothermal;
+                return !ColonyCatalog.SetPieceRemoved(setup, s.Id);
             }
             return setup.Stories.Contains(s.Id);
         }
@@ -135,14 +135,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             storySel = id;
             if (s.SetPiece && s.ClusterBrings)
             {
-                if (IsDemolior(s))
-                {
-                    draft.RemoveDemolior = !draft.RemoveDemolior;
-                }
-                else
-                {
-                    draft.RemoveGeothermal = !draft.RemoveGeothermal;
-                }
+                ColonyCatalog.SetSetPieceRemoved(draft, id, !ColonyCatalog.SetPieceRemoved(draft, id));
             }
             else if (!draft.Stories.Remove(id))
             {

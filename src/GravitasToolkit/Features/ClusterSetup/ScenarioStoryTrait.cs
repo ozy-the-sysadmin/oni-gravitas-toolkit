@@ -85,6 +85,12 @@ namespace GravitasToolkit.Features
         /// </summary>
         public Func<string, bool> RemovedFor;
 
+        /// <summary>
+        /// Optional: the cluster tag (ColonyAchievement.clusterTag) of the victory this set-piece belongs to. A
+        /// colony that has this story counts as carrying the tag, so the victory is shown and offered there.
+        /// </summary>
+        public string AchievementClusterTag;
+
         // Generation state. Set on the main thread before the worldgen thread starts, then read and
         // cleared on that thread (see ScenarioTraitHost).
         internal volatile WorldTrait PendingTrait;

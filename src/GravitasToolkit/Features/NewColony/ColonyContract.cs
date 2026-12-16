@@ -226,9 +226,10 @@ namespace GravitasToolkit.Features.NewColony
         public string Description;
         public string Icon;
         public string Image;
-        /// <summary>A GravitasToolkit set-piece story (Geothermal Heat Pump, Demolior).</summary>
+        /// <summary>A GravitasToolkit set-piece story (Geothermal Heat Pump, Demolior, Minnow).</summary>
         public bool SetPiece;
-        /// <summary>An asteroid of the cluster already brings this set-piece: shown as Keep/Off (ColonySetup.RemoveGeothermal / RemoveDemolior) instead of a tick.</summary>
+        /// <summary>An asteroid of the cluster already brings this set-piece: shown as Keep/Off (ColonyCatalog.SetPieceRemoved) instead of a tick.
+        /// A set-piece that cannot be left out (Minnow) is unavailable there instead.</summary>
         public bool ClusterBrings;
         /// <summary>Part of the cluster's victory imperative.</summary>
         public bool Imperative;

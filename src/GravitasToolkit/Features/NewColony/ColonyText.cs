@@ -12,6 +12,7 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString PackPartOfCluster = "This destination is made of this content: it cannot be turned off.";
         public static LocString RemixNotForCluster = "This destination does not allow this remix.";
         public static LocString NoStoriesInCluster = "This destination has no story traits.";
+        public static LocString MinnowInCluster = "This cluster already has Minnow.";
         public static LocString GeyserInSetPiece = "Part of a larger set-piece of the asteroid: it goes only with the whole set-piece.";
 
         // Starmap
@@ -94,6 +95,8 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString StoriesUnstableDetail = "Some may find no room, and generation then fails.";
         public static LocString StoryUnavailableFormat = "{0}: {1}";
         public static LocString MinnowLost = "No Minnow's sites on the start";
+        public static LocString MinnowNoBiomes = "Minnow needs an asteroid with Reef, Kelp Forest and Abyss";
+        public static LocString MinnowNoBiomesDetail = "Turn on the Reef, Kelp Forest and Abyss biome remixes in Content.";
         public static LocString VictoryLost = "This cluster's victory cannot be completed.";
         public static LocString DemoliorImperativeLost = "Demolior is off";
         public static LocString GeothermalStaysFormat = "Geothermal Heat Pump stays";

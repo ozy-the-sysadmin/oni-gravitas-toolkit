@@ -213,35 +213,31 @@ namespace GravitasToolkit.Features.NewColony
         }
 
         // ------------------------------------------------------------------------------------------------
-        // Set-pieces handled as story rows (Geothermal Heat Pump, Demolior)
+        // Set-pieces handled as story rows (Geothermal Heat Pump, Demolior, Minnow)
         // ------------------------------------------------------------------------------------------------
 
         public static bool WorldHasGeothermal(World world) => Has(world?.worldTemplateRules, ColonyCatalog.GeothermalTemplateMarker);
 
         public static bool WorldHasDemolior(World world) => world?.seasons != null && world.seasons.Contains(ColonyCatalog.SeasonLargeImpactor);
 
-        public static bool SetupHasGeothermal(ColonySetup setup)
-        {
-            foreach (AsteroidSetup asteroid in setup.Asteroids)
-            {
-                if (WorldHasGeothermal(ColonyCatalog.WorldData(asteroid.World)))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+        /// <summary>The Aquatic asteroids place Minnow's three sites.</summary>
+        public static bool WorldHasMinnow(World world) => Has(world?.worldTemplateRules, ColonyCatalog.MinnowTemplateMarker);
+
+        public static bool SetupHasGeothermal(ColonySetup setup) => AnyAsteroid(setup, WorldHasGeothermal);
+
+        public static bool SetupHasMinnow(ColonySetup setup) => AnyAsteroid(setup, WorldHasMinnow);
 
         public static bool SetupHasDemolior(ColonySetup setup)
         {
             ClusterLayout layout = ColonyCatalog.Layout(setup.ClusterId);
-            if (layout?.clusterTags != null && layout.clusterTags.Contains(ColonyCatalog.DemoliorImperativeTag))
-            {
-                return true;
-            }
+            return (layout?.clusterTags != null && layout.clusterTags.Contains(ColonyCatalog.DemoliorImperativeTag)) || AnyAsteroid(setup, WorldHasDemolior);
+        }
+
+        private static bool AnyAsteroid(ColonySetup setup, Func<World, bool> test)
+        {
             foreach (AsteroidSetup asteroid in setup.Asteroids)
             {
-                if (WorldHasDemolior(ColonyCatalog.WorldData(asteroid.World)))
+                if (test(ColonyCatalog.WorldData(asteroid.World)))
                 {
                     return true;
                 }

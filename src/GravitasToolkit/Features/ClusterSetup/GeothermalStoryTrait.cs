@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features
         private const string DescriptionKey = StringsRoot + ".DESCRIPTION";
 
         /// <summary>Saved in colonies (StoryInstance.storyId): never rename.</summary>
-        private const string StoryId = "GravitasToolkit_GeothermalHeatPump";
+        internal const string StoryId = "GravitasToolkit_GeothermalHeatPump";
 
         /// <summary>Key in SettingsCache's story trait table; saved as a world's story trait id: never rename.</summary>
         private const string TraitKey = "storytraits/GravitasToolkit_GeothermalHeatPump";

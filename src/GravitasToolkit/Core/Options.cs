@@ -373,7 +373,7 @@ namespace GravitasToolkit.Core
         public bool WasteNotFreshness { get; set; } = true;
 
         // [ClusterSetup]
-        [Option("New colony", "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds two story traits for any cluster: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump (Frosty Planet Pack). Takes effect after a restart.", "World generation")]
+        [Option("New colony", "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds three story traits for any cluster: Demolior (Prehistoric Planet Pack), the Geothermal Heat Pump (Frosty Planet Pack) and Finding Minnow (Aquatic Planet Pack). Takes effect after a restart.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         public bool ClusterSetup { get; set; } = true;

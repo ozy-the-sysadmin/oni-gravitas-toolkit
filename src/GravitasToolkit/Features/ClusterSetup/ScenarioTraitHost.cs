@@ -28,6 +28,9 @@ namespace GravitasToolkit.Features
     /// installed first installs the patches, once. The patches act per entry, gated on the entry's
     /// own option, so each feature keeps its own toggle.
     ///
+    /// A set-piece whose victory the game gates on a cluster tag (ScenarioStoryTrait.AchievementClusterTag)
+    /// gets that victory listed in any colony that has its story; the game's tracker completes it anyway.
+    ///
     /// Saves: everything placed is the game's own content. A colony keeps a StoryInstance and a world
     /// story-trait id that the game only resolves on demand, so it still loads without the mod.
     /// </summary>
@@ -101,7 +104,70 @@ namespace GravitasToolkit.Features
             if (hostState == HostState.Failed)
             {
                 Log.Warn("scenario story traits are off on this game build (installed by '" + Id + "').");
+                return;
             }
+            // Victories of set-pieces (ScenarioStoryTrait.AchievementClusterTag): parts that can fail alone.
+            PatchPartOn(typeof(ScenarioTraitHost), AccessTools.Method(typeof(ColonyAchievement), nameof(ColonyAchievement.IsValidForSave)),
+                "ColonyAchievement.IsValidForSave", postfix: nameof(Host_IsValidForSave_Postfix));
+            PatchPartOn(typeof(ScenarioTraitHost), AccessTools.Method(typeof(RetiredColonyInfoScreen), "IsAchievementValidForDLCContext"),
+                "RetiredColonyInfoScreen.IsAchievementValidForDLCContext", postfix: nameof(Host_IsAchievementValidForDLCContext_Postfix));
+        }
+
+        /// <summary>The victory list of the Printing Pod and the achievement trackers: a victory gated on a cluster tag counts where the story brings it.</summary>
+        private static void Host_IsValidForSave_Postfix(ColonyAchievement __instance, ref bool __result)
+        {
+            if (__result || __instance == null)
+            {
+                return;
+            }
+            try
+            {
+                __result = ColonyHasStoryFor(__instance.clusterTag);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.IsValidForSave", e);
+            }
+        }
+
+        /// <summary>The colony summary reads the cluster tags itself: same rule, with the game's own DLC checks.</summary>
+        private static void Host_IsAchievementValidForDLCContext_Postfix(IHasDlcRestrictions restrictions, string clusterTag, ref bool __result)
+        {
+            if (__result || clusterTag == null || SaveLoader.Instance == null)
+            {
+                return;
+            }
+            try
+            {
+                __result = DlcManager.IsCorrectDlcSubscribed(restrictions) && Game.IsCorrectDlcActiveForCurrentSave(restrictions) && ColonyHasStoryFor(clusterTag);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ScenarioTraits.RetiredAchievement", e);
+            }
+        }
+
+        /// <summary>The loaded colony has a scenario story (option on) whose victory is gated on this cluster tag.</summary>
+        private static bool ColonyHasStoryFor(string clusterTag)
+        {
+            StoryManager stories = StoryManager.Instance;
+            if (string.IsNullOrEmpty(clusterTag) || stories == null)
+            {
+                return false;
+            }
+            foreach (ScenarioStoryTrait entry in entries)
+            {
+                if (entry.AchievementClusterTag != clusterTag || !IsEnabled(entry))
+                {
+                    continue;
+                }
+                Story story = Db.Get().Stories.TryGet(entry.StoryId);
+                if (story != null && stories.GetStoryInstance(story) != null)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>

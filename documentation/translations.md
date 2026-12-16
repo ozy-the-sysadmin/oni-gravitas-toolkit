@@ -18,7 +18,7 @@ No translation file: English, as before, at no cost. Code: `Core/Translations.cs
   `OPTION_VALUES.<ENUM>.<VALUE>.NAME` / `.TOOLTIP`; `[FeatureInfo]` `FEATURES.<ID>.TITLE` / `.SUMMARY`. The options
   screen reads them through `Translations.Option / Choice / Feature`.
 - Keys that the game itself looks up stay what they were: the story traits' `STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.*`
-  (named in their worldgen YAML; `DemoliorStoryTrait.Text`, `GeothermalStoryTrait.Text`) and the buildings'
+  (named in their worldgen YAML; `DemoliorStoryTrait.Text`, `GeothermalStoryTrait.Text`, `MinnowStoryTrait.Text`) and the buildings'
   `STRINGS.BUILDINGS.PREFABS.<ID>.NAME/DESC/EFFECT`, which are filled from our fields when the game registers them.
 - Not translated: ids, keys, log lines, option property names, saved data, blueprint files, the performance monitor's
   report and recordings (they read their names in English through `Translations.EnglishOf`).

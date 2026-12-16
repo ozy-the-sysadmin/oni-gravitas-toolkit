@@ -7,7 +7,7 @@ namespace GravitasToolkit.Features
     using World = ProcGen.World;
 
     /// <summary>
-    /// What the scenario story traits (DemoliorStoryTrait, GeothermalStoryTrait) need to know about a
+    /// What the scenario story traits (DemoliorStoryTrait, GeothermalStoryTrait, MinnowStoryTrait) need to know about a
     /// cluster being generated: the asteroids and set-piece choices of the armed New colony setup, or the
     /// cluster's own when none is armed. Read-only view; the setup lives in <see cref="ColonyGeneration"/>.
     /// </summary>
@@ -29,6 +29,8 @@ namespace GravitasToolkit.Features
         public static bool HasGeothermal(World world) => ColonyLandmarks.WorldHasGeothermal(world);
 
         public static bool HasDemolior(World world) => ColonyLandmarks.WorldHasDemolior(world);
+
+        public static bool HasMinnow(World world) => ColonyLandmarks.WorldHasMinnow(world);
 
         /// <summary>The asteroids the cluster will have: the armed setup's, else the layout's own.</summary>
         public static List<World> EffectiveWorlds(ClusterLayout layout, out ClusterSetupState state)

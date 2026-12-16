@@ -7409,9 +7409,24 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MANY_TELEPORTERS_DETAIL"
 msgid "Each Transmitter links to the first Receiver the game finds."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_IN_CLUSTER
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_IN_CLUSTER"
+msgid "This cluster already has Minnow."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_LOST
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_LOST"
 msgid "No Minnow's sites on the start"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES"
+msgid "Minnow needs an asteroid with Reef, Kelp Forest and Abyss"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES_DETAIL
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES_DETAIL"
+msgid "Turn on the Reef, Kelp Forest and Abyss biome remixes in Content."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MISSING
@@ -9816,7 +9831,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP.TOOLTIP"
-msgid "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds two story traits for any cluster: Demolior (Prehistoric Planet Pack) and the Geothermal Heat Pump (Frosty Planet Pack). Takes effect after a restart."
+msgid "New Game opens one window for the whole colony set-up instead of the game's setup screens. Untouched, it generates exactly what the game would. The colony is an ordinary save that loads without the mod. Adds three story traits for any cluster: Demolior (Prehistoric Planet Pack), the Geothermal Heat Pump (Frosty Planet Pack) and Finding Minnow (Aquatic Planet Pack). Takes effect after a restart."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLUSTER_SETUP_MOST_ASTEROIDS.NAME
@@ -18672,6 +18687,31 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP"
 msgid "The Geothermal Heat Pump story trait did not fit on any asteroid of this cluster, so the colony was generated without it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION"
+msgid "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\nNeeds Aquatic Planet Pack content and one asteroid with Reef, Kelp Forest and Abyss biomes (the Aquatic biome remixes). Not added to clusters that already have Minnow."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION_SHORT
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION_SHORT"
+msgid "Three Aquatic sites whose deliveries recruit Minnow, on an asteroid with Reef, Kelp Forest and Abyss biomes."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NAME"
+msgid "Finding Minnow"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TITLE"
+msgid "Minnow not placed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP"
+msgid "No asteroid of this cluster had Reef, Kelp Forest and Abyss biomes, so the colony was generated without Minnow's sites."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.ALL_ITEMS_LABEL
