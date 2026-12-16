@@ -9616,12 +9616,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.UNSTABLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.UNSTABLE"
-msgid "Unstable!"
+msgid "Crowded"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.UNSTABLE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.UNSTABLE_TOOLTIP"
-msgid "Many story traits may not fit; generation can then fail."
+msgid "Many story traits may not all fit; any that do not are left out, with a notice in the colony."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.WINDOW.USUALLY

@@ -254,8 +254,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         // Story traits
         public static LocString ChosenFormat = "{0} chosen";
-        public static LocString Unstable = "Unstable!";
-        public static LocString UnstableTooltip = "Many story traits may not fit; generation can then fail.";
+        public static LocString Unstable = "Crowded";
+        public static LocString UnstableTooltip = "Many story traits may not all fit; any that do not are left out, with a notice in the colony.";
         public static LocString Shuffle = "Shuffle";
         public static LocString ShuffleTooltip = "Pick five story traits at random";
         public static LocString Keep = "Keep";

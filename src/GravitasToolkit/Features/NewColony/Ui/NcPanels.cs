@@ -182,7 +182,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             int chosen = 0;
             foreach (StoryInfo s in stories)
             {
-                if (!s.SetPiece && draft.Stories.Contains(s.Id))
+                if (s.Unavailable == null && StoryOn(draft, s))
                 {
                     chosen++;
                 }
