@@ -97,7 +97,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         }
 
         /// <summary>"Marsh, Jungle and Tundra Biomes": the names without their "Biome" word, which goes once at the end.</summary>
-        private static string List(List<SubWorld.ZoneType> zones)
+        internal static string List(List<SubWorld.ZoneType> zones)
         {
             string suffix = NcText.BiomeWord;
             var names = new List<string>(zones.Count);

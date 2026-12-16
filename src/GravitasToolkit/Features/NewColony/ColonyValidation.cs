@@ -330,17 +330,19 @@ namespace GravitasToolkit.Features.NewColony
             }
             List<string> tags = layout.clusterTags ?? new List<string>();
             int start = setup.StartIndex;
-            bool minnowAdded = setup.Stories.Contains(MinnowStoryTrait.StoryId) && ColonyCatalog.ColonyDlcs(setup).Contains(DlcManager.DLC5_ID)
-                && !ColonyLandmarks.SetupHasMinnow(setup);
+            bool minnowAdded = MinnowAdded(setup);
             // A ticked Minnow story trait puts the sites back where the start lost them.
             if (tags.Contains(ColonyCatalog.MinnowImperativeTag) && start >= 0 && !minnowAdded
                 && !ColonyLandmarks.WorldHasMinnow(ColonyCatalog.WorldData(setup.Asteroids[start].World)))
             {
                 add(ProblemSeverity.Warning, "MinnowLost", ColonyText.MinnowLost, start, -1, ColonyText.VictoryLost);
             }
-            if (minnowAdded && !MinnowBiomesPossible(setup, layout))
+            // Minnow's biomes go into the starting asteroid's biome remix slots, which some tiny starts do not have.
+            if (minnowAdded && start >= 0 && MinnowBiomesAdded(setup).Count > 0
+                && !MinnowStoryTrait.HasRemixSlots(ColonyCatalog.WorldData(setup.Asteroids[start].World)))
             {
-                add(ProblemSeverity.Warning, "MinnowNoBiomes", ColonyText.MinnowNoBiomes, -1, -1, ColonyText.MinnowNoBiomesDetail);
+                add(ProblemSeverity.Warning, "MinnowNoRoom", string.Format(ColonyText.MinnowNoRoomFormat, ColonyCatalog.WorldName(setup.Asteroids[start].World)), start, -1,
+                    ColonyText.MinnowNoRoomDetail);
             }
             if (tags.Contains(ColonyCatalog.GeothermalImperativeTag))
             {
@@ -368,58 +370,22 @@ namespace GravitasToolkit.Features.NewColony
             return id;
         }
 
-        private static readonly SubWorld.ZoneType[] MinnowZones = { SubWorld.ZoneType.Reef, SubWorld.ZoneType.KelpForest, SubWorld.ZoneType.Abyss };
-
-        /// <summary>
-        /// Some asteroid can have the three biomes of Minnow's sites: each one is in its own biome list, or comes from a
-        /// biome remix that is on and that the asteroid has remix slots for. Which asteroid a remix lands on is the
-        /// game's random choice, so true means "possible", not "certain".
-        /// </summary>
-        private static bool MinnowBiomesPossible(ColonySetup setup, ClusterLayout layout)
+        /// <summary>The Finding Minnow story trait will be offered: ticked, Aquatic content in the colony, and no asteroid brings Minnow already.</summary>
+        public static bool MinnowAdded(ColonySetup setup)
         {
-            HashSet<SubWorld.ZoneType> remixed = new HashSet<SubWorld.ZoneType>();
-            CustomGameSettings settings = CustomGameSettings.Instance;
-            if (settings != null)
+            return setup.Stories.Contains(MinnowStoryTrait.StoryId) && ColonyCatalog.ColonyDlcs(setup).Contains(DlcManager.DLC5_ID)
+                && !ColonyLandmarks.SetupHasMinnow(setup);
+        }
+
+        /// <summary>The biomes the starting asteroid gets for Minnow (those it lacks), or an empty list.</summary>
+        public static List<SubWorld.ZoneType> MinnowBiomesAdded(ColonySetup setup)
+        {
+            int start = setup.StartIndex;
+            if (start < 0 || !MinnowAdded(setup))
             {
-                foreach (KeyValuePair<string, SettingConfig> entry in settings.MixingSettings)
-                {
-                    if (!(entry.Value is SubworldMixingSettingConfig config))
-                    {
-                        continue;
-                    }
-                    string level = setup.Mixing.TryGetValue(entry.Key, out string chosen) ? chosen : config.GetDefaultLevelId();
-                    // Only loaded content has its remix file.
-                    SubworldMixingSettings mixing = level != SubworldMixingSettingConfig.DisabledLevelId ? SettingsCache.TryGetCachedSubworldMixingSetting(config.worldgenPath) : null;
-                    SubWorld sub = mixing?.subworld != null && !layout.HasAnyTags(mixing.forbiddenClusterTags) ? SettingsCache.TryGetCachedSubWorld(mixing.subworld.name) : null;
-                    if (sub != null)
-                    {
-                        remixed.Add(sub.zoneType);
-                    }
-                }
+                return new List<SubWorld.ZoneType>();
             }
-            foreach (AsteroidSetup asteroid in setup.Asteroids)
-            {
-                World world = ColonyCatalog.WorldData(asteroid.World);
-                if (world == null)
-                {
-                    continue;
-                }
-                bool slots = world.subworldMixingRules != null && world.subworldMixingRules.Count > 0;
-                HashSet<SubWorld.ZoneType> zones = new HashSet<SubWorld.ZoneType>();
-                foreach (WeightedSubworldName file in world.subworldFiles ?? new List<WeightedSubworldName>())
-                {
-                    SubWorld sub = SettingsCache.TryGetCachedSubWorld(string.IsNullOrEmpty(file.overrideName) ? file.name : file.overrideName);
-                    if (sub != null)
-                    {
-                        zones.Add(sub.zoneType);
-                    }
-                }
-                if (Array.TrueForAll(MinnowZones, z => zones.Contains(z) || (slots && remixed.Contains(z))))
-                {
-                    return true;
-                }
-            }
-            return false;
+            return MinnowStoryTrait.MissingZones(ColonyCatalog.WorldData(setup.Asteroids[start].World));
         }
 
         /// <summary>Demolior will come: an asteroid or the cluster brings it and it is not left out, or its story is ticked; and the setting is not Off.</summary>

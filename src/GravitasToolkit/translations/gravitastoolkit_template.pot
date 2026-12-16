@@ -7184,6 +7184,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.CHANGE_LANDMARKS"
 msgid "Landmarks"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.CHANGE_MINNOW_BIOMES_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.CHANGE_MINNOW_BIOMES_FORMAT"
+msgid "{0} for Minnow"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.CHANGE_MOVED_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.CHANGE_MOVED_FORMAT"
 msgid "{0} placed by hand"
@@ -7419,14 +7424,14 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_LOST"
 msgid "No Minnow's sites on the start"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES
-msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES"
-msgid "Minnow needs an asteroid with Reef, Kelp Forest and Abyss"
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_DETAIL
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_DETAIL"
+msgid "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, so Minnow is left out."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES_DETAIL
-msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_BIOMES_DETAIL"
-msgid "Turn on the Reef, Kelp Forest and Abyss biome remixes in Content."
+#. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MINNOW_NO_ROOM_FORMAT"
+msgid "{0} has no room for Minnow"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.NEW_COLONY.COLONY.MISSING
@@ -18666,12 +18671,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION"
-msgid "A buried Gravitas geothermal power plant. Its Geothermal Heat Pump uses the heat of the core to raise the temperature of liquids sent into it and releases them at three Geo Vents, one of which is blocked.\n\nPlaced near the bottom of the asteroid. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump."
+msgid "A buried Gravitas geothermal power plant. Its Geothermal Heat Pump uses the heat of the core to raise the temperature of liquids sent into it and releases them at three Geo Vents, one of which is blocked.\n\nPlaced near the bottom of the starting asteroid. Requires Frosty Planet Pack content in the colony; not added to clusters that already have the heat pump."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION_SHORT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.DESCRIPTION_SHORT"
-msgid "A buried geothermal power plant: a Geothermal Heat Pump and three Geo Vents, near the bottom of the asteroid."
+msgid "A buried geothermal power plant: a Geothermal Heat Pump and three Geo Vents, near the bottom of the starting asteroid."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NAME
@@ -18686,17 +18691,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.GEOTHERMAL_HEAT_PUMP.NOT_PLACED_TOOLTIP"
-msgid "The Geothermal Heat Pump story trait did not fit on any asteroid of this cluster, so the colony was generated without it."
+msgid "The Geothermal Heat Pump story trait did not fit on the starting asteroid, so the colony was generated without it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION"
-msgid "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\nNeeds Aquatic Planet Pack content and one asteroid with Reef, Kelp Forest and Abyss biomes (the Aquatic biome remixes). Not added to clusters that already have Minnow."
+msgid "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\nPlaced on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them, on top of the biome remixes. Requires Aquatic Planet Pack content in the colony; not added to clusters that already have Minnow."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION_SHORT
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.DESCRIPTION_SHORT"
-msgid "Three Aquatic sites whose deliveries recruit Minnow, on an asteroid with Reef, Kelp Forest and Abyss biomes."
+msgid "Three Aquatic sites whose deliveries recruit Minnow, in Reef, Kelp Forest and Abyss biomes added to the starting asteroid."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NAME
@@ -18711,7 +18716,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW.NOT_PLACED_TOOLTIP"
-msgid "No asteroid of this cluster had Reef, Kelp Forest and Abyss biomes, so the colony was generated without Minnow's sites."
+msgid "Minnow's sites did not fit on the starting asteroid, so the colony was generated without them."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.ALL_ITEMS_LABEL

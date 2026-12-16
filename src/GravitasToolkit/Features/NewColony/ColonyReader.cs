@@ -1185,6 +1185,14 @@ namespace GravitasToolkit.Features.NewColony
             {
                 Add("Geysers", ColonyText.ChangeGeysers);
             }
+            if (asteroid.IsStart)
+            {
+                List<SubWorld.ZoneType> minnow = ColonyValidation.MinnowBiomesAdded(setup);
+                if (minnow.Count > 0 && MinnowStoryTrait.HasRemixSlots(ColonyCatalog.WorldData(asteroid.World)))
+                {
+                    Add("Biomes", string.Format(ColonyText.ChangeMinnowBiomesFormat, Ui.NcBiomes.List(minnow)));
+                }
+            }
             if (asteroid.Landmarks != null)
             {
                 List<string> own = new List<string>();

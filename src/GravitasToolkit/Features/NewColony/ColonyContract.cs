@@ -41,7 +41,7 @@ namespace GravitasToolkit.Features.NewColony
         public ChangeScope Scope;
         /// <summary>Asteroid index for Scope.Asteroid, else -1.</summary>
         public int Asteroid = -1;
-        /// <summary>Stable key: "World", "Added", "Removed", "Radius", "Hex", "Traits", "Seasons", "Sunlight", "Radiation", "NorthernLights", "Size", "Geysers", "Landmarks", "Pois", "Stories", "Setting", "Mixing", "SetPiece".</summary>
+        /// <summary>Stable key: "World", "Added", "Removed", "Radius", "Hex", "Traits", "Seasons", "Sunlight", "Radiation", "NorthernLights", "Size", "Geysers", "Landmarks", "Biomes" (Minnow's, on the start), "Pois", "Stories", "Setting", "Mixing", "SetPiece".</summary>
         public string Kind;
         public string Text;
 

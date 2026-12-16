@@ -67,6 +67,20 @@ namespace GravitasToolkit.Features
         public Action<ProcGenGame.Cluster> ApplyToCluster;
 
         /// <summary>
+        /// Offered to the starting asteroid only: if it does not fit there, the colony is generated without it
+        /// (story traits belong on the main asteroid). False: offered to every world, nearest the start first.
+        /// </summary>
+        public bool StartWorldOnly;
+
+        /// <summary>
+        /// Optional: called on the worldgen thread just before and just after the game applies the biome
+        /// remixes (WorldgenMixing.DoSubworldMixing), while the trait is to be placed. For a set-piece that
+        /// needs biomes the starting asteroid may lack; acts on the generation's own world copies.
+        /// </summary>
+        public Action<ProcGenGame.Cluster> BeforeSubworldMixing;
+        public Action<ProcGenGame.Cluster> AfterSubworldMixing;
+
+        /// <summary>
         /// Optional: true when the cluster needs this set-piece although the player did not tick the
         /// trait: a cluster whose victory imperative assumes it (cluster tag) after its own asteroid
         /// that carried it was swapped out in Customize Cluster.

@@ -95,8 +95,8 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString StoriesUnstableDetail = "Some may find no room, and generation then fails.";
         public static LocString StoryUnavailableFormat = "{0}: {1}";
         public static LocString MinnowLost = "No Minnow's sites on the start";
-        public static LocString MinnowNoBiomes = "Minnow needs an asteroid with Reef, Kelp Forest and Abyss";
-        public static LocString MinnowNoBiomesDetail = "Turn on the Reef, Kelp Forest and Abyss biome remixes in Content.";
+        public static LocString MinnowNoRoomFormat = "{0} has no room for Minnow";
+        public static LocString MinnowNoRoomDetail = "This starting asteroid has no biome remix slots for Reef, Kelp Forest and Abyss, so Minnow is left out.";
         public static LocString VictoryLost = "This cluster's victory cannot be completed.";
         public static LocString DemoliorImperativeLost = "Demolior is off";
         public static LocString GeothermalStaysFormat = "Geothermal Heat Pump stays";
@@ -130,6 +130,8 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString DemoliorCyclesFormat = "{0} cycles";
         public static LocString ChangeGeothermal = "Geothermal Heat Pump left out";
         public static LocString ChangeDemolior = "Demolior left out";
+        /// <summary>{0}: the biomes the starting asteroid gets for the Finding Minnow story trait ("Reef, Kelp Forest and Abyss Biomes").</summary>
+        public static LocString ChangeMinnowBiomesFormat = "{0} for Minnow";
 
         // Codes
         public static LocString CodeEmpty = "Paste a settings code.";

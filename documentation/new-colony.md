@@ -164,7 +164,13 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 
 Three set-pieces the game only generates in particular clusters are offered as story traits for any cluster
 (`ScenarioStoryTrait`, run by `ScenarioTraitHost`: worldgen trait from YAML, Db story, never picked at random, placed
-last and non-fatally, a "not placed" notice in the colony when no asteroid takes it). The window's rows come from one
+last and non-fatally, a "not placed" notice in the colony when it does not fit). Finding Minnow and the Geothermal Heat Pump
+go on the starting asteroid only (`ScenarioStoryTrait.StartWorldOnly`: the host offers them to the start world's
+`SetStoryTraitCandidates` only); if one does not fit there, the colony is generated without it. Demolior's blaster ruins
+still go to the first asteroid with room (the impactor itself always targets the start): forced onto a crowded start
+they often found no room, and then the Missile Launcher site was lost. On a cluster with several worlds the start-only ones are offered to
+the start before the game's own story traits (which then go to other worlds when the start is full); on a single world
+they stay after them, so they can never make a game trait fail the generation. The window's rows come from one
 table, `ColonyCatalog.SetPieces` (story id, content pack, "the cluster already brings it", victory tag, Keep/Off switch).
 
 | Story | Content | Where the cluster brings it | Victory |
@@ -174,11 +180,21 @@ table, `ColonyCatalog.SetPieces` (story id, content pack, "the cluster already b
 | Finding Minnow `GravitasToolkit_Minnow` | Aquatic | Row unavailable ("This cluster already has Minnow.") | Better Together, in any colony with the story |
 
 Finding Minnow places the Aquatic asteroids' three survivor sites (`dlc5::poi/imperative/minnowPOI_A`, `_B`,
-`_C_small`) on one asteroid, in its Reef, Kelp Forest and Abyss biomes (relaxed filtering, out of the start biome and its
-neighbours). Outside the Aquatic asteroids those biomes come from the Aquatic biome remixes, and the game picks which
-asteroid each remix lands on, so the trait often fits nowhere on clusters with many asteroids: the colony is then
-generated without it ("Minnow not placed"). `MinnowNoBiomes` warns only when no asteroid can have all three (neither in
-its own biomes nor through a remix that is on and that it has slots for). The victory "Better Together" is gated on the
+`_C_small`) on the starting asteroid, in its Reef, Kelp Forest and Abyss biomes (relaxed filtering, out of the start
+biome and its neighbours). The starting asteroid gets each of those biomes it lacks as an extra biome remix, whatever
+the mixing settings: the host calls `MinnowStoryTrait` just before and after `WorldgenMixing.DoSubworldMixing`; before,
+it notes which cell filters name each of the start world's remix slots (`subworldMixingRules`, the "(Mixing1)" names
+the game removes afterwards); after, for each biome still missing (not in the world's own subworlds nor brought by the
+player's remixes) it adds the Aquatic remix subworld (`ReefMixing`, `KelpForestMixing`, `AbyssMixing`) as the game adds
+a remix: a copy of the remix's `WeightedSubworldName` with the slot's cell counts and its name added to that slot's
+filters, but without the remix's template rules (geysers, clams: placed before the world's own templates, three
+biomes' worth crowded out the Mini Flipped start's guaranteed teleporters and failed the generation). Slots are used in turn, beside the player's own remixes, which
+keep theirs. Everything acts on the generation's own world copy (`MutatedWorldData` clones the world), never on the
+cached world data. A starting asteroid without remix slots (TinyStart, The Rock, Helicona, the KleiFest asteroids) cannot
+take them: `MinnowNoRoom` warns, and the colony is generated without Minnow ("Minnow not placed"). On the mini starts (the mini clusters, about
+128x153) the sites still found no room in one of two test generations; the larger starts placed them every time. The change list shows
+"Reef, Kelp Forest and Abyss Biomes for Minnow" (kind `Biomes`) on the starting asteroid for the biomes it lacks. The
+victory "Better Together" is gated on the
 cluster tag `MinnowRecruitedAchievement`; the game's tracker completes it in any colony, and the host makes
 `ColonyAchievement.IsValidForSave` and the colony summary's `RetiredColonyInfoScreen.IsAchievementValidForDLCContext`
 accept the tag where the colony has the story (`ScenarioStoryTrait.AchievementClusterTag`), so the Printing Pod and the
@@ -187,7 +203,7 @@ summary list it.
 Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorld`, `WorldMissing`, `WorldDlc`, `TooMany`,
 `NoStarmap`, `TooFewHexes`, `OffMap`, `HexTaken`, `PoiOnAsteroid`, `PoiMissing`, `TraitMissing`, `SeasonMissing`,
 `Landmark`, `NoTearDemolior`; warnings `SizeSmall`, `SizeFixed`, `NoTear`, `NoTearOpener`, `TeleporterMoved`,
-`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `MinnowNoBiomes`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
+`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `MinnowNoRoom`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
 `OutsideRings`, `ExtraTears`, `ManyTeleporters`, `TeleporterOff`, `LandmarkMoved`, `GeysersMayNotFit`, `StoryUnavailable`,
 `GeothermalStays`.
 

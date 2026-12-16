@@ -20,7 +20,8 @@ namespace GravitasToolkit.Features
     /// (nearest the start first) where they all fit.
     ///
     /// Unlike the game's traits, these can never fail a world generation: they are kept out of the
-    /// cluster's must-place list and offered to each world last; one that no world takes is left out
+    /// cluster's must-place list and offered to each world last (to the starting asteroid only for
+    /// ScenarioStoryTrait.StartWorldOnly); one that no world takes is left out
     /// and the player gets a notice in the new colony. The screen's random story choice never ticks
     /// them, and the destination summary does not list one where it would not be generated.
     ///
@@ -46,6 +47,12 @@ namespace GravitasToolkit.Features
         }
 
         private static HostState hostState = HostState.NotInstalled;
+
+        /// <summary>The starting asteroid's settings of the cluster being generated (set on the main thread before the worldgen thread starts).</summary>
+        private static volatile WorldGenSettings startSettings;
+
+        /// <summary>The cluster being generated has more than one world, so a game story trait that a start-only trait crowds out can go to another.</summary>
+        private static volatile bool startFirst;
 
         /// <summary>Adds a scenario trait. Call from InstallPatches, before the game loads its settings.</summary>
         protected static void RegisterScenarioTrait(ScenarioStoryTrait entry)
@@ -89,6 +96,10 @@ namespace GravitasToolkit.Features
                 nameof(Host_StoryContentPanel_SelectRandomStories_Postfix), "StoryContentPanel.SelectRandomStories");
             Prefix(AccessTools.Method(typeof(WorldGenSettings), nameof(WorldGenSettings.SetStoryTraitCandidates)),
                 nameof(Host_SetStoryTraitCandidates_Prefix), "WorldGenSettings.SetStoryTraitCandidates");
+            Prefix(AccessTools.Method(typeof(ProcGenGame.WorldgenMixing), nameof(ProcGenGame.WorldgenMixing.DoSubworldMixing)),
+                nameof(Host_DoSubworldMixing_Prefix), "WorldgenMixing.DoSubworldMixing");
+            Postfix(AccessTools.Method(typeof(ProcGenGame.WorldgenMixing), nameof(ProcGenGame.WorldgenMixing.DoSubworldMixing)),
+                nameof(Host_DoSubworldMixing_Postfix), "WorldgenMixing.DoSubworldMixing");
             Postfix(AccessTools.Method(typeof(ProcGenGame.WorldGen), nameof(ProcGenGame.WorldGen.RenderOffline)),
                 nameof(Host_RenderOffline_Postfix), "WorldGen.RenderOffline");
             Postfix(AccessTools.Method(typeof(ProcGenGame.Cluster), nameof(ProcGenGame.Cluster.GenerateClusterWorlds)),
@@ -389,10 +400,14 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>
-        /// Offers each still-pending trait to each world as it is generated, after every other story
-        /// trait (the list is a fresh copy made by the caller for this world).
+        /// Offers each still-pending trait to each world as it is generated, after every other story trait (the
+        /// list is a fresh copy made by the caller for this world). A <see cref="ScenarioStoryTrait.StartWorldOnly"/>
+        /// trait is offered to the starting asteroid only, and there before the game's story traits when the cluster
+        /// has other worlds for those (the game places a world's story traits in list order, each where the earlier
+        /// ones left room); on a single world it stays last, so it never crowds out a game trait, which would fail
+        /// the generation.
         /// </summary>
-        private static void Host_SetStoryTraitCandidates_Prefix(List<WorldTrait> storyTraits)
+        private static void Host_SetStoryTraitCandidates_Prefix(WorldGenSettings __instance, List<WorldTrait> storyTraits)
         {
             if (storyTraits == null)
             {
@@ -403,14 +418,60 @@ namespace GravitasToolkit.Features
                 try
                 {
                     WorldTrait trait = entry.PendingTrait;
+                    if (entry.StartWorldOnly && (startSettings == null || __instance != startSettings))
+                    {
+                        continue;
+                    }
                     if (trait != null && !storyTraits.Contains(trait))
                     {
+                        if (entry.StartWorldOnly && startFirst)
+                        {
+                            storyTraits.Insert(FirstGameTrait(storyTraits), trait);
+                            continue;
+                        }
                         storyTraits.Add(trait);
                     }
                 }
                 catch (Exception e)
                 {
                     Log.WarnOnce(entry.LogName + ".Candidates", e);
+                }
+            }
+        }
+
+        /// <summary>Index of the first game story trait in the list (after the scenario traits already put first).</summary>
+        private static int FirstGameTrait(List<WorldTrait> storyTraits)
+        {
+            int i = 0;
+            while (i < storyTraits.Count && entries.Exists(e => e.TraitKey == storyTraits[i]?.filePath))
+            {
+                i++;
+            }
+            return i;
+        }
+
+        private static void Host_DoSubworldMixing_Prefix(ProcGenGame.Cluster cluster) => AroundSubworldMixing(cluster, true);
+
+        private static void Host_DoSubworldMixing_Postfix(ProcGenGame.Cluster cluster) => AroundSubworldMixing(cluster, false);
+
+        private static void AroundSubworldMixing(ProcGenGame.Cluster cluster, bool before)
+        {
+            if (cluster == null)
+            {
+                return;
+            }
+            foreach (ScenarioStoryTrait entry in entries)
+            {
+                try
+                {
+                    if (entry.PendingTrait != null)
+                    {
+                        (before ? entry.BeforeSubworldMixing : entry.AfterSubworldMixing)?.Invoke(cluster);
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.WarnOnce(entry.LogName + ".SubworldMixing", e);
                 }
             }
         }
@@ -441,6 +502,7 @@ namespace GravitasToolkit.Features
         /// <summary>After all worlds: a trait no world took is left out, and the colony is still generated.</summary>
         private static void Host_GenerateClusterWorlds_Postfix(ProcGenGame.Cluster __instance)
         {
+            startSettings = null;
             foreach (ScenarioStoryTrait entry in entries)
             {
                 try
@@ -506,6 +568,8 @@ namespace GravitasToolkit.Features
         /// </summary>
         private static void Host_Cluster_Ctor_Postfix(ProcGenGame.Cluster __instance)
         {
+            startSettings = __instance.currentWorld?.Settings;
+            startFirst = __instance.worlds.Count > 1;
             foreach (ScenarioStoryTrait entry in entries)
             {
                 entry.PendingTrait = null;
