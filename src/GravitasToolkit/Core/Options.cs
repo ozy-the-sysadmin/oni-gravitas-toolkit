@@ -92,6 +92,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PipPlantOverlay { get; set; } = true;
 
+        // [GeyserOverlay]
+        [Option("Geysers overlay", "Adds an overlay showing every geyser, vent and volcano not under fog of war, even buried, in front of the rock, with its kind and an outline coloured by whether it is erupting, active or dormant. The overlay button appears or disappears the next time a colony is loaded.", Interface)]
+        [JsonProperty]
+        public bool GeyserOverlay { get; set; } = false;
+
         [Option("Settings in the automation overlay", "In the automation overlay, writes each sensor's or gate's setting on the building.", Interface)]
         [JsonProperty]
         public bool LogicLabels { get; set; } = true;

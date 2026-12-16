@@ -22,6 +22,7 @@ namespace GravitasToolkit.Core
             new AutosaveDragFix(),
             new BuildingRanges(),
             new PipPlantOverlay(),
+            new GeyserOverlay(),
             new LogicLabels(),
             new NoManualDelivery(),
             new QueueForSinks(),
