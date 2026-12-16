@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.20.1 - 2026-12-16
+
+### Changed
+- New colony: Finding Minnow can now always be added: its sites go on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them.
+- New colony: the Geothermal Heat Pump story trait is always placed on the starting asteroid.
+
 ## v0.20.0 - 2026-12-16
 
 ### New
