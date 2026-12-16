@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.20.5 - 2026-12-16
+
+### Changed
+- Starting Duplicants: every one is worth the same 8 points (a setting), with 2 to 5 traits in all, Basic Swimming included, and any mix of good and bad traits.
+
 ## v0.20.4 - 2026-12-16
 
 ### Changed
