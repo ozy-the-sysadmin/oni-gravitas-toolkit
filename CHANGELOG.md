@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.19.1 - 2026-12-15
+
+### Changed
+- Mod cleanup is now on by default for new installs.
+
+### Fixed
+- Mod cleanup: the game no longer restarts again and again after a Workshop mod update when Mod Updater is installed.
+
 ## v0.19.0 - 2026-12-15
 
 ### New
