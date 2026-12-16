@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Klei.CustomSettings;
 using ProcGen;
 using GravitasToolkit.Core;
+using UnityEngine;
 
 namespace GravitasToolkit.Features
 {
@@ -143,6 +144,34 @@ namespace GravitasToolkit.Features
             }
             List<World> worlds = ClusterSetupModel.EffectiveWorlds(layout, out ClusterSetupState state);
             return state != null && !Removed(layout.filePath) && !worlds.Exists(ClusterSetupModel.HasDemolior);
+        }
+
+        /// <summary>
+        /// A new starmap impactor, before it spawns: aimed at its event's asteroid. The game aims it at world 0 and sets
+        /// its course only after LargeImpactorStatus has started, so until then it heads for hex (0, 0). Both are the
+        /// starting asteroid only where the cluster lists the start first and places it at the centre; elsewhere the
+        /// impactor finds no path, LargeImpactorStatus reads no time left and Demolior lands at once on world 0's
+        /// columns (and ClusterMapLargeImpactor.Instance.Setup throws when world 0 is hidden). The def is shared by
+        /// every impactor; Setup and LargeImpactorCrashStamp.OnSpawn read it when the impactor spawns.
+        /// </summary>
+        internal static void AimNew(GameObject impactor, int eventWorldId)
+        {
+            ClusterMapLargeImpactor.Def def = impactor.GetDef<ClusterMapLargeImpactor.Def>();
+            WorldContainer world = ClusterManager.Instance.GetWorld(eventWorldId);
+            if (def == null || world == null || !impactor.TryGetComponent(out ClusterDestinationSelector selector))
+            {
+                return;
+            }
+            AxialI location = world.GetComponent<ClusterGridEntity>().Location;
+            if (def.destinationWorldID == eventWorldId && selector.GetDestination() == location)
+            {
+                return;
+            }
+            AxialI previous = selector.GetDestination();
+            Log.Info("DemoliorStoryTrait: the impactor heads for world " + eventWorldId + " at (" + location.R + ", " + location.Q + ") (its event's asteroid), not world " +
+                def.destinationWorldID + " at (" + previous.R + ", " + previous.Q + ").");
+            def.destinationWorldID = eventWorldId;
+            selector.SetDestination(location);
         }
 
         private static void Apply(ProcGenGame.Cluster cluster)

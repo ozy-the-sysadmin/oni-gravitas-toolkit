@@ -86,10 +86,18 @@ loads without the mod.
 3. `Cluster` constructor postfixes: seasons, fixed traits (light, radiation), geysers, landmarks, sizes.
 4. `Cluster.AssignClusterLocations` prefix: every asteroid and POI on its setup hex.
 5. New colony: `WorldContainer.SetWorldDetails` (fixed traits are not saved by the game), `HarvestablePOIConfigurator.
-   MakeConfiguration` (capacity/refill), `LargeImpactorEvent.GetImpactTime` (Demolior time), `OfflineWorldGen.OnError`
-   (failure reason for the band).
+   MakeConfiguration` (capacity/refill), `LargeImpactorEvent.GetImpactTime` (Demolior time),
+   `LargeImpactorEvent.CreateSpacedOutImpactorInstance` (Demolior's target), `OfflineWorldGen.OnError` (failure reason for
+   the band).
 
 Demolior time is stored in the game's own `DemoliorDifficulty` setting as level `GravitasToolkit_Cycles_<n>`.
+
+Demolior on the starmap: the game aims the impactor at world 0 and, until its course is set, at hex (0, 0). Both are the
+starting asteroid only when the cluster lists the start first and places it at the centre. Elsewhere (a mini cluster, a
+moved start) the impactor found no path, read no time left and landed at once, in the first seconds of the colony, on
+world 0's columns; with world 0 hidden the load also showed the error screen. The new impactor is now aimed at its
+event's asteroid, course included, before it spawns (`DemoliorStoryTrait.AimNew`). Colonies made before the fix already
+had that landing and are left as they are.
 
 ## Decisions and why
 

@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.NewColony
     /// no generation hook acts (they only act on an armed setup). Option id stays "ClusterSetup".
     /// Also hosts the Demolior, Geothermal Heat Pump and Finding Minnow scenario story traits, and keeps the game's
     /// own story traits from failing a generation (left out when no asteroid has room; also through the game's
-    /// own setup screens).
+    /// own setup screens), and aims Demolior on the starmap at its event's asteroid rather than world 0.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.", IdeaBy = "Sgt_Imalas", IdeaMod = "Cluster Generation Manager")]
     internal sealed class NewColonyFeature : ScenarioTraitHost
@@ -77,6 +77,8 @@ namespace GravitasToolkit.Features.NewColony
             Postfix(AccessTools.Method(typeof(HarvestablePOIConfigurator), nameof(HarvestablePOIConfigurator.MakeConfiguration)),
                 nameof(MakeConfiguration_Postfix), "HarvestablePOIConfigurator.MakeConfiguration");
             Postfix(AccessTools.Method(typeof(LargeImpactorEvent), nameof(LargeImpactorEvent.GetImpactTime)), nameof(GetImpactTime_Postfix), "LargeImpactorEvent.GetImpactTime");
+            Postfix(AccessTools.Method(typeof(LargeImpactorEvent), "CreateSpacedOutImpactorInstance"), nameof(CreateSpacedOutImpactorInstance_Postfix),
+                "LargeImpactorEvent.CreateSpacedOutImpactorInstance");
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
             Postfix(AccessTools.Method(typeof(OfflineWorldGen), nameof(OfflineWorldGen.OnError)), nameof(OfflineWorldGen_OnError_Postfix), "OfflineWorldGen.OnError");
         }
@@ -257,6 +259,21 @@ namespace GravitasToolkit.Features.NewColony
             catch (Exception e)
             {
                 Log.WarnOnce("NewColony.MakeConfiguration", e);
+            }
+        }
+
+        private static void CreateSpacedOutImpactorInstance_Postfix(LargeImpactorEvent.StatesInstance smi, UnityEngine.GameObject __result)
+        {
+            try
+            {
+                if (IsActive && __result != null)
+                {
+                    DemoliorStoryTrait.AimNew(__result, smi.eventInstance.worldId);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("NewColony.DemoliorAimNew", e);
             }
         }
 
