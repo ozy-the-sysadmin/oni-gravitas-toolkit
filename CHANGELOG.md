@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.19.0 - 2026-12-15
+
+### New
+- New colony: the starmap starts blurred and the points of interest unlisted, so the layout is not spoiled; Show starmap reveals it.
+
+### Changed
+- New colony: an asteroid's card says how big it is, which biome it starts in and which biomes surround it.
+- New colony: the starmap shows where the Expanded starmap's derelicts, cryo pods, anomalies, vault, ark and wormholes will be, and the colony gets them there.
+
+### Fixed
+- Turning More rooms off in game now also takes its room types out of the Rooms overlay legend.
+
 ## v0.18.1 - 2026-12-15
 
 ### Changed
