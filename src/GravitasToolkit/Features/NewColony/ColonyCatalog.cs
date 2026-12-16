@@ -82,6 +82,10 @@ namespace GravitasToolkit.Features.NewColony
             return Strings.TryGet(key, out StringEntry entry) ? entry.String : fallback;
         }
 
+        /// <summary>Orders names as the player reads them: game names carry link markup whose ids sort differently.</summary>
+        private static int CompareShown(string a, string b) =>
+            string.Compare(UiText.Plain(a), UiText.Plain(b), StringComparison.CurrentCultureIgnoreCase);
+
         public static string WorldName(string path)
         {
             World world = WorldData(path);
@@ -350,7 +354,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
             }
             paths.RemoveAll(p => !DlcManager.IsCorrectDlcSubscribed(WorldData(p)));
-            paths.Sort((a, b) => string.Compare(WorldName(a), WorldName(b), StringComparison.CurrentCultureIgnoreCase));
+            paths.Sort((a, b) => CompareShown(WorldName(a), WorldName(b)));
             return paths;
         }
 
@@ -528,7 +532,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
                 result.Add(info);
             }
-            result.Sort((a, b) => a.Usual != b.Usual ? (a.Usual ? -1 : 1) : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            result.Sort((a, b) => a.Usual != b.Usual ? (a.Usual ? -1 : 1) : CompareShown(a.Name, b.Name));
             return result;
         }
 
@@ -862,7 +866,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
                 result.Add(info);
             }
-            result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            result.Sort((a, b) => CompareShown(a.Name, b.Name));
             return result;
         }
 
@@ -1008,7 +1012,7 @@ namespace GravitasToolkit.Features.NewColony
                     result.Add(info);
                 }
             }
-            result.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            result.Sort((a, b) => CompareShown(a.Name, b.Name));
             return result;
         }
 
