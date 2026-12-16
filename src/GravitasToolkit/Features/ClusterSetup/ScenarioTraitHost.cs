@@ -20,8 +20,8 @@ namespace GravitasToolkit.Features
     /// (nearest the start first) where they all fit.
     ///
     /// These can never fail a world generation: they are kept out of the cluster's must-place list and
-    /// offered to each world last (to the starting asteroid, then the teleporter's asteroid, for
-    /// ScenarioStoryTrait.StartOrTeleporterOnly); one that no world takes is left out and the player gets a
+    /// offered to each world last (to the starting asteroid, then the teleporter's asteroid, then the others from
+    /// the nearest, for ScenarioStoryTrait.FromStartOutward); one that no world takes is left out and the player gets a
     /// notice in the new colony. The screen's random story choice never ticks them, and the destination
     /// summary does not list one where it would not be generated.
     ///
@@ -65,14 +65,16 @@ namespace GravitasToolkit.Features
         /// <summary>The settings of the asteroid at the far end of the teleporter (none: null), found on the worldgen thread before the remixes.</summary>
         private static volatile WorldGenSettings teleporterSettings;
 
+        /// <summary>The settings of the world generated just before the current one, for the log (worldgen thread).</summary>
+        private static WorldGenSettings previousSettings;
+
         /// <summary>
         /// Worlds given a stand-in cluster location for the generation order, with their own (worldgen thread).
         /// Cluster.GenerateClusterWorlds generates the worlds by distance from the start, but no world has its location
         /// yet (all are equal until AssignClusterLocations, after the generation), so the order is the cluster's list,
-        /// where the far end may come before the start (the mini clusters). For the start-then-teleporter fallback the
-        /// far end gets a location one hex from the start and the others two, just for that sort (List.Sort keeps
-        /// the list order of equals up to 16 worlds): start, far end, then the others in list order, which is the game's own order on clusters that
-        /// list the start then the far end. Their own locations come back at once.
+        /// where the far end may come before the start (the mini clusters). While a <see cref="ScenarioStoryTrait.FromStartOutward"/>
+        /// trait is pending, the worlds get stand-in locations for that sort, one more hex from the start per rank of
+        /// <see cref="OutwardOrder"/>: start, far end, then the others from the nearest. Their own locations come back at once.
         /// </summary>
         private static readonly List<KeyValuePair<ProcGenGame.WorldGen, AxialI>> movedWorlds = new List<KeyValuePair<ProcGenGame.WorldGen, AxialI>>();
 
@@ -447,8 +449,8 @@ namespace GravitasToolkit.Features
         /// <summary>
         /// Offers each still-pending trait to each world as it is generated (the list is a fresh copy made by the
         /// caller for this world): first the game's own traits held back from its must-place list, in the game's
-        /// order, then the scenario traits. A <see cref="ScenarioStoryTrait.StartOrTeleporterOnly"/> trait is offered
-        /// to the starting asteroid and then the teleporter's asteroid only, and there before the game's story traits
+        /// order, then the scenario traits. A <see cref="ScenarioStoryTrait.FromStartOutward"/> trait is offered to
+        /// each world in turn (the generation order is then start, teleporter's asteroid, nearest first), before the game's story traits
         /// when the cluster has other worlds for those (the game places a world's story traits in list order, each
         /// where the earlier ones left room); on a single world it stays last, so it never crowds out a game trait.
         /// </summary>
@@ -482,21 +484,14 @@ namespace GravitasToolkit.Features
                     {
                         continue;
                     }
-                    if (entry.StartOrTeleporterOnly)
+                    if (entry.FromStartOutward && startSettings != null && __instance != startSettings)
                     {
-                        bool start = startSettings != null && __instance == startSettings;
-                        bool teleporter = !start && teleporterSettings != null && __instance == teleporterSettings;
-                        if (!start && !teleporter)
-                        {
-                            continue;
-                        }
-                        if (teleporter)
-                        {
-                            Log.Info(entry.LogName + ": did not fit on the starting asteroid; offered to the teleporter's asteroid " + __instance.world?.filePath + ".");
-                            entry.BeforeTeleporterWorld?.Invoke(__instance.world);
-                        }
+                        bool teleporter = teleporterSettings != null && __instance == teleporterSettings;
+                        Log.Info(entry.LogName + ": did not fit on " + (previousSettings?.world?.filePath ?? "the earlier asteroids") + "; offered to "
+                            + (teleporter ? "the teleporter's asteroid " : "the next nearest asteroid ") + __instance.world?.filePath + ".");
+                        entry.BeforeLaterWorld?.Invoke(__instance.world);
                     }
-                    if (entry.StartOrTeleporterOnly && startFirst)
+                    if (entry.FromStartOutward && startFirst)
                     {
                         storyTraits.Insert(FirstGameTrait(storyTraits), trait);
                         continue;
@@ -508,6 +503,7 @@ namespace GravitasToolkit.Features
                     Log.WarnOnce(entry.LogName + ".Candidates", e);
                 }
             }
+            previousSettings = __instance;
         }
 
         /// <summary>Index of the first game story trait in the list (after the scenario traits already put first).</summary>
@@ -537,18 +533,16 @@ namespace GravitasToolkit.Features
                 {
                     ProcGenGame.WorldGen teleporter = TeleporterWorld(cluster);
                     teleporterSettings = teleporter?.Settings;
-                    if (teleporter != null && cluster.currentWorld != null && entries.Exists(e => e.StartOrTeleporterOnly && e.PendingTrait != null))
+                    previousSettings = null;
+                    if (cluster.currentWorld != null && cluster.worlds.Count > 1 && entries.Exists(e => e.FromStartOutward && e.PendingTrait != null))
                     {
                         AxialI start = cluster.currentWorld.GetClusterLocation();
-                        foreach (ProcGenGame.WorldGen world in cluster.worlds)
+                        List<ProcGenGame.WorldGen> order = OutwardOrder(cluster);
+                        for (int rank = 1; rank < order.Count; rank++)
                         {
-                            AxialI own = world == null || world == cluster.currentWorld ? start : world.GetClusterLocation();
-                            if (world == null || world == cluster.currentWorld || AxialUtil.GetDistance(start, own) != 0)
-                            {
-                                continue;
-                            }
-                            movedWorlds.Add(new KeyValuePair<ProcGenGame.WorldGen, AxialI>(world, own));
-                            world.SetClusterLocation(new AxialI(start.R + (world == teleporter ? 1 : 2), start.Q));
+                            ProcGenGame.WorldGen world = order[rank];
+                            movedWorlds.Add(new KeyValuePair<ProcGenGame.WorldGen, AxialI>(world, world.GetClusterLocation()));
+                            world.SetClusterLocation(new AxialI(start.R + rank, start.Q));
                         }
                     }
                 }
@@ -594,6 +588,52 @@ namespace GravitasToolkit.Features
                 Log.WarnOnce("ScenarioTraits.RestoreLocation", e);
             }
             movedWorlds.Clear();
+        }
+
+        /// <summary>
+        /// The worlds from the start outward: the start, the teleporter's asteroid, then the others from the nearest to
+        /// the start (cluster list order among equals). Nearness is the planned starmap of a New colony setup, which
+        /// places every world on its hex (ColonyGeneration.AssignClusterLocations), else the rings the cluster's layout
+        /// allows each world (WorldPlacement.allowedRings, the rings Cluster.AssignClusterLocations picks a hex in).
+        /// </summary>
+        internal static List<ProcGenGame.WorldGen> OutwardOrder(ProcGenGame.Cluster cluster)
+        {
+            List<ProcGenGame.WorldGen> worlds = cluster.worlds;
+            NewColony.ColonySetup setup = NewColony.ColonyGeneration.ArmedSetup(cluster.Id);
+            bool planned = setup != null && setup.Asteroids.Count == worlds.Count && setup.StartIndex >= 0;
+            List<WorldPlacement> placements = cluster.clusterLayout?.worldPlacements;
+            ProcGenGame.WorldGen teleporter = TeleporterWorld(cluster);
+            var ranked = new List<KeyValuePair<float, int>>();
+            for (int i = 0; i < worlds.Count; i++)
+            {
+                ProcGenGame.WorldGen world = worlds[i];
+                float distance;
+                if (world == cluster.currentWorld)
+                {
+                    distance = -2f;
+                }
+                else if (world == teleporter)
+                {
+                    distance = -1f;
+                }
+                else if (planned)
+                {
+                    distance = AxialUtil.GetDistance(NewColony.ColonyStarmap.ToAxial(setup.Asteroids[setup.StartIndex].Hex), NewColony.ColonyStarmap.ToAxial(setup.Asteroids[i].Hex));
+                }
+                else if (placements != null && i < placements.Count && placements[i] != null)
+                {
+                    // The rings the game picks from (it caps the maximum at the cluster's last ring); their middle.
+                    MinMaxI rings = placements[i].allowedRings;
+                    distance = (rings.min + Math.Min(rings.max, Math.Max(rings.min, cluster.numRings - 1))) / 2f;
+                }
+                else
+                {
+                    distance = float.MaxValue;
+                }
+                ranked.Add(new KeyValuePair<float, int>(distance, i));
+            }
+            ranked.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Value.CompareTo(b.Value));
+            return ranked.ConvertAll(r => worlds[r.Value]);
         }
 
         /// <summary>

@@ -1,1 +1,1 @@
-Too many story traits no longer fail a new colony: a story trait that fits on no asteroid is left out, with a notice. Finding Minnow and the Geothermal Heat Pump go to the teleporter's asteroid when the starting asteroid has no room.
+Too many story traits no longer fail a new colony: a story trait that fits on no asteroid is left out, with a notice. Finding Minnow and the Geothermal Heat Pump go to the teleporter's asteroid when the starting asteroid has no room, then to the nearest asteroid with room.

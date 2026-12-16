@@ -166,14 +166,17 @@ Demolior time is stored in the game's own `DemoliorDifficulty` setting as level 
 Three set-pieces the game only generates in particular clusters are offered as story traits for any cluster
 (`ScenarioStoryTrait`, run by `ScenarioTraitHost`: worldgen trait from YAML, Db story, never picked at random, placed
 last and non-fatally, a "not placed" notice in the colony when it does not fit). Finding Minnow and the Geothermal Heat Pump
-go on the starting asteroid, else on the teleporter's asteroid (`ScenarioStoryTrait.StartOrTeleporterOnly`: the host offers
-them in `SetStoryTraitCandidates` to the start world, then to the teleporter's far end, the non-start world whose starting
-base is a warp base, `ScenarioTraitHost.TeleporterWorld`); if neither takes one, the colony is generated without it.
-Single-world clusters, or clusters without a far end, only have the start. Demolior's blaster ruins
+go on the starting asteroid, else on the teleporter's asteroid, else on the nearest asteroid with room
+(`ScenarioStoryTrait.FromStartOutward`: the worlds are generated in that order, `ScenarioTraitHost.OutwardOrder`, and the
+host offers them in `SetStoryTraitCandidates` to each world in turn). The teleporter's asteroid is the far end, the
+non-start world whose starting base is a warp base (`ScenarioTraitHost.TeleporterWorld`). Nearest: by the planned starmap
+when the generation comes from this window (every world on its setup hex), else by the middle of the rings the cluster
+layout allows each world (`WorldPlacement.allowedRings`, capped at the cluster's last ring as the game does), list order
+among equals. If no world takes one, the colony is generated without it. Demolior's blaster ruins
 still go to the first asteroid with room (the impactor itself always targets the start): forced onto a crowded start
-they often found no room, and then the Missile Launcher site was lost. On a cluster with several worlds the start-or-teleporter ones are offered
-to those two before the game's own story traits (which then go to other worlds when they are full); on a single world
-they stay after them.
+they often found no room, and then the Missile Launcher site was lost. On a cluster with several worlds the start-outward ones are offered
+to each world before the game's own story traits (which then go to other worlds when it is full); on a single world they
+stay after them.
 
 The game's own story traits never fail a generation either while the option is on, through this window or the game's
 own setup screens. The game fails the whole generation ("Story trait failure, unable to place on any world") when a
@@ -206,16 +209,20 @@ filters, but without the remix's template rules (geysers, clams: placed before t
 biomes' worth crowded out the Mini Flipped start's guaranteed teleporters and failed the generation). Slots are used in turn, beside the player's own remixes, which
 keep theirs. Everything acts on the generation's own world copy (`MutatedWorldData` clones the world), never on the
 cached world data. A starting asteroid without remix slots (TinyStart, The Rock, Helicona, the KleiFest asteroids) cannot
-take them. When the sites do not fit on the start, the teleporter's asteroid gets the biomes it lacks the same way
-(slots recorded before the remixes too; biomes added only then, from the `SetStoryTraitCandidates` prefix just before that
-world's `GenerateOffline`, which reads the subworld lists when it makes the layout) and the sites are offered there.
-The start must be generated before the far end for that: `Cluster.GenerateClusterWorlds` orders the worlds by distance
-from the start, but no world has a location before `AssignClusterLocations` (after the generation), so the order is the
-cluster's list, where the mini clusters list the far end before the start. While a start-or-teleporter trait is pending,
-the host's `DoSubworldMixing` prefix gives the far end a stand-in location one hex from the start and the other worlds two,
-and puts their own back at the first `SetStoryTraitCandidates`: start, far end, then the rest in list order (the game's
-own order on clusters that list the start then the far end). If neither takes them, the colony is generated without Minnow ("Minnow not placed");
-`MinnowNoRoom` warns when the start has no slots and no teleporter's asteroid can take the biomes. On the mini starts (the mini clusters, about
+take them. While the sites are not placed, each later asteroid gets the biomes it lacks the same way just before it is
+generated (slots recorded for every world before the remixes; biomes added from the `SetStoryTraitCandidates` prefix just
+before that world's `GenerateOffline`, which reads the subworld lists when it makes the layout) and the sites are offered
+there. A later asteroid takes them only with at least two remix slots and the size of a mini asteroid (128x153,
+`MinnowStoryTrait.CanTakeBiomes`): three biomes in a moonlet's single slot could leave its own subworlds short, which fails
+the whole generation; a smaller one is offered the sites as it is. An asteroid that got the biomes keeps them even if the
+sites then did not fit there.
+The worlds must be generated in that order: `Cluster.GenerateClusterWorlds` orders them by distance from the start, but no
+world has a location before `AssignClusterLocations` (after the generation), so the order is the cluster's list, where the
+mini clusters list the far end before the start. While a start-outward trait is pending, the host's `DoSubworldMixing`
+prefix gives each world a stand-in location one more hex from the start per rank of `OutwardOrder` and puts their own back
+at the first `SetStoryTraitCandidates`. With no such trait pending the game's order is untouched. If no asteroid takes
+them, the colony is generated without Minnow ("Minnow not placed"); `MinnowNoRoom` warns when no asteroid of the setup
+has the biomes or can get them. On the mini starts (the mini clusters, about
 128x153) the sites still found no room in one of two test generations; the larger starts placed them every time. The change list shows
 "Reef, Kelp Forest and Abyss Biomes for Minnow" (kind `Biomes`) on the starting asteroid for the biomes it lacks. The
 victory "Better Together" is gated on the

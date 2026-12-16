@@ -67,11 +67,12 @@ namespace GravitasToolkit.Features
         public Action<ProcGenGame.Cluster> ApplyToCluster;
 
         /// <summary>
-        /// Offered to the starting asteroid, then, if it did not fit there, to the asteroid at the far end of the
-        /// teleporter; if neither takes it, the colony is generated without it (story traits belong on the main
-        /// asteroids). False: offered to every world, nearest the start first.
+        /// Offered to the starting asteroid first, then the asteroid at the far end of the teleporter, then the others
+        /// from the nearest to the start, before the game's story traits on each (story traits belong on the main
+        /// asteroids); the generation order is made so (ScenarioTraitHost.OutwardOrder). False: offered to every world
+        /// in the game's generation order, after the game's story traits.
         /// </summary>
-        public bool StartOrTeleporterOnly;
+        public bool FromStartOutward;
 
         /// <summary>
         /// Optional: called on the worldgen thread just before and just after the game applies the biome
@@ -82,11 +83,11 @@ namespace GravitasToolkit.Features
         public Action<ProcGenGame.Cluster> AfterSubworldMixing;
 
         /// <summary>
-        /// Optional, for a <see cref="StartOrTeleporterOnly"/> trait: called on the worldgen thread just before the
-        /// teleporter's asteroid is generated, when the trait did not fit on the starting asteroid. Acts on that
-        /// world's generation copy (its subworld lists are read when its layout is made, right after).
+        /// Optional, for a <see cref="FromStartOutward"/> trait: called on the worldgen thread just before each asteroid
+        /// after the start is generated, while the trait has not been placed. Acts on that world's generation copy
+        /// (its subworld lists are read when its layout is made, right after).
         /// </summary>
-        public Action<ProcGen.World> BeforeTeleporterWorld;
+        public Action<ProcGen.World> BeforeLaterWorld;
 
         /// <summary>Optional: called on the worldgen thread when the cluster's generation ends, whatever the result.</summary>
         public System.Action GenerationEnded;

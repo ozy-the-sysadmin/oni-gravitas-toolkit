@@ -16,17 +16,18 @@ namespace GravitasToolkit.Features
     /// Caviar) recruit Minnow; the Aquatic clusters carry the cluster tag "MinnowRecruitedAchievement",
     /// which shows the victory "Better Together" (ColonyAchievement.IsValidForSave).
     ///
-    /// Here the three sites are the trait's templates, on the starting asteroid, or on the teleporter's asteroid
-    /// when the start has no room (ScenarioStoryTrait.StartOrTeleporterOnly), in those three biomes. The starting
+    /// Here the three sites are the trait's templates, on the starting asteroid, else the teleporter's asteroid,
+    /// else the nearest asteroid with room (ScenarioStoryTrait.FromStartOutward), in those three biomes. The starting
     /// asteroid gets each biome it does not already have (natively or from the player's own remixes) as an extra
     /// biome remix: right after the game applies the remixes, the Aquatic remix subworld is added the way
     /// WorldgenMixing.ApplySubworldMixingToWorld adds one (same cell counts as the world's remix slot), in the
-    /// cell filters where the world's remix slots were. The teleporter's asteroid gets them the same way, only
-    /// when the sites did not fit on the start, just before it is generated (the start is generated first). The remix's own template rules
+    /// cell filters where the world's remix slots were. Each later asteroid gets them the same way just before it is
+    /// generated, only while the sites have not been placed (the start is generated first), and only one big enough
+    /// for them (<see cref="CanTakeBiomes"/>). The remix's own template rules
     /// (geysers, clams) are left out: placed before the world's own templates, three biomes' worth of them
     /// crowded out a mini start's guaranteed teleporters and failed the generation. Those are
     /// extra slots: the player's remixes keep theirs, whatever the mixing settings. An asteroid without remix
-    /// slots (some tiny starts) cannot take them; the colony is then generated without Minnow unless the teleporter's asteroid takes it (notice in the
+    /// slots (some tiny starts) cannot take them; the colony is then generated without Minnow unless another asteroid takes it (notice in the
     /// colony, see ScenarioTraitHost; New colony warns first). A colony that has the story gets the victory as
     /// if it carried the cluster tag (<see cref="ScenarioStoryTrait.AchievementClusterTag"/>); the game's own
     /// tracker already completes it whatever the cluster.
@@ -42,11 +43,11 @@ namespace GravitasToolkit.Features
             public static LocString Name = "Finding Minnow";
             public static LocString Description =
                 "Three Aquatic sites where a survivor asks for Pearls, Sushi and Caviar; deliver all three and Minnow joins the colony.\n\n" +
-                "Placed on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them, on top of the biome remixes; if it has no room, on the teleporter's asteroid the same way. Requires Aquatic Planet Pack content in the colony; not added to clusters that already have Minnow.";
+                "Placed on the starting asteroid, which gets Reef, Kelp Forest and Abyss biomes if it lacks them, on top of the biome remixes; if it has no room, on the teleporter's asteroid, then the nearest asteroid with room, the same way. Requires Aquatic Planet Pack content in the colony; not added to clusters that already have Minnow.";
             public static LocString DescriptionShort = "Three Aquatic sites whose deliveries recruit Minnow, in Reef, Kelp Forest and Abyss biomes added to the starting asteroid.";
             public static LocString NotPlacedTitle = "Minnow not placed";
             public static LocString NotPlacedTooltip =
-                "Minnow's sites fitted neither on the starting asteroid nor on the teleporter's asteroid, so the colony was generated without them.";
+                "No asteroid had room for Minnow's sites, so the colony was generated without them.";
         }
 
         private const string StringsRoot = "STRINGS.GRAVITASTOOLKIT.STORY_TRAITS.MINNOW";
@@ -115,14 +116,14 @@ namespace GravitasToolkit.Features
                 ClusterHasIt = cluster => cluster.worlds.Exists(w => ClusterSetupModel.HasMinnow(w?.Settings?.world)),
                 ClusterHasItReason = "an asteroid of the cluster already has Minnow's sites",
                 AchievementClusterTag = ClusterSetupModel.MinnowImperativeTag,
-                StartOrTeleporterOnly = true,
+                FromStartOutward = true,
                 BeforeSubworldMixing = RecordSlots,
                 AfterSubworldMixing = AddStartBiomes,
-                BeforeTeleporterWorld = AddTeleporterBiomes,
+                BeforeLaterWorld = AddLaterBiomes,
                 GenerationEnded = () =>
                 {
                     startSlots = null;
-                    teleporterSlots = null;
+                    laterSlots.Clear();
                 },
             };
         }
@@ -157,6 +158,31 @@ namespace GravitasToolkit.Features
         /// <summary>The world has biome remix slots, where the missing biomes can go.</summary>
         internal static bool HasRemixSlots(World world) => world?.subworldMixingRules != null && world.subworldMixingRules.Count > 0;
 
+        /// <summary>Smallest asteroid after the start that gets Minnow's biomes: the mini asteroids (128x153).</summary>
+        private const int MinLaterArea = 128 * 153;
+
+        /// <summary>
+        /// The world can take Minnow's sites: it has the three biomes, or it can get those it lacks. The starting asteroid
+        /// needs one remix slot; a later asteroid at least two and the size of a mini asteroid, since the moonlets' single
+        /// slot holding three biomes could leave the world's own subworlds short, which fails the whole generation.
+        /// </summary>
+        internal static bool CanTakeBiomes(World world, bool start)
+        {
+            if (world == null)
+            {
+                return false;
+            }
+            if (MissingZones(world).Count == 0)
+            {
+                return true;
+            }
+            if (start)
+            {
+                return HasRemixSlots(world);
+            }
+            return world.subworldMixingRules != null && world.subworldMixingRules.Count >= 2 && world.worldsize.x * world.worldsize.y >= MinLaterArea;
+        }
+
         /// <summary>A remix slot of a world: its rule and the cell filters that name it.</summary>
         private sealed class Slot
         {
@@ -172,15 +198,22 @@ namespace GravitasToolkit.Features
         }
 
         // Worldgen thread only: written just before the game applies the remixes, read just after (start) or
-        // when the teleporter's asteroid is about to be generated.
+        // when a later asteroid is about to be generated.
         private static WorldSlots startSlots;
-        private static WorldSlots teleporterSlots;
+        private static readonly List<WorldSlots> laterSlots = new List<WorldSlots>();
 
-        /// <summary>Before the remixes: where the starting and teleporter asteroids' slots are (the game removes the slot names from the filters).</summary>
+        /// <summary>Before the remixes: where each asteroid's slots are (the game removes the slot names from the filters).</summary>
         private static void RecordSlots(ProcGenGame.Cluster cluster)
         {
             startSlots = Record(cluster.currentWorld?.Settings?.world);
-            teleporterSlots = Record(ScenarioTraitHost.TeleporterWorld(cluster)?.Settings?.world);
+            laterSlots.Clear();
+            foreach (ProcGenGame.WorldGen world in cluster.worlds)
+            {
+                if (world != null && world != cluster.currentWorld && CanTakeBiomes(world.Settings?.world, false))
+                {
+                    laterSlots.Add(Record(world.Settings.world));
+                }
+            }
         }
 
         private static WorldSlots Record(World world)
@@ -220,12 +253,17 @@ namespace GravitasToolkit.Features
             AddMissingBiomes(cluster.currentWorld?.Settings?.world, recorded, "starting asteroid");
         }
 
-        /// <summary>Just before the teleporter's asteroid is generated, when the sites did not fit on the start: the biomes it lacks.</summary>
-        private static void AddTeleporterBiomes(World world)
+        /// <summary>Just before a later asteroid is generated, while the sites have not been placed: the biomes it lacks, where it can take them.</summary>
+        private static void AddLaterBiomes(World world)
         {
-            WorldSlots recorded = teleporterSlots;
-            teleporterSlots = null;
-            AddMissingBiomes(world, recorded, "teleporter's asteroid");
+            WorldSlots recorded = laterSlots.Find(w => w != null && w.World == world);
+            if (recorded == null)
+            {
+                Log.Info("MinnowStoryTrait: " + world?.filePath + " is too small for Minnow's biomes; offered as it is.");
+                return;
+            }
+            laterSlots.Remove(recorded);
+            AddMissingBiomes(world, recorded, "asteroid");
         }
 
         /// <summary>Each biome the world still lacks comes as an extra remix, one per slot in turn.</summary>

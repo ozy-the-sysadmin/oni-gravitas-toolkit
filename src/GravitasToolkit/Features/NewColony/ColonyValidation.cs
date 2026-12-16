@@ -337,13 +337,10 @@ namespace GravitasToolkit.Features.NewColony
             {
                 add(ProblemSeverity.Warning, "MinnowLost", ColonyText.MinnowLost, start, -1, ColonyText.VictoryLost);
             }
-            // Minnow's biomes go into the starting asteroid's biome remix slots, which some tiny starts do not have,
-            // or else into the teleporter's asteroid's.
-            if (minnowAdded && start >= 0 && MinnowBiomesAdded(setup).Count > 0
-                && !MinnowStoryTrait.HasRemixSlots(ColonyCatalog.WorldData(setup.Asteroids[start].World))
-                && !MinnowFitsTeleporterAsteroid(setup))
+            // Minnow's biomes go into the biome remix slots of the asteroid that takes the sites, which some do not have.
+            if (minnowAdded && start >= 0 && !MinnowFitsSomewhere(setup))
             {
-                add(ProblemSeverity.Warning, "MinnowNoRoom", string.Format(ColonyText.MinnowNoRoomFormat, ColonyCatalog.WorldName(setup.Asteroids[start].World)), start, -1,
+                add(ProblemSeverity.Warning, "MinnowNoRoom", ColonyText.MinnowNoRoom, -1, -1,
                     ColonyText.MinnowNoRoomDetail);
             }
             if (tags.Contains(ColonyCatalog.GeothermalImperativeTag))
@@ -379,17 +376,15 @@ namespace GravitasToolkit.Features.NewColony
                 && !ColonyLandmarks.SetupHasMinnow(setup);
         }
 
-        /// <summary>An asteroid at the teleporter's far end has Minnow's biomes or remix slots for them.</summary>
-        private static bool MinnowFitsTeleporterAsteroid(ColonySetup setup)
+        /// <summary>Some asteroid of the setup has Minnow's biomes or can get them.</summary>
+        private static bool MinnowFitsSomewhere(ColonySetup setup)
         {
             for (int i = 0; i < setup.Asteroids.Count; i++)
             {
-                if (i == setup.StartIndex || !ColonyLandmarks.Effective(setup, i).Contains(ColonyLandmarks.Teleporter))
+                if (MinnowStoryTrait.CanTakeBiomes(ColonyCatalog.WorldData(setup.Asteroids[i].World), i == setup.StartIndex))
                 {
-                    continue;
+                    return true;
                 }
-                World world = ColonyCatalog.WorldData(setup.Asteroids[i].World);
-                return MinnowStoryTrait.HasRemixSlots(world) || MinnowStoryTrait.MissingZones(world).Count == 0;
             }
             return false;
         }
