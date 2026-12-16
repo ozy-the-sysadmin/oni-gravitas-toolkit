@@ -18,7 +18,7 @@ Plus small Printing Pod options: reroll, choose the care package, number of choi
 |---|---|---|
 | `DupeGeneration` | At colony start only | Where cards get the gear: Never / At colony start only / At colony start and the Printing Pod |
 | `DupeGenerationPoints` | off | Label "Duplicant editing: change points". Lets the editor raise the points, up to 40; with added points an attribute can reach 20 instead of 12 |
-| `DupeGenerationStartPoints` | 10 | Label "Starting Duplicant points", 0-40. Colony-start Duplicants are built from this many points (below); 0 keeps the game's rolls. Only while `DupeGeneration` is not Never |
+| `DupeGenerationStartPoints` | 8 | Label "Starting Duplicant points", 0-40. Colony-start Duplicants are built from this many points (below); 0 keeps the game's rolls. Only while `DupeGeneration` is not Never |
 | `DupeGenerationCarePackages` | off | Care package cards get a chooser of every package the pod could offer now |
 | `DupeGenerationPodReroll` | off | Pod cards get the colony-start reroll button and filters, and care packages a reroll |
 | `DupeGenerationPodDuplicants` | 0 (game rule) | Duplicants per pod offer, 0-6; more than 4 cards are drawn smaller |
@@ -79,7 +79,7 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
 
 ## Colony start points
 
-`DupeGenerationStartPoints` (default 10, 0 = off). Hook: a prefix on `CharacterContainer.GenerateCharacter` marks a
+`DupeGenerationStartPoints` (default 8, 0 = off). Hook: a prefix on `CharacterContainer.GenerateCharacter` marks a
 colony-start card, and a postfix on the `MinionStartingStats(List<Tag>, bool, ...)` constructor rebuilds each roll it
 makes before the card draws it (first fill, the card's Reroll, the start screen's reroll-all); the customiser's whole
 Duplicant reroll goes through `DupeGame.RollFor`, which applies the same rule. The Printing Pod and Bionic Duplicants
@@ -87,17 +87,17 @@ keep the game's rolls.
 
 - Kept from the game's roll: personality, interests, reactions, locked traits (personality's own, the aquatic start's
   Basic Swimming, added before the rule so it is kept).
-- New traits: 3 to 5 (uniform), at least one positive and one negative, drawn by `DupeTraitRoller` the game's way
-  (rarity deck and balance, starter-valid, exclusions with traits and interests, DLC, the interest filter's
-  `ARCHETYPE_TRAIT_EXCLUSIONS`). Locked traits count neither toward the 3-5 nor toward the game's 4-trait limit.
-- Left = points − new traits' prices − the surcharge past 4 traits. A roll that would leave less than 0 is drawn again;
+- Traits: 2 to 5 in all (uniform), the locked ones counted; the new ones are a random mix of positive and negative
+  (none of either is possible), drawn by `DupeTraitRoller` the game's way (rarity deck and balance, starter-valid,
+  exclusions with traits and interests, DLC, the interest filter's `ARCHETYPE_TRAIT_EXCLUSIONS`). The points keep
+  every Duplicant at the same worth, whatever the mix.
+- Left = points − every trait's price, locked ones included − the surcharge past 4 traits. A roll that would leave less than 0 is drawn again;
   of up to 100 rolls the first that fits wins, else the one that wastes fewest points.
 - Left is spread one level at a time on random interests (`DupeRules.Spread`, as `GenerateAttributes` spreads a
   negative trait's points), up to 12. A single interest holds only 5 above its base of 7, so points that find no
   room are lost; the roll then reads as worth what it holds.
-- The customiser reads the result as any roll: worth exactly the points (plus Basic Swimming's price on an aquatic
-  start, which the rule does not charge), 0 left, Reset returns to it.
-- The trait section reroll on such a card also rolls 3 to 5 traits, with its usual choice (closest to the old traits'
+- The customiser reads the result as any roll: worth exactly the points, 0 left, Reset returns to it.
+- The trait section reroll on such a card also rolls 2 to 5 traits in all, with its usual choice (closest to the old traits'
   points without exceeding them plus what is left). Interest reroll unchanged.
 
 ## Decisions and why

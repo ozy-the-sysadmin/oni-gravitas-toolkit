@@ -5,16 +5,17 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features.DupeGeneration
 {
     /// <summary>
-    /// The colony-start points rule (option DupeGenerationStartPoints): a starting Duplicant keeps the game's personality,
-    /// interests, locked traits (personality's own, aquatic Basic Swimming) and reactions, gets 3 to 5 new traits drawn the
-    /// game's way (at least one positive and one negative), and spends what is left of the points on its interests'
-    /// attributes one level at a time, as GenerateAttributes spreads a negative trait's points. Priced by
-    /// <see cref="DupeRules"/>, so the customiser reads the result as worth exactly the points (plus the locked traits'
-    /// price, which the rule does not charge) and opens with 0 left. Bionic Duplicants keep the game's roll.
+    /// The colony-start points rule (option DupeGenerationStartPoints): every starting Duplicant is worth the same points.
+    /// It keeps the game's personality, interests, locked traits (personality's own, aquatic Basic Swimming) and reactions,
+    /// has 2 to 5 traits in all (locked ones counted), the new ones drawn the game's way with a random mix of positive and
+    /// negative, and spends what is left of the points on its interests' attributes one level at a time, as
+    /// GenerateAttributes spreads a negative trait's points. Everything, locked traits included, is priced by
+    /// <see cref="DupeRules"/>, so the customiser reads the result as worth exactly the points and opens with 0 left.
+    /// Bionic Duplicants keep the game's roll.
     /// </summary>
     internal static class DupeStartPoints
     {
-        private const int MinTraits = 3;
+        private const int MinTraits = 2;
         private const int MaxTraits = 5;
 
         /// <summary>Trait rolls compared per Duplicant: the first that leaves no point unplaced wins, else the one that wastes fewest.</summary>
@@ -33,11 +34,12 @@ namespace GravitasToolkit.Features.DupeGeneration
             return card != null && card.controller != null && card.controller.IsStarterMinion && Points > 0;
         }
 
-        /// <summary>The number of new traits and how many of them are positive, for one roll.</summary>
-        internal static void TraitCounts(Random rng, out int good, out int bad)
+        /// <summary>How many new traits to draw and how many of them are positive, for one roll: 2 to 5 traits in all, the
+        /// locked ones counted; the points, not the mix, keep the Duplicant's worth.</summary>
+        internal static void TraitCounts(Random rng, int locked, out int good, out int bad)
         {
-            int count = rng.Next(MinTraits, MaxTraits + 1);
-            good = rng.Next(1, count);
+            int count = Math.Max(0, rng.Next(MinTraits, MaxTraits + 1) - locked);
+            good = rng.Next(0, count + 1);
             bad = count - good;
         }
 
@@ -74,7 +76,6 @@ namespace GravitasToolkit.Features.DupeGeneration
 
             s.Traits.Clear();
             s.Traits.AddRange(s.Locked);
-            int lockedCost = DupeRules.TraitNet(s);
             Array.Clear(s.Extra, 0, s.Extra.Length);
             Array.Clear(s.Raised, 0, s.Raised.Length);
             int room = Room(s);
@@ -84,7 +85,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             int bestLeft = 0, bestWaste = int.MaxValue;
             for (int k = 0; k < Candidates && bestWaste > 0; k++)
             {
-                TraitCounts(random, out int good, out int bad);
+                TraitCounts(random, s.Locked.Count, out int good, out int bad);
                 List<DupeTraitInfo> rolled = roller.RollCount(starter: true, s.Interests, s.Locked, good, bad, archetype);
                 if (rolled.Count != good + bad)
                 {
@@ -93,7 +94,7 @@ namespace GravitasToolkit.Features.DupeGeneration
                 trial.Traits.Clear();
                 trial.Traits.AddRange(s.Locked);
                 trial.Traits.AddRange(rolled);
-                int left = points - (DupeRules.TraitNet(trial) - lockedCost) - DupeRules.Surcharge(trial);
+                int left = points - DupeRules.TraitNet(trial) - DupeRules.Surcharge(trial);
                 int waste = Math.Max(0, left - room);
                 if (left >= 0 && waste < bestWaste)
                 {

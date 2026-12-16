@@ -609,7 +609,7 @@ namespace GravitasToolkit.Features.DupeGeneration
             {
                 return roller.Roll(Starter, state.Interests, state.Locked, archetype);
             }
-            DupeStartPoints.TraitCounts(random, out int good, out int bad);
+            DupeStartPoints.TraitCounts(random, state.Locked.Count, out int good, out int bad);
             return roller.RollCount(Starter, state.Interests, state.Locked, good, bad, archetype);
         }
 

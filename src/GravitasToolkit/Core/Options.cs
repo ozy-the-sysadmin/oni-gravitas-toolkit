@@ -340,10 +340,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool DupeGenerationPoints { get; set; } = false;
 
-        [Option("Starting Duplicant points", "Starting Duplicants are built from this many points: 3 to 5 random traits, the rest spent on their interests (up to 12). Also on rerolls; not Bionic Duplicants or the Printing Pod. Needs Duplicant editing at colony start. 0 keeps the game's rolls.", Duplicants)]
+        [Option("Starting Duplicant points", "Every starting Duplicant is worth this many points: 2 to 5 random traits, Basic Swimming included, the rest spent on their interests (up to 12). Also on rerolls; not Bionic Duplicants or the Printing Pod. Needs Duplicant editing at colony start. 0 keeps the game's rolls.", Duplicants)]
         [Limit(0, 40)]
         [JsonProperty]
-        public int DupeGenerationStartPoints { get; set; } = 10;
+        public int DupeGenerationStartPoints { get; set; } = 8;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now, by the game's own rules (cycle, discoveries, DLC). The quantity is the game's.", Duplicants)]
         [JsonProperty]

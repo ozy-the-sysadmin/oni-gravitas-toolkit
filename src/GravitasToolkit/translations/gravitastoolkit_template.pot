@@ -10061,7 +10061,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.TOOLTIP"
-msgid "Starting Duplicants are built from this many points: 3 to 5 random traits, the rest spent on their interests (up to 12). Also on rerolls; not Bionic Duplicants or the Printing Pod. Needs Duplicant editing at colony start. 0 keeps the game's rolls."
+msgid "Every starting Duplicant is worth this many points: 2 to 5 random traits, Basic Swimming included, the rest spent on their interests (up to 12). Also on rerolls; not Bionic Duplicants or the Printing Pod. Needs Duplicant editing at colony start. 0 keeps the game's rolls."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE.NAME
