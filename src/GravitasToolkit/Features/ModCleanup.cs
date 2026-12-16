@@ -44,6 +44,15 @@ namespace GravitasToolkit.Features
     /// (either answer) is ignored here, and when the game writes its mod list, an UninstallPending Steam entry that
     /// Steam lists again, folder still present, is put back to Installed with the on/off state it had before; the same
     /// each time Steam reports subscriptions and when the game quits, before the next start would delete it.
+    ///
+    /// An update notice (KMod.Manager.Update) for the upload a working entry already has installed is ignored: Mod
+    /// Updater repeats it at each start while Steam keeps the item's old file (Steam does not replace it while the game
+    /// runs), and each one asks for a restart, for good. A pending reinstall whose file keeps an older upload's name but
+    /// was written after the upload (Mod Updater's copy over it) is kept as a copy at once, since Steam deletes that file
+    /// when it replaces it once the game is closed.
+    ///
+    /// Nothing outside the game's mods folder is touched: folders are deleted only when named by a Workshop item number
+    /// directly in mods\Steam, files only when they are this feature's own copies.
     /// Off: the game's own behaviour.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
@@ -70,6 +79,7 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(Steam), nameof(Steam.UpdateMods)), nameof(UpdateMods_Postfix), "KMod.Steam.UpdateMods");
             Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Save)), nameof(Save_Prefix), "KMod.Manager.Save");
             Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Unsubscribe)), nameof(Unsubscribe_Prefix), "KMod.Manager.Unsubscribe");
+            Prefix(AccessTools.Method(typeof(Manager), nameof(Manager.Update), new[] { typeof(Mod), typeof(object) }), nameof(Update_Prefix), "KMod.Manager.Update");
             if (!quitHooked)
             {
                 quitHooked = true;
@@ -139,6 +149,38 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("ModCleanup.Unsubscribe", e);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Skips an update notice for the upload a working entry already has installed. The game itself sends one only
+        /// for a newer upload (SteamUGCService.NeedsUpdate); Mod Updater sends it again at each start while Steam has
+        /// not replaced the item's file, which Steam does not do while the game runs, and each notice asks for a restart.
+        /// </summary>
+        private static bool Update_Prefix(Manager __instance, Mod mod)
+        {
+            try
+            {
+                if (instance == null || !instance.Active || mod == null || mod.status == Mod.Status.Corrupted ||
+                    mod.label.distribution_platform != Label.DistributionPlatform.Steam)
+                {
+                    return true;
+                }
+                Mod current = __instance.mods.Find(m => m.label.Match(mod.label));
+                if (current == null || current.status != Mod.Status.Installed || current.label.version != mod.label.version ||
+                    !string.IsNullOrEmpty(current.reinstall_path) || !System.IO.Directory.Exists(current.label.install_path))
+                {
+                    return true;
+                }
+                Log.Info("mod cleanup: ignored an update notice for '" + current.title + "' (" + current.label.id +
+                    "): that upload is already installed");
+                mod.file_source?.Dispose();
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ModCleanup.Update", e);
             }
             return true;
         }
@@ -323,7 +365,7 @@ namespace GravitasToolkit.Features
                 // The game names Steam's file as soon as Steam announces an upload, and Steam can still be writing it then
                 // (seen on the Steam Deck: a copy taken one second early held the previous upload, installed at the next
                 // start as the new one). Until Steam is done the path stays on Steam's file, read as it is at the next start.
-                if (path.EndsWith(SteamFileSuffix, StringComparison.Ordinal) && !SteamFinished(mod, path))
+                if (path.EndsWith(SteamFileSuffix, StringComparison.Ordinal) && !SteamFinished(mod, path) && !HoldsUpload(mod, path))
                 {
                     continue;
                 }
@@ -359,6 +401,31 @@ namespace GravitasToolkit.Features
                 SteamUGC.GetItemInstallInfo(id, out ulong _, out string installed, 1024u, out uint uploaded) &&
                 uploaded >= mod.label.version && string.Equals(Path.GetFullPath(installed), Path.GetFullPath(file), StringComparison.Ordinal);
         }
+
+        /// <summary>
+        /// <paramref name="file"/>, under an older upload's name, already holds the mod's upload: Steam is not downloading
+        /// the item, and the file was last written at or after that upload and not in the last seconds. Mod Updater
+        /// copies its own download of a new upload over Steam's file of the previous one, then reports the update; Steam
+        /// replaces that file under the new upload's name only once the game is closed, deleting the old one.
+        /// </summary>
+        private static bool HoldsUpload(Mod mod, string file)
+        {
+            if (!SteamManager.Initialized || !ulong.TryParse(mod.label.id, out ulong n) || mod.label.version <= 0 || !File.Exists(file))
+            {
+                return false;
+            }
+            const uint busy = (uint)(EItemState.k_EItemStateDownloading | EItemState.k_EItemStateDownloadPending);
+            if ((SteamUGC.GetItemState(new PublishedFileId_t(n)) & busy) != 0)
+            {
+                return false;
+            }
+            global::System.DateTime written = File.GetLastWriteTimeUtc(file);
+            global::System.DateTime uploaded = global::System.DateTimeOffset.FromUnixTimeSeconds(mod.label.version).UtcDateTime;
+            return written >= uploaded && written <= global::System.DateTime.UtcNow.AddSeconds(-SettledSeconds);
+        }
+
+        /// <summary>How long a file must have been left alone before it is taken as written in full.</summary>
+        private const int SettledSeconds = 5;
 
         /// <summary>
         /// Where a pending reinstall's file is copied. The file the game is given can be deleted before the next start
@@ -490,12 +557,27 @@ namespace GravitasToolkit.Features
             return n;
         }
 
+        /// <summary>A folder named by a Workshop item number, directly in the game's mods\Steam folder: the only kind deleted.</summary>
+        internal static bool IsWorkshopModFolder(string path)
+        {
+            string full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string root = Path.GetFullPath(Path.Combine(Manager.GetDirectory(), "Steam")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string name = Path.GetFileName(full);
+            return string.Equals(Path.GetDirectoryName(full), root, StringComparison.OrdinalIgnoreCase) &&
+                name.Length > 0 && ulong.TryParse(name, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
+        }
+
         /// <summary>Deletes a folder, read-only files included; true when it is gone. Never shows the game's IO dialog.</summary>
         private static bool DeleteFolder(string path)
         {
             if (string.IsNullOrEmpty(path) || !System.IO.Directory.Exists(path))
             {
                 return true;
+            }
+            if (!IsWorkshopModFolder(path))
+            {
+                Log.Info("mod cleanup: left alone " + path + ", not a Workshop mod's folder in the game's mods folder");
+                return false;
             }
             try
             {
