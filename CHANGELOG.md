@@ -2,6 +2,20 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.20.0 - 2026-12-16
+
+### New
+- New "Geysers" overlay (off by default): shows every known geyser, vent and volcano, even still buried, with its kind and whether it is erupting, active or dormant.
+- New colony: Finding Minnow (Aquatic Planet Pack) can be added as a story trait to any cluster; it needs an asteroid with Reef, Kelp Forest and Abyss biomes.
+- Starting Duplicants are built from 10 points (a setting): 3 to 5 random traits, the rest on their interests, so every card is worth having.
+
+### Changed
+- New colony: with the expanded starmap on, a new colony starts with a random sun; pick None on the Space sheet for none.
+
+### Fixed
+- New colony: the sun no longer disappears when you change cluster.
+- New colony: the lists of geysers, points of interest, asteroids and traits are now in alphabetical order.
+
 ## v0.19.1 - 2026-12-15
 
 ### Changed

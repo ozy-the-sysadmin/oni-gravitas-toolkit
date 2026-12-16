@@ -6119,6 +6119,51 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ERUPTION_TOOLTIP"
 msgid "Mass released by one eruption."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TEXT"
+msgid "Geysers"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TOOLTIP"
+msgid "Shows every geyser, vent and volcano that is not under fog of war, even buried, with its kind and whether it is erupting."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ACTIVE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ACTIVE"
+msgid "Active"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ACTIVE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ACTIVE_TOOLTIP"
+msgid "In its active period, between two eruptions (shown as Idle when hovered)."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_DORMANT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_DORMANT"
+msgid "Dormant"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_DORMANT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_DORMANT_TOOLTIP"
+msgid "Dormant: no eruption until its active period starts again."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ERUPTING
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ERUPTING"
+msgid "Erupting"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ERUPTING_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_ERUPTING_TOOLTIP"
+msgid "Erupting now."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.LEGEND_TITLE"
+msgid "GEYSERS"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.BLOCK_TYPE_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.BLOCK_TYPE_DESCRIPTION"
 msgid "Training on a Manual Generator in a Gym"
@@ -10287,6 +10332,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_CALCULATOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_CALCULATOR.TOOLTIP"
 msgid "Adds per-eruption mass, average output while active, output per active period and the stock needed for a dormancy to a geyser's information."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.NAME"
+msgid "Geysers overlay"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.TOOLTIP"
+msgid "Adds an overlay showing every geyser, vent and volcano not under fog of war, even buried, in front of the rock, with its kind and an outline coloured by whether it is erupting, active or dormant. The overlay button appears or disappears the next time a colony is loaded."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.NAME
