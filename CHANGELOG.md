@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.20.4 - 2026-12-16
+
+### Changed
+- New colony: no more warning for picking many story traits; any that do not fit on the starting asteroid go to another one.
+
 ## v0.20.3 - 2026-12-16
 
 ### Changed
