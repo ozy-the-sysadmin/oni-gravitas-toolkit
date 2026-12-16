@@ -187,13 +187,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                     chosen++;
                 }
             }
-            LocText count = NcUi.Label(body, string.Format(T.ChosenFormat, chosen), 0f, 0f, 120f, 26f, 13, UiPalette.Text, true);
-            if (chosen > 5)
-            {
-                LocText unstable = NcUi.Label(body, T.Unstable, UiText.Width(count) + 10f, 0f, 120f, 26f, 13, UiPalette.Warn, true);
-                unstable.raycastTarget = true;
-                UiKit.Tip(unstable.gameObject, T.UnstableTooltip);
-            }
+            NcUi.Label(body, string.Format(T.ChosenFormat, chosen), 0f, 0f, 120f, 26f, 13, UiPalette.Text, true);
             float sw = UiText.Width(T.Shuffle, UiText.Body(13, UiPalette.Text)) + 40f;
             UiButton.Create(body, "Shuffle", T.Shuffle, UiGlyphs.Roll, w - sw, 0f, sw, 26f, ShuffleStories, T.ShuffleTooltip, UiButtonKind.Blue, 13);
             const int cols = 3;

@@ -91,8 +91,6 @@ namespace GravitasToolkit.Features.NewColony
         public static LocString TeleporterMovedDetail = "If the asteroid has no room for it, generation fails. Your setup is kept.";
         public static LocString MixingShortfallFormat = "Too few remix slots for {0}";
         public static LocString MixingShortfallDetail = "Its Guaranteed level is treated as Likely.";
-        public static LocString StoriesUnstable = "More than 5 story traits";
-        public static LocString StoriesUnstableDetail = "Those that find no room on any asteroid are left out of the colony.";
         public static LocString StoryUnavailableFormat = "{0}: {1}";
         public static LocString MinnowLost = "No Minnow's sites on the start";
         public static LocString MinnowNoRoom = "No asteroid has room for Minnow";

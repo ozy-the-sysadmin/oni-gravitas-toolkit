@@ -148,10 +148,6 @@ namespace GravitasToolkit.Features.NewColony
                     Add(ProblemSeverity.Info, "StoryUnavailable", string.Format(ColonyText.StoryUnavailableFormat, story.Name, story.Unavailable));
                 }
             }
-            if (stories > 5)
-            {
-                Add(ProblemSeverity.Info, "StoriesUnstable", ColonyText.StoriesUnstable, detail: ColonyText.StoriesUnstableDetail);
-            }
             return problems;
         }
 

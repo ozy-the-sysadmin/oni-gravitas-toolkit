@@ -167,7 +167,7 @@ had that landing and are left as they are.
 | Remove Ceres' Geothermal Heat Pump while the Geothermal story trait option is on | That feature adds it back; `GeothermalStays` info. |
 | A mod segment in the game's coordinate | The game rejects extra parts; our own code carries the rest. |
 | Asteroid too small | Warning; if generation fails, the game's error dialog shows, New Game reopens on the same setup and the band gives the reason. |
-| Too many story traits | `StoriesUnstable` info; a trait that fits on no asteroid is left out with a notice (below), never a failed generation. |
+| Too many story traits | No warning; a trait that fits on no asteroid is left out with a notice (below), never a failed generation. |
 
 ## Set-piece story traits
 
@@ -242,7 +242,7 @@ summary list it.
 Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorld`, `WorldMissing`, `WorldDlc`, `TooMany`,
 `NoStarmap`, `TooFewHexes`, `OffMap`, `HexTaken`, `PoiOnAsteroid`, `PoiMissing`, `TraitMissing`, `SeasonMissing`,
 `Landmark`, `NoTearDemolior`; warnings `SizeSmall`, `SizeFixed`, `NoTear`, `NoTearOpener`, `TeleporterMoved`,
-`MixingShortfall`, `StoriesUnstable`, `MinnowLost`, `MinnowNoRoom`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
+`MixingShortfall`, `MinnowLost`, `MinnowNoRoom`, `GeothermalImperative`, `DemoliorImperative`; info `SizeLarge`,
 `OutsideRings`, `ExtraTears`, `ManyTeleporters`, `TeleporterOff`, `LandmarkMoved`, `GeysersMayNotFit`, `StoryUnavailable`,
 `GeothermalStays`.
 
