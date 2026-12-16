@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.NewColony
                 ? MainMenu.Instance.transform.parent.gameObject
                 : FrontEndManager.Instance != null ? FrontEndManager.Instance.gameObject : null;
             Log.Info("NewColony: starting " + setup.ClusterId + " seed " + setup.Seed + " (" + setup.Asteroids.Count + " asteroids, radius " + setup.Radius +
-                ", " + setup.Pois.Count + " points of interest)" + (armed != null ? "" : ", as the game makes it") + ".");
+                ", " + setup.Pois.Count + " points of interest, star " + (Space.SpaceSun.InSetup(setup) ? setup.Space.Star.ToString() : "none") + ")" + (armed != null ? "" : ", as the game makes it") + ".");
             Util.KInstantiateUI(ScreenPrefabs.Instance.WorldGenScreen.gameObject, parent, force_active: true);
         }
 

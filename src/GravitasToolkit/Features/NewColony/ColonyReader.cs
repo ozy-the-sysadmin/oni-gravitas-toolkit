@@ -121,7 +121,7 @@ namespace GravitasToolkit.Features.NewColony
             return random.Next();
         }
 
-        /// <summary>The cluster's own asteroids and points of interest for this seed; settings, stories and mixing from <paramref name="settingsFrom"/>.</summary>
+        /// <summary>The cluster's own asteroids and points of interest for this seed; settings, stories, mixing and space from <paramref name="settingsFrom"/>.</summary>
         public static ColonySetup Create(string clusterId, int seed, ColonySetup settingsFrom)
         {
             ColonySetup setup = new ColonySetup { ClusterId = clusterId, Seed = seed };
@@ -131,6 +131,7 @@ namespace GravitasToolkit.Features.NewColony
                 setup.GameSettings = new Dictionary<string, string>(from.GameSettings);
                 setup.Mixing = new Dictionary<string, string>(from.Mixing);
                 setup.Stories = new HashSet<string>(from.Stories);
+                setup.Space = from.Space.Clone();
             }
             ClusterLayout layout = ColonyCatalog.Layout(clusterId);
             if (layout == null)
@@ -151,6 +152,7 @@ namespace GravitasToolkit.Features.NewColony
             {
                 setup.Asteroids[0].IsStart = true;
             }
+            Space.SpaceRules.FitRadius(setup);
             Refresh(setup);
             return setup;
         }

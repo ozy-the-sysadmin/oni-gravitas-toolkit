@@ -25,6 +25,21 @@ namespace GravitasToolkit.Features.Space
         public const int ManyWorlds = 10;
         public const int MinRadiusMany = 8;
 
+        /// <summary>The smallest radius the sun leaves this setup (room around it with many asteroids); 0 without a star.</summary>
+        public static int MinRadius(ColonySetup setup) => SpaceSun.InSetup(setup) && setup.Asteroids.Count >= ManyWorlds ? MinRadiusMany : 0;
+
+        /// <summary>Grows the setup's radius to <see cref="MinRadius"/>; true when it grew.</summary>
+        public static bool FitRadius(ColonySetup setup)
+        {
+            int min = MinRadius(setup);
+            if (setup.Radius >= min)
+            {
+                return false;
+            }
+            setup.Radius = min;
+            return true;
+        }
+
         private const float LuxMax = 120000f;
         private const float LuxMin = 10000f;
         private const float RadMax = 500f;

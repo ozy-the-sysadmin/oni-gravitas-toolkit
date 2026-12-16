@@ -14,7 +14,8 @@ loads without the mod.
 ## What the player sees
 
 - **Toolbar**: undo/redo; the starting asteroid (its starmap picture and name: a click opens the choice of the game's
-  clusters, one tile per starting asteroid; a pick sets that cluster and applies at once); story traits (the icons of
+  clusters, one tile per starting asteroid; a pick sets that cluster and applies at once, keeping settings, stories,
+  mixing and the Space sheet, the radius grown to the sun's minimum if needed); story traits (the icons of
   those on); content (the small logos of the packs on, the word "Content" when none is); Reroll (new seed, new outer
   asteroids and points of interest around the same start; radius, counts, settings, stories and content stay; disabled
   on a cluster with a fixed seed); a "⋯" More menu: Asteroid size (Spaced Out only), Settings, then "Use the game's
@@ -48,7 +49,8 @@ loads without the mod.
 - **Sheets**: asteroid size (the two kinds side by side with the game's category art and a "?"; a click switches at
   once), story traits (incl. Demolior time), point of interest chooser and card (capacity/refill), game settings
   (presets, "?" per row), content & mixing (modelled on the game's Mixing panel).
-- **Footer**: the change count and Reset when something changed; Presets (folder icon ▴), Cancel, Start. Start is
+- **Footer**: the change count and Reset when something changed (Reset returns to the setup the window opened with, so
+  it also removes the star); Presets (folder icon ▴), Cancel, Start. Start is
   disabled while any Error exists.
 - **Presets** (`ColonyPresets`, `NcPresets`): a list opening upward from the footer; a click loads one (its seed too).
   Hover gives Copy (settings code to the clipboard), Rename, Delete (Undo in the band). Save this setup…, Import… (paste a

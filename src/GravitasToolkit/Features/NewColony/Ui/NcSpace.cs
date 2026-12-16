@@ -49,12 +49,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void Apply()
         {
             ColonySetup result = draft;
-            bool grew = false;
-            if (SpaceSun.InSetup(result) && result.Asteroids.Count >= SpaceRules.ManyWorlds && result.Radius < SpaceRules.MinRadiusMany)
-            {
-                result.Radius = SpaceRules.MinRadiusMany;
-                grew = true;
-            }
+            bool grew = SpaceRules.FitRadius(result);
             Cancel();
             if (host.Service.ToCode(result) != host.Service.ToCode(host.Setup))
             {

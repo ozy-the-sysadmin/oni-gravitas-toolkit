@@ -113,10 +113,7 @@ namespace GravitasToolkit.Features.NewColony
             {
                 min++;
             }
-            if (Space.SpaceSun.InSetup(setup) && setup.Asteroids.Count >= Space.SpaceRules.ManyWorlds)
-            {
-                min = Math.Max(min, Space.SpaceRules.MinRadiusMany);
-            }
+            min = Math.Max(min, Space.SpaceRules.MinRadius(setup));
         }
 
         private string radiiKey;
