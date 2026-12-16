@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.20.2 - 2026-12-16
+
+### Fixed
+- Demolior no longer crashes into the colony at once, with an error screen, where the starting asteroid is not the cluster's first asteroid or not at its centre (mini clusters, a moved start): it now heads for the starting asteroid.
+- Too many story traits no longer fail a new colony: a story trait that fits on no asteroid is left out, with a notice. Finding Minnow and the Geothermal Heat Pump go to the teleporter's asteroid when the starting asteroid has no room, then to the nearest asteroid with room.
+
 ## v0.20.1 - 2026-12-16
 
 ### Changed

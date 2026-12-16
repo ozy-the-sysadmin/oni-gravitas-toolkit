@@ -1,1 +1,0 @@
-Demolior no longer crashes into the colony at once, with an error screen, where the starting asteroid is not the cluster's first asteroid or not at its centre (mini clusters, a moved start): it now heads for the starting asteroid.
