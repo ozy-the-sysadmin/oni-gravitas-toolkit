@@ -385,14 +385,14 @@ namespace GravitasToolkit.Core
         public int ClusterSetupMostAsteroids { get; set; } = 30;
 
         // [ExpandedStarmap]
-        [Option("Expanded starmap", "Spaced Out only. Adds a sun to the starmap and everything that goes with it: eclipses and solar flares, Gravitas derelicts to discover, anomalies, a vault, space traits, new fields, comets, wormholes, probing the Tear, a seed ark and recovered Gravitas schematics, each with its own switch below. The sun is chosen in New colony; a colony made without one is the game's own. Turning it on takes effect after a restart. Off: none of it is offered; a colony that used it keeps what it has and gets the rest back when it is on again.", "World generation")]
+        [Option("Expanded starmap", "Spaced Out only. Adds a sun to the starmap and everything that goes with it: eclipses and solar flares, Gravitas derelicts to discover, anomalies, a vault, space traits, new fields, comets, wormholes, probing the Tear, a seed ark and recovered Gravitas schematics, each with its own switch below. New colony picks a sun at random, and you can change it or choose none; a colony made without one is the game's own. Turning it on takes effect after a restart. Off: none of it is offered; a colony that used it keeps what it has and gets the rest back when it is on again.", "World generation")]
         [JsonProperty]
         [RestartRequired]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool ExpandedStarmap { get; set; }
 
         // [SpaceSun]
-        [Option("The sun", "Spaced Out. New colony gets a Space sheet: put a red, yellow or blue-white star on the starmap's centre hex. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Left on None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light.", "World generation")]
+        [Option("The sun", "Spaced Out. New colony gets a Space sheet with a red, yellow or blue-white star on the starmap's centre hex, picked at random for each new colony. Every asteroid is then placed by its climate, the hottest nearest the sun, and takes its light and radiation from its distance; the values are written into the worlds, so the colony keeps them without the mod. Rockets fly around the sun, and each planetoid's starmap label shows its light and radiation. Set to None, the colony is the game's own. Off: no sun on the starmap and plain labels; worlds keep their light.", "World generation")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceSun { get; set; } = true;

@@ -23,7 +23,7 @@ namespace GravitasToolkit.Features.NewColony
         // Creating
         // ------------------------------------------------------------------------------------------------
 
-        /// <summary>A new game's starting point: the remembered cluster (or the default), a random seed, Survival settings, the game's random story pick, the current mixing.</summary>
+        /// <summary>A new game's starting point: the remembered cluster (or the default), a random seed, Survival settings, the game's random story pick, the current mixing, a random star when the sun is offered.</summary>
         public static ColonySetup CreateFromCurrentSettings()
         {
             CustomGameSettings settings = CustomGameSettings.Instance;
@@ -57,6 +57,10 @@ namespace GravitasToolkit.Features.NewColony
                 clusterId = DefaultCluster();
             }
             template.ClusterId = clusterId;
+            if (Space.SpaceSun.Offered)
+            {
+                template.Space.Star = (StarClass)new System.Random().Next((int)StarClass.Red, (int)StarClass.Blue + 1);
+            }
             ColonySetup setup = Create(clusterId, RandomSeed(clusterId, new System.Random()), template);
             sessionStart = setup.Clone();
             return setup;

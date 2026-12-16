@@ -31,7 +31,7 @@ the game's own sun, shipped next to the DLL and loaded by `SpaceArt`.
 
 - **New colony, Space sheet** (toolbar star button after Content): four star tiles (None, Red dwarf ×0.75 light,
   Yellow ×1, Blue-white ×1.25); Eclipses and Solar flares (Off / Calm / Normal / Wild); Events start (After first launch,
-  At once, At cycle n). OK is one undo step. None (the default) is the game's own colony.
+  At once, At cycle n). OK is one undo step. Each new colony starts with a random star; None is the game's own colony.
 - With a star: the sun on the centre hex of the New colony starmap (nothing can be placed there); asteroids re-placed by
   climate; the asteroid card shows lux, rads and the distance from the sun, and a Solar flares row (None / Mild / Strong,
   rolled from the distance unless chosen); the light chooser has one step slider each for light and radiation, and
