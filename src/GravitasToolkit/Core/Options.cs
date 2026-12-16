@@ -958,7 +958,7 @@ namespace GravitasToolkit.Core
         // [ModCleanup]
         [Option("Mod cleanup", "A Workshop mod you unsubscribe from always leaves the Mods screen, with its files. The game sometimes keeps it listed for good when its files could not be deleted; this removes it at the next start, or when the game quits if the mod was running. Only mods you are no longer subscribed to; nothing while Steam is not running. It also keeps a copy of every Workshop mod update waiting for the next start, so the game never switches a mod off because Steam or Mod Updater deleted that file, and ignores an update to the version a mod already has, which Mod Updater can repeat at every start and make the game restart for good. Turning it off gives back the game's own behaviour.", Interface)]
         [JsonProperty]
-        public bool ModCleanup { get; set; } = false;
+        public bool ModCleanup { get; set; } = true;
 
         // [SteelLadder]
         [Option("Steel Ladder", "Adds the Steel Ladder to the Base menu, after the Plastic Ladder, researched with it (Home Luxuries). Built from 50 kg of Steel, it looks like the ladders of the Gravitas ruins, climbs 1.5 times as fast as a Ladder (the Plastic Ladder: 1.2) and gives +5 decor around it. It can replace another ladder in place. Turning this on takes effect after a restart. Turned off, it leaves the build menu; ladders already built keep working. A colony loaded without this mod loses its Steel Ladders, with their steel.", Buildings)]
