@@ -138,7 +138,10 @@ namespace GravitasToolkit.Features.Space
                         pinned[poi.Source] = poi;
                     }
                 }
-                if (poi.Type != null)
+                // Only what the player made (the seed's own come from the prediction below): the extras and seeded points
+                // left from the last refresh would make the result depend on it, so a reloaded code would differ.
+                bool players = poi.Source < 0 || (poi.Source < ExtraSource && (poi.Pinned || poi.TypeChosen || poi.CapacityKg != null || poi.RefillCycles != null));
+                if (poi.Type != null && players)
                 {
                     present.Add(poi.Type);
                 }

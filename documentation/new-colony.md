@@ -66,7 +66,9 @@ loads without the mod.
   from the game's own; settings, stories and mixing are always written to `CustomGameSettings`.
 - Undo/redo: `ColonySetupHistory`, deep snapshots with labels. A sheet edits a clone; OK is one step.
 - Settings code: `GT1z.` + base64url(deflate(JSON)) of the choices only (`GT1j.` uncompressed fallback). Preset import
-  also accepts the game's own coordinate (`ColonyCode`).
+  also accepts the game's own coordinate (`ColonyCode`). Hexes the seed does not give back are written too (every
+  listed point of interest, asteroids outside their own rings; `n` marks such a hex as unpinned), so a code reloads the
+  same map; older codes without them scatter their added points of interest over free hexes from the seed.
 
 | Number | Value | Where |
 |---|---|---|

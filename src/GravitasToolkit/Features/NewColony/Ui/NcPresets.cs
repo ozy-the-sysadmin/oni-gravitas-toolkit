@@ -91,6 +91,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             UiKit.Panel(panel, UiPalette.Border, true);
             RectTransform inner = UiKit.Fill(panel, "Inner", 1f, 1f, 1f, 1f);
             UiKit.Panel(inner, UiPalette.MenuBack, true);
+            // A press inside the list is its own; only one outside closes it.
+            panel.gameObject.AddComponent<UiPointer>();
             Rect anchor = UiStage.RectOf(window, (RectTransform)host.PresetsButton.transform);
             UiKit.Place(panel, Mathf.Max(4f, anchor.xMax - width), Mathf.Max(4f, anchor.yMin - height - 2f), width, height);
 
@@ -363,7 +365,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
     }
 
     /// <summary>One preset in the list: a click loads it; hover shows copy, rename and delete.</summary>
-    internal sealed class NcPresetRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    internal sealed class NcPresetRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler,
+        IPointerClickHandler
     {
         private Image back;
         private UiInline[] actions;
@@ -408,6 +411,15 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void OnPointerEnter(PointerEventData e) => Show(true);
 
         public void OnPointerExit(PointerEventData e) => Show(false);
+
+        // Taken here so the press does not reach the list's backdrop, which closes the list before the click lands.
+        public void OnPointerDown(PointerEventData e)
+        {
+        }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+        }
 
         public void OnPointerClick(PointerEventData e)
         {
