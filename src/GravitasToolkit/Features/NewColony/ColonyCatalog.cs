@@ -792,7 +792,8 @@ namespace GravitasToolkit.Features.NewColony
 
         private static readonly Dictionary<string, string> geyserTemplates = new Dictionary<string, string>();
 
-        /// <summary>The template that holds exactly this geyser type ("geysers/steam", scoped for DLC), or null.</summary>
+        /// <summary>The template that holds exactly this geyser type ("geysers/steam", scoped for DLC); for a type the game ships
+        /// without one, this mod's own (OwnGeyserTemplates); null when the geyser itself is missing.</summary>
         public static string GeyserTemplate(string typeId)
         {
             if (geyserTemplates.TryGetValue(typeId, out string cached))
@@ -815,6 +816,10 @@ namespace GravitasToolkit.Features.NewColony
                 {
                     // A content folder that is not installed: try the next one.
                 }
+            }
+            if (found == null && Assets.TryGetPrefab(GeyserPrefix + typeId) != null)
+            {
+                found = OwnGeyserTemplates.NameFor(typeId);
             }
             geyserTemplates[typeId] = found;
             return found;

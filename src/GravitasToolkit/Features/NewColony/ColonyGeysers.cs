@@ -51,7 +51,7 @@ namespace GravitasToolkit.Features.NewColony
             }
             int scope = name.IndexOf("::", StringComparison.Ordinal);
             string path = scope >= 0 ? name.Substring(scope + 2) : name;
-            return path.StartsWith(GeyserFolder, StringComparison.Ordinal) ? path.Substring(GeyserFolder.Length) : null;
+            return path.StartsWith(GeyserFolder, StringComparison.Ordinal) ? OwnGeyserTemplates.TypeIn(path.Substring(GeyserFolder.Length)) : null;
         }
 
         private static bool IsGeyserRule(Rule rule, out bool generic)

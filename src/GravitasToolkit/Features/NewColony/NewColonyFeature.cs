@@ -60,6 +60,7 @@ namespace GravitasToolkit.Features.NewColony
             RegisterScenarioTrait(MinnowStoryTrait.Create(() => IsActive));
             KeepGameStoryTraitsNonFatal(() => IsActive);
             BiomeRemixes.Install(this, () => IsActive);
+            OwnGeyserTemplates.Install(this, () => IsActive);
 
             Prefix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.NewGame)), nameof(MainMenu_NewGame_Prefix), "MainMenu.NewGame");
             Postfix(AccessTools.Method(typeof(MainMenu), nameof(MainMenu.OnSpawn)), nameof(MainMenu_OnSpawn_Postfix), "MainMenu.OnSpawn");

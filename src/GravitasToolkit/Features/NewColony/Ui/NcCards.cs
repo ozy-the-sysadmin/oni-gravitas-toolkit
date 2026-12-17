@@ -1593,29 +1593,56 @@ namespace GravitasToolkit.Features.NewColony.Ui
             ShowGeysers();
         }
 
+        private UiScroll geyserScroll;
+        private string geyserSearch = string.Empty;
+
         private void ShowGeyserAdd()
         {
             Begin("geyadd", T.AddGeyserTitle);
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            List<GeyserTypeInfo> types = S.GeyserTypes(draft);
-            const int cols = 4;
-            float tw = (w - 10f - (cols - 1) * 6f) / cols;
-            const float th = 36f;
-            float gridH = NcTiles.GridHeight(types.Count, cols, th, 290f);
-            UiScroll scroll = NcTiles.Scroll(body, 0f, w, gridH);
-            for (int i = 0; i < types.Count; i++)
+            geyserSearch = string.Empty;
+            TMP_InputField field = UiField.Plain(body, geyserSearch, T.Search, 40, 0f, 0f, 300f, 26f);
+            field.onValueChanged.AddListener(text =>
             {
-                GeyserTypeInfo t = types[i];
-                NcTiles.Tile(scroll.Content, (i % cols) * (tw + 6f), (i / cols) * (th + 6f), tw, th, NcArt.Prefab(t.PrefabId), Color.white, UiText.Plain(t.Name), UiPalette.Text,
-                    false, t.Unavailable != null, () => AddGeyser(t.Id), null,
-                    t.Unavailable ?? string.Format(T.GeyserDetailFormat, UiText.Plain(t.Element), GameUtil.GetFormattedTemperature(t.Temperature, roundInDestinationFormat: true)), null, false, 22f);
-            }
-            scroll.ContentHeight = ((types.Count + cols - 1) / cols) * (th + 6f);
+                geyserSearch = text ?? string.Empty;
+                RebuildGeyserTiles();
+            });
+            const float top = 36f;
+            float gridH = NcTiles.GridHeight(S.GeyserTypes(draft).Count, GeyserCols, GeyserTileH, 290f);
+            geyserScroll = NcTiles.Scroll(body, top, w, gridH);
+            RebuildGeyserTiles();
             M.FooterButton(T.Back, UiButtonKind.Pink, ShowGeysers, false);
             M.Escape = ShowGeysers;
             M.Outside = Cancel;
-            M.Finish(gridH);
+            M.Finish(top + gridH);
+        }
+
+        private const int GeyserCols = 4;
+        private const float GeyserTileH = 36f;
+
+        /// <summary>The geyser tiles matching the search, by name or by what they put out.</summary>
+        private void RebuildGeyserTiles()
+        {
+            if (geyserScroll == null)
+            {
+                return;
+            }
+            UiKit.DestroyChildren(geyserScroll.Content);
+            string needle = geyserSearch.Trim();
+            List<GeyserTypeInfo> types = S.GeyserTypes(draft).FindAll(t => needle.Length == 0
+                || UiText.Plain(t.Name).IndexOf(needle, StringComparison.CurrentCultureIgnoreCase) >= 0
+                || UiText.Plain(t.Element).IndexOf(needle, StringComparison.CurrentCultureIgnoreCase) >= 0);
+            float tw = (M.BodyWidth - 10f - (GeyserCols - 1) * 6f) / GeyserCols;
+            for (int i = 0; i < types.Count; i++)
+            {
+                GeyserTypeInfo t = types[i];
+                NcTiles.Tile(geyserScroll.Content, (i % GeyserCols) * (tw + 6f), (i / GeyserCols) * (GeyserTileH + 6f), tw, GeyserTileH, NcArt.Prefab(t.PrefabId), Color.white, UiText.Plain(t.Name), UiPalette.Text,
+                    false, t.Unavailable != null, () => AddGeyser(t.Id), null,
+                    t.Unavailable ?? string.Format(T.GeyserDetailFormat, UiText.Plain(t.Element), GameUtil.GetFormattedTemperature(t.Temperature, roundInDestinationFormat: true)), null, false, 22f);
+            }
+            geyserScroll.ContentHeight = ((types.Count + GeyserCols - 1) / GeyserCols) * (GeyserTileH + 6f);
+            geyserScroll.SetOffset(0f);
         }
 
         public void AddGeyser(string type)
