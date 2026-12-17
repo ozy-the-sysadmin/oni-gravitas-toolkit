@@ -2,6 +2,23 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.22.0 - 2026-12-17
+
+### New
+- Duplicant customiser: a dice by the portrait gives the Duplicant a new look (another personality) and keeps its stats, traits and interests.
+
+### Changed
+- New colony: the geysers page shows each geyser as a picture, in three parts: certain, likely (the pool the asteroid draws from) and any type.
+- New colony: swapping the starting asteroid keeps the starmap radius and the numbers of asteroids and points of interest, around a new random set.
+
+### Fixed
+- New colony: the Polluted Brine Vent can be added to an asteroid like the other geysers.
+- New colony: the page that adds a geyser or volcano has a search box (name or what it puts out).
+- New hairstyles show whole again when a Duplicant is knocked out, drowning or out of reach, instead of a stray piece of hair.
+- New hairstyles no longer draw over a Duplicant standing in front.
+- Extra Duplicants: hovering a Duplicant with one of the new hairstyles highlights its whole hair, not only the head.
+- Expanded starmap: with a sun, the starmap opens on your asteroid (revealed around it) instead of on the sun.
+
 ## v0.21.1 - 2026-12-17
 
 ### Changed
