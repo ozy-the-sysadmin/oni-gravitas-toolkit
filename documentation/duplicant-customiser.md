@@ -32,7 +32,8 @@ installed at load and inert while it is off (project convention for options with
 - Selection card (colony start; pod when allowed): a gear in the name bar in place of the game's pencil. The name
   itself is the rename control (dotted hairline underline; Enter or click away keeps, Esc reverts, empty refused).
   A "n pts" chip appears only when the points were changed. Everything else on the card is the game's.
-- Editor window "CUSTOMIZE <NAME>": live card on the left (portrait in the chosen outfit, interests, traits);
+- Editor window "CUSTOMIZE <NAME>": live card on the left (portrait in the chosen outfit with a "New look" dice in its
+  top-right corner, interests, traits);
   Outfit / Stress Reaction / Overjoyed Response rows; Interests rows (icon, name, attribute, − value +, ✕);
   Traits rows with price pills; toolbar with undo/redo, "0 of 3 points left", "?" ledger, boxed Reroll;
   footer Reset / Cancel / OK.
@@ -74,6 +75,15 @@ Numbers checked against `DupeModel.cs` (`DupeRules`) and `DupeCatalog.cs`.
   game's card reroll does: colony start, or the pod with `DupeGenerationPodReroll`. Trait reroll takes the best of 80
   game-like rolls by points without exceeding old traits + left. The outfit reroll and chooser exist everywhere.
 - Reactions and outfits are free. Personality traits (congenital) are locked ("Comes with X").
+- New look (the dice on the portrait, in the name bar when the card has no room for it; everywhere the editor opens, as
+  it changes no stats): another personality, picked at random, each as likely, from those the game could give this card
+  (same model, enabled, starting personalities at colony start and all at the pod, DLC active, not on another card nor,
+  unless Bionic, a living Duplicant) with the same congenital trait as the current one (usually none; a different one
+  would add or drop a trait). Kept: attributes, interests, traits, points, the chosen reactions, booster and bug. The name
+  follows the personality unless the player renamed the Duplicant; the outfit follows it unless the player chose one
+  other than the old personality's default. One undo step; Reset brings the rolled personality back. Disabled with a
+  one-line reason when no personality fits. On OK the card's personality, name and gender keys and sticker are the new
+  personality's; Apply takes the look from the personality, so the printed Duplicant is an ordinary one.
 - Care package choice: exactly the game's eligible set at that moment (base or Spaced Out list + each active DLC's
   list, each entry's cycle / discovery / living-Bionic requirement). Quantity is the game's. Free pick, one per card.
 

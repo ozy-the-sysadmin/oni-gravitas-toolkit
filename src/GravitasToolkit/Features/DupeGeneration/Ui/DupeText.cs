@@ -32,6 +32,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         public static LocString Reroll = "Reroll";
         public static LocString RerollTip = "New Duplicant (Undo restores)";
         public static LocString RerollInChooser = "After OK or Back";
+        public static LocString NewLookTip = "New look: another personality, same stats.";
+        public static LocString NoOtherLook = "No other personality fits these traits";
         public static LocString Reset = "Reset";
         public static LocString ResetTip = "Back to the roll";
         public static LocString Cancel = "Cancel";

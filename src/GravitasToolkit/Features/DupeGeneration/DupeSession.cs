@@ -37,6 +37,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         private static LocString RerollDupeLabel = "reroll Duplicant";
         private static LocString RerollInterestsLabel = "reroll interests";
         private static LocString RerollTraitsLabel = "reroll traits";
+        private static LocString NewLookLabel = "new look";
 
         /// <summary>Section rerolls: candidate trait rolls compared, and tries for one non-empty roll.</summary>
         private const int TraitRollCandidates = 80;
@@ -68,6 +69,8 @@ namespace GravitasToolkit.Features.DupeGeneration
         private DupeState chooserSnapshot;
         private int chooserMark;
         private List<DupeOutfitInfo> outfits;
+        private List<Personality> looks;
+        private Personality looksFor;
 
         /// <summary>After any change of State.</summary>
         public event System.Action Changed;
@@ -236,19 +239,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// "Comes with X" names the personality, not the current name: read from the string table by
         /// its key, because the game's own rename writes Personality.Name.
         /// </summary>
-        private string PersonalityName
-        {
-            get
-            {
-                Personality p = state.Personality;
-                if (p == null || string.IsNullOrEmpty(p.nameStringKey))
-                {
-                    return state.Name;
-                }
-                return Strings.TryGet("STRINGS.DUPLICANTS.PERSONALITIES." + p.nameStringKey.ToUpperInvariant() + ".NAME", out StringEntry entry)
-                    ? entry.String : p.Name;
-            }
-        }
+        private string PersonalityName => DupeGame.PersonalityName(state.Personality) ?? state.Name;
 
         public DupePreview PreviewAddInterest(DupeInterestInfo interest)
         {
@@ -499,6 +490,65 @@ namespace GravitasToolkit.Features.DupeGeneration
                 }
             }
             return false;
+        }
+
+        // ---------------------------------------------------------------- new look (everywhere: it changes no stats)
+
+        /// <summary>
+        /// The personalities "New look" may give, each as likely: the same model; enabled and offered on this screen
+        /// (starting personalities at colony start, all at the Printing Pod, as Personalities.GetRandom for the card's roll,
+        /// which also drops a disabled DLC's); not on another card nor, unless Bionic, a living Duplicant
+        /// (CharacterContainer.IsCharacterInvalid); not the current one; and with the same congenital trait as the current
+        /// one (usually none). A congenital trait is one of the Duplicant's traits (locked, "Comes with X"): a different one
+        /// would add or drop a trait and change the points, so those personalities are skipped. Cached per personality: the
+        /// other cards do not change while the editor is open.
+        /// </summary>
+        public IReadOnlyList<Personality> LookChoices()
+        {
+            Personality current = state.Personality;
+            if (looks != null && looksFor == current)
+            {
+                return looks;
+            }
+            looks = new List<Personality>();
+            looksFor = current;
+            if (current == null)
+            {
+                return looks;
+            }
+            string congenital = DupeGame.CongenitalId(current);
+            foreach (Personality p in Db.Get().Personalities.GetAll(onlyEnabledMinions: true, onlyStartingMinions: Starter))
+            {
+                if (p != current && p.model == current.model && DupeGame.CongenitalId(p) == congenital && !DupeGame.Unavailable(card, p))
+                {
+                    looks.Add(p);
+                }
+            }
+            return looks;
+        }
+
+        /// <summary>
+        /// Another personality, everything else kept: attributes, interests, traits, points, reactions, booster and bug. The
+        /// name follows the personality unless the player renamed the Duplicant; the outfit follows it unless the player chose
+        /// one (anything but the old personality's default).
+        /// </summary>
+        public bool NewLook()
+        {
+            IReadOnlyList<Personality> choices = LookChoices();
+            if (choices.Count == 0)
+            {
+                return false;
+            }
+            Personality old = state.Personality;
+            Personality next = choices[random.Next(choices.Count)];
+            string name = state.Name == DupeGame.PersonalityName(old) ? DupeGame.PersonalityName(next) : state.Name;
+            string outfit = state.Outfit == DupeGame.DefaultOutfit(card, old) ? DupeGame.DefaultOutfit(card, next) : state.Outfit;
+            return Do(NewLookLabel, s =>
+            {
+                s.Personality = next;
+                s.Name = name;
+                s.Outfit = outfit;
+            });
         }
 
         // ---------------------------------------------------------------- rerolls (only where the card's own Reroll exists)
