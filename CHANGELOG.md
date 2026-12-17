@@ -2,6 +2,16 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.21.0 - 2026-12-17
+
+### New
+- New colony: ten base-game biomes (Tundra, Forest, Jungle, Marsh, Ocean, Oily, and with Spaced Out Radioactive, Moo, Swampy, Wasteland) can be remixed into asteroids like the DLC biomes, in New colony and in the game's remix settings.
+
+### Fixed
+- New colony: biome remixes added by other mods always show a name and an icon, and one whose files failed to load can no longer break the window.
+- New colony: clicking a saved preset loads it again, and a loaded or imported preset gives back the same starmap instead of piling its points of interest around the sun.
+- New colony: with Varied sky variety, the extra points of interest no longer come and go with each edit.
+
 ## v0.20.5 - 2026-12-16
 
 ### Changed
