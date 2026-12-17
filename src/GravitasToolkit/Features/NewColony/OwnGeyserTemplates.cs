@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
-using ObjectCloner;
 using TemplateClasses;
 
 namespace GravitasToolkit.Features.NewColony
@@ -92,13 +91,31 @@ namespace GravitasToolkit.Features.NewColony
             {
                 return null;
             }
-            TemplateContainer copy = SerializingCloner.Copy(generic);
-            copy.name = name;
-            foreach (Prefab entity in copy.otherEntities ?? new List<Prefab>())
+            // Built by hand: the game's cloner cannot copy a template (Vector2f is not serializable). The parts that are
+            // not changed are shared with the generic piece, which nothing writes to; only the geyser is a new object.
+            TemplateContainer copy = new TemplateContainer
+            {
+                name = name,
+                priority = generic.priority,
+                info = generic.info,
+                cells = generic.cells,
+                buildings = generic.buildings,
+                pickupables = generic.pickupables,
+                elementalOres = generic.elementalOres,
+                backwallEntities = generic.backwallEntities,
+                otherEntities = new List<Prefab>(),
+            };
+            foreach (Prefab entity in generic.otherEntities ?? new List<Prefab>())
             {
                 if (entity.id == GenericGeyser)
                 {
-                    entity.id = GenericGeyser + "_" + type;
+                    Prefab geyser = entity.Clone(Vector2I.zero);
+                    geyser.id = GenericGeyser + "_" + type;
+                    copy.otherEntities.Add(geyser);
+                }
+                else
+                {
+                    copy.otherEntities.Add(entity);
                 }
             }
             return copy;
