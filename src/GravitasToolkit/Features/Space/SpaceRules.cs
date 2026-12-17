@@ -248,9 +248,113 @@ namespace GravitasToolkit.Features.Space
         }
 
         /// <summary>
+        /// The cluster's inner asteroids sit at their own distance from the start wherever the start is (the game places them
+        /// in rings around a start at the centre); among those hexes, the one whose distance to the sun is nearest the start's.
+        /// </summary>
+        private static void KeepCompanions(ColonySetup setup, ColonyStarmap.Prediction prediction, HashSet<HexPos> taken, System.Random random)
+        {
+            int start = setup.StartIndex;
+            if (start < 0)
+            {
+                return;
+            }
+            int radius = setup.Radius;
+            HexPos startHex = setup.Asteroids[start].Pinned ? setup.Asteroids[start].Hex : prediction.Asteroids[start] ?? setup.Asteroids[start].Hex;
+            List<WorldPlacement> placements = ColonyStarmap.Placements(setup, radius);
+            int rim = Math.Max(1, radius - 1);
+            for (int i = 0; i < setup.Asteroids.Count && i < placements.Count; i++)
+            {
+                if (i == start || setup.Asteroids[i].Pinned || placements[i].locationType != WorldPlacement.LocationType.InnerCluster)
+                {
+                    continue;
+                }
+                HexPos? old = prediction.Asteroids[i];
+                if (old.HasValue)
+                {
+                    taken.Remove(old.Value);
+                }
+                MinMaxI rings = placements[i].allowedRings;
+                HexPos? best = null;
+                float bestScore = float.MaxValue;
+                for (int widen = 0; widen <= 3 && best == null; widen++)
+                {
+                    foreach (AxialI axial in AxialUtil.GetAllPointsWithinRadius(AxialI.ZERO, rim))
+                    {
+                        HexPos hex = new HexPos(axial.r, axial.q);
+                        int fromStart = hex.DistanceTo(startHex);
+                        if (fromStart < Math.Max(2, rings.min - widen) || fromStart > rings.max + widen || Distance(hex) < InnerDistance
+                            || taken.Contains(hex) || NearAsteroid(prediction, setup, i, hex))
+                        {
+                            continue;
+                        }
+                        float score = Math.Abs(Distance(hex) - Distance(startHex)) + (float)random.NextDouble() * 0.5f;
+                        if (score < bestScore)
+                        {
+                            bestScore = score;
+                            best = hex;
+                        }
+                    }
+                }
+                HexPos chosen = best ?? old ?? setup.Asteroids[i].Hex;
+                prediction.Asteroids[i] = chosen;
+                taken.Add(chosen);
+            }
+        }
+
+        /// <summary>An asteroid the spread put beside another (a pinned one takes any hex) moves to the nearest hex with room.</summary>
+        private static void SpreadOut(ColonySetup setup, ColonyStarmap.Prediction prediction, HashSet<HexPos> taken)
+        {
+            int rim = Math.Max(1, setup.Radius - 1);
+            for (int i = 0; i < setup.Asteroids.Count; i++)
+            {
+                HexPos? at = prediction.Asteroids[i];
+                if (setup.Asteroids[i].Pinned || at == null || !NearAsteroid(prediction, setup, i, at.Value))
+                {
+                    continue;
+                }
+                HexPos? best = null;
+                int bestDistance = int.MaxValue;
+                foreach (AxialI axial in AxialUtil.GetAllPointsWithinRadius(AxialI.ZERO, rim))
+                {
+                    HexPos hex = new HexPos(axial.r, axial.q);
+                    int distance = hex.DistanceTo(at.Value);
+                    if (distance < bestDistance && Distance(hex) >= InnerDistance && !taken.Contains(hex) && !NearAsteroid(prediction, setup, i, hex))
+                    {
+                        bestDistance = distance;
+                        best = hex;
+                    }
+                }
+                if (best != null)
+                {
+                    taken.Remove(at.Value);
+                    taken.Add(best.Value);
+                    prediction.Asteroids[i] = best;
+                }
+            }
+        }
+
+                private static bool NearAsteroid(ColonyStarmap.Prediction prediction, ColonySetup setup, int self, HexPos hex)
+        {
+            for (int j = 0; j < setup.Asteroids.Count; j++)
+            {
+                if (j == self)
+                {
+                    continue;
+                }
+                HexPos? other = setup.Asteroids[j].Pinned ? setup.Asteroids[j].Hex : prediction.Asteroids[j];
+                if (other.HasValue && other.Value.DistanceTo(hex) < 2)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Replaces the game's placement in <paramref name="prediction"/> by the sun's: every asteroid the player did not
         /// place goes on a spread spot by heat (hottest nearest), every seeded point of interest on a spread free hex.
-        /// Pinned asteroids keep their hex and take the spot whose distance is closest to theirs.
+        /// Pinned asteroids keep their hex and take the spot whose distance is closest to theirs. The start's companions
+        /// (the cluster's inner asteroids: the rocket and teleporter destinations) stay at their distance from the start.
         /// </summary>
         public static void Place(ColonySetup setup, ColonyStarmap.Prediction prediction)
         {
@@ -304,6 +408,8 @@ namespace GravitasToolkit.Features.Space
                 prediction.Asteroids[order[k]] = spots[k];
                 taken.Add(spots[k]);
             }
+            KeepCompanions(setup, prediction, taken, random);
+            SpreadOut(setup, prediction, taken);
 
             // Points of interest after the worlds: those the player placed keep their hex.
             HashSet<int> pinnedPois = new HashSet<int>();
