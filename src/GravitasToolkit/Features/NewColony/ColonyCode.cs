@@ -47,6 +47,8 @@ namespace GravitasToolkit.Features.NewColony
             public int o;
             public bool st;
             public int[] h;
+            /// <summary>The hex in h is where the asteroid lies, not a pin (it is outside its own rings).</summary>
+            public bool n;
             public int z;
             public List<string> t;
             public List<string> se;
@@ -65,6 +67,8 @@ namespace GravitasToolkit.Features.NewColony
             public string t;
             public int o;
             public int[] h;
+            /// <summary>The hex in h is where the point of interest lies, not a pin.</summary>
+            public bool n;
             public float? c;
             public float? f;
         }
@@ -94,7 +98,8 @@ namespace GravitasToolkit.Features.NewColony
                     w = asteroid.WorldChosen || asteroid.Source < 0 ? asteroid.World : null,
                     o = asteroid.Source,
                     st = asteroid.IsStart,
-                    h = asteroid.Pinned ? new[] { asteroid.Hex.R, asteroid.Hex.Q } : null,
+                    h = asteroid.Pinned || asteroid.OutsideOwnRings ? new[] { asteroid.Hex.R, asteroid.Hex.Q } : null,
+                    n = !asteroid.Pinned && asteroid.OutsideOwnRings,
                     z = asteroid.SizePercent == 100 ? 0 : asteroid.SizePercent,
                     t = asteroid.TraitsChosen ? asteroid.Traits : null,
                     se = asteroid.Seasons,
@@ -125,7 +130,9 @@ namespace GravitasToolkit.Features.NewColony
                 {
                     t = poi.Source < 0 || poi.TypeChosen ? poi.Type : null,
                     o = poi.Source,
-                    h = poi.Pinned ? new[] { poi.Hex.R, poi.Hex.Q } : null,
+                    // Always the hex: one the seed does not place (added, or no longer seeded) lies only where it was.
+                    h = new[] { poi.Hex.R, poi.Hex.Q },
+                    n = !poi.Pinned,
                     c = poi.CapacityKg,
                     f = poi.RefillCycles,
                 });
@@ -294,13 +301,24 @@ namespace GravitasToolkit.Features.NewColony
             {
                 template.Stories.UnionWith(dto.y);
             }
+            if (dto.sp != null && dto.sp.Length >= 5 && dto.sp[0] > 0 && dto.sp[0] <= (int)StarClass.Blue)
+            {
+                template.Space = new SpaceSetup
+                {
+                    Star = (StarClass)dto.sp[0],
+                    Eclipses = Math.Max(0, Math.Min(3, dto.sp[1])),
+                    Flares = Math.Max(0, Math.Min(3, dto.sp[2])),
+                    HazardStart = Math.Max(0, Math.Min(2, dto.sp[3])),
+                    HazardCycle = Math.Max(1, dto.sp[4]),
+                    SkyVariety = Math.Max(0, Math.Min(2, dto.sv)),
+                    Wormholes = Math.Max(0, Math.Min(2, dto.wh ?? 0)),
+                };
+            }
             setup = ColonyReader.Create(dto.c, dto.s, template);
             setup.RemoveGeothermal = dto.rg;
             setup.RemoveDemolior = dto.rd;
-            if (dto.r > 0)
-            {
-                setup.Radius = dto.r;
-            }
+            // Absent: the cluster's own radius, even where the star's minimum (applied by Create) is larger.
+            setup.Radius = dto.r > 0 ? dto.r : Math.Max(1, ColonyCatalog.Layout(dto.c).numRings);
             if (dto.a != null)
             {
                 List<string> slotWorlds = new List<string>();
@@ -317,7 +335,7 @@ namespace GravitasToolkit.Features.NewColony
                         World = a.w ?? (a.o >= 0 && a.o < slotWorlds.Count ? slotWorlds[a.o] : null),
                         WorldChosen = a.w != null,
                         IsStart = a.st,
-                        Pinned = a.h != null && a.h.Length == 2,
+                        Pinned = a.h != null && a.h.Length == 2 && !a.n,
                         SizePercent = a.z > 0 ? a.z : 100,
                         TraitsChosen = a.t != null,
                         Traits = a.t ?? new List<string>(),
@@ -328,7 +346,7 @@ namespace GravitasToolkit.Features.NewColony
                         Landmarks = a.l,
                         Flares = a.fl,
                     };
-                    if (asteroid.Pinned)
+                    if (a.h != null && a.h.Length == 2)
                     {
                         asteroid.Hex = new HexPos(a.h[0], a.h[1]);
                     }
@@ -345,36 +363,25 @@ namespace GravitasToolkit.Features.NewColony
             {
                 setup.RemovedPois.UnionWith(dto.x);
             }
-            if (dto.sp != null && dto.sp.Length >= 5 && dto.sp[0] > 0 && dto.sp[0] <= (int)StarClass.Blue)
-            {
-                setup.Space = new SpaceSetup
-                {
-                    Star = (StarClass)dto.sp[0],
-                    Eclipses = Math.Max(0, Math.Min(3, dto.sp[1])),
-                    Flares = Math.Max(0, Math.Min(3, dto.sp[2])),
-                    HazardStart = Math.Max(0, Math.Min(2, dto.sp[3])),
-                    HazardCycle = Math.Max(1, dto.sp[4]),
-                    SkyVariety = Math.Max(0, Math.Min(2, dto.sv)),
-                };
-            }
-            if (setup.Space.HasStar)
-            {
-                setup.Space.Wormholes = Math.Max(0, Math.Min(2, dto.wh ?? 0));
-            }
+            // Seeded points of interest edited in the code are matched below by source: the map the seed gives must be
+            // the code's (radius, star, sky variety, asteroids, removals) before they are.
+            ColonyReader.Refresh(setup);
+            List<PoiSetup> unplaced = new List<PoiSetup>();
             if (dto.i != null)
             {
                 foreach (PoiDto p in dto.i)
                 {
+                    bool hasHex = p.h != null && p.h.Length == 2;
                     PoiSetup poi = new PoiSetup
                     {
                         Source = p.o,
                         Type = p.t,
                         TypeChosen = p.t != null,
-                        Pinned = p.h != null && p.h.Length == 2,
+                        Pinned = hasHex && !p.n,
                         CapacityKg = p.c,
                         RefillCycles = p.f,
                     };
-                    if (poi.Pinned)
+                    if (hasHex)
                     {
                         poi.Hex = new HexPos(p.h[0], p.h[1]);
                     }
@@ -391,11 +398,58 @@ namespace GravitasToolkit.Features.NewColony
                     {
                         poi.Source = -1;
                         setup.Pois.Add(poi);
+                        if (!hasHex)
+                        {
+                            unplaced.Add(poi);
+                        }
                     }
                 }
             }
             ColonyReader.Refresh(setup);
+            if (unplaced.Count > 0)
+            {
+                Scatter(setup, unplaced);
+                ColonyReader.Refresh(setup);
+            }
             return true;
+        }
+
+        /// <summary>
+        /// Codes written before every added point of interest carried its hex: those without one go on free hexes drawn
+        /// from the seed (else they would all pile up around the centre).
+        /// </summary>
+        private static void Scatter(ColonySetup setup, List<PoiSetup> pois)
+        {
+            HashSet<HexPos> taken = ColonyReader.Taken(setup, -1, -1);
+            foreach (PoiSetup poi in pois)
+            {
+                taken.Remove(poi.Hex);
+            }
+            List<HexPos> free = new List<HexPos>();
+            int reach = setup.Radius - 1;
+            for (int r = -reach; r <= reach; r++)
+            {
+                for (int q = -reach; q <= reach; q++)
+                {
+                    HexPos hex = new HexPos(r, q);
+                    if (ColonyStarmap.OnMap(hex, setup.Radius) && !taken.Contains(hex))
+                    {
+                        free.Add(hex);
+                    }
+                }
+            }
+            System.Random random = new System.Random(unchecked(setup.Seed * 31 + 7));
+            foreach (PoiSetup poi in pois)
+            {
+                if (free.Count == 0)
+                {
+                    return;
+                }
+                int at = random.Next(free.Count);
+                poi.Hex = free[at];
+                free[at] = free[free.Count - 1];
+                free.RemoveAt(free.Count - 1);
+            }
         }
 
         /// <summary>The game's own "PREFIX-seed-settings-stories-mixing" coordinate, decoded with the game's functions on a scratch copy of its settings.</summary>
