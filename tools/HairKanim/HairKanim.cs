@@ -2,12 +2,11 @@
 // fitted hair parts. Run by hair-kanim.ps1; documentation/extra-duplicants.md describes the art pipeline.
 //
 // gt_hair      the game's own hair layer: per style hair_gt_<s> and hat_hair_gt_<s>, frames 0 front (the part over
-//              the head), 1 back, 2 profile; back and profile are blank, the hair layer below draws them.
-// gt_hairlayer our extra layer (Features/ExtraDuplicants/HairLayer.cs): per style symbol gtl_<s>, frames 0 front
-//              (the part behind the body), 1 back, 2 profile (whole hair); anims "<s>_front|back|profile", one frame,
-//              one element at identity, played on a tracker that follows the Duplicant's snapto_hair. A style marked
-//              "hatHidesLow" (its behind-body part is all above the head, a bun) also gets frame 3 blank and anim
-//              "<s>_front_hat", which the layer plays under a hat.
+//              the head), 1 back, 2 profile (the whole hairstyle), drawn as part of the Duplicant's own anim.
+// gt_hairlayer our extra layer (Features/ExtraDuplicants/HairLayer.cs), front view only: per style symbol gtl_<s>,
+//              frame 0 the part behind the body; anim "<s>_front", one frame, one element at identity, played on a
+//              tracker that follows the Duplicant's snapto_hair. A style marked "hatHidesLow" (its behind-body part is
+//              all above the head, a bun) also gets frame 1 blank and anim "<s>_front_hat", played under a hat.
 // Boxes are in anim units around the hair pivot (y down), the same space as the parts' boxes.
 using System;
 using System.Collections.Generic;
@@ -21,8 +20,6 @@ using System.Web.Script.Serialization;
 
 public static class HairKanim
 {
-    static readonly string[] Views = { "front", "back", "profile" };
-
     sealed class Region
     {
         public Bitmap Image;       // null = blank
@@ -73,12 +70,12 @@ public static class HairKanim
                 return new Region { Image = Load(file), X0 = b[0], Y0 = b[1], X1 = b[2], Y1 = b[3] };
             };
             string id = "gt_" + s;
-            Region front = part(s + "_front");
-            hair.Add(new Symbol { Name = "hair_" + id, Frames = new[] { front, blank, blank } });
-            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { front, blank, blank } });
+            Region front = part(s + "_front"), back = part(s + "_back"), profile = part(s + "_profile");
+            hair.Add(new Symbol { Name = "hair_" + id, Frames = new[] { front, back, profile } });
+            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { front, back, profile } });
             bool hatHidesLow = entry.ContainsKey("hatHidesLow") && (bool)entry["hatHidesLow"];
-            Region low = part(s + "_front_low"), back = part(s + "_back"), profile = part(s + "_profile");
-            layer.Add(new Symbol { Name = "gtl_" + s, Frames = hatHidesLow ? new[] { low, back, profile, blank } : new[] { low, back, profile } });
+            Region low = part(s + "_front_low");
+            layer.Add(new Symbol { Name = "gtl_" + s, Frames = hatHidesLow ? new[] { low, blank } : new[] { low } });
             styles.Add(s);
         }
         report.AppendLine(Write(Path.Combine(outAnimDir, "gt_hair"), "gt_hair", hair, null, blank));
@@ -160,10 +157,9 @@ public static class HairKanim
             if (animStyles != null)
                 for (int k = 0; k < animStyles.Count; k++)
                 {
-                    for (int v = 0; v < Views.Length; v++)
-                        anims.Add(Tuple.Create(animStyles[k] + "_" + Views[v], symbols[k], v));
-                    if (symbols[k].Frames.Length > Views.Length)
-                        anims.Add(Tuple.Create(animStyles[k] + "_front_hat", symbols[k], Views.Length));
+                    anims.Add(Tuple.Create(animStyles[k] + "_front", symbols[k], 0));
+                    if (symbols[k].Frames.Length > 1)
+                        anims.Add(Tuple.Create(animStyles[k] + "_front_hat", symbols[k], 1));
                 }
             f.Write(anims.Count);
             foreach (var a in anims)

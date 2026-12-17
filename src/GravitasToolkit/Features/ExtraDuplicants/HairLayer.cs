@@ -5,32 +5,39 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// The second hair layer of an Extra Duplicants hairstyle: the game draws all hair as one picture over the head and
-    /// body, so a hairstyle's other parts are an effect sprite (gt_hairlayer_kanim) that follows the hair's snap point
-    /// (<see cref="KBatchedAnimTracker"/>) at its own depth. Which part shows follows the frame of snapto_hair in the
-    /// Duplicant's current animation frame (0 front, 1 back, 2 profile):
-    ///  front    the hair outside the head (and below the mouth in the middle of the face), behind the whole body;
-    ///  back     the whole hairstyle, in front of the whole Duplicant (the game's hair layer stays empty);
-    ///  profile  the whole hairstyle, in front of the Duplicant (the game's hair layer stays empty).
+    /// body, so in the front view the part of a hairstyle outside the head (and below the mouth in the middle of the
+    /// face) is an effect sprite (gt_hairlayer_kanim) that follows the hair's snap point
+    /// (<see cref="KBatchedAnimTracker"/>) behind the body. The back and profile views are the game's own hair symbol,
+    /// which holds the whole hairstyle there: each Duplicant is its own anim batch, drawn at a depth set by the batch's
+    /// id, so a separate anim cannot sit between two Duplicants; this layer is behind every one.
+    /// The view is the frame of snapto_hair in the Duplicant's current animation frame: 0 front, 1 back, 2 profile;
+    /// some anims (incapacitated, drowning, out of reach) ask for frame 3, past the symbol's 3 frames, which draws
+    /// snapto_hair_always frame 0, the front of the hair (MinionIdentity.OnSpawn overrides it with the hair symbol).
     /// Under a hat it follows snapto_hat_hair; with neither shown (helmets, suits) it hides. A style whose behind-body
-    /// part is all above the head (a bun) has a "_front_hat" anim, blank, played in the front view under a hat.
+    /// part is all above the head (a bun) has a "_front_hat" anim, blank, played under a hat.
     /// Not saved: added again when the Duplicant spawns (<see cref="ExtraDuplicants"/>).
     /// </summary>
     internal sealed class HairLayer : MonoBehaviour
     {
         internal const string HairPrefix = "hair_gt_";
         private const string LayerAnim = "gt_hairlayer_kanim";
-        private static readonly string[] Views = { "_front", "_back", "_profile" };
         private static readonly KAnimHashedString SnapHair = "snapto_hair";
         private static readonly KAnimHashedString SnapHatHair = "snapto_hat_hair";
 
-        /// <summary>Depth offsets from the Duplicant (anim z: larger is further away).</summary>
-        private const float Behind = 0.004f, InFront = -0.004f;
+        /// <summary>
+        /// Depth offset from the Duplicant (anim z: larger is further away): past the batch offset of up to 0.01 that
+        /// KAnimBatchManager.Render adds to every batch, so the layer is behind its own body whatever the batch ids.
+        /// </summary>
+        private const float Behind = 0.011f;
+
+        /// <summary>snapto_hair frames that draw the front of the hair.</summary>
+        private const int FrontFrame = 0, FrontFrameAlways = 3;
+        private static readonly HashedString HairAlways = "snapto_hair_always";
 
         private KBatchedAnimController body;
         private KBatchedAnimController layer;
         private KBatchedAnimTracker tracker;
-        private int shownView = -1;
-        private bool shownHat;
+        private bool? shownHat;
         private bool ui;
         private KAnimHashedString trackedSymbol;
         private string[] animNames;
@@ -57,16 +64,39 @@ namespace GravitasToolkit.Features
                 if (existing != null)
                 {
                     existing.SetStyle(null);
+                    FollowHair(accessorizer, hair);
                 }
                 return;
             }
             (existing ?? accessorizer.gameObject.AddComponent<HairLayer>()).SetStyle(hair.Id.Substring(HairPrefix.Length));
+            FollowHair(accessorizer, hair);
+        }
+
+        /// <summary>
+        /// MinionIdentity.OnSpawn copies the hair into two more symbols (priority 1): snapto_hair_always, drawn by the
+        /// anims that ask for snapto_hair frame 3, and snapto_hat_hair. A hairstyle put on after that (a loaded colony's
+        /// stand-in replaced, another hairstyle) would leave the old hair there; they follow it here.
+        /// </summary>
+        private static void FollowHair(Accessorizer accessorizer, Accessory hair)
+        {
+            SymbolOverrideController overrides = accessorizer.GetComponent<SymbolOverrideController>();
+            if (overrides == null || overrides.GetSymbolOverrideIdx(HairAlways, 1) < 0)
+            {
+                return;
+            }
+            overrides.AddSymbolOverride(HairAlways, hair.symbol, 1);
+            AccessorySlot hatHair = Db.Get().AccessorySlots.HatHair;
+            Accessory hatVersion = hatHair.Lookup("hat_" + hair.Id);
+            if (hatVersion != null)
+            {
+                overrides.AddSymbolOverride(hatHair.targetSymbolId, hatVersion.symbol, 1);
+            }
         }
 
         private void SetStyle(string id)
         {
-            animNames = id == null ? null : new[] { id + Views[0], id + Views[1], id + Views[2], id + "_front_hat" };
-            shownView = -1;
+            animNames = id == null ? null : new[] { id + "_front", id + "_front_hat" };
+            shownHat = null;
         }
 
         private void Start()
@@ -94,8 +124,7 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// A Duplicant drawn in a UI canvas (Printing Pod and new-colony cards) needs a UI anim beside it: a world effect is
-        /// never drawn there, and a canvas draws in sibling order, so the layer is the body's sibling, placed before or
-        /// after it.
+        /// never drawn there, and a canvas draws in sibling order, so the layer is the body's sibling, placed before it.
         /// </summary>
         private KBatchedAnimController CreateUiLayer()
         {
@@ -145,9 +174,10 @@ namespace GravitasToolkit.Features
                 }
                 KAnimHashedString symbol = body.GetSymbolVisiblity(SnapHair) ? SnapHair
                     : body.GetSymbolVisiblity(SnapHatHair) ? SnapHatHair : default;
-                int view = symbol.IsValid() && animNames != null ? CurrentFrameOf(symbol) : -1;
-                // Only while the body itself is drawn: right after a load a Duplicant can have no animation yet.
-                bool show = view >= 0 && body.enabled && body.IsVisible() && body.CurrentAnim != null && body.GetBatch() != null;
+                int frame = symbol.IsValid() && animNames != null ? CurrentFrameOf(symbol) : -1;
+                // Front view only, and only while the body itself is drawn: right after a load a Duplicant can have
+                // no animation yet.
+                bool show = (frame == FrontFrame || frame == FrontFrameAlways && symbol == SnapHair) && body.enabled && body.IsVisible() && body.CurrentAnim != null && body.GetBatch() != null;
                 if (layer.enabled != show)
                 {
                     layer.enabled = show;
@@ -164,23 +194,25 @@ namespace GravitasToolkit.Features
                     trackedSymbol = symbol;
                     tracker.symbol = symbol;
                 }
-                view = Mathf.Clamp(view, 0, 2);
-                bool hat = view == 0 && symbol == SnapHatHair;
-                if (view != shownView || hat != shownHat)
+                if (!ui)
                 {
-                    shownView = view;
-                    shownHat = hat;
-                    layer.Play(hat && layer.HasAnimation(animNames[3]) ? animNames[3] : animNames[view], KAnim.PlayMode.Loop);
-                    if (!ui)
+                    Vector3 p = layer.transform.GetPosition();
+                    float z = transform.GetPosition().z + Behind;
+                    if (p.z != z)
                     {
-                        Vector3 p = layer.transform.GetPosition();
-                        p.z = transform.GetPosition().z + (view == 0 ? Behind : InFront);
+                        p.z = z;
                         layer.transform.SetPosition(p);
                     }
                 }
+                bool hat = symbol == SnapHatHair;
+                if (hat != shownHat)
+                {
+                    shownHat = hat;
+                    layer.Play(hat && layer.HasAnimation(animNames[1]) ? animNames[1] : animNames[0], KAnim.PlayMode.Loop);
+                }
                 if (ui)
                 {
-                    PlaceInCanvas(view == 0);
+                    PlaceBehindInCanvas();
                 }
             }
             catch (System.Exception e)
@@ -189,13 +221,13 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Behind or in front of the body in its canvas, which draws children in order.</summary>
-        private void PlaceInCanvas(bool behind)
+        /// <summary>Just before the body in its canvas, which draws children in order.</summary>
+        private void PlaceBehindInCanvas()
         {
             int bodyIdx = transform.GetSiblingIndex(), layerIdx = layer.transform.GetSiblingIndex();
-            if (behind ? layerIdx != bodyIdx - 1 : layerIdx != bodyIdx + 1)
+            if (layerIdx != bodyIdx - 1)
             {
-                layer.transform.SetSiblingIndex(behind ? (layerIdx < bodyIdx ? bodyIdx - 1 : bodyIdx) : (layerIdx > bodyIdx ? bodyIdx + 1 : bodyIdx));
+                layer.transform.SetSiblingIndex(layerIdx < bodyIdx ? bodyIdx - 1 : bodyIdx);
             }
         }
 
