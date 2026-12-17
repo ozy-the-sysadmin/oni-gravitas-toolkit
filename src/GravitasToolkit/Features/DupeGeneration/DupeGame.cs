@@ -36,6 +36,11 @@ namespace GravitasToolkit.Features.DupeGeneration
             internal List<Trait> Traits;
             internal List<KeyValuePair<SkillGroup, float>> Aptitudes;
             internal List<KeyValuePair<string, int>> Levels;
+
+            /// <summary>The roll's own name and gender keys and sticker, restored when its personality comes back.</summary>
+            internal string NameStringKey;
+            internal string GenderStringKey;
+            internal string StickerType;
         }
 
         private static readonly ConditionalWeakTable<MinionStartingStats, Origin> origins = new ConditionalWeakTable<MinionStartingStats, Origin>();
@@ -52,6 +57,9 @@ namespace GravitasToolkit.Features.DupeGeneration
                 Traits = new List<Trait>(stats.Traits),
                 Aptitudes = new List<KeyValuePair<SkillGroup, float>>(stats.skillAptitudes),
                 Levels = new List<KeyValuePair<string, int>>(stats.StartingLevels),
+                NameStringKey = stats.NameStringKey,
+                GenderStringKey = stats.GenderStringKey,
+                StickerType = stats.stickerType,
             };
             origins.Add(stats, origin);
             return origin;
@@ -175,6 +183,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// </summary>
         internal static void Write(DupeState s, MinionStartingStats stats, Origin origin)
         {
+            WriteLook(s.Personality, stats, origin);
             stats.Name = s.Name;
             if (s.SameTraits(origin.Roll))
             {
@@ -217,6 +226,45 @@ namespace GravitasToolkit.Features.DupeGeneration
             }
             stats.overrideOutfitID = s.Outfit;
             origin.Committed = s.SameAs(origin.Roll) ? null : s.Clone();
+        }
+
+        /// <summary>
+        /// The personality and what GenerateStats copies from it (name and gender keys, sticker). The look itself is read from
+        /// the personality by Apply (ApplyAccessories, ApplyJoyResponseOutfit); <c>accessories</c> is read by nothing and
+        /// keeps the roll's list. The roll's own personality gets its exact values back.
+        /// </summary>
+        private static void WriteLook(Personality personality, MinionStartingStats stats, Origin origin)
+        {
+            if (personality == null)
+            {
+                return;
+            }
+            stats.personality = personality;
+            bool rolled = personality == origin.Roll.Personality;
+            stats.NameStringKey = rolled ? origin.NameStringKey : personality.nameStringKey;
+            stats.GenderStringKey = rolled ? origin.GenderStringKey : personality.genderStringKey;
+            stats.stickerType = rolled ? origin.StickerType : personality.stickerType;
+        }
+
+        /// <summary>
+        /// The personality's own name from the string table by its key: the game's rename on a card writes Personality.Name
+        /// (CharacterContainer.OnNameChanged).
+        /// </summary>
+        internal static string PersonalityName(Personality p)
+        {
+            if (p == null || string.IsNullOrEmpty(p.nameStringKey))
+            {
+                return p?.Name;
+            }
+            return Strings.TryGet("STRINGS.DUPLICANTS.PERSONALITIES." + p.nameStringKey.ToUpperInvariant() + ".NAME", out StringEntry entry)
+                ? entry.String : p.Name;
+        }
+
+        /// <summary>The personality's congenital trait id, or null when it has none (MinionStartingStats.GenerateTraits' test).</summary>
+        internal static string CongenitalId(Personality p)
+        {
+            Trait trait = Db.Get().traits.TryGet(p.congenitaltrait);
+            return trait == null || trait.Name == "None" ? null : trait.Id;
         }
 
         /// <summary>The model's base trait, then the state's traits in order.</summary>
@@ -298,27 +346,33 @@ namespace GravitasToolkit.Features.DupeGeneration
             return stats;
         }
 
-        private static bool Invalid(CharacterContainer card, MinionStartingStats stats)
+        private static bool Invalid(CharacterContainer card, MinionStartingStats stats) => Unavailable(card, stats.personality);
+
+        /// <summary>
+        /// CharacterContainer.IsCharacterInvalid for a personality on this card: another card shows it, its DLC is off in
+        /// this save, or (not Bionic) a living Duplicant has it.
+        /// </summary>
+        internal static bool Unavailable(CharacterContainer card, Personality personality)
         {
             if (CharacterContainer.containers != null)
             {
                 foreach (CharacterContainer other in CharacterContainer.containers)
                 {
-                    if (other != null && other != card && other.stats != null && other.stats.personality.Id == stats.personality.Id && other.stats.IsValid)
+                    if (other != null && other != card && other.stats != null && other.stats.personality.Id == personality.Id && other.stats.IsValid)
                     {
                         return true;
                     }
                 }
             }
-            if (!Game.IsDlcActiveForCurrentSave(stats.personality.requiredDlcId))
+            if (!Game.IsDlcActiveForCurrentSave(personality.requiredDlcId))
             {
                 return true;
             }
-            if (stats.personality.model != GameTags.Minions.Models.Bionic)
+            if (personality.model != GameTags.Minions.Models.Bionic)
             {
                 foreach (MinionIdentity identity in Components.LiveMinionIdentities.Items)
                 {
-                    if (identity != null && identity.personalityResourceId == stats.personality.Id)
+                    if (identity != null && identity.personalityResourceId == personality.Id)
                     {
                         return true;
                     }

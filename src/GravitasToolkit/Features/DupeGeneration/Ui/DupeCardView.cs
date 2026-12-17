@@ -11,11 +11,14 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
     /// The live card in the editor's left column: the game card's anatomy (name bar, blueprint-room portrait, INTERESTS with
     /// "+N Attribute", TRAITS with the game's effect lines) showing the Duplicant as it will print. With a chooser open its
     /// section becomes the chooser's interactive chosen list. When it does not fit it tightens step by step (effect lines,
-    /// spacing, shorter portrait, no portrait), then scrolls with a visible bar. The name is the rename control.
+    /// spacing, shorter portrait, no portrait), then scrolls with a visible bar. The name is the rename control; the dice in
+    /// the portrait's corner (in the name bar when the portrait is gone) gives a new look.
     /// </summary>
     internal sealed class DupeCardView
     {
         private const float NameH = 28f;
+        /// <summary>The new-look button: big enough for a finger on the Deck's touch screen.</summary>
+        private const float LookSize = 26f;
         private static readonly float[] PortraitHeights = { 130f, 130f, 130f, 104f, 92f, 0f };
         private readonly DupeEditor ed;
         public RectTransform Root;
@@ -25,6 +28,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         public DupeClickArea NameArea;
         public UiField NameField;
         public DupePortrait Portrait;
+        public UiButton NewLookButton;
         private Image portraitRule;
         private UiScroll body;
         private UiPool<RectTransform> sections;
@@ -62,6 +66,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             };
             NameField.Cancelled = ed.Refresh;
             Portrait = DupePortrait.Create(Root, ed.Card);
+            NewLookButton = UiButton.Create(Root, "NewLook", null, UiGlyphs.RollOne, 0f, 0f, LookSize, LookSize, () => ed.NewLook());
             portraitRule = WindowUi.Box(Root, "PortraitRule", 2f, 0f, 10f, 2f, DupeColors.CardBorder).GetComponent<Image>();
             body = UiScroll.Create(Root, "Body", 2f, 0f, 10f, 10f);
             RectTransform content = body.Content;
@@ -93,6 +98,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                 Level = 0;
                 DupeUi.Show(body, false);
                 PlacePortrait(w, h - NameH - 6f);
+                BindNewLook(w);
                 return;
             }
             DupeUi.Show(body, true);
@@ -109,7 +115,20 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                     break;
                 }
             }
+            BindNewLook(w);
             // Not even the tightest card fits: it scrolls, with its bar shown.
+        }
+
+        /// <summary>Top right of the portrait, or of the name bar when the card has no room for the portrait.</summary>
+        private void BindNewLook(float w)
+        {
+            bool portrait = Portrait.Box.gameObject.activeSelf;
+            float y = portrait ? 2f + NameH + 2f + 4f : 2f + (NameH - LookSize) / 2f;
+            UiKit.Place((RectTransform)NewLookButton.transform, w - 2f - 4f - LookSize, y, LookSize, LookSize);
+            NewLookButton.transform.SetAsLastSibling();
+            bool any = ed.Session.LookChoices().Count > 0;
+            NewLookButton.Disabled = !any;
+            NewLookButton.SetTooltip(any ? T.NewLookTip : T.NoOtherLook);
         }
 
         private float PlacePortrait(float w, float port)
@@ -122,7 +141,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             {
                 Portrait.Place(2f, top, w - 4f, port);
                 DupeSession s = ed.Session;
-                Portrait.Show(s.State.Source, ed.CurrentOutfit(), s.Bionic);
+                Portrait.Show(s.State.Source, s.Personality, ed.CurrentOutfit(), s.Bionic);
                 UiKit.Place(portraitRule.rectTransform, 2f, top + port, w - 4f, 2f);
                 top += port + 2f;
             }
@@ -138,7 +157,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             UiKit.SetText(name, text);
             float tw = UiText.Width(text, style);
             var nameRt = (RectTransform)NameArea.transform;
-            UiKit.Place(nameRt, 5f, 2f, Mathf.Min(tw + 6f, w - 14f), NameH - 4f);
+            UiKit.Place(nameRt, 5f, 2f, Mathf.Min(tw + 6f, w - 14f - LookSize - 4f), NameH - 4f);
             float baseline = DupeRow.Baseline(style, 0f, NameH - 4f);
             DupeUi.At(name, 3f, baseline, tw);
             // The underline is the text's own width: a hairline of dots under the name, stronger on hover, 2 units under the
