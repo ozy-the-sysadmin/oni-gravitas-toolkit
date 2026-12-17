@@ -43,6 +43,14 @@ loads without the mod.
   slider's (a point of interest that becomes an artifact is listed, not counted).
 - **Asteroid card** (click a row or map object): asteroid, size, world traits, meteor showers, light & radiation, geysers,
   landmarks. Each opens a chooser with Back / Done / Reset.
+- **Geysers & volcanoes** chooser: three sections (Likely only when the asteroid has such rules). Certain: one tile per
+  geyser (picture over name, "×n"), the asteroid's own with a lock (tooltip: why, e.g. part of a set-piece) or ✕ (one
+  fewer; a removed one stays dimmed with + to bring it back), added ones with ✕, then a dashed "+ Add" tile opening the
+  add page (search by name or output). Likely ("placed when there is room"): in framed wells, single-type rules as tiles
+  like the certain ones, each pool of several types in its own well with "3 of these 8" and a stepper (on the section
+  line when it is the only one). A pool cannot go above its own number: the generator would only add more of its first
+  type. Any type: the random geysers' stepper and "?". Tile tooltips: name, element and temperature. Steppers and ✕ are
+  26 units for touch; the list scrolls in a fixed height.
 - **Space** (toolbar star button after Content, Spaced Out with `SpaceSun` on): the star on the centre hex (a random
   one when the window opens; None takes it away), eclipses and solar flares, when they start; with a star the card gains a Solar flares row and its light chooser moves the asteroid.
   See [space.md](space.md).

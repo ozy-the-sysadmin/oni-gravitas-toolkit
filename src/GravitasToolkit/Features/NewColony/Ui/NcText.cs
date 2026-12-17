@@ -230,14 +230,17 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString SizeSmall = "May not generate this small";
         public static LocString SizeLarge = "Coarse biomes, slower colony";
         public static LocString SizeFixed = "Fixed set-pieces: may not generate";
-        public static LocString Guaranteed = "Guaranteed on this asteroid";
-        public static LocString Usually = "Usually placed too";
-        public static LocString AddGeyser = "+ Add a geyser or volcano";
+        public static LocString Certain = "Certain";
+        public static LocString CertainNote = "always on this asteroid";
+        public static LocString Likely = "Likely";
+        public static LocString LikelyNote = "placed when there is room";
+        public static LocString AnyType = "Any type";
+        public static LocString AnyTypeNote = "random geysers, any kind";
         public static LocString AddGeyserTitle = "Add a geyser or volcano";
-        public static LocString RandomGeysers = "Random geysers";
         public static LocString NormallyFormat = "normally {0}";
-        public static LocString OfTheseFormat = "{0} of these";
-        public static LocString TimesFormat = "× {0}";
+        /// <summary>{0}: how many are placed, {1}: how many types the pool holds.</summary>
+        public static LocString OfTheseFormat = "{0} of these {1}";
+        public static LocString TimesFormat = "×{0}";
         /// <summary>{0}: a geyser's name, {1}: how many.</summary>
         public static LocString NameTimesFormat = "{0} × {1}";
         public static LocString GeyserDetailFormat = "{0} · {1}";
