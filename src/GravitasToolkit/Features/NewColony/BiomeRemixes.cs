@@ -4,10 +4,9 @@ using HarmonyLib;
 using Klei;
 using ObjectCloner;
 using ProcGen;
-using Feature = GravitasToolkit.Core.Feature;
 using GravitasToolkit.Core;
 
-namespace GravitasToolkit.Features
+namespace GravitasToolkit.Features.NewColony
 {
     /// <summary>
     /// Offers ten base-game biomes as biome remixes, like the DLCs' own (Ice Caves, Wetlands...): Tundra, Forest,
@@ -22,12 +21,12 @@ namespace GravitasToolkit.Features
     /// a name of its own; the remix entry names it, with the biome's own name, description and icon. Spaced Out's are
     /// added after the expansion1 folder, which the game reads only with Spaced Out on, and require it.
     ///
-    /// Only worldgen uses them: a colony keeps the cells, and its saved mixing levels name ids that a game without the
-    /// feature ignores (as for any mod's remix). Settings load once at start, so turning it on or off needs a restart.
+    /// Part of New colony (option ClusterSetup): offered while it is on, except while the Workshop mod Biome Remix Pack
+    /// (CGM_MixingPack), which offers the same biomes from its own files, is enabled. Only worldgen uses them: a colony
+    /// keeps the cells, and its saved mixing levels name ids that a game without them ignores (as for any mod's remix).
+    /// Settings load once at start, so New colony's restart covers them.
     /// </summary>
-    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:biomeIconJungle|sprite:codexIconBiome", Tags = FeatureTags.AddsContent,
-        Summary = "Ten base-game biomes become biome remixes, like the DLCs' own.", IdeaBy = "Sgt_Imalas", IdeaMod = "Biome Remix Pack")]
-    internal sealed class BiomeRemixes : Feature
+    internal static class BiomeRemixes
     {
         /// <summary>A remix: the id's last part, the game's subworld it copies, the biome's strings key and icon, mixing tags.</summary>
         private sealed class Remix
@@ -69,24 +68,18 @@ namespace GravitasToolkit.Features
         /// <summary>Prefix of every remix id and remix subworld name this feature adds.</summary>
         internal const string IdPrefix = "GravitasToolkit";
 
-        private static BiomeRemixes instance;
-
-        public BiomeRemixes()
-        {
-            instance = this;
-        }
-
-        public override string Id => "BiomeRemixes";
-
-        public override bool IsWanted(Options options) => options.BiomeRemixes;
-
         /// <summary>The Workshop mod "Biome Remix Pack" offers the same biomes from its own files.</summary>
-        public override string[] ConflictingMods => new[] { "CGM_MixingPack" };
+        private const string SameBiomesMod = "CGM_MixingPack";
 
-        protected override void InstallPatches()
+        private static Func<bool> active = () => false;
+
+        /// <summary>Installed by New colony; offered while it is active and the other pack is not enabled.</summary>
+        internal static void Install(Core.Feature host, Func<bool> isActive)
         {
-            Postfix(AccessTools.Method(typeof(SettingsCache), "LoadFiles", new[] { typeof(string), typeof(string), typeof(List<YamlIO.Error>) }),
-                nameof(LoadFiles_Postfix), "SettingsCache.LoadFiles(string, string, List<YamlIO.Error>)");
+            active = isActive;
+            host.PatchShared(typeof(BiomeRemixes),
+                AccessTools.Method(typeof(SettingsCache), "LoadFiles", new[] { typeof(string), typeof(string), typeof(List<YamlIO.Error>) }),
+                "SettingsCache.LoadFiles(string, string, List<YamlIO.Error>)", postfix: nameof(LoadFiles_Postfix));
         }
 
         /// <summary>The remix id the game and New colony know a remix by, scoped like the game's own files.</summary>
@@ -97,7 +90,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (instance == null || !instance.Active)
+                if (!active() || FeatureRegistry.IsModEnabled(SameBiomesMod))
                 {
                     return;
                 }

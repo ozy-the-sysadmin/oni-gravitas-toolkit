@@ -122,7 +122,6 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SpaceArk(),
             new GravitasToolkit.Features.Space.SpaceSchematics(),
             new GravitasToolkit.Features.DupeLife.DupeLifeFeature(),
-            new BiomeRemixes(),
         };
 
         public static IReadOnlyList<Feature> All => features;
@@ -137,9 +136,15 @@ namespace GravitasToolkit.Core
             }
         }
 
+        private static ICollection<string> enabledMods = Array.Empty<string>();
+
+        /// <summary>Another mod with this staticID is enabled (known once every mod has loaded).</summary>
+        public static bool IsModEnabled(string staticId) => enabledMods.Contains(staticId);
+
         /// <summary>Stands a feature down when a mod that does the same job is enabled.</summary>
         public static void ResolveConflicts(ICollection<string> enabledStaticIds)
         {
+            enabledMods = enabledStaticIds;
             foreach (Feature feature in features)
             {
                 foreach (string other in feature.ConflictingMods)

@@ -1,1 +1,1 @@
-Biome remixes: ten base-game biomes (Tundra, Forest, Jungle, Marsh, Ocean, Oily, and with Spaced Out Radioactive, Moo, Swampy, Wasteland) can be remixed into asteroids like the DLC biomes, in the game's remix settings and in New colony. Off by default.
+New colony: ten base-game biomes (Tundra, Forest, Jungle, Marsh, Ocean, Oily, and with Spaced Out Radioactive, Moo, Swampy, Wasteland) can be remixed into asteroids like the DLC biomes, in New colony and in the game's remix settings.
