@@ -156,6 +156,9 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
+                // The hover highlight and overlay tints are set on the body only; the layer is part of the same picture.
+                layer.HighlightColour = body.HighlightColour;
+                layer.TintColour = body.TintColour;
                 if (symbol != trackedSymbol)
                 {
                     trackedSymbol = symbol;
