@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.22.1 - 2026-12-17
+
+### Fixed
+- New colony: a starmap size set just before swapping the starting asteroid is no longer lost.
+
 ## v0.22.0 - 2026-12-17
 
 ### New
