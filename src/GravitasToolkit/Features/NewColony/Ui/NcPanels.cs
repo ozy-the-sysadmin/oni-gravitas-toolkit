@@ -853,7 +853,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 if (CustomGameSettings.Instance != null && CustomGameSettings.Instance.MixingSettings.TryGetValue(id, out SettingConfig config)
                     && config is MixingSettingConfig mixing)
                 {
-                    return mixing.icon;
+                    // The game falls back to its "unknown" sprite for a mod's remix without an icon.
+                    Sprite icon = mixing.icon;
+                    if (icon != null && icon != Assets.GetSprite("unknown"))
+                    {
+                        return icon;
+                    }
                 }
             }
             catch (Exception e)

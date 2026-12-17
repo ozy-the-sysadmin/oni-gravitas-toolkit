@@ -98,7 +98,8 @@ namespace GravitasToolkit.Features.NewColony
                     string level = setup.Mixing.TryGetValue(entry.Key, out string chosen) ? chosen : entry.Value.GetDefaultLevelId();
                     // RemoveInvalidMixingSettings: a remix whose content is not in the colony or that the cluster forbids is off.
                     if (entry.Value is MixingSettingConfig mixing && !(entry.Value is DlcMixingSettingConfig)
-                        && (!RequiredContentIn(entry.Value.required_content, dlcs) || layout.HasAnyTags(mixing.forbiddenClusterTags)))
+                        && (!ColonyCatalog.RemixLoaded(mixing, mixing is WorldMixingSettingConfig) || !RequiredContentIn(entry.Value.required_content, dlcs)
+                            || layout.HasAnyTags(mixing.forbiddenClusterTags)))
                     {
                         level = ColonyCatalog.Disabled;
                     }

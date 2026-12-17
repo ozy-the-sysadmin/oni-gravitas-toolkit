@@ -280,9 +280,14 @@ namespace GravitasToolkit.Features.NewColony
             }
             if (dto.m != null)
             {
+                Dictionary<string, SettingConfig> known = CustomGameSettings.Instance?.MixingSettings;
                 foreach (KeyValuePair<string, string> entry in dto.m)
                 {
-                    template.Mixing[entry.Key] = entry.Value;
+                    // A remix of a mod (or option) that is not on here is left out: this game cannot generate it.
+                    if (known == null || known.ContainsKey(entry.Key))
+                    {
+                        template.Mixing[entry.Key] = entry.Value;
+                    }
                 }
             }
             if (dto.y != null)

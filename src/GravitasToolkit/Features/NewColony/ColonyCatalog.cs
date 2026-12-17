@@ -1133,8 +1133,21 @@ namespace GravitasToolkit.Features.NewColony
                     {
                         continue;
                     }
+                    if (!RemixLoaded(mixing, world))
+                    {
+                        continue;
+                    }
                     info = Setting(config, world ? SettingKind.AsteroidRemix : SettingKind.BiomeRemix);
                     info.WorldgenPath = mixing.worldgenPath;
+                    if (mixing.isModded)
+                    {
+                        // A mod's remix file may leave out its name or description; the game then shows the raw value.
+                        if (string.IsNullOrEmpty(info.Name))
+                        {
+                            info.Name = RemixFallbackName(mixing.worldgenPath);
+                        }
+                        info.Tooltip = (info.Tooltip ?? "") + "\n\n" + STRINGS.UI.FRONTEND.COLONYDESTINATIONSCREEN.MIXING_TOOLTIP_MODDED_SETTING;
+                    }
                     info.Dlc = config.required_content != null && config.required_content.Length > 0 ? config.required_content[config.required_content.Length - 1] : "";
                     if (config.required_content != null)
                     {
@@ -1158,6 +1171,24 @@ namespace GravitasToolkit.Features.NewColony
                 result.Add(info);
             }
             return result;
+        }
+
+        /// <summary>
+        /// The remix's file is in the worldgen cache: the game's label, tooltip and icon of a remix setting read it
+        /// and throw without it (a mod's remix whose files failed to load, or whose content folder is not loaded).
+        /// </summary>
+        internal static bool RemixLoaded(MixingSettingConfig mixing, bool world) => world
+            ? SettingsCache.TryGetCachedWorldMixingSetting(mixing.worldgenPath) != null
+            : SettingsCache.TryGetCachedSubworldMixingSetting(mixing.worldgenPath) != null;
+
+        /// <summary>"JungleMixingSettings" from "subworldMixing/JungleMixingSettings": a mod's remix without a name.</summary>
+        private static string RemixFallbackName(string worldgenPath)
+        {
+            string name = worldgenPath ?? "";
+            name = name.Substring(name.LastIndexOf('/') + 1);
+            return name.EndsWith("MixingSettings", StringComparison.Ordinal) && name.Length > "MixingSettings".Length
+                ? name.Substring(0, name.Length - "MixingSettings".Length)
+                : name;
         }
 
         public static List<StoryInfo> Stories(ColonySetup setup)
