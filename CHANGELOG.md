@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.21.1 - 2026-12-17
+
+### Changed
+- Expanded starmap: asteroids get a little less light and radiation from the sun, so with a yellow sun they average what the game's own asteroids get; distances from the sun are shown in whole hexes.
+- New colony: the sun choices show their effect on both light and radiation, with the starmap's icons.
+
 ## v0.21.0 - 2026-12-17
 
 ### New
