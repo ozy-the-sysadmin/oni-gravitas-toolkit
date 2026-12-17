@@ -341,7 +341,7 @@ namespace GravitasToolkit.Features.NewColony
                 }
                 else
                 {
-                    rules.Add(Extra(rule, rule.names[0], want - have));
+                    rules.Add(Extra(rule, rule.names[0], want - have, rule.priority));
                 }
                 Log.Info("NewColony: " + world.filePath + " geyser rule " + own.Key + ": " + have + " -> " + want + ".");
             }
@@ -376,12 +376,13 @@ namespace GravitasToolkit.Features.NewColony
                     Rule source = random.Count > 0 ? random[0] : GenericSource();
                     if (source != null)
                     {
-                        rules.Add(Extra(source, GeyserFolder + GenericGeyser, want - have));
+                        rules.Add(Extra(source, GeyserFolder + GenericGeyser, want - have, Math.Min(source.priority, 10f)));
                     }
                 }
                 Log.Info("NewColony: " + world.filePath + " random geysers -> " + want + ".");
             }
             Rule addSource = random.Count > 0 ? random[0] : template ?? GenericSource();
+            float addPriority = AddedPriority(rules);
             foreach (KeyValuePair<string, int> added in choice.Added)
             {
                 string name = ColonyCatalog.GeyserTemplate(added.Key);
@@ -389,10 +390,39 @@ namespace GravitasToolkit.Features.NewColony
                 {
                     continue;
                 }
-                rules.Add(Extra(addSource, name, added.Value));
-                Log.Info("NewColony: " + world.filePath + " +" + added.Value + " " + added.Key + " (placed where room allows).");
+                rules.Add(Extra(addSource, name, added.Value, addPriority));
+                Log.Info("NewColony: " + world.filePath + " +" + added.Value + " " + added.Key + " (placed where room allows, priority " + addPriority + ").");
             }
         }
+
+        /// <summary>
+        /// The placement priority of the geysers the player adds: after the world's guaranteed set pieces (so an added geyser
+        /// never takes a spot one needs), before its geyser pools and random geysers (higher places first).
+        /// </summary>
+        private static float AddedPriority(List<Rule> rules)
+        {
+            float pools = 0f;
+            float guarantees = float.MaxValue;
+            foreach (Rule rule in rules)
+            {
+                if (rule == null)
+                {
+                    continue;
+                }
+                if (IsGuarantee(rule.listRule))
+                {
+                    guarantees = Math.Min(guarantees, rule.priority);
+                }
+                else if (IsGeyserRule(rule, out _))
+                {
+                    pools = Math.Max(pools, rule.priority);
+                }
+            }
+            return pools < guarantees ? Math.Min(pools + 1f, (pools + guarantees) / 2f) : pools;
+        }
+
+        private static bool IsGuarantee(ListRule rule) => rule == ListRule.GuaranteeOne || rule == ListRule.GuaranteeAll
+            || rule == ListRule.GuaranteeSome || rule == ListRule.GuaranteeSomeTryMore || rule == ListRule.GuaranteeRange;
 
         /// <summary>A copy of the rule placing <paramref name="count"/> instead (null = remove it).</summary>
         private static Rule Lowered(Rule rule, int count)
@@ -428,8 +458,8 @@ namespace GravitasToolkit.Features.NewColony
             return copy;
         }
 
-        /// <summary>One TryOne rule placing <paramref name="count"/> of template <paramref name="name"/>, with the filters and priority of <paramref name="source"/>.</summary>
-        private static Rule Extra(Rule source, string name, int count)
+        /// <summary>One TryOne rule placing <paramref name="count"/> of template <paramref name="name"/>, with the filters of <paramref name="source"/>.</summary>
+        private static Rule Extra(Rule source, string name, int count, float priority)
         {
             Rule copy = SerializingCloner.Copy(source);
             copy.ruleId = null;
@@ -440,8 +470,7 @@ namespace GravitasToolkit.Features.NewColony
             copy.moreCount = 0;
             copy.allowDuplicates = true;
             copy.overridePlacement = Vector2I.minusone;
-            // Below the world's guarantee rules (100+), so an added geyser never takes a spot a guaranteed template needs.
-            copy.priority = Math.Min(copy.priority, 10f);
+            copy.priority = priority;
             return copy;
         }
 
