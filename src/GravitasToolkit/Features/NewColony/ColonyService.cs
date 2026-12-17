@@ -41,10 +41,31 @@ namespace GravitasToolkit.Features.NewColony
             ColonyReader.Refresh(setup);
         }
 
-        /// <summary>Switches to another cluster: its own asteroids, this seed (or its fixed one), same settings.</summary>
+        /// <summary>
+        /// Switches to another cluster (a new start): this seed (or its fixed one), same settings. With a starmap, the
+        /// radius and the numbers of asteroids and points of interest stay as they were, around a random set drawn for the
+        /// new start.
+        /// </summary>
         public ColonySetup ChangeCluster(ColonySetup setup, string clusterId)
         {
-            return ColonyReader.Create(clusterId, setup.Seed, setup);
+            ColonySetup fresh = ColonyReader.Create(clusterId, setup.Seed, setup);
+            if (DlcManager.FeatureClusterSpaceEnabled() && fresh.StartIndex >= 0)
+            {
+                System.Random random = new System.Random(fresh.Seed);
+                int asteroids = setup.Asteroids.Count;
+                int pois = MapPoiCount(setup);
+                fresh.Radius = setup.Radius;
+                RadiusRange(fresh, out int min, out int max);
+                fresh.Radius = Math.Max(min, Math.Min(max, fresh.Radius));
+                ColonyReader.Refresh(fresh);
+                ColonyReader.NewSet(fresh, random, asteroids - 1);
+                if (fresh.Asteroids.Count != asteroids)
+                {
+                    SetAsteroidCount(fresh, asteroids, random);
+                }
+                SetPoiCount(fresh, pois, random);
+            }
+            return fresh;
         }
 
         /// <summary>Same seed, the cluster's own asteroids and points of interest, same game settings, stories and mixing.</summary>
