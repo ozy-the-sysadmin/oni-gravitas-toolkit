@@ -11,11 +11,11 @@ namespace GravitasToolkit.Features.Space
         public static LocString StarNoneNote = "No sun";
         /// <summary>Tooltip and help of a Space sheet row that is greyed out while the star is None.</summary>
         public static LocString NeedsStar = "Needs a star: choose one above.";
-        /// <summary>{0}: the light factor, e.g. 0.75.</summary>
-        public static LocString StarFactorFormat = "×{0} light";
+        /// <summary>{0}: the star's factor on light and radiation, e.g. 0.75 (shown after each one's icon).</summary>
+        public static LocString StarFactorFormat = "×{0}";
         public static LocString StarNoneTooltip = "No sun: the starmap stays as the game makes it.";
-        /// <summary>{0}: the star's name.</summary>
-        public static LocString StarTooltipFormat = "{0} star on the centre hex. Every asteroid is placed by its climate, hottest nearest; its light and radiation come from its distance.";
+        /// <summary>{0}: the star's name; {1}: its factor on light and radiation, e.g. 1.25.</summary>
+        public static LocString StarTooltipFormat = "{0} star on the centre hex. Every asteroid is placed by its climate, hottest nearest; its light and radiation come from its distance, ×{1} compared with a yellow star.";
 
         /// <summary>The sun on the starmap. {0}: the star's name.</summary>
         public static LocString SunNameFormat = "Sun ({0})";
@@ -65,11 +65,11 @@ namespace GravitasToolkit.Features.Space
         public static LocString FlareStrongHelp = "A flare about every 25 cycles: light and radiation ×2 for a quarter cycle.";
         public static LocString FlareNoneHelp = "No solar flares on this asteroid.";
         /// <summary>{0}: hexes from the sun.</summary>
-        public static LocString HexesFromSunFormat = "{0:0.#} hexes from the sun";
+        public static LocString HexesFromSunFormat = "{0:0} hexes from the sun";
         /// <summary>{0}: hexes from the sun.</summary>
-        public static LocString LightSetByDistanceFormat = "Set by the distance from the sun: {0:0.#} hexes. Picking another step moves the asteroid.";
+        public static LocString LightSetByDistanceFormat = "Set by the distance from the sun: {0:0} hexes. Picking another step moves the asteroid.";
         /// <summary>{0}, {1}: hexes from the sun before and after.</summary>
-        public static LocString MovedFormat = "Moved from {0:0.#} to {1:0.#} hexes from the sun.";
+        public static LocString MovedFormat = "Moved from {0:0} to {1:0} hexes from the sun.";
         public static LocString NoHexForStep = "No hex of this starmap gives that step.";
         /// <summary>A short light value. {0}: lux, already shortened ("35k").</summary>
         public static LocString LuxShortFormat = "{0} lux";

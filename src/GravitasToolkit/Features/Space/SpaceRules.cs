@@ -10,8 +10,9 @@ namespace GravitasToolkit.Features.Space
     /// The rules of a starmap with a sun on its centre hex (documentation/space.md):
     /// - distance: u is the share of the map's area inside an asteroid's distance from the sun (0 next to the sun, 1 at the
     ///   rim), so the values scale with the starmap's radius;
-    /// - light and radiation: geometric from 120,000 lux and 500 rads at u = 0 down to 10,000 lux and 62 rads at u = 1,
-    ///   times the star class, snapped to the game's fixed-trait steps (radiation at most 500);
+    /// - light and radiation: geometric from 100,000 lux and 400 rads at u = 0 down to 10,000 lux and 62 rads at u = 1,
+    ///   times the star class (a yellow star's asteroids, spread evenly over u, average about the base game's: 40,000 lux,
+    ///   180 rads), snapped to the game's fixed-trait steps (radiation at most 500);
     /// - placement: random spots spread over the whole map, one per equal-area band, the hottest world on the spot nearest
     ///   the sun; points of interest spread over the free hexes after the worlds, the Temporal Tear in the outer quarter.
     /// Pure functions of the setup and its seed: the window and the generation get the same answer.
@@ -40,9 +41,9 @@ namespace GravitasToolkit.Features.Space
             return true;
         }
 
-        private const float LuxMax = 120000f;
+        private const float LuxMax = 100000f;
         private const float LuxMin = 10000f;
-        private const float RadMax = 500f;
+        private const float RadMax = 400f;
         private const float RadMin = 62f;
 
         /// <summary>The sunlight steps above none (ColonyCatalog.SunlightLevels[i + 1]).</summary>
@@ -71,8 +72,8 @@ namespace GravitasToolkit.Features.Space
         // Distance, light and radiation
         // ------------------------------------------------------------------------------------------------
 
-        /// <summary>Centre-to-centre distance from the sun, in hexes.</summary>
-        public static float Distance(HexPos hex) => Mathf.Sqrt(hex.R * hex.R + hex.R * hex.Q + hex.Q * hex.Q);
+        /// <summary>Distance from the sun in whole hexes: the ring the hex is on.</summary>
+        public static float Distance(HexPos hex) => hex.Ring;
 
         /// <summary>Share of the map's area inside the hex's distance from the sun, 0 to 1 (radius = the setup's Radius).</summary>
         public static float AreaShare(HexPos hex, int radius)

@@ -13,6 +13,23 @@ namespace GravitasToolkit.Features.NewColony.Ui
     /// </summary>
     internal sealed class NcSpace
     {
+        /// <summary>The star's factor on light and radiation, as the starmap shows them: icon, "×1.25", icon, "×1.25".</summary>
+        private static void StarFactorNote(RectTransform tile, float width, float y, float factor)
+        {
+            string text = string.Format(SpaceText.StarFactorFormat, factor.ToString("0.##"));
+            const float icon = 14f;
+            const float gap = 3f;
+            const float between = 10f;
+            float textWidth = Mathf.Max(24f, text.Length * 6.5f);
+            float x = (width - 2f * (icon + gap + textWidth) - between) / 2f;
+            foreach (Sprite sprite in new[] { NcArt.Sunlight, NcArt.Radiation })
+            {
+                UiKit.Icon(tile, "Icon", sprite, Color.white, x, y + 2f, icon);
+                NcUi.Label(tile, text, x + icon + gap, y, textWidth, 18f, 11, UiPalette.Soft, false, TextAlignmentOptions.Left);
+                x += icon + gap + textWidth + between;
+            }
+        }
+
         private const float Width = 600f;
         private const float LabelX = 2f;
         private const float ControlX = 160f;
@@ -107,7 +124,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 StarClass star = stars[i];
                 bool none = star == StarClass.None;
                 Sprite icon = none ? NcGlyphs.HexDashed : SpaceArt.Sun(star, 116);
-                string tip = none ? (string)SpaceText.StarNoneTooltip : string.Format(SpaceText.StarTooltipFormat, SpaceArt.StarName(star));
+                string tip = none ? (string)SpaceText.StarNoneTooltip : string.Format(SpaceText.StarTooltipFormat, SpaceArt.StarName(star), SpaceRules.StarFactor(star).ToString("0.##"));
                 RectTransform tile = NcTiles.Tile(body, i * (tw + 8f), y, tw, th, icon, none ? new Color(1f, 1f, 1f, 0.35f) : Color.white, SpaceArt.StarName(star),
                     UiPalette.Text, space.Star == star, false, () => SetStar(star), null, tip, null, true, 56f);
                 Transform label = tile.Find("Label");
@@ -115,8 +132,14 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 {
                     ((RectTransform)label).sizeDelta = new Vector2(tw - 8f, 20f);
                 }
-                string note = none ? (string)SpaceText.StarNoneNote : string.Format(SpaceText.StarFactorFormat, SpaceRules.StarFactor(star).ToString("0.##"));
-                NcUi.Label(tile, note, 4f, th - 24f, tw - 8f, 18f, 11, UiPalette.Soft, false, TextAlignmentOptions.Center);
+                if (none)
+                {
+                    NcUi.Label(tile, SpaceText.StarNoneNote, 4f, th - 24f, tw - 8f, 18f, 11, UiPalette.Soft, false, TextAlignmentOptions.Center);
+                }
+                else
+                {
+                    StarFactorNote(tile, tw, th - 24f, SpaceRules.StarFactor(star));
+                }
             }
             y += th + 14f;
             bool off = !space.HasStar;

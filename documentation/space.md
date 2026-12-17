@@ -47,10 +47,12 @@ the game's own sun, shipped next to the DLL and loaded by `SpaceArt`.
 ## Rules
 
 - **Distance share** `u` of a hex: the share of the map's area inside its distance from the sun, from 2 hexes (u = 0) to
-  the rim (u = 1): `u = (d² − 2²) / (R² − 2²)`, `R` = radius − 1, `d` the hex distance (`SpaceRules.AreaShare`).
-- **Light and radiation**: geometric from 120,000 down to 10,000 lux and from 500 down to 62 rads over `u`, times the
-  star class, snapped (log scale) to the game's FIXEDTRAITS steps; radiation capped at 500. Written into each world at
-  generation as its sunlight and cosmic radiation fixed traits, so the colony keeps them without the mod. The asteroid's
+  the rim (u = 1): `u = (d² − 2²) / (R² − 2²)`, `R` = radius − 1, `d` the hex distance in whole rings (`SpaceRules.AreaShare`).
+- **Light and radiation**: geometric from 100,000 down to 10,000 lux and from 400 down to 62 rads over `u`, times the
+  star class (red ×0.75, blue ×1.25). Calibrated so a yellow star's asteroids, spread evenly over `u` as placement
+  spreads them, average what the Spaced Out worlds' own traits average: about 40,000 lux and 180 rads (a starting
+  asteroid in the base game: mostly 125 rads, 20,000 to 40,000 lux). Then snapped (log scale) to the game's FIXEDTRAITS steps; radiation capped at 500.
+  Written into each world at generation as its sunlight and cosmic radiation fixed traits, so the colony keeps them without the mod. The asteroid's
   own light setting is ignored while a star is on.
 - **Placement** (`SpaceRules.Place`, run on every refresh of the setup): one random spot per equal-area distance band
   (the first and last bands a quarter wide; best of 16 candidates inside the band, far from those taken), sorted by

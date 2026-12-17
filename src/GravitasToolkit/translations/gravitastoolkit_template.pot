@@ -16051,7 +16051,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.HEXES_FROM_SUN_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HEXES_FROM_SUN_FORMAT"
-msgid "{0:0.#} hexes from the sun"
+msgid "{0:0} hexes from the sun"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.HEX_IS_SUN
@@ -16106,7 +16106,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.LIGHT_SET_BY_DISTANCE_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.LIGHT_SET_BY_DISTANCE_FORMAT"
-msgid "Set by the distance from the sun: {0:0.#} hexes. Picking another step moves the asteroid."
+msgid "Set by the distance from the sun: {0:0} hexes. Picking another step moves the asteroid."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.LUX_SHORT_FORMAT
@@ -16141,7 +16141,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.MOVED_FORMAT"
-msgid "Moved from {0:0.#} to {1:0.#} hexes from the sun."
+msgid "Moved from {0:0} to {1:0} hexes from the sun."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.NEEDS_STAR
@@ -16551,7 +16551,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_FACTOR_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_FACTOR_FORMAT"
-msgid "×{0} light"
+msgid "×{0}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_NONE
@@ -16576,7 +16576,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_TOOLTIP_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.STAR_TOOLTIP_FORMAT"
-msgid "{0} star on the centre hex. Every asteroid is placed by its climate, hottest nearest; its light and radiation come from its distance."
+msgid "{0} star on the centre hex. Every asteroid is placed by its climate, hottest nearest; its light and radiation come from its distance, ×{1} compared with a yellow star."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.STAR_YELLOW
