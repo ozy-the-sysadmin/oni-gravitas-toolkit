@@ -5219,6 +5219,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.ALL_SKINS.SUMMARY"
 msgid "Every base-game building and Duplicant skin can be used without owning it. DLC skins, your Supply Closet and drops are unchanged."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.FEATURES.BIOME_REMIXES.SUMMARY
+msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.BIOME_REMIXES.SUMMARY"
+msgid "Ten base-game biomes become biome remixes, like the DLCs' own."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.BLUEPRINTS.SUMMARY"
 msgid "Save areas of your colony as blueprint files, organise and share them, and place them as build orders."
@@ -9742,6 +9747,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BETTER_AIR_FILTERS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BETTER_AIR_FILTERS.TOOLTIP"
 msgid "Deodorizers can be rotated and built against a wall or a ceiling as well as on a floor. They work the same way in every position. Turning this on takes effect after a restart. Turning it off takes effect at once for new Deodorizers (floor only); ones on a wall or ceiling keep working until the restart, then need a floor."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIOME_REMIXES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BIOME_REMIXES.NAME"
+msgid "Biome remixes"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIOME_REMIXES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BIOME_REMIXES.TOOLTIP"
+msgid "Adds base-game biomes to the biome remixes, beside the DLCs' own: Tundra, Forest, Jungle, Marsh, Ocean and Oily, and with Spaced Out Radioactive, Moo, Swampy and Wasteland. Each can be off, tried or guaranteed in the game's remix settings and in New colony; asteroids with remix slots then get it. Only the generated map changes, so such a colony loads without the mod. Takes effect after a restart. Off: they are no longer offered; colonies already made keep their biomes."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS.NAME

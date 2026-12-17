@@ -246,6 +246,39 @@ Validation codes (`ColonyValidation`): errors `NoCluster`, `NoStart`, `StartWorl
 `OutsideRings`, `ExtraTears`, `ManyTeleporters`, `TeleporterOff`, `LandmarkMoved`, `GeysersMayNotFit`, `StoryUnavailable`,
 `GeothermalStays`.
 
+## Biome remixes
+
+Remixes from mods. The game reads every `worldgen/subworldMixing/*.yaml` (and `worldMixing/`) of the base content and
+of each enabled DLC, mods' files included, and makes a `SubworldMixingSettingConfig` (or `WorldMixingSettingConfig`)
+for each file a mod brought (`CustomGameSettings.OnPrefabInit`, `isModded`): id = worldgen path, no `dlcIdFrom`,
+`required_content` from the file's `requiredDlcIds` (usually none). New colony lists them like the DLC remixes, after
+them; a mod's remix without a name shows its file name, its icon falls back to the biome icon, and its tooltip ends
+with the game's "modded setting" line. A remix whose file is not in the worldgen cache is left out (the game's label,
+tooltip and icon getters throw without it) and is off in the generation. A settings code or preset naming a remix
+that this game does not offer (a mod or option that is off) drops it when read.
+
+The `BiomeRemixes` feature (option off by default, restart needed) adds ten base-game biomes that way, without
+files: `SettingsCache.LoadFiles(folder, prefix, errors)` postfix, after the base folder (Tundra, Forest, Jungle,
+Marsh, Ocean, Oily) and after `expansion1::` (Radioactive, Moo, Swampy, Wasteland; read only with Spaced Out on, and
+`requiredDlcIds` Spaced Out). Each remix subworld is a copy of the game's own subworld (`frozen/Frozen`,
+`forest/Forest`, `jungle/Jungle`, `marsh/HotMarsh`, `ocean/Ocean`, `oil/OilPockets`, `radioactive/Radioactive`,
+`moo/MooCaverns`, `swamp/Swamp`, `wasteland/WastelandBeetle`) under its own name (`<folder>/GravitasToolkit<Biome>Mix`),
+tagged `Mixing`, border override cleared, `pdWeight` 1; the entry names it with the biome's own strings and icon
+(`biomeIcon<Zone>`). Its `WeightedSubworldName` comes from the default constructor: the `(name, weight)` one leaves
+`maxCount` 0, which no remix slot accepts. Ids `subworldMixing/GravitasToolkit<Biome>` (`expansion1::` before the
+Spaced Out ones). Stands down while Biome Remix Pack (`CGM_MixingPack`) is enabled, so the same biome is never
+offered twice.
+
+Only worldgen uses them. A colony keeps its cells; its saved mixing levels name the ids, which a game without the
+feature ignores (as for any mod's remix): checked in game, a colony with Jungle and Oily guaranteed loads and plays
+with the option off and without the mod. Guaranteed remixes fail a generation as the DLC ones do when a world's
+remix slot gets fewer cells than its count ("Could not guarantee minCount of Subworld ..."; Terrania seed 12345 fails
+the same way with Garden, Feather and Wetlands); the game's "try another seed" applies.
+
+Biome Remix Pack with this mod (2026-12-17, a crash was reported): under Moono, Spaced Out and base game, its ten
+remixes list, generate through New colony and through the game's screens, and save, with no exception. The crash was
+not reproduced; the robustness above (cache check, names, codes) was added for remixes from mods.
+
 ## Option off
 
 Restart needed. Off at load: no patch is installed, New Game opens the game's screens (checked in game).

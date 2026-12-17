@@ -389,6 +389,12 @@ namespace GravitasToolkit.Core
         [FeatureOption("ClusterSetup")]
         public int ClusterSetupMostAsteroids { get; set; } = 30;
 
+        // [BiomeRemixes]
+        [Option("Biome remixes", "Adds base-game biomes to the biome remixes, beside the DLCs' own: Tundra, Forest, Jungle, Marsh, Ocean and Oily, and with Spaced Out Radioactive, Moo, Swampy and Wasteland. Each can be off, tried or guaranteed in the game's remix settings and in New colony; asteroids with remix slots then get it. Only the generated map changes, so such a colony loads without the mod. Takes effect after a restart. Off: they are no longer offered; colonies already made keep their biomes.", "World generation")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool BiomeRemixes { get; set; } = false;
+
         // [ExpandedStarmap]
         [Option("Expanded starmap", "Spaced Out only. Adds a sun to the starmap and everything that goes with it: eclipses and solar flares, Gravitas derelicts to discover, anomalies, a vault, space traits, new fields, comets, wormholes, probing the Tear, a seed ark and recovered Gravitas schematics, each with its own switch below. New colony picks a sun at random, and you can change it or choose none; a colony made without one is the game's own. Turning it on takes effect after a restart. Off: none of it is offered; a colony that used it keeps what it has and gets the rest back when it is on again.", "World generation")]
         [JsonProperty]

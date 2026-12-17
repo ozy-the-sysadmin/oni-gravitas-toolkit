@@ -45,6 +45,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Automatic suit delivery | Auto Suit Delivery | llunak |
 | Automation-only deliveries | No Manual Delivery | Sanchozz |
 | Autosave waits for drags | Autosave Drag Fix | Zonkeeh |
+| Biome remixes | Biome Remix Pack | Sgt_Imalas |
 | Buildable natural backwall | Natural Backwall | Bossie5000 |
 | Buildable Neural Vacillator | Buildable Neural Vacillator | Sanchozz |
 | Buildable Wood Pile | Wood Pile Reconstructible | DarkRoku12 |
