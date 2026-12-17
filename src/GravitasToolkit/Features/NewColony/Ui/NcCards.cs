@@ -184,8 +184,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // Opening, closing, applying
         // ------------------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// The sizes strip applies a slider change only when it folds, a moment after the pointer leaves it; a card opened
+        /// sooner would copy the setup without it, and its Apply would then undo the change.
+        /// </summary>
+        private void CommitCounts()
+        {
+            host.Counts?.Expand(false);
+        }
+
         public void OpenAsteroid(int asteroid)
         {
+            CommitCounts();
             draft = host.Setup.Clone();
             index = asteroid;
             adding = false;
@@ -200,6 +210,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>The toolbar's starting asteroid: the choice of the game's starting asteroids (one per cluster).</summary>
         public void OpenStartPicker()
         {
+            CommitCounts();
             draft = host.Setup.Clone();
             index = draft.StartIndex;
             if (index < 0)
@@ -219,6 +230,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         /// <summary>The add flow: the picker first, then the new asteroid's card with Add.</summary>
         public void OpenAdd(HexPos? at)
         {
+            CommitCounts();
             draft = host.Setup.Clone();
             index = -1;
             adding = true;
