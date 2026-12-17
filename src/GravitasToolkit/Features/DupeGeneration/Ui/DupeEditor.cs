@@ -533,6 +533,13 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             return Session.RerollDuplicant();
         }
 
+        /// <summary>Another personality, same stats (<see cref="DupeSession.NewLook"/>).</summary>
+        public bool NewLook()
+        {
+            EndEdits();
+            return Session.NewLook();
+        }
+
         public bool Reset()
         {
             EndEdits();

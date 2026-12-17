@@ -88,7 +88,7 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// The Duplicants of the main menu and the item-drop screen (UIDupeRandomizer) are UI anims with symbol overrides
-        /// only: they cannot carry the second hair layer, so ours would show half a hairstyle, or none when turned. They
+        /// only: they cannot carry the second hair layer, so ours would show half a hairstyle in the front view. They
         /// pick another personality there.
         /// </summary>
         private static bool pickingForUi;

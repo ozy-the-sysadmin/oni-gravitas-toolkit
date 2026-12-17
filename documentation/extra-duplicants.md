@@ -18,13 +18,26 @@ and the kanims in `src/GravitasToolkit/anim/gravitas/`; generator: `tools/HairKa
 ## Two hair layers
 
 The game draws a hairstyle as one symbol (`snapto_hair`, frames 0 front three-quarter, 1 back, 2 profile) over the head
-and body, so long hair would cover the shirt. Each new hairstyle is therefore split:
+and body, so long hair would cover the shirt in the front view. Each new hairstyle is therefore split:
 
 | View (snapto_hair frame) | Game hair layer (`hair_gt_<style>`) | Second layer (`gt_hairlayer`, `HairLayer`) |
 |---|---|---|
 | Front (0) | hair over the head | the rest, **behind the whole body** |
-| Back (1) | empty | the whole hairstyle, **in front of the whole Duplicant** |
-| Profile (2) | empty | the whole hairstyle, **in front of the Duplicant** |
+| Back (1) | the whole hairstyle | hidden |
+| Profile (2) | the whole hairstyle | hidden |
+
+Layering rule: anything that must stay under a Duplicant standing in front belongs in the game's hair symbol. All
+Duplicants sit at the same depth (`SceneLayer.Move`); each is its own anim batch, drawn at that depth plus
+0.01 / (1 + batch id % 256) (`KAnimBatchManager.Render`), so which one is in front follows batch ids, and neighbours can
+be as little as 1e-7 apart. A separate anim such as the second layer cannot be placed between two Duplicants: it is only
+used behind, at +0.011 (past the largest batch offset, so behind its own body too), where it is behind every Duplicant,
+which still looks right. In profile the hair symbol draws over the near arm, as the game's own hair does.
+
+Frame 3: some anims (incapacitated, drowning, narcoleptic sleep, out of reach, the centrifuge, stickers; 64 in U60) ask
+for snapto_hair frame 3, past the symbol's 3 frames; the GPU then draws the next symbol, `snapto_hair_always` frame 0,
+which `MinionIdentity.OnSpawn` overrides with the hair symbol (and `snapto_hat_hair` with its hat version, both at
+priority 1): the front of the hair. `HairLayer` treats frame 3 as the front view, and when a hairstyle is put on after
+spawning it moves those two priority-1 overrides to it (`FollowHair`).
 
 "Over the head" (front split, `PsdTool.OverHead`): a hair pixel on the head's outline dilated by 5 units (so the head's
 own contour never shows between the parts; those pixels are in both parts), except in the middle of the face (the head
@@ -33,13 +46,12 @@ that line: a beard band goes behind, a lock falling over the face stays. In the 
 per style ("Hair front (over body)" / "Hair front (behind body)").
 
 `HairLayer` is an effect sprite on a `KBatchedAnimTracker` that follows `snapto_hair` (or `snapto_hat_hair` under a hat;
-hidden when neither shows), plays `<style>_front|back|profile` from the frame of snapto_hair in the body's current frame,
-and sits at depth +0.004 (behind) or -0.004 (in front). Known limits: in profile it is in front of the near arm too (one
-depth per layer); the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before or after it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since their Duplicants turn and would show no hair; the hat versions reuse the
+hidden when neither shows), plays `<style>_front` while snapto_hair shows frame 0 or 3 in the body's current frame (hidden
+otherwise), behind the body. Known limits: the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since they could not carry the behind-body part of the front view; the hat versions reuse the
 front art. Under a hat, a style marked `hatHidesLow` in `hairstyles.json` (its behind-body part is all above the head:
 a bun, a flat-top) plays a blank `<style>_front_hat` in the front view, so nothing pokes out above the hat; the others
-keep their behind-body part. In the back and profile views under a hat the whole hairstyle is still drawn over the hat
-(seen 2026-12-13).
+keep their behind-body part. In the back and profile views under a hat the whole hairstyle is the hat-hair symbol
+(`hat_hair_gt_<style>`, frames 1 and 2), where the game puts its own hat hair.
 
 Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until
 its symbol overrides were re-applied after the load (`HairLayer` re-applies them 3, 30, 90 and 240 frames after it
@@ -86,6 +98,6 @@ would leave the canvas shrinks the whole face. The loader clamps the texture (a 
 ## Follow-ups
 
 - Personality names and bios are English only, in the JSON; translation keys could come from a `strings` table.
-- The atlas of the second layer is 2048x4096 at 1 px per anim unit; halving it (the game's own atlases are 0.5) would
+- The hair atlases (`gt_hair` 2048x4096, `gt_hairlayer` 1024x2048) are at 1 px per anim unit; halving them (the game's own atlases are 0.5) would
   save memory.
 - A hairdresser (change a Duplicant's hairstyle) and hair colour variants are ideas the owner raised, not built.

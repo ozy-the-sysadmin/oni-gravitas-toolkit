@@ -63,10 +63,12 @@ namespace GravitasToolkit.Features.Space
             Postfix(AccessTools.Method(typeof(ClusterNameDisplayScreen), nameof(ClusterNameDisplayScreen.UpdateName)), nameof(UpdateName_Postfix), "ClusterNameDisplayScreen.UpdateName");
             Postfix(AccessTools.Method(typeof(ClusterMapScreen), nameof(ClusterMapScreen.GetGridEntityNameTarget)), nameof(GetGridEntityNameTarget_Postfix), "ClusterMapScreen.GetGridEntityNameTarget");
             Postfix(AccessTools.Method(typeof(Game), nameof(Game.OnSpawn)), nameof(Game_OnSpawn_Postfix), "Game.OnSpawn");
+            Postfix(AccessTools.Method(typeof(ClusterMapScreen), "OnShow"), nameof(ClusterMapScreen_OnShow_Postfix), "ClusterMapScreen.OnShow");
             ForgetOnSceneLoad(() =>
             {
                 sun = null;
                 sunUp = false;
+                centred = false;
                 SpaceColonyData.Forget();
             });
         }
@@ -109,7 +111,45 @@ namespace GravitasToolkit.Features.Space
             }
             sun.Star = star;
             // Telescopes would otherwise aim at the hidden centre hex; revealing it is harmless without the mod.
-            ClusterGrid.Instance.GetFOWManager()?.RevealLocation(AxialI.ZERO, 0, 0);
+            ClusterGridEntity start = ClusterManager.Instance?.GetStartWorld()?.GetComponent<ClusterGridEntity>();
+            ClusterFogOfWarManager.Instance fow = ClusterGrid.Instance.GetFOWManager();
+            fow?.RevealLocation(AxialI.ZERO, 0, 0);
+            // The game reveals the start's neighbours at generation; done again here for colonies made before this fix.
+            if (start != null)
+            {
+                fow?.RevealLocation(start.Location, 1);
+            }
+        }
+
+        /// <summary>The starmap was centred on the Duplicants' asteroid since the colony loaded.</summary>
+        private static bool centred;
+
+        /// <summary>
+        /// The game opens the starmap on its centre hex, where the base game puts the start; with a sun there, the first
+        /// opening after a load is centred on the asteroid being viewed instead.
+        /// </summary>
+        private static void ClusterMapScreen_OnShow_Postfix(ClusterMapScreen __instance, bool show)
+        {
+            try
+            {
+                if (!show || centred || !sunUp || __instance.mapScrollRect == null)
+                {
+                    return;
+                }
+                ClusterGridEntity world = ClusterManager.Instance?.activeWorld?.GetComponent<ClusterGridEntity>();
+                if (world == null)
+                {
+                    return;
+                }
+                centred = true;
+                Vector3 at = AxialUtil.AxialToWorld(world.Location.r, world.Location.q);
+                RectTransform content = __instance.mapScrollRect.content;
+                content.localPosition = new Vector3(-at.x * content.localScale.x, -at.y * content.localScale.y, content.localPosition.z);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("Space.StarmapCentre", e);
+            }
         }
 
         private static void Game_OnSpawn_Postfix()

@@ -8,7 +8,8 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
     /// <summary>
     /// The editor's portrait: the game's own blueprint-room backdrop and Duplicant preview, built exactly as the card builds
     /// them (CharacterContainer.SetAnimator: the MinionSelectPreview prefab, the card's backdrop anim), framed as on the card
-    /// and scaled to the box. The outfit follows the edit live; a whole reroll rebuilds it. Falls back to a plain panel.
+    /// and scaled to the box. The outfit follows the edit live; a whole reroll or a new look rebuilds it. The look is drawn
+    /// from the edited personality, not the stats' (which change only on OK). Falls back to a plain panel.
     /// </summary>
     internal sealed class DupePortrait
     {
@@ -24,6 +25,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
         private KBatchedAnimController anim;
         private KBatchedAnimController backdrop;
         private MinionStartingStats shown;
+        private Personality shownPersonality;
         private string shownOutfit;
         private Rect backdropRect;
         private bool failed;
@@ -60,25 +62,28 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             Frame();
         }
 
-        /// <summary>Shows the Duplicant of <paramref name="stats"/> in <paramref name="outfit"/>; cheap when only the outfit changed.</summary>
-        public void Show(MinionStartingStats stats, DupeOutfitInfo outfit, bool bionic)
+        /// <summary>
+        /// Shows the Duplicant of <paramref name="stats"/> with the look of <paramref name="personality"/> in
+        /// <paramref name="outfit"/>; cheap when only the outfit changed.
+        /// </summary>
+        public void Show(MinionStartingStats stats, Personality personality, DupeOutfitInfo outfit, bool bionic)
         {
-            if (stats == null || failed)
+            if (stats == null || personality == null || failed)
             {
                 plain.color = bionic ? DupeColors.PortraitBionic : DupeColors.PortraitBlue;
                 return;
             }
             try
             {
-                if (stats != shown || anim == null)
+                if (stats != shown || personality != shownPersonality || anim == null)
                 {
-                    Build(stats, bionic);
+                    Build(stats, personality, bionic);
                     shownOutfit = "\u0001";
                 }
                 string id = outfit != null ? outfit.Id : null;
                 if (anim != null && id != shownOutfit)
                 {
-                    stats.ApplyOutfit(stats.personality, anim.gameObject, outfit != null ? outfit.Outfit : default);
+                    stats.ApplyOutfit(personality, anim.gameObject, outfit != null ? outfit.Outfit : default);
                     shownOutfit = id;
                 }
             }
@@ -101,12 +106,14 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             anim = null;
             backdrop = null;
             shown = null;
+            shownPersonality = null;
         }
 
-        private void Build(MinionStartingStats stats, bool bionic)
+        private void Build(MinionStartingStats stats, Personality personality, bool bionic)
         {
             Clear();
             shown = stats;
+            shownPersonality = personality;
             plain.color = bionic ? DupeColors.PortraitBionic : DupeColors.PortraitBlue;
             if (card == null || card.contentBody == null)
             {
@@ -170,8 +177,11 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             BaseMinionConfig.ConfigureSymbols(preview);
             stats.ApplyTraits(preview);
             stats.ApplyRace(preview);
-            stats.ApplyAccessories(preview);
-            stats.ApplyJoyResponseOutfit(stats.personality, preview);
+            // MinionStartingStats.ApplyAccessories with the edited personality.
+            Accessorizer accessorizer = preview.GetComponent<Accessorizer>();
+            accessorizer.ApplyMinionPersonality(personality);
+            accessorizer.UpdateHairBasedOnHat();
+            stats.ApplyJoyResponseOutfit(personality, preview);
             stats.ApplyExperience(preview);
             KAnimFile idle = Assets.GetAnim(card.GetIdleAnim(stats));
             if (idle != null)

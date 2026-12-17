@@ -16,6 +16,7 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// <summary>The state of <see cref="Source"/> as rolled: the Reset target and what "untouched" means.</summary>
         internal DupeState Roll;
 
+        /// <summary>The look (face, hair, body, name and gender keys); "New look" changes it alone.</summary>
         public Personality Personality;
         public bool Bionic;
         public string Name;
@@ -77,8 +78,9 @@ namespace GravitasToolkit.Features.DupeGeneration
         /// <summary>Same Duplicant in every respect the card or the points show (the remembered raise included).</summary>
         internal bool SameAs(DupeState other)
         {
-            return other != null && Source == other.Source && Name == other.Name && SameTraits(other) && SameInterestsAndLevels(other)
-                && SameRaised(other) && Stress == other.Stress && Joy == other.Joy && Outfit == other.Outfit && Budget == other.Budget;
+            return other != null && Source == other.Source && Personality == other.Personality && Name == other.Name && SameTraits(other)
+                && SameInterestsAndLevels(other) && SameRaised(other) && Stress == other.Stress && Joy == other.Joy && Outfit == other.Outfit
+                && Budget == other.Budget;
         }
 
         internal bool SameTraits(DupeState other) => SameList(Traits, other.Traits);

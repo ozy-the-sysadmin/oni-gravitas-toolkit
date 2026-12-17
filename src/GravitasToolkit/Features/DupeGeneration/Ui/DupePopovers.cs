@@ -110,7 +110,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
                 return;
             }
             figure.Place(0f, 0f, w - 8f, 70f);
-            figure.Show(s.State.Source, outfit, s.Bionic);
+            figure.Show(s.State.Source, s.Personality, outfit, s.Bionic);
             icon.gameObject.SetActive(figure.Anim == null);
         }
 
