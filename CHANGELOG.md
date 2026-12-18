@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.23.4 - 2026-12-18
+
+### Fixed
+- A tile being built over another tile (a mesh, airflow or insulated tile) now joins the tiles of its kind beside it while it is built, instead of drawing as a lone framed block.
+
 ## v0.23.3 - 2026-12-18
 
 ### Changed
