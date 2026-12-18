@@ -166,6 +166,11 @@ namespace GravitasToolkit.Features
             try
             {
                 AccessorySlot slot = Db.Get().AccessorySlots.Hair;
+                // The skills screen and assignment lists pass the Duplicant's assignables proxy.
+                if (identityObject is MinionAssignablesProxy proxy)
+                {
+                    identityObject = proxy.target;
+                }
                 Accessory hair = identityObject is MinionIdentity live ? live.GetComponent<Accessorizer>()?.GetAccessory(slot)
                     : identityObject is StoredMinionIdentity stored ? stored.GetAccessory(slot) : null;
                 HairLayer.UpdatePortrait(controller, hair);

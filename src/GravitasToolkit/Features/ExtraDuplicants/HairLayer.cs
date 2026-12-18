@@ -54,10 +54,14 @@ namespace GravitasToolkit.Features
         private static readonly int[] RefreshAt = { 3, 30, 90, 240 };
         private int framesSinceStart, nextRefresh;
 
-        /// <summary>A hair accessory was put on: give a Duplicant wearing one of ours the layer, turn it off otherwise.</summary>
+        /// <summary>
+        /// A hair accessory was put on: give a Duplicant wearing one of ours the layer, turn it off otherwise. Also a UI
+        /// body with its own accessorizer (the skills screen's full-body Duplicant, FullBodyUIMinionWidget).
+        /// </summary>
         internal static void Update(Accessorizer accessorizer, Accessory hair)
         {
-            if (accessorizer.GetComponent<MinionIdentity>() == null)
+            if (accessorizer.GetComponent<MinionIdentity>() == null
+                && (!accessorizer.TryGetComponent(out KBatchedAnimController anim) || anim.materialType != KAnimBatchGroup.MaterialType.UI))
             {
                 return;
             }
