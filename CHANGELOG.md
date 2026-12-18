@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.23.1 - 2026-12-17
+
+### Changed
+- New colony: the geysers card shows the total, then Mandatory, Forced and Random sections; each geyser you force takes a random one's place.
+- New colony: the plain mouse wheel over the starmap zooms it (Alt is no longer needed); dragging the zoomed map shows the closed hand; the start's gold hexagon is drawn under the asteroid.
+
+### Fixed
+- New colony: with a large count, the Points of interest tab says "POIs" so the number stays inside it.
+
 ## v0.23.0 - 2026-12-17
 
 ### New
