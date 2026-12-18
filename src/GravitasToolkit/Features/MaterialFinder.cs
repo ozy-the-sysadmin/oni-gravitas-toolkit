@@ -44,11 +44,6 @@ namespace GravitasToolkit.Features
         private static LocString NextTooltip = "Moves the camera to the next building made with this material and selects it";
         private static LocString ShowAllText = "Show all";
         private static LocString ShowAllTooltip = "Back to the normal Materials overlay";
-        private static LocString FindButtonText = "Find Material";
-        private static LocString FindButtonTooltipFormat = "Opens the Materials overlay showing everything built with {0} on this asteroid";
-
-        /// <summary>A user-menu icon that exists in the game's set (UserMenuScreen.icons).</summary>
-        private const string FindButtonIcon = "action_follow_cam";
 
         private const int GridColumns = 6;
         private const float IconCell = 40f;
@@ -131,8 +126,6 @@ namespace GravitasToolkit.Features
         private static string lastSummary;
         private static readonly UnityEngine.Events.UnityAction<string> onSearchChanged = OnSearchChanged;
 
-        private static readonly List<KIconButtonMenu.ButtonInfo> buttonList = new List<KIconButtonMenu.ButtonInfo>();
-
         public MaterialFinder()
         {
             instance = this;
@@ -159,8 +152,6 @@ namespace GravitasToolkit.Features
                 nameof(GetTileColour_Prefix), "SimDebugView.GetTileColour");
             Postfix(AccessTools.Method(typeof(OverlayLegend), nameof(OverlayLegend.SetLegend), new[] { typeof(OverlayModes.Mode), typeof(bool) }),
                 nameof(SetLegend_Postfix), "OverlayLegend.SetLegend");
-            Postfix(AccessTools.Method(typeof(UserMenu), nameof(UserMenu.AppendToScreen)),
-                nameof(AppendToScreen_Postfix), "UserMenu.AppendToScreen");
             ForgetOnSceneLoad(ForgetColony);
         }
 
@@ -867,88 +858,6 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("MaterialFinder.Next", e);
-            }
-        }
-
-        // ---- Find Material button -------------------------------------------------------------------
-
-        private static void AppendToScreen_Postfix(GameObject go, UserMenuScreen screen)
-        {
-            try
-            {
-                if (!instance.Active || go == null || screen == null)
-                {
-                    return;
-                }
-                Tag tag = MaterialOf(go);
-                if (!tag.IsValid)
-                {
-                    return;
-                }
-                buttonList.Clear();
-                buttonList.Add(new KIconButtonMenu.ButtonInfo(FindButtonIcon, FindButtonText, () => FindFrom(tag),
-                    tooltipText: string.Format(FindButtonTooltipFormat, tag.ProperNameStripLink())));
-                screen.AddButtons(buttonList);
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("MaterialFinder.AppendToScreen", e);
-            }
-        }
-
-        /// <summary>A deconstructable building's main material, or the material of a loose chunk.</summary>
-        private static Tag MaterialOf(GameObject go)
-        {
-            if (go.TryGetComponent(out BuildingComplete building))
-            {
-                if (!go.TryGetComponent(out Deconstructable deconstructable) || !deconstructable.allowDeconstruction)
-                {
-                    return Tag.Invalid;
-                }
-                Tag[] elements = deconstructable.constructionElements;
-                if (elements != null && elements.Length > 0)
-                {
-                    return elements[0];
-                }
-                return building.primaryElement != null && building.primaryElement.Element != null
-                    ? building.primaryElement.Element.tag
-                    : Tag.Invalid;
-            }
-            if (go.TryGetComponent(out Pickupable _) && go.TryGetComponent(out PrimaryElement primary)
-                && go.TryGetComponent(out KPrefabID id))
-            {
-                Element element = primary.Element;
-                if (element != null && element.IsSolid && id.PrefabTag == element.tag)
-                {
-                    return element.tag;
-                }
-            }
-            return Tag.Invalid;
-        }
-
-        private static void FindFrom(Tag tag)
-        {
-            try
-            {
-                selected = tag;
-                searchText = "";
-                if (searchField != null)
-                {
-                    searchField.text = "";
-                }
-                if (IsTileModeOpen())
-                {
-                    Pick(tag);
-                }
-                else if (OverlayScreen.Instance != null)
-                {
-                    // Enable builds the match set for the new choice; the legend then shows the panel.
-                    OverlayScreen.Instance.ToggleOverlay(OverlayModes.TileMode.ID);
-                }
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("MaterialFinder.Find", e);
             }
         }
 

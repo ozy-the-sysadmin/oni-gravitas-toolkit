@@ -6624,16 +6624,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.LOGIC_LABELS.BIT_FORMAT"
 msgid "Bit {0}"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FIND_BUTTON_TEXT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FIND_BUTTON_TEXT"
-msgid "Find Material"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FIND_BUTTON_TOOLTIP_FORMAT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FIND_BUTTON_TOOLTIP_FORMAT"
-msgid "Opens the Materials overlay showing everything built with {0} on this asteroid"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.MANY_BUILDINGS_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.MANY_BUILDINGS_FORMAT"
 msgid "{0} buildings"
@@ -10421,7 +10411,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.TOOLTIP"
-msgid "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. Deconstructable buildings and loose materials also get a Find Material button. With no material picked, the overlay is unchanged."
+msgid "Adds a material picker to the Materials overlay. Pick a material to light up, in pulsing gold, every building, tile, pipe and wire on the current asteroid built with it (as any of its ingredients); everything else is dimmed. The panel counts them and the mass of that material they hold, and Next moves the camera to each one in turn and selects it, ready for the Deconstruct tool. With no material picked, the overlay is unchanged."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_LOOSE.NAME
