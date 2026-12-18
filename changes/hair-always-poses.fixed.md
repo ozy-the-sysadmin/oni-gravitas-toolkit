@@ -1,1 +1,0 @@
-Extra Duplicants: hairstyles stay whole while eating, sleeping and in other poses that use the always-shown hair (no more cut hair or stray "beard"), and Duplicant portraits (schedule, vitals) show the whole hairstyle.

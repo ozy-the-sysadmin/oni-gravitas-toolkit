@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.23.2 - 2026-12-18
+
+### Changed
+- Material finder: the Find Material button on buildings and loose materials is gone; the picker in the Materials overlay does the job.
+
+### Fixed
+- Extra Duplicants: hairstyles stay whole while eating, sleeping and in other poses that use the always-shown hair (no more cut hair or stray "beard"), and Duplicant portraits (schedule, vitals) show the whole hairstyle.
+- Space: with a sun, the start's neighbouring asteroids keep to their own climate (a hot one no longer follows a cold start to the edge of the map); the "against its climate" warning is gone.
+
 ## v0.23.1 - 2026-12-17
 
 ### Changed
