@@ -47,14 +47,15 @@ loads without the mod.
   slider's (a point of interest that becomes an artifact is listed, not counted).
 - **Asteroid card** (click a row or map object): asteroid, size, world traits, meteor showers, light & radiation, geysers,
   landmarks. Each opens a chooser with Back / Done / Reset.
-- **Geysers & volcanoes** chooser: three sections (Likely only when the asteroid has such rules). Certain: one tile per
-  geyser (picture over name, "×n"), the asteroid's own with a lock (tooltip: why, e.g. part of a set-piece) or ✕ (one
-  fewer; a removed one stays dimmed with + to bring it back), added ones with ✕, then a dashed "+ Add" tile opening the
-  add page (search by name or output). Likely ("placed when there is room"): in framed wells, single-type rules as tiles
-  like the certain ones, each pool of several types in its own well with "3 of these 8" and a stepper (on the section
-  line when it is the only one). A pool cannot go above its own number: the generator would only add more of its first
-  type. Any type: the random geysers' stepper and "?". Tile tooltips: name, element and temperature. Steppers and ✕ are
-  26 units for touch; the list scrolls in a fixed height.
+- **Geysers & volcanoes** chooser: at the top the total and one bar segment per geyser (grey mandatory, pink forced,
+  dim random); then three sections, each with a matching swatch. Mandatory: the asteroid's guaranteed geysers (and
+  set-pieces placed when there is room), one locked tile each, "×n". Forced: the geysers the player adds, "n/max" where
+  max is the asteroid's random places (its geyser Try pools and random geysers, Geoactive's included); each forced one
+  takes a random place (pools first, then random geysers, `ColonyGeysers.Apply`), ✕ removes one, the dashed Add tile
+  (search page by name or output) greys out at the limit. Random: "left/max" and small pictures of what a random place
+  can become (the pools' types, plus every generic geyser when the asteroid has random geysers; "+n" lists the rest),
+  named on hover. Total and Random stay in view; the tiles between them scroll. Forced geysers are placed before the
+  pools (priority just above them).
 - **Space** (toolbar star button after Content, Spaced Out with `SpaceSun` on): the star on the centre hex (a random
   one when the window opens; None takes it away), eclipses and solar flares, when they start; with a star the card gains a Solar flares row and its light chooser moves the asteroid.
   See [space.md](space.md).
@@ -173,7 +174,7 @@ had that landing and are left as they are.
 | Wish | Handling |
 |---|---|
 | Choose which asteroid gets a story trait | Not offered (the game places them; cannot be guaranteed). |
-| Exact random geyser types before generation | Summary shows guaranteed / usually / "+ n random" counts. |
+| Exact random geyser types before generation | The chooser shows what each random place can become. |
 | Remove a geyser inside a biome set-piece | Shown as fixed. |
 | Edit a POI field's elements | Change the POI type instead. |
 | Polluted Brine Vent | No template: offered as unavailable. |

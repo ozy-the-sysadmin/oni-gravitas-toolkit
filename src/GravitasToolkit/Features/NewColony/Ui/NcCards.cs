@@ -341,11 +341,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
             M.Outside = Cancel;
         }
 
-        private void Begin(string view, string setting)
+        private void Begin(string view, string setting, string subtitle = null)
         {
             View = view;
             string role = adding ? T.AddTitle : A != null && A.IsStart ? T.StartingAsteroid : T.AsteroidTitle;
-            M.Begin(setting == null ? role : string.Format(T.TitleFormat, Name, setting), CardW);
+            M.Begin(setting == null ? role : string.Format(T.TitleFormat, Name, setting), CardW, subtitle);
             worldScroll = null;
         }
 
@@ -616,17 +616,10 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void GeysersValue(RectTransform area, float w)
         {
             GeyserSummary summary = S.Geysers(draft, index);
-            int usually = 0;
-            foreach (GeyserRow row in summary.Usually)
-            {
-                usually += row.Count;
-            }
-            string usuallyText = usually > 0 ? string.Format(T.UsuallyFormat, usually) : null;
-            string randomText = summary.Random > 0 ? string.Format(T.RandomGeysersFormat, summary.Random) : null;
-            // The notes and a "+n" chip always fit: chips stop early rather than push them under the chevron.
+            string randomText = summary.RandomLeft > 0 ? string.Format(T.RandomGeysersFormat, summary.RandomLeft) : null;
+            // The note and a "+n" chip always fit: chips stop early rather than push them under the chevron.
             TextStyleSetting noteStyle = UiText.Body(12, UiPalette.Faint);
-            float reserve = 44f + (usuallyText != null ? UiText.Width(usuallyText, noteStyle) + 10f : 0f)
-                + (randomText != null ? UiText.Width(randomText, noteStyle) + 8f : 0f);
+            float reserve = 44f + (randomText != null ? UiText.Width(randomText, noteStyle) + 8f : 0f);
             float x = 0f;
             int shown = 0;
             int total = 0;
@@ -665,13 +658,9 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 x = Note(area, T.NoGeysers, 0f, true);
             }
-            if (usuallyText != null)
-            {
-                x = Note(area, usuallyText, x + 2f);
-            }
             if (randomText != null)
             {
-                Note(area, randomText, x);
+                Note(area, randomText, x + 2f);
             }
         }
 
@@ -1473,255 +1462,206 @@ namespace GravitasToolkit.Features.NewColony.Ui
         // ------------------------------------------------------------------------------------------------
 
         private const float GeyserHeadH = 32f;
-        private const float CertainTileH = 90f;
-        private const float CertainIcon = 40f;
-        private const float PoolTileH = 76f;
-        private const float PoolIcon = 32f;
-        /// <summary>The stepper of a section header, enlarged so its buttons are 26 units (fingers on the Deck).</summary>
-        private const float StepperScale = 26f / 18f;
+        private const float CertainTileH = 76f;
+        private const float CertainIcon = 32f;
 
         /// <summary>
-        /// Three sections: Certain (one tile per geyser, the asteroid's own locked or removable, the added ones, then "+ Add"),
-        /// Likely (the "placed when there is room" rules in framed wells: single types as tiles like the certain ones, each
-        /// pool of several types in its own well, "n of these m"), Any type (random geysers, one stepper). Every control is
-        /// at least 26 units and nothing needs hover.
+        /// The geysers in three sections, the total after the title: Mandatory (the asteroid's own, locked), Forced (the ones the
+        /// player adds, out of how many can be: each takes a random one's place; ✕ to remove, Add greyed at the limit) and
+        /// Random (how many are left to chance out of the total, with small pictures of what they can become). Every control
+        /// is at least 26 units and nothing needs hover.
         /// </summary>
         private void ShowGeysers()
         {
+            GeyserSummary summary = S.Geysers(draft, index);
             Begin("geysers", T.RowGeysers);
             AsteroidSetup a = A;
             RectTransform body = M.Body;
             float w = M.BodyWidth;
-            GeyserSummary summary = S.Geysers(draft, index);
             Dictionary<string, GeyserTypeInfo> types = new Dictionary<string, GeyserTypeInfo>();
             foreach (GeyserTypeInfo t in S.GeyserTypes(draft))
             {
                 types[t.PrefabId] = t;
             }
-            const float listH = 400f;
-            UiScroll scroll = NcTiles.Scroll(body, 0f, w, listH);
-            RectTransform c = scroll.Content;
+            // The total and the Random line stay in view; the tiles between them scroll.
+            const float listH = 360f;
             float cw = w - 10f;
+            float top = GeyserSlots(body, cw, summary);
+            UiScroll scroll = NcTiles.Scroll(body, top, w, listH);
+            RectTransform c = scroll.Content;
+            float tw = (cw - 3f * 6f) / 4f;
             float y = 0f;
 
-            List<KeyValuePair<GeyserRow, string>> tiles = new List<KeyValuePair<GeyserRow, string>>();
-            List<GeyserRow> pools = new List<GeyserRow>();
-            int certain = SplitGeysers(summary.Guaranteed, tiles, pools);
-            GeyserHead(c, y, T.Certain, certain > 0 ? certain.ToString() : null, T.CertainNote);
+            List<KeyValuePair<GeyserRow, string>> mandatory = new List<KeyValuePair<GeyserRow, string>>();
+            List<GeyserRow> forced = new List<GeyserRow>();
+            List<GeyserRow> rows = new List<GeyserRow>(summary.Guaranteed);
+            rows.AddRange(summary.Usually.FindAll(r => !r.Removable));
+            foreach (GeyserRow row in rows)
+            {
+                if (row.Added)
+                {
+                    forced.Add(row);
+                    continue;
+                }
+                if (row.Count <= 0)
+                {
+                    continue;
+                }
+                foreach (string prefab in row.Prefabs)
+                {
+                    mandatory.Add(new KeyValuePair<GeyserRow, string>(row, prefab));
+                }
+            }
+            if (mandatory.Count > 0)
+            {
+                GeyserHead(c, y, T.Mandatory, null, SlotMandatory);
+                y += GeyserHeadH + 2f;
+                for (int i = 0; i < mandatory.Count; i++)
+                {
+                    GeyserRow row = mandatory[i].Key;
+                    string prefab = mandatory[i].Value;
+                    string name = row.Names[row.Prefabs.IndexOf(prefab)];
+                    RectTransform tile = NcTiles.Tile(c, (i % 4) * (tw + 6f), y + (i / 4) * (CertainTileH + 6f), tw, CertainTileH, NcArt.Prefab(prefab), Color.white,
+                        UiText.Plain(name), UiPalette.Text, false, false, null, null, GeyserTip(name, prefab, types, row.Fixed), null, true, CertainIcon);
+                    if (row.Count > 1 && row.Prefabs.Count == 1)
+                    {
+                        NcTiles.Tag(tile, string.Format(T.TimesFormat, row.Count), null);
+                    }
+                    UiKit.Icon(tile, "Lock", UiGlyphs.Lock, UiPalette.WithAlpha(UiPalette.Dim, 0.6f), tw - 18f, 6f, 12f);
+                }
+                y += ((mandatory.Count + 3) / 4) * (CertainTileH + 6f);
+                y = GeyserRule(c, y, cw);
+            }
+
+            GeyserHead(c, y, T.Forced, string.Format(T.OfFormat, summary.Forced, summary.Capacity), SlotForced);
             y += GeyserHeadH + 2f;
-            float tw = (cw - 3f * 6f) / 4f;
-            for (int i = 0; i <= tiles.Count; i++)
+            for (int i = 0; i <= forced.Count; i++)
             {
                 float x = (i % 4) * (tw + 6f);
                 float ty = y + (i / 4) * (CertainTileH + 6f);
-                if (i == tiles.Count)
+                if (i == forced.Count)
                 {
-                    UiButton.Create(c, "AddGeyser", T.AddButton, UiGlyphs.Plus, x, ty, tw, CertainTileH, () => ShowGeyserAdd(), T.AddGeyserTitle, UiButtonKind.Dashed, 15);
+                    UiButton add = UiButton.Create(c, "AddGeyser", T.AddButton, UiGlyphs.Plus, x, ty, tw, CertainTileH, () => ShowGeyserAdd(),
+                        summary.Forced < summary.Capacity ? (string)T.AddGeyserTitle : T.ForcedFull, UiButtonKind.Dashed, 15);
+                    add.Disabled = summary.Forced >= summary.Capacity;
+                    continue;
                 }
-                else
+                GeyserRow row = forced[i];
+                string prefab = row.Prefabs[0];
+                string name = row.Names[0];
+                RectTransform tile = NcTiles.Tile(c, x, ty, tw, CertainTileH, NcArt.Prefab(prefab), Color.white, UiText.Plain(name), UiPalette.Text,
+                    false, false, null, null, GeyserTip(name, prefab, types, null), null, true, CertainIcon);
+                if (row.Count > 1)
                 {
-                    GeyserTile(c, x, ty, tw, CertainTileH, CertainIcon, tiles[i].Key, tiles[i].Value, types);
+                    NcTiles.Tag(tile, string.Format(T.TimesFormat, row.Count), null);
                 }
+                string key = row.Key;
+                int count = row.Count;
+                UiInline remove = UiInline.Create(tile, "Remove", UiGlyphs.Close, tw - 28f, 2f, () => SetGeyserCount(key, true, 0, count - 1), count > 1 ? T.RemoveOne : T.RemoveAll, 26f, 12f);
+                remove.HoverColour = UiPalette.Bad;
             }
-            y += (tiles.Count / 4 + 1) * (CertainTileH + 6f);
-            foreach (GeyserRow row in pools)
-            {
-                PoolLine(c, ref y, cw, row);
-                GeyserPool(c, ref y, cw, row, types);
-            }
-
-            tiles.Clear();
-            pools.Clear();
-            SplitGeysers(summary.Usually, tiles, pools);
-            if (tiles.Count + pools.Count > 0)
-            {
-                y += 6f;
-                // One pool alone (the usual case) carries its chip and stepper on the section's own line.
-                GeyserRow only = tiles.Count == 0 && pools.Count == 1 ? pools[0] : null;
-                GeyserHead(c, y, T.Likely, only != null ? PoolChip(only) : null, T.LikelyNote);
-                if (only != null)
-                {
-                    PoolStepper(c, cw, y, only);
-                }
-                y += GeyserHeadH + 2f;
-                if (tiles.Count > 0)
-                {
-                    RectTransform well = Well(c, ref y, cw, tiles.Count, out float wtw);
-                    for (int i = 0; i < tiles.Count; i++)
-                    {
-                        GeyserTile(well, WellPad + (i % 4) * (wtw + 6f), WellPad + (i / 4) * (PoolTileH + 6f), wtw, PoolTileH, PoolIcon, tiles[i].Key, tiles[i].Value, types);
-                    }
-                }
-                foreach (GeyserRow row in pools)
-                {
-                    if (only == null)
-                    {
-                        PoolLine(c, ref y, cw, row);
-                    }
-                    GeyserPool(c, ref y, cw, row, types);
-                }
-            }
-
-            y += 4f;
-            UiKit.Rule(c, "Line", 0f, y, cw, 1f, UiPalette.Separator);
-            y += 8f;
-            float nx = GeyserHead(c, y, T.AnyType, null, T.AnyTypeNote);
-            host.Popover.HelpButton(c, nx + 4f, y + (GeyserHeadH - 20f) / 2f, b => host.Popover.Toggle(b, T.HelpGeysersIntro, T.HelpGeysers));
-            float sx = cw - 62f * StepperScale;
-            int ownRandom = summary.RandomOwn;
-            GeyserStepper(c, sx, y, summary.Random, v =>
-            {
-                A.Geysers.Random = v == ownRandom ? (int?)null : v;
-                Changed();
-                ShowGeysers();
-            }, 999);
-            if (a.Geysers.Random != null)
-            {
-                NcUi.Label(c, string.Format(T.NormallyFormat, ownRandom), sx - 110f, y, 102f, GeyserHeadH, 12, UiPalette.Faint, false, TextAlignmentOptions.MidlineRight);
-            }
-            y += GeyserHeadH + 4f;
-            if (summary.MayNotFit)
-            {
-                NcUi.Label(c, T.MayNotFit, 0f, y, cw, 20f, 12, UiPalette.Warn);
-                y += 24f;
-            }
+            y += (forced.Count / 4 + 1) * (CertainTileH + 6f) - 4f;
             scroll.ContentHeight = y;
+            float shown = Math.Min(listH, y);
+            UiKit.Place((RectTransform)scroll.transform.parent, 0f, top, w, shown);
+
+            float ry = GeyserRule(body, top + shown, cw);
+            float px = GeyserHead(body, ry, T.Random, string.Format(T.OfFormat, summary.RandomLeft, summary.Capacity), null) + 6f;
+            RandomPictures(body, px, ry, cw - px, summary.RandomPrefabs, types);
             PickerFooter(() => A.Geysers = new GeyserSetup(), !a.Geysers.IsEmpty);
-            M.Finish(listH);
+            M.Finish(ry + GeyserHeadH);
         }
 
-        /// <summary>A section header: title, an optional count chip, a dim note; returns the x after the note.</summary>
-        private static float GeyserHead(RectTransform c, float y, string title, string chip, string note)
+        /// <summary>A thin line between two sections, with room on both sides.</summary>
+        private static float GeyserRule(RectTransform c, float y, float cw)
         {
-            LocText t = NcUi.Label(c, title.ToUpperInvariant(), 2f, y, 300f, GeyserHeadH, 15, UiPalette.Text, false, TextAlignmentOptions.MidlineLeft, false);
-            float x = 2f + UiText.Width(t);
-            UiKit.Place(t.rectTransform, 2f, y, x - 2f + 2f, GeyserHeadH);
+            y += 6f;
+            UiKit.Rule(c, "Line", 0f, y, cw, 1f, UiPalette.Separator);
+            return y + 9f;
+        }
+
+        private static readonly Color SlotMandatory = new Color(0.54f, 0.56f, 0.65f);
+        private static readonly Color SlotForced = new Color(0.75f, 0.33f, 0.54f);
+        private static readonly Color SlotRandom = new Color(0.33f, 0.35f, 0.44f, 0.55f);
+        private const float SlotSwatch = 10f;
+
+        /// <summary>
+        /// The total, then one segment per geyser in its section's colour (mandatory, forced, random): the asteroid's real
+        /// number at a glance. Returns the y below it.
+        /// </summary>
+        private static float GeyserSlots(RectTransform c, float cw, GeyserSummary summary)
+        {
+            const float h = 30f;
+            LocText total = NcUi.Label(c, summary.Total.ToString(), 2f, 0f, 60f, h, 22, UiPalette.Text, false, TextAlignmentOptions.MidlineLeft, false);
+            float x = 2f + UiText.Width(total) + 10f;
+            UiKit.Place(total.rectTransform, 2f, 0f, x - 2f, h);
+            LocText label = NcUi.Label(c, T.GeysersWord, x, 0f, 120f, h, 12, UiPalette.Dim, false, TextAlignmentOptions.MidlineLeft);
+            x += UiText.Width(label) + 10f;
+            int n = summary.Total;
+            if (n > 0)
+            {
+                const float gap = 3f;
+                float sw = (cw - x - (n - 1) * gap) / n;
+                for (int i = 0; i < n; i++)
+                {
+                    Color colour = i < summary.Mandatory ? SlotMandatory : i < summary.Mandatory + summary.Forced ? SlotForced : SlotRandom;
+                    Swatch(c, "Slot", x + i * (sw + gap), (h - 10f) / 2f, sw, 10f, colour);
+                }
+            }
+            return h + 10f;
+        }
+
+        private static void Swatch(RectTransform c, string name, float x, float y, float w, float h, Color colour)
+        {
+            RectTransform rt = UiKit.Rect(c, name);
+            UiKit.Place(rt, x, y, w, h);
+            UiKit.Image(rt, colour, UiGlyphs.Rounded);
+        }
+
+        /// <summary>A section header: its colour swatch, title and an optional count chip; returns the x after them.</summary>
+        private static float GeyserHead(RectTransform c, float y, string title, string chip, Color? swatch)
+        {
+            Swatch(c, "Swatch", 2f, y + (GeyserHeadH - SlotSwatch) / 2f, SlotSwatch, SlotSwatch, swatch ?? SlotRandom);
+            float tx = 2f + SlotSwatch + 8f;
+            LocText t = NcUi.Label(c, title.ToUpperInvariant(), tx, y, 300f, GeyserHeadH, 15, UiPalette.Text, false, TextAlignmentOptions.MidlineLeft, false);
+            float x = tx + UiText.Width(t);
+            UiKit.Place(t.rectTransform, tx, y, x - tx + 2f, GeyserHeadH);
             x += 8f;
             if (chip != null)
             {
                 x += NcUi.Chip(c, null, Color.white, chip, UiPalette.Soft, x, y + (GeyserHeadH - 20f) / 2f, 20f) + 8f;
             }
-            LocText n = NcUi.Label(c, note, x, y, 300f, GeyserHeadH, 12, UiPalette.Dim, false, TextAlignmentOptions.MidlineLeft);
-            float nw = UiText.Width(n);
-            UiKit.Place(n.rectTransform, x, y, nw + 2f, GeyserHeadH);
-            return x + nw;
+            return x;
         }
 
-        private static UiStepper GeyserStepper(RectTransform c, float x, float y, int value, System.Action<int> changed, int max)
+        /// <summary>Small pictures of what the random geysers can become, each named on hover; "+n" for those that do not fit.</summary>
+        private static void RandomPictures(RectTransform c, float x, float y, float room, List<string> prefabs, Dictionary<string, GeyserTypeInfo> types)
         {
-            UiStepper s = UiStepper.Create(c, x, y + (GeyserHeadH - 22f * StepperScale) / 2f, value, changed, 0, max, T.RemoveOne, T.AddOne);
-            s.transform.localScale = new Vector3(StepperScale, StepperScale, 1f);
-            return s;
-        }
-
-        /// <summary>"3 of these 8".</summary>
-        private static string PoolChip(GeyserRow row) => string.Format(T.OfTheseFormat, row.Count, row.Prefabs.Count);
-
-        /// <summary>The stepper of a pool, right-aligned on its line; none when the rule cannot change.</summary>
-        private void PoolStepper(RectTransform c, float cw, float y, GeyserRow row)
-        {
-            if (!row.Removable)
+            const float size = 24f;
+            const float step = size + 2f;
+            int fit = prefabs.Count;
+            if (fit * step > room)
             {
-                return;
+                fit = Math.Max(0, (int)((room - 40f) / step));
             }
-            string key = row.Key;
-            int own = row.OwnCount;
-            // More than the rule's own number would only add more of its first type.
-            GeyserStepper(c, cw - 62f * StepperScale, y, row.Count, v => SetGeyserCount(key, false, own, v), Math.Max(own, row.Count));
-        }
-
-        /// <summary>
-        /// Rows shown as single tiles (one type, or a set-piece's geysers, one locked tile each) and pools (one of several
-        /// types, changed as a whole); returns how many geysers the rows place.
-        /// </summary>
-        private static int SplitGeysers(List<GeyserRow> rows, List<KeyValuePair<GeyserRow, string>> tiles, List<GeyserRow> pools)
-        {
-            int count = 0;
-            foreach (GeyserRow row in rows)
+            for (int i = 0; i < fit; i++)
             {
-                if (row.Count <= 0 && !row.Removable || row.Prefabs.Count == 0)
+                string prefab = prefabs[i];
+                Image icon = UiKit.Icon(c, "Possible", NcArt.Prefab(prefab), Color.white, x + i * step, y + (GeyserHeadH - size) / 2f, size);
+                icon.raycastTarget = true;
+                string name = ColonyCatalog.GeyserName(prefab);
+                UiKit.Tip(icon.gameObject, GeyserTip(name, prefab, types, null));
+            }
+            if (fit < prefabs.Count)
+            {
+                List<string> rest = new List<string>();
+                for (int i = fit; i < prefabs.Count; i++)
                 {
-                    continue;
+                    rest.Add(UiText.Plain(ColonyCatalog.GeyserName(prefabs[i])));
                 }
-                count += row.Count;
-                if (row.Prefabs.Count == 1 || !row.Removable)
-                {
-                    foreach (string prefab in row.Prefabs)
-                    {
-                        tiles.Add(new KeyValuePair<GeyserRow, string>(row, prefab));
-                    }
-                }
-                else
-                {
-                    pools.Add(row);
-                }
+                NcUi.Chip(c, null, Color.white, string.Format(T.MoreFormat, prefabs.Count - fit), UiPalette.Soft, x + fit * step + 4f, y + (GeyserHeadH - 20f) / 2f, 20f,
+                    string.Join("\n", rest.ToArray()));
             }
-            return count;
-        }
-
-        /// <summary>A pool's own line when a section holds several: its chip and stepper.</summary>
-        private void PoolLine(RectTransform c, ref float y, float cw, GeyserRow row)
-        {
-            NcUi.Chip(c, null, Color.white, PoolChip(row), UiPalette.Soft, 2f, y + (GeyserHeadH - 20f) / 2f, 20f);
-            PoolStepper(c, cw, y, row);
-            y += GeyserHeadH + 2f;
-        }
-
-        private const float WellPad = 6f;
-
-        /// <summary>A framed dark well for <paramref name="count"/> small tiles, four a row; gives the tile width.</summary>
-        private static RectTransform Well(RectTransform c, ref float y, float cw, int count, out float tileW)
-        {
-            int rows = (count + 3) / 4;
-            float h = WellPad * 2f + rows * PoolTileH + (rows - 1) * 6f;
-            RectTransform well = UiKit.Rect(c, "Pool");
-            UiKit.Place(well, 0f, y, cw, h);
-            UiKit.Image(well, UiPalette.Well, UiGlyphs.Rounded);
-            UiKit.Image(UiKit.Fill(well, "Frame"), UiPalette.Separator, UiGlyphs.Outline);
-            tileW = (cw - 2f * WellPad - 3f * 6f) / 4f;
-            y += h + 6f;
-            return well;
-        }
-
-        /// <summary>A pool's types as small tiles in a well.</summary>
-        private static void GeyserPool(RectTransform c, ref float y, float cw, GeyserRow row, Dictionary<string, GeyserTypeInfo> types)
-        {
-            RectTransform well = Well(c, ref y, cw, row.Prefabs.Count, out float tw);
-            for (int i = 0; i < row.Prefabs.Count; i++)
-            {
-                string prefab = row.Prefabs[i];
-                NcTiles.Tile(well, WellPad + (i % 4) * (tw + 6f), WellPad + (i / 4) * (PoolTileH + 6f), tw, PoolTileH, NcArt.Prefab(prefab), Color.white,
-                    UiText.Plain(row.Names[i]), UiPalette.Text, false, row.Count <= 0, null, null, GeyserTip(row.Names[i], prefab, types, row.Fixed), null, true, PoolIcon);
-            }
-        }
-
-        /// <summary>One geyser: picture over name, "×n", a lock (the asteroid's own, fixed) or ✕ (one fewer; + brings back a removed one).</summary>
-        private void GeyserTile(RectTransform c, float x, float y, float w, float h, float iconSize, GeyserRow row, string prefab, Dictionary<string, GeyserTypeInfo> types)
-        {
-            string name = row.Names[row.Prefabs.IndexOf(prefab)];
-            bool gone = row.Count <= 0;
-            RectTransform tile = NcTiles.Tile(c, x, y, w, h, NcArt.Prefab(prefab), Color.white, UiText.Plain(name), UiPalette.Text,
-                false, gone, null, null, GeyserTip(name, prefab, types, row.Fixed), null, true, iconSize);
-            if (row.Count > 1 && row.Prefabs.Count == 1)
-            {
-                NcTiles.Tag(tile, string.Format(T.TimesFormat, row.Count), null);
-            }
-            if (!row.Removable)
-            {
-                UiKit.Icon(tile, "Lock", UiGlyphs.Lock, UiPalette.WithAlpha(UiPalette.Dim, 0.6f), w - 18f, 6f, 12f);
-                return;
-            }
-            string key = row.Key;
-            bool added = row.Added;
-            int own = row.OwnCount;
-            int count = row.Count;
-            if (gone)
-            {
-                UiInline.Create(tile, "Restore", UiGlyphs.Plus, w - 28f, 2f, () => SetGeyserCount(key, added, own, 1), T.AddOne, 26f, 14f);
-                return;
-            }
-            UiInline remove = UiInline.Create(tile, "Remove", UiGlyphs.Close, w - 28f, 2f, () => SetGeyserCount(key, added, own, count - 1), count > 1 ? T.RemoveOne : T.RemoveAll, 26f, 12f);
-            remove.HoverColour = UiPalette.Bad;
         }
 
         /// <summary>A geyser tile's tooltip: name, what it puts out and how hot, and why it cannot be removed.</summary>

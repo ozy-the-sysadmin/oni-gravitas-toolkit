@@ -188,7 +188,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString ListLastFormat = "{0} and {1}";
         public static LocString PercentFormat = "{0} %";
         public static LocString MoreFormat = "+{0}";
-        public static LocString UsuallyFormat = "+ {0} usually";
         public static LocString RandomGeysersFormat = "+ {0} random";
         public static LocString ResetAsteroid = "Reset this asteroid";
         public static LocString Ok = "OK";
@@ -236,23 +235,18 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString SizeSmall = "May not generate this small";
         public static LocString SizeLarge = "Coarse biomes, slower colony";
         public static LocString SizeFixed = "Fixed set-pieces: may not generate";
-        public static LocString Certain = "Certain";
-        public static LocString CertainNote = "always on this asteroid";
-        public static LocString Likely = "Likely";
-        public static LocString LikelyNote = "placed when there is room";
-        public static LocString AnyType = "Any type";
-        public static LocString AnyTypeNote = "random geysers, any kind";
+        public static LocString Mandatory = "Mandatory";
+        public static LocString Forced = "Forced";
+        public static LocString OfFormat = "{0}/{1}";
+        public static LocString GeysersWord = "geysers";
+        public static LocString ForcedFull = "Every random geyser is forced already.";
         public static LocString AddGeyserTitle = "Add a geyser or volcano";
-        public static LocString NormallyFormat = "normally {0}";
         /// <summary>{0}: how many are placed, {1}: how many types the pool holds.</summary>
-        public static LocString OfTheseFormat = "{0} of these {1}";
         public static LocString TimesFormat = "×{0}";
         /// <summary>{0}: a geyser's name, {1}: how many.</summary>
         public static LocString NameTimesFormat = "{0} × {1}";
         public static LocString GeyserDetailFormat = "{0} · {1}";
-        public static LocString MayNotFit = "Some may not fit on an asteroid this small.";
         public static LocString RemoveOne = "One fewer";
-        public static LocString AddOne = "One more";
         public static LocString RemoveAll = "Remove";
         public static LocString NoGeysers = "None for certain";
         public static LocString OnThisAsteroid = "On this asteroid";
@@ -322,7 +316,6 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString HelpTeleportersIntro = "Whether the teleporter pair is placed (all four buildings at both ends).";
         public static LocString HelpMixingIntro = "How the game uses each level when it builds the cluster (no dice roll).";
         public static LocString HelpSizeIntro = "Both sides of the asteroid scale together.";
-        public static LocString HelpGeysersIntro = "Random geysers are the asteroid's generic geyser rules.";
         public static LocString HelpDemoliorIntro = "Cycles until Demolior hits the starting asteroid.";
         public static LocString HelpCapacityIntro = "Capacity and refill time of this field.";
         public static LocString HelpStyleIntro = "Which kind of cluster you start in.";
@@ -500,17 +493,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             new string[] { HelpSize1Label, HelpSize1 }, new string[] { HelpSize2Label, HelpSize2 }, new string[] { HelpSize3Label, HelpSize3 }, new string[] { HelpSize4Label, HelpSize4 }, new string[] { HelpSize5Label, HelpSize5 }, new string[] { HelpSize6Label, HelpSize6 },
         };
 
-        public static LocString HelpGeysers1Label = "each one";
-        public static LocString HelpGeysers1 = "placed where there is room; its type is drawn where it lands";
-        public static LocString HelpGeysers2Label = "more than fit";
-        public static LocString HelpGeysers2 = "the extra ones are skipped";
 
         /// <summary>Rows of the "?" popover: labels and effects. Built on each open, so a translation loaded at start shows.</summary>
-        public static string[][] HelpGeysers => new[]
-        {
-            new string[] { HelpGeysers1Label, HelpGeysers1 }, new string[] { HelpGeysers2Label, HelpGeysers2 },
-        };
-
         public static LocString HelpDemolior1Label = "Far-Off Forecast";
         public static LocString HelpDemolior1 = "500 cycles";
         public static LocString HelpDemolior2Label = "Slightly Delayed";

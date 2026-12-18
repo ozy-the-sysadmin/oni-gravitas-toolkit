@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
+using HarmonyLib;
 using ObjectCloner;
 using ProcGen;
 using GravitasToolkit.Core;
@@ -36,6 +38,7 @@ namespace GravitasToolkit.Features.NewColony
             templateGeysers.Clear();
             genericSource = null;
             genericSearched = false;
+            genericPrefabs = null;
         }
 
         // ------------------------------------------------------------------------------------------------
@@ -270,6 +273,51 @@ namespace GravitasToolkit.Features.NewColony
             summary.Random = choice.Random ?? summary.RandomOwn;
             total += summary.Random;
             ownTotal += summary.RandomOwn;
+            int mandatory = 0;
+            foreach (GeyserRow row in summary.Guaranteed)
+            {
+                if (row.Added)
+                {
+                    summary.Forced += row.Count;
+                }
+                else
+                {
+                    mandatory += row.Count;
+                }
+            }
+            // A set-piece placed when there is room cannot give its place to a forced geyser: shown with the mandatory ones.
+            foreach (GeyserRow row in summary.Usually)
+            {
+                if (!row.Removable)
+                {
+                    mandatory += row.Count;
+                    continue;
+                }
+                summary.Capacity += row.Count;
+                foreach (string prefab in row.Prefabs)
+                {
+                    if (!summary.RandomPrefabs.Contains(prefab))
+                    {
+                        summary.RandomPrefabs.Add(prefab);
+                    }
+                }
+            }
+            summary.Capacity += summary.Random;
+            if (summary.Random > 0)
+            {
+                foreach (string prefab in GenericPrefabs())
+                {
+                    if (!summary.RandomPrefabs.Contains(prefab))
+                    {
+                        summary.RandomPrefabs.Add(prefab);
+                    }
+                }
+            }
+            // Each forced geyser takes a random one's place.
+            summary.RandomLeft = Math.Max(0, summary.Capacity - summary.Forced);
+            summary.Mandatory = mandatory;
+            summary.Total = mandatory + summary.Forced + summary.RandomLeft;
+            total -= Math.Min(summary.Forced, summary.Capacity);
             long area = (long)world.worldsize.x * world.worldsize.y * asteroid.SizePercent * asteroid.SizePercent / 10000L;
             summary.MayNotFit = total > ownTotal && total > area / CellsPerGeyser;
             return summary;
@@ -300,6 +348,7 @@ namespace GravitasToolkit.Features.NewColony
                 return;
             }
             List<Rule> rules = world.worldTemplateRules;
+            float addPriority = AddedPriority(rules);
             HashSet<Rule> claimed = new HashSet<Rule>();
             Dictionary<string, Rule> byKey = new Dictionary<string, Rule>();
             foreach (KeyedRule keyed in Rules(cached, traits))
@@ -312,8 +361,41 @@ namespace GravitasToolkit.Features.NewColony
                     byKey[keyed.Key] = match;
                 }
             }
+            // Each forced geyser takes a random one's place: the asteroid's Try rules first, then its random geysers.
+            int cut = 0;
+            foreach (int n in choice.Added.Values)
+            {
+                cut += Math.Max(0, n);
+            }
+            Dictionary<string, int> owns = new Dictionary<string, int>(choice.Own);
+            int genericOwn = 0;
+            foreach (KeyedRule keyed in Rules(cached, traits))
+            {
+                if (!IsGeyserRule(keyed.Rule, out bool generic))
+                {
+                    continue;
+                }
+                if (generic)
+                {
+                    genericOwn += RuleCount(keyed.Rule);
+                    continue;
+                }
+                if (keyed.Rule.IsGuaranteeRule() || cut <= 0)
+                {
+                    continue;
+                }
+                int current = owns.TryGetValue(keyed.Key, out int chosen) ? chosen : RuleCount(keyed.Rule);
+                int take = Math.Min(cut, current);
+                owns[keyed.Key] = current - take;
+                cut -= take;
+            }
+            int? randomWanted = choice.Random;
+            if (cut > 0)
+            {
+                randomWanted = Math.Max(0, (randomWanted ?? genericOwn) - cut);
+            }
             Rule template = null;
-            foreach (KeyValuePair<string, int> own in choice.Own)
+            foreach (KeyValuePair<string, int> own in owns)
             {
                 if (!byKey.TryGetValue(own.Key, out Rule rule) || !IsGeyserRule(rule, out bool generic) || generic)
                 {
@@ -346,14 +428,14 @@ namespace GravitasToolkit.Features.NewColony
                 Log.Info("NewColony: " + world.filePath + " geyser rule " + own.Key + ": " + have + " -> " + want + ".");
             }
             List<Rule> random = rules.FindAll(r => IsGeyserRule(r, out bool generic) && generic);
-            if (choice.Random != null)
+            if (randomWanted != null)
             {
                 int have = 0;
                 foreach (Rule rule in random)
                 {
                     have += RuleCount(rule);
                 }
-                int want = Math.Max(0, choice.Random.Value);
+                int want = Math.Max(0, randomWanted.Value);
                 for (int k = random.Count - 1; k >= 0 && have > want; k--)
                 {
                     Rule rule = random[k];
@@ -382,7 +464,6 @@ namespace GravitasToolkit.Features.NewColony
                 Log.Info("NewColony: " + world.filePath + " random geysers -> " + want + ".");
             }
             Rule addSource = random.Count > 0 ? random[0] : template ?? GenericSource();
-            float addPriority = AddedPriority(rules);
             foreach (KeyValuePair<string, int> added in choice.Added)
             {
                 string name = ColonyCatalog.GeyserTemplate(added.Key);
@@ -472,6 +553,41 @@ namespace GravitasToolkit.Features.NewColony
             copy.overridePlacement = Vector2I.minusone;
             copy.priority = priority;
             return copy;
+        }
+
+        private static List<string> genericPrefabs;
+
+        /// <summary>
+        /// The geysers a random geyser can become (the game's generic geysers: GeyserGenericConfig's configs marked generic),
+        /// in the game's order; every geyser type when they cannot be read.
+        /// </summary>
+        public static List<string> GenericPrefabs()
+        {
+            if (genericPrefabs != null)
+            {
+                return genericPrefabs;
+            }
+            List<string> result = new List<string>();
+            try
+            {
+                MethodInfo method = AccessTools.Method(typeof(GeyserGenericConfig), "GenerateConfigs");
+                if (method?.Invoke(new GeyserGenericConfig(), null) is IEnumerable<GeyserGenericConfig.GeyserPrefabParams> configs)
+                {
+                    foreach (GeyserGenericConfig.GeyserPrefabParams config in configs)
+                    {
+                        if (config.isGenericGeyser && DlcManager.IsCorrectDlcSubscribed(config.geyserType) && Assets.TryGetPrefab(config.id) != null)
+                        {
+                            result.Add(config.id);
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("NewColony.GenericGeysers", e);
+            }
+            genericPrefabs = result;
+            return result;
         }
 
         /// <summary>The base game's "GenericGeysers" rule (any world that has one), for its cell filters.</summary>

@@ -167,6 +167,18 @@ namespace GravitasToolkit.Features.NewColony
         public int Random;
         /// <summary>The total asked is unusually high for this asteroid's area: some may not fit (never blocks).</summary>
         public bool MayNotFit;
+        /// <summary>Geysers the asteroid always has (and set-pieces no forced geyser can replace).</summary>
+        public int Mandatory;
+        /// <summary>Geysers the player forced (the added ones).</summary>
+        public int Forced;
+        /// <summary>The asteroid's random places (its geyser Try rules and random geysers): how many the player can force.</summary>
+        public int Capacity;
+        /// <summary>Random places left once the forced ones took theirs.</summary>
+        public int RandomLeft;
+        /// <summary>Geysers on the asteroid: mandatory, forced and random.</summary>
+        public int Total;
+        /// <summary>What the random places can turn into (prefab ids).</summary>
+        public List<string> RandomPrefabs = new List<string>();
     }
 
     public sealed class GeyserRow
