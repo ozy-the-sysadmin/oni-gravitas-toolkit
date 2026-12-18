@@ -49,8 +49,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             list.host = host;
             list.width = w;
             float tabW = (w - 16f) / 2f;
-            list.tabs[0] = NcTab.Create(rt, 8f, 8f, tabW, UiArt.Named("ic_asteroid"), NcText.Asteroids, () => list.ShowTab(false));
-            list.tabs[1] = NcTab.Create(rt, 8f + tabW + 1f, 8f, tabW - 1f, UiArt.Named("ic_asteroid_resource_white"), NcText.Pois, () => list.ShowTab(true));
+            list.tabs[0] = NcTab.Create(rt, 8f, 8f, tabW, UiArt.Named("ic_asteroid"), NcText.Asteroids, null, () => list.ShowTab(false));
+            list.tabs[1] = NcTab.Create(rt, 8f + tabW + 1f, 8f, tabW - 1f, UiArt.Named("ic_asteroid_resource_white"), NcText.Pois, NcText.PoisShort, () => list.ShowTab(true));
             RectTransform body = UiKit.Rect(rt, "Body");
             UiKit.Place(body, 0f, TabsH, w, h - TabsH);
             list.scroll = UiScroll.Create(body, "Scroll");
@@ -282,17 +282,22 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private LocText label;
         private LocText count;
         private float width;
+        private string fullText;
+        private string shortText;
 
         public UiButton Button => button;
 
         public string Count => count.text;
 
-        public static NcTab Create(Transform parent, float x, float y, float w, Sprite sprite, string text, System.Action click)
+        /// <param name="shortText">The name used when the full one and the count do not fit (null: none).</param>
+        public static NcTab Create(Transform parent, float x, float y, float w, Sprite sprite, string text, string shortText, System.Action click)
         {
             UiButton button = UiButton.Create(parent, "Tab", null, null, x, y, w, 24f, click, null, UiButtonKind.Blue);
             NcTab tab = button.gameObject.AddComponent<NcTab>();
             tab.button = button;
             tab.width = w;
+            tab.fullText = text;
+            tab.shortText = shortText;
             tab.icon = UiKit.Icon(button.transform, "Icon", sprite, UiPalette.Text, 0f, 5f, 14f);
             tab.label = NcUi.Label(button.transform, text, 0f, 0f, 10f, 24f, 12, UiPalette.Text);
             tab.count = NcUi.Label(button.transform, "", 0f, 0f, 10f, 24f, 12, UiPalette.Text, true);
@@ -302,8 +307,17 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void Show(bool on, int n)
         {
             UiKit.SetText(count, n.ToString());
-            float lw = UiText.Width(label);
+            UiKit.SetText(label, fullText);
             float cw = UiText.Width(count);
+            float lw = UiText.Width(label);
+            // A large count leaves too little room for the full name: the short one, with the full one as tooltip.
+            bool fits = 14f + 6f + lw + 5f + cw + 8f <= width;
+            if (!fits && shortText != null)
+            {
+                UiKit.SetText(label, shortText);
+                lw = UiText.Width(label);
+            }
+            UiKit.Tip(button.gameObject, fits ? null : fullText);
             float x = Mathf.Max(4f, (width - (14f + 6f + lw + 5f + cw)) / 2f);
             ((RectTransform)icon.transform).anchoredPosition = new Vector2(x, -5f);
             UiKit.Place(label.rectTransform, x + 20f, 0f, lw + 1f, 24f);

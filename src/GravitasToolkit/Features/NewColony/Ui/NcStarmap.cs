@@ -58,6 +58,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private RectTransform content;
         private float zoom = 1f;
         private Vector2 pan;
+        private bool panning;
         private UiButton zoomIn;
         private UiButton zoomOut;
         private LocText zoomText;
@@ -120,17 +121,19 @@ namespace GravitasToolkit.Features.NewColony.Ui
             pointer.Enter = e => map.pointerInside = true;
             pointer.Exit = e => map.Leave();
             pointer.Click = map.ClickEmpty;
+            pointer.BeginDrag = map.BeginPan;
             pointer.Dragging = map.PanBy;
+            pointer.EndDrag = map.EndPan;
             pointer.Scroll = map.Wheel;
             return map;
         }
 
-        /// <summary>The starting asteroid's mark, always on: a soft gold glow under it, a gold hex ring and a "Start" tag over it.</summary>
+        /// <summary>The starting asteroid's mark, always on: a soft gold glow and a gold hex ring under it, a "Start" tag over it.</summary>
         private void BuildStartMarker()
         {
             startGlow = UiKit.Image(UiKit.Rect(markLayer, "StartGlow"), StartGold, NcGlyphs.Glow);
             startGlow.raycastTarget = false;
-            startRing = UiKit.Image(UiKit.Rect(topLayer, "StartRing"), StartGold, NcGlyphs.HexRingBold);
+            startRing = UiKit.Image(UiKit.Rect(markLayer, "StartRing"), StartGold, NcGlyphs.HexRingBold);
             startRing.raycastTarget = false;
             startTag = UiKit.Rect(topLayer, "StartTag");
             Image back = UiKit.Image(startTag, new Color(0.08f, 0.09f, 0.12f, 0.85f), UiGlyphs.Rounded);
@@ -397,25 +400,47 @@ namespace GravitasToolkit.Features.NewColony.Ui
             ApplyPan();
         }
 
-        /// <summary>Alt + mouse wheel zooms where the pointer is; the plain wheel is left alone.</summary>
+        /// <summary>The mouse wheel over the map zooms where the pointer is.</summary>
         private void Wheel(PointerEventData e)
         {
-            if (host.MapHidden || dragging != null || !(Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) || e.scrollDelta.y == 0f)
+            if (host.MapHidden || dragging != null || e.scrollDelta.y == 0f)
             {
                 return;
             }
             ZoomBy(e.scrollDelta.y > 0f ? ZoomStep : 1f / ZoomStep, e.position);
         }
 
-        /// <summary>A left drag on empty space moves the zoomed map.</summary>
-        private void PanBy(PointerEventData e)
+        /// <summary>A left drag on empty space moves the zoomed map, with the closed hand as cursor.</summary>
+        private void BeginPan(PointerEventData e)
         {
             if (zoom <= 1f || dragging != null || host.MapHidden || e.button != PointerEventData.InputButton.Left)
             {
                 return;
             }
+            panning = true;
+            hoverRing.gameObject.SetActive(false);
+            host.SetCursor(true, true);
+        }
+
+        private void PanBy(PointerEventData e)
+        {
+            if (!panning)
+            {
+                return;
+            }
             pan += LocalOf(e.position) - LocalOf(e.position - e.delta);
             ApplyPan();
+        }
+
+        private void EndPan(PointerEventData e)
+        {
+            if (!panning)
+            {
+                return;
+            }
+            panning = false;
+            hovered = null;
+            host.SetCursor(pointerInside);
         }
 
         /// <summary>Keeps the hex field in view, moves every layer, and shows the arrow to the start when it is out of view.</summary>
@@ -649,7 +674,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private void Leave()
         {
             pointerInside = false;
-            if (dragging == null)
+            if (dragging == null && !panning)
             {
                 hovered = null;
                 hoverRing.gameObject.SetActive(false);
@@ -713,7 +738,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
 
         private void Update()
         {
-            if (!pointerInside || dragging != null || shown == null || host.MapHidden)
+            if (!pointerInside || dragging != null || panning || shown == null || host.MapHidden)
             {
                 return;
             }
@@ -928,6 +953,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
             {
                 CancelDrag();
             }
+            panning = false;
         }
     }
 

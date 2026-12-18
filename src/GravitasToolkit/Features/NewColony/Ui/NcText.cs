@@ -28,6 +28,7 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString DefaultTooltipFormat = "Back to the cluster's own sizes: radius {0}, {1} asteroids, {2} points of interest";
         public static LocString StoryTraits = "Story traits";
         public static LocString Pois = "Points of interest";
+        public static LocString PoisShort = "POIs";
         public static LocString AsteroidSize = "Asteroid size";
         public static LocString Settings = "Settings";
 
@@ -128,8 +129,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString HideStarmap = "Hide";
         public static LocString StartMark = "Start";
         public static LocString ZoomFormat = "{0} %";
-        public static LocString ZoomInTooltip = "Zoom in (Alt + mouse wheel)";
-        public static LocString ZoomOutTooltip = "Zoom out (Alt + mouse wheel)";
+        public static LocString ZoomInTooltip = "Zoom in (mouse wheel)";
+        public static LocString ZoomOutTooltip = "Zoom out (mouse wheel)";
         public static LocString FindStartTooltip = "Show the starting asteroid";
         public static LocString HideStarmapTooltip = "Blur the starmap again.";
         public static LocString PoisHidden = "Hidden with the starmap.";

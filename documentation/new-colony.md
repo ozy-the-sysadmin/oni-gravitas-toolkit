@@ -31,8 +31,8 @@ loads without the mod.
   takes unedited outer asteroids first, never the start, and moves their landmarks. Points of interest: the seed's removed
   ones come back first, then random harvestable types (no Tear, no artifact); removal keeps edited ones and the Tear to
   the last.
-- **Starmap zoom** (bottom left of the map): − / zoom % / + / a target button, 100 % to 400 % in steps of ×1.25; Alt + mouse
-  wheel zooms around the pointer; a left drag on empty space pans once zoomed. The target button zooms to 250 % on the
+- **Starmap zoom** (bottom left of the map): − / zoom % / + / a target button, 100 % to 400 % in steps of ×1.25; the mouse
+  wheel over the map zooms around the pointer; a left drag on empty space pans once zoomed. The target button zooms to 250 % on the
   starting asteroid. The start is always marked (gold hex ring, soft glow, "Start" tag); zoomed away from it, a gold
   arrow on the map's edge points to it (click: go there). Zoom redraws the map at the zoomed size.
 - **Starmap** (honeycomb): drag asteroids and POIs; click an empty hex for "Add here" (asteroid, POI, Temporal Tear);
