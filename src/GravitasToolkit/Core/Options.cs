@@ -179,6 +179,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AutosaveDragFix { get; set; } = true;
 
+        // [ReplacementTileJoins]
+        [Option("Tiles built over tiles join their row", "A tile being built over another tile (over a mesh, airflow or insulated tile) joins the tiles of its kind around it while it is built, instead of drawing as a lone block.", Interface)]
+        [JsonProperty]
+        public bool ReplacementTileJoins { get; set; } = true;
+
         [Option("Geyser figures", "Adds per-eruption mass, average output while active, output per active period and the stock needed for a dormancy to a geyser's information.", Interface)]
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;
