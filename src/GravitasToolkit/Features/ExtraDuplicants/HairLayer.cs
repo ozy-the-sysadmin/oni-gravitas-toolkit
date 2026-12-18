@@ -12,7 +12,8 @@ namespace GravitasToolkit.Features
     /// id, so a separate anim cannot sit between two Duplicants; this layer is behind every one.
     /// The view is the frame of snapto_hair in the Duplicant's current animation frame: 0 front, 1 back, 2 profile;
     /// some anims (incapacitated, drowning, out of reach) ask for frame 3, past the symbol's 3 frames, which draws
-    /// snapto_hair_always frame 0, the front of the hair (MinionIdentity.OnSpawn overrides it with the hair symbol).
+    /// snapto_hair_always frame 0, the front of the hair (MinionIdentity.OnSpawn overrides it with the hair symbol);
+    /// others (eating at a table, sleeping in a bed) draw snapto_hair_always itself, frame 0.
     /// Under a hat it follows snapto_hat_hair; with neither shown (helmets, suits) it hides. A style whose behind-body
     /// part is all above the head (a bun) has a "_front_hat" anim, blank, played under a hat.
     /// Not saved: added again when the Duplicant spawns (<see cref="ExtraDuplicants"/>).
@@ -23,12 +24,15 @@ namespace GravitasToolkit.Features
         private const string LayerAnim = "gt_hairlayer_kanim";
         private static readonly KAnimHashedString SnapHair = "snapto_hair";
         private static readonly KAnimHashedString SnapHatHair = "snapto_hat_hair";
+        private static readonly KAnimHashedString SnapHairAlways = "snapto_hair_always";
 
         /// <summary>
         /// Depth offset from the Duplicant (anim z: larger is further away): past the batch offset of up to 0.01 that
         /// KAnimBatchManager.Render adds to every batch, so the layer is behind its own body whatever the batch ids.
         /// </summary>
         private const float Behind = 0.011f;
+
+        private static readonly KAnimHashedString[] HairSymbols = { SnapHair, SnapHatHair, SnapHairAlways };
 
         /// <summary>snapto_hair frames that draw the front of the hair.</summary>
         private const int FrontFrame = 0, FrontFrameAlways = 3;
@@ -57,19 +61,36 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            HairLayer existing = accessorizer.GetComponent<HairLayer>();
+            if (Attach(accessorizer.gameObject, hair))
+            {
+                FollowHair(accessorizer, hair);
+            }
+        }
+
+        /// <summary>
+        /// A Duplicant's portrait (CrewPortrait: schedule, vitals, ...) copies the hair symbol onto its own UI anim without an
+        /// accessorizer: it gets the layer of the hairstyle it shows (the portrait is reused for other Duplicants).
+        /// </summary>
+        internal static void UpdatePortrait(KBatchedAnimController portrait, Accessory hair)
+        {
+            if (portrait != null && hair != null)
+            {
+                Attach(portrait.gameObject, hair);
+            }
+        }
+
+        /// <summary>Gives the layer to a body wearing one of our hairstyles, turns it off otherwise; false when there was none to touch.</summary>
+        private static bool Attach(GameObject go, Accessory hair)
+        {
+            HairLayer existing = go.GetComponent<HairLayer>();
             bool ours = hair.Id.StartsWith(HairPrefix, System.StringComparison.Ordinal) && Assets.TryGetAnim(LayerAnim, out _);
             if (!ours)
             {
-                if (existing != null)
-                {
-                    existing.SetStyle(null);
-                    FollowHair(accessorizer, hair);
-                }
-                return;
+                existing?.SetStyle(null);
+                return existing != null;
             }
-            (existing ?? accessorizer.gameObject.AddComponent<HairLayer>()).SetStyle(hair.Id.Substring(HairPrefix.Length));
-            FollowHair(accessorizer, hair);
+            (existing ?? go.AddComponent<HairLayer>()).SetStyle(hair.Id.Substring(HairPrefix.Length));
+            return true;
         }
 
         /// <summary>
@@ -172,9 +193,21 @@ namespace GravitasToolkit.Features
                     GetComponent<SymbolOverrideController>()?.ApplyOverrides();
                     body.SetDirty();
                 }
-                KAnimHashedString symbol = body.GetSymbolVisiblity(SnapHair) ? SnapHair
-                    : body.GetSymbolVisiblity(SnapHatHair) ? SnapHatHair : default;
-                int frame = symbol.IsValid() && animNames != null ? CurrentFrameOf(symbol) : -1;
+                // The hair symbol the current frame draws (a symbol's visibility flag says nothing of whether the frame has it).
+                KAnimHashedString symbol = default;
+                int frame = -1;
+                if (animNames != null)
+                {
+                    foreach (KAnimHashedString candidate in HairSymbols)
+                    {
+                        frame = body.GetSymbolVisiblity(candidate) ? CurrentFrameOf(candidate) : -1;
+                        if (frame >= 0)
+                        {
+                            symbol = candidate;
+                            break;
+                        }
+                    }
+                }
                 // Front view only, and only while the body itself is drawn: right after a load a Duplicant can have
                 // no animation yet.
                 bool show = (frame == FrontFrame || frame == FrontFrameAlways && symbol == SnapHair) && body.enabled && body.IsVisible() && body.CurrentAnim != null && body.GetBatch() != null;

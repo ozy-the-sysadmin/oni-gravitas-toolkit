@@ -43,6 +43,8 @@ namespace GravitasToolkit.Features
                 nameof(CreateBodyData_Postfix), "MinionStartingStats.CreateBodyData");
             Postfix(AccessTools.Method(typeof(Accessorizer), nameof(Accessorizer.AddAccessory)),
                 nameof(Accessorizer_AddAccessory_Postfix), "Accessorizer.AddAccessory");
+            Postfix(AccessTools.Method(typeof(CrewPortrait), nameof(CrewPortrait.SetPortraitData)),
+                nameof(SetPortraitData_Postfix), "CrewPortrait.SetPortraitData");
             // Save safety (Core/ModPersonalitySaves): stand-ins in the file, the real identity back right after.
             Postfix(AccessTools.Method(typeof(MinionConfig), nameof(MinionConfig.CreatePrefab)),
                 nameof(CreatePrefab_Postfix), "MinionConfig.CreatePrefab");
@@ -159,6 +161,21 @@ namespace GravitasToolkit.Features
         /// it off stops offering new ones; ones in a colony keep their look). On the hair accessory itself: a printed
         /// Duplicant gets its accessories after it spawned (MinionStartingStats.Deliver), a loaded one while loading.
         /// </summary>
+        private static void SetPortraitData_Postfix(IAssignableIdentity identityObject, KBatchedAnimController controller)
+        {
+            try
+            {
+                AccessorySlot slot = Db.Get().AccessorySlots.Hair;
+                Accessory hair = identityObject is MinionIdentity live ? live.GetComponent<Accessorizer>()?.GetAccessory(slot)
+                    : identityObject is StoredMinionIdentity stored ? stored.GetAccessory(slot) : null;
+                HairLayer.UpdatePortrait(controller, hair);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.HairLayer.Portrait", e);
+            }
+        }
+
         private static void Accessorizer_AddAccessory_Postfix(Accessorizer __instance, Accessory accessory)
         {
             try
