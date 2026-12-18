@@ -75,13 +75,17 @@ namespace GravitasToolkit.Features
         /// A Duplicant's portrait (CrewPortrait: schedule, vitals, ...) copies the hair symbol onto its own UI anim without an
         /// accessorizer: it gets the layer of the hairstyle it shows (the portrait is reused for other Duplicants).
         /// </summary>
-        internal static void UpdatePortrait(KBatchedAnimController portrait, Accessory hair)
+        /// <param name="inFront">For a body anim that paints its own background (an event popup's scene): drawn behind
+        /// the body, the layer would be hidden.</param>
+        internal static void UpdatePortrait(KBatchedAnimController portrait, Accessory hair, bool inFront = false)
         {
-            if (portrait != null && hair != null)
+            if (portrait != null && hair != null && Attach(portrait.gameObject, hair) && inFront)
             {
-                Attach(portrait.gameObject, hair);
+                portrait.GetComponent<HairLayer>().drawInFront = true;
             }
         }
+
+        private bool drawInFront;
 
         /// <summary>Gives the layer to a body wearing one of our hairstyles, turns it off otherwise; false when there was none to touch.</summary>
         private static bool Attach(GameObject go, Accessory hair)
@@ -135,13 +139,12 @@ namespace GravitasToolkit.Features
             ui = body.materialType == KAnimBatchGroup.MaterialType.UI;
             layer = ui ? CreateUiLayer() : FXHelpers.CreateEffect(LayerAnim, transform.GetPosition(), transform, false, Grid.SceneLayer.Move);
             layer.name = "gt_hairlayer";
-            tracker = layer.gameObject.AddComponent<KBatchedAnimTracker>();
-            tracker.symbol = SnapHair;
-            tracker.synchronizeEnabledState = false;
-            tracker.fadeOut = false;
-            if (ui)
+            if (!ui)
             {
-                tracker.SetAnimControllers(layer, body);
+                tracker = layer.gameObject.AddComponent<KBatchedAnimTracker>();
+                tracker.symbol = SnapHair;
+                tracker.synchronizeEnabledState = false;
+                tracker.fadeOut = false;
             }
             trackedSymbol = SnapHair;
             layer.enabled = false;
@@ -218,6 +221,8 @@ namespace GravitasToolkit.Features
                 if (layer.enabled != show)
                 {
                     layer.enabled = show;
+                    // A re-enabled anim has a new batch instance: its transform is set again.
+                    canvasMatrix = default;
                 }
                 if (!show)
                 {
@@ -229,7 +234,10 @@ namespace GravitasToolkit.Features
                 if (symbol != trackedSymbol)
                 {
                     trackedSymbol = symbol;
-                    tracker.symbol = symbol;
+                    if (tracker != null)
+                    {
+                        tracker.symbol = symbol;
+                    }
                 }
                 if (!ui)
                 {
@@ -246,10 +254,12 @@ namespace GravitasToolkit.Features
                 {
                     shownHat = hat;
                     layer.Play(hat && layer.HasAnimation(animNames[1]) ? animNames[1] : animNames[0], KAnim.PlayMode.Loop);
+                    canvasMatrix = default;
                 }
                 if (ui)
                 {
-                    PlaceBehindInCanvas();
+                    PlaceInCanvas();
+                    FollowInCanvas(symbol);
                 }
             }
             catch (System.Exception e)
@@ -258,13 +268,48 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>
+        /// In a canvas the layer keeps the body's rectangle (a parent's mask clips by it) and is drawn at the hair symbol by
+        /// its batch's transform. KBatchedAnimTracker would move the rectangle to the symbol's canvas-centred coordinates,
+        /// off the body (an event popup's layer sat in a corner of the screen).
+        /// </summary>
+        private void FollowInCanvas(KAnimHashedString symbol)
+        {
+            var rt = (RectTransform)layer.transform;
+            var bodyRt = (RectTransform)transform;
+            if (rt.anchoredPosition != bodyRt.anchoredPosition || rt.sizeDelta != bodyRt.sizeDelta || rt.localScale != bodyRt.localScale)
+            {
+                rt.anchorMin = bodyRt.anchorMin;
+                rt.anchorMax = bodyRt.anchorMax;
+                rt.pivot = bodyRt.pivot;
+                rt.anchoredPosition = bodyRt.anchoredPosition;
+                rt.sizeDelta = bodyRt.sizeDelta;
+                rt.localScale = bodyRt.localScale;
+            }
+            Matrix2x3 local = body.GetSymbolLocalTransform(new HashedString(symbol.HashValue), out bool visible);
+            if (!visible)
+            {
+                return;
+            }
+            Matrix2x3 matrix = body.GetTransformMatrix(new Vector2(layer.animWidth * layer.animScale, -layer.animHeight * layer.animScale)) * local;
+            if (matrix != canvasMatrix)
+            {
+                canvasMatrix = matrix;
+                layer.GetBatchInstanceData()?.SetOverrideTransformMatrix(matrix);
+                layer.SetDirty();
+            }
+        }
+
+        private Matrix2x3 canvasMatrix;
+
         /// <summary>Just before the body in its canvas, which draws children in order.</summary>
-        private void PlaceBehindInCanvas()
+        private void PlaceInCanvas()
         {
             int bodyIdx = transform.GetSiblingIndex(), layerIdx = layer.transform.GetSiblingIndex();
-            if (layerIdx != bodyIdx - 1)
+            int want = drawInFront ? bodyIdx + 1 : bodyIdx - 1;
+            if (layerIdx != want)
             {
-                layer.transform.SetSiblingIndex(layerIdx < bodyIdx ? bodyIdx - 1 : bodyIdx);
+                layer.transform.SetSiblingIndex(drawInFront ? (layerIdx < bodyIdx ? bodyIdx : bodyIdx + 1) : (layerIdx < bodyIdx ? bodyIdx - 1 : bodyIdx));
             }
         }
 

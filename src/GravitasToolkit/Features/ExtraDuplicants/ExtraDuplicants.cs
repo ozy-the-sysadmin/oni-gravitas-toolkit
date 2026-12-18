@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using HarmonyLib;
+using UnityEngine;
 using GravitasToolkit.Core;
 
 namespace GravitasToolkit.Features
@@ -43,6 +44,10 @@ namespace GravitasToolkit.Features
                 nameof(CreateBodyData_Postfix), "MinionStartingStats.CreateBodyData");
             Postfix(AccessTools.Method(typeof(Accessorizer), nameof(Accessorizer.AddAccessory)),
                 nameof(Accessorizer_AddAccessory_Postfix), "Accessorizer.AddAccessory");
+            Postfix(AccessTools.Method(typeof(EventInfoScreen), "CreateAnimLayer"),
+                nameof(CreateAnimLayer_Postfix), "EventInfoScreen.CreateAnimLayer");
+            Postfix(AccessTools.Method(typeof(UIDupeSymbolOverride), nameof(UIDupeSymbolOverride.Apply)),
+                nameof(UIDupeSymbolOverride_Apply_Postfix), "UIDupeSymbolOverride.Apply");
             Postfix(AccessTools.Method(typeof(CrewPortrait), nameof(CrewPortrait.SetPortraitData)),
                 nameof(SetPortraitData_Postfix), "CrewPortrait.SetPortraitData");
             // Save safety (Core/ModPersonalitySaves): stand-ins in the file, the real identity back right after.
@@ -161,6 +166,58 @@ namespace GravitasToolkit.Features
         /// it off stops offering new ones; ones in a colony keep their look). On the hair accessory itself: a printed
         /// Duplicant gets its accessories after it spawned (MinionStartingStats.Deliver), a loaded one while loading.
         /// </summary>
+        /// <summary>
+        /// Event popups (EventInfoScreen: the teleporter, Gravitas buildings) dress their Duplicant from a new AccessorySlots
+        /// built from the game's own anims, which lacks our hairstyles: the anim kept its default hair. The hairstyle the
+        /// Duplicant wears goes on here, with its copies (always-hair, hat hair) and the second layer.
+        /// </summary>
+        private static void UIDupeSymbolOverride_Apply_Postfix(UIDupeSymbolOverride __instance, MinionIdentity minionIdentity)
+        {
+            try
+            {
+                Database.AccessorySlots slots = Db.Get().AccessorySlots;
+                Accessory hair = minionIdentity != null ? minionIdentity.GetComponent<Accessorizer>()?.GetAccessory(slots.Hair) : null;
+                if (hair == null || !hair.Id.StartsWith(HairLayer.HairPrefix, StringComparison.Ordinal)
+                    || !__instance.TryGetComponent(out SymbolOverrideController overrides) || !__instance.TryGetComponent(out KBatchedAnimController anim))
+                {
+                    return;
+                }
+                overrides.TryRemoveSymbolOverride(slots.Hair.targetSymbolId);
+                overrides.AddSymbolOverride(slots.Hair.targetSymbolId, hair.symbol);
+                overrides.AddSymbolOverride(HairAlways, hair.symbol, 1);
+                anim.SetSymbolVisiblity(slots.Hair.targetSymbolId, true);
+                Accessory hatHair = slots.HatHair.Lookup("hat_" + hair.Id);
+                if (hatHair != null)
+                {
+                    overrides.TryRemoveSymbolOverride(slots.HatHair.targetSymbolId);
+                    overrides.AddSymbolOverride(slots.HatHair.targetSymbolId, hatHair.symbol);
+                }
+                HairLayer.UpdatePortrait(anim, hair, true);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.HairLayer.Event", e);
+            }
+        }
+
+        private static readonly HashedString HairAlways = "snapto_hair_always";
+
+        /// <summary>An event popup that copies its Duplicant's symbol overrides (not through UIDupeSymbolOverride): the second layer.</summary>
+        private static void CreateAnimLayer_Postfix(GameObject __result, GameObject minion)
+        {
+            try
+            {
+                if (minion != null && __result != null && __result.GetComponent<HairLayer>() == null && __result.TryGetComponent(out KBatchedAnimController anim))
+                {
+                    HairLayer.UpdatePortrait(anim, minion.GetComponent<Accessorizer>()?.GetAccessory(Db.Get().AccessorySlots.Hair), true);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.HairLayer.EventCopy", e);
+            }
+        }
+
         private static void SetPortraitData_Postfix(IAssignableIdentity identityObject, KBatchedAnimController controller)
         {
             try
