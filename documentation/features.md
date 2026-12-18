@@ -111,7 +111,7 @@ Columns:
 | `AchievementTracker` | Trophy button; movable achievement window with tabs (in progress, earned, lost, all, not available), earned and lost rows that open on click; pinned progress list. | on | no | `AchievementTrackerData` (pins) on the colony | — | window redesign: Moono 2560x1440, 1280x800 at 100 % and 135 % (2026-12-02); looks and real mouse on orig pending |
 | `BuildingRanges` | Shows the area a pump, Tepidizer or fan acts on. | on | no | nothing | none (seen by hand) | orig |
 | `CritterInventory` | Critters in All Resources, pinnable. | on | no | `CritterInventoryPins` on the colony | — | orig, Moono |
-| `DebrisCard` | Loose items on a tile as one grouped list. | on | no | nothing | — | orig |
+| `DebrisCard` | Compact hover card: everything under the cursor in one window, rows by layer, the selected thing's card beside it; debris and critters grouped by kind. | on | no | nothing | — | orig |
 | `GermOverlayFilter` | Click a germ type in the germ overlay legend to hide it on cells, buildings, items, storages, pipes and germ-source markers (hollow swatch, dimmed name); click again to show. Matched by germ type, not colour. Lasts until the colony is left. | on | no | nothing | — | Moono (2026-11-30) |
 | `GeyserCalculator` | Extra geyser figures. | on | no | nothing | — | orig |
 | `GeyserOverlay` | "Geysers" overlay: every geyser, vent and volcano not under fog of war, buried or not, drawn in front of the rock with its kind under it and a thin outline: green erupting, yellow active, red dormant. Button appears at the next colony load. | **off** | no | nothing (layers put back while saving) | none (throwaway pilot; screenshots) | Moono (2026-12-16); looks and Reef Geyser / Underwater Vent on orig pending |

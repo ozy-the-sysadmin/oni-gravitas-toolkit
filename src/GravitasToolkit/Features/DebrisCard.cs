@@ -7,9 +7,9 @@ using UnityEngine;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// Replaces the stack of hover cards a crowded tile produces (one card per loose item) with a single
-    /// "Debris" card that lists the items by kind, and makes clicking step through kinds instead of
-    /// through every single item.
+    /// Without an overlay, the whole hover card is one window (DebrisCardWindow.cs). In overlays, the game's cards stay,
+    /// and the stack a crowded tile produces (one card per loose item) becomes a single "Debris" card that lists the
+    /// items by kind. Clicking steps through kinds of debris instead of every single item.
     ///
     /// How the base game works, and where the feature hooks in:
     ///  - SelectToolHoverTextCard.UpdateHoverElements draws one card per object under the cursor, then
@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// With fewer than two loose items under the cursor nothing changes.
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:icon_errand_tidy", IdeaBy = "Aze", IdeaMod = "Better Info Cards")]
-    internal sealed class DebrisCard : Feature
+    internal sealed partial class DebrisCard : Feature
     {
         private const int MaxRows = 14;
         private const int MaxStatusLines = 5;
@@ -162,12 +162,27 @@ namespace GravitasToolkit.Features
 
         // ---- Hover card -------------------------------------------------------------------------
 
-        private static void UpdateHoverElements_Prefix(SelectToolHoverTextCard __instance, ref List<KSelectable> hoverObjects)
+        private static bool UpdateHoverElements_Prefix(SelectToolHoverTextCard __instance, ref List<KSelectable> hoverObjects)
         {
             instance.pendingCard = null;
+            if (!instance.Active || hoverObjects == null)
+            {
+                return true;
+            }
             try
             {
-                if (instance.Active && hoverObjects != null && instance.CollectGroups(__instance, hoverObjects))
+                if (instance.DrawWindow(__instance, hoverObjects))
+                {
+                    return false;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("DebrisCard.Window", e);
+            }
+            try
+            {
+                if (instance.CollectGroups(__instance, hoverObjects))
                 {
                     hoverObjects = instance.remaining;
                     instance.pendingCard = __instance;
@@ -179,6 +194,7 @@ namespace GravitasToolkit.Features
                 instance.pendingCard = null;
                 Log.WarnOnce("DebrisCard.UpdateHoverElements", e);
             }
+            return true;
         }
 
         private static void UpdateHoverElements_Postfix()
@@ -487,7 +503,9 @@ namespace GravitasToolkit.Features
             }
             cycle.Clear();
             cycleTags.Clear();
-            int looseCount = 0;
+            // Without an overlay the window also stacks critters of one kind.
+            bool window = OverlayScreen.Instance != null && OverlayScreen.Instance.mode == OverlayModes.None.ID;
+            bool merged = false;
             int previousStop = -1;
             foreach (InterfaceTool.Intersection intersection in intersections)
             {
@@ -498,11 +516,11 @@ namespace GravitasToolkit.Features
                 }
                 Tag tag = Tag.Invalid;
                 int stop = -1;
-                if (IsLooseItem(selectable))
+                if (IsLooseItem(selectable) || (window && Stacks(selectable)))
                 {
-                    looseCount++;
                     tag = selectable.GetComponent<KPrefabID>().PrefabTag;
                     stop = cycleTags.IndexOf(tag);
+                    merged |= stop >= 0;
                 }
                 if (stop < 0)
                 {
@@ -515,10 +533,28 @@ namespace GravitasToolkit.Features
                     previousStop = stop;
                 }
             }
-            // Same threshold as the hover card: with fewer than two loose items nothing is grouped.
-            if (looseCount < 2 || cycle.Count == 0)
+            // Nothing shared a stop: the game's own order stands.
+            if (!merged || cycle.Count == 0)
             {
                 return null;
+            }
+            // Critters sharing a row are still picked one by one: the next one of the kind before the next stop.
+            if (window && previous != null && previousStop >= 0 && Stacks(previous))
+            {
+                bool past = false;
+                foreach (InterfaceTool.Intersection intersection in intersections)
+                {
+                    KSelectable selectable = intersection.component as KSelectable;
+                    if (selectable == null || !Stacks(selectable) || selectable.GetComponent<KPrefabID>().PrefabTag != cycleTags[previousStop])
+                    {
+                        continue;
+                    }
+                    if (past)
+                    {
+                        return selectable;
+                    }
+                    past = selectable == previous;
+                }
             }
             return cycle[(previousStop + 1) % cycle.Count];
         }

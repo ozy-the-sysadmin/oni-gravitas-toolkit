@@ -80,7 +80,7 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool DrywallHidesPipes { get; set; } = true;
 
-        [Option("Grouped debris card", "Shows the loose items on a tile as one list grouped by kind. Clicking steps through kinds, and the selected kind's totals appear beside the list.", Interface)]
+        [Option("Compact hover card", "Without an overlay, the hover card shows everything under the cursor in one window: one row per thing, saying what it is, with its values in columns; critters and debris of one kind share a row. The selected thing's full card appears beside it. Overlays keep the game's cards, with debris grouped by kind.", Interface)]
         [JsonProperty]
         public bool DebrisCard { get; set; } = true;
 
