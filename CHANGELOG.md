@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.23.3 - 2026-12-18
+
+### Changed
+- The hover card is now one compact window without an overlay: a row per thing under the cursor, saying what it is, with its values in columns, and the selected thing's full card beside it. Critters and debris of one kind share a row.
+
+### Fixed
+- Darkness now shows when the game starts with it on; before, it only appeared after turning the option off and on again.
+- Extra Duplicants hairstyles show whole in event pictures, such as the first click on a teleporter.
+- Extra Duplicants: the skills screen (both portraits) and the assignment lists of beds and other buildings show the whole hairstyle too.
+- Hide alerts: on a message, the hide button sits before the game's ×, so the ×'s tooltip no longer covers it.
+
 ## v0.23.2 - 2026-12-18
 
 ### Changed

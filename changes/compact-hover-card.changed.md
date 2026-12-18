@@ -1,1 +1,0 @@
-The hover card is now one compact window without an overlay: a row per thing under the cursor, saying what it is, with its values in columns, and the selected thing's full card beside it. Critters and debris of one kind share a row.
