@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.23.0 - 2026-12-17
+
+### New
+- New colony: the starmap zooms (buttons bottom left, or Alt + mouse wheel; drag to pan), and the starting asteroid is always marked, with an arrow pointing to it when it is out of view.
+
+### Changed
+- New colony: geysers you add are placed before the asteroid's likely and random geysers, so they get the room first.
+
+### Fixed
+- New colony: with a sun, the starting asteroid's nearby asteroids (rocket and teleporter destinations) stay near it, also when its light moves it; no asteroid is placed right beside another.
+
 ## v0.22.1 - 2026-12-17
 
 ### Fixed
