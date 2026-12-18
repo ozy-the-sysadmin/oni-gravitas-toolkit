@@ -54,6 +54,23 @@ namespace GravitasToolkit.Features.NewColony.Ui
         private readonly HashSet<HexPos> spaceHexes = new HashSet<HexPos>();
         private readonly Dictionary<string, Sprite> spaceSprites = new Dictionary<string, Sprite>();
         private UiButton hideButton;
+        private ColonyService service;
+        private RectTransform content;
+        private float zoom = 1f;
+        private Vector2 pan;
+        private UiButton zoomIn;
+        private UiButton zoomOut;
+        private LocText zoomText;
+        private Image startGlow;
+        private Image startRing;
+        private RectTransform startTag;
+        private RectTransform startArrow;
+        private Image startArrowHead;
+
+        public const float MaxZoom = 4f;
+        private const float ZoomStep = 1.25f;
+        private const float FindZoom = 2.5f;
+        private static readonly Color StartGold = new Color(0.95f, 0.79f, 0.30f, 1f);
 
         /// <summary>Copies of an icon drawn around it while the map is hidden: the offsets (in icon sizes) make the blur.</summary>
         private static readonly Vector2[] BlurTaps = BuildTaps();
@@ -62,6 +79,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public bool Dragging => dragging != null;
 
         public float HexSize => scale;
+
+        public float Zoom => zoom;
+
+        /// <summary>Where the map's content sits in the map (the pan, in map units).</summary>
+        public Vector2 Pan => pan;
 
         public static NcStarmap Create(NcWindow host, RectTransform parent, float x, float y, float w, float h)
         {
@@ -72,11 +94,13 @@ namespace GravitasToolkit.Features.NewColony.Ui
             NcStarmap map = rt.gameObject.AddComponent<NcStarmap>();
             map.host = host;
             map.area = rt;
-            map.hexLayer = Layer(rt, "Hexes");
-            map.markLayer = Layer(rt, "Marks");
-            map.objectLayer = Layer(rt, "Objects");
-            map.blurLayer = Layer(rt, "Blur");
-            map.topLayer = Layer(rt, "Top");
+            // Every layer moves with the pan; the zoom redraws them at the zoomed size.
+            map.content = Layer(rt, "Content");
+            map.hexLayer = Layer(map.content, "Hexes");
+            map.markLayer = Layer(map.content, "Marks");
+            map.objectLayer = Layer(map.content, "Objects");
+            map.blurLayer = Layer(map.content, "Blur");
+            map.topLayer = Layer(map.content, "Top");
             map.hoverRing = map.Ring(map.topLayer, "Hover", NcGlyphs.HexRing, NcColors.HexHover);
             map.targetRing = map.Ring(map.topLayer, "Target", NcGlyphs.HexRing, Color.white);
             RectTransform g = UiKit.Rect(map.topLayer, "Ghost");
@@ -89,12 +113,76 @@ namespace GravitasToolkit.Features.NewColony.Ui
             map.reason = UiKit.Text(map.reasonBack, "Text", "", UiText.Body(12, UiPalette.Text));
             UiKit.Stretch(map.reason.rectTransform, 6f, 0f, 6f, 0f);
             map.reasonBack.gameObject.SetActive(false);
+            map.BuildStartMarker();
+            map.BuildZoom(rt);
             map.BuildVeil(rt);
             UiPointer pointer = rt.gameObject.AddComponent<UiPointer>();
             pointer.Enter = e => map.pointerInside = true;
             pointer.Exit = e => map.Leave();
             pointer.Click = map.ClickEmpty;
+            pointer.Dragging = map.PanBy;
+            pointer.Scroll = map.Wheel;
             return map;
+        }
+
+        /// <summary>The starting asteroid's mark, always on: a soft gold glow under it, a gold hex ring and a "Start" tag over it.</summary>
+        private void BuildStartMarker()
+        {
+            startGlow = UiKit.Image(UiKit.Rect(markLayer, "StartGlow"), StartGold, NcGlyphs.Glow);
+            startGlow.raycastTarget = false;
+            startRing = UiKit.Image(UiKit.Rect(topLayer, "StartRing"), StartGold, NcGlyphs.HexRingBold);
+            startRing.raycastTarget = false;
+            startTag = UiKit.Rect(topLayer, "StartTag");
+            Image back = UiKit.Image(startTag, new Color(0.08f, 0.09f, 0.12f, 0.85f), UiGlyphs.Rounded);
+            back.raycastTarget = false;
+            LocText text = UiKit.Text(startTag, "Text", NcText.StartMark, UiText.Body(11, StartGold, true));
+            text.raycastTarget = false;
+            text.alignment = TMPro.TextAlignmentOptions.Center;
+            UiKit.Stretch(text.rectTransform, 0f, 0f, 0f, 0f);
+            startTag.anchorMin = startTag.anchorMax = new Vector2(0.5f, 0.5f);
+            startTag.pivot = new Vector2(0.5f, 1f);
+            startTag.sizeDelta = new Vector2(40f, 16f);
+        }
+
+        /// <summary>Bottom left: zoom out, the zoom, zoom in, show the starting asteroid; and the arrow on the edge pointing to it.</summary>
+        private void BuildZoom(RectTransform rt)
+        {
+            const float b = 30f;
+            const float gap = 4f;
+            RectTransform bar = UiKit.Rect(rt, "Zoom");
+            bar.anchorMin = bar.anchorMax = bar.pivot = Vector2.zero;
+            bar.anchoredPosition = new Vector2(8f, 8f);
+            bar.sizeDelta = new Vector2(3f * b + 48f + 3f * gap, b);
+            float x = 0f;
+            zoomOut = UiButton.Create(bar, "ZoomOut", null, UiGlyphs.Minus, x, 0f, b, b, () => ZoomBy(1f / ZoomStep, null), NcText.ZoomOutTooltip);
+            x += b + gap;
+            RectTransform pct = UiKit.Rect(bar, "Percent");
+            UiKit.Place(pct, x, 0f, 48f, b);
+            UiKit.Image(pct, new Color(0.12f, 0.13f, 0.18f, 0.85f), UiGlyphs.Rounded);
+            zoomText = UiKit.Text(pct, "Text", "100 %", UiText.Body(12, UiPalette.Text, true));
+            zoomText.alignment = TMPro.TextAlignmentOptions.Center;
+            UiKit.Stretch(zoomText.rectTransform, 0f, 0f, 0f, 0f);
+            x += 48f + gap;
+            zoomIn = UiButton.Create(bar, "ZoomIn", null, UiGlyphs.Plus, x, 0f, b, b, () => ZoomBy(ZoomStep, null), NcText.ZoomInTooltip);
+            x += b + gap;
+            UiButton.Create(bar, "FindStart", null, NcGlyphs.Target, x, 0f, b, b, FindStart, NcText.FindStartTooltip);
+
+            startArrow = UiKit.Rect(rt, "StartArrow");
+            startArrow.anchorMin = startArrow.anchorMax = startArrow.pivot = new Vector2(0.5f, 0.5f);
+            startArrow.sizeDelta = new Vector2(26f, 26f);
+            UiKit.Image(startArrow, new Color(0.08f, 0.09f, 0.12f, 0.9f), UiGlyphs.Dot, true);
+            Image rim = UiKit.Image(UiKit.Rect(startArrow, "Rim"), StartGold, UiGlyphs.Ring);
+            rim.raycastTarget = false;
+            UiKit.Stretch(rim.rectTransform, 0f, 0f, 0f, 0f);
+            RectTransform head = UiKit.Rect(startArrow, "Head");
+            head.anchorMin = head.anchorMax = head.pivot = new Vector2(0.5f, 0.5f);
+            head.sizeDelta = new Vector2(14f, 14f);
+            startArrowHead = UiKit.Image(head, StartGold, UiGlyphs.ChevronRight);
+            startArrowHead.raycastTarget = false;
+            UiPointer press = startArrow.gameObject.AddComponent<UiPointer>();
+            press.Clicked = FindStart;
+            UiKit.Tip(startArrow.gameObject, NcText.FindStartTooltip);
+            startArrow.gameObject.SetActive(false);
         }
 
         /// <summary>Over the blurred map: a shade that takes every click, and Show starmap in its middle; Hide in the corner once shown.</summary>
@@ -200,11 +288,12 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public void Show(ColonySetup setup, ColonyService service)
         {
             shown = setup;
+            this.service = service;
             radius = Math.Max(1, setup.Radius);
             int n = radius - 1;
             Rect r = area.rect;
             scale = Mathf.Min((r.width - 16f) / (Sqrt3 * (2 * n + 1) + 0.9f), (r.height - 16f) / (3f * n + 2f + 0.9f));
-            scale = Mathf.Max(2f, scale);
+            scale = Mathf.Max(2f, scale) * zoom;
             hexUsed = 0;
             float hexImage = HexImage;
             Sprite cellSprite = NcHexCells.For(scale);
@@ -249,10 +338,124 @@ namespace GravitasToolkit.Features.NewColony.Ui
                 items[i].gameObject.SetActive(false);
             }
             ShowSpace(setup, poiSize);
+            ShowStart(setup, asteroidSize);
             ShowBlur();
             ClearHighlight();
             hovered = null;
             hoverRing.gameObject.SetActive(false);
+            ApplyPan();
+        }
+
+        private void ShowStart(ColonySetup setup, float asteroidSize)
+        {
+            int start = setup.StartIndex;
+            bool on = start >= 0 && ColonyStarmap.OnMap(setup.Asteroids[start].Hex, radius);
+            startGlow.gameObject.SetActive(on);
+            startRing.gameObject.SetActive(on);
+            startTag.gameObject.SetActive(on);
+            if (!on)
+            {
+                return;
+            }
+            Vector2 centre = Centre(setup.Asteroids[start].Hex);
+            PlaceCentred(startGlow.rectTransform, centre, Mathf.Max(asteroidSize * 2.6f, 48f));
+            PlaceCentred(startRing.rectTransform, centre, Mathf.Max(asteroidSize * 1.15f, 22f));
+            startTag.anchoredPosition = centre + new Vector2(0f, -Mathf.Max(asteroidSize * 0.55f, 11f) - 2f);
+        }
+
+        // ------------------------------------------------------------------------------------------------
+        // Zoom and pan
+        // ------------------------------------------------------------------------------------------------
+
+        /// <summary>Zooms by a factor around a screen point (null: the map's centre), keeping that point of the map under it.</summary>
+        public void ZoomBy(float factor, Vector2? screen)
+        {
+            float next = Mathf.Clamp(zoom * factor, 1f, MaxZoom);
+            if (Mathf.Approximately(next, zoom) || shown == null)
+            {
+                return;
+            }
+            // The anchor in content units; after the redraw the same map point is that far times the ratio from the centre.
+            Vector2 anchor = screen.HasValue ? LocalOf(screen.Value) : -pan;
+            float ratio = next / zoom;
+            zoom = next;
+            pan += anchor - anchor * ratio;
+            Show(shown, service);
+        }
+
+        /// <summary>Zooms in on the starting asteroid.</summary>
+        public void FindStart()
+        {
+            if (shown == null || shown.StartIndex < 0)
+            {
+                return;
+            }
+            UiKit.Click();
+            zoom = Mathf.Max(zoom, FindZoom);
+            Show(shown, service);
+            pan = -Centre(shown.Asteroids[shown.StartIndex].Hex);
+            ApplyPan();
+        }
+
+        /// <summary>Alt + mouse wheel zooms where the pointer is; the plain wheel is left alone.</summary>
+        private void Wheel(PointerEventData e)
+        {
+            if (host.MapHidden || dragging != null || !(Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) || e.scrollDelta.y == 0f)
+            {
+                return;
+            }
+            ZoomBy(e.scrollDelta.y > 0f ? ZoomStep : 1f / ZoomStep, e.position);
+        }
+
+        /// <summary>A left drag on empty space moves the zoomed map.</summary>
+        private void PanBy(PointerEventData e)
+        {
+            if (zoom <= 1f || dragging != null || host.MapHidden || e.button != PointerEventData.InputButton.Left)
+            {
+                return;
+            }
+            pan += LocalOf(e.position) - LocalOf(e.position - e.delta);
+            ApplyPan();
+        }
+
+        /// <summary>Keeps the hex field in view, moves every layer, and shows the arrow to the start when it is out of view.</summary>
+        private void ApplyPan()
+        {
+            Rect r = area.rect;
+            if (zoom <= 1f)
+            {
+                pan = Vector2.zero;
+            }
+            else
+            {
+                int n = radius - 1;
+                float halfW = Sqrt3 * scale * (2 * n + 1) / 2f;
+                float halfH = (3f * n + 2f) * scale / 2f;
+                float roomX = Mathf.Max(0f, halfW - r.width / 2f + 40f);
+                float roomY = Mathf.Max(0f, halfH - r.height / 2f + 40f);
+                pan = new Vector2(Mathf.Clamp(pan.x, -roomX, roomX), Mathf.Clamp(pan.y, -roomY, roomY));
+            }
+            content.anchoredPosition = pan;
+            lastMouse = new Vector2(-1f, -1f);
+            UiKit.SetText(zoomText, string.Format(NcText.ZoomFormat, Mathf.RoundToInt(zoom * 100f)));
+            zoomOut.Disabled = zoom <= 1f;
+            zoomIn.Disabled = zoom >= MaxZoom;
+            bool arrow = false;
+            if (shown != null && shown.StartIndex >= 0 && startRing.gameObject.activeSelf && !host.MapHidden)
+            {
+                Vector2 at = Centre(shown.Asteroids[shown.StartIndex].Hex) + pan;
+                float hw = r.width / 2f - 10f;
+                float hh = r.height / 2f - 10f;
+                arrow = Mathf.Abs(at.x) > hw || Mathf.Abs(at.y) > hh;
+                if (arrow)
+                {
+                    float t = Mathf.Min((hw - 12f) / Mathf.Max(Mathf.Abs(at.x), 0.001f), (hh - 12f) / Mathf.Max(Mathf.Abs(at.y), 0.001f));
+                    startArrow.anchoredPosition = at * t;
+                    // The chevron glyph points down at rest.
+                    startArrowHead.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(at.y, at.x) * Mathf.Rad2Deg + 90f);
+                }
+            }
+            startArrow.gameObject.SetActive(arrow);
         }
 
         /// <summary>

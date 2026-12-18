@@ -178,6 +178,55 @@ namespace GravitasToolkit.Features.NewColony.Ui
             }
         }, 64);
 
+        public static Sprite HexRingBold => Make("HexRingBold", p =>
+        {
+            float[] h = HexPoints(7.1f);
+            for (int i = 0; i < 6; i++)
+            {
+                int j = (i + 1) % 6;
+                p.Line(h[2 * i], h[2 * i + 1], h[2 * j], h[2 * j + 1], 1.2f);
+            }
+        }, 64);
+
+        /// <summary>A crosshair: "show me where it is".</summary>
+        public static Sprite Target => Make("Target", p =>
+        {
+            p.Ring(8f, 8f, 4.6f, 1.6f);
+            p.Line(8f, 0.8f, 8f, 4.2f, 1.6f);
+            p.Line(8f, 11.8f, 8f, 15.2f, 1.6f);
+            p.Line(0.8f, 8f, 4.2f, 8f, 1.6f);
+            p.Line(11.8f, 8f, 15.2f, 8f, 1.6f);
+        });
+
+        /// <summary>A soft round glow (white, fading to clear), tinted by the Image.</summary>
+        public static Sprite Glow
+        {
+            get
+            {
+                if (glow == null)
+                {
+                    const int size = 64;
+                    Color32[] pixels = new Color32[size * size];
+                    for (int y = 0; y < size; y++)
+                    {
+                        for (int x = 0; x < size; x++)
+                        {
+                            float d = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f).magnitude / (size / 2f);
+                            float a = Mathf.Clamp01(1f - d);
+                            pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * 0.6f * a * a));
+                        }
+                    }
+                    Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                    texture.SetPixels32(pixels);
+                    texture.Apply(false, true);
+                    glow = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+                }
+                return glow;
+            }
+        }
+
+        private static Sprite glow;
+
         public static Sprite HexDashed => Make("HexDashed", p =>
         {
             float[] h = HexPoints(7.3f);

@@ -126,6 +126,11 @@ namespace GravitasToolkit.Features.NewColony.Ui
         public static LocString ShowStarmap = "Show starmap";
         public static LocString ShowStarmapTooltip = "Shows where every asteroid and point of interest is.";
         public static LocString HideStarmap = "Hide";
+        public static LocString StartMark = "Start";
+        public static LocString ZoomFormat = "{0} %";
+        public static LocString ZoomInTooltip = "Zoom in (Alt + mouse wheel)";
+        public static LocString ZoomOutTooltip = "Zoom out (Alt + mouse wheel)";
+        public static LocString FindStartTooltip = "Show the starting asteroid";
         public static LocString HideStarmapTooltip = "Blur the starmap again.";
         public static LocString PoisHidden = "Hidden with the starmap.";
         public static LocString PoiNearby = "Nearby";
