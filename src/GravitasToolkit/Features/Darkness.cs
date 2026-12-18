@@ -70,6 +70,8 @@ namespace GravitasToolkit.Features
         protected override void InstallPatches()
         {
             ForgetOnSceneLoad(Release);
+            // Nothing patched starts it: on at load, it starts here (OnActiveChanged runs only on a change).
+            OnActiveChanged();
         }
 
         protected override void OnActiveChanged()
