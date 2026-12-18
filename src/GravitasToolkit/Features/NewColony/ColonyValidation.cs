@@ -94,7 +94,7 @@ namespace GravitasToolkit.Features.NewColony
             // Landmarks and the cluster's goals
             ValidateLandmarks(setup, layout, spacedOut, Add);
 
-            // The sun: required worlds (warnings with an Add action), worlds placed against their climate
+            // The sun: required worlds (warnings with an Add action)
             if (Space.SpaceSun.InSetup(setup))
             {
                 foreach (string path in Space.SpaceRules.MissingWorlds(setup))
@@ -108,15 +108,6 @@ namespace GravitasToolkit.Features.NewColony
                         Detail = MissingDetail(path) + " " + Space.SpaceText.RequiredList,
                         FixWorld = path,
                     });
-                }
-                for (int i = 0; i < setup.Asteroids.Count; i++)
-                {
-                    AsteroidSetup asteroid = setup.Asteroids[i];
-                    if (Space.SpaceRules.AgainstClimate(asteroid.World, Space.SpaceRules.AreaShare(asteroid.Hex, setup.Radius), out bool cold))
-                    {
-                        Add(ProblemSeverity.Warning, "AgainstClimate", string.Format(cold ? Space.SpaceText.ColdNearFormat : Space.SpaceText.HotFarFormat,
-                            ColonyCatalog.WorldName(asteroid.World)), i, detail: Space.SpaceText.ClimateDetail);
-                    }
                 }
             }
 

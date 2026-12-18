@@ -87,11 +87,6 @@ namespace GravitasToolkit.Features.Space
         public static LocString MissingMarshy = "Experiment 52B and the tungsten volcano come only from the Marshy Asteroid.";
         public static LocString MissingTundra = "The Temporal Tear Opener's lab comes with the Tundra Asteroid.";
         public static LocString RequiredList = "Always part of a colony with a sun: Water, Superconductive, Tundra and Marshy Asteroids.";
-        /// <summary>{0}: the asteroid's name.</summary>
-        public static LocString ColdNearFormat = "{0}: a frozen world close to the sun.";
-        /// <summary>{0}: the asteroid's name.</summary>
-        public static LocString HotFarFormat = "{0}: a hot world far from the sun.";
-        public static LocString ClimateDetail = "It is placed against its climate. That works; its light and radiation follow its distance.";
 
         // ---- In game --------------------------------------------------------------------------------
         public static LocString EclipseLabel = "Eclipse";

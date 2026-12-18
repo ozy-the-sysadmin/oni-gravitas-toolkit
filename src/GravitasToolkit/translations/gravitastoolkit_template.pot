@@ -15134,16 +15134,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CHANGE_FORMAT"
 msgid "Space: {0} star"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.SPACE.CLIMATE_DETAIL
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CLIMATE_DETAIL"
-msgid "It is placed against its climate. That works; its light and radiation follow its distance."
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SPACE.COLD_NEAR_FORMAT
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.COLD_NEAR_FORMAT"
-msgid "{0}: a frozen world close to the sun."
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_DESC
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.CRYO_POD.SLEEPER1_DESC"
 msgid "{0} was a Gravitas deep-space surveyor who went to sleep for one long trip. It was longer than planned."
@@ -16057,11 +16047,6 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SPACE.HEX_IS_SUN
 msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HEX_IS_SUN"
 msgid "The sun"
-msgstr ""
-
-#. STRINGS.GRAVITASTOOLKIT.SPACE.HOT_FAR_FORMAT
-msgctxt "STRINGS.GRAVITASTOOLKIT.SPACE.HOT_FAR_FORMAT"
-msgid "{0}: a hot world far from the sun."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SPACE.INFO_ECLIPSES

@@ -155,7 +155,7 @@ namespace GravitasToolkit.Features.Space
         /// <summary>0 for the coldest world (Tundra) to 1 for the hottest.</summary>
         public static float Heat(string worldPath) => HeatTable.TryGetValue(ShortName(worldPath), out float heat) ? heat : DefaultHeat;
 
-        /// <summary>A frozen world close to the sun or a hot one at the rim: a warning, never an error.</summary>
+        /// <summary>A frozen world close to the sun or a hot one at the rim (a check for tests: placement should never do it).</summary>
         public static bool AgainstClimate(string worldPath, float u, out bool cold)
         {
             float heat = Heat(worldPath);
@@ -249,7 +249,7 @@ namespace GravitasToolkit.Features.Space
 
         /// <summary>
         /// The cluster's inner asteroids sit at their own distance from the start wherever the start is (the game places them
-        /// in rings around a start at the centre); among those hexes, the one whose distance to the sun is nearest the start's.
+        /// in rings around a start at the centre); among those hexes, the one nearest the sun distance its heat gave it.
         /// </summary>
         private static void KeepCompanions(ColonySetup setup, ColonyStarmap.Prediction prediction, HashSet<HexPos> taken, System.Random random)
         {
@@ -273,6 +273,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     taken.Remove(old.Value);
                 }
+                float want = old.HasValue ? Distance(old.Value) : Distance(startHex);
                 MinMaxI rings = placements[i].allowedRings;
                 HexPos? best = null;
                 float bestScore = float.MaxValue;
@@ -287,7 +288,7 @@ namespace GravitasToolkit.Features.Space
                         {
                             continue;
                         }
-                        float score = Math.Abs(Distance(hex) - Distance(startHex)) + (float)random.NextDouble() * 0.5f;
+                        float score = Math.Abs(Distance(hex) - want) + (float)random.NextDouble() * 0.5f;
                         if (score < bestScore)
                         {
                             bestScore = score;
