@@ -42,12 +42,13 @@ namespace GravitasToolkit.Features
                 return;
             }
             bool ownDismiss = gameDismiss == null || !gameDismiss.gameObject.activeSelf;
-            // Just past the list's right edge, on a dark plate: a long title fills the entry to its end.
-            RectTransform group = UiKit.Rect(main.transform, "GtHideAlerts");
+            // Just past the list's right edge, on a dark plate: a long title fills the entry to its end. A message keeps the
+            // game's ×, whose tooltip opens to its right: the eye goes just before it.
+            RectTransform group = UiKit.Rect(ownDismiss ? main.transform : gameDismiss.transform, "GtHideAlerts");
             group.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             float width = IconSize * (ownDismiss ? 2f : 1f) + (ownDismiss ? 2f : 0f) + 4f;
-            group.anchorMin = group.anchorMax = new Vector2(1f, 0.5f);
-            group.pivot = new Vector2(0f, 0.5f);
+            group.anchorMin = group.anchorMax = new Vector2(ownDismiss ? 1f : 0f, 0.5f);
+            group.pivot = new Vector2(ownDismiss ? 0f : 1f, 0.5f);
             group.sizeDelta = new Vector2(width, IconSize + 4f);
             group.anchoredPosition = Vector2.zero;
             UiKit.Image(group, new Color(0.1f, 0.11f, 0.15f, 0.92f), UiGlyphs.Rounded, true);
