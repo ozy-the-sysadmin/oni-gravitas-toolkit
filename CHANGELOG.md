@@ -2,6 +2,16 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.25.0 - 2026-12-19
+
+### New
+- A Filter panel in the options screen lists features by label (On, Switched on, Changed, Changes balance...); each feature has a Reset to defaults for its settings.
+
+### Changed
+- Option descriptions are rewritten: one sentence, then a few points.
+- Settings you left at their default now follow it when an update changes the default; values you chose yourself stay.
+- The options screen labels a feature "Turned on by you" or "Turned off by you" when you changed its on/off from the default, and "Settings changed" only when one of its settings differs.
+
 ## v0.24.0 - 2026-12-19
 
 ### New
