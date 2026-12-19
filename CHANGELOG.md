@@ -2,6 +2,19 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.24.0 - 2026-12-19
+
+### New
+- The Room Overlay gives each room its own shade unless it is an upgrade of another: a Kitchen or Pantry no longer shares the Mess Hall's colour.
+
+### Changed
+- The Research screen lists the research queue at the top of its side panel, in order, with points and the one being researched marked; click an entry to find it in the tree. The preset filters fold into a Presets button, and the zoom buttons match the top bar.
+
+### Fixed
+- A Duplicant's hair no longer covers their hat on the first, paused frame after loading a colony.
+- The Holiday Tree has its picture in the build menu again, instead of a question mark.
+- The top trim of tiles being built over other tiles now joins the tiles beside them too.
+
 ## v0.23.4 - 2026-12-18
 
 ### Fixed
