@@ -194,7 +194,8 @@ namespace GravitasToolkit.Features
             }
             try
             {
-                if (nextRefresh < RefreshAt.Length && ++framesSinceStart >= RefreshAt[nextRefresh])
+                // ApplyOverrides asserts (the game's crash screen) on a body without a batch: one not drawn at the moment.
+                if (nextRefresh < RefreshAt.Length && ++framesSinceStart >= RefreshAt[nextRefresh] && body.GetBatch() != null)
                 {
                     nextRefresh++;
                     GetComponent<SymbolOverrideController>()?.ApplyOverrides();
@@ -247,6 +248,9 @@ namespace GravitasToolkit.Features
                     {
                         p.z = z;
                         layer.transform.SetPosition(p);
+                        // Paused, KBatchedAnimUpdater does not update the layer, so the move would not reach its batch
+                        // (right after a load the hair stayed in front of the hat until the game ran).
+                        layer.UpdateAnim(0f);
                     }
                 }
                 bool hat = symbol == SnapHatHair;
