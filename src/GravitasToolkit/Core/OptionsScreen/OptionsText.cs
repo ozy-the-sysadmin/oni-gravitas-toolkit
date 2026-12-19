@@ -76,7 +76,7 @@ namespace GravitasToolkit.Core
         public static LocString FilterClearTooltip = "Show every feature again.";
         public static LocString FilterDlc = "DLC";
         public static LocString GroupState = "STATE";
-        public static LocString GroupYours = "YOUR CHANGES";
+        public static LocString GroupYours = "CHANGED BY YOU";
         public static LocString GroupLabels = "LABELS";
         /// <summary>{0} features shown, {1} features in the tab or the search.</summary>
         public static LocString ShownFormat = "{0} of {1} features";
@@ -105,11 +105,11 @@ namespace GravitasToolkit.Core
         public static LocString DlcNoteFormat = "{0}. {1}";
         /// <summary>After an option's default in its row: {0} = the DLC chip text.</summary>
         public static LocString RowDlcFormat = "  -  {0}";
-        public static LocString ChipChanged = "Changed";
+        public static LocString ChipChanged = "Settings changed";
         public static LocString ChipChangedTooltip = "A setting of this feature differs from its default value.";
-        public static LocString ChipSwitchedOn = "Switched on";
+        public static LocString ChipSwitchedOn = "Turned on by you";
         public static LocString ChipSwitchedOnTooltip = "Off by default; you turned it on.";
-        public static LocString ChipSwitchedOff = "Switched off";
+        public static LocString ChipSwitchedOff = "Turned off by you";
         public static LocString ChipSwitchedOffTooltip = "On by default; you turned it off.";
         public static LocString ResetSettings = "Reset to defaults";
         public static LocString ResetSettingsTooltip = "Puts this feature's settings back to their defaults. It stays on or off.";

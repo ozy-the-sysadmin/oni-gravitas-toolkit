@@ -17,6 +17,7 @@ namespace GravitasToolkit.Core
     /// </summary>
     [ConfigFile(IndentOutput: true, SharedConfigLocation: true)]
     [JsonObject(MemberSerialization.OptIn)]
+    [JsonConverter(typeof(OptionsFileConverter))]
     public sealed class Options : SingletonOptions<Options>, IOptions
     {
         private const string Camera = "Camera";
@@ -1102,7 +1103,7 @@ namespace GravitasToolkit.Core
         /// Brings every [Limit] number into its range, and a NaN or infinite one back to its default: PLib reads the
         /// file without checking, and a hand-edited file may hold anything.
         /// </summary>
-        private void ClampLimits()
+        internal void ClampLimits()
         {
             if (limitedProperties == null)
             {

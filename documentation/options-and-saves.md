@@ -88,7 +88,8 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 - PLib options, `[ConfigFile(IndentOutput: true, SharedConfigLocation: true)]`: stored in
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
-- Only `[JsonProperty]` members are written. Some are edited by using the game, not as options:
+- Only `[JsonProperty]` members that differ from their defaults are written (`OptionsFileConverter`): a player left at
+  a default follows it when a later version changes it; a value they chose stays. Some are edited by using the game, not as options:
   `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
   `OptionsFilterLabels` (the options screen's list filter).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
@@ -120,10 +121,10 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
   colony that means the colony's content (`Game.IsDlcActiveForCurrentSave`); at the main menu, what the game has
   loaded (`DlcManager.IsContentSubscribed`: installed and not turned off with the main menu's content toggle). Greyed
   options stay editable: the options serve every colony.
-- Labels on a card: Switched on (off by default, turned on), Switched off (the reverse), Changed (a setting differs from
+- Labels on a card: Turned on by you (off by default, turned on), Turned off by you (the reverse), Settings changed (a setting differs from
   its default; the on/off switch does not count), then the feature's tags. Reset to defaults under the settings puts
   them back and leaves the switch alone.
-- The Filter button opens a panel of every label (state, your changes, tags) with its count over the tab or the search;
+- The Filter button opens a panel of every label (state, changed by you, tags) with its count over the tab or the search;
   the list shows the features carrying every label picked, and a label clicked on a card is added. The list is computed
   when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the player's
   `OptionsFilterLabels`, written at once, apart from Apply and Cancel.
