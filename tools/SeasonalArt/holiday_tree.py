@@ -3,7 +3,7 @@ drawing (the lit tree with its bulbs darkened) and four bulb layers (three twink
 local and git-ignored (documentation/seasonal-content.md); the generated kanim is committed.
 Run: python tools/SeasonalArt/holiday_tree.py <cut folder> [cut id]
 
-Anims: off (dim, unpowered), on (looping twinkle over the dim drawing), place, ui."""
+Anims: off (dim, unpowered), on (looping twinkle over the dim drawing), place, ui. Symbol "ui": the build-menu icon."""
 import json
 import math
 import os
@@ -27,8 +27,8 @@ units = meta['full_scale'] / GAME_PX_PER_UNIT  # anim units per full-res px
 ox, oy = meta['full_origin']                   # the pot's bottom centre: the building's origin
 
 
-def frame(layer):
-    im = Image.open(os.path.join(CUT, f'{ID}_full_{layer}.png')).convert('RGBA')
+def frame(layer, im=None):
+    im = im or Image.open(os.path.join(CUT, f'{ID}_full_{layer}.png')).convert('RGBA')
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 2 else 0).getbbox()
     im = im.crop((x0, y0, x1, y1))
     return kanim.Frame(im, ((x0 - ox) * units, (y0 - oy) * units, (x1 - ox) * units, (y1 - oy) * units))
@@ -48,6 +48,13 @@ def level(t, period, phase):
 
 symbols = {'tree': [frame('dim')], 'bulbs_a': [frame('g1')], 'bulbs_b': [frame('g2')], 'bulbs_c': [frame('g3')],
            'star': [frame('g4')]}
+# The build menu takes its icon from a symbol named "ui" (Def.GetSpriteFromKAnimFile): the lit tree, flattened.
+flat = Image.open(os.path.join(CUT, f'{ID}_full_dim.png')).convert('RGBA')
+for layer in ('g1', 'g2', 'g3', 'g4'):
+    flat = Image.alpha_composite(flat, Image.open(os.path.join(CUT, f'{ID}_full_{layer}.png')).convert('RGBA'))
+icon = frame(None, flat)
+icon.image = icon.image.resize((icon.image.width // 4, icon.image.height // 4), Image.LANCZOS)  # menu size: a quarter is plenty
+symbols['ui'] = [icon]
 on = []
 for i in range(round(LOOP * FPS)):
     t = i / FPS
