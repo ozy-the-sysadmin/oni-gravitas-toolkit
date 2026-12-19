@@ -749,7 +749,7 @@ namespace GravitasToolkit.Core
         public int AthleticGeneratorCap { get; set; } = 25;
 
         // [ResearchQueue]
-        [Option("Research queue", "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
+        [Option("Research queue", "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order, and a Queue box at the top of the side panel lists it (its preset filters then fold into a Presets button). The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept.", Interface)]
         [JsonProperty]
         public bool ResearchQueue { get; set; } = true;
 

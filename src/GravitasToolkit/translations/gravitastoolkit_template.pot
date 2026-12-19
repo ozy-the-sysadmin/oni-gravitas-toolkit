@@ -11116,7 +11116,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RESEARCH_QUEUE.TOOLTIP"
-msgid "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order. The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
+msgid "In the Research screen, click a technology to research it, with any prerequisites it is missing, after everything already queued, even in another branch of the tree. Research then moves on to the next queued target by itself. Clicking a queued technology cancels it and any queued research that needs it; to research something else first, cancel the current target, then click it. Numbers on the technologies show the order, and a Queue box at the top of the side panel lists it (its preset filters then fold into a Presets button). The queue is saved with the colony and kept, unused, while this option is off; without this mod only the current target is kept."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS.NAME
@@ -14789,14 +14789,39 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ADD_HINT_TOOLTIP"
 msgid "Click to research it after everything already queued."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CLEAR_TOOLTIP"
-msgid "Cancel all research ({0} queued)."
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CANCEL_ALL_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CANCEL_ALL_LABEL"
+msgid "Cancel all"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CANCEL_ROW_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.CANCEL_ROW_TOOLTIP"
+msgid "Cancel it, with any queued research that needs it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.PRESETS_ACTIVE_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.PRESETS_ACTIVE_LABEL"
+msgid "Presets: {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.PRESETS_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.PRESETS_LABEL"
+msgid "Presets"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUED_TOOLTIP"
 msgid "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUE_TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.QUEUE_TITLE"
+msgid "QUEUE"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ROW_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RESEARCH_QUEUE.ROW_TOOLTIP"
+msgid "Click to show it in the tree."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.ROBOT_BOOSTERS.NOT_SELF_DESCRIPTION

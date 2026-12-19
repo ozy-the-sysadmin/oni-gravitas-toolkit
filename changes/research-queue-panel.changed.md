@@ -1,0 +1,1 @@
+The Research screen lists the research queue at the top of its side panel, in order, with points and the one being researched marked; click an entry to find it in the tree. The preset filters fold into a Presets button, and the zoom buttons match the top bar.

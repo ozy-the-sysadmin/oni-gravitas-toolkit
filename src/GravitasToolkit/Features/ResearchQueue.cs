@@ -23,20 +23,19 @@ namespace GravitasToolkit.Features
     /// cancelling the current one first). With nothing being researched, and in debug instant-build mode, the click is
     /// the game's. Clicking a queued technology cancels it and every target that needs it; prerequisites needed only by cancelled targets drop out because the visible
     /// order is derived from the targets, while targets sharing them keep them. Each queued technology shows
-    /// its position in a numbered badge, and its name tooltip says how to cancel or queue.
+    /// its position in a numbered badge, and its name tooltip says how to cancel or queue. The side panel lists the
+    /// queue in the same order (<c>ResearchQueuePanel.cs</c>).
     ///
     /// Nothing runs per frame. The screen is refreshed when the queue changes while it is shown, or when it is
     /// next opened.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:codexIconResearch", Tags = FeatureTags.SavedWithColony, Summary = "In the Research screen, click technologies to queue them, with their missing prerequisites, in any branch of the tree.", IdeaBy = "Peter Han", IdeaMod = "Research Queue")]
-    internal sealed class ResearchQueue : Feature
+    internal sealed partial class ResearchQueue : Feature
     {
         private static LocString QueuedTooltip = "<b>Research queue:</b> {0} of {1}\nClick to cancel it, with any queued research that needs it.";
         private static LocString AddHintTooltip = "Click to research it after everything already queued.";
-        private static LocString ClearTooltip = "Cancel all research ({0} queued).";
 
         private const string BadgeName = "GravitasToolkitResearchQueueBadge";
-        private const string ClearButtonName = "GravitasToolkitResearchQueueClear";
         private const float BadgeHeight = 28f;
         private const float BadgeDigitWidth = 9f;
         private const float BadgePadding = 14f;
@@ -88,6 +87,8 @@ namespace GravitasToolkit.Features
                 nameof(ResearchScreen_OnShow_Postfix), "ResearchScreen.OnShow");
             Postfix(AccessTools.Method(typeof(ResearchScreenSideBar), nameof(ResearchScreenSideBar.RefreshWidgets)),
                 nameof(RefreshWidgets_Postfix), "ResearchScreenSideBar.RefreshWidgets");
+            Postfix(AccessTools.Method(typeof(ResearchScreenSideBar), nameof(ResearchScreenSideBar.SetTextFilter)),
+                nameof(SetTextFilter_Postfix), "ResearchScreenSideBar.SetTextFilter");
         }
 
         protected override void OnActiveChanged()
@@ -348,7 +349,7 @@ namespace GravitasToolkit.Features
             screenDirty = false;
             BuildOrder();
             bool active = instance.Active;
-            UpdateClearButton(screen, active ? order.Count : 0);
+            UpdateSidePanel(screen, active);
             foreach (KeyValuePair<Tech, ResearchEntry> pair in screen.entryMap)
             {
                 ResearchEntry entry = pair.Value;
@@ -368,50 +369,6 @@ namespace GravitasToolkit.Features
             if (screen.sideBar != null)
             {
                 screen.sideBar.RefreshWidgets();
-            }
-        }
-
-        /// <summary>
-        /// The Cancel all button beside the zoom buttons, made from the zoom-out button the first time it is needed;
-        /// shown only while something is queued.
-        /// </summary>
-        private static void UpdateClearButton(ResearchScreen screen, int count)
-        {
-            KButton zoomOut = screen.zoomOutButton;
-            if (zoomOut == null)
-            {
-                return;
-            }
-            Transform parent = zoomOut.transform.parent;
-            Transform existing = parent.Find(ClearButtonName);
-            if (existing == null)
-            {
-                if (count == 0)
-                {
-                    return;
-                }
-                GameObject go = Util.KInstantiateUI(zoomOut.gameObject, parent.gameObject, force_active: true);
-                go.name = ClearButtonName;
-                go.transform.SetAsFirstSibling();
-                KButton button = go.GetComponent<KButton>();
-                button.ClearOnClick();
-                button.ClearOnPointerEvents();
-                button.onClick += CancelAll;
-                // The filter's clear cross over the zoom buttons' dark square.
-                Image glyph = go.transform.Find("FG")?.GetComponent<Image>();
-                Sprite cross = Assets.GetSprite("cancel");
-                if (glyph != null && cross != null)
-                {
-                    glyph.sprite = cross;
-                }
-                existing = go.transform;
-            }
-            existing.gameObject.SetActive(count > 0);
-            if (count > 0)
-            {
-                ToolTip tip = existing.GetComponent<ToolTip>() ?? existing.gameObject.AddComponent<ToolTip>();
-                tip.UseFixedStringKey = false;
-                tip.SetSimpleTooltip(string.Format(ClearTooltip, count));
             }
         }
 
