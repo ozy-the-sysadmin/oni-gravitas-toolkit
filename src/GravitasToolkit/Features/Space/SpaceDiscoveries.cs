@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features.Space
     /// items in hexes stay collectible; the sleeper loads as a base-game look-alike. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "building:ClusterTelescope|sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Signals on the starmap: derelict Gravitas wrecks and cryo pods for crewed rockets to explore.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Derelict Gravitas wrecks hide on the starmap for crewed rockets to explore.")]
     internal sealed class SpaceDiscoveries : Feature
     {
         private static SpaceDiscoveries instance;

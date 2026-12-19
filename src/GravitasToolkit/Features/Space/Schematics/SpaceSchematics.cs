@@ -22,7 +22,7 @@ namespace GravitasToolkit.Features.Space
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:" + SchematicPool.Habitat + "|building:HabitatModuleMedium",
         Tags = FeatureTags.AddsBuildings | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut,
-        Summary = "Derelicts in space hold Gravitas schematics: buildings and rocket parts found nowhere else.")]
+        Summary = "Space anomalies and derelicts hold Gravitas schematics for buildings found nowhere else.")]
     internal sealed class SpaceSchematics : Feature
     {
         private static SpaceSchematics instance;

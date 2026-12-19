@@ -35,7 +35,7 @@ namespace GravitasToolkit.Features
     ///   App.LoadScene / DoLoad   -> learn what is loading, refine the expected duration
     ///   every frame afterwards   -> once the game runs smoothly again, close the overlay
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:ONI_mini_logo", Title = "Loading screen", Summary = "Replaces the plain loading screen with lines about the colony's Duplicants and a progress bar.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:ONI_mini_logo", Title = "Loading screen", Summary = "Replaces \"Loading...\" with lines about the Duplicants.")]
     internal sealed class LoadingScreen : Feature
     {
         private const int LineCount = 14;

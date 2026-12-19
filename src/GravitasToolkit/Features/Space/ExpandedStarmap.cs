@@ -9,7 +9,7 @@ namespace GravitasToolkit.Features.Space
     /// settings of this card. It patches nothing itself.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:sun|sprite:ic_rocket", Tags = FeatureTags.AddsBuildings | FeatureTags.AddsContent | FeatureTags.ChangesBalance | FeatureTags.SavedWithColony,
-        Dlc = FeatureDlc.SpacedOut, Summary = "A sun on the starmap, with eclipses, Gravitas derelicts, anomalies, comets, wormholes and recovered schematics.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Adds a sun to the starmap, with eclipses, Gravitas derelicts, anomalies, comets, wormholes and recovered schematics.")]
     internal sealed class ExpandedStarmap : Feature
     {
         private static ExpandedStarmap instance;

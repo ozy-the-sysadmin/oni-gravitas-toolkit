@@ -36,7 +36,7 @@ namespace GravitasToolkit.Features
     /// Everything that changes the game is registered at start-up only when this option was on; otherwise a save's
     /// GymScheduleData is only kept, unread, so a colony's Exercise hours come back later.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Rooms, "sprite:mod_athletics|sprite:icon_category_morale|building:ManualGenerator", Tags = FeatureTags.SavedWithColony | FeatureTags.ChangesBalance | FeatureTags.AddsContent, Summary = "Adds a Gym room and an Exercise shift to the Schedule screen: Duplicants run Manual Generators in a Gym during it.")]
+    [FeatureInfo(FeatureCategory.Rooms, "sprite:mod_athletics|sprite:icon_category_morale|building:ManualGenerator", Tags = FeatureTags.SavedWithColony | FeatureTags.ChangesBalance | FeatureTags.AddsContent, Summary = "Adds a Gym room and an Exercise shift to the Schedule.")]
     internal sealed partial class GymSchedule : Feature
     {
         // ---- Player-facing text ---------------------------------------------------------------------

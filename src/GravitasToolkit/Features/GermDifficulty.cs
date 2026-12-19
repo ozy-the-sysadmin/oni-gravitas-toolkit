@@ -47,7 +47,7 @@ namespace GravitasToolkit.Features
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:overlay_disease|building:LogicDiseaseSensor",
         Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony | FeatureTags.AddsContent,
-        Summary = "A Germs setting for new colonies: Hardy and Virulent make germs live longer and spread further, and untreated sickness last longer.")]
+        Summary = "Adds a Germs setting for new colonies: Default, Hardy or Virulent.")]
     internal sealed class GermDifficulty : Feature
     {
         /// <summary>The setting's id in the game's custom settings (and in saves).</summary>

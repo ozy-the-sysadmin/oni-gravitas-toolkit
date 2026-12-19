@@ -14,9 +14,9 @@ using T = GravitasToolkit.Core.OptionsText;
 namespace GravitasToolkit.Core
 {
     /// <summary>
-    /// GravitasToolkit's options window: tabs by category on the left, a search box and bulk buttons on top, All / On /
-    /// Off / Edited buttons over the list (the choice saved at once in <see cref="Options.OptionsShowFilter"/>), one card per
-    /// feature (icon, name, one sentence, chips, on/off box) that opens to show its settings, a help pane on the right
+    /// GravitasToolkit's options window: tabs by category on the left, a search box and bulk buttons on top, a Filter
+    /// button over the list whose panel picks labels to filter by (saved at once in <see cref="Options.OptionsFilterLabels"/>),
+    /// one card per feature (icon, name, one sentence, labels, on/off box) that opens to show its settings, a help pane on the right
     /// and Cancel / Apply below. Built from <see cref="OptionsModel"/> each time it opens and destroyed when it closes;
     /// nothing runs while it is closed. Built with PLib's UI classes (a PDialog is a KScreen), like PLib's own dialog.
     /// </summary>
@@ -52,10 +52,11 @@ namespace GravitasToolkit.Core
         /// <summary>Enum choices whose titles add up to more than this many characters are stacked, not in a row.</summary>
         private const int SegmentRowChars = 40;
         private const float GreyedAlpha = 0.45f;
-        /// <summary>All, On, Off, Edited: the values of <see cref="OptionsListFilter"/>, one button each.</summary>
-        private const int FilterCount = 4;
-        /// <summary>A filter button's label: {0} the name, {1} how many features it lists.</summary>
-        private const string FilterLabelFormat = "{0}  <size=12><color=#C9CAD3>{1}</color></size>";
+        /// <summary>Labels per row in the filter panel.</summary>
+        private const int FilterRowLength = 3;
+        /// <summary>Above the window's own canvas: the filter panel and the blocker that closes it.</summary>
+        private const int FilterPanelSortOffset = 20;
+        private static readonly Color ResetLinkColour = new Color32(233, 184, 201, 255);
 
         private static readonly Color CardColour = PUITuning.Colors.DialogDarkBackground;
         private static readonly Color CardHoverColour = new Color32(57, 62, 80, 255);
@@ -63,10 +64,6 @@ namespace GravitasToolkit.Core
         private static readonly Color IconPlateColour = new Color32(78, 84, 106, 255);
         private static readonly Color RowColour = new Color(0f, 0f, 0f, 0.16f);
         private static readonly Color SummaryColour = new Color32(208, 210, 219, 255);
-        private static readonly Color ChipRestartColour = new Color32(138, 109, 29, 255);
-        private static readonly Color ChipBuildingColour = new Color32(63, 106, 154, 255);
-        private static readonly Color ChipColonyColour = new Color32(47, 107, 75, 255);
-        private static readonly Color ChipDlcColour = new Color32(92, 74, 140, 255);
 
         private static OptionsScreen current;
 
@@ -102,6 +99,9 @@ namespace GravitasToolkit.Core
             public Image Caret;
             public GameObject Check;
             public GameObject ChangedChip;
+            public GameObject SwitchedOnChip;
+            public GameObject SwitchedOffChip;
+            public GameObject ResetRow;
             public GameObject Body;
             public CanvasGroup OptionsGroup;
             public GameObject GreyedNote;
@@ -148,14 +148,18 @@ namespace GravitasToolkit.Core
         private TMP_InputField search;
         private Tab currentTab;
         private string query = string.Empty;
-        private OptionsListFilter filter;
-        private readonly GameObject[] filterButtons = new GameObject[FilterCount];
-        private readonly LocText[] filterLabels = new LocText[FilterCount];
-        private readonly string[] filterLastText = new string[FilterCount];
-        /// <summary>The features on, and those changed from their defaults, when the list was last filtered: a card edited
-        /// under On, Off or Edited stays listed until the filter, the tab or the search changes.</summary>
-        private readonly HashSet<FeatureEntry> wantedAtFilter = new HashSet<FeatureEntry>();
-        private readonly HashSet<FeatureEntry> changedAtFilter = new HashSet<FeatureEntry>();
+        /// <summary>The labels picked: a card is listed when it carries them all.</summary>
+        private OptionsLabel filter;
+        private GameObject filterButton;
+        private LocText filterButtonText;
+        private GameObject clearButton;
+        private GameObject filterPanel;
+        private GameObject filterBlocker;
+        private readonly Dictionary<OptionsLabel, GameObject> inUseChips = new Dictionary<OptionsLabel, GameObject>();
+        private readonly Dictionary<OptionsLabel, GameObject> panelButtons = new Dictionary<OptionsLabel, GameObject>();
+        private readonly Dictionary<OptionsLabel, LocText> panelTexts = new Dictionary<OptionsLabel, LocText>();
+        private readonly Dictionary<OptionsLabel, int> labelCounts = new Dictionary<OptionsLabel, int>();
+        private static readonly Dictionary<Color, ColorStyleSetting> labelStyles = new Dictionary<Color, ColorStyleSetting>();
 
         private GameObject helpContent;
         private KScrollRect helpScroll;
@@ -175,8 +179,12 @@ namespace GravitasToolkit.Core
             this.parent = parent;
             this.size = size;
             showHelpPane = size.x >= HelpPaneMinWindowWidth;
-            OptionsListFilter saved = Options.Instance.OptionsShowFilter;
-            filter = Enum.IsDefined(typeof(OptionsListFilter), saved) ? saved : OptionsListFilter.All;
+            OptionsLabel known = OptionsLabel.None;
+            foreach (OptionsLabel label in OptionsLabels.All)
+            {
+                known |= label;
+            }
+            filter = Options.Instance.OptionsFilterLabels & known;
             string modDir = PUtil.GetModPath(typeof(OptionsScreen).Assembly);
             previewDir = string.IsNullOrEmpty(modDir) ? null : Path.Combine(modDir, "previews");
         }
@@ -461,11 +469,10 @@ namespace GravitasToolkit.Core
             top.AddChild(SmallButton("AllOff", T.AllOff, T.AllOffTooltip, () => SetAllShown(false)));
             top.AddChild(SmallButton("Reset", T.Reset, T.ResetTooltip, ResetAll));
             main.AddChild(top);
-            // The heading, then the filter buttons right-aligned with the card list (the help pane is HelpWidth wide,
-            // after the Middle row's 8 units of spacing).
-            PPanel headingRow = new PPanel("HeadingRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8, FlexSize = Vector2.right };
-            headingRow.AddChild(new WrappedText("Heading", " ", dimWrapStyle).AddOnRealize(go => heading = go.GetComponent<LocText>()));
-            headingRow.AddChild(FilterButtons());
+            // The Filter button and the labels in use, then the heading and Clear right-aligned with the card list (the
+            // help pane is HelpWidth wide, after the Middle row's 8 units of spacing).
+            PPanel headingRow = new PPanel("HeadingRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 6, FlexSize = Vector2.right };
+            FilterRow(headingRow);
             if (showHelpPane)
             {
                 headingRow.AddChild(new PSpacer { PreferredSize = new Vector2(HelpWidth, 0f), FlexSize = Vector2.zero });
@@ -537,53 +544,173 @@ namespace GravitasToolkit.Core
             };
         }
 
-        /// <summary>All / On / Off / Edited, joined like a setting's choices; each label carries how many features it lists.</summary>
-        private IUIComponent FilterButtons()
+        /// <summary>The Filter button, a removable chip per label in use (hidden until picked), the heading and Clear.</summary>
+        private void FilterRow(PPanel row)
         {
-            PPanel row = new PPanel("Show") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleCenter, Spacing = 3 };
-            for (int i = 0; i < FilterCount; i++)
+            row.AddChild(new PButton("Filter")
             {
-                int index = i;
-                OptionsListFilter value = (OptionsListFilter)i;
-                row.AddChild(new PButton("Show" + value)
+                Text = T.Filter,
+                ToolTip = T.FilterTooltip,
+                TextStyle = labelStyle,
+                Margin = new RectOffset(9, 9, 4, 4),
+                Color = PUITuning.Colors.ButtonBlueStyle,
+                DynamicSize = true,
+                OnClick = _ => Guard("Filter", ToggleFilterPanel),
+            }.AddOnRealize(go =>
+            {
+                filterButton = go;
+                filterButtonText = go.GetComponentInChildren<LocText>();
+            }));
+            foreach (OptionsLabel label in OptionsLabels.All)
+            {
+                OptionsLabel captured = label;
+                row.AddChild(new PButton("InUse" + label)
                 {
-                    Text = FilterName(value),
-                    ToolTip = FilterTooltip(value),
+                    Text = string.Format(T.FilterInUseFormat, OptionsLabels.Name(label)),
+                    ToolTip = T.FilterInUseTooltip,
                     TextStyle = labelStyle,
-                    Margin = new RectOffset(9, 9, 4, 4),
-                    Color = PUITuning.Colors.ButtonBlueStyle,
-                    // The label's count changes with the tab, the search and edits: the size must follow it.
-                    DynamicSize = true,
-                    OnClick = _ => Guard("Show", () => SetFilter(value)),
+                    Margin = new RectOffset(8, 8, 4, 4),
+                    Color = LabelStyle(OptionsLabels.Colour(label)),
+                    OnClick = _ => Guard("InUse", () => SetFilter(filter & ~captured)),
                 }.AddOnRealize(go =>
                 {
-                    filterButtons[index] = go;
-                    filterLabels[index] = go.GetComponentInChildren<LocText>();
+                    inUseChips[captured] = go;
+                    go.SetActive(false);
                 }));
             }
-            return row;
+            row.AddChild(new PSpacer { PreferredSize = Vector2.zero, FlexSize = Vector2.right });
+            row.AddChild(new WrappedText("Heading", " ", dimWrapStyle).AddOnRealize(go => heading = go.GetComponent<LocText>()));
+            row.AddChild(new PButton("Clear")
+            {
+                Text = T.FilterClear,
+                ToolTip = T.FilterClearTooltip,
+                TextStyle = labelStyle,
+                Margin = new RectOffset(9, 9, 4, 4),
+                Color = PUITuning.Colors.ButtonPinkStyle,
+                OnClick = _ => Guard("Clear", () => SetFilter(OptionsLabel.None)),
+            }.AddOnRealize(go => clearButton = go));
         }
 
-        private static string FilterName(OptionsListFilter value)
+        /// <summary>A button style in a label's colour: lighter under the cursor.</summary>
+        private static ColorStyleSetting LabelStyle(Color colour)
         {
-            switch (value)
+            if (!labelStyles.TryGetValue(colour, out ColorStyleSetting style))
             {
-                case OptionsListFilter.On: return T.ShowOn;
-                case OptionsListFilter.Off: return T.ShowOff;
-                case OptionsListFilter.Edited: return T.ShowEdited;
-                default: return T.ShowAll;
+                style = ScriptableObject.CreateInstance<ColorStyleSetting>();
+                style.inactiveColor = colour;
+                style.activeColor = Color.Lerp(colour, Color.white, 0.25f);
+                style.hoverColor = Color.Lerp(colour, Color.white, 0.15f);
+                style.disabledColor = colour;
+                style.disabledActiveColor = colour;
+                style.disabledhoverColor = colour;
+                labelStyles[colour] = style;
             }
+            return style;
         }
 
-        private static string FilterTooltip(OptionsListFilter value)
+        /// <summary>A label not picked in the filter panel: its colour, dimmed.</summary>
+        private static Color Unpicked(Color colour) => Color.Lerp(colour, CardColour, 0.6f);
+
+        private void ToggleFilterPanel()
         {
-            switch (value)
+            if (filterPanel != null && filterPanel.activeSelf)
             {
-                case OptionsListFilter.On: return T.ShowOnTooltip;
-                case OptionsListFilter.Off: return T.ShowOffTooltip;
-                case OptionsListFilter.Edited: return T.ShowEditedTooltip;
-                default: return T.ShowAllTooltip;
+                CloseFilterPanel();
+                return;
             }
+            if (filterPanel == null)
+            {
+                BuildFilterPanel();
+            }
+            RefreshFilterCounts();
+            filterBlocker.SetActive(true);
+            filterPanel.SetActive(true);
+            RectTransform rect = (RectTransform)filterPanel.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+            rect.sizeDelta = new Vector2(LayoutUtility.GetPreferredWidth(rect), LayoutUtility.GetPreferredHeight(rect));
+            Vector3[] corners = new Vector3[4];
+            ((RectTransform)filterButton.transform).GetWorldCorners(corners);
+            rect.position = corners[0] + new Vector3(0f, -4f * rect.lossyScale.y, 0f);
+        }
+
+        private void CloseFilterPanel()
+        {
+            SetActive(filterPanel, false);
+            SetActive(filterBlocker, false);
+        }
+
+        /// <summary>The panel over the list (its own canvas, sorted above the window) and, behind it, a clear blocker over
+        /// the whole window that closes it on a click elsewhere.</summary>
+        private void BuildFilterPanel()
+        {
+            GameObject root = screen.gameObject;
+            Canvas canvas = root.GetComponentInParent<Canvas>();
+            int order = (canvas != null ? canvas.sortingOrder : 0) + FilterPanelSortOffset;
+
+            filterBlocker = new GameObject("FilterBlocker", typeof(RectTransform));
+            filterBlocker.transform.SetParent(root.transform, false);
+            RectTransform blockRect = (RectTransform)filterBlocker.transform;
+            blockRect.anchorMin = Vector2.zero;
+            blockRect.anchorMax = Vector2.one;
+            blockRect.offsetMin = blockRect.offsetMax = Vector2.zero;
+            filterBlocker.AddComponent<LayoutElement>().ignoreLayout = true;
+            OverlayCanvas(filterBlocker, order);
+            filterBlocker.AddComponent<Image>().color = Color.clear;
+            filterBlocker.AddComponent<PointerRelay>().Click = CloseFilterPanel;
+
+            PPanel panel = new PPanel("FilterPanel")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 4,
+                Margin = new RectOffset(12, 12, 8, 12),
+                BackColor = CardHoverColour,
+            };
+            for (int group = 0; group < OptionsLabels.Groups.Length; group++)
+            {
+                panel.AddChild(new PLabel("Group") { Text = OptionsLabels.GroupName(group), TextStyle = countStyle, Margin = new RectOffset(0, 0, 4, 0) });
+                OptionsLabel[] labels = OptionsLabels.Groups[group];
+                for (int start = 0; start < labels.Length; start += FilterRowLength)
+                {
+                    PPanel line = new PPanel("Line") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 5 };
+                    for (int i = start; i < labels.Length && i < start + FilterRowLength; i++)
+                    {
+                        OptionsLabel captured = labels[i];
+                        line.AddChild(new PButton("Pick" + captured)
+                        {
+                            Text = OptionsLabels.Name(captured),
+                            ToolTip = OptionsLabels.Tooltip(captured),
+                            TextStyle = labelStyle,
+                            Margin = new RectOffset(9, 9, 4, 4),
+                            Color = LabelStyle(Unpicked(OptionsLabels.Colour(captured))),
+                            DynamicSize = true,
+                            OnClick = _ => Guard("Pick", () => SetFilter(filter ^ captured)),
+                        }.AddOnRealize(go =>
+                        {
+                            Outline outline = go.AddComponent<Outline>();
+                            outline.effectColor = Color.white;
+                            outline.effectDistance = new Vector2(2f, -2f);
+                            panelButtons[captured] = go;
+                            panelTexts[captured] = go.GetComponentInChildren<LocText>();
+                        }));
+                    }
+                    panel.AddChild(line);
+                }
+            }
+            filterPanel = panel.Build();
+            filterPanel.transform.SetParent(root.transform, false);
+            RectTransform rect = (RectTransform)filterPanel.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            filterPanel.AddComponent<LayoutElement>().ignoreLayout = true;
+            OverlayCanvas(filterPanel, order + 1);
+        }
+
+        private static void OverlayCanvas(GameObject go, int order)
+        {
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = order;
+            go.AddComponent<GraphicRaycaster>();
         }
 
         private IUIComponent HelpPane()
@@ -644,7 +771,9 @@ namespace GravitasToolkit.Core
             PPanel titleRow = new PPanel("TitleRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8 };
             titleRow.AddChild(new PLabel("Title") { Text = entry.Title, TextStyle = titleStyle, TextAlignment = TextAnchor.MiddleLeft }
                 .AddOnRealize(go => card.Title = go.GetComponentInChildren<LocText>()));
-            titleRow.AddChild(Chip("Changed", T.ChipChanged, T.ChipChangedTooltip, UiPalette.BlueActive).AddOnRealize(go => card.ChangedChip = go));
+            titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOn).AddOnRealize(go => card.SwitchedOnChip = go));
+            titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOff).AddOnRealize(go => card.SwitchedOffChip = go));
+            titleRow.AddChild(LabelChip(OptionsLabel.Changed).AddOnRealize(go => card.ChangedChip = go));
             info.AddChild(titleRow);
             info.AddChild(new WrappedText("Summary", entry.Summary, summaryStyle));
             PPanel chips = ChipRow(entry);
@@ -692,39 +821,47 @@ namespace GravitasToolkit.Core
             };
         }
 
-        private static PPanel ChipRow(FeatureEntry entry)
+        /// <summary>A label on a card; a click filters the list by it.</summary>
+        private PLabel LabelChip(OptionsLabel label, string text = null, string tooltip = null)
+        {
+            PLabel chip = Chip(label.ToString(), text ?? OptionsLabels.Name(label), tooltip ?? OptionsLabels.Tooltip(label), OptionsLabels.Colour(label));
+            chip.AddOnRealize(go => go.AddComponent<PointerRelay>().Click = () => SetFilter(filter | label));
+            return chip;
+        }
+
+        private PPanel ChipRow(FeatureEntry entry)
         {
             PPanel row = new PPanel("Chips") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 4 };
             int count = 0;
             if (entry.RestartRequired)
             {
-                row.AddChild(Chip("Restart", T.ChipRestart, T.ChipRestartTooltip, ChipRestartColour));
+                row.AddChild(LabelChip(OptionsLabel.Restart));
                 count++;
             }
             if ((entry.Tags & FeatureTags.AddsBuildings) != 0)
             {
-                row.AddChild(Chip("Buildings", T.ChipAddsBuildings, T.ChipAddsBuildingsTooltip, ChipBuildingColour));
+                row.AddChild(LabelChip(OptionsLabel.AddsBuildings));
                 count++;
             }
             if ((entry.Tags & FeatureTags.ChangesBalance) != 0)
             {
-                row.AddChild(Chip("Balance", T.ChipBalance, T.ChipBalanceTooltip, UiPalette.Pink));
+                row.AddChild(LabelChip(OptionsLabel.ChangesBalance));
                 count++;
             }
             if ((entry.Tags & FeatureTags.SavedWithColony) != 0)
             {
-                row.AddChild(Chip("Colony", T.ChipColony, T.ChipColonyTooltip, ChipColonyColour));
+                row.AddChild(LabelChip(OptionsLabel.SavedWithColony));
                 count++;
             }
             if ((entry.Tags & FeatureTags.AddsContent) != 0 && (entry.Tags & FeatureTags.AddsBuildings) == 0)
             {
-                row.AddChild(Chip("Content", T.ChipContent, T.ChipContentTooltip, ChipBuildingColour));
+                row.AddChild(LabelChip(OptionsLabel.AddsContent));
                 count++;
             }
             if (entry.Dlc != FeatureDlc.None)
             {
                 string tooltip = OptionsDlc.Usable(entry.Dlc) ? (string)T.ChipDlcTooltip : string.Format(T.ChipDlcMissingFormat, T.ChipDlcTooltip, OptionsDlc.Missing());
-                row.AddChild(Chip("Dlc", string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), tooltip, ChipDlcColour));
+                row.AddChild(LabelChip(OptionsLabel.Dlc, string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), tooltip));
                 count++;
             }
             return count > 0 ? row : null;
@@ -796,9 +933,9 @@ namespace GravitasToolkit.Core
                 FlexSize = Vector2.right,
                 Margin = new RectOffset(32 + (int)CardPlateSize, 12, 0, 10),
             };
-            if (!string.IsNullOrEmpty(entry.Help) && entry.Help != entry.Summary)
+            if (!string.IsNullOrEmpty(entry.Details))
             {
-                body.AddChild(new WrappedText("Help", entry.Help, wrapStyle));
+                body.AddChild(new WrappedText("Help", entry.Details, wrapStyle));
             }
             if (!showHelpPane && Preview(entry.Id) != null)
             {
@@ -822,7 +959,25 @@ namespace GravitasToolkit.Core
             }
             options.AddOnRealize(go => card.OptionsGroup = go.AddComponent<CanvasGroup>());
             body.AddChild(options);
+            body.AddChild(ResetRowSpec(card));
             return body;
+        }
+
+        /// <summary>Under the settings, right-aligned: puts them back to their defaults. Shown while one differs.</summary>
+        private PPanel ResetRowSpec(Card card)
+        {
+            PPanel row = new PPanel("ResetRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleRight, FlexSize = Vector2.right, Margin = new RectOffset(8, 8, 0, 0) };
+            row.AddChild(new PLabel("Reset")
+            {
+                Text = T.ResetSettings,
+                ToolTip = T.ResetSettingsTooltip,
+                TextStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 13, newColor: ResetLinkColour),
+            }.AddOnRealize(go => go.AddComponent<PointerRelay>().Click = () => Guard("ResetSettings", () =>
+            {
+                card.Entry.ResetSettings(model.Working);
+                OnValueChanged(card, null);
+            })));
+            return row.AddOnRealize(go => card.ResetRow = go);
         }
 
         private PPanel RowSpec(Control control)
@@ -1027,7 +1182,7 @@ namespace GravitasToolkit.Core
             }
             RefreshCounts();
             RefreshStatus();
-            if (helpShown == option)
+            if (option != null && helpShown == option)
             {
                 ShowHelp(option.Owner, option);
             }
@@ -1076,7 +1231,11 @@ namespace GravitasToolkit.Core
                     : (wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED);
                 PCheckBox.SetCheckState(card.Check, state);
             }
-            layoutChanged |= SetActive(card.ChangedChip, entry.IsChanged(working));
+            bool changed = entry.IsChanged(working);
+            layoutChanged |= SetActive(card.ChangedChip, changed);
+            layoutChanged |= SetActive(card.ResetRow, changed);
+            layoutChanged |= SetActive(card.SwitchedOnChip, entry.IsSwitchedOn(working));
+            layoutChanged |= SetActive(card.SwitchedOffChip, entry.IsSwitchedOff(working));
             bool enabled = entry.Master == null || entry.Master.GetBool(working);
             if (card.OptionsGroup != null)
             {
@@ -1193,39 +1352,69 @@ namespace GravitasToolkit.Core
             RefreshFilterCounts();
         }
 
-        /// <summary>Each filter button's count over the tab or the search, from the settings as they are now, and the
-        /// chosen button in pink.</summary>
+        /// <summary>The Filter button and the labels in use, and in the open panel each label's count over the tab or the
+        /// search, from the settings as they are now.</summary>
         private void RefreshFilterCounts()
         {
+            int picked = 0;
+            foreach (OptionsLabel label in OptionsLabels.All)
+            {
+                bool on = (filter & label) != 0;
+                if (on)
+                {
+                    picked++;
+                }
+                if (inUseChips.TryGetValue(label, out GameObject chip))
+                {
+                    SetActive(chip, on);
+                }
+            }
+            SetActive(clearButton, picked > 0);
+            if (filterButtonText != null)
+            {
+                filterButtonText.SetText(picked > 0 ? string.Format(T.FilterCountFormat, T.Filter, picked) : (string)T.Filter);
+            }
+            if (filterPanel == null || !filterPanel.activeSelf)
+            {
+                return;
+            }
             Options working = model.Working;
-            int all = 0, on = 0, changed = 0;
+            labelCounts.Clear();
             foreach (Card card in cards)
             {
                 if (!InScope(card))
                 {
                     continue;
                 }
-                all++;
-                if (card.Entry.IsWanted(working))
+                OptionsLabel labels = OptionsLabels.Of(card.Entry, working);
+                foreach (OptionsLabel label in OptionsLabels.All)
                 {
-                    on++;
-                }
-                if (card.Entry.IsChanged(working))
-                {
-                    changed++;
+                    if ((labels & label) != 0)
+                    {
+                        labelCounts.TryGetValue(label, out int count);
+                        labelCounts[label] = count + 1;
+                    }
                 }
             }
-            for (int i = 0; i < FilterCount; i++)
+            foreach (OptionsLabel label in OptionsLabels.All)
             {
-                OptionsListFilter value = (OptionsListFilter)i;
-                int count = value == OptionsListFilter.On ? on : value == OptionsListFilter.Off ? all - on : value == OptionsListFilter.Edited ? changed : all;
-                string text = string.Format(FilterLabelFormat, FilterName(value), count);
-                if (filterLabels[i] != null && text != filterLastText[i])
+                if (!panelButtons.TryGetValue(label, out GameObject button))
                 {
-                    filterLastText[i] = text;
-                    filterLabels[i].SetText(text);
+                    continue;
                 }
-                SetButtonStyle(filterButtons[i], value == filter);
+                labelCounts.TryGetValue(label, out int count);
+                panelTexts[label].SetText(string.Format(T.FilterCountFormat, OptionsLabels.Name(label), count));
+                bool isPicked = (filter & label) != 0;
+                if (button.TryGetComponent(out KImage image))
+                {
+                    Color colour = OptionsLabels.Colour(label);
+                    image.colorStyleSetting = LabelStyle(isPicked ? colour : Unpicked(colour));
+                    image.ApplyColorStyleSetting();
+                }
+                if (button.TryGetComponent(out Outline outline))
+                {
+                    outline.enabled = isPicked;
+                }
             }
         }
 
@@ -1287,43 +1476,35 @@ namespace GravitasToolkit.Core
         }
 
         /// <summary>Saves the choice at once (a view setting, apart from Apply and Cancel) and lists again.</summary>
-        private void SetFilter(OptionsListFilter chosen)
+        private void SetFilter(OptionsLabel chosen)
         {
             filter = chosen;
-            model.Working.OptionsShowFilter = chosen;
-            if (Options.Instance.OptionsShowFilter != chosen)
+            model.Working.OptionsFilterLabels = chosen;
+            if (Options.Instance.OptionsFilterLabels != chosen)
             {
-                Options.Instance.OptionsShowFilter = chosen;
+                Options.Instance.OptionsFilterLabels = chosen;
                 POptions.WriteSettings(Options.Instance);
             }
             ApplyFilter();
         }
 
-        /// <summary>Lists the cards of the tab or the search that pass the filter, from the settings as they are now; an
-        /// edit moves no card until the next call.</summary>
+        /// <summary>Lists the cards of the tab or the search that carry every label picked, from the settings as they are
+        /// now: an edit moves no card until the filter, the tab or the search changes.</summary>
         private void ApplyFilter()
         {
             Options working = model.Working;
-            wantedAtFilter.Clear();
-            changedAtFilter.Clear();
             int found = 0;
             int shown = 0;
             foreach (Card card in cards)
             {
                 bool inScope = InScope(card);
+                bool visible = false;
                 if (inScope)
                 {
                     found++;
-                    if (card.Entry.IsWanted(working))
-                    {
-                        wantedAtFilter.Add(card.Entry);
-                    }
-                    if (card.Entry.IsChanged(working))
-                    {
-                        changedAtFilter.Add(card.Entry);
-                    }
+                    OptionsLabel labels = OptionsLabels.Of(card.Entry, working);
+                    visible = (labels & filter) == filter;
                 }
-                bool visible = inScope && PassesFilter(card.Entry);
                 SetActive(card.Root, visible);
                 if (visible)
                 {
@@ -1332,14 +1513,14 @@ namespace GravitasToolkit.Core
             }
             if (heading != null)
             {
-                heading.SetText(query.Length == 0 ? currentTab.Name
-                    : shown < found ? string.Format(T.HeadingSearchFiltered, query, shown, found)
-                    : string.Format(T.HeadingSearch, query, shown));
+                heading.SetText(query.Length > 0
+                    ? (shown < found ? string.Format(T.HeadingSearchFiltered, query, shown, found) : string.Format(T.HeadingSearch, query, shown))
+                    : shown < found ? string.Format(T.ShownFormat, shown, found) : currentTab.Name);
             }
             SetActive(emptyNote, shown == 0);
             if (emptyText != null && shown == 0)
             {
-                emptyText.SetText(EmptyText(found > 0));
+                emptyText.SetText(found > 0 ? (string)T.EmptyFiltered : (string)T.EmptySearch);
             }
             RefreshFilterCounts();
             if (cardScroll != null)
@@ -1352,33 +1533,6 @@ namespace GravitasToolkit.Core
         private bool InScope(Card card)
         {
             return query.Length > 0 ? card.Entry.SearchText.Contains(query) : currentTab.IsAll || card.Entry.Category == currentTab.Category;
-        }
-
-        private bool PassesFilter(FeatureEntry entry)
-        {
-            switch (filter)
-            {
-                case OptionsListFilter.On: return wantedAtFilter.Contains(entry);
-                case OptionsListFilter.Off: return !wantedAtFilter.Contains(entry);
-                case OptionsListFilter.Edited: return changedAtFilter.Contains(entry);
-                default: return true;
-            }
-        }
-
-        /// <summary>Why the list is empty: nothing found, or the filter left nothing of what was.</summary>
-        private string EmptyText(bool anyFound)
-        {
-            bool searching = query.Length > 0;
-            if (!anyFound || filter == OptionsListFilter.All)
-            {
-                return T.EmptySearch;
-            }
-            switch (filter)
-            {
-                case OptionsListFilter.On: return searching ? T.EmptySearchOn : T.EmptyAllOff;
-                case OptionsListFilter.Off: return searching ? T.EmptySearchOff : T.EmptyAllOn;
-                default: return searching ? T.EmptySearchEdited : T.EmptyEdited;
-            }
         }
 
         private void HeaderHover(Card card, bool over)

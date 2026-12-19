@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.Space
     /// markers; a rocket bound for a wormhole arrives at an empty hex. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Wormholes on the starmap, set in New colony: a rocket that flies in comes out at its white hole, for free.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Adds wormholes to the starmap: a rocket that flies in comes out at its white hole, without fuel.")]
     internal sealed class Wormholes : Feature
     {
         private static Wormholes instance;

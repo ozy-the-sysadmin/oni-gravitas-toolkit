@@ -90,7 +90,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
   update does not wipe it.
 - Only `[JsonProperty]` members are written. Some are edited by using the game, not as options:
   `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
-  `OptionsShowFilter` (the options screen's list filter).
+  `OptionsFilterLabels` (the options screen's list filter).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
   It is written only once the toggle is used (null is not written).
@@ -120,10 +120,15 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
   colony that means the colony's content (`Game.IsDlcActiveForCurrentSave`); at the main menu, what the game has
   loaded (`DlcManager.IsContentSubscribed`: installed and not turned off with the main menu's content toggle). Greyed
   options stay editable: the options serve every colony.
-- All / On / Off / Edited buttons over the list, each with its count over the tab or the search: On and Off follow the
-  feature's on/off state (sub-options are not filtered), Edited lists features with any setting changed from its default.
-  The list is computed when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the
-  player's `OptionsShowFilter`, written at once, apart from Apply and Cancel.
+- Labels on a card: Switched on (off by default, turned on), Switched off (the reverse), Changed (a setting differs from
+  its default; the on/off switch does not count), then the feature's tags. Reset to defaults under the settings puts
+  them back and leaves the switch alone.
+- The Filter button opens a panel of every label (state, your changes, tags) with its count over the tab or the search;
+  the list shows the features carrying every label picked, and a label clicked on a card is added. The list is computed
+  when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the player's
+  `OptionsFilterLabels`, written at once, apart from Apply and Cancel.
+- Texts: an option's description is one sentence (the card's summary), then `\n• ` bullets the opened card shows; say
+  what it adds, not what stays as in the base game, nor what turning it off does.
 - Every string of the screen is in `OptionsText.cs`; feature texts come from the `[Option]` attributes.
 - Previews in the help pane: `src/GravitasToolkit/previews/<FeatureId>.png` (our own screenshots only).
 - `UiShots opt:open` (and `opt:expand:<Id>`) leaves the screen open for screenshots.

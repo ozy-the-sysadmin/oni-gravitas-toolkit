@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features.Space
     /// Off: no row, the sky is Vanilla for new colonies; fields already on a starmap stay and refill at their own pace.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:ic_artifacts|sprite:sun", Tags = FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Sky variety in New colony's Space sheet: rare vanilla fields, small slow fields of lime, fossil, peat and abyssalite, gas anomalies.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Adds a Sky variety row to New colony's Space sheet, for new kinds of fields.")]
     internal sealed class SpaceFields : Feature
     {
         private const float GasBoost = 3f;

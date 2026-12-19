@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.Space
     /// leaves as soon as no rocket is on its hex.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:ic_artifacts|sprite:sun", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Colonies with a sun: a comet passes now and then, a field to drill for a few cycles before it leaves.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "A comet passes now and then: a field to drill for a few cycles before it leaves.")]
     internal sealed class SpaceComet : Feature
     {
         private const float TickSeconds = 4f;

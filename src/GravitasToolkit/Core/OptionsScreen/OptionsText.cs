@@ -61,22 +61,28 @@ namespace GravitasToolkit.Core
         public static LocString HeadingSearch = "Search results for \"{0}\": {1} features, from every tab";
         public static LocString EmptySearch = "No feature or setting matches the search.";
 
-        public static LocString ShowAll = "All";
-        public static LocString ShowAllTooltip = "Show every feature.";
         public static LocString ShowOn = "On";
-        public static LocString ShowOnTooltip = "Show only the features that are on.";
+        public static LocString ShowOnTooltip = "Features that are on.";
         public static LocString ShowOff = "Off";
-        public static LocString ShowOffTooltip = "Show only the features that are off.";
-        public static LocString ShowEdited = "Edited";
-        public static LocString ShowEditedTooltip = "Show only the features with a setting changed from its default.";
+        public static LocString ShowOffTooltip = "Features that are off.";
+        public static LocString Filter = "Filter";
+        public static LocString FilterTooltip = "Show only the features with the labels you pick.";
+        /// <summary>A filter button's label: {0} the name, {1} how many features carry it.</summary>
+        public static LocString FilterCountFormat = "{0}  <size=12><color=#C9CAD3>{1}</color></size>";
+        /// <summary>A label in use, shown beside the Filter button; clicking it removes it.</summary>
+        public static LocString FilterInUseFormat = "{0}  ×";
+        public static LocString FilterInUseTooltip = "Stop filtering by this label.";
+        public static LocString FilterClear = "Clear";
+        public static LocString FilterClearTooltip = "Show every feature again.";
+        public static LocString FilterDlc = "DLC";
+        public static LocString GroupState = "STATE";
+        public static LocString GroupYours = "YOUR CHANGES";
+        public static LocString GroupLabels = "LABELS";
+        /// <summary>{0} features shown, {1} features in the tab or the search.</summary>
+        public static LocString ShownFormat = "{0} of {1} features";
         /// <summary>{0} the search text, {1} features shown, {2} features found.</summary>
         public static LocString HeadingSearchFiltered = "Search results for \"{0}\": {1} of {2} features, from every tab";
-        public static LocString EmptyAllOn = "Every feature in this tab is on.";
-        public static LocString EmptyAllOff = "Every feature in this tab is off.";
-        public static LocString EmptySearchOn = "No feature that is on matches the search.";
-        public static LocString EmptySearchOff = "No feature that is off matches the search.";
-        public static LocString EmptyEdited = "No feature in this tab is changed from its default.";
-        public static LocString EmptySearchEdited = "No feature changed from its default matches the search.";
+        public static LocString EmptyFiltered = "No feature here has every label picked.";
 
         public static LocString ChipRestart = "Restart needed";
         public static LocString ChipRestartTooltip = "Some changes to this feature take effect only after the game is restarted.";
@@ -101,6 +107,12 @@ namespace GravitasToolkit.Core
         public static LocString RowDlcFormat = "  -  {0}";
         public static LocString ChipChanged = "Changed";
         public static LocString ChipChangedTooltip = "A setting of this feature differs from its default value.";
+        public static LocString ChipSwitchedOn = "Switched on";
+        public static LocString ChipSwitchedOnTooltip = "Off by default; you turned it on.";
+        public static LocString ChipSwitchedOff = "Switched off";
+        public static LocString ChipSwitchedOffTooltip = "On by default; you turned it off.";
+        public static LocString ResetSettings = "Reset to defaults";
+        public static LocString ResetSettingsTooltip = "Puts this feature's settings back to their defaults. It stays on or off.";
         public static LocString DlcJoin = " + ";
         public static LocString DlcSpacedOut = "Spaced Out";
         public static LocString DlcFrostyPlanet = "Frosty Planet Pack";
@@ -130,7 +142,7 @@ namespace GravitasToolkit.Core
             + "<b>Saved with colony</b>: it keeps data in your save.\n"
             + "<b>Changes balance</b>: it makes the game easier or harder than the base game.\n"
             + "<b>Adds content</b>: it adds something new to the game.\n"
-            + "Greyed: it needs content this game or colony does not have.\n\nType a chip's name in the search box to list the features that carry it.";
+            + "Greyed: it needs content this game or colony does not have.\n\nClick a label to list the features that carry it.";
         public static LocString HelpNeedsRestart = "Changing it needs a restart.";
         /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
         public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";

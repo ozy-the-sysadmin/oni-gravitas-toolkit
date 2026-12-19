@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// disappear with their steel.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:" + SteelLadderConfig.ID + "|building:LadderFast", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance,
-        IdeaBy = "Cairath", IdeaMod = "Steel Ladder", Summary = "A fast Steel Ladder with the look of the Gravitas ruins.")]
+        IdeaBy = "Cairath", IdeaMod = "Steel Ladder", Summary = "Adds a fast Steel Ladder in the look of the Gravitas ruins.")]
     internal sealed class SteelLadder : Feature
     {
         private static LocString NameText = "Steel Ladder";

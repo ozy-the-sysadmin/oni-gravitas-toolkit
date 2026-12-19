@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     /// already applied stay, as the game never takes one back. Nothing is saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "building:ClothingFabricator|sprite:icon_category_misc",
-        Summary = "Every base-game building and Duplicant skin can be used without owning it. DLC skins, your Supply Closet and drops are unchanged.",
+        Summary = "Use every base-game skin without owning it.",
         IdeaBy = "nuzkito", IdeaMod = "Unlock All Blueprints")]
     internal sealed class AllSkins : Feature
     {

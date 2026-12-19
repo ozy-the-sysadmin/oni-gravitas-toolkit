@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.Space
     /// per-world values only: nothing is written to the worlds or the save, and off they are all 1 within a frame.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:sun|sprite:overlay_radiation", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Eclipses on a published schedule and repeating solar flares for colonies with a sun.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Adds eclipses and solar flares to colonies with a sun.")]
     internal sealed class SkyEvents : Feature
     {
         private static SkyEvents instance;

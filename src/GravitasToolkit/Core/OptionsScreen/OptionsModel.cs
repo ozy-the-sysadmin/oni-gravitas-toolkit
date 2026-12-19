@@ -328,6 +328,9 @@ namespace GravitasToolkit.Core
 
         public string Help { get; private set; }
 
+        /// <summary>The help without the summary it starts with: what an opened card shows under the summary.</summary>
+        public string Details { get; private set; }
+
         /// <summary>The bool option that turns the feature on and off, or null when its settings decide (DupeGeneration).</summary>
         public OptionEntry Master { get; set; }
 
@@ -366,12 +369,15 @@ namespace GravitasToolkit.Core
             return false;
         }
 
+        /// <summary>Off by default and turned on.</summary>
+        public bool IsSwitchedOn(Options options) => Master != null && Master.IsChanged(options) && Master.GetBool(options);
+
+        /// <summary>On by default and turned off.</summary>
+        public bool IsSwitchedOff(Options options) => Master != null && Master.IsChanged(options) && !Master.GetBool(options);
+
+        /// <summary>A setting differs from its default; the on/off switch does not count.</summary>
         public bool IsChanged(Options options)
         {
-            if (Master != null && Master.IsChanged(options))
-            {
-                return true;
-            }
             foreach (OptionEntry option in Options)
             {
                 if (option.IsChanged(options))
@@ -382,6 +388,15 @@ namespace GravitasToolkit.Core
             return false;
         }
 
+        /// <summary>Puts the settings back to their defaults; the on/off switch stays.</summary>
+        public void ResetSettings(Options options)
+        {
+            foreach (OptionEntry option in Options)
+            {
+                option.Set(options, option.Default);
+            }
+        }
+
         /// <summary>Fills the texts once every option is attached.</summary>
         public void Finish()
         {
@@ -390,7 +405,9 @@ namespace GravitasToolkit.Core
             string infoSummary = Translations.Feature(Id, "SUMMARY", Info?.Summary);
             Title = !string.IsNullOrEmpty(infoTitle) ? infoTitle : first != null ? first.Title : Id;
             Help = Master != null ? Master.Help : !string.IsNullOrEmpty(infoSummary) ? infoSummary : first?.Help ?? string.Empty;
-            Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : UiText.FirstSentence(Help);
+            int lineEnd = Help.IndexOf('\n');
+            Summary = !string.IsNullOrEmpty(infoSummary) ? infoSummary : lineEnd > 0 ? Help.Substring(0, lineEnd).Trim() : UiText.FirstSentence(Help);
+            Details = Help.StartsWith(Summary, StringComparison.Ordinal) ? Help.Substring(Summary.Length).Trim() : Help;
             StringBuilder search = new StringBuilder(Title.Length + Help.Length + 64);
             search.Append(Title).Append('\n').Append(Summary).Append('\n').Append(Help);
             if (!string.IsNullOrEmpty(Info?.IdeaBy))

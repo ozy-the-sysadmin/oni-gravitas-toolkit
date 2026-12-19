@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features.Space
     /// Lead times on schedules that already exist: nothing is saved or changed. Off: as without a telescope.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "building:ClusterTelescope", Dlc = FeatureDlc.SpacedOut,
-        Summary = "Colonies with a sun: a telescope forecasts comets 10 cycles ahead and shows the coming eclipses and the next solar flare.")]
+        Summary = "With a telescope built, comets are announced earlier and eclipses and flares are forecast.")]
     internal sealed class SpaceForecasts : Feature
     {
         public const float LeadWithout = 2f;

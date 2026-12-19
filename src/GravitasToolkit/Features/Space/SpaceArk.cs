@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features.Space
     /// stays and comes back. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "A rare seed and egg vault far out on the starmap: species your asteroids do not have.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "A rare Gravitas seed and egg vault far out on the starmap, with species your asteroids do not have.")]
     internal sealed class SpaceArk : Feature
     {
         public const string Kind = "Ark";

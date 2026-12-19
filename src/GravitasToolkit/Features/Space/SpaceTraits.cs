@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features.Space
     /// by the game when loading, so a save without the mod loads and the traits are gone. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "building:GeneShuffler|sprite:ic_rocket", Tags = FeatureTags.SavedWithColony | FeatureTags.ChangesBalance | FeatureTags.AddsContent,
-        Dlc = FeatureDlc.SpacedOut, Summary = "Space discoveries give Duplicant traits (Star Pilot, Navigator, Void Lungs...) and colony bonuses (Star charts...).")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Space discoveries can give Duplicant traits and colony bonuses found nowhere else.")]
     internal sealed partial class SpaceTraits : Feature
     {
         public const string StarPilot = "GravitasToolkit_StarPilot";

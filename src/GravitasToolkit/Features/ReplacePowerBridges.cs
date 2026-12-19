@@ -43,7 +43,7 @@ namespace GravitasToolkit.Features
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:WireBridgeHighWattage|building:WireBridge",
         IdeaBy = "yalpgg", IdeaMod = "ReplaceWireBridges",
-        Summary = "Build a power bridge or joint plate over another to replace it.")]
+        Summary = "Build a wire bridge or joint plate over another to replace it.")]
     internal sealed class ReplacePowerBridges : Feature
     {
         private static LocString OrientationText = "Can only replace a bridge facing the same way";

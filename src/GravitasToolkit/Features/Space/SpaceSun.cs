@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.Space
     /// Off: no sun, labels as the game's; the worlds keep their generated light. documentation/space.md.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:sun|sprite:overlay_lights", Tags = FeatureTags.SavedWithColony | FeatureTags.AddsContent | FeatureTags.ChangesBalance,
-        Dlc = FeatureDlc.SpacedOut, Summary = "A sun on the starmap's centre, set in New colony: asteroids placed by climate, light and radiation from their distance.")]
+        Dlc = FeatureDlc.SpacedOut, Summary = "Puts a star at the centre of the starmap, chosen in New colony.")]
     internal sealed class SpaceSun : Feature
     {
         private const string LineName = "GravitasToolkitLight";

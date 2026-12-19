@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features.Space
     /// and the meter's scale) into <see cref="Watts"/>, which gives 60 when landed, off, or without a sun. Nothing saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.WorldGeneration, "building:SolarPanelModule", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.SpacedOut,
-        Summary = "Colonies with a sun: rocket solar panels make 15 W at the edge of the starmap and up to 75 W beside the sun.")]
+        Summary = "In flight, rocket solar panels make more power near the sun and less far from it.")]
     internal sealed class RocketSolarDistance : Feature
     {
         private const float VanillaWatts = 60f;
