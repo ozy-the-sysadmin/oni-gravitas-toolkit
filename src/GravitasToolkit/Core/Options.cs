@@ -184,6 +184,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool ReplacementTileJoins { get; set; } = true;
 
+        // [RoomSeriesColours]
+        [Option("Room colours by series", "In the Room Overlay, only a room and its upgrades (Mess Hall, Great Hall, Banquet Hall) share a colour; every other room gets its own shade of its family's colour, so a Kitchen no longer looks like a Mess Hall.", Interface)]
+        [JsonProperty]
+        public bool RoomSeriesColours { get; set; } = true;
+
         [Option("Geyser figures", "Adds per-eruption mass, average output while active, output per active period and the stock needed for a dormancy to a geyser's information.", Interface)]
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;

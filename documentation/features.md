@@ -128,6 +128,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | — | orig |
 | `ReplacementTileJoins` | A tile being built over another tile joins its row. | on | no | nothing | — | orig |
+| `RoomSeriesColours` | Room Overlay: a room series shares a colour; other rooms of a category get their own shade. | on | no | nothing | — | orig |
 | `LoadingScreen` | Lines about the Duplicants while loading; on Windows they change during the load, with a progress bar. | on | no | load times per colony folder in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | — | orig |
 | `HideAlerts` | Dismiss any alert, or hide a kind of alert for good (desktop: icons on the pointed entry, "N hidden" line and window; Deck: a swipe on a row of the column's alerts dismisses it, or hides it when the game keeps it up (status alerts); the cursor over a row shows a × that does the same; "N hidden" lists the hidden kinds in place, a swipe or Show brings one back). Replaces NoLongCommutes, whose on setting becomes Long Commutes hidden. | on | no | hidden titles in the options file | — | orig |

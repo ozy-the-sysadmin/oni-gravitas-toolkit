@@ -123,6 +123,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.Space.SpaceSchematics(),
             new GravitasToolkit.Features.DupeLife.DupeLifeFeature(),
             new ReplacementTileJoins(),
+            new RoomSeriesColours(),
         };
 
         public static IReadOnlyList<Feature> All => features;
