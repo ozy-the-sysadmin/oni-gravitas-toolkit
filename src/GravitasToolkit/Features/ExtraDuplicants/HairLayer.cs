@@ -137,7 +137,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             ui = body.materialType == KAnimBatchGroup.MaterialType.UI;
-            layer = ui ? CreateUiLayer() : FXHelpers.CreateEffect(LayerAnim, transform.GetPosition(), transform, false, Grid.SceneLayer.Move);
+            layer = ui ? CreateUiLayer() : CreateWorldLayer();
             layer.name = "gt_hairlayer";
             if (!ui)
             {
@@ -148,6 +148,18 @@ namespace GravitasToolkit.Features
             }
             trackedSymbol = SnapHair;
             layer.enabled = false;
+        }
+
+        /// <summary>
+        /// An effect anim draws with the Simple material, whose shader ignores the highlight colour (selection and hover):
+        /// the layer takes the Default material, as buildings do, set before the anim wakes up.
+        /// </summary>
+        private KBatchedAnimController CreateWorldLayer()
+        {
+            KBatchedAnimController anim = FXHelpers.CreateEffect(LayerAnim, transform.GetPosition(), transform, false, Grid.SceneLayer.Move, true);
+            anim.materialType = KAnimBatchGroup.MaterialType.Default;
+            anim.gameObject.SetActive(true);
+            return anim;
         }
 
         /// <summary>
@@ -232,6 +244,7 @@ namespace GravitasToolkit.Features
                 // The hover highlight and overlay tints are set on the body only; the layer is part of the same picture.
                 layer.HighlightColour = body.HighlightColour;
                 layer.TintColour = body.TintColour;
+                layer.OverlayColour = body.OverlayColour;
                 if (symbol != trackedSymbol)
                 {
                     trackedSymbol = symbol;

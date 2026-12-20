@@ -62,6 +62,43 @@ namespace GravitasToolkit.Features
                 nameof(GetNewBody_Finalizer), "UIDupeRandomizer.GetNewBody");
             Postfix(AccessTools.Method(typeof(Database.Personalities), nameof(Database.Personalities.GetRandom), new[] { typeof(bool), typeof(bool) }),
                 nameof(GetRandom_Postfix), "Personalities.GetRandom");
+            Postfix(AccessTools.Method(typeof(MinionIdentity), "OnSpawn"), nameof(MinionIdentity_OnSpawn_Postfix), "MinionIdentity.OnSpawn");
+        }
+
+        /// <summary>
+        /// MinionIdentity.OnSpawn gives the chewing cheeks of the Duplicant's mouth number: head_swap's cheek_005, for
+        /// mouth 5, is Jorge's beard, so ours with face 5 grew a beard while eating. They get the plain cheek_001,
+        /// tinted from its pale skin to face 5's (matched on screen). Like the second hair layer, whether or not the
+        /// option is on: it is how these Duplicants look.
+        /// </summary>
+        private const int BeardedMouth = 5;
+        private static readonly HashedString CheekSymbol = "snapto_cheek";
+        private static readonly KAnimHashedString CheekSymbolAnim = "snapto_cheek";
+        private static readonly KAnimHashedString PlainCheek = "cheek_001";
+        private static readonly Color PlainCheekToFace5 = new Color(0.52f, 0.415f, 0.56f);
+
+        private static void MinionIdentity_OnSpawn_Postfix(MinionIdentity __instance)
+        {
+            try
+            {
+                Personality personality = Db.Get().Personalities.TryGet(__instance.personalityResourceId);
+                if (personality == null || personality.mouth != BeardedMouth || !HairstyleContentLoader.IsBuiltIn(personality)
+                    || !__instance.TryGetComponent(out SymbolOverrideController overrides) || !__instance.TryGetComponent(out KBatchedAnimController anim))
+                {
+                    return;
+                }
+                KAnim.Build.Symbol cheek = Assets.GetAnim("head_swap_kanim")?.GetData().build.GetSymbol(PlainCheek);
+                if (cheek == null)
+                {
+                    return;
+                }
+                overrides.AddSymbolOverride(CheekSymbol, cheek, 1);
+                anim.SetSymbolTint(CheekSymbolAnim, PlainCheekToFace5);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.Cheeks", e);
+            }
         }
 
         protected override void OnActiveChanged()
