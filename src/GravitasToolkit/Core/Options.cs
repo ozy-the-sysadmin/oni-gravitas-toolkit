@@ -150,7 +150,7 @@ namespace GravitasToolkit.Core
         [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux.", Interface)]
         [Limit(0, 100)]
         [JsonProperty]
-        public int DarknessStrength { get; set; } = 70;
+        public int DarknessStrength { get; set; } = 85;
 
         [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes.", Interface)]
         [Limit(0, 200)]
@@ -747,7 +747,7 @@ namespace GravitasToolkit.Core
         // [AthleticGenerator]
         [Option("Athletic Manual Generator", "Duplicants with high Athletics make more power on a Manual Generator.\n• +1.25% power per Athletics point, up to the cap (+25%: 500 W instead of 400 W).", Buildings)]
         [JsonProperty]
-        public bool AthleticGenerator { get; set; } = false;
+        public bool AthleticGenerator { get; set; } = true;
 
         [Option("Athletic Manual Generator: cap (%)", "The most Athletics can add to a Manual Generator's 400 W; 0 turns the bonus off.", Buildings)]
         [Limit(0, 50)]
@@ -764,7 +764,7 @@ namespace GravitasToolkit.Core
         // is a convenience choice, not a new tier.
         [Option("Storage capacity", "Multiplies how much storage buildings hold, with one multiplier per kind of storage.\n• Applies at once to new and existing buildings; sliders, meters and signals follow.\n• Lowering a multiplier never removes anything.", Buildings)]
         [JsonProperty]
-        public bool StorageCapacity { get; set; } = false;
+        public bool StorageCapacity { get; set; } = true;
 
         [Option("Storage capacity: solid storage", "Multiplier for the Storage Bin, Smart Storage Bin, Automatic Dispenser (20,000 kg each) and Storage Tile (1,000 kg).", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
@@ -800,7 +800,7 @@ namespace GravitasToolkit.Core
         [Option("Buildable Neural Vacillator", "Build the Neural Vacillator yourself, from the Stations menu.\n• Research: Micro-Targeted Medicine. Costs Steel, Plastic, Diamond.\n• Each use needs a Vacillator Recharge.\n• Gives a trait the Duplicant doesn't have yet: Regenerative, Deep Diver's Lungs, Sunny Disposition or Beefsteak.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildableVacillator { get; set; } = false;
+        public bool BuildableVacillator { get; set; } = true;
 
         // [GymSchedule]
         [Option("Exercise shifts", "Adds a Gym room and an Exercise shift to the Schedule.\n• <b>Gym:</b> 2+ Manual Generators, no other generator, a decor item, 12–64 tiles. +25% Athletics experience.\n• <b>Exercise shift:</b> Duplicants run the Gym's generators until it ends, even with full batteries.", Duplicants)]
