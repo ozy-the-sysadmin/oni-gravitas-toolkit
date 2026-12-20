@@ -150,7 +150,7 @@ namespace GravitasToolkit.Core
         [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux.", Interface)]
         [Limit(0, 100)]
         [JsonProperty]
-        public int DarknessStrength { get; set; } = 85;
+        public int DarknessStrength { get; set; } = 50;
 
         [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes.", Interface)]
         [Limit(0, 200)]
