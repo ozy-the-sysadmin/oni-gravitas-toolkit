@@ -152,8 +152,25 @@ namespace GravitasToolkit.Features.PcHud
                     pinned.Draw(content, faint);
                     break;
             }
+            FitToContent(y, height);
             ApplyRest();
             Refresh();
+        }
+
+        /// <summary>Ends the panel 14 below its lowest content (the mock's column is as tall as what it lists).</summary>
+        private void FitToContent(float contentTop, float height)
+        {
+            float bottom = 0f;
+            foreach (RectTransform child in content)
+            {
+                if (child.gameObject.activeSelf)
+                {
+                    bottom = Mathf.Max(bottom, -child.anchoredPosition.y + child.rect.height);
+                }
+            }
+            float fitted = Mathf.Min(height, contentTop + bottom + 14f);
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, fitted);
+            content.sizeDelta = new Vector2(content.sizeDelta.x, fitted - contentTop - 8f);
         }
 
         private void DrawAsteroids(WorldContainer current)
@@ -270,6 +287,7 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.Rule(bar, "Line", 0f, 39f, Width - 16f, 1f);
             string[] names = { PcColumnText.TabPinned, PcColumnText.TabLife, PcColumnText.TabNeeds };
             float x = 0f;
+            RectTransform[] tabs = new RectTransform[3];
             for (int i = 0; i < 3; i++)
             {
                 Tab which = (Tab)i;
@@ -293,6 +311,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 float tw = cx + 28f + 11f;
                 rt.sizeDelta = new Vector2(tw, 40f);
+                tabs[i] = rt;
                 UiKit.Image(rt, Color.clear, null, true);
                 if (on)
                 {
@@ -313,6 +332,35 @@ namespace GravitasToolkit.Features.PcHud
                     }
                 };
                 x += tw;
+            }
+            Squeeze(tabs, x - (Width - 16f));
+        }
+
+        /// <summary>Takes <paramref name="excess"/> units off the tabs' side padding (longer names, translations).</summary>
+        private static void Squeeze(RectTransform[] tabs, float excess)
+        {
+            if (excess <= 0f)
+            {
+                return;
+            }
+            float side = Mathf.Min(9f, excess / (2f * tabs.Length));
+            float x = 0f;
+            foreach (RectTransform rt in tabs)
+            {
+                foreach (RectTransform child in rt)
+                {
+                    if (child.name == "Under")
+                    {
+                        child.sizeDelta = new Vector2(child.sizeDelta.x - 2f * side, child.sizeDelta.y);
+                    }
+                    else
+                    {
+                        child.anchoredPosition -= new Vector2(side, 0f);
+                    }
+                }
+                rt.sizeDelta = new Vector2(rt.sizeDelta.x - 2f * side, rt.sizeDelta.y);
+                rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
+                x += rt.sizeDelta.x;
             }
         }
 
