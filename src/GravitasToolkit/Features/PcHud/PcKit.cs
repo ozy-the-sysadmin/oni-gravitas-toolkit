@@ -215,6 +215,9 @@ namespace GravitasToolkit.Features.PcHud
         public System.Action Clicked;
         public System.Action RightClicked;
 
+        /// <summary>No click sound of ours: the game action it runs plays its own.</summary>
+        public bool Silent;
+
         /// <summary>No frame at rest (only hover and on show).</summary>
         public bool Plain;
 
@@ -290,7 +293,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 if (eventData.button == PointerEventData.InputButton.Left && Clicked != null)
                 {
-                    UiKit.Click();
+                    if (!Silent)
+                    {
+                        UiKit.Click();
+                    }
                     Clicked();
                 }
                 else if (eventData.button == PointerEventData.InputButton.Right && RightClicked != null)
