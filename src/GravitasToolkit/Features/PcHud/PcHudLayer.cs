@@ -25,6 +25,9 @@ namespace GravitasToolkit.Features.PcHud
             new PcAlerts(),
             new PcScreensBar(),
             new PcBuildBlock(),
+            new PcOverlays(),
+            new PcTools(),
+            new PcPriorityRow(),
             new PcColumn(),
         };
 
