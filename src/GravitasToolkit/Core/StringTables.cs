@@ -82,6 +82,7 @@ namespace GravitasToolkit.Core
             T(typeof(PipedSuperComputer.PipeOrHand), "PIPED_SUPER_COMPUTER"),
             T(typeof(PipPlantNotice), "PIP_PLANT_NOTICE"),
             T(typeof(PipPlantOverlay), "PIP_PLANT_OVERLAY"),
+            T(typeof(GravitasToolkit.Features.PcHud.PcCardText), "PC_HUD.CARD"),
             T(typeof(PrintRefund), "PRINT_REFUND"),
             T(typeof(RemoteWork), "REMOTE_WORK"),
             T(typeof(ResearchQueue), "RESEARCH_QUEUE"),

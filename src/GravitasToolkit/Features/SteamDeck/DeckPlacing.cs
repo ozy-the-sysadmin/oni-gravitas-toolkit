@@ -229,9 +229,10 @@ namespace GravitasToolkit.Features.SteamDeck
 
         /// <summary>
         /// Puts a material in hand when it may be chosen. Choosing it rebuilds the ghost, which turns it back and puts the
-        /// building's overlay back: both are restored.
+        /// building's overlay back: both are restored. <paramref name="sound"/>: the Deck's click (a caller with its own
+        /// click passes false).
         /// </summary>
-        internal static void Choose(MaterialSelector selector, Tag material)
+        internal static void Choose(MaterialSelector selector, Tag material, bool sound = true)
         {
             if (selector == null || material == selector.CurrentSelectedElement || !selector.IsEnoughMass(material))
             {
@@ -249,7 +250,10 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 OverlayScreen.Instance.ToggleOverlay(overlay);
             }
-            DeckWheels.PlaySound("HUD_Click");
+            if (sound)
+            {
+                DeckWheels.PlaySound("HUD_Click");
+            }
         }
 
         /// <summary>
