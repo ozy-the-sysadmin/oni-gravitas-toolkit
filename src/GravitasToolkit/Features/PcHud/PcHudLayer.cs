@@ -22,6 +22,8 @@ namespace GravitasToolkit.Features.PcHud
         private static readonly List<PcPart> parts = new List<PcPart>
         {
             new PcTimePanel(),
+            // Last: it reads RightStackTop, which the tools part publishes.
+            new PcColumn(),
         };
 
         private struct HiddenPiece
