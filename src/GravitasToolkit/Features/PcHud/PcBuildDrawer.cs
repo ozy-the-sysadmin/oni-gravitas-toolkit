@@ -121,11 +121,9 @@ namespace GravitasToolkit.Features.PcHud
                 else
                 {
                     tile.IconImage = PcKit.Icon(rt, "Icon", PcBuildBlock.Sprite(def), 6f, 8f, 34f, 34f);
-                    LocText name = PcKit.Label(rt, "Name", PcBuildBlock.PlainName(def), 47f, 4f, tileW - 53f, TileH - 8f, 13.5f, t.T1, true);
-                    name.textWrappingMode = TextWrappingModes.Normal;
-                    name.overflowMode = TextOverflowModes.Ellipsis;
-                    name.maxVisibleLines = 2;
+                    LocText name = PcKit.Label(rt, "Name", string.Empty, 47f, 4f, tileW - 53f, TileH - 8f, 13.5f, t.T1, true);
                     name.lineSpacing = -12f;
+                    PcKit.SetFitted(name, PcBuildBlock.PlainName(def), tileW - 53f, 13.5f, 13.5f, TileH - 6f, false);
                 }
                 ToolTip gameTip = PcBuildBlock.GameTip(def);
                 if (gameTip != null)

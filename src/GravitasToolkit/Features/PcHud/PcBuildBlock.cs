@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform copyBox;
         private Image copyIcon;
         private LocText copyName;
+        private float copyNameW;
+        private float copyNameSize;
         private LocText copyEmpty;
         private Image copyFrame;
         private Image copyDashed;
@@ -173,10 +175,9 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.KeyCap(copyBox, PcKeys.Of(global::Action.CopyBuilding), w - 32f, 8f);
             float icon = tight ? 36f : 42f;
             copyIcon = PcKit.Icon(copyBox, "Icon", null, 9f, 36f + (h - 36f - icon) / 2f - 2f, icon, icon);
-            copyName = PcKit.Label(copyBox, "Name", string.Empty, 9f + icon + 9f, 36f, w - icon - 26f, h - 40f, tight ? 14.5f : 16.5f, t.T1, true);
-            copyName.textWrappingMode = TextWrappingModes.Normal;
-            copyName.overflowMode = TextOverflowModes.Ellipsis;
-            copyName.maxVisibleLines = 2;
+            copyNameW = w - icon - 26f;
+            copyNameSize = tight ? 14.5f : 16.5f;
+            copyName = PcKit.Label(copyBox, "Name", string.Empty, 9f + icon + 9f, 36f, copyNameW, h - 40f, copyNameSize, t.T1, true);
             copyEmpty = PcKit.Label(copyBox, "Empty", PcBuildText.CopyEmpty, 12f, 40f, w - 24f, 24f, 15.5f, t.T3);
             PcButton press = copyBox.gameObject.AddComponent<PcButton>();
             press.Plain = true;
@@ -320,7 +321,7 @@ namespace GravitasToolkit.Features.PcHud
                 copyDashed.gameObject.SetActive(!has);
                 copyIcon.sprite = sprite ?? (has ? Sprite(def) : null);
                 copyIcon.enabled = copyIcon.sprite != null;
-                UiKit.SetText(copyName, has ? PlainName(def) : string.Empty);
+                PcKit.SetFitted(copyName, has ? PlainName(def) : string.Empty, copyNameW, copyNameSize, copyNameSize - 2f, copyName.rectTransform.sizeDelta.y);
                 copyEmpty.gameObject.SetActive(!has);
             }
         }

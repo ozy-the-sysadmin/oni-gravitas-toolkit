@@ -354,8 +354,9 @@ namespace GravitasToolkit.Features.PcHud
                 row.Plain = true;
                 RectTransform rt = (RectTransform)row.transform;
                 PcKit.Icon(rt, "Icon", PcBuildBlock.Sprite(def), 12f, 6f, 34f, 34f);
-                LocText name = PcKit.Label(rt, "Name", PcBuildBlock.PlainName(def), 60f, 0f, listW - 160f, 46f, query.Length == 0 ? 17.5f : 19f, t.T1, true);
-                name.overflowMode = TextOverflowModes.Ellipsis;
+                float nameSize = query.Length == 0 ? 17.5f : 19f;
+                LocText name = PcKit.Label(rt, "Name", string.Empty, 60f, 0f, listW - 160f, 46f, nameSize, t.T1, true);
+                PcKit.SetFitted(name, PcBuildBlock.PlainName(def), listW - 160f, nameSize, 14f, 44f);
                 if (!PcBuildBlock.Buildable(def))
                 {
                     row.Dim = true;

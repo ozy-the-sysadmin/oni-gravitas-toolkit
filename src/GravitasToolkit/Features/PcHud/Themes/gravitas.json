@@ -3,7 +3,7 @@
   "note": "Porcelain white, gold edge, two cut corners.",
   "tokens": {
     "ink": "22,42,60", "shade": "20,30,45", "panel": "236,240,243",
-    "glass": "241,244,247,0.90", "glassSolid": "246,248,250,0.97", "glassAlerts": "243,246,249,0.94", "glassRest": "241,244,247,0.74",
+    "glass": "241,244,247,0.90", "glassSolid": "246,248,250,0.97", "glassAlerts": "243,246,249,0.94", "glassRest": "241,244,247,0.84",
     "radius": 0, "radiusS": 4, "cut": 14, "edge": 1.5,
     "line": "190,150,40,0.6", "line2": "22,42,60,0.25",
     "t0": "#08131c", "t1": "#13212d", "t2": "#3d5161", "t3": "#6a7c89", "onLight": "#f4f7fa",

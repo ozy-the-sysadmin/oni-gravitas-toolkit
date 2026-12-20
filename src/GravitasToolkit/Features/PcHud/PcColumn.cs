@@ -245,7 +245,9 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Image(row, Color.clear, PcShapes.Fill(t.RadiusS, 0f), true);
             PcKit.Icon(row, "Icon", r.Craft.GetUISprite(), 6f, 4f, 24f, 20f);
             float statusW = 150f;
-            PcKit.Label(row, "Name", r.Craft.Name, 40f, 3f, Width - 20f - 46f - statusW, 22f, 14.5f, t.T1, true);
+            float nameW = Width - 20f - 46f - statusW;
+            LocText name = PcKit.Label(row, "Name", string.Empty, 40f, 0f, nameW, 28f, 14.5f, t.T1, true);
+            PcKit.SetFitted(name, r.Craft.Name, nameW, 14.5f, 11.5f, 28f);
             LocText status = PcKit.Label(row, "Status", r.Status, Width - 20f - statusW - 6f, 4f, statusW, 20f, 13.5f, r.Moving ? t.Pos : t.T3, true, false, TextAlignmentOptions.Right);
             rockStatus.Add(status);
             if (!r.Moving)

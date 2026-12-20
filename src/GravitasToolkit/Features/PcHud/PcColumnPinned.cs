@@ -110,7 +110,8 @@ namespace GravitasToolkit.Features.PcHud
             Tuple<Sprite, Color> icon = Def.GetUISprite(tag);
             PcKit.Icon(rt, "Icon", icon?.first, 6f, 4.5f, 24f, 24f, icon != null ? icon.second : Color.white);
             string name = tag.ProperNameStripLink();
-            PcKit.Label(rt, "Name", name, 38f, 5f, 140f, 23f, name.Length > 17 ? 14.5f : 16.5f, t.T1);
+            LocText nameLabel = PcKit.Label(rt, "Name", string.Empty, 38f, 0f, 138f, RowPitch, 16.5f, t.T1);
+            PcKit.SetFitted(nameLabel, name, 138f, 16.5f, 12.5f, RowPitch);
             Row row = new Row { Tag = tag };
             row.Amount = PcKit.Label(rt, "Amount", string.Empty, 176f, 4f, 80f, 25f, 18f, t.T1, true, false, TextAlignmentOptions.Right);
             row.Amount.overflowMode = TextOverflowModes.Overflow;

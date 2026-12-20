@@ -112,6 +112,71 @@ namespace GravitasToolkit.Features.PcHud
             return label;
         }
 
+        /// <summary>
+        /// Writes a text that is never cut (the UI rules forbid ellipses): at <paramref name="size"/> if it fits one line
+        /// of <paramref name="w"/>, else (when <paramref name="shrinkFirst"/>) one step smaller, else wrapped at word
+        /// boundaries at <paramref name="wrapSize"/>. A single word wider than the box, or wrapped lines taller than
+        /// <paramref name="maxH"/> (when given), shrink the text until it fits.
+        /// </summary>
+        public static void SetFitted(LocText label, string text, float w, float size, float wrapSize, float maxH = 0f,
+            bool shrinkFirst = true)
+        {
+            text = text ?? string.Empty;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.maxVisibleLines = 99999;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.fontSize = FittedSize(label, text, w, size, wrapSize, maxH, shrinkFirst);
+            UiKit.SetText(label, text);
+        }
+
+        private static float FittedSize(LocText label, string text, float w, float size, float wrapSize, float maxH, bool shrinkFirst)
+        {
+            label.fontSize = size;
+            if (Width(label, text) <= w)
+            {
+                return size;
+            }
+            if (shrinkFirst)
+            {
+                label.fontSize = size - FitStep;
+                if (Width(label, text) <= w)
+                {
+                    return size - FitStep;
+                }
+            }
+            float s = wrapSize;
+            label.fontSize = s;
+            while (s > FitMin && WidestWord(label, text) > w)
+            {
+                s -= 0.5f;
+                label.fontSize = s;
+            }
+            if (Width(label, text) <= w)
+            {
+                return s;
+            }
+            label.textWrappingMode = TextWrappingModes.Normal;
+            while (maxH > 0f && s > FitMin && label.GetPreferredValues(text, w, 0f).y > maxH)
+            {
+                s -= 0.5f;
+                label.fontSize = s;
+            }
+            return s;
+        }
+
+        private const float FitStep = 2f;
+        private const float FitMin = 9f;
+
+        private static float WidestWord(LocText label, string text)
+        {
+            float widest = 0f;
+            foreach (string word in text.Split(' '))
+            {
+                widest = Mathf.Max(widest, Width(label, word));
+            }
+            return widest;
+        }
+
         /// <summary>Width of a text in a label's style, in design units.</summary>
         public static float Width(LocText label, string text)
         {

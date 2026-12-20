@@ -86,9 +86,12 @@ Every list comes from the game's live objects, read when the interface is built:
 - Small screens: below the room of 1280x800 at 100 % (1652 x 1032 design units) the interface stops growing with
   the UI scale, so 1280x800 at 135 % looks like 100 %. The game's overlay legend and tool filter, which sit among our
   blocks, shrink by the same factor. This clamp stays (owner's decision, 2026-12-20).
-- **No blur, so more opacity**: the glass theme's panels are near-opaque (card 0.96, alerts 0.90, glass 0.86) and
-  the column's resting backing is 0.78, enough to read over magma, bright tiles and the bright overlays; it turns
+- **No blur, so more opacity**: the glass theme's panels are near-opaque (card 0.96, alerts 0.90, glass 0.90) and
+  the column's resting backing is 0.88, enough to read over magma, bright tiles and the bright overlays; it turns
   into the full panel on hover.
+- **No cut texts**: names (pinned resources, rockets, the copy slot, drawer tiles, search rows) never end in "…".
+  A name too long for its line shrinks a step, then wraps at word boundaries; a single word too wide shrinks until
+  it fits (`PcKit.SetFitted`).
 - **Numbers follow the active asteroid**: meters, pinned resources and "In store" read the active world; an empty
   asteroid shows zeros. A rate reads "—" until the game's tracker has data (right after loading).
 - **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". When the
