@@ -49,8 +49,9 @@ per style ("Hair front (over body)" / "Hair front (behind body)").
 hidden when neither shows), plays `<style>_front` while snapto_hair shows frame 0 or 3 in the body's current frame (hidden
 otherwise), behind the body. Known limits: the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since they could not carry the behind-body part of the front view; the hat versions reuse the
 front art. Under a hat, a style marked `hatHidesLow` in `hairstyles.json` (its behind-body part is all above the head:
-a bun, a flat-top) plays a blank `<style>_front_hat` in the front view, so nothing pokes out above the hat; the others
-keep their behind-body part. In the back and profile views under a hat the whole hairstyle is the hat-hair symbol
+a bun, an updo, a flat-top) plays a blank `<style>_front_hat` in the front view, so nothing pokes out above the hat;
+the others keep their behind-body part. An event popup draws the layer in front of the body, so a bun left on would
+cover the hat there. In the back and profile views under a hat the whole hairstyle is the hat-hair symbol
 (`hat_hair_gt_<style>`, frames 1 and 2), where the game puts its own hat hair.
 
 Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until

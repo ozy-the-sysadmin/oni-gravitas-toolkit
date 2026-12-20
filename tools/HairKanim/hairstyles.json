@@ -1,10 +1,10 @@
 [
   { "style": "t01" }, { "style": "t02" }, { "style": "t03" }, { "style": "t05" }, { "style": "t08" },
   { "style": "a_t01" }, { "style": "a_t03", "color": "blue" }, { "style": "a_t05" }, { "style": "a_t06" },
-  { "style": "b_t02" }, { "style": "b_t03" }, { "style": "b_t04" }, { "style": "b_t05" }, { "style": "b_t06", "color": "black" },
-  { "style": "c_t01" }, { "style": "c_t02" }, { "style": "c_t03" }, { "style": "c_t04" }, { "style": "c_t05" }, { "style": "c_t06" },
+  { "style": "b_t02" }, { "style": "b_t03" }, { "style": "b_t04", "hatHidesLow": true }, { "style": "b_t05" }, { "style": "b_t06", "color": "black" },
+  { "style": "c_t01" }, { "style": "c_t02" }, { "style": "c_t03", "hatHidesLow": true }, { "style": "c_t04" }, { "style": "c_t05" }, { "style": "c_t06" },
   { "style": "d_t01" }, { "style": "d_t04" }, { "style": "d_t05" },
   { "style": "e_t01" }, { "style": "e_t03" }, { "style": "e_t05" }, { "style": "e_t06", "color": "blonde" },
-  { "style": "f_t02" }, { "style": "f_t03" }, { "style": "f_t04" }, { "style": "f_t05" }, { "style": "f_t06" },
+  { "style": "f_t02", "hatHidesLow": true }, { "style": "f_t03", "hatHidesLow": true }, { "style": "f_t04", "hatHidesLow": true }, { "style": "f_t05" }, { "style": "f_t06" },
   { "style": "g_t02", "hatHidesLow": true }, { "style": "s8_t02", "hatHidesLow": true }, { "style": "s8_t03" }, { "style": "s8_t04" }
 ]
