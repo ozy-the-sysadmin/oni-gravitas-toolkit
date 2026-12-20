@@ -75,8 +75,8 @@ namespace GravitasToolkit.Features
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
             Postfix(AccessTools.Method(typeof(Research), nameof(Research.OnSpawn)),
                 nameof(Research_OnSpawn_Postfix), "Research.OnSpawn");
-            Postfix(AccessTools.Method(typeof(Research), nameof(Research.GetNextTech)),
-                nameof(GetNextTech_Postfix), "Research.GetNextTech");
+            Prefix(AccessTools.Method(typeof(Research), nameof(Research.GetNextTech)),
+                nameof(GetNextTech_Prefix), "Research.GetNextTech");
             Prefix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.OnResearchClicked)),
                 nameof(OnResearchClicked_Prefix), "ResearchEntry.OnResearchClicked");
             Prefix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.OnResearchCanceled)),
@@ -126,17 +126,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             List<string> ids = data.TargetIds;
-            visitScratch.Clear();
-            for (int i = 0; i < ids.Count; i++)
-            {
-                Tech tech = Db.Get().Techs.TryGet(ids[i]);
-                if (tech == null || tech.IsComplete() || !visitScratch.Add(tech))
-                {
-                    ids.RemoveAt(i);
-                    i--;
-                }
-            }
-            visitScratch.Clear();
+            DropDoneTargets(ids);
             Tech current = research.GetTargetResearch()?.tech;
             if (current != null)
             {
@@ -154,6 +144,22 @@ namespace GravitasToolkit.Features
             {
                 research.SetActiveResearch(Db.Get().Techs.Get(ids[0]), clearQueue: true);
             }
+        }
+
+        /// <summary>Drops researched, unknown and repeated targets from the list.</summary>
+        private static void DropDoneTargets(List<string> ids)
+        {
+            visitScratch.Clear();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                Tech tech = Db.Get().Techs.TryGet(ids[i]);
+                if (tech == null || tech.IsComplete() || !visitScratch.Add(tech))
+                {
+                    ids.RemoveAt(i);
+                    i--;
+                }
+            }
+            visitScratch.Clear();
         }
 
         /// <summary>A click: adds a target after everything queued. False when the game has no target (the game's click then applies).</summary>
@@ -479,19 +485,31 @@ namespace GravitasToolkit.Features
             }
         }
 
-        // The game's queue runs empty only when its target is done: move on to the next target.
-        private static void GetNextTech_Postfix(Research __instance)
+        // The game's queue runs empty only when its target is done: the next listed target takes over in this call. Not
+        // after it: the game sets no research first, which makes each station end its work (ResearchCenter.
+        // UpdateWorkingState) while its Duplicant's errand stays valid once the next target makes the station operational
+        // again, so the Duplicant stands frozen there, working at nothing, until another errand takes it away.
+        private static bool GetNextTech_Prefix(Research __instance)
         {
             try
             {
-                if (instance.Active && __instance.queuedTech.Count == 0)
+                ResearchQueueData data = ResearchQueueData.Instance;
+                if (!instance.Active || data == null || __instance.queuedTech.Count > 1)
                 {
-                    Sync(resume: true);
+                    return true;
                 }
+                DropDoneTargets(data.TargetIds);
+                if (data.TargetIds.Count == 0)
+                {
+                    return true;
+                }
+                __instance.SetActiveResearch(Db.Get().Techs.Get(data.TargetIds[0]), clearQueue: true);
+                return false;
             }
             catch (Exception e)
             {
                 Log.WarnOnce("ResearchQueue.GetNextTech", e);
+                return true;
             }
         }
 
