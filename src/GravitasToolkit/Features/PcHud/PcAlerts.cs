@@ -27,6 +27,7 @@ namespace GravitasToolkit.Features.PcHud
         private const float Width = 480f;
         private const float Pitch = 46f;
         private const int MaxRows = 10;
+        private const int ShortRows = 2;
         private const float RefreshSeconds = 0.25f;
 
         private RectTransform holder;
@@ -95,7 +96,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             unchecked
             {
-                int n = 17;
+                int n = PcLayout.AlertsShort ? 19 : 17;
                 List<NotificationScreen.Entry> entries = Entries();
                 if (entries != null)
                 {
@@ -167,12 +168,13 @@ namespace GravitasToolkit.Features.PcHud
                 int r = Rank(a.notifications[0].Type).CompareTo(Rank(b.notifications[0].Type));
                 return r != 0 ? r : Sibling(a).CompareTo(Sibling(b));
             });
-            int more = Mathf.Max(0, rows.Count - MaxRows);
+            int max = PcLayout.AlertsShort ? ShortRows : MaxRows;
+            int more = Mathf.Max(0, rows.Count - max);
             if (more > 0)
             {
-                rows.RemoveRange(MaxRows, more);
+                rows.RemoveRange(max, more);
             }
-            int hidden = HiddenCount;
+            int hidden = PcLayout.AlertsShort ? 0 : HiddenCount;
             int footerLines = (news.Count > 0 || more > 0 ? 1 : 0) + (hidden > 0 ? 1 : 0);
             if (rows.Count == 0 && footerLines == 0)
             {

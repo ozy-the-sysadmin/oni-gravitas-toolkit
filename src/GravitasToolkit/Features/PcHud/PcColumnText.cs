@@ -21,6 +21,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public static LocString PerCycle = "AVG / CYCLE";
         public static LocString Flat = "±0";
+        public static LocString NoRate = "—";
         public static LocString SeeAll = "See all ({0}) ›";
         public static LocString MorePinned = "+{0} pinned · ";
         public static LocString NothingPinned = "Nothing pinned. Pin resources from See all.";

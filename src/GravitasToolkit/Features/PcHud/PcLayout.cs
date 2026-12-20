@@ -64,6 +64,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Left edge of what stands above the bar on the right (the priority row), else <see cref="Right"/>.</summary>
         public static float RightStackLeft;
 
+        /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>
+        public static bool AlertsShort;
+
         /// <summary>
         /// Below 1 when the interface stopped growing with the UI scale (small screen, large scale): the game's pieces placed
         /// among ours (overlay legend, tool filter) are shrunk by it too.

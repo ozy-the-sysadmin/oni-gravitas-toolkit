@@ -8,8 +8,8 @@ namespace GravitasToolkit.Features.PcHud
     {
         // Section labels.
         public static LocString Takes = "Takes";
-        public static LocString Makes = "→ Makes";
-        public static LocString Does = "→ Does";
+        public static LocString Makes = "Makes";
+        public static LocString Does = "Does";
         public static LocString AroundIt = "Around it";
         public static LocString Material = "MATERIAL";
         public static LocString Look = "LOOK";
@@ -33,6 +33,22 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString NoMaterial = "No material found yet.";
         public static LocString NoMatch = "No material matches.";
 
+        // Takes / Does / Around it, in plain words.
+        public static LocString Power = "Power";
+        public static LocString LiquidPipe = "Liquid pipe";
+        public static LocString GasPipe = "Gas pipe";
+        public static LocString Conveyor = "Conveyor rail";
+        public static LocString CoolsLiquid = "Cools liquid by";
+        public static LocString CoolsGas = "Cools gas by";
+        public static LocString HeatsLiquid = "Heats liquid by";
+        public static LocString HeatsGas = "Heats gas by";
+        public static LocString Sleeps = "Sleeps";
+        public static LocString OneDuplicant = "1 Duplicant";
+        public static LocString Runspeed = "Runspeed";
+        public static LocString Heat = "Heat";
+        public static LocString Decor = "Decor";
+        public static LocString RadiationOut = "Radiation";
+
         // Header, looks, priority.
         /// <summary>{0}: the category, {1}: the size ("Utilities · 2×2").</summary>
         public static LocString CategorySize = "{0} · {1}";
@@ -40,6 +56,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Size = "{0}×{1}";
         /// <summary>{0}: the effect's name ("Decor"), {1}: its reach in tiles.</summary>
         public static LocString Reach = "{0}, {1} tiles";
+        /// <summary>{0}: the effect's name ("Decor"), reaching one tile.</summary>
+        public static LocString ReachOne = "{0}, 1 tile";
         public static LocString Fold = "Fold the card";
         public static LocString Unfold = "Unfold the card";
         /// <summary>{0}: the chosen look's place in the list, {1}: how many looks are owned.</summary>

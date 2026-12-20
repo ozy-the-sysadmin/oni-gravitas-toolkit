@@ -139,6 +139,12 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Takes / Does / Around it ----
 
+        /// <summary>
+        /// The facts in the mock's words, from the building's own parts first (power, pipes, inputs and products,
+        /// cooling, beds, runspeed, heat, decor, radiation); then any other game descriptor that carries a number
+        /// (another mod's effects), so nothing measurable is lost. Descriptors without a figure ("Auto Inputs",
+        /// "Enable/Disable", pipe names) are left out.
+        /// </summary>
         private void ReadFacts()
         {
             GameObject go = Def.BuildingComplete;
@@ -157,13 +163,19 @@ namespace GravitasToolkit.Features.PcHud
             {
                 cache.Recycle();
             }
-            string heat = KeyOf(UI.BUILDINGEFFECTS.HEATGENERATED);
-            string decor = KeyOf(UI.BUILDINGEFFECTS.DECORPROVIDED);
-            string overheat = KeyOf(UI.BUILDINGEFFECTS.OVERHEAT_TEMP);
-            string freeze = KeyOf(UI.BUILDINGEFFECTS.MINIMUM_TEMP);
-            foreach (Descriptor d in requirements)
+            var known = new HashSet<string>
             {
-                Add(Takes, Fact(d, false));
+                KeyOf(UI.BUILDINGEFFECTS.REQUIRESPOWER), KeyOf(UI.BUILDINGEFFECTS.ENERGYCONSUMED),
+                KeyOf(UI.BUILDINGEFFECTS.ENERGYGENERATED), KeyOf(UI.BUILDINGEFFECTS.HEATGENERATED),
+                KeyOf(UI.BUILDINGEFFECTS.OVERHEAT_TEMP), KeyOf(UI.BUILDINGEFFECTS.MINIMUM_TEMP),
+                KeyOf(UI.BUILDINGEFFECTS.GASCOOLING), KeyOf(UI.BUILDINGEFFECTS.LIQUIDCOOLING),
+                KeyOf(UI.BUILDINGEFFECTS.DUPLICANTMOVEMENTBOOST), KeyOf(UI.BUILDINGEFFECTS.DECORPROVIDED),
+            };
+
+            // Takes.
+            if (Def.RequiresPowerInput)
+            {
+                Add(Takes, Named(PcCardText.Power, GameUtil.GetFormattedWattage(Def.EnergyConsumptionWhenActive), "overlay_power", 0));
             }
             foreach (ElementConverter converter in go.GetComponents<ElementConverter>())
             {
@@ -185,30 +197,180 @@ namespace GravitasToolkit.Features.PcHud
                     }
                 }
             }
+            if (go.TryGetComponent(out EnergyGenerator generator) && generator.formula.inputs != null)
+            {
+                foreach (EnergyGenerator.InputItem input in generator.formula.inputs)
+                {
+                    Add(Takes, Element(input.tag, input.consumptionRate, 0, false));
+                }
+            }
+            if (Def.GeneratorWattageRating > 0f)
+            {
+                PcCardFact power = Named(PcCardText.Power, GameUtil.GetFormattedWattage(Def.GeneratorWattageRating), "overlay_power", 1);
+                power.Product = true;
+                Add(Outs, power);
+            }
+            if (generator != null && generator.formula.outputs != null)
+            {
+                foreach (EnergyGenerator.OutputItem output in generator.formula.outputs)
+                {
+                    Add(Outs, Element(output.element.CreateTag(), output.creationRate, 1, true));
+                }
+            }
+            if (Takes.Count == 0 || (Takes.Count == 1 && Def.RequiresPowerInput))
+            {
+                // No input named: the pipes say how it is fed (one line for intake and output of the same kind).
+                Pipe(Def.InputConduitType);
+                if (Def.OutputConduitType != Def.InputConduitType)
+                {
+                    Pipe(Def.OutputConduitType);
+                }
+            }
+
+            // Does.
+            if (go.TryGetComponent(out AirConditioner conditioner))
+            {
+                string by = GameUtil.GetFormattedTemperature(Mathf.Abs(conditioner.temperatureDelta), GameUtil.TimeSlice.None,
+                    GameUtil.TemperatureInterpretation.Relative);
+                LocString key = conditioner.temperatureDelta < 0f
+                    ? (conditioner.isLiquidConditioner ? PcCardText.CoolsLiquid : PcCardText.CoolsGas)
+                    : (conditioner.isLiquidConditioner ? PcCardText.HeatsLiquid : PcCardText.HeatsGas);
+                Add(Outs, Named(key, by, "overlay_temperature", conditioner.temperatureDelta < 0f ? 1 : 2));
+            }
+            if (go.GetComponent<Bed>() != null)
+            {
+                Add(Outs, Named(PcCardText.Sleeps, PcCardText.OneDuplicant, null, 0));
+            }
+            if (go.TryGetComponent(out SimCellOccupier occupier) && !Mathf.Approximately(occupier.movementSpeedMultiplier, 1f))
+            {
+                float change = (occupier.movementSpeedMultiplier - 1f) * 100f;
+                Add(Outs, Named(PcCardText.Runspeed, GameUtil.AddPositiveSign(GameUtil.GetFormattedPercent(change), change > 0f),
+                    null, change > 0f ? 1 : 2));
+            }
+
+            // Around it.
             foreach (Descriptor d in effects)
             {
                 PcCardFact fact = Fact(d, true);
-                if (fact.Key == overheat || fact.Key == freeze)
+                if (fact.Key == KeyOf(UI.BUILDINGEFFECTS.HEATGENERATED) && HeatRate(fact.Value, out float kdtu))
+                {
+                    var heat = Named(PcCardText.Heat, Signed(kdtu) + UI.UNITSUFFIXES.HEAT.KDTU_S, "overlay_temperature", kdtu > 0f ? 2 : 1);
+                    heat.Tip = fact.Tip;
+                    Add(Around, heat);
+                    break;
+                }
+            }
+            if (Def.BaseDecor != 0f)
+            {
+                Add(Around, Named(string.Format(Def.BaseDecorRadius == 1 ? PcCardText.ReachOne : PcCardText.Reach, PcCardText.Decor, Def.BaseDecorRadius),
+                    GameUtil.AddPositiveSign(GameUtil.GetFormattedInt(Def.BaseDecor), Def.BaseDecor > 0f), "overlay_decor",
+                    Def.BaseDecor > 0f ? 1 : 2));
+            }
+            if (Radiation && go.TryGetComponent(out RadiationEmitter emitter) && emitter.emitRads > 0f)
+            {
+                Add(Around, Named(PcCardText.RadiationOut, GameUtil.GetFormattedRads(emitter.emitRads, GameUtil.TimeSlice.PerCycle),
+                    "overlay_radiation", 2));
+            }
+
+            // Anything else measurable the game (or another mod) describes.
+            var shown = new HashSet<string>();
+            foreach (List<PcCardFact> list in new[] { Takes, Outs, Around })
+            {
+                foreach (PcCardFact f in list)
+                {
+                    shown.Add(f.Key);
+                }
+            }
+            foreach (Descriptor d in requirements)
+            {
+                Extra(Takes, Fact(d, false), known, shown);
+            }
+            foreach (Descriptor d in effects)
+            {
+                Extra(Outs, Fact(d, true), known, shown);
+            }
+        }
+
+        private static void Extra(List<PcCardFact> list, PcCardFact fact, HashSet<string> known, HashSet<string> shown)
+        {
+            if (fact == null || known.Contains(fact.Key) || shown.Contains(fact.Key) || !HasDigit(fact.Key + fact.Value))
+            {
+                return;
+            }
+            shown.Add(fact.Key);
+            Add(list, fact);
+        }
+
+        private static bool HasDigit(string text)
+        {
+            foreach (char c in text)
+            {
+                if (char.IsDigit(c))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void Pipe(ConduitType type)
+        {
+            switch (type)
+            {
+                case ConduitType.Liquid:
+                    Add(Takes, Named(PcCardText.LiquidPipe, string.Empty, "overlay_liquidvent", 0));
+                    break;
+                case ConduitType.Gas:
+                    Add(Takes, Named(PcCardText.GasPipe, string.Empty, "overlay_gasvent", 0));
+                    break;
+                case ConduitType.Solid:
+                    Add(Takes, Named(PcCardText.Conveyor, string.Empty, "overlay_conveyor", 0));
+                    break;
+            }
+        }
+
+        private static PcCardFact Named(string key, string value, string sprite, int tone)
+        {
+            return new PcCardFact { Key = key, Value = value, Tone = tone, Icon = sprite != null ? Assets.GetSprite(sprite) : null };
+        }
+
+        /// <summary>The game's heat line in kDTU per second ("+585.06 kDTU (Approximate Value)", "+1,250 DTU/s").</summary>
+        private static bool HeatRate(string value, out float kdtu)
+        {
+            kdtu = 0f;
+            var digits = new System.Text.StringBuilder();
+            bool started = false;
+            foreach (char c in value)
+            {
+                if (char.IsDigit(c) || c == '.' || (c == '-' && !started) || c == '−')
+                {
+                    digits.Append(c == '−' ? '-' : c);
+                    started = true;
+                }
+                else if (c == ',' && started)
                 {
                     continue;
                 }
-                if (fact.Key == heat)
+                else if (started)
                 {
-                    fact.Icon = Assets.GetSprite("overlay_temperature");
-                    fact.Tone = fact.Value.Length > 0 && fact.Value[0] == '+' ? 2 : 1;
-                    Add(Around, fact);
-                }
-                else if (fact.Key == decor)
-                {
-                    fact.Icon = Assets.GetSprite("overlay_decor");
-                    fact.Key = string.Format(PcCardText.Reach, fact.Key, Def.BaseDecorRadius);
-                    Add(Around, fact);
-                }
-                else
-                {
-                    Add(Outs, fact);
+                    break;
                 }
             }
+            if (!float.TryParse(digits.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out kdtu))
+            {
+                return false;
+            }
+            if (value.IndexOf(UI.UNITSUFFIXES.HEAT.KDTU.ToString().Trim(), System.StringComparison.Ordinal) < 0)
+            {
+                kdtu /= 1000f;
+            }
+            return true;
+        }
+
+        private static string Signed(float value)
+        {
+            string number = Mathf.Abs(value) >= 10f ? GameUtil.GetFormattedInt(value) : value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+            return value > 0f ? "+" + number : number;
         }
 
         private static void Add(List<PcCardFact> list, PcCardFact fact)
@@ -224,7 +386,9 @@ namespace GravitasToolkit.Features.PcHud
             var fact = new PcCardFact
             {
                 Key = tag.ProperNameStripLink(),
-                Value = GameUtil.GetFormattedMass(rate, GameUtil.TimeSlice.PerSecond),
+                // Short, as in the mock ("888 g/s"); the per-cycle figure would not fit a third of the card.
+                Value = GameUtil.GetFormattedMass(rate, GameUtil.TimeSlice.None,
+                    rate >= 0.9995f ? GameUtil.MetricMassFormat.Kilogram : GameUtil.MetricMassFormat.UseThreshold) + UI.UNITSUFFIXES.PERSECOND,
                 Tone = tone,
                 Product = product,
             };

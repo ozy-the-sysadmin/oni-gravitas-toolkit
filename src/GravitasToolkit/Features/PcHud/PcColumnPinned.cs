@@ -165,7 +165,8 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.SetText(row.Amount, number);
                 UiKit.SetText(row.Unit, unit);
                 row.Amount.color = amount > 0f ? t.T1 : t.Danger;
-                if (PcColumnData.RatePerCycle(world.id, row.Tag, out float rate) && Mathf.Abs(rate) >= 0.005f)
+                bool known = PcColumnData.RatePerCycle(world.id, row.Tag, out float rate);
+                if (known && Mathf.Abs(rate) >= 0.005f)
                 {
                     DeckColumn.Amount(row.Tag, Assets.TryGetPrefab(row.Tag), Mathf.Abs(rate), out string rn, out string ru);
                     string text = (rate > 0f ? "▲ +" : "▼ −") + rn + (string.IsNullOrEmpty(ru) ? string.Empty : " " + ru);
@@ -174,7 +175,8 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    UiKit.SetText(row.Rate, PcColumnText.Flat);
+                    // The game's trackers start empty at each load: "—" until a cycle of history exists.
+                    UiKit.SetText(row.Rate, known ? PcColumnText.Flat : PcColumnText.NoRate);
                     row.Rate.color = t.T3;
                 }
             }

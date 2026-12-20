@@ -325,10 +325,12 @@ namespace GravitasToolkit.Features.PcHud
             {
                 rt.position += root.TransformVector(shift);
             }
+            PcLegendSkin.Apply(rt);
         }
 
         private void RestoreLegend()
         {
+            PcLegendSkin.Restore();
             if (movedLegend != null)
             {
                 movedLegend.anchoredPosition = legendPosition;

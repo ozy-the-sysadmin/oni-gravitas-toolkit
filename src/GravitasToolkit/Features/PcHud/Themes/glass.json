@@ -3,7 +3,7 @@
   "note": "Dark translucent glass (the default). Colours: #rrggbb, #rrggbbaa or r,g,b[,a] with a in 0-1. Sizes in design units (px at 2560x1440, 100 %).",
   "tokens": {
     "ink": "255,255,255", "shade": "0,0,0", "panel": "13,16,26",
-    "glass": "13,16,26,0.64", "glassSolid": "16,19,30,0.86", "glassAlerts": "14,17,27,0.80", "glassRest": "10,12,20,0.36",
+    "glass": "13,16,26,0.86", "glassSolid": "16,19,30,0.96", "glassAlerts": "14,17,27,0.90", "glassRest": "10,12,20,0.78",
     "radius": 16, "radiusS": 10, "cut": 0, "edge": 1,
     "line": "255,255,255,0.11", "line2": "255,255,255,0.2",
     "t0": "#ffffff", "t1": "#f1f2f7", "t2": "#aab0c4", "t3": "#71768c", "onLight": "#12141d",

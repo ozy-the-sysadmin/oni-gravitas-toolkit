@@ -85,8 +85,15 @@ Every list comes from the game's live objects, read when the interface is built:
   mark once before the group.
 - Small screens: below the room of 1280x800 at 100 % (1652 x 1032 design units) the interface stops growing with
   the UI scale, so 1280x800 at 135 % looks like 100 %. The game's overlay legend and tool filter, which sit among our
-  blocks, shrink by the same factor.
-- **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". The
+  blocks, shrink by the same factor. This clamp stays (owner's decision, 2026-12-20).
+- **No blur, so more opacity**: the glass theme's panels are near-opaque (card 0.96, alerts 0.90, glass 0.86) and
+  the column's resting backing is 0.78, enough to read over magma, bright tiles and the bright overlays; it turns
+  into the full panel on hover.
+- **Numbers follow the active asteroid**: meters, pinned resources and "In store" read the active world; an empty
+  asteroid shows zeros. A rate reads "—" until the game's tracker has data (right after loading).
+- **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". When the
+  card does not fit under them (small screens), the alerts keep their top 2 rows and the "+n", and the card goes
+  compact only if that is not enough: the card never covers the alerts (owner's decision, 2026-12-20). The
   stepper reads "k / n ›". The news line lists message titles (the game has no clean source for the mock's
   "printables, 3 achievements, 3 log" summary). With the game's hide-alerts on, a right click hides a row; "show"
   opens the hidden list as a solid panel beside it.
@@ -103,22 +110,26 @@ Every list comes from the game's live objects, read when the interface is built:
 - **Card**: on solid glass (`.pk` in the mock). Several ingredients get a row of ingredient tabs. Lit stats: a
   building that overheats lights "Overheats at"; a heat mover lights conductivity and heat capacity; tiles and doors
   light "Blocks radiation" where radiation exists. Sort remembered per building for the session. Fold keeps only
-  the header. An empty grid says "No material found yet." (a new colony has discovered nothing).
+  the header. An empty grid says "No material found yet." (a new colony has discovered nothing). Name and
+  "Category · size" share one baseline.
+- **Card effects** (`PcCardData.ReadFacts`): read from the building's components, not its effect texts. Takes =
+  power, consumed elements (converters, generators), else one pipe line per pipe kind. Makes = products and
+  generated power; Does = the building's own effect ("Cools liquid by 14 °C", "Sleeps 1 Duplicant", "Runspeed
+  +25 %"). Around it = heat ("+585 kDTU/s"), decor with its reach, radiation. Another mod's building falls back to
+  its requirement and effect texts that carry a number, at most 4 rows a column.
+- **Overlay legend** (`PcLegendSkin`): the game's legend, re-dressed in the theme (solid glass with the cut corner
+  and edge, theme text colours, quiet rows) and restored when the HUD turns off. Content stays the game's in every
+  overlay, the diagrams and the temperature overlay's mode toggles and range included.
 - **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit; no scroll area, "+n more"
   instead. Right click on a pinned row unpins it. Critter notes show babies and eggs only (the census has no glum
   count).
 
 ## Differences from the mock-ups
 
-- No blur behind the glass (see above); over bright overlays the panels read less calmly than in the mock.
-- The overlay legend is the game's own panel, moved; the mock's restyled legend ("Plumbing F6 / Contents / Flow /
-  Out In Filtered") is not built.
-- The card's "Takes / Does / Around it" columns come from the game's effect texts split at "key: value", so a
-  line reads "Cooling factor -14 °C" where the mock says "Cools liquid by 14 °C", and some buildings show the game's
-  "Auto Inputs / Enable/Disable" lines.
+- No blur behind the glass; the panels are more opaque instead (see Decisions).
+- The overlay legend keeps the game's layout and fonts inside the themed frame; the mock's own legend layout
+  ("Plumbing F6" title with key cap, pill toggles) is not built.
 - The card's text runs a little smaller than the mock's at 2560 (the fork drew from `card.css`); worth a look.
-- When a large category drawer is open (Base, Furniture) on a small screen, the card goes compact, and at 1280x800
-  its top can sit a few pixels over the alerts list's last line.
 - 3440x1440 could not be checked: the test machine's monitor is 2560 wide and the game window cannot exceed it.
 
 ## Status
@@ -134,7 +145,7 @@ it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rewor
 
 Not done / next steps:
 
-- Blur, the restyled legend, the card's wording of effects (see Differences).
+- Blur, the mock's own legend layout (see Differences).
 - Popups in glass (the achievement toast and similar) are not restyled yet.
 - Real mouse feel (hover, clicks through the hidden game pieces, wheel over panels, typing in the search and filter
   fields with real keys), looks at the owner's scale, 3440x1440, and the Deck handover: owner.

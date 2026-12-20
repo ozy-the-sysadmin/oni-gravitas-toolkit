@@ -115,6 +115,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Forget()
         {
+            PcLayout.AlertsShort = false;
             GiveBackInfo();
             ClosePopup();
             card = null;
@@ -141,6 +142,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Close()
         {
+            PcLayout.AlertsShort = false;
             ClosePopup();
             if (card != null)
             {
@@ -205,6 +207,12 @@ namespace GravitasToolkit.Features.PcHud
             if (h > room && rows > 1)
             {
                 h = BuildCard(false, false, 1);
+            }
+            if (h > room && !PcLayout.AlertsShort)
+            {
+                // The card never covers the alerts: they give up rows first (the card is composed again when they
+                // have), and the card goes compact only if that is not enough.
+                PcLayout.AlertsShort = true;
             }
             if (h > room)
             {
@@ -295,10 +303,12 @@ namespace GravitasToolkit.Features.PcHud
             }
             else
             {
-                LocText category = Text(card, "Category", data.Category, nameX, y, nameRight - nameX, h, 15.5f, t.T3, false, TextAlignmentOptions.Right);
+                // Name and category share a baseline (two fonts centred on one line do not), a little under the middle.
+                float baseY = y + Mathf.Round(h * 0.18f);
+                LocText category = Text(card, "Category", data.Category, nameX, baseY, nameRight - nameX, h, 15.5f, t.T3, false, TextAlignmentOptions.BaselineRight);
                 float cw = PcKit.Width(category, data.Category);
-                Text(card, "Name", data.Name, nameX, y, Mathf.Max(40f, nameRight - nameX - cw - 14f), h, compact ? 26f : 30f, t.T0, false,
-                    TextAlignmentOptions.Left, true);
+                Text(card, "Name", data.Name, nameX, baseY, Mathf.Max(40f, nameRight - nameX - cw - 14f), h, compact ? 26f : 30f, t.T0, false,
+                    TextAlignmentOptions.BaselineLeft, true);
             }
             return y + h;
         }
