@@ -57,6 +57,7 @@ namespace GravitasToolkit.Features.PcHud
             cells[9] = Cell(new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1), PcToolsText.TopPriorityMark,
                 NumbersLeft + 9 * CellPitch, TopWidth, STRINGS.UI.PRIORITYSCREEN.TOP_PRIORITY, true);
             shown = true;
+            PcLayout.RightStackTop = y;
             shownPriority = new PrioritySetting(PriorityScreen.PriorityClass.idle, -1);
             nextRefresh = 0f;
             Refresh();
