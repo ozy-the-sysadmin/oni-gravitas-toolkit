@@ -105,7 +105,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void StyleInput(TMP_InputField field, PcTheme t)
         {
-            if (field.TryGetComponent(out Image back))
+            // The kit's field draws a border and a background; the pill is the field's look here.
+            foreach (Image back in field.GetComponentsInChildren<Image>(true))
             {
                 back.color = Color.clear;
             }
