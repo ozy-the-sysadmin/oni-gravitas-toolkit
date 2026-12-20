@@ -24,7 +24,8 @@ namespace GravitasToolkit.Features
     /// the game's. Clicking a queued technology cancels it and every target that needs it; prerequisites needed only by cancelled targets drop out because the visible
     /// order is derived from the targets, while targets sharing them keep them. Each queued technology shows
     /// its position in a numbered badge, and its name tooltip says how to cancel or queue. The side panel lists the
-    /// queue in the same order (<c>ResearchQueuePanel.cs</c>).
+    /// queue in the same order (<c>ResearchQueuePanel.cs</c>), where rows are moved by drag or buttons
+    /// (<c>ResearchQueueRows.cs</c>, <c>ResearchQueueMove.cs</c>); a move writes every row into the list.
     ///
     /// Nothing runs per frame. The screen is refreshed when the queue changes while it is shown, or when it is
     /// next opened.
@@ -89,6 +90,10 @@ namespace GravitasToolkit.Features
                 nameof(RefreshWidgets_Postfix), "ResearchScreenSideBar.RefreshWidgets");
             Postfix(AccessTools.Method(typeof(ResearchScreenSideBar), nameof(ResearchScreenSideBar.SetTextFilter)),
                 nameof(SetTextFilter_Postfix), "ResearchScreenSideBar.SetTextFilter");
+            Prefix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.OnKeyDown), new[] { typeof(KButtonEvent) }),
+                nameof(ResearchScreen_OnKeyDown_Prefix), "ResearchScreen.OnKeyDown");
+            Prefix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.OnKeyUp), new[] { typeof(KButtonEvent) }),
+                nameof(ResearchScreen_OnKeyUp_Prefix), "ResearchScreen.OnKeyUp");
         }
 
         protected override void OnActiveChanged()
@@ -126,7 +131,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             List<string> ids = data.TargetIds;
-            DropDoneTargets(ids);
+            DropDoneTargets(data);
             Tech current = research.GetTargetResearch()?.tech;
             if (current != null)
             {
@@ -147,8 +152,9 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>Drops researched, unknown and repeated targets from the list.</summary>
-        private static void DropDoneTargets(List<string> ids)
+        private static void DropDoneTargets(ResearchQueueData data)
         {
+            List<string> ids = data.TargetIds;
             visitScratch.Clear();
             for (int i = 0; i < ids.Count; i++)
             {
@@ -160,6 +166,7 @@ namespace GravitasToolkit.Features
                 }
             }
             visitScratch.Clear();
+            data.PruneNeeded();
         }
 
         /// <summary>A click: adds a target after everything queued. False when the game has no target (the game's click then applies).</summary>
@@ -186,8 +193,9 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>
-        /// Cancels a queued technology: every target that is it or needs it leaves the list. When the game's own
-        /// target goes, the next remaining target takes its place.
+        /// Cancels a queued technology: every target that is it or needs it leaves the list, and so does every row that
+        /// was there only because a cancelled one needed it. When the game's own target goes, the next remaining
+        /// target takes its place.
         /// </summary>
         private static void Cancel(Tech tech)
         {
@@ -199,30 +207,49 @@ namespace GravitasToolkit.Features
             }
             Sync(resume: false);
             List<string> ids = data.TargetIds;
-            bool currentRemoved = false;
+            string first = ids.Count > 0 ? ids[0] : null;
             for (int i = ids.Count - 1; i >= 0; i--)
             {
                 Tech target = Db.Get().Techs.TryGet(ids[i]);
                 if (target != null && (target == tech || Requires(target, tech)))
                 {
                     ids.RemoveAt(i);
-                    currentRemoved |= i == 0;
                 }
             }
-            if (!currentRemoved)
+            // From the end: what needs a row comes after it, so it is settled first.
+            for (int i = ids.Count - 1; i >= 0; i--)
+            {
+                if (data.IsNeeded(ids[i]) && !NeededByAnother(ids, i))
+                {
+                    ids.RemoveAt(i);
+                }
+            }
+            data.PruneNeeded();
+            if (ids.Count > 0 ? ids[0] == first : first == null)
             {
                 RefreshScreen();
                 return;
             }
             // Refreshes the screen through ResearchScreen.OnActiveResearchChanged.
-            if (ids.Count > 0)
+            research.SetActiveResearch(ids.Count > 0 ? Db.Get().Techs.Get(ids[0]) : null, clearQueue: true);
+        }
+
+        private static bool NeededByAnother(List<string> ids, int index)
+        {
+            Tech tech = Db.Get().Techs.TryGet(ids[index]);
+            if (tech == null)
             {
-                research.SetActiveResearch(Db.Get().Techs.Get(ids[0]), clearQueue: true);
+                return false;
             }
-            else
+            for (int j = 0; j < ids.Count; j++)
             {
-                research.SetActiveResearch(null);
+                Tech other = j != index ? Db.Get().Techs.TryGet(ids[j]) : null;
+                if (other != null && Requires(other, tech))
+                {
+                    return true;
+                }
             }
+            return false;
         }
 
         /// <summary>True if <paramref name="prerequisite"/> is somewhere below <paramref name="tech"/> in the tree.</summary>
@@ -382,10 +409,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (ResearchQueueData.Instance != null)
-                {
-                    ResearchQueueData.Instance.TargetIds.Clear();
-                }
+                ResearchQueueData.Instance?.Clear();
                 // Refreshes the screen through ResearchScreen.OnActiveResearchChanged.
                 Research.Instance?.SetActiveResearch(null);
             }
@@ -498,7 +522,7 @@ namespace GravitasToolkit.Features
                 {
                     return true;
                 }
-                DropDoneTargets(data.TargetIds);
+                DropDoneTargets(data);
                 if (data.TargetIds.Count == 0)
                 {
                     return true;
@@ -528,7 +552,7 @@ namespace GravitasToolkit.Features
                     return false;
                 }
                 // Nothing researched yet, or instant build: the game's click, which replaces the whole queue.
-                data.TargetIds.Clear();
+                data.Clear();
                 data.TargetIds.Add(tech.Id);
                 return true;
             }
@@ -588,6 +612,51 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("ResearchQueue.ResearchScreen.OnShow", e);
+            }
+        }
+
+        // Esc or a right-click while a queue row is dragged puts the row back; neither closes the screen then.
+        private static bool ResearchScreen_OnKeyDown_Prefix(KButtonEvent e)
+        {
+            try
+            {
+                if (!instance.Active || e.Consumed)
+                {
+                    return true;
+                }
+                if ((Dragging || DragCancelledThisFrame) && e.TryConsume(Action.Escape))
+                {
+                    CancelDrag();
+                    return false;
+                }
+                if (Dragging && e.IsAction(Action.MouseRight))
+                {
+                    CancelDragByKey(rightClick: true);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("ResearchQueue.ResearchScreen.OnKeyDown", ex);
+                return true;
+            }
+        }
+
+        private static bool ResearchScreen_OnKeyUp_Prefix(KButtonEvent e)
+        {
+            try
+            {
+                if (swallowRightUp && !e.Consumed && e.TryConsume(Action.MouseRight))
+                {
+                    swallowRightUp = false;
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.WarnOnce("ResearchQueue.ResearchScreen.OnKeyUp", ex);
+                return true;
             }
         }
 

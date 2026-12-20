@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// The Research screen's side panel while the queue is on: a Queue box at the top lists the queued technologies in
     /// research order (the numbers of the badges on the tree's cards), the one being researched outlined in orange with
-    /// its progress; a row click centres the tree on its card, its × cancels it, "Cancel all" empties the queue. Under it
+    /// its progress; rows are moved, centred on and cancelled as <c>ResearchQueueRows.cs</c> says, "Cancel all" empties the queue. Under it
     /// the game's preset filter buttons fold into a Presets drop-down, so the list keeps its room. The zoom buttons take
     /// the width of the top bar's icon buttons. Off, every change is taken back.
     /// </summary>
@@ -18,8 +18,6 @@ namespace GravitasToolkit.Features
     {
         private static LocString QueueTitle = "QUEUE";
         private static LocString CancelAllLabel = "Cancel all";
-        private static LocString RowTooltip = "Click to show it in the tree.";
-        private static LocString CancelRowTooltip = "Cancel it, with any queued research that needs it.";
         private static LocString PresetsLabel = "Presets";
         private static LocString PresetsActiveLabel = "Presets: {0}";
 
@@ -66,6 +64,10 @@ namespace GravitasToolkit.Features
             public RectOffset DropPadding;
             public bool DropOpen;
             public bool Applied;
+            public LocText Note;
+            public ResearchQueueBoxDriver Driver;
+            public RectTransform DropLine;
+            public float RowWidth;
         }
 
         private static PanelState panel;
@@ -142,13 +144,29 @@ namespace GravitasToolkit.Features
             OniKit.Ui.UiKit.Image(box, PanelColour);
             box.gameObject.AddComponent<LayoutElement>();
             OniKit.Ui.UiKit.Rule(box, "Line", 0f, 0f, PanelWidth, 2f, Edge);
-            LocText title = OniKit.Ui.UiKit.Text(box, "Title", QueueTitle, OniKit.Ui.UiText.Head(16, OniKit.Ui.UiPalette.Caption), TextAlignmentOptions.Left);
-            OniKit.Ui.UiKit.Place(title.rectTransform, 10f, 6f, 200f, HeaderHeight - 4f);
+            TextStyleSetting titleStyle = OniKit.Ui.UiText.Head(16, OniKit.Ui.UiPalette.Caption);
+            float titleW = OniKit.Ui.UiText.Width(QueueTitle, titleStyle);
+            LocText title = OniKit.Ui.UiKit.Text(box, "Title", QueueTitle, titleStyle, TextAlignmentOptions.Left);
+            OniKit.Ui.UiKit.Place(title.rectTransform, 10f, 6f, titleW, HeaderHeight - 4f);
             float cancelW = OniKit.Ui.UiButton.WidthFor(CancelAllLabel, 14, 90f);
             OniKit.Ui.UiButton.Create(box, "CancelAll", CancelAllLabel, null, PanelWidth - cancelW - 8f, 6f, cancelW, HeaderHeight - 6f,
                 CancelAll, null, OniKit.Ui.UiButtonKind.Pink, 14);
+            // What the last move did, beside the title, for a few seconds.
+            float noteX = 10f + titleW + 14f;
+            state.Note = OniKit.Ui.UiKit.Text(box, "Note", "", OniKit.Ui.UiText.Body(13, NoteColour), TextAlignmentOptions.Left);
+            OniKit.Ui.UiKit.Place(state.Note.rectTransform, noteX, 6f, PanelWidth - cancelW - 16f - noteX, HeaderHeight - 4f);
+            state.Note.gameObject.SetActive(false);
             state.Scroll = OniKit.Ui.UiScroll.Create(box, "Rows", 4f, HeaderHeight + 6f, PanelWidth - 8f, RowHeight);
             state.Panel = box;
+            state.Driver = box.gameObject.AddComponent<ResearchQueueBoxDriver>();
+            state.Driver.enabled = false;
+            // Where a dragged row lands: a bar with a pointer at its left end, over the rows.
+            RectTransform line = OniKit.Ui.UiKit.Rect(state.Scroll.Viewport, "DropLine");
+            OniKit.Ui.UiKit.Image(line, Color.white);
+            Image arrow = OniKit.Ui.UiKit.Icon(line, "Arrow", OniKit.Ui.UiGlyphs.ChevronRight, Color.white, 0f, -5f, 14f);
+            arrow.preserveAspect = false;
+            line.gameObject.SetActive(false);
+            state.DropLine = line;
 
             // The Presets button at the right end of All / Next / Completed: a copy of Next.
             GameObject spacer = new GameObject(SpacerName, typeof(RectTransform));
@@ -227,6 +245,8 @@ namespace GravitasToolkit.Features
 
         private static void Restore(PanelState state)
         {
+            CancelDrag();
+            selected = null;
             state.Applied = false;
             if (state.Panel != null)
             {
@@ -287,123 +307,29 @@ namespace GravitasToolkit.Features
 
         private static void FillQueue(ResearchScreen screen, PanelState state)
         {
+            // The rows are drawn anew: a drag in progress ends, nothing moved.
+            CancelDrag();
+            rowViews.Clear();
             RectTransform box = state.Panel;
+            RectTransform content = state.Scroll.Content;
+            OniKit.Ui.UiKit.DestroyChildren(content);
             if (order.Count == 0)
             {
                 box.gameObject.SetActive(false);
                 return;
             }
             box.gameObject.SetActive(true);
-            RectTransform content = state.Scroll.Content;
-            OniKit.Ui.UiKit.DestroyChildren(content);
-            float contentH = order.Count * (RowHeight + RowGap) - RowGap;
-            float viewH = Mathf.Min(order.Count, VisibleRows) * (RowHeight + RowGap) - RowGap;
+            float contentH = order.Count * RowPitch - RowGap;
+            float viewH = Mathf.Min(order.Count, VisibleRows) * RowPitch - RowGap;
             state.Scroll.Resize(4f, HeaderHeight + 6f, PanelWidth - 8f, viewH);
             state.Scroll.ContentHeight = contentH;
             float rowW = PanelWidth - 8f - (state.Scroll.Overflowing ? OniKit.Ui.UiScroll.BarWidth + 2f : 0f);
-            Tech current = Research.Instance.GetActiveResearch()?.tech;
-            for (int i = 0; i < order.Count; i++)
-            {
-                AddRow(screen, content, order[i], i + 1, i * (RowHeight + RowGap), rowW, order[i] == current);
-            }
+            FillRows(screen, state, rowW);
             float height = HeaderHeight + 6f + viewH + 8f;
             LayoutElement layout = box.GetComponent<LayoutElement>();
             layout.minHeight = height;
             layout.preferredHeight = height;
             layout.flexibleHeight = 0f;
-        }
-
-        private static void AddRow(ResearchScreen screen, RectTransform parent, Tech tech, int number, float y, float w, bool current)
-        {
-            RectTransform row = OniKit.Ui.UiKit.Rect(parent, tech.Id);
-            OniKit.Ui.UiKit.Place(row, 0f, y, w, RowHeight);
-            OniKit.Ui.UiKit.Image(row, current ? Current : Edge);
-            RectTransform inner = OniKit.Ui.UiKit.Fill(row, "Back", 2f, 2f, 2f, 2f);
-            Image back = OniKit.Ui.UiKit.Image(inner, RowColour, null, true);
-            float h = RowHeight - 4f;
-            float iw = w - 4f;
-
-            RectTransform square = OniKit.Ui.UiKit.Rect(inner, "Number");
-            OniKit.Ui.UiKit.Place(square, 0f, 0f, 30f, h);
-            OniKit.Ui.UiKit.Image(square, current ? CurrentNumber : NumberColour);
-            LocText num = OniKit.Ui.UiKit.Text(square, "Text", number.ToString(), OniKit.Ui.UiText.Head(18, Color.white), TextAlignmentOptions.Center);
-            OniKit.Ui.UiKit.Stretch(num.rectTransform);
-
-            // Points, right to left, before the cross.
-            const float crossSize = 16f;
-            float x = iw - 8f - crossSize - 8f;
-            TechInstance instance = Research.Instance.GetTechInstance(tech.Id);
-            List<ResearchType> types = Research.Instance.researchTypes.Types;
-            TextStyleSetting pointsStyle = OniKit.Ui.UiText.Body(13, PointsColour);
-            for (int i = types.Count - 1; i >= 0; i--)
-            {
-                ResearchType type = types[i];
-                if (!tech.costsByResearchTypeID.TryGetValue(type.id, out float cost) || cost <= 0f)
-                {
-                    continue;
-                }
-                float done = instance != null && instance.progressInventory.PointsByTypeID.TryGetValue(type.id, out float p) ? p : 0f;
-                string text = Mathf.FloorToInt(done) + "/" + Mathf.RoundToInt(cost);
-                float tw = OniKit.Ui.UiText.Width(text, pointsStyle) + 2f;
-                x -= tw;
-                LocText points = OniKit.Ui.UiKit.Text(inner, "Points" + i, text, pointsStyle, TextAlignmentOptions.Left);
-                OniKit.Ui.UiKit.Place(points.rectTransform, x, 0f, tw, h);
-                x -= 18f;
-                OniKit.Ui.UiKit.Icon(inner, "Type" + i, type.sprite, type.color, x, (h - 16f) / 2f, 16f);
-                x -= 8f;
-            }
-            LocText name = OniKit.Ui.UiKit.Text(inner, "Name", OniKit.Ui.UiText.Plain(tech.Name), OniKit.Ui.UiText.Head(16, Color.white), TextAlignmentOptions.Left);
-            OniKit.Ui.UiKit.Place(name.rectTransform, 40f, 0f, Mathf.Max(20f, x - 40f), h);
-
-            Image cross = OniKit.Ui.UiKit.Icon(inner, "Cancel", Assets.GetSprite("cancel"), CrossColour, iw - 8f - crossSize, (h - crossSize) / 2f, crossSize);
-            cross.raycastTarget = true;
-            cross.enabled = false;
-            OniKit.Ui.UiKit.Tip(cross.gameObject, CancelRowTooltip);
-            OniKit.Ui.UiPointer crossPointer = cross.gameObject.AddComponent<OniKit.Ui.UiPointer>();
-            crossPointer.Clicked = () => CancelFromPanel(tech);
-
-            if (current && instance != null)
-            {
-                RectTransform track = OniKit.Ui.UiKit.Rect(inner, "Track");
-                OniKit.Ui.UiKit.Place(track, 30f, h - 3f, iw - 30f, 3f);
-                OniKit.Ui.UiKit.Image(track, TrackColour);
-                RectTransform fill = OniKit.Ui.UiKit.Rect(track, "Fill");
-                OniKit.Ui.UiKit.Place(fill, 0f, 0f, (iw - 30f) * Mathf.Clamp01(instance.GetTotalPercentageComplete()), 3f);
-                OniKit.Ui.UiKit.Image(fill, Current);
-            }
-
-            OniKit.Ui.UiKit.Tip(inner.gameObject, RowTooltip);
-            OniKit.Ui.UiPointer pointer = inner.gameObject.AddComponent<OniKit.Ui.UiPointer>();
-            pointer.Hovered = over =>
-            {
-                back.color = over ? RowHoverColour : RowColour;
-                cross.enabled = over;
-            };
-            pointer.Clicked = () =>
-            {
-                try
-                {
-                    OniKit.Ui.UiKit.Click();
-                    screen.ZoomToTech(tech.Id);
-                }
-                catch (Exception e)
-                {
-                    Log.WarnOnce("ResearchQueue.Panel.Zoom", e);
-                }
-            };
-        }
-
-        private static void CancelFromPanel(Tech tech)
-        {
-            try
-            {
-                OniKit.Ui.UiKit.Click();
-                Cancel(tech);
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("ResearchQueue.Panel.Cancel", e);
-            }
         }
 
         // ---- Presets drop-down ---------------------------------------------------------------------
