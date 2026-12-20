@@ -170,7 +170,7 @@ namespace GravitasToolkit.Features.PcHud
             copyFrame = UiKit.Image(copyBox, PcTheme.A(t.Ink, 0.07f), PcShapes.Fill(t.RadiusS, 0f), true);
             copyDashed = UiKit.Image(UiKit.Fill(copyBox, "Dashed"), PcTheme.A(t.Ink, 0.18f), UiGlyphs.Dashed);
             PcKit.Label(copyBox, "Label", PcBuildText.Copy, 12f, 10f, w - 50f, 16f, 13f, t.T3, true);
-            PcKit.KeyCap(copyBox, GameUtil.GetActionString(global::Action.CopyBuilding), w - 32f, 8f);
+            PcKit.KeyCap(copyBox, PcKeys.Of(global::Action.CopyBuilding), w - 32f, 8f);
             float icon = tight ? 36f : 42f;
             copyIcon = PcKit.Icon(copyBox, "Icon", null, 9f, 36f + (h - 36f - icon) / 2f - 2f, icon, icon);
             copyName = PcKit.Label(copyBox, "Name", string.Empty, 9f + icon + 9f, 36f, w - icon - 26f, h - 40f, tight ? 14.5f : 16.5f, t.T1, true);

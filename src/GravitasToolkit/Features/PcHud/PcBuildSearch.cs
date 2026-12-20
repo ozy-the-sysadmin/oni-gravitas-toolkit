@@ -82,6 +82,8 @@ namespace GravitasToolkit.Features.PcHud
             placeholder = PcKit.Label(pill, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
             input = UiField.Plain(pill, string.Empty, string.Empty, 40, 46f, 2f, w - 92f, h - 4f);
             StyleInput(input, t);
+            // Over the field (whose own picture is cleared), so nothing of the field can cover it; it takes no clicks.
+            placeholder.transform.SetAsLastSibling();
             RectTransform cap = PcKit.KeyCap(pill, "/", w - 36f, (h - 24f) / 2f);
             cap.name = "KeyCap";
             PcButton click = pill.gameObject.AddComponent<PcButton>();

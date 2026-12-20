@@ -193,7 +193,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             try
             {
-                return GameUtil.GetActionString(action);
+                return PcKeys.Of(action);
             }
             catch (Exception)
             {
