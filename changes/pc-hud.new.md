@@ -1,1 +1,0 @@
-A new colony interface for mouse and keyboard (option "PC interface", off by default): glass panels in four themes with four tints each, a search-first build bar, a card for the building in hand with its materials and their stats, pinned resources with a per-cycle rate, and tame and wild critters and plants side by side.

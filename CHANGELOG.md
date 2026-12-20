@@ -2,6 +2,21 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.26.0 - 2026-12-20
+
+### New
+- A new colony interface for mouse and keyboard (option "PC interface", off by default): glass panels in four themes with four tints each, a search-first build bar, a card for the building in hand with its materials and their stats, pinned resources with a per-cycle rate, and tame and wild critters and plants side by side.
+- Research queue: drag rows in the Queue box, or use their up and to-the-top buttons, to change the research order; what a research needs moves along with it.
+
+### Changed
+- Athletic Manual Generator, Buildable Neural Vacillator and Storage capacity are now on by default, and Darkness is lighter by default (50 %).
+
+### Fixed
+- Extra Duplicants: buns and updos (Isadora, Mei, Mochi, Ingmar, Lulu) no longer stick out above a hat seen from the front, in the colony and in story trait pictures.
+- Extra Duplicants hairstyles no longer show a thin line between the top of the hair and the rest of it.
+- Extra Duplicants with face 5 (such as Mei) no longer grow a beard while eating, and their hair now lights up with the rest of them when selected or hovered.
+- Research queue: a Duplicant no longer stands frozen at a research station when one queued research finishes and the next begins.
+
 ## v0.25.0 - 2026-12-19
 
 ### New
