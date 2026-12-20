@@ -61,6 +61,15 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Top of what stands above the bar on the right (the priority row while a tool is active), else the bar's top.</summary>
         public static float RightStackTop;
 
+        /// <summary>Left edge of what stands above the bar on the right (the priority row), else <see cref="Right"/>.</summary>
+        public static float RightStackLeft;
+
+        /// <summary>
+        /// Below 1 when the interface stopped growing with the UI scale (small screen, large scale): the game's pieces placed
+        /// among ours (overlay legend, tool filter) are shrunk by it too.
+        /// </summary>
+        public static float GameShrink = 1f;
+
         /// <summary>Top of what stands above the bar on the left (the category row, the card), else the bar's top.</summary>
         public static float LeftStackTop;
 
@@ -77,6 +86,7 @@ namespace GravitasToolkit.Features.PcHud
             OverlaysLeft = OverlaysRight = Margin;
             ToolsLeft = Right;
             RightStackTop = BarTop;
+            RightStackLeft = Right;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;
         }

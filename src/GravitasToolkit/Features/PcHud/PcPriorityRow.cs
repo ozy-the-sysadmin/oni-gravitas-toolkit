@@ -33,6 +33,7 @@ namespace GravitasToolkit.Features.PcHud
         // The game's tool filter ("Tool Filter", under the tool menu) as the game placed it.
         private Transform movedFilter;
         private Vector3 filterPosition;
+        private Vector3 filterScale;
 
         public override string Name => "PriorityRow";
 
@@ -58,6 +59,7 @@ namespace GravitasToolkit.Features.PcHud
                 NumbersLeft + 9 * CellPitch, TopWidth, STRINGS.UI.PRIORITYSCREEN.TOP_PRIORITY, true);
             shown = true;
             PcLayout.RightStackTop = y;
+            PcLayout.RightStackLeft = PcLayout.Right - PanelWidth;
             shownPriority = new PrioritySetting(PriorityScreen.PriorityClass.idle, -1);
             nextRefresh = 0f;
             Refresh();
@@ -122,6 +124,12 @@ namespace GravitasToolkit.Features.PcHud
                 RestoreFilter();
                 movedFilter = rt;
                 filterPosition = rt.localPosition;
+                filterScale = rt.localScale;
+            }
+            Vector3 scale = filterScale * PcLayout.GameShrink;
+            if (rt.localScale != scale)
+            {
+                rt.localScale = scale;
             }
             Vector3 target = root.TransformPoint(new Vector3(root.rect.xMin + PcLayout.Right, root.rect.yMax - (PcLayout.RightStackTop - PcLayout.Gap), 0f));
             if ((rt.position - target).sqrMagnitude > 0.01f)
@@ -135,6 +143,7 @@ namespace GravitasToolkit.Features.PcHud
             if (movedFilter != null)
             {
                 movedFilter.localPosition = filterPosition;
+                movedFilter.localScale = filterScale;
             }
             movedFilter = null;
         }
@@ -147,6 +156,7 @@ namespace GravitasToolkit.Features.PcHud
                 shown = want;
                 panel.gameObject.SetActive(want);
                 PcLayout.RightStackTop = want ? PcLayout.BarTop - PcLayout.Gap - Height : PcLayout.BarTop;
+                PcLayout.RightStackLeft = want ? PcLayout.Right - PanelWidth : PcLayout.Right;
             }
             if (!want)
             {
@@ -168,6 +178,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             RestoreFilter();
             PcLayout.RightStackTop = PcLayout.BarTop;
+            PcLayout.RightStackLeft = PcLayout.Right;
             panel = null;
             Array.Clear(cells, 0, cells.Length);
         }

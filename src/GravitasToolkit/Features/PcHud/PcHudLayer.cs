@@ -17,6 +17,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         private const string RootName = "GravitasToolkitPcHud";
         private const float CheckSeconds = 0.5f;
+        private static readonly Vector2 MinUnits = new Vector2(1652f, 1032f);
 
         /// <summary>Every block, in build order (later ones may read edges the earlier ones published in <see cref="PcLayout"/>).</summary>
         private static readonly List<PcPart> parts = new List<PcPart>
@@ -208,8 +209,10 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Sizes the root to the canvas in design units: one unit = canvas scale / its 1440p value.</summary>
         private static void Fit()
         {
-            float k = PcLayout.ReferenceCanvasScale;
             builtFor = canvas.rect.size;
+            // The layout needs the room of 1280x800 at 100 %: a larger UI scale on a small screen stops growing there.
+            float k = Mathf.Max(PcLayout.ReferenceCanvasScale, Mathf.Max(MinUnits.x / builtFor.x, MinUnits.y / builtFor.y));
+            PcLayout.GameShrink = PcLayout.ReferenceCanvasScale / k;
             builtScale = UserScale();
             root.sizeDelta = builtFor * k;
             root.localScale = Vector3.one / k;

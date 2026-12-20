@@ -75,6 +75,7 @@ namespace GravitasToolkit.Features.PcHud
         // The legend as the game had it.
         private RectTransform movedLegend;
         private Vector2 legendPosition;
+        private Vector3 legendScale;
         private LayoutElement legendElement;
         private bool legendIgnored;
         private bool legendAddedElement;
@@ -299,6 +300,7 @@ namespace GravitasToolkit.Features.PcHud
                 RestoreLegend();
                 movedLegend = rt;
                 legendPosition = rt.anchoredPosition;
+                legendScale = rt.localScale;
                 legendAddedElement = !rt.TryGetComponent(out legendElement);
                 if (legendAddedElement)
                 {
@@ -307,9 +309,17 @@ namespace GravitasToolkit.Features.PcHud
                 legendIgnored = legendElement.ignoreLayout;
                 legendElement.ignoreLayout = true;
             }
+            Vector3 scale = legendScale * PcLayout.GameShrink;
+            if (rt.localScale != scale)
+            {
+                rt.localScale = scale;
+            }
             rt.GetWorldCorners(corners);
             Vector3 bottomLeft = root.InverseTransformPoint(corners[0]);
-            Vector2 target = new Vector2(root.rect.xMin + PcLayout.OverlaysLeft, root.rect.yMax - (PcLayout.BarTop - PcLayout.Gap));
+            // On narrow screens a wide legend reaches over the priority row: it then stands above that row.
+            float legendWidth = rt.rect.width * rt.lossyScale.x / root.lossyScale.x;
+            float bottom = PcLayout.OverlaysLeft + legendWidth > PcLayout.RightStackLeft - PcLayout.Gap ? PcLayout.RightStackTop : PcLayout.BarTop;
+            Vector2 target = new Vector2(root.rect.xMin + PcLayout.OverlaysLeft, root.rect.yMax - (bottom - PcLayout.Gap));
             Vector2 shift = target - new Vector2(bottomLeft.x, bottomLeft.y);
             if (shift.sqrMagnitude > 0.25f)
             {
@@ -322,6 +332,7 @@ namespace GravitasToolkit.Features.PcHud
             if (movedLegend != null)
             {
                 movedLegend.anchoredPosition = legendPosition;
+                movedLegend.localScale = legendScale;
                 if (legendElement != null)
                 {
                     if (legendAddedElement)
