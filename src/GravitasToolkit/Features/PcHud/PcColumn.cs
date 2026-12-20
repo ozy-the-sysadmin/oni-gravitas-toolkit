@@ -191,7 +191,7 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(UiKit.Fill(cell, "Ring"), here ? t.Acc : Color.clear, PcShapes.Outline(t.RadiusS, 0f, 2f));
                 float icon = Mathf.Min(28f, cw - 4f);
                 PcKit.Icon(cell, "Icon", entity != null ? entity.GetUISprite() : null, (cw - icon) / 2f, 6f, icon, icon);
-                string key = i < 10 ? KeyOf(global::Action.SwitchActiveWorld1 + i) : string.Empty;
+                string key = i < 10 ? PcKeys.Of(global::Action.SwitchActiveWorld1 + i) : string.Empty;
                 LocText keyLabel = PcKit.Label(cell, "Key", key, 0f, 36f, cw, 16f, 13f, t.T2, true, false, TextAlignmentOptions.Center);
                 keyLabel.overflowMode = TextOverflowModes.Overflow;
                 ColonyDiagnostic.DiagnosticResult.Opinion worst = PcColumnData.Worst(id);
@@ -220,18 +220,6 @@ namespace GravitasToolkit.Features.PcHud
                     PcKit.Tip(cell.gameObject, w.GetProperName());
                 }
             }
-        }
-
-        /// <summary>The world hotkey compacted for the cell ("` + 1" -> "`1"; a longer modifier is kept as the game writes it).</summary>
-        private static string KeyOf(global::Action action)
-        {
-            string text = GameUtil.GetActionString(action);
-            int plus = text.LastIndexOf(" + ", StringComparison.Ordinal);
-            if (plus == 1)
-            {
-                text = text.Substring(0, 1) + text.Substring(plus + 3);
-            }
-            return text;
         }
 
         private static void GoTo(int id)

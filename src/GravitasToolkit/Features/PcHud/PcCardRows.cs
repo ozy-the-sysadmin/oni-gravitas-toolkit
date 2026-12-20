@@ -376,7 +376,7 @@ namespace GravitasToolkit.Features.PcHud
                 return right;
             }
             PcTheme t = PcKit.T;
-            string key = GameUtil.GetActionString(global::Action.RotateBuilding);
+            string key = PcKeys.Of(global::Action.RotateBuilding);
             float keyW = Mathf.Max(24f, 12f + key.Length * 8f);
             float w = 10f + 18f + 8f + keyW + 8f;
             PcButton button = Clickable(row, "Rotate", right - w, 2f, w, 36f, false, () => tool.TryRotate(), PcCardText.Rotate);

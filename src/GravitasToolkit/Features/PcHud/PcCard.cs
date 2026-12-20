@@ -221,7 +221,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             ForgetDrawn();
             compact = compactForm;
-            card = PcKit.Panel(holder, "BuildingCard", X, 0f, W, 100f);
+            card = PcKit.Panel(holder, "BuildingCard", X, 0f, W, 100f, PcPanelKind.Solid);
             float y = 16f;
             y = Header(y, foldedForm);
             if (!foldedForm)
