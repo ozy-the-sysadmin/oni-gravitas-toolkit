@@ -22,6 +22,9 @@ namespace GravitasToolkit.Features.PcHud
         private static readonly List<PcPart> parts = new List<PcPart>
         {
             new PcTimePanel(),
+            new PcOverlays(),
+            new PcTools(),
+            new PcPriorityRow(),
         };
 
         private struct HiddenPiece

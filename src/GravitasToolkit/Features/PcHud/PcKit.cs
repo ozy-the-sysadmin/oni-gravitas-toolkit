@@ -213,7 +213,7 @@ namespace GravitasToolkit.Features.PcHud
         public Image Ring;
         public Image IconImage;
         public System.Action Clicked;
-        public System.Action RightClicked;
+        public System.Action RightClicked { get; set; }
 
         /// <summary>No frame at rest (only hover and on show).</summary>
         public bool Plain;

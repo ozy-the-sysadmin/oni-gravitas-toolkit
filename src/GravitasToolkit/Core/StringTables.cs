@@ -35,6 +35,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.DupeGeneration.DupeCarePackages), "DUPLICANT_CUSTOMISER.CARE_PACKAGES"),
             T(typeof(GravitasToolkit.Features.Loading.LoadingLines), "LOADING_SCREEN.LINES"),
             T(typeof(GravitasToolkit.Features.PerfMonitor.PerfText), "PERF_MONITOR"),
+            T(typeof(GravitasToolkit.Features.PcHud.PcToolsText), "PC_HUD.TOOLS"),
             T(typeof(GravitasToolkit.Features.PerfMonitor.PerfPartNames), "PERF_MONITOR.PARTS"),
             T(typeof(GravitasToolkit.Features.DupeLife.LifeText), "DUPE_LIFE"),
 
