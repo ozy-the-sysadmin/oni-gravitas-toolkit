@@ -38,6 +38,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.PcHud.PcHudText), "PC_HUD"),
             T(typeof(GravitasToolkit.Features.PcHud.PcAlertsText), "PC_HUD.ALERTS"),
             T(typeof(GravitasToolkit.Features.PcHud.PcBuildText), "PC_HUD.BUILD"),
+            T(typeof(GravitasToolkit.Features.PcHud.PcCardText), "PC_HUD.CARD"),
             T(typeof(GravitasToolkit.Features.PcHud.PcColumnText), "PC_HUD.COLUMN"),
             T(typeof(GravitasToolkit.Features.PcHud.PcToolsText), "PC_HUD.TOOLS"),
             T(typeof(GravitasToolkit.Features.PerfMonitor.PerfPartNames), "PERF_MONITOR.PARTS"),

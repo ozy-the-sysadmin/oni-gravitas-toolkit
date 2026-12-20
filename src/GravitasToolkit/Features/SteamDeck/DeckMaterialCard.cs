@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features.SteamDeck
         private const float StockSeconds = 1f;
 
         /// <summary>Buildings made to move heat, whose conductivity is best high even at the plain factor.</summary>
-        private static readonly HashSet<string> HeatMovers = new HashSet<string>
+        internal static readonly HashSet<string> HeatMovers = new HashSet<string>
         {
             "LiquidConditioner", "ThermalBlock", "LiquidHeater", "IceCooledFan", "MetalTile",
         };
@@ -182,7 +182,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         // ---- The values ----
 
-        private static float Overheat(BuildingDef def, Element element)
+        internal static float Overheat(BuildingDef def, Element element)
         {
             float value = def.OverheatTemperature;
             string id = Db.Get().BuildingAttributes.OverheatTemperature.Id;
@@ -196,9 +196,9 @@ namespace GravitasToolkit.Features.SteamDeck
             return value;
         }
 
-        private static float Melting(Element element) => MaterialProperties.HasMeltingPoint(element) ? element.highTemp : float.NaN;
+        internal static float Melting(Element element) => MaterialProperties.HasMeltingPoint(element) ? element.highTemp : float.NaN;
 
-        private static float Conductivity(BuildingDef def, Element element) => element.thermalConductivity * def.ThermalConductivity;
+        internal static float Conductivity(BuildingDef def, Element element) => element.thermalConductivity * def.ThermalConductivity;
 
         private enum Kind { Machine, Mover, Other }
 
@@ -370,7 +370,7 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         /// <summary>An ingredient's category in words ("Raw Mineral"; "A&amp;B" reads "A or B").</summary>
-        private static string CategoryName(Tag ingredient)
+        internal static string CategoryName(Tag ingredient)
         {
             string name = null;
             foreach (Tag tag in MaterialSelectionPanel.GetSplitMaterialCategoryTags(ingredient))
@@ -381,7 +381,7 @@ namespace GravitasToolkit.Features.SteamDeck
             return name ?? string.Empty;
         }
 
-        private static Sprite Icon(Tag tag, out Color tint)
+        internal static Sprite Icon(Tag tag, out Color tint)
         {
             Element element = ElementLoader.GetElement(tag);
             GameObject prefab = element == null ? Assets.TryGetPrefab(tag) : null;

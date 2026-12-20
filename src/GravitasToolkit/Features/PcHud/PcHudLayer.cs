@@ -28,6 +28,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcOverlays(),
             new PcTools(),
             new PcPriorityRow(),
+            new PcCard(),
             new PcColumn(),
         };
 
