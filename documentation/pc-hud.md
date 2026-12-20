@@ -1,0 +1,141 @@
+# PC interface (`PcHud`)
+
+A new colony HUD for mouse and keyboard, built from the owner-approved mock-ups (local, git-ignored):
+`_previews/pc-ui-rework/console-glass-v7/` (whole layout, five screen sizes, idle / building in hand / tool active,
+themes and tints) and `_previews/pc-ui-rework/building-card/` (the final "card with picker"). The mock-ups are the spec;
+this page says how the build follows them and where it differs.
+
+Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
+Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
+Nothing is saved into the colony.
+
+## Structure
+
+`Features/PcHud/`:
+
+| File | What |
+|---|---|
+| `PcHud.cs` | The feature: option, ticker, stands down while the Steam Deck's compact interface is up |
+| `PcHudLayer.cs` | The layer on the game's overlay canvas, its parts, hiding and giving back the game's pieces, rebuilds |
+| `PcLayout.cs` | Design units and the edges parts publish for one another |
+| `PcTheme.cs`, `Themes/*.json` | Themes as data |
+| `PcKit.cs`, `PcShapes.cs`, `PcGlyphs.cs`, `PcMirror.cs` | Panels, labels, buttons, key caps; panel shapes; the few glyphs we draw; mirrors of the game's widgets |
+| `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time |
+| `PcAlerts*.cs` | Top-left under the time panel: the alerts list and news line |
+| `PcScreensBar.cs` | Top-right: the management screens |
+| `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
+| `PcOverlays.cs` | Bottom, beside the build block: the overlays |
+| `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
+| `PcCard*.cs` | The card of the building in hand |
+| `PcColumn*.cs` | Right: asteroids, rockets, Pinned / Critters & plants / Needs |
+
+### The layer
+
+- A child of `GameScreenManager.ssOverlayCanvas`, just under `MiddleCenter - InFrontOfEverything` (the pause menu and
+  dialogs stay above it). Screenshot mode hides it with the canvas.
+- **Design units**: px at 2560x1440 at 100 %, the mock's units. The root is scaled by 1 / 1.11 (the game's canvas scale
+  at 1440p), so one design unit follows the game's own `KCanvasScaler` (0.86 up to 720p, 1 at 1080p, 1.33 at 2160p,
+  times the player's interface scale): 0.80 on a Deck screen, 0.90 at 1080p, 1.80 at 4K at 150 %.
+- The root is a `KScreen` in the screen stack with `ConsumeMouseScroll`: the wheel over a panel does not zoom the
+  camera, and the game's `KScrollRect`s inside get it. A text field sets it editing while focused, so hotkeys stop.
+- **Parts** (`PcPart`): built in order (time, alerts, screens, build block, overlays, tools, card, column), each in
+  its own container; ticked every frame (each refreshes on its own timer); a part that throws is dropped alone and
+  the game's pieces it hid come back. Screen size, interface scale or theme change: everything is rebuilt. A part
+  that sees the game's list change (a meter, a button, an overlay coming or going) asks for a rebuild.
+- **The game's pieces** a part replaces are shrunk to scale 0 (as the Deck interface does), never deactivated or
+  destroyed: their logic keeps running, other mods keep their hooks, and the parts mirror them. Checked twice a
+  second (the game rebuilds some). Everything goes back when the interface goes.
+
+## Themes are data
+
+A theme is one JSON file in `Features/PcHud/Themes/` (embedded in the DLL): `tokens` (panel fills: glass, solid,
+alerts, resting; edges `line` / `line2`; text `t0`-`t3`; attention, danger, good / bad, positive; key caps; icon frame;
+shapes: `radius`, `radiusS`, `cut` for Gravitas's two cut corners, `edge` width) and four `tints` (accent and accent
+text). Names follow the mock's CSS tokens (`states/tokens.css`). Every part reads `PcTheme.Current`, never a
+constant colour. A new theme = a new file and an entry in `PcHudTheme`. Danger stays red and attention amber in every
+tint; triangle and dot shapes carry the meaning too.
+
+Not done: the CSS `backdrop-filter` blur (no cheap blur in the game's UI; the glass is plain translucency).
+
+## How other mods' additions show up
+
+Every list comes from the game's live objects, read when the interface is built:
+
+- Meters: every active entry of the game's meter row (`MeterScreen`), icon and text read from it, its tooltip and
+  click forwarded. The mod's own frame rate and clock entries go in the panel's corner.
+- Small buttons: every active entry of the game's row under the colony name (red alert, sandbox, supply closet, the
+  achievement tracker...), sprite read, click forwarded to the game's button.
+- Screens: the game's management menu toggles. Overlays: the game's overlay toggles. Tools: the game's tool
+  collections. Categories: the game's plan categories. A modded entry without an icon shows its first letter.
+- A part that is off (the frame rate meter, Blueprints) leaves no hole: blocks are sized from what is present.
+
+## Decisions
+
+(Made while the owner was away; listed for review.)
+
+- Tints are offered as "1" to "4" with the four names per theme in the option's text (the options screen cannot show
+  a list that changes with the theme).
+- The clock is the game's own asteroid clock widget (copied, it turns by itself), with "Cycle N" over it in white
+  in every theme.
+- The game's monochrome icons (meters, small buttons, screens) take the theme's text colour, so they stay visible on
+  Gravitas's white panels; coloured icons (buildings, tools, overlays, materials) keep their colours.
+
+- Key caps are the player's own bindings, written short (`PcKeys`): "." not "PERIOD KEY", "`1" not
+  "BACKQUOTE + 1", "⇧F1", "Caps 1". A modifier group (Shift F1-F4 on overlays, Caps 1-4 on categories) shows its
+  mark once before the group.
+- Small screens: below the room of 1280x800 at 100 % (1652 x 1032 design units) the interface stops growing with
+  the UI scale, so 1280x800 at 135 % looks like 100 %. The game's overlay legend and tool filter, which sit among our
+  blocks, shrink by the same factor.
+- **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". The
+  stepper reads "k / n ›". The news line lists message titles (the game has no clean source for the mock's
+  "printables, 3 achievements, 3 log" summary). With the game's hide-alerts on, a right click hides a row; "show"
+  opens the hidden list as a solid panel beside it.
+- **Screens bar**: names in title case, shown only while the bar clears the time panel; icons only otherwise. The
+  Menu key reads "Esc".
+- **Build block**: the search key cap shows "/" as in the mock; the game's Find key (Ctrl+F) also opens it. Recent
+  = the last 6 buildings taken this session. Search lists researched buildings (all in sandbox); the drawer shows
+  unbuildable ones faint. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
+- **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large. The
+  overlay legend stands 12 above the overlays block (above the priority row if it would reach it). The game's tool
+  filter stands 12 above the right stack.
+- **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and
+  the tool is not Cancel. Cells 36 at pitch 40 (the mock's `sf.css`).
+- **Card**: on solid glass (`.pk` in the mock). Several ingredients get a row of ingredient tabs. Lit stats: a
+  building that overheats lights "Overheats at"; a heat mover lights conductivity and heat capacity; tiles and doors
+  light "Blocks radiation" where radiation exists. Sort remembered per building for the session. Fold keeps only
+  the header. An empty grid says "No material found yet." (a new colony has discovered nothing).
+- **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit; no scroll area, "+n more"
+  instead. Right click on a pinned row unpins it. Critter notes show babies and eggs only (the census has no glum
+  count).
+
+## Differences from the mock-ups
+
+- No blur behind the glass (see above); over bright overlays the panels read less calmly than in the mock.
+- The overlay legend is the game's own panel, moved; the mock's restyled legend ("Plumbing F6 / Contents / Flow /
+  Out In Filtered") is not built.
+- The card's "Takes / Does / Around it" columns come from the game's effect texts split at "key: value", so a
+  line reads "Cooling factor -14 °C" where the mock says "Cools liquid by 14 °C", and some buildings show the game's
+  "Auto Inputs / Enable/Disable" lines.
+- The card's text runs a little smaller than the mock's at 2560 (the fork drew from `card.css`); worth a look.
+- When a large category drawer is open (Base, Furniture) on a small screen, the card goes compact, and at 1280x800
+  its top can sit a few pixels over the alerts list's last line.
+- 3440x1440 could not be checked: the test machine's monitor is 2560 wide and the game window cannot exceed it.
+
+## Status
+
+Built (branch `pc-hud`, not pushed, not released): every block of the mock, merged from five parallel parts and
+piloted together in game. Off by default; live toggle; nothing saved.
+
+Checked in game (Moono, background, 2026-12-20): ToolkitTest (cycle 1) and YT21_LateGame (Spaced Out, 9 asteroids)
+saves; idle, Dig tool with the priority row, Thermo Aquatuner / Tile / Storage Bin / Cot in hand, plumbing overlay,
+search typing, column tabs, hidden alerts list; 1280x800 at 100 % and 135 %, 1920x1080, 2560x1440; the four themes
+and a tint switched live; Steam Deck stand-down and back; option off at load leaves the game's HUD; a save made with
+it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rework/built/` (local).
+
+Not done / next steps:
+
+- Blur, the restyled legend, the card's wording of effects (see Differences).
+- Popups in glass (the achievement toast and similar) are not restyled yet.
+- Real mouse feel (hover, clicks through the hidden game pieces, wheel over panels, typing in the search and filter
+  fields with real keys), looks at the owner's scale, 3440x1440, and the Deck handover: owner.
+- Translations: the strings template is regenerated; no translations yet.
