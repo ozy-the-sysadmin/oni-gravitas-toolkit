@@ -107,6 +107,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             try
             {
+                // The PC interface gives the game's pieces back first, so the scales recorded here are the game's own.
+                GravitasToolkit.Features.PcHud.PcHudLayer.Forget();
                 canvas = (RectTransform)GameScreenManager.Instance.ssOverlayCanvas.transform;
                 back = Layer(BackName, BackIndex());
                 root = Layer(RootName, FrontIndex());
