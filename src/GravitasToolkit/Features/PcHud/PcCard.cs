@@ -237,8 +237,11 @@ namespace GravitasToolkit.Features.PcHud
                 if (!compact)
                 {
                     y += 6f;
-                    Text(card, "Effect", data.Effect, Pad, y, Inner, 24f, 16.5f, PcKit.T.T2);
-                    y += 24f;
+                    LocText effect = Text(card, "Effect", string.Empty, Pad, y, Inner, 24f, 16.5f, PcKit.T.T2);
+                    PcKit.SetFitted(effect, data.Effect, Inner, 16.5f, 15f, 44f);
+                    float effectH = Mathf.Max(24f, Mathf.Ceil(effect.GetPreferredValues(data.Effect, Inner, 0f).y));
+                    effect.rectTransform.sizeDelta = new Vector2(Inner, effectH);
+                    y += effectH;
                     y = Divider(y);
                     y = Facts(y);
                 }

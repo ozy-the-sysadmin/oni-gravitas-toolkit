@@ -67,6 +67,21 @@ namespace GravitasToolkit.Features.PcHud
         public BuildingDef Def;
         public string Name;
         public string Effect;
+
+        /// <summary>The first sentence of a description: the card shows one line, two at most.</summary>
+        private static string FirstSentence(string text)
+        {
+            text = text.Trim();
+            foreach (string end in new[] { ". ", "! ", "? " })
+            {
+                int i = text.IndexOf(end, System.StringComparison.Ordinal);
+                if (i > 0)
+                {
+                    text = text.Substring(0, i + 1);
+                }
+            }
+            return text;
+        }
         public string Category;
         public readonly List<PcCardFact> Takes = new List<PcCardFact>();
         public readonly List<PcCardFact> Outs = new List<PcCardFact>();
@@ -91,7 +106,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Def = def,
                 Name = UI.StripLinkFormatting(def.Name),
-                Effect = UiText.Plain(UI.StripLinkFormatting(def.Effect)).Replace('\n', ' '),
+                Effect = FirstSentence(UiText.Plain(UI.StripLinkFormatting(def.Effect)).Replace('\n', ' ')),
                 Radiation = DlcManager.FeatureRadiationEnabled(),
             };
             data.door = def.BuildingComplete != null && def.BuildingComplete.GetComponent<Door>() != null;

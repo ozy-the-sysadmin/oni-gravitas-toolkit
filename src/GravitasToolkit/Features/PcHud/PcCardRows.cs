@@ -146,10 +146,20 @@ namespace GravitasToolkit.Features.PcHud
             float labelX = x + 4f + slot + 4f;
             float unitX = x + w - padR - unitW;
             float valueX = unitX - 4f - valueW;
-            Text(statsBox, "Key", label, labelX, y, valueX - labelX - 4f, h, compact ? 13.5f : 15f, lit ? t.T1 : t.T2, lit);
+            NeverCut(Text(statsBox, "Key", label, labelX, y, valueX - labelX - 4f, h, compact ? 13.5f : 15f, lit ? t.T1 : t.T2, lit));
             valueText = Text(statsBox, "Value", value, valueX, y, valueW, h, empty ? (compact ? 13.5f : 15f) : compact ? 16f : 17.5f,
                 empty ? t.T3 : lit ? t.Pos : t.T1, !empty, TextAlignmentOptions.Right);
+            NeverCut(valueText);
             unitText = Text(statsBox, "Unit", unit, unitX, y + 1f, unitW, h, compact ? 12f : 13.5f, t.T3, true);
+        }
+
+        /// <summary>A one-line stat text that shrinks to its box instead of ending in an ellipsis (it changes with the material).</summary>
+        private static void NeverCut(LocText label)
+        {
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = Mathf.Max(9f, label.fontSize - 5f);
+            label.enableAutoSizing = true;
         }
 
         private void RefreshStoreCell()

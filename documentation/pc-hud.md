@@ -91,7 +91,8 @@ Every list comes from the game's live objects, read when the interface is built:
   into the full panel on hover.
 - **No cut texts**: names (pinned resources, rockets, the copy slot, drawer tiles, search rows) never end in "…".
   A name too long for its line shrinks a step, then wraps at word boundaries; a single word too wide shrinks until
-  it fits (`PcKit.SetFitted`).
+  it fits (`PcKit.SetFitted`) The card's description is the game text's first sentence, on one line or two; its
+  stat labels and values shrink to their box.
 - **Numbers follow the active asteroid**: meters, pinned resources and "In store" read the active world; an empty
   asteroid shows zeros. A rate reads "—" until the game's tracker has data (right after loading).
 - **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". When the
