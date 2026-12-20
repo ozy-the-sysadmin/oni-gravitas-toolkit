@@ -92,6 +92,9 @@ Local job folder (git-ignored): `_previews/art/hair-triples/`.
 5. `overview.html` and `personalities.html` preview everything animated from the game's exported frames.
 6. `tools/HairKanim/hair-kanim.ps1 -Source _previews/art/hair-triples` writes the two kanims (style list and colour
    choices in `tools/HairKanim/hairstyles.json`).
+   It also seals the cut between the two front parts: both fade out along it, so the background showed through as a
+   thin line (Printing Pod cards, close zoom). The behind-body part is made opaque under the front part's pixels
+   near it, and transparent pixels take their neighbours' colour (black ones darkened the edges when sampled).
 
 ### Catalog faces
 

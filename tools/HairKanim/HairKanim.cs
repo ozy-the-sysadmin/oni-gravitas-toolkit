@@ -67,7 +67,7 @@ public static class HairKanim
                 string file = color != null ? Path.Combine(src, "colors", key + "__" + color + ".png") : Path.Combine(src, "layered", key + ".png");
                 if (!File.Exists(file)) throw new Exception("missing " + file);
                 double[] b = Nums(box);
-                return new Region { Image = Load(file), X0 = b[0], Y0 = b[1], X1 = b[2], Y1 = b[3] };
+                return new Region { Image = Bleed(Load(file)), X0 = b[0], Y0 = b[1], X1 = b[2], Y1 = b[3] };
             };
             string id = "gt_" + s;
             Region front = part(s + "_front"), back = part(s + "_back"), profile = part(s + "_profile");
@@ -75,12 +75,91 @@ public static class HairKanim
             hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { front, back, profile } });
             bool hatHidesLow = entry.ContainsKey("hatHidesLow") && (bool)entry["hatHidesLow"];
             Region low = part(s + "_front_low");
+            if (low.Image != null && front.Image != null) Seal(low, front);
             layer.Add(new Symbol { Name = "gtl_" + s, Frames = hatHidesLow ? new[] { low, blank } : new[] { low } });
             styles.Add(s);
         }
         report.AppendLine(Write(Path.Combine(outAnimDir, "gt_hair"), "gt_hair", hair, null, blank));
         report.AppendLine(Write(Path.Combine(outAnimDir, "gt_hairlayer"), "gt_hairlayer", layer, styles, blank));
         return report.ToString();
+    }
+
+    // Transparent pixels keep the colour of the nearest drawn ones (BleedReach px): the game samples the atlas between
+    // texels, and black ones there darkened every edge, a dark line along the cut between the two front parts.
+    const int BleedReach = 4;
+
+    static Bitmap Bleed(Bitmap image)
+    {
+        int w = image.Width, h = image.Height;
+        var px = new Color[w, h];
+        var known = new bool[w, h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) { px[x, y] = image.GetPixel(x, y); known[x, y] = px[x, y].A > 0; }
+        for (int pass = 0; pass < BleedReach; pass++)
+        {
+            var next = (bool[,])known.Clone();
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (known[x, y]) continue;
+                    int r = 0, g = 0, b = 0, n = 0;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int u = x + dx, v = y + dy;
+                            if (u < 0 || v < 0 || u >= w || v >= h || !known[u, v]) continue;
+                            r += px[u, v].R; g += px[u, v].G; b += px[u, v].B; n++;
+                        }
+                    if (n == 0) continue;
+                    px[x, y] = Color.FromArgb(0, r / n, g / n, b / n);
+                    next[x, y] = true;
+                }
+            known = next;
+        }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) image.SetPixel(x, y, px[x, y]);
+        return image;
+    }
+
+    // The two front parts meet along a cut where both fade out, so drawn one over the other they let the background
+    // through as a thin line. The behind-body part is drawn behind the head and the front part, so it is made opaque
+    // wherever the front part has any colour within SealReach px of its own solid pixels: the cut is filled, nothing
+    // else shows.
+    const int SealReach = 3;
+
+    static void Seal(Region low, Region front)
+    {
+        Bitmap lo = low.Image, fr = front.Image;
+        int w = lo.Width, h = lo.Height;
+        double lsx = (low.X1 - low.X0) / w, lsy = (low.Y1 - low.Y0) / h;
+        double fsx = (front.X1 - front.X0) / fr.Width, fsy = (front.Y1 - front.Y0) / fr.Height;
+        var solid = new bool[w, h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                solid[x, y] = lo.GetPixel(x, y).A >= 128;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int fx = (int)Math.Floor((low.X0 + (x + 0.5) * lsx - front.X0) / fsx);
+                int fy = (int)Math.Floor((low.Y0 + (y + 0.5) * lsy - front.Y0) / fsy);
+                if (fx < 0 || fy < 0 || fx >= fr.Width || fy >= fr.Height) continue;
+                Color f = fr.GetPixel(fx, fy);
+                if (f.A == 0 || !Near(solid, x, y)) continue;
+                Color l = lo.GetPixel(x, y);
+                Color c = l.A >= 128 ? l : f;
+                lo.SetPixel(x, y, Color.FromArgb(255, c.R, c.G, c.B));
+            }
+    }
+
+    static bool Near(bool[,] solid, int x, int y)
+    {
+        for (int dy = -SealReach; dy <= SealReach; dy++)
+            for (int dx = -SealReach; dx <= SealReach; dx++)
+            {
+                int u = x + dx, v = y + dy;
+                if (u >= 0 && v >= 0 && u < solid.GetLength(0) && v < solid.GetLength(1) && solid[u, v]) return true;
+            }
+        return false;
     }
 
     // Packs the distinct images (shelves, 2 px apart), writes <name>_0.png, <name>_build.bytes, <name>_anim.bytes.
@@ -112,12 +191,16 @@ public static class HairKanim
     {
         using (var atlas = new Bitmap(W, H, PixelFormat.Format32bppArgb))
         {
-            using (var g = Graphics.FromImage(atlas))
-            {
-                g.Clear(Color.Transparent);
-                g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-                foreach (var r in regions) if (r.Image != null) g.DrawImage(r.Image, new Rectangle(r.Ax, r.Ay, r.Image.Width, r.Image.Height));
-            }
+            // Pixel by pixel: DrawImage drops the colour of transparent pixels (Bleed).
+            var pixels = new int[W * H];
+            foreach (var r in regions)
+                if (r.Image != null)
+                    for (int y = 0; y < r.Image.Height; y++)
+                        for (int x = 0; x < r.Image.Width; x++)
+                            pixels[(r.Ay + y) * W + r.Ax + x] = r.Image.GetPixel(x, y).ToArgb();
+            BitmapData data = atlas.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            for (int y = 0; y < H; y++) System.Runtime.InteropServices.Marshal.Copy(pixels, y * W, data.Scan0 + y * data.Stride, W);
+            atlas.UnlockBits(data);
             atlas.Save(Path.Combine(dir, name + "_0.png"), ImageFormat.Png);
         }
         var names = new List<string>();
