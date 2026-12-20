@@ -1,0 +1,22 @@
+{
+  "id": "contrast",
+  "note": "High contrast: black panels, white edges, the strongest text.",
+  "tokens": {
+    "ink": "255,255,255", "shade": "0,0,0", "panel": "0,0,0",
+    "glass": "0,0,0,0.93", "glassSolid": "0,0,0,0.97", "glassAlerts": "0,0,0,0.95", "glassRest": "0,0,0,0.88",
+    "radius": 6, "radiusS": 5, "cut": 0, "edge": 2,
+    "line": "255,255,255,0.75", "line2": "255,255,255,0.85",
+    "t0": "#ffffff", "t1": "#ffffff", "t2": "#e8e8e8", "t3": "#c9c9c9", "onLight": "#000000",
+    "att": "255,190,0", "onAtt": "#000000",
+    "danger": "255,72,72", "dangerDeep": "150,0,0", "onDanger": "#000000", "dangerText": "#ffffff",
+    "good": "#3dff8f", "bad": "#ff6b6b", "pos": "#00e5ff",
+    "kcBg": "0,0,0,1", "kcEdge": "255,255,255,0.9", "kcText": "#ffffff",
+    "iconFrame": "255,255,255,0.1"
+  },
+  "tints": [
+    { "name": "Cyan", "acc": "0,200,255", "accText": "#ffffff" },
+    { "name": "Lime", "acc": "120,230,40", "accText": "#ffffff" },
+    { "name": "Magenta", "acc": "255,80,200", "accText": "#ffffff" },
+    { "name": "White", "acc": "255,255,255", "accText": "#ffffff" }
+  ]
+}

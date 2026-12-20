@@ -1,0 +1,307 @@
+using System;
+using OniKit.Ui;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>Which of the theme's panel fills a panel takes.</summary>
+    internal enum PcPanelKind
+    {
+        /// <summary>The usual glass (--glass).</summary>
+        Glass,
+        /// <summary>Nearly opaque: popups, the recent list, tooltips at the ghost (--glass-solid).</summary>
+        Solid,
+        /// <summary>The alerts list (--glass-alerts).</summary>
+        Alerts,
+        /// <summary>A resting panel the mouse is not over (--glass-rest).</summary>
+        Rest,
+    }
+
+    /// <summary>
+    /// The PC interface's building blocks, all in design units (px at 2560x1440, 100 %) with top-left placement:
+    /// panels with the theme's shape and edge, labels in the theme's text colours, key caps, separators and the
+    /// <see cref="PcButton"/> used by every clickable square. Built on the kit's <see cref="UiKit"/>; everything takes its
+    /// colours from <see cref="PcTheme.Current"/> at build time (a theme change rebuilds the interface).
+    /// </summary>
+    internal static class PcKit
+    {
+        public static PcTheme T => PcTheme.Current;
+
+        public static RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
+        {
+            RectTransform rt = UiKit.Rect(parent, name);
+            UiKit.Place(rt, x, y, w, h);
+            return rt;
+        }
+
+        /// <summary>
+        /// A panel: the theme's fill and a thin edge inside it, both in the theme's shape (radius, or Gravitas's cut corners).
+        /// Takes the mouse (raycast on) so clicks on it never reach the world. Returns the panel; its fill is
+        /// <paramref name="fill"/>.
+        /// </summary>
+        public static RectTransform Panel(Transform parent, string name, float x, float y, float w, float h, PcPanelKind kind, out Image fill)
+        {
+            PcTheme t = T;
+            RectTransform rt = Rect(parent, name, x, y, w, h);
+            fill = UiKit.Image(rt, PanelColour(kind), PcShapes.Fill(t.Radius, t.Cut), true);
+            RectTransform edge = UiKit.Fill(rt, "Edge");
+            UiKit.Image(edge, t.Line, PcShapes.Outline(t.Radius, t.Cut, t.Edge));
+            return rt;
+        }
+
+        public static RectTransform Panel(Transform parent, string name, float x, float y, float w, float h, PcPanelKind kind = PcPanelKind.Glass)
+        {
+            return Panel(parent, name, x, y, w, h, kind, out _);
+        }
+
+        public static Color PanelColour(PcPanelKind kind)
+        {
+            PcTheme t = T;
+            switch (kind)
+            {
+                case PcPanelKind.Solid: return t.GlassSolid;
+                case PcPanelKind.Alerts: return t.GlassAlerts;
+                case PcPanelKind.Rest: return t.GlassRest;
+                default: return t.Glass;
+            }
+        }
+
+        /// <summary>A small rounded plate (radius-s) of one colour: button backs, chips, swatches.</summary>
+        public static Image Plate(Transform parent, string name, float x, float y, float w, float h, Color colour, bool raycast = false)
+        {
+            RectTransform rt = Rect(parent, name, x, y, w, h);
+            return UiKit.Image(rt, colour, PcShapes.Fill(T.RadiusS, 0f), raycast);
+        }
+
+        /// <summary>A pill of one colour (search field, chips, the paused speed button).</summary>
+        public static Image Pill(Transform parent, string name, float x, float y, float w, float h, Color colour, bool raycast = false)
+        {
+            RectTransform rt = Rect(parent, name, x, y, w, h);
+            return UiKit.Image(rt, colour, PcShapes.Pill, raycast);
+        }
+
+        /// <summary>A one-pixel rule in the theme's line colour (section dividers, the bar's separators).</summary>
+        public static Image Rule(Transform parent, string name, float x, float y, float w, float h)
+        {
+            return UiKit.Rule(parent, name, x, y, w, h, T.Line);
+        }
+
+        /// <summary>
+        /// A label. <paramref name="title"/> picks the game's heading font (Graystroke, the mock's "Gray"), else the body
+        /// font (Noto Sans). Size in design px; the colour is usually one of the theme's T0-T3.
+        /// </summary>
+        public static LocText Label(Transform parent, string name, string text, float x, float y, float w, float h, float size,
+            Color colour, bool bold = false, bool title = false, TextAlignmentOptions align = TextAlignmentOptions.Left)
+        {
+            TextStyleSetting style = title ? UiText.Head(Mathf.RoundToInt(size), colour) : UiText.Body(Mathf.RoundToInt(size), colour, bold);
+            LocText label = UiKit.Text(parent, name, text, style, align);
+            // TMP draws nothing of a line taller than its box when the text may be cut (ellipsis): the box is at least
+            // one line tall, grown around its centre.
+            float line = Mathf.Ceil(size * 1.4f);
+            if (h < line)
+            {
+                y -= (line - h) / 2f;
+                h = line;
+            }
+            UiKit.Place((RectTransform)label.transform, x, y, w, h);
+            label.fontSize = size;
+            label.color = colour;
+            return label;
+        }
+
+        /// <summary>Width of a text in a label's style, in design units.</summary>
+        public static float Width(LocText label, string text)
+        {
+            return label == null ? 0f : label.GetPreferredValues(text ?? string.Empty).x;
+        }
+
+        /// <summary>
+        /// A key cap in a button's top-right corner (the mock's .kq): small, never more than about a third of the button.
+        /// Nothing when <paramref name="key"/> is empty.
+        /// </summary>
+        public static LocText KeyCorner(Transform button, string key, float buttonWidth)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return null;
+            }
+            LocText label = Label(button, "Key", key, 0f, 1f, buttonWidth - 3f, 14f, 11.5f, T.KcText, true, false, TextAlignmentOptions.TopRight);
+            label.overflowMode = TextOverflowModes.Overflow;
+            return label;
+        }
+
+        /// <summary>A free-standing key cap (rounded, edged): "B", "/", "O".</summary>
+        public static RectTransform KeyCap(Transform parent, string key, float x, float y, float h = 24f)
+        {
+            PcTheme t = T;
+            float w = Mathf.Max(h, 12f + key.Length * 8f);
+            RectTransform rt = Rect(parent, "KeyCap", x, y, w, h);
+            UiKit.Image(rt, t.KcBg, PcShapes.Fill(6f, 0f));
+            UiKit.Image(UiKit.Fill(rt, "Edge"), t.KcEdge, PcShapes.Outline(6f, 0f, 1f));
+            LocText label = Label(rt, "Text", key, 0f, 0f, w, h, 13f, t.KcText, true, false, TextAlignmentOptions.Center);
+            label.overflowMode = TextOverflowModes.Overflow;
+            return rt;
+        }
+
+        /// <summary>An icon (preserve aspect), centred in a box of w x h at (x, y).</summary>
+        public static Image Icon(Transform parent, string name, Sprite sprite, float x, float y, float w, float h, Color? tint = null)
+        {
+            RectTransform rt = Rect(parent, name, x, y, w, h);
+            Image image = UiKit.Image(rt, tint ?? Color.white, sprite);
+            image.preserveAspect = true;
+            image.enabled = sprite != null;
+            return image;
+        }
+
+        /// <summary>
+        /// A modded entry with no icon: its first letter on plain glass, so it never shows an empty box (the mock's .fl1).
+        /// </summary>
+        public static LocText FirstLetter(Transform parent, string name, float x, float y, float w, float h)
+        {
+            string letter = string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant();
+            return Label(parent, "Letter", letter, x, y, w, h, h * 0.7f, T.T1, true, true, TextAlignmentOptions.Center);
+        }
+
+        /// <summary>A plain tooltip (the game's own tooltip component).</summary>
+        public static void Tip(GameObject go, string text)
+        {
+            UiKit.Tip(go, text);
+        }
+
+        /// <summary>
+        /// A square button with the theme's states (rest, hover, on), an icon and an optional corner key: the overlays,
+        /// categories, tools and screens all use it. <paramref name="click"/> runs on a left click.
+        /// </summary>
+        public static PcButton Button(Transform parent, string name, float x, float y, float w, float h, Sprite icon, float iconSize,
+            string key, string tooltip, System.Action click)
+        {
+            RectTransform rt = Rect(parent, name, x, y, w, h);
+            Image back = UiKit.Image(rt, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
+            Image ring = UiKit.Image(UiKit.Fill(rt, "Ring"), Color.clear, PcShapes.Outline(T.RadiusS, 0f, 2f));
+            PcButton button = rt.gameObject.AddComponent<PcButton>();
+            button.Back = back;
+            button.Ring = ring;
+            if (icon != null)
+            {
+                button.IconImage = Icon(rt, "Icon", icon, (w - iconSize) / 2f, (h - iconSize) / 2f, iconSize, iconSize);
+            }
+            else if (iconSize > 0f)
+            {
+                FirstLetter(rt, tooltip, (w - iconSize) / 2f, (h - iconSize) / 2f, iconSize, iconSize);
+            }
+            KeyCorner(rt, key, w);
+            button.Clicked = click;
+            if (!string.IsNullOrEmpty(tooltip))
+            {
+                Tip(rt.gameObject, tooltip);
+            }
+            button.Refresh();
+            return button;
+        }
+    }
+
+    /// <summary>
+    /// A clickable area with the theme's three looks: at rest (a faint frame), under the mouse, and on (accent fill and
+    /// ring: the selected category, the active tool or overlay). Clicks run in the same frame (never queued).
+    /// </summary>
+    internal sealed class PcButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    {
+        public Image Back;
+        public Image Ring;
+        public Image IconImage;
+        public System.Action Clicked;
+        public System.Action RightClicked;
+
+        /// <summary>No frame at rest (only hover and on show).</summary>
+        public bool Plain;
+
+        /// <summary>The icon's colour: white for the game's coloured icons; a theme text colour for its white glyph icons.</summary>
+        public Color IconTint = Color.white;
+        private bool on;
+        private bool hover;
+        private bool dim;
+
+        public bool On
+        {
+            get => on;
+            set
+            {
+                if (on != value)
+                {
+                    on = value;
+                    Refresh();
+                }
+            }
+        }
+
+        /// <summary>Greyed (out of stock, not available): still clickable, drawn faint.</summary>
+        public bool Dim
+        {
+            get => dim;
+            set
+            {
+                if (dim != value)
+                {
+                    dim = value;
+                    Refresh();
+                }
+            }
+        }
+
+        public bool Hover => hover;
+
+        public void Refresh()
+        {
+            PcTheme t = PcTheme.Current;
+            if (Back != null)
+            {
+                Back.color = on ? PcTheme.A(t.Acc, 0.26f) : hover ? PcTheme.A(t.Ink, 0.12f) : Plain ? Color.clear : t.IconFrame;
+            }
+            if (Ring != null)
+            {
+                Ring.color = on ? t.Acc : Color.clear;
+            }
+            if (IconImage != null)
+            {
+                Color c = IconTint;
+                c.a *= dim ? 0.35f : 1f;
+                IconImage.color = c;
+            }
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            hover = true;
+            Refresh();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            hover = false;
+            Refresh();
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            try
+            {
+                if (eventData.button == PointerEventData.InputButton.Left && Clicked != null)
+                {
+                    UiKit.Click();
+                    Clicked();
+                }
+                else if (eventData.button == PointerEventData.InputButton.Right && RightClicked != null)
+                {
+                    RightClicked();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Click." + name, e);
+            }
+        }
+    }
+}

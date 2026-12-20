@@ -124,6 +124,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.DupeLife.DupeLifeFeature(),
             new ReplacementTileJoins(),
             new RoomSeriesColours(),
+            new GravitasToolkit.Features.PcHud.PcHud(),
         };
 
         public static IReadOnlyList<Feature> All => features;

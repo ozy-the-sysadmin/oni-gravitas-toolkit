@@ -1,0 +1,84 @@
+using UnityEngine;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>
+    /// Where the PC interface's blocks go, in design units: px at 2560x1440 at 100 %, the size the mock-ups were drawn
+    /// at. The layer is the overlay canvas scaled so that one design unit is what the game's own canvas scale makes of it
+    /// (<see cref="KCanvasScaler"/>: 0.86 up to 720p, 1 at 1080p, 1.33 at 2160p, times the player's interface scale),
+    /// divided by its value at 1440p (1.11): 0.80 on a Steam Deck screen, 0.90 at 1080p, 1.80 at 4K at 150 %.
+    /// Anchors: time and alerts top-left, screens and the right column top-right, build block bottom-left, tools
+    /// bottom-right, 22 units from the edges; the bar never stretches on an ultrawide screen.
+    /// The parts publish the edges others must clear (the time panel's right edge for the screens bar, the bar's top
+    /// for the right column and the card...).
+    /// </summary>
+    internal static class PcLayout
+    {
+        /// <summary>The game's canvas scale at 2560x1440 (the mock's reference): 1 + 0.33 x (1440 - 1080) / 1080.</summary>
+        public const float ReferenceCanvasScale = 1f + 0.33f * (1440f - 1080f) / 1080f;
+
+        public const float Margin = 22f;
+        public const float Gap = 12f;
+
+        /// <summary>Height of the bottom bar's blocks.</summary>
+        public const float BarHeight = 104f;
+
+        /// <summary>The bar's two rows of buttons (y inside a block) and their height.</summary>
+        public const float Row1 = 8f;
+        public const float Row2 = 54f;
+        public const float RowHeight = 42f;
+
+        /// <summary>Design width and height of the screen.</summary>
+        public static float Width { get; private set; } = 2560f;
+        public static float Height { get; private set; } = 1440f;
+
+        /// <summary>The right edge everything lines up on.</summary>
+        public static float Right => Width - Margin;
+
+        /// <summary>A Steam Deck class screen (1280x800): smaller pitches in the bar.</summary>
+        public static bool Tight => Width < 1800f;
+
+        /// <summary>The top of the bottom bar.</summary>
+        public static float BarTop => Height - Margin - BarHeight;
+
+        // ---- Edges the parts publish for one another (design units; reset on every build) ----
+
+        /// <summary>Right edge of the time panel (the screens bar keeps clear of it).</summary>
+        public static float TimeRight;
+
+        /// <summary>Bottom of the alerts list (the card never rises above it).</summary>
+        public static float AlertsBottom;
+
+        /// <summary>Right edge of the build block (the overlays block starts after it).</summary>
+        public static float BuildRight;
+
+        /// <summary>Left and right of the overlays block (its legend sits above it).</summary>
+        public static float OverlaysLeft, OverlaysRight;
+
+        /// <summary>Left edge of the tools block.</summary>
+        public static float ToolsLeft;
+
+        /// <summary>Top of what stands above the bar on the right (the priority row while a tool is active), else the bar's top.</summary>
+        public static float RightStackTop;
+
+        /// <summary>Top of what stands above the bar on the left (the category row, the card), else the bar's top.</summary>
+        public static float LeftStackTop;
+
+        /// <summary>Left edge of the right column (tips at the ghost keep clear of it).</summary>
+        public static float ColumnLeft;
+
+        internal static void Set(Vector2 size)
+        {
+            Width = size.x;
+            Height = size.y;
+            TimeRight = Margin + 744f;
+            AlertsBottom = 400f;
+            BuildRight = Margin;
+            OverlaysLeft = OverlaysRight = Margin;
+            ToolsLeft = Right;
+            RightStackTop = BarTop;
+            LeftStackTop = BarTop;
+            ColumnLeft = Right - 392f;
+        }
+    }
+}

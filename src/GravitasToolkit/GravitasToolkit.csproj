@@ -31,6 +31,8 @@
     <EmbeddedResource Include="Features\GermsAbsorbed\zombie_*.png" LogicalName="GravitasToolkit.Features.GermsAbsorbed.%(Filename)%(Extension)" />
     <!-- Dupe Life's party cakes: Klei's cake atlas redrawn per kind (Events/CakeArt.cs). -->
     <EmbeddedResource Include="Features\DupeLife\art\*.png" LogicalName="GravitasToolkit.Features.DupeLife.art.%(Filename)%(Extension)" />
+    <!-- The PC interface's themes: one data file of design tokens per theme (Features/PcHud/PcTheme.cs). -->
+    <EmbeddedResource Include="Features\PcHud\Themes\*.json" LogicalName="GravitasToolkit.Features.PcHud.Themes.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

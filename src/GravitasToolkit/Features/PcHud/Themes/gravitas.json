@@ -1,0 +1,22 @@
+{
+  "id": "gravitas",
+  "note": "Porcelain white, gold edge, two cut corners.",
+  "tokens": {
+    "ink": "22,42,60", "shade": "20,30,45", "panel": "236,240,243",
+    "glass": "241,244,247,0.90", "glassSolid": "246,248,250,0.97", "glassAlerts": "243,246,249,0.94", "glassRest": "241,244,247,0.74",
+    "radius": 0, "radiusS": 4, "cut": 14, "edge": 1.5,
+    "line": "190,150,40,0.6", "line2": "22,42,60,0.25",
+    "t0": "#08131c", "t1": "#13212d", "t2": "#3d5161", "t3": "#6a7c89", "onLight": "#f4f7fa",
+    "att": "196,128,0", "onAtt": "#ffffff",
+    "danger": "204,44,34", "dangerDeep": "190,38,30", "onDanger": "#ffffff", "dangerText": "#ffffff",
+    "good": "#11875a", "bad": "#c23a2c", "pos": "#0b8a86",
+    "kcBg": "22,42,60,0.05", "kcEdge": "22,42,60,0.3", "kcText": "#3d5161",
+    "iconFrame": "22,42,60,0.06"
+  },
+  "tints": [
+    { "name": "Cyan", "acc": "14,150,190", "accText": "#07546b" },
+    { "name": "Cobalt", "acc": "40,90,200", "accText": "#183a85" },
+    { "name": "Jade", "acc": "18,140,100", "accText": "#0b5a40" },
+    { "name": "Rose", "acc": "196,58,108", "accText": "#7a1c42" }
+  ]
+}

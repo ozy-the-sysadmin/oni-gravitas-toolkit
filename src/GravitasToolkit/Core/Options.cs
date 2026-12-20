@@ -911,6 +911,19 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GermsAbsorbed { get; set; } = false;
 
+        // [PcHud]
+        [Option("PC interface", "A new colony interface for mouse and keyboard, in glass panels.\n• Time and alerts top left, screens and the asteroid's column top right, the build search, overlays and tools along the bottom.\n• A card for the building in hand: what it does, its materials and their stats, its look and priority.\n• Built from the game's own lists, so other mods' overlays, tools and categories join in.\n• The Steam Deck's compact interface takes over while it is on.", Interface)]
+        [JsonProperty]
+        public bool PcHud { get; set; } = false;
+
+        [Option("PC interface: theme", "The look of the panels. Positions are the same in every theme.\n• Glass: dark see-through glass.\n• Gravitas: porcelain white with a gold edge.\n• Classic: close to the game's own panels.\n• High contrast: black with white edges.", Interface)]
+        [JsonProperty]
+        public PcHudTheme PcHudTheme { get; set; } = PcHudTheme.Glass;
+
+        [Option("PC interface: tint", "The colour of what is selected or in hand.\n• Glass: magenta, blue, teal, violet.\n• Gravitas: cyan, cobalt, jade, rose.\n• Classic: maroon, plum, slate, forest.\n• High contrast: cyan, lime, magenta, white.", Interface)]
+        [JsonProperty]
+        public PcHudTint PcHudTint { get; set; } = PcHudTint.First;
+
         // [SteamDeck]
         [Option("Steam Deck controls", "Wheels, two-press tools and a compact interface for playing on a Steam Deck.\n• <b>Wheels:</b> hold Y to build, X for tools, R2 for overlays, the D-pad for screens; a tap of Y repeats the last building.\n• <b>Shortcuts:</b> L4 copies a building, L5 gives the Cancel tool; area tools take two presses.\n• <b>Compact interface:</b> one bar across the top, buttons in the corners; L2 opens the selection's Actions, the D-pad walks its settings.\n• The mod's own controller layout, which adds L2, R2 and L3, replaces yours at the next game start.", Interface)]
         [JsonProperty]
@@ -1135,6 +1148,38 @@ namespace GravitasToolkit.Core
                 }
             }
         }
+    }
+
+    /// <summary>The PC interface's theme: one data file each (Features/PcHud/Themes). Saved as numbers: add new ones at the end.</summary>
+    public enum PcHudTheme
+    {
+        [Option("Glass")]
+        Glass,
+
+        [Option("Gravitas")]
+        Gravitas,
+
+        [Option("Classic")]
+        Classic,
+
+        [Option("High contrast")]
+        HighContrast,
+    }
+
+    /// <summary>One of the four tints of the chosen theme, in the order its data file lists them.</summary>
+    public enum PcHudTint
+    {
+        [Option("1 (magenta, cyan, maroon, cyan)")]
+        First,
+
+        [Option("2 (blue, cobalt, plum, lime)")]
+        Second,
+
+        [Option("3 (teal, jade, slate, magenta)")]
+        Third,
+
+        [Option("4 (violet, rose, forest, white)")]
+        Fourth,
     }
 
     /// <summary>How the real-time clock writes the time.</summary>

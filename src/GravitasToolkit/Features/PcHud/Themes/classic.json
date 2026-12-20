@@ -1,0 +1,22 @@
+{
+  "id": "classic",
+  "note": "Close to the game's own slate panels: square corners, nearly opaque.",
+  "tokens": {
+    "ink": "255,255,255", "shade": "0,0,0", "panel": "40,42,58",
+    "glass": "52,55,74,0.97", "glassSolid": "46,49,66,0.99", "glassAlerts": "52,55,74,0.97", "glassRest": "52,55,74,0.86",
+    "radius": 3, "radiusS": 3, "cut": 0, "edge": 1,
+    "line": "0,0,0,0.6", "line2": "255,255,255,0.18",
+    "t0": "#ffffff", "t1": "#ecebf2", "t2": "#b9b7c9", "t3": "#8d8ba3", "onLight": "#1d1e2a",
+    "att": "244,183,64", "onAtt": "#16110a",
+    "danger": "240,87,74", "dangerDeep": "120,24,24", "onDanger": "#2a0705", "dangerText": "#ffd6d0",
+    "good": "#6fd39c", "bad": "#ff8577", "pos": "#5cc9b0",
+    "kcBg": "0,0,0,0.25", "kcEdge": "255,255,255,0.22", "kcText": "#d0cee0",
+    "iconFrame": "0,0,0,0.18"
+  },
+  "tints": [
+    { "name": "Maroon", "acc": "160,54,98", "accText": "#f4c6da" },
+    { "name": "Plum", "acc": "122,72,160", "accText": "#e2d2f2" },
+    { "name": "Slate", "acc": "70,104,168", "accText": "#d2def4" },
+    { "name": "Forest", "acc": "58,128,88", "accText": "#cdeedb" }
+  ]
+}
