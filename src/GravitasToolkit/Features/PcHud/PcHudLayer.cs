@@ -25,6 +25,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcAlerts(),
             new PcScreensBar(),
             new PcBuildBlock(),
+            new PcColumn(),
         };
 
         private struct HiddenPiece

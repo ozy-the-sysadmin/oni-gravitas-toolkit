@@ -37,6 +37,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.PerfMonitor.PerfText), "PERF_MONITOR"),
             T(typeof(GravitasToolkit.Features.PcHud.PcAlertsText), "PC_HUD.ALERTS"),
             T(typeof(GravitasToolkit.Features.PcHud.PcBuildText), "PC_HUD.BUILD"),
+            T(typeof(GravitasToolkit.Features.PcHud.PcColumnText), "PC_HUD.COLUMN"),
             T(typeof(GravitasToolkit.Features.PerfMonitor.PerfPartNames), "PERF_MONITOR.PARTS"),
             T(typeof(GravitasToolkit.Features.DupeLife.LifeText), "DUPE_LIFE"),
 
