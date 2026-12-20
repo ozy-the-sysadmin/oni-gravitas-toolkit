@@ -30,6 +30,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString ToBuild = "To build";
         public static LocString BlocksRadiation = "Blocks radiation";
         public static LocString Never = "never";
+        public static LocString NoMaterial = "No material found yet.";
+        public static LocString NoMatch = "No material matches.";
 
         // Header, looks, priority.
         /// <summary>{0}: the category, {1}: the size ("Utilities · 2×2").</summary>

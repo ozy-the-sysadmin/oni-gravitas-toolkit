@@ -396,7 +396,7 @@ namespace GravitasToolkit.Features.PcHud
                 int value = i + 1;
                 bool top = i == 9;
                 PcButton button = Clickable(row, "Priority", x + i * pitch, y, size, size, false, () => SetPriority(value),
-                    top ? PcCardText.TopPriority : null);
+                    top ? PcCardText.TopPriority.ToString() : null);
                 button.Plain = true;
                 Image plate = PcKit.Plate(button.transform, "Plate", 0f, 0f, size, size, Color.clear);
                 plate.transform.SetAsFirstSibling();

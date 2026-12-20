@@ -420,6 +420,12 @@ namespace GravitasToolkit.Features.PcHud
             {
                 tiles.Add(MakeTile(ordered[i], (i % Columns) * (TileW + 6f), (i / Columns) * TilePitch, ordered[i] == chosen));
             }
+            if (ordered.Count == 0)
+            {
+                // The game lists only materials the colony has found; early on that may be none.
+                Text(grid.Content, "None", materials.Count == 0 ? PcCardText.NoMaterial : PcCardText.NoMatch, 14f, 12f, 520f, 22f, 15f,
+                    PcKit.T.T3, false, TextAlignmentOptions.Left);
+            }
             int rows = (ordered.Count + Columns - 1) / Columns;
             grid.ContentHeight = Mathf.Max(0f, rows * TilePitch - 6f);
             grid.SetOffset(0f);
