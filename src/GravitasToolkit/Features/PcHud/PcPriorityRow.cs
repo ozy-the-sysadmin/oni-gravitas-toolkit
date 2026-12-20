@@ -30,6 +30,9 @@ namespace GravitasToolkit.Features.PcHud
         private float nextRefresh;
         private bool shown;
         private PrioritySetting shownPriority;
+        // The game's tool filter ("Tool Filter", under the tool menu) as the game placed it.
+        private Transform movedFilter;
+        private Vector3 filterPosition;
 
         public override string Name => "PriorityRow";
 
@@ -97,6 +100,42 @@ namespace GravitasToolkit.Features.PcHud
             }
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             Refresh();
+            PlaceFilter();
+        }
+
+        /// <summary>
+        /// Keeps the game's tool filter (bottom-right pivot) 12 units above the right stack: over the priority row when it
+        /// shows, else over the tools block. Where the game put it, it covers the priority row.
+        /// </summary>
+        private void PlaceFilter()
+        {
+            RectTransform root = PcHudLayer.Root;
+            ToolParameterMenu filter = ToolMenu.Instance != null ? ToolMenu.Instance.toolParameterMenu : null;
+            if (root == null || filter == null || !filter.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+            Transform rt = filter.transform;
+            if (movedFilter != rt)
+            {
+                RestoreFilter();
+                movedFilter = rt;
+                filterPosition = rt.localPosition;
+            }
+            Vector3 target = root.TransformPoint(new Vector3(root.rect.xMin + PcLayout.Right, root.rect.yMax - (PcLayout.RightStackTop - PcLayout.Gap), 0f));
+            if ((rt.position - target).sqrMagnitude > 0.01f)
+            {
+                rt.position = target;
+            }
+        }
+
+        private void RestoreFilter()
+        {
+            if (movedFilter != null)
+            {
+                movedFilter.localPosition = filterPosition;
+            }
+            movedFilter = null;
         }
 
         private void Refresh()
@@ -126,6 +165,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Forget()
         {
+            RestoreFilter();
             PcLayout.RightStackTop = PcLayout.BarTop;
             panel = null;
             Array.Clear(cells, 0, cells.Length);

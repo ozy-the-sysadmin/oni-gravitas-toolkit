@@ -87,7 +87,6 @@ namespace GravitasToolkit.Features.PcHud
             int all = AllResourcesScreen.Instance != null ? AllResourcesScreen.Instance.UniqueResourceRowCount() : 0;
             LocText see = PcKit.Label(content, "SeeAll", more + string.Format(PcColumnText.SeeAll, all), 18f, footY, width - 36f, 22f, 15f, t.Att, true);
             see.overflowMode = TextOverflowModes.Overflow;
-            UiKit.Image((RectTransform)see.transform, Color.clear, null, true);
             see.raycastTarget = true;
             PcButton seeButton = see.gameObject.AddComponent<PcButton>();
             seeButton.Plain = true;
