@@ -21,7 +21,13 @@ namespace GravitasToolkit.Core
         public static LocString CancelTooltip = "Closes this window without saving.";
 
         public static LocString TabAll = "All features";
-        public static LocString TabAllTooltip = "Every feature of Gravitas Toolkit.";
+        public static LocString TabAllTooltip = "Every stable feature. Beta and alpha features have their own tabs.";
+        /// <summary>Above the Beta and Alpha tabs.</summary>
+        public static LocString StageHeading = "NOT YET STABLE";
+        public static LocString TabBeta = "Beta";
+        public static LocString TabBetaTooltip = "Features that work but may still change. They start off.";
+        public static LocString TabAlpha = "Alpha";
+        public static LocString TabAlphaTooltip = "Experimental features: expect bugs and big changes. They start off.";
         /// <summary>The tab's count cell: {0} features on, {1} features in the tab.</summary>
         public static LocString TabCountFormat = "{0}/{1}";
         /// <summary>Tab tooltip after the full name, for category tabs.</summary>
@@ -97,6 +103,10 @@ namespace GravitasToolkit.Core
         /// <summary>{0} DLC names joined with " + ".</summary>
         public static LocString ChipDlcFormat = "{0} only";
         public static LocString ChipDlcTooltip = "Does nothing in a colony without this content.";
+        public static LocString ChipBeta = "Beta";
+        public static LocString ChipBetaTooltip = "Works and was tested, but may still change in balance, looks or behaviour.";
+        public static LocString ChipAlpha = "Alpha";
+        public static LocString ChipAlphaTooltip = "Experimental: may have bugs and change a lot.";
         public static LocString DlcNotEnabled = "This content is not installed or is turned off.";
         public static LocString DlcNotInColony = "This colony does not use this content.";
         /// <summary>The DLC chip's tooltip where the content is missing: {0} = its usual tooltip, {1} = why.</summary>
@@ -143,6 +153,14 @@ namespace GravitasToolkit.Core
             + "<b>Changes balance</b>: it makes the game easier or harder than the base game.\n"
             + "<b>Adds content</b>: it adds something new to the game.\n"
             + "Greyed: it needs content this game or colony does not have.\n\nClick a label to list the features that carry it.";
+        /// <summary>The help pane while the Beta or Alpha tab is open and nothing is pointed at.</summary>
+        public static LocString HelpBetaText = "These features work and were tested in game, but may still change in balance, looks or behaviour.\n\n"
+            + "They start off for new players. What you set stays as you set it when they become stable.";
+        public static LocString HelpAlphaText = "These features are new or experimental: expect bugs, and changes that may reach the colonies using them.\n\n"
+            + "They start off for new players. What you set stays as you set it when they become stable.";
+        /// <summary>First line of the note under a beta or alpha feature's help.</summary>
+        public static LocString HelpBetaNote = "<b>Beta</b>: it may still change in balance, looks or behaviour.";
+        public static LocString HelpAlphaNote = "<b>Alpha</b>: experimental, it may have bugs and change a lot.";
         public static LocString HelpNeedsRestart = "Changing it needs a restart.";
         /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
         public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";

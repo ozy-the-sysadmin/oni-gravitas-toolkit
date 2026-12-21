@@ -37,7 +37,7 @@ namespace GravitasToolkit.Features.DupeGeneration
     ///  - The number of Duplicant and care package choices the pod offers, by replacing
     ///    CharacterSelectionController.InitializeContainers for the pod when a count is set.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "sprite:ui_duplicant_minion_selection", Tags = FeatureTags.ChangesBalance, Title = "Duplicant editing and Printing Pod", Summary = "Customize Duplicants on their cards, and change what the Printing Pod offers.", IdeaBy = "Ony", IdeaMod = "DGSM - Duplicants Generation Settings Manager")]
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:ui_duplicant_minion_selection", Tags = FeatureTags.ChangesBalance, Title = "Duplicant editing and Printing Pod", Summary = "Customize Duplicants on their cards, and change what the Printing Pod offers.", IdeaBy = "Ony", IdeaMod = "DGSM - Duplicants Generation Settings Manager", Stage = FeatureStage.Beta)]
     internal sealed class DupeGenerationFeature : Feature
     {
         /// <summary>The pod's usual number of cards; more are drawn smaller to fit the same width.</summary>

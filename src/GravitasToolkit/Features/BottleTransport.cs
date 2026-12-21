@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features
     /// allow removal (emptiers, reservoirs, a Duplicant's hands, a filler that is still filling) keep
     /// their items private to the fetch system, as for any material.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Storage, "building:GasBottler|sprite:overlay_conveyor", Tags = FeatureTags.ChangesBalance, Summary = "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas and deliver them like any material.")]
+    [FeatureInfo(FeatureCategory.Storage, "building:GasBottler|sprite:overlay_conveyor", Tags = FeatureTags.ChangesBalance, Summary = "Auto-Sweepers also pick up loose bottles of liquid and canisters of gas and deliver them like any material.", Stage = FeatureStage.Beta)]
     internal sealed class BottleTransport : Feature
     {
         private static BottleTransport instance;

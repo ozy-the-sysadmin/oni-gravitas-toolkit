@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.DupeLife
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "building:LuxuryBed|sprite:icon_category_furniture",
         Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.SavedWithColony | FeatureTags.AddsContent,
-        Summary = "Duplicants make friends, partners and rivals, have needs and likes, and follow two Fulfilment tracks; the colony plans parties and dinners.")]
+        Summary = "Duplicants make friends, partners and rivals, have needs and likes, and follow two Fulfilment tracks; the colony plans parties and dinners.", Stage = FeatureStage.Alpha)]
     internal sealed class DupeLifeFeature : Feature
     {
         internal static DupeLifeFeature Instance { get; private set; }

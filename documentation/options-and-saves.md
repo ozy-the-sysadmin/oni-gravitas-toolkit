@@ -88,14 +88,23 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 - PLib options, `[ConfigFile(IndentOutput: true, SharedConfigLocation: true)]`: stored in
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
-- Only `[JsonProperty]` members that differ from their defaults are written (`OptionsFileConverter`): a player left at
-  a default follows it when a later version changes it; a value they chose stays. Some are edited by using the game, not as options:
+- Every `[JsonProperty]` member is written (`OptionsFileConverter`), with `"FileFormat": 2`: a player keeps the values
+  they have when a later version changes a default; only an option the file does not have yet takes its default. At load
+  (`KeepAtLoad`) a missing file is created with this version's defaults, and a file without `FileFormat` (0.26 and 0.27
+  wrote only values that differed from the defaults) is read with the defaults of that time for what it leaves out
+  (`FeatureStages.CodedDefaults`: the initializers, before stages) and written again in full. Some are edited by using
+  the game, not as options:
   `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
   `OptionsFilterLabels` (the options screen's list filter).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
-  It is written only once the toggle is used (null is not written).
+  It stays null until the toggle is used.
 - Unknown keys in an old file are ignored; PLib rewrites the file without them.
+- Stages (`[FeatureInfo(Stage = FeatureStage.Beta / Alpha)]`, `Core/FeatureStages.cs`): the `Options` constructor
+  turns a beta or alpha feature's switch off (its on/off option; an enum switch to its first value; a feature without
+  one has each of its bool settings off). Only defaults change, so a stage reaches new players only; a feature that
+  becomes stable stays off for those who have it off. The load log names each feature's stage and lists every setting
+  that differs from its default, for bug reports.
 - Migration (`Core/ConfigMigration.cs`): PLib names the folder after the assembly, so the rename moved it. At load,
   before the options are registered: if the new `config.json` does not exist, a folder under `mods/config/` whose
   lower-case name has the FNV-1a-64 hash `0x47BDAEEEE8F581DA` (the pre-rename folder) is searched for `config.json`,
@@ -114,8 +123,11 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
 - Card category, icon, chips (Adds buildings, Changes balance, Saved with colony, Adds content, DLC), title and summary
   come from `[FeatureInfo]` on the feature class. "Restart needed" comes from `[RestartRequired]`. "Adds content" is
   left out beside "Adds buildings".
-- Tabs per category and "All features"; search over names, descriptions, setting names and chip names (so "changes
-  balance" lists the features with that chip; "adds content" also finds those that add buildings), in every tab.
+- Tabs per category and "All features" list stable features; under "Not yet stable", a Beta and an Alpha tab list
+  those stages' features from every category, each with its stage's chip (not a filter label) and a note on top of its
+  help. With nothing pointed at, the help pane says what the open stage tab means. Search over names, descriptions,
+  setting names and chip names (so "changes balance" lists the features with that chip; "adds content" also finds those
+  that add buildings), in every tab and stage.
 - DLC (`FeatureDlc`, several flags = all of them; `[OptionDlc]` for one setting on top of its feature's): a card whose
   content cannot be used is greyed whole, a setting alone has its row greyed and "<DLC> only" after its default. In a
   colony that means the colony's content (`Game.IsDlcActiveForCurrentSave`); at the main menu, what the game has

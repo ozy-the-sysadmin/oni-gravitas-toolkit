@@ -28,7 +28,7 @@ namespace GravitasToolkit.Features
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:ic_rocket|building:NoseconeHarvest", Dlc = FeatureDlc.SpacedOut,
         Summary = "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.",
-        IdeaBy = "Antisfera", IdeaMod = "Rocket Idle Notifier")]
+        IdeaBy = "Antisfera", IdeaMod = "Rocket Idle Notifier", Stage = FeatureStage.Beta)]
     internal sealed class RocketNotices : Feature
     {
         private static LocString Arrived = "{0} arrived at {1}";

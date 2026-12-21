@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.Blueprints
     /// The whole feature lives in this folder and namespace so it can become its own mod.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_display_screen_blueprint|sprite:icon_category_base|building:Tile",
-        Summary = "Save areas of your colony as blueprint files, organise and share them, and place them as build orders.")]
+        Summary = "Save areas of your colony as blueprint files, organise and share them, and place them as build orders.", Stage = FeatureStage.Alpha)]
     internal sealed partial class BlueprintsFeature : Feature
     {
         public const string FeatureId = "Blueprints";

@@ -322,6 +322,8 @@ namespace GravitasToolkit.Core
 
         public FeatureDlc Dlc => Info != null ? Info.Dlc : FeatureDlc.None;
 
+        public FeatureStage Stage => Info != null ? Info.Stage : FeatureStage.Stable;
+
         public string Title { get; private set; }
 
         public string Summary { get; private set; }
@@ -562,25 +564,12 @@ namespace GravitasToolkit.Core
 
         private static FeatureEntry FindOwner(PropertyInfo property, Dictionary<string, FeatureEntry> byId)
         {
-            FeatureOptionAttribute explicitOwner = property.GetCustomAttribute<FeatureOptionAttribute>();
-            if (explicitOwner != null)
+            string id = FeatureStages.OwnerId(property, byId.Keys);
+            if (id == null && property.GetCustomAttribute<FeatureOptionAttribute>() is FeatureOptionAttribute named)
             {
-                if (byId.TryGetValue(explicitOwner.FeatureId, out FeatureEntry named))
-                {
-                    return named;
-                }
-                Log.Warn("options screen: " + property.Name + " names unknown feature '" + explicitOwner.FeatureId + "'");
-                return null;
+                Log.Warn("options screen: " + property.Name + " names unknown feature '" + named.FeatureId + "'");
             }
-            FeatureEntry best = null;
-            foreach (KeyValuePair<string, FeatureEntry> pair in byId)
-            {
-                if (property.Name.StartsWith(pair.Key, StringComparison.Ordinal) && (best == null || pair.Key.Length > best.Id.Length))
-                {
-                    best = pair.Value;
-                }
-            }
-            return best;
+            return id != null ? byId[id] : null;
         }
 
         public int PendingCount()

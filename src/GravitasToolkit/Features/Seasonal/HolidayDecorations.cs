@@ -22,7 +22,7 @@ namespace GravitasToolkit.Features.Seasonal
     /// Festive Spirit load with the option off; without the mod the game skips the unknown building.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:" + HolidayTreeConfig.ID + "|building:FloorLamp", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.AddsContent,
-        Summary = "Adds holiday decorations to build, offered only in their season.")]
+        Summary = "Adds holiday decorations to build, offered only in their season.", Stage = FeatureStage.Alpha)]
     internal sealed class HolidayDecorations : Feature
     {
         private static LocString TreeName = "Holiday Tree";

@@ -50,7 +50,7 @@ namespace GravitasToolkit.Features.SteamDeck
     ///  - The main menu as large buttons the D-pad moves through (<see cref="DeckMainMenu"/>).
     /// Every controller event passes through KInputController.QueueControllerEvent, which the feature filters.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a compact interface for playing on a Steam Deck.")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_dig", Summary = "Wheels, two-press tools and a compact interface for playing on a Steam Deck.", Stage = FeatureStage.Alpha)]
     internal sealed class SteamDeck : Feature
     {
         private static SteamDeck instance;

@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features
     /// it is taken back at once; loaded without it, the game drops it beside the robot instead of losing it
     /// with our storage's unknown data.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Robots, "sprite:skillbadge_bionic_booster1|sprite:bionicUpgradeSlot", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.BionicBooster, Summary = "Rovers, Biobots and Flydos take one Bionic booster each, chosen in their Config tab.")]
+    [FeatureInfo(FeatureCategory.Robots, "sprite:skillbadge_bionic_booster1|sprite:bionicUpgradeSlot", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.BionicBooster, Summary = "Rovers, Biobots and Flydos take one Bionic booster each, chosen in their Config tab.", Stage = FeatureStage.Alpha)]
     internal sealed class RobotBoosters : Feature
     {
         internal static LocString ScreenTitle = "Booster";

@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features.NewColony
     /// own story traits from failing a generation (left out when no asteroid has room; also through the game's
     /// own setup screens), and aims Demolior on the starmap at its event's asteroid rather than world 0.
     /// </summary>
-    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.", IdeaBy = "Sgt_Imalas", IdeaMod = "Cluster Generation Manager")]
+    [FeatureInfo(FeatureCategory.WorldGeneration, "sprite:codexIconBiome|sprite:icon_asteroid_type", Summary = "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.", IdeaBy = "Sgt_Imalas", IdeaMod = "Cluster Generation Manager", Stage = FeatureStage.Beta)]
     internal sealed class NewColonyFeature : ScenarioTraitHost
     {
         private static NewColonyFeature instance;

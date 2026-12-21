@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features
     /// Off, Bionic vomit is the game's again (gunk made from nothing), but tears stay gunk from the tank: only Duplicants
     /// this option made are Bionic Ugly Criers, they keep the trait, and water tears would damage them.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Duplicants, "sprite:ui_duplicant_bionicminion_selection", Tags = FeatureTags.ChangesBalance | FeatureTags.AddsContent, Dlc = FeatureDlc.BionicBooster)]
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:ui_duplicant_bionicminion_selection", Tags = FeatureTags.ChangesBalance | FeatureTags.AddsContent, Dlc = FeatureDlc.BionicBooster, Stage = FeatureStage.Beta)]
     internal sealed class BionicStressReactions : Feature
     {
         /// <summary>Stunner (the game's own), Destructive (a machine breaking down) and Vomiter (leaking gunk, with Klei's Bionic animation).</summary>

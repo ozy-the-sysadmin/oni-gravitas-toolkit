@@ -4,6 +4,14 @@ Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (108), grouped as
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
+Stages (`[FeatureInfo(Stage = ...)]`, chosen by the owner 2026-12-21): a beta or alpha feature is listed in its stage's
+tab and its switch defaults to off for new players, whatever the Default column says (that is the default once stable).
+- **Beta**: `BionicStressReactions`, `DupeGeneration`, `ExtraDuplicants`, `HairstyleContent`, `RotateBuildings`,
+  `SuitTrashOutput`, `GymSchedule`, `MoreRooms`, `BottlerAutoDrop`, `BottleTransport`, `AutoSuitDelivery`, `WasteNot`,
+  `RocketNotices`, `ModCleanup`, `ClusterSetup`.
+- **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`, `RandomLooks`,
+  `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`.
+
 Columns:
 - **Default**: of the on/off option. Sub-options are in `Options.cs`.
 - **Restart**: `yes` = the on/off option carries `[RestartRequired]`: turning it on needs a restart; off at load,

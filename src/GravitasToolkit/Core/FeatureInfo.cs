@@ -36,6 +36,18 @@ namespace GravitasToolkit.Core
         AddsContent = 8,
     }
 
+    /// <summary>How settled a feature is. A feature that is not <see cref="Stable"/> starts off for a new player (its
+    /// switch's default is off, see <see cref="FeatureStages"/>) and is listed in its stage's tab, not in the categories.</summary>
+    internal enum FeatureStage
+    {
+        /// <summary>Tested and settled.</summary>
+        Stable,
+        /// <summary>Works and was tested in game, but may still change in balance, looks or behaviour.</summary>
+        Beta,
+        /// <summary>New or experimental: may have bugs and change a lot.</summary>
+        Alpha,
+    }
+
     /// <summary>The DLCs a feature (or one option, <see cref="OptionDlcAttribute"/>) needs to do anything. Several
     /// flags mean all of them.</summary>
     [Flags]
@@ -74,6 +86,8 @@ namespace GravitasToolkit.Core
         public FeatureTags Tags { get; set; }
 
         public FeatureDlc Dlc { get; set; }
+
+        public FeatureStage Stage { get; set; }
 
         /// <summary>Card title for a feature without a single on/off option; otherwise that option's title is used.</summary>
         public string Title { get; set; }

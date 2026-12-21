@@ -36,6 +36,8 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
    - `internal sealed class <Id> : Feature`, with `[FeatureInfo(FeatureCategory.<Cat>, "<icon>", Tags = ..., Dlc = ..., Summary = "...")]`.
      Icon: `sprite:<name>` or `building:<prefab id>`, `|`-separated fallbacks. Tags: `AddsBuildings`, `ChangesBalance`,
      `SavedWithColony`, `AddsContent`. A setting that needs a DLC its feature does not: `[OptionDlc(...)]`.
+     A feature not settled yet carries `Stage = FeatureStage.Beta` or `Alpha` (its stage's tab, off for new players);
+     which features are beta or alpha is the owner's call. Code defaults stay what they will be once stable.
    - `Id` (stable; equals the on/off option's property name), `IsWanted(Options o) => o.<Id>`.
    - `InstallPatches()`: only through `Prefix/Postfix/Finalizer/Transpiler(target, nameof(Method), "Type.Method")`. A
      missing target marks the feature broken; the rest of the mod runs.

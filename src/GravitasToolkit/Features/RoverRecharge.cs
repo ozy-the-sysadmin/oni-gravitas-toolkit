@@ -31,7 +31,7 @@ namespace GravitasToolkit.Features
     /// The Biobot is left alone: its battery is a different, pathogen-fed one, and the game queues its
     /// deconstruction as soon as it dies.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Robots, "building:ScoutRover|sprite:ic_rocket", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.SpacedOut | FeatureDlc.BionicBooster, Summary = "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.")]
+    [FeatureInfo(FeatureCategory.Robots, "building:ScoutRover|sprite:ic_rocket", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.SpacedOut | FeatureDlc.BionicBooster, Summary = "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.", Stage = FeatureStage.Alpha)]
     internal sealed class RoverRecharge : Feature
     {
         internal static LocString StatusName = "Awaiting Power Bank";

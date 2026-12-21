@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
 using HarmonyLib;
 using GravitasToolkit.Features;
 
@@ -136,8 +138,31 @@ namespace GravitasToolkit.Core
             foreach (Feature feature in features)
             {
                 feature.Install(harmony, feature.IsWanted(options));
-                Log.Info("feature '" + feature.Id + "': " + (feature.Broken ? "broken" : feature.Wanted ? "on" : feature.Installed ? "off" : "off, not patched until a restart"));
+                FeatureStage stage = FeatureStages.Of(feature.Id);
+                Log.Info("feature '" + feature.Id + "'" + (stage == FeatureStage.Stable ? "" : " (" + stage.ToString().ToLowerInvariant() + ")") + ": "
+                    + (feature.Broken ? "broken" : feature.Wanted ? "on" : feature.Installed ? "off" : "off, not patched until a restart"));
             }
+            Log.Info("settings that differ from their defaults: " + ChangedSettings(options));
+        }
+
+        /// <summary>"Name=value, ..." for every [Option] that differs from its default, for bug reports.</summary>
+        private static string ChangedSettings(Options options)
+        {
+            Options defaults = new Options();
+            List<string> changed = new List<string>();
+            foreach (PropertyInfo property in typeof(Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (property.GetCustomAttribute<PeterHan.PLib.Options.OptionAttribute>() == null || !property.CanRead)
+                {
+                    continue;
+                }
+                object value = property.GetValue(options);
+                if (!Equals(value, property.GetValue(defaults)))
+                {
+                    changed.Add(property.Name + "=" + Convert.ToString(value, CultureInfo.InvariantCulture));
+                }
+            }
+            return changed.Count > 0 ? string.Join(", ", changed.ToArray()) : "none";
         }
 
         private static ICollection<string> enabledMods = Array.Empty<string>();

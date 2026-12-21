@@ -12,7 +12,7 @@ namespace GravitasToolkit.Features.PcHud
     /// goes; nothing is saved into the colony. Stands down while the Steam Deck's compact interface is up.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_category_utilities|sprite:icon_action_dig",
-        Summary = "A new colony interface for mouse and keyboard: themed panels built from the game's own lists.")]
+        Summary = "A new colony interface for mouse and keyboard: themed panels built from the game's own lists.", Stage = FeatureStage.Alpha)]
     internal sealed class PcHud : Feature
     {
         private static PcHud instance;

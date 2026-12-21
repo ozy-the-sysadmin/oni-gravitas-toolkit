@@ -56,7 +56,7 @@ namespace GravitasToolkit.Features
     /// Off: the game's own behaviour.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_action_cancel|sprite:iconWarning",
-        Summary = "Workshop mods you unsubscribe from always leave the Mods screen.")]
+        Summary = "Workshop mods you unsubscribe from always leave the Mods screen.", Stage = FeatureStage.Beta)]
     internal sealed class ModCleanup : Feature
     {
         private static ModCleanup instance;

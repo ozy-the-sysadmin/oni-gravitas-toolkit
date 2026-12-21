@@ -52,7 +52,7 @@ namespace GravitasToolkit.Features
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:crew_state_sick|sprite:overlay_disease",
         Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony | FeatureTags.AddsContent,
-        Summary = "Duplicants fall sick from the germs they absorb, shown in their vitals, instead of from a hidden random roll.")]
+        Summary = "Duplicants fall sick from the germs they absorb, shown in their vitals, instead of from a hidden random roll.", Stage = FeatureStage.Alpha)]
     internal sealed class GermsAbsorbed : Feature
     {
         private static GermsAbsorbed instance;

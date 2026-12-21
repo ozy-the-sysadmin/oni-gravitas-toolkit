@@ -21,6 +21,9 @@ namespace GravitasToolkit.Core
         SavedWithColony = 1 << 8,
         AddsContent = 1 << 9,
         Dlc = 1 << 10,
+        /// <summary>The feature's stage. Shown as a chip only: the Beta and Alpha tabs list them, not the filter.</summary>
+        Beta = 1 << 11,
+        Alpha = 1 << 12,
     }
 
     /// <summary>Names, colours and groups of the labels, and which a feature carries.</summary>
@@ -33,6 +36,8 @@ namespace GravitasToolkit.Core
         public static readonly Color BuildingColour = new Color32(63, 106, 154, 255);
         public static readonly Color ColonyColour = new Color32(47, 107, 75, 255);
         public static readonly Color DlcColour = new Color32(92, 74, 140, 255);
+        public static readonly Color BetaColour = new Color32(184, 92, 36, 255);
+        public static readonly Color AlphaColour = new Color32(168, 50, 58, 255);
 
         /// <summary>The filter panel's groups, in order: the feature's state, what the player did, what it is.</summary>
         public static readonly OptionsLabel[][] Groups =
@@ -48,6 +53,18 @@ namespace GravitasToolkit.Core
             OptionsLabel.Restart, OptionsLabel.AddsBuildings, OptionsLabel.ChangesBalance, OptionsLabel.SavedWithColony,
             OptionsLabel.AddsContent, OptionsLabel.Dlc,
         };
+
+        /// <summary>The stage tab's icon tint: lighter than the chip, to read on the tab and on the selected tab.</summary>
+        public static Color IconColour(FeatureStage stage)
+        {
+            return stage == FeatureStage.Alpha ? new Color32(255, 128, 128, 255) : new Color32(255, 176, 96, 255);
+        }
+
+        /// <summary>The chip of a stage, or None for a stable feature.</summary>
+        public static OptionsLabel ForStage(FeatureStage stage)
+        {
+            return stage == FeatureStage.Beta ? OptionsLabel.Beta : stage == FeatureStage.Alpha ? OptionsLabel.Alpha : OptionsLabel.None;
+        }
 
         public static string GroupName(int group)
         {
@@ -73,6 +90,8 @@ namespace GravitasToolkit.Core
                 case OptionsLabel.ChangesBalance: return T.ChipBalance;
                 case OptionsLabel.SavedWithColony: return T.ChipColony;
                 case OptionsLabel.AddsContent: return T.ChipContent;
+                case OptionsLabel.Beta: return T.ChipBeta;
+                case OptionsLabel.Alpha: return T.ChipAlpha;
                 default: return T.FilterDlc;
             }
         }
@@ -91,6 +110,8 @@ namespace GravitasToolkit.Core
                 case OptionsLabel.ChangesBalance: return T.ChipBalanceTooltip;
                 case OptionsLabel.SavedWithColony: return T.ChipColonyTooltip;
                 case OptionsLabel.AddsContent: return T.ChipContentTooltip;
+                case OptionsLabel.Beta: return T.ChipBetaTooltip;
+                case OptionsLabel.Alpha: return T.ChipAlphaTooltip;
                 default: return T.ChipDlcTooltip;
             }
         }
@@ -108,6 +129,8 @@ namespace GravitasToolkit.Core
                 case OptionsLabel.ChangesBalance: return UiPalette.Pink;
                 case OptionsLabel.SavedWithColony: return ColonyColour;
                 case OptionsLabel.Dlc: return DlcColour;
+                case OptionsLabel.Beta: return BetaColour;
+                case OptionsLabel.Alpha: return AlphaColour;
                 default: return StateColour;
             }
         }

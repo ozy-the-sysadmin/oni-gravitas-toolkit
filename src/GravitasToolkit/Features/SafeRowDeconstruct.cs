@@ -49,7 +49,7 @@ namespace GravitasToolkit.Features
     /// re-queues the orders and the runs are ranked again. Turned on in game, it applies to orders placed from then on.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:action_deconstruct|building:Ladder",
-        Summary = "Rows held at one end are taken apart from the far end, so Duplicants keep their way back.")]
+        Summary = "Rows held at one end are taken apart from the far end, so Duplicants keep their way back.", Stage = FeatureStage.Alpha)]
     internal sealed class SafeRowDeconstruct : Feature
     {
         private static LocString WaitText = "Another Duplicant is working further out on this row";

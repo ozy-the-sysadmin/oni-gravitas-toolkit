@@ -20,6 +20,7 @@ namespace GravitasToolkit
                 PeterHan.PLib.Core.PUtil.InitLibrary(false);
                 ConfigMigration.Run();
                 new PeterHan.PLib.Options.POptions().RegisterOptions(this, typeof(Options));
+                OptionsFileConverter.KeepAtLoad();
                 PLibBootstrapFix.Install(harmony);
                 // Keys for every text before anything reads one; the language file loads after the game picks its
                 // language (Localization.Initialize runs after the mods' DLLs are loaded).

@@ -78,12 +78,16 @@ namespace GravitasToolkit.Core
         private static TextStyleSetting helpTitleStyle;
         private static TextStyleSetting fieldStyle;
         private static TextStyleSetting placeholderStyle;
+        private static TextStyleSetting stageHeadingStyle;
 
         private sealed class Tab
         {
             public string Name;
             public bool IsAll;
             public FeatureCategory Category;
+            /// <summary>The Beta or Alpha tab: its stage's features from every category. The other tabs list stable ones.</summary>
+            public bool IsStage;
+            public FeatureStage Stage;
             public readonly List<Card> Cards = new List<Card>();
             public GameObject Button;
             public LocText Count;
@@ -249,6 +253,7 @@ namespace GravitasToolkit.Core
             wrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13));
             summaryStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, newColor: SummaryColour));
             dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: UiPalette.Dim));
+            stageHeadingStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11, newColor: UiPalette.Dim, style: FontStyles.Bold);
             warnWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: global::Constants.WARNING_COLOR));
             fieldStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14);
             placeholderStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14, newColor: UiPalette.Dim, style: FontStyles.Italic);
@@ -378,12 +383,18 @@ namespace GravitasToolkit.Core
                 cards.Add(new Card { Entry = entry });
             }
             Tab all = new Tab { Name = T.TabAll, IsAll = true };
-            all.Cards.AddRange(cards);
+            foreach (Card card in cards)
+            {
+                if (card.Entry.Stage == FeatureStage.Stable)
+                {
+                    all.Cards.Add(card);
+                }
+            }
             tabs.Add(all);
             foreach (FeatureCategory category in (FeatureCategory[])Enum.GetValues(typeof(FeatureCategory)))
             {
                 Tab tab = new Tab { Name = T.CategoryName(category), Category = category };
-                foreach (Card card in cards)
+                foreach (Card card in all.Cards)
                 {
                     if (card.Entry.Category == category)
                     {
@@ -395,6 +406,46 @@ namespace GravitasToolkit.Core
                     tabs.Add(tab);
                 }
             }
+            AddStageTab(FeatureStage.Beta, T.TabBeta);
+            AddStageTab(FeatureStage.Alpha, T.TabAlpha);
+        }
+
+        private void AddStageTab(FeatureStage stage, string name)
+        {
+            Tab tab = new Tab { Name = name, IsStage = true, Stage = stage };
+            foreach (Card card in cards)
+            {
+                if (card.Entry.Stage == stage)
+                {
+                    tab.Cards.Add(card);
+                }
+            }
+            if (tab.Cards.Count > 0)
+            {
+                tabs.Add(tab);
+            }
+        }
+
+        private static string TabIcon(Tab tab)
+        {
+            if (tab.IsAll)
+            {
+                return OptionsIcons.AllTab;
+            }
+            if (tab.IsStage)
+            {
+                return tab.Stage == FeatureStage.Alpha ? OptionsIcons.AlphaTab : OptionsIcons.BetaTab;
+            }
+            return OptionsIcons.ForCategory(tab.Category);
+        }
+
+        private static string TabTooltip(Tab tab)
+        {
+            if (tab.IsStage)
+            {
+                return tab.Stage == FeatureStage.Alpha ? T.TabAlphaTooltip : T.TabBetaTooltip;
+            }
+            return tab.IsAll ? T.TabAllTooltip : T.TabCountTooltip;
         }
 
         private IUIComponent TabColumn()
@@ -408,19 +459,30 @@ namespace GravitasToolkit.Core
                 Margin = new RectOffset(0, 10, 0, 0),
             };
             column.AddChild(new PSpacer { PreferredSize = new Vector2(TabWidth, 0f), FlexSize = Vector2.zero });
+            bool stageHeading = false;
             foreach (Tab tab in tabs)
             {
                 Tab captured = tab;
-                string icon = tab.IsAll ? OptionsIcons.AllTab : OptionsIcons.ForCategory(tab.Category);
-                Sprite sprite = OptionsIcons.ForTab(icon, out Color tint);
+                if (tab.IsStage && !stageHeading)
+                {
+                    stageHeading = true;
+                    column.AddChild(new PLabel("StageHeading")
+                    {
+                        Text = T.StageHeading,
+                        TextStyle = stageHeadingStyle,
+                        Margin = new RectOffset(4, 0, 10, 0),
+                    });
+                }
+                Sprite sprite = OptionsIcons.ForTab(TabIcon(tab), out Color tint);
                 TabButton button = new TabButton
                 {
                     Name = "Tab",
                     Text = tab.Name,
                     // The name in full, as a long one is cut short with an ellipsis.
-                    ToolTip = tab.Name + "\n" + (tab.IsAll ? T.TabAllTooltip : T.TabCountTooltip),
+                    ToolTip = tab.Name + "\n" + TabTooltip(tab),
                     Sprite = sprite,
-                    SpriteTint = tint,
+                    // The research-type icons are white: the game tints them, as these take a light shade of their stage's colour.
+                    SpriteTint = tab.IsStage ? OptionsLabels.IconColour(tab.Stage) : tint,
                     IconSize = TabIconSize,
                     CountWidth = TabCountWidth,
                     TextStyle = labelStyle,
@@ -825,7 +887,10 @@ namespace GravitasToolkit.Core
         private PLabel LabelChip(OptionsLabel label, string text = null, string tooltip = null)
         {
             PLabel chip = Chip(label.ToString(), text ?? OptionsLabels.Name(label), tooltip ?? OptionsLabels.Tooltip(label), OptionsLabels.Colour(label));
-            chip.AddOnRealize(go => go.AddComponent<PointerRelay>().Click = () => SetFilter(filter | label));
+            if (label != OptionsLabel.Beta && label != OptionsLabel.Alpha)
+            {
+                chip.AddOnRealize(go => go.AddComponent<PointerRelay>().Click = () => SetFilter(filter | label));
+            }
             return chip;
         }
 
@@ -833,6 +898,12 @@ namespace GravitasToolkit.Core
         {
             PPanel row = new PPanel("Chips") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 4 };
             int count = 0;
+            OptionsLabel stage = OptionsLabels.ForStage(entry.Stage);
+            if (stage != OptionsLabel.None)
+            {
+                row.AddChild(LabelChip(stage));
+                count++;
+            }
             if (entry.RestartRequired)
             {
                 row.AddChild(LabelChip(OptionsLabel.Restart));
@@ -1467,6 +1538,10 @@ namespace GravitasToolkit.Core
                 search.text = string.Empty;
             }
             ApplyFilter();
+            if (selectedFeature == null)
+            {
+                ShowHelp(null, null);
+            }
         }
 
         private void OnSearch(string text)
@@ -1532,7 +1607,15 @@ namespace GravitasToolkit.Core
 
         private bool InScope(Card card)
         {
-            return query.Length > 0 ? card.Entry.SearchText.Contains(query) : currentTab.IsAll || card.Entry.Category == currentTab.Category;
+            if (query.Length > 0)
+            {
+                return card.Entry.SearchText.Contains(query);
+            }
+            if (currentTab.IsStage)
+            {
+                return card.Entry.Stage == currentTab.Stage;
+            }
+            return card.Entry.Stage == FeatureStage.Stable && (currentTab.IsAll || card.Entry.Category == currentTab.Category);
         }
 
         private void HeaderHover(Card card, bool over)
@@ -1569,7 +1652,14 @@ namespace GravitasToolkit.Core
             }
             helpShown = target;
             Sprite picture = null;
-            if (entry == null)
+            if (entry == null && currentTab != null && currentTab.IsStage)
+            {
+                helpTitle.SetText(currentTab.Name);
+                helpSubtitle.SetText(" ");
+                helpBody.SetText(currentTab.Stage == FeatureStage.Alpha ? T.HelpAlphaText : T.HelpBetaText);
+                helpNote.SetText(" ");
+            }
+            else if (entry == null)
             {
                 helpTitle.SetText(T.HelpIdleTitle);
                 helpSubtitle.SetText(" ");
@@ -1600,14 +1690,18 @@ namespace GravitasToolkit.Core
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
         }
 
-        /// <summary>Under a feature's help: content it needs that is missing here, the restart note, and who had the idea
-        /// when it comes from a Workshop mod.</summary>
+        /// <summary>Under a feature's help: its stage when not stable, content it needs that is missing here, the restart
+        /// note, and who had the idea when it comes from a Workshop mod.</summary>
         private static string FeatureNote(FeatureEntry entry)
         {
             StringBuilder note = new StringBuilder();
+            if (entry.Stage != FeatureStage.Stable)
+            {
+                note.Append(entry.Stage == FeatureStage.Alpha ? T.HelpAlphaNote : T.HelpBetaNote);
+            }
             if (!OptionsDlc.Usable(entry.Dlc))
             {
-                note.AppendFormat(T.DlcNoteFormat, string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), OptionsDlc.Missing());
+                AppendLine(note, string.Format(T.DlcNoteFormat, string.Format(T.ChipDlcFormat, OptionsDlc.Names(entry.Dlc)), OptionsDlc.Missing()));
             }
             if (entry.RestartRequired)
             {

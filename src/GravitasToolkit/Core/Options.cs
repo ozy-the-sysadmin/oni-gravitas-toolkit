@@ -27,6 +27,12 @@ namespace GravitasToolkit.Core
         private const string Sandbox = "Sandbox";
         private const string Duplicants = "Duplicants";
 
+        /// <summary>The initializers give each option's default; a beta or alpha feature's switch then starts off.</summary>
+        public Options()
+        {
+            FeatureStages.ApplyDefaults(this);
+        }
+
         [Option("Zoom out further", "Lets the camera zoom out past the game's limit.", Camera)]
         [JsonProperty]
         public bool ZoomOut { get; set; } = true;

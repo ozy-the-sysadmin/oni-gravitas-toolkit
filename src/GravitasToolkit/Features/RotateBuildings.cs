@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features
     /// option: off, it offers no rotation for the defs changed here and places them unturned. Removing the mod loads
     /// mirrored buildings unturned, which moves the ports and, for an even width, the footprint by one cell.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:Polymerizer|building:OilRefinery", IdeaBy = "Xengulai", IdeaMod = "Rotate Buildings")]
+    [FeatureInfo(FeatureCategory.Buildings, "building:Polymerizer|building:OilRefinery", IdeaBy = "Xengulai", IdeaMod = "Rotate Buildings", Stage = FeatureStage.Beta)]
     internal sealed class RotateBuildings : Feature
     {
         private static RotateBuildings instance;

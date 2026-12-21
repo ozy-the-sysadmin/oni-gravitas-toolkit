@@ -11929,6 +11929,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_ADDS_BUILDINGS_TOOLTIP"
 msgid "Adds a building to the build menu."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_ALPHA
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_ALPHA"
+msgid "Alpha"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_ALPHA_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_ALPHA_TOOLTIP"
+msgid "Experimental: may have bugs and change a lot."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BALANCE
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BALANCE"
 msgid "Changes balance"
@@ -11937,6 +11947,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BALANCE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BALANCE_TOOLTIP"
 msgid "Makes the game easier or harder than the base game, not only more convenient."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BETA
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BETA"
+msgid "Beta"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BETA_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_BETA_TOOLTIP"
+msgid "Works and was tested, but may still change in balance, looks or behaviour."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CHIP_CHANGED
@@ -12149,6 +12169,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HEADING_SEARCH_FILTERED"
 msgid "Search results for \"{0}\": {1} of {2} features, from every tab"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_ALPHA_NOTE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_ALPHA_NOTE"
+msgid "<b>Alpha</b>: experimental, it may have bugs and change a lot."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_ALPHA_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_ALPHA_TEXT"
+msgid "These features are new or experimental: expect bugs, and changes that may reach the colonies using them.\n\nThey start off for new players. What you set stays as you set it when they become stable."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_BETA_NOTE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_BETA_NOTE"
+msgid "<b>Beta</b>: it may still change in balance, looks or behaviour."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_BETA_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_BETA_TEXT"
+msgid "These features work and were tested in game, but may still change in balance, looks or behaviour.\n\nThey start off for new players. What you set stays as you set it when they become stable."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDEA_FROM
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.HELP_IDEA_FROM"
 msgid "From an idea by {0} ({1})."
@@ -12264,6 +12304,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.SHOW_ON_TOOLTIP"
 msgid "Features that are on."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.STAGE_HEADING
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.STAGE_HEADING"
+msgid "NOT YET STABLE"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.STATUS_CHANGES_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.STATUS_CHANGES_FORMAT"
 msgid "{0} unsaved changes."
@@ -12296,7 +12341,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALL_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALL_TOOLTIP"
-msgid "Every feature of Gravitas Toolkit."
+msgid "Every stable feature. Beta and alpha features have their own tabs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALPHA
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALPHA"
+msgid "Alpha"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALPHA_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_ALPHA_TOOLTIP"
+msgid "Experimental features: expect bugs and big changes. They start off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_BETA
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_BETA"
+msgid "Beta"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_BETA_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_BETA_TOOLTIP"
+msgid "Features that work but may still change. They start off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.TAB_COUNT_FORMAT

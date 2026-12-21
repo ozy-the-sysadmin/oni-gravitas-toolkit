@@ -169,6 +169,10 @@ namespace GravitasToolkit.Core
 
         public const string AllTab = "sprite:listIcon|sprite:ONI_mini_logo";
 
+        /// <summary>The research-type icons, as the game names them.</summary>
+        public const string BetaTab = "sprite:research_type_beta_icon|sprite:icon_category_misc";
+        public const string AlphaTab = "sprite:research_type_alpha_icon|sprite:icon_category_misc";
+
         private static readonly HashSet<string> missing = new HashSet<string>();
         private static readonly HashSet<string> reported = new HashSet<string>();
         private static Sprite blank;
