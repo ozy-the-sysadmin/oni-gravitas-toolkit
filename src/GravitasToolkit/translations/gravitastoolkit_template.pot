@@ -11234,6 +11234,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROBOT_BOOSTERS_BATTERY_DRAIN.TOOLTIP"
 msgid "How much faster a robot's battery runs down while it has a booster. At 25, a Rover or Biobot lasts 8 cycles instead of 10."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.NAME"
+msgid "Rocket hatch access"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.TOOLTIP"
+msgid "Choose who may board or leave each rocket, from the door permissions screen on its habitat module.\n• Up arrow: may board. Down arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.NAME"
 msgid "Rocket notices"
@@ -12252,6 +12262,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROBOT_BOOSTERS
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROBOT_BOOSTERS"
 msgid "Boosters fit Bionic Duplicants only; robots have no skills, so they cannot dig Very Firm material or build conveyor rails."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROCKET_HATCH_ACCESS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROCKET_HATCH_ACCESS"
+msgid "Any Duplicant may board or leave a landed rocket, except while its crew is called or a launch is pending."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROCKET_NOTICES
@@ -16232,6 +16247,41 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.ROBOT_BOOSTERS.STATUS_INSTALLED_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.ROBOT_BOOSTERS.STATUS_INSTALLED_TOOLTIP"
 msgid "This robot has {Booster} installed\n\n{Effects}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.HEADER_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.HEADER_TOOLTIP"
+msgid "The arrows set who may board (up) and leave (down) by default. Click the name to collapse."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_BOARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_BOARD"
+msgid "May board this rocket. Click to forbid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_LEAVE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_LEAVE"
+msgid "May leave this rocket. Click to forbid."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_NOT_BOARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_NOT_BOARD"
+msgid "May not board this rocket. Click to allow."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_NOT_LEAVE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_NOT_LEAVE"
+msgid "May not leave this rocket. Click to allow."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.ROW_DEFAULT_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.ROW_DEFAULT_TOOLTIP"
+msgid "Click to switch between the default and this Duplicant's own rule."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.TITLE"
+msgid "Boarding Permissions"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.ROCKET_NOTICES.ARRIVED

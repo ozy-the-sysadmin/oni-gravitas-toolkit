@@ -277,6 +277,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool InstantDoorControlBuildings { get; set; } = false;
 
+        // [RocketHatchAccess]
+        [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module.\n• Up arrow: may board. Down arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]
+        [JsonProperty]
+        public bool RocketHatchAccess { get; set; } = false;
+
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it.\n• On a Steam Deck, hold A or a finger on it.\n• While paused, the flip waits for the unpause; flip it again to cancel.", Automation)]
         [JsonProperty]

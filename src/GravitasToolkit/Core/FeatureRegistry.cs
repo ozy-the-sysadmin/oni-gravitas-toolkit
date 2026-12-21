@@ -129,6 +129,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.PcHud.PcHud(),
             new GravitasToolkit.Features.RandomLooks.RandomLooksFeature(),
             new InstantDoorControl(),
+            new RocketHatchAccess(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -75,6 +75,7 @@ namespace GravitasToolkit.Core
             T(typeof(GermsAbsorbedText), "GERMS_ABSORBED"),
             T(typeof(GermOverlayFilter), "GERM_OVERLAY_FILTER"),
             T(typeof(GermSensorFilter), "GERM_SENSOR_FILTER"),
+            T(typeof(RocketHatchAccess), "ROCKET_HATCH_ACCESS"),
             T(typeof(GeyserCalculator), "GEYSER_CALCULATOR"),
             T(typeof(GeyserOverlay), "GEYSER_OVERLAY"),
             T(typeof(GymSchedule), "GYM_SCHEDULE"),
