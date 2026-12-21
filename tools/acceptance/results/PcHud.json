@@ -1,0 +1,15 @@
+{
+  "feature": "PC interface",
+  "file": "tools/acceptance/PcHud.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
+  "scenarios": [
+    {
+      "name": "Searching the build bar and pressing Enter puts the building in hand",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

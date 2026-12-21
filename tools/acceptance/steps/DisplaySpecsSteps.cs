@@ -144,13 +144,33 @@ namespace OniTests
             ScenarioContext.OnCleanup(() =>
             {
                 OniProbe.VirtualInput.ReleaseAll();
+                if (PlanScreen.Instance != null)
+                {
+                    PlanScreen.Instance.CloseRecipe(false);
+                    PlanScreen.Instance.CloseCategoryPanel(false);
+                }
                 if (PlayerController.Instance != null && SelectTool.Instance != null) PlayerController.Instance.ActivateTool(SelectTool.Instance);
             });
             CameraController cc = CameraController.Instance;
             Vector3 p = Grid.CellToPosCCC(cell, Grid.SceneLayer.Move);
             cc.SnapTo(new Vector3(p.x, p.y, cc.transform.position.z), 12f);
-            BuildTool.Instance.Activate(def, def.DefaultElements());
-            yield return Kit.Frames(3);
+            // Through the build menu, as the player picks it: the build tool reads the menu's priority and material.
+            PlanScreen.PlanInfo plan = TUNING.BUILDINGS.PLANORDER.FirstOrDefault(i => i.buildingAndSubcategoryData != null && i.buildingAndSubcategoryData.Any(kv => kv.Key == def.PrefabID));
+            Expect.That(plan.buildingAndSubcategoryData != null, "no build menu lists the " + Plain(def));
+            PlanScreen screen = Expect.NotNull(PlanScreen.Instance, "the build menu");
+            screen.OpenCategoryByName(HashCache.Get().Get(plan.category));
+            yield return Kit.Frames(5);
+            Expect.That(screen.activeCategoryBuildingToggles.TryGetValue(def, out PlanBuildingToggle toggle) && toggle != null, "the build menu shows no " + Plain(def));
+            screen.OnSelectBuilding(toggle.gameObject, def);
+            yield return Kit.Frames(5);
+            // The game hands over the build tool once a material with enough stock is picked; the sealed lab's colony
+            // may have none, so the step takes it with the card's material (an order needs no stock to be placed).
+            if (PlayerController.Instance.ActiveTool != BuildTool.Instance)
+            {
+                BuildTool.Instance.Activate(def, def.DefaultElements());
+                yield return Kit.Frames(3);
+            }
+            Expect.That(PlayerController.Instance.ActiveTool == BuildTool.Instance, "the " + Plain(def) + " is not in hand after picking it in the build menu");
             BuildTool.Instance.lastDragCell = -1;
             yield return Kit.ClickWorld(p);
             yield return Kit.Frames(5);

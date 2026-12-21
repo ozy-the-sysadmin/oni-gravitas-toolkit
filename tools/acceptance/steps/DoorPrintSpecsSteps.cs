@@ -35,7 +35,7 @@ namespace OniTests
         // ---------------------------------------------------------------- InstantDoorControl
 
         /// <summary>The "Also the enable/disable button" setting, as the options screen sets it; put back after.</summary>
-        [Given("the enable/disable button also applies at once")]
+        [Given("enabling and disabling buildings also applies at once")]
         public static void ButtonAlsoInstant()
         {
             bool old = Options.Instance.InstantDoorControlBuildings;

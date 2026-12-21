@@ -3,13 +3,13 @@
   "file": "tools/acceptance/DebrisCard.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
   "scenarios": [
     {
       "name": "Loose items on a tile are listed in one card",
-      "verdict": "fail",
-      "control": "",
-      "reason": "the hover card lists the loose items in one Debris card: the hover card has no \u0022DEBRIS\u0022 card listing Sandstone, Dirt, Copper Ore; it reads: Backwall | DRYWALL | Isosap | 20 \u00BAC | Gas | OXYGEN | 1200 g | 19.9 \u00BAC | Debris | Copper Ore | 10 kg | 19.9 \u00BAC | Dirt | 10 kg | 19.9 \u00BAC | Sandstone | 10 kg | 19.9 \u00BAC | COPPER ORE | 10 kg | 19.9 \u00BAC | Metal Ore | Unreachable"
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     }
   ]
 }

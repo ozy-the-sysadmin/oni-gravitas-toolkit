@@ -3,7 +3,7 @@
   "file": "tools/acceptance/ResearchQueue.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
   "scenarios": [
     {
       "name": "A click on research while another runs queues it",
@@ -18,10 +18,10 @@
       "reason": ""
     },
     {
-      "name": "The cross cancels the whole queue",
-      "verdict": "fail",
-      "control": "",
-      "reason": "the player presses the Research screen\u0027s cancel-all cross: the Research screen has no cancel-all cross"
+      "name": "Cancel all empties the whole queue",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
     },
     {
       "name": "The queue is kept through save and load",

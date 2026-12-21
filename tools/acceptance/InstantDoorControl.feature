@@ -24,6 +24,6 @@ Feature: Instant door control
   Scenario: Disable Building takes effect at once, with no Duplicant
     Given a lab
     And a finished Manual Generator in the lab
-    And the enable/disable button also applies at once
+    And enabling and disabling buildings also applies at once
     When the player presses "Disable Building" on the Manual Generator
     Then the Manual Generator is disabled within 3 seconds

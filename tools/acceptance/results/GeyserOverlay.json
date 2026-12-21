@@ -1,0 +1,15 @@
+{
+  "feature": "Geysers overlay",
+  "file": "tools/acceptance/GeyserOverlay.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
+  "scenarios": [
+    {
+      "name": "The Geysers overlay shows a buried geyser with its kind and state",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
