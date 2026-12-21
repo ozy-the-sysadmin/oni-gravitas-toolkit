@@ -2,6 +2,21 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.28.0 - 2026-12-21
+
+### New
+- Duplicant search (off by default): a search field above the lists of Duplicants and robots in the door permission, building assignment and rocket crew screens.
+- Features still in testing are marked Beta or Alpha and listed in their own tabs of the options window; they start off for new players.
+- Instant door control (off by default): door settings, and optionally the enable/disable button, take effect at once with no Duplicant errand.
+- Each feature in the options window has a small "i" button showing what the base game does there, and sliders mark the base-game value.
+- Rocket hatch access (Spaced Out, off by default): choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.
+
+### Changed
+- Your option values no longer change when an update changes a default: the options file keeps every value you have.
+
+### Fixed
+- The Geysers and Pip planting overlays appear and go at once when their option is turned on or off in game, instead of at the next load.
+
 ## v0.27.0 - 2026-12-21
 
 ### New
