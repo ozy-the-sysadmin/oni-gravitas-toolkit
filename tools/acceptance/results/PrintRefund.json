@@ -1,14 +1,20 @@
 {
   "feature": "Printing Pod refund on Reject All",
   "file": "tools/acceptance/PrintRefund.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
   "scenarios": [
     {
       "name": "Reject All brings the next Printables closer by the refund",
       "verdict": "pass",
       "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Printing a Duplicant refunds nothing",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     }
   ]

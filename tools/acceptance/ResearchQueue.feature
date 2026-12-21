@@ -1,6 +1,6 @@
 # ResearchQueue: in the Research screen, a click on a technology while another is being researched queues it after
-# everything queued; research moves on to the next queued target by itself; the cross beside the zoom buttons cancels
-# the whole queue. Without the feature the click replaces the current research, and there is no cross.
+# everything queued; research moves on to the next queued target by itself; "Cancel all" in the Queue box empties
+# the whole queue. Without the feature the click replaces the current research, and there is no Queue box.
 # Every scenario puts research back as it found it (no target, nothing researched by the scenario).
 @option:ResearchQueue
 Feature: Research queue
@@ -20,9 +20,9 @@ Feature: Research queue
     And the colony finishes researching "Basic Farming"
     Then the current research target is "Power Regulation"
 
-  Scenario: The cross cancels the whole queue
+  Scenario: Cancel all empties the whole queue
     When the player clicks "Power Regulation" in the Research screen
-    And the player presses the Research screen's cancel-all cross
+    And the player presses Cancel all in the Research screen's queue
     Then nothing is being researched or queued
 
   Scenario: The queue is kept through save and load

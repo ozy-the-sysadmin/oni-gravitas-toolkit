@@ -336,6 +336,15 @@ namespace OniTests
             NcWindow w = Window();
             int tear = w.Setup.Pois.FindIndex(p => p.Type == TearType);
             Expect.That(tear >= 0, "the setup on " + w.Setup.ClusterId + " has no Temporal Tear");
+            // The starmap opens hidden, and the points of interest with it: the player shows it first.
+            if (w.MapHidden)
+            {
+                UiButton show = Labelled(w.Map.transform, NcText.ShowStarmap);
+                Expect.That(show != null, "the hidden starmap has no Show starmap button");
+                Click(show.gameObject);
+                yield return Kit.Frames(3);
+                Expect.That(!w.MapHidden, "the starmap is still hidden after Show starmap");
+            }
             Click(w.List.Tab(1).Button.gameObject);
             yield return Kit.Frames(3);
             NcPoiRow row = w.List.PoiRowOf(tear);

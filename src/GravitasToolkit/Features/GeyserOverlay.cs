@@ -32,8 +32,8 @@ namespace GravitasToolkit.Features
     /// followed by SetSceneLayer and SetDirty. Labels reuse the power overlay's world-space label, like LogicLabels.
     ///
     /// The list and the states are refreshed a few times a second while the overlay is on; nothing runs otherwise.
-    /// Like PipPlantOverlay, the mode, its button, its legend and its hover-card entry are registered as a colony loads
-    /// and only with the option on then.
+    /// The overlay's registrations are made through Core/ModOverlay.cs: as a colony loads with the option on, or when it is
+    /// turned on in game.
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:codexIconGeysers")]
     internal sealed class GeyserOverlay : Feature
@@ -105,6 +105,9 @@ namespace GravitasToolkit.Features
 
         private static GeyserOverlay instance;
 
+        private static readonly ModOverlay overlay = new ModOverlay(ModeId, () => new Mode(), CellColour, ButtonIcon,
+            () => ButtonText, () => ButtonTooltip, () => LegendTitle);
+
         // Unity layers the game's overlays draw in full colour over the greyed world (OverlayModes.Power and others).
         private static int geyserLayer;
         private static int outlineLayer;
@@ -150,13 +153,17 @@ namespace GravitasToolkit.Features
 
         protected override void OnActiveChanged()
         {
-            if (!Active && OverlayScreen.Instance != null && OverlayScreen.Instance.mode == ModeId)
+            try
             {
-                OverlayScreen.Instance.ToggleOverlay(OverlayModes.None.ID);
+                overlay.SetLive(Active);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("GeyserOverlay.SetLive", e);
             }
         }
 
-        // ---- Registration (as in PipPlantOverlay) -----------------------------------------------
+        // ---- Registration (Core/ModOverlay.cs) ----------------------------------------------------
 
         private static void RegisterModes_Postfix(OverlayScreen __instance)
         {
@@ -164,7 +171,7 @@ namespace GravitasToolkit.Features
             {
                 if (instance.Active)
                 {
-                    __instance.RegisterMode(new Mode());
+                    overlay.AtRegisterModes(__instance);
                 }
             }
             catch (Exception e)
@@ -177,14 +184,8 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!instance.Active)
-                {
-                    StatusItem.overlayBitfieldMap.Remove(ModeId);
-                    return;
-                }
-                __instance.getColourFuncs[ModeId] = CellColour;
                 // The hover card then lists a geyser's status (erupting, idle, dormant) as in the normal view.
-                StatusItem.overlayBitfieldMap[ModeId] = StatusItem.StatusItemOverlays.None;
+                overlay.AtSimDebugView(__instance, instance.Active);
             }
             catch (Exception e)
             {
@@ -196,10 +197,9 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (instance.Active && __instance.overlayToggleInfos != null)
+                if (instance.Active)
                 {
-                    __instance.overlayToggleInfos.Add(new OverlayMenu.OverlayToggleInfo(
-                        ButtonText, ButtonIcon, ModeId, "", global::Action.NumActions, ButtonTooltip, ButtonText));
+                    overlay.AtMenu(__instance);
                 }
             }
             catch (Exception e)
@@ -212,18 +212,10 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                List<OverlayLegend.OverlayInfo> infos = __instance.overlayInfoList;
-                if (!instance.Active || __instance != OverlayLegend.Instance || infos == null || infos.Exists(info => info.mode == ModeId))
+                if (instance.Active)
                 {
-                    return;
+                    overlay.AtLegend(__instance);
                 }
-                infos.Add(new OverlayLegend.OverlayInfo
-                {
-                    name = LegendTitle,
-                    mode = ModeId,
-                    infoUnits = new List<OverlayLegend.OverlayInfoUnit>(),
-                    isProgrammaticallyPopulated = true,
-                });
             }
             catch (Exception e)
             {
@@ -231,7 +223,6 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Called by the game on worker threads: no cell colour, so the world shows greyed as under the other overlays.</summary>
         private static Color CellColour(SimDebugView view, int cell) => Color.clear;
 
         // ---- The mode ---------------------------------------------------------------------------

@@ -1,0 +1,15 @@
+{
+  "feature": "Tiles built over tiles join their row",
+  "file": "tools/acceptance/ReplacementTileJoins.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
+  "scenarios": [
+    {
+      "name": "A Tile ordered over a Mesh Tile joins the Tiles beside it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

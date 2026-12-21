@@ -1,5 +1,5 @@
-// Steps for the door specs (tools/acceptance/RocketHatchAccess.feature, InstantDoorControl.feature): a landed rocket
-// with a crew module, its hatches' Boarding Permissions screen, and a door's or building's buttons clicked as the player.
+// Steps for the door specs (tools/acceptance/RocketHatchAccess.feature): a landed rocket
+// with a crew module, its hatches' Boarding Permissions screen.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,8 +14,6 @@ namespace OniTests
         private const string Habitat = "the rocket's crew module";
 
         private static GameObject Named(string name) => ScenarioContext.Get(name);
-
-        private static string NameOf(BuildingDef def) => "the " + Names.Plain(def.Name);
 
         private static MinionIdentity Dupe() => Named("the Duplicant").GetComponent<MinionIdentity>();
 
@@ -237,48 +235,6 @@ namespace OniTests
         public static IEnumerator Boards(int seconds)
         {
             yield return Wait.GameTime(seconds, () => Dupe().GetMyWorldId() == Grid.WorldIdx[Inside()], () => "the Duplicant did not board: " + Where());
-        }
-
-        // ---------------------------------------------------------------- Instant door control
-
-        /// <summary>The door's setting button in its side screen (Door.QueueStateChange), with the game paused.</summary>
-        [When("the player sets the {building} to {word} in its settings")]
-        public static IEnumerator SetsDoor(BuildingDef def, string state)
-        {
-            Door door = Expect.NotNull(Named(NameOf(def)).GetComponent<Door>(), "a door in " + NameOf(def));
-            Door.ControlState wanted = (Door.ControlState)Enum.Parse(typeof(Door.ControlState), state == "Open" ? "Opened" : state, true);
-            Kit.Pause();
-            door.QueueStateChange(wanted);
-            ScenarioContext.Values["dss.door"] = wanted;
-            yield return Kit.Frames(3);
-        }
-
-        [Then("the {building} is set to {word} at once, with no errand")]
-        public static void DoorAtOnce(BuildingDef def, string state)
-        {
-            Door door = Named(NameOf(def)).GetComponent<Door>();
-            Door.ControlState wanted = (Door.ControlState)ScenarioContext.Values["dss.door"];
-            Expect.That(door.CurrentState == wanted, NameOf(def) + " is still set to " + door.CurrentState + " (asked: " + door.RequestedState
-                + (door.changeStateChore != null ? ", an errand waits for a Duplicant" : "") + ")");
-            Expect.That(door.changeStateChore == null, NameOf(def) + " has an errand waiting");
-        }
-
-        /// <summary>The building's Disable Building button in its menu, with the game paused.</summary>
-        [When("the player disables the {building} with its button")]
-        public static IEnumerator Disables(BuildingDef def)
-        {
-            BuildingEnabledButton button = Expect.NotNull(Named(NameOf(def)).GetComponent<BuildingEnabledButton>(), "an enable/disable button on " + NameOf(def));
-            Kit.Pause();
-            button.OnMenuToggle();
-            yield return Kit.Frames(3);
-        }
-
-        [Then("the {building} is disabled at once")]
-        public static void DisabledAtOnce(BuildingDef def)
-        {
-            GameObject go = Named(NameOf(def));
-            BuildingEnabledButton button = go.GetComponent<BuildingEnabledButton>();
-            Expect.That(!button.IsEnabled, NameOf(def) + " is still enabled" + (button.queuedToggle ? " (an errand waits for a Duplicant to disable it)" : ""));
         }
     }
 }

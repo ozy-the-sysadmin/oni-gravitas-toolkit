@@ -3,22 +3,22 @@
   "file": "tools/acceptance/InstantDoorControl.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.6\u002B7f71e7d",
+  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
   "scenarios": [
     {
-      "name": "A door set to Locked is locked at once",
+      "name": "A door set to Locked locks at once, with no Duplicant",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
     },
     {
-      "name": "A door set to Open is open at once",
+      "name": "A door\u0027s waiting errand gives way to the new setting at once",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
     },
     {
-      "name": "With the enable/disable setting, a building is disabled at once",
+      "name": "Disable Building takes effect at once, with no Duplicant",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

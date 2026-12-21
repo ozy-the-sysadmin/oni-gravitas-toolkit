@@ -1,0 +1,81 @@
+{
+  "feature": "Expanded starmap",
+  "file": "tools/acceptance/ExpandedStarmap.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.15\u002B91f4d4d.dirty",
+  "scenarios": [
+    {
+      "name": "New colony's Space button opens the Space sheet",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The starmap shows the sun on its centre hex",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Each planetoid's starmap label shows its light, more of it nearer the sun",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The sun is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "An eclipse leaves the colony's asteroid without sunlight",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A comet is announced before it comes",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A comet stops on a free hex of the outer starmap",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A rocket that reaches a wormhole comes out at its white hole",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Beside the sun, a rocket's Solar Panel Module makes more than the game's 60 W",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A derelict whose hex is revealed shows an unknown signal",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Exploring a derelict leaves its reward in the hex",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The schematic found in a derelict unlocks its building",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
