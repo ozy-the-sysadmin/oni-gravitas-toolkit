@@ -131,6 +131,7 @@ namespace GravitasToolkit.Core
             new InstantDoorControl(),
             new RocketHatchAccess(),
             new DuplicantListSearch(),
+            new GravitasToolkit.Features.BuildingReworks.BuildingReworks(),
         };
 
         public static IReadOnlyList<Feature> All => features;
