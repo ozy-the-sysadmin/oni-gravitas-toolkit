@@ -20,6 +20,9 @@
     <!-- SuitTrashOutput has a KMonoBehaviour of its own; same reason. -->
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KMonoBehaviour.OnSpawn" />
     <DoNotPublicize Include="Assembly-CSharp-firstpass:KMonoBehaviour.OnCleanUp" />
+    <!-- The Randomise Looks tool subclasses FilteredDragTool; same reason. -->
+    <DoNotPublicize Include="Assembly-CSharp:FilteredDragTool.GetDefaultFilters" />
+    <DoNotPublicize Include="Assembly-CSharp:FilteredDragTool.OnOverlayChanged" />
     <!-- Dupe Life's shared bed subscribes to this event; publicized, its backing field would clash with it. -->
     <DoNotPublicize Include="Assembly-CSharp:Assignable.OnAssign" />
   </ItemGroup>

@@ -125,6 +125,7 @@ namespace GravitasToolkit.Core
             new ReplacementTileJoins(),
             new RoomSeriesColours(),
             new GravitasToolkit.Features.PcHud.PcHud(),
+            new GravitasToolkit.Features.RandomLooks.RandomLooksFeature(),
         };
 
         public static IReadOnlyList<Feature> All => features;

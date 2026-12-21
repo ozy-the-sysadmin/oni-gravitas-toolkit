@@ -10914,6 +10914,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.TOOLTIP"
 msgid "New wash stations start with Enable Queue on."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME"
+msgid "Randomise Looks tool"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.TOOLTIP"
+msgid "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REAL_TIME_CLOCK.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REAL_TIME_CLOCK.NAME"
 msgid "Real-time clock"
@@ -15247,6 +15257,36 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.QUEUE_FOR_SINKS.STATUS_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.QUEUE_FOR_SINKS.STATUS_TOOLTIP"
 msgid "Duplicants passing while this station is in use wait for it instead of walking past unwashed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_COUNT
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_COUNT"
+msgid "{0} to restyle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_OUTSIDE
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_OUTSIDE"
+msgid "+{0} outside"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.TOOL_NAME_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.TOOL_NAME_TEXT"
+msgid "Randomise Looks"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.TOOL_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.TOOL_TOOLTIP"
+msgid "Drag over buildings to give each a random look you can use."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.UNDO_LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.UNDO_LABEL"
+msgid "Undo ({0})"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.UNDO_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.UNDO_TOOLTIP"
+msgid "Put back the looks the last drag changed."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.REAL_TIME_CLOCK.HOURS_MINUTES
