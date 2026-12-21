@@ -71,6 +71,7 @@ screen names the mod under each of those features' help. Thank you to all of the
 | Hide alerts (the Long Commutes part) | No 'Long Commutes' | Cairath |
 | Higher sensor thresholds | No Sensor Limits | Peter Han |
 | Incubator lullaby signal | Smart Egg Incubator | 菜刀轮椅杀人魔 |
+| Instant door control | Customize Buildings (more capacity, less dupes) | Truinto |
 | Instant switch toggle | Instant Switch Toggle | StuffyDoll |
 | Instant tools in sandbox | Instant Sandbox | evan |
 | Keep loads through short stops | No Drop | Ony |

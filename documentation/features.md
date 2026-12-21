@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (108), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (109), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -75,6 +75,7 @@ Columns:
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | — | orig |
+| `InstantDoorControl` + `InstantDoorControlBuildings` | A door's Open / Auto / Locked setting takes effect at once, no Toggle errand (any building with the game's `Door`, other mods' doors too); the sub-option does the same for the enable/disable button (`BuildingEnabledButton`) only. Transpilers OR the feature into the game's `DebugHandler.InstantBuildMode` test in `Door.QueueStateChange` and `Toggleable.QueueToggle`. | off | no | nothing | — | Moono (2026-12-21: door states and the enable/disable button, on, off and live toggle) |
 | `InstantSwitchToggle` | Shift+click flips a switch without selecting it; on a Steam Deck a long press (A or a finger held 0.35 s still on it, `DeckLongPress`). | on | no | nothing | — | orig, Moono |
 | `LogicLabels` | Sensor and gate settings written on the building in the automation overlay. | on | no | nothing | — | orig |
 | `GermSensorFilter` | Germ type list (ticked = counted) on the Germ Sensor and the liquid, gas and conveyor germ sensors; an unticked type reads as no germs. Types from the game's germ list when selected, so a germ added later is counted by default. Copied with Copy Settings. Off: sensors read every germ; lists kept. | on | no | `GermSensorExclusions` (ignored germ ids) on each sensor | — | Moono (2026-11-30) |

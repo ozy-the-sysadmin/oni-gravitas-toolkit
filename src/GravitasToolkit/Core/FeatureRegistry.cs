@@ -128,6 +128,7 @@ namespace GravitasToolkit.Core
             new RoomSeriesColours(),
             new GravitasToolkit.Features.PcHud.PcHud(),
             new GravitasToolkit.Features.RandomLooks.RandomLooksFeature(),
+            new InstantDoorControl(),
         };
 
         public static IReadOnlyList<Feature> All => features;

@@ -10514,6 +10514,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INCUBATOR_SIGNAL.TOOLTIP"
 msgid "Adds an automation output to the Incubator: green while its egg is due a lullaby or it waits for an egg, red otherwise.\n• Wire it to the Incubator's own input, or a Power Shutoff, to power it only then.\n• The egg incubates and keeps its lullaby without power."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL.NAME"
+msgid "Instant door control"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL.TOOLTIP"
+msgid "Setting a door to Open, Auto or Locked takes effect at once, with no Duplicant errand."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL_BUILDINGS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL_BUILDINGS.NAME"
+msgid "Also the enable/disable button"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL_BUILDINGS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_DOOR_CONTROL_BUILDINGS.TOOLTIP"
+msgid "Enabling or disabling a building takes effect at once too."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SANDBOX.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SANDBOX.NAME"
 msgid "Instant tools in sandbox"
@@ -12072,6 +12092,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INCUBATOR_SIGNAL
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INCUBATOR_SIGNAL"
 msgid "The Incubator has an automation input but no output, and draws its full 240 W whenever it holds an egg."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_DOOR_CONTROL
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_DOOR_CONTROL"
+msgid "A Duplicant has to walk to a door to change its Open, Auto or Locked setting, and to a building to enable or disable it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SANDBOX

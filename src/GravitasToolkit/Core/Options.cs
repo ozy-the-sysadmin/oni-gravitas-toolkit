@@ -268,6 +268,15 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RotateBuildingsUsed { get; set; }
 
+        // [InstantDoorControl]
+        [Option("Instant door control", "Setting a door to Open, Auto or Locked takes effect at once, with no Duplicant errand.", Buildings)]
+        [JsonProperty]
+        public bool InstantDoorControl { get; set; } = false;
+
+        [Option("Also the enable/disable button", "Enabling or disabling a building takes effect at once too.", Buildings)]
+        [JsonProperty]
+        public bool InstantDoorControlBuildings { get; set; } = false;
+
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it.\n• On a Steam Deck, hold A or a finger on it.\n• While paused, the flip waits for the unpause; flip it again to cancel.", Automation)]
         [JsonProperty]
