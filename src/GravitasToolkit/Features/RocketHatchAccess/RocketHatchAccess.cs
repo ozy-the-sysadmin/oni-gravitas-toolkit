@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features
     /// save loads clean without the mod.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:HabitatModuleMedium|building:HabitatModuleSmall", Dlc = FeatureDlc.SpacedOut,
-        Tags = FeatureTags.SavedWithColony)]
+        Tags = FeatureTags.SavedWithColony, Stage = FeatureStage.Beta)]
     internal sealed class RocketHatchAccess : Feature
     {
         private static LocString Title = "Boarding Permissions";

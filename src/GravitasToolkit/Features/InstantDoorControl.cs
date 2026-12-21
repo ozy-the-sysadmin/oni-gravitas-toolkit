@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features
     /// A door errand already waiting is cancelled when the player picks another setting; one left alone stays.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:Door|building:PressureDoor", Tags = FeatureTags.ChangesBalance,
-        IdeaBy = "Truinto", IdeaMod = "Customize Buildings (more capacity, less dupes)")]
+        IdeaBy = "Truinto", IdeaMod = "Customize Buildings (more capacity, less dupes)", Stage = FeatureStage.Beta)]
     internal sealed class InstantDoorControl : Feature
     {
         private static InstantDoorControl instance;

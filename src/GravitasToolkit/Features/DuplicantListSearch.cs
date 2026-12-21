@@ -18,7 +18,7 @@ namespace GravitasToolkit.Features
     /// opens or gets a new target, not when the game sets the same target again to refresh it. The rows are filtered after each of the game's own refreshes and when the text changes, never
     /// per frame.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Interface, "sprite:ui_duplicant_minion_selection|sprite:icon_category_misc")]
+    [FeatureInfo(FeatureCategory.Interface, "sprite:ui_duplicant_minion_selection|sprite:icon_category_misc", Stage = FeatureStage.Beta)]
     internal sealed class DuplicantListSearch : Feature
     {
         private static DuplicantListSearch instance;

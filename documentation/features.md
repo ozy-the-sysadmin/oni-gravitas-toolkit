@@ -8,7 +8,8 @@ Stages (`[FeatureInfo(Stage = ...)]`, chosen by the owner 2026-12-21): a beta or
 tab and its switch defaults to off for new players, whatever the Default column says (that is the default once stable).
 - **Beta**: `BionicStressReactions`, `DupeGeneration`, `ExtraDuplicants`, `HairstyleContent`, `RotateBuildings`,
   `SuitTrashOutput`, `GymSchedule`, `MoreRooms`, `BottlerAutoDrop`, `BottleTransport`, `AutoSuitDelivery`, `WasteNot`,
-  `RocketNotices`, `ModCleanup`, `ClusterSetup`.
+  `RocketNotices`, `ModCleanup`, `ClusterSetup`, `InstantDoorControl`, `RocketHatchAccess`,
+  `DuplicantListSearch`.
 - **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`, `RandomLooks`,
   `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`.
 
