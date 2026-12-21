@@ -1,0 +1,45 @@
+{
+  "feature": "Rocket hatch access",
+  "file": "tools/acceptance/RocketHatchAccess.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.6\u002B7f71e7d",
+  "scenarios": [
+    {
+      "name": "A Duplicant forbidden to board cannot get into the rocket",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Duplicant forbidden to leave cannot get out of the rocket",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The interior hatch edits the same rules as the crew module",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A crew call lets a forbidden crew member board",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "With the option turned off, a forbidden Duplicant may board again",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "The rules are kept through a save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
