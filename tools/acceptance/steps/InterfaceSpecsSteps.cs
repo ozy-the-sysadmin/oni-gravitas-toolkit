@@ -251,13 +251,18 @@ namespace OniTests
         public static IEnumerator OneDebrisCard()
         {
             List<string> names = (List<string>)ScenarioContext.Values["the loose items"];
+            // The classic hover card draws a DEBRIS card; the compact hover window a "Debris" group.
             string title = DebrisCard.TitleText;
+            string[] titles = { DebrisCard.TitleText, DebrisCard.KindDebris };
             string text = "";
             Func<bool> listed = () =>
             {
                 text = Kit.HoverText();
-                int at = text.IndexOf(title, StringComparison.Ordinal);
-                return at >= 0 && names.All(n => text.IndexOf(n, at, StringComparison.OrdinalIgnoreCase) >= 0);
+                return titles.Any(t =>
+                {
+                    int at = text.IndexOf(t, StringComparison.Ordinal);
+                    return at >= 0 && names.All(n => text.IndexOf(n, at, StringComparison.OrdinalIgnoreCase) >= 0);
+                });
             };
             float end = Time.realtimeSinceStartup + 10f;
             while (!listed() && Time.realtimeSinceStartup < end) yield return null;

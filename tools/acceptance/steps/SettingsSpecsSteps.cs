@@ -609,14 +609,15 @@ namespace OniTests
             yield return Kit.Frames(5);
         }
 
-        [When("the player presses the Research screen's cancel-all cross")]
-        public static IEnumerator CancelAllCross()
+        [When("the player presses Cancel all in the Research screen's queue")]
+        public static IEnumerator CancelAllQueue()
         {
             ResearchScreen screen = OpenResearch();
             yield return Kit.Frames(5);
-            Transform cross = screen.zoomOutButton.transform.parent.Find("GravitasToolkitResearchQueueClear");
-            Expect.That(cross != null && cross.gameObject.activeInHierarchy, "the Research screen has no cancel-all cross");
-            cross.GetComponent<KButton>().SignalClick(KKeyCode.Mouse0);
+            OniKit.Ui.UiButton cancel = screen.GetComponentsInChildren<OniKit.Ui.UiButton>(false)
+                .FirstOrDefault(b => b.name == "CancelAll" && b.transform.parent != null && b.transform.parent.name == "GravitasToolkitResearchQueuePanel");
+            Expect.That(cancel != null, "the Research screen's queue has no Cancel all button");
+            cancel.OnPointerClick(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left });
             yield return Kit.Frames(5);
         }
 
