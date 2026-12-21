@@ -5,7 +5,7 @@ What each Workshop release brought. Written by the release script from the notes
 ## v0.28.0 - 2026-12-21
 
 ### New
-- Duplicant search (off by default): a search field above the lists of Duplicants and robots in the door permission, building assignment and rocket crew screens.
+- Duplicant search (off by default for new players): a search field above the lists of Duplicants and robots in the door permission, building assignment and rocket crew screens.
 - Features still in testing are marked Beta or Alpha and listed in their own tabs of the options window; they start off for new players.
 - Instant door control (off by default): door settings, and optionally the enable/disable button, take effect at once with no Duplicant errand.
 - Each feature in the options window has a small "i" button showing what the base game does there, and sliders mark the base-game value.

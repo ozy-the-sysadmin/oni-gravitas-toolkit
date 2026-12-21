@@ -285,7 +285,7 @@ namespace GravitasToolkit.Core
         // [DuplicantListSearch]
         [Option("Duplicant search", "A search field above the lists of Duplicants and robots in the door permission, building assignment and rocket crew screens.\n• Type part of a name to show only the matching rows.", Interface)]
         [JsonProperty]
-        public bool DuplicantListSearch { get; set; } = true;
+        public bool DuplicantListSearch { get; set; } = false;
 
         // [InstantSwitchToggle]
         [Option("Instant switch toggle", "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it.\n• On a Steam Deck, hold A or a finger on it.\n• While paused, the flip waits for the unpause; flip it again to cancel.", Automation)]
