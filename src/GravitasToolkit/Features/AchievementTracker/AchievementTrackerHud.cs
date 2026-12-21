@@ -25,6 +25,8 @@ namespace GravitasToolkit.Features
         /// ran under them (seen at 2560x1440).
         /// </summary>
         private const float TopOffset = 60f;
+        /// <summary>Space between the achievement toast and the list while the toast is out.</summary>
+        private const float CoverGap = 10f;
         private const int MaxEntries = 5;
         /// <summary>A progress line wider than this wraps onto more lines (the HUD takes no hover, so nothing is cut).</summary>
         private const float MaxTextWidth = 420f;
@@ -60,6 +62,8 @@ namespace GravitasToolkit.Features
         private string lastMore;
         private readonly List<Entry> entries = new List<Entry>();
         private bool failed;
+        /// <summary>How far down the achievement toast reaches (canvas units, 0: none): the list moves under it.</summary>
+        private float cover;
 
         public bool Visible => root != null && root.activeSelf;
 
@@ -116,6 +120,25 @@ namespace GravitasToolkit.Features
                 SetText(more, ref lastMore, string.Format(T.HudMoreFormat, hidden));
                 more.transform.SetAsLastSibling();
             }
+        }
+
+        /// <summary>The toast reaches this far down (canvas units; 0 when gone): the list rests under it meanwhile.</summary>
+        public void SetCover(float bottom)
+        {
+            if (Mathf.Approximately(cover, bottom))
+            {
+                return;
+            }
+            cover = bottom;
+            if (root != null)
+            {
+                Position((RectTransform)root.transform);
+            }
+        }
+
+        private void Position(RectTransform rect)
+        {
+            rect.anchoredPosition = new Vector2(0f, -Mathf.Max(TopOffset, cover > 0f ? cover + CoverGap : 0f));
         }
 
         public void Destroy()
@@ -268,7 +291,7 @@ namespace GravitasToolkit.Features
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -TopOffset);
+            Position(rect);
 
             CanvasGroup group = root.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;

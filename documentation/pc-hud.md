@@ -150,7 +150,8 @@ it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rewor
 Not done / next steps:
 
 - Blur, the mock's own legend layout (see Differences).
-- Popups in glass (the achievement toast and similar) are not restyled yet.
+- Popups in glass: the achievement toast takes the theme (Features/AchievementTracker/AchievementToast.cs, level with the
+  top row between the time panel and the screens bar, under it when it does not fit); other popups are not restyled yet.
 - Real mouse feel (hover, clicks through the hidden game pieces, wheel over panels, typing in the search and filter
   fields with real keys), looks at the owner's scale, 3440x1440, and the Deck handover: owner.
 - Translations: the strings template is regenerated; no translations yet.

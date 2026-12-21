@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using PeterHan.PLib.Core;
 using PeterHan.PLib.UI;
@@ -50,6 +51,11 @@ namespace GravitasToolkit.Features
         public static LocString HudHeaderBlocked = "Achievements (no platform unlocks in this colony)";
         public static LocString HudMoreFormat = "+{0} more pinned";
         public static LocString HudDeadlineFormat = "  ·  {0} cycles left";
+        public static LocString ToastEarned = "Achievement earned";
+        public static LocString ToastLost = "Achievement lost";
+        /// <summary>{0}: how many more announcements wait.</summary>
+        public static LocString ToastMoreFormat = "+{0}";
+        public static LocString ToastClose = "Close";
     }
 
     /// <summary>
@@ -65,6 +71,8 @@ namespace GravitasToolkit.Features
     /// No per-frame work unless the window is open or something is pinned: the feature subscribes to the frame
     /// tick only then, and even then refreshes once a second (not while paused, when nothing changes). Pins are
     /// colony data (AchievementTrackerData on the SaveGame object, added only while the option is on).
+    /// A small panel announces each achievement earned or lost (<see cref="AchievementToast"/>, its own option): earned
+    /// from the game's single path for a new one, lost from the status's failed flag turning on (the game has no event).
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:ic_checklist", Tags = FeatureTags.SavedWithColony, Summary = "Adds a button under the colony name that shows this colony's achievements and how far along each one is.", IdeaBy = "SamLogan", IdeaMod = "Achievements Tracker")]
     internal sealed class AchievementTracker : Feature
@@ -82,6 +90,7 @@ namespace GravitasToolkit.Features
         private static AchievementTracker instance;
 
         private readonly AchievementTrackerHud hud = new AchievementTrackerHud();
+        private readonly AchievementToast toast;
         private readonly List<AchievementInfo> hudItems = new List<AchievementInfo>();
         private readonly List<string> pinScratch = new List<string>();
         /// <summary>When (on <see cref="lingerClock"/>) each pinned achievement was first seen earned.</summary>
@@ -96,6 +105,7 @@ namespace GravitasToolkit.Features
         public AchievementTracker()
         {
             instance = this;
+            toast = new AchievementToast(ToastHeld, OpenOn, hud.SetCover);
         }
 
         public override string Id => "AchievementTracker";
@@ -111,6 +121,11 @@ namespace GravitasToolkit.Features
                 nameof(SaveGame_OnPrefabInit_Postfix), "SaveGame.OnPrefabInit");
             Postfix(AccessTools.Method(typeof(TopLeftControlScreen), nameof(TopLeftControlScreen.OnActivate)),
                 nameof(TopLeftControlScreen_OnActivate_Postfix), "TopLeftControlScreen.OnActivate");
+            Postfix(AccessTools.Method(typeof(ColonyAchievementTracker), "TriggerNewAchievementCompleted"),
+                nameof(Tracker_TriggerNewAchievementCompleted_Postfix), "ColonyAchievementTracker.TriggerNewAchievementCompleted");
+            MethodBase update = AccessTools.Method(typeof(ColonyAchievementStatus), nameof(ColonyAchievementStatus.UpdateAchievement));
+            Prefix(update, nameof(Status_UpdateAchievement_Prefix), "ColonyAchievementStatus.UpdateAchievement");
+            Postfix(update, nameof(Status_UpdateAchievement_Postfix), "ColonyAchievementStatus.UpdateAchievement");
             // AchievementTrackerData.OnCleanUp does not run when the colony is left (objects are destroyed without it).
             ForgetOnSceneLoad(OnColonyCleanedUp);
         }
@@ -131,6 +146,7 @@ namespace GravitasToolkit.Features
             }
             else
             {
+                toast.Clear();
                 CloseWindow();
                 hud.Hide();
                 if (button != null)
@@ -139,6 +155,14 @@ namespace GravitasToolkit.Features
                 }
             }
             UpdateTicking();
+        }
+
+        public override void OnOptionsChanged()
+        {
+            if (!Options.Instance.AchievementTrackerToast)
+            {
+                toast.Clear();
+            }
         }
 
         // ---- Colony lifecycle (from AchievementTrackerData) --------------------------------------------
@@ -176,6 +200,7 @@ namespace GravitasToolkit.Features
                 // The window and the list were children of the colony's canvas and go with it; deactivating a
                 // screen while the scene is torn down is not safe, so only the references are dropped.
                 self.window = null;
+                self.toast.Clear();
                 AchievementTrackerWindow.ForgetColony();
                 self.hud.Destroy();
                 self.earnedAt.Clear();
@@ -222,6 +247,53 @@ namespace GravitasToolkit.Features
         {
             dirty = true;
             UpdateTicking();
+        }
+
+        // ---- Toast ---------------------------------------------------------------------------------------
+
+        private bool Announces => Active && Options.Instance.AchievementTrackerToast && AchievementTrackerData.Instance != null
+            && Game.Instance != null && Game.Instance.GameStarted();
+
+        /// <summary>Announcements wait while the colony view is covered: a full-screen screen, the pause menu, the window.</summary>
+        private bool ToastHeld()
+        {
+            if (window != null && window.IsOpen)
+            {
+                return true;
+            }
+            if (ManagementMenu.Instance != null && ManagementMenu.Instance.IsFullscreenUIActive())
+            {
+                return true;
+            }
+            return PauseScreen.Instance != null && PauseScreen.Instance.gameObject.activeInHierarchy;
+        }
+
+        /// <summary>A click on the toast: the window opens on that achievement.</summary>
+        private void OpenOn(string id, bool lost)
+        {
+            if (!Active)
+            {
+                return;
+            }
+            CloseWindow();
+            AchievementTrackerWindow.FocusNext(id, lost);
+            ToggleWindow();
+        }
+
+        private static void Announce(string id, bool lost)
+        {
+            AchievementTracker self = instance;
+            if (self == null || !self.Announces)
+            {
+                return;
+            }
+            Database.ColonyAchievement achievement = Db.Get().ColonyAchievements.TryGet(id);
+            // Victory achievements: the game hides the interface and plays its own victory screen.
+            if (achievement == null || achievement.isVictoryCondition)
+            {
+                return;
+            }
+            self.toast.Add(id, lost);
         }
 
         // ---- Refresh -----------------------------------------------------------------------------------
@@ -405,6 +477,38 @@ namespace GravitasToolkit.Features
         }
 
         // ---- Patches -----------------------------------------------------------------------------------
+
+        private static void Tracker_TriggerNewAchievementCompleted_Postfix(string achievement)
+        {
+            try
+            {
+                Announce(achievement, false);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("AchievementTracker.Earned", e);
+            }
+        }
+
+        private static void Status_UpdateAchievement_Prefix(ColonyAchievementStatus __instance, out bool __state)
+        {
+            __state = __instance.failed;
+        }
+
+        private static void Status_UpdateAchievement_Postfix(ColonyAchievementStatus __instance, bool __state)
+        {
+            try
+            {
+                if (!__state && __instance.failed && instance != null && instance.Active && __instance.m_achievement != null)
+                {
+                    Announce(__instance.m_achievement.Id, true);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("AchievementTracker.Lost", e);
+            }
+        }
 
         private static void SaveGame_OnPrefabInit_Postfix(SaveGame __instance)
         {

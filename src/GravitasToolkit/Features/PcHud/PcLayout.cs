@@ -17,6 +17,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The game's canvas scale at 2560x1440 (the mock's reference): 1 + 0.33 x (1440 - 1080) / 1080.</summary>
         public const float ReferenceCanvasScale = 1f + 0.33f * (1440f - 1080f) / 1080f;
 
+        /// <summary>The room of 1280x800 at 100 %, in design units: a larger UI scale on a smaller screen stops growing there.</summary>
+        private static readonly Vector2 MinUnits = new Vector2(1652f, 1032f);
+
         public const float Margin = 22f;
         public const float Gap = 12f;
 
@@ -45,6 +48,12 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>Right edge of the time panel (the screens bar keeps clear of it).</summary>
         public static float TimeRight;
+
+        /// <summary>Bottom of the top row (time panel, screens bar).</summary>
+        public const float TopRowBottom = Margin + 118f;
+
+        /// <summary>Left edge of the screens bar (top right).</summary>
+        public static float ScreensLeft;
 
         /// <summary>Bottom of the alerts list (the card never rises above it).</summary>
         public static float AlertsBottom;
@@ -79,11 +88,21 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Left edge of the right column (tips at the ghost keep clear of it).</summary>
         public static float ColumnLeft;
 
+        /// <summary>
+        /// Canvas units per design unit on a canvas of this size (in canvas units): the 1440p canvas scale, or more where
+        /// the screen has less room than 1280x800 at 100 %.
+        /// </summary>
+        public static float CanvasUnitsPerDesign(Vector2 canvasSize)
+        {
+            return Mathf.Max(ReferenceCanvasScale, Mathf.Max(MinUnits.x / canvasSize.x, MinUnits.y / canvasSize.y));
+        }
+
         internal static void Set(Vector2 size)
         {
             Width = size.x;
             Height = size.y;
             TimeRight = Margin + 744f;
+            ScreensLeft = Right;
             AlertsBottom = 400f;
             BuildRight = Margin;
             OverlaysLeft = OverlaysRight = Margin;

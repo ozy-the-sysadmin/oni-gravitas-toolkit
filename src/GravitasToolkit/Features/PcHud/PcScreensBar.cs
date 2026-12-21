@@ -97,6 +97,7 @@ namespace GravitasToolkit.Features.PcHud
                 total = 12f + Divider - Gap + n * (50f + Gap) - Gap;
             }
             RectTransform panel = PcKit.Panel(root, "Screens", PcLayout.Right - total, Y, total, H);
+            PcLayout.ScreensLeft = PcLayout.Right - total;
             float x = 6f;
             for (int i = 0; i < n; i++)
             {

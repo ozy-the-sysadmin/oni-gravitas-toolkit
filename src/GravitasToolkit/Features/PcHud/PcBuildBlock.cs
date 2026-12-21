@@ -13,7 +13,8 @@ namespace GravitasToolkit.Features.PcHud
     /// row 2 the build menu's categories, read from the game's live list (<see cref="PlanScreen.toggleEntries"/>, the
     /// plan order with what mods add) and shown only where the game shows them, each with its hotkey in the corner (a
     /// group sharing a modifier, Caps Lock 1-4, shows the modifier once before it); a divider; then Copy: what the game's
-    /// Copy Building (B) would build now, its icon and name, dashed and empty before anything was selected.
+    /// Copy Building (B) would build now, its icon and name (after a colony load, the last building taken this session),
+    /// dashed and empty before anything was selected or taken.
     /// A category opens through the game's own category click, so the game's state, sounds and hotkeys stay in charge;
     /// its buildings show in the drawer above (<see cref="PcBuildDrawer"/>).
     /// Replaces: the game's build menu row (<see cref="PlanScreen"/>), its building grid and its Copy button, shrunk so
@@ -178,7 +179,9 @@ namespace GravitasToolkit.Features.PcHud
             copyNameW = w - icon - 26f;
             copyNameSize = tight ? 14.5f : 16.5f;
             copyName = PcKit.Label(copyBox, "Name", string.Empty, 9f + icon + 9f, 36f, copyNameW, h - 40f, copyNameSize, t.T1, true);
-            copyEmpty = PcKit.Label(copyBox, "Empty", PcBuildText.CopyEmpty, 12f, 40f, w - 24f, 24f, 15.5f, t.T3);
+            copyEmpty = PcKit.Label(copyBox, "Empty", string.Empty, 12f, 38f, w - 24f, h - 44f, 15.5f, t.T3);
+            copyEmpty.alignment = TextAlignmentOptions.TopLeft;
+            PcKit.SetFitted(copyEmpty, PcBuildText.CopyEmpty, w - 24f, 15.5f, 13.5f, h - 44f);
             PcButton press = copyBox.gameObject.AddComponent<PcButton>();
             press.Plain = true;
             press.Silent = true;
@@ -302,6 +305,10 @@ namespace GravitasToolkit.Features.PcHud
         {
             PcTheme t = PcKit.T;
             PlanScreen plan = PlanScreen.Instance;
+            if (plan.lastSelectedBuildingDef == null)
+            {
+                SeedCopy(plan);
+            }
             BuildingDef def = plan.lastSelectedBuildingDef;
             Sprite sprite = null;
             if (def != null && plan.copyBuildingButton != null)
@@ -323,6 +330,20 @@ namespace GravitasToolkit.Features.PcHud
                 copyIcon.enabled = copyIcon.sprite != null;
                 PcKit.SetFitted(copyName, has ? PlainName(def) : string.Empty, copyNameW, copyNameSize, copyNameSize - 2f, copyName.rectTransform.sizeDelta.y);
                 copyEmpty.gameObject.SetActive(!has);
+            }
+        }
+
+        /// <summary>
+        /// The game's Copy is empty in a colony until a building is selected or picked: it takes the last building put in
+        /// hand this session instead, so Copy and B work right after a load. Nothing ever taken: it stays empty.
+        /// </summary>
+        private static void SeedCopy(PlanScreen plan)
+        {
+            BuildingDef latest = PcBuildSearch.LatestOffered();
+            if (latest != null && (!latest.DebugOnly || DebugHandler.InstantBuildMode))
+            {
+                plan.lastSelectedBuildingDef = latest;
+                plan.RefreshCopyBuildingButton();
             }
         }
 

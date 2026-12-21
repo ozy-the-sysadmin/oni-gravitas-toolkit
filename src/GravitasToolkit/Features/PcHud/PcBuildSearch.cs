@@ -64,6 +64,19 @@ namespace GravitasToolkit.Features.PcHud
 
         public static void ForgetRecent() => recent.Clear();
 
+        /// <summary>The newest remembered building this colony's build menu offers, or null (the list lasts the session).</summary>
+        public static BuildingDef LatestOffered()
+        {
+            foreach (BuildingDef def in recent)
+            {
+                if (def != null && PcBuildBlock.Offered(def))
+                {
+                    return def;
+                }
+            }
+            return null;
+        }
+
         /// <summary>
         /// Draws the field at (x, y) of <paramref name="block"/> (w wide, h tall); its list opens above the block at
         /// <paramref name="blockX"/> / <paramref name="blockTop"/> (root space), as wide as the field plus 24.

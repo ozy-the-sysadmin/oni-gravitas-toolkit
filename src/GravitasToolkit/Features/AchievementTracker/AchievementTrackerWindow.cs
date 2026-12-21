@@ -66,6 +66,8 @@ namespace GravitasToolkit.Features
         // Kept for the session: a viewing convenience.
         private static Tab tab = Tab.InProgress;
         private static readonly HashSet<string> expanded = new HashSet<string>();
+        /// <summary>An achievement the next refresh scrolls to (opened from the toast).</summary>
+        private static string reveal;
         private static Vector2? lastPosition;
 
         private static TextStyleSetting nameStyle;
@@ -198,6 +200,15 @@ namespace GravitasToolkit.Features
         {
             lastPosition = null;
             expanded.Clear();
+            reveal = null;
+        }
+
+        /// <summary>The next window opens on this achievement: its tab (Earned or Lost), its row opened and scrolled to.</summary>
+        public static void FocusNext(string id, bool lost)
+        {
+            tab = lost ? Tab.Lost : Tab.Earned;
+            expanded.Add(id);
+            reveal = id;
         }
 
         public void Close()
@@ -226,6 +237,41 @@ namespace GravitasToolkit.Features
                 return;
             }
             UpdateRows();
+            if (reveal != null)
+            {
+                Reveal(reveal);
+                reveal = null;
+            }
+        }
+
+        /// <summary>Scrolls the list so the achievement's row is at the top of the view.</summary>
+        private void Reveal(string id)
+        {
+            RectTransform list = (RectTransform)content.transform;
+            ScrollRect scroll = list.GetComponentInParent<ScrollRect>();
+            if (scroll == null || scroll.content == null)
+            {
+                return;
+            }
+            foreach (Row row in rows)
+            {
+                if (row.Root == null || row.Info.Id != id || !row.Root.activeInHierarchy)
+                {
+                    continue;
+                }
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                RectTransform target = (RectTransform)row.Root.transform;
+                Vector3[] corners = new Vector3[4];
+                target.GetWorldCorners(corners);
+                float fromTop = scroll.content.rect.yMax - scroll.content.InverseTransformPoint(corners[1]).y;
+                RectTransform view = scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform;
+                float room = scroll.content.rect.height - view.rect.height;
+                if (room > 0f)
+                {
+                    scroll.verticalNormalizedPosition = 1f - Mathf.Clamp01((fromTop - 4f) / room);
+                }
+                return;
+            }
         }
 
         /// <summary>Pins changed elsewhere (an earned pin dropped off).</summary>

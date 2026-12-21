@@ -813,6 +813,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AchievementTracker { get; set; } = true;
 
+        [Option("Achievement tracker: announce achievements", "A small panel drops from the top of the screen when an achievement is earned or lost.", Interface)]
+        [JsonProperty]
+        public bool AchievementTrackerToast { get; set; } = true;
+
         // [PipPlantNotice]
         [Option("Pip planting notice", "A notice appears when a Pip plants a seed, naming the new plant.\n• Click it to go to the plant; several plantings share one notice.", Interface)]
         [JsonProperty]
