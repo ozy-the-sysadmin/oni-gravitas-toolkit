@@ -51,7 +51,9 @@ namespace GravitasToolkit.Features.Space
             PathDirty(traveler) = false;
             MovePotential(traveler) = 0f;
             Notify(craft);
-            Log.Info("Wormholes: " + craft.Name + " went from " + entry + " to " + exit + ", heading to " + destination);
+            // AxialI has no ToString of its own.
+            Log.Info("Wormholes: " + craft.Name + " went from " + entry.q + "," + entry.r + " to " + exit.q + "," + exit.r
+                + ", heading to " + destination.q + "," + destination.r);
         }
 
         private static void Notify(Clustercraft craft)
