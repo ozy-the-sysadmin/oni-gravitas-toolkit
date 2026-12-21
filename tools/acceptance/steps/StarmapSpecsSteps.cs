@@ -413,6 +413,15 @@ namespace OniTests
             KeepFog();
             ClusterGrid.Instance.GetFOWManager().RevealLocation(data.Entry(0), 0, 0);
             ScenarioContext.Values[PairKey] = 0;
+            // The notice expires after a few seconds: keep every title posted from now on.
+            List<string> posted = new List<string>();
+            Action<Notification> added = n => { if (n != null) posted.Add(Names.Plain(n.titleText)); };
+            // The publicized game assembly shows the event and its backing field under one name: through its EventInfo.
+            System.Reflection.EventInfo addedEvent = typeof(NotificationManager).GetEvent("notificationAdded");
+            NotificationManager manager = NotificationManager.Instance;
+            addedEvent.AddEventHandler(manager, added);
+            ScenarioContext.OnCleanup(() => { if (manager != null) addedEvent.RemoveEventHandler(manager, added); });
+            ScenarioContext.Values[PostedKey] = posted;
             StopRocketAt(craft, data.Entry(0));
             ScenarioContext.Note("the wormhole at " + Hex(data.Entry(0)) + ", its white hole at " + Hex(data.Exit(0)));
             yield return Kit.Frames(3);
@@ -429,7 +438,15 @@ namespace OniTests
         }
 
         [Then("a notice says the rocket came out of a white hole")]
-        public static IEnumerator CameOutNotice() => NoticeShown(string.Format(WormholeText.CameOutFormat, Rocket().Name), 5f);
+        public static IEnumerator CameOutNotice()
+        {
+            string want = Names.Plain(string.Format(WormholeText.CameOutFormat, Rocket().Name));
+            List<string> posted = Value<List<string>>(PostedKey, "no wormhole: \"Given the rocket has just reached a wormhole it was sent to\" first");
+            yield return Wait.GameTime(5f, () => posted.Contains(want) || NoticeTitles().Contains(want),
+                () => "no notice \"" + want + "\" was posted; posted: " + string.Join(" | ", posted.ToArray()));
+        }
+
+        private const string PostedKey = "starmap: notices posted since the rocket reached the wormhole";
 
         // ---------------------------------------------------------------- Rocket solar panels (RocketSolarDistance)
 

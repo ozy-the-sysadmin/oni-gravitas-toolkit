@@ -38,7 +38,7 @@ owner's test save folder (`testSaves`). "to record": the fact is not written dow
 | `AcceptanceHealthBaseGame.sav` | Base game | as the launch | Not a base save: written by `ModHealthBaseGame.feature` during a run | Its `@every-option-off` and `@without-mod` scenarios |
 | `AcceptanceBaseGame.sav` (repository) | Base game, no content pack | 766861 | A new Terra colony (seed 1, cycle 1) with every cell revealed (1,697 buildings once its templates spawned), no pending orders, no research; made as below | Every `@base-game` scenario (`acceptanceBaseGameSave`) |
 | Mid-game, every DLC (to make) | Spaced Out, every DLC | — | Steel, power, plastics, a Recreation Room, rockets researched; Bionic and Frosty Planet content | Industry specs: RobotBoosters, RoverRecharge, BottleTransport, GymSchedule (RemoteWork, RocketNotices and SpacePoiInfo make their rocket, discovered asteroid or revealed POI in the base save instead) |
-| Expanded starmap colony (to make) | Spaced Out, every DLC | — | A colony made with New colony's Space sheet: a sun, wormholes, discoveries placed | The space family (`ExpandedStarmap` and its settings) |
+| `AcceptanceStarmap.sav` (repository) | Spaced Out | 766861 | A new colony on the game's default cluster (seed 1) made with New colony's Space sheet: a yellow sun, eclipses and flares at level 2 from cycle 1, 2 wormhole pairs, discoveries, anomalies and the vault placed; every cell revealed; made as below | The space family (`ExpandedStarmap` and its settings, `@save:AcceptanceStarmap.sav`) |
 
 Making `AcceptanceBaseGame.sav` again (after a game update that breaks old saves, or to change it), in a harness run
 home only:
@@ -65,7 +65,7 @@ without a passing record; `none` = no spec.
 | `MiniPodDeconstruct` | A | A Mini-Pod can be deconstructed (Spaced Out) | `MiniPodDeconstruct.feature` | passes (build 766861) | — |
 | `SandboxUnlock` | A | The sandbox button turns sandbox off again | `SandboxUnlock.feature` | passes (build 766861) | — |
 | `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | `DrywallHidesPipes.feature` | passes (build 766861) | Draw order and looks |
-| `DebrisCard` | A | Selecting loose items on a tile lists them all in one card | `DebrisCard.feature` | passes (build 766861) | Card layout |
+| `DebrisCard` | A | Pointing at loose items on a tile lists them in one Debris group | `DebrisCard.feature` | passes (build 766861) | Card layout |
 | `MuteAlerts` | A | An alert of a muted building type makes no sound | `MuteAlerts.feature` | passes (build 766861) | — |
 | `AutoEject` | A | The Neural Vacillator finishes on its own | `AutoEject.feature` | passes (build 766861) | — |
 | `GeyserCalculator` | A | A geyser's panel shows the extra figures | `GeyserCalculator.feature` | passes (build 766861) | — |
@@ -109,9 +109,9 @@ without a passing record; `none` = no spec.
 | `RobotBoosters` (R) | B | A Rover, Biobot or Flydo takes one Bionic booster and gains its effect; the booster is kept through save and load | `RobotBoosters.feature` | passes (build 766861) | — |
 | `NoDrop` | A | A Duplicant keeps its load through a short interruption | `NoDrop.feature` | passes (build 766861) | — |
 | `IncubatorSignal` (R) | A | The Incubator's automation output is green while its egg wants a lullaby | `IncubatorSignal.feature` | passes (build 766861) | — |
-| `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); choosing a Duplicant refunds nothing | `PrintRefund.feature` | passes (build 766861) | — |
+| `PrintRefund` | B | Reject All at the Printing Pod brings the next print closer by the set share (30 %); printing a Duplicant refunds nothing (`@no-control`) | `PrintRefund.feature` | passes (build 766861) | — |
 | `AthleticGenerator` | B | A Manual Generator makes more power with a more athletic runner; the gain stops at the cap | `AthleticGenerator.feature` | passes (build 766861) | — |
-| `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; the cross cancels the whole queue; the queue is kept through save and load | `ResearchQueue.feature` | passes (build 766861) | Real mouse on the tree |
+| `ResearchQueue` | B | A click on research while another runs queues it; queued research starts in order; "Cancel all" in the Queue box empties the whole queue; the queue is kept through save and load | `ResearchQueue.feature` | passes (build 766861) | Real mouse on the tree |
 | `StorageCapacity` | B | A Storage Bin holds its capacity times the multiplier (typical value 2); back at 1 it holds the game's capacity | `StorageCapacity.feature` | passes (build 766861) | — |
 | `RenameAsteroids` | B | An asteroid renamed on the starmap shows the new name; the name is kept through save and load (Spaced Out) | `RenameAsteroids.feature` | passes (build 766861) | — |
 | `BuildableVacillator` (R) | B | The Neural Vacillator is in the Stations menu and gets built; a charged one gives a Duplicant a trait; a built one is kept through save and load | `BuildableVacillator.feature` | passes (build 766861) | Mirrored look |
@@ -153,19 +153,25 @@ without a passing record; `none` = no spec.
 | `RocketNotices` | A | A notice appears when a rocket reaches its destination (Spaced Out) | `RocketNotices.feature` | passes (build 766861) | — |
 | `DiscordStatus` | A | Discord shows the colony's name, cycle and Duplicants, follows a new cycle, and shows "In the main menu" after leaving (a Discord stand-in on a local pipe; the harness game never reaches the real Discord app) | `DiscordStatus.feature` | passes (build 766861) | The status in the real Discord app |
 | `FoodStorageDefaults` | B | A new Ration Box takes the food that keeps; a new Refrigerator takes the food that spoils; the default filter is kept through save and load | `FoodStorageDefaults.feature` | passes (build 766861) | — |
-| `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | — | none | Starmap looks |
-| `SpaceSun` | B | A colony made with a star has it on the centre hex; asteroids take their light from their distance; the star is kept through save and load | — | none | Star art |
-| `SkyEvents` | B | An eclipse stops sunlight on its planetoid while it lasts; a solar flare raises light and radiation; the schedule is kept through save and load | — | none | — |
+| `ExpandedStarmap` (R) | C | [Rule map](#rule-map-expandedstarmap) | `ExpandedStarmap.feature` | passes (build 766861) | Starmap looks |
+| `SpaceSun` | B | A colony made with a star has it on the centre hex; asteroids take their light from their distance; the star is kept through save and load | `ExpandedStarmap.feature` | passes (build 766861) | Star art |
+| `SkyEvents` | B | An eclipse stops sunlight on its planetoid while it lasts; a solar flare raises light and radiation; the schedule is kept through save and load | `ExpandedStarmap.feature` (eclipse only) | passes (build 766861) | — |
 | `SpaceTraits` | B | A Duplicant given a space trait by a discovery has its effect; the trait is kept through save and load | — | none | — |
-| `SpaceDiscoveries` | B | A revealed derelict shows "Unknown signal" until a rocket visits; a visit gives its reward; records are kept through save and load | — | none | Discovery log looks |
+| `SpaceDiscoveries` | B | A revealed derelict shows "Unknown signal" until a rocket visits; a visit gives its reward; records are kept through save and load | `ExpandedStarmap.feature` (signal and reward) | passes (build 766861) | Discovery log looks |
 | `SpaceFields` | B | Wild sky variety places the added fields; a rocket harvests one as a game field | — | none | — |
-| `SpaceComet` | B | A comet stops on a free outer hex with a notice ahead; its schedule is kept through save and load | — | none | Comet art |
+| `SpaceComet` | B | A comet stops on a free outer hex with a notice ahead; its schedule is kept through save and load | `ExpandedStarmap.feature` (notice and stop) | passes (build 766861) | Comet art |
 | `SpaceForecasts` | A | With a built telescope, a comet is announced 10 cycles ahead | — | none | — |
-| `RocketSolarDistance` | B | A rocket's solar panel in flight makes more power near the sun and less at the rim; landed, it makes the game's 60 W | — | none | — |
-| `Wormholes` | B | A rocket flying into a found wormhole comes out at its white hole; known links are kept through save and load | — | none | Wormhole art |
+| `RocketSolarDistance` | B | A rocket's solar panel in flight makes more power near the sun and less at the rim; landed, it makes the game's 60 W | `ExpandedStarmap.feature` (near the sun) | passes (build 766861) | — |
+| `Wormholes` | B | A rocket flying into a found wormhole comes out at its white hole; known links are kept through save and load | `ExpandedStarmap.feature` (the jump) | passes (build 766861) | Wormhole art |
 | `ProbeTheTear` | B | A rocket sent into the Temporal Tear comes back after 5 cycles with its reward; a recall brings it back with nothing; the probe is kept through save and load | — | none | — |
 | `SpaceArk` | B | A crewed rocket at the seed vault brings back its seeds and eggs; the vault is kept through save and load | — | none | — |
-| `SpaceSchematics` (R) | B | A claimed schematic adds its building to the build menu without research; a built one is kept through save and load; turned off, saved parts load as the game's modules | — | none | Building art |
+| `SpaceSchematics` (R) | B | A claimed schematic adds its building to the build menu without research; a built one is kept through save and load; turned off, saved parts load as the game's modules | `ExpandedStarmap.feature` (unlock) | passes (build 766861) | Building art |
+| `InstantDoorControl` | B | A door's Open/Auto/Locked setting applies at once, with no errand; a door errand already waiting gives way to the new setting; with "Also the enable/disable button", Disable Building applies at once (the door setting and enabled state are the game's own saved data: no save-and-load rule) | `InstantDoorControl.feature` | passes (build 766861) | — |
+| `GeyserOverlay` | A | The Geysers overlay shows a buried geyser with its kind and an outline in its state's colour (`@every-option-on`: the overlay is registered only when the option is on at load) | `GeyserOverlay.feature` | passes (build 766861) | Outline and label looks, label size at each zoom |
+| `ReplacementTileJoins` | A | A tile ordered over another tile is drawn joined to the tiles of its kind beside it | `ReplacementTileJoins.feature` | passes (build 766861) | How the joined sketch looks |
+| `RoomSeriesColours` | A | A room type outside a series (Stable) gets its own colour, apart from its category's (Greenhouse) | `RoomSeriesColours.feature` | passes (build 766861) | Whether the shades can be told apart |
+| `RandomLooks` | A | A drag of the Randomise Looks tool gives each building in the area another usable look | `RandomLooks.feature` | passes (build 766861) | Tool icon and place, hover card counts, Undo, filter list |
+| `PcHud` | A | The PC interface's build search puts the typed building in hand | `PcHud.feature` | passes (build 766861) | Panel looks in every theme at 100 %, 135 % and 1280x800; mouse wheel; key caps |
 | `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties`, `DupeLifeSocialNeed`, `DupeLifeGrief` (`.feature`) | passes (build 766861) | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
 
 Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) take the bool property named after a
@@ -299,14 +305,25 @@ Design: [performance-monitor.md](performance-monitor.md). Display only: it must 
 
 Design: [space.md](space.md). One switch over the space family: `SpaceSun`, `SkyEvents`, `SpaceTraits`,
 `SpaceDiscoveries`, `SpaceFields`, `SpaceComet`, `SpaceForecasts`, `RocketSolarDistance`, `Wormholes`, `ProbeTheTear`,
-`SpaceArk`, `SpaceSchematics`. Their own rules are in their rows above; they run on the Expanded starmap colony save.
+`SpaceArk`, `SpaceSchematics`. Their own rules are in their rows above; they run on `AcceptanceStarmap.sav`. Not
+specified yet: `SpaceTraits` (a trait choice inside an event), `SpaceFields` (needs a save made with Wild sky variety),
+`SpaceForecasts` (a built telescope), `ProbeTheTear` (an opened Tear, 5 cycles), `SpaceArk` (a crewed rocket parked a
+cycle), and the save-and-load rules other than the sun's.
+
+Making `AcceptanceStarmap.sav` again, in a harness run home only: `ClusterSetup` and `ExpandedStarmap` on in the run
+home's options file; `start --main-menu`; from a test run in the game, the default cluster chosen, New Game, the New
+colony window's `Setup.Seed = 1`, then `SpaceSheet.Open()`, `SetStar(StarClass.Yellow)`, `SetEclipses(2)`,
+`SetFlares(2)`, `SetHazardStart(1, 1)`, `SetWormholes(2)`, `Apply()`, Start; Embark with the Duplicants offered; paused,
+`Grid.Reveal` on every cell and about 2 s of frames; check `SpaceColonyData.StarmapReady` and the `placed` /
+`assigned` flags of `SpaceDiscoveriesData`, `WormholeData` and `SpaceSchematicsData`; `SaveLoader.Instance.Save(...)`;
+copy into `tools/acceptance/saves/`.
 
 | Rule | Scenarios |
 |---|---|
-| On (after a restart) and Spaced Out, New colony shows the Space sheet | none |
+| On (after a restart) and Spaced Out, New colony shows the Space sheet | New colony's Space button opens the Space sheet |
 | A colony made without a sun is the game's own | none |
 | Off, nothing of the family is offered; a colony that used it keeps what it has | none |
-| Each family member works only while this switch is on | none |
+| Each family member works only while this switch is on | Every scenario's control run (the switch off in game) |
 
 ## Order of work
 
