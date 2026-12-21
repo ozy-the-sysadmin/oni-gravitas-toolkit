@@ -1,1 +1,0 @@
-Achievement tracker: an option (off by default) to have a small panel drop from the top of the screen when the colony earns an achievement or can no longer earn one; click it to open the tracker on that achievement.

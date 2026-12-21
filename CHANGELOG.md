@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.27.0 - 2026-12-21
+
+### New
+- Achievement tracker: an option (off by default) to have a small panel drop from the top of the screen when the colony earns an achievement or can no longer earn one; click it to open the tracker on that achievement.
+- A Randomise Looks tool (option, off by default): drag over an area and every building in it gets a random look you can use; connected drywall, mouldings, farm tiles and wires change as one, and the last drag can be undone.
+
+### Changed
+- PC interface: Copy (B) works right after loading a colony, with the last building you took this session.
+
 ## v0.26.0 - 2026-12-20
 
 ### New
