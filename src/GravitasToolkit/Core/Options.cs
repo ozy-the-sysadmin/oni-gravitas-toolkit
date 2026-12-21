@@ -40,6 +40,7 @@ namespace GravitasToolkit.Core
         [Option("Zoom out limit", "How far the camera can zoom out (the game's limit is 20). Very high limits cost frame rate.", Camera)]
         [Limit(20, 500)]
         [JsonProperty]
+        [GameValue(20f)]
         public float ZoomOutMax { get; set; } = 100f;
 
         [Option("Higher sensor thresholds", "Lets you type sensor thresholds above the normal maximum.\n• The slider keeps its normal range; type the value instead.", Automation)]
@@ -50,6 +51,7 @@ namespace GravitasToolkit.Core
         [Limit(1, 100000)]
         [JsonProperty]
         [FeatureOption("SensorLimits")]
+        [GameValue(1f)]
         public float SensorLimitFactor { get; set; } = 100f;
 
         [Option("Supply buildings that are switched off", "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings (generators, terrariums, research stations...), ingredients of queued recipes for fabricators.\n• The building stays off, and nobody operates it, until it is back on.", Buildings)]
@@ -156,6 +158,7 @@ namespace GravitasToolkit.Core
         [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux.", Interface)]
         [Limit(0, 100)]
         [JsonProperty]
+        [GameValue(0)]
         public int DarknessStrength { get; set; } = 50;
 
         [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes.", Interface)]
@@ -351,6 +354,7 @@ namespace GravitasToolkit.Core
         // [DupeGeneration]
         [Option("Duplicant editing", "Customize Duplicants on their cards, and change what the Printing Pod offers.\n• <b>Customize:</b> name, interests, attributes, traits, reactions and outfit, within the points the roll is worth; every change is a trade.\n• <b>This setting:</b> which Duplicant cards get the Customize button.\n• <b>Printing Pod:</b> rerolls, chosen care packages and more choices, set below.", Duplicants)]
         [JsonProperty]
+        [GameValue(GravitasToolkit.Features.DupeGeneration.DupeEditingMode.Never)]
         public GravitasToolkit.Features.DupeGeneration.DupeEditingMode DupeGeneration { get; set; } = GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStart;
 
         [Option("Duplicant editing: change points", "Lets Customize change a Duplicant's points, up to 40; an attribute can then reach 20 instead of 12.", Duplicants)]
@@ -546,11 +550,13 @@ namespace GravitasToolkit.Core
         [Option("Fuller supply trips: search distance", "How far from the first stack, in tiles, a Duplicant looks for more of the same material (the base game: about 3).", Duplicants)]
         [Limit(3, 40)]
         [JsonProperty]
+        [GameValue(3)]
         public int EfficientSupplyDetour { get; set; } = 12;
 
         [Option("Storage bins: minimum top-up (kg)", "A Storage Bin or Conveyor Loader asks for more only once it is this much short (or half its capacity, if less), instead of 0.5 kg; 0 keeps the game's behaviour.", Duplicants)]
         [Limit(0, 1000)]
         [JsonProperty]
+        [GameValue(0f)]
         public float EfficientSupplyBinTopUp { get; set; } = 100f;
 
         // [MoreRooms]
@@ -647,6 +653,7 @@ namespace GravitasToolkit.Core
         [Option("Remote work: reach left and right (tiles)", "How far left and right of its dock the Remote Worker goes (the game: 12).", Buildings)]
         [Limit(12, 30)]
         [JsonProperty]
+        [GameValue(12)]
         public int RemoteWorkRange { get; set; } = 20;
 
         [Option("Remote work: climb ladders", "The Remote Worker walks and climbs ladders within a box around its dock, instead of keeping to the dock's floor.", Buildings)]
@@ -665,11 +672,13 @@ namespace GravitasToolkit.Core
         [Option("Remote work: oil per cycle of work (kg)", "Oil the Remote Worker uses per cycle of work, turned into as much gunk (the game: 20). At 4 kg, the 70 kg a dock and its robot hold last 17 cycles of work.", Buildings)]
         [Limit(0, 20)]
         [JsonProperty]
+        [GameValue(20f)]
         public float RemoteWorkOilPerCycle { get; set; } = 4f;
 
         [Option("Remote work: speed without oil (%)", "How fast a Remote Worker out of oil works, compared with a lubricated one.", Buildings)]
         [Limit(10, 100)]
         [JsonProperty]
+        [GameValue(100)]
         public int RemoteWorkDrySpeed { get; set; } = 50;
 
         [Option("Remote work: dock and controller use power", "The dock and the controller draw their 120 W, and give off their heat, only while a job runs.", Buildings)]
@@ -718,6 +727,7 @@ namespace GravitasToolkit.Core
         [Option("Remote work: operator experience (%)", "Share of the on-site experience the Duplicant at a Remote Controller gets from the robot's work (the game: 0).", Buildings)]
         [Limit(0, 100)]
         [JsonProperty]
+        [GameValue(0)]
         public int RemoteWorkExperience { get; set; } = 50;
 
         // [RobotBoosters]
@@ -753,6 +763,7 @@ namespace GravitasToolkit.Core
         [Option("Printing Pod: refund (%)", "Share of the wait given back on Reject All. At 30, the usual 3-cycle wait becomes 2.1 cycles.", Duplicants)]
         [Limit(0, 50)]
         [JsonProperty]
+        [GameValue(0)]
         public int PrintRefundPercent { get; set; } = 30;
 
         // [AthleticGenerator]
@@ -780,21 +791,25 @@ namespace GravitasToolkit.Core
         [Option("Storage capacity: solid storage", "Multiplier for the Storage Bin, Smart Storage Bin, Automatic Dispenser (20,000 kg each) and Storage Tile (1,000 kg).", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
         [JsonProperty]
+        [GameValue(1f)]
         public float StorageCapacitySolid { get; set; } = 1f;
 
         [Option("Storage capacity: food storage", "Multiplier for the Ration Box (150 kg), Refrigerator (100 kg) and Mini Fridge (50 kg).", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
         [JsonProperty]
+        [GameValue(1f)]
         public float StorageCapacityFood { get; set; } = 1f;
 
         [Option("Storage capacity: Liquid Reservoir", "Multiplier for the Liquid Reservoir (5,000 kg); its pipe intake follows.", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
         [JsonProperty]
+        [GameValue(1f)]
         public float StorageCapacityLiquid { get; set; } = 1f;
 
         [Option("Storage capacity: Gas Reservoir", "Multiplier for the Gas Reservoir (1,000 kg); its pipe intake follows.", Buildings, Format = "F1")]
         [Limit(1, 10, 0.5)]
         [JsonProperty]
+        [GameValue(1f)]
         public float StorageCapacityGas { get; set; } = 1f;
 
         // [FoodStorageDefaults]

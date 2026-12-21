@@ -59,6 +59,8 @@ namespace GravitasToolkit.Core
         private static readonly Color ResetLinkColour = new Color32(233, 184, 201, 255);
 
         private static readonly Color CardColour = PUITuning.Colors.DialogDarkBackground;
+        private static readonly Color GameMarkColour = new Color(1f, 1f, 1f, 0.7f);
+        private static readonly Color BaseGameButtonColour = new Color32(92, 97, 122, 255);
         private static readonly Color CardHoverColour = new Color32(57, 62, 80, 255);
         /// <summary>Behind card icons: a step lighter than the card and its hover colour.</summary>
         private static readonly Color IconPlateColour = new Color32(78, 84, 106, 255);
@@ -79,6 +81,7 @@ namespace GravitasToolkit.Core
         private static TextStyleSetting fieldStyle;
         private static TextStyleSetting placeholderStyle;
         private static TextStyleSetting stageHeadingStyle;
+        private static TextStyleSetting baseGameStyle;
 
         private sealed class Tab
         {
@@ -254,6 +257,7 @@ namespace GravitasToolkit.Core
             summaryStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, newColor: SummaryColour));
             dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: UiPalette.Dim));
             stageHeadingStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11, newColor: UiPalette.Dim, style: FontStyles.Bold);
+            baseGameStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, style: FontStyles.Bold);
             warnWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: global::Constants.WARNING_COLOR));
             fieldStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14);
             placeholderStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 14, newColor: UiPalette.Dim, style: FontStyles.Italic);
@@ -833,6 +837,11 @@ namespace GravitasToolkit.Core
             PPanel titleRow = new PPanel("TitleRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8 };
             titleRow.AddChild(new PLabel("Title") { Text = entry.Title, TextStyle = titleStyle, TextAlignment = TextAnchor.MiddleLeft }
                 .AddOnRealize(go => card.Title = go.GetComponentInChildren<LocText>()));
+            string baseGame = entry.BaseGameNote();
+            if (baseGame != null)
+            {
+                titleRow.AddChild(BaseGameButton(entry, baseGame));
+            }
             titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOn).AddOnRealize(go => card.SwitchedOnChip = go));
             titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOff).AddOnRealize(go => card.SwitchedOffChip = go));
             titleRow.AddChild(LabelChip(OptionsLabel.Changed).AddOnRealize(go => card.ChangedChip = go));
@@ -884,6 +893,29 @@ namespace GravitasToolkit.Core
         }
 
         /// <summary>A label on a card; a click filters the list by it.</summary>
+        /// <summary>The small "i" after a card's title: pointing at it shows the base-game note; a click (or a tap, where
+        /// nothing can point) shows it in the help pane.</summary>
+        private PLabel BaseGameButton(FeatureEntry entry, string note)
+        {
+            return new PLabel("BaseGame")
+            {
+                Text = "i",
+                TextStyle = baseGameStyle,
+                BackColor = BaseGameButtonColour,
+                // About 20 units square at 100 %: a finger can hit it on the Deck.
+                Margin = new RectOffset(8, 8, 2, 2),
+                ToolTip = "<b>" + T.BaseGameHeading + "</b>\n" + note,
+            }.AddOnRealize(go =>
+            {
+                if (go.TryGetComponent(out Image back))
+                {
+                    back.sprite = PUITuning.Images.ButtonBorder;
+                    back.type = Image.Type.Sliced;
+                }
+                go.AddComponent<PointerRelay>().Click = () => Guard("BaseGame", () => ShowBaseGame(entry, note));
+            });
+        }
+
         private PLabel LabelChip(OptionsLabel label, string text = null, string tooltip = null)
         {
             PLabel chip = Chip(label.ToString(), text ?? OptionsLabels.Name(label), tooltip ?? OptionsLabels.Tooltip(label), OptionsLabels.Colour(label));
@@ -1138,7 +1170,14 @@ namespace GravitasToolkit.Core
                     InitialValue = option.ToSlider(option.GetNumber(model.Working)),
                     PreferredLength = SliderLength,
                     OnValueChanged = (source, position) => Guard("Slider", () => OnSlider(control, position)),
-                }.AddOnRealize(go => control.Slider = go.GetComponent<KSlider>()));
+                }.AddOnRealize(go =>
+                {
+                    control.Slider = go.GetComponent<KSlider>();
+                    if (option.GameValue != null)
+                    {
+                        AddGameMark(go, option.ToSlider(Convert.ToDouble(option.GameValue, CultureInfo.InvariantCulture)));
+                    }
+                }));
             }
             PTextField value = Field("Value", option.FormatNumber(option.GetNumber(model.Working)), 64f, 12, TextAlignmentOptions.Right,
                 text => Guard("Value", () => OnTyped(control, text)));
@@ -1148,6 +1187,21 @@ namespace GravitasToolkit.Core
             {
                 row.AddChild(new PLabel("Unit") { Text = option.Unit, TextStyle = labelStyle, TextAlignment = TextAnchor.MiddleLeft });
             }
+        }
+
+        /// <summary>A thin mark across the slider at the base game's value, drawn under the handle.</summary>
+        private static void AddGameMark(GameObject slider, float position)
+        {
+            GameObject mark = new GameObject("GameValue", typeof(RectTransform), typeof(Image));
+            RectTransform rect = (RectTransform)mark.transform;
+            rect.SetParent(slider.transform, false);
+            rect.anchorMin = new Vector2(position, 0f);
+            rect.anchorMax = new Vector2(position, 1f);
+            rect.sizeDelta = new Vector2(2f, 6f);
+            mark.GetComponent<Image>().color = GameMarkColour;
+            mark.GetComponent<Image>().raycastTarget = false;
+            Transform handle = slider.transform.Find("Handle Slide Area");
+            rect.SetSiblingIndex(handle != null ? handle.GetSiblingIndex() : slider.transform.childCount - 1);
         }
 
         /// <summary>
@@ -1690,6 +1744,22 @@ namespace GravitasToolkit.Core
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
         }
 
+        private void ShowBaseGame(FeatureEntry entry, string note)
+        {
+            if (helpContent == null)
+            {
+                return;
+            }
+            helpShown = null;
+            helpTitle.SetText(entry.Title);
+            helpSubtitle.SetText(T.BaseGameHeading);
+            helpBody.SetText(note);
+            helpNote.SetText(" ");
+            helpImage.sprite = null;
+            helpImageBox.SetActive(false);
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)helpContent.transform);
+        }
+
         /// <summary>Under a feature's help: its stage when not stable, content it needs that is missing here, the restart
         /// note, and who had the idea when it comes from a Workshop mod.</summary>
         private static string FeatureNote(FeatureEntry entry)
@@ -1727,6 +1797,10 @@ namespace GravitasToolkit.Core
         {
             StringBuilder note = new StringBuilder(string.Format(T.DefaultFormat, option.FormatValue(option.Default)));
             note.Append('.');
+            if (option.GameValue != null)
+            {
+                note.Append(' ').AppendFormat(T.BaseGameFormat, option.FormatValue(option.GameValue));
+            }
             if (option.Kind == OptionKind.Number && option.HasLimit)
             {
                 note.Append(' ').AppendFormat(T.RangeFormat, option.FormatNumber(option.Min), option.FormatNumber(option.Max));

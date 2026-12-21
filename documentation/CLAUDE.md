@@ -55,6 +55,8 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
    features touch the same prefab or method (see the comments there).
 4. **Text.** Player-facing strings are `static LocString` fields (never `const` or `readonly`) grouped at the top of the
    class, or in a `<Feature>Text.cs` for big features; a new class with texts gets a line in `Core/StringTables.cs`.
+   A feature also gets one sentence on what the base game does there, in `Core/OptionsScreen/BaseGameText.cs`, and
+   `[GameValue(x)]` on each setting the base game has a value for.
    One sentence per text, `{0}` placeholders instead of concatenation; read the field when the text is shown, never copy
    it into a static or an object built at load. Regenerate the template
    (`dotnet build tools/StringsTemplate/StringsTemplate.csproj -c Release`). Plain wording, short.

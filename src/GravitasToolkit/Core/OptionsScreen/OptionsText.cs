@@ -162,6 +162,12 @@ namespace GravitasToolkit.Core
         public static LocString HelpBetaNote = "<b>Beta</b>: it may still change in balance, looks or behaviour.";
         public static LocString HelpAlphaNote = "<b>Alpha</b>: experimental, it may have bugs and change a lot.";
         public static LocString HelpNeedsRestart = "Changing it needs a restart.";
+        /// <summary>Heading of the base-game note behind a card's "i" button.</summary>
+        public static LocString BaseGameHeading = "In the base game";
+        /// <summary>A setting's line in the base-game note: {0} its label, {1} the base game's value.</summary>
+        public static LocString BaseGameValueFormat = "{0}: {1}";
+        /// <summary>After a setting's default in its help: {0} the base game's value.</summary>
+        public static LocString BaseGameFormat = "Base game: {0}.";
         /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
         public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";
 

@@ -142,6 +142,10 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
   `OptionsFilterLabels`, written at once, apart from Apply and Cancel.
 - Texts: an option's description is one sentence (the card's summary), then `\n• ` bullets the opened card shows; say
   what it adds, not what stays as in the base game, nor what turning it off does.
+- Base-game note: a card whose feature has a sentence in `BaseGameText.cs` (one `LocString` field per feature id) or a
+  setting with `[GameValue(...)]` gets a small "i" after its title; pointing at it shows "In the base game", the
+  sentence and each setting's base-game value, and a click shows the same in the help pane (a tap on the Deck). A
+  setting's help adds "Base game: <value>", and its slider a thin mark at that value.
 - Every string of the screen is in `OptionsText.cs`; feature texts come from the `[Option]` attributes.
 - Previews in the help pane: `src/GravitasToolkit/previews/<FeatureId>.png` (our own screenshots only).
 - `UiShots opt:open` (and `opt:expand:<Id>`) leaves the screen open for screenshots.

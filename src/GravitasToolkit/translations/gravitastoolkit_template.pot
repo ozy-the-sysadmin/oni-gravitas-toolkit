@@ -11854,6 +11854,521 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.APPLY_TOOLTIP"
 msgid "Saves the settings and applies them to the game."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ACHIEVEMENT_TRACKER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ACHIEVEMENT_TRACKER"
+msgid "The pause menu's Colony Summary lists achievements, earned or failed, with progress for only a few; nothing stays on screen."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ALL_SKINS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ALL_SKINS"
+msgid "You can use only the building, clothing and artwork skins you own."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ATHLETIC_GENERATOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ATHLETIC_GENERATOR"
+msgid "The Manual Generator makes 400 W whatever the runner's Athletics."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTOSAVE_DRAG_FIX
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTOSAVE_DRAG_FIX"
+msgid "An autosave that starts while you press the mouse can cancel the drag, losing a dig area or cutting a pipe run short."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_EJECT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_EJECT"
+msgid "The Neural Vacillator and the Teleporter wait for you to press their button, then move the camera to them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_SUIT_DELIVERY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_SUIT_DELIVERY"
+msgid "A dock whose suit was taken stays empty until that suit is returned or you press Deliver Suit again."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BATCH_STYLES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BATCH_STYLES"
+msgid "A blueprint is chosen per building in its Blueprint tab, or copied to others by dragging Copy Blueprint over them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BETTER_AIR_FILTERS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BETTER_AIR_FILTERS"
+msgid "Deodorizers can only be built on a floor and cannot be rotated."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BIONIC_STRESS_REACTIONS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BIONIC_STRESS_REACTIONS"
+msgid "Every Bionic Duplicant is a Stunner under stress, and a Rainmaker or Flash Mobber when Overjoyed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BLUEPRINTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BLUEPRINTS"
+msgid "Layouts cannot be saved or shared; every build order is placed by hand, or one building at a time with Copy Building."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BOTTLER_AUTO_DROP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BOTTLER_AUTO_DROP"
+msgid "A full canister or bottle stays in its filler, which waits for a Duplicant to collect it before filling the next."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BOTTLE_TRANSPORT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BOTTLE_TRANSPORT"
+msgid "Auto-Sweepers and conveyor rails never move bottles or canisters; Duplicants carry them by hand."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_BACKWALL
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_BACKWALL"
+msgid "Natural backwall comes only with the map; once dug away it cannot be built back."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_VACILLATOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_VACILLATOR"
+msgid "Neural Vacillators cannot be built; they are found only in ruins on the map, recharged with Vacillator Recharges."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_WOOD_PILE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDABLE_WOOD_PILE"
+msgid "The Wood Pile cannot be built; it is found only on Frosty Planet maps."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDING_RANGES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BUILDING_RANGES"
+msgid "Only a few buildings, such as the Auto-Sweeper, show their range; pumps, intakes, the Liquid Tepidizer and cooling fans show none."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CLASSIC_MAGMA
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CLASSIC_MAGMA"
+msgid "Since U59, magma is drawn with a cracked-crust texture."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CLUSTER_SETUP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CLUSTER_SETUP"
+msgid "New Game goes through separate screens for cluster, settings and story traits; the asteroid count comes with the chosen cluster."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CRITTERS_FALL_THROUGH_OPEN_DOORS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CRITTERS_FALL_THROUGH_OPEN_DOORS"
+msgid "Critters walk and climb on doors even when the doors are set to Open."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CRITTER_INVENTORY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.CRITTER_INVENTORY"
+msgid "The All Resources window lists no living critters; only the daily report counts wild and tame critters."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DARKNESS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DARKNESS"
+msgid "Unlit cells look as bright as lit ones; light shows only in the Light Overlay."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DEBRIS_CARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DEBRIS_CARD"
+msgid "The hover card stacks one card per object under the cursor, so a pile of loose items makes a long column of cards."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DISCORD_STATUS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DISCORD_STATUS"
+msgid "The game shows nothing about your colony in your Discord status."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DISPENSER_DROP_GUARD
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DISPENSER_DROP_GUARD"
+msgid "Duplicants and Auto-Sweepers may carry what an Automatic Dispenser drops straight back into it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DRYWALL_HIDES_PIPES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DRYWALL_HIDES_PIPES"
+msgid "Pipes, conveyor rails and wires are drawn in front of Drywall."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_GENERATION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_GENERATION"
+msgid "Duplicants can only be rerolled at colony start; the Printing Pod offers four choices, one or two of them care packages."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_LIFE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_LIFE"
+msgid "Duplicants have no friendships, rivals, likes or fulfilment, and there are no planned parties or dinners."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EFFICIENT_SUPPLY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EFFICIENT_SUPPLY"
+msgid "A supply trip adds only stacks within about 3 tiles of the first; Storage Bins ask for more once 0.5 kg short."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EXPANDED_STARMAP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EXPANDED_STARMAP"
+msgid "The starmap holds asteroids, resource fields, Gravitas stations and the Temporal Tear; there is no sun, eclipse, comet, wormhole or derelict."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EXTRA_DUPLICANTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EXTRA_DUPLICANTS"
+msgid "Only the game's own Duplicants can be printed or chosen for a new colony."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FALLING_SAND
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FALLING_SAND"
+msgid "Loose material that falls after a dig is not marked again; you mark it yourself."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FILTERABLE_COMPOST
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FILTERABLE_COMPOST"
+msgid "You mark each stack for compost with its Compost button; only Rot Piles are composted without being marked."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FOOD_STORAGE_DEFAULTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FOOD_STORAGE_DEFAULTS"
+msgid "A new Ration Box, Refrigerator or Mini Fridge accepts nothing until you tick foods in its filter."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERMS_ABSORBED
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERMS_ABSORBED"
+msgid "Germ exposure gives a hidden random chance of falling sick, depending on germ resistance; there is no visible germ amount."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_DIFFICULTY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_DIFFICULTY"
+msgid "Germs have no world setting; the Disease setting only changes how easily Duplicants fall sick from germs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_OVERLAY_FILTER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_OVERLAY_FILTER"
+msgid "The germ overlay always shows every germ type at once."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_SENSOR_FILTER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GERM_SENSOR_FILTER"
+msgid "Germ sensors count germs of every type alike."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR"
+msgid "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed; other figures you work out yourself."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_OVERLAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_OVERLAY"
+msgid "There is no geyser overlay; you find geysers on the map and select each one to see whether it is erupting or dormant."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GYM_SCHEDULE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GYM_SCHEDULE"
+msgid "There is no Gym room or Exercise shift; Duplicants run Manual Generators only as work, while the batteries need charging."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HAIRSTYLE_CONTENT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HAIRSTYLE_CONTENT"
+msgid "Hairstyle and Duplicant mods made for Dupery do nothing unless the Dupery mod is installed too."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HIDE_ALERTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HIDE_ALERTS"
+msgid "Alerts stay listed until their cause is gone; only a few have a dismiss button, and no kind can be hidden."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HOLIDAY_DECORATIONS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.HOLIDAY_DECORATIONS"
+msgid "There are no seasonal buildings; holiday looks come only as owned blueprints such as the Holiday Lamp."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INCUBATOR_SIGNAL
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INCUBATOR_SIGNAL"
+msgid "The Incubator has an automation input but no output, and draws its full 240 W whenever it holds an egg."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SANDBOX
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SANDBOX"
+msgid "Sandbox Instant Build only places buildings at once; dig, deconstruct, mop, empty pipe and harvest still wait for Duplicants."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SWITCH_TOGGLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SWITCH_TOGGLE"
+msgid "To flip a switch you select it and press the button in its side panel."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOADING_SCREEN
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOADING_SCREEN"
+msgid "Loading a colony shows a plain \"Loading...\" text."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOGIC_LABELS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOGIC_LABELS"
+msgid "The automation overlay shows wires and signals only; you select a sensor or gate to see its setting."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MATERIAL_FINDER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MATERIAL_FINDER"
+msgid "The Materials overlay colours everything by material, but cannot pick out one material and find everything built from it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MATERIAL_PROPERTIES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MATERIAL_PROPERTIES"
+msgid "When choosing a building's material you see its decor and overheat effects; conductivity, heat capacity and melting point are only in the database."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT"
+msgid "The Mini-Pod cannot be deconstructed, so it stays where you first built it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MOD_CLEANUP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MOD_CLEANUP"
+msgid "An unsubscribed mod whose files cannot be deleted stays in the Mods screen, and a Workshop update can switch a mod off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MORE_ROOMS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MORE_ROOMS"
+msgid "There is no Workshop, Gallery, Pantry or similar room; the Hospital, Kitchen and Greenhouse give no speed or fertilizer bonus."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MUTE_ALERTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MUTE_ALERTS"
+msgid "Every building shows its notifications, status icons and damage bar; there is no way to silence one building type."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_DROP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_DROP"
+msgid "A Duplicant interrupted during a delivery, even briefly to catch their breath or emote, drops the load where they stand."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_MANUAL_DELIVERY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_MANUAL_DELIVERY"
+msgid "Only the Conveyor Loader and Conveyor Receptacle can refuse Duplicants; every other building is supplied by hand whenever Duplicants can reach it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PC_HUD
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PC_HUD"
+msgid "The build menu and tools sit along the bottom of the screen, management screens and overlays along the top."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PERF_MONITOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PERF_MONITOR"
+msgid "The game shows no frame rate or performance figures during play."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SODA_FOUNTAIN
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SODA_FOUNTAIN"
+msgid "Duplicants carry Carbon Dioxide to the Soda Fountain by hand; only its water comes by pipe."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SUPER_COMPUTER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SUPER_COMPUTER"
+msgid "Duplicants carry water to the Super Computer by hand; it has no pipe input."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIP_PLANT_NOTICE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIP_PLANT_NOTICE"
+msgid "Pips plant seeds without any notice; you find new plants by spotting them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIP_PLANT_OVERLAY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIP_PLANT_OVERLAY"
+msgid "There is no overlay for Pip planting; where a Pip can plant follows rules you cannot see."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PLAN_WITHOUT_MATERIALS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PLAN_WITHOUT_MATERIALS"
+msgid "A build order can only be placed with a material you already have enough of."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.POLLEN_MOOD
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.POLLEN_MOOD"
+msgid "Breathing Floral Scent gives Duplicants without Allergies the Smelled Flowers effect, which adds no morale."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PRINT_REFUND
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PRINT_REFUND"
+msgid "Reject All gives nothing back: the next Printables come after the full 3-cycle wait."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUEUE_FOR_SINKS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUEUE_FOR_SINKS"
+msgid "A Duplicant passing a busy wash station or Ore Scrubber walks on without washing."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RANDOM_LOOKS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RANDOM_LOOKS"
+msgid "Each building's look is picked one by one in its Blueprint tab, or copied by dragging Copy Blueprint."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REAL_TIME_CLOCK
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REAL_TIME_CLOCK"
+msgid "The game shows no clock with your computer's time."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REFUEL_WHEN_DISABLED
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REFUEL_WHEN_DISABLED"
+msgid "Duplicants stop refuelling or stocking a building while automation or a power cut keeps it off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REMOTE_WORK
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REMOTE_WORK"
+msgid "The Remote Worker works only on its dock's floor, 12 tiles each way, burns 20 kg of oil per cycle and needs both pipes."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RENAME_ASTEROIDS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RENAME_ASTEROIDS"
+msgid "Asteroids keep the names given at world generation; only rockets can be renamed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REPLACEMENT_TILE_JOINS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REPLACEMENT_TILE_JOINS"
+msgid "A tile ordered over another tile draws as a lone framed block until built, not joined to its row."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REPLACE_POWER_BRIDGES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.REPLACE_POWER_BRIDGES"
+msgid "A wire bridge or joint plate must be deconstructed before another can be built in its place."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RESEARCH_QUEUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RESEARCH_QUEUE"
+msgid "Clicking a technology researches it and its missing prerequisites, but only one target at a time; clicking another replaces it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROBOT_BOOSTERS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROBOT_BOOSTERS"
+msgid "Boosters fit Bionic Duplicants only; robots have no skills, so they cannot dig Very Firm material or build conveyor rails."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROCKET_NOTICES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROCKET_NOTICES"
+msgid "Rockets give no notice when they reach a space point of interest or empty hex, nor when nothing is left to collect there."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROOM_SERIES_COLOURS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROOM_SERIES_COLOURS"
+msgid "The Room Overlay colours rooms by category, so a Kitchen looks the same as a Mess Hall."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROTATE_BUILDINGS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROTATE_BUILDINGS"
+msgid "Only some buildings can be flipped or rotated while placing; the rest keep one fixed orientation."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROVER_RECHARGE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ROVER_RECHARGE"
+msgid "A Rover's battery lasts 10 cycles and cannot be recharged outside its module; when it runs out, the Rover shuts down for good."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SAFE_ROW_DECONSTRUCT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SAFE_ROW_DECONSTRUCT"
+msgid "Duplicants take apart the nearest pieces first, so a ledge or ladder over a drop can strand them or stay half-built."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_DEBUG
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_DEBUG"
+msgid "The debug keys work only when a debug_enable.txt file sits in the game's folder."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_TOOLS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_TOOLS"
+msgid "The sandbox Destroy tool wipes everything in a cell, and the Spawner offers no artifacts or geysers."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_UNLOCK
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SANDBOX_UNLOCK"
+msgid "Once sandbox is unlocked for a colony, its button greys out and the colony stays a sandbox colony for good."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SENSOR_LIMITS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SENSOR_LIMITS"
+msgid "Each sensor's threshold stops at a fixed maximum, whether you drag the slider or type the value."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SKILL_QUEUE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SKILL_QUEUE"
+msgid "Skills are learned one at a time by hand, each when the Duplicant has a free skill point."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SPACE_POI_INFO
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SPACE_POI_INFO"
+msgid "A space point of interest shows its remaining mass and each element's share, not its maximum, refill rate or time until full."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STEAM_DECK
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STEAM_DECK"
+msgid "On a Steam Deck the game keeps its desktop interface and is played with a controller layout and an on-screen cursor."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STEEL_LADDER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STEEL_LADDER"
+msgid "The fastest ladder is the Plastic Ladder, climbed 1.2 times as fast as a Ladder."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STORAGE_CAPACITY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STORAGE_CAPACITY"
+msgid "Storage Bins hold 20,000 kg, Ration Boxes 150 kg, Refrigerators 100 kg, Liquid Reservoirs 5,000 kg and Gas Reservoirs 1,000 kg."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STUCK_RECOVERY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STUCK_RECOVERY"
+msgid "An entombed Duplicant is moved to the first open neighbouring cell, which can be a pocket beyond a wall."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SUIT_TRASH_OUTPUT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SUIT_TRASH_OUTPUT"
+msgid "Worn-out suits, and the oxygen or jet fuel left in them, are dropped on the floor where the Duplicant takes the suit off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEPY_DOCK_PORTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEPY_DOCK_PORTS"
+msgid "Sweepy's Dock has no outputs; Duplicants carry away what Sweepy collects, and a full dock leaves Sweepy waiting."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEP_BY_TYPE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEP_BY_TYPE"
+msgid "The Sweep tool marks every loose item in the dragged area; you cannot pick which kinds."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.TUBE_CROSSINGS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.TUBE_CROSSINGS"
+msgid "A Transit Tube cannot share a cell with a ladder or Fire Pole."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.UNBURY_ITEMS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.UNBURY_ITEMS"
+msgid "Items that end up inside Neutronium stay there for good, since Neutronium cannot be dug."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.UNIFIED_RATES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.UNIFIED_RATES"
+msgid "Each rate is shown either per second or per cycle, depending on where it appears."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.VSYNC_SETTING
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.VSYNC_SETTING"
+msgid "The Graphics options have no Vertical Sync choice; the quality level decides it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WASTE_NOT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WASTE_NOT"
+msgid "Duplicants eat the freshest food in a storage first, and food storages accept food however close to rotting it is."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WRANGLE_AND_CARRY
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WRANGLE_AND_CARRY"
+msgid "A wrangled critter lies bagged on the floor until a delivery errand brings it to a Critter Drop-Off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ZOOM_OUT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ZOOM_OUT"
+msgid "The camera stops zooming out at a fixed limit of 20."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_FORMAT"
+msgid "Base game: {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_HEADING
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_HEADING"
+msgid "In the base game"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_VALUE_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME_VALUE_FORMAT"
+msgid "{0}: {1}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CANCEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.CANCEL"
 msgid "Cancel"

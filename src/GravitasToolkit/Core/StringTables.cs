@@ -15,6 +15,7 @@ namespace GravitasToolkit.Core
         internal static readonly KeyValuePair<Type, string>[] All =
         {
             T(typeof(OptionsText), "OPTIONS_SCREEN"),
+            T(typeof(BaseGameText), "OPTIONS_SCREEN.BASE_GAME"),
             T(typeof(GravitasToolkit.Features.NewColony.Ui.NcText), "NEW_COLONY.WINDOW"),
             T(typeof(GravitasToolkit.Features.NewColony.ColonyText), "NEW_COLONY.COLONY"),
             T(typeof(GravitasToolkit.Features.Space.SpaceText), "SPACE"),

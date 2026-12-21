@@ -52,6 +52,7 @@ namespace GravitasToolkit.Core
             AtOpen = atOpen;
             RestartRequired = property.GetCustomAttribute<RestartRequiredAttribute>() != null;
             Dlc = property.GetCustomAttribute<OptionDlcAttribute>()?.Dlc ?? FeatureDlc.None;
+            GameValue = property.GetCustomAttribute<GameValueAttribute>()?.Value;
             Type type = property.PropertyType;
             if (type == typeof(bool))
             {
@@ -127,6 +128,9 @@ namespace GravitasToolkit.Core
 
         /// <summary>The DLCs this option needs beyond its feature's.</summary>
         public FeatureDlc Dlc { get; }
+
+        /// <summary>The base game's value, from [GameValue]; null where the base game has none.</summary>
+        public object GameValue { get; }
 
         public FeatureEntry Owner { get; set; }
 
@@ -323,6 +327,30 @@ namespace GravitasToolkit.Core
         public FeatureDlc Dlc => Info != null ? Info.Dlc : FeatureDlc.None;
 
         public FeatureStage Stage => Info != null ? Info.Stage : FeatureStage.Stable;
+
+        /// <summary>The base-game note behind the card's "i" button: <see cref="BaseGameText"/>'s sentence, then each
+        /// setting's base-game value; null when there is neither. Built when shown, in the loaded language.</summary>
+        public string BaseGameNote()
+        {
+            StringBuilder note = new StringBuilder();
+            LocString sentence = BaseGameText.Of(Id);
+            if (sentence != null)
+            {
+                note.Append(sentence);
+            }
+            foreach (OptionEntry option in Options)
+            {
+                if (option.GameValue != null)
+                {
+                    if (note.Length > 0)
+                    {
+                        note.Append('\n');
+                    }
+                    note.AppendFormat(OptionsText.BaseGameValueFormat, option.Label, option.FormatValue(option.GameValue));
+                }
+            }
+            return note.Length > 0 ? note.ToString() : null;
+        }
 
         public string Title { get; private set; }
 

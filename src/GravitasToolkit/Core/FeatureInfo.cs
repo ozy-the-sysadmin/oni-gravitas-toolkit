@@ -135,4 +135,19 @@ namespace GravitasToolkit.Core
 
         public FeatureDlc Dlc { get; }
     }
+
+    /// <summary>
+    /// The value the base game uses where this setting has an equivalent (the zoom limit: 20). The options screen shows
+    /// it in the card's base-game note, in the setting's help and as a mark on its slider.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    internal sealed class GameValueAttribute : Attribute
+    {
+        public GameValueAttribute(object value)
+        {
+            Value = value;
+        }
+
+        public object Value { get; }
+    }
 }
