@@ -11876,7 +11876,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_EJECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_EJECT"
-msgid "The Neural Vacillator and the Teleporter wait for you to press their button, then move the camera to them."
+msgid "The Neural Vacillator and the Teleporter wait for you to press their button."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.AUTO_SUIT_DELIVERY
@@ -11901,7 +11901,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BLUEPRINTS
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BLUEPRINTS"
-msgid "Layouts cannot be saved or shared; every build order is placed by hand, or one building at a time with Copy Building."
+msgid "Layouts cannot be saved or shared; every build order is placed by hand."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.BOTTLER_AUTO_DROP
@@ -12006,7 +12006,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FALLING_SAND
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FALLING_SAND"
-msgid "Loose material that falls after a dig is not marked again; you mark it yourself."
+msgid "Loose material like sand that falls after a dig is left in the ground."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FILTERABLE_COMPOST
@@ -12041,12 +12041,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR"
-msgid "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed; other figures you work out yourself."
+msgid "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_OVERLAY
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_OVERLAY"
-msgid "There is no geyser overlay; you find geysers on the map and select each one to see whether it is erupting or dormant."
+msgid "There is no geyser overlay."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GYM_SCHEDULE
@@ -12106,7 +12106,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT"
-msgid "The Mini-Pod cannot be deconstructed, so it stays where you first built it."
+msgid "The Mini-Pod cannot be deconstructed."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MOD_CLEANUP
@@ -12146,12 +12146,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SODA_FOUNTAIN
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SODA_FOUNTAIN"
-msgid "Duplicants carry Carbon Dioxide to the Soda Fountain by hand; only its water comes by pipe."
+msgid "Duplicants carry Carbon Dioxide to the Soda Fountain by hand."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SUPER_COMPUTER
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIPED_SUPER_COMPUTER"
-msgid "Duplicants carry water to the Super Computer by hand; it has no pipe input."
+msgid "Duplicants carry water to the Super Computer by hand only."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PIP_PLANT_NOTICE
@@ -12276,7 +12276,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SKILL_QUEUE
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SKILL_QUEUE"
-msgid "Skills are learned one at a time by hand, each when the Duplicant has a free skill point."
+msgid "Skills are learned one at a time by hand."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SPACE_POI_INFO
@@ -12306,7 +12306,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SUIT_TRASH_OUTPUT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SUIT_TRASH_OUTPUT"
-msgid "Worn-out suits, and the oxygen or jet fuel left in them, are dropped on the floor where the Duplicant takes the suit off."
+msgid "Worn-out suits, and the oxygen or jet fuel left in them are dropped on the floor where the Duplicant takes the suit off."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEPY_DOCK_PORTS
@@ -12346,7 +12346,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WRANGLE_AND_CARRY
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.WRANGLE_AND_CARRY"
-msgid "A wrangled critter lies bagged on the floor until a delivery errand brings it to a Critter Drop-Off."
+msgid "A wrangled critter lies bagged on the floor until a delivery errand takes care of it."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.ZOOM_OUT

@@ -10,17 +10,17 @@ namespace GravitasToolkit.Core
     /// </summary>
     internal static class BaseGameText
     {
-        public static LocString MiniPodDeconstruct = "The Mini-Pod cannot be deconstructed, so it stays where you first built it.";
+        public static LocString MiniPodDeconstruct = "The Mini-Pod cannot be deconstructed.";
         public static LocString DrywallHidesPipes = "Pipes, conveyor rails and wires are drawn in front of Drywall.";
-        public static LocString AutoEject = "The Neural Vacillator and the Teleporter wait for you to press their button, then move the camera to them.";
+        public static LocString AutoEject = "The Neural Vacillator and the Teleporter wait for you to press their button.";
         public static LocString QueueForSinks = "A Duplicant passing a busy wash station or Ore Scrubber walks on without washing.";
-        public static LocString SuitTrashOutput = "Worn-out suits, and the oxygen or jet fuel left in them, are dropped on the floor where the Duplicant takes the suit off.";
+        public static LocString SuitTrashOutput = "Worn-out suits, and the oxygen or jet fuel left in them are dropped on the floor where the Duplicant takes the suit off.";
         public static LocString BuildableBackwall = "Natural backwall comes only with the map; once dug away it cannot be built back.";
         public static LocString BetterAirFilters = "Deodorizers can only be built on a floor and cannot be rotated.";
-        public static LocString SkillQueue = "Skills are learned one at a time by hand, each when the Duplicant has a free skill point.";
-        public static LocString WrangleAndCarry = "A wrangled critter lies bagged on the floor until a delivery errand brings it to a Critter Drop-Off.";
-        public static LocString PipedSuperComputer = "Duplicants carry water to the Super Computer by hand; it has no pipe input.";
-        public static LocString FallingSand = "Loose material that falls after a dig is not marked again; you mark it yourself.";
+        public static LocString SkillQueue = "Skills are learned one at a time by hand.";
+        public static LocString WrangleAndCarry = "A wrangled critter lies bagged on the floor until a delivery errand takes care of it.";
+        public static LocString PipedSuperComputer = "Duplicants carry water to the Super Computer by hand only.";
+        public static LocString FallingSand = "Loose material like sand that falls after a dig is left in the ground.";
         public static LocString DupeGeneration = "Duplicants can only be rerolled at colony start; the Printing Pod offers four choices, one or two of them care packages.";
         public static LocString TubeCrossings = "A Transit Tube cannot share a cell with a ladder or Fire Pole.";
         public static LocString BatchStyles = "A blueprint is chosen per building in its Blueprint tab, or copied to others by dragging Copy Blueprint over them.";
@@ -28,11 +28,11 @@ namespace GravitasToolkit.Core
         public static LocString PrintRefund = "Reject All gives nothing back: the next Printables come after the full 3-cycle wait.";
         public static LocString AthleticGenerator = "The Manual Generator makes 400 W whatever the runner's Athletics.";
         public static LocString BuildableVacillator = "Neural Vacillators cannot be built; they are found only in ruins on the map, recharged with Vacillator Recharges.";
-        public static LocString PipedSodaFountain = "Duplicants carry Carbon Dioxide to the Soda Fountain by hand; only its water comes by pipe.";
+        public static LocString PipedSodaFountain = "Duplicants carry Carbon Dioxide to the Soda Fountain by hand.";
         public static LocString HairstyleContent = "Hairstyle and Duplicant mods made for Dupery do nothing unless the Dupery mod is installed too.";
         public static LocString ExtraDuplicants = "Only the game's own Duplicants can be printed or chosen for a new colony.";
         public static LocString StuckRecovery = "An entombed Duplicant is moved to the first open neighbouring cell, which can be a pocket beyond a wall.";
-        public static LocString Blueprints = "Layouts cannot be saved or shared; every build order is placed by hand, or one building at a time with Copy Building.";
+        public static LocString Blueprints = "Layouts cannot be saved or shared; every build order is placed by hand.";
         public static LocString BionicStressReactions = "Every Bionic Duplicant is a Stunner under stress, and a Rainmaker or Flash Mobber when Overjoyed.";
         public static LocString PlanWithoutMaterials = "A build order can only be placed with a material you already have enough of.";
         public static LocString SafeRowDeconstruct = "Duplicants take apart the nearest pieces first, so a ledge or ladder over a drop can strand them or stay half-built.";
@@ -48,10 +48,10 @@ namespace GravitasToolkit.Core
         public static LocString RandomLooks = "Each building's look is picked one by one in its Blueprint tab, or copied by dragging Copy Blueprint.";
         public static LocString SensorLimits = "Each sensor's threshold stops at a fixed maximum, whether you drag the slider or type the value.";
         public static LocString DebrisCard = "The hover card stacks one card per object under the cursor, so a pile of loose items makes a long column of cards.";
-        public static LocString GeyserCalculator = "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed; other figures you work out yourself.";
+        public static LocString GeyserCalculator = "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed.";
         public static LocString BuildingRanges = "Only a few buildings, such as the Auto-Sweeper, show their range; pumps, intakes, the Liquid Tepidizer and cooling fans show none.";
         public static LocString PipPlantOverlay = "There is no overlay for Pip planting; where a Pip can plant follows rules you cannot see.";
-        public static LocString GeyserOverlay = "There is no geyser overlay; you find geysers on the map and select each one to see whether it is erupting or dormant.";
+        public static LocString GeyserOverlay = "There is no geyser overlay.";
         public static LocString LogicLabels = "The automation overlay shows wires and signals only; you select a sensor or gate to see its setting.";
         public static LocString NoManualDelivery = "Only the Conveyor Loader and Conveyor Receptacle can refuse Duplicants; every other building is supplied by hand whenever Duplicants can reach it.";
         public static LocString RefuelWhenDisabled = "Duplicants stop refuelling or stocking a building while automation or a power cut keeps it off.";
