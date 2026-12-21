@@ -10324,6 +10324,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_YEAR_CYCLES.TOOLTIP"
 msgid "How many cycles make a year, for print days and partnership anniversaries."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPLICANT_LIST_SEARCH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPLICANT_LIST_SEARCH.NAME"
+msgid "Duplicant search"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPLICANT_LIST_SEARCH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPLICANT_LIST_SEARCH.TOOLTIP"
+msgid "A search field above the lists of Duplicants and robots in the door permission, building assignment and rocket crew screens.\n• Type part of a name to show only the matching rows."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.EFFICIENT_SUPPLY.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.EFFICIENT_SUPPLY.NAME"
 msgid "Fuller supply trips"
@@ -12017,6 +12027,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_LIFE
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPE_LIFE"
 msgid "Duplicants have no friendships, rivals, likes or fulfilment, and there are no planned parties or dinners."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPLICANT_LIST_SEARCH
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.DUPLICANT_LIST_SEARCH"
+msgid "Doors, beds and rocket crews list every Duplicant, with no search field."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.EFFICIENT_SUPPLY

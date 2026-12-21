@@ -14,6 +14,7 @@ namespace GravitasToolkit.Core
         public static LocString DrywallHidesPipes = "Pipes, conveyor rails and wires are drawn in front of Drywall.";
         public static LocString AutoEject = "The Neural Vacillator and the Teleporter wait for you to press their button.";
         public static LocString InstantDoorControl = "A Duplicant has to walk to a door to change its Open, Auto or Locked setting, and to a building to enable or disable it.";
+        public static LocString DuplicantListSearch = "Doors, beds and rocket crews list every Duplicant, with no search field.";
         public static LocString RocketHatchAccess = "Any Duplicant may board or leave a landed rocket, except while its crew is called or a launch is pending.";
         public static LocString QueueForSinks = "A Duplicant passing a busy wash station or Ore Scrubber walks on without washing.";
         public static LocString SuitTrashOutput = "Worn-out suits, and the oxygen or jet fuel left in them are dropped on the floor where the Duplicant takes the suit off.";

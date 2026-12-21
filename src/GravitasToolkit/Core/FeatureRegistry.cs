@@ -130,6 +130,7 @@ namespace GravitasToolkit.Core
             new GravitasToolkit.Features.RandomLooks.RandomLooksFeature(),
             new InstantDoorControl(),
             new RocketHatchAccess(),
+            new DuplicantListSearch(),
         };
 
         public static IReadOnlyList<Feature> All => features;
