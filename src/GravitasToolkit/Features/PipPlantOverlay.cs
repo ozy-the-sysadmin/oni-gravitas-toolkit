@@ -26,12 +26,9 @@ namespace GravitasToolkit.Features
     /// seed's own rules (the game's PlantableSeed.TestSuitableGround), and select a Pip to also mark
     /// the places that Pip cannot reach.
     ///
-    /// Adding an overlay takes five registrations, all redone by the game on every colony load:
-    /// the mode itself (OverlayScreen.RegisterModes), its per-cell colour function
-    /// (SimDebugView.getColourFuncs), its menu button (OverlayMenu.InitializeToggles), its legend
-    /// (OverlayLegend) and an entry in StatusItem's overlay table. The colour function is called from
-    /// worker threads, so it only reads an array that the mode fills on the main thread. All five are made only
-    /// when the option is on as the colony loads, so turning it on or off takes effect at the next load.
+    /// The overlay's registrations are made through Core/ModOverlay.cs: as a colony loads with the option on, or when it
+    /// is turned on in game. The colour function is called from worker threads, so it only reads an array that the mode
+    /// fills on the main thread.
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:overlay_farming", IdeaBy = "Peter Han", IdeaMod = "Pip Plant Overlay")]
     internal sealed class PipPlantOverlay : Feature
@@ -105,6 +102,9 @@ namespace GravitasToolkit.Features
 
         private static PipPlantOverlay instance;
 
+        private static readonly ModOverlay overlay = new ModOverlay(ModeId, () => new Mode(), CellColour, "overlay_farming",
+            () => ButtonText, () => ButtonTooltip, () => ButtonText);
+
         /// <summary>What the colour function reads: one reason per cell. Replaced, never modified, once published.</summary>
         private static volatile byte[] published;
 
@@ -135,19 +135,28 @@ namespace GravitasToolkit.Features
                 nameof(OverlayLegend_OnSpawn_Postfix), "OverlayLegend.OnSpawn");
         }
 
-        // ---- Registration -----------------------------------------------------------------------
+        protected override void OnActiveChanged()
+        {
+            try
+            {
+                overlay.SetLive(Active);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PipPlantOverlay.SetLive", e);
+            }
+        }
+
+        // ---- Registration (Core/ModOverlay.cs) ----------------------------------------------------
 
         private static void RegisterModes_Postfix(OverlayScreen __instance)
         {
             try
             {
-                // Like the button, every registration is made per colony load and only with the option on then:
-                // with it off the game's overlay tables are exactly the game's own.
-                if (!instance.Active)
+                if (instance.Active)
                 {
-                    return;
+                    overlay.AtRegisterModes(__instance);
                 }
-                __instance.RegisterMode(new Mode());
             }
             catch (Exception e)
             {
@@ -159,15 +168,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!instance.Active)
-                {
-                    // The table is static: drop an entry left by an earlier colony loaded with the option on.
-                    StatusItem.overlayBitfieldMap.Remove(ModeId);
-                    return;
-                }
-                __instance.getColourFuncs[ModeId] = CellColour;
-                // Without an entry the game logs a warning each time a hover card asks about this overlay.
-                StatusItem.overlayBitfieldMap[ModeId] = StatusItem.StatusItemOverlays.None;
+                overlay.AtSimDebugView(__instance, instance.Active);
             }
             catch (Exception e)
             {
@@ -179,11 +180,9 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                // The button list is built once per colony load, so the toggle takes effect on the next load.
-                if (instance.Active && __instance.overlayToggleInfos != null)
+                if (instance.Active)
                 {
-                    __instance.overlayToggleInfos.Add(new OverlayMenu.OverlayToggleInfo(
-                        ButtonText, "overlay_farming", ModeId, "", global::Action.NumActions, ButtonTooltip, ButtonText));
+                    overlay.AtMenu(__instance);
                 }
             }
             catch (Exception e)
@@ -196,18 +195,10 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                List<OverlayLegend.OverlayInfo> infos = __instance.overlayInfoList;
-                if (!instance.Active || __instance != OverlayLegend.Instance || infos == null || infos.Exists(info => info.mode == ModeId))
+                if (instance.Active)
                 {
-                    return;
+                    overlay.AtLegend(__instance);
                 }
-                infos.Add(new OverlayLegend.OverlayInfo
-                {
-                    name = ButtonText,
-                    mode = ModeId,
-                    infoUnits = new List<OverlayLegend.OverlayInfoUnit>(),
-                    isProgrammaticallyPopulated = true,
-                });
             }
             catch (Exception e)
             {
