@@ -624,7 +624,7 @@ namespace GravitasToolkit.Core
         // [RandomLooks]
         [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel.", Buildings)]
         [JsonProperty]
-        public bool RandomLooks { get; set; } = true;
+        public bool RandomLooks { get; set; } = false;
 
         // [RoverRecharge]
         [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• At 20% battery. One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
@@ -820,7 +820,7 @@ namespace GravitasToolkit.Core
 
         [Option("Achievement tracker: announce achievements", "A small panel drops from the top of the screen when an achievement is earned or lost.", Interface)]
         [JsonProperty]
-        public bool AchievementTrackerToast { get; set; } = true;
+        public bool AchievementTrackerToast { get; set; } = false;
 
         // [PipPlantNotice]
         [Option("Pip planting notice", "A notice appears when a Pip plants a seed, naming the new plant.\n• Click it to go to the plant; several plantings share one notice.", Interface)]
