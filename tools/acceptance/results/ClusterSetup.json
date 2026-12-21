@@ -1,9 +1,9 @@
 {
   "feature": "New colony",
   "file": "tools/acceptance/ClusterSetup.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
   "scenarios": [
     {
       "name": "New Game opens the New colony window and none of the game\u0027s setup screens",
@@ -37,9 +37,9 @@
     },
     {
       "name": "Demolior without a Temporal Tear shows an error and disables Start",
-      "verdict": "pass",
-      "control": "ok",
-      "reason": ""
+      "verdict": "fail",
+      "control": "",
+      "reason": "the player removes the Temporal Tear from the New colony window\u0027s list: the points of interest list shows no row for the Temporal Tear"
     },
     {
       "name": "A saved preset loads the setup it was saved with",
@@ -69,12 +69,6 @@
       "name": "Base game: Demolior and the Geothermal Heat Pump can be ticked on a cluster that has neither",
       "verdict": "pass",
       "control": "ok",
-      "reason": ""
-    },
-    {
-      "name": "With the option off at load, New Game opens the game\u0027s own setup screens",
-      "verdict": "pass",
-      "control": "",
       "reason": ""
     }
   ]
