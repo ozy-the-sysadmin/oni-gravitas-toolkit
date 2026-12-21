@@ -11241,7 +11241,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_HATCH_ACCESS.TOOLTIP"
-msgid "Choose who may board or leave each rocket, from the door permissions screen on its habitat module.\n• Up arrow: may board. Down arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside."
+msgid "Choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.\n• Right arrow: may board. Left arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.NAME
@@ -16251,7 +16251,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.HEADER_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.HEADER_TOOLTIP"
-msgid "The arrows set who may board (up) and leave (down) by default. Click the name to collapse."
+msgid "The arrows set who may board (right) and leave (left) by default. Click the name to collapse."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.ROCKET_HATCH_ACCESS.MAY_BOARD

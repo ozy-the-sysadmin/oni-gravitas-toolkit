@@ -278,7 +278,7 @@ namespace GravitasToolkit.Core
         public bool InstantDoorControlBuildings { get; set; } = false;
 
         // [RocketHatchAccess]
-        [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module.\n• Up arrow: may board. Down arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]
+        [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.\n• Right arrow: may board. Left arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]
         [JsonProperty]
         public bool RocketHatchAccess { get; set; } = false;
 

@@ -8,8 +8,8 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// The player's boarding rules for one rocket, saved with its habitat module, in the door screen's terms:
-    /// <see cref="AccessControl.Permission.GoLeft"/> = may board only, <see cref="AccessControl.Permission.GoRight"/> =
-    /// may leave only. Per Duplicant (by the KPrefabID instance id of its MinionAssignablesProxy, as the game's doors key
+    /// <see cref="AccessControl.Permission.GoRight"/> (right arrow) = may board only, <see cref="AccessControl.Permission.GoLeft"/>
+    /// (left arrow) = may leave only. Per Duplicant (by the KPrefabID instance id of its MinionAssignablesProxy, as the game's doors key
     /// them) and a default per Duplicant model; no entry means Both. Added the first time the player changes a rule.
     /// A save loaded without the mod skips this component.
     /// </summary>
@@ -134,9 +134,9 @@ namespace GravitasToolkit.Features
         }
 
         public static bool MayBoard(AccessControl.Permission permission) =>
-            permission == AccessControl.Permission.Both || permission == AccessControl.Permission.GoLeft;
+            permission == AccessControl.Permission.Both || permission == AccessControl.Permission.GoRight;
 
         public static bool MayLeave(AccessControl.Permission permission) =>
-            permission == AccessControl.Permission.Both || permission == AccessControl.Permission.GoRight;
+            permission == AccessControl.Permission.Both || permission == AccessControl.Permission.GoLeft;
     }
 }

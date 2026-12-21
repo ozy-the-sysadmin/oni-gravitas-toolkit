@@ -10,7 +10,8 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// Spaced Out: the game's door permissions screen on a rocket's habitat module, to forbid Duplicants to board or to
-    /// leave that rocket. The screen's arrows are turned to point up (may board) and down (may leave).
+    /// leave that rocket: the right arrow is "may board", the left arrow "may leave". The interior door inside the rocket
+    /// shows the same screen, on the same rules.
     ///
     /// The hatch already has the game's AccessControl (exterior door, and the interior door inside the rocket), but
     /// PassengerRocketModule.RefreshAccessStatus rewrites both doors' rule for every Duplicant on each refresh, and
@@ -32,7 +33,7 @@ namespace GravitasToolkit.Features
         private static LocString MayNotBoard = "May not board this rocket. Click to allow.";
         private static LocString MayLeave = "May leave this rocket. Click to forbid.";
         private static LocString MayNotLeave = "May not leave this rocket. Click to allow.";
-        private static LocString HeaderTooltip = "The arrows set who may board (up) and leave (down) by default. Click the name to collapse.";
+        private static LocString HeaderTooltip = "The arrows set who may board (right) and leave (left) by default. Click the name to collapse.";
         private static LocString RowDefaultTooltip = "Click to switch between the default and this Duplicant's own rule.";
 
         private static RocketHatchAccess instance;
@@ -121,11 +122,41 @@ namespace GravitasToolkit.Features
             ReapplyAll();
         }
 
-        /// <summary>True when <paramref name="control"/> is a habitat module's hatch and the feature is on.</summary>
-        private static bool IsHatch(AccessControl control) =>
-            instance.Active && control != null && control.GetComponent<PassengerRocketModule>() != null;
+        /// <summary>True when <paramref name="control"/> is a rocket hatch (habitat module or its interior door) and the feature is on.</summary>
+        private static bool IsHatch(AccessControl control) => instance.Active && Module(control) != null;
 
-        private static RocketHatchPermissions Rules(AccessControl control) => control.GetComponent<RocketHatchPermissions>();
+        /// <summary>The habitat module whose rules <paramref name="control"/> follows: its own, or its interior door's rocket.</summary>
+        private static PassengerRocketModule Module(AccessControl control)
+        {
+            if (control == null)
+            {
+                return null;
+            }
+            PassengerRocketModule module = control.GetComponent<PassengerRocketModule>();
+            ClustercraftInteriorDoor interior = module == null ? control.GetComponent<ClustercraftInteriorDoor>() : null;
+            if (interior == null)
+            {
+                return module;
+            }
+            WorldContainer world = interior.GetMyWorld();
+            Clustercraft craft = world != null ? world.GetComponent<Clustercraft>() : null;
+            if (craft == null)
+            {
+                return null;
+            }
+            foreach (Ref<RocketModuleCluster> part in craft.ModuleInterface.ClusterModules)
+            {
+                RocketModuleCluster rocketModule = part.Get();
+                PassengerRocketModule candidate = rocketModule != null ? rocketModule.GetComponent<PassengerRocketModule>() : null;
+                if (candidate != null && candidate.GetComponent<ClustercraftExteriorDoor>().GetInteriorDoor() == interior)
+                {
+                    return candidate;
+                }
+            }
+            return null;
+        }
+
+        private static RocketHatchPermissions Rules(AccessControl control) => Module(control).GetComponent<RocketHatchPermissions>();
 
         // ---- Patches ----------------------------------------------------------------------------
 
@@ -183,7 +214,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!IsHatch(__instance) || !(data is GameObject source))
+                if (!instance.Active || __instance.GetComponent<PassengerRocketModule>() == null || !(data is GameObject source))
                 {
                     return;
                 }
@@ -280,16 +311,11 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>
-        /// On a hatch the two arrows point up (may board) and down (may leave), with our tooltips; on a door they are
-        /// put back as the game made them.
-        /// </summary>
+        /// <summary>On a hatch the arrows get our tooltips (right: may board, left: may leave); on a door the game's come back.</summary>
         private static void DressArrows(HierarchyReferences refs, bool hatch)
         {
-            MultiToggle board = refs.GetReference<MultiToggle>("ToggleLeft");
-            MultiToggle leave = refs.GetReference<MultiToggle>("ToggleRight");
-            Turn(board, hatch);
-            Turn(leave, hatch);
+            MultiToggle board = refs.GetReference<MultiToggle>("ToggleRight");
+            MultiToggle leave = refs.GetReference<MultiToggle>("ToggleLeft");
             if (hatch)
             {
                 SetTip(board, board.CurrentState == 0 ? MayBoard : MayNotBoard);
@@ -299,16 +325,6 @@ namespace GravitasToolkit.Features
             {
                 RestoreTip(board);
                 RestoreTip(leave);
-            }
-        }
-
-        /// <summary>A quarter turn clockwise: the left arrow then points up, the right one down.</summary>
-        private static void Turn(MultiToggle toggle, bool hatch)
-        {
-            Transform arrow = toggle.transform.Find("Arrow");
-            if (arrow != null)
-            {
-                arrow.localRotation = hatch ? Quaternion.Euler(0f, 0f, -90f) : Quaternion.identity;
             }
         }
 
@@ -428,7 +444,7 @@ namespace GravitasToolkit.Features
         /// <summary>The rules to change, made on first use; the doors follow at once.</summary>
         private static void Edit(AccessControl control, Action<RocketHatchPermissions> change)
         {
-            RocketHatchPermissions rules = Rules(control) ?? control.gameObject.AddComponent<RocketHatchPermissions>();
+            RocketHatchPermissions rules = Rules(control) ?? Module(control).gameObject.AddComponent<RocketHatchPermissions>();
             change(rules);
             rules.Reapply();
         }
