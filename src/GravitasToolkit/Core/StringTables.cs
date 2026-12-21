@@ -55,6 +55,7 @@ namespace GravitasToolkit.Core
             T(typeof(AthleticGenerator), "ATHLETIC_GENERATOR"),
             T(typeof(AutoSuitDelivery), "AUTO_SUIT_DELIVERY"),
             T(typeof(BatchStyles), "BATCH_STYLES"),
+            T(typeof(GravitasToolkit.Features.RandomLooks.RandomLooksFeature), "RANDOM_LOOKS"),
             T(typeof(BottlerAutoDrop), "BOTTLER_AUTO_DROP"),
             T(typeof(DispenserDropGuard), "DISPENSER_DROP_GUARD"),
             T(typeof(QueueForSinks), "QUEUE_FOR_SINKS"),

@@ -38,16 +38,16 @@ namespace GravitasToolkit.Features
         private static LocString LockedTooltip = "This blueprint is not unlocked, so it cannot be applied to other buildings.";
         private static LocString ConfirmTitle = "Apply Blueprint";
         private static LocString ConfirmText = "Give {0} buildings ({1}) the {2} blueprint?";
-        private static LocString DoneText = "{0} restyled";
+        internal static LocString DoneText = "{0} restyled";
         private static LocString DefaultSkinName = "default";
 
         /// <summary>A batch of this size or more asks first; it overwrites skins chosen one by one.</summary>
         private const int ConfirmAtCount = 50;
 
         /// <summary>Buildings restyled per frame: each swap rebuilds that building's anims once.</summary>
-        private const int PerFrame = 60;
+        internal const int PerFrame = 60;
 
-        private const string DefaultFacadeId = "DEFAULT_FACADE";
+        internal const string DefaultFacadeId = "DEFAULT_FACADE";
         private const string RowName = "GravitasToolkitBatchStyles";
 
         private static BatchStyles instance;
@@ -392,7 +392,7 @@ namespace GravitasToolkit.Features
             Finish(panel, source, facadeId, changed);
         }
 
-        private static bool ApplyOne(BuildingFacade target, string facadeId, BuildingFacadeResource resource)
+        internal static bool ApplyOne(BuildingFacade target, string facadeId, BuildingFacadeResource resource)
         {
             try
             {
@@ -425,9 +425,7 @@ namespace GravitasToolkit.Features
             {
                 if (changed > 0 && source != null)
                 {
-                    PermitResource permit = facadeId == DefaultFacadeId ? null : Db.Get().Permits.TryGet(facadeId);
-                    KFMOD.PlayUISoundWithParameter(
-                        GlobalAssets.GetSound(KleiInventoryScreen.GetFacadeItemSoundName(permit) + "_Click"), "Unlocked", 1f);
+                    PlayRestyleSound(facadeId);
                     if (PopFXManager.Instance != null)
                     {
                         PopFXManager.Instance.SpawnFX(PopFXManager.Instance.sprite_Building,
@@ -444,6 +442,14 @@ namespace GravitasToolkit.Features
             {
                 Log.WarnOnce("BatchStyles.Finish", e);
             }
+        }
+
+        /// <summary>The sound the Blueprint tab plays when a skin is applied, once for a whole batch.</summary>
+        internal static void PlayRestyleSound(string facadeId)
+        {
+            PermitResource permit = facadeId == DefaultFacadeId ? null : Db.Get().Permits.TryGet(facadeId);
+            KFMOD.PlayUISoundWithParameter(
+                GlobalAssets.GetSound(KleiInventoryScreen.GetFacadeItemSoundName(permit) + "_Click"), "Unlocked", 1f);
         }
 
         // ---- Finding the buildings ------------------------------------------------------------------
@@ -535,13 +541,13 @@ namespace GravitasToolkit.Features
         // ---- Skins ----------------------------------------------------------------------------------
 
         /// <summary>The game writes no facade, "" or "DEFAULT_FACADE" for the default look.</summary>
-        private static string Normalize(string facadeId)
+        internal static string Normalize(string facadeId)
         {
             return string.IsNullOrEmpty(facadeId) ? DefaultFacadeId : facadeId;
         }
 
         /// <summary>The default look always; a skin only if it exists and the player owns it.</summary>
-        private static bool IsUsable(string facadeId)
+        internal static bool IsUsable(string facadeId)
         {
             if (facadeId == DefaultFacadeId)
             {

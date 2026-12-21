@@ -235,6 +235,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             foreach (ToolMenu.ToolCollection collection in collections)
             {
+                // A modded tool whose feature is off keeps its collection but hides its button.
+                if (collection.toggle != null && !collection.toggle.activeSelf)
+                {
+                    continue;
+                }
                 foreach (ToolMenu.ToolInfo info in collection.tools)
                 {
                     if (!string.IsNullOrEmpty(info.toolName))

@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (107), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (108), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -43,6 +43,7 @@ Columns:
 | `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | on | no | nothing | — | orig |
 | `AutoEject` | Neural Vacillator and Teleporter finish without the button press; the automatic finish leaves the camera alone (trait shown as a notification, not a dialog). | on | no | nothing | acceptance/AutoEject.feature | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | — | orig |
+| `RandomLooks` | Randomise Looks drag tool in the tool bar (and the PC interface): every finished building in the area with two or more usable looks gets a random other one; joined pieces (drywall, mouldings, farm tiles, wires, found through the game's `AnimTileable` / `KAnimGraphTileVisualizer` joins) change per connected group, the whole group even past the area (tinted while dragging). Filter All / Backwall / Buildings; "N restyled" pop-up; Undo of the last drag at the foot of the filter list (not saved). No hotkey. | on | no | skins, saved by the game | — | Moono (2026-12-20) |
 | `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | — | orig, Moono |
 | `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs carry the rotation once the option has ever been on (`RotateBuildingsUsed`; options files from before the flag count as used), so a save keeps mirrored buildings with the option off; a player who never used it gets no `Rotatable` on these buildings; the option gates only the build tool (blueprints keep their saved orientation). | on | yes | orientation of mirrored or turned buildings (the game's `Rotatable`) | — | Moono (2026-12-02) |
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | UiShots | Moono |

@@ -621,6 +621,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool BatchStyles { get; set; } = true;
 
+        // [RandomLooks]
+        [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel.", Buildings)]
+        [JsonProperty]
+        public bool RandomLooks { get; set; } = true;
+
         // [RoverRecharge]
         [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• At 20% battery. One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
         [JsonProperty]
