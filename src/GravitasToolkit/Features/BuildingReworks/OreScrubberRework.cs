@@ -9,15 +9,15 @@ namespace GravitasToolkit.Features.BuildingReworks
 {
     /// <summary>
     /// A pass lasts as long as the cleaning takes, at the base game's speed, and uses chlorine in proportion. What is
-    /// left of the pass once the carried items are clean goes to the Duplicant's own germs. Who stops is unchanged.
+    /// left of the pass once the carried items are clean goes to the Duplicant's own germs, if the option says so. Who stops is unchanged.
     /// </summary>
     [FeatureInfo(FeatureCategory.Reworks, "building:OreScrubber", Building = "OreScrubber", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class OreScrubberRework : BuildingRework
     {
         private const float MinPassSeconds = 2f;
 
-        /// <summary>One Wash Basin's worth.</summary>
-        private static int BodyRemovalCount => WashBasinConfig.DISEASE_REMOVAL_COUNT;
+        /// <summary>The Duplicant's own germs a pass removes: one Wash Basin's worth, or none.</summary>
+        private static int BodyRemovalCount => Options.Instance.BuildingReworksOreScrubberBody ? WashBasinConfig.DISEASE_REMOVAL_COUNT : 0;
 
         private static OreScrubberRework instance;
 
@@ -136,7 +136,8 @@ namespace GravitasToolkit.Features.BuildingReworks
                 clean &= taken == germs;
             }
             PrimaryElement body = worker.GetComponent<PrimaryElement>();
-            int onBody = Mathf.Min(body.DiseaseCount, BodyRemovalCount - pass.fromBody);
+            // Never below 0: the option may be turned off in the middle of a pass.
+            int onBody = Mathf.Clamp(BodyRemovalCount - pass.fromBody, 0, body.DiseaseCount);
             int washed = Mathf.Min(onBody, budget);
             if (washed > 0)
             {
@@ -188,7 +189,7 @@ namespace GravitasToolkit.Features.BuildingReworks
         {
             try
             {
-                if (!instance.Active)
+                if (!instance.Active || BodyRemovalCount == 0)
                 {
                     return;
                 }

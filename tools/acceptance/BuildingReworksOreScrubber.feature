@@ -28,3 +28,17 @@ Feature: Building reworks, Ore Scrubber
     And the Duplicant has 40000 Food Poisoning germs on its hands
     When the player sends the Duplicant to the left end of the lab
     Then the Duplicant gets there within 60 seconds without using the Ore Scrubber
+
+  Scenario: With the Duplicant's own cleaning turned off, a pass cleans the load only
+    Given a lab
+    And the "Ore Scrubber: also cleans the Duplicant" setting is off
+    And a finished Storage Bin in the lab
+    And the Storage Bin is set to store Iron Ore
+    And a finished Ore Scrubber in the middle of the lab
+    And the Ore Scrubber holds 1 kg of Chlorine
+    And 50 kg of Iron Ore lie at the right end of the lab
+    And the Iron Ore carries 40000 Food Poisoning germs
+    And a Duplicant in the lab
+    And the Duplicant has 40000 Food Poisoning germs on its hands
+    When 0.1 seconds of game time pass
+    Then the Duplicant scrubs only its load clean at the Ore Scrubber in a stay of at most 6 seconds

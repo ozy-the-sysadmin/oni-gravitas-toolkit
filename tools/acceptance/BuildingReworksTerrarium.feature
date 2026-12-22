@@ -62,6 +62,16 @@ Feature: Building reworks: Algae Terrarium
       | Algae          | -30 |
       | Water          | 0   |
 
+  @option:BuildingReworksTerrarium
+  Scenario: The Carbon Dioxide absorbed follows its setting
+    Given a lab
+    And a finished Algae Terrarium in the lab
+    And the Algae Terrarium has been given 50 kg of Algae
+    And the Algae Terrarium has been given 200 kg of Water
+    And Carbon Dioxide stands 3 cells deep in the lab
+    When the player sets the Algae Terrarium to absorb 200 % more Carbon Dioxide
+    Then the Algae Terrarium absorbs 1 g of Carbon Dioxide a second within 60 seconds
+
   @every-option-off @save:BuildingReworksTerrarium.sav
   Scenario: Turned off, a piped Algae Terrarium stays and runs on its Water as in the base game
     Given the Algae Terrarium of the loaded colony, with a Liquid Pipe on it

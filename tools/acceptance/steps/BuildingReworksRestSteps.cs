@@ -58,7 +58,12 @@ namespace OniTests
 
         /// <summary>The Duplicant's next stay at the scrubber, with the moments it takes to get in and out (3 seconds more than the cleaning).</summary>
         [Then("the Duplicant scrubs itself and its load clean at the Ore Scrubber in a stay of at most {float} seconds")]
-        public static IEnumerator ScrubsClean(float seconds)
+        public static IEnumerator ScrubsClean(float seconds) => Scrubs(seconds, body: true);
+
+        [Then("the Duplicant scrubs only its load clean at the Ore Scrubber in a stay of at most {float} seconds")]
+        public static IEnumerator ScrubsLoad(float seconds) => Scrubs(seconds, body: false);
+
+        private static IEnumerator Scrubs(float seconds, bool body)
         {
             GameObject dupe = Named("the Duplicant");
             WorkerBase worker = dupe.GetComponent<WorkerBase>();
@@ -67,15 +72,15 @@ namespace OniTests
             float before = gas.MassStored();
             yield return Wait.GameTime(120f, () => worker.GetWorkable() == work, () => "the Duplicant never used the Ore Scrubber; it carries " + CarriedGerms(dupe) + " germs", 1);
             float start = Now();
-            int load = CarriedGerms(dupe), body = Germs(dupe);
+            int load = CarriedGerms(dupe), own = Germs(dupe);
             yield return Wait.GameTime(30f, () => worker.GetWorkable() != work, "the Duplicant is still at the Ore Scrubber", 1);
             float took = Now() - start, used = before - gas.MassStored();
             ScenarioContext.Values["scrub chlorine"] = used;
             ScenarioContext.Note("pass: " + took.ToString("0.00") + " s, chlorine " + (used * 1000f).ToString("0.0") + " g, load " + load + " -> " + CarriedGerms(dupe)
-                + " germs, Duplicant " + body + " -> " + Germs(dupe));
+                + " germs, Duplicant " + own + " -> " + Germs(dupe));
             Expect.That(load > 0, "the Duplicant carried no germs to the Ore Scrubber");
             Expect.That(CarriedGerms(dupe) == 0, "the load still has " + CarriedGerms(dupe) + " germs");
-            Expect.That(Germs(dupe) == 0, "the Duplicant still has " + Germs(dupe) + " germs");
+            Expect.That(body ? Germs(dupe) == 0 : Germs(dupe) > own / 2, "the Duplicant went from " + own + " to " + Germs(dupe) + " germs");
             Expect.That(took <= seconds, "the pass took " + took.ToString("0.0") + " s");
         }
 
