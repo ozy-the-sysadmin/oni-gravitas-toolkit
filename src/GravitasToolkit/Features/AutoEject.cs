@@ -15,7 +15,8 @@ namespace GravitasToolkit.Features
     ///    until the player presses the button, which calls StartWarpSequence().
     /// Both waits are states of the building's state machine. The feature adds an Enter action to
     /// each state that makes the same call the button makes. State machines are rebuilt on every game
-    /// load, so the action is added in a postfix on InitializeStates and checks the toggle when it runs.
+    /// load, so the action is added in a postfix on InitializeStates and checks the toggles when it runs: each
+    /// building has its own, under the feature's.
     ///
     /// The game follows the button press with the view: the Vacillator's OnCompleteWork moves the camera to
     /// it (CameraController.CameraGoTo) and ApplyRandomTrait opens a dialog naming the new trait; the
@@ -78,7 +79,7 @@ namespace GravitasToolkit.Features
                 // An exception in a state action stops every state machine in the game.
                 try
                 {
-                    if (instance.Active)
+                    if (instance.Active && Options.Instance.AutoEjectVacillator)
                     {
                         autoFinished.Add(smi.master);
                         smi.master.SetWorkTime(0f);
@@ -97,7 +98,7 @@ namespace GravitasToolkit.Features
             {
                 try
                 {
-                    if (instance.Active)
+                    if (instance.Active && Options.Instance.AutoEjectTeleporter)
                     {
                         autoSent.Add(smi.master);
                         smi.master.StartWarpSequence();

@@ -31,6 +31,7 @@ namespace GravitasToolkit.Features
     ///    under the destination's threshold there. The one path that skips that check is FetchAreaChore
     ///    gathering extra loose items of the same kind nearby; the feature removes those from its list.
     ///    Food already inside is kept; it is not dropped, so it never loops between storages.
+    ///    The slider of a newly built storage starts at the value chosen in the options.
     /// </summary>
     [FeatureInfo(FeatureCategory.Storage, "building:Refrigerator", Tags = FeatureTags.SavedWithColony, Title = "Food freshness", Summary = "Duplicants eat the oldest food first, and food storages can refuse food below a chosen freshness.", IdeaBy = "Peter Han", IdeaMod = "Waste Not, Want Not", Stage = FeatureStage.Beta)]
     internal sealed class WasteNot : Feature
@@ -69,6 +70,9 @@ namespace GravitasToolkit.Features
 
             Postfix(AccessTools.Method(typeof(BuildingConfigManager), nameof(BuildingConfigManager.RegisterBuilding)),
                 nameof(RegisterBuilding_Postfix), "BuildingConfigManager.RegisterBuilding");
+            Postfix(AccessTools.Method(typeof(BuildingDef), nameof(BuildingDef.Build),
+                    new[] { typeof(int), typeof(Orientation), typeof(Storage), typeof(IList<Tag>), typeof(float), typeof(bool), typeof(float) }),
+                nameof(Build_Postfix), "BuildingDef.Build");
             Postfix(AccessTools.Method(typeof(FetchManager), nameof(FetchManager.IsFetchablePickup)),
                 nameof(IsFetchablePickup_Postfix), "FetchManager.IsFetchablePickup");
             Postfix(AccessTools.Method(typeof(FetchAreaChore.StatesInstance), nameof(FetchAreaChore.StatesInstance.Begin)),
@@ -352,6 +356,23 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("WasteNot.RegisterBuilding", e);
+            }
+        }
+
+        // Build makes every new building and no loaded one. Copy Settings arrives later and replaces the value.
+        private static void Build_Postfix(GameObject __result)
+        {
+            try
+            {
+                float percent = Options.Instance.WasteNotFreshnessStart;
+                if (percent > 0f && SliderOn && __result != null && __result.TryGetComponent(out FoodFreshnessFilter filter))
+                {
+                    filter.SetSliderValue(percent, 0);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("WasteNot.Build", e);
             }
         }
 

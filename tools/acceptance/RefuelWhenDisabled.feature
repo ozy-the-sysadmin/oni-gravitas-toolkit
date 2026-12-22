@@ -11,3 +11,14 @@ Feature: Supply buildings that are switched off
     And a Duplicant in the lab
     When a red automation signal switches the Coal Generator off
     Then Duplicants bring Coal to the switched-off Coal Generator within 3 minutes
+
+  Scenario: The supply of switched-off fabricators follows its own setting
+    Given a lab
+    And a finished Kiln in the lab
+    When the player queues a recipe at the Kiln
+    And a red automation signal switches the Kiln off
+    Then the switched-off Kiln asks for its ingredients
+    When the player turns the supply of switched-off fabricators off
+    Then the switched-off Kiln no longer asks for its ingredients
+    When the player turns the supply of switched-off fabricators on
+    Then the switched-off Kiln asks for its ingredients

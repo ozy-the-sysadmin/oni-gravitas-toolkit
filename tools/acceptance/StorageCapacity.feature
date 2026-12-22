@@ -17,3 +17,8 @@ Feature: Storage capacity
     Given a finished Storage Bin in the lab
     When the player sets the solid storage multiplier to 1
     Then the Storage Bin can hold 20000 kg again
+
+  Scenario: The Conveyor Loader has its own multiplier
+    Given a finished Conveyor Loader in the lab
+    When the player sets the Conveyor Loader multiplier to 3
+    Then the Conveyor Loader can hold 3000 kg

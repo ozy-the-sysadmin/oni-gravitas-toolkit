@@ -54,9 +54,13 @@ namespace GravitasToolkit.Core
         [GameValue(1f)]
         public float SensorLimitFactor { get; set; } = 100f;
 
-        [Option("Supply buildings that are switched off", "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings (generators, terrariums, research stations...), ingredients of queued recipes for fabricators.\n• The building stays off, and nobody operates it, until it is back on.", Buildings)]
+        [Option("Supply buildings that are switched off", "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings: generators, terrariums, research stations...\n• The building stays off, and nobody operates it, until it is back on.", Buildings)]
         [JsonProperty]
         public bool RefuelWhenDisabled { get; set; } = true;
+
+        [Option("Supply switched-off fabricators", "Ingredients of queued recipes are also brought to switched-off cookers, refineries and other recipe buildings.", Buildings)]
+        [JsonProperty]
+        public bool RefuelWhenDisabledFabricators { get; set; } = true;
 
         [Option("Buildable natural backwall", "Adds Natural Backwall to the Base menu, next to Drywall.\n• Built from any solid material, it becomes the game's own natural backwall. Researched with Drywall.", Buildings)]
         [JsonProperty]
@@ -90,9 +94,13 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool MiniPodDeconstruct { get; set; } = true;
 
-        [Option("Drywall hides pipes", "Drywall is drawn in front of pipes, conveyor rails and wires.\n• Overlays still show them.", Buildings)]
+        [Option("Drywall hides pipes", "Drywall is drawn in front of pipes and conveyor rails and, if you like, wires.\n• Overlays still show them.", Buildings)]
         [JsonProperty]
         public bool DrywallHidesPipes { get; set; } = true;
+
+        [Option("Drywall hides pipes: hide behind Drywall", "What Drywall is drawn in front of.", Buildings)]
+        [JsonProperty]
+        public DrywallCover DrywallHidesPipesWhat { get; set; } = DrywallCover.Everything;
 
         [Option("Compact hover card", "The hover card lists everything under the cursor in one compact window.\n• One row per thing, values in columns; critters and debris of one kind share a row.\n• The selected thing's full card appears beside it.\n• Overlays keep the game's cards, with debris grouped by kind.", Interface)]
         [JsonProperty]
@@ -208,9 +216,18 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;
 
-        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is; the Vacillator's new trait comes as a notification.", Buildings)]
+        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is.", Buildings)]
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
+
+        [Option("Neural Vacillator finishes by itself", "The Duplicant leaves as soon as the treatment ends, and the new trait comes as a notification.", Buildings)]
+        [JsonProperty]
+        public bool AutoEjectVacillator { get; set; } = true;
+
+        [Option("Teleporter sends by itself", "The Duplicant leaves as soon as they stand on the Teleporter.", Buildings)]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool AutoEjectTeleporter { get; set; } = true;
 
         [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show alerts.\n• It hides notifications, status icons and damage bars for every building of that type.", Interface)]
         [JsonProperty]
@@ -544,6 +561,13 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool WasteNotFreshness { get; set; } = true;
 
+        [Option("Food freshness: minimum freshness of new food storage (%)", "Where the slider starts on a newly built food storage; at 0, all food is accepted.", Buildings, Format = "F0")]
+        [Limit(0, 90, 5)]
+        [OptionUnder(nameof(WasteNotFreshness))]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float WasteNotFreshnessStart { get; set; } = 0f;
+
         // [ClusterSetup]
         [Option("New colony", "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.\n• Untouched, it generates exactly what the game would.\n• Story traits for any cluster: Demolior, Geothermal Heat Pump and Finding Minnow, each with its pack.\n• Biome remixes of base-game biomes: Tundra, Forest, Jungle, Marsh, Ocean, Oily; with Spaced Out also Radioactive, Moo, Swampy, Wasteland.", "World generation")]
         [JsonProperty]
@@ -831,9 +855,17 @@ namespace GravitasToolkit.Core
         public bool BatchStyles { get; set; } = true;
 
         // [RandomLooks]
-        [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel.", Buildings)]
+        [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Undo the last drag from the tool's panel.", Buildings)]
         [JsonProperty]
         public bool RandomLooks { get; set; } = false;
+
+        [Option("Randomise Looks tool: include the default look", "The default look can be picked like any other.", Buildings)]
+        [JsonProperty]
+        public bool RandomLooksDefaultLook { get; set; } = true;
+
+        [Option("Randomise Looks tool: connected pieces share one look", "Connected drywall, mouldings, farm tiles and wires get one look per group, even past the dragged area.", Buildings)]
+        [JsonProperty]
+        public bool RandomLooksConnected { get; set; } = true;
 
         // [RoverRecharge]
         [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
@@ -1030,6 +1062,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [GameValue(1f)]
         public float StorageCapacityGas { get; set; } = 1f;
+
+        [Option("Storage capacity: Conveyor Loader", "Multiplier for the Conveyor Loader (1,000 kg); the rail carries no more at a time.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        [GameValue(1f)]
+        public float StorageCapacityConveyorLoader { get; set; } = 1f;
 
         // [FoodStorageDefaults]
         [Option("Sorted food storage filters", "A new Ration Box takes only food that never spoils, a new Refrigerator only food that does.\n• Medicine goes to the Ration Box; Mini Fridges are set like Refrigerators.\n• Food discovered later goes to the same side, unless you changed that storage's filter.", Buildings)]
@@ -1266,10 +1304,15 @@ namespace GravitasToolkit.Core
         public bool ModCleanup { get; set; } = true;
 
         // [SteelLadder]
-        [Option("Steel Ladder", "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed 1.5× as fast as a Ladder (Plastic Ladder: 1.2×), +5 decor; it can replace another ladder in place.", Buildings)]
+        [Option("Steel Ladder", "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed faster than a Ladder, +5 decor; it can replace another ladder in place.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SteelLadder { get; set; }
+
+        [Option("Steel Ladder: climbing speed (×)", "How many times as fast as a Ladder it is climbed (Plastic Ladder: 1.2).", Buildings, Format = "F1")]
+        [Limit(1.2, 2, 0.1)]
+        [JsonProperty]
+        public float SteelLadderSpeed { get; set; } = 1.5f;
 
         // [BuildableWoodPile]
         [Option("Buildable Wood Pile", "Adds the Wood Pile to the Base menu, after the Storage Bin.\n• The game's own storage found on the map: built from 400 kg of Wood, holds 20 t of Wood. Researched with Refined Renovations.", Buildings)]
@@ -1498,6 +1541,16 @@ namespace GravitasToolkit.Core
 
 namespace GravitasToolkit.Core
 {
+    /// <summary>What Drywall hides. Saved as numbers: add new ones at the end.</summary>
+    public enum DrywallCover
+    {
+        [Option("Everything", "Pipes, conveyor rails, power wires and automation wires.")]
+        Everything,
+
+        [Option("Pipes and rails only", "Pipes and conveyor rails; power and automation wires stay visible.")]
+        PipesAndRails,
+    }
+
     /// <summary>How many Space discoveries a colony gets. Saved as numbers: add new ones at the end.</summary>
     public enum DiscoveryAmount
     {
