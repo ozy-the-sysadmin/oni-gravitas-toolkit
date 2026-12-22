@@ -2,6 +2,33 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.31.0 - 2026-12-22
+
+### New
+- PC interface: pin the critters and plants you want to watch; pins are saved with the colony, per asteroid.
+
+### Changed
+- PC interface: an alert raised only once no longer shows a "1".
+- PC interface: Blueprints is a button like the other tools, and the tools leave no empty space.
+- PC interface: a category's buildings are sorted into the game's groups, such as Ladders, Tiles and Doors.
+- PC interface: picking a building closes the building list and puts the building's card in its place; click the category to get the list back.
+- PC interface: Resources, Critters and Plants are separate tabs that work the same way: each shows what you pinned, and "See all" opens the full list with a filter and a sort by name or amount.
+- PC interface: the Copy button shows a tile in the material it was copied from, tile texture mods included.
+- PC interface: the unexplained arrow before the last overlays and building categories is gone, with their Shift and Caps Lock keys; the tooltips still name them.
+- PC interface: sort buttons, filters and the search field are rounded rectangles instead of ovals.
+- The Randomise Looks tool is now stable: its option is in the Buildings tab instead of Alpha.
+- Schedule: every shift button has an "i" that says what the shift is for, and the long Exercise tooltip is gone.
+
+### Fixed
+- Debug buildings such as the Dev Generator appear in the PC interface and the Steam Deck build wheel when sandbox and debug mode are on.
+- The Debug button beside Sandbox no longer appears twice in a colony loaded with sandbox unlocked.
+- Schedule: the Exercise button is purple, like its shifts in the timeline.
+- PC interface: alerts have their hide and dismiss buttons again, shown when the mouse is over the row.
+- PC interface: the details panel and its options stand above the tools instead of being covered by them.
+- Turning the PC interface off during a game puts the game's build categories back in their places.
+- PC interface: sandbox tools have their own row above the tools, and their settings, the tool filter and the All Resources window no longer end up under other panels.
+- PC interface: tooltips of the buttons at the bottom of the screen open above them and are no longer cut.
+
 ## v0.30.0 - 2026-12-22
 
 ### New
