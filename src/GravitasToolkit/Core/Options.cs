@@ -500,6 +500,11 @@ namespace GravitasToolkit.Core
         [GameValue(0)]
         public int SkillQueueSpareMorale { get; set; } = 0;
 
+        // [QuietSkillPoints]
+        [Option("Quiet skill points", "Opening a Duplicant's skill tree silences the notices about their unspent skill points until they earn another.\n• The Printing Pod's icon, the alert on the Skills button and the PC interface's badge.", Duplicants)]
+        [JsonProperty]
+        public bool QuietSkillPoints { get; set; } = true;
+
         // [WrangleAndCarry]
         [Option("Wrangle and carry", "The Duplicant who wrangles a critter carries it straight to a Critter Drop-Off that wants it.\n• By hand or at a Critter Pick-Up, when a Drop-Off is reachable.", Duplicants)]
         [JsonProperty]

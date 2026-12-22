@@ -29,6 +29,7 @@ namespace GravitasToolkit.Core
         public static LocString SuitTrashOutput = "Worn-out suits, and the oxygen or jet fuel left in them are dropped on the floor where the Duplicant takes the suit off.";
         public static LocString BuildableBackwall = "Natural backwall comes only with the map; once dug away it cannot be built back.";
         public static LocString BetterAirFilters = "Deodorizers can only be built on a floor and cannot be rotated.";
+        public static LocString QuietSkillPoints = "The skill point notices stay until every point is spent.";
         public static LocString SkillQueue = "Skills are learned one at a time by hand.";
         public static LocString WrangleAndCarry = "A wrangled critter lies bagged on the floor until a delivery errand takes care of it.";
         public static LocString PipedSuperComputer = "Duplicants carry water to the Super Computer by hand only.";

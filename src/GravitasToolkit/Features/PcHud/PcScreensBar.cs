@@ -13,7 +13,7 @@ namespace GravitasToolkit.Features.PcHud
     /// screen another mod adds there joins in; then Menu (the pause menu) after a divider. Each entry: the game's icon,
     /// its name and its key while the bar clears the time panel (<see cref="PcLayout.TimeRight"/>), else the icon with
     /// the key in the corner and the name in the tooltip. The open screen is lit; a screen the game greys (no research
-    /// station yet) is drawn faint. Badges: Duplicants with skill points on Skills, the game's own management-menu
+    /// station yet) is drawn faint. Badges: Duplicants with skill points on Skills (not those <see cref="QuietSkillPoints"/> silences), the game's own management-menu
     /// notifications on the others; a progress line under Research. A click is a click on the game's toggle
     /// (<see cref="KToggle.Click"/>: the game's sounds, checks and screen switching); the tooltip is the game's.
     /// Replaces: <see cref="ManagementMenu"/>'s buttons, shrunk so its hotkeys and screens keep working.
@@ -260,7 +260,7 @@ namespace GravitasToolkit.Features.PcHud
                 int dupes = 0;
                 foreach (MinionResume resume in Components.MinionResumes.Items)
                 {
-                    if (resume != null && resume.AvailableSkillpoints > 0)
+                    if (resume != null && resume.AvailableSkillpoints > 0 && !QuietSkillPoints.IsQuiet(resume))
                     {
                         dupes++;
                     }

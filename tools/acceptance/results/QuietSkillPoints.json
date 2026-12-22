@@ -1,0 +1,33 @@
+{
+  "feature": "Quiet skill points",
+  "file": "tools/acceptance/QuietSkillPoints.feature",
+  "date": "2026-12-22",
+  "gameBuild": "766861",
+  "modVersion": "0.30.1-dev.17\u002B372dfc2",
+  "scenarios": [
+    {
+      "name": "Opening the skill tree silences the notices until another point is earned",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A point earned after spending one of the points seen is announced",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The notices stay silent through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The PC interface\u0027s badge on Skills follows",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

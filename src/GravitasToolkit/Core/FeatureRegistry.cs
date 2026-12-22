@@ -131,6 +131,7 @@ namespace GravitasToolkit.Core
             new InstantDoorControl(),
             new RocketHatchAccess(),
             new DuplicantListSearch(),
+            new QuietSkillPoints(),
             new GravitasToolkit.Features.BuildingReworks.TerrariumRework(),
             new GravitasToolkit.Features.BuildingReworks.IceFanRework(),
             new GravitasToolkit.Features.BuildingReworks.DistillerRework(),
