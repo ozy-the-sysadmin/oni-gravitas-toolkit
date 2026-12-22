@@ -6,7 +6,7 @@
 #
 # Most scenarios work on the Printing Pod's offer, with editing set to "At colony start and the Printing Pod" where they
 # need the window. The colony start's Duplicant selection is reached from the main menu with New Game and Start in the
-# New colony window (ClusterSetup, on by default); those scenarios leave the run's colony, which the runner loads again
+# New colony window (ClusterSetup); those scenarios leave the run's colony, which the runner loads again
 # after them, and the new colony's saves are deleted.
 # "Duplicant editing" is a setting with three values and the pod's choices are numbers: they are set by Given steps, so
 # those scenarios have no control run; the on/off sub-options are @option tags.
@@ -24,7 +24,7 @@ Feature: Duplicant editing and Printing Pod
     When the player opens the Printing Pod's offer
     Then no Duplicant card of the offer has a Customize button
 
-  @timeout:1800
+  @option:ClusterSetup @no-control @timeout:1800
   Scenario: The colony start's Duplicant cards have a Customize button, and an edit comes into the new colony
     Given the player is at the main menu
     And the game's default cluster is chosen for a new game
@@ -37,7 +37,7 @@ Feature: Duplicant editing and Printing Pod
     And the player embarks with the Duplicants
     Then the colony has a Duplicant called Gravitina
 
-  @timeout:1800
+  @option:ClusterSetup @no-control @timeout:1800
   Scenario: With editing set to Never, the colony start's cards have no Customize button
     Given the player is at the main menu
     And the game's default cluster is chosen for a new game
@@ -45,7 +45,7 @@ Feature: Duplicant editing and Printing Pod
     When the player starts a new colony from the main menu
     Then no Duplicant card of the colony start has a Customize button
 
-  @timeout:1800
+  @option:ClusterSetup @no-control @timeout:1800
   Scenario: Starting Duplicants have no more traits than the setting allows
     Given the player is at the main menu
     And the game's default cluster is chosen for a new game

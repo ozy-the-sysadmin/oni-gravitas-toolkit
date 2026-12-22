@@ -58,7 +58,7 @@ namespace OniTests
             }, () => "the ice takes " + most.ToString("0.0") + " kDTU/s at most, not " + wanted.ToString("0.0"));
         }
 
-        [Then("the Hydrofan takes more than {int} kDTU/s from the room within {int} seconds")]
+        [Then("the Hydrofan takes more than {int} kDTU\\/s from the room within {int} seconds")]
         public static IEnumerator HydrofanTakes(int kilowatts, int seconds)
         {
             HydrofanRework.Radiator radiator = ScenarioContext.Get("the Hydrofan").GetComponent<HydrofanRework.Radiator>();
