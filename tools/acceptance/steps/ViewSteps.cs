@@ -117,7 +117,7 @@ namespace OniTests
     {
         private const string FrameKey = "view steps: frame";
 
-        private static DrawnFrame Frame() =>
+        internal static DrawnFrame Frame() =>
             ScenarioContext.Values.TryGetValue(FrameKey, out object v) ? (DrawnFrame)v : throw new Exception("no frame: \"When the player looks at the lab\" first");
 
         private static string F(float v) => v.ToString("0.0", CultureInfo.InvariantCulture);

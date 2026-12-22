@@ -30,7 +30,8 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Information, "sprite:icon_errand_tidy", IdeaBy = "Aze", IdeaMod = "Better Info Cards")]
     internal sealed partial class DebrisCard : Feature
     {
-        private const int MaxRows = 14;
+        /// <summary>How many rows fewer the debris list in overlays has: it sits below the game's own cards.</summary>
+        private const int OverlayRowsLess = 2;
         private const int MaxStatusLines = 5;
         private const float ColumnGap = 6f;
 
@@ -314,7 +315,7 @@ namespace GravitasToolkit.Features
             // The list: one row per kind.
             drawer.BeginShadowBar();
             drawer.DrawText(TitleText, card.Styles_Title.Standard);
-            int rows = Mathf.Min(groups.Count, MaxRows);
+            int rows = Mathf.Min(groups.Count, Options.Instance.DebrisCardMaxRows - OverlayRowsLess);
             for (int i = 0; i < rows; i++)
             {
                 // Keep the selected kind visible when the list is cut short.

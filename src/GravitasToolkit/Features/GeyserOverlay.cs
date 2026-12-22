@@ -55,7 +55,7 @@ namespace GravitasToolkit.Features
         private const float LabelPixels = 13f;
 
         /// <summary>Text height of the power overlay's label at its own scale, in world units (measured on screen).</summary>
-        private const float LabelWorldHeight = 0.3f;
+        internal const float LabelWorldHeight = 0.3f;
 
         // Player-visible text (STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY).
         private static LocString ButtonText = "Geysers";
@@ -160,6 +160,16 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("GeyserOverlay.SetLive", e);
+            }
+        }
+
+        public override void OnOptionsChanged()
+        {
+            foreach (Shown entry in shown.Values)
+            {
+                RemoveLabel(entry);
+                AddLabel(entry);
+                Follow(entry, true);
             }
         }
 
@@ -456,12 +466,30 @@ namespace GravitasToolkit.Features
             {
                 entry.outline[i] = MakeOutline(anim);
             }
-            entry.label = MakeLabel(LabelFor(anim));
+            AddLabel(entry);
+            return entry;
+        }
+
+        private void AddLabel(Shown entry)
+        {
+            if (!Options.Instance.GeyserOverlayNames || entry.anim == null)
+            {
+                return;
+            }
+            entry.label = MakeLabel(LabelFor(entry.anim));
             if (entry.label != null)
             {
                 entry.labelScale = entry.label.rectTransform.localScale;
             }
-            return entry;
+        }
+
+        private static void RemoveLabel(Shown entry)
+        {
+            if (entry.label != null)
+            {
+                UnityEngine.Object.Destroy(entry.label.gameObject);
+            }
+            entry.label = null;
         }
 
         private static string LabelFor(KBatchedAnimController anim)
@@ -581,7 +609,7 @@ namespace GravitasToolkit.Features
             {
                 // The power overlay's label is sized in the world; zoomed out, it grows to stay readable.
                 float wanted = LabelPixels * interfaceScale * 2f * lastOrtho / Mathf.Max(1, Screen.height);
-                float scale = Mathf.Max(1f, wanted / LabelWorldHeight);
+                float scale = Mathf.Max(1f, wanted / LabelWorldHeight) * Options.Instance.GeyserOverlayNameSize / 100f;
                 RectTransform rect = entry.label.rectTransform;
                 rect.localScale = new Vector3(entry.labelScale.x * scale, entry.labelScale.y * scale, entry.labelScale.z);
                 float half = LabelWorldHeight * scale * 0.5f;
@@ -600,11 +628,7 @@ namespace GravitasToolkit.Features
                 }
                 entry.outline[i] = null;
             }
-            if (entry.label != null)
-            {
-                UnityEngine.Object.Destroy(entry.label.gameObject);
-            }
-            entry.label = null;
+            RemoveLabel(entry);
         }
 
         private void HideAll()

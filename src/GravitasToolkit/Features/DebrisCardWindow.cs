@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using UnityEngine;
 
 namespace GravitasToolkit.Features
@@ -39,7 +40,6 @@ namespace GravitasToolkit.Features
         private static LocString SignalRed = "Red";
         private static LocString OneOfFormat = "{0} of {1}";
 
-        private const int MaxWindowRows = 16;
         private const float KindGap = 10f;
         private const float ValueGap = 12f;
         private const int RowHeight = 20;
@@ -586,7 +586,7 @@ namespace GravitasToolkit.Features
 
             drawer.BeginShadowBar();
             float left = drawer.rootPos.x;
-            int count = Mathf.Min(rows.Count, MaxWindowRows);
+            int count = Mathf.Min(rows.Count, Options.Instance.DebrisCardMaxRows);
             for (int i = 0; i < count; i++)
             {
                 // Keep the marked row visible when the list is cut short.

@@ -106,9 +106,19 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool DebrisCard { get; set; } = true;
 
+        [Option("Compact hover card: most rows in the card (rows)", "Longer lists end with \"+N more\". In overlays, the debris list holds 2 rows fewer.", Interface)]
+        [Limit(6, 24, 1)]
+        [JsonProperty]
+        public int DebrisCardMaxRows { get; set; } = 16;
+
         [Option("Show building ranges", "Shows the area a selected or placed building acts on.\n• Pumps and other gas or liquid intakes, the Liquid Tepidizer, cooling fans.", Interface)]
         [JsonProperty]
         public bool BuildingRanges { get; set; } = true;
+
+        [Option("Building ranges: show when selected", "Shows the area when you select a building, plant or critter, not only while placing a building.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingRangesSelected { get; set; } = true;
 
         [Option("Pip planting overlay", "Adds an overlay showing where a Pip can plant a seed, and why not elsewhere.", Interface)]
         [JsonProperty]
@@ -119,9 +129,24 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserOverlay { get; set; } = false;
 
+        [Option("Geysers overlay: names under geysers", "Writes each geyser's kind under it. The hover card shows it too.", Interface)]
+        [JsonProperty]
+        public bool GeyserOverlayNames { get; set; } = true;
+
+        [Option("Geysers overlay: name size (%)", "Size of the names. Larger names of close geysers can overlap.", Interface)]
+        [OptionUnder(nameof(GeyserOverlayNames))]
+        [Limit(100, 200, 10)]
+        [JsonProperty]
+        public int GeyserOverlayNameSize { get; set; } = 100;
+
         [Option("Settings in the automation overlay", "The automation overlay writes each sensor's or gate's setting on the building.", Interface)]
         [JsonProperty]
         public bool LogicLabels { get; set; } = true;
+
+        [Option("Automation settings: label size (%)", "Smaller labels overlap less in a dense automation room; larger ones read better zoomed out.", Interface)]
+        [Limit(70, 200, 10)]
+        [JsonProperty]
+        public int LogicLabelsSize { get; set; } = 100;
 
         // [PerfMonitor]
         [Option("Frame rate meter", "Shows the frame rate next to the colony's calories at the top of the screen.\n• Click it for the Performance window: whether the game keeps up with your speed, how often it stutters, what costs the most.", Interface)]
@@ -168,11 +193,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool Darkness { get; set; } = false;
 
-        [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux.", Interface)]
+        [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black.", Interface)]
         [Limit(0, 100)]
         [JsonProperty]
         [GameValue(0)]
         public int DarknessStrength { get; set; } = 50;
+
+        [Option("Darkness: light for full brightness (lux)", "How much light clears the darkness from a cell. Lower: a weak lamp is enough; higher: a room with one lamp stays dim.", Interface)]
+        [Limit(200, 2000, 100)]
+        [JsonProperty]
+        public int DarknessFullLux { get; set; } = 1000;
 
         [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes.", Interface)]
         [Limit(0, 200)]
@@ -270,9 +300,14 @@ namespace GravitasToolkit.Core
         public bool AllSkins { get; set; } = false;
 
         // [SweepByType]
-        [Option("Sweep by type", "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• Everything is ticked at first; the choice lasts until the game is closed.", Interface)]
+        [Option("Sweep by type", "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• The choice lasts until the game is closed, unless the tool is set to open with a fresh one.", Interface)]
         [JsonProperty]
         public bool SweepByType { get; set; } = true;
+
+        [Option("Sweep by type: filter when the tool opens", "Which kinds are ticked each time you pick the Sweep tool.", Interface)]
+        [JsonProperty]
+        [GameValue(SweepFilterStart.Everything)]
+        public SweepFilterStart SweepByTypeStart { get; set; } = SweepFilterStart.AsLeft;
 
         // [BetterAirFilters]
         [Option("Deodorizers on walls and ceilings", "Deodorizers can be rotated and built on walls and ceilings as well as floors.", Buildings)]
@@ -744,6 +779,10 @@ namespace GravitasToolkit.Core
         [Option("Material finder: loose items", "Also shows loose items of the picked material on the ground, in the material's own colour.", Interface)]
         [JsonProperty]
         public bool MaterialFinderLoose { get; set; } = false;
+
+        [Option("Material finder: steady highlight", "The highlight stays at its brightest instead of pulsing.", Interface)]
+        [JsonProperty]
+        public bool MaterialFinderSteady { get; set; } = false;
 
         // [BottlerAutoDrop]
         [Option("Auto-drop from Canister and Bottle Fillers", "Adds an Enable Auto-Drop button to the Canister Filler and the Bottle Filler.\n• Each full canister or bottle is dropped on the floor and the next one started, without waiting for a Duplicant.", Buildings)]
@@ -1630,5 +1669,18 @@ namespace GravitasToolkit.Core
 
         [Option("Overjoyed only")]
         OverjoyedOnly,
+    }
+
+    /// <summary>What the Sweep tool's filter has ticked when the tool opens. Saved as numbers: add new ones at the end.</summary>
+    public enum SweepFilterStart
+    {
+        [Option("As last left", "The kinds you ticked last. Everything is ticked when the game starts.")]
+        AsLeft,
+
+        [Option("Everything ticked", "A drag marks every item until you untick a kind.")]
+        Everything,
+
+        [Option("Nothing ticked", "A drag marks nothing until you tick a kind.")]
+        Nothing,
     }
 }

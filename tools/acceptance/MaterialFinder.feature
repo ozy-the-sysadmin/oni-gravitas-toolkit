@@ -12,3 +12,10 @@ Feature: Material finder
     When the player picks Copper Ore in the Materials overlay
     Then the Materials overlay marks the Storage Bin
     And the Materials overlay dims the Ladder
+
+  Scenario: Set to steady, the highlight does not pulse
+    Given a lab
+    And a finished Storage Bin of Copper Ore in the lab
+    And the material finder's highlight is set to steady
+    When the player picks Copper Ore in the Materials overlay
+    Then the Materials overlay's highlight does not pulse

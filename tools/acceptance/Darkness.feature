@@ -18,3 +18,11 @@ Feature: Darkness
     And a Duplicant in the lab
     When the player looks at the lab
     Then the cells near the Duplicant are drawn at least 30 % brighter than the far end of the lab
+
+  Scenario: A lamp clears less of the darkness when full brightness needs more light
+    Given a lab of 20 by 7 cells
+    And a finished Lamp in the lab
+    And the Lamp has power
+    When the player looks at the lab
+    And the player raises the light for full brightness to 2000 lux and looks again
+    Then the lab's lit cells are drawn at least 5 % darker than before

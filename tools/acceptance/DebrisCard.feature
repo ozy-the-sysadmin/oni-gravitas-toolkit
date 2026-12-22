@@ -8,3 +8,10 @@ Feature: Grouped debris card
     And loose Sandstone, Dirt and Copper Ore on one cell of the lab
     When the player points at the loose items
     Then the hover card lists the loose items in one Debris card
+
+  Scenario: The most rows setting cuts a long hover card
+    Given a lab
+    And 8 kinds of loose items piled on one cell of the lab
+    And the compact hover card is set to at most 6 rows
+    When the player points at the loose items
+    Then the compact hover card lists 6 rows and counts the rest
