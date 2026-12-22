@@ -1,0 +1,39 @@
+{
+  "feature": "Building reworks: Algae Distiller",
+  "file": "tools/acceptance/BuildingReworksDistiller.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.25\u002Bf9c0b6f.dirty",
+  "scenarios": [
+    {
+      "name": "Piped Carbon Dioxide gives more Algae",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "Without a gas pipe it works as before",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "Another gas waits in the pipe and the distiller works as before",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "The gas it holds is kept through save and load, and used",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, a distiller with a gas pipe and gas in it works as in the base game",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}

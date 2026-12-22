@@ -1,0 +1,39 @@
+{
+  "feature": "Building reworks: Algae Terrarium",
+  "file": "tools/acceptance/BuildingReworksTerrarium.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.25\u002Bf9c0b6f.dirty",
+  "scenarios": [
+    {
+      "name": "Piped Polluted Water keeps it going with nothing to empty",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "It makes oxygen wholly under Polluted Water",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "On Water it works as before",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "With a pipe it first uses the Polluted Water that waited to be emptied, also after a load",
+      "verdict": "pass",
+      "control": "n/a: the option BuildingReworks needs a restart",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, a piped Algae Terrarium stays and runs on its Water as in the base game",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}
