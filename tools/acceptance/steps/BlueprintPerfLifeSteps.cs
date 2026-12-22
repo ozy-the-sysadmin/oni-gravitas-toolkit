@@ -8,8 +8,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.Blueprints;
 using GravitasToolkit.Features.Blueprints.Ui;
+using GravitasToolkit.Features.DupeLife;
 using GravitasToolkit.Features.DupeLife.Events;
 using GravitasToolkit.Features.DupeLife.Life;
 using GravitasToolkit.Features.DupeLife.Social;
@@ -560,6 +562,9 @@ namespace OniTests
             SetNeed("the second Duplicant", value, 0);
         }
 
+        [Given("the Social need loses {int} points per cycle")]
+        public static void NeedLoses(int points) => GermBalanceSteps.SetValueOption(nameof(Options.DupeLifeSocialDrain), points);
+
         [Given("the Duplicant's Social need has been low for two cycles")]
         public static void LowForTwoCycles() => SetNeed("the Duplicant", 10f, 2);
 
@@ -576,7 +581,7 @@ namespace OniTests
         {
             LifeRecord r = Record("the Duplicant");
             float before = Noted("the Duplicant");
-            float want = Mathf.Max(0f, before - LifeRecord.SocialDrainPerDay);
+            float want = Mathf.Max(0f, before - LifeOptions.SocialDrainPerDay);
             Expect.That(r.Day > (int)ScenarioContext.Values["cycle"], Dupe("the Duplicant").GetProperName() + " has not closed its day (day " + r.Day + ")");
             Expect.That(r.Social <= want + 5f, Dupe("the Duplicant").GetProperName() + " has " + Need(r) + " after the cycle ended; it had "
                 + before.ToString("0", CultureInfo.InvariantCulture) + ", want about " + want.ToString("0", CultureInfo.InvariantCulture));

@@ -27,3 +27,12 @@ Feature: Dupe Life: the Social need
     And the cycle is about to end
     When 30 seconds of game time pass
     Then the Duplicant is lonely
+
+  Scenario: The Social need drains by the amount set
+    Given a lab
+    And a Duplicant in the lab
+    And the Social need loses 70 points per cycle
+    And the Duplicant's Social need is at 80
+    And the cycle is about to end
+    When 30 seconds of game time pass
+    Then the Duplicant's Social need has drained by a cycle's worth

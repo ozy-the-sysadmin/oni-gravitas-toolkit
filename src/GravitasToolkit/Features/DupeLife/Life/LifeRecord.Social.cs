@@ -5,7 +5,8 @@ namespace GravitasToolkit.Features.DupeLife.Life
 {
     /// <summary>
     /// The Social need, 0 to 100: chats, greetings, meals and breaks with others fill it (each kind once a day,
-    /// <see cref="LifeEvents.SocialFill"/>); each cycle drains it. It never touches morale: a day ending well socialised
+    /// <see cref="LifeEvents.SocialFill"/>); each cycle drains it
+    /// (<see cref="LifeOptions.SocialDrainPerDay"/>). It never touches morale: a day ending well socialised
     /// (at <see cref="WellSocialisedOn"/> or more) is a good Company event, and a day ending lonely (below
     /// <see cref="LonelyBelow"/> after <see cref="LonelyAfterDays"/> low day ends in a row) a bad one.
     /// </summary>
@@ -13,7 +14,6 @@ namespace GravitasToolkit.Features.DupeLife.Life
     {
         public const float SocialMax = 100f;
         public const float SocialStart = 50f;
-        public const float SocialDrainPerDay = 35f;
         public const float WellSocialisedOn = 70f;
         public const float LonelyBelow = 30f;
         public const int LonelyAfterDays = 3;
@@ -48,7 +48,7 @@ namespace GravitasToolkit.Features.DupeLife.Life
 
         private void Drain()
         {
-            social = Mathf.Max(0f, social - SocialDrainPerDay);
+            social = Mathf.Max(0f, social - LifeOptions.SocialDrainPerDay);
             lowDays = social < LonelyBelow ? lowDays + 1 : 0;
         }
 

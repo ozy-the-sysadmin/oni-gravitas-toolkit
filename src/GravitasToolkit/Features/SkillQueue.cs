@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Database;
 using HarmonyLib;
+using Klei.AI;
 using GravitasToolkit.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,9 +28,9 @@ namespace GravitasToolkit.Features
     /// passing through OnSkillPointGained). Each time, the first queued skill the Duplicant can learn is
     /// learned, until points run out or nothing queued can be learned.
     ///
-    /// With "wait for morale" on (the default), the first learnable skill is learned only if the game's own
-    /// check passes (<c>MinionResume.BelowMoraleExpectation</c>: QualityOfLife, plus 1 with aptitude, at least
-    /// QualityOfLifeExpectation plus the skill's morale cost; the Skills screen's stress warning); otherwise
+    /// With "wait for morale" on (the default), the first learnable skill is learned only if QualityOfLife, plus 1
+    /// with aptitude, is at least QualityOfLifeExpectation plus the skill's morale cost (the Skills screen's stress
+    /// warning, <c>MinionResume.BelowMoraleExpectation</c>) plus the option's spare morale to keep; otherwise
     /// spending stops there, so the queue keeps its order and never causes stress. The waiting skill's tooltip
     /// and the Duplicant's row tooltip say so. A change of either attribute (its <c>OnDirty</c>) of a waiting
     /// Duplicant with points tries again on the next game tick. A notification names what was learned; when several
@@ -58,6 +59,7 @@ namespace GravitasToolkit.Features
         private static LocString AddHintTooltip = "Click to add this skill, and any prerequisites it is missing, to {0}'s skill queue.";
         private static LocString RowTooltip = "<b>Skill queue:</b>{0}";
         private static LocString WaitingTooltip = "Waiting for morale: learning it now would raise {0}'s morale need above their morale.";
+        private static LocString WaitingSpareTooltip = "Waiting for morale: learning it now would leave {0} less than {1} morale above their need.";
         private static LocString RowWaitingTooltip = "Waiting for morale before learning {0}.";
         private const string ListLine = "\n    • ";
 
@@ -108,6 +110,9 @@ namespace GravitasToolkit.Features
 
         private static bool WaitForMorale => Options.Instance != null && Options.Instance.SkillQueueWaitForMorale;
 
+        /// <summary>Morale above the need that learning a queued skill must leave.</summary>
+        private static int SpareMorale => Options.Instance.SkillQueueSpareMorale;
+
         protected override void InstallPatches()
         {
             Postfix(AccessTools.Method(typeof(BaseMinionConfig), nameof(BaseMinionConfig.BaseMinion)),
@@ -149,7 +154,7 @@ namespace GravitasToolkit.Features
 
         public override void OnOptionsChanged()
         {
-            // Waiting turned off: what waited for morale is learned now.
+            // Waiting turned off or less spare morale to keep: what waited for morale is learned now.
             if (Active && Game.Instance != null)
             {
                 SpendAll();
@@ -289,13 +294,21 @@ namespace GravitasToolkit.Features
             return -1;
         }
 
-        /// <summary>True when learning the skill would put the morale need above morale: the Skills screen's stress warning.</summary>
+        /// <summary>
+        /// True when learning the skill would leave less than <see cref="SpareMorale"/> above the morale need: at 0, the
+        /// Skills screen's stress warning (BelowMoraleExpectation, which counts an interest as 1 morale and has no margin).
+        /// </summary>
         private static bool IsShortOfMorale(MinionResume resume, string skillId)
         {
-            // BelowMoraleExpectation looks both attributes up without a null check.
-            return Db.Get().Attributes.QualityOfLife.Lookup(resume) != null
-                && Db.Get().Attributes.QualityOfLifeExpectation.Lookup(resume) != null
-                && !resume.BelowMoraleExpectation(Db.Get().Skills.Get(skillId));
+            AttributeInstance morale = Db.Get().Attributes.QualityOfLife.Lookup(resume);
+            AttributeInstance need = Db.Get().Attributes.QualityOfLifeExpectation.Lookup(resume);
+            if (morale == null || need == null)
+            {
+                return false;
+            }
+            Skill skill = Db.Get().Skills.Get(skillId);
+            float interest = resume.AptitudeBySkillGroup.TryGetValue(skill.skillGroup, out float aptitude) && aptitude > 0f ? 1f : 0f;
+            return need.GetTotalValue() + skill.GetMoraleExpectation() + SpareMorale > morale.GetTotalValue() + interest;
         }
 
         /// <summary>The queued skill a Duplicant with a free point is waiting on for morale; null when it is not waiting.</summary>
@@ -865,7 +878,7 @@ namespace GravitasToolkit.Features
                     line = string.Format(resume != null ? QueuedTooltip : QueuedStoredTooltip, position, count, name);
                     if (resume != null && WaitingForMorale(resume, list.SkillIds) == skillID)
                     {
-                        line += "\n" + string.Format(WaitingTooltip, name);
+                        line += "\n" + (SpareMorale > 0 ? string.Format(WaitingSpareTooltip, name, SpareMorale) : string.Format(WaitingTooltip, name));
                     }
                     if (resume != null)
                     {

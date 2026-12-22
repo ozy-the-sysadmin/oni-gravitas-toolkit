@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features;
 using Klei.AI;
 using OniTests.Acceptance;
@@ -402,6 +403,9 @@ namespace OniTests
             ScenarioContext.SetupOnly("setting a battery");
             SetBattery(percent);
         }
+
+        [Given("Rovers ask for a Power Bank at {int}% battery")]
+        public static void RoversAskAt(int percent) => GermBalanceSteps.SetValueOption(nameof(Options.RoverRechargeLevel), percent);
 
         /// <summary>Hours of work in a moment: the battery is set where the Rover's work would bring it.</summary>
         [When("the Rover's battery runs down to {int}%")]

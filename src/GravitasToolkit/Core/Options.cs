@@ -369,6 +369,13 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SkillQueueWaitForMorale { get; set; } = true;
 
+        [Option("Skill queue: spare morale to keep (morale)", "A queued skill waits until learning it leaves this much morale above the Duplicant's need; Overjoyed takes 8.", Duplicants)]
+        [OptionUnder(nameof(SkillQueueWaitForMorale))]
+        [Limit(0, 10)]
+        [JsonProperty]
+        [GameValue(0)]
+        public int SkillQueueSpareMorale { get; set; } = 0;
+
         // [WrangleAndCarry]
         [Option("Wrangle and carry", "The Duplicant who wrangles a critter carries it straight to a Critter Drop-Off that wants it.\n• By hand or at a Critter Pick-Up, when a Drop-Off is reachable.", Duplicants)]
         [JsonProperty]
@@ -427,10 +434,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool DupeGenerationPoints { get; set; } = false;
 
-        [Option("Starting Duplicant points", "Points every starting Duplicant is worth, rerolls included (2 to 5 random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start.", Duplicants)]
+        [Option("Starting Duplicant points", "Points every starting Duplicant is worth, rerolls included (random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start.", Duplicants)]
+        [OptionSection("Colony start")]
         [Limit(0, 40)]
         [JsonProperty]
         public int DupeGenerationStartPoints { get; set; } = 8;
+
+        [Option("Starting Duplicants: most traits (traits)", "The most random traits a starting Duplicant can have, from 2 up; each one past 4 costs extra points. Needs Starting Duplicant points above 0.", Duplicants)]
+        [Limit(2, 8)]
+        [JsonProperty]
+        public int DupeGenerationStartTraits { get; set; } = 5;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now.", Duplicants)]
         [OptionSection("Printing Pod")]
@@ -717,10 +730,15 @@ namespace GravitasToolkit.Core
         public bool RandomLooks { get; set; } = false;
 
         // [RoverRecharge]
-        [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• At 20% battery. One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
+        [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
         [JsonProperty]
         [RestartRequired]
         public bool RoverRecharge { get; set; } = false;
+
+        [Option("Rovers: ask for a Power Bank at (%)", "The battery level at which a Rover asks. A Power Bank fills two thirds of the battery: above 33% part of its charge is lost.", "Robots")]
+        [Limit(5, 50, 5)]
+        [JsonProperty]
+        public float RoverRechargeLevel { get; set; } = 20f;
 
         // [RemoteWork]
         [Option("Remote work rework", "Makes the Remote Worker Dock and Remote Controller worth building: longer reach, ladders, light oil use, off-world control, farming and switches.\n• Each change has its own setting below.\n• A dock lists what its Remote Worker can reach; a controller shows which dock it drives and what that costs.", Buildings)]
@@ -994,6 +1012,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool BionicStressReactions { get; set; } = false;
 
+        [Option("Bionic reactions: which reactions change", "Which of a new Bionic Duplicant's reactions are random; the other is the game's.", Duplicants)]
+        [JsonProperty]
+        public BionicReactionChoice BionicStressReactionsWhich { get; set; } = BionicReactionChoice.Both;
+
         // [PlanWithoutMaterials]
         [Option("Plan without materials", "Place build orders before the material is in stock.\n• Any discovered material can be picked when short; the order waits until Duplicants can bring it.", Buildings)]
         [JsonProperty]
@@ -1163,6 +1185,22 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool DupeLifeSocial { get; set; } = true;
 
+        [Option("How easily ties form", "How strong a bond two Duplicants need to become friends, best friends and partners.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        public TiePace DupeLifeTiePace { get; set; } = TiePace.Normal;
+
+        [Option("Arguments and rivals", "How often Duplicants argue at the Water Cooler or take a lost arcade match badly, which turns some pairs into rivals.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        [GameValue(TieConflicts.None)]
+        public TieConflicts DupeLifeConflicts { get; set; } = TieConflicts.Normal;
+
+        [Option("Romantic partners", "Best friends with a very strong bond become partners; without new partners, the shared Comfy Bed and the partner bedroom serve existing couples only.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        public bool DupeLifePartners { get; set; } = true;
+
         [Option("Seats near friends", "Friends and partners prefer to relax and eat near each other, rivals apart. Needs the ties.", Duplicants)]
         [OptionUnder(nameof(DupeLifeSocial))]
         [JsonProperty]
@@ -1190,6 +1228,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeSocialNeed { get; set; } = true;
+
+        [Option("Social need lost per cycle (points)", "How much of the Social need, 100 when full, drains each cycle.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocialNeed))]
+        [Limit(0, 70, 5)]
+        [JsonProperty]
+        public float DupeLifeSocialDrain { get; set; } = 35f;
 
         [Option("Planned events", "Plan parties with a party cake, dinners and memorials from the Colony life screen, once or as standing orders (print days, anniversaries, a regular party). Parties need the Frosty Planet Pack; all need the ties.", Duplicants)]
         [OptionSection("Events")]
@@ -1339,5 +1383,47 @@ namespace GravitasToolkit.Core
 
         [Option("Many")]
         Many,
+    }
+
+    /// <summary>How easily Dupe Life's ties form. Saved as numbers: add new ones at the end.</summary>
+    public enum TiePace
+    {
+        [Option("Slow", "Only the strongest bonds become ties; the ties there are stay.")]
+        Slow,
+
+        [Option("Normal")]
+        Normal,
+
+        [Option("Fast", "Weaker bonds already make a tie. Going back to Normal can end the weakest ones.")]
+        Fast,
+    }
+
+    /// <summary>How often Dupe Life's Duplicants fall out. Saved as numbers: add new ones at the end.</summary>
+    public enum TieConflicts
+    {
+        [Option("None", "No arguments, no sore losers and no new rivals; rivals make up once their bond recovers.")]
+        None,
+
+        [Option("Rare", "Half as often as Normal.")]
+        Rare,
+
+        [Option("Normal")]
+        Normal,
+
+        [Option("Frequent", "Twice as often as Normal.")]
+        Frequent,
+    }
+
+    /// <summary>Which reactions Bionic stress and joy reactions change. Saved as numbers: add new ones at the end.</summary>
+    public enum BionicReactionChoice
+    {
+        [Option("Both")]
+        Both,
+
+        [Option("Stress only")]
+        StressOnly,
+
+        [Option("Overjoyed only")]
+        OverjoyedOnly,
     }
 }

@@ -14,6 +14,13 @@ Feature: Rovers take Power Banks
     When the Rover's battery runs down to 10%
     Then the Rover asks for a Power Bank within 20 seconds
 
+  Scenario: A Rover asks for a Power Bank at the battery level set
+    Given a lab
+    And a working Rover in the lab
+    And Rovers ask for a Power Bank at 50% battery
+    When the Rover's battery runs down to 40%
+    Then the Rover asks for a Power Bank within 20 seconds
+
   Scenario: A low Rover recharges from the Power Bank a Duplicant brings
     Given a lab
     And a working Rover in the lab

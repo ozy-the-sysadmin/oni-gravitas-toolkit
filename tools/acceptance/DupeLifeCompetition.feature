@@ -23,3 +23,26 @@ Feature: Dupe Life: matches and arguments
     When the two Duplicants have a break
     Then the two Duplicants argue within 3 minutes
     And both Duplicants argued today
+
+  # The roll of 50 is above a rival pair's usual chance (30) and below its chance at Frequent (60).
+  Scenario: With frequent arguments, rivals argue on a roll that usually keeps the peace
+    Given a lab
+    And a finished Water Cooler in the lab
+    And the Water Cooler is full
+    And two Duplicants in the lab
+    And the two Duplicants are rivals
+    And arguments and rivals are set to Frequent
+    And every argument roll comes up at 50 of 100
+    When the two Duplicants have a break
+    Then the two Duplicants argue within 3 minutes
+
+  Scenario: No rivals form while arguments and rivals are set to None
+    Given a lab
+    And two Duplicants in the lab
+    And arguments and rivals are set to None
+    And the two Duplicants have no tie and a bond of -60
+    When 5 seconds of game time pass
+    Then the two Duplicants still have no tie
+    When the player sets arguments and rivals to Normal
+    And 5 seconds of game time pass
+    Then the two Duplicants have become rivals by their bond
