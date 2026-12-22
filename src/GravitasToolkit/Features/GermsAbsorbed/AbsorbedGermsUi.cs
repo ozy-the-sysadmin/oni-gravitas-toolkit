@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features
                 Row row = rows[i];
                 AbsorbedGerm germ = germs[i];
                 float amount = target != null ? target.Amount(germ) : 0f;
-                bool show = amount >= 1f;
+                bool show = amount >= 1f && germ.Enabled;
                 if (row.Go.activeSelf != show)
                 {
                     row.Go.SetActive(show);

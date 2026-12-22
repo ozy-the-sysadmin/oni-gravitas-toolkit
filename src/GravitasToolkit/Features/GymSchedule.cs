@@ -183,6 +183,7 @@ namespace GravitasToolkit.Features
             ExerciseStation.All.Clear();
             ExerciseStation.InGym.Clear();
             GymGenerator.Boosted.Clear();
+            RoomBonusBuilding.ForgetColony();
             swappedForSave.Clear();
         }
 
@@ -196,6 +197,7 @@ namespace GravitasToolkit.Features
         public override void OnOptionsChanged()
         {
             ModRooms.RefreshEnabled();
+            RoomBonusBuilding.RefreshOptionBonuses();
             RefreshStations();
         }
 

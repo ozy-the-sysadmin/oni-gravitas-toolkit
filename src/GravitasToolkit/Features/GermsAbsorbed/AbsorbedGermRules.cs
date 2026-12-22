@@ -55,7 +55,10 @@ namespace GravitasToolkit.Features
         public Sickness.Severity Severity => Sickness != null ? Sickness.severity : Sickness.Severity.Major;
 
         /// <summary>Absorbed at this level: an illness germ always, a contaminant only where its data gives a threshold.</summary>
-        public bool TrackedAt(GermLevel level) => Contaminant == null || Contaminant.Threshold[(int)level] > 0f;
+        public bool TrackedAt(GermLevel level) => Contaminant == null || Threshold(level) > 0f;
+
+        /// <summary>False for a contaminant while the Internal Contamination setting is off.</summary>
+        public bool Enabled => Contaminant == null || Options.Instance.GermsAbsorbedContamination;
 
         /// <summary>Taken in through this way: an illness's own vectors; a contaminant by any.</summary>
         public bool Takes(Sickness.InfectionVector vector) => Sickness == null || Sickness.infectionVectors.Contains(vector);
@@ -63,9 +66,12 @@ namespace GravitasToolkit.Features
         /// <summary>The illness's stages (its own, or the generic ones of a germ from another mod).</summary>
         public IllnessStages Stages => IllnessStageTable.For(Sickness);
 
-        /// <summary>The level's threshold: sick from it (an illness), contaminated from it (a contaminant; 0 where not tracked).</summary>
-        public float Threshold(GermLevel level) => Contaminant != null ? Contaminant.Threshold[(int)level]
-            : AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level]);
+        /// <summary>
+        /// The level's threshold: sick from it (an illness, times the player's setting), contaminated from it (a contaminant;
+        /// 0 where not tracked).
+        /// </summary>
+        public float Threshold(GermLevel level) => Contaminant != null ? (Enabled ? Contaminant.Threshold[(int)level] : 0f)
+            : AbsorbedGermRules.TwoFigures(DefaultThreshold * AbsorbedGermRules.ThresholdScale[(int)level] * (Options.Instance.GermsAbsorbedThreshold / 100f));
 
         /// <summary>Absorbed germs stop rising there: 3 thresholds, a contaminant where it adds its most rads.</summary>
         public float Cap(GermLevel level, float threshold) => Contaminant != null ? Contaminant.Cap(level) : threshold * AbsorbedGermRules.CapInThresholds;
@@ -108,7 +114,7 @@ namespace GravitasToolkit.Features
     /// T = dose x (1 - (1 - q) ^ (1 / chance)) / q, q = average clearance per cycle, rounded to two figures. Reference
     /// dose: inhaled 35 s (the game reaches its highest exposure tier in 35 s) in gas at 10,000 germs/kg; eaten one Mush
     /// Bar (1,000 germs, the Microbe Musher's). Hardy and Virulent scale it by Klei's steps of the Disease setting (about
-    /// x2/3 and x1/2). At Default a cycle absorbs at most the reference dose (<see cref="AbsorbedGerm.CycleLimit"/>). Each
+    /// x2/3 and x1/2), and the player's setting scales the result. At Default a cycle absorbs at most the reference dose (<see cref="AbsorbedGerm.CycleLimit"/>). Each
     /// Duplicant's thresholds are the level's times its own constitution, drawn once within <see cref="Spread"/>, so a
     /// crew exposed together does not fall sick on the same morning.
     /// </summary>
@@ -150,12 +156,21 @@ namespace GravitasToolkit.Features
         public const float Stage2At = 1.5f;
         public const float Stage3At = 2f;
 
-        /// <summary>Seconds at stage 3 or 4 without treatment before stage 4, and before death (a lethal illness).</summary>
+        /// <summary>Seconds at stage 3 or 4 without treatment before stage 4 (a lethal illness).</summary>
         public const float Stage4After = Constants.SECONDS_PER_CYCLE;
-        public const float DeathAfter = 3f * Constants.SECONDS_PER_CYCLE;
+
+        /// <summary>Seconds at stage 3 or 4 without treatment before death; infinite while untreated illness cannot kill.</summary>
+        public static float DeathAfter => Options.Instance.GermsAbsorbedDeath
+            ? Options.Instance.GermsAbsorbedDeathCycles * Constants.SECONDS_PER_CYCLE : float.PositiveInfinity;
+
+        /// <summary>The death time of a colony saved without one.</summary>
+        public const float UsualDeathAfter = 3f * Constants.SECONDS_PER_CYCLE;
 
         /// <summary>Seconds before death from which the stage-4 notification becomes the last warning.</summary>
         public const float LastWarning = Constants.SECONDS_PER_CYCLE;
+
+        /// <summary>The lowest illness stage that raises an alert, by <see cref="IllnessAlerts"/>.</summary>
+        internal static readonly int[] AlertFrom = { 2, 3, 4 };
 
         /// <summary>Breaths a second: the breather consumes air every 200 ms.</summary>
         public const float BreathsPerSecond = 5f;

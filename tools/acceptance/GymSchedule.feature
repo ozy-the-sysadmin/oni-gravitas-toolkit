@@ -32,3 +32,18 @@ Feature: Gym and Exercise shifts
     When the player paints the Duplicant's whole schedule with Exercise
     And the colony is saved and loaded again
     Then the Duplicant's schedule is Exercise all day
+
+  Scenario: With 200 % extra experience, a Gym trains Athletics three times as fast
+    Given a Duplicant in the lab
+    And the Duplicant has a schedule of its own
+    And the lab has become a "Gym"
+    And a Gym gives 200 % extra Athletics experience
+    When the player paints the Duplicant's whole schedule with Exercise
+    Then the Duplicant exercises on a Manual Generator within 3 minutes
+    And running the generator trains Athletics 3 times as fast as elsewhere
+
+  Scenario: With no extra experience, a Gym's generators show no bonus
+    Given the lab has become a "Gym"
+    Then the Manual Generators show the Gym's bonus
+    When the player sets a Gym's extra Athletics experience to 0 %
+    Then the Manual Generators show no Gym bonus

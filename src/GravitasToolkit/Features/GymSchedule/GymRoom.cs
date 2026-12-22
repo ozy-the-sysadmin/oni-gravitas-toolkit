@@ -15,9 +15,9 @@ namespace GravitasToolkit.Features
     {
         // ---- Player-facing text ---------------------------------------------------------------------
         private static LocString GymName = "Gym";
-        private static LocString GymDescription = "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster.";
-        private static LocString GymTooltip = "Duplicants running Manual Generators in a Gym gain Athletics faster";
-        private static LocString GymEffect = "- Athletics training bonus";
+        private static LocString GymDescription = "A room where Duplicants keep fit on Manual Generators.\n\nExercise shifts are spent on a Gym's Manual Generators, training Athletics.";
+        private static LocString GymTooltip = "Exercise shifts are spent on a Gym's Manual Generators, training Athletics";
+        private static LocString GymEffect = "- Athletics training";
         private static LocString GymGeneratorsName = "Two Manual Generators";
         private static LocString GymGeneratorsDescription = "Requires two or more Manual Generators";
         private static LocString NoOtherGeneratorsName = "No other generators";
@@ -29,9 +29,10 @@ namespace GravitasToolkit.Features
         /// <summary>
         /// Extra Athletics experience while running a Manual Generator there, as a share of what it gives already
         /// (ATTRIBUTE_LEVELING.ALL_DAY_EXPERIENCE = 1.25). Vanilla experience multipliers range 1.25 (all-day jobs) to 4
-        /// (part-day jobs): +25% keeps the generator an all-day job.
+        /// (part-day jobs): +25% keeps the generator an all-day job, and the setting's +200% stays under 4. At 0 the Gym
+        /// is only where Exercise shifts happen.
         /// </summary>
-        private const float GymAthleticsBonus = 0.25f;
+        private static float GymAthleticsBonus => Options.Instance.GymScheduleAthletics / 100f;
         private const int GymMinGenerators = 2;
         private const int GymMinSize = 12;
         private const int GymMaxSize = 64;
@@ -92,7 +93,9 @@ namespace GravitasToolkit.Features
                 return generator != null;
             }
 
-            protected override bool IsBonusRoom(RoomType type) => type == Gym;
+            protected override bool FollowsOptions => true;
+
+            protected override bool IsBonusRoom(RoomType type) => type == Gym && GymAthleticsBonus > 0f;
 
             protected override void Apply(bool on)
             {
@@ -109,7 +112,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_GymBonus", GymName,
-                    string.Format(GymStatusTooltip, GameUtil.GetFormattedPercent(GymAthleticsBonus * 100f))));
+                    GymStatusTooltip, () => GymAthleticsBonus));
             }
         }
     }

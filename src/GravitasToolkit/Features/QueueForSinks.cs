@@ -40,9 +40,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Duplicants, "building:WashBasin", Tags = FeatureTags.SavedWithColony, IdeaBy = "Peter Han", IdeaMod = "Queue for Sinks")]
     internal sealed class QueueForSinks : Feature
     {
-        /// <summary>Longest a Duplicant waits for one station, in game seconds.</summary>
-        private const float MaxWaitSeconds = 20f;
-
         /// <summary>How long the next in line lets the one just let go step up to the station, in game seconds.</summary>
         private const float TurnSeconds = 1f;
 
@@ -384,7 +381,7 @@ namespace GravitasToolkit.Features
                         Cleanup();
                         return;
                     }
-                    if (now - StartTime > MaxWaitSeconds)
+                    if (now - StartTime > Options.Instance.QueueForSinksMaxWait)
                     {
                         if (reactor != null)
                         {

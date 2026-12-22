@@ -28,3 +28,16 @@ Feature: Queue for sinks
     When the player presses "Enable Queue" on the Wash Basin
     And the colony is saved and loaded again
     Then the Wash Basin offers "Disable Queue"
+
+  # A wait of 20 seconds, the default, would end before the first Duplicant has washed.
+  Scenario: With a longer wait, a Duplicant waits out a slow wash
+    Given a lab
+    And a finished Wash Basin in the middle of the lab
+    And the Wash Basin is full of water
+    And a wash at the Wash Basin takes 35 seconds
+    And Duplicants wait up to 60 seconds at a wash station
+    And two Duplicants in the lab
+    And the two Duplicants have germs on their hands
+    When the player presses "Enable Queue" on the Wash Basin
+    And the player sends the two Duplicants to the left end of the lab
+    Then the second Duplicant washes at the Wash Basin within 80 seconds

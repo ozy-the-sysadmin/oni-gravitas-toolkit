@@ -159,7 +159,8 @@ namespace GravitasToolkit.Features
                         {
                             countdown[i] = death;
                         }
-                        DiagnosticResult.Opinion opinion = OpinionFor(germ, stage);
+                        // Stage 4 threatens the Duplicant only where the illness can kill.
+                        DiagnosticResult.Opinion opinion = OpinionFor(germ, death >= 0f ? stage : Math.Min(stage, 3));
                         if (opinion < result.opinion)
                         {
                             result.opinion = opinion;

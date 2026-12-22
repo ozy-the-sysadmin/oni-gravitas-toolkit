@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using GravitasToolkit.Core;
 using Klei.AI;
 using KSerialization;
 using STRINGS;
@@ -14,8 +15,9 @@ namespace GravitasToolkit.Features
     ///
     /// While sick and not doctored, absorbed germs grow by a share of the threshold a cycle up to the level's cap (none on
     /// Default). The stage follows the amount: 2 from 1.5 thresholds, 3 from 2; 4 after a cycle at stage 3 untreated; a
-    /// lethal illness kills (the game's "Succumbed to Disease") after 3 cycles at stage 3-4 untreated, a count that
-    /// doctoring sets back to 0 at once. Stages are capped by the level (Default 1, Hardy 2, Virulent 4) and by the illness
+    /// lethal illness kills (the game's "Succumbed to Disease") after some cycles at stage 3-4 untreated
+    /// (<see cref="AbsorbedGermRules.DeathAfter"/>, a setting; it can be never), a count that doctoring sets back to 0 at
+    /// once. Stages are capped by the level (Default 1, Hardy 2, Virulent 4) and by the illness
     /// (Food Poisoning 3). At stage 3-4 untreated the game's own recovery is held (<see cref="HoldsRecovery"/>).
     ///
     /// A stage change applies the stage's hidden effect (not saved, applied again after a load), renames the game's
@@ -24,7 +26,8 @@ namespace GravitasToolkit.Features
     /// chore, only where the Duplicant can breathe, out of liquid, between its scalding and freezing temperatures and not
     /// while carrying another Duplicant; the next one comes at least <see cref="IllnessStage.TranceMin"/> seconds after.
     ///
-    /// Saved per germ id: the peak stage (for the after-effect on cure) and the seconds spent untreated at stage 3-4.
+    /// Saved per germ id: the peak stage (for the after-effect on cure) and the seconds spent untreated at stage 3-4; and
+    /// the death time those seconds were last counted against.
     /// </summary>
     public sealed partial class AbsorbedGerms
     {
@@ -41,6 +44,19 @@ namespace GravitasToolkit.Features
 
         [Serialize]
         private Dictionary<HashedString, float> untreated = new Dictionary<HashedString, float>();
+
+        /// <summary><see cref="AbsorbedGermRules.DeathAfter"/> when <see cref="untreated"/> was last counted.</summary>
+        [Serialize]
+        private float deathAfter = AbsorbedGermRules.UsualDeathAfter;
+
+        /// <summary>What the alert of an illness's stage says.</summary>
+        internal enum StageAlert
+        {
+            None,
+            Stage,
+            Dying,
+            LastCycle,
+        }
 
         private static readonly StringBuilder stageText = new StringBuilder();
         private static readonly Predicate<Chore.PreconditionInstance> IsSleepTime = p => p.condition.id == SleepChore.IsOkayTimeToSleep.id;
@@ -150,6 +166,25 @@ namespace GravitasToolkit.Features
 
         // ---- The course, every second -------------------------------------------------------------
 
+        /// <summary>Where death now comes sooner than when the untreated time was counted, at least one cycle is left.</summary>
+        private void KeepLastCycle()
+        {
+            float after = AbsorbedGermRules.DeathAfter;
+            if (after < deathAfter)
+            {
+                float most = after - AbsorbedGermRules.LastWarning;
+                List<AbsorbedGerm> germs = AbsorbedGermRules.All;
+                for (int i = 0; i < germs.Count; i++)
+                {
+                    if (UntreatedSeconds(germs[i]) > most)
+                    {
+                        untreated[germs[i].Id] = most;
+                    }
+                }
+            }
+            deathAfter = after;
+        }
+
         /// <summary>Growth, stage, death count and symptoms of one germ's illness; called after the clearance.</summary>
         private void Course(AbsorbedGerm germ, GermState state, GermLevel level, float dt, float now)
         {
@@ -192,22 +227,24 @@ namespace GravitasToolkit.Features
             {
                 peaks[germ.Id] = stage;
             }
-            state.SecondsToDeath = counting ? AbsorbedGermRules.DeathAfter - seconds : -1f;
+            bool dying = counting && !float.IsPositiveInfinity(deathAfter);
+            state.SecondsToDeath = dying ? deathAfter - seconds : -1f;
             if (stage != state.Stage)
             {
                 ChangeStage(germ, state, stage, now);
             }
-            else if (state.Note != null && !state.NoteLast && IsLastWarning(state))
+            else if (state.Alert != AlertFor(state))
             {
+                // The last cycle began, or a setting changed.
                 RemoveNotification(state);
-                AddNotification(germ, state, stage);
+                AddNotification(germ, state);
             }
             if (stage >= 2)
             {
                 Hook(germ, state);
                 UpdateStageTitle(germ, state);
             }
-            if (counting && seconds >= AbsorbedGermRules.DeathAfter)
+            if (dying && seconds >= deathAfter)
             {
                 Die();
                 return;
@@ -245,9 +282,13 @@ namespace GravitasToolkit.Features
             }
             CleanUpPuff(state);
             RemoveNotification(state);
-            if (stage > before && stage >= 2)
+            if (stage > before)
             {
-                AddNotification(germ, state, stage);
+                AddNotification(germ, state);
+            }
+            else
+            {
+                state.Alert = AlertFor(state);
             }
             if (stage < 2)
             {
@@ -309,7 +350,7 @@ namespace GravitasToolkit.Features
             untreated.Remove(germ.Id);
             LeaveStages(state);
             Effect after = germ.Stages.AfterEffect;
-            if (!GermsAbsorbed.On || peak < 2 || after == null || effects == null)
+            if (!GermsAbsorbed.On || !Options.Instance.GermsAbsorbedAfterEffects || peak < 2 || after == null || effects == null)
             {
                 return;
             }
@@ -741,7 +782,7 @@ namespace GravitasToolkit.Features
             {
                 s.Append(DUPLICANTS.DISEASES.STATUS_ITEM_TOOLTIP.DOCTOR_REQUIRED);
             }
-            if (stages.AfterEffect != null)
+            if (stages.AfterEffect != null && Options.Instance.GermsAbsorbedAfterEffects)
             {
                 float length = Math.Max(state.Stage, Peak(germ)) >= 3 ? IllnessStageTable.AfterLong : IllnessStageTable.AfterShort;
                 s.AppendFormat(T.TipAfter, stages.AfterEffect.Name, GameUtil.GetFormattedCycles(length)).Append('\n');
@@ -765,18 +806,36 @@ namespace GravitasToolkit.Features
         private static bool IsLastWarning(GermState state) =>
             state.Stage >= 4 && state.SecondsToDeath >= 0f && state.SecondsToDeath <= AbsorbedGermRules.LastWarning;
 
-        /// <summary>
-        /// Stages 2-3 name the stage; stage 4 (death is next) names the Duplicant, and in its last cycle turns into the
-        /// game's Duplicant-threatening alarm. One title per Duplicant, so each dying Duplicant has its own line.
-        /// </summary>
-        private void AddNotification(AbsorbedGerm germ, GermState state, int stage)
+        /// <summary>The alert the player's setting asks for at the illness's stage now.</summary>
+        private static StageAlert AlertFor(GermState state)
         {
-            Notification note;
-            state.NoteLast = IsLastWarning(state);
-            if (stage >= 4)
+            if (state.Stage < AbsorbedGermRules.AlertFrom[(int)Options.Instance.GermsAbsorbedAlerts])
             {
-                string title = string.Format(state.NoteLast ? T.NotificationDyingSoon : T.NotificationDying, gameObject.GetProperName(), germ.SicknessName);
-                note = new Notification(title, state.NoteLast ? NotificationType.DuplicantThreatening : NotificationType.Bad, DyingTooltip, state, expires: false);
+                return StageAlert.None;
+            }
+            return IsLastWarning(state) ? StageAlert.LastCycle
+                : state.Stage >= 4 && state.SecondsToDeath >= 0f ? StageAlert.Dying : StageAlert.Stage;
+        }
+
+        /// <summary>
+        /// Stages 2-3, and 4 where it does not kill, name the stage; stage 4 with death next names the Duplicant, and in its
+        /// last cycle turns into the game's Duplicant-threatening alarm. One title per Duplicant, so each dying Duplicant has
+        /// its own line.
+        /// </summary>
+        private void AddNotification(AbsorbedGerm germ, GermState state)
+        {
+            state.Alert = AlertFor(state);
+            if (state.Alert == StageAlert.None)
+            {
+                return;
+            }
+            Notification note;
+            int stage = state.Stage;
+            if (state.Alert >= StageAlert.Dying)
+            {
+                bool last = state.Alert == StageAlert.LastCycle;
+                string title = string.Format(last ? T.NotificationDyingSoon : T.NotificationDying, gameObject.GetProperName(), germ.SicknessName);
+                note = new Notification(title, last ? NotificationType.DuplicantThreatening : NotificationType.Bad, DyingTooltip, state, expires: false);
             }
             else
             {
@@ -793,7 +852,7 @@ namespace GravitasToolkit.Features
         {
             Notification note = state.Note;
             state.Note = null;
-            state.NoteLast = false;
+            state.Alert = StageAlert.None;
             if (note != null)
             {
                 GetComponent<Notifier>()?.Remove(note);

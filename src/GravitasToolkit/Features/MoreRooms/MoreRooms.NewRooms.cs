@@ -151,7 +151,7 @@ namespace GravitasToolkit.Features
             }
             if (options.MoreRoomsPantry)
             {
-                pantryRotModifier = new AttributeModifier(Db.Get().Amounts.Rot.deltaAttribute.Id, MoreRoomsTuning.PantryRotReduction, PantryModifierName, true);
+                pantryRotModifier = new AttributeModifier(Db.Get().Amounts.Rot.deltaAttribute.Id, MoreRoomsTuning.PantryRotReduction, PantryModifierName, true, is_readonly: false);
                 Pantry = ModRooms.Register(types, new ModRoomType(PantryId, PantryName, PantryDescription, PantryTooltip, PantryEffect,
                     categories.Food,
                     new RoomConstraints.Constraint(bc => Pantry.enabled && bc.HasTag(PantryStorageTag), null,
@@ -534,7 +534,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_PantryBonus", PantryName,
-                    string.Format(PantryStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.PantryRotReduction * 100f))));
+                    PantryStatusTooltip, () => MoreRoomsTuning.PantryRotReduction));
             }
         }
 
@@ -677,10 +677,12 @@ namespace GravitasToolkit.Features
                 battery.joulesLostPerSecond = on ? baseLeak * (1f - MoreRoomsTuning.SubstationLeakReduction) : baseLeak;
             }
 
+            protected override void Rescale() => Apply(true);
+
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_SubstationBonus", SubstationName,
-                    string.Format(SubstationStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.SubstationLeakReduction * 100f))));
+                    SubstationStatusTooltip, () => MoreRoomsTuning.SubstationLeakReduction));
             }
         }
 
@@ -711,14 +713,13 @@ namespace GravitasToolkit.Features
 
             protected override StatusItem GetStatusItem(RoomType type)
             {
-                string percent = GameUtil.GetFormattedPercent(MoreRoomsTuning.MudRoomWashSpeedBonus * 100f);
                 if (type == Bathhouse)
                 {
                     return bathhouseStatus ?? (bathhouseStatus = ModRooms.MakeStatusItem("GravitasToolkit_BathhouseWashBonus", BathhouseName,
-                        string.Format(WashStatusTooltip, percent, BathhouseName)));
+                        string.Format(WashStatusTooltip, "{0}", BathhouseName), () => MoreRoomsTuning.MudRoomWashSpeedBonus));
                 }
                 return mudRoomStatus ?? (mudRoomStatus = ModRooms.MakeStatusItem("GravitasToolkit_MudRoomBonus", MudRoomName,
-                    string.Format(WashStatusTooltip, percent, MudRoomName)));
+                    string.Format(WashStatusTooltip, "{0}", MudRoomName), () => MoreRoomsTuning.MudRoomWashSpeedBonus));
             }
         }
     }

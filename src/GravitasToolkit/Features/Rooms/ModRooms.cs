@@ -338,9 +338,13 @@ namespace GravitasToolkit.Features
 
         // ---- Components: a bonus on a building while it stands in a given room ---------------------------
 
-        internal static StatusItem MakeStatusItem(string id, string name, string tooltip)
+        /// <summary>A room bonus's status line; {0} in <paramref name="tooltip"/> is <paramref name="share"/> as a percentage when shown.</summary>
+        internal static StatusItem MakeStatusItem(string id, string name, string tooltip, Func<float> share)
         {
-            return new StatusItem(id, name, tooltip, "", StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID, 129022, false);
+            return new StatusItem(id, name, tooltip, "", StatusItem.IconType.Info, NotificationType.Neutral, false, OverlayModes.None.ID, 129022, false)
+            {
+                resolveTooltipCallback = (text, data) => string.Format(text, GameUtil.GetFormattedPercent(share() * 100f)),
+            };
         }
     }
 
@@ -348,14 +352,14 @@ namespace GravitasToolkit.Features
     /// Applies a bonus while the building stands in one of the given room types (this mod's or the game's), driven by
     /// the game's UpdateRoom event (sent to every building of a room when it is created, re-typed or removed). A bonus
     /// in a game room has no room switch to re-type the room, so it sets FollowsOptions and is refreshed through
-    /// RefreshOptionBonuses when its option changes. Not saved.
+    /// RefreshOptionBonuses when its option changes, which also gives every bonus its new strength. Not saved.
     /// </summary>
     [SkipSaveFileSerialization]
     internal abstract class RoomBonusBuilding : KMonoBehaviour
     {
         private static readonly Action<object, object> OnUpdateRoom = (component, data) => ((RoomBonusBuilding)component).UpdateRoom(data as Room);
 
-        private static readonly HashSet<RoomBonusBuilding> followingOptions = new HashSet<RoomBonusBuilding>();
+        private static readonly HashSet<RoomBonusBuilding> spawned = new HashSet<RoomBonusBuilding>();
 
         private bool bonusOn;
         private Guid statusHandle;
@@ -363,14 +367,24 @@ namespace GravitasToolkit.Features
         /// <summary>The bonus has a switch of its own besides the room type (a bonus in a game room).</summary>
         protected virtual bool FollowsOptions => false;
 
-        /// <summary>Re-evaluates every bonus that follows an option; call when options change.</summary>
+        /// <summary>Re-evaluates every bonus that follows an option, and the strength of those that apply; call when options change.</summary>
         internal static void RefreshOptionBonuses()
         {
-            foreach (RoomBonusBuilding building in followingOptions)
+            foreach (RoomBonusBuilding building in spawned)
             {
-                building.Refresh();
+                if (building.FollowsOptions)
+                {
+                    building.Refresh();
+                }
+                if (building.bonusOn)
+                {
+                    building.Rescale();
+                }
             }
         }
+
+        /// <summary>For ForgetOnSceneLoad: a colony that is left destroys its buildings without OnCleanUp.</summary>
+        internal static void ForgetColony() => spawned.Clear();
 
         protected override void OnSpawn()
         {
@@ -380,10 +394,7 @@ namespace GravitasToolkit.Features
                 if (Init())
                 {
                     Subscribe((int)GameHashes.UpdateRoom, OnUpdateRoom, this);
-                    if (FollowsOptions)
-                    {
-                        followingOptions.Add(this);
-                    }
+                    spawned.Add(this);
                 }
             }
             catch (Exception e)
@@ -394,7 +405,7 @@ namespace GravitasToolkit.Features
 
         protected override void OnCleanUp()
         {
-            followingOptions.Remove(this);
+            spawned.Remove(this);
             try
             {
                 Set(false, null);
@@ -413,6 +424,11 @@ namespace GravitasToolkit.Features
         protected abstract bool IsBonusRoom(RoomType type);
 
         protected abstract void Apply(bool on);
+
+        /// <summary>The bonus applies and its strength may have changed; for a bonus that copies its strength into the building.</summary>
+        protected virtual void Rescale()
+        {
+        }
 
         protected abstract StatusItem GetStatusItem(RoomType type);
 
@@ -485,6 +501,12 @@ namespace GravitasToolkit.Features
             {
                 workable.RemoveEfficiencyBoost(BoostProviderId);
             }
+        }
+
+        protected override void Rescale()
+        {
+            Apply(false);
+            Apply(true);
         }
     }
 }

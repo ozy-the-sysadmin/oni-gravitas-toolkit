@@ -6,7 +6,7 @@ using Klei.AI;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// Floral Scent lifts morale a little: +1 morale on the game's own "Smelled Flowers" effect, which a Duplicant
+    /// Floral Scent lifts morale a little: +1 morale (a setting) on the game's own "Smelled Flowers" effect, which a Duplicant
     /// without Allergies gets on each breath carrying more than two pollen germs (TUNING.GERM_EXPOSURE). Its duration
     /// (0.3 cycles, refreshed on every such breath) and the Allergies gate are the game's. The smallest morale effects
     /// of the base game are +2 (Sauna); this is meant as a garden worth walking past, not a morale source to plan around.
@@ -18,7 +18,6 @@ namespace GravitasToolkit.Features
     internal sealed class PollenMood : Feature
     {
         private const string EffectId = "SmelledFlowers";
-        private const float Morale = 1f;
 
         private static PollenMood instance;
 
@@ -43,6 +42,8 @@ namespace GravitasToolkit.Features
             Apply();
         }
 
+        public override void OnOptionsChanged() => modifier?.SetValue(Options.Instance.PollenMoodMorale);
+
         private static void Db_Initialize_Postfix()
         {
             try
@@ -65,7 +66,7 @@ namespace GravitasToolkit.Features
             }
             if (modifier == null)
             {
-                modifier = new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, Morale, effect.Name);
+                modifier = new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, Options.Instance.PollenMoodMorale, effect.Name, is_readonly: false);
             }
             bool on = Active;
             if (on == effect.SelfModifiers.Contains(modifier))

@@ -18,3 +18,8 @@ Feature: Floral Scent lifts morale
     And the Duplicant's morale is written down
     When the player turns the option PollenMood off
     Then the Duplicant's morale has dropped by 1
+
+  Scenario: More morale, set in game, reaches a Duplicant who smells flowers
+    Given the Duplicant has the effect "Smelled Flowers"
+    When the player sets the morale from Floral Scent to 3
+    Then the Duplicant gets 3 morale from the effect "Smelled Flowers"

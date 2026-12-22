@@ -32,6 +32,7 @@ namespace GravitasToolkit.Features
         private const string FarmTinkerEffectId = "FarmTinker";
 
         private static Effect hospitalCare;
+        private static AttributeModifier hospitalCareModifier;
         private static readonly Func<bool> HospitalBonusOn = On(o => o.MoreRoomsHospitalBonus);
         private static readonly Func<bool> KitchenBonusOn = On(o => o.MoreRoomsKitchenBonus);
         private static readonly Func<bool> GreenhouseBonusOn = On(o => o.MoreRoomsGreenhouseBonus);
@@ -48,7 +49,8 @@ namespace GravitasToolkit.Features
         {
             // Shown in the Duplicant's status list, no floating text; lasts while the patient lies there, never saved (added with should_save false).
             hospitalCare = new Effect(HospitalCareEffectId, HospitalCareName, HospitalCareTooltip, 0f, true, false, false);
-            hospitalCare.Add(new AttributeModifier(Db.Get().Amounts.HitPoints.deltaAttribute.Id, MoreRoomsTuning.HospitalHealBonus, HospitalCareName));
+            hospitalCareModifier = new AttributeModifier(Db.Get().Amounts.HitPoints.deltaAttribute.Id, MoreRoomsTuning.HospitalHealBonus, HospitalCareName, is_readonly: false);
+            hospitalCare.Add(hospitalCareModifier);
             Db.Get().effects.Add(hospitalCare);
         }
 
@@ -169,7 +171,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_HospitalCotBonus", HospitalCotStatusName,
-                    string.Format(HospitalCotStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.HospitalHealShare * 100f))));
+                    HospitalCotStatusTooltip, () => MoreRoomsTuning.HospitalHealShare));
             }
         }
 
@@ -198,7 +200,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_HospitalDoctorBonus", HospitalDoctorStatusName,
-                    string.Format(HospitalDoctorStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.HospitalDoctorSpeedBonus * 100f))));
+                    HospitalDoctorStatusTooltip, () => MoreRoomsTuning.HospitalDoctorSpeedBonus));
             }
         }
 
@@ -229,7 +231,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_KitchenBonus", KitchenStatusName,
-                    string.Format(KitchenStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.KitchenCookingSpeedBonus * 100f))));
+                    KitchenStatusTooltip, () => MoreRoomsTuning.KitchenCookingSpeedBonus));
             }
         }
     }

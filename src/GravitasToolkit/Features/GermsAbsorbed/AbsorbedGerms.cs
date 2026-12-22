@@ -92,7 +92,7 @@ namespace GravitasToolkit.Features
             public Action<GameObject> OnPuffed;
             public Chore Vomit;
             public Notification Note;
-            public bool NoteLast;
+            public StageAlert Alert;
             public StatusItem Hooked;
             public Func<string, object, string> HookedName;
             public Func<string, object, string> HookedTooltip;
@@ -378,6 +378,7 @@ namespace GravitasToolkit.Features
                 }
                 GermLevel level = GermDifficulty.Level;
                 float now = GameClock.Instance.GetTime();
+                KeepLastCycle();
                 List<AbsorbedGerm> germs = AbsorbedGermRules.All;
                 for (int i = 0; i < germs.Count && !died; i++)
                 {
@@ -530,6 +531,20 @@ namespace GravitasToolkit.Features
                 {
                     monitor.SetExposureState(id, GermExposureMonitor.ExposureState.None);
                 }
+            }
+        }
+
+        /// <summary>A setting changed: the cached texts are written again when next shown.</summary>
+        internal void ForgetTexts()
+        {
+            if (states == null)
+            {
+                return;
+            }
+            foreach (GermState state in states)
+            {
+                state.Tooltip = null;
+                state.StageTooltipKey = -1;
             }
         }
 
@@ -800,6 +815,7 @@ namespace GravitasToolkit.Features
                 copy.constitution = constitution;
                 copy.peaks = new Dictionary<HashedString, int>(peaks);
                 copy.untreated = new Dictionary<HashedString, float>(untreated);
+                copy.deathAfter = deathAfter;
             }
         }
 
@@ -812,6 +828,7 @@ namespace GravitasToolkit.Features
                 constitution = stored.constitution;
                 peaks = new Dictionary<HashedString, int>(stored.peaks ?? new Dictionary<HashedString, int>());
                 untreated = new Dictionary<HashedString, float>(stored.untreated ?? new Dictionary<HashedString, float>());
+                deathAfter = stored.deathAfter;
             }
         }
 

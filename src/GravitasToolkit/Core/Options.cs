@@ -76,6 +76,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool QueueForSinksNewStations { get; set; } = false;
 
+        [Option("Queue for wash stations: longest wait at a wash station (seconds)", "A Duplicant still waiting after this long walks on unwashed.", Buildings)]
+        [Limit(5, 60, 5)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float QueueForSinksMaxWait { get; set; } = 20f;
+
         [Option("Suit dock waste output", "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs.", Buildings)]
         [JsonProperty]
         [RestartRequired]
@@ -641,70 +647,81 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool MoreRooms { get; set; } = true;
 
-        [Option("Room: Workshop", "Duplicants at a Workshop's fabrication stations work 10% faster.\n• Industrial room: 2+ fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station...; not cooking or medicine), 32–120 tiles.", "Rooms")]
+        [Option("Room: Workshop", "Duplicants at a Workshop's fabrication stations work faster.\n• Industrial room: 2+ fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station...; not cooking or medicine), 32–120 tiles.", "Rooms")]
         [OptionSection("New rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsWorkshop { get; set; } = true;
 
-        [Option("Room: Gallery", "Duplicants passing through a Gallery get +3 Morale for 0.4 cycles, like a Park.\n• 2+ finished sculptures or paintings, no industrial machinery, 12–64 tiles.", "Rooms")]
+        [Option("Room: Gallery", "Duplicants passing through a Gallery get Morale for 0.4 cycles, as from a Park.\n• 2+ finished sculptures or paintings, no industrial machinery, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsGallery { get; set; } = true;
 
-        [Option("Room: Private Washroom", "Using a Private Washroom's toilet gives +3 Morale instead of the Washroom's +2.\n• Washroom upgrade: exactly one toilet (Lavatory or Gunk Extractor), a plumbed wash station, a decor item, backwall throughout, no industrial machinery, 12–64 tiles.", "Rooms")]
+        [Option("Room: Private Washroom", "Using a Private Washroom's toilet gives its own Morale bonus in place of the Washroom's +2.\n• Washroom upgrade: exactly one toilet (Lavatory or Gunk Extractor), a plumbed wash station, a decor item, backwall throughout, no industrial machinery, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsPrivateWashroom { get; set; } = true;
 
-        [Option("Room: Museum", "Duplicants passing through a Museum get +5 Morale for 0.4 cycles.\n• Gallery upgrade: 4+ finished artworks, two of them masterpieces, no industrial machinery, 32–120 tiles.", "Rooms")]
+        [Option("Room: Museum", "Duplicants passing through a Museum get Morale for 0.4 cycles, more than from a Gallery.\n• Gallery upgrade: 4+ finished artworks, two of them masterpieces, no industrial machinery, 32–120 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsMuseum { get; set; } = true;
 
-        [Option("Room: Pantry", "Food in a Pantry's Refrigerators and Ration Boxes spoils 15% slower.\n• 2+ Refrigerators or Ration Boxes, no cooking stations, no industrial machinery, 12–64 tiles.", "Rooms")]
+        [Option("Room: Pantry", "Food in a Pantry's Refrigerators and Ration Boxes spoils more slowly.\n• 2+ Refrigerators or Ration Boxes, no cooking stations, no industrial machinery, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsPantry { get; set; } = true;
 
-        [Option("Room: Substation", "Batteries in a Substation lose half as much charge over time.\n• 2+ batteries, no generators (Power Bank dischargers and transformers allowed), 12–96 tiles.", "Rooms")]
+        [Option("Room: Substation", "Batteries in a Substation lose less charge over time.\n• 2+ batteries, no generators (Power Bank dischargers and transformers allowed), 12–96 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsSubstation { get; set; } = true;
 
-        [Option("Room: Locker Room", "A suit taken off in a Locker Room loses 20% less durability.\n• 2+ suit docks and a Checkpoint, 12–64 tiles.", "Rooms")]
+        [Option("Room: Locker Room", "A suit taken off in a Locker Room loses less durability.\n• 2+ suit docks and a Checkpoint, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsLockerRoom { get; set; } = true;
 
-        [Option("Room: Mud Room", "Washing and Ore Scrubbers in a Mud Room are 25% faster.\n• 2+ Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers, no toilets, 12–64 tiles.", "Rooms")]
+        [Option("Room: Mud Room", "Washing and Ore Scrubbers in a Mud Room are faster.\n• 2+ Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers, no toilets, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsMudRoom { get; set; } = true;
 
-        [Option("Room: Bathhouse", "Showering in a Bathhouse gives +2 Morale for 0.9 cycles, on top of the Shower's +3.\n• Mud Room upgrade: 2+ Showers, a decor item, backwall throughout, no toilets, no industrial machinery, 12–64 tiles.", "Rooms")]
+        [Option("Room: Bathhouse", "Showering in a Bathhouse gives Morale for 0.9 cycles, on top of the Shower's +3.\n• Mud Room upgrade: 2+ Showers, a decor item, backwall throughout, no toilets, no industrial machinery, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsBathhouse { get; set; } = true;
 
-        [Option("Room: Service Bay", "A Bionic Duplicant lubricated in a Service Bay gets +2 Morale for 8 cycles.\n• A Lubrication Station, a decor item, no industrial machinery, 12–64 tiles.", "Rooms")]
+        [Option("Room: Service Bay", "A Bionic Duplicant lubricated in a Service Bay gets Morale for 8 cycles.\n• A Lubrication Station, a decor item, no industrial machinery, 12–64 tiles.", "Rooms")]
         [JsonProperty]
         [RestartRequired]
         [OptionDlc(FeatureDlc.BionicBooster)]
         public bool MoreRoomsServiceBay { get; set; } = true;
 
-        [Option("Better Hospital", "In a Hospital, Triage Cot patients heal about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster.", "Rooms")]
+        [Option("Better Hospital", "In a Hospital, Triage Cot patients heal faster, and doctors at a Sick Bay or Disease Clinic work faster.", "Rooms")]
         [OptionSection("Better base-game rooms")]
         [JsonProperty]
         public bool MoreRoomsHospitalBonus { get; set; } = false;
 
-        [Option("Better Kitchen", "Cooking stations in a Kitchen work 10% faster.", "Rooms")]
+        [Option("Better Kitchen", "Cooking stations in a Kitchen work faster.", "Rooms")]
         [JsonProperty]
         public bool MoreRoomsKitchenBonus { get; set; } = false;
 
-        [Option("Better Greenhouse", "Farm Station fertilizer given to a plant in a Greenhouse lasts 25% longer.", "Rooms")]
+        [Option("Better Greenhouse", "Farm Station fertilizer given to a plant in a Greenhouse lasts longer.", "Rooms")]
         [JsonProperty]
         public bool MoreRoomsGreenhouseBonus { get; set; } = false;
+
+        [Option("More room types: room morale (%)", "How much Morale the new rooms give, in whole points.\n• At 100%: Gallery 3, Private Washroom 3, Museum 5, Bathhouse 2, Service Bay 2.", "Rooms")]
+        [OptionSection("Strength of the bonuses")]
+        [Limit(50, 200, 50)]
+        [JsonProperty]
+        public float MoreRoomsMorale { get; set; } = 100f;
+
+        [Option("More room types: room work bonuses (%)", "How strong the rooms' other bonuses are.\n• At 100%: Workshop and Kitchen 10%, Pantry 15%, Locker Room 20%, washing, Hospital and Greenhouse 25%, Substation 50% (never above 75%).", "Rooms")]
+        [Limit(50, 200, 50)]
+        [JsonProperty]
+        public float MoreRoomsWorkBonus { get; set; } = 100f;
 
         // [BatchStyles]
         [Option("Apply blueprints in bulk", "Adds Apply to All and Apply to Room buttons under Copy Blueprint in a building's Blueprint tab.\n• They give its blueprint to every building of that type on the asteroid or in the room, construction sites included.", Buildings)]
@@ -918,10 +935,16 @@ namespace GravitasToolkit.Core
         public bool BuildableVacillator { get; set; } = true;
 
         // [GymSchedule]
-        [Option("Exercise shifts", "Adds a Gym room and an Exercise shift to the Schedule.\n• <b>Gym:</b> 2+ Manual Generators, no other generator, a decor item, 12–64 tiles. +25% Athletics experience.\n• <b>Exercise shift:</b> Duplicants run the Gym's generators until it ends, even with full batteries.", Duplicants)]
+        [Option("Exercise shifts", "Adds a Gym room and an Exercise shift to the Schedule.\n• <b>Gym:</b> 2+ Manual Generators, no other generator, a decor item, 12–64 tiles. Extra Athletics experience.\n• <b>Exercise shift:</b> Duplicants run the Gym's generators until it ends, even with full batteries.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool GymSchedule { get; set; } = true;
+
+        [Option("Exercise shifts: extra Athletics experience in a Gym (%)", "Added to the experience a Duplicant gets from running a Manual Generator in a Gym.", Duplicants)]
+        [Limit(0, 200, 25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float GymScheduleAthletics { get; set; } = 25f;
 
         // [AchievementTracker]
         [Option("Achievement tracker", "Adds a button under the colony name that shows this colony's achievements and how far along each one is.\n• Also shows which can no longer be earned in this colony.\n• Pin the ones you are going for to keep their progress on screen.", Interface)]
@@ -1015,9 +1038,15 @@ namespace GravitasToolkit.Core
         public bool GermSensorFilter { get; set; } = true;
 
         // [PollenMood]
-        [Option("Floral Scent lifts morale", "Smelling flowers gives +1 morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]
+        [Option("Floral Scent lifts morale", "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]
         [JsonProperty]
         public bool PollenMood { get; set; } = false;
+
+        [Option("Floral Scent: morale from Floral Scent (morale)", "Morale while the effect lasts.\n• Duplicants with Allergies get none.", Duplicants)]
+        [Limit(1, 3)]
+        [JsonProperty]
+        [GameValue(0)]
+        public int PollenMoodMorale { get; set; } = 1;
 
         // [GermDifficulty]
         [Option("Germs world setting", "Adds a Germs setting for new colonies: Default, Hardy or Virulent.\n• In the game's settings screen and the New colony window, after Disease.\n• <b>Hardy and Virulent:</b> Slimelung lives longer in oxygen and water, germs grow faster on warm food, untreated sicknesses last longer, Food Poisoning patients carry its germs, germy irrigation reaches the harvest, biomes start with more germs.\n• <b>Virulent</b> also puts a liquid's germs on Duplicants who wade through it.", "World generation")]
@@ -1029,6 +1058,37 @@ namespace GravitasToolkit.Core
         [Option("Germs Absorbed", "Duplicants fall sick from the germs they absorb, shown in their vitals, instead of from a hidden random roll.\n• Germs breathed, eaten and drunk add up; the amount falls each cycle, faster asleep or with a doctor.\n• Past the illness's threshold, a little different for each Duplicant, the Duplicant wakes up sick.\n• <b>Hardy and Virulent</b> (Germs world setting): lower thresholds, and an untreated illness gets worse in stages (Virulent: up to death); a doctor at a Triage Cot stops it.\n• Adds a Sickness diagnostic.", Duplicants)]
         [JsonProperty]
         public bool GermsAbsorbed { get; set; } = false;
+
+        [Option("Germs Absorbed: germs needed to fall sick (%)", "Scales the amount of absorbed germs that makes a Duplicant sick.\n• Does not change Internal Contamination.\n• At the Default Germs level, a high value can leave some illnesses out of reach.", Duplicants)]
+        [OptionSection("Falling sick")]
+        [Limit(50, 300, 25)]
+        [JsonProperty]
+        public float GermsAbsorbedThreshold { get; set; } = 100f;
+
+        [Option("Germs Absorbed: Internal Contamination", "Absorbed Radioactive Contaminants irradiate a Duplicant from the inside, at the Hardy and Virulent Germs levels.", Duplicants)]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool GermsAbsorbedContamination { get; set; } = true;
+
+        [Option("Germs Absorbed: untreated illness can kill", "At the Virulent Germs level, an illness left untreated too long kills.\n• Food Poisoning never does.", Duplicants)]
+        [OptionSection("Untreated illness")]
+        [JsonProperty]
+        public bool GermsAbsorbedDeath { get; set; } = true;
+
+        [Option("Germs Absorbed: cycles untreated before death (cycles)", "Counted from the illness's third stage.\n• Lowered in a colony, it leaves a Duplicant already counting down at least one cycle.", Duplicants)]
+        [Limit(2, 10)]
+        [OptionUnder(nameof(GermsAbsorbedDeath))]
+        [JsonProperty]
+        public int GermsAbsorbedDeathCycles { get; set; } = 3;
+
+        [Option("Germs Absorbed: after-effects once cured", "An illness that got worse before its cure leaves a weakness for 10 or 20 cycles.\n• Turned off, those already there run out.", Duplicants)]
+        [JsonProperty]
+        public bool GermsAbsorbedAfterEffects { get; set; } = true;
+
+        [Option("Germs Absorbed: illness alerts", "Which stages of an untreated illness raise an alert.\n• The Sickness diagnostic always shows every illness.", Duplicants)]
+        [OptionSection("Alerts")]
+        [JsonProperty]
+        public IllnessAlerts GermsAbsorbedAlerts { get; set; } = IllnessAlerts.EveryStage;
 
         // [PcHud]
         [Option("PC interface", "A new colony interface for mouse and keyboard, in glass panels.\n• Time and alerts top left, screens and the asteroid's column top right, the build search, overlays and tools along the bottom.\n• A card for the building in hand: what it does, its materials and their stats, its look and priority.\n• Built from the game's own lists, so other mods' overlays, tools and categories join in.\n• The Steam Deck's compact interface takes over while it is on.", Interface)]
@@ -1339,5 +1399,18 @@ namespace GravitasToolkit.Core
 
         [Option("Many")]
         Many,
+    }
+
+    /// <summary>The stages of an untreated illness that raise an alert (Germs Absorbed). Saved as numbers: add new ones at the end.</summary>
+    public enum IllnessAlerts
+    {
+        [Option("Every stage", "From stage 2.")]
+        EveryStage,
+
+        [Option("Serious", "From stage 3, which illnesses reach only at the Virulent Germs level, and Internal Contamination.")]
+        Serious,
+
+        [Option("Dying only", "Stage 4, reached only at the Virulent Germs level.")]
+        DyingOnly,
     }
 }

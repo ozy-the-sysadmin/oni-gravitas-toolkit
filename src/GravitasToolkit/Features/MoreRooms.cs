@@ -11,13 +11,20 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// Every magnitude of the extra rooms, with the vanilla value it is measured against (U60; room
     /// effect values from the game's modifiers table in resources.assets, other values from the code).
-    /// Rebalancing is a one-line change here.
+    /// Rebalancing is a one-line change here. The player's two strength settings scale the morale (<see cref="Morale"/>) and
+    /// the other bonuses (<see cref="WorkScale"/>); a figure below is the one at 100%.
     /// </summary>
     internal static class MoreRoomsTuning
     {
+        /// <summary>A room's morale at the player's setting: whole points, halves up (at 50%: 3 gives 2, 5 gives 3, 2 gives 1).</summary>
+        internal static float Morale(float usual) => Mathf.Floor(usual * Options.Instance.MoreRoomsMorale / 100f + 0.5f);
+
+        /// <summary>The player's setting for the bonuses other than morale, 1 at 100%.</summary>
+        private static float WorkScale => Options.Instance.MoreRoomsWorkBonus / 100f;
+
         // ---- Workshop: the industrial counterpart of the Laboratory --------------------------------
         /// <summary>Added to the work efficiency of Duplicant-operated fabrication stations. Laboratory: +0.10 for science buildings (Workable.GetEfficiencyMultiplier).</summary>
-        public const float WorkshopEfficiencyBonus = 0.10f;
+        public static float WorkshopEfficiencyBonus => 0.10f * WorkScale;
         /// <summary>Laboratory: two science buildings.</summary>
         public const int WorkshopMinStations = 2;
         /// <summary>Laboratory: 32 to 120 tiles.</summary>
@@ -64,7 +71,7 @@ namespace GravitasToolkit.Features
         /// Vanilla: refrigerated -0.2 vs -0.7 per second, normal atmosphere -0.3; Preserving Spice +0.5 flat, which stops
         /// refrigerated food rotting altogether. Applied as a multiplier on Rot's delta attribute.
         /// </summary>
-        public const float PantryRotReduction = 0.15f;
+        public static float PantryRotReduction => 0.15f * WorkScale;
         public const int PantryMinStorages = 2;
         /// <summary>Kitchen: 12 to 96 tiles; Mess Hall 12 to 64.</summary>
         public const int PantryMinSize = 12;
@@ -74,8 +81,9 @@ namespace GravitasToolkit.Features
         /// <summary>
         /// Share of a battery's self-discharge removed. Vanilla leak: Battery 1.67 J/s (1 kJ per cycle), Jumbo Battery 3.33 J/s
         /// (2 kJ per cycle), Smart Battery 0.67 J/s (0.4 kJ per cycle). Halving saves at most ~1 kJ per Jumbo per cycle.
+        /// At most 75%, so a battery always leaks.
         /// </summary>
-        public const float SubstationLeakReduction = 0.5f;
+        public static float SubstationLeakReduction => Mathf.Min(0.5f * WorkScale, 0.75f);
         public const int SubstationMinBatteries = 2;
         /// <summary>Power Plant: 12 to 120 tiles.</summary>
         public const int SubstationMinSize = 12;
@@ -87,7 +95,7 @@ namespace GravitasToolkit.Features
         /// Vanilla: the Exosuit Durability perk 25% (EQUIPMENT.SUITS.SUIT_DURABILITY_SKILL_BONUS, same mechanism, but
         /// applied too late to count when a suit is docked); the Reinforced difficulty setting 50%. Atmo Suit loses 10% per cycle worn, Oxygen Mask 20%.
         /// </summary>
-        public const float LockerRoomDurabilityBonus = 0.2f;
+        public static float LockerRoomDurabilityBonus => 0.2f * WorkScale;
         public const int LockerRoomMinDocks = 2;
         public const int LockerRoomMinSize = 12;
         public const int LockerRoomMaxSize = 64;
@@ -98,7 +106,7 @@ namespace GravitasToolkit.Features
         /// Ore Scrubber 10.2 s to 8.2 s. Germs removed and water used per wash are unchanged.
         /// Vanilla: a lit workplace +0.15, Laboratory +0.10.
         /// </summary>
-        public const float MudRoomWashSpeedBonus = 0.25f;
+        public static float MudRoomWashSpeedBonus => 0.25f * WorkScale;
         public const int MudRoomMinWashStations = 2;
         public const int MudRoomMinSize = 12;
         public const int MudRoomMaxSize = 64;
@@ -128,15 +136,15 @@ namespace GravitasToolkit.Features
         /// Health per second added for a patient on a Triage Cot in a Hospital. Triage Cot: +0.083 HP/s (50 per cycle),
         /// +0.125 HP/s (75 per cycle) once a doctor has treated the patient; this adds 15 per cycle, 30% or 20% faster.
         /// </summary>
-        public const float HospitalHealBonus = 0.025f;
+        public static float HospitalHealBonus => 0.025f * WorkScale;
         /// <summary>The share shown to the player for HospitalHealBonus (between the untreated and treated rates).</summary>
-        public const float HospitalHealShare = 0.25f;
+        public static float HospitalHealShare => 0.25f * WorkScale;
         /// <summary>Added to the work efficiency of doctors at a Sick Bay or Disease Clinic in a Hospital (Disease Clinic: 60 s to 48 s).</summary>
-        public const float HospitalDoctorSpeedBonus = 0.25f;
+        public static float HospitalDoctorSpeedBonus => 0.25f * WorkScale;
         /// <summary>Added to the work efficiency of Duplicant-operated cooking stations in a Kitchen. Laboratory: +0.10 for science buildings.</summary>
-        public const float KitchenCookingSpeedBonus = 0.10f;
+        public static float KitchenCookingSpeedBonus => 0.10f * WorkScale;
         /// <summary>Share added to the duration of Farm Station fertilizer given to a plant in a Greenhouse.</summary>
-        public const float GreenhouseFertilizerBonus = 0.25f;
+        public static float GreenhouseFertilizerBonus => 0.25f * WorkScale;
     }
 
     /// <summary>
@@ -198,6 +206,9 @@ namespace GravitasToolkit.Features
         /// <summary>Not saved; set on each qualifying fabricator as it spawns.</summary>
         internal static readonly Tag WorkshopStationTag = TagManager.Create("GravitasToolkit_WorkshopStation");
 
+        /// <summary>The morale modifier of each room effect, with its morale at 100%.</summary>
+        private static readonly Dictionary<AttributeModifier, float> moraleModifiers = new Dictionary<AttributeModifier, float>();
+
         private static MoreRooms instance;
 
         internal static ModRoomType Workshop;
@@ -224,7 +235,11 @@ namespace GravitasToolkit.Features
                 nameof(BuildRoomType_Success_Postfix), "BuildRoomType.Success");
             InstallBonusPatches();
             InstallGameRoomPatches();
-            ForgetOnSceneLoad(() => PantryFood.Attached.Clear());
+            ForgetOnSceneLoad(() =>
+            {
+                PantryFood.Attached.Clear();
+                RoomBonusBuilding.ForgetColony();
+            });
         }
 
         protected override void OnActiveChanged()
@@ -236,6 +251,13 @@ namespace GravitasToolkit.Features
         public override void OnOptionsChanged()
         {
             ModRooms.RefreshEnabled();
+            // Those under an effect hold its modifier object, so they follow at once.
+            foreach (KeyValuePair<AttributeModifier, float> morale in moraleModifiers)
+            {
+                morale.Key.SetValue(MoreRoomsTuning.Morale(morale.Value));
+            }
+            pantryRotModifier?.SetValue(MoreRoomsTuning.PantryRotReduction);
+            hospitalCareModifier?.SetValue(MoreRoomsTuning.HospitalHealBonus);
             RoomBonusBuilding.RefreshOptionBonuses();
         }
 
@@ -252,6 +274,7 @@ namespace GravitasToolkit.Features
             try
             {
                 Workshop = Gallery = PrivateWashroom = null;
+                moraleModifiers.Clear();
                 ClearNewRooms();
                 Options options = Options.Instance;
                 if (!instance.Active || options == null)
@@ -314,7 +337,9 @@ namespace GravitasToolkit.Features
             // As the game's own room effects (modifiers table): not listed as a status, floating text on gain.
             Effect effect = new Effect(id, name, tooltip, cycles * 600f, false, true, false, (string)null, -1f, stompGroup);
             effect.stompPriority = stompPriority;
-            effect.Add(new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, morale, name));
+            AttributeModifier modifier = new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, MoreRoomsTuning.Morale(morale), name, is_readonly: false);
+            moraleModifiers.Add(modifier, morale);
+            effect.Add(modifier);
             Db.Get().effects.Add(effect);
             return effect;
         }
@@ -461,7 +486,7 @@ namespace GravitasToolkit.Features
             protected override StatusItem GetStatusItem(RoomType type)
             {
                 return statusItem ?? (statusItem = ModRooms.MakeStatusItem("GravitasToolkit_WorkshopBonus", WorkshopStatusName,
-                    string.Format(WorkshopStatusTooltip, GameUtil.GetFormattedPercent(MoreRoomsTuning.WorkshopEfficiencyBonus * 100f))));
+                    WorkshopStatusTooltip, () => MoreRoomsTuning.WorkshopEfficiencyBonus));
             }
         }
     }

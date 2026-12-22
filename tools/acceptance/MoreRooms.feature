@@ -26,6 +26,14 @@ Feature: More room types
     Then the room overlay shows the lab as a "Miscellaneous Room" within 10 seconds
     And the two Batteries are still there
 
+  # 200 % would double the 50 %, and a battery that never leaks is too much: 75 % is the most.
+  Scenario: Stronger work bonuses, set in game, reach the Batteries of a Substation
+    Given the lab has become a "Substation"
+    When the player sets the rooms' work bonuses to 200 %
+    Then the Batteries in the lab lose 75 % less charge than other Batteries
+    When the player sets the rooms' work bonuses to 50 %
+    Then the Batteries in the lab lose 25 % less charge than other Batteries
+
   # Base game (no Spaced Out, no content pack): the same rooms are made, and the room overlay leaves out the Service Bay,
   # which needs the Bionic Booster Pack in the colony. Turned off in game, the legend leaves the new room types out.
   @base-game

@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features
     /// (<see cref="GermDifficulty.Level"/>, Default when that feature is off).
     ///
     /// Untreated, an illness grows through named stages (<see cref="IllnessStageTable"/>, the course in
-    /// AbsorbedGermsStages): none on Default, up to stage 2 on Hardy, up to stage 4 and death on Virulent (Food Poisoning
+    /// AbsorbedGermsStages; death and after-effects can be turned off): none on Default, up to stage 2 on Hardy, up to stage 4 and death on Virulent (Food Poisoning
     /// stops at 3 and never kills). Stages bring attribute penalties and symptoms, never refused work; doctoring stops the
     /// symptoms and brings the germs down; a cure after stage 2 leaves an after-effect for 10 or 20 cycles. At stage 3-4
     /// untreated the game's recovery is held (a non-skipping prefix records it, a postfix on the cure speed reads it).
@@ -127,6 +127,20 @@ namespace GravitasToolkit.Features
                 }
             }
             SicknessDiagnostic.SetInColony(on);
+        }
+
+        public override void OnOptionsChanged()
+        {
+            if (!Active || Game.Instance == null)
+            {
+                return;
+            }
+            AbsorbedGermsUi.Forget();
+            foreach (MinionIdentity minion in Components.LiveMinionIdentities.Items)
+            {
+                AbsorbedGerms germs = minion != null ? minion.GetComponent<AbsorbedGerms>() : null;
+                germs?.ForgetTexts();
+            }
         }
 
         /// <summary>The game's trait gate for an exposure entry, as the game itself answers it (our postfix stands aside).</summary>

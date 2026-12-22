@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using GravitasToolkit.Core;
 using Klei.AI;
 using STRINGS;
 using UnityEngine;
@@ -141,6 +142,11 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            if (!germ.Enabled)
+            {
+                // Turned off: the episode is forgotten, so no after-effect comes of it later.
+                peaks.Remove(germ.Id);
+            }
             bool contaminated = Contaminated(germ);
             float rads = RadsPerCycle(germ);
             if (rads > 0f)
@@ -171,12 +177,20 @@ namespace GravitasToolkit.Features
             if (contaminated && state.Contamination == Guid.Empty)
             {
                 state.Contamination = selectable.AddStatusItem(ContaminationStatus, state);
-                state.Note = new Notification(germ.SicknessName, NotificationType.Bad, ContaminationNoteTooltip, state);
-                gameObject.AddOrGet<Notifier>().Add(state.Note);
             }
             else if (!contaminated && state.Contamination != Guid.Empty)
             {
                 StopContamination(state);
+            }
+            bool alert = contaminated && Options.Instance.GermsAbsorbedAlerts != IllnessAlerts.DyingOnly;
+            if (alert && state.Note == null)
+            {
+                state.Note = new Notification(germ.SicknessName, NotificationType.Bad, ContaminationNoteTooltip, state);
+                gameObject.AddOrGet<Notifier>().Add(state.Note);
+            }
+            else if (!alert && state.Note != null)
+            {
+                RemoveNotification(state);
             }
             if (contaminated)
             {
@@ -192,7 +206,7 @@ namespace GravitasToolkit.Features
         private void AddMarrow()
         {
             Effect marrow = IllnessStageTable.IrradiatedMarrow;
-            if (marrow == null || effects == null)
+            if (marrow == null || effects == null || !Options.Instance.GermsAbsorbedAfterEffects)
             {
                 return;
             }
@@ -255,7 +269,10 @@ namespace GravitasToolkit.Features
                 {
                     s.Append('\n').Append(stage);
                 }
-                s.Append('\n').AppendFormat(T.TipMarrow, IllnessStageTable.IrradiatedMarrow?.Name, GameUtil.GetFormattedCycles(MarrowLength));
+                if (Options.Instance.GermsAbsorbedAfterEffects)
+                {
+                    s.Append('\n').AppendFormat(T.TipMarrow, IllnessStageTable.IrradiatedMarrow?.Name, GameUtil.GetFormattedCycles(MarrowLength));
+                }
             }
             else if (threshold > 0f)
             {
