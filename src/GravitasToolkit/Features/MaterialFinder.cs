@@ -71,6 +71,7 @@ namespace GravitasToolkit.Features
         private static string searchText = "";
         private static bool showNatural;
         private static bool showLoose;
+        private static bool steady;
 
         // ---- Read by the cell colour function on worker threads ------------------------------------
 
@@ -189,6 +190,7 @@ namespace GravitasToolkit.Features
             {
                 showNatural = options.MaterialFinderNatural;
                 showLoose = options.MaterialFinderLoose;
+                steady = options.MaterialFinderSteady;
             }
         }
 
@@ -310,8 +312,8 @@ namespace GravitasToolkit.Features
                 }
                 if (selected.IsValid)
                 {
-                    // The overlays' own pulse (used when a pipe network is hovered), 0 to 1.
-                    float pulse = (OverlayModes.ModeUtil.GetHighlightScale() - 0.5f) * 2f;
+                    // The overlays' own pulse (used when a pipe network is hovered), 0 to 1; steady: its bright end.
+                    float pulse = steady ? 1f : (OverlayModes.ModeUtil.GetHighlightScale() - 0.5f) * 2f;
                     highlightPulse = Color.Lerp(MatchBright, Color.white, pulse * 0.6f);
                     cellPulse = Color.Lerp(MatchCellDark, MatchCellLight, pulse);
                     loosePulse = 0.25f + pulse * 0.5f;

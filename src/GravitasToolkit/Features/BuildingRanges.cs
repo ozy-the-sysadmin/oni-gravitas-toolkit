@@ -126,10 +126,7 @@ namespace GravitasToolkit.Features
         {
             if (Active)
             {
-                if (SelectTool.Instance != null)
-                {
-                    ShowForSelection(SelectTool.Instance.selected);
-                }
+                OnOptionsChanged();
             }
             else
             {
@@ -138,11 +135,19 @@ namespace GravitasToolkit.Features
             }
         }
 
+        public override void OnOptionsChanged()
+        {
+            if (SelectTool.Instance != null)
+            {
+                ShowForSelection(SelectTool.Instance);
+            }
+        }
+
         private static void Select_Postfix(SelectTool __instance)
         {
             try
             {
-                instance.ShowForSelection(instance.Active ? __instance.selected : null);
+                instance.ShowForSelection(__instance);
             }
             catch (Exception e)
             {
@@ -169,8 +174,9 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private void ShowForSelection(KSelectable selected)
+        private void ShowForSelection(SelectTool tool)
         {
+            KSelectable selected = Active && Options.Instance.BuildingRangesSelected ? tool.selected : null;
             if (selectedVisualizer != null && selected != null && selectedVisualizer.gameObject == selected.gameObject)
             {
                 return;

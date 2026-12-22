@@ -10,10 +10,10 @@ namespace GravitasToolkit.Features
     ///
     /// A black quad covering the whole grid is drawn by the world camera (the "MRT" copy MultipleRenderTarget makes of
     /// CameraController.baseCamera, which itself only shows the copy's first render target) in front of every
-    /// scene layer, with a one-texel-per-cell alpha texture: alpha = strength x (1 - lit), lit = sqrt(lux / 1000) capped
-    /// at 1. Bilinear filtering softens the cell edges. Cell lux is the game's own (Grid.LightIntensity: building lights
-    /// plus the share of the world's sunlight the cell gets), computed here with the active world's sunlight read once
-    /// per frame. Only the visible cells are rewritten each frame. The overlay cameras (selection, placement, tool
+    /// scene layer, with a one-texel-per-cell alpha texture: alpha = strength x (1 - lit), lit = sqrt(lux / full), capped
+    /// at 1, where full is the option's "light for full brightness". Bilinear filtering softens the cell edges.
+    /// Cell lux is the game's own (Grid.LightIntensity: building lights plus the share of the world's sunlight
+    /// the cell gets), computed here with the active world's sunlight read once per frame. Only the visible cells are rewritten each frame. The overlay cameras (selection, placement, tool
     /// previews) and the light buffer's glow come after the world camera, so they stay bright.
     /// Each Duplicant also carries a light seen only here (added to the cell lux of this texture, never to Grid.LightCount,
     /// so plants, Lit Workspace and other lux readers are unaffected): a disc around the head, open cells on the straight
@@ -24,8 +24,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Interface, "sprite:overlay_lights|sprite:icon_category_lights", Tags = FeatureTags.AddsContent, IdeaBy = "Nevir", IdeaMod = "Darkness Not Excluded")]
     internal sealed class Darkness : Feature
     {
-        /// <summary>Lux at which a cell counts as fully lit; a Ceiling Light gives about 450 at the edge of its range.</summary>
-        private const int FullLux = 1000;
         /// <summary>Cells drawn beyond the screen's edge, so filtering at the border reads fresh values.</summary>
         private const int Padding = 2;
 
@@ -34,8 +32,8 @@ namespace GravitasToolkit.Features
         /// <summary>A Duplicant's light at its head; it falls off like a building light's (falloff rate 0.5).</summary>
         private const int DupeLux = 600;
 
-        /// <summary>Alpha by lux from 0 to FullLux, for the current strength.</summary>
-        private readonly byte[] alphaByLux = new byte[FullLux + 1];
+        /// <summary>Alpha by lux, from 0 to the lux at which a cell counts as fully lit, for the current strength.</summary>
+        private byte[] alphaByLux;
 
         // A Duplicant's light, as cells around the head: offset, lux there, and the cells between that must be open.
         private int[] rayDx;
@@ -95,9 +93,11 @@ namespace GravitasToolkit.Features
         private void BuildTable()
         {
             float strength = Options.Instance.DarknessStrength / 100f;
-            for (int lux = 0; lux <= FullLux; lux++)
+            int fullLux = Options.Instance.DarknessFullLux;
+            alphaByLux = new byte[fullLux + 1];
+            for (int lux = 0; lux <= fullLux; lux++)
             {
-                float lit = Mathf.Sqrt(lux / (float)FullLux);
+                float lit = Mathf.Sqrt(lux / (float)fullLux);
                 alphaByLux[lux] = (byte)Mathf.RoundToInt(255f * strength * (1f - lit));
             }
             BuildRays(Mathf.RoundToInt(DupeRadius * Options.Instance.DarknessDupeLightRange / 100f));
@@ -318,7 +318,7 @@ namespace GravitasToolkit.Features
                 for (int x = x0; x < x1; x++, cell++)
                 {
                     int lux = (int)(Grid.ExposedToSunlight[cell] * sunPerExposure) + lightCount[cell] + dupeLux[cell];
-                    pixels[cell] = lux >= FullLux ? (byte)0 : alphaByLux[lux < 0 ? 0 : lux];
+                    pixels[cell] = lux >= alphaByLux.Length ? (byte)0 : alphaByLux[lux < 0 ? 0 : lux];
                 }
             }
             for (int i = 0; i < lit.Count; i++)

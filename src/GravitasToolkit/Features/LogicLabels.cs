@@ -64,6 +64,10 @@ namespace GravitasToolkit.Features
         private readonly List<string> poolText = new List<string>();
         private readonly List<Graphic> graphics = new List<Graphic>();
         private int used;
+        /// <summary>The label's scale as the power overlay has it.</summary>
+        private Vector3 ownScale;
+        /// <summary>The size option the pooled labels have, 1 for the power overlay's size.</summary>
+        private float size = 1f;
 
         public LogicLabels()
         {
@@ -149,6 +153,15 @@ namespace GravitasToolkit.Features
                 pool.Clear();
                 poolText.Clear();
             }
+            float wanted = Options.Instance.LogicLabelsSize / 100f;
+            if (size != wanted)
+            {
+                size = wanted;
+                foreach (LocText label in pool)
+                {
+                    label.rectTransform.localScale = ownScale * size;
+                }
+            }
             used = 0;
             drawnThisFrame.Clear();
 
@@ -212,7 +225,8 @@ namespace GravitasToolkit.Features
                 return;
             }
             Vector3 position = entry.transform.GetPosition();
-            position.y = entry.top + LabelAbove;
+            // The label is centred on its position: its lower edge stays where it is at the normal size.
+            position.y = entry.top + LabelAbove + GeyserOverlay.LabelWorldHeight * (size - 1f) * 0.5f;
             position.z = OverlayScreen.Instance.powerLabelOffset.z;
             label.rectTransform.SetPosition(position);
             // Reference comparison is enough: the entry keeps handing back the same string until its setting changes.
@@ -401,6 +415,8 @@ namespace GravitasToolkit.Features
             label.key = string.Empty;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
+            ownScale = label.rectTransform.localScale;
+            label.rectTransform.localScale = ownScale * size;
             label.gameObject.SetActive(true);
             pool.Add(label);
             poolText.Add(null);
