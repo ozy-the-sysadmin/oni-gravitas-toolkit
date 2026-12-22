@@ -7,6 +7,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony.Ui;
 using GravitasToolkit.Features.Space;
 using OniTests.Acceptance;
@@ -21,6 +22,7 @@ namespace OniTests
         private const string RocketKey = "sss.rocket";
         private const string FogKey = "sss.fog";
         private const string EclipseKey = "starmap: eclipse start";
+        private const string FlareKey = "starmap: flare start";
         private const string PairKey = "starmap: wormhole pair";
         private const string PanelKey = "starmap: solar panel";
         private const string RecordKey = "starmap: derelict";
@@ -66,6 +68,33 @@ namespace OniTests
             string want = Names.Plain(title);
             yield return Wait.GameTime(seconds, () => NoticeTitles().Contains(want),
                 () => "no notice \"" + want + "\"; the notices: " + string.Join(" | ", NoticeTitles().ToArray()));
+        }
+
+        /// <summary>A setting as the options screen sets it; put back after.</summary>
+        private static void SetSetting(string property, object value)
+        {
+            System.Reflection.PropertyInfo setting = typeof(Options).GetProperty(property);
+            object before = setting.GetValue(Options.Instance);
+            ScenarioContext.OnCleanup(() =>
+            {
+                setting.SetValue(Options.Instance, before);
+                FeatureRegistry.ApplyOptions();
+            });
+            setting.SetValue(Options.Instance, value);
+            FeatureRegistry.ApplyOptions();
+        }
+
+        /// <summary>Every notice posted from now on: some expire, or give way to another, before a step can look.</summary>
+        private static void RecordNotices()
+        {
+            List<string> posted = new List<string>();
+            Action<Notification> added = n => { if (n != null) posted.Add(Names.Plain(n.titleText)); };
+            // The publicized game assembly shows the event and its backing field under one name: through its EventInfo.
+            System.Reflection.EventInfo addedEvent = typeof(NotificationManager).GetEvent("notificationAdded");
+            NotificationManager manager = NotificationManager.Instance;
+            addedEvent.AddEventHandler(manager, added);
+            ScenarioContext.OnCleanup(() => { if (manager != null) addedEvent.RemoveEventHandler(manager, added); });
+            ScenarioContext.Values[PostedKey] = posted;
         }
 
         private static void CloseEventWindows()
@@ -291,6 +320,26 @@ namespace OniTests
 
         // ---------------------------------------------------------------- Eclipses (SkyEvents)
 
+        /// <summary>The colony's sky schedule put back after the scenario; returns the asteroid's place in it.</summary>
+        private static int KeepSkySchedule(SpaceColonyData data, WorldContainer world)
+        {
+            int entry = data.Entry(world.id);
+            Expect.That(entry >= 0, world.GetProperName() + " has no place in the colony's Space settings");
+            int seed = data.seed, from = data.hazardsFrom, eclipses = data.eclipses, flares = data.flares, level = data.flareLevel[entry];
+            ScenarioContext.OnCleanup(() =>
+            {
+                data.seed = seed;
+                data.hazardsFrom = from;
+                data.eclipses = eclipses;
+                data.flares = flares;
+                data.flareLevel[entry] = level;
+                SkyEvents.Refresh();
+            });
+            // A notice cannot be taken back once shown.
+            ScenarioContext.ReloadAfter("an eclipse or a flare was scheduled");
+            return entry;
+        }
+
         /// <summary>
         /// The colony's asteroid gets an eclipse at the next 30 % of a day at least 20 s ahead: the schedule counts from
         /// the cycle sky events started and the colony's seed, so both are set (and put back after) to place one there.
@@ -302,18 +351,8 @@ namespace OniTests
             SpaceColonyData data = Sky();
             Expect.That(data.HasStar, "this colony has no sun");
             WorldContainer home = HomeWorld();
-            int entry = data.Entry(home.id);
-            Expect.That(entry >= 0, home.GetProperName() + " has no place in the colony's Space settings");
-            int seed = data.seed, from = data.hazardsFrom, eclipses = data.eclipses;
-            ScenarioContext.OnCleanup(() =>
-            {
-                data.seed = seed;
-                data.hazardsFrom = from;
-                data.eclipses = eclipses;
-                SkyEvents.Refresh();
-            });
-            // The eclipse notice cannot be taken back once shown.
-            ScenarioContext.ReloadAfter("an eclipse was scheduled");
+            int entry = KeepSkySchedule(data, home);
+            int seed = data.seed;
             if (data.eclipses <= 0) data.eclipses = 2;
             float now = GameClock.Instance.GetTimeInCycles();
             int n = Mathf.Max(1, Mathf.CeilToInt(now + 20f / 600f - 0.3f));
@@ -335,12 +374,15 @@ namespace OniTests
         }
 
         [When("the time of the eclipse comes")]
-        public static IEnumerator EclipseComes()
+        public static IEnumerator EclipseComes() =>
+            ClockPasses(Value<float>(EclipseKey, "no eclipse: \"Given an eclipse of the colony's asteroid is due within a cycle\" first"), "eclipse");
+
+        /// <summary>Waits until 15 s after an event's start.</summary>
+        private static IEnumerator ClockPasses(float start, string what)
         {
-            float start = Value<float>(EclipseKey, "no eclipse: \"Given an eclipse of the colony's asteroid is due within a cycle\" first");
             float seconds = (start - GameClock.Instance.GetTimeInCycles()) * 600f + 15f;
             yield return Wait.GameTime(seconds + 30f, () => GameClock.Instance.GetTimeInCycles() >= start + 15f / 600f,
-                () => "the game clock is at cycle " + GameClock.Instance.GetTimeInCycles().ToString("0.000") + ", the eclipse starts at " + start.ToString("0.000"));
+                () => "the game clock is at cycle " + GameClock.Instance.GetTimeInCycles().ToString("0.000") + ", the " + what + " starts at " + start.ToString("0.000"));
         }
 
         [Then("the colony's asteroid gets no sunlight")]
@@ -353,6 +395,79 @@ namespace OniTests
 
         [Then("a notice says an eclipse began on the colony's asteroid")]
         public static IEnumerator EclipseNotice() => NoticeShown(string.Format(SpaceText.EclipseNotificationFormat, HomeWorld().GetProperName()), 8f);
+
+        [Given("the eclipse and flare notices are turned off")]
+        public static void SkyNoticesOff() => SetSetting(nameof(Options.SkyEventsNotices), false);
+
+        [When("the player turns the Eclipses setting off")]
+        public static void EclipsesOff() => SetSetting(nameof(Options.SkyEventsEclipses), false);
+
+        [When("the player turns the Solar flares setting off")]
+        public static void FlaresOff() => SetSetting(nameof(Options.SkyEventsFlares), false);
+
+        [Then("the colony's asteroid gets sunlight again")]
+        public static IEnumerator SunlightAgain()
+        {
+            WorldContainer home = HomeWorld();
+            yield return Wait.GameTime(8f, () => home.currentSunlightIntensity > 0f, () => home.GetProperName() + " gets no sunlight");
+        }
+
+        [Then("no notice says an eclipse began on the colony's asteroid")]
+        public static IEnumerator NoEclipseNotice()
+        {
+            string title = Names.Plain(string.Format(SpaceText.EclipseNotificationFormat, HomeWorld().GetProperName()));
+            yield return Kit.Frames(5);
+            Expect.That(!NoticeTitles().Contains(title), "a notice says \"" + title + "\"");
+        }
+
+        /// <summary>The colony's asteroid set to strong flares, with the seed and start whose next flare is the soonest, at least 20 s ahead.</summary>
+        [Given("a solar flare on the colony's asteroid is due within a cycle")]
+        public static void FlareDue()
+        {
+            ScenarioContext.SetupOnly("scheduling a solar flare");
+            SpaceColonyData data = Sky();
+            Expect.That(data.HasStar, "this colony has no sun");
+            WorldContainer home = HomeWorld();
+            int entry = KeepSkySchedule(data, home);
+            if (data.flares <= 0) data.flares = 2;
+            data.flareLevel[entry] = SpaceRules.FlareStrong;
+            float now = GameClock.Instance.GetTimeInCycles(), soonest = float.MaxValue;
+            int seed = data.seed, best = seed;
+            data.hazardsFrom = Mathf.Max(0, Mathf.FloorToInt(now) - 1);
+            for (int s = 0; s < 5000; s++)
+            {
+                data.seed = seed + s;
+                float start = data.FlareStartAtOrAfter(entry, now);
+                if (start < now + 20f / 600f || start >= soonest) continue;
+                soonest = start;
+                best = data.seed;
+            }
+            Expect.That(soonest < now + 1.2f, "no seed gives " + home.GetProperName() + " a flare within a cycle");
+            data.seed = best;
+            ScenarioContext.Values[FlareKey] = soonest;
+            ScenarioContext.Note("flare on " + home.GetProperName() + " at cycle " + soonest.ToString("0.00") + " (now " + now.ToString("0.00") + ")");
+        }
+
+        [When("the time of the solar flare comes")]
+        public static IEnumerator FlareComes() =>
+            ClockPasses(Value<float>(FlareKey, "no flare: \"Given a solar flare on the colony's asteroid is due within a cycle\" first"), "flare");
+
+        [Then("the colony's asteroid gets more radiation than its own")]
+        public static IEnumerator FlareRadiation()
+        {
+            WorldContainer home = HomeWorld();
+            yield return Wait.GameTime(8f, () => home.currentCosmicIntensity > home.cosmicRadiation * 1.1f, () => RadiationState(home));
+        }
+
+        [Then("the colony's asteroid gets only its own radiation")]
+        public static IEnumerator OwnRadiation()
+        {
+            WorldContainer home = HomeWorld();
+            yield return Wait.GameTime(8f, () => Mathf.Approximately(home.currentCosmicIntensity, home.cosmicRadiation), () => RadiationState(home));
+        }
+
+        private static string RadiationState(WorldContainer world) =>
+            world.GetProperName() + " gets " + world.currentCosmicIntensity.ToString("0") + " rads; its own are " + world.cosmicRadiation;
 
         // ---------------------------------------------------------------- Comets (SpaceComet)
 
@@ -391,6 +506,33 @@ namespace OniTests
             Expect.That(ClusterGrid.Instance.IsCellVisible(c.Location), "the comet's hex " + Hex(c.Location) + " is still hidden");
         }
 
+        [Given("the time between comets is set to {string}")]
+        public static void CometIntervalSet(string choice) => SetSetting(nameof(Options.SpaceCometInterval), Enum.Parse(typeof(CometInterval), choice));
+
+        [Given("how long a comet stays is set to {string}")]
+        public static void CometStaySet(string choice) => SetSetting(nameof(Options.SpaceCometStay), Enum.Parse(typeof(CometStay), choice));
+
+        [Then("the comet after this one comes {int} to {int} cycles later")]
+        public static void NextCometIn(int least, int most)
+        {
+            Expect.That(SpaceComet.Present, "no comet is on the starmap");
+            CometCycles("the next comet comes", SaveGame.Instance.GetComponent<SpaceCometData>().nextArrival, least, most);
+        }
+
+        [Then("the comet leaves {int} to {int} cycles after it came")]
+        public static void CometLeavesIn(int least, int most)
+        {
+            Expect.That(SpaceComet.Present, "no comet is on the starmap");
+            CometCycles("the comet leaves", SaveGame.Instance.GetComponent<SpaceCometData>().departure, least, most);
+        }
+
+        /// <summary>The comet came under a minute ago, so the cycles left may be up to 0.1 under the least.</summary>
+        private static void CometCycles(string what, float cycle, int least, int most)
+        {
+            float ahead = cycle - GameClock.Instance.GetTimeInCycles();
+            Expect.That(ahead >= least - 0.1f && ahead <= most, what + " in " + ahead.ToString("0.0") + " cycles");
+        }
+
         // ---------------------------------------------------------------- Wormholes
 
         /// <summary>The end of a one-way flight to the colony's first wormhole: the destination set as the starmap sets it, then the rocket at it.</summary>
@@ -413,15 +555,7 @@ namespace OniTests
             KeepFog();
             ClusterGrid.Instance.GetFOWManager().RevealLocation(data.Entry(0), 0, 0);
             ScenarioContext.Values[PairKey] = 0;
-            // The notice expires after a few seconds: keep every title posted from now on.
-            List<string> posted = new List<string>();
-            Action<Notification> added = n => { if (n != null) posted.Add(Names.Plain(n.titleText)); };
-            // The publicized game assembly shows the event and its backing field under one name: through its EventInfo.
-            System.Reflection.EventInfo addedEvent = typeof(NotificationManager).GetEvent("notificationAdded");
-            NotificationManager manager = NotificationManager.Instance;
-            addedEvent.AddEventHandler(manager, added);
-            ScenarioContext.OnCleanup(() => { if (manager != null) addedEvent.RemoveEventHandler(manager, added); });
-            ScenarioContext.Values[PostedKey] = posted;
+            RecordNotices();
             StopRocketAt(craft, data.Entry(0));
             ScenarioContext.Note("the wormhole at " + Hex(data.Entry(0)) + ", its white hole at " + Hex(data.Exit(0)));
             yield return Kit.Frames(3);
@@ -446,7 +580,7 @@ namespace OniTests
                 () => "no notice \"" + want + "\" was posted; posted: " + string.Join(" | ", posted.ToArray()));
         }
 
-        private const string PostedKey = "starmap: notices posted since the rocket reached the wormhole";
+        private const string PostedKey = "starmap: notices posted";
 
         // ---------------------------------------------------------------- Rocket solar panels (RocketSolarDistance)
 
@@ -468,11 +602,39 @@ namespace OniTests
                 .Where(h => h != AxialI.ZERO && ClusterGrid.Instance.IsValidCell(h) && ClusterGrid.Instance.GetEntitiesOnCell(h).Count == 0)
                 .OrderBy(h => AxialUtil.GetDistance(AxialI.ZERO, h)).DefaultIfEmpty(AxialI.INVALID).First();
             if (hex == AxialI.INVALID) throw new Exception("no free hex within two of the sun");
+            yield return StopRocketRevealed(craft, hex);
+        }
+
+        [Given("the rocket is stopped at the edge of the starmap")]
+        public static IEnumerator RocketAtEdge()
+        {
+            ScenarioContext.SetupOnly("moving a rocket");
+            Clustercraft craft = Rocket();
+            Expect.That(Sky().HasStar, "this colony has no sun");
+            List<AxialI> rim = AxialUtil.GetRing(AxialI.ZERO, ClusterGrid.Instance.numRings - 1)
+                .Where(h => ClusterGrid.Instance.IsValidCell(h) && ClusterGrid.Instance.GetEntitiesOnCell(h).Count == 0).ToList();
+            if (rim.Count == 0) throw new Exception("no free hex on the starmap's last ring");
+            yield return StopRocketRevealed(craft, rim[0]);
+        }
+
+        private static IEnumerator StopRocketRevealed(Clustercraft craft, AxialI hex)
+        {
             KeepFog();
             ClusterGrid.Instance.GetFOWManager().RevealLocation(hex, 0, 0);
             StopRocketAt(craft, hex);
             ScenarioContext.Note("the rocket stopped at " + Hex(hex));
             yield return Kit.Frames(3);
+        }
+
+        [Given("the least rocket solar power is set to {int} %")]
+        public static void LeastSolarSet(int percent) => SetSetting(nameof(Options.RocketSolarDistanceLeast), percent);
+
+        [Then("the rocket's Solar Panel Module makes about {int} W within {int} seconds")]
+        public static IEnumerator PanelMakesAbout(int watts, int seconds)
+        {
+            ModuleSolarPanel panel = Value<ModuleSolarPanel>(PanelKey, "no Solar Panel Module: \"Given a rocket with a Solar Panel Module in space\" first");
+            yield return Wait.GameTime(seconds, () => Mathf.Abs(panel.CurrentWattage - watts) < 1f,
+                () => "the Solar Panel Module makes " + panel.CurrentWattage.ToString("0.0") + " W at " + Hex(Rocket().Location));
         }
 
         [Then("the rocket's Solar Panel Module makes more than {int} W within {int} seconds")]
@@ -481,6 +643,54 @@ namespace OniTests
             ModuleSolarPanel panel = Value<ModuleSolarPanel>(PanelKey, "no Solar Panel Module: \"Given a rocket with a Solar Panel Module in space\" first");
             yield return Wait.GameTime(seconds, () => panel.CurrentWattage > watts + 0.5f,
                 () => "the Solar Panel Module makes " + panel.CurrentWattage.ToString("0.0") + " W at " + Hex(Rocket().Location));
+        }
+
+        // ---------------------------------------------------------------- Rocket notices (RocketNotices)
+
+        /// <summary>Its cargo bay can collect nothing in an empty hex. Every notice posted from here on is recorded.</summary>
+        [Given("a rocket with a cargo bay in space")]
+        public static IEnumerator RocketWithCargoBay()
+        {
+            ScenarioContext.SetupOnly("building a rocket");
+            yield return LaunchRocket(new[] { "CO2Engine", SolidCargoBaySmallConfig.ID, RoboPilotModuleConfig.ID, "NoseconeBasic" });
+            RecordNotices();
+        }
+
+        [Given("the notice for an arriving rocket is turned off")]
+        public static void ArrivalNoticeOff() => SetSetting(nameof(Options.RocketNoticesArrival), false);
+
+        [Given("the notice for a rocket with nothing left to collect is turned off")]
+        public static void IdleNoticeOff() => SetSetting(nameof(Options.RocketNoticesIdle), false);
+
+        [Then("a notice was posted that the rocket arrived")]
+        public static IEnumerator ArrivalPosted() => RocketNoticePosted(" arrived at ");
+
+        [Then("a notice was posted that the rocket is idle")]
+        public static IEnumerator IdlePosted() => RocketNoticePosted(" is idle at ");
+
+        [Then("no notice was posted that the rocket arrived")]
+        public static void NoArrivalPosted() => NoRocketNoticePosted(" arrived at ");
+
+        [Then("no notice was posted that the rocket is idle")]
+        public static void NoIdlePosted() => NoRocketNoticePosted(" is idle at ");
+
+        private static List<string> RocketNoticesPosted(string words)
+        {
+            string name = Names.Plain(Rocket().Name);
+            return Value<List<string>>(PostedKey, "no recorded notices: \"Given a rocket with a cargo bay in space\" first")
+                .Where(n => n.StartsWith(name) && n.Contains(words)).ToList();
+        }
+
+        private static IEnumerator RocketNoticePosted(string words)
+        {
+            yield return Wait.GameTime(10f, () => RocketNoticesPosted(words).Count > 0,
+                () => "no notice \"" + Rocket().Name + words + "...\" was posted; posted: " + string.Join(" | ", Value<List<string>>(PostedKey, "").ToArray()));
+        }
+
+        private static void NoRocketNoticePosted(string words)
+        {
+            List<string> posted = RocketNoticesPosted(words);
+            Expect.That(posted.Count == 0, "a notice was posted: " + string.Join(" | ", posted.ToArray()));
         }
 
         // ---------------------------------------------------------------- Discoveries (SpaceDiscoveries, SpaceSchematics)

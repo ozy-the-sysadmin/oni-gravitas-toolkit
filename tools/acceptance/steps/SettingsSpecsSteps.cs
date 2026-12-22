@@ -479,6 +479,28 @@ namespace OniTests
             Options.Instance.SkillQueueWaitForMorale = true;
         }
 
+        [Given("the skill queue keeps {int} spare morale")]
+        public static void KeepsSpareMorale(int spare) => GermBalanceSteps.SetValueOption(nameof(Options.SkillQueueSpareMorale), spare);
+
+        [When("the player sets the skill queue to keep {int} spare morale")]
+        public static IEnumerator PlayerSetsSpareMorale(int spare)
+        {
+            GermBalanceSteps.SetValueOption(nameof(Options.SkillQueueSpareMorale), spare);
+            yield return Kit.Frames(3);
+        }
+
+        [Given("the Duplicant's morale is {int} above its need")]
+        public static void MoraleAboveNeed(int above)
+        {
+            ScenarioContext.SetupOnly("changing morale");
+            Klei.AI.Attribute need = Db.Get().Attributes.QualityOfLifeExpectation;
+            AttributeInstance morale = Db.Get().Attributes.QualityOfLife.Lookup(Named("the Duplicant"));
+            float add = need.Lookup(Named("the Duplicant")).GetTotalValue() + above - morale.GetTotalValue();
+            var mod = new AttributeModifier(Db.Get().Attributes.QualityOfLife.Id, add, "Acceptance");
+            morale.Add(mod);
+            ScenarioContext.OnCleanup(() => { if (morale != null) morale.Remove(mod); });
+        }
+
         /// <summary>The Skills screen opened on the Duplicant, then a left click on the skill's widget.</summary>
         [When("the player clicks {string} in the Duplicant's Skills screen")]
         public static IEnumerator ClickSkill(string name)

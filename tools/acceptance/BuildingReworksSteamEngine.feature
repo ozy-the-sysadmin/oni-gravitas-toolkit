@@ -34,6 +34,14 @@ Feature: Building reworks, Steam Engine
     When the rocket flies back and lands
     Then the rocket's engine power is 29
 
+  @option:BuildingReworksSteamEngine
+  Scenario: The steam heat needed for more power follows its setting
+    Given the Steam Engine is set to gain 1 power per 10 °C of steam heat
+    And a landed rocket with a Steam Engine, a Robo-Pilot and a nosecone
+    And its Steam Engine holds 150 kg of Steam at 200 °C
+    When 3 seconds of game time pass
+    Then the rocket's engine power is 32
+
   @every-option-off @save:BuildingReworksSteamEngine.sav
   Scenario: Turned off, a rocket in flight goes on with the base game's power
     When 5 seconds of game time pass

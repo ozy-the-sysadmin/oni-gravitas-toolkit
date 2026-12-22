@@ -12,9 +12,10 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// A type filter for the Sweep tool. While the tool is active, a panel next to the tool menu lists
     /// the discovered loose-item categories, each expanding to its discovered items, with an "All items"
-    /// checkbox on top. A drag marks only the items whose type is ticked. Everything is ticked by
-    /// default, and then the tool behaves exactly as the base game's (including items that belong to
-    /// no category). The choice lasts for the play session; it is not saved.
+    /// checkbox on top. A drag marks only the items whose type is ticked. With everything ticked,
+    /// as at first, the tool behaves exactly as the base game's (including items that belong to no
+    /// category). The choice lasts for the play session, or, by option, starts over each time the tool
+    /// opens; it is not saved.
     ///
     /// The panel is a copy of the game's own storage filter side screen (TreeFilterableSideScreen),
     /// so rows, checkboxes, icons, the search box and the "all" checkbox look and behave as they do
@@ -55,6 +56,9 @@ namespace GravitasToolkit.Features
 
         /// <summary>Kinds the filter has decided on since it was narrowed; any other kind is new (see AdoptNewKind).</summary>
         private static readonly HashSet<Tag> known = new HashSet<Tag>();
+
+        /// <summary>Whether a kind of a category new since the filter was narrowed starts ticked.</summary>
+        private static bool tickNewCategories;
 
         /// <summary>Set by a tick: whether everything is ticked again is checked when next needed.</summary>
         private static bool recheckAll;
@@ -166,8 +170,9 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// A kind first met after the filter was narrowed (discovered since) takes its category's state: ticked when
-        /// any kind of that category the player has seen is ticked, or when the whole category is new; unticked when
-        /// the player unticked the whole category. Decided once, then kept like any other kind.
+        /// any kind of that category the player has seen is ticked; unticked when the player unticked the whole
+        /// category. A whole new category is ticked unless the filter opened with nothing ticked. Decided
+        /// once, then kept like any other kind.
         /// </summary>
         private static bool AdoptNewKind(Tag tag)
         {
@@ -199,7 +204,7 @@ namespace GravitasToolkit.Features
                     }
                 }
             }
-            bool tick = otherTicked || !seenOther;
+            bool tick = seenOther ? otherTicked : tickNewCategories;
             if (tick)
             {
                 accepted.Add(tag);
@@ -224,21 +229,7 @@ namespace GravitasToolkit.Features
             if (sweepAll)
             {
                 // Leaving "everything": start from every discovered kind, then drop this one.
-                accepted.Clear();
-                known.Clear();
-                DiscoveredResources discovered = DiscoveredResources.Instance;
-                if (discovered != null)
-                {
-                    foreach (Tag category in Categories)
-                    {
-                        if (discovered.TryGetDiscoveredResourcesFromTag(category, out HashSet<Tag> items))
-                        {
-                            accepted.UnionWith(items);
-                        }
-                    }
-                }
-                known.UnionWith(accepted);
-                sweepAll = false;
+                Narrow(true);
             }
             known.Add(tag);
             if (accepted.Remove(tag))
@@ -246,6 +237,46 @@ namespace GravitasToolkit.Features
                 titleDirty = true;
             }
             recheckAll = false;
+        }
+
+        /// <summary>Leaves "everything", with every discovered kind ticked or none.</summary>
+        private static void Narrow(bool ticked)
+        {
+            accepted.Clear();
+            known.Clear();
+            DiscoveredResources discovered = DiscoveredResources.Instance;
+            if (discovered != null)
+            {
+                foreach (Tag category in Categories)
+                {
+                    if (discovered.TryGetDiscoveredResourcesFromTag(category, out HashSet<Tag> items))
+                    {
+                        known.UnionWith(items);
+                    }
+                }
+            }
+            if (ticked)
+            {
+                accepted.UnionWith(known);
+            }
+            tickNewCategories = ticked;
+            sweepAll = false;
+        }
+
+        /// <summary>The filter as the option wants it when the tool opens.</summary>
+        private static void StartFilter()
+        {
+            switch (Options.Instance.SweepByTypeStart)
+            {
+                case SweepFilterStart.Everything:
+                    sweepAll = true;
+                    recheckAll = false;
+                    break;
+                case SweepFilterStart.Nothing:
+                    Narrow(false);
+                    recheckAll = false;
+                    break;
+            }
         }
 
         private static void RecheckAll()
@@ -352,6 +383,7 @@ namespace GravitasToolkit.Features
             {
                 if (instance.Active)
                 {
+                    StartFilter();
                     ShowPanel();
                     ApplyTitle();
                 }

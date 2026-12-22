@@ -14,7 +14,8 @@ namespace GravitasToolkit.Features
     /// building is placed at the z of its BuildingDef.SceneLayer in BuildingComplete.OnPrefabInit and OnSpawn.
     /// Drywall sits on Backwall (1), behind every conduit layer (3 to 13). The feature moves each
     /// Drywall to a depth between LogicWires (13) and LogicGates (14): in front of all pipes and wires,
-    /// still behind automation gates and every ordinary building. Nothing but the drawing depth changes;
+    /// still behind automation gates and every ordinary building; or, when only pipes and rails are to be hidden, between
+    /// SolidConduitBridges (9) and Wires (10). Nothing but the drawing depth changes;
     /// the building's object layer, and so everything gameplay, is untouched.
     ///
     /// What the game draws on a wall, or tucks behind a wire, would then vanish behind the Drywall, so the
@@ -53,7 +54,14 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.DrywallHidesPipes;
 
-        private static float WallZ => (Grid.GetLayerZ(Grid.SceneLayer.LogicWires) + Grid.GetLayerZ(Grid.SceneLayer.LogicGates)) * 0.5f;
+        private static float WallZ => Options.Instance.DrywallHidesPipesWhat == DrywallCover.PipesAndRails
+            ? Between(Grid.SceneLayer.SolidConduitBridges, Grid.SceneLayer.Wires)
+            : Between(Grid.SceneLayer.LogicWires, Grid.SceneLayer.LogicGates);
+
+        private static float Between(Grid.SceneLayer back, Grid.SceneLayer front) => (Grid.GetLayerZ(back) + Grid.GetLayerZ(front)) * 0.5f;
+
+        /// <summary>The depth last given to the walls, so another option's change does not go over them again.</summary>
+        private float appliedZ = float.NaN;
 
         protected override void InstallPatches()
         {
@@ -73,15 +81,30 @@ namespace GravitasToolkit.Features
             });
         }
 
-        protected override void OnActiveChanged()
+        public override void OnOptionsChanged()
         {
+            if (Active && WallZ != appliedZ)
+            {
+                ApplyToWalls();
+            }
+        }
+
+        private void ApplyToWalls()
+        {
+            float z = WallZ;
+            appliedZ = z;
             foreach (BuildingComplete building in Components.BuildingCompletes.Items)
             {
                 if (IsDrywall(building))
                 {
-                    SetZ(building.gameObject, Active ? WallZ : Grid.GetLayerZ(building.Def.SceneLayer));
+                    SetZ(building.gameObject, Active ? z : Grid.GetLayerZ(building.Def.SceneLayer));
                 }
             }
+        }
+
+        protected override void OnActiveChanged()
+        {
+            ApplyToWalls();
             foreach (LaunchPad pad in Components.LaunchPads.Items)
             {
                 ApplyToTower(pad, Active);

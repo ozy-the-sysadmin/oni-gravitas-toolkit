@@ -14,7 +14,8 @@ namespace GravitasToolkit.Features
     ///
     /// The game takes a new Duplicant's stress and Overjoyed reactions from its personality (MinionStartingStats.GenerateTraits);
     /// every Bionic personality says Stunner, and Rainmaker or Flash Mobber. With the option on, a newly rolled Bionic gets
-    /// one of each list below at random. Reactions are traits, saved with the Duplicant, so Duplicants already in a colony
+    /// one of each list below at random; "which reactions change" (BionicStressReactionsWhich) can leave either to the
+    /// game. Reactions are traits, saved with the Duplicant, so Duplicants already in a colony
     /// never change. A Bionic that has Banshee or Ugly Crier keeps it, and it still works (Banshee needs nothing; Ugly
     /// Crier's tears stay gunk below).
     ///
@@ -58,14 +59,18 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.BionicStressReactions;
 
+        private static bool ChangesStress => Options.Instance.BionicStressReactionsWhich != BionicReactionChoice.OverjoyedOnly;
+
+        private static bool ChangesJoy => Options.Instance.BionicStressReactionsWhich != BionicReactionChoice.StressOnly;
+
         /// <summary>
         /// For the Duplicant customiser: the stress reactions a Duplicant of this model may have while the option is on,
         /// or null when the game's own choice (from the personalities) applies.
         /// </summary>
-        public static IReadOnlyList<Trait> StressReactionsFor(Tag model) => Allowed(model, ref stressPool, BionicReactionIds);
+        public static IReadOnlyList<Trait> StressReactionsFor(Tag model) => ChangesStress ? Allowed(model, ref stressPool, BionicReactionIds) : null;
 
         /// <summary>For the Duplicant customiser: the Overjoyed responses allowed for this model, or null (see above).</summary>
-        public static IReadOnlyList<Trait> JoyResponsesFor(Tag model) => Allowed(model, ref joyPool, BionicJoyIds);
+        public static IReadOnlyList<Trait> JoyResponsesFor(Tag model) => ChangesJoy ? Allowed(model, ref joyPool, BionicJoyIds) : null;
 
         /// <summary>For the Duplicant customiser: gives a not yet printed Duplicant one of the stress reactions allowed above.</summary>
         public static bool TrySetStressReaction(MinionStartingStats stats, string traitId)
@@ -149,12 +154,12 @@ namespace GravitasToolkit.Features
                     return;
                 }
                 List<Trait> stress = Pool(ref stressPool, BionicReactionIds);
-                if (stress.Count > 1)
+                if (ChangesStress && stress.Count > 1)
                 {
                     __instance.stressTrait = stress[UnityEngine.Random.Range(0, stress.Count)];
                 }
                 List<Trait> joy = Pool(ref joyPool, BionicJoyIds);
-                if (joy.Count > 1)
+                if (ChangesJoy && joy.Count > 1)
                 {
                     __instance.joyTrait = joy[UnityEngine.Random.Range(0, joy.Count)];
                 }

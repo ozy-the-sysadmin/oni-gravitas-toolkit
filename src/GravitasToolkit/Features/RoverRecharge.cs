@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features
     /// until deconstructed. The Flydo, by contrast, is fed Power Banks by Duplicants (ManualDeliveryKG,
     /// RepairFetch errand) and comes back to life when one arrives.
     ///
-    /// With the feature on, a Rover whose battery is at or below its low-battery mark (20%), or that has
+    /// With the feature on, a Rover whose battery is at or below the option's level (RoverRechargeLevel), or that has
     /// shut down, asks for one charged Power Bank with a RepairFetch errand of its own, like the Flydo's.
     /// The bank is delivered into a small hidden storage added to the Rover; its charge goes into the
     /// battery joule for joule (the game shows both in joules), and the bank is spent the way the Flydo
@@ -269,8 +269,7 @@ namespace GravitasToolkit.Features
             {
                 return false;
             }
-            float threshold = battery.def != null ? battery.def.lowBatteryWarningPercent : 0.2f;
-            return battery.amountInstance.value <= battery.amountInstance.GetMax() * threshold;
+            return battery.amountInstance.value <= battery.amountInstance.GetMax() * Options.Instance.RoverRechargeLevel / 100f;
         }
 
         private bool IsDying()

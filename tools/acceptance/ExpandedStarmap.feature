@@ -54,6 +54,32 @@ Feature: Expanded starmap
       Then the colony's asteroid gets no sunlight
       And a notice says an eclipse began on the colony's asteroid
 
+    @option:ExpandedStarmap @option:SpaceSun @option:SkyEvents @save:AcceptanceStarmap.sav @timeout:1500
+    Scenario: Turning the Eclipses setting off ends an eclipse
+      Given an eclipse of the colony's asteroid is due within a cycle
+      When the time of the eclipse comes
+      Then the colony's asteroid gets no sunlight
+      When the player turns the Eclipses setting off
+      Then the colony's asteroid gets sunlight again
+
+    @option:ExpandedStarmap @option:SpaceSun @option:SkyEvents @save:AcceptanceStarmap.sav @timeout:1500
+    Scenario: With the eclipse and flare notices off, an eclipse comes without a notice
+      Given an eclipse of the colony's asteroid is due within a cycle
+      And the eclipse and flare notices are turned off
+      When the time of the eclipse comes
+      Then the colony's asteroid gets no sunlight
+      And no notice says an eclipse began on the colony's asteroid
+
+  Rule: A solar flare raises light and radiation on its asteroid while it lasts
+
+    @option:ExpandedStarmap @option:SpaceSun @option:SkyEvents @save:AcceptanceStarmap.sav @timeout:1500
+    Scenario: Turning the Solar flares setting off ends a flare
+      Given a solar flare on the colony's asteroid is due within a cycle
+      When the time of the solar flare comes
+      Then the colony's asteroid gets more radiation than its own
+      When the player turns the Solar flares setting off
+      Then the colony's asteroid gets only its own radiation
+
   Rule: A comet stops on a free outer hex, with a notice ahead
 
     @option:ExpandedStarmap @option:SpaceSun @option:SpaceComet @save:AcceptanceStarmap.sav
@@ -68,6 +94,20 @@ Feature: Expanded starmap
       When 40 seconds of game time pass
       Then a comet is on a free hex of the outer starmap
       And a notice says a comet arrived
+
+    @option:ExpandedStarmap @option:SpaceSun @option:SpaceComet @save:AcceptanceStarmap.sav
+    Scenario: With the time between comets set to Rare, the next one is 120 to 200 cycles away
+      Given the time between comets is set to "Rare"
+      And the next comet is due in 20 seconds
+      When 40 seconds of game time pass
+      Then the comet after this one comes 120 to 200 cycles later
+
+    @option:ExpandedStarmap @option:SpaceSun @option:SpaceComet @save:AcceptanceStarmap.sav
+    Scenario: A comet set to stay Long leaves after 20 to 30 cycles
+      Given how long a comet stays is set to "Long"
+      And the next comet is due in 20 seconds
+      When 40 seconds of game time pass
+      Then the comet leaves 20 to 30 cycles after it came
 
   Rule: A rocket flying into a wormhole comes out at its white hole
 
@@ -87,6 +127,14 @@ Feature: Expanded starmap
       And the rocket is stopped beside the sun
       When 10 seconds of game time pass
       Then the rocket's Solar Panel Module makes more than 60 W within 20 seconds
+
+    @option:ExpandedStarmap @option:SpaceSun @option:RocketSolarDistance @save:AcceptanceStarmap.sav @fresh
+    Scenario: With the least set to 50 %, a rocket's Solar Panel Module makes 30 W at the edge of the starmap
+      Given a rocket with a Solar Panel Module in space
+      And the least rocket solar power is set to 50 %
+      And the rocket is stopped at the edge of the starmap
+      When 10 seconds of game time pass
+      Then the rocket's Solar Panel Module makes about 30 W within 20 seconds
 
   Rule: A revealed derelict shows an unknown signal; a crewed rocket that explores it gets its reward
 

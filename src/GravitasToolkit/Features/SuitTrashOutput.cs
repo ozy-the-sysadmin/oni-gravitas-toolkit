@@ -42,9 +42,6 @@ namespace GravitasToolkit.Features
     [FeatureInfo(FeatureCategory.Reworks, "building:SuitLocker", Building = "SuitLocker", Title = "Suit docks", Stage = FeatureStage.Beta)]
     internal sealed class SuitTrashOutput : Feature
     {
-        /// <summary>How far from a dock (in cells, summed over both axes) waste is still sent to it.</summary>
-        private const int MaxDistance = 10;
-
         /// <summary>The rail takes at most this much of one item per tick, as the game's own dispensers do.</summary>
         private const float MaxMassPerTick = 20f;
 
@@ -563,13 +560,14 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>The nearest dock on the same world within MaxDistance, one with a rail or pipe before one without.</summary>
+        /// <summary>The nearest dock on the same world within the distance of the option (in cells, summed over both axes), one with a rail or pipe before one without.</summary>
         private static Output NearestDock(int cell)
         {
             Grid.CellToXY(cell, out int x, out int y);
             byte world = Grid.WorldIdx[cell];
             Output best = null;
-            int bestDistance = MaxDistance + 1;
+            float maxDistance = Options.Instance.SuitTrashOutputDistance;
+            int bestDistance = int.MaxValue;
             bool bestConnected = false;
             foreach (Output dock in Output.All)
             {
@@ -584,7 +582,7 @@ namespace GravitasToolkit.Features
                 }
                 Grid.CellToXY(dockCell, out int dockX, out int dockY);
                 int distance = Mathf.Abs(dockX - x) + Mathf.Abs(dockY - y);
-                if (distance > MaxDistance)
+                if (distance > maxDistance)
                 {
                     continue;
                 }

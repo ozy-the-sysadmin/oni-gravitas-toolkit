@@ -16,7 +16,6 @@ namespace GravitasToolkit.Features.BuildingReworks
     internal sealed class TerrariumRework : BuildingRework
     {
         private const float PollutedWaterRate = 0.01f;
-        private const float CarbonDioxideRate = 0.0005f;
 
         /// <summary>
         /// Polluted Water kept as input. Small, because it is of no use to a terrarium of the base game and stays in it
@@ -30,6 +29,10 @@ namespace GravitasToolkit.Features.BuildingReworks
         private static readonly Tag PollutedWater = SimHashes.DirtyWater.CreateTag();
 
         private static TerrariumRework instance;
+
+        /// <summary>The prefab's Carbon Dioxide intake; every terrarium follows its rate.</summary>
+        private static ElementConsumer prefabIntake;
+        private static float baseIntakeRate;
 
         public TerrariumRework()
         {
@@ -62,7 +65,9 @@ namespace GravitasToolkit.Features.BuildingReworks
             {
                 if (consumer.elementToConsume == SimHashes.CarbonDioxide)
                 {
-                    consumer.consumptionRate = CarbonDioxideRate;
+                    prefabIntake = consumer;
+                    baseIntakeRate = consumer.consumptionRate;
+                    SetIntakeRate();
                 }
             }
 
@@ -82,6 +87,19 @@ namespace GravitasToolkit.Features.BuildingReworks
             pool.ignoreActiveChanged = true;
 
             PipeIntake.AddTo<Tank>(def, new ConduitPortInfo(ConduitType.Liquid, PortOffset));
+        }
+
+        public override void OnOptionsChanged()
+        {
+            if (prefabIntake != null)
+            {
+                SetIntakeRate();
+            }
+        }
+
+        private static void SetIntakeRate()
+        {
+            prefabIntake.consumptionRate = baseIntakeRate * (1f + Options.Instance.BuildingReworksTerrariumCarbonDioxide / 100f);
         }
 
         private static bool RunsOnPollutedWater(ElementConverter converter)
@@ -154,6 +172,7 @@ namespace GravitasToolkit.Features.BuildingReworks
             private ElementConverter wasteMaker;
             private ManualDeliveryKG waterDelivery;
             private PassiveElementConsumer pool;
+            private ElementConsumer intake;
             private bool polluted;
             private bool usingWaste;
 
@@ -184,11 +203,15 @@ namespace GravitasToolkit.Features.BuildingReworks
                         waterDelivery = delivery;
                     }
                 }
-                foreach (PassiveElementConsumer consumer in GetComponents<PassiveElementConsumer>())
+                foreach (ElementConsumer consumer in GetComponents<ElementConsumer>())
                 {
                     if (consumer.elementToConsume == SimHashes.DirtyWater)
                     {
-                        pool = consumer;
+                        pool = (PassiveElementConsumer)consumer;
+                    }
+                    else if (consumer.elementToConsume == SimHashes.CarbonDioxide)
+                    {
+                        intake = consumer;
                     }
                 }
                 base.OnSpawn();
@@ -196,6 +219,12 @@ namespace GravitasToolkit.Features.BuildingReworks
 
             protected override void Refresh()
             {
+                if (intake.consumptionRate != prefabIntake.consumptionRate)
+                {
+                    intake.consumptionRate = prefabIntake.consumptionRate;
+                    intake.RefreshConsumptionRate();
+                }
+
                 bool on = IsOn;
                 bool supplied = on && (Attached || Grid.Element[Grid.PosToCell(this)].id == SimHashes.DirtyWater);
                 waterDelivery.Pause(supplied, PauseReason);

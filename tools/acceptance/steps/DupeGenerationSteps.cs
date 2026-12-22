@@ -101,6 +101,15 @@ namespace OniTests
                 o => { o.DupeGenerationPodDuplicants = d; o.DupeGenerationPodCarePackages = p; });
         }
 
+        [Given("starting Duplicants are worth {int} points with at most {int} traits")]
+        public static void StartPointsAndTraits(int points, int traits)
+        {
+            ScenarioContext.SetupOnly("setting an option");
+            int p = Options.Instance.DupeGenerationStartPoints, t = Options.Instance.DupeGenerationStartTraits;
+            SetOption(o => { o.DupeGenerationStartPoints = points; o.DupeGenerationStartTraits = traits; },
+                o => { o.DupeGenerationStartPoints = p; o.DupeGenerationStartTraits = t; });
+        }
+
         // ---------------------------------------------------------------- the Printing Pod's offer
 
         /// <summary>
@@ -222,6 +231,22 @@ namespace OniTests
         {
             Expect.NotNull(ColonyStartScreen(), "the colony start's Duplicant selection");
             return NoCardHasCustomize();
+        }
+
+        /// <summary>A Duplicant's locked traits (its personality's own) count, and can be more than the setting.</summary>
+        [Then("every Duplicant card of the colony start has at most {int} traits")]
+        public static void StartCardsHaveAtMostTraits(int most)
+        {
+            Expect.NotNull(ColonyStartScreen(), "the colony start's Duplicant selection");
+            List<CharacterContainer> cards = StandardCards();
+            Expect.That(cards.Count > 0, "the colony start shows no Duplicant that is not a Bionic");
+            foreach (CharacterContainer card in cards)
+            {
+                DupeState s = DupeGame.Read(card.stats, DupeCatalog.Current, false);
+                string traits = CardName(card) + ": " + string.Join(", ", s.Traits.Select(t => t.Name).ToArray());
+                Expect.That(s.Traits.Count <= Math.Max(most, s.Locked.Count), traits);
+                ScenarioContext.Note(traits);
+            }
         }
 
         [When("the player embarks with the Duplicants")]

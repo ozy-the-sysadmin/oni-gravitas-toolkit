@@ -53,6 +53,42 @@ Feature: Steam Deck
     And the player holds X on the controller
     Then the Deck's Tools wheel is open
 
+  Scenario: With letting go picks, releasing the button picks the slot aimed at
+    Given the "Steam Deck: letting go picks" setting is on
+    And Deck mode is on for this PC
+    And the player plays with a controller
+    When the player holds X on the controller, aims at the top slot and lets go
+    Then no Deck wheel is open
+    And a tool picked from the Deck's wheel is in hand
+
+  Scenario: With letting go picks, releasing the button with nothing aimed leaves the wheel open
+    Given the "Steam Deck: letting go picks" setting is on
+    And Deck mode is on for this PC
+    And the player plays with a controller
+    When the player holds X on the controller
+    Then the Deck's Tools wheel is open
+
+  # Without the feature the press is the Dig tool too: no control run.
+  @no-control
+  Scenario: A longer hold time makes the same press a tap
+    Given a press on the controller is a hold after 0.6 seconds
+    And Deck mode is on for this PC
+    And the player plays with a controller
+    When the player presses X on the controller for 0.35 seconds
+    Then the Dig tool is in hand
+    And no Deck wheel is open
+
+  Scenario: The column lists as many alerts as the player asks for
+    Given the Deck's column shows 2 alerts
+    And 5 different alerts are raised in the colony
+    When the player turns on Deck mode for this PC
+    Then the Deck's column lists 2 alerts and how many more there are
+
+  Scenario: The column can stay large
+    Given the "Steam Deck: always large column" setting is on
+    When the player turns on Deck mode for this PC
+    Then the Deck's column stays enlarged without a touch
+
   Scenario: View held speeds the game up one step at a time to 3
     Given Deck mode is on for this PC
     And the player plays with a controller

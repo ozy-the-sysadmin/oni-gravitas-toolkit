@@ -7,16 +7,15 @@ namespace GravitasToolkit.Features.DupeGeneration
     /// <summary>
     /// The colony-start points rule (option DupeGenerationStartPoints): every starting Duplicant is worth the same points.
     /// It keeps the game's personality, interests, locked traits (personality's own, aquatic Basic Swimming) and reactions,
-    /// has 2 to 5 traits in all (locked ones counted), the new ones drawn the game's way with a random mix of positive and
-    /// negative, and spends what is left of the points on its interests' attributes one level at a time, as
-    /// GenerateAttributes spreads a negative trait's points. Everything, locked traits included, is priced by
+    /// has from 2 traits up to the option DupeGenerationStartTraits (locked ones counted), the new ones
+    /// drawn the game's way with a random mix of positive and negative, and spends what is left
+    /// of the points on its interests' attributes one level at a time, as GenerateAttributes spreads a negative trait's points. Everything, locked traits included, is priced by
     /// <see cref="DupeRules"/>, so the customiser reads the result as worth exactly the points and opens with 0 left.
     /// Bionic Duplicants keep the game's roll.
     /// </summary>
     internal static class DupeStartPoints
     {
         private const int MinTraits = 2;
-        private const int MaxTraits = 5;
 
         /// <summary>Trait rolls compared per Duplicant: the first that leaves no point unplaced wins, else the one that wastes fewest.</summary>
         private const int Candidates = 100;
@@ -34,11 +33,11 @@ namespace GravitasToolkit.Features.DupeGeneration
             return card != null && card.controller != null && card.controller.IsStarterMinion && Points > 0;
         }
 
-        /// <summary>How many new traits to draw and how many of them are positive, for one roll: 2 to 5 traits in all, the
-        /// locked ones counted; the points, not the mix, keep the Duplicant's worth.</summary>
+        /// <summary>How many new traits to draw and how many of them are positive, for one roll: from 2 traits in all up
+        /// to the option's most, the locked ones counted; the points, not the mix, keep the Duplicant's worth.</summary>
         internal static void TraitCounts(Random rng, int locked, out int good, out int bad)
         {
-            int count = Math.Max(0, rng.Next(MinTraits, MaxTraits + 1) - locked);
+            int count = Math.Max(0, rng.Next(MinTraits, Options.Instance.DupeGenerationStartTraits + 1) - locked);
             good = rng.Next(0, count + 1);
             bad = count - good;
         }

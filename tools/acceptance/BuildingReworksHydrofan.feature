@@ -38,6 +38,17 @@ Feature: Building reworks: Hydrofan
     And the Hydrofan is set to 30 °C
     And the Utilities build menu offers the Hydrofan
 
+  @option:BuildingReworksHydrofan
+  Scenario: The heat exchange follows its setting
+    Given a lab
+    And the lab is insulated
+    And the Hydrofan's heat exchange is set to 200 %
+    And a finished Hydrofan in the lab
+    And the Hydrofan has power
+    And Water at 5 °C flows through the Hydrofan
+    When the player sets the Hydrofan to 10 °C
+    Then the Hydrofan takes more than 11 kDTU/s from the room within 30 seconds
+
   @every-option-off @save:BuildingReworksHydrofan.sav
   Scenario: Turned off, existing Hydrofans and their pipes stay
     When 10 seconds of game time pass

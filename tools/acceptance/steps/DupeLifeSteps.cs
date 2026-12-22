@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.DupeLife.Events;
 using GravitasToolkit.Features.DupeLife.Life;
 using GravitasToolkit.Features.DupeLife.Places;
@@ -154,6 +155,43 @@ namespace OniTests
 
         [Given("the two Duplicants are rivals")]
         public static void Rivals() => SetTie(First, Second, Tie.Rival, -55f);
+
+        [Given("the two Duplicants are friends close enough to become partners")]
+        public static void NearlyPartners() => SetTie(First, Second, Tie.Friend, 78f);
+
+        [Given("the two Duplicants have no tie and a bond of {int}")]
+        public static void NoTieBond(int bond) => SetTie(First, Second, Tie.None, bond);
+
+        [Given("ties between Duplicants form at the {word} pace")]
+        public static void TiePaceIs(string pace) =>
+            GermBalanceSteps.SetValueOption(nameof(Options.DupeLifeTiePace), Enum.Parse(typeof(TiePace), pace, true));
+
+        [Given("friends no longer become romantic partners")]
+        public static void NoNewPartners() => GermBalanceSteps.SetValueOption(nameof(Options.DupeLifePartners), false);
+
+        [Given("arguments and rivals are set to {word}")]
+        public static void ConflictsAre(string amount) => SetConflicts(amount);
+
+        [When("the player sets arguments and rivals to {word}")]
+        public static void PlayerSetsConflicts(string amount) => SetConflicts(amount);
+
+        private static void SetConflicts(string amount) =>
+            GermBalanceSteps.SetValueOption(nameof(Options.DupeLifeConflicts), Enum.Parse(typeof(TieConflicts), amount, true));
+
+        [Then("the two Duplicants have become {word} by their bond")]
+        public static void BecameByBond(string what)
+        {
+            Tie want = what == "friends" ? Tie.Friend : what == "rivals" ? Tie.Rival : throw new Exception("say friends or rivals, not " + what);
+            PairData p = Pair();
+            Expect.That(p != null && p.Tie == want, Name(First) + " and " + Name(Second) + " have not become " + what + ": " + Memories(p));
+        }
+
+        [Then("the two Duplicants still have no tie")]
+        public static void StillNoTie()
+        {
+            PairData p = Pair();
+            Expect.That(p != null && p.Tie == Tie.None, Name(First) + " and " + Name(Second) + " have a tie: " + Memories(p));
+        }
 
         [Given("the two Duplicants have never met")]
         public static void NeverMet()
@@ -679,10 +717,15 @@ namespace OniTests
         }
 
         [Given("every argument roll goes against them")]
-        public static void RollsAgainst()
+        public static void RollsAgainst() => FixRolls(0f);
+
+        [Given("every argument roll comes up at {int} of 100")]
+        public static void RollsAt(int percent) => FixRolls(percent / 100f);
+
+        private static void FixRolls(float roll)
         {
             ScenarioContext.SetupOnly("fixing the dice");
-            Competition.RollOverride = 0f;
+            Competition.RollOverride = roll;
             Competition.ResetDay();
             ScenarioContext.OnCleanup(() => Competition.RollOverride = null);
         }

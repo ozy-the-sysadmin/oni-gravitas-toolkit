@@ -15,3 +15,13 @@ Feature: Suit dock waste output
     And the Duplicant wears a worn-out Atmo Suit
     When the Duplicant gives its Atmo Suit back to the Atmo Suit Dock
     Then a Worn Atmo Suit leaves on the Conveyor Rail within 30 seconds
+
+  Scenario: A dock with a longer reach collects a suit taken off far away
+    Given a lab of 22 by 7 cells
+    And suit docks are set to collect waste within 25 tiles
+    And a finished Atmo Suit Dock in the lab
+    And a Conveyor Rail ends at the Atmo Suit Dock's output
+    And a Duplicant in the lab
+    And the Duplicant wears a worn-out Atmo Suit
+    When the Duplicant gives its Atmo Suit back to the Atmo Suit Dock
+    Then a Worn Atmo Suit leaves on the Conveyor Rail within 30 seconds

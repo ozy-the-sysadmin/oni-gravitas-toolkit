@@ -10,8 +10,8 @@ namespace GravitasToolkit.Features.BuildingReworks
     [FeatureInfo(FeatureCategory.Reworks, "building:RadiationLight", Building = "RadiationLight", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Stage = FeatureStage.Alpha)]
     internal sealed class RadiationLampRework : BuildingRework
     {
-        internal const float OreRads = 320f;
-        internal const float EnrichedRads = 800f;
+        internal static float OreRads => Options.Instance.BuildingReworksRadiationLampOreRads;
+        internal static float EnrichedRads => Options.Instance.BuildingReworksRadiationLampEnrichedRads;
         internal const float EnrichedPerSecond = 5f / 600f;
         internal const float EnrichedWastePerSecond = 4f / 600f;
 
@@ -38,6 +38,8 @@ namespace GravitasToolkit.Features.BuildingReworks
 
         internal static bool On => instance.Active;
 
+        internal static bool GivesLight => On && Options.Instance.BuildingReworksRadiationLampLight;
+
         public override string Id => "BuildingReworksRadiationLamp";
 
         public override string PrefabId => RadiationLightConfig.ID;
@@ -47,7 +49,7 @@ namespace GravitasToolkit.Features.BuildingReworks
         public override void Configure(BuildingDef def)
         {
             GameObject prefab = def.BuildingComplete;
-            Light2D light = prefab.AddOrGet<Light2D>();
+            Light2D light = prefab.AddOrGet<RadiationLampLight>();
             light.autoRespondToOperational = false;
             light.shape = LightShape.Quad;
             light.Width = BeamWidth;
@@ -68,6 +70,19 @@ namespace GravitasToolkit.Features.BuildingReworks
         public override void KeepSavedData(BuildingDef def)
         {
             PrefabComponents.KeepIfSaved<RadiationLampFuel>(def.BuildingComplete);
+        }
+    }
+
+    /// <summary>The lamp's light, which names itself in the building's panel only while the lamp may shine.</summary>
+    [SkipSaveFileSerialization]
+    public sealed class RadiationLampLight : Light2D
+    {
+        public override void CollectDescriptors(GameObject go, List<Descriptor> descriptors)
+        {
+            if (RadiationLampRework.GivesLight)
+            {
+                base.CollectDescriptors(go, descriptors);
+            }
         }
     }
 
@@ -154,11 +169,17 @@ namespace GravitasToolkit.Features.BuildingReworks
 
         public void Sim1000ms(float dt)
         {
-            if (appliedOn != RadiationLampRework.On)
+            if (appliedOn != RadiationLampRework.On || emitter.emitRads != Rads)
             {
                 Apply();
             }
+            else
+            {
+                RefreshLight();
+            }
         }
+
+        private float Rads => !RadiationLampRework.On ? baseRads : enriched ? RadiationLampRework.EnrichedRads : RadiationLampRework.OreRads;
 
         internal void SetFuel(bool burnEnriched)
         {
@@ -197,7 +218,7 @@ namespace GravitasToolkit.Features.BuildingReworks
                 }
                 appliedOn = on;
                 appliedEnriched = burnEnriched;
-                emitter.emitRads = burnEnriched ? RadiationLampRework.EnrichedRads : on ? RadiationLampRework.OreRads : baseRads;
+                emitter.emitRads = Rads;
                 // Refresh switches a dark emitter on.
                 if (operational.IsActive)
                 {
@@ -236,7 +257,7 @@ namespace GravitasToolkit.Features.BuildingReworks
         {
             if (beam != null)
             {
-                beam.enabled = RadiationLampRework.On && operational.IsActive;
+                beam.enabled = RadiationLampRework.GivesLight && operational.IsActive;
             }
         }
     }

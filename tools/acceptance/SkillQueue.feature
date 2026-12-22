@@ -28,6 +28,17 @@ Feature: Skill queue
     Then the Duplicant's skill queue is "Hard Digging"
     And the Duplicant has not learned "Hard Digging"
 
+  Scenario: With spare morale to keep, a queued skill waits until the setting allows it
+    Given the Duplicant's morale is 5 above its need
+    And the skill queue waits for morale
+    And the skill queue keeps 10 spare morale
+    When the player clicks "Hard Digging" in the Duplicant's Skills screen
+    And the Duplicant earns a skill point
+    Then the Duplicant's skill queue is "Hard Digging"
+    And the Duplicant has not learned "Hard Digging"
+    When the player sets the skill queue to keep 0 spare morale
+    Then the Duplicant has learned "Hard Digging"
+
   Scenario: The queue is kept through save and load
     When the player clicks "Superhard Digging" in the Duplicant's Skills screen
     And the colony is saved and loaded again

@@ -14,3 +14,18 @@ Feature: Randomise Looks tool
     And the account can use more than one look for the Flower Pot
     When the player drags the Randomise Looks tool over the lab
     Then the Flower Pot has a look other than the one it had
+
+  Scenario: With the default look left out, the tool never gives it
+    Given a lab
+    And a finished Flower Pot in the lab
+    And the account can use more than one look for the Flower Pot
+    And the Randomise Looks tool leaves out the default look
+    When the player drags the Randomise Looks tool over the lab
+    Then 10 more drags of the Randomise Looks tool never give the Flower Pot the default look
+
+  Scenario: Connected pieces can each get their own look
+    Given a lab
+    And the account can use more than one look for the Drywall
+    And the Randomise Looks tool gives connected pieces their own looks
+    When the player drags the Randomise Looks tool over the lab
+    Then the lab's connected Drywall shows several looks

@@ -49,6 +49,19 @@ namespace GravitasToolkit.Features.SteamDeck
             }
         }
 
+        private static float Factor
+        {
+            get
+            {
+                switch (Options.Instance.SteamDeckHapticsStrength)
+                {
+                    case DeckVibration.Light: return 0.5f;
+                    case DeckVibration.Strong: return 2f;
+                    default: return 1f;
+                }
+            }
+        }
+
         private static bool Pulse(ushort strength, float seconds)
         {
             if (!Wanted)
@@ -62,6 +75,7 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static void Send(ushort strength)
         {
+            strength = (ushort)Mathf.Min(strength * Factor, ushort.MaxValue);
             try
             {
                 int count = SteamInput.GetConnectedControllers(handles);

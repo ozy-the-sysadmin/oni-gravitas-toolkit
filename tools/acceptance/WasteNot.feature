@@ -30,3 +30,11 @@ Feature: Food freshness
     When the player sets the Ration Box's minimum freshness to 80 %
     And the colony is saved and loaded again
     Then the Ration Box's minimum freshness is 80 %
+
+  @option:WasteNotFreshness
+  Scenario: A new food storage starts at the minimum freshness set in the options
+    Given a lab
+    And sandbox mode is on with Instant Build
+    And new food storages start at 80 % minimum freshness
+    When the player builds a Ration Box in the lab
+    Then the Ration Box's minimum freshness is 80 %

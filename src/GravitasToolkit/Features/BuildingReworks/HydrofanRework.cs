@@ -115,8 +115,9 @@ namespace GravitasToolkit.Features.BuildingReworks
         [SerializationConfig(MemberSerialization.OptIn)]
         public sealed class Radiator : KMonoBehaviour, ISingleSliderControl, IGameObjectEffectDescriptor
         {
-            private const float KilowattsPerDegree = 0.5f;
-            private const float MaxKilowatts = 10f;
+            private static float KilowattsPerDegree => 0.5f * ExchangeShare;
+            private static float MaxKilowatts => 10f * ExchangeShare;
+            private static float ExchangeShare => Options.Instance.BuildingReworksHydrofanExchange / 100f;
             private const float MinCellMass = 0.25f;
 
             /// <summary>How close to freezing or boiling the liquid may be brought.</summary>

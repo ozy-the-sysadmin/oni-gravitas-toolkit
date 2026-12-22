@@ -54,9 +54,13 @@ namespace GravitasToolkit.Core
         [GameValue(1f)]
         public float SensorLimitFactor { get; set; } = 100f;
 
-        [Option("Supply buildings that are switched off", "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings (generators, terrariums, research stations...), ingredients of queued recipes for fabricators.\n• The building stays off, and nobody operates it, until it is back on.", Buildings)]
+        [Option("Supply buildings that are switched off", "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings: generators, terrariums, research stations...\n• The building stays off, and nobody operates it, until it is back on.", Buildings)]
         [JsonProperty]
         public bool RefuelWhenDisabled { get; set; } = true;
+
+        [Option("Supply switched-off fabricators", "Ingredients of queued recipes are also brought to switched-off cookers, refineries and other recipe buildings.", Buildings)]
+        [JsonProperty]
+        public bool RefuelWhenDisabledFabricators { get; set; } = true;
 
         [Option("Buildable natural backwall", "Adds Natural Backwall to the Base menu, next to Drywall.\n• Built from any solid material, it becomes the game's own natural backwall. Researched with Drywall.", Buildings)]
         [JsonProperty]
@@ -82,26 +86,45 @@ namespace GravitasToolkit.Core
         [GameValue(0f)]
         public float QueueForSinksMaxWait { get; set; } = 20f;
 
-        [Option("Suit dock waste output", "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs.", Buildings)]
+        [Option("Suit dock waste output", "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within reach that has a rail or pipe on its outputs.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
+
+        [Option("Suit dock waste output: dock collects waste within (tiles)", "How far from a dock a worn-out suit can come off and still be collected, counted across plus up.", Buildings)]
+        [Limit(5, 30, 5)]
+        [JsonProperty]
+        public float SuitTrashOutputDistance { get; set; } = 10f;
 
         [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed and rebuilt elsewhere.\n• A rebuilt Mini-Pod must be activated again.", Buildings)]
         [JsonProperty]
         public bool MiniPodDeconstruct { get; set; } = true;
 
-        [Option("Drywall hides pipes", "Drywall is drawn in front of pipes, conveyor rails and wires.\n• Overlays still show them.", Buildings)]
+        [Option("Drywall hides pipes", "Drywall is drawn in front of pipes and conveyor rails and, if you like, wires.\n• Overlays still show them.", Buildings)]
         [JsonProperty]
         public bool DrywallHidesPipes { get; set; } = true;
+
+        [Option("Drywall hides pipes: hide behind Drywall", "What Drywall is drawn in front of.", Buildings)]
+        [JsonProperty]
+        public DrywallCover DrywallHidesPipesWhat { get; set; } = DrywallCover.Everything;
 
         [Option("Compact hover card", "The hover card lists everything under the cursor in one compact window.\n• One row per thing, values in columns; critters and debris of one kind share a row.\n• The selected thing's full card appears beside it.\n• Overlays keep the game's cards, with debris grouped by kind.", Interface)]
         [JsonProperty]
         public bool DebrisCard { get; set; } = true;
 
+        [Option("Compact hover card: most rows in the card (rows)", "Longer lists end with \"+N more\". In overlays, the debris list holds 2 rows fewer.", Interface)]
+        [Limit(6, 24, 1)]
+        [JsonProperty]
+        public int DebrisCardMaxRows { get; set; } = 16;
+
         [Option("Show building ranges", "Shows the area a selected or placed building acts on.\n• Pumps and other gas or liquid intakes, the Liquid Tepidizer, cooling fans.", Interface)]
         [JsonProperty]
         public bool BuildingRanges { get; set; } = true;
+
+        [Option("Building ranges: show when selected", "Shows the area when you select a building, plant or critter, not only while placing a building.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingRangesSelected { get; set; } = true;
 
         [Option("Pip planting overlay", "Adds an overlay showing where a Pip can plant a seed, and why not elsewhere.", Interface)]
         [JsonProperty]
@@ -112,9 +135,24 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserOverlay { get; set; } = false;
 
+        [Option("Geysers overlay: names under geysers", "Writes each geyser's kind under it. The hover card shows it too.", Interface)]
+        [JsonProperty]
+        public bool GeyserOverlayNames { get; set; } = true;
+
+        [Option("Geysers overlay: name size (%)", "Size of the names. Larger names of close geysers can overlap.", Interface)]
+        [OptionUnder(nameof(GeyserOverlayNames))]
+        [Limit(100, 200, 10)]
+        [JsonProperty]
+        public int GeyserOverlayNameSize { get; set; } = 100;
+
         [Option("Settings in the automation overlay", "The automation overlay writes each sensor's or gate's setting on the building.", Interface)]
         [JsonProperty]
         public bool LogicLabels { get; set; } = true;
+
+        [Option("Automation settings: label size (%)", "Smaller labels overlap less in a dense automation room; larger ones read better zoomed out.", Interface)]
+        [Limit(70, 200, 10)]
+        [JsonProperty]
+        public int LogicLabelsSize { get; set; } = 100;
 
         // [PerfMonitor]
         [Option("Frame rate meter", "Shows the frame rate next to the colony's calories at the top of the screen.\n• Click it for the Performance window: whether the game keeps up with your speed, how often it stutters, what costs the most.", Interface)]
@@ -161,11 +199,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool Darkness { get; set; } = false;
 
-        [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux.", Interface)]
+        [Option("Darkness strength (%)", "How dark an unlit cell gets: 0 is the normal view, 100 is black.", Interface)]
         [Limit(0, 100)]
         [JsonProperty]
         [GameValue(0)]
         public int DarknessStrength { get; set; } = 50;
+
+        [Option("Darkness: light for full brightness (lux)", "How much light clears the darkness from a cell. Lower: a weak lamp is enough; higher: a room with one lamp stays dim.", Interface)]
+        [Limit(200, 2000, 100)]
+        [JsonProperty]
+        public int DarknessFullLux { get; set; } = 1000;
 
         [Option("Darkness: Duplicant light range (%)", "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes.", Interface)]
         [Limit(0, 200)]
@@ -209,9 +252,18 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GeyserCalculator { get; set; } = true;
 
-        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is; the Vacillator's new trait comes as a notification.", Buildings)]
+        [Option("Auto-complete Vacillator and Teleporter", "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is.", Buildings)]
         [JsonProperty]
         public bool AutoEject { get; set; } = true;
+
+        [Option("Neural Vacillator finishes by itself", "The Duplicant leaves as soon as the treatment ends, and the new trait comes as a notification.", Buildings)]
+        [JsonProperty]
+        public bool AutoEjectVacillator { get; set; } = true;
+
+        [Option("Teleporter sends by itself", "The Duplicant leaves as soon as they stand on the Teleporter.", Buildings)]
+        [JsonProperty]
+        [OptionDlc(FeatureDlc.SpacedOut)]
+        public bool AutoEjectTeleporter { get; set; } = true;
 
         [Option("Mute alerts by building type", "Adds a Mute Alerts button to buildings that show alerts.\n• It hides notifications, status icons and damage bars for every building of that type.", Interface)]
         [JsonProperty]
@@ -254,9 +306,14 @@ namespace GravitasToolkit.Core
         public bool AllSkins { get; set; } = false;
 
         // [SweepByType]
-        [Option("Sweep by type", "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• Everything is ticked at first; the choice lasts until the game is closed.", Interface)]
+        [Option("Sweep by type", "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• The choice lasts until the game is closed, unless the tool is set to open with a fresh one.", Interface)]
         [JsonProperty]
         public bool SweepByType { get; set; } = true;
+
+        [Option("Sweep by type: filter when the tool opens", "Which kinds are ticked each time you pick the Sweep tool.", Interface)]
+        [JsonProperty]
+        [GameValue(SweepFilterStart.Everything)]
+        public SweepFilterStart SweepByTypeStart { get; set; } = SweepFilterStart.AsLeft;
 
         // [BetterAirFilters]
         [Option("Deodorizers on walls and ceilings", "Deodorizers can be rotated and built on walls and ceilings as well as floors.", Buildings)]
@@ -284,15 +341,33 @@ namespace GravitasToolkit.Core
         public bool InstantDoorControlBuildings { get; set; } = false;
 
         // [BuildingReworks*], one feature per building
-        [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs 50% more Carbon Dioxide.", Buildings)]
+        [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs more Carbon Dioxide.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksTerrarium { get; set; } = false;
 
-        [Option("Ice-E Fan", "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds 300 kg of ice, and its meltwater can leave by pipe.", Buildings)]
+        [Option("Algae Terrarium: extra Carbon Dioxide absorbed (%)", "How much more Carbon Dioxide it absorbs than the base game's 0.33 g/s.", Buildings)]
+        [Limit(0, 200, 25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float BuildingReworksTerrariumCarbonDioxide { get; set; } = 50f;
+
+        [Option("Ice-E Fan", "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds more ice, and its meltwater can leave by pipe.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIceFan { get; set; } = false;
+
+        [Option("Ice-E Fan: cooling without a Duplicant (%)", "How fast the ice cools the fan's metal body by itself; at 0, it cools only when cranked.\n• At 100: up to 16 kDTU/s, or 32 kDTU/s if built from refined metal.", Buildings)]
+        [Limit(0, 150, 25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float BuildingReworksIceFanCooling { get; set; } = 100f;
+
+        [Option("Ice-E Fan: ice held (kg)", "How much ice Duplicants fill it with.\n• They bring more once a third of it is gone.", Buildings)]
+        [Limit(50, 1000, 50)]
+        [JsonProperty]
+        [GameValue(50f)]
+        public float BuildingReworksIceFanIce { get; set; } = 300f;
 
         [Option("Algae Distiller", "Adds an optional Carbon Dioxide pipe input: 20% more algae, and a bit more polluted water.", Buildings)]
         [JsonProperty]
@@ -304,15 +379,37 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksHydrofan { get; set; } = false;
 
-        [Option("Ore Scrubber", "Stops a Duplicant only as long as the cleaning takes, and cleans the Duplicant too.", Buildings)]
+        [Option("Hydrofan: heat exchange (%)", "How fast heat moves between the liquid and the room.\n• At 100: 0.5 kDTU/s per °C of difference, up to 10 kDTU/s.", Buildings)]
+        [Limit(50, 200, 25)]
+        [JsonProperty]
+        public float BuildingReworksHydrofanExchange { get; set; } = 100f;
+
+        [Option("Ore Scrubber", "Stops a Duplicant only as long as the cleaning takes.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksOreScrubber { get; set; } = false;
 
-        [Option("Incubator: faster hatching", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
+        [Option("Ore Scrubber: also cleans the Duplicant", "Once the carried items are clean, it removes the germs on the Duplicant too, as many as a Wash Basin.", Buildings)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingReworksOreScrubberBody { get; set; } = true;
+
+        [Option("Incubator: faster hatching", "Power alone speeds up hatching, and a song lasts longer.\n• Uses no power while a hatched critter waits.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIncubator { get; set; } = false;
+
+        [Option("Incubator: hatching speed with power alone (x)", "How fast an egg without a song hatches in a powered Incubator.\n• A song replaces this with its own speed, 5 times the normal one.", Buildings)]
+        [Limit(1, 4, 0.5)]
+        [JsonProperty]
+        [GameValue(1f)]
+        public float BuildingReworksIncubatorPowerSpeed { get; set; } = 2f;
+
+        [Option("Incubator: a song lasts (cycles)", "How long a song counts while the egg stays in the Incubator.\n• Songs already sung keep their time.", Buildings)]
+        [Limit(1, 8, 1)]
+        [JsonProperty]
+        [GameValue(1)]
+        public int BuildingReworksIncubatorSongCycles { get; set; } = 3;
 
         [Option("Sublimation Station", "Can also process Polluted Mud into polluted oxygen and polluted water.", Buildings)]
         [JsonProperty]
@@ -324,10 +421,31 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksSteamEngine { get; set; } = false;
 
+        [Option("Steam Engine: steam heat for +1 power (°C)", "How much hotter than 150 °C the steam must be for each extra point of engine power, up to +13.\n• 25 °C of difference is 45 °F.", Buildings)]
+        [Limit(10, 50, 5)]
+        [JsonProperty]
+        public float BuildingReworksSteamEngineDegrees { get; set; } = 25f;
+
         [Option("Radiation Lamp", "Shines brighter, gives light, and can burn Enriched Uranium for much stronger radiation.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksRadiationLamp { get; set; } = false;
+
+        [Option("Radiation Lamp: radiation from Uranium Ore (rads)", "How strong the beam is with Uranium Ore; the lamp burns the same amount.", Buildings)]
+        [Limit(240, 480, 20)]
+        [JsonProperty]
+        [GameValue(240f)]
+        public float BuildingReworksRadiationLampOreRads { get; set; } = 320f;
+
+        [Option("Radiation Lamp: radiation from Enriched Uranium (rads)", "How strong the beam is with Enriched Uranium; the lamp burns the same amount.", Buildings)]
+        [Limit(500, 1200, 50)]
+        [JsonProperty]
+        public float BuildingReworksRadiationLampEnrichedRads { get; set; } = 800f;
+
+        [Option("Radiation Lamp: gives light", "The lamp lights the tiles along its beam with 1,000 lux.", Buildings)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingReworksRadiationLampLight { get; set; } = true;
 
         // [RocketHatchAccess]
         [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.\n• Right arrow: may board. Left arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]
@@ -374,6 +492,13 @@ namespace GravitasToolkit.Core
         [Option("Skill queue: wait for morale", "A queued skill is learned only once the Duplicant's morale can afford it, so the queue never causes stress.", Duplicants)]
         [JsonProperty]
         public bool SkillQueueWaitForMorale { get; set; } = true;
+
+        [Option("Skill queue: spare morale to keep (morale)", "A queued skill waits until learning it leaves this much morale above the Duplicant's need; Overjoyed takes 8.", Duplicants)]
+        [OptionUnder(nameof(SkillQueueWaitForMorale))]
+        [Limit(0, 10)]
+        [JsonProperty]
+        [GameValue(0)]
+        public int SkillQueueSpareMorale { get; set; } = 0;
 
         // [WrangleAndCarry]
         [Option("Wrangle and carry", "The Duplicant who wrangles a critter carries it straight to a Critter Drop-Off that wants it.\n• By hand or at a Critter Pick-Up, when a Drop-Off is reachable.", Duplicants)]
@@ -433,10 +558,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool DupeGenerationPoints { get; set; } = false;
 
-        [Option("Starting Duplicant points", "Points every starting Duplicant is worth, rerolls included (2 to 5 random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start.", Duplicants)]
+        [Option("Starting Duplicant points", "Points every starting Duplicant is worth, rerolls included (random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start.", Duplicants)]
+        [OptionSection("Colony start")]
         [Limit(0, 40)]
         [JsonProperty]
         public int DupeGenerationStartPoints { get; set; } = 8;
+
+        [Option("Starting Duplicants: most traits (traits)", "The most random traits a starting Duplicant can have, from 2 up; each one past 4 costs extra points. Needs Starting Duplicant points above 0.", Duplicants)]
+        [Limit(2, 8)]
+        [JsonProperty]
+        public int DupeGenerationStartTraits { get; set; } = 5;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now.", Duplicants)]
         [OptionSection("Printing Pod")]
@@ -471,6 +602,13 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool WasteNotFreshness { get; set; } = true;
 
+        [Option("Food freshness: minimum freshness of new food storage (%)", "Where the slider starts on a newly built food storage; at 0, all food is accepted.", Buildings, Format = "F0")]
+        [Limit(0, 90, 5)]
+        [OptionUnder(nameof(WasteNotFreshness))]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float WasteNotFreshnessStart { get; set; } = 0f;
+
         // [ClusterSetup]
         [Option("New colony", "New Game opens one window to set up the whole colony: cluster, seed, starmap, asteroids, story traits and settings.\n• Untouched, it generates exactly what the game would.\n• Story traits for any cluster: Demolior, Geothermal Heat Pump and Finding Minnow, each with its pack.\n• Biome remixes of base-game biomes: Tundra, Forest, Jungle, Marsh, Ocean, Oily; with Spaced Out also Radioactive, Moo, Swampy, Wasteland.", "World generation")]
         [JsonProperty]
@@ -503,11 +641,39 @@ namespace GravitasToolkit.Core
         [FeatureOption("ExpandedStarmap")]
         public bool SkyEvents { get; set; } = true;
 
+        [Option("Eclipses", "Planetoids of a colony with a sun have eclipses.\n• The schedule carries on unseen while they are off, and each planetoid keeps its own.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(false)]
+        public bool SkyEventsEclipses { get; set; } = true;
+
+        [Option("Solar flares", "Asteroids set to have them in New colony get solar flares.\n• The schedule carries on unseen while they are off, and each asteroid keeps its own.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(false)]
+        public bool SkyEventsFlares { get; set; } = true;
+
+        [Option("Eclipse and flare notices", "A notice when an eclipse or a solar flare begins on a planetoid with Duplicants.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public bool SkyEventsNotices { get; set; } = true;
+
         // [RocketSolarDistance]
-        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• 15 W at the edge of the starmap, up to 75 W beside the sun, instead of 60 W everywhere.", "World generation")]
+        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• Up to 75 W beside the sun, falling with its light to the least set below, instead of 60 W everywhere.", "World generation")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool RocketSolarDistance { get; set; } = true;
+
+        [Option("Least rocket solar power far from the sun (%)", "The least a rocket solar panel makes in flight, as a share of its 60 W, however far the sun is.", "World generation")]
+        [OptionUnder(nameof(RocketSolarDistance))]
+        [Limit(25, 100, 5)]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(100)]
+        public int RocketSolarDistanceLeast { get; set; } = 25;
 
         // [SpaceDiscoveries]
         [Option("Space discoveries", "Derelict Gravitas wrecks hide on the starmap for crewed rockets to explore.\n• Found by any rocket that goes there, or a telescope that reaches them.\n• A crewed rocket stopped there gets a task: bring a material, stay a while, or have someone with a skill aboard.\n• Rewards: materials for cargo bays, plus a flight log, a space trait, a colony bonus or a Vacillator Recharge.", "World generation")]
@@ -561,10 +727,22 @@ namespace GravitasToolkit.Core
         public bool SpaceFields { get; set; } = true;
 
         // [SpaceComet]
-        [Option("Comet pass", "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• Every 60 to 100 cycles, for 10 to 20 cycles on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default).", "World generation")]
+        [Option("Comet pass", "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• It stops on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default).", "World generation")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceComet { get; set; } = true;
+
+        [Option("Time between comets", "How long after one comet the next arrives.\n• A change counts from the comet after the one already on its way.", "World generation")]
+        [OptionUnder(nameof(SpaceComet))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public CometInterval SpaceCometInterval { get; set; } = CometInterval.Normal;
+
+        [Option("Comet stays", "How long a comet stays before it leaves; it never leaves while a rocket is on its hex.\n• A change counts from the next comet to arrive.", "World generation")]
+        [OptionUnder(nameof(SpaceComet))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public CometStay SpaceCometStay { get; set; } = CometStay.Normal;
 
         // [SpaceForecasts]
         [Option("Telescope forecasts", "With a telescope built, comets are announced earlier and eclipses and flares are forecast.\n• Comets 10 cycles ahead instead of 2.\n• Each planetoid's starmap panel shows its next three eclipses and its next solar flare.", "World generation")]
@@ -607,6 +785,10 @@ namespace GravitasToolkit.Core
         [Option("Material finder: loose items", "Also shows loose items of the picked material on the ground, in the material's own colour.", Interface)]
         [JsonProperty]
         public bool MaterialFinderLoose { get; set; } = false;
+
+        [Option("Material finder: steady highlight", "The highlight stays at its brightest instead of pulsing.", Interface)]
+        [JsonProperty]
+        public bool MaterialFinderSteady { get; set; } = false;
 
         // [BottlerAutoDrop]
         [Option("Auto-drop from Canister and Bottle Fillers", "Adds an Enable Auto-Drop button to the Canister Filler and the Bottle Filler.\n• Each full canister or bottle is dropped on the floor and the next one started, without waiting for a Duplicant.", Buildings)]
@@ -729,15 +911,28 @@ namespace GravitasToolkit.Core
         public bool BatchStyles { get; set; } = true;
 
         // [RandomLooks]
-        [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel.", Buildings)]
+        [Option("Randomise Looks tool", "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Undo the last drag from the tool's panel.", Buildings)]
         [JsonProperty]
         public bool RandomLooks { get; set; } = false;
 
+        [Option("Randomise Looks tool: include the default look", "The default look can be picked like any other.", Buildings)]
+        [JsonProperty]
+        public bool RandomLooksDefaultLook { get; set; } = true;
+
+        [Option("Randomise Looks tool: connected pieces share one look", "Connected drywall, mouldings, farm tiles and wires get one look per group, even past the dragged area.", Buildings)]
+        [JsonProperty]
+        public bool RandomLooksConnected { get; set; } = true;
+
         // [RoverRecharge]
-        [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• At 20% battery. One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
+        [Option("Rovers take Power Banks", "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken.", "Robots")]
         [JsonProperty]
         [RestartRequired]
         public bool RoverRecharge { get; set; } = false;
+
+        [Option("Rovers: ask for a Power Bank at (%)", "The battery level at which a Rover asks. A Power Bank fills two thirds of the battery: above 33% part of its charge is lost.", "Robots")]
+        [Limit(5, 50, 5)]
+        [JsonProperty]
+        public float RoverRechargeLevel { get; set; } = 20f;
 
         // [RemoteWork]
         [Option("Remote work rework", "Makes the Remote Worker Dock and Remote Controller worth building: longer reach, ladders, light oil use, off-world control, farming and switches.\n• Each change has its own setting below.\n• A dock lists what its Remote Worker can reach; a controller shows which dock it drives and what that costs.", Buildings)]
@@ -873,9 +1068,15 @@ namespace GravitasToolkit.Core
         public int PrintRefundPercent { get; set; } = 30;
 
         // [AthleticGenerator]
-        [Option("Athletic Manual Generator", "Duplicants with high Athletics make more power on a Manual Generator.\n• +1.25% power per Athletics point, up to the cap (+25%: 500 W instead of 400 W).", Buildings)]
+        [Option("Athletic Manual Generator", "Duplicants with high Athletics make more power on a Manual Generator.\n• Each Athletics point adds power, up to a cap.", Buildings)]
         [JsonProperty]
         public bool AthleticGenerator { get; set; } = true;
+
+        [Option("Athletic Manual Generator: power per Athletics point (%)", "How much each point of the runner's Athletics adds to a Manual Generator's 400 W, up to the cap.", Buildings)]
+        [Limit(0.5, 5, 0.25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float AthleticGeneratorPerPoint { get; set; } = 1.25f;
 
         [Option("Athletic Manual Generator: cap (%)", "The most Athletics can add to a Manual Generator's 400 W; 0 turns the bonus off.", Buildings)]
         [Limit(0, 50)]
@@ -918,6 +1119,12 @@ namespace GravitasToolkit.Core
         [GameValue(1f)]
         public float StorageCapacityGas { get; set; } = 1f;
 
+        [Option("Storage capacity: Conveyor Loader", "Multiplier for the Conveyor Loader (1,000 kg); the rail carries no more at a time.", Buildings, Format = "F1")]
+        [Limit(1, 10, 0.5)]
+        [JsonProperty]
+        [GameValue(1f)]
+        public float StorageCapacityConveyorLoader { get; set; } = 1f;
+
         // [FoodStorageDefaults]
         [Option("Sorted food storage filters", "A new Ration Box takes only food that never spoils, a new Refrigerator only food that does.\n• Medicine goes to the Ration Box; Mini Fridges are set like Refrigerators.\n• Food discovered later goes to the same side, unless you changed that storage's filter.", Buildings)]
         [JsonProperty]
@@ -955,6 +1162,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AchievementTrackerToast { get; set; } = false;
 
+        [Option("Achievement tracker: announce", "Which achievements are announced.", Interface)]
+        [OptionUnder(nameof(AchievementTrackerToast))]
+        [JsonProperty]
+        public AchievementNews AchievementTrackerToastKinds { get; set; } = AchievementNews.EarnedAndLost;
+
         // [PipPlantNotice]
         [Option("Pip planting notice", "A notice appears when a Pip plants a seed, naming the new plant.\n• Click it to go to the plant; several plantings share one notice.", Interface)]
         [JsonProperty]
@@ -964,10 +1176,29 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PipPlantNoticeSound { get; set; } = true;
 
+        [Option("Pip planting notice: stays for (s)", "How long each notice stays, in seconds of unpaused play at any speed.", Interface)]
+        [Limit(10, 600, 10)]
+        [JsonProperty]
+        public int PipPlantNoticeSeconds { get; set; } = 60;
+
         // [RocketNotices]
         [Option("Rocket notices", "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.\n• Nothing left to collect: Drillcone out of diamond, POI depleted, cargo bays full or the hex empty.", Interface)]
         [JsonProperty]
         public bool RocketNotices { get; set; } = true;
+
+        [Option("Rocket notices: notice when a rocket arrives", "A rocket that reaches a point of interest or an empty hex is announced.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool RocketNoticesArrival { get; set; } = true;
+
+        [Option("Rocket notices: notice when nothing is left to collect", "A rocket that can collect nothing more where it waits is announced, with the reasons.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool RocketNoticesIdle { get; set; } = true;
+
+        [Option("Rocket notices: sound", "Plays the game's soft notification sound with each rocket notice.", Interface)]
+        [JsonProperty]
+        public bool RocketNoticesSound { get; set; } = false;
 
         // [SweepyDockPorts]
         [Option("Sweepy's Dock outputs", "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves by rail and pipe.\n• On the top row: a conveyor output (right) for debris, a liquid output (left) for mopped liquid.\n• With a rail or pipe on it, Duplicants no longer empty that part, and Sweepy never waits at a full dock.", Buildings)]
@@ -1016,6 +1247,10 @@ namespace GravitasToolkit.Core
         [Option("Bionic stress and joy reactions", "New Bionic Duplicants get a random stress reaction and Overjoyed response.\n• Stress: Stunner, Destructive or Vomiter. Overjoyed: Rainmaker, Flash Mobber, Super Productive or Sparkle Streaker.\n• A Bionic's vomit is gunk from its own gunk tank.", Duplicants)]
         [JsonProperty]
         public bool BionicStressReactions { get; set; } = false;
+
+        [Option("Bionic reactions: which reactions change", "Which of a new Bionic Duplicant's reactions are random; the other is the game's.", Duplicants)]
+        [JsonProperty]
+        public BionicReactionChoice BionicStressReactionsWhich { get; set; } = BionicReactionChoice.Both;
 
         // [PlanWithoutMaterials]
         [Option("Plan without materials", "Place build orders before the material is in stock.\n• Any discovered material can be picked when short; the order waits until Duplicants can bring it.", Buildings)]
@@ -1103,6 +1338,15 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public PcHudTint PcHudTint { get; set; } = PcHudTint.First;
 
+        [Option("PC interface: panels", "How much of the colony shows through the panels.", Interface)]
+        [JsonProperty]
+        public PcHudPanels PcHudPanels { get; set; } = PcHudPanels.Theme;
+
+        [Option("PC interface: alerts listed (rows)", "How many alerts the list shows; a click on +n under it lists more.", Interface)]
+        [Limit(4, 14, 1)]
+        [JsonProperty]
+        public int PcHudAlertRows { get; set; } = 10;
+
         // [SteamDeck]
         [Option("Steam Deck controls", "Wheels, two-press tools and a compact interface for playing on a Steam Deck.\n• <b>Wheels:</b> hold Y to build, X for tools, R2 for overlays, the D-pad for screens; a tap of Y repeats the last building.\n• <b>Shortcuts:</b> L4 copies a building, L5 gives the Cancel tool; area tools take two presses.\n• <b>Compact interface:</b> one bar across the top, buttons in the corners; L2 opens the selection's Actions, the D-pad walks its settings.\n• The mod's own controller layout, which adds L2, R2 and L3, replaces yours at the next game start.", Interface)]
         [JsonProperty]
@@ -1112,6 +1356,16 @@ namespace GravitasToolkit.Core
         [OptionSection("Controls")]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
+
+        [Option("Steam Deck: letting go picks", "Letting go of the button that opened a wheel picks the slot aimed at.\n• With nothing aimed, the wheel stays open.\n• A slot that opens another ring opens it; A picks there.", Interface)]
+        [OptionUnder(nameof(SteamDeckWheels))]
+        [JsonProperty]
+        public bool SteamDeckReleasePicks { get; set; }
+
+        [Option("Steam Deck: hold time (s)", "How long a button is held before it counts as a hold: wheels, B back to the world, L1 / R1 zoom.", Interface)]
+        [Limit(0.15, 0.6, 0.05)]
+        [JsonProperty]
+        public float SteamDeckHoldSeconds { get; set; } = 0.25f;
 
         [Option("Steam Deck: area tools by two presses", "Area tools (dig, mop, sweep...): press to set a corner, move, press again to confirm, instead of holding.", Interface)]
         [JsonProperty]
@@ -1129,10 +1383,27 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
 
+        [Option("Steam Deck: cursor speed (%)", "How fast the stick moves the cursor.", Interface)]
+        [Limit(50, 200, 10)]
+        [JsonProperty]
+        [GameValue(100)]
+        public int SteamDeckCursorSpeed { get; set; } = 100;
+
         [Option("Steam Deck: compact interface", "In a colony: one bar across the top, diagnostics and pinned resources in a column on the right, and the build menu, tools and overlays as buttons in the bottom corners.", Interface)]
         [OptionSection("Screen")]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
+
+        [Option("Steam Deck: always large column", "Keeps the right-hand column at the size a touch gives it, so the first tap acts at once.\n• The full list of alerts, opened from +n more, stays small so it fits.", Interface)]
+        [OptionUnder(nameof(SteamDeckHud))]
+        [JsonProperty]
+        public bool SteamDeckColumnLarge { get; set; }
+
+        [Option("Steam Deck: alerts shown (rows)", "How many alerts the column lists before +n more; at most 6 while it is large.", Interface)]
+        [Limit(2, 8, 1)]
+        [OptionUnder(nameof(SteamDeckHud))]
+        [JsonProperty]
+        public int SteamDeckAlertsShown { get; set; } = 4;
 
         [Option("Steam Deck: interface size", "The interface size on a Steam Deck in a colony; menus keep the game's size so they fit.", Interface)]
         [JsonProperty]
@@ -1150,6 +1421,11 @@ namespace GravitasToolkit.Core
         [OptionSection("Vibration")]
         [JsonProperty]
         public bool SteamDeckHaptics { get; set; } = true;
+
+        [Option("Steam Deck: vibration strength", "How strong the pulses are.", Interface)]
+        [OptionUnder(nameof(SteamDeckHaptics))]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.DeckVibration SteamDeckHapticsStrength { get; set; } = GravitasToolkit.Features.SteamDeck.DeckVibration.Normal;
 
         [Option("Steam Deck: also with a controller on PC", "Uses the Steam Deck controls with any controller, not only on a Steam Deck; interface size and touch stay Deck only.", Interface)]
         [OptionSection("Other")]
@@ -1178,10 +1454,15 @@ namespace GravitasToolkit.Core
         public bool ModCleanup { get; set; } = true;
 
         // [SteelLadder]
-        [Option("Steel Ladder", "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed 1.5× as fast as a Ladder (Plastic Ladder: 1.2×), +5 decor; it can replace another ladder in place.", Buildings)]
+        [Option("Steel Ladder", "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed faster than a Ladder, +5 decor; it can replace another ladder in place.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SteelLadder { get; set; }
+
+        [Option("Steel Ladder: climbing speed (×)", "How many times as fast as a Ladder it is climbed (Plastic Ladder: 1.2).", Buildings, Format = "F1")]
+        [Limit(1.2, 2, 0.1)]
+        [JsonProperty]
+        public float SteelLadderSpeed { get; set; } = 1.5f;
 
         // [BuildableWoodPile]
         [Option("Buildable Wood Pile", "Adds the Wood Pile to the Base menu, after the Storage Bin.\n• The game's own storage found on the map: built from 400 kg of Wood, holds 20 t of Wood. Researched with Refined Renovations.", Buildings)]
@@ -1223,6 +1504,22 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool DupeLifeSocial { get; set; } = true;
 
+        [Option("How easily ties form", "How strong a bond two Duplicants need to become friends, best friends and partners.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        public TiePace DupeLifeTiePace { get; set; } = TiePace.Normal;
+
+        [Option("Arguments and rivals", "How often Duplicants argue at the Water Cooler or take a lost arcade match badly, which turns some pairs into rivals.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        [GameValue(TieConflicts.None)]
+        public TieConflicts DupeLifeConflicts { get; set; } = TieConflicts.Normal;
+
+        [Option("Romantic partners", "Best friends with a very strong bond become partners; without new partners, the shared Comfy Bed and the partner bedroom serve existing couples only.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
+        [JsonProperty]
+        public bool DupeLifePartners { get; set; } = true;
+
         [Option("Seats near friends", "Friends and partners prefer to relax and eat near each other, rivals apart. Needs the ties.", Duplicants)]
         [OptionUnder(nameof(DupeLifeSocial))]
         [JsonProperty]
@@ -1250,6 +1547,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeSocialNeed { get; set; } = true;
+
+        [Option("Social need lost per cycle (points)", "How much of the Social need, 100 when full, drains each cycle.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocialNeed))]
+        [Limit(0, 70, 5)]
+        [JsonProperty]
+        public float DupeLifeSocialDrain { get; set; } = 35f;
 
         [Option("Planned events", "Plan parties with a party cake, dinners and memorials from the Colony life screen, once or as standing orders (print days, anniversaries, a regular party). Parties need the Frosty Planet Pack; all need the ties.", Duplicants)]
         [OptionSection("Events")]
@@ -1371,6 +1674,32 @@ namespace GravitasToolkit.Core
         Fourth,
     }
 
+    /// <summary>How opaque the PC interface's panels are.</summary>
+    public enum PcHudPanels
+    {
+        [Option("See-through", "The colony shows faintly behind the panels.")]
+        SeeThrough,
+
+        [Option("The theme's own", "As opaque as the theme makes them.")]
+        Theme,
+
+        [Option("Solid", "Nothing shows through.")]
+        Solid,
+    }
+
+    /// <summary>The achievements the tracker's announcements cover.</summary>
+    public enum AchievementNews
+    {
+        [Option("Earned and lost", "Achievements earned, and those that can no longer be earned.")]
+        EarnedAndLost,
+
+        [Option("Earned only", "Achievements earned.")]
+        EarnedOnly,
+
+        [Option("Lost only", "Achievements that can no longer be earned.")]
+        LostOnly,
+    }
+
     /// <summary>How the real-time clock writes the time.</summary>
     public enum ClockFormat
     {
@@ -1388,6 +1717,16 @@ namespace GravitasToolkit.Core
 
 namespace GravitasToolkit.Core
 {
+    /// <summary>What Drywall hides. Saved as numbers: add new ones at the end.</summary>
+    public enum DrywallCover
+    {
+        [Option("Everything", "Pipes, conveyor rails, power wires and automation wires.")]
+        Everything,
+
+        [Option("Pipes and rails only", "Pipes and conveyor rails; power and automation wires stay visible.")]
+        PipesAndRails,
+    }
+
     /// <summary>How many Space discoveries a colony gets. Saved as numbers: add new ones at the end.</summary>
     public enum DiscoveryAmount
     {
@@ -1412,5 +1751,86 @@ namespace GravitasToolkit.Core
 
         [Option("Dying only", "Stage 4, reached only at the Virulent Germs level.")]
         DyingOnly,
+    }
+
+    /// <summary>Cycles between comets. Saved as numbers: add new ones at the end.</summary>
+    public enum CometInterval
+    {
+        [Option("Rare", "Every 120 to 200 cycles.")]
+        Rare,
+
+        [Option("Normal", "Every 60 to 100 cycles.")]
+        Normal,
+
+        [Option("Often", "Every 40 to 60 cycles.")]
+        Often,
+    }
+
+    /// <summary>How long a comet stays. Saved as numbers: add new ones at the end.</summary>
+    public enum CometStay
+    {
+        [Option("Short", "5 to 10 cycles.")]
+        Short,
+
+        [Option("Normal", "10 to 20 cycles.")]
+        Normal,
+
+        [Option("Long", "20 to 30 cycles.")]
+        Long,
+    }
+
+    /// <summary>How easily Dupe Life's ties form. Saved as numbers: add new ones at the end.</summary>
+    public enum TiePace
+    {
+        [Option("Slow", "Only the strongest bonds become ties; the ties there are stay.")]
+        Slow,
+
+        [Option("Normal")]
+        Normal,
+
+        [Option("Fast", "Weaker bonds already make a tie. Going back to Normal can end the weakest ones.")]
+        Fast,
+    }
+
+    /// <summary>How often Dupe Life's Duplicants fall out. Saved as numbers: add new ones at the end.</summary>
+    public enum TieConflicts
+    {
+        [Option("None", "No arguments, no sore losers and no new rivals; rivals make up once their bond recovers.")]
+        None,
+
+        [Option("Rare", "Half as often as Normal.")]
+        Rare,
+
+        [Option("Normal")]
+        Normal,
+
+        [Option("Frequent", "Twice as often as Normal.")]
+        Frequent,
+    }
+
+    /// <summary>Which reactions Bionic stress and joy reactions change. Saved as numbers: add new ones at the end.</summary>
+    public enum BionicReactionChoice
+    {
+        [Option("Both")]
+        Both,
+
+        [Option("Stress only")]
+        StressOnly,
+
+        [Option("Overjoyed only")]
+        OverjoyedOnly,
+    }
+
+    /// <summary>What the Sweep tool's filter has ticked when the tool opens. Saved as numbers: add new ones at the end.</summary>
+    public enum SweepFilterStart
+    {
+        [Option("As last left", "The kinds you ticked last. Everything is ticked when the game starts.")]
+        AsLeft,
+
+        [Option("Everything ticked", "A drag marks every item until you untick a kind.")]
+        Everything,
+
+        [Option("Nothing ticked", "A drag marks nothing until you tick a kind.")]
+        Nothing,
     }
 }

@@ -20,6 +20,18 @@ namespace GravitasToolkit.Features.SteamDeck
         SlowAndSnap,
     }
 
+    public enum DeckVibration
+    {
+        [PeterHan.PLib.Options.Option("Light", "Half as strong.")]
+        Light,
+
+        [PeterHan.PLib.Options.Option("Normal", "Clear without being loud.")]
+        Normal,
+
+        [PeterHan.PLib.Options.Option("Strong", "Twice as strong.")]
+        Strong,
+    }
+
     public enum DeckUiSize
     {
         [PeterHan.PLib.Options.Option("Game's", "The size set in the game's options.")]
