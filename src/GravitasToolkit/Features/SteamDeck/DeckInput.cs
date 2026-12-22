@@ -30,7 +30,7 @@ namespace GravitasToolkit.Features.SteamDeck
     /// </summary>
     internal static class DeckInput
     {
-        private const float HoldSeconds = 0.25f;
+        private static float HoldSeconds => Options.Instance.SteamDeckHoldSeconds;
 
         private static KInputController pad;
         private static global::Action held = global::Action.NumActions;

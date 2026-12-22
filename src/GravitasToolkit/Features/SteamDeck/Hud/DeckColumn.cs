@@ -8,12 +8,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
 {
     /// <summary>
     /// The column on the right, always up in the world: the asteroid in view (name, Duplicants), every asteroid and rocket
-    /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the four most urgent alerts
+    /// (a dot when one of its diagnostics warns, red when one is bad; a touch goes there), the most urgent alerts
     /// (a touch goes to the cause, "+n more" lists them all in place; with Hide alerts, a swipe takes one off: dismissed,
     /// or hidden when the game keeps it up while its cause lasts; the cursor over a row shows a × that does the same; "n hidden"
     /// lists the hidden kinds, a swipe or Show bringing one back), the diagnostics needing attention and the pinned
     /// resources (a list a finger scrolls). A finger's first tap anywhere on the column only enlarges the whole column, for
-    /// <see cref="BigSeconds"/> after the last touch, so its rows fit a finger (A counts as a tap: the Deck hands both over as a click). While something is selected it turns slim (asteroid icons,
+    /// <see cref="BigSeconds"/> after the last touch (always, as an option), so its rows fit a finger (A counts as a tap: the Deck hands both over as a click). While something is selected it turns slim (asteroid icons,
     /// alert counts, pin amounts; a touch on the counts lets go of the selection) and the game's details panel moves left
     /// of it. Gone only while a screen or the colony panel is open. Read once a second, pins ranked at most every 30 s.
     /// </summary>
@@ -29,7 +29,6 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         private const float SlimCell = 34f;
         private const int Columns = 6;
         private const int SlimColumns = 2;
-        private const int MaxAlerts = 4;
         /// <summary>Rows at most with every alert listed: the plate stays on the screen.</summary>
         private const int MaxExpanded = 13;
         private const float ActionSize = 26f;
@@ -162,6 +161,11 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Tap(alertMore, ByFinger(() =>
             {
                 expanded = !expanded;
+                if (expanded && Options.Instance.SteamDeckColumnLarge)
+                {
+                    // Large, the column has no room for the full list: it shows at its normal size.
+                    bigUntil = 0f;
+                }
                 nextRefresh = 0f;
             }));
             alertMoreText = DeckLook.Text(DeckLook.Box(alertMore, "Text", 10f, 3f, Width - 20f, 20f), "", false, 13, DeckLook.Grey, true);
@@ -522,7 +526,12 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             Sorted(screen, entries);
             CountReds();
             bool redAlert = world.AlertManager != null && world.AlertManager.IsRedAlertToggledOn();
-            int cap = !expanded ? MaxAlerts : Big ? MaxExpandedBig : MaxExpanded;
+            int folded = Options.Instance.SteamDeckAlertsShown;
+            if (Big || Options.Instance.SteamDeckColumnLarge)
+            {
+                folded = Mathf.Min(folded, MaxExpandedBig);
+            }
+            int cap = !expanded ? folded : Big ? MaxExpandedBig : MaxExpanded;
             int used = 0;
             if (redAlert)
             {
@@ -556,7 +565,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 row.OnTap = () => NotificationScreen.Instance?.OnClick(chosen);
             }
             int more = entries.Count - listed;
-            if (more == 0 && listed <= MaxAlerts - (redAlert ? 1 : 0))
+            if (more == 0 && listed <= folded - (redAlert ? 1 : 0))
             {
                 expanded = false;
             }
@@ -693,7 +702,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
             return button;
         }
 
-        private static bool Big => Time.unscaledTime < bigUntil;
+        private static bool Big => Time.unscaledTime < bigUntil || Options.Instance.SteamDeckColumnLarge && !expanded;
 
         /// <summary>A tap anywhere but on the enlarged column gives it back its normal size at once.</summary>
         private static void ShrinkOnTapElsewhere()

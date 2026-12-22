@@ -122,6 +122,12 @@ namespace GravitasToolkit.Features
             SetTicking(true);
         }
 
+        /// <summary>Drops the announcements still waiting of one kind; the one on screen stays.</summary>
+        public void DropQueued(bool lost)
+        {
+            queue.RemoveAll(p => p.Lost == lost);
+        }
+
         /// <summary>Drops the toast and the queue (colony left, option off).</summary>
         public void Clear()
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using GravitasToolkit.Core;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
@@ -16,8 +17,9 @@ namespace GravitasToolkit.Features.PcHud
     /// target is focused and selected, a custom callback runs); the tooltip is the game's row tooltip; with the Hide
     /// alerts option on, a right click dismisses the alert as that feature's × does.
     /// The game's messages (printables, achievements, tutorial videos) are summed up in one footer line, "News 7 · ...":
-    /// a click opens the next one as the game does, × dismisses them all as the game's own × does. When the Hide alerts
-    /// option hides some kinds, a second footer line "2 hidden · show" lists them to show again.
+    /// a click opens the next one as the game does, × dismisses them all as the game's own × does. Alerts past the limit
+    /// (an option) are a "+n" on that line: a click lists as many as the screen holds, "show less" folds them back.
+    /// When the Hide alerts option hides some kinds, a second footer line "2 hidden · show" lists them to show again.
     /// Replaces: the game's <see cref="NotificationScreen"/>, shrunk so it keeps receiving and sorting notifications.
     /// The list is rebuilt only when what it shows changes (checked four times a second, without allocating).
     /// </summary>
@@ -26,7 +28,8 @@ namespace GravitasToolkit.Features.PcHud
         private const float X = PcLayout.Margin;
         private const float Width = 480f;
         private const float Pitch = 46f;
-        private const int MaxRows = 10;
+        /// <summary>Rows the list may always take, even over an open build category.</summary>
+        private const int SureRows = 10;
         private const int ShortRows = 2;
         private const float RefreshSeconds = 0.25f;
 
@@ -34,6 +37,7 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform panel;
         private RectTransform hiddenPopup;
         private bool popupOpen;
+        private bool unfolded;
         private int signature = int.MinValue;
         private float nextRefresh;
 
@@ -49,7 +53,7 @@ namespace GravitasToolkit.Features.PcHud
         public override void Build(RectTransform root)
         {
             holder = root;
-            popupOpen = false;
+            popupOpen = unfolded = false;
             signature = Signature();
             Draw();
         }
@@ -72,7 +76,7 @@ namespace GravitasToolkit.Features.PcHud
         public override void Forget()
         {
             holder = panel = hiddenPopup = null;
-            popupOpen = false;
+            popupOpen = unfolded = false;
             signature = int.MinValue;
         }
 
@@ -91,7 +95,15 @@ namespace GravitasToolkit.Features.PcHud
 
         private static int HiddenCount => HideAlerts.On ? HideAlerts.Hidden.Count : 0;
 
-        /// <summary>A number that changes when a row, a count, a target step, the news or the hidden kinds change.</summary>
+        /// <summary>Rows that fit above the bottom bar, or the open build category, with both footer lines.</summary>
+        private static int Room => Mathf.Max(SureRows, Mathf.FloorToInt((PcLayout.LeftStackTop - Top - 90f) / Pitch));
+
+        /// <summary>Rows listed while the list is folded.</summary>
+        private static int Folded => PcLayout.AlertsShort ? ShortRows : Mathf.Min(Options.Instance.PcHudAlertRows, Room);
+
+        private int Limit => unfolded && !PcLayout.AlertsShort ? Room : Folded;
+
+        /// <summary>A number that changes when a row, a count, the limit, a target step, the news or the hidden kinds change.</summary>
         private int Signature()
         {
             unchecked
@@ -115,6 +127,8 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 n = n * 31 + HiddenCount;
                 n = n * 31 + (popupOpen ? 1 : 0);
+                n = n * 31 + (unfolded ? 1 : 0);
+                n = n * 31 + Limit;
                 return n;
             }
         }
@@ -168,14 +182,19 @@ namespace GravitasToolkit.Features.PcHud
                 int r = Rank(a.notifications[0].Type).CompareTo(Rank(b.notifications[0].Type));
                 return r != 0 ? r : Sibling(a).CompareTo(Sibling(b));
             });
-            int max = PcLayout.AlertsShort ? ShortRows : MaxRows;
+            if (!PcLayout.AlertsShort && rows.Count <= Folded)
+            {
+                unfolded = false;
+            }
+            bool foldable = unfolded && !PcLayout.AlertsShort && rows.Count > Folded;
+            int max = Limit;
             int more = Mathf.Max(0, rows.Count - max);
             if (more > 0)
             {
                 rows.RemoveRange(max, more);
             }
             int hidden = PcLayout.AlertsShort ? 0 : HiddenCount;
-            int footerLines = (news.Count > 0 || more > 0 ? 1 : 0) + (hidden > 0 ? 1 : 0);
+            int footerLines = (news.Count > 0 || more > 0 || foldable ? 1 : 0) + (hidden > 0 ? 1 : 0);
             if (rows.Count == 0 && footerLines == 0)
             {
                 PcLayout.AlertsBottom = PcLayout.Margin + 118f;
@@ -193,9 +212,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 PcKit.Rule(panel, "Rule", 16f, footerTop, Width - 32f, 1f);
             }
-            if (news.Count > 0 || more > 0)
+            if (news.Count > 0 || more > 0 || foldable)
             {
-                DrawNews(news, more, y);
+                float moreWidth = more > 0 || foldable ? DrawMore(more, foldable, news.Count > 0, y) : 0f;
+                if (news.Count > 0)
+                {
+                    DrawNews(news, y, Width - 24f - 30f - moreWidth);
+                }
                 y += 30f;
             }
             if (hidden > 0)
@@ -279,57 +302,76 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private void DrawNews(List<NotificationScreen.Entry> news, int more, float y)
+        /// <summary>"+n", which lists more alerts, or "show less"; before the news' × when there is news. Returns its width.</summary>
+        private float DrawMore(int more, bool foldable, bool beforeDismiss, float y)
+        {
+            string text = more > 0 ? "+" + more : string.Empty;
+            if (foldable)
+            {
+                text += (more > 0 ? " · " : string.Empty) + (string)PcAlertsText.ShowLess;
+            }
+            RectTransform line = PcKit.Rect(panel, "More", 12f, y - 4f, Width - 24f, 30f);
+            LocText label = PcKit.Label(line, "Text", text, 6f, 4f, 200f, 22f, 15f, PcKit.T.T3);
+            float w = PcKit.Width(label, text) + 12f;
+            UiKit.Place(line, beforeDismiss ? Width - 12f - 30f - w : 12f, y - 4f, w, 30f);
+            // While the building card needs the room, the list stays short.
+            if (!PcLayout.AlertsShort && (foldable || Room > Folded))
+            {
+                Image(line);
+                PcButton toggle = line.gameObject.AddComponent<PcButton>();
+                toggle.Back = line.GetComponent<UnityEngine.UI.Image>();
+                toggle.Plain = true;
+                toggle.Clicked = () =>
+                {
+                    unfolded = !unfolded;
+                    nextRefresh = 0f;
+                };
+                toggle.Refresh();
+                if (!foldable)
+                {
+                    PcKit.Tip(line.gameObject, PcAlertsText.MoreTip);
+                }
+            }
+            return w;
+        }
+
+        private void DrawNews(List<NotificationScreen.Entry> news, float y, float width)
         {
             PcTheme t = PcKit.T;
             int total = 0;
-            StringBuilder sb = new StringBuilder();
             foreach (NotificationScreen.Entry e in news)
             {
                 total += e.notifications.Count;
             }
-            if (news.Count > 0)
+            StringBuilder sb = new StringBuilder((string)PcAlertsText.News).Append(' ').Append(total);
+            for (int i = 0; i < news.Count; i++)
             {
-                sb.Append((string)PcAlertsText.News).Append(' ').Append(total);
-                for (int i = 0; i < news.Count; i++)
+                sb.Append(i == 0 ? " · " : ", ");
+                int n = news[i].notifications.Count;
+                if (n > 1)
                 {
-                    sb.Append(i == 0 ? " · " : ", ");
-                    int n = news[i].notifications.Count;
-                    if (n > 1)
-                    {
-                        sb.Append(n).Append(' ');
-                    }
-                    sb.Append(UiText.Plain(news[i].notifications[0].titleText));
+                    sb.Append(n).Append(' ');
                 }
+                sb.Append(UiText.Plain(news[i].notifications[0].titleText));
             }
-            if (more > 0)
-            {
-                sb.Append(news.Count > 0 ? " · " : string.Empty).Append('+').Append(more);
-            }
-            RectTransform line = PcKit.Rect(panel, "News", 12f, y - 4f, Width - 24f - 30f, 30f);
+            RectTransform line = PcKit.Rect(panel, "News", 12f, y - 4f, width, 30f);
             Image(line);
             PcButton open = line.gameObject.AddComponent<PcButton>();
             open.Back = line.GetComponent<UnityEngine.UI.Image>();
             open.Plain = true;
             open.Clicked = OpenNextNews;
             open.Refresh();
-            if (news.Count > 0)
-            {
-                PcKit.Tip(line.gameObject, PcAlertsText.NewsTip);
-            }
-            PcKit.Label(line, "Text", sb.ToString(), 6f, 4f, Width - 24f - 42f, 22f, 15f, t.T3);
-            if (news.Count > 0)
-            {
-                RectTransform x = PcKit.Rect(panel, "Dismiss", Width - 12f - 28f, y - 3f, 28f, 28f);
-                Image(x);
-                PcButton dismiss = x.gameObject.AddComponent<PcButton>();
-                dismiss.Back = x.GetComponent<UnityEngine.UI.Image>();
-                dismiss.Plain = true;
-                dismiss.Clicked = DismissNews;
-                dismiss.Refresh();
-                PcKit.Icon(x, "Cross", PcGlyphs.Cross, 7f, 7f, 14f, 14f, t.T3);
-                PcKit.Tip(x.gameObject, PcAlertsText.NewsDismiss);
-            }
+            PcKit.Tip(line.gameObject, PcAlertsText.NewsTip);
+            PcKit.Label(line, "Text", sb.ToString(), 6f, 4f, width - 12f, 22f, 15f, t.T3);
+            RectTransform x = PcKit.Rect(panel, "Dismiss", Width - 12f - 28f, y - 3f, 28f, 28f);
+            Image(x);
+            PcButton dismiss = x.gameObject.AddComponent<PcButton>();
+            dismiss.Back = x.GetComponent<UnityEngine.UI.Image>();
+            dismiss.Plain = true;
+            dismiss.Clicked = DismissNews;
+            dismiss.Refresh();
+            PcKit.Icon(x, "Cross", PcGlyphs.Cross, 7f, 7f, 14f, 14f, t.T3);
+            PcKit.Tip(x.gameObject, PcAlertsText.NewsDismiss);
         }
 
         private static void OpenNextNews()

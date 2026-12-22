@@ -47,14 +47,14 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 MovedAt = Time.unscaledTime;
             }
-            CursorHelpMode help = Options.Instance.SteamDeckCursor;
-            if (help == CursorHelpMode.Off || !KInputManager.currentControllerIsGamepad || DeckInput.HoldsCursor)
+            if (!KInputManager.currentControllerIsGamepad || DeckInput.HoldsCursor)
             {
                 Reset(module);
                 return;
             }
-            UpdateTarget(module.m_CurrentFocusedGameObject);
-            module.m_VirtualCursorSpeed = target != null ? SlowSpeed : 1f;
+            CursorHelpMode help = Options.Instance.SteamDeckCursor;
+            UpdateTarget(help != CursorHelpMode.Off ? module.m_CurrentFocusedGameObject : null);
+            module.m_VirtualCursorSpeed = Options.Instance.SteamDeckCursorSpeed / 100f * (target != null ? SlowSpeed : 1f);
             changedSpeed = true;
             if (help != CursorHelpMode.SlowAndSnap || target == null || module.m_VirtualCursor == null)
             {
