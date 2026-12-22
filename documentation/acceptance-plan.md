@@ -87,6 +87,7 @@ without a passing record; `none` = no spec.
 | `HideAlerts` | A | A hidden kind of alert no longer shows | `HideAlerts.feature` | passes (build 766861) | Hover icons; Deck swipe |
 | `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | `MaterialProperties.feature` | passes (build 766861) | Tooltip layout |
 | `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | passes (build 766861) | — |
+| `QuietSkillPoints` | B | Opening the skill tree silences the pod's status and the alert until another point is earned; so does a point earned after spending one; silence is kept through save and load; the PC interface's badge follows | `QuietSkillPoints.feature` | not run yet | — |
 | `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | `WrangleAndCarry.feature` | passes (build 766861) | — |
 | `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | `FilterableCompost.feature` | passes (build 766861) | — |
 | `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | `CritterInventory.feature` | passes (build 766861) | — |

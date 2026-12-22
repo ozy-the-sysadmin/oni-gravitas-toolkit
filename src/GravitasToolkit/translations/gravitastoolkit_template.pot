@@ -11779,6 +11779,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.TOOLTIP"
 msgid "New wash stations start with Enable Queue on."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUIET_SKILL_POINTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUIET_SKILL_POINTS.NAME"
+msgid "Quiet skill points"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUIET_SKILL_POINTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUIET_SKILL_POINTS.TOOLTIP"
+msgid "Opening a Duplicant's skill tree silences the notices about their unspent skill points until they earn another.\n• The Printing Pod's icon, the alert on the Skills button and the PC interface's badge."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME"
 msgid "Randomise Looks tool"
@@ -13397,6 +13407,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUEUE_FOR_SINKS
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUEUE_FOR_SINKS"
 msgid "A Duplicant passing a busy wash station or Ore Scrubber walks on without washing."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUIET_SKILL_POINTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUIET_SKILL_POINTS"
+msgid "The skill point notices stay until every point is spent."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RANDOM_LOOKS

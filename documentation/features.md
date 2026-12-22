@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (124), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (125), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -41,6 +41,7 @@ Columns:
 | `PrintRefund` + `PrintRefundPercent` (30) | Reject All at the Printing Pod refunds part of the wait. | **off** | no | nothing | — | orig |
 | `QueueForSinks` + `QueueForSinksNewStations` + `…MaxWait` (20 s) | Duplicants wait for a busy wash station instead of walking past, at stations whose Enable Queue button is on ("Queue Enabled" in its status; copied with Copy Settings). The button is on every wash station while the feature is on; a new station starts with the "Queue at new stations" value (off: as in the base game). Several waiting Duplicants take turns in arrival order; clean Duplicants walk on; a wait ends after 20 s or when the station breaks or runs dry. | on, new stations off | no | `SinkQueueSwitch` on wash stations, added only while on | — | orig; queueing, turns in arrival order, button, Copy Settings, new-station default, save/reload: Moono (2026-12-10) |
 | `SafeRowDeconstruct` | A horizontal row of tiles or ladders held at one end only, over open space, is deconstructed from its far end; Duplicants work it from the held side and never stand on the part still to go; one Duplicant at a time on such a row. Rows held at both ends or neither: base game. Building, vertical shafts, bends and digging not covered. | on | no | nothing (ranks rebuilt from the orders after a load) | — | Moono |
+| `QuietSkillPoints` | Looking at a Duplicant's skill tree silences the notices about their free skill points until they have more than when it was looked at: the Printing Pod's status and side-screen icon, the alert on the Skills button (also the Deck's), the PC interface's Skills badge. | on | no | `SkillPointsSeen` on Duplicants | `tools/acceptance/QuietSkillPoints.feature` | — |
 | `SkillQueue` + `…SpareMorale` (0) | Click a skill that cannot be learned yet to queue it (click again to remove; a learnable one is learned at once as in the game; Shift+click queues any); learned when points allow and (sub-option, on) morale stays at or above its need. | on | no | `SkillQueueList` on Duplicants | — | orig, Moono |
 | `StuckRecovery` | An entombed Duplicant steps back to a recent spot (max 4 tiles) instead of a sealed pocket. | on | no | nothing (spots kept in memory) | — | Moono |
 | `WrangleAndCarry` | The wrangler carries the critter straight to a Drop-Off that wants it. | on | no | nothing | — | orig |
