@@ -1,3 +1,5 @@
+using GravitasToolkit.Core;
+using GravitasToolkit.Features.DupeLife.Social;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.DupeLife
@@ -58,6 +60,31 @@ namespace GravitasToolkit.Features.DupeLife
         public static bool Parties => On && AtLoad.DupeLifeParties && Now.DupeLifeParties;
 
         public static bool GameTable => On && AtLoad.DupeLifeGameTable && Now.DupeLifeGameTable;
+
+        /// <summary>The bonds at which ties form and end, by "How easily ties form". Read when used.</summary>
+        public static TieLevels TieLevels =>
+            Now.DupeLifeTiePace == TiePace.Slow ? Tuning.SlowTies : Now.DupeLifeTiePace == TiePace.Fast ? Tuning.FastTies : Tuning.NormalTies;
+
+        /// <summary>Pairs may become partners; the partners there are stay either way.</summary>
+        public static bool NewPartners => Now.DupeLifePartners;
+
+        /// <summary>Multiplies the chances of an argument and of a sore loser; 0: no new rivals either.</summary>
+        public static float ConflictFactor
+        {
+            get
+            {
+                switch (Now.DupeLifeConflicts)
+                {
+                    case TieConflicts.None: return 0f;
+                    case TieConflicts.Rare: return 0.5f;
+                    case TieConflicts.Frequent: return 2f;
+                    default: return 1f;
+                }
+            }
+        }
+
+        /// <summary>Points of the Social need lost at each cycle's end.</summary>
+        public static float SocialDrainPerDay => Now.DupeLifeSocialDrain;
 
         /// <summary>Cycles in a year: a Duplicant's print day comes round once a year. Read when used.</summary>
         public static int YearCycles => Mathf.Clamp(Now.DupeLifeYearCycles, MinYearCycles, MaxYearCycles);

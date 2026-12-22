@@ -238,26 +238,27 @@ namespace GravitasToolkit.Features.DupeLife.Social
         {
             Tie old = p.Tie;
             Tie now = old;
+            TieLevels at = LifeOptions.TieLevels;
             switch (old)
             {
                 case Tie.None:
-                    if (p.Bond >= Tuning.FriendForm) now = Tie.Friend;
-                    else if (p.Bond <= Tuning.RivalForm) now = Tie.Rival;
+                    if (p.Bond >= at.FriendForm) now = Tie.Friend;
+                    else if (p.Bond <= Tuning.RivalForm && LifeOptions.ConflictFactor > 0f) now = Tie.Rival;
                     break;
                 case Tie.Friend:
-                    if (p.Bond < Tuning.FriendHold) now = Tie.None;
-                    else if (p.Bond >= Tuning.PartnerForm && Free(p, Tie.Partner)) now = Tie.Partner;
-                    else if (p.Bond >= Tuning.BestFriendForm && Free(p, Tie.BestFriend)) now = Tie.BestFriend;
+                    if (p.Bond < at.FriendHold) now = Tie.None;
+                    else if (CanBecomePartners(p, at)) now = Tie.Partner;
+                    else if (p.Bond >= at.BestFriendForm && Free(p, Tie.BestFriend)) now = Tie.BestFriend;
                     break;
                 case Tie.BestFriend:
-                    if (p.Bond < Tuning.BestFriendHold) now = p.Bond >= Tuning.FriendHold ? Tie.Friend : Tie.None;
-                    else if (p.Bond >= Tuning.PartnerForm && Free(p, Tie.Partner)) now = Tie.Partner;
+                    if (p.Bond < at.BestFriendHold) now = p.Bond >= at.FriendHold ? Tie.Friend : Tie.None;
+                    else if (CanBecomePartners(p, at)) now = Tie.Partner;
                     break;
                 case Tie.Partner:
-                    if (p.Bond < Tuning.PartnerHold)
+                    if (p.Bond < at.PartnerHold)
                     {
-                        now = p.Bond >= Tuning.BestFriendHold && Free(p, Tie.BestFriend) ? Tie.BestFriend
-                            : p.Bond >= Tuning.FriendHold ? Tie.Friend : Tie.None;
+                        now = p.Bond >= at.BestFriendHold && Free(p, Tie.BestFriend) ? Tie.BestFriend
+                            : p.Bond >= at.FriendHold ? Tie.Friend : Tie.None;
                     }
                     break;
                 case Tie.Rival:
@@ -324,6 +325,8 @@ namespace GravitasToolkit.Features.DupeLife.Social
             }
             return partners.TryGetValue(id, out int other) ? other : 0;
         }
+
+        private bool CanBecomePartners(PairData p, TieLevels at) => LifeOptions.NewPartners && p.Bond >= at.PartnerForm && Free(p, Tie.Partner);
 
         /// <summary>Neither of the pair holds <paramref name="tie"/> with anyone (one partner and one best friend each).</summary>
         private bool Free(PairData p, Tie tie) => !Has(p.A, tie) && !Has(p.B, tie);

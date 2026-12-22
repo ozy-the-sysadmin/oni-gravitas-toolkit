@@ -26,3 +26,19 @@ Feature: Dupe Life: ties between Duplicants
     And the first Duplicant relaxes on the chair at 21
     When the second Duplicant has a break at the start of the lab
     Then the second Duplicant heads for the chair at 25
+
+  Scenario: With ties forming fast, a bond of 43 already makes friends
+    Given a lab
+    And two Duplicants in the lab
+    And ties between Duplicants form at the fast pace
+    And the two Duplicants have no tie and a bond of 43
+    When 5 seconds of game time pass
+    Then the two Duplicants have become friends by their bond
+
+  Scenario: With romantic partners off, a bond strong enough for partners makes best friends
+    Given a lab
+    And two Duplicants in the lab
+    And friends no longer become romantic partners
+    And the two Duplicants are friends close enough to become partners
+    When 5 seconds of game time pass
+    Then the two Duplicants are best friends

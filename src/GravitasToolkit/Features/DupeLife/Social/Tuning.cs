@@ -1,5 +1,16 @@
 namespace GravitasToolkit.Features.DupeLife.Social
 {
+    /// <summary>The bond at which each good tie forms, and the lower one until which it holds.</summary>
+    internal sealed class TieLevels
+    {
+        public float FriendForm;
+        public float FriendHold;
+        public float BestFriendForm;
+        public float BestFriendHold;
+        public float PartnerForm;
+        public float PartnerHold;
+    }
+
     /// <summary>
     /// Every number of the relationship model in one place. Model and its simulation: the design file
     /// ("Progression model").
@@ -13,8 +24,9 @@ namespace GravitasToolkit.Features.DupeLife.Social
         /// <summary>Time constant of the bond following its target (seconds).</summary>
         public const float BondLag = 1f * Cycle;
         /// <summary>
-        /// Baseline = compatibility (-1..1) times this. Below <see cref="FriendForm"/>: compatibility alone never makes a
-        /// tie, but it sets which of the pairs in daily contact (mood and memories hold them near +30) become friends.
+        /// Baseline = compatibility (-1..1) times this. Below every <see cref="TieLevels.FriendForm"/>: compatibility
+        /// alone never makes a tie, but it sets which of the pairs in daily contact (mood and memories
+        /// hold them near +30) become friends.
         /// </summary>
         public const float CompatibilityWeight = 40f;
 
@@ -41,14 +53,21 @@ namespace GravitasToolkit.Features.DupeLife.Social
         public const int MaxMemoriesPerPair = 10;
 
         // ---- Ties (hysteresis: forms at the first value, holds until the second) ----
-        public const float FriendForm = 45f;
-        public const float FriendHold = 30f;
+        public static readonly TieLevels NormalTies = new TieLevels
+        {
+            FriendForm = 45f, FriendHold = 30f, BestFriendForm = 60f, BestFriendHold = 45f, PartnerForm = 70f, PartnerHold = 50f,
+        };
+        /// <summary>Holds as <see cref="NormalTies"/> does, so switching to it ends no tie.</summary>
+        public static readonly TieLevels SlowTies = new TieLevels
+        {
+            FriendForm = 52f, FriendHold = 30f, BestFriendForm = 70f, BestFriendHold = 45f, PartnerForm = 82f, PartnerHold = 50f,
+        };
+        public static readonly TieLevels FastTies = new TieLevels
+        {
+            FriendForm = 41f, FriendHold = 27f, BestFriendForm = 52f, BestFriendHold = 39f, PartnerForm = 60f, PartnerHold = 43f,
+        };
         public const float RivalForm = -45f;
         public const float RivalHold = -30f;
-        public const float BestFriendForm = 60f;
-        public const float BestFriendHold = 45f;
-        public const float PartnerForm = 70f;
-        public const float PartnerHold = 50f;
 
         // ---- Affinity at breaks (Affinity.cs) ----
         /// <summary>Path cost of one cell of walking for a Duplicant (the game's floor step costs 10).</summary>

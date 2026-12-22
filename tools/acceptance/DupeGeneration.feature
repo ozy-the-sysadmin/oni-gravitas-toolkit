@@ -45,6 +45,15 @@ Feature: Duplicant editing and Printing Pod
     When the player starts a new colony from the main menu
     Then no Duplicant card of the colony start has a Customize button
 
+  @timeout:1800
+  Scenario: Starting Duplicants have no more traits than the setting allows
+    Given the player is at the main menu
+    And the game's default cluster is chosen for a new game
+    And Duplicant editing is set to "At colony start only"
+    And starting Duplicants are worth 8 points with at most 2 traits
+    When the player starts a new colony from the main menu
+    Then every Duplicant card of the colony start has at most 2 traits
+
   Scenario: An untouched Duplicant stays the game's roll
     Given Duplicant editing is set to "At colony start and the Printing Pod"
     And the Printing Pod has a new offer waiting

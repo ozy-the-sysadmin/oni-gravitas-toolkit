@@ -158,11 +158,11 @@ namespace GravitasToolkit.Features.DupeLife.Social
         public static float SoreChance(Standing s, int streak)
         {
             float b = s == Standing.Close ? Tuning.SoreClose : s == Standing.Neutral ? Tuning.SoreNeutral : s == Standing.Low ? Tuning.SoreLow : Tuning.SoreRival;
-            return b + Mathf.Min(Tuning.SoreStreakMax, Tuning.SoreStreakStep * Mathf.Max(0, streak - 1));
+            return Mathf.Min(1f, LifeOptions.ConflictFactor * (b + Mathf.Min(Tuning.SoreStreakMax, Tuning.SoreStreakStep * Mathf.Max(0, streak - 1))));
         }
 
         public static float ArgueChance(Standing s) =>
-            s == Standing.Close ? Tuning.ArgueClose : s == Standing.Neutral ? Tuning.ArgueNeutral : s == Standing.Low ? Tuning.ArgueLow : Tuning.ArgueRival;
+            LifeOptions.ConflictFactor * (s == Standing.Close ? Tuning.ArgueClose : s == Standing.Neutral ? Tuning.ArgueNeutral : s == Standing.Low ? Tuning.ArgueLow : Tuning.ArgueRival);
 
         // ---- Arcade ----
 

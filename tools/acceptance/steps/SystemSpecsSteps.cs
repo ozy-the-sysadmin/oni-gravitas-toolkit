@@ -655,18 +655,40 @@ namespace OniTests
         // ---------------------------------------------------------------- BionicStressReactions
 
         private static readonly string[] AddedBionicReactions = { "Aggressive", "StressVomiter" };
+        private static readonly string[] AddedBionicJoys = { "SuperProductive", "SparkleStreaker" };
+
+        [Given("only the Overjoyed responses of Bionics change")]
+        public static void OnlyBionicJoyChanges() =>
+            GermBalanceSteps.SetValueOption(nameof(Options.BionicStressReactionsWhich), BionicReactionChoice.OverjoyedOnly);
 
         [When("the player looks through {int} Bionic Duplicant offers at the Printing Pod")]
         public static void LooksThroughBionicOffers(int n)
         {
             RequireBionicColony();
             var reactions = new List<string>();
+            var joys = new List<string>();
             for (int i = 0; i < n; i++)
             {
                 MinionStartingStats stats = new MinionStartingStats(GameTags.Minions.Models.Bionic, false);
                 reactions.Add(stats.stressTrait == null ? "none" : stats.stressTrait.Id);
+                joys.Add(stats.joyTrait == null ? "none" : stats.joyTrait.Id);
             }
             ScenarioContext.Values["sss.bionic reactions"] = reactions;
+            ScenarioContext.Values["sss.bionic joys"] = joys;
+        }
+
+        [Then("every one of the Bionic offers is a Stunner under stress")]
+        public static void EveryBionicIsStunner()
+        {
+            List<string> reactions = Value<List<string>>("sss.bionic reactions", "no Bionic offers were looked at");
+            Expect.That(reactions.All(r => r == "StressShocker"), "the Bionic offers react to stress with " + string.Join(", ", reactions.Distinct().ToArray()));
+        }
+
+        [Then("some of the Bionic offers are Super Productive or Sparkle Streakers when Overjoyed")]
+        public static void SomeBionicsHaveAddedJoys()
+        {
+            List<string> joys = Value<List<string>>("sss.bionic joys", "no Bionic offers were looked at");
+            Expect.That(joys.Any(j => AddedBionicJoys.Contains(j)), "the Bionic offers are, when Overjoyed, " + string.Join(", ", joys.Distinct().ToArray()));
         }
 
         [Then("some of the Bionic offers are Destructive or Vomiters under stress")]
