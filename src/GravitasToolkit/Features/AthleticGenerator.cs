@@ -30,13 +30,11 @@ namespace GravitasToolkit.Features
 
         // Balance: the Manual Generator's power is "free" but costs a Duplicant's time and calories. A starting
         // Duplicant has about 0-5 Athletics, a trained one 10-20, an Athletics-focused one with skills, traits and
-        // boosters up to ~30. Linear to a cap at 20 rewards training without letting a very fit Duplicant replace
+        // boosters up to ~30. By default, 1.25 % a point up to a cap at 20 rewards training without letting a very fit Duplicant replace
         // a fuelled generator: at the default cap the best runner makes 500 W, an eighth of a second generator.
-        /// <summary>Output bonus in percent per point of Athletics.</summary>
-        internal const float PercentPerAthletics = 1.25f;
-
         private static AthleticGenerator instance;
-        private static float capPercent = 25f;
+        private static float percentPerPoint;
+        private static float capPercent;
         private static StatusItem statusItem;
 
         /// <summary>One per Manual Generator that has been worked, kept until the building is removed.</summary>
@@ -55,13 +53,13 @@ namespace GravitasToolkit.Features
 
         public override void OnOptionsChanged()
         {
-            ReadCap();
-            // A run in progress picks up the new cap on its next work tick.
+            ReadOptions();
+            // A run in progress picks up the new values on its next work tick.
         }
 
         protected override void InstallPatches()
         {
-            ReadCap();
+            ReadOptions();
             ForgetOnSceneLoad(bonuses.Clear);
             Postfix(AccessTools.Method(typeof(ManualGenerator), nameof(ManualGenerator.OnStartWork)),
                 nameof(OnStartWork_Postfix), "ManualGenerator.OnStartWork");
@@ -86,8 +84,9 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private static void ReadCap()
+        private static void ReadOptions()
         {
+            percentPerPoint = Options.Instance.AthleticGeneratorPerPoint;
             capPercent = Options.Instance.AthleticGeneratorCap;
         }
 
@@ -174,7 +173,7 @@ namespace GravitasToolkit.Features
 
         private static float PercentFor(float athletics)
         {
-            return Mathf.Clamp(athletics * PercentPerAthletics, 0f, capPercent);
+            return Mathf.Clamp(athletics * percentPerPoint, 0f, capPercent);
         }
 
         private static StatusItem GetStatusItem()
@@ -288,7 +287,7 @@ namespace GravitasToolkit.Features
                     .Replace("{Athletics}", GameUtil.GetFormattedSimple(athleticsValue))
                     .Replace("{Wattage}", GameUtil.GetFormattedWattage(generator != null ? generator.WattageRating : 0f))
                     .Replace("{Base}", GameUtil.GetFormattedWattage(generator != null ? generator.BaseWattageRating : 0f))
-                    .Replace("{PerPoint}", FormatBonus(PercentPerAthletics))
+                    .Replace("{PerPoint}", FormatBonus(percentPerPoint))
                     .Replace("{Cap}", FormatBonus(capPercent));
             }
 

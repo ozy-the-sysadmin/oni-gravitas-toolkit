@@ -39,6 +39,36 @@ Feature: Building reworks, Radiation Lamp
     When 2 seconds of game time pass
     Then the Radiation Lamp emits 800 rads
 
+  @option:BuildingReworksRadiationLamp
+  Scenario: A lit lamp follows the setting for Uranium Ore
+    Given a lab
+    And a finished Radiation Lamp on the lab's left wall
+    And the Radiation Lamp has power
+    And the Radiation Lamp holds 20 kg of Uranium Ore
+    When the player sets the Radiation Lamp to 400 rads with Uranium Ore
+    Then the Radiation Lamp emits 400 rads
+
+  @option:BuildingReworksRadiationLamp
+  Scenario: A lit lamp follows the setting for Enriched Uranium
+    Given a lab
+    And a finished Radiation Lamp on the lab's left wall
+    And the Radiation Lamp has power
+    And the Radiation Lamp is set to burn Enriched Uranium
+    And the Radiation Lamp holds 20 kg of Enriched Uranium
+    When the player sets the Radiation Lamp to 1000 rads with Enriched Uranium
+    Then the Radiation Lamp emits 1000 rads
+
+  @option:BuildingReworksRadiationLamp
+  Scenario: With its light turned off, the lamp still gives its stronger radiation
+    Given a lab
+    And a finished Radiation Lamp on the lab's left wall
+    And the Radiation Lamp has power
+    And the "Radiation Lamp: gives light" setting is off
+    And the Radiation Lamp holds 20 kg of Uranium Ore
+    When 5 seconds of game time pass
+    Then the Radiation Lamp emits 320 rads
+    And the Radiation Lamp shines no light
+
   @every-option-off @save:BuildingReworksRadiationLamp.sav
   Scenario: Turned off, the lamp hands back its Enriched Uranium and burns Uranium Ore again
     Given the colony's Radiation Lamp

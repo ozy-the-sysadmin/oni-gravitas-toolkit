@@ -38,3 +38,23 @@ Feature: Building reworks, Incubator
     And the colony is saved and loaded again
     Given the Incubator has power
     Then the Incubator uses no power for 10 seconds while the critter waits inside
+
+  Scenario: The hatching speed with power alone follows its setting
+    Given a lab
+    And a powered Incubator is set to hatch eggs 3 times as fast
+    And a finished Incubator in the lab
+    And the Incubator has power
+    And the Incubator holds a Hatch Egg
+    When 2 seconds of game time pass
+    Then the Hatch Egg incubates at 3 times its normal speed
+
+  Scenario: A lullaby lasts as long as its setting says
+    Given a lab
+    And a lullaby in an Incubator is set to last 5 cycles
+    And a finished Incubator in the lab
+    And the Incubator has power
+    And the Incubator holds a Hatch Egg
+    And a Duplicant in the lab
+    And the Duplicant is a Critter Rancher
+    When the Duplicant sings to the Hatch Egg
+    Then the lullaby lasts 5 more cycles

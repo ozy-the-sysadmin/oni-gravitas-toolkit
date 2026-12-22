@@ -20,3 +20,9 @@ Feature: Athletic Manual Generator
     Given the Duplicant has 30 Athletics
     When the Duplicant starts running the Manual Generator
     Then the Manual Generator makes 500 W
+
+  Scenario: The gain per point follows its setting
+    Given each point of Athletics is set to add 2.5 % to a Manual Generator
+    And the Duplicant has 8 Athletics
+    When the Duplicant starts running the Manual Generator
+    Then the Manual Generator makes 480 W

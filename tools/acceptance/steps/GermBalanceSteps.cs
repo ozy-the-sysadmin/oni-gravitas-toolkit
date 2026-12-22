@@ -258,7 +258,7 @@ namespace OniTests
         // ---------------------------------------------------------------- options with a value
 
         /// <summary>Sets a value option as the options screen does; the first change notes the old value, put back after.</summary>
-        private static void SetValueOption(string property, object value)
+        internal static void SetValueOption(string property, object value)
         {
             Options o = Options.Instance;
             System.Reflection.PropertyInfo p = typeof(Options).GetProperty(property);

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.BuildingReworks
 {
     /// <summary>
-    /// A powered Incubator keeps an egg that has no lullaby warm (incubation x2). A lullaby sung in an Incubator lasts
+    /// A powered Incubator keeps an egg that has no lullaby warm, so it hatches faster. A lullaby sung in an Incubator lasts
     /// longer while the egg stays inside. A hatched critter waiting inside costs no power and makes no heat.
     /// </summary>
     [FeatureInfo(FeatureCategory.Reworks, "building:EggIncubator", Building = "EggIncubator", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
@@ -17,14 +17,13 @@ namespace GravitasToolkit.Features.BuildingReworks
         internal const string SongId = "EggSong";
         internal const string WarmthId = "GravitasToolkitIncubatorWarmth";
 
-        internal const float SongCycles = 3f;
-        private const float SongSeconds = SongCycles * 600f;
+        internal static float SongSeconds => Options.Instance.BuildingReworksIncubatorSongCycles * 600f;
 
         /// <summary>The base game's lullaby: the most an egg keeps when it leaves the Incubator.</summary>
         private const float SongSecondsOutside = 600f;
 
         /// <summary>Added to the incubation rate, as a share of it.</summary>
-        internal const float WarmthBonus = 1f;
+        internal static float WarmthBonus => Options.Instance.BuildingReworksIncubatorPowerSpeed - 1f;
 
         private static IncubatorRework instance;
 
@@ -168,14 +167,16 @@ namespace GravitasToolkit.Features.BuildingReworks
 #pragma warning restore CS0649
 
         private Effect warmth;
+        private AttributeModifier faster;
 
         protected override void OnSpawn()
         {
             base.OnSpawn();
             warmth = new Effect(IncubatorRework.WarmthId, ReworkText.IncubatorWarm, ReworkText.IncubatorWarmTooltip, 0f,
                 show_in_ui: true, trigger_floating_text: false, is_bad: false);
-            warmth.Add(new AttributeModifier(Db.Get().Amounts.Incubation.deltaAttribute.Id, IncubatorRework.WarmthBonus, ReworkText.IncubatorWarm,
-                is_multiplier: true));
+            faster = new AttributeModifier(Db.Get().Amounts.Incubation.deltaAttribute.Id, IncubatorRework.WarmthBonus, ReworkText.IncubatorWarm,
+                is_multiplier: true, is_readonly: false);
+            warmth.Add(faster);
         }
 
         public void Sim1000ms(float dt)
@@ -187,7 +188,13 @@ namespace GravitasToolkit.Features.BuildingReworks
                 {
                     return;
                 }
-                bool warm = IncubatorRework.On && operational.IsOperational && !effects.HasEffect(IncubatorRework.SongId);
+                float bonus = IncubatorRework.WarmthBonus;
+                if (faster.Value != bonus)
+                {
+                    // An egg already warm follows: its attribute reads this modifier.
+                    faster.SetValue(bonus);
+                }
+                bool warm = IncubatorRework.On && bonus > 0f && operational.IsOperational && !effects.HasEffect(IncubatorRework.SongId);
                 if (warm == effects.HasEffect(IncubatorRework.WarmthId))
                 {
                     return;
@@ -220,9 +227,13 @@ namespace GravitasToolkit.Features.BuildingReworks
             {
                 return;
             }
-            string bonus = GameUtil.GetFormattedPercent(IncubatorRework.WarmthBonus * 100f);
-            string cycles = GameUtil.GetFormattedCycles(IncubatorRework.SongCycles * 600f);
-            descriptors.Add(new Descriptor(string.Format(ReworkText.IncubatorWarmLine, bonus), ReworkText.IncubatorWarmLineTooltip));
+            float bonus = IncubatorRework.WarmthBonus;
+            if (bonus > 0f)
+            {
+                descriptors.Add(new Descriptor(string.Format(ReworkText.IncubatorWarmLine, GameUtil.GetFormattedPercent(bonus * 100f)),
+                    ReworkText.IncubatorWarmLineTooltip));
+            }
+            string cycles = GameUtil.GetFormattedCycles(IncubatorRework.SongSeconds);
             descriptors.Add(new Descriptor(string.Format(ReworkText.IncubatorSongLine, cycles), string.Format(ReworkText.IncubatorSongLineTooltip, cycles)));
         }
     }

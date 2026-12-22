@@ -17,8 +17,10 @@ namespace GravitasToolkit.Features.BuildingReworks
     [FeatureInfo(FeatureCategory.Reworks, "building:IceCooledFan", Building = "IceCooledFan", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class IceFanRework : BuildingRework
     {
-        private const float IceCapacity = 300f;
-        private const float RefillBelow = 200f;
+        private static float IceCapacity => Options.Instance.BuildingReworksIceFanIce;
+
+        /// <summary>What the ice takes from the body with nobody at the crank, as a share of the metal's full rate.</summary>
+        private static float CoolingShare => Options.Instance.BuildingReworksIceFanCooling / 100f;
 
         /// <summary>Beside the crank side, on the top row: a pipe there runs clear of the floor.</summary>
         private static readonly CellOffset OutputOffset = new CellOffset(1, 1);
@@ -84,19 +86,25 @@ namespace GravitasToolkit.Features.BuildingReworks
             GameObject go = def.BuildingComplete;
             IceCooledFan fan = go.GetComponent<IceCooledFan>();
             fan.targetTemperature = IceBody.FloorTemperature;
-            fan.iceStorage.capacityKg = IceCapacity;
             // Where it looks for warm air, to be cranked (the upper corner is exclusive): the area it now cools.
             fan.minCoolingRange = new Vector2I(ExchangeCorners[0].x, ExchangeCorners[0].y);
             fan.maxCoolingRange = new Vector2I(ExchangeCorners[1].x + 1, ExchangeCorners[1].y + 1);
-            ManualDeliveryKG delivery = go.GetComponent<ManualDeliveryKG>();
-            delivery.capacity = IceCapacity;
-            delivery.refillMass = RefillBelow;
+            SetIceCapacity(fan, go.GetComponent<ManualDeliveryKG>());
 
             var port = new ConduitPortInfo(ConduitType.Liquid, OutputOffset);
             go.AddOrGet<ConduitSecondaryOutput>().portInfo = port;
             def.BuildingPreview.AddOrGet<ConduitSecondaryOutput>().portInfo = port;
             def.BuildingUnderConstruction.AddOrGet<ConduitSecondaryOutput>().portInfo = port;
             go.AddOrGet<IceBody>();
+        }
+
+        /// <summary>Ice beyond a lowered capacity stays until it melts.</summary>
+        private static void SetIceCapacity(IceCooledFan fan, ManualDeliveryKG delivery)
+        {
+            float capacity = IceCapacity;
+            fan.iceStorage.capacityKg = capacity;
+            delivery.capacity = capacity;
+            delivery.refillMass = capacity * 2f / 3f;
         }
 
         // The base game charges the full rate to each stored piece, whatever the air really lost.
@@ -175,7 +183,7 @@ namespace GravitasToolkit.Features.BuildingReworks
             /// <summary>The body is never cooled below this, and the meltwater leaves at it.</summary>
             public const float FloorTemperature = 276.15f;
 
-            /// <summary>The most the ice takes from the body, by what it is built from.</summary>
+            /// <summary>The most the ice takes from the body, by what it is built from, at a <see cref="CoolingShare"/> of 1.</summary>
             private const float OreKilowatts = 16f;
             private const float RefinedKilowatts = 32f;
 
@@ -203,6 +211,9 @@ namespace GravitasToolkit.Features.BuildingReworks
 
             [MyCmpReq]
             private Building building;
+
+            [MyCmpReq]
+            private ManualDeliveryKG delivery;
 #pragma warning restore CS0649
 
             private HandleVector<int>.Handle structureTemperature;
@@ -263,12 +274,18 @@ namespace GravitasToolkit.Features.BuildingReworks
             {
                 try
                 {
+                    if (IsOn && delivery.capacity != IceCapacity)
+                    {
+                        SetIceCapacity(fan, delivery);
+                        delivery.AbortDelivery("Ice capacity changed");
+                    }
+                    float share = CoolingShare;
                     float taken = 0f;
                     bool canCool = IsOn && operational.IsOperational && !IsBlocked && fan.iceStorage.MassStored() > 0f;
                     if (canCool)
                     {
                         // Half of what is left above the floor: the temperature read is one sim step old.
-                        float wanted = Mathf.Min(maxKilowatts * dt, 0.5f * heatCapacity * (primaryElement.Temperature - FloorTemperature));
+                        float wanted = Mathf.Min(maxKilowatts * share * dt, 0.5f * heatCapacity * (primaryElement.Temperature - FloorTemperature));
                         taken = Absorb(wanted);
                     }
                     if (taken > 0f || operational.IsActive)
@@ -276,7 +293,7 @@ namespace GravitasToolkit.Features.BuildingReworks
                         GameComps.StructureTemperatures.ProduceEnergy(structureTemperature, -taken, ReworkText.IceFanHeatSource, dt);
                     }
                     BodyKilowatts = Mathf.Lerp(BodyKilowatts, taken / dt, 0.1f);
-                    coolingGuid = selectable.ToggleStatusItem(CoolingStatus, coolingGuid, canCool, this);
+                    coolingGuid = selectable.ToggleStatusItem(CoolingStatus, coolingGuid, canCool && share > 0f, this);
                     blockedGuid = selectable.ToggleStatusItem(Db.Get().BuildingStatusItems.ConduitBlockedMultiples, blockedGuid, IsBlocked);
                     SpillWithoutPipe();
                 }
@@ -404,8 +421,13 @@ namespace GravitasToolkit.Features.BuildingReworks
 
             public void CollectDescriptors(GameObject go, List<Descriptor> descriptors)
             {
-                string ore = GameUtil.GetFormattedHeatEnergyRate(OreKilowatts * 1000f);
-                string refined = GameUtil.GetFormattedHeatEnergyRate(RefinedKilowatts * 1000f);
+                float share = CoolingShare;
+                if (share <= 0f)
+                {
+                    return;
+                }
+                string ore = GameUtil.GetFormattedHeatEnergyRate(OreKilowatts * share * 1000f);
+                string refined = GameUtil.GetFormattedHeatEnergyRate(RefinedKilowatts * share * 1000f);
                 descriptors.Add(new Descriptor(string.Format(ReworkText.IceFanAlone, ore, refined), string.Format(ReworkText.IceFanAloneTooltip, ore, refined,
                     GameUtil.GetFormattedTemperature(FloorTemperature))));
             }

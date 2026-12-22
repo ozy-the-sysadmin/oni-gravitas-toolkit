@@ -76,10 +76,15 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool QueueForSinksNewStations { get; set; } = false;
 
-        [Option("Suit dock waste output", "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs.", Buildings)]
+        [Option("Suit dock waste output", "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within reach that has a rail or pipe on its outputs.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool SuitTrashOutput { get; set; } = true;
+
+        [Option("Suit dock waste output: dock collects waste within (tiles)", "How far from a dock a worn-out suit can come off and still be collected, counted across plus up.", Buildings)]
+        [Limit(5, 30, 5)]
+        [JsonProperty]
+        public float SuitTrashOutputDistance { get; set; } = 10f;
 
         [Option("Deconstructable Mini-Pod", "Lets the Mini-Pod be deconstructed and rebuilt elsewhere.\n• A rebuilt Mini-Pod must be activated again.", Buildings)]
         [JsonProperty]
@@ -278,15 +283,33 @@ namespace GravitasToolkit.Core
         public bool InstantDoorControlBuildings { get; set; } = false;
 
         // [BuildingReworks*], one feature per building
-        [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs 50% more Carbon Dioxide.", Buildings)]
+        [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs more Carbon Dioxide.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksTerrarium { get; set; } = false;
 
-        [Option("Ice-E Fan", "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds 300 kg of ice, and its meltwater can leave by pipe.", Buildings)]
+        [Option("Algae Terrarium: extra Carbon Dioxide absorbed (%)", "How much more Carbon Dioxide it absorbs than the base game's 0.33 g/s.", Buildings)]
+        [Limit(0, 200, 25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float BuildingReworksTerrariumCarbonDioxide { get; set; } = 50f;
+
+        [Option("Ice-E Fan", "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds more ice, and its meltwater can leave by pipe.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIceFan { get; set; } = false;
+
+        [Option("Ice-E Fan: cooling without a Duplicant (%)", "How fast the ice cools the fan's metal body by itself; at 0, it cools only when cranked.\n• At 100: up to 16 kDTU/s, or 32 kDTU/s if built from refined metal.", Buildings)]
+        [Limit(0, 150, 25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float BuildingReworksIceFanCooling { get; set; } = 100f;
+
+        [Option("Ice-E Fan: ice held (kg)", "How much ice Duplicants fill it with.\n• They bring more once a third of it is gone.", Buildings)]
+        [Limit(50, 1000, 50)]
+        [JsonProperty]
+        [GameValue(50f)]
+        public float BuildingReworksIceFanIce { get; set; } = 300f;
 
         [Option("Algae Distiller", "Adds an optional Carbon Dioxide pipe input: 20% more algae, and a bit more polluted water.", Buildings)]
         [JsonProperty]
@@ -298,15 +321,37 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksHydrofan { get; set; } = false;
 
-        [Option("Ore Scrubber", "Stops a Duplicant only as long as the cleaning takes, and cleans the Duplicant too.", Buildings)]
+        [Option("Hydrofan: heat exchange (%)", "How fast heat moves between the liquid and the room.\n• At 100: 0.5 kDTU/s per °C of difference, up to 10 kDTU/s.", Buildings)]
+        [Limit(50, 200, 25)]
+        [JsonProperty]
+        public float BuildingReworksHydrofanExchange { get; set; } = 100f;
+
+        [Option("Ore Scrubber", "Stops a Duplicant only as long as the cleaning takes.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksOreScrubber { get; set; } = false;
 
-        [Option("Incubator: faster hatching", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
+        [Option("Ore Scrubber: also cleans the Duplicant", "Once the carried items are clean, it removes the germs on the Duplicant too, as many as a Wash Basin.", Buildings)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingReworksOreScrubberBody { get; set; } = true;
+
+        [Option("Incubator: faster hatching", "Power alone speeds up hatching, and a song lasts longer.\n• Uses no power while a hatched critter waits.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIncubator { get; set; } = false;
+
+        [Option("Incubator: hatching speed with power alone (x)", "How fast an egg without a song hatches in a powered Incubator.\n• A song replaces this with its own speed, 5 times the normal one.", Buildings)]
+        [Limit(1, 4, 0.5)]
+        [JsonProperty]
+        [GameValue(1f)]
+        public float BuildingReworksIncubatorPowerSpeed { get; set; } = 2f;
+
+        [Option("Incubator: a song lasts (cycles)", "How long a song counts while the egg stays in the Incubator.\n• Songs already sung keep their time.", Buildings)]
+        [Limit(1, 8, 1)]
+        [JsonProperty]
+        [GameValue(1)]
+        public int BuildingReworksIncubatorSongCycles { get; set; } = 3;
 
         [Option("Sublimation Station", "Can also process Polluted Mud into polluted oxygen and polluted water.", Buildings)]
         [JsonProperty]
@@ -318,10 +363,31 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksSteamEngine { get; set; } = false;
 
+        [Option("Steam Engine: steam heat for +1 power (°C)", "How much hotter than 150 °C the steam must be for each extra point of engine power, up to +13.\n• 25 °C of difference is 45 °F.", Buildings)]
+        [Limit(10, 50, 5)]
+        [JsonProperty]
+        public float BuildingReworksSteamEngineDegrees { get; set; } = 25f;
+
         [Option("Radiation Lamp", "Shines brighter, gives light, and can burn Enriched Uranium for much stronger radiation.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksRadiationLamp { get; set; } = false;
+
+        [Option("Radiation Lamp: radiation from Uranium Ore (rads)", "How strong the beam is with Uranium Ore; the lamp burns the same amount.", Buildings)]
+        [Limit(240, 480, 20)]
+        [JsonProperty]
+        [GameValue(240f)]
+        public float BuildingReworksRadiationLampOreRads { get; set; } = 320f;
+
+        [Option("Radiation Lamp: radiation from Enriched Uranium (rads)", "How strong the beam is with Enriched Uranium; the lamp burns the same amount.", Buildings)]
+        [Limit(500, 1200, 50)]
+        [JsonProperty]
+        public float BuildingReworksRadiationLampEnrichedRads { get; set; } = 800f;
+
+        [Option("Radiation Lamp: gives light", "The lamp lights the tiles along its beam with 1,000 lux.", Buildings)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool BuildingReworksRadiationLampLight { get; set; } = true;
 
         // [RocketHatchAccess]
         [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.\n• Right arrow: may board. Left arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]
@@ -896,9 +962,15 @@ namespace GravitasToolkit.Core
         public int PrintRefundPercent { get; set; } = 30;
 
         // [AthleticGenerator]
-        [Option("Athletic Manual Generator", "Duplicants with high Athletics make more power on a Manual Generator.\n• +1.25% power per Athletics point, up to the cap (+25%: 500 W instead of 400 W).", Buildings)]
+        [Option("Athletic Manual Generator", "Duplicants with high Athletics make more power on a Manual Generator.\n• Each Athletics point adds power, up to a cap.", Buildings)]
         [JsonProperty]
         public bool AthleticGenerator { get; set; } = true;
+
+        [Option("Athletic Manual Generator: power per Athletics point (%)", "How much each point of the runner's Athletics adds to a Manual Generator's 400 W, up to the cap.", Buildings)]
+        [Limit(0.5, 5, 0.25)]
+        [JsonProperty]
+        [GameValue(0f)]
+        public float AthleticGeneratorPerPoint { get; set; } = 1.25f;
 
         [Option("Athletic Manual Generator: cap (%)", "The most Athletics can add to a Manual Generator's 400 W; 0 turns the bonus off.", Buildings)]
         [Limit(0, 50)]

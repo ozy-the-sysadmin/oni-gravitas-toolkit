@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     internal sealed class SteamEngineRework : BuildingRework
     {
         internal const float ColdSteam = 423.15f;
-        internal const float DegreesPerPower = 25f;
+        internal static float DegreesPerPower => Options.Instance.BuildingReworksSteamEngineDegrees;
         internal const float MostBonus = 13f;
 
         private static SteamEngineRework instance;

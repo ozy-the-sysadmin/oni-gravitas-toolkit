@@ -36,6 +36,25 @@ Feature: Building reworks: Ice-E Fan
     And the Ice-E Fan still holds more than 250 kg of Ice
     And the Liquid Pipe carries Water within 60 seconds
 
+  @option:BuildingReworksIceFan
+  Scenario: The cooling without a Duplicant follows its setting
+    Given a lab
+    And the lab is insulated
+    And the Ice-E Fan's cooling without a Duplicant is set to 150 %
+    And a finished Ice-E Fan in the lab
+    And the Ice-E Fan holds 300 kg of Ice
+    Then the ice cools the Ice-E Fan's body at 150 % of the normal rate within 20 seconds
+
+  @option:BuildingReworksIceFan @no-control
+  Scenario: A fan that had enough ice asks for more when it is set to hold more
+    Given a lab
+    And a finished Ice-E Fan in the lab
+    And the Ice-E Fan holds 250 kg of Ice
+    And 300 kg of Ice at -40 °C on the lab floor
+    And a Duplicant in the lab
+    When the player sets the Ice-E Fan to hold 600 kg of ice
+    Then Duplicants bring the Ice-E Fan more than 300 kg of Ice within 120 seconds
+
   @every-option-off @save:BuildingReworksIceFan.sav
   Scenario: Turned off, existing fans stay, with their ice and their pipe
     When 10 seconds of game time pass
