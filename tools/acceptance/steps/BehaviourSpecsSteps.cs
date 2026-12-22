@@ -503,7 +503,7 @@ namespace OniTests
 
         // ---------------------------------------------------------------- IncubatorSignal
 
-        /// <summary>The egg as a Duplicant's delivery leaves it (SingleEntityReceptacle.ForceDeposit).</summary>
+        /// <summary>The egg as a Duplicant's delivery leaves it: in the Incubator's store, then its occupant (SingleEntityReceptacle.ForceDeposit).</summary>
         [Given("the Incubator holds a {item}")]
         public static IEnumerator IncubatorHolds(Tag egg)
         {
@@ -511,6 +511,7 @@ namespace OniTests
             EggIncubator incubator = Expect.NotNull(Named("the Incubator").GetComponent<EggIncubator>(), "an Incubator");
             GameObject go = TestLab.Spawn(egg.Name, Grid.PosToCell(incubator));
             ScenarioContext.Add("the " + Show(egg), go);
+            incubator.storage.Store(go);
             incubator.ForceDeposit(go);
             yield return Kit.Frames(5);
             Expect.That(incubator.Occupant == go, "the Incubator did not take the " + Show(egg));

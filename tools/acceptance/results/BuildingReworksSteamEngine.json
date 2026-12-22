@@ -1,0 +1,33 @@
+{
+  "feature": "Building reworks, Steam Engine",
+  "file": "tools/acceptance/BuildingReworksSteamEngine.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.29\u002Bbb114a9.dirty",
+  "scenarios": [
+    {
+      "name": "The hottest steam makes the rocket faster, but not as fast as petroleum",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The power is fixed at launch and kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "After landing the power follows the steam aboard again",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, a rocket in flight goes on with the base game\u0027s power",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}
