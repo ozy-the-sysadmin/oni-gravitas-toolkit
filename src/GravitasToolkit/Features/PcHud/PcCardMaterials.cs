@@ -174,24 +174,9 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Image(UiKit.Fill(inset.transform, "Edge"), t.Line, PcShapes.Outline(12f, 0f, 1f));
             y += 6f;
             grid = UiScroll.Create(card, "Grid", Pad, y, GridW + 12f, gh);
-            ThemeScrollbar(grid);
+            PcKit.ThemeScrollbar(grid);
             BuildTiles();
             return y + gh + 6f;
-        }
-
-        private static void ThemeScrollbar(UiScroll scroll)
-        {
-            PcTheme t = PcKit.T;
-            Transform track = scroll.Viewport.Find("Track");
-            if (track != null && track.TryGetComponent(out Image trackImage))
-            {
-                trackImage.color = PcTheme.A(t.Ink, 0.1f);
-                Transform thumb = track.Find("Thumb");
-                if (thumb != null && thumb.TryGetComponent(out Image thumbImage))
-                {
-                    thumbImage.color = PcTheme.A(t.Ink, 0.38f);
-                }
-            }
         }
 
         // ---- Sorting ----

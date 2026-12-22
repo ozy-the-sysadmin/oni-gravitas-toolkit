@@ -276,11 +276,11 @@ namespace GravitasToolkit.Features.PcHud
             // A building in hand: its card takes the list's place (its category's button brings the list back).
             if (open != null && !search.Open && PcHudLayer.DefInHand == null)
             {
-                drawer.Refresh(open.Entry, PcLayout.Margin, blockWidth, open.X, open.W, open.Icon, open.Key);
+                drawer.Refresh(open.Entry, PcLayout.Margin, blockWidth, open.X, open.W);
             }
             else
             {
-                drawer.Refresh(null, 0f, 0f, 0f, 0f, null, null);
+                drawer.Refresh(null, 0f, 0f, 0f, 0f);
             }
             PcLayout.LeftStackTop = float.IsNaN(drawer.Top) ? PcLayout.BarTop : drawer.Top;
             RefreshCopy();

@@ -108,7 +108,7 @@ Every list comes from the game's live objects, read when the interface is built:
   Menu key reads "Esc".
 - **Build block**: the search key cap shows "/" as in the mock; the game's Find key (Ctrl+F) also opens it. Recent
   = the last 6 buildings taken this session. Search lists researched buildings (all in sandbox); the drawer shows
-  unbuildable ones faint, and gives its place to the card while a building is in hand (its category's button brings
+  unbuildable ones faint, in the game's own groups and order (Ladders, Tiles and Drywall, Doors...), and gives its place to the card while a building is in hand (its category's button brings
   it back). Copy shows a tile with the textures the world draws it with (`PcTileLook` reads the tile renderer's
   entry, so a mod's texture per material shows too); other buildings show the game's icon, skin included. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
 - **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
