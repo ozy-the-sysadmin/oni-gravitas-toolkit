@@ -42,11 +42,9 @@ namespace GravitasToolkit.Features
         // ---- Player-facing text ---------------------------------------------------------------------
         internal static LocString ExerciseName = "Exercise";
         private static LocString BlockTypeDescription = "Training on a Manual Generator in a Gym";
-        private static LocString GroupDescription = "During Exercise shifts my Duplicants train on the Manual Generators in a Gym until the shift ends, gaining Athletics. The power they make goes to the circuit as usual, and is lost if its batteries are full.\n\nA Duplicant who finds no Gym, no free Manual Generator in one, or none they can reach, works instead, as in a Work shift.\n\nExercise is not Downtime and does not raise Morale.";
         /// <summary>{0}: the shift's name, as a keyword.</summary>
         private static LocString NotificationTooltipFormat = "During {0} shifts my Duplicants train on Manual Generators in a Gym, or work when none is free.";
-        private static LocString NoGymLine = "No Manual Generator stands in a Gym yet: Exercise shifts are Work shifts until one does.";
-        private static LocString GymCountLine = "Manual Generators in Gyms: {0}";
+        private static LocString NoGymLine = "The colony has no Gym yet.";
         private static LocString OffLine = "Exercise shifts are turned off in the mod options: this shift is a Work shift.";
         private static LocString ChoreName = "Exercise";
         private static LocString ChoreStatus = "Exercising";
@@ -251,7 +249,7 @@ namespace GravitasToolkit.Features
                 }
                 // After the constructor's "segments add up to 24" check; 0 segments keeps every default schedule as it was.
                 // Alarm like Work: the chime sounds when a Duplicant is called from Downtime or Bedtime to Exercise.
-                ExerciseGroup = __instance.Add(GroupId, 0, ExerciseName, GroupDescription, ExerciseColor, string.Format(NotificationTooltipFormat, UI.PRE_KEYWORD + ExerciseName + UI.PST_KEYWORD),
+                ExerciseGroup = __instance.Add(GroupId, 0, ExerciseName, ExerciseInfo, ExerciseColor, string.Format(NotificationTooltipFormat, UI.PRE_KEYWORD + ExerciseName + UI.PST_KEYWORD),
                     new List<ScheduleBlockType> { ExerciseBlockType, Db.Get().ScheduleBlockTypes.Work }, alarm: true);
             }
             catch (Exception e)
@@ -505,15 +503,8 @@ namespace GravitasToolkit.Features
                     label.key = string.Empty;
                 }
                 __instance.ConfigPaintButton(button, ExerciseGroup, PaintIcon());
-                ToolTip tip = button.GetComponent<ToolTip>();
-                if (tip == null)
-                {
-                    tip = button.AddComponent<ToolTip>();
-                }
-                tip.UseFixedStringKey = false;
-                tip.SizingSetting = ToolTip.ToolTipSizeSetting.MaxWidthWrapContent;
-                tip.WrapWidth = 360f;
-                tip.OnToolTip = PaintButtonTooltip;
+                Recolour(button.GetComponent<MultiToggle>());
+                AddShiftInfos(__instance, button);
                 __instance.RefreshPaintButtons();
                 button.SetActive(Offered());
             }
@@ -535,11 +526,25 @@ namespace GravitasToolkit.Features
             return sprite;
         }
 
-        private static string PaintButtonTooltip()
+        /// <summary>The button's background colour is set by its toggle's states, which the copy has from Work's button.</summary>
+        private static void Recolour(MultiToggle toggle)
         {
-            string text = string.Format(UI.SCHEDULEGROUPS.TOOLTIP_FORMAT, ExerciseName, GroupDescription);
-            int generators = ExerciseStation.InGym.Count;
-            return text + "\n\n" + (generators == 0 ? NoGymLine : string.Format(GymCountLine, generators));
+            if (toggle == null || toggle.states == null)
+            {
+                return;
+            }
+            foreach (ToggleState state in toggle.states)
+            {
+                StatePresentationSetting[] settings = state.additional_display_settings;
+                for (int i = 0; settings != null && i < settings.Length; i++)
+                {
+                    if (settings[i].image_target != null && settings[i].image_target.name == "BG")
+                    {
+                        settings[i].color = ExerciseColor;
+                        settings[i].color_on_hover = Color.Lerp(ExerciseColor, Color.white, 0.2f);
+                    }
+                }
+            }
         }
 
         /// <summary>The game would list "No Exercise shifts allotted" as a scheduling issue on every schedule without one.</summary>
@@ -594,7 +599,7 @@ namespace GravitasToolkit.Features
             return true;
         }
 
-        /// <summary>The game's block tooltip is the shift's name only; an Exercise block also says what it does.</summary>
+        /// <summary>The game's block tooltip is the shift's name; an Exercise block also says when the shift is turned off.</summary>
         private static void BlockButton_SetBlockTypes_Postfix(ScheduleBlockButton __instance, List<ScheduleBlockType> blockTypes)
         {
             try
@@ -604,8 +609,10 @@ namespace GravitasToolkit.Features
                     return;
                 }
                 blocksDrawnOffered = Offered();
-                string body = blocksDrawnOffered ? GroupDescription : OffLine;
-                __instance.toolTip.SetSimpleTooltip(string.Format(UI.SCHEDULEGROUPS.TOOLTIP_FORMAT, ExerciseName, body));
+                if (!blocksDrawnOffered)
+                {
+                    __instance.toolTip.SetSimpleTooltip(string.Format(UI.SCHEDULEGROUPS.TOOLTIP_FORMAT, ExerciseName, OffLine));
+                }
             }
             catch (Exception e)
             {
