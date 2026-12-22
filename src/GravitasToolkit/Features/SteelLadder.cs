@@ -9,7 +9,7 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// Adds the Steel Ladder: the Gravitas ladder seen in the game's ruins (<c>ladder_poi_kanim</c>,
-    /// <see cref="LadderPOIConfig"/>) as a building. Its climbing speed (×1.5) and decor (+5, radius 1) are the
+    /// <see cref="LadderPOIConfig"/>) as a building. Its default climbing speed (×1.5) and decor (+5, radius 1) are the
     /// ruin ladder's own; the Plastic Ladder climbs at ×1.2 and gives -5 decor. Built from 50 kg of Steel, researched with
     /// the Plastic Ladder (Home Luxuries), in the Base menu after it.
     ///
@@ -59,6 +59,23 @@ namespace GravitasToolkit.Features
             if (def != null)
             {
                 def.ShowInBuildMenu = ShowInBuildMenu;
+            }
+        }
+
+        /// <summary>The climbing speed, on the prefab and every built Steel Ladder; also while the feature is off, as built ones keep working.</summary>
+        public override void OnOptionsChanged()
+        {
+            BuildingDef def = Assets.GetBuildingDef(SteelLadderConfig.ID);
+            if (def == null || !SteelLadderConfig.ApplySpeed(def.BuildingComplete.GetComponent<Ladder>()))
+            {
+                return;
+            }
+            foreach (Ladder ladder in Components.Ladders.Items)
+            {
+                if (ladder != null && ladder.PrefabID() == def.Tag)
+                {
+                    SteelLadderConfig.ApplySpeed(ladder);
+                }
             }
         }
 
@@ -137,7 +154,18 @@ namespace GravitasToolkit.Features
         /// <summary>Saved with built ladders: never rename.</summary>
         public const string ID = "GravitasToolkit_SteelLadder";
 
-        private const float SpeedMultiplier = 1.5f;
+        /// <summary>Gives the ladder the climbing speed set in the options; false when it already has it.</summary>
+        internal static bool ApplySpeed(Ladder ladder)
+        {
+            float speed = Options.Instance.SteelLadderSpeed;
+            if (ladder.upwardsMovementSpeedMultiplier == speed)
+            {
+                return false;
+            }
+            ladder.upwardsMovementSpeedMultiplier = speed;
+            ladder.downwardsMovementSpeedMultiplier = speed;
+            return true;
+        }
 
         /// <summary>Registered whatever the option, so ladders a colony already has still load; off at start-up it is only hidden.</summary>
         public override BuildingDef CreateBuildingDef()
@@ -161,9 +189,7 @@ namespace GravitasToolkit.Features
         public override void ConfigureBuildingTemplate(GameObject go, Tag prefab_tag)
         {
             GeneratedBuildings.MakeBuildingAlwaysOperational(go);
-            Ladder ladder = go.AddOrGet<Ladder>();
-            ladder.upwardsMovementSpeedMultiplier = SpeedMultiplier;
-            ladder.downwardsMovementSpeedMultiplier = SpeedMultiplier;
+            ApplySpeed(go.AddOrGet<Ladder>());
             go.AddOrGet<AnimTileable>();
         }
 

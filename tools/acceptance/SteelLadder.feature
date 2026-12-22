@@ -26,3 +26,9 @@ Feature: Steel Ladder
     When the colony is saved and loaded again
     Then the Steel Ladder is still there
     And the Base build menu offers the Steel Ladder
+
+  Scenario: The climbing speed set in the options applies to a built Steel Ladder
+    Given a lab
+    And a finished Steel Ladder in the lab
+    When the player sets the Steel Ladder's climbing speed to 2
+    Then Duplicants climb the Steel Ladder 2 times as fast as a Ladder

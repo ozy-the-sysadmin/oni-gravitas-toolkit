@@ -8,3 +8,12 @@ Feature: Drywall hides pipes
     And sandbox mode is on with Instant Build
     When the player builds a Gas Pipe on the lab's Drywall
     Then the lab's Drywall is drawn in front of the Gas Pipe
+
+  Scenario: Set to hide only pipes and rails, Drywall leaves wires visible
+    Given a lab
+    And sandbox mode is on with Instant Build
+    When the player builds a Gas Pipe on the lab's Drywall
+    And the player builds a Wire on the lab's Drywall
+    And the player has Drywall hide only pipes and rails
+    Then the lab's Drywall is drawn in front of the Gas Pipe
+    And the Wire is drawn in front of the lab's Drywall

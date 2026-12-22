@@ -14,9 +14,9 @@ namespace GravitasToolkit.Features.RandomLooks
     /// <summary>
     /// The Randomise Looks tool: a drag tool in the game's tool bar (after its small tools, no hotkey) that gives every
     /// finished building in the area whose type has two or more usable looks a random look other than its current one;
-    /// the default look counts as one. Usable looks are what the Blueprint tab offers (owned, or all base-game ones under
+    /// the default look counts as one, unless the player leaves it out. Usable looks are what the Blueprint tab offers (owned, or all base-game ones under
     /// All skins). Pieces the game joins (drywall, mouldings, farm tiles, wires) change per connected group, the whole
-    /// group even past the area; the drag tints those outside parts. Filter: All, Backwall, Buildings (wires and
+    /// group even past the area (the drag tints those outside parts), or each on its own when the player prefers that. Filter: All, Backwall, Buildings (wires and
     /// automation only under All). The result pops up as "N restyled"; an "Undo (N)" button at the foot of the tool's
     /// filter list puts the last drag back, until the next drag or leaving the colony (not saved).
     ///

@@ -291,8 +291,8 @@ namespace GravitasToolkit.Features.RandomLooks
         // ---- Planning -------------------------------------------------------------------------------
 
         /// <summary>
-        /// Every finished building in the box whose type offers two or more usable looks and that the filter lets
-        /// through, each joined group whole (also past the box). <paramref name="preview"/>: the outside pieces' cells
+        /// Every finished building in the box whose type offers another usable look and that the filter lets
+        /// through, each joined group whole (also past the box) while joined pieces share a look. <paramref name="preview"/>: the outside pieces' cells
         /// are tinted.
         /// </summary>
         private void Plan(int x0, int y0, int x1, int y1, bool preview)
@@ -322,7 +322,8 @@ namespace GravitasToolkit.Features.RandomLooks
                         }
                         int start = Pieces.Count;
                         Pieces.Add(facade);
-                        if (go.TryGetComponent(out AnimTileable _) || go.TryGetComponent(out KAnimGraphTileVisualizer _))
+                        if (Options.Instance.RandomLooksConnected
+                            && (go.TryGetComponent(out AnimTileable _) || go.TryGetComponent(out KAnimGraphTileVisualizer _)))
                         {
                             Flood(go, def);
                         }
@@ -367,7 +368,7 @@ namespace GravitasToolkit.Features.RandomLooks
             return false;
         }
 
-        /// <summary>A finished building with looks whose type offers two or more usable ones.</summary>
+        /// <summary>A finished building whose type offers two or more looks, or, with the default look left out, one it does not show.</summary>
         private bool Candidate(GameObject go, out BuildingFacade facade, out BuildingDef def)
         {
             facade = null;
@@ -377,7 +378,9 @@ namespace GravitasToolkit.Features.RandomLooks
                 return false;
             }
             def = complete.Def;
-            return Looks(def).Count >= 2;
+            List<string> usable = Looks(def);
+            return usable.Count >= 2 || (usable.Count == 1 && !Options.Instance.RandomLooksDefaultLook
+                && usable[0] != BatchStyles.Normalize(facade.CurrentFacade));
         }
 
         /// <summary>
@@ -460,7 +463,7 @@ namespace GravitasToolkit.Features.RandomLooks
 
         // ---- Looks ----------------------------------------------------------------------------------
 
-        /// <summary>The default look and every look of the type the player can use, as the Blueprint tab offers them
+        /// <summary>The default look (unless left out) and every look of the type the player can use, as the Blueprint tab offers them
         /// (FacadeSelectionPanel: PermitResource.IsUnlocked; looks of DLCs the player lacks are not in the database).</summary>
         internal List<string> Looks(BuildingDef def)
         {
@@ -468,7 +471,11 @@ namespace GravitasToolkit.Features.RandomLooks
             {
                 return list;
             }
-            list = new List<string> { BatchStyles.DefaultFacadeId };
+            list = new List<string>();
+            if (Options.Instance.RandomLooksDefaultLook)
+            {
+                list.Add(BatchStyles.DefaultFacadeId);
+            }
             if (def.AvailableFacades != null)
             {
                 foreach (string id in def.AvailableFacades)

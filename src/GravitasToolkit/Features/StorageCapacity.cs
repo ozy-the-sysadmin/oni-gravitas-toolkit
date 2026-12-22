@@ -38,6 +38,7 @@ namespace GravitasToolkit.Features
             Food,
             Liquid,
             Gas,
+            ConveyorLoader,
         }
 
         /// <summary>One storage building type, with the values the game gave its prefab.</summary>
@@ -70,6 +71,7 @@ namespace GravitasToolkit.Features
             { new Tag(MiniFridgeConfig.ID), new Target(Group.Food) },
             { new Tag(LiquidReservoirConfig.ID), new Target(Group.Liquid) },
             { new Tag(GasReservoirConfig.ID), new Target(Group.Gas) },
+            { new Tag(SolidConduitInboxConfig.ID), new Target(Group.ConveyorLoader) },
         };
 
         private static StorageCapacity instance;
@@ -108,8 +110,10 @@ namespace GravitasToolkit.Features
                     return o.StorageCapacityFood;
                 case Group.Liquid:
                     return o.StorageCapacityLiquid;
-                default:
+                case Group.Gas:
                     return o.StorageCapacityGas;
+                default:
+                    return o.StorageCapacityConveyorLoader;
             }
         }
 
@@ -240,7 +244,7 @@ namespace GravitasToolkit.Features
             {
                 consumer.capacityKG = target.BaseConduit * target.Applied;
             }
-            // FilteredStorage (bins, tiles, dispensers, food storages) listens for this event alone: it
+            // FilteredStorage (bins, tiles, dispensers, food storages, Conveyor Loaders) listens for this event alone: it
             // re-creates its delivery request for the new free space and updates the fill meter.
             go.Trigger((int)GameHashes.UserSettingsChanged);
             StorageLockerSmart smartBin = go.GetComponent<StorageLockerSmart>();

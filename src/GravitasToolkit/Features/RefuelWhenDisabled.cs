@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features
     ///     and creating the work errand are guarded by the game's own IsOperational checks, which are
     ///     left alone. Since the game only listens for "operational" changes, the feature also listens
     ///     for "functional" changes, to cancel requests when a switched-off fabricator is then broken,
-    ///     entombed or disabled.
+    ///     entombed or disabled. This part has its own setting.
     /// </summary>
     [FeatureInfo(FeatureCategory.Storage, "sprite:icon_errand_supply", IdeaBy = "Sanchozz", IdeaMod = "No Manual Delivery")]
     internal sealed class RefuelWhenDisabled : Feature
@@ -48,7 +48,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (instance.Active)
+                if (FabricatorsOn)
                 {
                     FabricatorFunctionalChanged((ComplexFabricator)context);
                 }
@@ -62,6 +62,9 @@ namespace GravitasToolkit.Features
         /// <summary>Delivery requests whose requirement this feature lowered, so it can be put back.</summary>
         private readonly HashSet<ManualDeliveryKG> lowered = new HashSet<ManualDeliveryKG>();
 
+        /// <summary>What <see cref="ApplyToFabricators"/> last brought the fabricators to.</summary>
+        private bool fabricatorsApplied;
+
         public RefuelWhenDisabled()
         {
             instance = this;
@@ -71,8 +74,13 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.RefuelWhenDisabled;
 
+        private static bool FabricatorsOn => instance.Active && Options.Instance.RefuelWhenDisabledFabricators;
+
+        public override void OnOptionsChanged() => ApplyToFabricators();
+
         protected override void InstallPatches()
         {
+            fabricatorsApplied = FabricatorsOn;
             Postfix(AccessTools.Method(typeof(ManualDeliveryKG), nameof(ManualDeliveryKG.OnSpawn)),
                 nameof(ManualDeliveryKG_OnSpawn_Postfix), "ManualDeliveryKG.OnSpawn");
             Postfix(AccessTools.Method(typeof(EnergyGenerator), nameof(EnergyGenerator.EnergySim200ms)),
@@ -122,13 +130,25 @@ namespace GravitasToolkit.Features
                     delivery.Pause(!Active, PayloadOpenerNoPowerReason);
                 }
             }
+            ApplyToFabricators();
+        }
+
+        /// <summary>Withdraws the requests of switched-off fabricators, or has them made again, when that was turned off or on.</summary>
+        private void ApplyToFabricators()
+        {
+            bool on = FabricatorsOn;
+            if (on == fabricatorsApplied)
+            {
+                return;
+            }
+            fabricatorsApplied = on;
             foreach (ComplexFabricator fabricator in Components.ComplexFabricators.Items)
             {
                 if (fabricator == null || fabricator.operational == null || fabricator.operational.IsOperational)
                 {
                     continue;
                 }
-                if (!Active)
+                if (!on)
                 {
                     // What the game did when the building switched off.
                     fabricator.CancelAllOpenOrders();
@@ -246,7 +266,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!instance.Active || !(data is Boxed<bool> boxed) || boxed.value)
+                if (!FabricatorsOn || !(data is Boxed<bool> boxed) || boxed.value)
                 {
                     return true;
                 }
@@ -275,7 +295,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                if (!__instance.queueDirty || !instance.Active)
+                if (!__instance.queueDirty || !FabricatorsOn)
                 {
                     return;
                 }
