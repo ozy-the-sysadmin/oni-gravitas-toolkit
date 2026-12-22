@@ -1,1 +1,0 @@
-Options window: settings are grouped in sections, one line each, and a setting that depends on another sits under it. Every card has its own Reset to defaults button, and a changed setting has a button that puts it back.

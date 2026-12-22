@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.30.0 - 2026-12-22
+
+### New
+- Dozens of new settings across the mod, all starting at what the mod did before: how strong each building rework is, room and Gym bonuses, how illness and ties between Duplicants work, comets and eclipses, rocket notices, label and name sizes, wheel timing and alerts on the Steam Deck, and more.
+
+### Changed
+- Building reworks is now a tab in the options, with one card per building, named after it, and no main switch. It also holds the options that change how one building works: Deodorizers on walls and ceilings, Remote work rework, Athletic Manual Generator, Piped Soda Fountain, Piped Super Computer, suit dock and Sweepy's Dock outputs, and the Incubator lullaby signal. What you had on or off stays as it was.
+- Options window: settings are grouped in sections, one line each, and a setting that depends on another sits under it. Every card has its own Reset to defaults button, and a changed setting has a button that puts it back.
+
+### Fixed
+- Options window: sliders for whole numbers move in their intended steps.
+
 ## v0.29.0 - 2026-12-21
 
 ### New

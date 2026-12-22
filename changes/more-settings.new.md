@@ -1,1 +1,0 @@
-Dozens of new settings across the mod, all starting at what the mod did before: how strong each building rework is, room and Gym bonuses, how illness and ties between Duplicants work, comets and eclipses, rocket notices, label and name sizes, wheel timing and alerts on the Steam Deck, and more.
