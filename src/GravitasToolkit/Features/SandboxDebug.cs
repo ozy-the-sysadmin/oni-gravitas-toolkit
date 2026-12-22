@@ -222,7 +222,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                instance.button = null;
+                // With sandbox unlocked at load, OnActivate's own refresh has already made the button.
                 instance.Refresh();
             }
             catch (Exception e)

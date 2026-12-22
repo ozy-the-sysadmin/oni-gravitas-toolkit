@@ -41,6 +41,11 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
+            // The game's buttons carry an empty tooltip: entered after the "i" (its child), it would replace the text.
+            if (button.TryGetComponent(out ToolTip empty))
+            {
+                empty.enabled = false;
+            }
             LocText name = button.TryGetComponent(out HierarchyReferences refs) ? refs.GetReference<LocText>("Label") : null;
             if (name != null)
             {

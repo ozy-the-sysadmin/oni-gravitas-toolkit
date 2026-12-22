@@ -273,7 +273,7 @@ namespace GravitasToolkit.Features.PcHud
                 Number = count.ToString(),
                 Note = note,
                 Empty = count == 0,
-                Side = entry.Kept ? PcColumnText.TameTag : null,
+                Side = entry.Kept ? PcColumnText.TameTag.ToString() : null,
                 SideColour = PcKit.T.Pos,
             };
         }
@@ -416,7 +416,7 @@ namespace GravitasToolkit.Features.PcHud
                 Note = wilting > 0 ? string.Format(PcColumnText.Wilting, wilting) : string.Empty,
                 NoteBad = true,
                 Empty = count == 0,
-                Side = entry.Kept ? PcColumnText.FarmedTag : null,
+                Side = entry.Kept ? PcColumnText.FarmedTag.ToString() : null,
                 SideColour = PcKit.T.Pos,
             };
         }

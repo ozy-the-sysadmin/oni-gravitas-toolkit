@@ -334,8 +334,39 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>
+        /// The game bounces a category's button when a building becomes available, by world position: hidden at scale 0,
+        /// every button stands at one point and stays there. The bounces are ended and the row laid out again.
+        /// </summary>
+        private static void SettleGameRow()
+        {
+            PlanScreen plan = PlanScreen.Instance;
+            if (plan == null)
+            {
+                return;
+            }
+            RectTransform row = null;
+            foreach (KeyValuePair<KToggle, Bouncer> pair in plan.toggleBouncers)
+            {
+                if (pair.Key == null || pair.Value == null)
+                {
+                    continue;
+                }
+                pair.Value.StopAllCoroutines();
+                pair.Value.m_bouncing = false;
+                Vector3 p = pair.Key.transform.localPosition;
+                pair.Key.transform.localPosition = new Vector3(0f, 0f, float.IsNaN(p.z) || float.IsInfinity(p.z) ? 0f : p.z);
+                row = pair.Key.transform.parent as RectTransform;
+            }
+            if (row != null)
+            {
+                LayoutRebuilder.MarkLayoutForRebuild(row);
+            }
+        }
+
         public override void Forget()
         {
+            SettleGameRow();
             search.Forget();
             drawer.Forget();
             categories.Clear();
