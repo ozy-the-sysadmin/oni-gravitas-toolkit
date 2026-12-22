@@ -12,6 +12,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString NewsDismiss = "Dismiss every news item";
         public static LocString Stepper = "{0} / {1}";
         public static LocString StepperTip = "Click to go to the next one";
+        public static LocString MoreTip = "Click to list more alerts";
+        public static LocString ShowLess = "show less";
         public static LocString HiddenShow = "show";
         public static LocString DismissTip = "Right-click: dismiss until the game raises it again";
         public static LocString Show = "Show";

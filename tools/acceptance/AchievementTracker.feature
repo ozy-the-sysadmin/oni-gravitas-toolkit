@@ -13,6 +13,18 @@ Feature: Achievement tracker
     And the colony is saved and loaded again
     Then that achievement is still pinned
 
+  Scenario: An achievement that can no longer be earned is announced
+    Given the achievement tracker announces EarnedAndLost
+    When the game finds that an achievement can no longer be earned
+    Then an achievement announcement drops from the top of the screen
+
+  # Without the feature nothing is announced either: no control run.
+  @no-control
+  Scenario: Announcing earned achievements only leaves out the lost ones
+    Given the achievement tracker announces EarnedOnly
+    When the game finds that an achievement can no longer be earned
+    Then no achievement announcement appears
+
   # Base game (no Spaced Out, no content pack): the window works on the base game's achievements, and those of the
   # packs installed but not in this colony read as needing their pack.
   @base-game

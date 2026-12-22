@@ -932,6 +932,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool AchievementTrackerToast { get; set; } = false;
 
+        [Option("Achievement tracker: announce", "Which achievements are announced.", Interface)]
+        [OptionUnder(nameof(AchievementTrackerToast))]
+        [JsonProperty]
+        public AchievementNews AchievementTrackerToastKinds { get; set; } = AchievementNews.EarnedAndLost;
+
         // [PipPlantNotice]
         [Option("Pip planting notice", "A notice appears when a Pip plants a seed, naming the new plant.\n• Click it to go to the plant; several plantings share one notice.", Interface)]
         [JsonProperty]
@@ -940,6 +945,11 @@ namespace GravitasToolkit.Core
         [Option("Pip planting notice: sound", "Plays the game's soft notification sound with each Pip planting notice.", Interface)]
         [JsonProperty]
         public bool PipPlantNoticeSound { get; set; } = true;
+
+        [Option("Pip planting notice: stays for (s)", "How long each notice stays, in seconds of unpaused play at any speed.", Interface)]
+        [Limit(10, 600, 10)]
+        [JsonProperty]
+        public int PipPlantNoticeSeconds { get; set; } = 60;
 
         // [RocketNotices]
         [Option("Rocket notices", "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.\n• Nothing left to collect: Drillcone out of diamond, POI depleted, cargo bays full or the hex empty.", Interface)]
@@ -1043,6 +1053,15 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public PcHudTint PcHudTint { get; set; } = PcHudTint.First;
 
+        [Option("PC interface: panels", "How much of the colony shows through the panels.", Interface)]
+        [JsonProperty]
+        public PcHudPanels PcHudPanels { get; set; } = PcHudPanels.Theme;
+
+        [Option("PC interface: alerts listed (rows)", "How many alerts the list shows; a click on +n under it lists more.", Interface)]
+        [Limit(4, 14, 1)]
+        [JsonProperty]
+        public int PcHudAlertRows { get; set; } = 10;
+
         // [SteamDeck]
         [Option("Steam Deck controls", "Wheels, two-press tools and a compact interface for playing on a Steam Deck.\n• <b>Wheels:</b> hold Y to build, X for tools, R2 for overlays, the D-pad for screens; a tap of Y repeats the last building.\n• <b>Shortcuts:</b> L4 copies a building, L5 gives the Cancel tool; area tools take two presses.\n• <b>Compact interface:</b> one bar across the top, buttons in the corners; L2 opens the selection's Actions, the D-pad walks its settings.\n• The mod's own controller layout, which adds L2, R2 and L3, replaces yours at the next game start.", Interface)]
         [JsonProperty]
@@ -1052,6 +1071,16 @@ namespace GravitasToolkit.Core
         [OptionSection("Controls")]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
+
+        [Option("Steam Deck: letting go picks", "Letting go of the button that opened a wheel picks the slot aimed at.\n• With nothing aimed, the wheel stays open.\n• A slot that opens another ring opens it; A picks there.", Interface)]
+        [OptionUnder(nameof(SteamDeckWheels))]
+        [JsonProperty]
+        public bool SteamDeckReleasePicks { get; set; }
+
+        [Option("Steam Deck: hold time (s)", "How long a button is held before it counts as a hold: wheels, B back to the world, L1 / R1 zoom.", Interface)]
+        [Limit(0.15, 0.6, 0.05)]
+        [JsonProperty]
+        public float SteamDeckHoldSeconds { get; set; } = 0.25f;
 
         [Option("Steam Deck: area tools by two presses", "Area tools (dig, mop, sweep...): press to set a corner, move, press again to confirm, instead of holding.", Interface)]
         [JsonProperty]
@@ -1069,10 +1098,27 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
 
+        [Option("Steam Deck: cursor speed (%)", "How fast the stick moves the cursor.", Interface)]
+        [Limit(50, 200, 10)]
+        [JsonProperty]
+        [GameValue(100)]
+        public int SteamDeckCursorSpeed { get; set; } = 100;
+
         [Option("Steam Deck: compact interface", "In a colony: one bar across the top, diagnostics and pinned resources in a column on the right, and the build menu, tools and overlays as buttons in the bottom corners.", Interface)]
         [OptionSection("Screen")]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
+
+        [Option("Steam Deck: always large column", "Keeps the right-hand column at the size a touch gives it, so the first tap acts at once.\n• The full list of alerts, opened from +n more, stays small so it fits.", Interface)]
+        [OptionUnder(nameof(SteamDeckHud))]
+        [JsonProperty]
+        public bool SteamDeckColumnLarge { get; set; }
+
+        [Option("Steam Deck: alerts shown (rows)", "How many alerts the column lists before +n more; at most 6 while it is large.", Interface)]
+        [Limit(2, 8, 1)]
+        [OptionUnder(nameof(SteamDeckHud))]
+        [JsonProperty]
+        public int SteamDeckAlertsShown { get; set; } = 4;
 
         [Option("Steam Deck: interface size", "The interface size on a Steam Deck in a colony; menus keep the game's size so they fit.", Interface)]
         [JsonProperty]
@@ -1090,6 +1136,11 @@ namespace GravitasToolkit.Core
         [OptionSection("Vibration")]
         [JsonProperty]
         public bool SteamDeckHaptics { get; set; } = true;
+
+        [Option("Steam Deck: vibration strength", "How strong the pulses are.", Interface)]
+        [OptionUnder(nameof(SteamDeckHaptics))]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.DeckVibration SteamDeckHapticsStrength { get; set; } = GravitasToolkit.Features.SteamDeck.DeckVibration.Normal;
 
         [Option("Steam Deck: also with a controller on PC", "Uses the Steam Deck controls with any controller, not only on a Steam Deck; interface size and touch stay Deck only.", Interface)]
         [OptionSection("Other")]
@@ -1309,6 +1360,32 @@ namespace GravitasToolkit.Core
 
         [Option("4 (violet, rose, forest, white)")]
         Fourth,
+    }
+
+    /// <summary>How opaque the PC interface's panels are.</summary>
+    public enum PcHudPanels
+    {
+        [Option("See-through", "The colony shows faintly behind the panels.")]
+        SeeThrough,
+
+        [Option("The theme's own", "As opaque as the theme makes them.")]
+        Theme,
+
+        [Option("Solid", "Nothing shows through.")]
+        Solid,
+    }
+
+    /// <summary>The achievements the tracker's announcements cover.</summary>
+    public enum AchievementNews
+    {
+        [Option("Earned and lost", "Achievements earned, and those that can no longer be earned.")]
+        EarnedAndLost,
+
+        [Option("Earned only", "Achievements earned.")]
+        EarnedOnly,
+
+        [Option("Lost only", "Achievements that can no longer be earned.")]
+        LostOnly,
     }
 
     /// <summary>How the real-time clock writes the time.</summary>

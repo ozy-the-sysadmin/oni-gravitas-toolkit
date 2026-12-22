@@ -12,3 +12,19 @@ Feature: PC interface
     Given sandbox mode is on with Instant Build
     When the player searches the PC interface's build bar for "Flower Pot" and presses Enter
     Then the Flower Pot is in hand
+
+  Scenario: The alerts list keeps to the number of rows asked for, and a click lists the rest
+    Given the PC interface lists 4 alerts
+    And 8 different alerts are raised in the colony
+    Then the PC interface's alerts list shows 4 rows
+    When the player clicks the number of further alerts under the PC interface's list
+    Then the PC interface's alerts list shows more than 7 rows
+    When the player clicks the number of further alerts under the PC interface's list
+    Then the PC interface's alerts list shows 4 rows
+
+  Scenario: The panels can be solid or see-through
+    Given 2 different alerts are raised in the colony
+    When the player sets the PC interface's panels to Solid
+    Then the PC interface's alerts panel is solid
+    When the player sets the PC interface's panels to SeeThrough
+    Then the PC interface's alerts panel is see-through

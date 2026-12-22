@@ -34,18 +34,16 @@ namespace GravitasToolkit.Features.PcHud
         // Shapes, in design units.
         public float Radius, RadiusS, Cut, Edge;
 
-        /// <summary>The theme and tint the options name (falls back to Glass when a file is missing or broken).</summary>
+        /// <summary>The theme, tint and panels the options name (falls back to Glass when a file is missing or broken).</summary>
         public static PcTheme Current
         {
             get
             {
                 Options o = Options.Instance;
-                string id = FileOf(o.PcHudTheme);
-                int tint = (int)o.PcHudTint;
-                string key = id + "/" + tint;
+                string key = Key;
                 if (current == null || key != currentKey)
                 {
-                    current = Load(id, tint) ?? Load("glass", 0) ?? Fallback();
+                    current = Load(FileOf(o.PcHudTheme), (int)o.PcHudTint, o.PcHudPanels) ?? Load("glass", 0, o.PcHudPanels) ?? Fallback();
                     currentKey = key;
                 }
                 return current;
@@ -58,7 +56,7 @@ namespace GravitasToolkit.Features.PcHud
             get
             {
                 Options o = Options.Instance;
-                return FileOf(o.PcHudTheme) + "/" + (int)o.PcHudTint;
+                return KeyOf(FileOf(o.PcHudTheme), (int)o.PcHudTint, o.PcHudPanels);
             }
         }
 
@@ -73,9 +71,11 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static PcTheme Load(string id, int tint)
+        private static string KeyOf(string id, int tint, PcHudPanels panels) => id + "/" + tint + "/" + (int)panels;
+
+        private static PcTheme Load(string id, int tint, PcHudPanels panels)
         {
-            string key = id + "/" + tint;
+            string key = KeyOf(id, tint, panels);
             if (loaded.TryGetValue(key, out PcTheme theme))
             {
                 return theme;
@@ -93,6 +93,10 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         JObject root = JObject.Parse(reader.ReadToEnd());
                         theme = FromJson(id, root, tint);
+                        theme.Glass = PanelFill(theme.Glass, panels);
+                        theme.GlassSolid = PanelFill(theme.GlassSolid, panels);
+                        theme.GlassAlerts = PanelFill(theme.GlassAlerts, panels);
+                        theme.GlassRest = PanelFill(theme.GlassRest, panels);
                     }
                 }
             }
@@ -103,6 +107,17 @@ namespace GravitasToolkit.Features.PcHud
             }
             loaded[key] = theme;
             return theme;
+        }
+
+        /// <summary>A panel's colour as opaque as the option asks; see-through, text must stay readable over a bright base.</summary>
+        private static Color PanelFill(Color c, PcHudPanels panels)
+        {
+            switch (panels)
+            {
+                case PcHudPanels.SeeThrough: return A(c, Mathf.Max(0.6f, c.a - 0.25f));
+                case PcHudPanels.Solid: return A(c, 1f);
+                default: return c;
+            }
         }
 
         private static PcTheme FromJson(string id, JObject root, int tint)

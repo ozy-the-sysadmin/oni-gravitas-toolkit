@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features
     /// title into one entry with a count, and each click goes to the next one in the group. Clear-on-click
     /// removes the one just visited, so repeated clicks visit every plant once. The game's expiry is
     /// "unscaled unpaused seconds since Notification.Time > NotificationScreen.lifetime"; Time is moved so
-    /// the notice lasts <see cref="NoticeSeconds"/> whatever the prefab's lifetime is.
+    /// the notice lasts as long as its option says whatever the prefab's lifetime is.
     ///
     /// Nothing is saved: notifications are not serialized (Notifier is SkipSaveFileSerialization).
     /// </summary>
@@ -38,10 +38,6 @@ namespace GravitasToolkit.Features
         private static LocString TooltipCount = " ({0})";
         private static LocString TooltipMore = "\n    • and {0} more";
         private static LocString TooltipFooter = "\n\nClick to go to each new plant in turn.";
-
-        // A minute of unpaused play: long enough to notice at 3x speed, short enough that a busy ranch
-        // does not keep a permanent entry. A Pip tries to plant at most every 60-300 s of game time.
-        private const float NoticeSeconds = 60f;
 
         // Distinct plant/asteroid lines shown in the tooltip before "and N more".
         private const int MaxTooltipLines = 12;
@@ -247,7 +243,7 @@ namespace GravitasToolkit.Features
             NotificationScreen screen = NotificationScreen.Instance;
             if (screen != null)
             {
-                notification.Time += NoticeSeconds - screen.lifetime;
+                notification.Time += Options.Instance.PipPlantNoticeSeconds - screen.lifetime;
             }
             posted.RemoveAll(IsGone);
             posted.Add(notification);

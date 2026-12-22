@@ -317,6 +317,35 @@ namespace OniTests
         [When("the player holds {word} on the controller")]
         public static IEnumerator HoldButton(string button) => Hold(Button(button));
 
+        /// <summary>The wheel opens, the D-pad aims at its top slot, then the button that opened it is let go.</summary>
+        [When("the player holds {word} on the controller, aims at the top slot and lets go")]
+        public static IEnumerator HoldAimLetGo(string button)
+        {
+            global::Action action = Button(button);
+            Send(action, true);
+            yield return PadSeconds(0.5f);
+            Expect.That(OpenWheel() != null, "no wheel opened" + InputState());
+            yield return Tap(global::Action.ManageSkills);
+            Send(action, false);
+            yield return PadFrames(3);
+        }
+
+        [Then("a tool picked from the Deck's wheel is in hand")]
+        public static void WheelToolInHand() =>
+            Expect.That(!(PlayerController.Instance.ActiveTool is SelectTool), "no tool is in hand" + InputState());
+
+        [Given("a press on the controller is a hold after {float} seconds")]
+        public static void HoldTime(float seconds)
+        {
+            ScenarioContext.SetupOnly("changing a setting");
+            float was = Options.Instance.SteamDeckHoldSeconds;
+            ScenarioContext.OnCleanup(() => Options.Instance.SteamDeckHoldSeconds = was);
+            Options.Instance.SteamDeckHoldSeconds = seconds;
+        }
+
+        [When("the player presses {word} on the controller for {float} seconds")]
+        public static IEnumerator PressFor(string button, float seconds) => Hold(Button(button), seconds);
+
         [When("the player presses up on the D-pad")]
         public static IEnumerator DpadUp()
         {

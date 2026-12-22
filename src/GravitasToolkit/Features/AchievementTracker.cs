@@ -162,6 +162,14 @@ namespace GravitasToolkit.Features
             if (!Options.Instance.AchievementTrackerToast)
             {
                 toast.Clear();
+                return;
+            }
+            foreach (bool lost in new[] { false, true })
+            {
+                if (!Announced(lost))
+                {
+                    toast.DropQueued(lost);
+                }
             }
         }
 
@@ -280,10 +288,15 @@ namespace GravitasToolkit.Features
             ToggleWindow();
         }
 
+        private static bool Announced(bool lost)
+        {
+            return Options.Instance.AchievementTrackerToastKinds != (lost ? AchievementNews.EarnedOnly : AchievementNews.LostOnly);
+        }
+
         private static void Announce(string id, bool lost)
         {
             AchievementTracker self = instance;
-            if (self == null || !self.Announces)
+            if (self == null || !self.Announces || !Announced(lost))
             {
                 return;
             }

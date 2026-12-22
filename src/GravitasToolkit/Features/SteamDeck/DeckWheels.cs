@@ -148,9 +148,9 @@ namespace GravitasToolkit.Features.SteamDeck
 
     /// <summary>
     /// What every wheel does with the buttons: either stick, the D-pad, the trackpad and touch aim; A or a trackpad click
-    /// picks the aimed slot, or the centre when nothing is aimed (releasing the held opener never picks, owner: the wheel
-    /// stays open); B steps back from All, then closes; Y marks a favourite; L1 / R1 change the aimed slot's value. Opens
-    /// with nothing aimed.
+    /// picks the aimed slot, or the centre when nothing is aimed (releasing the held opener leaves the wheel
+    /// open, or picks the aimed slot with the "letting go picks" option); B steps back from All, then closes; Y marks a
+    /// favourite; L1 / R1 change the aimed slot's value. Opens with nothing aimed.
     /// </summary>
     internal abstract class WheelMode : IDeckMode
     {
@@ -305,7 +305,12 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 if (!down)
                 {
+                    bool letGo = !tapped;
                     tapped = true;
+                    if (letGo && View.HotItem != null && Options.Instance.SteamDeckReleasePicks)
+                    {
+                        Choose();
+                    }
                 }
                 else if (tapped)
                 {
