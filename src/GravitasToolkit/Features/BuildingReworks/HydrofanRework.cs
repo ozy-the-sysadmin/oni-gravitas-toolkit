@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// the building holds nothing. With the switch off the building is hidden again and existing ones are the base game's
     /// hand-operated Hydrofan; the thermostat setting stays in the save.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:LiquidCooledFan", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:LiquidCooledFan", Building = "LiquidCooledFan", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Stage = FeatureStage.Alpha)]
     internal sealed class HydrofanRework : BuildingRework
     {
         private const float Watts = 60f;

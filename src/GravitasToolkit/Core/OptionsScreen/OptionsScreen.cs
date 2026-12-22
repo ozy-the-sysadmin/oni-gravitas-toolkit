@@ -52,6 +52,13 @@ namespace GravitasToolkit.Core
         /// <summary>Enum choices whose titles add up to more than this many characters are stacked, not in a row.</summary>
         private const int SegmentRowChars = 40;
         private const float GreyedAlpha = 0.45f;
+        private const float RowHeight = 30f;
+        private const int RowIndent = 24;
+        /// <summary>Room for the longest unit ("kDTU/s", "seconds") and for a number's slider, field and unit.</summary>
+        private const float UnitWidth = 58f;
+        private const float NumberWidth = SliderLength + 64f + UnitWidth + 16f;
+        /// <summary>The default and the content a setting needs, after its name.</summary>
+        private const string AsideColour = "9EA2B3";
         /// <summary>Labels per row in the filter panel.</summary>
         private const int FilterRowLength = 3;
         /// <summary>Above the window's own canvas: the filter panel and the blocker that closes it.</summary>
@@ -81,6 +88,7 @@ namespace GravitasToolkit.Core
         private static TextStyleSetting fieldStyle;
         private static TextStyleSetting placeholderStyle;
         private static TextStyleSetting stageHeadingStyle;
+        private static TextStyleSetting unitStyle;
         private static TextStyleSetting baseGameStyle;
 
         private sealed class Tab
@@ -102,7 +110,7 @@ namespace GravitasToolkit.Core
             {
                 if (IsStage)
                 {
-                    return entry.Stage == Stage;
+                    return entry.HasStage(Stage);
                 }
                 return (IsAll || entry.Category == Category) && (entry.Stage == FeatureStage.Stable || (!IsAll && Category == FeatureCategory.Reworks));
             }
@@ -119,10 +127,11 @@ namespace GravitasToolkit.Core
             public GameObject ChangedChip;
             public GameObject SwitchedOnChip;
             public GameObject SwitchedOffChip;
-            public GameObject ResetRow;
+            /// <summary>Puts the whole card back to its defaults: on an open card always, on a closed one while something differs.</summary>
+            public GameObject Reset;
+            public LocText Summary;
             public GameObject Body;
             public CanvasGroup OptionsGroup;
-            public GameObject GreyedNote;
             /// <summary>Its content cannot be used here: the card is greyed whole.</summary>
             public bool DlcMissing;
             public readonly List<Control> Controls = new List<Control>();
@@ -133,15 +142,19 @@ namespace GravitasToolkit.Core
         {
             public OptionEntry Option;
             public Card Card;
-            public LocText Hint;
+            public LocText Label;
+            public CanvasGroup Group;
+            /// <summary>The coloured edge and the undo button of a setting that differs from its default.</summary>
+            public Image Edge;
+            public GameObject Undo;
             public GameObject Check;
             public KSlider Slider;
             public TMP_InputField Field;
             public readonly List<KeyValuePair<object, GameObject>> Segments = new List<KeyValuePair<object, GameObject>>();
             /// <summary>The content this setting alone needs, after its default; empty when none.</summary>
             public string DlcNote = string.Empty;
-            /// <summary>Greys the row when the content it alone needs is missing; null otherwise.</summary>
-            public CanvasGroup DlcGroup;
+            /// <summary>The content it alone needs is missing: greyed, still editable.</summary>
+            public bool DlcMissing;
         }
 
         private readonly OptionsModel model;
@@ -267,6 +280,7 @@ namespace GravitasToolkit.Core
             wrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13));
             summaryStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, newColor: SummaryColour));
             dimWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: UiPalette.Dim));
+            unitStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 13, newColor: SummaryColour);
             stageHeadingStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11, newColor: UiPalette.Dim, style: FontStyles.Bold);
             baseGameStyle = PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 13, style: FontStyles.Bold);
             warnWrapStyle = Wrapping(PUITuning.Fonts.TextLightStyle.DeriveStyle(size: 12, newColor: global::Constants.WARNING_COLOR));
@@ -837,13 +851,22 @@ namespace GravitasToolkit.Core
             titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOff).AddOnRealize(go => card.SwitchedOffChip = go));
             titleRow.AddChild(LabelChip(OptionsLabel.Changed).AddOnRealize(go => card.ChangedChip = go));
             info.AddChild(titleRow);
-            info.AddChild(new WrappedText("Summary", entry.Summary, summaryStyle));
+            info.AddChild(new WrappedText("Summary", entry.HasSeveralChanges ? " " : entry.Summary, summaryStyle).AddOnRealize(go => card.Summary = go.GetComponent<LocText>()));
             PPanel chips = ChipRow(entry);
             if (chips != null)
             {
                 info.AddChild(chips);
             }
             header.AddChild(info);
+            header.AddChild(SmallButton("Reset", T.ResetSettings, T.ResetSettingsTooltip, () =>
+            {
+                entry.Reset(model.Working);
+                OnValueChanged(card, null);
+            }).AddOnRealize(go =>
+            {
+                card.Reset = go;
+                go.AddComponent<CanvasGroup>();
+            }));
             header.AddChild(MasterBox(card));
             header.AddOnRealize(go =>
             {
@@ -980,6 +1003,21 @@ namespace GravitasToolkit.Core
                     }),
                 }.AddOnRealize(go => card.Check = go);
             }
+            if (entry.HasSeveralChanges)
+            {
+                return new PCheckBox("Changes")
+                {
+                    CheckSize = new Vector2(20f, 20f),
+                    InitialState = PCheckBox.STATE_UNCHECKED,
+                    ToolTip = T.ChangesTooltip,
+                    Margin = new RectOffset(0, 0, 8, 0),
+                    OnChecked = (source, state) => Guard("Changes", () =>
+                    {
+                        SetSwitches(entry, entry.SwitchesOn(model.Working) < entry.Switches.Count);
+                        OnValueChanged(card, null);
+                    }),
+                }.AddOnRealize(go => card.Check = go);
+            }
             // No single switch: the box shows whether the feature does anything, and opens the card.
             return new PCheckBox("State")
             {
@@ -1000,8 +1038,8 @@ namespace GravitasToolkit.Core
             {
                 card.Body = BodySpec(card).Build();
                 card.Body.SetParent(card.Root);
-                RefreshCard(card);
             }
+            RefreshCard(card);
             if (card.Body != null)
             {
                 card.Body.SetActive(card.Expanded);
@@ -1040,41 +1078,51 @@ namespace GravitasToolkit.Core
                 body.AddChild(new WrappedText("None", T.NoSettings, dimWrapStyle));
                 return body;
             }
-            if (entry.Master != null)
-            {
-                body.AddChild(new WrappedText("Greyed", T.GreyedNote, warnWrapStyle).AddOnRealize(go => card.GreyedNote = go));
-            }
-            PPanel options = new PPanel("Options") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 4, FlexSize = Vector2.right };
+            PPanel options = new PPanel("Options") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, FlexSize = Vector2.right };
+            bool shaded = false;
             foreach (OptionEntry option in entry.Options)
             {
+                if (option.Section != null)
+                {
+                    options.AddChild(SectionSpec(option.Section));
+                    shaded = false;
+                }
                 Control control = new Control { Option = option, Card = card };
                 card.Controls.Add(control);
-                options.AddChild(RowSpec(control));
+                options.AddChild(RowSpec(control, shaded));
+                shaded = !shaded;
             }
             options.AddOnRealize(go => card.OptionsGroup = go.AddComponent<CanvasGroup>());
             body.AddChild(options);
-            body.AddChild(ResetRowSpec(card));
             return body;
         }
 
-        /// <summary>Under the settings, right-aligned: puts them back to their defaults. Shown while one differs.</summary>
-        private PPanel ResetRowSpec(Card card)
+        /// <summary>A heading over the settings that follow, with a line to the right edge.</summary>
+        private static PPanel SectionSpec(string title)
         {
-            PPanel row = new PPanel("ResetRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleRight, FlexSize = Vector2.right, Margin = new RectOffset(8, 8, 0, 0) };
-            row.AddChild(new PLabel("Reset")
-            {
-                Text = T.ResetSettings,
-                ToolTip = T.ResetSettingsTooltip,
-                TextStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 13, newColor: ResetLinkColour),
-            }.AddOnRealize(go => go.AddComponent<PointerRelay>().Click = () => Guard("ResetSettings", () =>
-            {
-                card.Entry.ResetSettings(model.Working);
-                OnValueChanged(card, null);
-            })));
-            return row.AddOnRealize(go => card.ResetRow = go);
+            return new PPanel("Section") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 10, FlexSize = Vector2.right, Margin = new RectOffset(0, 10, 10, 3) }
+                .AddChild(new PLabel("Title") { Text = title.ToUpper(CultureInfo.CurrentCulture), TextStyle = stageHeadingStyle })
+                .AddChild(Block("Line", new Vector2(0f, 1f), Vector2.right, IconPlateColour, null));
         }
 
-        private PPanel RowSpec(Control control)
+        /// <summary>A plain coloured rectangle.</summary>
+        private static IUIComponent Block(string name, Vector2 size, Vector2 flex, Color colour, Action<Image> realized)
+        {
+            PSpacer block = new PSpacer { PreferredSize = size, FlexSize = flex };
+            block.OnRealize += go =>
+            {
+                go.name = name;
+                Image image = go.AddComponent<Image>();
+                image.color = colour;
+                image.raycastTarget = false;
+                realized?.Invoke(image);
+            };
+            return block;
+        }
+
+        /// <summary>One line: the name, then its control in a column shared by every row. A setting that differs from its
+        /// default gets a coloured edge, the default after its name and a button that puts it back.</summary>
+        private PPanel RowSpec(Control control, bool shaded)
         {
             OptionEntry option = control.Option;
             PPanel row = new PPanel("Row_" + option.Property.Name)
@@ -1082,35 +1130,50 @@ namespace GravitasToolkit.Core
                 Direction = PanelDirection.Horizontal,
                 Alignment = TextAnchor.MiddleLeft,
                 Spacing = 8,
-                Margin = new RectOffset(8, 8, 5, 5),
+                Margin = new RectOffset(0, 8, 0, 0),
                 FlexSize = Vector2.right,
-                BackColor = RowColour,
+                BackColor = shaded ? RowColour : Color.clear,
             };
-            PPanel labels = new PPanel("Labels") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 1, FlexSize = Vector2.right };
-            labels.AddChild(new WrappedText("Label", option.Label + (option.RestartRequired ? T.NeedsRestartMark : string.Empty), wrapStyle));
-            labels.AddChild(new WrappedText("Default", " ", dimWrapStyle).AddOnRealize(go => control.Hint = go.GetComponent<LocText>()));
+            row.AddChild(Block("Edge", new Vector2(3f, RowHeight), Vector2.zero, UiPalette.PinkActive, image => control.Edge = image));
+            PPanel labels = new PPanel("Labels")
+            {
+                Direction = PanelDirection.Vertical,
+                Alignment = TextAnchor.UpperLeft,
+                Spacing = 1,
+                FlexSize = Vector2.right,
+                Margin = new RectOffset((option.IsChange ? 0 : option.Depth) * RowIndent, 0, 4, 4),
+            };
+            labels.AddChild(new WrappedText("Label", option.Label, wrapStyle).AddOnRealize(go => control.Label = go.GetComponent<LocText>()));
+            if (option.IsChange)
+            {
+                labels.AddChild(new WrappedText("Summary", UiText.FirstSentence(option.Help), dimWrapStyle));
+            }
+            OptionsLabel stage = option.IsChange ? OptionsLabels.ForStage(option.Stage) : OptionsLabel.None;
+            row.AddChild(labels);
+            if (stage != OptionsLabel.None)
+            {
+                row.AddChild(LabelChip(stage));
+            }
+            row.AddChild(UndoButton(control));
+            PPanel controls = new PPanel("Control") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleRight, Spacing = 8 };
             switch (option.Kind)
             {
                 case OptionKind.Toggle:
-                    row.AddChild(new PCheckBox("Check")
+                    controls.AddChild(new PCheckBox("Check")
                     {
                         CheckSize = new Vector2(18f, 18f),
                         InitialState = option.GetBool(model.Working) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED,
                         OnChecked = (source, state) => Guard("Toggle", () => SetToggle(control, state != PCheckBox.STATE_CHECKED)),
                     }.AddOnRealize(go => control.Check = go));
-                    row.AddChild(labels);
                     break;
                 case OptionKind.Number:
-                    row.AddChild(labels);
-                    AddNumberControls(row, control);
+                    AddNumberControls(controls, control);
                     break;
                 case OptionKind.Choice:
-                    row.AddChild(labels);
-                    row.AddChild(SegmentSpec(control));
+                    controls.AddChild(SegmentSpec(control));
                     break;
                 case OptionKind.Text:
-                    row.AddChild(labels);
-                    row.AddChild(Field("Text", (string)option.Get(model.Working), 180f, OptionEntry.TextMaxLength, TextAlignmentOptions.Left,
+                    controls.AddChild(Field("Text", (string)option.Get(model.Working), 180f, OptionEntry.TextMaxLength, TextAlignmentOptions.Left,
                         text => Guard("Text", () =>
                         {
                             option.SetText(model.Working, text);
@@ -1119,9 +1182,14 @@ namespace GravitasToolkit.Core
                     break;
                 default:
                     labels.AddChild(new WrappedText("Unsupported", T.UnsupportedValue, dimWrapStyle));
-                    row.AddChild(labels);
                     break;
             }
+            if (option.Kind == OptionKind.Number)
+            {
+                // Same width with and without a unit, so that the sliders of a card line up.
+                controls.AddOnRealize(go => go.SetMinUISize(new Vector2(NumberWidth, 0f)));
+            }
+            row.AddChild(controls);
             row.AddOnRealize(go =>
             {
                 PointerRelay relay = go.AddComponent<PointerRelay>();
@@ -1136,17 +1204,33 @@ namespace GravitasToolkit.Core
                 {
                     PUIElements.SetToolTip(go, option.Help);
                 }
-                // Greyed when its own content is missing; a card whose content is missing is greyed whole already.
-                if (OptionsDlc.Usable(option.Owner.Dlc) && !OptionsDlc.Usable(option.Dlc))
-                {
-                    control.DlcGroup = go.AddComponent<CanvasGroup>();
-                }
+                control.Group = go.AddComponent<CanvasGroup>();
+                control.DlcMissing = !OptionsDlc.Usable(option.Dlc);
             });
             if (option.Dlc != FeatureDlc.None)
             {
                 control.DlcNote = string.Format(T.RowDlcFormat, string.Format(T.ChipDlcFormat, OptionsDlc.Names(option.Dlc)));
             }
             return row;
+        }
+
+        private PLabel UndoButton(Control control)
+        {
+            return new PLabel("Undo")
+            {
+                Sprite = OptionsIcons.ForTab(OptionsIcons.Undo, out _),
+                SpriteSize = new Vector2(16f, 16f),
+                ToolTip = T.UndoTooltip,
+                Margin = new RectOffset(6, 6, 6, 6),
+            }.AddOnRealize(go =>
+            {
+                control.Undo = go;
+                go.AddComponent<PointerRelay>().Click = () => Guard("Undo", () =>
+                {
+                    control.Option.Set(model.Working, control.Option.Default);
+                    OnValueChanged(control.Card, control.Option);
+                });
+            });
         }
 
         private void AddNumberControls(PPanel row, Control control)
@@ -1174,10 +1258,8 @@ namespace GravitasToolkit.Core
                 text => Guard("Value", () => OnTyped(control, text)));
             value.Type = option.IsInteger ? PTextField.FieldType.Integer : PTextField.FieldType.Float;
             row.AddChild(value.AddOnRealize(go => control.Field = go.GetComponent<TMP_InputField>()));
-            if (option.Unit.Length > 0)
-            {
-                row.AddChild(new PLabel("Unit") { Text = option.Unit, TextStyle = labelStyle, TextAlignment = TextAnchor.MiddleLeft });
-            }
+            row.AddChild(new PLabel("Unit") { Text = option.Unit, TextStyle = unitStyle, TextAlignment = TextAnchor.MiddleLeft }
+                .AddOnRealize(go => go.SetMinUISize(new Vector2(UnitWidth, 0f))));
         }
 
         /// <summary>A thin mark across the slider at the base game's value, drawn under the handle.</summary>
@@ -1304,13 +1386,21 @@ namespace GravitasToolkit.Core
             }
         }
 
+        private void SetSwitches(FeatureEntry entry, bool on)
+        {
+            foreach (OptionEntry change in entry.Switches)
+            {
+                change.Set(model.Working, on);
+            }
+        }
+
         private void SetAllShown(bool on)
         {
             foreach (Card card in cards)
             {
-                if (card.Root != null && card.Root.activeSelf && card.Entry.Master != null)
+                if (card.Root != null && card.Root.activeSelf && card.Entry.Switches.Count > 0)
                 {
-                    card.Entry.Master.Set(model.Working, on);
+                    SetSwitches(card.Entry, on);
                     RefreshCard(card);
                 }
             }
@@ -1343,13 +1433,23 @@ namespace GravitasToolkit.Core
             }
             if (card.Check != null)
             {
-                int state = entry.Master != null ? (entry.Master.GetBool(working) ? PCheckBox.STATE_CHECKED : PCheckBox.STATE_UNCHECKED)
-                    : (wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED);
+                bool all = entry.Switches.Count > 0 && entry.SwitchesOn(working) == entry.Switches.Count;
+                int state = all ? PCheckBox.STATE_CHECKED : wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED;
                 PCheckBox.SetCheckState(card.Check, state);
             }
             bool changed = entry.IsChanged(working);
             layoutChanged |= SetActive(card.ChangedChip, changed);
-            layoutChanged |= SetActive(card.ResetRow, changed);
+            bool differs = entry.DiffersFromDefaults(working);
+            layoutChanged |= SetActive(card.Reset, differs || card.Expanded);
+            if (card.Reset != null && card.Reset.TryGetComponent(out CanvasGroup reset))
+            {
+                reset.alpha = differs ? 1f : GreyedAlpha;
+                reset.interactable = differs;
+            }
+            if (entry.HasSeveralChanges && card.Summary != null)
+            {
+                card.Summary.SetText(string.Format(T.ChangesFormat, entry.Switches.Count, entry.SwitchesOn(working)));
+            }
             layoutChanged |= SetActive(card.SwitchedOnChip, entry.IsSwitchedOn(working));
             layoutChanged |= SetActive(card.SwitchedOffChip, entry.IsSwitchedOff(working));
             bool enabled = entry.Master == null || entry.Master.GetBool(working);
@@ -1362,15 +1462,13 @@ namespace GravitasToolkit.Core
             }
             foreach (Control control in card.Controls)
             {
-                if (control.DlcGroup != null)
+                bool inEffect = control.Option.InEffect(working);
+                if (control.Group != null)
                 {
-                    control.DlcGroup.alpha = enabled ? GreyedAlpha : 1f;
+                    control.Group.alpha = enabled && !card.DlcMissing && (!inEffect || control.DlcMissing) ? GreyedAlpha : 1f;
+                    control.Group.blocksRaycasts = inEffect;
                 }
-            }
-            layoutChanged |= SetActive(card.GreyedNote, !enabled);
-            foreach (Control control in card.Controls)
-            {
-                RefreshControl(control);
+                layoutChanged |= RefreshControl(control);
             }
             if (layoutChanged)
             {
@@ -1378,16 +1476,23 @@ namespace GravitasToolkit.Core
             }
         }
 
-        private void RefreshControl(Control control)
+        /// <summary>Returns whether the row's layout changed.</summary>
+        private bool RefreshControl(Control control)
         {
             OptionEntry option = control.Option;
             object value = option.Get(model.Working);
-            if (control.Hint != null)
+            bool changed = option.IsChanged(model.Working);
+            if (control.Label != null)
             {
-                string hint = string.Format(T.DefaultFormat, option.FormatValue(option.Default)) + (option.IsChanged(model.Working) ? T.DefaultChangedSuffix : string.Empty)
-                    + control.DlcNote;
-                control.Hint.SetText(hint);
+                string aside = (changed ? "  " + string.Format(T.ChangedDefaultFormat, option.FormatValue(option.Default)) : string.Empty) + control.DlcNote;
+                control.Label.SetText(option.Label + (option.RestartRequired && !option.IsChange ? T.NeedsRestartMark : string.Empty)
+                    + (aside.Length > 0 ? "<size=85%><color=#" + AsideColour + ">" + aside + "</color></size>" : string.Empty));
             }
+            if (control.Edge != null)
+            {
+                control.Edge.enabled = changed;
+            }
+            bool layoutChanged = SetActive(control.Undo, changed);
             switch (option.Kind)
             {
                 case OptionKind.Toggle:
@@ -1420,6 +1525,7 @@ namespace GravitasToolkit.Core
                     }
                     break;
             }
+            return layoutChanged;
         }
 
         private static bool SetActive(GameObject go, bool active)
@@ -1764,9 +1870,12 @@ namespace GravitasToolkit.Core
             {
                 AppendLine(note, T.ChipRestartTooltip);
             }
-            if (!string.IsNullOrEmpty(entry.Info?.IdeaBy))
+            foreach (FeatureEntry change in entry.Changes)
             {
-                AppendLine(note, string.Format(T.HelpIdeaFrom, entry.Info.IdeaBy, entry.Info.IdeaMod));
+                if (!string.IsNullOrEmpty(change.Info?.IdeaBy))
+                {
+                    AppendLine(note, string.Format(T.HelpIdeaFrom, change.Info.IdeaBy, change.Info.IdeaMod));
+                }
             }
             return note.Length > 0 ? note.ToString() : " ";
         }
@@ -1795,6 +1904,10 @@ namespace GravitasToolkit.Core
                 {
                     note.Append(T.LogScaleNote);
                 }
+            }
+            if (option.IsChange && option.Stage != FeatureStage.Stable)
+            {
+                note.Append(' ').Append(option.Stage == FeatureStage.Alpha ? T.HelpAlphaNote : T.HelpBetaNote);
             }
             if (option.RestartRequired)
             {

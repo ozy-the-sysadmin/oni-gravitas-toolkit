@@ -21,7 +21,7 @@ namespace GravitasToolkit.Features
     /// RemoteWorker whose GetAttributes() returns its operator's attributes, so it is excluded explicitly; only a
     /// worker with a MinionIdentity (any Duplicant, bionic ones included) gets the bonus.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:ManualGenerator", Tags = FeatureTags.ChangesBalance, IdeaBy = "Sanchozz", IdeaMod = "Athletic Manual Generator")]
+    [FeatureInfo(FeatureCategory.Reworks, "building:ManualGenerator", Building = "ManualGenerator", Tags = FeatureTags.ChangesBalance, IdeaBy = "Sanchozz", IdeaMod = "Athletic Manual Generator")]
     internal sealed class AthleticGenerator : Feature
     {
         private static LocString ModifierName = "Athletics bonus";

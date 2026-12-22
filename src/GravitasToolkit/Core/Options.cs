@@ -303,7 +303,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksOreScrubber { get; set; } = false;
 
-        [Option("Incubator", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
+        [Option("Incubator: faster hatching", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIncubator { get; set; } = false;
@@ -423,6 +423,7 @@ namespace GravitasToolkit.Core
         public GravitasToolkit.Features.DupeGeneration.DupeEditingMode DupeGeneration { get; set; } = GravitasToolkit.Features.DupeGeneration.DupeEditingMode.ColonyStart;
 
         [Option("Duplicant editing: change points", "Lets Customize change a Duplicant's points, up to 40; an attribute can then reach 20 instead of 12.", Duplicants)]
+        [OptionSection("Customize")]
         [JsonProperty]
         public bool DupeGenerationPoints { get; set; } = false;
 
@@ -432,6 +433,7 @@ namespace GravitasToolkit.Core
         public int DupeGenerationStartPoints { get; set; } = 8;
 
         [Option("Printing Pod: choose care packages", "Care package cards get a chooser listing every package the Printing Pod could offer right now.", Duplicants)]
+        [OptionSection("Printing Pod")]
         [JsonProperty]
         public bool DupeGenerationCarePackages { get; set; } = false;
 
@@ -484,6 +486,7 @@ namespace GravitasToolkit.Core
 
         // [SpaceSun]
         [Option("The sun", "Puts a star at the centre of the starmap, chosen in New colony.\n• Red, yellow or blue-white, picked at random for each new colony.\n• Asteroids are placed by climate, the hottest nearest; their light and radiation follow their distance.\n• Rockets fly around the sun; each planetoid's starmap label shows its light and radiation.", "World generation")]
+        [OptionSection("Sun")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceSun { get; set; } = true;
@@ -494,41 +497,57 @@ namespace GravitasToolkit.Core
         [FeatureOption("ExpandedStarmap")]
         public bool SkyEvents { get; set; } = true;
 
+        // [RocketSolarDistance]
+        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• 15 W at the edge of the starmap, up to 75 W beside the sun, instead of 60 W everywhere.", "World generation")]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public bool RocketSolarDistance { get; set; } = true;
+
         // [SpaceDiscoveries]
         [Option("Space discoveries", "Derelict Gravitas wrecks hide on the starmap for crewed rockets to explore.\n• Found by any rocket that goes there, or a telescope that reaches them.\n• A crewed rocket stopped there gets a task: bring a material, stay a while, or have someone with a skill aboard.\n• Rewards: materials for cargo bays, plus a flight log, a space trait, a colony bonus or a Vacillator Recharge.", "World generation")]
+        [OptionSection("Places to find")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveries { get; set; } = true;
 
-        /// <summary>The starmap's discovery log is folded to its title bar (the player's choice, kept between colonies).</summary>
-        [JsonProperty]
-        public bool SpaceDiscoveriesLogFolded { get; set; }
-
         [Option("Number of discoveries", "How many discoveries a colony gets: Few 4, Normal 7, Many 10 (on a starmap of radius 12, scaled to its size).", "World generation")]
+        [OptionUnder(nameof(SpaceDiscoveries))]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public DiscoveryAmount SpaceDiscoveriesAmount { get; set; } = DiscoveryAmount.Normal;
 
         [Option("Cryo pods", "Adds a drifting cryo pod (two with Many) whose sleeper joins the colony.\n• Woken by a Duplicant who knows basic medicine: better attributes, 3 skill points and a space trait.", "World generation")]
+        [OptionUnder(nameof(SpaceDiscoveries))]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesCryoPod { get; set; } = true;
 
         [Option("Space anomalies", "Adds 2 to 4 space anomalies to study.\n• A rocket with a research module parks there 3 to 8 cycles in all, then a crewed stop records the findings.\n• Rewards: a Gravitas schematic, a lost Gravitas record or a colony bonus.", "World generation")]
+        [OptionUnder(nameof(SpaceDiscoveries))]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesAnomalies { get; set; } = true;
 
         [Option("Gravitas vault", "Adds a hidden Gravitas vault, revealed by three code fragments.\n• A fragment comes from the first crewed stop at each Gravitas space station.\n• Opening it needs 10 Data Banks in the rocket and a Duplicant aboard who knows Astronomy.\n• It holds a lost record, a colony bonus, Niobium and Fullerene.", "World generation")]
+        [OptionUnder(nameof(SpaceDiscoveries))]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceDiscoveriesVault { get; set; } = true;
 
+        // [SpaceSchematics]
+        [Option("Recovered schematics", "Space anomalies and derelicts hold Gravitas schematics for buildings found nowhere else.\n• Six per colony, drawn from ten: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat.\n• Claiming one unlocks its building at once; none is in the research tree.\n• Needs Space discoveries.", Buildings)]
+        [JsonProperty]
+        [RestartRequired]
+        [FeatureOption("ExpandedStarmap")]
+        public bool SpaceSchematics { get; set; } = true;
+
         // [SpaceTraits]
         [Option("Space traits and colony bonuses", "Space discoveries can give Duplicant traits and colony bonuses found nowhere else.\n• <b>Traits:</b> Star Pilot (+5 Piloting), Steady Hands (drilling 20% faster from the rocket), Void Lungs (40% less oxygen in rockets), Lead-Lined (25% less radiation), Sun-Hardened (no sunburn), Navigator (telescopes 50% faster, rockets see one more ring).\n• <b>Colony bonuses:</b> Star charts (10% less rocket fuel per hex), Harvest techniques (drilling 10% faster), Survey data (telescopes reach one hex farther), Field resonance (points of interest refill 10% faster).", Duplicants)]
+        [OptionSection("Sky")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceTraits { get; set; } = true;
+
         // [SpaceFields]
         [Option("Sky variety and new fields", "Adds a Sky variety row to New colony's Space sheet, for new kinds of fields.\n• <b>Varied:</b> now and then, fields the cluster never has.\n• <b>Wild:</b> small slow fields of lime, fossil, peat and abyssalite, gas clouds of gases no asteroid has, and new mixed fields.\n• Gas clouds refill three times as fast during a comet pass or an eclipse of the nearest planetoid.", "World generation")]
         [JsonProperty]
@@ -547,14 +566,9 @@ namespace GravitasToolkit.Core
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceForecasts { get; set; } = true;
 
-        // [RocketSolarDistance]
-        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• 15 W at the edge of the starmap, up to 75 W beside the sun, instead of 60 W everywhere.", "World generation")]
-        [JsonProperty]
-        [FeatureOption("ExpandedStarmap")]
-        public bool RocketSolarDistance { get; set; } = true;
-
         // [Wormholes]
         [Option("Wormholes", "Adds wormholes to the starmap: a rocket that flies in comes out at its white hole, without fuel.\n• None, 1 or 2, set in New colony's Space sheet.\n• One way only, to a white hole farther out; where it leads is unknown until a rocket goes through, so carry fuel for the way home.", "World generation")]
+        [OptionSection("Late game")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool Wormholes { get; set; } = true;
@@ -571,12 +585,9 @@ namespace GravitasToolkit.Core
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceArk { get; set; } = true;
 
-        // [SpaceSchematics]
-        [Option("Recovered schematics", "Space anomalies and derelicts hold Gravitas schematics for buildings found nowhere else.\n• Six per colony, drawn from ten: Sealed Gravitas Container, Gravitas Fridge, UV Lab Light, Gravitas Chandelier, Star Globe, Xenology Bench, Shielded Sleep Pod, Gravitas Drillcone, Radiation Collector Module, Large Gravitas Habitat.\n• Claiming one unlocks its building at once; none is in the research tree.\n• Needs Space discoveries.", Buildings)]
+        /// <summary>The starmap's discovery log is folded to its title bar (the player's choice, kept between colonies).</summary>
         [JsonProperty]
-        [RestartRequired]
-        [FeatureOption("ExpandedStarmap")]
-        public bool SpaceSchematics { get; set; } = true;
+        public bool SpaceDiscoveriesLogFolded { get; set; }
 
         // [MaterialFinder]
         [Option("Material finder", "Adds a material picker to the Materials overlay that lights up everything built with the picked material.\n• Buildings, tiles, pipes and wires on the asteroid glow gold; everything else is dimmed.\n• The panel counts them, and Next moves the camera to each one in turn.", Interface)]
@@ -631,6 +642,7 @@ namespace GravitasToolkit.Core
         public bool MoreRooms { get; set; } = true;
 
         [Option("Room: Workshop", "Duplicants at a Workshop's fabrication stations work 10% faster.\n• Industrial room: 2+ fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station...; not cooking or medicine), 32–120 tiles.", "Rooms")]
+        [OptionSection("New rooms")]
         [JsonProperty]
         [RestartRequired]
         public bool MoreRoomsWorkshop { get; set; } = true;
@@ -682,6 +694,7 @@ namespace GravitasToolkit.Core
         public bool MoreRoomsServiceBay { get; set; } = true;
 
         [Option("Better Hospital", "In a Hospital, Triage Cot patients heal about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster.", "Rooms")]
+        [OptionSection("Better base-game rooms")]
         [JsonProperty]
         public bool MoreRoomsHospitalBonus { get; set; } = false;
 
@@ -715,8 +728,9 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool RemoteWork { get; set; } = false;
 
-        [Option("Remote work: reach left and right (tiles)", "How far left and right of its dock the Remote Worker goes (the game: 12).", Buildings)]
+        [Option("Remote work: left and right (tiles)", "How far left and right of its dock the Remote Worker goes (the game: 12).", Buildings)]
         [Limit(12, 30)]
+        [OptionSection("Reach")]
         [JsonProperty]
         [GameValue(12)]
         public int RemoteWorkRange { get; set; } = 20;
@@ -725,55 +739,64 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RemoteWorkBoxReach { get; set; } = true;
 
-        [Option("Remote work: reach up and down (tiles)", "With climbing on, how far above and below its dock the Remote Worker may work (16: four floors of 4-tile rooms each way).", Buildings)]
+        [Option("Remote work: up and down (tiles)", "With climbing on, how far above and below its dock the Remote Worker may work (16: four floors of 4-tile rooms each way).", Buildings)]
         [Limit(1, 16)]
+        [OptionUnder(nameof(RemoteWorkBoxReach))]
         [JsonProperty]
         public int RemoteWorkHeight { get; set; } = 16;
 
         [Option("Remote work: pipes optional, light oil use", "The dock works without oil and gunk pipes, and the robot uses less oil.\n• Without an oil pipe, Duplicants bring Crude Oil or Phyto Oil in bottles.\n• Gunk that no pipe takes is left at the dock as a bottle every 20 kg.\n• Out of oil, the robot works slower.", Buildings)]
+        [OptionSection("Upkeep")]
         [JsonProperty]
         public bool RemoteWorkLightUpkeep { get; set; } = true;
 
         [Option("Remote work: oil per cycle of work (kg)", "Oil the Remote Worker uses per cycle of work, turned into as much gunk (the game: 20). At 4 kg, the 70 kg a dock and its robot hold last 17 cycles of work.", Buildings)]
         [Limit(0, 20)]
+        [OptionUnder(nameof(RemoteWorkLightUpkeep))]
         [JsonProperty]
         [GameValue(20f)]
         public float RemoteWorkOilPerCycle { get; set; } = 4f;
 
         [Option("Remote work: speed without oil (%)", "How fast a Remote Worker out of oil works, compared with a lubricated one.", Buildings)]
         [Limit(10, 100)]
+        [OptionUnder(nameof(RemoteWorkLightUpkeep))]
         [JsonProperty]
         [GameValue(100)]
         public int RemoteWorkDrySpeed { get; set; } = 50;
 
-        [Option("Remote work: dock and controller use power", "The dock and the controller draw their 120 W, and give off their heat, only while a job runs.", Buildings)]
+        [Option("Remote work: power only while working", "The dock and the controller draw their 120 W, and give off their heat, only while a job runs.", Buildings)]
         [JsonProperty]
         public bool RemoteWorkRealPower { get; set; } = true;
 
-        [Option("Remote work: off-world control", "A Remote Controller can drive a dock on another asteroid or in a rocket, for databanks.\n• Per cycle of work: the base below plus an amount per starmap hex, taken from the controller.\n• No databank, no work. Control on the same asteroid stays free.", Buildings)]
+        [Option("Remote work: drive docks on other asteroids", "A Remote Controller can drive a dock on another asteroid or in a rocket, for databanks.\n• Per cycle of work: the base below plus an amount per starmap hex, taken from the controller.\n• No databank, no work. Control on the same asteroid stays free.", Buildings)]
+        [OptionSection("Off-world control")]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public bool RemoteWorkOffWorld { get; set; } = true;
 
-        [Option("Remote work: off-world databanks per cycle", "Base cost of off-world control, in databanks per cycle of work. One Data Miner makes about 3 per cycle at room temperature.", Buildings)]
+        [Option("Remote work: databanks per cycle", "Base cost of off-world control, in databanks per cycle of work. One Data Miner makes about 3 per cycle at room temperature.", Buildings)]
         [Limit(0, 20)]
+        [OptionUnder(nameof(RemoteWorkOffWorld))]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public float RemoteWorkDatabankBase { get; set; } = 1f;
 
-        [Option("Remote work: off-world databanks per hex", "Databanks added per starmap hex between controller and dock. With the defaults: 2 per cycle at 2 hexes, 3.5 at 5, 6 at 10.", Buildings)]
+        [Option("Remote work: databanks per hex", "Databanks added per starmap hex between controller and dock. With the defaults: 2 per cycle at 2 hexes, 3.5 at 5, 6 at 10.", Buildings)]
         [Limit(0, 10)]
+        [OptionUnder(nameof(RemoteWorkOffWorld))]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public float RemoteWorkDatabankPerHex { get; set; } = 0.5f;
 
-        [Option("Remote work: off-world cost cap", "Highest off-world cost in databanks per cycle of work, however far the dock; 0 means no cap.", Buildings)]
+        [Option("Remote work: highest cost, 0 for none", "Highest off-world cost in databanks per cycle of work, however far the dock; 0 means no cap.", Buildings)]
         [Limit(0, 100)]
+        [OptionUnder(nameof(RemoteWorkOffWorld))]
         [JsonProperty]
         [OptionDlc(FeatureDlc.SpacedOut)]
         public int RemoteWorkDatabankCap { get; set; } = 0;
 
         [Option("Remote work: farming", "The Remote Worker harvests plants in its reach that are marked for harvest, and uproots plants marked for uprooting; the crop falls where the plant stands.", Buildings)]
+        [OptionSection("Jobs")]
         [JsonProperty]
         public bool RemoteWorkFarming { get; set; } = true;
 
@@ -781,11 +804,12 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RemoteWorkSwitches { get; set; } = true;
 
-        [Option("Remote work: controllers follow the work", "An idle Remote Controller switches to another dock on its asteroid that has work, then returns home, so one controller serves several docks.", Buildings)]
+        [Option("Remote work: follow the work", "An idle Remote Controller switches to another dock on its asteroid that has work, then returns home, so one controller serves several docks.", Buildings)]
+        [OptionSection("Controllers")]
         [JsonProperty]
         public bool RemoteWorkFollowWork { get; set; } = true;
 
-        [Option("Remote work: link controllers automatically", "A Remote Controller without a dock links itself to the nearest dock on its asteroid, preferring one no other controller uses.", Buildings)]
+        [Option("Remote work: link automatically", "A Remote Controller without a dock links itself to the nearest dock on its asteroid, preferring one no other controller uses.", Buildings)]
         [JsonProperty]
         public bool RemoteWorkAutoLink { get; set; } = true;
 
@@ -812,7 +836,7 @@ namespace GravitasToolkit.Core
         public bool NoDrop { get; set; } = true;
 
         // [IncubatorSignal]
-        [Option("Incubator lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or it waits for an egg, red otherwise.\n• Wire it to the Incubator's own input, or a Power Shutoff, to power it only then.\n• The egg incubates and keeps its lullaby without power.", Buildings)]
+        [Option("Incubator: lullaby signal", "Adds an automation output to the Incubator: green while its egg is due a lullaby or it waits for an egg, red otherwise.\n• Wire it to the Incubator's own input, or a Power Shutoff, to power it only then.\n• The egg incubates and keeps its lullaby without power.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool IncubatorSignal { get; set; } = true;
@@ -1024,25 +1048,57 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool SteamDeck { get; set; } = true;
 
-        [Option("Steam Deck: also with a controller on PC", "Uses the Steam Deck controls with any controller, not only on a Steam Deck; interface size and touch stay Deck only.", Interface)]
-        [JsonProperty]
-        public bool SteamDeckOnPc { get; set; }
-
         [Option("Steam Deck: wheels", "Holding Y, X, R2 or a D-pad direction opens a wheel of build categories, tools, overlays or management screens.", Interface)]
+        [OptionSection("Controls")]
         [JsonProperty]
         public bool SteamDeckWheels { get; set; } = true;
 
+        [Option("Steam Deck: area tools by two presses", "Area tools (dig, mop, sweep...): press to set a corner, move, press again to confirm, instead of holding.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckTwoPress { get; set; } = true;
+
+        [Option("Steam Deck: settings by the D-pad", "With something selected, the D-pad walks its settings: A ticks or presses, L1 / R1 move a slider by a tenth, B goes back.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckPanels { get; set; } = true;
+
+        [Option("Steam Deck: touch", "On the touchscreen, pinch to zoom and drag with two fingers to move the camera.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckTouch { get; set; } = true;
+
+        [Option("Steam Deck: cursor help", "How the cursor behaves over buttons.", Interface)]
+        [JsonProperty]
+        public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
+
         [Option("Steam Deck: compact interface", "In a colony: one bar across the top, diagnostics and pinned resources in a column on the right, and the build menu, tools and overlays as buttons in the bottom corners.", Interface)]
+        [OptionSection("Screen")]
         [JsonProperty]
         public bool SteamDeckHud { get; set; } = true;
 
-        [Option("Steam Deck: vibration", "A short pulse when a wheel moves to another slot, a building cannot be placed, or a list or a hold of B reaches its end.", Interface)]
+        [Option("Steam Deck: interface size", "The interface size on a Steam Deck in a colony; menus keep the game's size so they fit.", Interface)]
         [JsonProperty]
-        public bool SteamDeckHaptics { get; set; } = true;
+        public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Game;
+
+        [Option("Steam Deck: main menu", "The main menu as large buttons for thumbs and the D-pad, Resume first.", Interface)]
+        [JsonProperty]
+        public bool SteamDeckMainMenu { get; set; } = true;
 
         [Option("Steam Deck: one-time tips", "Each shortcut tip shows once, the first time you take the long way (three B presses: hold B instead).", Interface)]
         [JsonProperty]
         public bool SteamDeckNudges { get; set; } = true;
+
+        [Option("Steam Deck: vibration", "A short pulse when a wheel moves to another slot, a building cannot be placed, or a list or a hold of B reaches its end.", Interface)]
+        [OptionSection("Vibration")]
+        [JsonProperty]
+        public bool SteamDeckHaptics { get; set; } = true;
+
+        [Option("Steam Deck: also with a controller on PC", "Uses the Steam Deck controls with any controller, not only on a Steam Deck; interface size and touch stay Deck only.", Interface)]
+        [OptionSection("Other")]
+        [JsonProperty]
+        public bool SteamDeckOnPc { get; set; }
+
+        [Option("Steam Deck: input log", "For finding a problem: logs every press, touch and controller/mouse switch to deck-input.log in mods/config/GravitasToolkit (up to 8 MB).", Interface)]
+        [JsonProperty]
+        public bool SteamDeckInputLog { get; set; }
 
         /// <summary>The one-time tips already shown, by id, comma-separated (the player's, not the colony's).</summary>
         [JsonProperty]
@@ -1055,34 +1111,6 @@ namespace GravitasToolkit.Core
         /// <summary>The tools wheel's favourites, the game's tool names comma-separated (empty: the defaults).</summary>
         [JsonProperty]
         public string SteamDeckToolFavourites { get; set; } = string.Empty;
-
-        [Option("Steam Deck: area tools by two presses", "Area tools (dig, mop, sweep...): press to set a corner, move, press again to confirm, instead of holding.", Interface)]
-        [JsonProperty]
-        public bool SteamDeckTwoPress { get; set; } = true;
-
-        [Option("Steam Deck: cursor help", "How the cursor behaves over buttons.", Interface)]
-        [JsonProperty]
-        public GravitasToolkit.Features.SteamDeck.CursorHelpMode SteamDeckCursor { get; set; } = GravitasToolkit.Features.SteamDeck.CursorHelpMode.Slow;
-
-        [Option("Steam Deck: settings by the D-pad", "With something selected, the D-pad walks its settings: A ticks or presses, L1 / R1 move a slider by a tenth, B goes back.", Interface)]
-        [JsonProperty]
-        public bool SteamDeckPanels { get; set; } = true;
-
-        [Option("Steam Deck: interface size", "The interface size on a Steam Deck in a colony; menus keep the game's size so they fit.", Interface)]
-        [JsonProperty]
-        public GravitasToolkit.Features.SteamDeck.DeckUiSize SteamDeckUiSize { get; set; } = GravitasToolkit.Features.SteamDeck.DeckUiSize.Game;
-
-        [Option("Steam Deck: touch", "On the touchscreen, pinch to zoom and drag with two fingers to move the camera.", Interface)]
-        [JsonProperty]
-        public bool SteamDeckTouch { get; set; } = true;
-
-        [Option("Steam Deck: main menu", "The main menu as large buttons for thumbs and the D-pad, Resume first.", Interface)]
-        [JsonProperty]
-        public bool SteamDeckMainMenu { get; set; } = true;
-
-        [Option("Steam Deck: input log", "For finding a problem: logs every press, touch and controller/mouse switch to deck-input.log in mods/config/GravitasToolkit (up to 8 MB).", Interface)]
-        [JsonProperty]
-        public bool SteamDeckInputLog { get; set; }
 
         // [ModCleanup]
         [Option("Mod cleanup", "Workshop mods you unsubscribe from always leave the Mods screen.\n• Removes mods the game keeps listed because their files could not be deleted.\n• Keeps each Workshop mod update until the next start, so the game never switches a mod off because its file was deleted.\n• Ignores an update to the version a mod already has, which can make the game restart over and over.", Interface)]
@@ -1130,31 +1158,30 @@ namespace GravitasToolkit.Core
         public bool DupeLife { get; set; } = false;
 
         [Option("Ties between Duplicants", "Chats, shared meals, breaks and work build friendships, partnerships and rivalries. Needed by the shared bed, partner bedroom, seats near friends and planned events.", Duplicants)]
+        [OptionSection("Ties")]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeSocial { get; set; } = true;
 
-        [Option("Life tab", "A Life tab in a Duplicant's details: morale, Fulfilment, needs, likes and the people they know.", Duplicants)]
+        [Option("Seats near friends", "Friends and partners prefer to relax and eat near each other, rivals apart. Needs the ties.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
         [JsonProperty]
         [RestartRequired]
-        public bool DupeLifeLifeTab { get; set; } = true;
-
-        [Option("Colony life screen", "A Colony life button in the top-right menu: the colony's figures, coming cycles and planned events, who to keep an eye on, the perk order and the chronicle.", Duplicants)]
-        [JsonProperty]
-        [RestartRequired]
-        public bool DupeLifeColonyLife { get; set; } = true;
+        public bool DupeLifeAffinity { get; set; } = true;
 
         [Option("Shared Comfy Bed", "A Comfy Bed gets a second sleep spot for its owner's partner; a room with one shared bed is a Private Bedroom for both. Needs the ties.", Duplicants)]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeSharedBed { get; set; } = true;
 
-        [Option("Seats near friends", "Friends and partners prefer to relax and eat near each other, rivals apart. Needs the ties.", Duplicants)]
+        [Option("Partner bedroom", "A room with exactly two Comfy Beds owned by two partners counts as a Private Bedroom. Needs the ties.", Duplicants)]
+        [OptionUnder(nameof(DupeLifeSocial))]
         [JsonProperty]
         [RestartRequired]
-        public bool DupeLifeAffinity { get; set; } = true;
+        public bool DupeLifePartnerBedroom { get; set; } = true;
 
         [Option("Fulfilment", "Good and bad events, likes and a pet peeve feed each Duplicant's two Fulfilment tracks (of six).\n• A perk at 33, 66 and 100 on each track while it holds the level, and Thriving: learns 10% faster, overjoyed more easily.", Duplicants)]
+        [OptionSection("Needs and fulfilment")]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeFulfilment { get; set; } = true;
@@ -1164,12 +1191,8 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool DupeLifeSocialNeed { get; set; } = true;
 
-        [Option("Partner bedroom", "A room with exactly two Comfy Beds owned by two partners counts as a Private Bedroom. Needs the ties.", Duplicants)]
-        [JsonProperty]
-        [RestartRequired]
-        public bool DupeLifePartnerBedroom { get; set; } = true;
-
         [Option("Planned events", "Plan parties with a party cake, dinners and memorials from the Colony life screen, once or as standing orders (print days, anniversaries, a regular party). Parties need the Frosty Planet Pack; all need the ties.", Duplicants)]
+        [OptionSection("Events")]
         [JsonProperty]
         [RestartRequired]
         public bool DupeLifeParties { get; set; } = true;
@@ -1183,6 +1206,17 @@ namespace GravitasToolkit.Core
         [Limit(10, 500)]
         [JsonProperty]
         public int DupeLifeYearCycles { get; set; } = 50;
+
+        [Option("Life tab", "A Life tab in a Duplicant's details: morale, Fulfilment, needs, likes and the people they know.", Duplicants)]
+        [OptionSection("Windows")]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeLifeTab { get; set; } = true;
+
+        [Option("Colony life screen", "A Colony life button in the top-right menu: the colony's figures, coming cycles and planned events, who to keep an eye on, the perk order and the chronicle.", Duplicants)]
+        [JsonProperty]
+        [RestartRequired]
+        public bool DupeLifeColonyLife { get; set; } = true;
 
         /// <summary>The labels the options window filters by: it lists the features that carry them all. Set with the
         /// window's Filter panel and written at once, apart from Apply.</summary>

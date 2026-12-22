@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// A pass lasts as long as the cleaning takes, at the base game's speed, and uses chlorine in proportion. What is
     /// left of the pass once the carried items are clean goes to the Duplicant's own germs. Who stops is unchanged.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:OreScrubber", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:OreScrubber", Building = "OreScrubber", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class OreScrubberRework : BuildingRework
     {
         private const float MinPassSeconds = 2f;

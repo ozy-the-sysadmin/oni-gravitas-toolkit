@@ -43,7 +43,7 @@ namespace GravitasToolkit.Features
     /// components stay but leave the game's scheduler and restore the game's values; the extra work targets
     /// leave Components.RemoteDockWorkTargets, so docks see exactly the game's targets again.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:RemoteWorkerDock|sprite:icon_category_utilities", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.BionicBooster, Title = "Remote work rework", Summary = "Makes the Remote Worker Dock and Remote Controller worth building: longer reach, ladders, light oil use, off-world control, farming and switches.", Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:RemoteWorkerDock|sprite:icon_category_utilities", Building = "RemoteWorkerDock", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.BionicBooster, Summary = "Makes the Remote Worker Dock and Remote Controller worth building: longer reach, ladders, light oil use, off-world control, farming and switches.", Stage = FeatureStage.Alpha)]
     internal sealed partial class RemoteWork : Feature
     {
         private static LocString InReachName = "In reach: {0}";

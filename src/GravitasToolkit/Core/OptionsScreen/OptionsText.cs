@@ -124,7 +124,7 @@ namespace GravitasToolkit.Core
         public static LocString ChipSwitchedOff = "Turned off by you";
         public static LocString ChipSwitchedOffTooltip = "On by default; you turned it off.";
         public static LocString ResetSettings = "Reset to defaults";
-        public static LocString ResetSettingsTooltip = "Puts this feature's settings back to their defaults. It stays on or off.";
+        public static LocString ResetSettingsTooltip = "Puts everything on this card back to its default: the switch and every setting. Nothing is saved until Apply.";
         public static LocString DlcJoin = " + ";
         public static LocString DlcSpacedOut = "Spaced Out";
         public static LocString DlcFrostyPlanet = "Frosty Planet Pack";
@@ -133,14 +133,18 @@ namespace GravitasToolkit.Core
         public static LocString DlcAquaticPlanet = "Aquatic Planet Pack";
 
         public static LocString NoMasterTooltip = "Turned on and off by its settings: click the card to see them.";
-        public static LocString GreyedNote = "Turn the feature on to change these settings.";
+        /// <summary>Summary of a building's card holding several changes: how many, how many are on.</summary>
+        public static LocString ChangesFormat = "{0} changes, {1} on.";
+        public static LocString ChangesTooltip = "Turns every change below on or off.";
         public static LocString NoSettings = "No further settings.";
         public static LocString NeedsRestartMark = "  <color=#FFEE6E>(restart)</color>";
         public static LocString UnsupportedValue = "Edit this one in the config file.";
 
         /// <summary>{0} formatted default value with its unit.</summary>
         public static LocString DefaultFormat = "Default: {0}";
-        public static LocString DefaultChangedSuffix = "  (changed)";
+        /// <summary>After the name of a setting that was changed.</summary>
+        public static LocString ChangedDefaultFormat = "default {0}";
+        public static LocString UndoTooltip = "Back to the default";
         /// <summary>{0} minimum, {1} maximum, both formatted.</summary>
         public static LocString RangeFormat = "Range {0} to {1}.";
         public static LocString LogScaleNote = " The slider is logarithmic; type an exact value in the box.";

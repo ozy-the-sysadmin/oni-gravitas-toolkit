@@ -7,7 +7,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.BuildingReworks
 {
     /// <summary>The hotter the steam aboard at launch, the more power the engine has for that flight.</summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:SteamEngineCluster", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:SteamEngineCluster", Building = "SteamEngineCluster", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Stage = FeatureStage.Alpha)]
     internal sealed class SteamEngineRework : BuildingRework
     {
         internal const float ColdSteam = 423.15f;

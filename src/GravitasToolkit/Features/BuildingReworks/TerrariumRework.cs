@@ -12,7 +12,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// The terrarium's state machine asks for Water by name and waits for its waste to be emptied: the two patches
     /// answer for the recipe in use.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:AlgaeHabitat", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:AlgaeHabitat", Building = "AlgaeHabitat", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class TerrariumRework : BuildingRework
     {
         private const float PollutedWaterRate = 0.01f;

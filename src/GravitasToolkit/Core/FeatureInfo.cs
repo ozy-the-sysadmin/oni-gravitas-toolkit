@@ -87,11 +87,18 @@ namespace GravitasToolkit.Core
 
         public FeatureTags Tags { get; set; }
 
+        /// <summary>
+        /// Prefab id of the base-game building a <see cref="FeatureCategory.Reworks"/> feature changes. Its card carries
+        /// the building's name in the game's language, and features naming the same building share one card, each as a
+        /// change with its own switch and stage.
+        /// </summary>
+        public string Building { get; set; }
+
         public FeatureDlc Dlc { get; set; }
 
         public FeatureStage Stage { get; set; }
 
-        /// <summary>Card title for a feature without a single on/off option; otherwise that option's title is used.</summary>
+        /// <summary>Card title where neither the on/off option's title nor <see cref="Building"/>'s name fits.</summary>
         public string Title { get; set; }
 
         /// <summary>One sentence for the card, when the first sentence of the main option's description does not read
@@ -136,6 +143,32 @@ namespace GravitasToolkit.Core
         }
 
         public FeatureDlc Dlc { get; }
+    }
+
+    /// <summary>Starts a section of its feature's card: a heading above this option and those after it, up to the next
+    /// section. For a card with six settings or more.</summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    internal sealed class OptionSectionAttribute : Attribute
+    {
+        public OptionSectionAttribute(string title)
+        {
+            Title = title;
+        }
+
+        public string Title { get; }
+    }
+
+    /// <summary>A setting that does something only while another on/off setting of its feature is on: its row sits
+    /// indented under that one and is greyed with it. Declare it after the switch.</summary>
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    internal sealed class OptionUnderAttribute : Attribute
+    {
+        public OptionUnderAttribute(string property)
+        {
+            Property = property;
+        }
+
+        public string Property { get; }
     }
 
     /// <summary>

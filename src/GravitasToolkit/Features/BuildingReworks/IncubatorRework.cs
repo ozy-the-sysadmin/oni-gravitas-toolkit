@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// A powered Incubator keeps an egg that has no lullaby warm (incubation x2). A lullaby sung in an Incubator lasts
     /// longer while the egg stays inside. A hatched critter waiting inside costs no power and makes no heat.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:EggIncubator", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:EggIncubator", Building = "EggIncubator", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class IncubatorRework : BuildingRework
     {
         internal const string SongId = "EggSong";

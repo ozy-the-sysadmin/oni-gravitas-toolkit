@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// enough of it melts, the rest keeps its temperature. Nothing of ours is saved: ice and meltwater are in the fan's
     /// own two storages, so with the switch off an existing fan is a base-game fan that may hold more ice than it orders.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Reworks, "building:IceCooledFan", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:IceCooledFan", Building = "IceCooledFan", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class IceFanRework : BuildingRework
     {
         private const float IceCapacity = 300f;

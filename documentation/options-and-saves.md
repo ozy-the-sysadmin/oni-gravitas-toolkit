@@ -137,9 +137,19 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
   colony that means the colony's content (`Game.IsDlcActiveForCurrentSave`); at the main menu, what the game has
   loaded (`DlcManager.IsContentSubscribed`: installed and not turned off with the main menu's content toggle). Greyed
   options stay editable: the options serve every colony.
-- Labels on a card: Turned on by you (off by default, turned on), Turned off by you (the reverse), Settings changed (a setting differs from
-  its default; the on/off switch does not count), then the feature's tags. Reset to defaults under the settings puts
-  them back and leaves the switch alone.
+- One card per building in Building reworks: features with the same `[FeatureInfo(Building = "<prefab id>")]` share it,
+  titled with the building's name in the game's language. With one feature it is an ordinary card. With several, each
+  feature is a row with its own switch, stage and settings under it, and the card's box turns them all on or off. To
+  change a building further, write another `Feature` naming the same building: nothing else moves, and no setting of a
+  player changes. Title its option "<Building>: <change>".
+- Rows: name left, control in one column right. `[OptionSection("Title")]` starts a section at that option (cards with
+  six settings or more). `[OptionUnder(nameof(Switch))]` puts a setting under the switch it depends on, declared above it, and
+  greys it with that one. Rows follow the order of Options.cs.
+- A setting that differs from its default has a coloured edge, the default after its name and a button that puts it back.
+- Labels on a card: Turned on by you (off by default, turned on), Turned off by you (the reverse), Settings changed (a
+  setting differs from its default; a switch does not count), then the feature's tags. Reset to defaults beside the
+  card's box puts back everything on the card, switches too (an alpha feature goes off); a closed card shows it while
+  something differs.
 - The Filter button opens a panel of every label (state, changed by you, tags) with its count over the tab or the search;
   the list shows the features carrying every label picked, and a label clicked on a card is added. The list is computed
   when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the player's

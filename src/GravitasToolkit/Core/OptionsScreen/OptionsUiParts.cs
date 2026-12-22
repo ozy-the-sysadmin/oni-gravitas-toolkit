@@ -169,6 +169,8 @@ namespace GravitasToolkit.Core
 
         public const string AllTab = "sprite:listIcon|sprite:ONI_mini_logo";
 
+        public const string Undo = "sprite:rotate_building";
+
         /// <summary>The research-type icons, as the game names them.</summary>
         public const string BetaTab = "sprite:research_type_beta_icon|sprite:icon_category_misc";
         public const string AlphaTab = "sprite:research_type_alpha_icon|sprite:icon_category_misc";
@@ -297,7 +299,7 @@ namespace GravitasToolkit.Core
             {
                 case FeatureCategory.Duplicants: return "sprite:ic_dupe|sprite:codexIconDupes";
                 case FeatureCategory.Buildings: return "sprite:codexIconBuildings";
-                case FeatureCategory.Reworks: return "sprite:icon_action_repair|sprite:icon_category_utilities";
+                case FeatureCategory.Reworks: return "sprite:action_repair|sprite:icon_category_utilities";
                 case FeatureCategory.Automation: return "sprite:icon_category_automation|sprite:overlay_logic";
                 case FeatureCategory.Rooms: return "sprite:codexIconRooms|sprite:overlay_rooms";
                 case FeatureCategory.Robots: return "sprite:icon_inventory_sweepys|sprite:icon_category_utilities";

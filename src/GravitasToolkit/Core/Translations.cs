@@ -154,6 +154,11 @@ namespace GravitasToolkit.Core
                 {
                     yield return new KeyValuePair<string, string>(OptionKey(property.Name, "TOOLTIP"), spec.Tooltip);
                 }
+                string section = property.GetCustomAttribute<OptionSectionAttribute>()?.Title;
+                if (section != null)
+                {
+                    yield return new KeyValuePair<string, string>(OptionKey(property.Name, "SECTION"), section);
+                }
                 if (property.PropertyType.IsEnum && enums.Add(property.PropertyType))
                 {
                     foreach (FieldInfo value in property.PropertyType.GetFields(BindingFlags.Public | BindingFlags.Static))
@@ -200,7 +205,7 @@ namespace GravitasToolkit.Core
 
         // ---- Look-ups for attribute texts --------------------------------------------------------------------------
 
-        /// <summary>An option's title ("NAME") or description ("TOOLTIP"), translated; <paramref name="english"/> when
+        /// <summary>An option's title ("NAME"), description ("TOOLTIP") or the "SECTION" it starts, translated; <paramref name="english"/> when
         /// there is no translation.</summary>
         internal static string Option(string property, string part, string englishText) => Lookup(OptionKey(property, part), englishText);
 
