@@ -190,6 +190,28 @@ namespace GravitasToolkit.Features
             return anim;
         }
 
+        /// <summary>
+        /// Turned off, a UI anim's canvas renderer keeps the last picture it was given (KBatchedAnimCanvasRenderer only
+        /// stops updating it), so the picture is cleared too.
+        /// </summary>
+        private void Hide()
+        {
+            layer.enabled = false;
+            if (ui && layer.TryGetComponent(out CanvasRenderer canvas))
+            {
+                canvas.Clear();
+            }
+        }
+
+        /// <summary>The layer is the body's sibling: a portrait whose body alone is turned off would leave its hair on screen.</summary>
+        private void OnDisable()
+        {
+            if (ui && layer != null)
+            {
+                Hide();
+            }
+        }
+
         private void OnDestroy()
         {
             if (layer != null)
@@ -233,7 +255,14 @@ namespace GravitasToolkit.Features
                 bool show = (frame == FrontFrame || frame == FrontFrameAlways && symbol == SnapHair) && body.enabled && body.IsVisible() && body.CurrentAnim != null && body.GetBatch() != null;
                 if (layer.enabled != show)
                 {
-                    layer.enabled = show;
+                    if (show)
+                    {
+                        layer.enabled = true;
+                    }
+                    else
+                    {
+                        Hide();
+                    }
                     // A re-enabled anim has a new batch instance: its transform is set again.
                     canvasMatrix = default;
                 }
