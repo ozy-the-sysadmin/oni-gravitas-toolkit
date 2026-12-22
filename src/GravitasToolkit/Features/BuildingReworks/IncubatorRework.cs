@@ -11,6 +11,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// A powered Incubator keeps an egg that has no lullaby warm (incubation x2). A lullaby sung in an Incubator lasts
     /// longer while the egg stays inside. A hatched critter waiting inside costs no power and makes no heat.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:EggIncubator", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class IncubatorRework : BuildingRework
     {
         internal const string SongId = "EggSong";
@@ -34,20 +35,23 @@ namespace GravitasToolkit.Features.BuildingReworks
 
         internal static bool On => instance.Active;
 
+        public override string Id => "BuildingReworksIncubator";
+
         public override string PrefabId => EggIncubatorConfig.ID;
 
         public override bool IsWanted(Options options) => options.BuildingReworksIncubator;
 
         protected override void InstallPatches()
         {
-            Patch(AccessTools.Method(typeof(EggIncubatorWorkable), nameof(EggIncubatorWorkable.OnCompleteWork)), "EggIncubatorWorkable.OnCompleteWork",
-                postfix: nameof(OnCompleteWork_Postfix));
-            Patch(AccessTools.Method(typeof(EggIncubator), nameof(EggIncubator.UnsubscribeFromOccupant)), "EggIncubator.UnsubscribeFromOccupant",
-                prefix: nameof(UnsubscribeFromOccupant_Prefix));
-            Patch(AccessTools.Method(typeof(EggIncubator), nameof(EggIncubator.StoreBaby)), "EggIncubator.StoreBaby",
-                postfix: nameof(StoreBaby_Postfix));
-            Patch(AccessTools.Method(typeof(SingleEntityReceptacle), nameof(SingleEntityReceptacle.UpdateActive)), "SingleEntityReceptacle.UpdateActive",
-                prefix: nameof(UpdateActive_Prefix));
+            base.InstallPatches();
+            Postfix(AccessTools.Method(typeof(EggIncubatorWorkable), nameof(EggIncubatorWorkable.OnCompleteWork)),
+                nameof(OnCompleteWork_Postfix), "EggIncubatorWorkable.OnCompleteWork");
+            Prefix(AccessTools.Method(typeof(EggIncubator), nameof(EggIncubator.UnsubscribeFromOccupant)),
+                nameof(UnsubscribeFromOccupant_Prefix), "EggIncubator.UnsubscribeFromOccupant");
+            Postfix(AccessTools.Method(typeof(EggIncubator), nameof(EggIncubator.StoreBaby)),
+                nameof(StoreBaby_Postfix), "EggIncubator.StoreBaby");
+            Prefix(AccessTools.Method(typeof(SingleEntityReceptacle), nameof(SingleEntityReceptacle.UpdateActive)),
+                nameof(UpdateActive_Prefix), "SingleEntityReceptacle.UpdateActive");
         }
 
         public override void Configure(BuildingDef def)

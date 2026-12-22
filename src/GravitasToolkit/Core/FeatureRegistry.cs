@@ -131,7 +131,15 @@ namespace GravitasToolkit.Core
             new InstantDoorControl(),
             new RocketHatchAccess(),
             new DuplicantListSearch(),
-            new GravitasToolkit.Features.BuildingReworks.BuildingReworks(),
+            new GravitasToolkit.Features.BuildingReworks.TerrariumRework(),
+            new GravitasToolkit.Features.BuildingReworks.IceFanRework(),
+            new GravitasToolkit.Features.BuildingReworks.DistillerRework(),
+            new GravitasToolkit.Features.BuildingReworks.HydrofanRework(),
+            new GravitasToolkit.Features.BuildingReworks.OreScrubberRework(),
+            new GravitasToolkit.Features.BuildingReworks.IncubatorRework(),
+            new GravitasToolkit.Features.BuildingReworks.SublimationRework(),
+            new GravitasToolkit.Features.BuildingReworks.SteamEngineRework(),
+            new GravitasToolkit.Features.BuildingReworks.RadiationLampRework(),
         };
 
         public static IReadOnlyList<Feature> All => features;

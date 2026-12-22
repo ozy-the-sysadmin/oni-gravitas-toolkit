@@ -6,7 +6,7 @@
 # passes its liquid through unchanged; the build menu entry stays until a restart, so that scenario has no control run.
 Feature: Building reworks: Hydrofan
 
-  @option:BuildingReworks
+  @option:BuildingReworksHydrofan
   Scenario: Cold liquid cools the room
     Given a lab
     And the lab is insulated
@@ -16,7 +16,7 @@ Feature: Building reworks: Hydrofan
     When the player sets the Hydrofan to 10 °C
     Then the air around the Hydrofan cools below 16 °C within 200 seconds
 
-  @option:BuildingReworks
+  @option:BuildingReworksHydrofan
   Scenario: Hot liquid heats the room up to the set temperature and no further
     Given a lab
     And the lab is insulated
@@ -27,7 +27,7 @@ Feature: Building reworks: Hydrofan
     Then the air around the Hydrofan warms above 28 °C within 200 seconds
     And the air around the Hydrofan stays below 32 °C for 60 seconds
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksHydrofan @no-control
   Scenario: It is back in the build menu and keeps its temperature and pipes through save and load
     Given a lab
     And a finished Hydrofan in the lab

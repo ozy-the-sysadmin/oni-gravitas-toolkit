@@ -15,7 +15,15 @@ namespace GravitasToolkit.Core
         public static LocString AutoEject = "The Neural Vacillator and the Teleporter wait for you to press their button.";
         public static LocString InstantDoorControl = "A Duplicant has to walk to a door to change its Open, Auto or Locked setting, and to a building to enable or disable it.";
         public static LocString DuplicantListSearch = "Doors, beds and rocket crews list every Duplicant, with no search field.";
-        public static LocString BuildingReworks = "Several buildings are outclassed soon after you unlock them, and the Hydrofan cannot be built.";
+        public static LocString BuildingReworksTerrarium = "The Algae Terrarium runs on clean Water only, and a Duplicant must empty its Polluted Water.";
+        public static LocString BuildingReworksIceFan = "The Ice-E Fan cools only while a Duplicant cranks it, holds 50 kg of ice and can only be built from metal ore.";
+        public static LocString BuildingReworksDistiller = "The Algae Distiller turns three parts of Slime into one part of Algae and two parts of Polluted Water.";
+        public static LocString BuildingReworksHydrofan = "The Hydrofan cannot be built.";
+        public static LocString BuildingReworksOreScrubber = "Every visit to the Ore Scrubber takes about 10 seconds, however few germs there are, and leaves the germs on the Duplicant.";
+        public static LocString BuildingReworksIncubator = "Power alone does nothing for the egg; a lullaby speeds it up for one cycle.";
+        public static LocString BuildingReworksSublimation = "The Sublimation Station takes Polluted Dirt only.";
+        public static LocString BuildingReworksSteamEngine = "The Steam Engine's power is the same whatever the temperature of its steam.";
+        public static LocString BuildingReworksRadiationLamp = "The Radiation Lamp burns Uranium Ore only and gives no light.";
         public static LocString RocketHatchAccess = "Any Duplicant may board or leave a landed rocket, except while its crew is called or a launch is pending.";
         public static LocString QueueForSinks = "A Duplicant passing a busy wash station or Ore Scrubber walks on without washing.";
         public static LocString SuitTrashOutput = "Worn-out suits, and the oxygen or jet fuel left in them are dropped on the floor where the Duplicant takes the suit off.";

@@ -7,6 +7,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.BuildingReworks
 {
     /// <summary>More radiation, light along the beam, and a choice of fuel per lamp.</summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:RadiationLight", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Stage = FeatureStage.Alpha)]
     internal sealed class RadiationLampRework : BuildingRework
     {
         internal const float OreRads = 320f;
@@ -36,6 +37,8 @@ namespace GravitasToolkit.Features.BuildingReworks
         }
 
         internal static bool On => instance.Active;
+
+        public override string Id => "BuildingReworksRadiationLamp";
 
         public override string PrefabId => RadiationLightConfig.ID;
 

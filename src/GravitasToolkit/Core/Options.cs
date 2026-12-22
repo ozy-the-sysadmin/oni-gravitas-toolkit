@@ -277,59 +277,51 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool InstantDoorControlBuildings { get; set; } = false;
 
-        // [BuildingReworks]
-        [Option("Building reworks", "Gives nine rarely used buildings a job of their own.\n• Each building has its own switch.", Buildings)]
-        [JsonProperty]
-        [RestartRequired]
-        public bool BuildingReworks { get; set; } = false;
-
+        // [BuildingReworks*], one feature per building
         [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs 50% more Carbon Dioxide.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksTerrarium { get; set; } = true;
+        public bool BuildingReworksTerrarium { get; set; } = false;
 
         [Option("Ice-E Fan", "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds 300 kg of ice, and its meltwater can leave by pipe.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksIceFan { get; set; } = true;
+        public bool BuildingReworksIceFan { get; set; } = false;
 
         [Option("Algae Distiller", "Adds an optional Carbon Dioxide pipe input: 20% more algae, and a bit more polluted water.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksDistiller { get; set; } = true;
+        public bool BuildingReworksDistiller { get; set; } = false;
 
         [Option("Hydrofan", "Brings the Hydrofan back as a radiator: the liquid piped through it cools or heats the room to the temperature you set.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksHydrofan { get; set; } = true;
+        public bool BuildingReworksHydrofan { get; set; } = false;
 
         [Option("Ore Scrubber", "Stops a Duplicant only as long as the cleaning takes, and cleans the Duplicant too.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksOreScrubber { get; set; } = true;
+        public bool BuildingReworksOreScrubber { get; set; } = false;
 
         [Option("Incubator", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworksIncubator { get; set; } = true;
+        public bool BuildingReworksIncubator { get; set; } = false;
 
         [Option("Sublimation Station", "Can also process Polluted Mud into polluted oxygen and polluted water.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        [OptionDlc(FeatureDlc.SpacedOut)]
-        public bool BuildingReworksSublimation { get; set; } = true;
+        public bool BuildingReworksSublimation { get; set; } = false;
 
         [Option("Steam Engine", "The hotter the steam at launch, the faster the rocket.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        [OptionDlc(FeatureDlc.SpacedOut)]
-        public bool BuildingReworksSteamEngine { get; set; } = true;
+        public bool BuildingReworksSteamEngine { get; set; } = false;
 
         [Option("Radiation Lamp", "Shines brighter, gives light, and can burn Enriched Uranium for much stronger radiation.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        [OptionDlc(FeatureDlc.SpacedOut)]
-        public bool BuildingReworksRadiationLamp { get; set; } = true;
+        public bool BuildingReworksRadiationLamp { get; set; } = false;
 
         // [RocketHatchAccess]
         [Option("Rocket hatch access", "Choose who may board or leave each rocket, from the door permissions screen on its habitat module or its inner door.\n• Right arrow: may board. Left arrow: may leave.\n• During a launch or a crew call, the crew's orders come first.\n• A Duplicant forbidden to leave can get stuck inside.", Buildings)]

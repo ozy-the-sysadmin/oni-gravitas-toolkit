@@ -35,9 +35,10 @@ namespace GravitasToolkit.Core
 
         public static LocString CategoryDuplicants = "Duplicants";
         public static LocString CategoryBuildings = "Buildings";
+        public static LocString CategoryReworks = "Building reworks";
         public static LocString CategoryAutomation = "Automation";
         public static LocString CategoryRooms = "Rooms";
-        public static LocString CategoryRobots = "Robots & remote work";
+        public static LocString CategoryRobots = "Robots";
         public static LocString CategoryStorage = "Storage & supply";
         public static LocString CategoryInformation = "Information & overlays";
         public static LocString CategoryInterface = "Interface & controls";
@@ -51,6 +52,7 @@ namespace GravitasToolkit.Core
             {
                 case FeatureCategory.Duplicants: return CategoryDuplicants;
                 case FeatureCategory.Buildings: return CategoryBuildings;
+                case FeatureCategory.Reworks: return CategoryReworks;
                 case FeatureCategory.Automation: return CategoryAutomation;
                 case FeatureCategory.Rooms: return CategoryRooms;
                 case FeatureCategory.Robots: return CategoryRobots;

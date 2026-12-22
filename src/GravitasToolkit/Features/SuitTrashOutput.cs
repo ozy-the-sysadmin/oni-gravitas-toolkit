@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features
     /// functional while nothing is attached, which would stop the dock from charging suits.
     /// The toggle takes effect after a restart.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:SuitLocker", Stage = FeatureStage.Beta)]
+    [FeatureInfo(FeatureCategory.Reworks, "building:SuitLocker", Stage = FeatureStage.Beta)]
     internal sealed class SuitTrashOutput : Feature
     {
         /// <summary>How far from a dock (in cells, summed over both axes) waste is still sent to it.</summary>

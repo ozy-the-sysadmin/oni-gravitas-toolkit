@@ -7,6 +7,8 @@ namespace GravitasToolkit.Core
     {
         Duplicants,
         Buildings,
+        /// <summary>Changes how one building of the base game works. Its tab lists every stage.</summary>
+        Reworks,
         Automation,
         Rooms,
         Robots,

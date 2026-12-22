@@ -6,7 +6,7 @@
 # oxidizer tank it needs. The @option tags sit on the scenarios: the last one runs with every option off.
 Feature: Building reworks, Steam Engine
 
-  @option:BuildingReworks
+  @option:BuildingReworksSteamEngine
   Scenario: The hottest steam makes the rocket faster, but not as fast as petroleum
     Given the speed of a rocket with a Petroleum Engine, its two tanks, a Robo-Pilot and a nosecone
     And a landed rocket with a Steam Engine, a Robo-Pilot and a nosecone
@@ -15,7 +15,7 @@ Feature: Building reworks, Steam Engine
     Then the rocket's engine power is 40
     And the rocket is slower than the one with the Petroleum Engine
 
-  @option:BuildingReworks
+  @option:BuildingReworksSteamEngine
   Scenario: The power is fixed at launch and kept through save and load
     Given a landed rocket with a Steam Engine, a Robo-Pilot and a nosecone
     And its Steam Engine holds 150 kg of Steam at 400 °C
@@ -25,7 +25,7 @@ Feature: Building reworks, Steam Engine
     And 3 seconds of game time pass
     Then the rocket's engine power is 37
 
-  @option:BuildingReworks
+  @option:BuildingReworksSteamEngine
   Scenario: After landing the power follows the steam aboard again
     Given a landed rocket with a Steam Engine, a Robo-Pilot and a nosecone
     And its Steam Engine holds 150 kg of Steam at 400 °C

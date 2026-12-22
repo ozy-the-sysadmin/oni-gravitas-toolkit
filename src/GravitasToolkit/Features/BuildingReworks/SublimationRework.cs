@@ -10,6 +10,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// The Sublimation Station can also take Polluted Mud, chosen in its side panel: the mud's Polluted Dirt becomes
     /// Polluted Oxygen at the station's usual rate and its Polluted Water spills on the floor.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:SublimationStation", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Dlc = FeatureDlc.SpacedOut, Stage = FeatureStage.Alpha)]
     internal sealed class SublimationRework : BuildingRework
     {
         private const float DirtOxygen = 0.66f;
@@ -25,6 +26,8 @@ namespace GravitasToolkit.Features.BuildingReworks
         {
             instance = this;
         }
+
+        public override string Id => "BuildingReworksSublimation";
 
         public override string PrefabId => SublimationStationConfig.ID;
 

@@ -2,7 +2,7 @@
 # Duplicant, with chlorine in proportion. Without the rework every pass takes 10 seconds and 70 g of Chlorine, and
 # leaves the germs on the Duplicant. Getting in and out adds about 3 seconds to either. Who stops is the base game's
 # rule: only a Duplicant carrying something germy; that scenario has no control run, as it holds either way.
-@option:BuildingReworks
+@option:BuildingReworksOreScrubber
 Feature: Building reworks, Ore Scrubber
 
   Scenario: A Duplicant with lightly germy ore leaves clean within seconds

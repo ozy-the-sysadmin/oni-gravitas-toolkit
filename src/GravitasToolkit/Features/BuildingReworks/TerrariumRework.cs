@@ -12,6 +12,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// The terrarium's state machine asks for Water by name and waits for its waste to be emptied: the two patches
     /// answer for the recipe in use.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:AlgaeHabitat", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class TerrariumRework : BuildingRework
     {
         private const float PollutedWaterRate = 0.01f;
@@ -35,16 +36,19 @@ namespace GravitasToolkit.Features.BuildingReworks
             instance = this;
         }
 
+        public override string Id => "BuildingReworksTerrarium";
+
         public override string PrefabId => AlgaeHabitatConfig.ID;
 
         public override bool IsWanted(Options options) => options.BuildingReworksTerrarium;
 
         protected override void InstallPatches()
         {
-            Patch(AccessTools.Method(typeof(AlgaeHabitat.SMInstance), nameof(AlgaeHabitat.SMInstance.HasEnoughMass)),
-                "AlgaeHabitat.SMInstance.HasEnoughMass", postfix: nameof(HasEnoughMass_Postfix));
-            Patch(AccessTools.Method(typeof(AlgaeHabitat.SMInstance), nameof(AlgaeHabitat.SMInstance.NeedsEmptying)),
-                "AlgaeHabitat.SMInstance.NeedsEmptying", postfix: nameof(NeedsEmptying_Postfix));
+            base.InstallPatches();
+            Postfix(AccessTools.Method(typeof(AlgaeHabitat.SMInstance), nameof(AlgaeHabitat.SMInstance.HasEnoughMass)),
+                nameof(HasEnoughMass_Postfix), "AlgaeHabitat.SMInstance.HasEnoughMass");
+            Postfix(AccessTools.Method(typeof(AlgaeHabitat.SMInstance), nameof(AlgaeHabitat.SMInstance.NeedsEmptying)),
+                nameof(NeedsEmptying_Postfix), "AlgaeHabitat.SMInstance.NeedsEmptying");
         }
 
         public override void Configure(BuildingDef def)

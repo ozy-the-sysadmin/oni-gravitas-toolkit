@@ -8,7 +8,7 @@
 # control run; the last one checks the restart with the option off instead.
 Feature: Building reworks: Ice-E Fan
 
-  @option:BuildingReworks
+  @option:BuildingReworksIceFan
   Scenario: The ice cools the room with nobody at the crank
     Given a lab
     And the lab is insulated
@@ -17,7 +17,7 @@ Feature: Building reworks: Ice-E Fan
     Then the air around the Ice-E Fan cools below 15 °C within 120 seconds
     And Water from the Ice-E Fan lies in the lab within 120 seconds
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksIceFan @no-control
   Scenario: Duplicants fill it with more ice than the base game's 50 kg
     Given a lab
     And a finished Ice-E Fan in the lab
@@ -25,7 +25,7 @@ Feature: Building reworks: Ice-E Fan
     And a Duplicant in the lab
     Then Duplicants bring the Ice-E Fan more than 150 kg of Ice within 120 seconds
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksIceFan @no-control
   Scenario: Its ice and its meltwater pipe are kept through save and load
     Given a lab
     And a finished Ice-E Fan in the lab

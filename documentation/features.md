@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (116), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (124), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -12,7 +12,7 @@ tab and its switch defaults to off for new players, whatever the Default column 
   `DuplicantListSearch`.
 - **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`, `RandomLooks`,
   `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`,
-  `BuildingReworks`.
+  the nine `BuildingReworks*`.
 
 Columns:
 - **Default**: of the on/off option. Sub-options are in `Options.cs`.
@@ -50,11 +50,9 @@ Columns:
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | on | no | nothing | — | orig |
 | `AutoEject` | Neural Vacillator and Teleporter finish without the button press; the automatic finish leaves the camera alone (trait shown as a notification, not a dialog). | on | no | nothing | acceptance/AutoEject.feature | orig |
 | `BatchStyles` | Apply to All / Apply to Room for a building's blueprint (skin). | on | no | skins, saved by the game | — | orig |
 | `RandomLooks` | Randomise Looks drag tool in the tool bar (and the PC interface): every finished building in the area with two or more usable looks gets a random other one; joined pieces (drywall, mouldings, farm tiles, wires, found through the game's `AnimTileable` / `KAnimGraphTileVisualizer` joins) change per connected group, the whole group even past the area (tinted while dragging). Filter All / Backwall / Buildings; "N restyled" pop-up; Undo of the last drag at the foot of the filter list (not saved). No hotkey. | off | no | skins, saved by the game | — | Moono (2026-12-20) |
-| `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | — | orig, Moono |
 | `RotateBuildings` | Most buildings the game keeps in one orientation can be mirrored (FlipH); one-cell buildings placed anywhere (sensors, switches, vents) turn to any side (R360). Tiles, doors, utilities, backwall objects, rocket modules, ladders, fire poles, Printing Pods and chained buildings (launch pads and their ports) left alone, and about twenty whose code places things on a fixed side (list and reasons in the class). Offsets used without `Rotatable` (generator exhaust, element emitters and droppers, fabricator products, the Grooming Station critter spot) are mirrored when a mirrored building spawns. Defs carry the rotation once the option has ever been on (`RotateBuildingsUsed`; options files from before the flag count as used), so a save keeps mirrored buildings with the option off; a player who never used it gets no `Rotatable` on these buildings; the option gates only the build tool (blueprints keep their saved orientation). | on | yes | orientation of mirrored or turned buildings (the game's `Rotatable`) | — | Moono (2026-12-02) |
 | `Blueprints` + `BlueprintsSignName`, `BlueprintsCreatorName` | Save areas as blueprint files, browse them, place them as build orders. See [blueprints.md](blueprints.md). | on | no | nothing of its own; settings of unfinished sites ride in the game's `Constructable.reconstructableState`; files in `Documents/Klei/OxygenNotIncluded/BlueprintLibrary` | UiShots | Moono |
 | `BuildableBackwall` | Natural Backwall in the Base menu, next to Drywall. | on | yes | build orders of `GravitasToolkit_NaturalBackwall` | — | orig, Moono |
@@ -66,19 +64,39 @@ Columns:
 | `DrywallHidesPipes` | Drywall drawn in front of pipes, rails and wires (between LogicWires and LogicGates). What Drywall would then hide is brought to GasFront: Sticker Bombs, food splats, plugged-in sleeping slugs (Plug Slug and the pipe slugs, so also in front of their wire or pipe), the launch pad tower; stickers and splats put back to their own depth while a save is written. Live toggle. Drywall in a tile's cell (Mesh, Airflow, any tile) is allowed by the base game already. | on | no | nothing | — | Moono (2026-12-03) |
 | `ReplacePowerBridges` | Build a wire bridge (any of the three) over another, or a joint plate (either) over another, to replace it, as tiles and wires are; a tile (anything that replaces floor tiles) over a joint plate. Same connector cells only (same orientation or a half turn). The order sits in the centre cell; the old one works until it is replaced. Deconstruct and Cancel act on a joint plate only in its own cell; its filter stays the game's (Buildings), so the Wires filter never takes a plate out of a wall. Conflicts with `ReplaceWireBridges`. | on | yes | nothing: an unfinished bridge-over-bridge order is left out of the save, its delivered materials saved loose (the base game cannot load a wire bridge order); tile-over-plate orders are the game's own | — | Moono (2026-12-03) |
 | `MiniPodDeconstruct` | The Mini-Pod can be deconstructed (Spaced Out); a rebuilt one must be activated again. | on | no | nothing | — | orig |
+| `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock, and with none in stock picks a discovered material (last used, else most held) so the build tool comes. | on | no | nothing (orders are the game's own) | — | Moono (2026-11-25) |
+| `TubeCrossings` | Transit tubes cross ladders and fire poles. | on | no | nothing beyond the buildings | — | orig |
+
+## Building reworks
+
+How one building of the base game works. This tab lists every stage, so all the switches for a building are together.
+Numbers and reasons of the `BuildingReworks*` features: [building-reworks.md](building-reworks.md).
+
+| Option id | What it does | Default | Restart | Saves | Tests | Status |
+|---|---|---|---|---|---|---|
+| `BuildingReworksTerrarium` | Algae Terrarium also runs on Polluted Water, from a pipe or its pool; absorbs more Carbon Dioxide. | **off** | yes | nothing | `tools/acceptance/BuildingReworksTerrarium.feature` | Moono (2026-12-21) |
+| `BuildingReworksIceFan` | Ice-E Fan cools through its metal body with nobody cranking; 300 kg of ice; meltwater output pipe. | **off** | yes | nothing | `tools/acceptance/BuildingReworksIceFan.feature` | Moono (2026-12-21) |
+| `BuildingReworksDistiller` | Algae Distiller: optional Carbon Dioxide input for more Algae and Polluted Water. | **off** | yes | nothing | `tools/acceptance/BuildingReworksDistiller.feature` | Moono (2026-12-21) |
+| `BuildingReworksHydrofan` | Hydrofan back in the build menu as a piped radiator with a thermostat. | **off** | yes | its temperature | `tools/acceptance/BuildingReworksHydrofan.feature` | Moono (2026-12-21) |
+| `BuildingReworksOreScrubber` | Ore Scrubber: a pass lasts as long as the cleaning, and cleans the Duplicant too. | **off** | yes | nothing | `tools/acceptance/BuildingReworksOreScrubber.feature` | Moono (2026-12-21) |
+| `BuildingReworksIncubator` | Incubator: power alone doubles incubation; a lullaby lasts 3 cycles inside. | **off** | yes | nothing | `tools/acceptance/BuildingReworksIncubator.feature` | Moono (2026-12-21) |
+| `BuildingReworksSublimation` | Sublimation Station: Polluted Mud as a second material (Spaced Out). | **off** | yes | the material | `tools/acceptance/BuildingReworksSublimation.feature` | Moono (2026-12-21) |
+| `BuildingReworksSteamEngine` | Steam Engine: more power from hotter steam (Spaced Out). | **off** | yes | the power for the flight under way | `tools/acceptance/BuildingReworksSteamEngine.feature` | Moono (2026-12-21) |
+| `BuildingReworksRadiationLamp` | Radiation Lamp: stronger, gives light, takes Enriched Uranium (Spaced Out). | **off** | yes | the fuel | `tools/acceptance/BuildingReworksRadiationLamp.feature` | Moono (2026-12-21) |
+| `BetterAirFilters` | Deodorizers on walls and ceilings. | on | yes | nothing (orientation is the game's rotation) | — | orig, Moono |
+| `AthleticGenerator` + `…Cap` (25 %) | Manual Generator output +1.25 % per Athletics point, capped. | on | no | nothing | — | orig |
 | `PipedSodaFountain` | Gas input for CO2 on the Soda Fountain. | on | yes | nothing | — | Moono |
 | `PipedSuperComputer` | Liquid input for Water on the Super Computer. | on | yes | nothing | — | orig |
-| `PlanWithoutMaterials` | Build orders with a discovered material that is short or out of stock; they wait until it exists. Undiscovered materials stay hidden; auto-select still prefers stock, and with none in stock picks a discovered material (last used, else most held) so the build tool comes. | on | no | nothing (orders are the game's own) | — | Moono (2026-11-25) |
 | `SuitTrashOutput` | Suit docks get a rail output, a gas output and (Jet Suit Dock) a liquid output for worn suits and leftovers, sent to the nearest dock within 10 cells with a rail or pipe built. | on | yes | nothing | — | rail: orig; gas and liquid: Moono |
-| `TubeCrossings` | Transit tubes cross ladders and fire poles. | on | no | nothing beyond the buildings | — | orig |
+| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | **off** | yes | `TerminalLink` on controllers (off-world home dock; kept while off); off-world links kept out of the game's saved link (save bracket) | — | orig; rocket interior: Moono (2026-11-26) |
+| `SweepyDockPorts` | Conveyor and liquid outputs on Sweepy's Dock. | on | yes | nothing | — | Moono |
+| `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | — | orig |
 
 ## Automation
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | — | orig |
 | `InstantDoorControl` + `InstantDoorControlBuildings` | A door's Open / Auto / Locked setting takes effect at once, no Toggle errand (any building with the game's `Door`, other mods' doors too); the sub-option does the same for the enable/disable button (`BuildingEnabledButton`) only. Transpilers OR the feature into the game's `DebugHandler.InstantBuildMode` test in `Door.QueueStateChange` and `Toggleable.QueueToggle`. | off | no | nothing | — | Moono (2026-12-21: door states and the enable/disable button, on, off and live toggle) |
-| `BuildingReworks` + one switch per building (`BuildingReworksTerrarium`, `...IceFan`, `...Distiller`, `...Hydrofan`, `...OreScrubber`, `...Incubator`, `...Sublimation`, `...SteamEngine`, `...RadiationLamp`; all on) | Nine rarely used buildings get a job of their own; numbers, reasons and measurements in [building-reworks.md](building-reworks.md). | **off** | yes (every switch) | the Hydrofan's temperature, the Sublimation Station's and Radiation Lamp's material, a Steam Engine's power for the flight under way | `tools/acceptance/BuildingReworks*.feature` | Moono (2026-12-21) |
 | `RocketHatchAccess` | Spaced Out: the game's door permissions screen on a habitat module and on its interior door (same rules, stored on the module), titled Boarding Permissions, right arrow = may board, left arrow = may leave, robot rows hidden; per Duplicant and a default per model. A postfix on `PassengerRocketModule.RefreshAccessStatus` only tightens the game's door rules (exterior door = boarding, interior door = leaving); during a crew call or a pending launch the game's crew orders stand alone. The screen's AccessControl calls are pointed at our rules by a transpiler when the target is a habitat module. The save body holds the game's own door rules (save bracket). Copied with Copy Settings. Off: the doors follow the game again; rules kept. | off | no | `RocketHatchPermissions` on habitat modules where a rule was set | — | Moono (2026-12-21: board/leave blocked, crew call, live off/on, saved and loaded with the option off and without the mod, an ordinary door's screen after) |
 | `InstantSwitchToggle` | Shift+click flips a switch without selecting it; on a Steam Deck a long press (A or a finger held 0.35 s still on it, `DeckLongPress`). | on | no | nothing | — | orig, Moono |
 | `LogicLabels` | Sensor and gate settings written on the building in the automation overlay. | on | no | nothing | — | orig |
@@ -92,14 +110,12 @@ Columns:
 | `GymSchedule` | The Gym room (Athletics bonus on Manual Generators) and an Exercise shift: Duplicants run Manual Generators in a Gym. | on | yes | `GymScheduleData` on the colony; Exercise hours are saved as Work | — | orig |
 | `MoreRooms` + `MoreRoomsWorkshop`, `…Gallery`, `…PrivateWashroom`, `…Museum`, `…Pantry`, `…Substation`, `…LockerRoom`, `…MudRoom`, `…Bathhouse`, `…ServiceBay`, `…HospitalBonus`, `…KitchenBonus`, `…GreenhouseBonus` | Ten new room types with bonuses (the Gym is `GymSchedule`'s); small bonuses in the game's Hospital (Triage Cot healing, doctor speed), Kitchen (cooking speed) and Greenhouse (fertilizer time), live. | on; Hospital, Kitchen and Greenhouse bonuses **off** | yes (each room type; the three bonuses no) | nothing (room types are recomputed; longer fertilizer is a plain saved time) | — | orig |
 
-## Robots & remote work
+## Robots
 
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
-| `RemoteWork` + 16 `RemoteWork*` sub-options | Remote Worker Dock and Controller rework: reach, ladders, light oil, power, off-world control, farming, switches. Bionic Booster Pack. | **off** | yes | `TerminalLink` on controllers (off-world home dock; kept while off); off-world links kept out of the game's saved link (save bracket) | — | orig; rocket interior: Moono (2026-11-26) |
 | `RobotBoosters` + `…BatteryDrain` (0) | Rovers, Biobots and Flydos take one Bionic booster. | **off** | yes | `RobotBoosterSlot` + an extra storage on robots | — | orig; Flydo: Moono (2026-11-26) |
 | `RoverRecharge` | Low Rovers ask for Power Banks (Spaced Out + Bionic). | **off** | yes | `RoverPowerBankUser` + an extra storage on Rovers | — | orig |
-| `SweepyDockPorts` | Conveyor and liquid outputs on Sweepy's Dock. | on | yes | nothing | — | Moono |
 
 ## Storage & supply
 

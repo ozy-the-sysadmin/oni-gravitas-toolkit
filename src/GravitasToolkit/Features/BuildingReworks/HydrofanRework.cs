@@ -14,6 +14,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// the building holds nothing. With the switch off the building is hidden again and existing ones are the base game's
     /// hand-operated Hydrofan; the thermostat setting stays in the save.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:LiquidCooledFan", Tags = FeatureTags.AddsBuildings | FeatureTags.ChangesBalance | FeatureTags.SavedWithColony, Stage = FeatureStage.Alpha)]
     internal sealed class HydrofanRework : BuildingRework
     {
         private const float Watts = 60f;
@@ -29,6 +30,8 @@ namespace GravitasToolkit.Features.BuildingReworks
             instance = this;
         }
 
+        public override string Id => "BuildingReworksHydrofan";
+
         public override string PrefabId => LiquidCooledFanConfig.ID;
 
         public override bool IsWanted(Options options) => options.BuildingReworksHydrofan;
@@ -37,10 +40,11 @@ namespace GravitasToolkit.Features.BuildingReworks
 
         protected override void InstallPatches()
         {
-            Patch(AccessTools.Method(typeof(LiquidCooledFanConfig), nameof(LiquidCooledFanConfig.ConfigureBuildingTemplate)),
-                "LiquidCooledFanConfig.ConfigureBuildingTemplate", prefix: nameof(ConfigureBuildingTemplate_Prefix));
-            Patch(AccessTools.Method(typeof(LiquidCooledFanConfig), nameof(LiquidCooledFanConfig.CreateBuildingDef)),
-                "LiquidCooledFanConfig.CreateBuildingDef", postfix: nameof(CreateBuildingDef_Postfix));
+            base.InstallPatches();
+            Prefix(AccessTools.Method(typeof(LiquidCooledFanConfig), nameof(LiquidCooledFanConfig.ConfigureBuildingTemplate)),
+                nameof(ConfigureBuildingTemplate_Prefix), "LiquidCooledFanConfig.ConfigureBuildingTemplate");
+            Postfix(AccessTools.Method(typeof(LiquidCooledFanConfig), nameof(LiquidCooledFanConfig.CreateBuildingDef)),
+                nameof(CreateBuildingDef_Postfix), "LiquidCooledFanConfig.CreateBuildingDef");
         }
 
         // The game reads Deprecated, the ports and the power need while it registers the def, before Configure.

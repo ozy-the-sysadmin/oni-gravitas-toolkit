@@ -6,7 +6,7 @@
 # one checks a start with every option off.
 Feature: Building reworks: Algae Distiller
 
-  @option:BuildingReworks
+  @option:BuildingReworksDistiller
   Scenario: Piped Carbon Dioxide gives more Algae
     Given a lab
     And a finished Algae Distiller in the lab
@@ -22,7 +22,7 @@ Feature: Building reworks: Algae Distiller
       | Polluted Water | 460  |
       | Slime          | -600 |
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksDistiller @no-control
   Scenario: Without a gas pipe it works as before
     Given a lab
     And a finished Algae Distiller in the lab
@@ -36,7 +36,7 @@ Feature: Building reworks: Algae Distiller
       | Polluted Water | 400  |
       | Slime          | -600 |
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksDistiller @no-control
   Scenario: Another gas waits in the pipe and the distiller works as before
     Given a lab
     And a finished Algae Distiller in the lab
@@ -53,7 +53,7 @@ Feature: Building reworks: Algae Distiller
       | Slime          | -600 |
     And the Gas Pipe carries Oxygen within 5 seconds
 
-  @option:BuildingReworks
+  @option:BuildingReworksDistiller
   Scenario: The gas it holds is kept through save and load, and used
     Given a lab
     And a finished Algae Distiller in the lab

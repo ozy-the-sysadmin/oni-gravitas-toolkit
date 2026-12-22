@@ -88,13 +88,24 @@ namespace GravitasToolkit.Core
             public string Name;
             public bool IsAll;
             public FeatureCategory Category;
-            /// <summary>The Beta or Alpha tab: its stage's features from every category. The other tabs list stable ones.</summary>
+            /// <summary>The Beta or Alpha tab: its stage's features from every category.</summary>
             public bool IsStage;
             public FeatureStage Stage;
             public readonly List<Card> Cards = new List<Card>();
             public GameObject Button;
             public LocText Count;
             public string LastText;
+
+            /// <summary>Building reworks lists every stage, so that all the switches for one building are together; the
+            /// other categories and All list stable features.</summary>
+            public bool Lists(FeatureEntry entry)
+            {
+                if (IsStage)
+                {
+                    return entry.Stage == Stage;
+                }
+                return (IsAll || entry.Category == Category) && (entry.Stage == FeatureStage.Stable || (!IsAll && Category == FeatureCategory.Reworks));
+            }
         }
 
         private sealed class Card
@@ -386,40 +397,20 @@ namespace GravitasToolkit.Core
             {
                 cards.Add(new Card { Entry = entry });
             }
-            Tab all = new Tab { Name = T.TabAll, IsAll = true };
-            foreach (Card card in cards)
-            {
-                if (card.Entry.Stage == FeatureStage.Stable)
-                {
-                    all.Cards.Add(card);
-                }
-            }
-            tabs.Add(all);
+            AddTab(new Tab { Name = T.TabAll, IsAll = true });
             foreach (FeatureCategory category in (FeatureCategory[])Enum.GetValues(typeof(FeatureCategory)))
             {
-                Tab tab = new Tab { Name = T.CategoryName(category), Category = category };
-                foreach (Card card in all.Cards)
-                {
-                    if (card.Entry.Category == category)
-                    {
-                        tab.Cards.Add(card);
-                    }
-                }
-                if (tab.Cards.Count > 0)
-                {
-                    tabs.Add(tab);
-                }
+                AddTab(new Tab { Name = T.CategoryName(category), Category = category });
             }
-            AddStageTab(FeatureStage.Beta, T.TabBeta);
-            AddStageTab(FeatureStage.Alpha, T.TabAlpha);
+            AddTab(new Tab { Name = T.TabBeta, IsStage = true, Stage = FeatureStage.Beta });
+            AddTab(new Tab { Name = T.TabAlpha, IsStage = true, Stage = FeatureStage.Alpha });
         }
 
-        private void AddStageTab(FeatureStage stage, string name)
+        private void AddTab(Tab tab)
         {
-            Tab tab = new Tab { Name = name, IsStage = true, Stage = stage };
             foreach (Card card in cards)
             {
-                if (card.Entry.Stage == stage)
+                if (tab.Lists(card.Entry))
                 {
                     tab.Cards.Add(card);
                 }
@@ -1665,11 +1656,7 @@ namespace GravitasToolkit.Core
             {
                 return card.Entry.SearchText.Contains(query);
             }
-            if (currentTab.IsStage)
-            {
-                return card.Entry.Stage == currentTab.Stage;
-            }
-            return card.Entry.Stage == FeatureStage.Stable && (currentTab.IsAll || card.Entry.Category == currentTab.Category);
+            return currentTab.Lists(card.Entry);
         }
 
         private void HeaderHover(Card card, bool over)

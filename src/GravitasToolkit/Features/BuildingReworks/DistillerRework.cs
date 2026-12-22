@@ -8,6 +8,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// The Algae Distiller gets an optional gas input. While it holds Carbon Dioxide it uses some with the Slime and makes
     /// more Algae and Polluted Water, mass for mass; without, it runs as in the base game.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:AlgaeDistillery", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class DistillerRework : BuildingRework
     {
         private const float CarbonDioxideRate = 0.1f;
@@ -25,6 +26,8 @@ namespace GravitasToolkit.Features.BuildingReworks
         {
             instance = this;
         }
+
+        public override string Id => "BuildingReworksDistiller";
 
         public override string PrefabId => AlgaeDistilleryConfig.ID;
 

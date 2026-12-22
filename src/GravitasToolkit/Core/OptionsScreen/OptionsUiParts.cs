@@ -297,9 +297,10 @@ namespace GravitasToolkit.Core
             {
                 case FeatureCategory.Duplicants: return "sprite:ic_dupe|sprite:codexIconDupes";
                 case FeatureCategory.Buildings: return "sprite:codexIconBuildings";
+                case FeatureCategory.Reworks: return "sprite:icon_action_repair|sprite:icon_category_utilities";
                 case FeatureCategory.Automation: return "sprite:icon_category_automation|sprite:overlay_logic";
                 case FeatureCategory.Rooms: return "sprite:codexIconRooms|sprite:overlay_rooms";
-                case FeatureCategory.Robots: return "sprite:icon_inventory_sweepys|building:RemoteWorkerDock|sprite:icon_category_utilities";
+                case FeatureCategory.Robots: return "sprite:icon_inventory_sweepys|sprite:icon_category_utilities";
                 case FeatureCategory.Storage: return "sprite:ic_storage|sprite:icon_archetype_storage|building:StorageLocker";
                 case FeatureCategory.Information: return "sprite:eye_icon|sprite:icon_display_screen_properties|sprite:ui_tips";
                 case FeatureCategory.Interface: return "sprite:icon_gear";

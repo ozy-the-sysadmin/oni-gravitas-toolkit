@@ -14,6 +14,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// enough of it melts, the rest keeps its temperature. Nothing of ours is saved: ice and meltwater are in the fan's
     /// own two storages, so with the switch off an existing fan is a base-game fan that may hold more ice than it orders.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:IceCooledFan", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class IceFanRework : BuildingRework
     {
         private const float IceCapacity = 300f;
@@ -32,6 +33,8 @@ namespace GravitasToolkit.Features.BuildingReworks
             instance = this;
         }
 
+        public override string Id => "BuildingReworksIceFan";
+
         public override string PrefabId => IceCooledFanConfig.ID;
 
         public override bool IsWanted(Options options) => options.BuildingReworksIceFan;
@@ -40,16 +43,17 @@ namespace GravitasToolkit.Features.BuildingReworks
 
         protected override void InstallPatches()
         {
-            Patch(AccessTools.Method(typeof(IceCooledFanConfig), nameof(IceCooledFanConfig.CreateBuildingDef)),
-                "IceCooledFanConfig.CreateBuildingDef", postfix: nameof(CreateBuildingDef_Postfix));
-            Patch(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.DoCooling)),
-                "IceCooledFan.DoCooling", prefix: nameof(DoCooling_Prefix));
-            Patch(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.HasMaterial)),
-                "IceCooledFan.HasMaterial", postfix: nameof(HasMaterial_Postfix));
-            Patch(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.UpdateMeter)),
-                "IceCooledFan.UpdateMeter", prefix: nameof(UpdateMeter_Prefix));
-            Patch(AccessTools.Method(typeof(IceCooledFan.States), nameof(IceCooledFan.States.InitializeStates)),
-                "IceCooledFan.States.InitializeStates", postfix: nameof(InitializeStates_Postfix));
+            base.InstallPatches();
+            Postfix(AccessTools.Method(typeof(IceCooledFanConfig), nameof(IceCooledFanConfig.CreateBuildingDef)),
+                nameof(CreateBuildingDef_Postfix), "IceCooledFanConfig.CreateBuildingDef");
+            Prefix(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.DoCooling)),
+                nameof(DoCooling_Prefix), "IceCooledFan.DoCooling");
+            Postfix(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.HasMaterial)),
+                nameof(HasMaterial_Postfix), "IceCooledFan.HasMaterial");
+            Prefix(AccessTools.Method(typeof(IceCooledFan), nameof(IceCooledFan.UpdateMeter)),
+                nameof(UpdateMeter_Prefix), "IceCooledFan.UpdateMeter");
+            Postfix(AccessTools.Method(typeof(IceCooledFan.States), nameof(IceCooledFan.States.InitializeStates)),
+                nameof(InitializeStates_Postfix), "IceCooledFan.States.InitializeStates");
         }
 
         // Here rather than in Configure: the recipe and the research entry are made from the def while it is registered.

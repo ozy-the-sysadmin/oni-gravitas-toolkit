@@ -4,7 +4,7 @@
 # The lamp runs without wires ("has power"). The @option tags sit on the scenarios: the last one runs with every option off.
 Feature: Building reworks, Radiation Lamp
 
-  @option:BuildingReworks
+  @option:BuildingReworksRadiationLamp
   Scenario: The lamp gives more radiation and light along its beam
     Given a lab
     And a finished Radiation Lamp on the lab's left wall
@@ -15,7 +15,7 @@ Feature: Building reworks, Radiation Lamp
     And the 10 tiles in front of the Radiation Lamp get at least 1000 lux
     And the Radiation Lamp turns 10 kg of Uranium Ore into 5 kg of Depleted Uranium per cycle
 
-  @option:BuildingReworks
+  @option:BuildingReworksRadiationLamp
   Scenario: A Duplicant supplies the fuel the player picks
     Given a lab
     And a finished Radiation Lamp on the lab's left wall
@@ -28,7 +28,7 @@ Feature: Building reworks, Radiation Lamp
     And the Radiation Lamp emits 800 rads
     And the Radiation Lamp turns 5 kg of Enriched Uranium into 4 kg of Depleted Uranium per cycle
 
-  @option:BuildingReworks
+  @option:BuildingReworksRadiationLamp
   Scenario: The fuel chosen is kept through save and load
     Given a lab
     And a finished Radiation Lamp on the lab's left wall

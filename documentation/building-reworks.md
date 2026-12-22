@@ -1,8 +1,12 @@
 # Building reworks
 
-One option (`BuildingReworks`, alpha, off by default) with one switch per building, all on. Code:
-`src/GravitasToolkit/Features/BuildingReworks/`, one `BuildingRework` per building. Everything is read at load, so every
-switch needs a restart. A part that is off, or that fails on a game build, leaves its building as the game made it.
+Nine features, one per building (`BuildingReworksTerrarium`...), alpha, off by default. Code:
+`src/GravitasToolkit/Features/BuildingReworks/`, one `BuildingRework` (a `Feature`) per building. Everything is read at
+load, so every switch needs a restart. One that is off, or that fails on a game build, leaves its building as the game
+made it. In the options they share the Building reworks tab with every other feature that changes how one building of
+the base game works (`FeatureCategory.Reworks`; owner, 2026-12-21): a new one goes there, whatever its stage.
+
+Version 0.29.0 had one switch over the nine; [options-and-saves.md](options-and-saves.md) says how its files are read.
 
 Rules the owner set (2026-12-21): balance against the game's normal mechanics, not against player tricks; no conveyor
 ports (Auto-Sweepers do that); keep the annoyances that are a puzzle; one or two changes per building.
@@ -95,6 +99,3 @@ last minute, after 170 s at 25 °C and 340 s at 10 °C.
 | Fan, copper, alone | 1,839 kJ | 1,840 kJ (33.5 kg of ice melted) |
 | Fan, copper, cranked 58 s | 2,260 kJ, with a Duplicant's own heat and breath in the room | 2,370 kJ (43.2 kg of ice melted) |
 | Hydrofan, water at 70 °C | -1,204 kJ | -1,205 kJ |
-
-**Switches**: no spec starts the game with one switch off (the harness sets whole features); checked by a pilot over two
-starts with alternate switches on, 2026-12-21: each building changed only with its own switch.

@@ -4,7 +4,7 @@
 # speed and a lullaby lasts 1 cycle. The base game's Incubator stops when the egg hatches but runs again, critter inside,
 # once its power comes back or the colony is loaded: hence the load in the last scenario. The save holds nothing of the
 # rework's own, so no scenario loads one with every option off. The Incubator runs without wires ("has power").
-@option:BuildingReworks
+@option:BuildingReworksIncubator
 Feature: Building reworks, Incubator
 
   Scenario: A powered Incubator keeps an egg warm without a lullaby

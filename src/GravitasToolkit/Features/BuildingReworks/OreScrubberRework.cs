@@ -11,6 +11,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// A pass lasts as long as the cleaning takes, at the base game's speed, and uses chlorine in proportion. What is
     /// left of the pass once the carried items are clean goes to the Duplicant's own germs. Who stops is unchanged.
     /// </summary>
+    [FeatureInfo(FeatureCategory.Reworks, "building:OreScrubber", Tags = FeatureTags.ChangesBalance, Stage = FeatureStage.Alpha)]
     internal sealed class OreScrubberRework : BuildingRework
     {
         private const float MinPassSeconds = 2f;
@@ -25,20 +26,23 @@ namespace GravitasToolkit.Features.BuildingReworks
             instance = this;
         }
 
+        public override string Id => "BuildingReworksOreScrubber";
+
         public override string PrefabId => OreScrubberConfig.ID;
 
         public override bool IsWanted(Options options) => options.BuildingReworksOreScrubber;
 
         protected override void InstallPatches()
         {
-            Patch(AccessTools.Method(typeof(OreScrubber.Work), nameof(OreScrubber.Work.OnStartWork)), "OreScrubber.Work.OnStartWork",
-                postfix: nameof(OnStartWork_Postfix));
-            Patch(AccessTools.Method(typeof(OreScrubber.Work), nameof(OreScrubber.Work.OnWorkTick)), "OreScrubber.Work.OnWorkTick",
-                prefix: nameof(OnWorkTick_Prefix));
-            Patch(AccessTools.Method(typeof(OreScrubber), nameof(OreScrubber.RequirementDescriptors)), "OreScrubber.RequirementDescriptors",
-                postfix: nameof(RequirementDescriptors_Postfix));
-            Patch(AccessTools.Method(typeof(OreScrubber), nameof(OreScrubber.EffectDescriptors)), "OreScrubber.EffectDescriptors",
-                postfix: nameof(EffectDescriptors_Postfix));
+            base.InstallPatches();
+            Postfix(AccessTools.Method(typeof(OreScrubber.Work), nameof(OreScrubber.Work.OnStartWork)),
+                nameof(OnStartWork_Postfix), "OreScrubber.Work.OnStartWork");
+            Prefix(AccessTools.Method(typeof(OreScrubber.Work), nameof(OreScrubber.Work.OnWorkTick)),
+                nameof(OnWorkTick_Prefix), "OreScrubber.Work.OnWorkTick");
+            Postfix(AccessTools.Method(typeof(OreScrubber), nameof(OreScrubber.RequirementDescriptors)),
+                nameof(RequirementDescriptors_Postfix), "OreScrubber.RequirementDescriptors");
+            Postfix(AccessTools.Method(typeof(OreScrubber), nameof(OreScrubber.EffectDescriptors)),
+                nameof(EffectDescriptors_Postfix), "OreScrubber.EffectDescriptors");
         }
 
         public override void Configure(BuildingDef def)

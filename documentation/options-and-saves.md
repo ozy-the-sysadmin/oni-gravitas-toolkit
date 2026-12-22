@@ -88,7 +88,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 - PLib options, `[ConfigFile(IndentOutput: true, SharedConfigLocation: true)]`: stored in
   `Documents/Klei/OxygenNotIncluded/mods/config/GravitasToolkit/config.json`, outside the mod folder, so a Workshop
   update does not wipe it.
-- Every `[JsonProperty]` member is written (`OptionsFileConverter`), with `"FileFormat": 2`: a player keeps the values
+- Every `[JsonProperty]` member is written (`OptionsFileConverter`), with `"FileFormat": 3`: a player keeps the values
   they have when a later version changes a default; only an option the file does not have yet takes its default. At load
   (`KeepAtLoad`) a missing file is created with this version's defaults, and a file without `FileFormat` (0.26 and 0.27
   wrote only values that differed from the defaults) is read with the defaults of that time for what it leaves out
@@ -99,6 +99,10 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
   It stays null until the toggle is used.
+- A change to the options that would lose a player's choice raises `FileFormat` and gets a step in
+  `OptionsFileConverter.Upgrade`, which edits the old file's JSON before it is read; the retired option is known only
+  there. Moving a feature to another tab needs none: the file knows options by property name, never by category.
+  Format 3: 0.29.0's switch over the building reworks is gone; where it was off, each building's own switch is off.
 - Unknown keys in an old file are ignored; PLib rewrites the file without them.
 - Stages (`[FeatureInfo(Stage = FeatureStage.Beta / Alpha)]`, `Core/FeatureStages.cs`): the `Options` constructor
   turns a beta or alpha feature's switch off (its on/off option; an enum switch to its first value; a feature without
@@ -123,7 +127,7 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
 - Card category, icon, chips (Adds buildings, Changes balance, Saved with colony, Adds content, DLC), title and summary
   come from `[FeatureInfo]` on the feature class. "Restart needed" comes from `[RestartRequired]`. "Adds content" is
   left out beside "Adds buildings".
-- Tabs per category and "All features" list stable features; under "Not yet stable", a Beta and an Alpha tab list
+- Tabs per category and "All features" list stable features, except Building reworks, which lists every stage; under "Not yet stable", a Beta and an Alpha tab list
   those stages' features from every category, each with its stage's chip (not a filter label) and a note on top of its
   help. With nothing pointed at, the help pane says what the open stage tab means. Search over names, descriptions,
   setting names and chip names (so "changes balance" lists the features with that chip; "adds content" also finds those

@@ -1,28 +1,23 @@
 using System;
+using System.Collections.Generic;
 using GravitasToolkit.Core;
+using HarmonyLib;
 
 namespace GravitasToolkit.Features.BuildingReworks
 {
-    /// <summary>One building's part of <see cref="BuildingReworks"/>. It can be off, or fail, without the others.</summary>
-    internal abstract class BuildingRework
+    /// <summary>
+    /// A feature that gives one base-game building a job of its own. Ports, materials and recipes are set on the building
+    /// def while it is registered, so its switch needs a restart; buildings already in a colony follow their def.
+    /// </summary>
+    internal abstract class BuildingRework : Feature
     {
-        private BuildingReworks feature;
-        private bool installed;
-        private bool broken;
+        private static readonly Dictionary<string, BuildingRework> byPrefab = new Dictionary<string, BuildingRework>();
+
+        /// <summary>One postfix serves every rework.</summary>
+        private static bool registrationPatched;
 
         /// <summary>The building it changes.</summary>
         public abstract string PrefabId { get; }
-
-        /// <summary>Reads this building's switch.</summary>
-        public abstract bool IsWanted(Options options);
-
-        /// <summary>True when this building should differ from the base game; every patch body returns early otherwise.</summary>
-        public bool Active => installed && !broken && BuildingReworks.IsOn;
-
-        /// <summary>Patches, through <see cref="Patch"/>.</summary>
-        protected virtual void InstallPatches()
-        {
-        }
 
         /// <summary>Changes the def and its prefabs, once at start-up.</summary>
         public virtual void Configure(BuildingDef def)
@@ -34,37 +29,47 @@ namespace GravitasToolkit.Features.BuildingReworks
         {
         }
 
-        internal void Install(BuildingReworks owner, bool wanted)
+        protected override void InstallPatches()
         {
-            feature = owner;
-            if (!wanted)
+            FollowRegistration();
+        }
+
+        protected override void KeepWhileOff()
+        {
+            FollowRegistration();
+        }
+
+        private void FollowRegistration()
+        {
+            byPrefab[PrefabId] = this;
+            registrationPatched = registrationPatched || PatchShared(typeof(BuildingRework),
+                AccessTools.Method(typeof(BuildingConfigManager), nameof(BuildingConfigManager.RegisterBuilding)),
+                "BuildingConfigManager.RegisterBuilding", postfix: nameof(RegisterBuilding_Postfix));
+        }
+
+        // Runs once per building config at start-up, after its three prefabs exist.
+        private static void RegisterBuilding_Postfix(BuildingConfigManager __instance, IBuildingConfig config)
+        {
+            if (!__instance.configTable.TryGetValue(config, out BuildingDef def) || def == null || def.BuildingComplete == null
+                || !byPrefab.TryGetValue(def.PrefabID, out BuildingRework rework))
             {
                 return;
             }
-            installed = true;
             try
             {
-                InstallPatches();
+                if (rework.Active)
+                {
+                    rework.Configure(def);
+                }
+                else
+                {
+                    rework.KeepSavedData(def);
+                }
             }
             catch (Exception e)
             {
-                MarkBroken("install threw: " + e);
+                rework.MarkBroken("configuring " + def.PrefabID + " threw: " + e);
             }
-        }
-
-        /// <summary>A patch with methods of this class; when it cannot be applied, this building stays as in the base game.</summary>
-        protected void Patch(System.Reflection.MethodBase target, string targetName, string prefix = null, string postfix = null, string transpiler = null)
-        {
-            if (!broken && !feature.PatchPartOn(GetType(), target, targetName, prefix, postfix, transpiler))
-            {
-                broken = true;
-            }
-        }
-
-        internal void MarkBroken(string reason)
-        {
-            broken = true;
-            Log.Warn("BuildingReworks: " + PrefabId + " stays as in the base game: " + reason);
         }
     }
 }

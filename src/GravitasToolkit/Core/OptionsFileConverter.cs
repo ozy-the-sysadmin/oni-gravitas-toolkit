@@ -13,16 +13,19 @@ namespace GravitasToolkit.Core
     /// player keeps the values they had when a later version changes a default; only an option the file does not
     /// have yet takes its default. Versions 0.26 and 0.27 wrote only the values that differed from the defaults: such a
     /// file (no <see cref="FormatKey"/>) is read with the defaults of that time for what it leaves out, and written
-    /// again in full at load (<see cref="KeepAtLoad"/>).
+    /// again in full at load (<see cref="KeepAtLoad"/>). A later format is brought up to date on the JSON, one step per
+    /// format (<see cref="Upgrade"/>), before the values are read: a retired option is known there and nowhere else.
     /// </summary>
     internal sealed class OptionsFileConverter : JsonConverter
     {
         private const string FormatKey = "FileFormat";
-        private const int Format = 2;
+
+        /// <summary>1: no key, only what differed from the defaults. 2: every value. 3: no switch over all the building reworks.</summary>
+        private const int Format = 3;
 
         private static List<KeyValuePair<string, PropertyInfo>> properties;
 
-        /// <summary>The file read last had no <see cref="FormatKey"/>: it must be written again in full.</summary>
+        /// <summary>The file read last is of an earlier format: it must be written again.</summary>
         private static bool readOldFormat;
 
         public override bool CanConvert(Type objectType) => objectType == typeof(Options);
@@ -65,13 +68,14 @@ namespace GravitasToolkit.Core
                 return options;
             }
             JObject file = JObject.Load(reader);
-            bool oldFormat = file.Property(FormatKey) == null;
-            readOldFormat |= oldFormat;
+            int format = file.Value<int?>(FormatKey) ?? 1;
+            readOldFormat |= format < Format;
+            Upgrade(file, format);
             foreach (KeyValuePair<string, PropertyInfo> pair in Properties())
             {
                 if (!file.TryGetValue(pair.Key, out JToken token))
                 {
-                    if (oldFormat && FeatureStages.CodedDefaults.TryGetValue(pair.Value.Name, out object coded))
+                    if (format == 1 && FeatureStages.CodedDefaults.TryGetValue(pair.Value.Name, out object coded))
                     {
                         pair.Value.SetValue(options, coded);
                     }
@@ -90,9 +94,31 @@ namespace GravitasToolkit.Core
             return options;
         }
 
+        private static void Upgrade(JObject file, int format)
+        {
+            if (format < 3)
+            {
+                SplitBuildingReworks(file);
+            }
+        }
+
+        /// <summary>Version 0.29.0 had one switch over the building reworks, off by default, and one per building, on by
+        /// default. Now each building's own switch decides, so with the common one off they are off.</summary>
+        private static void SplitBuildingReworks(JObject file)
+        {
+            if (file.Value<bool?>("BuildingReworks") != false)
+            {
+                return;
+            }
+            foreach (string building in new[] { "Terrarium", "IceFan", "Distiller", "Hydrofan", "OreScrubber", "Incubator", "Sublimation", "SteamEngine", "RadiationLamp" })
+            {
+                file["BuildingReworks" + building] = false;
+            }
+        }
+
         /// <summary>
-        /// At load: a player without an options file gets one now, with the defaults of this version, and a file in the
-        /// format of 0.26 and 0.27 is written again in full, so later default changes do not reach them.
+        /// At load: a player without an options file gets one now, with the defaults of this version, and a file in an
+        /// earlier format is written again in full, so later default changes do not reach them.
         /// </summary>
         public static void KeepAtLoad()
         {
@@ -107,7 +133,7 @@ namespace GravitasToolkit.Core
             {
                 POptions.WriteSettings(current);
                 readOldFormat = false;
-                Log.Info(missing ? "options file created with this version's defaults" : "options file written in full, keeping the values it meant");
+                Log.Info(missing ? "options file created with this version's defaults" : "options file brought up to date, keeping the values it meant");
             }
         }
     }

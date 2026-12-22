@@ -6,7 +6,7 @@
 # one checks a start with every option off.
 Feature: Building reworks: Algae Terrarium
 
-  @option:BuildingReworks
+  @option:BuildingReworksTerrarium
   Scenario: Piped Polluted Water keeps it going with nothing to empty
     Given a lab
     And a finished Algae Terrarium in the lab
@@ -20,7 +20,7 @@ Feature: Building reworks: Algae Terrarium
     And nothing waits to be emptied from the Algae Terrarium
     And Duplicants stop carrying Water to the Algae Terrarium within 5 seconds
 
-  @option:BuildingReworks
+  @option:BuildingReworksTerrarium
   Scenario: It makes oxygen wholly under Polluted Water
     Given a lab
     And a finished Algae Terrarium in the lab
@@ -32,7 +32,7 @@ Feature: Building reworks: Algae Terrarium
       | Algae  | -30 |
     And nothing waits to be emptied from the Algae Terrarium
 
-  @option:BuildingReworks @no-control
+  @option:BuildingReworksTerrarium @no-control
   Scenario: On Water it works as before
     Given a lab
     And a finished Algae Terrarium in the lab
@@ -46,7 +46,7 @@ Feature: Building reworks: Algae Terrarium
       | Water          | -300 |
     And Duplicants carry Water to the Algae Terrarium by hand again
 
-  @option:BuildingReworks
+  @option:BuildingReworksTerrarium
   Scenario: With a pipe it first uses the Polluted Water that waited to be emptied, also after a load
     Given a lab
     And a finished Algae Terrarium in the lab

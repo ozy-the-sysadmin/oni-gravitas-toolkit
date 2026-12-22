@@ -30,7 +30,7 @@ namespace GravitasToolkit.Features
     /// prefabs at load, so turning the option on or off takes a restart; turned off without one, the
     /// ports stop at once and the dock's items are marked for sweeping again.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Robots, "building:SweepBotStation|building:SweepBot|sprite:overlay_conveyor", Tags = FeatureTags.ChangesBalance,
+    [FeatureInfo(FeatureCategory.Reworks, "building:SweepBotStation|building:SweepBot|sprite:overlay_conveyor", Tags = FeatureTags.ChangesBalance,
         Summary = "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves by rail and pipe.", IdeaBy = "Yeetmaster", IdeaMod = "Sweepy Dock Output Ports")]
     internal sealed class SweepyDockPorts : Feature
     {
