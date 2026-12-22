@@ -109,7 +109,8 @@ Every list comes from the game's live objects, read when the interface is built:
 - **Build block**: the search key cap shows "/" as in the mock; the game's Find key (Ctrl+F) also opens it. Recent
   = the last 6 buildings taken this session. Search lists researched buildings (all in sandbox); the drawer shows
   unbuildable ones faint. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
-- **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large. The
+- **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
+  Blueprints is the last small square; the last of an odd number is as tall as both rows. The
   overlay legend stands 12 above the overlays block (above the priority row if it would reach it). The game's tool
   filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and

@@ -19,7 +19,6 @@ namespace GravitasToolkit.Features.PcHud
         public const float BigWidth = 68f;
         public const float BigPitch = 72f;
         public static float SectionGap => PcLayout.Tight ? 8f : 14f;
-        public static float BlueprintsGap => PcLayout.Tight ? 7f : 10f;
 
         /// <summary>Height of a full-height button in the bar (big tools, Blueprints): the bar less its padding.</summary>
         public const float TallHeight = PcLayout.BarHeight - 16f;
