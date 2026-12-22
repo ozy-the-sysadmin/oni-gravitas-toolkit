@@ -207,6 +207,11 @@ namespace GravitasToolkit.Features
             }
             DebugHandler.SetDebugEnabled(on);
             ours = on;
+            if (!leavingColony && PlanScreen.Instance != null)
+            {
+                // Debug mode decides which debug buildings the build menu offers.
+                PlanScreen.Instance.Refresh();
+            }
             if (BuildWatermark.Instance != null)
             {
                 BuildWatermark.Instance.RefreshText();

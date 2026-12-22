@@ -384,7 +384,7 @@ namespace GravitasToolkit.Features.PcHud
             offered.Clear();
             foreach (PlanScreen.ToggleEntry entry in PlanScreen.Instance.toggleEntries)
             {
-                foreach (BuildingDef def in entry.buildingDefs)
+                foreach (BuildingDef def in DeckWheels.Buildings(entry))
                 {
                     if (Offered(def) && !offered.Contains(def))
                     {

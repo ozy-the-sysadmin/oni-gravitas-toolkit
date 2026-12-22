@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Features.SteamDeck;
 using OniKit.Ui;
 using UnityEngine;
 
@@ -69,8 +70,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Which buildings show and which can be built, as one number (the panel is redrawn when it changes).</summary>
         private static int Structure(PlanScreen.ToggleEntry entry)
         {
-            int n = entry.buildingDefs.Count;
-            foreach (BuildingDef def in entry.buildingDefs)
+            List<BuildingDef> all = DeckWheels.Buildings(entry);
+            int n = all.Count;
+            foreach (BuildingDef def in all)
             {
                 n = n * 31 + (PcBuildBlock.Offered(def) ? 1 : 0);
             }
@@ -168,6 +170,7 @@ namespace GravitasToolkit.Features.PcHud
         private static List<Section> Sections(PlanScreen.ToggleEntry entry)
         {
             List<Section> sections = new List<Section>();
+            List<BuildingDef> all = DeckWheels.Buildings(entry);
             Dictionary<string, Section> byTitle = new Dictionary<string, Section>();
             Section other = new Section { Title = PcBuildText.OtherSection };
             foreach (PlanScreen.PlanInfo info in TUNING.BUILDINGS.PLANORDER)
@@ -179,7 +182,7 @@ namespace GravitasToolkit.Features.PcHud
                 foreach (KeyValuePair<string, string> item in info.buildingAndSubcategoryData)
                 {
                     BuildingDef def = Assets.GetBuildingDef(item.Key);
-                    if (def == null || !entry.buildingDefs.Contains(def) || !PcBuildBlock.Offered(def))
+                    if (def == null || !all.Contains(def) || !PcBuildBlock.Offered(def))
                     {
                         continue;
                     }

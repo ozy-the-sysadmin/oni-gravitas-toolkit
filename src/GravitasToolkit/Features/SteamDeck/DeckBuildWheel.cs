@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 PlanScreen.ToggleEntry entry = Entries[i];
                 int count = 0;
-                foreach (BuildingDef def in entry.buildingDefs)
+                foreach (BuildingDef def in DeckWheels.Buildings(entry))
                 {
                     if (DeckWheels.Shown(def))
                     {
@@ -181,7 +181,7 @@ namespace GravitasToolkit.Features.SteamDeck
             {
                 entryIndex = index;
                 shown.Clear();
-                foreach (BuildingDef def in Entries[index].buildingDefs)
+                foreach (BuildingDef def in DeckWheels.Buildings(Entries[index]))
                 {
                     if (DeckWheels.Shown(def))
                     {
@@ -278,7 +278,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 HashSet<BuildingDef> seen = new HashSet<BuildingDef>();
                 foreach (PlanScreen.ToggleEntry entry in Entries)
                 {
-                    foreach (BuildingDef def in entry.buildingDefs)
+                    foreach (BuildingDef def in DeckWheels.Buildings(entry))
                     {
                         if (!seen.Add(def) || !def.ShouldShowInBuildMenu() || !def.IsAvailable()
                             || PlanScreen.Instance.GetBuildableState(def) == PlanScreen.RequirementsState.Invalid)
