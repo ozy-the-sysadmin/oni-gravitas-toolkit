@@ -1,12 +1,18 @@
 {
   "feature": "Settings in the automation overlay",
   "file": "tools/acceptance/LogicLabels.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "The automation overlay writes a sensor\u0027s setting on it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The label size setting enlarges the labels on show",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

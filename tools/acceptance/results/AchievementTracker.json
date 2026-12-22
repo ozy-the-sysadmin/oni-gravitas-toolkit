@@ -1,9 +1,9 @@
 {
   "feature": "Achievement tracker",
   "file": "tools/acceptance/AchievementTracker.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "The trophy button opens the colony\u0027s achievements with their progress",
@@ -15,6 +15,18 @@
       "name": "A pinned achievement is kept through save and load",
       "verdict": "pass",
       "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "An achievement that can no longer be earned is announced",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Announcing earned achievements only leaves out the lost ones",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {

@@ -3,7 +3,7 @@
   "file": "tools/acceptance/BuildingReworksSteamEngine.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.28.2-dev.16\u002B513f6a3.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
   "scenarios": [
     {
       "name": "The hottest steam makes the rocket faster, but not as fast as petroleum",
@@ -19,6 +19,12 @@
     },
     {
       "name": "After landing the power follows the steam aboard again",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The steam heat needed for more power follows its setting",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

@@ -77,6 +77,9 @@ paths.
   - A long frame shows in the same frame's figures under Moono, and one frame late on the original player.
   - `QualitySettings.vSyncCount` can be decided by Moono's launch option or its settings; the Performance monitor then
     shows Moono's value.
+  - Rows stay blank while a list scrolls when the list's content has its own `Canvas` (PLib's scroll pane, so our options
+    window): Moono does not see the rows as moved and leaves them culled. A bare list shows it without this mod
+    (2026-12-22, v2026.12.19.01).
   - Changing the resolution at run time throws in the game's `KCanvasScaler.OnResize` under Moono: one launch per
     resolution.
   - Moono's game tweaks **switch themselves off** when a mod patches a method they guard ("steps aside" in the log, the

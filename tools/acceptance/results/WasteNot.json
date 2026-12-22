@@ -1,9 +1,9 @@
 {
   "feature": "Food freshness",
   "file": "tools/acceptance/WasteNot.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "Duplicants eat the oldest food first",
@@ -19,6 +19,12 @@
     },
     {
       "name": "The minimum freshness is kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A new food storage starts at the minimum freshness set in the options",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

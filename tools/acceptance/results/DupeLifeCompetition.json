@@ -1,9 +1,9 @@
 {
   "feature": "Dupe Life: matches and arguments",
   "file": "tools/acceptance/DupeLifeCompetition.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "Two friends play a match at the arcade",
@@ -13,6 +13,18 @@
     },
     {
       "name": "Rivals at the water cooler argue",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With frequent arguments, rivals argue on a roll that usually keeps the peace",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "No rivals form while arguments and rivals are set to None",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

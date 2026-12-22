@@ -1,9 +1,9 @@
 {
   "feature": "Germs absorbed",
   "file": "tools/acceptance/GermsAbsorbed.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
   "scenarios": [
     {
       "name": "A Duplicant breathing Slimelung absorbs it, shown on its status",
@@ -25,6 +25,54 @@
     },
     {
       "name": "Absorbed germs are kept through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With half the germs needed, a Duplicant below its usual threshold wakes up sick",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Where untreated illness cannot kill, a Duplicant lives on at the last stage",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With 5 cycles before death, an illness untreated for 3 leaves 2",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Fewer cycles before death leave a dying Duplicant one cycle",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "An illness that got worse leaves an after-effect once cured",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With after-effects off, the same illness leaves none",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, Internal Contamination leaves the Duplicant",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With serious alerts only, the alert of a second stage goes",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

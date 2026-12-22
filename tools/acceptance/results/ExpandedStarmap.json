@@ -1,12 +1,12 @@
 {
   "feature": "Expanded starmap",
   "file": "tools/acceptance/ExpandedStarmap.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.15\u002B91f4d4d.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
-      "name": "New colony's Space button opens the Space sheet",
+      "name": "New colony\u0027s Space button opens the Space sheet",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
@@ -18,7 +18,7 @@
       "reason": ""
     },
     {
-      "name": "Each planetoid's starmap label shows its light, more of it nearer the sun",
+      "name": "Each planetoid\u0027s starmap label shows its light, more of it nearer the sun",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
@@ -30,7 +30,25 @@
       "reason": ""
     },
     {
-      "name": "An eclipse leaves the colony's asteroid without sunlight",
+      "name": "An eclipse leaves the colony\u0027s asteroid without sunlight",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turning the Eclipses setting off ends an eclipse",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With the eclipse and flare notices off, an eclipse comes without a notice",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Turning the Solar flares setting off ends a flare",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
@@ -48,13 +66,31 @@
       "reason": ""
     },
     {
+      "name": "With the time between comets set to Rare, the next one is 120 to 200 cycles away",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A comet set to stay Long leaves after 20 to 30 cycles",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
       "name": "A rocket that reaches a wormhole comes out at its white hole",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
     },
     {
-      "name": "Beside the sun, a rocket's Solar Panel Module makes more than the game's 60 W",
+      "name": "Beside the sun, a rocket\u0027s Solar Panel Module makes more than the game\u0027s 60 W",
+      "verdict": "pass",
+      "control": "blocked: setup failed: a rocket with a Solar Panel Module in space: Exception: no 9-cell stretch of surface under open sky on Vitalino for a Launch Pad at OniTests.StarmapSpecsSteps.LaunchRocket(String[] modules, Func\u00602 beforeLaunch)\u002BMoveNext()",
+      "reason": ""
+    },
+    {
+      "name": "With the least set to 50 %, a rocket\u0027s Solar Panel Module makes 30 W at the edge of the starmap",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

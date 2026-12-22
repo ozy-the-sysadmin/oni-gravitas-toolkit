@@ -1,9 +1,9 @@
 {
   "feature": "Building reworks: Ice-E Fan",
   "file": "tools/acceptance/BuildingReworksIceFan.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.28.2-dev.16\u002B513f6a3.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "The ice cools the room with nobody at the crank",
@@ -19,6 +19,18 @@
     },
     {
       "name": "Its ice and its meltwater pipe are kept through save and load",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "The cooling without a Duplicant follows its setting",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A fan that had enough ice asks for more when it is set to hold more",
       "verdict": "pass",
       "control": "n/a: by design (@no-control)",
       "reason": ""

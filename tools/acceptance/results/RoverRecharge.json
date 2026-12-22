@@ -1,12 +1,18 @@
 {
   "feature": "Rovers take Power Banks",
   "file": "tools/acceptance/RoverRecharge.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A low Rover asks for a Power Bank",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A Rover asks for a Power Bank at the battery level set",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

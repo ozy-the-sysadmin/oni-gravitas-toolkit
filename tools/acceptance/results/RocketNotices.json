@@ -1,12 +1,24 @@
 {
   "feature": "Rocket notices",
   "file": "tools/acceptance/RocketNotices.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A notice appears when a rocket reaches its destination in space",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With the arrival notice off, only the notice that nothing is left to collect appears",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With the notice for nothing left to collect off, only the arrival notice appears",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

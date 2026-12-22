@@ -1,0 +1,21 @@
+{
+  "feature": "Strength of the new rooms\u0027 bonuses",
+  "file": "tools/acceptance/MoreRoomsBonuses.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
+  "scenarios": [
+    {
+      "name": "Doubled room morale reaches a Duplicant who is in a Gallery",
+      "verdict": "pass",
+      "control": "blocked: setup failed: the lab has become a \u0022Gallery\u0022: not within 60 s of game time: the lab is a Miscellaneous Room, not a Gallery",
+      "reason": ""
+    },
+    {
+      "name": "Doubled work bonuses make washing in a Mud Room faster still",
+      "verdict": "pass",
+      "control": "blocked: setup failed: the lab has become a \u0022Mud Room\u0022: not within 60 s of game time: the lab is a Miscellaneous Room, not a Mud Room",
+      "reason": ""
+    }
+  ]
+}

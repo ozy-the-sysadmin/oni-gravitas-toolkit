@@ -1,12 +1,18 @@
 {
   "feature": "Show building ranges",
   "file": "tools/acceptance/BuildingRanges.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "Selecting a pump shows the area it draws from",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Set to show only while placing, a selected pump shows no area",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

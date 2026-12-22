@@ -3,7 +3,7 @@
   "file": "tools/acceptance/BuildingReworksSublimation.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.28.2-dev.15\u002B8e41bd0.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
   "scenarios": [
     {
       "name": "Choosing Polluted Mud drops the Polluted Dirt it holds and asks for mud",

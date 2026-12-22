@@ -1,9 +1,9 @@
 {
   "feature": "Steel Ladder",
   "file": "tools/acceptance/SteelLadder.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "The Steel Ladder is in the Base menu",
@@ -27,6 +27,12 @@
       "name": "A built Steel Ladder is kept through save and load",
       "verdict": "pass",
       "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The climbing speed set in the options applies to a built Steel Ladder",
+      "verdict": "pass",
+      "control": "weak: passes with the option off",
       "reason": ""
     }
   ]

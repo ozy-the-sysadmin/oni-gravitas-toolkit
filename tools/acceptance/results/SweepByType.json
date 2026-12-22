@@ -1,12 +1,24 @@
 {
   "feature": "Sweep by type",
   "file": "tools/acceptance/SweepByType.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A sweep with a kind unticked marks only the other items",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Set to open with everything ticked, the filter forgets an unticked kind",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Set to open with nothing ticked, a sweep marks only the kind ticked since",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

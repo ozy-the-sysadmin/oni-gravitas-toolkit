@@ -1,12 +1,18 @@
 {
   "feature": "Supply buildings that are switched off",
   "file": "tools/acceptance/RefuelWhenDisabled.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A Coal Generator switched off by automation is still supplied with coal",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The supply of switched-off fabricators follows its own setting",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

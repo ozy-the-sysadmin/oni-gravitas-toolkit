@@ -1,12 +1,24 @@
 {
   "feature": "Randomise Looks tool",
   "file": "tools/acceptance/RandomLooks.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A drag of the Randomise Looks tool gives a building another look",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With the default look left out, the tool never gives it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Connected pieces can each get their own look",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

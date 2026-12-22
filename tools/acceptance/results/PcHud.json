@@ -1,12 +1,24 @@
 {
   "feature": "PC interface",
   "file": "tools/acceptance/PcHud.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.12\u002B3d37353.dirty",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "Searching the build bar and pressing Enter puts the building in hand",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The alerts list keeps to the number of rows asked for, and a click lists the rest",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The panels can be solid or see-through",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

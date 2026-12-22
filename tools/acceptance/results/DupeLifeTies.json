@@ -1,9 +1,9 @@
 {
   "feature": "Dupe Life: ties between Duplicants",
   "file": "tools/acceptance/DupeLifeTies.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A break spent together is remembered",
@@ -19,6 +19,18 @@
     },
     {
       "name": "A Duplicant relaxes beside a friend rather than on the nearest chair",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With ties forming fast, a bond of 43 already makes friends",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "With romantic partners off, a bond strong enough for partners makes best friends",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

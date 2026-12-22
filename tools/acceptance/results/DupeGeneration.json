@@ -1,9 +1,9 @@
 {
   "feature": "Duplicant editing and Printing Pod",
   "file": "tools/acceptance/DupeGeneration.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "A Printing Pod Duplicant card has a Customize button when editing covers the pod",
@@ -20,13 +20,19 @@
     {
       "name": "The colony start\u0027s Duplicant cards have a Customize button, and an edit comes into the new colony",
       "verdict": "pass",
-      "control": "",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {
       "name": "With editing set to Never, the colony start\u0027s cards have no Customize button",
       "verdict": "pass",
-      "control": "",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "Starting Duplicants have no more traits than the setting allows",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {

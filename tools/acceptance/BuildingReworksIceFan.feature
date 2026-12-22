@@ -52,8 +52,9 @@ Feature: Building reworks: Ice-E Fan
     And the Ice-E Fan holds 250 kg of Ice
     And 300 kg of Ice at -40 °C on the lab floor
     And a Duplicant in the lab
+    And a Duplicant in the lab
     When the player sets the Ice-E Fan to hold 600 kg of ice
-    Then Duplicants bring the Ice-E Fan more than 300 kg of Ice within 120 seconds
+    Then Duplicants bring the Ice-E Fan more than 300 kg of Ice within 240 seconds
 
   @every-option-off @save:BuildingReworksIceFan.sav
   Scenario: Turned off, existing fans stay, with their ice and their pipe

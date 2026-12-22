@@ -1,12 +1,18 @@
 {
   "feature": "Bionic stress and joy reactions",
   "file": "tools/acceptance/BionicStressReactions.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "New Bionic Duplicants roll the added stress reactions",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Set to Overjoyed only, new Bionics keep the game\u0027s stress reaction",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

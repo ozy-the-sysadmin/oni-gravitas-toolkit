@@ -1,12 +1,18 @@
 {
   "feature": "Material finder",
   "file": "tools/acceptance/MaterialFinder.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
   "scenarios": [
     {
       "name": "Picking a material in the Materials overlay marks what is built with it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Set to steady, the highlight does not pulse",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

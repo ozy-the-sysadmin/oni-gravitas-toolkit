@@ -1,9 +1,9 @@
 {
   "feature": "Floral Scent lifts morale",
   "file": "tools/acceptance/PollenMood.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
   "scenarios": [
     {
       "name": "A Duplicant who smells flowers gets 1 morale",
@@ -13,6 +13,12 @@
     },
     {
       "name": "Turned off, the morale goes at once",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "More morale, set in game, reaches a Duplicant who smells flowers",
       "verdict": "pass",
       "control": "ok",
       "reason": ""
