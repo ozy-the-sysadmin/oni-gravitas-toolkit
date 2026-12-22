@@ -224,13 +224,13 @@ namespace GravitasToolkit.Core
         /// numbers over wide ranges and tenths over narrow ones.</summary>
         public double RoundSliderValue(double value)
         {
-            if (IsInteger)
-            {
-                return Math.Round(value);
-            }
             if (Step > 0.0)
             {
                 return Math.Round(value / Step) * Step;
+            }
+            if (IsInteger)
+            {
+                return Math.Round(value);
             }
             if (Logarithmic)
             {
