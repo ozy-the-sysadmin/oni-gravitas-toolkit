@@ -62,7 +62,7 @@ Result:
 
 Features using it: SkillQueue, AutoSuitDelivery, BottlerAutoDrop, WasteNot (freshness slider), RenameAsteroids, GermSensorFilter,
 GermsAbsorbed, RemoteWork (controllers' home dock) (prefab components); ResearchQueue, CritterInventory,
-AchievementTracker, FilterableCompost, GymSchedule (colony-wide).
+AchievementTracker, FilterableCompost, GymSchedule, PcHud (critter and plant pins, added at the first pin) (colony-wide).
 
 Hidden buildings: BuildableBackwall and BuildableVacillator always register their building defs, hidden (no build menu,
 no research, no codex) when the option is off, so built ones and orders still load and work.

@@ -73,6 +73,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Left edge of what stands above the bar on the right (the priority row), else <see cref="Right"/>.</summary>
         public static float RightStackLeft;
 
+        /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
+        public static float DetailsTop;
+
         /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>
         public static bool AlertsShort;
 
@@ -109,6 +112,7 @@ namespace GravitasToolkit.Features.PcHud
             ToolsLeft = Right;
             RightStackTop = BarTop;
             RightStackLeft = Right;
+            DetailsTop = Height;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;
         }

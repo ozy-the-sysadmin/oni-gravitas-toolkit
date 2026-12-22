@@ -12,13 +12,13 @@ namespace GravitasToolkit.Features.PcHud
     /// The right column (mock "rightColumn"): one panel under the screens bar. The asteroid strip (every discovered
     /// asteroid in the game's world-hotkey order, the current one ringed in the accent, a red triangle or an amber dot
     /// for the worst diagnostic, the hotkey under each; a click switches as the game's world selector does), the
-    /// current asteroid's name and Duplicant count, the rockets landed on, orbiting or flying to it, then three tabs:
-    /// Pinned (<see cref="PcColumnPinned"/>), Critters &amp; plants (<see cref="PcColumnLife"/>) and Needs
-    /// (<see cref="PcColumnNeeds"/>). With a single asteroid (base game) the strip is left out.
+    /// current asteroid's name and Duplicant count, the rockets landed on, orbiting or flying to it, then four tabs:
+    /// Resources, Critters and Plants (<see cref="PcColumnList"/>: what the player pinned, everything behind "See all")
+    /// and Needs (<see cref="PcColumnNeeds"/>). With a single asteroid (base game) the strip is left out.
     /// At rest (mouse elsewhere) the panel is thin glass with its faint texts raised to the secondary colour, so the
     /// values stay readable over the world; under the mouse it is full glass.
     /// It ends above what stands over the bar on the right (the priority row while a tool is active,
-    /// <see cref="PcLayout.RightStackTop"/>) and shrinks or grows when that moves.
+    /// <see cref="PcLayout.RightStackTop"/>) and above the game's details panel (<see cref="PcLayout.DetailsTop"/>), and shrinks or grows when that moves.
     /// Replaces: the world selector, the colony diagnostics and the pinned resources panels (shrunk; the pinned panel
     /// is not read, the diagnostics panel's rows are read for their values).
     /// </summary>
@@ -32,8 +32,9 @@ namespace GravitasToolkit.Features.PcHud
 
         internal enum Tab
         {
-            Pinned,
-            Life,
+            Resources,
+            Critters,
+            Plants,
             Needs,
         }
 
@@ -41,7 +42,7 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform panel;
         private Image fill;
         private RectTransform content;
-        private Tab tab = Tab.Pinned;
+        private Tab tab = Tab.Resources;
         private bool hovered;
         private float nextRefresh;
         private int structure;
@@ -51,10 +52,10 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<LocText> faint = new List<LocText>();
         private readonly List<LocText> rockStatus = new List<LocText>();
         private LocText dupes;
-        private LocText[] tabCounts = new LocText[3];
+        private LocText needsCount;
         private Image needsDot;
-        private readonly PcColumnPinned pinned = new PcColumnPinned();
-        private readonly PcColumnLife life = new PcColumnLife();
+        /// <summary>The pinnable lists, by tab.</summary>
+        private readonly PcColumnList[] lists = { new PcResourceList(), new PcCritterList(), new PcPlantList() };
         private readonly PcColumnNeeds needs = new PcColumnNeeds();
 
         public override string Name => "Column";
@@ -69,12 +70,20 @@ namespace GravitasToolkit.Features.PcHud
         public override void Build(RectTransform root)
         {
             holder = root;
+            foreach (PcColumnList list in lists)
+            {
+                list.Redraw = Draw;
+            }
             Draw();
         }
 
         private WorldContainer World => ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
 
-        private float Height => Mathf.Max(260f, Mathf.Min(MaxHeight, PcLayout.RightStackTop - 12f - Top));
+        private const float MinHeight = 260f;
+
+        private static float Room => Mathf.Min(PcLayout.RightStackTop, PcLayout.DetailsTop) - PcLayout.Gap - Top;
+
+        private float Height => Mathf.Clamp(Room, MinHeight, MaxHeight);
 
         /// <summary>A number that changes when the column's frame must be drawn again (world, asteroids, rockets, tab, room).</summary>
         private int Structure()
@@ -140,17 +149,13 @@ namespace GravitasToolkit.Features.PcHud
             DrawTabs(y);
             y += 52f;
             content = PcKit.Rect(panel, "Content", 0f, y, Width, height - y - 8f);
-            switch (tab)
+            if (tab == Tab.Needs)
             {
-                case Tab.Life:
-                    life.Draw(content, faint);
-                    break;
-                case Tab.Needs:
-                    needs.Draw(content, faint);
-                    break;
-                default:
-                    pinned.Draw(content, faint);
-                    break;
+                needs.Draw(content, faint);
+            }
+            else
+            {
+                lists[(int)tab].Draw(content, faint);
             }
             FitToContent(y, height);
             ApplyRest();
@@ -275,10 +280,10 @@ namespace GravitasToolkit.Features.PcHud
             PcTheme t = PcKit.T;
             RectTransform bar = PcKit.Rect(panel, "Tabs", 8f, y, Width - 16f, 40f);
             PcKit.Rule(bar, "Line", 0f, 39f, Width - 16f, 1f);
-            string[] names = { PcColumnText.TabPinned, PcColumnText.TabLife, PcColumnText.TabNeeds };
+            string[] names = { PcColumnText.TabResources, PcColumnText.TabCritters, PcColumnText.TabPlants, PcColumnText.TabNeeds };
             float x = 0f;
-            RectTransform[] tabs = new RectTransform[3];
-            for (int i = 0; i < 3; i++)
+            RectTransform[] tabs = new RectTransform[names.Length];
+            for (int i = 0; i < names.Length; i++)
             {
                 Tab which = (Tab)i;
                 bool on = which == tab;
@@ -286,20 +291,15 @@ namespace GravitasToolkit.Features.PcHud
                 LocText label = PcKit.Label(rt, "Name", names[i], 11f, 10f, 200f, 20f, 15f, on ? t.T0 : t.T2, true);
                 label.overflowMode = TextOverflowModes.Overflow;
                 float w = PcKit.Width(label, names[i]);
-                float cx = 11f + w + (i == 2 ? 7f : 6f);
-                if (i == 2)
+                float tw = 11f + w + 11f;
+                if (which == Tab.Needs)
                 {
+                    float cx = 11f + w + 7f;
                     needsDot = PcKit.Icon(rt, "Dot", PcGlyphs.Dot, cx, 15.5f, 9f, 9f, t.Att);
-                    cx += 13f;
+                    needsCount = PcKit.Label(rt, "Count", string.Empty, cx + 13f, 10f, 40f, 20f, 15f, t.Att, true);
+                    needsCount.overflowMode = TextOverflowModes.Overflow;
+                    tw = cx + 13f + 20f + 11f;
                 }
-                LocText count = PcKit.Label(rt, "Count", string.Empty, cx, 10f, 40f, 20f, 15f, i == 2 ? t.Att : t.T3, i == 2, false);
-                count.overflowMode = TextOverflowModes.Overflow;
-                tabCounts[i] = count;
-                if (i != 2)
-                {
-                    faint.Add(count);
-                }
-                float tw = cx + 28f + 11f;
                 rt.sizeDelta = new Vector2(tw, 40f);
                 tabs[i] = rt;
                 UiKit.Image(rt, Color.clear, null, true);
@@ -388,6 +388,16 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            // On a small screen the details panel leaves no room: it is what the player asked for, the column steps aside.
+            bool fits = Room >= MinHeight || PcLayout.DetailsTop >= PcLayout.Height;
+            if (holder.gameObject.activeSelf != fits)
+            {
+                holder.gameObject.SetActive(fits);
+            }
+            if (!fits)
+            {
+                return;
+            }
             // The room changes at once when the priority row comes or goes (a tool picked or dropped).
             if (!Mathf.Approximately(Height, builtHeight))
             {
@@ -420,28 +430,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 UiKit.SetText(rockStatus[i], rockets[i].Status);
             }
-            UiKit.SetText(tabCounts[0], PcColumnPinned.Count(world).ToString());
-            UiKit.SetText(tabCounts[1], life.Total(world.id).ToString());
             int warn = needs.Warnings(world.id);
-            UiKit.SetText(tabCounts[2], warn > 0 ? warn.ToString() : string.Empty);
+            UiKit.SetText(needsCount, warn > 0 ? warn.ToString() : string.Empty);
             if (needsDot != null)
             {
                 needsDot.enabled = warn > 0;
             }
-            bool redraw;
-            switch (tab)
-            {
-                case Tab.Life:
-                    redraw = life.Refresh(world.id);
-                    break;
-                case Tab.Needs:
-                    redraw = needs.Refresh(world.id);
-                    break;
-                default:
-                    redraw = pinned.Refresh(world);
-                    break;
-            }
-            if (redraw)
+            if (tab == Tab.Needs ? needs.Refresh(world.id) : lists[(int)tab].Refresh(world.id))
             {
                 Draw();
             }
@@ -455,8 +450,10 @@ namespace GravitasToolkit.Features.PcHud
             fill = null;
             faint.Clear();
             rockStatus.Clear();
-            pinned.Forget();
-            life.Forget();
+            foreach (PcColumnList list in lists)
+            {
+                list.Forget();
+            }
             needs.Forget();
             PcColumnData.Forget();
         }

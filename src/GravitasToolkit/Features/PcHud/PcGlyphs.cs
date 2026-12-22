@@ -63,6 +63,15 @@ namespace GravitasToolkit.Features.PcHud
             p.Line(12f, 4f, 4f, 12f, 1.5f);
         }, S);
 
+        /// <summary>A push pin.</summary>
+        public static Sprite Pin => UiGlyphs.Make("PcPin", p =>
+        {
+            p.Box(5f, 12.5f, 11f, 14.5f);
+            p.Box(6f, 7f, 10f, 13f);
+            p.Box(3.5f, 5.5f, 12.5f, 7.5f);
+            p.Line(8f, 6f, 8f, 1f, 1.5f);
+        }, S);
+
         public static Sprite Chevron => UiGlyphs.Make("PcChevron", p => p.Triangle(3.333f, 5.667f, 12.667f, 5.667f, 8f, 11f), S);
 
         /// <summary>A full disc with a sector cut out: drawn with Image.fillAmount for the cycle's progress.</summary>

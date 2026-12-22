@@ -7,7 +7,7 @@ this page says how the build follows them and where it differs.
 
 Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
 Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
-Nothing is saved into the colony.
+Only the critter and plant kinds the player pins are saved with the colony.
 
 ## Structure
 
@@ -27,7 +27,8 @@ Nothing is saved into the colony.
 | `PcOverlays.cs` | Bottom, beside the build block: the overlays |
 | `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
 | `PcCard*.cs` | The card of the building in hand |
-| `PcColumn*.cs` | Right: asteroids, rockets, Pinned / Critters & plants / Needs |
+| `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants / Needs (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
+| `PcDetails.cs` | Raises the game's details panel, side screen included, above the tools |
 
 ### The layer
 
@@ -125,9 +126,16 @@ Every list comes from the game's live objects, read when the interface is built:
 - **Overlay legend** (`PcLegendSkin`): the game's legend, re-dressed in the theme (solid glass with the cut corner
   and edge, theme text colours, quiet rows) and restored when the HUD turns off. Content stays the game's in every
   overlay, the diagrams and the temperature overlay's mode toggles and range included.
-- **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit; no scroll area, "+n more"
-  instead. Right click on a pinned row unpins it. Critter notes show babies and eggs only (the census has no glum
+- **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit. Resources, Critters and
+  Plants are one list with three sources: folded, only what the player pinned, by name (owner's decision, 2026-12-22:
+  no "top 5"); "See all" opens everything in the column under headings (the game's resource categories, tame / wild,
+  farmed / wild), with a filter and a sort by name or amount. Rows keep their place when pinned. The pin at the row's
+  end or a right click pins and unpins. Critter pins are the Critter Inventory feature's (`CritterInventoryPins`), plant
+  pins are `PcPlantPins`; both are added to the colony at the first pin. The game's All Resources window stays one
+  click away (charts, notifications). Critter notes show babies and eggs only (the census has no glum
   count).
+- **Details panel**: the game's own, raised so its bottom is 12 above the tools; the column ends above it, and steps
+  aside while it is open where the screen leaves it under 260.
 
 ## Differences from the mock-ups
 
