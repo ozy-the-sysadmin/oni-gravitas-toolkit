@@ -316,6 +316,7 @@ namespace GravitasToolkit.Core
         [Option("Sublimation Station", "Can also process Polluted Mud into polluted oxygen and polluted water.", Buildings)]
         [JsonProperty]
         [RestartRequired]
+        [OptionDlc(FeatureDlc.SpacedOut)]
         public bool BuildingReworksSublimation { get; set; } = true;
 
         [Option("Steam Engine", "The hotter the steam at launch, the faster the rocket.", Buildings)]
