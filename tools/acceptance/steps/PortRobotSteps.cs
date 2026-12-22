@@ -37,7 +37,7 @@ namespace OniTests
         }
 
         /// <summary>Powers again what a Given powered: a load, or a circuit rebuilt, takes it away.</summary>
-        private static void KeepPowered()
+        internal static void KeepPowered()
         {
             if (!ScenarioContext.Values.TryGetValue(PoweredKey, out object v)) return;
             foreach (string name in (List<string>)v)

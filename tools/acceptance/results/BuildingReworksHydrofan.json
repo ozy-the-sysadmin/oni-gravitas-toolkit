@@ -1,0 +1,33 @@
+{
+  "feature": "Building reworks: Hydrofan",
+  "file": "tools/acceptance/BuildingReworksHydrofan.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.25\u002Bf9c0b6f.dirty",
+  "scenarios": [
+    {
+      "name": "Cold liquid cools the room",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Hot liquid heats the room up to the set temperature and no further",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "It is back in the build menu and keeps its temperature and pipes through save and load",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, existing Hydrofans and their pipes stay",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "feature": "Building reworks: Ice-E Fan",
+  "file": "tools/acceptance/BuildingReworksIceFan.feature",
+  "date": "2026-12-21",
+  "gameBuild": "766861",
+  "modVersion": "0.27.1-dev.25\u002Bf9c0b6f.dirty",
+  "scenarios": [
+    {
+      "name": "The ice cools the room with nobody at the crank",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Duplicants fill it with more ice than the base game\u0027s 50 kg",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "Its ice and its meltwater pipe are kept through save and load",
+      "verdict": "pass",
+      "control": "n/a: by design (@no-control)",
+      "reason": ""
+    },
+    {
+      "name": "Turned off, existing fans stay, with their ice and their pipe",
+      "verdict": "pass",
+      "control": "",
+      "reason": ""
+    }
+  ]
+}
