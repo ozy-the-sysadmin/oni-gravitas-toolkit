@@ -11,7 +11,7 @@ namespace GravitasToolkit.Features.Space
     /// <summary>
     /// "Rocket solar panels by distance" (Spaced Out), for colonies with a sun. In flight a rocket's Solar Panel Module
     /// makes a flat 60 W (ModuleSolarPanel.EnergySim200ms); here it follows the light of the rocket's hex instead:
-    /// 60 W × clamp(lux / 40,000, 0.25, 1.25), so 15 W at the rim and 75 W beside the sun (40,000 lux is the game's
+    /// 60 W × clamp(lux / 40,000, least, 1.25), so with the default least of 25 % 15 W at the rim and 75 W beside the sun (40,000 lux is the game's
     /// Spaced Out default sunlight). A transpiler turns the method's three 60 W constants (the in-flight value, the cap
     /// and the meter's scale) into <see cref="Watts"/>, which gives 60 when landed, off, or without a sun. Nothing saved.
     /// </summary>
@@ -21,7 +21,6 @@ namespace GravitasToolkit.Features.Space
     {
         private const float VanillaWatts = 60f;
         private const float ReferenceLux = 40000f;
-        private const float MinFactor = 0.25f;
         private const float MaxFactor = 1.25f;
 
         private static RocketSolarDistance instance;
@@ -100,7 +99,7 @@ namespace GravitasToolkit.Features.Space
         {
             float u = SpaceRules.AreaShare(ColonyStarmap.ToHex(hex), ClusterGrid.Instance.numRings);
             float lux = SpaceRules.LuxRaw(u, SpaceColonyData.Instance.Star);
-            return VanillaWatts * Mathf.Clamp(lux / ReferenceLux, MinFactor, MaxFactor);
+            return VanillaWatts * Mathf.Clamp(lux / ReferenceLux, Options.Instance.RocketSolarDistanceLeast / 100f, MaxFactor);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace GravitasToolkit.Features.Space
     ///   is a per-world factor here;
     /// - solar flares: a per-asteroid trait set in New colony; each flare multiplies light and radiation for a quarter cycle,
     ///   then repeats. Nothing breaks.
+    /// Each has its own switch, read in SpaceColonyData.HasEclipses and FlareLevel, so every reader of the schedule follows it.
     /// Both start after the first rocket launch by default. Run-time factors on TimeOfDay.UpdateSunlightIntensity's
     /// per-world values only: nothing is written to the worlds or the save, and off they are all 1 within a frame.
     /// </summary>
@@ -59,6 +60,22 @@ namespace GravitasToolkit.Features.Space
         protected override void OnActiveChanged()
         {
             Refresh();
+        }
+
+        public override void OnOptionsChanged()
+        {
+            if (!Active)
+            {
+                return;
+            }
+            if (!Options.Instance.SkyEventsNotices)
+            {
+                DropNotices();
+            }
+            if (SpaceColonyData.Instance != null)
+            {
+                Tick(SpaceColonyData.Instance);
+            }
         }
 
         private static void Clear()
@@ -184,7 +201,7 @@ namespace GravitasToolkit.Features.Space
 
         private static void Notify(WorldContainer world, SpaceColonyData data, int entry, bool eclipse, bool flare)
         {
-            if ((!eclipse && !flare) || NotificationManager.Instance == null || Components.LiveMinionIdentities.GetWorldItems(world.id).Count == 0)
+            if ((!eclipse && !flare) || !Options.Instance.SkyEventsNotices || NotificationManager.Instance == null || Components.LiveMinionIdentities.GetWorldItems(world.id).Count == 0)
             {
                 return;
             }

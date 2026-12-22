@@ -497,11 +497,39 @@ namespace GravitasToolkit.Core
         [FeatureOption("ExpandedStarmap")]
         public bool SkyEvents { get; set; } = true;
 
+        [Option("Eclipses", "Planetoids of a colony with a sun have eclipses.\n• The schedule carries on unseen while they are off, and each planetoid keeps its own.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(false)]
+        public bool SkyEventsEclipses { get; set; } = true;
+
+        [Option("Solar flares", "Asteroids set to have them in New colony get solar flares.\n• The schedule carries on unseen while they are off, and each asteroid keeps its own.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(false)]
+        public bool SkyEventsFlares { get; set; } = true;
+
+        [Option("Eclipse and flare notices", "A notice when an eclipse or a solar flare begins on a planetoid with Duplicants.", "World generation")]
+        [OptionUnder(nameof(SkyEvents))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public bool SkyEventsNotices { get; set; } = true;
+
         // [RocketSolarDistance]
-        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• 15 W at the edge of the starmap, up to 75 W beside the sun, instead of 60 W everywhere.", "World generation")]
+        [Option("Rocket solar panels by distance", "In flight, rocket solar panels make more power near the sun and less far from it.\n• Up to 75 W beside the sun, falling with its light to the least set below, instead of 60 W everywhere.", "World generation")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool RocketSolarDistance { get; set; } = true;
+
+        [Option("Least rocket solar power far from the sun (%)", "The least a rocket solar panel makes in flight, as a share of its 60 W, however far the sun is.", "World generation")]
+        [OptionUnder(nameof(RocketSolarDistance))]
+        [Limit(25, 100, 5)]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        [GameValue(100)]
+        public int RocketSolarDistanceLeast { get; set; } = 25;
 
         // [SpaceDiscoveries]
         [Option("Space discoveries", "Derelict Gravitas wrecks hide on the starmap for crewed rockets to explore.\n• Found by any rocket that goes there, or a telescope that reaches them.\n• A crewed rocket stopped there gets a task: bring a material, stay a while, or have someone with a skill aboard.\n• Rewards: materials for cargo bays, plus a flight log, a space trait, a colony bonus or a Vacillator Recharge.", "World generation")]
@@ -555,10 +583,22 @@ namespace GravitasToolkit.Core
         public bool SpaceFields { get; set; } = true;
 
         // [SpaceComet]
-        [Option("Comet pass", "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• Every 60 to 100 cycles, for 10 to 20 cycles on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default).", "World generation")]
+        [Option("Comet pass", "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• It stops on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default).", "World generation")]
         [JsonProperty]
         [FeatureOption("ExpandedStarmap")]
         public bool SpaceComet { get; set; } = true;
+
+        [Option("Time between comets", "How long after one comet the next arrives.\n• A change counts from the comet after the one already on its way.", "World generation")]
+        [OptionUnder(nameof(SpaceComet))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public CometInterval SpaceCometInterval { get; set; } = CometInterval.Normal;
+
+        [Option("Comet stays", "How long a comet stays before it leaves; it never leaves while a rocket is on its hex.\n• A change counts from the next comet to arrive.", "World generation")]
+        [OptionUnder(nameof(SpaceComet))]
+        [JsonProperty]
+        [FeatureOption("ExpandedStarmap")]
+        public CometStay SpaceCometStay { get; set; } = CometStay.Normal;
 
         // [SpaceForecasts]
         [Option("Telescope forecasts", "With a telescope built, comets are announced earlier and eclipses and flares are forecast.\n• Comets 10 cycles ahead instead of 2.\n• Each planetoid's starmap panel shows its next three eclipses and its next solar flare.", "World generation")]
@@ -945,6 +985,20 @@ namespace GravitasToolkit.Core
         [Option("Rocket notices", "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.\n• Nothing left to collect: Drillcone out of diamond, POI depleted, cargo bays full or the hex empty.", Interface)]
         [JsonProperty]
         public bool RocketNotices { get; set; } = true;
+
+        [Option("Rocket notices: notice when a rocket arrives", "A rocket that reaches a point of interest or an empty hex is announced.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool RocketNoticesArrival { get; set; } = true;
+
+        [Option("Rocket notices: notice when nothing is left to collect", "A rocket that can collect nothing more where it waits is announced, with the reasons.", Interface)]
+        [JsonProperty]
+        [GameValue(false)]
+        public bool RocketNoticesIdle { get; set; } = true;
+
+        [Option("Rocket notices: sound", "Plays the game's soft notification sound with each rocket notice.", Interface)]
+        [JsonProperty]
+        public bool RocketNoticesSound { get; set; } = false;
 
         // [SweepyDockPorts]
         [Option("Sweepy's Dock outputs", "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves by rail and pipe.\n• On the top row: a conveyor output (right) for debris, a liquid output (left) for mopped liquid.\n• With a rail or pipe on it, Duplicants no longer empty that part, and Sweepy never waits at a full dock.", Buildings)]
@@ -1339,5 +1393,31 @@ namespace GravitasToolkit.Core
 
         [Option("Many")]
         Many,
+    }
+
+    /// <summary>Cycles between comets. Saved as numbers: add new ones at the end.</summary>
+    public enum CometInterval
+    {
+        [Option("Rare", "Every 120 to 200 cycles.")]
+        Rare,
+
+        [Option("Normal", "Every 60 to 100 cycles.")]
+        Normal,
+
+        [Option("Often", "Every 40 to 60 cycles.")]
+        Often,
+    }
+
+    /// <summary>How long a comet stays. Saved as numbers: add new ones at the end.</summary>
+    public enum CometStay
+    {
+        [Option("Short", "5 to 10 cycles.")]
+        Short,
+
+        [Option("Normal", "10 to 20 cycles.")]
+        Normal,
+
+        [Option("Long", "20 to 30 cycles.")]
+        Long,
     }
 }

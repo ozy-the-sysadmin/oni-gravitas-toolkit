@@ -13,3 +13,21 @@ Feature: Rocket notices
     And the rocket has just reached an empty hex it was sent to
     When 5 seconds of game time pass
     Then a notice says the rocket arrived
+
+  @fresh
+  Scenario: With the arrival notice off, only the notice that nothing is left to collect appears
+    Given a rocket with a cargo bay in space
+    And the notice for an arriving rocket is turned off
+    And the rocket has just reached an empty hex it was sent to
+    When 5 seconds of game time pass
+    Then a notice was posted that the rocket is idle
+    And no notice was posted that the rocket arrived
+
+  @fresh
+  Scenario: With the notice for nothing left to collect off, only the arrival notice appears
+    Given a rocket with a cargo bay in space
+    And the notice for a rocket with nothing left to collect is turned off
+    And the rocket has just reached an empty hex it was sent to
+    When 5 seconds of game time pass
+    Then a notice was posted that the rocket arrived
+    And no notice was posted that the rocket is idle
