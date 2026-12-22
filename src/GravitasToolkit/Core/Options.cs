@@ -281,7 +281,7 @@ namespace GravitasToolkit.Core
         [Option("Building reworks", "Gives nine rarely used buildings a job of their own.\n• Each building has its own switch.", Buildings)]
         [JsonProperty]
         [RestartRequired]
-        public bool BuildingReworks { get; set; } = true;
+        public bool BuildingReworks { get; set; } = false;
 
         [Option("Algae Terrarium", "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs 50% more Carbon Dioxide.", Buildings)]
         [JsonProperty]
@@ -308,7 +308,7 @@ namespace GravitasToolkit.Core
         [RestartRequired]
         public bool BuildingReworksOreScrubber { get; set; } = true;
 
-        [Option("Egg Incubator", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
+        [Option("Incubator", "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits.", Buildings)]
         [JsonProperty]
         [RestartRequired]
         public bool BuildingReworksIncubator { get; set; } = true;

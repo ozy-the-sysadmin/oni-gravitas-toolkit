@@ -1,6 +1,6 @@
 # Features
 
-Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (109), grouped as the options screen groups them
+Every feature in `src/GravitasToolkit/Core/FeatureRegistry.cs` (116), grouped as the options screen groups them
 (`[FeatureInfo]` category on each feature class). Option ids are the property names in `Core/Options.cs`; the
 feature's on/off option has the same name as its `Id`, except where noted.
 
@@ -11,7 +11,8 @@ tab and its switch defaults to off for new players, whatever the Default column 
   `RocketNotices`, `ModCleanup`, `ClusterSetup`, `InstantDoorControl`, `RocketHatchAccess`,
   `DuplicantListSearch`.
 - **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`, `RandomLooks`,
-  `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`.
+  `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`,
+  `BuildingReworks`.
 
 Columns:
 - **Default**: of the on/off option. Sub-options are in `Options.cs`.
@@ -77,6 +78,7 @@ Columns:
 |---|---|---|---|---|---|---|
 | `IncubatorSignal` | Automation output on the Incubator: green while the egg wants a lullaby or a delivery. | on | yes | nothing | — | orig |
 | `InstantDoorControl` + `InstantDoorControlBuildings` | A door's Open / Auto / Locked setting takes effect at once, no Toggle errand (any building with the game's `Door`, other mods' doors too); the sub-option does the same for the enable/disable button (`BuildingEnabledButton`) only. Transpilers OR the feature into the game's `DebugHandler.InstantBuildMode` test in `Door.QueueStateChange` and `Toggleable.QueueToggle`. | off | no | nothing | — | Moono (2026-12-21: door states and the enable/disable button, on, off and live toggle) |
+| `BuildingReworks` + one switch per building (`BuildingReworksTerrarium`, `...IceFan`, `...Distiller`, `...Hydrofan`, `...OreScrubber`, `...Incubator`, `...Sublimation`, `...SteamEngine`, `...RadiationLamp`; all on) | Nine rarely used buildings get a job of their own; numbers, reasons and measurements in [building-reworks.md](building-reworks.md). | **off** | yes (every switch) | the Hydrofan's temperature, the Sublimation Station's and Radiation Lamp's material, a Steam Engine's power for the flight under way | `tools/acceptance/BuildingReworks*.feature` | Moono (2026-12-21) |
 | `RocketHatchAccess` | Spaced Out: the game's door permissions screen on a habitat module and on its interior door (same rules, stored on the module), titled Boarding Permissions, right arrow = may board, left arrow = may leave, robot rows hidden; per Duplicant and a default per model. A postfix on `PassengerRocketModule.RefreshAccessStatus` only tightens the game's door rules (exterior door = boarding, interior door = leaving); during a crew call or a pending launch the game's crew orders stand alone. The screen's AccessControl calls are pointed at our rules by a transpiler when the target is a habitat module. The save body holds the game's own door rules (save bracket). Copied with Copy Settings. Off: the doors follow the game again; rules kept. | off | no | `RocketHatchPermissions` on habitat modules where a rule was set | — | Moono (2026-12-21: board/leave blocked, crew call, live off/on, saved and loaded with the option off and without the mod, an ordinary door's screen after) |
 | `InstantSwitchToggle` | Shift+click flips a switch without selecting it; on a Steam Deck a long press (A or a finger held 0.35 s still on it, `DeckLongPress`). | on | no | nothing | — | orig, Moono |
 | `LogicLabels` | Sensor and gate settings written on the building in the automation overlay. | on | no | nothing | — | orig |

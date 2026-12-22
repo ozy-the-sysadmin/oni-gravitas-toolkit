@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// game build, leaves its building as the game made it. Ports, materials and recipes are set on the building defs
     /// while they are registered, so every switch needs a restart; buildings already in a colony follow their def.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "building:AlgaeHabitat|building:IceCooledFan", Tags = FeatureTags.ChangesBalance,
+    [FeatureInfo(FeatureCategory.Buildings, "building:AlgaeHabitat|building:IceCooledFan", Tags = FeatureTags.ChangesBalance | FeatureTags.SavedWithColony,
         Stage = FeatureStage.Alpha)]
     internal sealed class BuildingReworks : Feature
     {

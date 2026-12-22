@@ -81,11 +81,11 @@ namespace OniTests
             yield return Kit.Frames(3);
         }
 
-        [Given("the {building} holds {float} kg of {element}")]
-        public static void Holds(BuildingDef def, float kg, Element element)
+        [Given("the Ice-E Fan holds {float} kg of {element}")]
+        public static void FanHolds(float kg, Element element)
         {
             ScenarioContext.SetupOnly("filling a building");
-            GameObject go = TheBuilding(def);
+            GameObject go = TheBuilding(Assets.GetBuildingDef(IceCooledFanConfig.ID));
             Storage storage = go.GetComponents<ManualDeliveryKG>().First(d => element.HasTag(d.RequestedItemTag) || element.tag == d.RequestedItemTag).DebugStorage;
             float t = element.IsSolid ? Mathf.Min(293.15f, element.highTemp - 20f) : 293.15f;
             storage.Store(element.substance.SpawnResource(go.transform.position, kg, t, byte.MaxValue, 0, prevent_merge: true), hide_popups: true);

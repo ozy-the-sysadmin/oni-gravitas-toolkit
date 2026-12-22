@@ -16,7 +16,7 @@ ports (Auto-Sweepers do that); keep the annoyances that are a puzzle; one or two
 | Algae Distiller | 600 g/s Slime → 200 g/s Algae + 400 g/s Polluted Water, 120 W | Optional Carbon Dioxide gas input. While it has gas: 600 g/s Slime + 100 g/s Carbon Dioxide → 240 g/s Algae + 460 g/s Polluted Water. Without: as before |
 | Hydrofan | Deprecated, not buildable | See below |
 | Ore Scrubber | Every pass takes 10.2 s and 70 g Chlorine; cleans carried non-food items only | The pass ends once everything is clean (2 s at least) and uses chlorine in proportion. Same cleaning speed and same most per pass. Also cleans the Duplicant's body, up to 120,000 germs a pass. A Duplicant with nothing germy carried still does not stop |
-| Egg Incubator | Power alone does nothing for the egg; a song is ×5 for one cycle; 240 W all the time | Powered and not sung to: hatches at ×2. Never multiplied with the song. A song lasts 3 cycles while the egg stays inside (cut to 1 cycle at most when it is taken out). No power and no heat while a hatched critter waits inside |
+| Egg Incubator | Power alone does nothing for the egg; a song is ×5 for one cycle; 240 W, off once the egg hatches but on again, critter inside, after a load or a power cut | Powered and not sung to: hatches at ×2. Never multiplied with the song. A song lasts 3 cycles while the egg stays inside (cut to 1 cycle at most when it is taken out). No power and no heat while a hatched critter waits inside |
 | Sublimation Station | 1 kg/s Polluted Dirt → 0.66 kg/s Polluted Oxygen, 60 W | Same recipe, plus Polluted Mud, chosen in the side panel: 1 kg/s → 0.264 kg/s Polluted Oxygen + 0.6 kg/s Polluted Water spilled on the floor (the mud's own composition, 40 % Polluted Dirt and 60 % Polluted Water). Default stays Polluted Dirt |
 | Steam Engine (Spaced Out) | Engine power 27 | +1 power per 25 °C of the steam above 150 °C, at most 45 (600 °C), read once at launch and kept, saved, for the flight. Before launch the panel shows what the steam aboard would give. Range unchanged. Always slower than the Petroleum Engine |
 | Radiation Lamp (Spaced Out) | Uranium Ore 10 kg/cycle → 240 rads, 5 kg Depleted Uranium; no light | Uranium Ore 10 kg/cycle → 320 rads, 5 kg Depleted Uranium. Enriched Uranium, chosen in the side panel: 5 kg/cycle → 800 rads, 4 kg Depleted Uranium. Both also give 1,000 lux along the beam. Default stays Uranium Ore |
@@ -93,3 +93,6 @@ last minute, after 170 s at 25 °C and 340 s at 10 °C.
 | Fan, copper, alone | 1,839 kJ | 1,840 kJ (33.5 kg of ice melted) |
 | Fan, copper, cranked 58 s | 2,260 kJ, with a Duplicant's own heat and breath in the room | 2,370 kJ (43.2 kg of ice melted) |
 | Hydrofan, water at 70 °C | -1,204 kJ | -1,205 kJ |
+
+**Switches**: no spec starts the game with one switch off (the harness sets whole features); checked by a pilot over two
+starts with alternate switches on, 2026-12-21: each building changed only with its own switch.

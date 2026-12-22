@@ -1,0 +1,1 @@
+Building reworks (Alpha, off by default): nine rarely used buildings get a job of their own, each with its own switch: Algae Terrarium, Ice-E Fan, Algae Distiller, Hydrofan, Ore Scrubber, Incubator, Sublimation Station, and with Spaced Out the Steam Engine and Radiation Lamp.

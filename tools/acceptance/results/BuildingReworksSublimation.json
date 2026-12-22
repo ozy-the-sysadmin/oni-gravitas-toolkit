@@ -3,30 +3,30 @@
   "file": "tools/acceptance/BuildingReworksSublimation.feature",
   "date": "2026-12-21",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.28\u002B656c994.dirty",
+  "modVersion": "0.28.2-dev.15\u002B8e41bd0.dirty",
   "scenarios": [
     {
       "name": "Choosing Polluted Mud drops the Polluted Dirt it holds and asks for mud",
       "verdict": "pass",
-      "control": "n/a: the option BuildingReworks needs a restart",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {
       "name": "An Auto-Sweeper feeds it Polluted Mud, which gives gas and spills water",
       "verdict": "pass",
-      "control": "n/a: the option BuildingReworks needs a restart",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {
       "name": "Left alone it takes Polluted Dirt as before",
       "verdict": "pass",
-      "control": "n/a: the option BuildingReworks needs a restart",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {
       "name": "The choice is kept through save and load",
       "verdict": "pass",
-      "control": "n/a: the option BuildingReworks needs a restart",
+      "control": "n/a: by design (@no-control)",
       "reason": ""
     },
     {

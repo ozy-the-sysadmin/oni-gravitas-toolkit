@@ -2,10 +2,11 @@
 # of Polluted Oxygen and spills 600 g/s of Polluted Water on the floor. In the base game it takes only Polluted Dirt and
 # has no side panel choice.
 #
-# Needs a restart to turn on or off, so the control runs are n/a: the last scenario checks a start with every option off.
+# The port, recipe or side panel is set at start-up, so the scenarios tagged @no-control hold until a restart; the last
+# one checks a start with every option off.
 Feature: Building reworks: Sublimation Station
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: Choosing Polluted Mud drops the Polluted Dirt it holds and asks for mud
     Given a lab
     And a finished Sublimation Station in the lab
@@ -14,7 +15,7 @@ Feature: Building reworks: Sublimation Station
     Then 40 kg of Polluted Dirt lie beside the Sublimation Station
     And the Sublimation Station asks for Polluted Mud and not for Polluted Dirt
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: An Auto-Sweeper feeds it Polluted Mud, which gives gas and spills water
     Given a lab
     And a finished Sublimation Station in the lab
@@ -28,7 +29,7 @@ Feature: Building reworks: Sublimation Station
       | Polluted Water  | 600   |
       | Polluted Mud    | -1000 |
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: Left alone it takes Polluted Dirt as before
     # Room for its gas: in a lab with air the base game's pressure limit soon stops it.
     Given a lab of 32 by 12 cells
@@ -42,7 +43,7 @@ Feature: Building reworks: Sublimation Station
       | Polluted Dirt   | -1000 |
     And the Sublimation Station asks for Polluted Dirt and not for Polluted Mud
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: The choice is kept through save and load
     Given a lab
     And a finished Sublimation Station in the lab

@@ -2,7 +2,8 @@
 # and then leaves nothing to empty. In the base game it runs on Water only, has no pipe input, and turns the Water into
 # Polluted Water a Duplicant must empty.
 #
-# Needs a restart to turn on or off, so the control runs are n/a: the last scenario checks a start with every option off.
+# The port, recipe or side panel is set at start-up, so the scenarios tagged @no-control hold until a restart; the last
+# one checks a start with every option off.
 Feature: Building reworks: Algae Terrarium
 
   @option:BuildingReworks
@@ -31,7 +32,7 @@ Feature: Building reworks: Algae Terrarium
       | Algae  | -30 |
     And nothing waits to be emptied from the Algae Terrarium
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: On Water it works as before
     Given a lab
     And a finished Algae Terrarium in the lab

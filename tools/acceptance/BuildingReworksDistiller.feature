@@ -2,7 +2,8 @@
 # the gas into 240 g/s of Algae and 460 g/s of Polluted Water. In the base game it has no gas input and makes 200 g/s of
 # Algae and 400 g/s of Polluted Water.
 #
-# Needs a restart to turn on or off, so the control runs are n/a: the last scenario checks a start with every option off.
+# The port, recipe or side panel is set at start-up, so the scenarios tagged @no-control hold until a restart; the last
+# one checks a start with every option off.
 Feature: Building reworks: Algae Distiller
 
   @option:BuildingReworks
@@ -21,7 +22,7 @@ Feature: Building reworks: Algae Distiller
       | Polluted Water | 460  |
       | Slime          | -600 |
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: Without a gas pipe it works as before
     Given a lab
     And a finished Algae Distiller in the lab
@@ -35,7 +36,7 @@ Feature: Building reworks: Algae Distiller
       | Polluted Water | 400  |
       | Slime          | -600 |
 
-  @option:BuildingReworks
+  @option:BuildingReworks @no-control
   Scenario: Another gas waits in the pipe and the distiller works as before
     Given a lab
     And a finished Algae Distiller in the lab
