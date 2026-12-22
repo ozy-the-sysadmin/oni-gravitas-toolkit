@@ -171,8 +171,9 @@ namespace GravitasToolkit.Features.BuildingReworks
             /// <summary>The body is never cooled below this, and the meltwater leaves at it.</summary>
             public const float FloorTemperature = 276.15f;
 
-            /// <summary>The most the ice takes from the body.</summary>
-            private const float MaxKilowatts = 16f;
+            /// <summary>The most the ice takes from the body, by what it is built from.</summary>
+            private const float OreKilowatts = 16f;
+            private const float RefinedKilowatts = 32f;
 
             /// <summary>Exhaust reaches a cell in full from this mass up (StructureTemperatureComponents.ExhaustHeat).</summary>
             private const float FullExhaustMass = 1.5f;
@@ -202,6 +203,7 @@ namespace GravitasToolkit.Features.BuildingReworks
 
             private HandleVector<int>.Handle structureTemperature;
             private float heatCapacity;
+            private float maxKilowatts;
             private int outputCell = Grid.InvalidCell;
             private FlowUtilityNetwork.NetworkItem networkItem;
             private Action<float> onConduitUpdate;
@@ -219,6 +221,7 @@ namespace GravitasToolkit.Features.BuildingReworks
                 base.OnSpawn();
                 structureTemperature = GameComps.StructureTemperatures.GetHandle(gameObject);
                 SetExchangeArea();
+                maxKilowatts = primaryElement.Element.HasTag(GameTags.RefinedMetal) ? RefinedKilowatts : OreKilowatts;
                 heatCapacity = building.Def.MassForTemperatureModification * primaryElement.Element.specificHeatCapacity;
                 int cell = Grid.OffsetCell(Grid.PosToCell(this), OutputOffset);
                 if (!Grid.IsValidCell(cell))
@@ -261,7 +264,7 @@ namespace GravitasToolkit.Features.BuildingReworks
                     if (canCool)
                     {
                         // Half of what is left above the floor: the temperature read is one sim step old.
-                        float wanted = Mathf.Min(MaxKilowatts * dt, 0.5f * heatCapacity * (primaryElement.Temperature - FloorTemperature));
+                        float wanted = Mathf.Min(maxKilowatts * dt, 0.5f * heatCapacity * (primaryElement.Temperature - FloorTemperature));
                         taken = Absorb(wanted);
                     }
                     if (taken > 0f || operational.IsActive)
@@ -397,8 +400,9 @@ namespace GravitasToolkit.Features.BuildingReworks
 
             public void CollectDescriptors(GameObject go, List<Descriptor> descriptors)
             {
-                string rate = GameUtil.GetFormattedHeatEnergyRate(MaxKilowatts * 1000f);
-                descriptors.Add(new Descriptor(string.Format(ReworkText.IceFanAlone, rate), string.Format(ReworkText.IceFanAloneTooltip, rate,
+                string ore = GameUtil.GetFormattedHeatEnergyRate(OreKilowatts * 1000f);
+                string refined = GameUtil.GetFormattedHeatEnergyRate(RefinedKilowatts * 1000f);
+                descriptors.Add(new Descriptor(string.Format(ReworkText.IceFanAlone, ore, refined), string.Format(ReworkText.IceFanAloneTooltip, ore, refined,
                     GameUtil.GetFormattedTemperature(FloorTemperature))));
             }
 

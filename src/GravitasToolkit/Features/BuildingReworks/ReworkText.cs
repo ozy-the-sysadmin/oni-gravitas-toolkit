@@ -20,8 +20,8 @@ namespace GravitasToolkit.Features.BuildingReworks
         public static LocString IceFanCooling = "Ice cooling: {0}";
         public static LocString IceFanCoolingTooltip = "The ice takes {0} from the fan's metal body, which cools the area around it.\n\nIce left: {1}";
         public static LocString IceFanHeatSource = "Ice";
-        public static LocString IceFanAlone = "Ice cooling: up to {0}";
-        public static LocString IceFanAloneTooltip = "Stored ice takes up to {0} from the fan's metal body, without a Duplicant.\n\nThe metal's thermal conductivity sets how fast the area around it cools. It never cools below {1}.";
+        public static LocString IceFanAlone = "Ice cooling: up to {0}, or {1} if built from refined metal";
+        public static LocString IceFanAloneTooltip = "Stored ice takes up to {0} from the fan's metal body, or {1} if it is refined metal, without a Duplicant.\n\nThe metal's thermal conductivity sets how fast the area around it cools. It never cools below {2}.";
 
         // [Distiller]
         public static LocString DistillerWrongGas = "Wrong Gas in Pipe";

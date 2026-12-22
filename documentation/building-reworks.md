@@ -18,7 +18,7 @@ ports (Auto-Sweepers do that); keep the annoyances that are a puzzle; one or two
 | Ore Scrubber | Every pass takes 10.2 s and 70 g Chlorine; cleans carried non-food items only | The pass ends once everything is clean (2 s at least) and uses chlorine in proportion. Same cleaning speed and same most per pass. Also cleans the Duplicant's body, up to 120,000 germs a pass. A Duplicant with nothing germy carried still does not stop |
 | Egg Incubator | Power alone does nothing for the egg; a song is ×5 for one cycle; 240 W, off once the egg hatches but on again, critter inside, after a load or a power cut | Powered and not sung to: hatches at ×2. Never multiplied with the song. A song lasts 3 cycles while the egg stays inside (cut to 1 cycle at most when it is taken out). No power and no heat while a hatched critter waits inside |
 | Sublimation Station | 1 kg/s Polluted Dirt → 0.66 kg/s Polluted Oxygen, 60 W | Same recipe, plus Polluted Mud, chosen in the side panel: 1 kg/s → 0.264 kg/s Polluted Oxygen + 0.6 kg/s Polluted Water spilled on the floor (the mud's own composition, 40 % Polluted Dirt and 60 % Polluted Water). Default stays Polluted Dirt |
-| Steam Engine (Spaced Out) | Engine power 27 | +1 power per 25 °C of the steam above 150 °C, at most 45 (600 °C), read once at launch and kept, saved, for the flight. Before launch the panel shows what the steam aboard would give. Range unchanged. Always slower than the Petroleum Engine |
+| Steam Engine (Spaced Out) | Engine power 27 | +1 power per 25 °C of the steam above 150 °C, at most 40 (475 °C), read once at launch and kept, saved, for the flight. Before launch the panel shows what the steam aboard would give. Range unchanged. Always slower than the Petroleum Engine |
 | Radiation Lamp (Spaced Out) | Uranium Ore 10 kg/cycle → 240 rads, 5 kg Depleted Uranium; no light | Uranium Ore 10 kg/cycle → 320 rads, 5 kg Depleted Uranium. Enriched Uranium, chosen in the side panel: 5 kg/cycle → 800 rads, 4 kg Depleted Uranium. Both also give 1,000 lux along the beam. Default stays Uranium Ore |
 
 ### Ice-E Fan
@@ -28,7 +28,7 @@ the metal's conductivity sets the speed.
 
 - Exchange area: its own 2x2 plus one tile on each side and above; never the floor below.
 - Can be built from metal ore or refined metal.
-- Alone: the ice cools the body, at most 16 kDTU/s, never below 3 °C.
+- Alone: the ice cools the body, at most 16 kDTU/s built from ore and 32 from refined metal, never below 3 °C.
 - Cranked by a Duplicant: today's 32 kDTU/s into the air, plus the body's cooling.
 - Holds 300 kg of ice, refilled once 100 kg is gone; deliveries go on while it runs.
 - Meltwater leaves by a liquid output pipe, or falls on the floor when no pipe is connected.
@@ -58,8 +58,8 @@ nobody cranks the fan, which holds 300 kg of ice at -20 °C; the Tempshift Plate
 |---|---|---|---|---|---|---|
 | Fan, copper ore | 23.8 | 21.6 | 17.1 | 14.4 | 11.5 | 7.8 |
 | Fan, aluminium ore | 23.6 | 21.8 | 17.8 | 13.9 | 10.1 | 6.6 |
-| Fan, copper | 23.3 | 20.7 | 15.5 | 11.8 | 9.4 | 6.1 |
-| Fan, aluminium | 23.5 | 21.6 | 17.9 | 14.0 | 9.8 | 6.5 |
+| Fan, copper | 21.2 | 15.8 | 12.2 | 10.8 | 8.8 | 5.9 |
+| Fan, aluminium | 22.0 | 18.5 | 13.0 | 11.1 | 8.9 | 5.9 |
 | Tempshift Plate, ice | 21.2 | 18.3 | 14.0 | 10.7 | 6.2 | 0.1 |
 | Hydrofan, 0.5 kDTU/s per degree | 23.5 | 22.4 | 20.5 | 19.0 | 16.7 | 13.7 |
 | 15 radiant pipes, copper | 17.4 | 14.9 | 13.1 | 12.3 | 11.2 | 10.3 |
@@ -73,17 +73,19 @@ last minute, after 170 s at 25 °C and 340 s at 10 °C.
 |---|---|---|
 | Fan, copper ore | 14 | 4.7 |
 | Fan, aluminium ore | 16 | 10 |
-| Fan, copper | 16 | 12 |
-| Fan, aluminium | 13–14, ice at 16, body still cooling | 12–14 |
+| Fan, copper | 31–32 | 12 |
+| Fan, aluminium | 31–32 | 13 |
 | Tempshift Plate, ice | 11–14, falling | 7–9, falling |
 | Hydrofan | 6 | 0 (as warm as its water) |
 | 15 radiant pipes, copper | 52–54 | 0 |
 | 15 radiant pipes, aluminium | 68–74 | 0 |
 
 - No common factor on the metals: the weakest, copper ore, is far above 3 kDTU/s in a room worth cooling.
-- The 16 kDTU/s cap hides the metal in a warm room: in the 25 °C room every metal but copper ore sits at it. In the
-  10 °C room the metals differ by up to three times.
-- Aluminium starts slower than copper: its body holds over twice the heat, which the ice has to take first.
+- The refined metal fans are measured with the 32 kDTU/s limit, set by the owner the same day: with 16 for all, every
+  metal but copper ore sat at the limit in the 25 °C room. That room now melts a refined metal fan's 300 kg of ice in
+  under 600 s when nobody refills it.
+- Aluminium starts slower than copper: its body holds over twice the heat, which the ice has to take first. Once cold,
+  the two are level.
 - The Hydrofan stays at 0.5: at the same water it moves about a ninth of what 15 copper radiant pipes do.
 
 **Heat balance**, 120 s, no backwalls, same room at 25 °C. Room is the gas, the building and its pipes.

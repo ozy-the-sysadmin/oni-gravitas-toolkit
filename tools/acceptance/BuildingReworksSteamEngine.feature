@@ -1,4 +1,4 @@
-# BuildingReworks, Steam Engine (Spaced Out): 1 more engine power per 25 °C of the steam aboard above 150 °C, 45 at
+# BuildingReworks, Steam Engine (Spaced Out): 1 more engine power per 25 °C of the steam aboard above 150 °C, 40 at
 # most, fixed at launch for the whole flight and always slower than a Petroleum Engine. Without the rework: always 27.
 #
 # The rocket is built on the surface with Instant Build, which also skips the launch checklist, and flies to the next
@@ -12,7 +12,7 @@ Feature: Building reworks, Steam Engine
     And a landed rocket with a Steam Engine, a Robo-Pilot and a nosecone
     And its Steam Engine holds 150 kg of Steam at 700 °C
     When 3 seconds of game time pass
-    Then the rocket's engine power is 45
+    Then the rocket's engine power is 40
     And the rocket is slower than the one with the Petroleum Engine
 
   @option:BuildingReworks

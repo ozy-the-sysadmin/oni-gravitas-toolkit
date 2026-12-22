@@ -2011,12 +2011,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.BUILDING_REWORKS.ICE_FAN_ALONE
 msgctxt "STRINGS.GRAVITASTOOLKIT.BUILDING_REWORKS.ICE_FAN_ALONE"
-msgid "Ice cooling: up to {0}"
+msgid "Ice cooling: up to {0}, or {1} if built from refined metal"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.BUILDING_REWORKS.ICE_FAN_ALONE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.BUILDING_REWORKS.ICE_FAN_ALONE_TOOLTIP"
-msgid "Stored ice takes up to {0} from the fan's metal body, without a Duplicant.\n\nThe metal's thermal conductivity sets how fast the area around it cools. It never cools below {1}."
+msgid "Stored ice takes up to {0} from the fan's metal body, or {1} if it is refined metal, without a Duplicant.\n\nThe metal's thermal conductivity sets how fast the area around it cools. It never cools below {2}."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.BUILDING_REWORKS.ICE_FAN_COOLING
