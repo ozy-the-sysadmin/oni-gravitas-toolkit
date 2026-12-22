@@ -93,7 +93,7 @@ namespace GravitasToolkit.Features.PcHud
             cycleNumber = PcKit.Label(panel, "Cycle", string.Empty, 12f, 56f, 96f, 26f, 22f, Color.white, false, true, TextAlignmentOptions.Center);
             cycleNumber.overflowMode = TextOverflowModes.Overflow;
             // Speeds: one pill of four.
-            PcKit.Pill(panel, "SpeedBack", 122f, 12f, 4f * 64f + 4f, 52f, PcTheme.A(t.Shade, 0.28f));
+            UiKit.Image(PcKit.Rect(panel, "SpeedBack", 122f, 12f, 4f * 64f + 4f, 52f), PcTheme.A(t.Shade, 0.28f), PcShapes.Pill);
             Sprite[] glyphs = { PcGlyphs.Pause, PcGlyphs.Play1, PcGlyphs.Play2, PcGlyphs.Play3 };
             float[] glyphW = { 24f, 26f, 34f, 44f };
             SpeedControlScreen sc = SpeedControlScreen.Instance;

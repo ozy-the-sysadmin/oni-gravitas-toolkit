@@ -9,8 +9,8 @@ namespace GravitasToolkit.Features.PcHud
     /// key on the left, then its buildings in the game's order (sub-categories flattened), as tiles of icon and name that
     /// wrap to the block's width (six a row; icons only on a Deck-size screen), the one in hand lit, those the colony
     /// cannot build yet (materials, one per world...) faint; an accent mark at the panel's foot over the category's
-    /// button. It follows the game's own state: open while the build menu has a category open (a click, the category's
-    /// hotkey, a building in hand), closed when the game closes it (the category again, Escape, a right click). A tile
+    /// button. It follows the game's own state: open while the build menu has a category open (a click or the category's
+    /// hotkey) and no building is in hand (the card then stands in its place), closed when the game closes it (the category again, Escape, a right click). A tile
     /// selects through the game's build-menu toggle, so placement, materials and the card start as from the game's menu.
     /// The tiles show the game's tooltips (the building's description and costs).
     /// </summary>

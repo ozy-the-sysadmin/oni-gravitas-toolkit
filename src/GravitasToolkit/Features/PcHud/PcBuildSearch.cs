@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// The build block's search (mock sf.js, recentList; variant B): a pill field over the category row. Before anything
+    /// The build block's search (mock sf.js, recentList; variant B): a field over the category row. Before anything
     /// is typed, the field opens the last buildings taken (newest first, up to six) in a list above it; typing lists the
     /// buildings whose name holds the text (start of the name first, then the start of a word), among those the build
     /// menu offers. Enter takes the lit row (the first), Up/Down move it, Escape clears and leaves, a click takes a row.
@@ -32,9 +32,9 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<RectTransform> rows = new List<RectTransform>();
 
         private RectTransform holder;
-        private RectTransform pill;
-        private Image pillBack;
-        private Image pillEdge;
+        private RectTransform box;
+        private Image boxBack;
+        private Image boxEdge;
         private LocText placeholder;
         private TMP_InputField input;
         private RectTransform list;
@@ -88,27 +88,27 @@ namespace GravitasToolkit.Features.PcHud
             fieldTop = blockTop;
             listX = blockX;
             listW = w + 24f;
-            pill = PcKit.Rect(block, "Search", x, y, w, h);
-            pillBack = UiKit.Image(pill, PcTheme.A(t.Shade, 0.32f), PcShapes.Pill, true);
-            pillEdge = UiKit.Image(UiKit.Fill(pill, "Edge"), t.Line, PcShapes.PillOutline(1f));
-            PcKit.Icon(pill, "Lens", PcGlyphs.Lens, 16f, (h - 22f) / 2f, 22f, 22f, t.T2);
-            placeholder = PcKit.Label(pill, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
-            input = UiField.Plain(pill, string.Empty, string.Empty, 40, 46f, 2f, w - 92f, h - 4f);
+            box = PcKit.Rect(block, "Search", x, y, w, h);
+            boxBack = UiKit.Image(box, PcTheme.A(t.Shade, 0.32f), PcShapes.Fill(t.RadiusChip, 0f), true);
+            boxEdge = UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
+            PcKit.Icon(box, "Lens", PcGlyphs.Lens, 16f, (h - 22f) / 2f, 22f, 22f, t.T2);
+            placeholder = PcKit.Label(box, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
+            input = UiField.Plain(box, string.Empty, string.Empty, 40, 46f, 2f, w - 92f, h - 4f);
             StyleInput(input, t);
             // Over the field (whose own picture is cleared), so nothing of the field can cover it; it takes no clicks.
             placeholder.transform.SetAsLastSibling();
-            RectTransform cap = PcKit.KeyCap(pill, "/", w - 36f, (h - 24f) / 2f);
+            RectTransform cap = PcKit.KeyCap(box, "/", w - 36f, (h - 24f) / 2f);
             cap.name = "KeyCap";
-            PcButton click = pill.gameObject.AddComponent<PcButton>();
+            PcButton click = box.gameObject.AddComponent<PcButton>();
             click.Plain = true;
             click.Silent = true;
             click.Clicked = Focus;
-            PcKit.Tip(pill.gameObject, string.Format(PcBuildText.SearchTip, GameUtil.GetActionString(global::Action.Find)));
+            PcKit.Tip(box.gameObject, string.Format(PcBuildText.SearchTip, GameUtil.GetActionString(global::Action.Find)));
             input.onValueChanged.AddListener(_ => Refill());
             input.onSubmit.AddListener(_ => TakeLit());
             input.onEndEdit.AddListener(_ => OnEndEdit());
             input.onSelect.AddListener(_ => OnSelected());
-            screen = pill.gameObject.AddComponent<PcSearchScreen>();
+            screen = box.gameObject.AddComponent<PcSearchScreen>();
             screen.Owner = this;
             screen.Activate();
             open = false;
@@ -118,7 +118,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void StyleInput(TMP_InputField field, PcTheme t)
         {
-            // The kit's field draws a border and a background; the pill is the field's look here.
+            // The kit's field draws a border and a background; the box is the field's look here.
             foreach (Image back in field.GetComponentsInChildren<Image>(true))
             {
                 back.color = Color.clear;
@@ -213,12 +213,12 @@ namespace GravitasToolkit.Features.PcHud
         private void ShowFocus(bool focus)
         {
             PcTheme t = PcKit.T;
-            if (pillBack == null)
+            if (boxBack == null)
             {
                 return;
             }
-            pillBack.color = PcTheme.A(t.Shade, focus ? 0.48f : 0.32f);
-            pillEdge.color = focus ? t.Acc : t.Line;
+            boxBack.color = PcTheme.A(t.Shade, focus ? 0.48f : 0.32f);
+            boxEdge.color = focus ? t.Acc : t.Line;
             bool empty = input == null || string.IsNullOrEmpty(input.text);
             placeholder.gameObject.SetActive(empty && !focus);
         }
@@ -403,7 +403,7 @@ namespace GravitasToolkit.Features.PcHud
             rows.Clear();
             results.Clear();
             list = null;
-            pill = null;
+            box = null;
             input = null;
             screen = null;
             open = false;

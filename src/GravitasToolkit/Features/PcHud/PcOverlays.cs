@@ -12,9 +12,6 @@ namespace GravitasToolkit.Features.PcHud
         public static float Pitch => PcLayout.Tight ? 44f : 53f;
         public static float Square => PcLayout.Tight ? 41f : 50f;
 
-        /// <summary>The gap that holds a group's modifier mark.</summary>
-        public static float ModGap => PcLayout.Tight ? 10f : 14f;
-
         /// <summary>Big main tools: width and pitch, and the gap between the tools' sections.</summary>
         public const float BigWidth = 68f;
         public const float BigPitch = 72f;
@@ -140,79 +137,41 @@ namespace GravitasToolkit.Features.PcHud
             entries.Clear();
             scratch.Clear();
             Offered(scratch);
-            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square, mg = PcBarMetrics.ModGap;
+            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square;
             float rowRight = 10f + 8f * p - (p - w);
             int count = scratch.Count;
             float[] xs = new float[count];
             int[] rows = new int[count];
             string[] keys = new string[count];
             Modifier[] mods = new Modifier[count];
-            bool[] marked = new bool[count];
             for (int i = 0; i < count; i++)
             {
                 keys[i] = PcBarKeys.Short(scratch[i].hotKey, out mods[i]);
             }
-            // Two rows of up to eight (a modifier group starts after a gap holding its mark); then columns of two.
-            float x = 10f, maxRight = 10f;
-            int row = 0, inRow = 0, extra = 0;
-            float extraLeft = rowRight + 12f;
-            List<KeyValuePair<float, int>> markAt = new List<KeyValuePair<float, int>>();
+            // Two rows of eight, then columns of two.
+            float maxRight = 10f, extraLeft = rowRight + 12f;
             for (int i = 0; i < count; i++)
             {
-                if (row < 2)
-                {
-                    bool newGroup = inRow > 0 && mods[i] != Modifier.None && mods[i] != mods[i - 1];
-                    float bx = x + (newGroup ? mg : 0f);
-                    if (inRow >= 8 || bx + w > rowRight + 0.5f)
-                    {
-                        row++;
-                        inRow = 0;
-                        x = 10f;
-                        newGroup = false;
-                        bx = x;
-                    }
-                    if (row < 2)
-                    {
-                        if (newGroup)
-                        {
-                            markAt.Add(new KeyValuePair<float, int>(bx - mg, row));
-                            marked[i] = true;
-                        }
-                        xs[i] = bx;
-                        rows[i] = row;
-                        x = bx + p;
-                        inRow++;
-                        maxRight = Mathf.Max(maxRight, bx + w);
-                        continue;
-                    }
-                }
-                xs[i] = extraLeft + (extra / 2) * p;
-                rows[i] = extra % 2;
+                bool extra = i >= 16;
+                rows[i] = extra ? i % 2 : i / 8;
+                xs[i] = extra ? extraLeft + (i - 16) / 2 * p : 10f + i % 8 * p;
                 maxRight = Mathf.Max(maxRight, xs[i] + w);
-                extra++;
             }
-            // A group's mark covers the keys after it in the same row while they share its modifier.
-            bool[] groupShift = new bool[count];
-            for (int i = 0; i < count; i++)
-            {
-                groupShift[i] = mods[i] == Modifier.Shift && (marked[i] || (i > 0 && groupShift[i - 1] && rows[i] == rows[i - 1] && mods[i - 1] == Modifier.Shift));
-            }
+            // The last of an odd number, alone in the last column, is as tall as both rows.
+            int tall = count > 16 && count % 2 == 1 ? count - 1 : count == 15 ? 7 : -1;
             float left = PcLayout.BuildRight + PcLayout.Gap;
             float width = Mathf.Max(maxRight + 10f, 10f + 8f * p - (p - w) + 10f);
             panel = PcKit.Panel(root, "Overlays", left, PcLayout.BarTop, width, PcLayout.BarHeight);
             float iconSize = PcLayout.Tight ? 24f : 26f;
-            foreach (KeyValuePair<float, int> mark in markAt)
-            {
-                PcBarKeys.GroupMark(panel, Modifier.Shift, mark.Key, RowY(mark.Value), mg, PcLayout.RowHeight);
-            }
             for (int i = 0; i < count; i++)
             {
                 OverlayMenu.OverlayToggleInfo overlay = scratch[i];
                 Sprite icon = string.IsNullOrEmpty(overlay.icon) ? null : Assets.GetSprite(overlay.icon);
                 string name = OniKit.Ui.UiText.Plain(overlay.text);
-                PcButton button = PcKit.Button(panel, "Overlay" + i, xs[i], RowY(rows[i]), w, PcLayout.RowHeight, icon, iconSize, null,
+                PcButton button = PcKit.Button(panel, "Overlay" + i, xs[i], RowY(rows[i]), w, i == tall ? PcBarMetrics.TallHeight : PcLayout.RowHeight, icon, iconSize, null,
                     name, () => Toggle(overlay));
-                PcBarKeys.Corner(button.transform, keys[i], mods[i], w, false, groupShift[i]);
+                // Shift + F1-F4 would not fit on the button: the game's tooltip names it.
+                PcBarKeys.Corner(button.transform, mods[i] == Modifier.Shift ? null : keys[i], mods[i], w, false);
                 ToolTip gameTip = overlay.toggle != null ? overlay.toggle.GetComponent<ToolTip>() : null;
                 if (gameTip != null)
                 {

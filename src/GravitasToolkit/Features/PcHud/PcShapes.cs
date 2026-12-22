@@ -20,10 +20,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The outline of the same shape, <paramref name="width"/> design units wide.</summary>
         public static Sprite Outline(float radius, float cut, float width) => Shape(radius, cut, Mathf.Max(0.5f, width));
 
-        /// <summary>A pill (fully round ends) for chips and the search field.</summary>
+        /// <summary>A pill (fully round ends): the speed buttons.</summary>
         public static Sprite Pill => Shape(24f, 0f, 0f);
-
-        public static Sprite PillOutline(float width) => Shape(24f, 0f, Mathf.Max(0.5f, width));
 
         private static Sprite Shape(float radius, float cut, float outline)
         {

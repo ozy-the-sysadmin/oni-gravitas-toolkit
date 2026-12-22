@@ -214,8 +214,8 @@ namespace GravitasToolkit.Features.PcHud
             right = SortChip(content, PcColumnText.SortName, right, false) - 10f;
             const float H = 30f, Left = 14f;
             float w = right - Left;
-            PcKit.Pill(content, "Filter", Left, 0f, w, H, PcTheme.A(t.Shade, 0.3f));
-            UiKit.Image(PcKit.Rect(content, "FilterEdge", Left, 0f, w, H), t.Line, PcShapes.PillOutline(1f));
+            PcKit.Chip(content, "Filter", Left, 0f, w, H, PcTheme.A(t.Shade, 0.3f));
+            UiKit.Image(PcKit.Rect(content, "FilterEdge", Left, 0f, w, H), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(content, "Lens", PcGlyphs.Lens, Left + 11f, 8f, 14f, 14f, t.T3);
             TMP_InputField field = UiField.Plain(content, filter, PcCardText.Filter, 24, Left + 28f, 0f, w - 36f, H);
             foreach (Image image in field.GetComponentsInChildren<Image>(true))
@@ -249,7 +249,7 @@ namespace GravitasToolkit.Features.PcHud
             float w = UiText.Width(text, UiText.Body(14, t.T1, on)) + 24f;
             RectTransform rt = PcKit.Rect(content, "Sort", right - w, 0f, w, 30f);
             PcButton chip = rt.gameObject.AddComponent<PcButton>();
-            chip.Back = UiKit.Image(rt, Color.clear, PcShapes.Pill, true);
+            chip.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(t.RadiusChip, 0f), true);
             chip.Plain = true;
             chip.On = on;
             chip.Clicked = () =>

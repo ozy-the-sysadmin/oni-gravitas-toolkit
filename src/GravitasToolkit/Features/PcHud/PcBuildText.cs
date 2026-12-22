@@ -11,6 +11,5 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString NoMatch = "No building matches";
         public static LocString Copy = "COPY";
         public static LocString CopyEmpty = "select a building";
-        public static LocString ModifierTip = "{0} + the key in the corner";
     }
 }

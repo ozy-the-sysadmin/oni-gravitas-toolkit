@@ -193,7 +193,7 @@ namespace GravitasToolkit.Features.PcHud
             PcButton button = PcKit.Button(parent, "Tool" + entries.Count, x, y, w, h, sprite, icon, null, name, () => Choose(collection));
             global::Action hotkey = collection.hotkey != global::Action.NumActions ? collection.hotkey : collection.tools[0].hotkey;
             string key = PcBarKeys.Short(hotkey, out Modifier modifier);
-            PcBarKeys.Corner(button.transform, key, modifier, w, big, false);
+            PcBarKeys.Corner(button.transform, key, modifier, w, big);
             ToolTip gameTip = collection.toggle != null ? collection.toggle.GetComponent<ToolTip>() : null;
             if (gameTip != null)
             {

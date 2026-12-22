@@ -83,8 +83,8 @@ Every list comes from the game's live objects, read when the interface is built:
   Gravitas's white panels; coloured icons (buildings, tools, overlays, materials) keep their colours.
 
 - Key caps are the player's own bindings, written short (`PcKeys`): "." not "PERIOD KEY", "`1" not
-  "BACKQUOTE + 1", "⇧F1", "Caps 1". A modifier group (Shift F1-F4 on overlays, Caps 1-4 on categories) shows its
-  mark once before the group.
+  "BACKQUOTE + 1", "⇧F1". Overlays on Shift and categories on Caps Lock show no key: it would not fit, and the game's
+  tooltip names it.
 - Small screens: below the room of 1280x800 at 100 % (1652 x 1032 design units) the interface stops growing with
   the UI scale, so 1280x800 at 135 % looks like 100 %. The game's overlay legend and tool filter, which sit among our
   blocks, shrink by the same factor. This clamp stays (owner's decision, 2026-12-20).
@@ -108,9 +108,11 @@ Every list comes from the game's live objects, read when the interface is built:
   Menu key reads "Esc".
 - **Build block**: the search key cap shows "/" as in the mock; the game's Find key (Ctrl+F) also opens it. Recent
   = the last 6 buildings taken this session. Search lists researched buildings (all in sandbox); the drawer shows
-  unbuildable ones faint. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
+  unbuildable ones faint, and gives its place to the card while a building is in hand (its category's button brings
+  it back). Copy shows a tile with the textures the world draws it with (`PcTileLook` reads the tile renderer's
+  entry, so a mod's texture per material shows too); other buildings show the game's icon, skin included. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
 - **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
-  Blueprints is the last small square; the last of an odd number is as tall as both rows. The
+  Blueprints is the last small square; the last of an odd number is as tall as both rows, overlays alike. The
   overlay legend stands 12 above the overlays block (above the priority row if it would reach it). The game's tool
   filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and

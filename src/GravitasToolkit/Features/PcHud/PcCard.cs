@@ -427,14 +427,14 @@ namespace GravitasToolkit.Features.PcHud
             return PcKit.Label(parent, name, text, x, y, w, h, size, colour, bold, title, align);
         }
 
-        /// <summary>A clickable area with the theme's hover and on looks: a plate (radius-s) or a pill.</summary>
-        private static PcButton Clickable(Transform parent, string name, float x, float y, float w, float h, bool pill, System.Action click, string tip)
+        /// <summary>A clickable area with the theme's hover and on looks: a plate (radius-s) or a chip.</summary>
+        private static PcButton Clickable(Transform parent, string name, float x, float y, float w, float h, bool chip, System.Action click, string tip)
         {
             PcTheme t = PcKit.T;
             RectTransform rt = PcKit.Rect(parent, name, x, y, w, h);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
-            button.Back = UiKit.Image(rt, Color.clear, pill ? PcShapes.Pill : PcShapes.Fill(t.RadiusS, 0f), true);
-            button.Ring = UiKit.Image(UiKit.Fill(rt, "Ring"), Color.clear, pill ? PcShapes.PillOutline(1.5f) : PcShapes.Outline(t.RadiusS, 0f, 2f));
+            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(chip ? t.RadiusChip : t.RadiusS, 0f), true);
+            button.Ring = UiKit.Image(UiKit.Fill(rt, "Ring"), Color.clear, PcShapes.Outline(chip ? t.RadiusChip : t.RadiusS, 0f, chip ? 1.5f : 2f));
             button.Clicked = click;
             if (!string.IsNullOrEmpty(tip))
             {

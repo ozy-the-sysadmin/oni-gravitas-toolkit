@@ -53,7 +53,11 @@ namespace GravitasToolkit.Features.PcHud
             p.Line(10f, 10f, 14.333f, 14.333f, 1.833f);
         }, S);
 
-        public static Sprite ArrowUp => UiGlyphs.Make("PcArrowUp", p => p.Triangle(8f, 2.667f, 14f, 12.667f, 2f, 12.667f), S);
+        public static Sprite Shift => UiGlyphs.Make("PcShift", p =>
+        {
+            p.Triangle(8f, 1f, 15.5f, 8.5f, 0.5f, 8.5f);
+            p.Box(5f, 8f, 6f, 7f);
+        }, S);
 
         public static Sprite ArrowDown => UiGlyphs.Make("PcArrowDown", p => p.Triangle(2f, 3.333f, 14f, 3.333f, 8f, 13.333f), S);
 

@@ -234,7 +234,7 @@ namespace GravitasToolkit.Features.PcHud
                 PcButton chip = Clickable(sortBox, "Chip", x, 1f, w, 30f, true, () => SetSort(chosen), null);
                 chip.Plain = true;
                 chip.On = on;
-                Image back = PcKit.Pill(chip.transform, "Rest", 0f, 0f, w, 30f, on ? Color.clear : PcTheme.A(t.Ink, 0.06f));
+                Image back = PcKit.Chip(chip.transform, "Rest", 0f, 0f, w, 30f, on ? Color.clear : PcTheme.A(t.Ink, 0.06f));
                 back.transform.SetAsFirstSibling();
                 float cx = 12f;
                 if (glyph != null)
@@ -312,9 +312,9 @@ namespace GravitasToolkit.Features.PcHud
         private void FilterField(float x, float y, float w, float h)
         {
             PcTheme t = PcKit.T;
-            PcKit.Pill(card, "Filter", x, y + 1f, w, h - 2f, PcTheme.A(t.Shade, 0.3f));
+            PcKit.Chip(card, "Filter", x, y + 1f, w, h - 2f, PcTheme.A(t.Shade, 0.3f));
             RectTransform edge = PcKit.Rect(card, "FilterEdge", x, y + 1f, w, h - 2f);
-            UiKit.Image(edge, t.Line, PcShapes.PillOutline(1f));
+            UiKit.Image(edge, t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(card, "Lens", PcGlyphs.Lens, x + 11f, y + 9f, 14f, 14f, t.T3);
             filterField = UiField.Plain(card, filter, PcCardText.Filter, 24, x + 28f, y + 1f, w - 36f, h - 2f);
             foreach (Image image in filterField.GetComponentsInChildren<Image>(true))

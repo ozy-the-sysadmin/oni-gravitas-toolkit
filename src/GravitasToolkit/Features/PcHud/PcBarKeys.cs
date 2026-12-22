@@ -68,14 +68,14 @@ namespace GravitasToolkit.Features.PcHud
         /// A key cap in the top-right corner of a button <paramref name="buttonWidth"/> wide. A Shift key shows a small
         /// arrow before the letter unless <paramref name="groupHasShift"/> (the group's mark says it).
         /// </summary>
-        public static void Corner(Transform button, string key, Modifier modifier, float buttonWidth, bool big, bool groupHasShift)
+        public static void Corner(Transform button, string key, Modifier modifier, float buttonWidth, bool big)
         {
             if (string.IsNullOrEmpty(key))
             {
                 return;
             }
             PcTheme t = PcKit.T;
-            bool arrow = modifier == Modifier.Shift && !groupHasShift;
+            bool arrow = modifier == Modifier.Shift;
             string text = modifier == Modifier.Shift ? key : Prefix(modifier) + key;
             float size = big ? 13f : 11.5f;
             float h = big ? 17f : 15f;
@@ -91,19 +91,7 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Place((RectTransform)label.transform, arrowW, -(line - h) / 2f, w - arrowW, line);
             if (arrow)
             {
-                PcKit.Icon(plate, "Shift", PcGlyphs.ArrowUp, 2f, (h - 8f) / 2f, 8f, 8f, t.KcText);
-            }
-        }
-
-        /// <summary>The modifier mark in the gap before a group (mock .mmk): Shift as an up arrow, else its word.</summary>
-        public static void GroupMark(Transform parent, Modifier modifier, float x, float y, float w, float h)
-        {
-            PcTheme t = PcKit.T;
-            if (modifier == Modifier.Shift)
-            {
-                Image mark = PcKit.Icon(parent, "ShiftMark", PcGlyphs.ArrowUp, x + (w - 11f) / 2f, y + (h - 11f) / 2f, 11f, 11f, t.T2);
-                PcKit.Tip(mark.gameObject, PcToolsText.ShiftPlus);
-                mark.raycastTarget = true;
+                PcKit.Icon(plate, "Shift", PcGlyphs.Shift, 2f, (h - 8f) / 2f, 8f, 8f, t.KcText);
             }
         }
     }
