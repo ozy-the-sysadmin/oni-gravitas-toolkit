@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.RandomLooks
     /// The tool's button is added in ToolMenu.CreateBasicTools whatever the option says (the tool bar is built once per
     /// colony) and is hidden while the feature is off. Large drags are applied over several frames.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_archetype_random|sprite:SupplyClosetIcons_Blueprint", Stage = FeatureStage.Alpha)]
+    [FeatureInfo(FeatureCategory.Buildings, "sprite:icon_archetype_random|sprite:SupplyClosetIcons_Blueprint")]
     internal sealed class RandomLooksFeature : Feature
     {
         internal static LocString ToolNameText = "Randomise Looks";

@@ -59,6 +59,9 @@ its symbol overrides were re-applied after the load (`HairLayer` re-applies them
 starts). The Bio tab reads `STRINGS.DUPLICANTS.PERSONALITIES.<ID>.DESC` from the string table, so the loader registers
 every content personality's name and bio there (this also fixed other mods' Duplicants).
 
+In a canvas the layer is the body's sibling. A UI anim that is turned off keeps its last picture on its canvas renderer, so
+`HairLayer` clears it when the layer hides, and hides it when the body alone is turned off.
+
 The second layer uses the Default material: an effect's own (Simple) shader ignores the highlight colour, so the
 hair outside the head stayed dark while the Duplicant was selected or hovered. `HairLayer` copies the body's highlight,
 tint and overlay colours while it is shown.

@@ -338,7 +338,7 @@ namespace GravitasToolkit.Features.PcHud
             PcButton close = Clickable(popup, "Close", pw - 18f - 32f, 15f, 32f, 32f, false, TogglePopup, PcCardText.Close);
             PcKit.Icon(close.transform, "Cross", PcGlyphs.Cross, 8f, 8f, 16f, 16f, t.T2);
             UiScroll scroll = UiScroll.Create(popup, "Grid", 18f, 60f, pw - 36f + 12f, gh);
-            ThemeScrollbar(scroll);
+            PcKit.ThemeScrollbar(scroll);
             float tileW = (pw - 36f - (LookColumns - 1) * 6f) / LookColumns;
             for (int i = 0; i < looks.Count; i++)
             {

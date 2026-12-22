@@ -29,7 +29,9 @@ namespace GravitasToolkit.Features.PcHud
             new PcTools(),
             new PcPriorityRow(),
             new PcCard(),
+            new PcGamePieces(),
             new PcColumn(),
+            new PcTooltips(),
         };
 
         private struct HiddenPiece

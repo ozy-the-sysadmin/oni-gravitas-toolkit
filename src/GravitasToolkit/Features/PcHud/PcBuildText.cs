@@ -9,8 +9,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Search = "Search";
         public static LocString SearchTip = "Search all buildings: / or {0}";
         public static LocString NoMatch = "No building matches";
+        public static LocString OtherSection = "Other";
         public static LocString Copy = "COPY";
         public static LocString CopyEmpty = "select a building";
-        public static LocString ModifierTip = "{0} + the key in the corner";
     }
 }

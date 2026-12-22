@@ -9,7 +9,7 @@ namespace GravitasToolkit.Features.PcHud
     /// hand. Every list comes from the game's live lists (plan categories, overlay toggles, tools, management screens,
     /// meters), so what another mod adds joins in and what is missing leaves no hole. The look is data
     /// (<see cref="PcTheme"/>, Themes/*.json). The game's own pieces are shrunk while it is up and come back intact when it
-    /// goes; nothing is saved into the colony. Stands down while the Steam Deck's compact interface is up.
+    /// goes; only the critter and plant kinds the player pins are saved with the colony. Stands down while the Steam Deck's compact interface is up.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_category_utilities|sprite:icon_action_dig",
         Summary = "A new colony interface for mouse and keyboard: themed panels built from the game's own lists.", Stage = FeatureStage.Alpha)]
@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void InstallPatches()
         {
+            PrefabComponents.KeepOnSaveGame<CritterInventoryPins>();
+            PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);

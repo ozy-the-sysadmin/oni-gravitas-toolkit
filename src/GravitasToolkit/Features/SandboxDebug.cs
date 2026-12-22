@@ -207,6 +207,11 @@ namespace GravitasToolkit.Features
             }
             DebugHandler.SetDebugEnabled(on);
             ours = on;
+            if (!leavingColony && PlanScreen.Instance != null)
+            {
+                // Debug mode decides which debug buildings the build menu offers.
+                PlanScreen.Instance.Refresh();
+            }
             if (BuildWatermark.Instance != null)
             {
                 BuildWatermark.Instance.RefreshText();
@@ -217,7 +222,7 @@ namespace GravitasToolkit.Features
         {
             try
             {
-                instance.button = null;
+                // With sandbox unlocked at load, OnActivate's own refresh has already made the button.
                 instance.Refresh();
             }
             catch (Exception e)

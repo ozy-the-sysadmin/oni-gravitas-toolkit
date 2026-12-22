@@ -67,18 +67,24 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Left edge of the tools block.</summary>
         public static float ToolsLeft;
 
-        /// <summary>Top of what stands above the bar on the right (the priority row while a tool is active), else the bar's top.</summary>
+        /// <summary>Top and left of the sandbox tools' row while sandbox mode is on, else the bar's top and <see cref="Right"/>.</summary>
+        public static float SandboxTop, SandboxLeft;
+
+        /// <summary>Top of what stands above the bar on the right (the sandbox tools, the priority row while a tool is active), else the bar's top.</summary>
         public static float RightStackTop;
 
-        /// <summary>Left edge of what stands above the bar on the right (the priority row), else <see cref="Right"/>.</summary>
+        /// <summary>Left edge of what stands above the bar on the right (the sandbox tools, the priority row), else <see cref="Right"/>.</summary>
         public static float RightStackLeft;
+
+        /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
+        public static float DetailsTop;
 
         /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>
         public static bool AlertsShort;
 
         /// <summary>
         /// Below 1 when the interface stopped growing with the UI scale (small screen, large scale): the game's pieces placed
-        /// among ours (overlay legend, tool filter) are shrunk by it too.
+        /// among ours (overlay legend, details panel, tool filter) are shrunk by it too.
         /// </summary>
         public static float GameShrink = 1f;
 
@@ -107,8 +113,11 @@ namespace GravitasToolkit.Features.PcHud
             BuildRight = Margin;
             OverlaysLeft = OverlaysRight = Margin;
             ToolsLeft = Right;
+            SandboxTop = BarTop;
+            SandboxLeft = Right;
             RightStackTop = BarTop;
             RightStackLeft = Right;
+            DetailsTop = Height;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;
         }

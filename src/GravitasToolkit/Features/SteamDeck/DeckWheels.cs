@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using GravitasToolkit.Core;
 using UnityEngine;
 
@@ -108,6 +109,36 @@ namespace GravitasToolkit.Features.SteamDeck
         }
 
         internal static IReadOnlyList<BuildingDef> Recent => recent;
+
+        private static readonly ConditionalWeakTable<PlanScreen.ToggleEntry, List<BuildingDef>> buildings = new ConditionalWeakTable<PlanScreen.ToggleEntry, List<BuildingDef>>();
+
+        /// <summary>
+        /// Every building of a build-menu category, offered now or not (<see cref="Shown"/> tells). The game fills
+        /// <c>buildingDefs</c> once, when the colony loads, without the debug buildings unless debug mode is on by then: they
+        /// are added here, so they appear when it is turned on later.
+        /// </summary>
+        internal static List<BuildingDef> Buildings(PlanScreen.ToggleEntry entry) => buildings.GetValue(entry, AllBuildings);
+
+        private static List<BuildingDef> AllBuildings(PlanScreen.ToggleEntry entry)
+        {
+            List<BuildingDef> all = new List<BuildingDef>(entry.buildingDefs);
+            foreach (PlanScreen.PlanInfo info in TUNING.BUILDINGS.PLANORDER)
+            {
+                if (info.category != entry.planCategory)
+                {
+                    continue;
+                }
+                foreach (KeyValuePair<string, string> item in info.buildingAndSubcategoryData)
+                {
+                    BuildingDef def = Assets.GetBuildingDef(item.Key);
+                    if (def != null && def.DebugOnly && Game.IsCorrectDlcActiveForCurrentSave(def) && !all.Contains(def))
+                    {
+                        all.Add(def);
+                    }
+                }
+            }
+            return all;
+        }
 
         /// <summary>A building the build menu shows (researched, or sandbox and instant build).</summary>
         public static bool Shown(BuildingDef def)

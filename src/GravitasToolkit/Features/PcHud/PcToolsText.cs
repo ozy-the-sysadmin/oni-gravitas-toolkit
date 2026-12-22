@@ -8,7 +8,6 @@ namespace GravitasToolkit.Features.PcHud
     internal static class PcToolsText
     {
         public static LocString PriorityLabel = "PRIORITY";
-        public static LocString ShiftPlus = "Shift +";
 
         /// <summary>The top-priority mark: a symbol, not translated.</summary>
         public const string TopPriorityMark = "!!";

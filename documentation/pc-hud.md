@@ -7,7 +7,7 @@ this page says how the build follows them and where it differs.
 
 Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
 Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
-Nothing is saved into the colony.
+Only the critter and plant kinds the player pins are saved with the colony.
 
 ## Structure
 
@@ -27,7 +27,9 @@ Nothing is saved into the colony.
 | `PcOverlays.cs` | Bottom, beside the build block: the overlays |
 | `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
 | `PcCard*.cs` | The card of the building in hand |
-| `PcColumn*.cs` | Right: asteroids, rockets, Pinned / Critters & plants / Needs |
+| `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants / Needs (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
+| `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
+| `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
 ### The layer
 
@@ -81,8 +83,8 @@ Every list comes from the game's live objects, read when the interface is built:
   Gravitas's white panels; coloured icons (buildings, tools, overlays, materials) keep their colours.
 
 - Key caps are the player's own bindings, written short (`PcKeys`): "." not "PERIOD KEY", "`1" not
-  "BACKQUOTE + 1", "⇧F1", "Caps 1". A modifier group (Shift F1-F4 on overlays, Caps 1-4 on categories) shows its
-  mark once before the group.
+  "BACKQUOTE + 1", "⇧F1". Overlays on Shift and categories on Caps Lock show no key: it would not fit, and the game's
+  tooltip names it.
 - Small screens: below the room of 1280x800 at 100 % (1652 x 1032 design units) the interface stops growing with
   the UI scale, so 1280x800 at 135 % looks like 100 %. The game's overlay legend and tool filter, which sit among our
   blocks, shrink by the same factor. This clamp stays (owner's decision, 2026-12-20).
@@ -99,16 +101,20 @@ Every list comes from the game's live objects, read when the interface is built:
   card does not fit under them (small screens), the alerts keep their top 2 rows and the "+n", and the card goes
   compact only if that is not enough: the card never covers the alerts (owner's decision, 2026-12-20). The
   stepper reads "k / n ›". The news line lists message titles (the game has no clean source for the mock's
-  "printables, 3 achievements, 3 log" summary). With the game's hide-alerts on, a right click hides a row; "show"
+  "printables, 3 achievements, 3 log" summary). With Hide alerts on, a hovered row shows a crossed
+  eye (hide always) and a × (dismiss) in place of its count, and a right click dismisses it; "show"
   opens the hidden list as a solid panel beside it.
 - **Screens bar**: names in title case, shown only while the bar clears the time panel; icons only otherwise. The
   Menu key reads "Esc".
 - **Build block**: the search key cap shows "/" as in the mock; the game's Find key (Ctrl+F) also opens it. Recent
   = the last 6 buildings taken this session. Search lists researched buildings (all in sandbox); the drawer shows
-  unbuildable ones faint. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
-- **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large. The
+  unbuildable ones faint, in the game's own groups and order (Ladders, Tiles and Drywall, Doors...), and gives its place to the card while a building is in hand (its category's button brings
+  it back). Copy shows a tile with the textures the world draws it with (`PcTileLook` reads the tile renderer's
+  entry, so a mod's texture per material shows too); other buildings show the game's icon, skin included. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
+- **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
+  Blueprints is the last small square; the last of an odd number is as tall as both rows, overlays alike. The
   overlay legend stands 12 above the overlays block (above the priority row if it would reach it). The game's tool
-  filter stands 12 above the right stack.
+  filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and
   the tool is not Cancel. Cells 36 at pitch 40 (the mock's `sf.css`).
 - **Card**: on solid glass (`.pk` in the mock). Several ingredients get a row of ingredient tabs. Lit stats: a
@@ -124,9 +130,23 @@ Every list comes from the game's live objects, read when the interface is built:
 - **Overlay legend** (`PcLegendSkin`): the game's legend, re-dressed in the theme (solid glass with the cut corner
   and edge, theme text colours, quiet rows) and restored when the HUD turns off. Content stays the game's in every
   overlay, the diagrams and the temperature overlay's mode toggles and range included.
-- **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit; no scroll area, "+n more"
-  instead. Right click on a pinned row unpins it. Critter notes show babies and eggs only (the census has no glum
+- **Column**: as tall as its content (the mock's), at most 942; tabs squeezed to fit. Resources, Critters and
+  Plants are one list with three sources: folded, only what the player pinned, by name (owner's decision, 2026-12-22:
+  no "top 5"); "See all" opens everything in the column under headings (the game's resource categories, tame / wild,
+  farmed / wild), with a filter and a sort by name or amount. Rows keep their place when pinned. The pin at the row's
+  end or a right click pins and unpins. Critter pins are the Critter Inventory feature's (`CritterInventoryPins`), plant
+  pins are `PcPlantPins`; both are added to the colony at the first pin. The game's All Resources window stays one
+  click away (charts, notifications). Critter notes show babies and eggs only (the census has no glum
   count).
+- **Sandbox tools**: one row of the same squares above the tools while sandbox mode is on; the priority row goes above
+  it. The Debug button is among the time panel's small buttons, beside the sandbox one.
+- **The game's pieces among ours** (`PcGamePieces`): the game stacks its details panel, the sandbox tools' settings and
+  the tool filter in one container, `BottomPanelRight`, over its own rows of tools. Our bars are taller, so the
+  container is raised as a whole; the game's rows, shrunk, still hold their room in it. A new game piece in that corner
+  follows by itself. All Resources, All Diagnostics and the debug tools are kept left of the column. Management
+  screens and dialogs draw above our layer (their canvases sort at 10 and 20).
+- **Details panel**: the game's own, standing on that stack; the column ends above it, and steps
+  aside while it is open where the screen leaves it under 260.
 
 ## Differences from the mock-ups
 

@@ -34,6 +34,9 @@ namespace GravitasToolkit.Features.PcHud
         // Shapes, in design units.
         public float Radius, RadiusS, Cut, Edge;
 
+        /// <summary>Corners of the chips and text fields, about 30 high: rounded rectangles, not ovals.</summary>
+        public float RadiusChip => Mathf.Min(RadiusS, 7f);
+
         /// <summary>The theme, tint and panels the options name (falls back to Glass when a file is missing or broken).</summary>
         public static PcTheme Current
         {

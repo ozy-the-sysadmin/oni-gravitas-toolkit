@@ -76,11 +76,27 @@ namespace GravitasToolkit.Features.PcHud
             return UiKit.Image(rt, colour, PcShapes.Fill(T.RadiusS, 0f), raycast);
         }
 
-        /// <summary>A pill of one colour (search field, chips, the paused speed button).</summary>
-        public static Image Pill(Transform parent, string name, float x, float y, float w, float h, Color colour, bool raycast = false)
+        /// <summary>The plate of a chip or a text field: a rounded rectangle.</summary>
+        public static Image Chip(Transform parent, string name, float x, float y, float w, float h, Color colour, bool raycast = false)
         {
             RectTransform rt = Rect(parent, name, x, y, w, h);
-            return UiKit.Image(rt, colour, PcShapes.Pill, raycast);
+            return UiKit.Image(rt, colour, PcShapes.Fill(T.RadiusChip, 0f), raycast);
+        }
+
+        /// <summary>The kit's scroll bar in the theme's colours.</summary>
+        public static void ThemeScrollbar(UiScroll scroll)
+        {
+            PcTheme t = T;
+            Transform track = scroll.Viewport.Find("Track");
+            if (track != null && track.TryGetComponent(out Image trackImage))
+            {
+                trackImage.color = PcTheme.A(t.Ink, 0.1f);
+                Transform thumb = track.Find("Thumb");
+                if (thumb != null && thumb.TryGetComponent(out Image thumbImage))
+                {
+                    thumbImage.color = PcTheme.A(t.Ink, 0.38f);
+                }
+            }
         }
 
         /// <summary>A one-pixel rule in the theme's line colour (section dividers, the bar's separators).</summary>

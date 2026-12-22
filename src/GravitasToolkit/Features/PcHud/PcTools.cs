@@ -11,10 +11,12 @@ namespace GravitasToolkit.Features.PcHud
     /// Bottom-right: the tools (mock sf.js consoleBar, "tools"), in the game's own sections, icons only. The tools the
     /// game draws large (Dig, Cancel, Deconstruct, Priority) as big buttons while they fit between the overlays and the
     /// right edge, else as a 2 x 2 group; the others as the game lays them out, alternately bottom and top row, so a
-    /// modded tool joins at the end; a divider and Blueprints, only while this mod's Blueprints feature is on. Key in
-    /// the corner, the game's tooltip, the active tool lit. A click goes through the game's tool menu (the same call its
+    /// modded tool joins at the end, then Blueprints while this mod's Blueprints feature is on. The last square of an odd
+    /// number is as tall as both rows, so no hole is left. Key in the corner, the game's tooltip, the active tool lit. A click goes through the game's tool menu (the same call its
     /// own button makes), so the tool, its sounds and its filter menu are the game's.
-    /// Replaces: the game's row of basic tools (shrunk; the sandbox tools and the filter menu stay the game's).
+    /// While sandbox mode is on, its tools are a second row above, in the same squares.
+    /// Replaces: the game's rows of basic and sandbox tools (shrunk; the filter and the sandbox tools' settings stay the
+    /// game's, placed by <see cref="PcGamePieces"/>).
     /// </summary>
     internal sealed class PcTools : PcPart
     {
@@ -27,6 +29,7 @@ namespace GravitasToolkit.Features.PcHud
         private float nextRefresh;
         private float nextStructure;
         private int structure;
+        private bool sandbox;
 
         private sealed class Entry
         {
@@ -44,7 +47,13 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             Transform keep = OverlayLegend.Instance != null ? OverlayLegend.Instance.transform : null;
-            foreach (ToolMenu.ToolCollection collection in menu.basicTools)
+            HideRow(hide, menu, menu.basicTools, keep);
+            HideRow(hide, menu, menu.sandboxTools, keep);
+        }
+
+        private static void HideRow(Action<Component> hide, ToolMenu menu, List<ToolMenu.ToolCollection> tools, Transform keep)
+        {
+            foreach (ToolMenu.ToolCollection collection in tools)
             {
                 Transform row = RowOf(menu, collection);
                 if (row != null)
@@ -55,7 +64,9 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        /// <summary>The child of the tool menu that holds a collection's button (the basic tools' row).</summary>
+        private static bool SandboxOn => Game.Instance != null && Game.Instance.SandboxModeActive;
+
+        /// <summary>The child of the tool menu that holds a collection's button (its row).</summary>
         private static Transform RowOf(ToolMenu menu, ToolMenu.ToolCollection collection)
         {
             Transform t = collection.toggle != null ? collection.toggle.transform : null;
@@ -100,13 +111,12 @@ namespace GravitasToolkit.Features.PcHud
                 }
             }
             bool tight = PcLayout.Tight;
-            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square, sg = PcBarMetrics.SectionGap, bpg = PcBarMetrics.BlueprintsGap;
+            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square, sg = PcBarMetrics.SectionGap;
             bool hasBlueprints = BlueprintsFeature.IsActive;
-            int minorColumns = Mathf.Max(4, (minor.Count + 1) / 2);
-            float minorW = minorColumns * p - (p - w);
-            float bpW = hasBlueprints ? 1f + bpg + (tight ? w : PcBarMetrics.BigWidth) : 0f;
+            int small = minor.Count + (hasBlueprints ? 1 : 0);
+            float smallW = (small + 1) / 2 * p - (p - w);
             float MainWidth(bool big) => big ? main.Count * PcBarMetrics.BigPitch - 4f : Mathf.Max(1, (main.Count + 1) / 2) * p - (p - w);
-            float WidthOf(bool big) => 10f + MainWidth(big) + (minor.Count > 0 ? sg + minorW : 0f) + (hasBlueprints ? bpg + bpW : 0f) + 10f;
+            float WidthOf(bool big) => 10f + MainWidth(big) + (small > 0 ? sg + smallW : 0f) + 10f;
             float avail = PcLayout.Right - (PcLayout.OverlaysRight + PcLayout.Gap);
             bool bigMain = !tight && WidthOf(true) <= avail;
             float width = WidthOf(bigMain);
@@ -117,46 +127,73 @@ namespace GravitasToolkit.Features.PcHud
             {
                 if (bigMain)
                 {
-                    Add(main[i], x + i * PcBarMetrics.BigPitch, PcLayout.Row1, PcBarMetrics.BigWidth, PcBarMetrics.TallHeight, 44f, true);
+                    Add(panel, main[i], x + i * PcBarMetrics.BigPitch, PcLayout.Row1, PcBarMetrics.BigWidth, PcBarMetrics.TallHeight, 44f, true);
                 }
                 else
                 {
-                    Add(main[i], x + (i / 2) * p, i % 2 == 0 ? PcLayout.Row1 : PcLayout.Row2, w, PcLayout.RowHeight, 26f, false);
+                    bool tall = IsTall(i, main.Count);
+                    Add(panel, main[i], x + (i / 2) * p, i % 2 == 0 ? PcLayout.Row1 : PcLayout.Row2, w, tall ? PcBarMetrics.TallHeight : PcLayout.RowHeight, tall ? 30f : 26f, false);
                 }
             }
-            x += MainWidth(bigMain);
-            if (minor.Count > 0)
+            x += MainWidth(bigMain) + sg;
+            // As the game lays them out: first on the bottom row, then the top, alternately.
+            for (int i = 0; i < small; i++)
             {
-                x += sg;
-                // As the game lays them out: first on the bottom row, then the top, alternately.
-                for (int i = 0; i < minor.Count; i++)
+                bool tall = IsTall(i, small);
+                float bx = x + (i / 2) * p, y = i % 2 == 0 && !tall ? PcLayout.Row2 : PcLayout.Row1;
+                float h = tall ? PcBarMetrics.TallHeight : PcLayout.RowHeight, icon = tight ? 28f : tall ? 36f : 31f;
+                if (i < minor.Count)
                 {
-                    Add(minor[i], x + (i / 2) * p, i % 2 == 0 ? PcLayout.Row2 : PcLayout.Row1, w, PcLayout.RowHeight, tight ? 28f : 31f, false);
+                    Add(panel, minor[i], bx, y, w, h, icon, false);
                 }
-                x += minorW;
-            }
-            if (hasBlueprints)
-            {
-                PcKit.Rule(panel, "BlueprintsDivider", x + bpg, 14f, 1f, PcLayout.BarHeight - 28f);
-                float bw = tight ? w : PcBarMetrics.BigWidth;
-                blueprints = PcKit.Button(panel, "Blueprints", x + 2f * bpg + 1f, PcLayout.Row1, bw, PcBarMetrics.TallHeight, BpIcons.Blueprint,
-                    tight ? 30f : 44f, null, BlueprintsUiText.ButtonName, OnBlueprints);
+                else
+                {
+                    blueprints = PcKit.Button(panel, "Blueprints", bx, y, w, h, BpIcons.Blueprint, icon, null, BlueprintsUiText.ButtonName, OnBlueprints);
+                }
             }
             PcLayout.ToolsLeft = left;
+            sandbox = SandboxOn;
+            if (sandbox)
+            {
+                BuildSandbox(root, menu);
+            }
             structure = Structure();
             nextStructure = Time.unscaledTime + StructureSeconds;
             nextRefresh = 0f;
             Refresh();
         }
 
-        private void Add(ToolMenu.ToolCollection collection, float x, float y, float w, float h, float icon, bool big)
+        /// <summary>The last square of an odd number has its column to itself.</summary>
+        private static bool IsTall(int index, int count) => index == count - 1 && count % 2 == 1;
+
+        /// <summary>The sandbox tools in one row above the block, in the game's order.</summary>
+        private void BuildSandbox(RectTransform root, ToolMenu menu)
+        {
+            List<ToolMenu.ToolCollection> tools = menu.sandboxTools.FindAll(Shown);
+            if (tools.Count == 0)
+            {
+                return;
+            }
+            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square;
+            float width = 20f + tools.Count * p - (p - w);
+            float height = PcLayout.RowHeight + 2f * PcLayout.Row1;
+            PcLayout.SandboxTop = PcLayout.BarTop - PcLayout.Gap - height;
+            PcLayout.SandboxLeft = PcLayout.Right - width;
+            RectTransform bar = PcKit.Panel(root, "Sandbox", PcLayout.SandboxLeft, PcLayout.SandboxTop, width, height);
+            for (int i = 0; i < tools.Count; i++)
+            {
+                Add(bar, tools[i], 10f + i * p, PcLayout.Row1, w, PcLayout.RowHeight, PcLayout.Tight ? 26f : 29f, false);
+            }
+        }
+
+        private void Add(RectTransform parent, ToolMenu.ToolCollection collection, float x, float y, float w, float h, float icon, bool big)
         {
             Sprite sprite = string.IsNullOrEmpty(collection.icon) ? null : Assets.GetSprite(collection.icon);
             string name = UiText.Plain(collection.text);
-            PcButton button = PcKit.Button(panel, "Tool" + entries.Count, x, y, w, h, sprite, icon, null, name, () => Choose(collection));
+            PcButton button = PcKit.Button(parent, "Tool" + entries.Count, x, y, w, h, sprite, icon, null, name, () => Choose(collection));
             global::Action hotkey = collection.hotkey != global::Action.NumActions ? collection.hotkey : collection.tools[0].hotkey;
             string key = PcBarKeys.Short(hotkey, out Modifier modifier);
-            PcBarKeys.Corner(button.transform, key, modifier, w, big, false);
+            PcBarKeys.Corner(button.transform, key, modifier, w, big);
             ToolTip gameTip = collection.toggle != null ? collection.toggle.GetComponent<ToolTip>() : null;
             if (gameTip != null)
             {
@@ -192,6 +229,11 @@ namespace GravitasToolkit.Features.PcHud
         {
             if (panel == null)
             {
+                return;
+            }
+            if (sandbox != SandboxOn)
+            {
+                PcHudLayer.RebuildSoon();
                 return;
             }
             float now = Time.unscaledTime;

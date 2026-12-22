@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features.PcHud
         private float blockWidth;
         private RectTransform copyBox;
         private Image copyIcon;
+        private PcTileLook copyTile;
+        private bool copyTileShown;
         private LocText copyName;
         private float copyNameW;
         private float copyNameSize;
@@ -88,13 +90,12 @@ namespace GravitasToolkit.Features.PcHud
             }
             PcTheme t = PcKit.T;
             bool tight = PcLayout.Tight;
-            float pitch = tight ? 37f : 42f, catW = tight ? 35f : 40f, gap = tight ? 10f : 14f, copyW = tight ? 132f : 172f;
+            float pitch = tight ? 37f : 42f, catW = tight ? 35f : 40f, copyW = tight ? 132f : 172f;
             float x0 = PcLayout.Margin, top = PcLayout.BarTop, h = PcLayout.BarHeight;
 
             // Which categories show, with their hotkeys (the game's own bindings).
             categories.Clear();
             List<PlanScreen.ToggleEntry> entries = PlanScreen.Instance.toggleEntries;
-            int groupStart = -1;
             for (int i = 0; i < entries.Count; i++)
             {
                 PlanScreen.ToggleEntry entry = entries[i];
@@ -103,19 +104,15 @@ namespace GravitasToolkit.Features.PcHud
                     continue;
                 }
                 string key = KeyOf(PlanScreen.GetPlanCategoryAction(i), out Modifier modifier);
-                if (modifier != Modifier.None && groupStart < 0)
-                {
-                    groupStart = categories.Count;
-                    groupModifier = modifier;
-                }
                 categories.Add(new Category
                 {
                     Entry = entry,
-                    Key = key,
+                    // Caps Lock + 1 would not fit on the button: the game's tooltip names it.
+                    Key = modifier == Modifier.None ? key : null,
                     Icon = PlanScreen.IconNameMap.TryGetValue(entry.planCategory, out string icon) ? Assets.GetSprite(icon) : null,
                 });
             }
-            float rowW = categories.Count * pitch + (groupStart >= 0 ? gap : 0f) - (pitch - catW);
+            float rowW = categories.Count * pitch - (pitch - catW);
             float fieldW = Mathf.Max(rowW, 230f);
             float copyX = 12f + fieldW + 24f;
             blockWidth = copyX + copyW + 12f;
@@ -124,7 +121,7 @@ namespace GravitasToolkit.Features.PcHud
             for (int i = 0; i < categories.Count; i++)
             {
                 Category c = categories[i];
-                c.X = 12f + i * pitch + (groupStart >= 0 && i >= groupStart ? gap : 0f);
+                c.X = 12f + i * pitch;
                 c.W = catW;
                 PlanScreen.ToggleEntry entry = c.Entry;
                 c.Button = PcKit.Button(block, "Category" + i, c.X, PcLayout.Row2, catW, PcLayout.RowHeight, c.Icon, tight ? 24f : 26f,
@@ -134,10 +131,6 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     PcMirror.Tip(c.Button.gameObject, tip);
                 }
-            }
-            if (groupStart >= 0)
-            {
-                ModifierMark(block, categories[groupStart].X - gap, PcLayout.Row2, gap);
             }
 
             search.Build(root, block, 12f, PcLayout.Row1, fieldW, PcLayout.RowHeight, x0, top);
@@ -154,18 +147,6 @@ namespace GravitasToolkit.Features.PcHud
             Refresh();
         }
 
-        private Modifier groupModifier;
-
-        private void ModifierMark(RectTransform parent, float x, float y, float w)
-        {
-            PcTheme t = PcKit.T;
-            RectTransform rt = PcKit.Rect(parent, "ModifierMark", x, y, w, PcLayout.RowHeight);
-            UiKit.Image(rt, Color.clear, null, true);
-            PcKit.Icon(rt, "Arrow", PcGlyphs.ArrowUp, (w - 10f) / 2f, 15f, 10f, 12f, t.T2);
-            string name = groupModifier == Modifier.Shift ? STRINGS.INPUT.SHIFT : groupModifier == Modifier.CapsLock ? STRINGS.INPUT.CAPS_LOCK : groupModifier.ToString();
-            PcKit.Tip(rt.gameObject, string.Format(PcBuildText.ModifierTip, name));
-        }
-
         private void BuildCopy(float x, float w, float h, bool tight)
         {
             PcTheme t = PcKit.T;
@@ -176,6 +157,8 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.KeyCap(copyBox, PcKeys.Of(global::Action.CopyBuilding), w - 32f, 8f);
             float icon = tight ? 36f : 42f;
             copyIcon = PcKit.Icon(copyBox, "Icon", null, 9f, 36f + (h - 36f - icon) / 2f - 2f, icon, icon);
+            copyTile = new PcTileLook(copyBox, 9f, 36f + (h - 36f - icon) / 2f - 2f, icon);
+            copyTileShown = false;
             copyNameW = w - icon - 26f;
             copyNameSize = tight ? 14.5f : 16.5f;
             copyName = PcKit.Label(copyBox, "Name", string.Empty, 9f + icon + 9f, 36f, copyNameW, h - 40f, copyNameSize, t.T1, true);
@@ -256,6 +239,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 lastInHand = inHand;
                 PcBuildSearch.Remember(inHand);
+                nextRefresh = 0f;
             }
             float now = Time.unscaledTime;
             if (now >= nextCheck)
@@ -289,13 +273,14 @@ namespace GravitasToolkit.Features.PcHud
                     open = c;
                 }
             }
-            if (open != null && !search.Open)
+            // A building in hand: its card takes the list's place (its category's button brings the list back).
+            if (open != null && !search.Open && PcHudLayer.DefInHand == null)
             {
-                drawer.Refresh(open.Entry, PcLayout.Margin, blockWidth, open.X, open.W, open.Icon, open.Key);
+                drawer.Refresh(open.Entry, PcLayout.Margin, blockWidth, open.X, open.W);
             }
             else
             {
-                drawer.Refresh(null, 0f, 0f, 0f, 0f, null, null);
+                drawer.Refresh(null, 0f, 0f, 0f, 0f);
             }
             PcLayout.LeftStackTop = float.IsNaN(drawer.Top) ? PcLayout.BarTop : drawer.Top;
             RefreshCopy();
@@ -319,15 +304,17 @@ namespace GravitasToolkit.Features.PcHud
                     sprite = image.sprite;
                 }
             }
-            if (def != copyShown || sprite != copySpriteShown)
+            bool tile = copyTile.Show(def, plan.lastSelectedBuilding);
+            if (def != copyShown || sprite != copySpriteShown || tile != copyTileShown)
             {
+                copyTileShown = tile;
                 copyShown = def;
                 copySpriteShown = sprite;
                 bool has = def != null;
                 copyFrame.color = has ? PcTheme.A(t.Ink, 0.07f) : Color.clear;
                 copyDashed.gameObject.SetActive(!has);
                 copyIcon.sprite = sprite ?? (has ? Sprite(def) : null);
-                copyIcon.enabled = copyIcon.sprite != null;
+                copyIcon.enabled = !tile && copyIcon.sprite != null;
                 PcKit.SetFitted(copyName, has ? PlainName(def) : string.Empty, copyNameW, copyNameSize, copyNameSize - 2f, copyName.rectTransform.sizeDelta.y);
                 copyEmpty.gameObject.SetActive(!has);
             }
@@ -347,13 +334,45 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>
+        /// The game bounces a category's button when a building becomes available, by world position: hidden at scale 0,
+        /// every button stands at one point and stays there. The bounces are ended and the row laid out again.
+        /// </summary>
+        private static void SettleGameRow()
+        {
+            PlanScreen plan = PlanScreen.Instance;
+            if (plan == null)
+            {
+                return;
+            }
+            RectTransform row = null;
+            foreach (KeyValuePair<KToggle, Bouncer> pair in plan.toggleBouncers)
+            {
+                if (pair.Key == null || pair.Value == null)
+                {
+                    continue;
+                }
+                pair.Value.StopAllCoroutines();
+                pair.Value.m_bouncing = false;
+                Vector3 p = pair.Key.transform.localPosition;
+                pair.Key.transform.localPosition = new Vector3(0f, 0f, float.IsNaN(p.z) || float.IsInfinity(p.z) ? 0f : p.z);
+                row = pair.Key.transform.parent as RectTransform;
+            }
+            if (row != null)
+            {
+                LayoutRebuilder.MarkLayoutForRebuild(row);
+            }
+        }
+
         public override void Forget()
         {
+            SettleGameRow();
             search.Forget();
             drawer.Forget();
             categories.Clear();
             block = null;
             copyBox = null;
+            copyTile = null;
             copyShown = null;
             copySpriteShown = null;
             lastInHand = null;
@@ -396,7 +415,7 @@ namespace GravitasToolkit.Features.PcHud
             offered.Clear();
             foreach (PlanScreen.ToggleEntry entry in PlanScreen.Instance.toggleEntries)
             {
-                foreach (BuildingDef def in entry.buildingDefs)
+                foreach (BuildingDef def in DeckWheels.Buildings(entry))
                 {
                     if (Offered(def) && !offered.Contains(def))
                     {

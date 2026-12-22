@@ -15,7 +15,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString MoreTip = "Click to list more alerts";
         public static LocString ShowLess = "show less";
         public static LocString HiddenShow = "show";
-        public static LocString DismissTip = "Right-click: dismiss until the game raises it again";
         public static LocString Show = "Show";
         public static LocString Menu = "Menu";
         public static LocString MenuKey = "Esc";
