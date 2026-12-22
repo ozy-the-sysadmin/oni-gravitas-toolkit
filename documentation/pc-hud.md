@@ -28,7 +28,7 @@ Only the critter and plant kinds the player pins are saved with the colony.
 | `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
 | `PcCard*.cs` | The card of the building in hand |
 | `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants / Needs (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
-| `PcDetails.cs` | Raises the game's details panel, side screen included, above the tools |
+| `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 
 ### The layer
 
@@ -110,7 +110,7 @@ Every list comes from the game's live objects, read when the interface is built:
   unbuildable ones faint. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
 - **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large. The
   overlay legend stands 12 above the overlays block (above the priority row if it would reach it). The game's tool
-  filter stands 12 above the right stack.
+  filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and
   the tool is not Cancel. Cells 36 at pitch 40 (the mock's `sf.css`).
 - **Card**: on solid glass (`.pk` in the mock). Several ingredients get a row of ingredient tabs. Lit stats: a
@@ -134,7 +134,14 @@ Every list comes from the game's live objects, read when the interface is built:
   pins are `PcPlantPins`; both are added to the colony at the first pin. The game's All Resources window stays one
   click away (charts, notifications). Critter notes show babies and eggs only (the census has no glum
   count).
-- **Details panel**: the game's own, raised so its bottom is 12 above the tools; the column ends above it, and steps
+- **Sandbox tools**: one row of the same squares above the tools while sandbox mode is on; the priority row goes above
+  it. The Debug button is among the time panel's small buttons, beside the sandbox one.
+- **The game's pieces among ours** (`PcGamePieces`): the game stacks its details panel, the sandbox tools' settings and
+  the tool filter in one container, `BottomPanelRight`, over its own rows of tools. Our bars are taller, so the
+  container is raised as a whole; the game's rows, shrunk, still hold their room in it. A new game piece in that corner
+  follows by itself. All Resources, All Diagnostics and the debug tools are kept left of the column. Management
+  screens and dialogs draw above our layer (their canvases sort at 10 and 20).
+- **Details panel**: the game's own, standing on that stack; the column ends above it, and steps
   aside while it is open where the screen leaves it under 260.
 
 ## Differences from the mock-ups
