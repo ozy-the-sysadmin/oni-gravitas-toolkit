@@ -10,7 +10,7 @@ tab and its switch defaults to off for new players, whatever the Default column 
   `SuitTrashOutput`, `GymSchedule`, `MoreRooms`, `BottlerAutoDrop`, `BottleTransport`, `AutoSuitDelivery`, `WasteNot`,
   `RocketNotices`, `ModCleanup`, `ClusterSetup`, `InstantDoorControl`, `RocketHatchAccess`,
   `DuplicantListSearch`.
-- **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`, `RandomLooks`,
+- **Alpha**: `SafeRowDeconstruct`, `DupeLife`, `GermsAbsorbed`, `Blueprints`, `HolidayDecorations`,
   `RobotBoosters`, `RemoteWork`, `RoverRecharge`, `PcHud`, `SteamDeck`, `ExpandedStarmap`, `GermDifficulty`,
   the nine `BuildingReworks*`.
 
