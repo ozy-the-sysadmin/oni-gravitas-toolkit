@@ -16,7 +16,9 @@ where they like to be and feed their Fulfilment. Dupe Life adds nothing to the g
   weighs more between incompatible Duplicants. Rare events (a Banshee's wail, a Shocker's zap, a snore through a wall)
   are highlights: a log line and a small memory only.
 - Ties form with hysteresis: friend at +45 (until +30), rival at -45 (until -30), best friend (one each) at +60 (until
-  +45), partner (platonic, one each) at +70 (until +50).
+  +45), partner (platonic, one each) at +70 (until +50). These are
+  the Normal pace; `DupeLifeTiePace` Fast lowers them (41/27, 52/39, 60/43), Slow raises only where a tie forms (52, 70,
+  82). `DupeLifePartners` off stops at best friends; `DupeLifeConflicts` sets how often rivals and arguments come.
 - Events of a Duplicant's day: good company with a friend or partner on breaks and meals, friction with a rival,
   "Slept beside my partner" for partners asleep in the same room, missing a partner on another world, grief when a
   friend or partner dies, a print day once a year (`DupeLifeYearCycles`, 50 cycles by default).

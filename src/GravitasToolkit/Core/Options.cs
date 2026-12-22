@@ -1515,7 +1515,7 @@ namespace GravitasToolkit.Core
         [GameValue(TieConflicts.None)]
         public TieConflicts DupeLifeConflicts { get; set; } = TieConflicts.Normal;
 
-        [Option("Romantic partners", "Best friends with a very strong bond become partners; without new partners, the shared Comfy Bed and the partner bedroom serve existing couples only.", Duplicants)]
+        [Option("Partners", "Best friends with a very strong bond become partners; without new partners, the shared Comfy Bed and the partner bedroom serve existing couples only.", Duplicants)]
         [OptionUnder(nameof(DupeLifeSocial))]
         [JsonProperty]
         public bool DupeLifePartners { get; set; } = true;

@@ -83,7 +83,7 @@ namespace GravitasToolkit.Core
         public static LocString RemoteWork = "The Remote Worker works only on its dock's floor, 12 tiles each way, burns 20 kg of oil per cycle and needs both pipes.";
         public static LocString RobotBoosters = "Boosters fit Bionic Duplicants only; robots have no skills, so they cannot dig Very Firm material or build conveyor rails.";
         public static LocString IncubatorSignal = "The Incubator has an automation input but no output, and draws its full 240 W whenever it holds an egg.";
-        public static LocString StorageCapacity = "Storage Bins hold 20,000 kg, Ration Boxes 150 kg, Refrigerators 100 kg, Liquid Reservoirs 5,000 kg and Gas Reservoirs 1,000 kg.";
+        public static LocString StorageCapacity = "Storage Bins hold 20,000 kg, Ration Boxes 150 kg, Refrigerators 100 kg, Liquid Reservoirs 5,000 kg, Gas Reservoirs 1,000 kg and Conveyor Loaders 1,000 kg.";
         public static LocString GymSchedule = "There is no Gym room or Exercise shift; Duplicants run Manual Generators only as work, while the batteries need charging.";
         public static LocString AchievementTracker = "The pause menu's Colony Summary lists achievements, earned or failed, with progress for only a few; nothing stays on screen.";
         public static LocString PipPlantNotice = "Pips plant seeds without any notice; you find new plants by spotting them.";

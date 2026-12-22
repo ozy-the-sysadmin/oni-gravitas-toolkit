@@ -6586,12 +6586,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_DESCRIPTION"
-msgid "A room where Duplicants keep fit on Manual Generators.\n\nDuplicants running Manual Generators in a Gym gain Athletics faster."
+msgid "A room where Duplicants keep fit on Manual Generators.\n\nExercise shifts are spent on a Gym's Manual Generators, training Athletics."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_EFFECT"
-msgid "- Athletics training bonus"
+msgid "- Athletics training"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_GENERATORS_DESCRIPTION
@@ -6616,7 +6616,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.GYM_TOOLTIP"
-msgid "Duplicants running Manual Generators in a Gym gain Athletics faster"
+msgid "Exercise shifts are spent on a Gym's Manual Generators, training Athletics"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.GYM_SCHEDULE.IN_GYM_DESCRIPTION
@@ -10014,6 +10014,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER_TOAST.TOOLTIP"
 msgid "A small panel drops from the top of the screen when an achievement is earned or lost."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER_TOAST_KINDS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER_TOAST_KINDS.NAME"
+msgid "Achievement tracker: announce"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER_TOAST_KINDS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ACHIEVEMENT_TRACKER_TOAST_KINDS.TOOLTIP"
+msgid "Which achievements are announced."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ALL_SKINS.NAME"
 msgid "All skins"
@@ -10031,7 +10041,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR.TOOLTIP"
-msgid "Duplicants with high Athletics make more power on a Manual Generator.\n• +1.25% power per Athletics point, up to the cap (+25%: 500 W instead of 400 W)."
+msgid "Duplicants with high Athletics make more power on a Manual Generator.\n• Each Athletics point adds power, up to a cap."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_CAP.NAME
@@ -10042,6 +10052,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_CAP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_CAP.TOOLTIP"
 msgid "The most Athletics can add to a Manual Generator's 400 W; 0 turns the bonus off."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_PER_POINT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_PER_POINT.NAME"
+msgid "Athletic Manual Generator: power per Athletics point (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_PER_POINT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ATHLETIC_GENERATOR_PER_POINT.TOOLTIP"
+msgid "How much each point of the runner's Athletics adds to a Manual Generator's 400 W, up to the cap."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTOSAVE_DRAG_FIX.NAME
@@ -10061,7 +10081,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT.TOOLTIP"
-msgid "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is; the Vacillator's new trait comes as a notification."
+msgid "The Neural Vacillator and the Teleporter finish by themselves, without a button press.\n• The camera stays where it is."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_TELEPORTER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_TELEPORTER.NAME"
+msgid "Teleporter sends by itself"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_TELEPORTER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_TELEPORTER.TOOLTIP"
+msgid "The Duplicant leaves as soon as they stand on the Teleporter."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_VACILLATOR.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_VACILLATOR.NAME"
+msgid "Neural Vacillator finishes by itself"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_VACILLATOR.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_EJECT_VACILLATOR.TOOLTIP"
+msgid "The Duplicant leaves as soon as the treatment ends, and the new trait comes as a notification."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.AUTO_SUIT_DELIVERY.NAME
@@ -10112,6 +10152,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS.TOOLTIP"
 msgid "New Bionic Duplicants get a random stress reaction and Overjoyed response.\n• Stress: Stunner, Destructive or Vomiter. Overjoyed: Rainmaker, Flash Mobber, Super Productive or Sparkle Streaker.\n• A Bionic's vomit is gunk from its own gunk tank."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS_WHICH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS_WHICH.NAME"
+msgid "Bionic reactions: which reactions change"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS_WHICH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BIONIC_STRESS_REACTIONS_WHICH.TOOLTIP"
+msgid "Which of a new Bionic Duplicant's reactions are random; the other is the game's."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BLUEPRINTS.NAME
@@ -10204,6 +10254,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES.TOOLTIP"
 msgid "Shows the area a selected or placed building acts on.\n• Pumps and other gas or liquid intakes, the Liquid Tepidizer, cooling fans."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES_SELECTED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES_SELECTED.NAME"
+msgid "Building ranges: show when selected"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES_SELECTED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_RANGES_SELECTED.TOOLTIP"
+msgid "Shows the area when you select a building, plant or critter, not only while placing a building."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_DISTILLER.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_DISTILLER.NAME"
 msgid "Algae Distiller"
@@ -10224,6 +10284,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_HYDROFAN.TOOLTIP"
 msgid "Brings the Hydrofan back as a radiator: the liquid piped through it cools or heats the room to the temperature you set."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_HYDROFAN_EXCHANGE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_HYDROFAN_EXCHANGE.NAME"
+msgid "Hydrofan: heat exchange (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_HYDROFAN_EXCHANGE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_HYDROFAN_EXCHANGE.TOOLTIP"
+msgid "How fast heat moves between the liquid and the room.\n• At 100: 0.5 kDTU/s per °C of difference, up to 10 kDTU/s."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN.NAME"
 msgid "Ice-E Fan"
@@ -10231,7 +10301,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN.TOOLTIP"
-msgid "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds 300 kg of ice, and its meltwater can leave by pipe."
+msgid "Cools through its metal body without a Duplicant, faster the better the metal conducts.\n• Can be built from refined metal.\n• Holds more ice, and its meltwater can leave by pipe."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_COOLING.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_COOLING.NAME"
+msgid "Ice-E Fan: cooling without a Duplicant (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_COOLING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_COOLING.TOOLTIP"
+msgid "How fast the ice cools the fan's metal body by itself; at 0, it cools only when cranked.\n• At 100: up to 16 kDTU/s, or 32 kDTU/s if built from refined metal."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_ICE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_ICE.NAME"
+msgid "Ice-E Fan: ice held (kg)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_ICE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ICE_FAN_ICE.TOOLTIP"
+msgid "How much ice Duplicants fill it with.\n• They bring more once a third of it is gone."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR.NAME
@@ -10241,7 +10331,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR.TOOLTIP"
-msgid "Power alone doubles the hatching speed, and a song lasts three cycles.\n• Uses no power while a hatched critter waits."
+msgid "Power alone speeds up hatching, and a song lasts longer.\n• Uses no power while a hatched critter waits."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_POWER_SPEED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_POWER_SPEED.NAME"
+msgid "Incubator: hatching speed with power alone (x)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_POWER_SPEED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_POWER_SPEED.TOOLTIP"
+msgid "How fast an egg without a song hatches in a powered Incubator.\n• A song replaces this with its own speed, 5 times the normal one."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_SONG_CYCLES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_SONG_CYCLES.NAME"
+msgid "Incubator: a song lasts (cycles)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_SONG_CYCLES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_INCUBATOR_SONG_CYCLES.TOOLTIP"
+msgid "How long a song counts while the egg stays in the Incubator.\n• Songs already sung keep their time."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER.NAME
@@ -10251,7 +10361,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER.TOOLTIP"
-msgid "Stops a Duplicant only as long as the cleaning takes, and cleans the Duplicant too."
+msgid "Stops a Duplicant only as long as the cleaning takes."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER_BODY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER_BODY.NAME"
+msgid "Ore Scrubber: also cleans the Duplicant"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER_BODY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_ORE_SCRUBBER_BODY.TOOLTIP"
+msgid "Once the carried items are clean, it removes the germs on the Duplicant too, as many as a Wash Basin."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP.NAME
@@ -10264,6 +10384,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP.TOOLTIP
 msgid "Shines brighter, gives light, and can burn Enriched Uranium for much stronger radiation."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ENRICHED_RADS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ENRICHED_RADS.NAME"
+msgid "Radiation Lamp: radiation from Enriched Uranium (rads)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ENRICHED_RADS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ENRICHED_RADS.TOOLTIP"
+msgid "How strong the beam is with Enriched Uranium; the lamp burns the same amount."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_LIGHT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_LIGHT.NAME"
+msgid "Radiation Lamp: gives light"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_LIGHT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_LIGHT.TOOLTIP"
+msgid "The lamp lights the tiles along its beam with 1,000 lux."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ORE_RADS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ORE_RADS.NAME"
+msgid "Radiation Lamp: radiation from Uranium Ore (rads)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ORE_RADS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_RADIATION_LAMP_ORE_RADS.TOOLTIP"
+msgid "How strong the beam is with Uranium Ore; the lamp burns the same amount."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE.NAME"
 msgid "Steam Engine"
@@ -10272,6 +10422,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE.TOOLTIP"
 msgid "The hotter the steam at launch, the faster the rocket."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE_DEGREES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE_DEGREES.NAME"
+msgid "Steam Engine: steam heat for +1 power (°C)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE_DEGREES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_STEAM_ENGINE_DEGREES.TOOLTIP"
+msgid "How much hotter than 150 °C the steam must be for each extra point of engine power, up to +13.\n• 25 °C of difference is 45 °F."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_SUBLIMATION.NAME
@@ -10291,7 +10451,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM.TOOLTIP"
-msgid "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs 50% more Carbon Dioxide."
+msgid "Runs on polluted water from a pipe or a pool, with nothing to empty.\n• Absorbs more Carbon Dioxide."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM_CARBON_DIOXIDE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM_CARBON_DIOXIDE.NAME"
+msgid "Algae Terrarium: extra Carbon Dioxide absorbed (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM_CARBON_DIOXIDE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.BUILDING_REWORKS_TERRARIUM_CARBON_DIOXIDE.TOOLTIP"
+msgid "How much more Carbon Dioxide it absorbs than the base game's 0.33 g/s."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.CLASSIC_MAGMA.NAME
@@ -10364,6 +10534,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_DUPE_LIGHT_RANGE.TOOLTIP"
 msgid "Each Duplicant lights the darkness around its head, about 5 cells at 100 % (0: none). Only the view changes."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_FULL_LUX.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_FULL_LUX.NAME"
+msgid "Darkness: light for full brightness (lux)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_FULL_LUX.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_FULL_LUX.TOOLTIP"
+msgid "How much light clears the darkness from a cell. Lower: a weak lamp is enough; higher: a room with one lamp stays dim."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.NAME"
 msgid "Darkness strength (%)"
@@ -10371,7 +10551,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DARKNESS_STRENGTH.TOOLTIP"
-msgid "How dark an unlit cell gets: 0 is the normal view, 100 is black. Lit cells brighten up to 1000 lux."
+msgid "How dark an unlit cell gets: 0 is the normal view, 100 is black."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.NAME
@@ -10382,6 +10562,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD.TOOLTIP"
 msgid "The hover card lists everything under the cursor in one compact window.\n• One row per thing, values in columns; critters and debris of one kind share a row.\n• The selected thing's full card appears beside it.\n• Overlays keep the game's cards, with debris grouped by kind."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD_MAX_ROWS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD_MAX_ROWS.NAME"
+msgid "Compact hover card: most rows in the card (rows)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD_MAX_ROWS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DEBRIS_CARD_MAX_ROWS.TOOLTIP"
+msgid "Longer lists end with \"+N more\". In overlays, the debris list holds 2 rows fewer."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DISCORD_STATUS.NAME
@@ -10441,7 +10631,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES.TOOLTIP"
-msgid "Drywall is drawn in front of pipes, conveyor rails and wires.\n• Overlays still show them."
+msgid "Drywall is drawn in front of pipes and conveyor rails and, if you like, wires.\n• Overlays still show them."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES_WHAT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES_WHAT.NAME"
+msgid "Drywall hides pipes: hide behind Drywall"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES_WHAT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DRYWALL_HIDES_PIPES_WHAT.TOOLTIP"
+msgid "What Drywall is drawn in front of."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION.NAME
@@ -10519,9 +10719,24 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.NAME"
 msgid "Starting Duplicant points"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.SECTION"
+msgid "Colony start"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_POINTS.TOOLTIP"
-msgid "Points every starting Duplicant is worth, rerolls included (2 to 5 random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start."
+msgid "Points every starting Duplicant is worth, rerolls included (random traits, the rest on interests); 0 keeps the game's rolls. Needs Duplicant editing at colony start."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_TRAITS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_TRAITS.NAME"
+msgid "Starting Duplicants: most traits (traits)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_TRAITS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_GENERATION_START_TRAITS.TOOLTIP"
+msgid "The most random traits a starting Duplicant can have, from 2 up; each one past 4 costs extra points. Needs Starting Duplicant points above 0."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE.NAME
@@ -10552,6 +10767,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_COLONY_LIFE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_COLONY_LIFE.TOOLTIP"
 msgid "A Colony life button in the top-right menu: the colony's figures, coming cycles and planned events, who to keep an eye on, the perk order and the chronicle."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_CONFLICTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_CONFLICTS.NAME"
+msgid "Arguments and rivals"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_CONFLICTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_CONFLICTS.TOOLTIP"
+msgid "How often Duplicants argue at the Water Cooler or take a lost arcade match badly, which turns some pairs into rivals."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_FULFILMENT.NAME
@@ -10609,6 +10834,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTIES.TOOLTIP"
 msgid "Plan parties with a party cake, dinners and memorials from the Colony life screen, once or as standing orders (print days, anniversaries, a regular party). Parties need the Frosty Planet Pack; all need the ties."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNERS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNERS.NAME"
+msgid "Partners"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNERS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNERS.TOOLTIP"
+msgid "Best friends with a very strong bond become partners; without new partners, the shared Comfy Bed and the partner bedroom serve existing couples only."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNER_BEDROOM.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_PARTNER_BEDROOM.NAME"
 msgid "Partner bedroom"
@@ -10644,6 +10879,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL.TOOLTIP"
 msgid "Chats, shared meals, breaks and work build friendships, partnerships and rivalries. Needed by the shared bed, partner bedroom, seats near friends and planned events."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_DRAIN.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_DRAIN.NAME"
+msgid "Social need lost per cycle (points)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_DRAIN.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_DRAIN.TOOLTIP"
+msgid "How much of the Social need, 100 when full, drains each cycle."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_NEED.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_NEED.NAME"
 msgid "Social need"
@@ -10652,6 +10897,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_NEED.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_SOCIAL_NEED.TOOLTIP"
 msgid "A Social need, filled by time with others and drained each cycle; it feeds the Company track."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_TIE_PACE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_TIE_PACE.NAME"
+msgid "How easily ties form"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_TIE_PACE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_TIE_PACE.TOOLTIP"
+msgid "How strong a bond two Duplicants need to become friends, best friends and partners."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.DUPE_LIFE_YEAR_CYCLES.NAME
@@ -10764,6 +11019,81 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED.TOOLTIP"
 msgid "Duplicants fall sick from the germs they absorb, shown in their vitals, instead of from a hidden random roll.\n• Germs breathed, eaten and drunk add up; the amount falls each cycle, faster asleep or with a doctor.\n• Past the illness's threshold, a little different for each Duplicant, the Duplicant wakes up sick.\n• <b>Hardy and Virulent</b> (Germs world setting): lower thresholds, and an untreated illness gets worse in stages (Virulent: up to death); a doctor at a Triage Cot stops it.\n• Adds a Sickness diagnostic."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_AFTER_EFFECTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_AFTER_EFFECTS.NAME"
+msgid "Germs Absorbed: after-effects once cured"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_AFTER_EFFECTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_AFTER_EFFECTS.TOOLTIP"
+msgid "An illness that got worse before its cure leaves a weakness for 10 or 20 cycles.\n• Turned off, those already there run out."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.NAME"
+msgid "Germs Absorbed: illness alerts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.SECTION"
+msgid "Alerts"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_ALERTS.TOOLTIP"
+msgid "Which stages of an untreated illness raise an alert.\n• The Sickness diagnostic always shows every illness."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_CONTAMINATION.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_CONTAMINATION.NAME"
+msgid "Germs Absorbed: Internal Contamination"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_CONTAMINATION.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_CONTAMINATION.TOOLTIP"
+msgid "Absorbed Radioactive Contaminants irradiate a Duplicant from the inside, at the Hardy and Virulent Germs levels."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.NAME"
+msgid "Germs Absorbed: untreated illness can kill"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.SECTION"
+msgid "Untreated illness"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH.TOOLTIP"
+msgid "At the Virulent Germs level, an illness left untreated too long kills.\n• Food Poisoning never does."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH_CYCLES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH_CYCLES.NAME"
+msgid "Germs Absorbed: cycles untreated before death (cycles)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH_CYCLES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_DEATH_CYCLES.TOOLTIP"
+msgid "Counted from the illness's third stage.\n• Lowered in a colony, it leaves a Duplicant already counting down at least one cycle."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.NAME"
+msgid "Germs Absorbed: germs needed to fall sick (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.SECTION"
+msgid "Falling sick"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERMS_ABSORBED_THRESHOLD.TOOLTIP"
+msgid "Scales the amount of absorbed germs that makes a Duplicant sick.\n• Does not change Internal Contamination.\n• At the Default Germs level, a high value can leave some illnesses out of reach."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GERM_DIFFICULTY.NAME"
 msgid "Germs world setting"
@@ -10814,6 +11144,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.TOOLTIP"
 msgid "Adds an overlay showing every revealed geyser, vent and volcano, even buried ones.\n• Its kind, and an outline coloured by state: erupting, active or dormant."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAMES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAMES.NAME"
+msgid "Geysers overlay: names under geysers"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAMES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAMES.TOOLTIP"
+msgid "Writes each geyser's kind under it. The hover card shows it too."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAME_SIZE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAME_SIZE.NAME"
+msgid "Geysers overlay: name size (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAME_SIZE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY_NAME_SIZE.TOOLTIP"
+msgid "Size of the names. Larger names of close geysers can overlap."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.NAME"
 msgid "Exercise shifts"
@@ -10821,7 +11171,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE.TOOLTIP"
-msgid "Adds a Gym room and an Exercise shift to the Schedule.\n• <b>Gym:</b> 2+ Manual Generators, no other generator, a decor item, 12–64 tiles. +25% Athletics experience.\n• <b>Exercise shift:</b> Duplicants run the Gym's generators until it ends, even with full batteries."
+msgid "Adds a Gym room and an Exercise shift to the Schedule.\n• <b>Gym:</b> 2+ Manual Generators, no other generator, a decor item, 12–64 tiles. Extra Athletics experience.\n• <b>Exercise shift:</b> Duplicants run the Gym's generators until it ends, even with full batteries."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE_ATHLETICS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE_ATHLETICS.NAME"
+msgid "Exercise shifts: extra Athletics experience in a Gym (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE_ATHLETICS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GYM_SCHEDULE_ATHLETICS.TOOLTIP"
+msgid "Added to the experience a Duplicant gets from running a Manual Generator in a Gym."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.HAIRSTYLE_CONTENT.NAME
@@ -10924,6 +11284,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS.TOOLTIP"
 msgid "The automation overlay writes each sensor's or gate's setting on the building."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS_SIZE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS_SIZE.NAME"
+msgid "Automation settings: label size (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS_SIZE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOGIC_LABELS_SIZE.TOOLTIP"
+msgid "Smaller labels overlap less in a dense automation room; larger ones read better zoomed out."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.NAME"
 msgid "Material finder"
@@ -10952,6 +11322,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_NATURAL.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_NATURAL.TOOLTIP"
 msgid "Also shows natural tiles of the picked material, in the material's own colour."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_STEADY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_STEADY.NAME"
+msgid "Material finder: steady highlight"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_STEADY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_STEADY.TOOLTIP"
+msgid "The highlight stays at its brightest instead of pulsing."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_PROPERTIES.NAME
@@ -11001,7 +11381,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_BATHHOUSE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_BATHHOUSE.TOOLTIP"
-msgid "Showering in a Bathhouse gives +2 Morale for 0.9 cycles, on top of the Shower's +3.\n• Mud Room upgrade: 2+ Showers, a decor item, backwall throughout, no toilets, no industrial machinery, 12–64 tiles."
+msgid "Showering in a Bathhouse gives Morale for 0.9 cycles, on top of the Shower's +3.\n• Mud Room upgrade: 2+ Showers, a decor item, backwall throughout, no toilets, no industrial machinery, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.NAME
@@ -11011,7 +11391,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GALLERY.TOOLTIP"
-msgid "Duplicants passing through a Gallery get +3 Morale for 0.4 cycles, like a Park.\n• 2+ finished sculptures or paintings, no industrial machinery, 12–64 tiles."
+msgid "Duplicants passing through a Gallery get Morale for 0.4 cycles, as from a Park.\n• 2+ finished sculptures or paintings, no industrial machinery, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.NAME
@@ -11021,7 +11401,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_GREENHOUSE_BONUS.TOOLTIP"
-msgid "Farm Station fertilizer given to a plant in a Greenhouse lasts 25% longer."
+msgid "Farm Station fertilizer given to a plant in a Greenhouse lasts longer."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.NAME
@@ -11036,7 +11416,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_HOSPITAL_BONUS.TOOLTIP"
-msgid "In a Hospital, Triage Cot patients heal about 25% faster, and doctors at a Sick Bay or Disease Clinic work 25% faster."
+msgid "In a Hospital, Triage Cot patients heal faster, and doctors at a Sick Bay or Disease Clinic work faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.NAME
@@ -11046,7 +11426,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_KITCHEN_BONUS.TOOLTIP"
-msgid "Cooking stations in a Kitchen work 10% faster."
+msgid "Cooking stations in a Kitchen work faster."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.NAME
@@ -11056,7 +11436,22 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_LOCKER_ROOM.TOOLTIP"
-msgid "A suit taken off in a Locker Room loses 20% less durability.\n• 2+ suit docks and a Checkpoint, 12–64 tiles."
+msgid "A suit taken off in a Locker Room loses less durability.\n• 2+ suit docks and a Checkpoint, 12–64 tiles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.NAME"
+msgid "More room types: room morale (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.SECTION
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.SECTION"
+msgid "Strength of the bonuses"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MORALE.TOOLTIP"
+msgid "How much Morale the new rooms give, in whole points.\n• At 100%: Gallery 3, Private Washroom 3, Museum 5, Bathhouse 2, Service Bay 2."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUD_ROOM.NAME
@@ -11066,7 +11461,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUD_ROOM.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUD_ROOM.TOOLTIP"
-msgid "Washing and Ore Scrubbers in a Mud Room are 25% faster.\n• 2+ Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers, no toilets, 12–64 tiles."
+msgid "Washing and Ore Scrubbers in a Mud Room are faster.\n• 2+ Wash Basins, Sinks, Hand Sanitizers or Decontamination Showers, no toilets, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUSEUM.NAME
@@ -11076,7 +11471,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUSEUM.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_MUSEUM.TOOLTIP"
-msgid "Duplicants passing through a Museum get +5 Morale for 0.4 cycles.\n• Gallery upgrade: 4+ finished artworks, two of them masterpieces, no industrial machinery, 32–120 tiles."
+msgid "Duplicants passing through a Museum get Morale for 0.4 cycles, more than from a Gallery.\n• Gallery upgrade: 4+ finished artworks, two of them masterpieces, no industrial machinery, 32–120 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PANTRY.NAME
@@ -11086,7 +11481,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PANTRY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PANTRY.TOOLTIP"
-msgid "Food in a Pantry's Refrigerators and Ration Boxes spoils 15% slower.\n• 2+ Refrigerators or Ration Boxes, no cooking stations, no industrial machinery, 12–64 tiles."
+msgid "Food in a Pantry's Refrigerators and Ration Boxes spoils more slowly.\n• 2+ Refrigerators or Ration Boxes, no cooking stations, no industrial machinery, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PRIVATE_WASHROOM.NAME
@@ -11096,7 +11491,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PRIVATE_WASHROOM.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_PRIVATE_WASHROOM.TOOLTIP"
-msgid "Using a Private Washroom's toilet gives +3 Morale instead of the Washroom's +2.\n• Washroom upgrade: exactly one toilet (Lavatory or Gunk Extractor), a plumbed wash station, a decor item, backwall throughout, no industrial machinery, 12–64 tiles."
+msgid "Using a Private Washroom's toilet gives its own Morale bonus in place of the Washroom's +2.\n• Washroom upgrade: exactly one toilet (Lavatory or Gunk Extractor), a plumbed wash station, a decor item, backwall throughout, no industrial machinery, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SERVICE_BAY.NAME
@@ -11106,7 +11501,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SERVICE_BAY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SERVICE_BAY.TOOLTIP"
-msgid "A Bionic Duplicant lubricated in a Service Bay gets +2 Morale for 8 cycles.\n• A Lubrication Station, a decor item, no industrial machinery, 12–64 tiles."
+msgid "A Bionic Duplicant lubricated in a Service Bay gets Morale for 8 cycles.\n• A Lubrication Station, a decor item, no industrial machinery, 12–64 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SUBSTATION.NAME
@@ -11116,7 +11511,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SUBSTATION.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_SUBSTATION.TOOLTIP"
-msgid "Batteries in a Substation lose half as much charge over time.\n• 2+ batteries, no generators (Power Bank dischargers and transformers allowed), 12–96 tiles."
+msgid "Batteries in a Substation lose less charge over time.\n• 2+ batteries, no generators (Power Bank dischargers and transformers allowed), 12–96 tiles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORKSHOP.NAME
@@ -11131,7 +11526,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORKSHOP.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORKSHOP.TOOLTIP"
-msgid "Duplicants at a Workshop's fabrication stations work 10% faster.\n• Industrial room: 2+ fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station...; not cooking or medicine), 32–120 tiles."
+msgid "Duplicants at a Workshop's fabrication stations work faster.\n• Industrial room: 2+ fabrication stations operated by Duplicants (refineries, Rock Crusher, Crafting Station...; not cooking or medicine), 32–120 tiles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORK_BONUS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORK_BONUS.NAME"
+msgid "More room types: room work bonuses (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORK_BONUS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MORE_ROOMS_WORK_BONUS.TOOLTIP"
+msgid "How strong the rooms' other bonuses are.\n• At 100%: Workshop and Kitchen 10%, Pantry 15%, Locker Room 20%, washing, Hospital and Greenhouse 25%, Substation 50% (never above 75%)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MUTE_ALERTS.NAME
@@ -11172,6 +11577,26 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD.TOOLTIP"
 msgid "A new colony interface for mouse and keyboard, in glass panels.\n• Time and alerts top left, screens and the asteroid's column top right, the build search, overlays and tools along the bottom.\n• A card for the building in hand: what it does, its materials and their stats, its look and priority.\n• Built from the game's own lists, so other mods' overlays, tools and categories join in.\n• The Steam Deck's compact interface takes over while it is on."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_ALERT_ROWS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_ALERT_ROWS.NAME"
+msgid "PC interface: alerts listed (rows)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_ALERT_ROWS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_ALERT_ROWS.TOOLTIP"
+msgid "How many alerts the list shows; a click on +n under it lists more."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_PANELS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_PANELS.NAME"
+msgid "PC interface: panels"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_PANELS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_PANELS.TOOLTIP"
+msgid "How much of the colony shows through the panels."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_THEME.NAME
@@ -11234,6 +11659,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE.TOOLTIP"
 msgid "A notice appears when a Pip plants a seed, naming the new plant.\n• Click it to go to the plant; several plantings share one notice."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SECONDS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SECONDS.NAME"
+msgid "Pip planting notice: stays for (s)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SECONDS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SECONDS.TOOLTIP"
+msgid "How long each notice stays, in seconds of unpaused play at any speed."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SOUND.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PIP_PLANT_NOTICE_SOUND.NAME"
 msgid "Pip planting notice: sound"
@@ -11271,7 +11706,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD.TOOLTIP"
-msgid "Smelling flowers gives +1 morale while the game's \"Smelled Flowers\" effect lasts."
+msgid "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.NAME"
+msgid "Floral Scent: morale from Floral Scent (morale)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.TOOLTIP"
+msgid "Morale while the effect lasts.\n• Duplicants with Allergies get none."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME
@@ -11314,6 +11759,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS.TOOLTIP"
 msgid "Adds an Enable Queue button to wash stations and Ore Scrubbers.\n• Where it is on, a passing Duplicant waits for a busy station instead of walking past."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MAX_WAIT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MAX_WAIT.NAME"
+msgid "Queue for wash stations: longest wait at a wash station (seconds)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MAX_WAIT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_MAX_WAIT.TOOLTIP"
+msgid "A Duplicant still waiting after this long walks on unwashed."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUEUE_FOR_SINKS_NEW_STATIONS.NAME"
 msgid "Queue at new stations"
@@ -11331,7 +11786,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.TOOLTIP"
-msgid "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Connected drywall, mouldings, farm tiles and wires get one look per group, even past the area.\n• Undo the last drag from the tool's panel."
+msgid "Adds a tool: drag over an area and every building in it gets a random look you can use.\n• Undo the last drag from the tool's panel."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_CONNECTED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_CONNECTED.NAME"
+msgid "Randomise Looks tool: connected pieces share one look"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_CONNECTED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_CONNECTED.TOOLTIP"
+msgid "Connected drywall, mouldings, farm tiles and wires get one look per group, even past the dragged area."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_DEFAULT_LOOK.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_DEFAULT_LOOK.NAME"
+msgid "Randomise Looks tool: include the default look"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_DEFAULT_LOOK.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS_DEFAULT_LOOK.TOOLTIP"
+msgid "The default look can be picked like any other."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REAL_TIME_CLOCK.NAME
@@ -11361,7 +11836,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED.TOOLTIP"
-msgid "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings (generators, terrariums, research stations...), ingredients of queued recipes for fabricators.\n• The building stays off, and nobody operates it, until it is back on."
+msgid "Duplicants keep supplying buildings that automation or a power cut has switched off.\n• Fuel and supplies for hand-fed buildings: generators, terrariums, research stations...\n• The building stays off, and nobody operates it, until it is back on."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED_FABRICATORS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED_FABRICATORS.NAME"
+msgid "Supply switched-off fabricators"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED_FABRICATORS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.REFUEL_WHEN_DISABLED_FABRICATORS.TOOLTIP"
+msgid "Ingredients of queued recipes are also brought to switched-off cookers, refineries and other recipe buildings."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.REMOTE_WORK.NAME
@@ -11639,6 +12124,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES.TOOLTIP"
 msgid "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.\n• Nothing left to collect: Drillcone out of diamond, POI depleted, cargo bays full or the hex empty."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_ARRIVAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_ARRIVAL.NAME"
+msgid "Rocket notices: notice when a rocket arrives"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_ARRIVAL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_ARRIVAL.TOOLTIP"
+msgid "A rocket that reaches a point of interest or an empty hex is announced."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_IDLE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_IDLE.NAME"
+msgid "Rocket notices: notice when nothing is left to collect"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_IDLE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_IDLE.TOOLTIP"
+msgid "A rocket that can collect nothing more where it waits is announced, with the reasons."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_SOUND.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_SOUND.NAME"
+msgid "Rocket notices: sound"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_SOUND.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_NOTICES_SOUND.TOOLTIP"
+msgid "Plays the game's soft notification sound with each rocket notice."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.NAME"
 msgid "Rocket solar panels by distance"
@@ -11646,7 +12161,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE.TOOLTIP"
-msgid "In flight, rocket solar panels make more power near the sun and less far from it.\n• 15 W at the edge of the starmap, up to 75 W beside the sun, instead of 60 W everywhere."
+msgid "In flight, rocket solar panels make more power near the sun and less far from it.\n• Up to 75 W beside the sun, falling with its light to the least set below, instead of 60 W everywhere."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE_LEAST.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE_LEAST.NAME"
+msgid "Least rocket solar power far from the sun (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE_LEAST.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROCKET_SOLAR_DISTANCE_LEAST.TOOLTIP"
+msgid "The least a rocket solar panel makes in flight, as a share of its 60 W, however far the sun is."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROOM_SERIES_COLOURS.NAME
@@ -11676,7 +12201,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE.TOOLTIP"
-msgid "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• At 20% battery. One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken."
+msgid "A Rover whose battery runs low asks for a Power Bank, and a Duplicant or Flydo brings one.\n• One Power Bank is about 6.7 cycles of work (a full battery: 10).\n• A Rover that has shut down starts again when a Power Bank arrives.\n• An emptied Eco Power Bank is left for recharging; Atomic Power Banks are never taken."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE_LEVEL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE_LEVEL.NAME"
+msgid "Rovers: ask for a Power Bank at (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE_LEVEL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.ROVER_RECHARGE_LEVEL.TOOLTIP"
+msgid "The battery level at which a Rover asks. A Power Bank fills two thirds of the battery: above 33% part of its charge is lost."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SAFE_ROW_DECONSTRUCT.NAME
@@ -11759,6 +12294,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE.TOOLTIP"
 msgid "Queue skills in the Skills screen; Duplicants learn them as skill points come.\n• Click a skill not yet learnable to queue it with its missing prerequisites; click a queued one to remove it.\n• Shift+click queues or removes any skill."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_SPARE_MORALE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_SPARE_MORALE.NAME"
+msgid "Skill queue: spare morale to keep (morale)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_SPARE_MORALE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_SPARE_MORALE.TOOLTIP"
+msgid "A queued skill waits until learning it leaves this much morale above the Duplicant's need; Overjoyed takes 8."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKILL_QUEUE_WAIT_FOR_MORALE.NAME"
 msgid "Skill queue: wait for morale"
@@ -11779,6 +12324,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS.TOOLTIP"
 msgid "Adds eclipses and solar flares to colonies with a sun.\n• <b>Eclipse:</b> no sunlight while it lasts; each planetoid's schedule is in its starmap panel.\n• <b>Solar flare:</b> more light and radiation for a quarter cycle, on asteroids set to have them in New colony.\n• They start after the first rocket launch by default."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_ECLIPSES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_ECLIPSES.NAME"
+msgid "Eclipses"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_ECLIPSES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_ECLIPSES.TOOLTIP"
+msgid "Planetoids of a colony with a sun have eclipses.\n• The schedule carries on unseen while they are off, and each planetoid keeps its own."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_FLARES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_FLARES.NAME"
+msgid "Solar flares"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_FLARES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_FLARES.TOOLTIP"
+msgid "Asteroids set to have them in New colony get solar flares.\n• The schedule carries on unseen while they are off, and each asteroid keeps its own."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_NOTICES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_NOTICES.NAME"
+msgid "Eclipse and flare notices"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_NOTICES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SKY_EVENTS_NOTICES.TOOLTIP"
+msgid "A notice when an eclipse or a solar flare begins on a planetoid with Duplicants."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_ARK.NAME"
 msgid "Colony ark"
@@ -11796,7 +12371,27 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET.TOOLTIP"
-msgid "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• Every 60 to 100 cycles, for 10 to 20 cycles on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default)."
+msgid "A comet passes now and then: a field to drill for a few cycles before it leaves.\n• It stops on the outer starmap: ice, solid carbon dioxide and a little fullerene.\n• Announced 2 cycles ahead; starts with the eclipses and flares (after the first launch by default)."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_INTERVAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_INTERVAL.NAME"
+msgid "Time between comets"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_INTERVAL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_INTERVAL.TOOLTIP"
+msgid "How long after one comet the next arrives.\n• A change counts from the comet after the one already on its way."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_STAY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_STAY.NAME"
+msgid "Comet stays"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_STAY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_COMET_STAY.TOOLTIP"
+msgid "How long a comet stays before it leaves; it never leaves while a rocket is on its hex.\n• A change counts from the next comet to arrive."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SPACE_DISCOVERIES.NAME
@@ -11934,6 +12529,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK.TOOLTIP"
 msgid "Wheels, two-press tools and a compact interface for playing on a Steam Deck.\n• <b>Wheels:</b> hold Y to build, X for tools, R2 for overlays, the D-pad for screens; a tap of Y repeats the last building.\n• <b>Shortcuts:</b> L4 copies a building, L5 gives the Cancel tool; area tools take two presses.\n• <b>Compact interface:</b> one bar across the top, buttons in the corners; L2 opens the selection's Actions, the D-pad walks its settings.\n• The mod's own controller layout, which adds L2, R2 and L3, replaces yours at the next game start."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_ALERTS_SHOWN.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_ALERTS_SHOWN.NAME"
+msgid "Steam Deck: alerts shown (rows)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_ALERTS_SHOWN.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_ALERTS_SHOWN.TOOLTIP"
+msgid "How many alerts the column lists before +n more; at most 6 while it is large."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_COLUMN_LARGE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_COLUMN_LARGE.NAME"
+msgid "Steam Deck: always large column"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_COLUMN_LARGE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_COLUMN_LARGE.TOOLTIP"
+msgid "Keeps the right-hand column at the size a touch gives it, so the first tap acts at once.\n• The full list of alerts, opened from +n more, stays small so it fits."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.NAME"
 msgid "Steam Deck: cursor help"
@@ -11942,6 +12557,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR.TOOLTIP"
 msgid "How the cursor behaves over buttons."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR_SPEED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR_SPEED.NAME"
+msgid "Steam Deck: cursor speed (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR_SPEED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_CURSOR_SPEED.TOOLTIP"
+msgid "How fast the stick moves the cursor."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS.NAME
@@ -11957,6 +12582,26 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS.TOOLTIP"
 msgid "A short pulse when a wheel moves to another slot, a building cannot be placed, or a list or a hold of B reaches its end."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS_STRENGTH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS_STRENGTH.NAME"
+msgid "Steam Deck: vibration strength"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS_STRENGTH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HAPTICS_STRENGTH.TOOLTIP"
+msgid "How strong the pulses are."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HOLD_SECONDS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HOLD_SECONDS.NAME"
+msgid "Steam Deck: hold time (s)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HOLD_SECONDS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HOLD_SECONDS.TOOLTIP"
+msgid "How long a button is held before it counts as a hold: wheels, B back to the world, L1 / R1 zoom."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_HUD.NAME
@@ -12029,6 +12674,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_PANELS.TOOLTIP"
 msgid "With something selected, the D-pad walks its settings: A ticks or presses, L1 / R1 move a slider by a tenth, B goes back."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_RELEASE_PICKS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_RELEASE_PICKS.NAME"
+msgid "Steam Deck: letting go picks"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_RELEASE_PICKS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_RELEASE_PICKS.TOOLTIP"
+msgid "Letting go of the button that opened a wheel picks the slot aimed at.\n• With nothing aimed, the wheel stays open.\n• A slot that opens another ring opens it; A picks there."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_TOUCH.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEAM_DECK_TOUCH.NAME"
 msgid "Steam Deck: touch"
@@ -12081,7 +12736,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER.TOOLTIP"
-msgid "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed 1.5× as fast as a Ladder (Plastic Ladder: 1.2×), +5 decor; it can replace another ladder in place."
+msgid "Adds a fast Steel Ladder in the look of the Gravitas ruins.\n• Base menu, after the Plastic Ladder; researched with it (Home Luxuries). 50 kg of Steel.\n• Climbed faster than a Ladder, +5 decor; it can replace another ladder in place."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER_SPEED.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER_SPEED.NAME"
+msgid "Steel Ladder: climbing speed (×)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER_SPEED.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STEEL_LADDER_SPEED.TOOLTIP"
+msgid "How many times as fast as a Ladder it is climbed (Plastic Ladder: 1.2)."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.NAME
@@ -12092,6 +12757,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY.TOOLTIP"
 msgid "Multiplies how much storage buildings hold, with one multiplier per kind of storage.\n• Applies at once to new and existing buildings; sliders, meters and signals follow.\n• Lowering a multiplier never removes anything."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY_CONVEYOR_LOADER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY_CONVEYOR_LOADER.NAME"
+msgid "Storage capacity: Conveyor Loader"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY_CONVEYOR_LOADER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY_CONVEYOR_LOADER.TOOLTIP"
+msgid "Multiplier for the Conveyor Loader (1,000 kg); the rail carries no more at a time."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.STORAGE_CAPACITY_FOOD.NAME
@@ -12151,7 +12826,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT.TOOLTIP"
-msgid "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within 10 cells that has a rail or pipe on its outputs."
+msgid "Adds outputs to suit docks, so worn-out suits and what is left in them don't land on the floor.\n• A conveyor and a gas output on suit docks, a liquid output on the Jet Suit Dock.\n• Worn suits leave on the rail, leftover oxygen through the gas pipe, leftover jet fuel through the liquid pipe.\n• Waste goes to the nearest dock within reach that has a rail or pipe on its outputs."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT_DISTANCE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT_DISTANCE.NAME"
+msgid "Suit dock waste output: dock collects waste within (tiles)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT_DISTANCE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SUIT_TRASH_OUTPUT_DISTANCE.TOOLTIP"
+msgid "How far from a dock a worn-out suit can come off and still be collected, counted across plus up."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEPY_DOCK_PORTS.NAME
@@ -12171,7 +12856,17 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE.TOOLTIP"
-msgid "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• Everything is ticked at first; the choice lasts until the game is closed."
+msgid "While the Sweep tool is selected, a panel lets you pick which kinds of items a drag marks.\n• The choice lasts until the game is closed, unless the tool is set to open with a fresh one."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE_START.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE_START.NAME"
+msgid "Sweep by type: filter when the tool opens"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE_START.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE_START.TOOLTIP"
+msgid "Which kinds are ticked each time you pick the Sweep tool."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.TUBE_CROSSINGS.NAME
@@ -12232,6 +12927,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS.TOOLTIP"
 msgid "Adds a Minimum Freshness slider to Refrigerators, Ration Boxes and Mini Fridges: food below it is not brought there."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS_START.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS_START.NAME"
+msgid "Food freshness: minimum freshness of new food storage (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS_START.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.WASTE_NOT_FRESHNESS_START.TOOLTIP"
+msgid "Where the slider starts on a newly built food storage; at 0, all food is accepted."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.WORMHOLES.NAME
@@ -12811,7 +13516,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STORAGE_CAPACITY
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STORAGE_CAPACITY"
-msgid "Storage Bins hold 20,000 kg, Ration Boxes 150 kg, Refrigerators 100 kg, Liquid Reservoirs 5,000 kg and Gas Reservoirs 1,000 kg."
+msgid "Storage Bins hold 20,000 kg, Ration Boxes 150 kg, Refrigerators 100 kg, Liquid Reservoirs 5,000 kg, Gas Reservoirs 1,000 kg and Conveyor Loaders 1,000 kg."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.STUCK_RECOVERY
@@ -13444,6 +14149,51 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.WINDOW_TITLE"
 msgid "Gravitas Toolkit options"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_AND_LOST.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_AND_LOST.NAME"
+msgid "Earned and lost"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_AND_LOST.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_AND_LOST.TOOLTIP"
+msgid "Achievements earned, and those that can no longer be earned."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_ONLY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_ONLY.NAME"
+msgid "Earned only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_ONLY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.EARNED_ONLY.TOOLTIP"
+msgid "Achievements earned."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.LOST_ONLY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.LOST_ONLY.NAME"
+msgid "Lost only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.LOST_ONLY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ACHIEVEMENT_NEWS.LOST_ONLY.TOOLTIP"
+msgid "Achievements that can no longer be earned."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.BOTH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.BOTH.NAME"
+msgid "Both"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.OVERJOYED_ONLY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.OVERJOYED_ONLY.NAME"
+msgid "Overjoyed only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.STRESS_ONLY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.BIONIC_REACTION_CHOICE.STRESS_ONLY.NAME"
+msgid "Stress only"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.CLOCK_FORMAT.HOUR_LETTER.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.CLOCK_FORMAT.HOUR_LETTER.NAME"
 msgid "17h20"
@@ -13457,6 +14207,66 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.CLOCK_FORMAT.TWENTY_FOUR_HOUR.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.CLOCK_FORMAT.TWENTY_FOUR_HOUR.NAME"
 msgid "17:20"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.NORMAL.NAME"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.NORMAL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.NORMAL.TOOLTIP"
+msgid "Every 60 to 100 cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.OFTEN.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.OFTEN.NAME"
+msgid "Often"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.OFTEN.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.OFTEN.TOOLTIP"
+msgid "Every 40 to 60 cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.RARE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.RARE.NAME"
+msgid "Rare"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.RARE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_INTERVAL.RARE.TOOLTIP"
+msgid "Every 120 to 200 cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.LONG.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.LONG.NAME"
+msgid "Long"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.LONG.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.LONG.TOOLTIP"
+msgid "20 to 30 cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.NORMAL.NAME"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.NORMAL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.NORMAL.TOOLTIP"
+msgid "10 to 20 cycles."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.SHORT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.SHORT.NAME"
+msgid "Short"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.SHORT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.COMET_STAY.SHORT.TOOLTIP"
+msgid "5 to 10 cycles."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.CURSOR_HELP_MODE.OFF.NAME
@@ -13519,6 +14329,36 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_UI_SIZE.LARGER.TOOLTIP"
 msgid "Larger still; some wide windows may need scrolling."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.LIGHT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.LIGHT.NAME"
+msgid "Light"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.LIGHT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.LIGHT.TOOLTIP"
+msgid "Half as strong."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.NORMAL.NAME"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.NORMAL.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.NORMAL.TOOLTIP"
+msgid "Clear without being loud."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.STRONG.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.STRONG.NAME"
+msgid "Strong"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.STRONG.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DECK_VIBRATION.STRONG.TOOLTIP"
+msgid "Twice as strong."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.FEW.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.FEW.NAME"
 msgid "Few"
@@ -13532,6 +14372,26 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.NORMAL.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DISCOVERY_AMOUNT.NORMAL.NAME"
 msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.EVERYTHING.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.EVERYTHING.NAME"
+msgid "Everything"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.EVERYTHING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.EVERYTHING.TOOLTIP"
+msgid "Pipes, conveyor rails, power wires and automation wires."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.PIPES_AND_RAILS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.PIPES_AND_RAILS.NAME"
+msgid "Pipes and rails only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.PIPES_AND_RAILS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DRYWALL_COVER.PIPES_AND_RAILS.TOOLTIP"
+msgid "Pipes and conveyor rails; power and automation wires stay visible."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.COLONY_START.NAME
@@ -13562,6 +14422,66 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.NEVER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.DUPE_EDITING_MODE.NEVER.TOOLTIP"
 msgid "No Customize button."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.DYING_ONLY.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.DYING_ONLY.NAME"
+msgid "Dying only"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.DYING_ONLY.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.DYING_ONLY.TOOLTIP"
+msgid "Stage 4, reached only at the Virulent Germs level."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.EVERY_STAGE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.EVERY_STAGE.NAME"
+msgid "Every stage"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.EVERY_STAGE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.EVERY_STAGE.TOOLTIP"
+msgid "From stage 2."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.SERIOUS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.SERIOUS.NAME"
+msgid "Serious"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.SERIOUS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.ILLNESS_ALERTS.SERIOUS.TOOLTIP"
+msgid "From stage 3, which illnesses reach only at the Virulent Germs level, and Internal Contamination."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SEE_THROUGH.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SEE_THROUGH.NAME"
+msgid "See-through"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SEE_THROUGH.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SEE_THROUGH.TOOLTIP"
+msgid "The colony shows faintly behind the panels."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SOLID.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SOLID.NAME"
+msgid "Solid"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SOLID.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.SOLID.TOOLTIP"
+msgid "Nothing shows through."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.THEME.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.THEME.NAME"
+msgid "The theme's own"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.THEME.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_PANELS.THEME.TOOLTIP"
+msgid "As opaque as the theme makes them."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_THEME.CLASSIC.NAME
@@ -13604,6 +14524,96 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.THIRD.NAME"
 msgid "3 (teal, jade, slate, magenta)"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.AS_LEFT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.AS_LEFT.NAME"
+msgid "As last left"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.AS_LEFT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.AS_LEFT.TOOLTIP"
+msgid "The kinds you ticked last. Everything is ticked when the game starts."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.EVERYTHING.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.EVERYTHING.NAME"
+msgid "Everything ticked"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.EVERYTHING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.EVERYTHING.TOOLTIP"
+msgid "A drag marks every item until you untick a kind."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.NOTHING.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.NOTHING.NAME"
+msgid "Nothing ticked"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.NOTHING.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.NOTHING.TOOLTIP"
+msgid "A drag marks nothing until you tick a kind."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.FREQUENT.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.FREQUENT.NAME"
+msgid "Frequent"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.FREQUENT.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.FREQUENT.TOOLTIP"
+msgid "Twice as often as Normal."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NONE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NONE.NAME"
+msgid "None"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NONE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NONE.TOOLTIP"
+msgid "No arguments, no sore losers and no new rivals; rivals make up once their bond recovers."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.NORMAL.NAME"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.RARE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.RARE.NAME"
+msgid "Rare"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.RARE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_CONFLICTS.RARE.TOOLTIP"
+msgid "Half as often as Normal."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.FAST.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.FAST.NAME"
+msgid "Fast"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.FAST.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.FAST.TOOLTIP"
+msgid "Weaker bonds already make a tie. Going back to Normal can end the weakest ones."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.NORMAL.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.NORMAL.NAME"
+msgid "Normal"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.SLOW.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.SLOW.NAME"
+msgid "Slow"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.SLOW.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.SLOW.TOOLTIP"
+msgid "Only the strongest bonds become ties; the ties there are stay."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.DISMISS_TIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.DISMISS_TIP"
 msgid "Right-click: dismiss until the game raises it again"
@@ -13624,6 +14634,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.MENU_KEY"
 msgid "Esc"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.MORE_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.MORE_TIP"
+msgid "Click to list more alerts"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.NEWS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.NEWS"
 msgid "News"
@@ -13642,6 +14657,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.SHOW
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.SHOW"
 msgid "Show"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.SHOW_LESS
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.SHOW_LESS"
+msgid "show less"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.STEPPER
@@ -17062,6 +18082,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.SHIFT_REMOVE_HINT_TOOLTIP"
 msgid "Shift+click to remove it, with any queued skills that need it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_SPARE_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_SPARE_TOOLTIP"
+msgid "Waiting for morale: learning it now would leave {0} less than {1} morale above their need."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.SKILL_QUEUE.WAITING_TOOLTIP

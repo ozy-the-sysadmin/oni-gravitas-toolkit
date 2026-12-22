@@ -49,6 +49,24 @@ A radiator with a thermostat, unlocked by its old technology (Temperature Modula
   or boiling.
 - If it clearly beats 15 tiles of radiant pipe in the same closed room, the rate goes down to 0.3.
 
+## Settings
+
+The defaults are the numbers in the table above. All apply at once in game.
+
+| Option | What | Range (default) |
+|---|---|---|
+| `BuildingReworksIncubatorPowerSpeed` | hatching speed with power alone | 1-4× (2) |
+| `BuildingReworksIncubatorSongCycles` | cycles a song lasts | 1-8 (3) |
+| `BuildingReworksIceFanCooling` | cooling with nobody cranking | 0-150 % (100) |
+| `BuildingReworksIceFanIce` | ice held | 50-1000 kg (300) |
+| `BuildingReworksHydrofanExchange` | heat exchange | 50-200 % (100) |
+| `BuildingReworksSteamEngineDegrees` | steam heat for +1 power | 10-50 °C (25) |
+| `BuildingReworksRadiationLampOreRads` | from Uranium Ore | 240-480 rads (320) |
+| `BuildingReworksRadiationLampEnrichedRads` | from Enriched Uranium | 500-1200 rads (800) |
+| `BuildingReworksRadiationLampLight` | gives light | on |
+| `BuildingReworksOreScrubberBody` | a pass cleans the Duplicant too | on |
+| `BuildingReworksTerrariumCarbonDioxide` | extra Carbon Dioxide absorbed | 0-200 % (50) |
+
 ## Measurements
 
 2026-12-21, game build U60-766861, in the game under the test harness. Identical sealed rooms of 12x6 cells inside
