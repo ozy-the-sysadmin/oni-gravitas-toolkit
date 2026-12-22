@@ -11,8 +11,9 @@ namespace GravitasToolkit.Features.Space
     /// <summary>
     /// "Comet pass" (Spaced Out), for colonies with a sun: now and then a comet, a harvestable field of ice, solid carbon
     /// dioxide and a little fullerene that never refills (<see cref="SpaceFieldsConfig.Comet"/>), stops on a free hex of the
-    /// outer starmap for 10-20 cycles, then leaves. The first one comes 30-60 cycles after sky events start (after the
-    /// first launch by default), then one every 60-100 cycles; a notice announces it 2 cycles ahead, 10 with a telescope
+    /// outer starmap for 10-20 cycles by default (<see cref="CometStay"/>), then leaves. The first one comes 30-60 cycles after sky events start (after the
+    /// first launch by default), then one every 60-100 cycles by default
+    /// (<see cref="CometInterval"/>); a notice announces it 2 cycles ahead, 10 with a telescope
     /// (<see cref="SpaceForecasts"/>). Its hex is revealed when it arrives. It leaves only when no rocket is on its hex.
     /// The schedule and the next hex are in <see cref="SpaceCometData"/>; the comet itself is a saved field, which the
     /// game skips without the mod. Checked every 4 s of game time (GameScheduler). Off: no new comet; one on the starmap
@@ -104,9 +105,28 @@ namespace GravitasToolkit.Features.Space
 
         private static float FirstDelay(int seed) => 30f + 30f * SpaceRules.Hash01(seed, 0, 7001);
 
-        private static float Gap(int seed, int number) => 60f + 40f * SpaceRules.Hash01(seed, number, 7002);
+        /// <summary>The shortest gap stays longer than the longest <see cref="Stay"/>: two comets never overlap.</summary>
+        private static float Gap(int seed, int number)
+        {
+            float hash = SpaceRules.Hash01(seed, number, 7002);
+            switch (Options.Instance.SpaceCometInterval)
+            {
+                case CometInterval.Rare: return 120f + 80f * hash;
+                case CometInterval.Often: return 40f + 20f * hash;
+                default: return 60f + 40f * hash;
+            }
+        }
 
-        private static float Stay(int seed, int number) => 10f + 10f * SpaceRules.Hash01(seed, number, 7003);
+        private static float Stay(int seed, int number)
+        {
+            float hash = SpaceRules.Hash01(seed, number, 7003);
+            switch (Options.Instance.SpaceCometStay)
+            {
+                case CometStay.Short: return 5f + 5f * hash;
+                case CometStay.Long: return 20f + 10f * hash;
+                default: return 10f + 10f * hash;
+            }
+        }
 
         /// <summary>Every 4 s of game time, also while the option is off (a comet then leaves).</summary>
         public static void Tick()

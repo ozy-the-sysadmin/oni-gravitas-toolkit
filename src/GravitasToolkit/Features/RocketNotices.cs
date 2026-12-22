@@ -9,9 +9,9 @@ namespace GravitasToolkit.Features
     /// <summary>
     /// Spaced Out: quiet notifications for rockets that stop in space (a space POI or an empty hex, not an asteroid
     /// they land on). "<rocket> arrived at <place>" when one reaches such a destination, then "<rocket> is idle at
-    /// <place>" once nothing on it can collect any more, with the reasons in the tooltip. Both are Neutral
-    /// notifications with playSound off and without the slide-in, so nothing is heard and nothing moves; clicking one
-    /// opens the starmap on the rocket and selects it.
+    /// <place>" once nothing on it can collect any more, with the reasons in the tooltip. Each has its
+    /// own setting. Both are Neutral notifications without the slide-in, so nothing moves, and silent unless the sound
+    /// setting is on; clicking one opens the starmap on the rocket and selects it.
     ///
     /// "Can collect" is the game's own test for a round-trip rocket's return
     /// (RocketClusterDestinationSelector.CanRocketDrill || CanCollectFromHexCellInventory): a Drillcone that can drill,
@@ -24,7 +24,8 @@ namespace GravitasToolkit.Features
     /// re-run a second after something that can change it: the craft's RocketDrilling or RocketCollectingResources tag
     /// (the drills and cargo bays start and stop), an artifact module's storage, the craft moving or changing
     /// destination. The idle notification clears when collecting resumes (a POI refills at each new cycle) and both
-    /// clear when the rocket leaves. Notifications are not saved: a rocket waiting in space is picked up again on load.
+    /// clear when the rocket leaves. Notifications are not saved: a rocket waiting in space is picked up again on load,
+    /// without sound.
     /// </summary>
     [FeatureInfo(FeatureCategory.Information, "sprite:ic_rocket|building:NoseconeHarvest", Dlc = FeatureDlc.SpacedOut,
         Summary = "A quiet notice when a rocket arrives at a space destination, and when it has nothing left to collect there.",
@@ -76,6 +77,9 @@ namespace GravitasToolkit.Features
             public Notification Arrival;
             public Notification Idle;
             public SchedulerHandle Pending;
+
+            /// <summary>The next test only finds what the rocket was doing already (colony loaded, option turned on): no sound.</summary>
+            public bool Quiet;
             public readonly List<KeyValuePair<KMonoBehaviour, int>> Subscriptions = new List<KeyValuePair<KMonoBehaviour, int>>();
         }
 
@@ -117,6 +121,26 @@ namespace GravitasToolkit.Features
             foreach (Watch watch in new List<Watch>(watches.Values))
             {
                 Forget(watch);
+            }
+        }
+
+        public override void OnOptionsChanged()
+        {
+            foreach (Watch watch in watches.Values)
+            {
+                if (!Options.Instance.RocketNoticesArrival)
+                {
+                    Clear(ref watch.Arrival);
+                }
+                if (!Options.Instance.RocketNoticesIdle)
+                {
+                    Clear(ref watch.Idle);
+                }
+                else if (watch.Idle == null)
+                {
+                    watch.Quiet = true;
+                    Schedule(watch);
+                }
             }
         }
 
@@ -198,7 +222,7 @@ namespace GravitasToolkit.Features
                 return;
             }
             ClusterGrid.Instance.GetLocationDescription(craft.Location, out _, out string place, out _);
-            Watch watch = new Watch { Craft = craft, Selector = selector, Location = craft.Location, Place = place };
+            Watch watch = new Watch { Craft = craft, Selector = selector, Location = craft.Location, Place = place, Quiet = !arrived };
             watches[craft] = watch;
             Subscribe(watch, craft, (int)GameHashes.TagsChanged, OnCraftTagsChanged);
             Subscribe(watch, craft, (int)GameHashes.ClusterDestinationChanged, OnRecheck);
@@ -208,9 +232,9 @@ namespace GravitasToolkit.Features
             {
                 Subscribe(watch, module.GetComponent<Storage>(), (int)GameHashes.OnStorageChange, OnRecheck);
             }
-            if (arrived)
+            if (arrived && Options.Instance.RocketNoticesArrival)
             {
-                watch.Arrival = Post(watch, string.Format(Arrived, craft.Name, place), ArrivalTooltip, expires: true);
+                watch.Arrival = Post(watch, string.Format(Arrived, craft.Name, place), ArrivalTooltip, expires: true, quiet: false);
             }
             Schedule(watch);
         }
@@ -252,6 +276,8 @@ namespace GravitasToolkit.Features
         private void Settled(Watch watch)
         {
             watch.Pending = default;
+            bool quiet = watch.Quiet;
+            watch.Quiet = false;
             try
             {
                 if (!Active || !watches.TryGetValue(watch.Craft, out Watch current) || current != watch)
@@ -269,10 +295,10 @@ namespace GravitasToolkit.Features
                     Clear(ref watch.Idle);
                     return;
                 }
-                if (watch.Idle == null && HasCollectors(craft))
+                if (watch.Idle == null && Options.Instance.RocketNoticesIdle && HasCollectors(craft))
                 {
                     Clear(ref watch.Arrival);
-                    watch.Idle = Post(watch, string.Format(Idle, craft.Name, watch.Place), IdleTooltip, expires: false);
+                    watch.Idle = Post(watch, string.Format(Idle, craft.Name, watch.Place), IdleTooltip, expires: false, quiet: quiet);
                 }
             }
             catch (Exception e)
@@ -323,7 +349,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private static Notification Post(Watch watch, string title, Func<List<Notification>, object, string> tooltip, bool expires)
+        private static Notification Post(Watch watch, string title, Func<List<Notification>, object, string> tooltip, bool expires, bool quiet)
         {
             Notifier notifier = watch.Craft.GetComponent<Notifier>();
             if (notifier == null || NotificationManager.Instance == null)
@@ -333,7 +359,7 @@ namespace GravitasToolkit.Features
             Notification notification = new Notification(title, NotificationType.Neutral, tooltip, watch, expires: expires,
                 custom_click_callback: OnClick, custom_click_data: watch, volume_attenuation: false)
             {
-                playSound = false,
+                playSound = !quiet && Options.Instance.RocketNoticesSound,
             };
             notifier.Add(notification);
             return notification.Notifier != null ? notification : null;

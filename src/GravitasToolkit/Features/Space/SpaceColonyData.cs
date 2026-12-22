@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.NewColony;
 using KSerialization;
 using UnityEngine;
@@ -233,7 +234,8 @@ namespace GravitasToolkit.Features.Space
         // Eclipses: every P cycles from the world's phase, at 30 % of the day, for a set share of a cycle
         // ------------------------------------------------------------------------------------------------
 
-        public bool HasEclipses(int entry) => entry >= 0 && eclipses > 0 && eclipses < EclipseBase.Length;
+        /// <summary>Eclipses turned off read as a colony made without them; the schedule follows from the seed, so nothing is lost.</summary>
+        public bool HasEclipses(int entry) => Options.Instance.SkyEventsEclipses && entry >= 0 && eclipses > 0 && eclipses < EclipseBase.Length;
 
         public int EclipsePeriod(int entry) => Mathf.Max(4, Mathf.RoundToInt(EclipseBase[eclipses] * (0.8f + 0.4f * SpaceRules.Hash01(seed, Key(entry), 1))));
 
@@ -269,7 +271,9 @@ namespace GravitasToolkit.Features.Space
         // Solar flares: every P cycles from the world's phase, at a time of day of their own, for a quarter cycle
         // ------------------------------------------------------------------------------------------------
 
-        public int FlareLevel(int entry) => entry >= 0 && entry < flareLevel.Count && flares > 0 && flares < FlarePeriodScale.Length ? flareLevel[entry] : SpaceRules.FlareNone;
+        /// <summary>The asteroid's flare level; none while flares are turned off.</summary>
+        public int FlareLevel(int entry) =>
+            Options.Instance.SkyEventsFlares && entry >= 0 && entry < flareLevel.Count && flares > 0 && flares < FlarePeriodScale.Length ? flareLevel[entry] : SpaceRules.FlareNone;
 
         public int FlarePeriod(int entry) =>
             Mathf.Max(3, Mathf.RoundToInt(TypicalFlarePeriod(FlareLevel(entry), flares) * (0.85f + 0.3f * SpaceRules.Hash01(seed, Key(entry), 3))));
