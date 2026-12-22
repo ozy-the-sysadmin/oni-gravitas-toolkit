@@ -49,7 +49,7 @@ namespace OniTests
 
         // Options whose effect is built into a building definition at start-up: turned off in game, nothing changes until
         // a restart, so a control run cannot test them. IncubatorSignal's output keeps sending while the option is off.
-        private static readonly HashSet<string> OffOnlyAtRestart = new HashSet<string> { "PipedSuperComputer", "PipedSodaFountain", "IncubatorSignal" };
+        private static readonly HashSet<string> OffOnlyAtRestart = new HashSet<string> { "PipedSuperComputer", "PipedSodaFountain", "IncubatorSignal", "BuildingReworks" };
 
         public override bool NeedsRestart(string id) => OffOnlyAtRestart.Contains(id);
 

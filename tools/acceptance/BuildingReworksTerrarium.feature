@@ -1,0 +1,74 @@
+# BuildingReworks, Algae Terrarium: it also runs on Polluted Water, from a liquid pipe or from the pool it stands in,
+# and then leaves nothing to empty. In the base game it runs on Water only, has no pipe input, and turns the Water into
+# Polluted Water a Duplicant must empty.
+#
+# Needs a restart to turn on or off, so the control runs are n/a: the last scenario checks a start with every option off.
+Feature: Building reworks: Algae Terrarium
+
+  @option:BuildingReworks
+  Scenario: Piped Polluted Water keeps it going with nothing to empty
+    Given a lab
+    And a finished Algae Terrarium in the lab
+    And the Algae Terrarium has been given 50 kg of Algae
+    And a Liquid Pipe ends at the Algae Terrarium's input
+    And Polluted Water flows in the Liquid Pipe
+    When 5 seconds of game time pass
+    Then the Algae Terrarium makes and uses, in grams a second:
+      | Oxygen | 40  |
+      | Algae  | -30 |
+    And nothing waits to be emptied from the Algae Terrarium
+    And Duplicants stop carrying Water to the Algae Terrarium within 5 seconds
+
+  @option:BuildingReworks
+  Scenario: It makes oxygen wholly under Polluted Water
+    Given a lab
+    And a finished Algae Terrarium in the lab
+    And the Algae Terrarium has been given 50 kg of Algae
+    And Polluted Water stands 3 cells deep in the lab
+    When 5 seconds of game time pass
+    Then the Algae Terrarium makes and uses, in grams a second:
+      | Oxygen | 40  |
+      | Algae  | -30 |
+    And nothing waits to be emptied from the Algae Terrarium
+
+  @option:BuildingReworks
+  Scenario: On Water it works as before
+    Given a lab
+    And a finished Algae Terrarium in the lab
+    And the Algae Terrarium has been given 50 kg of Algae
+    And the Algae Terrarium has been given 200 kg of Water
+    When 5 seconds of game time pass
+    Then the Algae Terrarium makes and uses, in grams a second:
+      | Oxygen         | 40   |
+      | Polluted Water | 290  |
+      | Algae          | -30  |
+      | Water          | -300 |
+    And Duplicants carry Water to the Algae Terrarium by hand again
+
+  @option:BuildingReworks
+  Scenario: With a pipe it first uses the Polluted Water that waited to be emptied, also after a load
+    Given a lab
+    And a finished Algae Terrarium in the lab
+    And the Algae Terrarium has been given 50 kg of Algae
+    And the Algae Terrarium has been given 200 kg of Water
+    And 100 kg of Polluted Water wait to be emptied from the Algae Terrarium
+    And a Liquid Pipe ends at the Algae Terrarium's input
+    And the Algae Terrarium has been given 5 kg of Polluted Water
+    When the colony is saved as "BuildingReworksTerrarium" and loaded again
+    Then the Algae Terrarium makes and uses, in grams a second:
+      | Oxygen         | 40  |
+      | Polluted Water | -10 |
+      | Algae          | -30 |
+      | Water          | 0   |
+
+  @every-option-off @save:BuildingReworksTerrarium.sav
+  Scenario: Turned off, a piped Algae Terrarium stays and runs on its Water as in the base game
+    Given the Algae Terrarium of the loaded colony, with a Liquid Pipe on it
+    When 5 seconds of game time pass
+    Then the Algae Terrarium and the Liquid Pipe on it are still there
+    And the Algae Terrarium makes and uses, in grams a second:
+      | Oxygen         | 40   |
+      | Polluted Water | 290  |
+      | Algae          | -30  |
+      | Water          | -300 |
+    And Duplicants carry Water to the Algae Terrarium by hand again

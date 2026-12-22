@@ -15,7 +15,7 @@ namespace OniTests
     {
         // ---------------------------------------------------------------- objects
 
-        private static string NameOf(BuildingDef def) => "the " + Names.Plain(def.Name);
+        internal static string NameOf(BuildingDef def) => "the " + Names.Plain(def.Name);
 
         private static string Show(Tag item) => item.ProperNameStripLink();
 
@@ -37,7 +37,7 @@ namespace OniTests
         }
 
         /// <summary>Powers again what a Given powered: a load, or a circuit rebuilt, takes it away.</summary>
-        private static void KeepPowered()
+        internal static void KeepPowered()
         {
             if (!ScenarioContext.Values.TryGetValue(PoweredKey, out object v)) return;
             foreach (string name in (List<string>)v)
@@ -57,7 +57,7 @@ namespace OniTests
 
         // ---------------------------------------------------------------- pipes and rails on ports
 
-        private static ConduitType TypeOf(BuildingDef conduit)
+        internal static ConduitType TypeOf(BuildingDef conduit)
         {
             switch (conduit.ObjectLayer)
             {
@@ -183,7 +183,7 @@ namespace OniTests
                 () => "the " + Names.Plain(conduit.Name) + " carries " + carried() + ", no " + Names.Plain(element.name));
         }
 
-        private static GameObject PipeOn(BuildingComplete b, BuildingDef conduit)
+        internal static GameObject PipeOn(BuildingComplete b, BuildingDef conduit)
         {
             Tag conduitTag = new Tag(conduit.PrefabID);
             foreach (int cell in b.PlacementCells)
@@ -223,7 +223,7 @@ namespace OniTests
 
         // ---------------------------------------------------------------- hand deliveries
 
-        private static ManualDeliveryKG Delivery(BuildingDef def, Element element)
+        internal static ManualDeliveryKG Delivery(BuildingDef def, Element element)
         {
             GameObject go = TheBuilding(def);
             ManualDeliveryKG d = go.GetComponents<ManualDeliveryKG>().FirstOrDefault(m => m.RequestedItemTag == element.tag);
