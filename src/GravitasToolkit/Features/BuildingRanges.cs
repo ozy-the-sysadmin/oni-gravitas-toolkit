@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using GravitasToolkit.Core;
+using GravitasToolkit.Features.BuildingReworks;
 using UnityEngine;
 
 namespace GravitasToolkit.Features
@@ -232,6 +233,10 @@ namespace GravitasToolkit.Features
             if (liquidFan != null)
             {
                 AddBox(shape, liquidFan.minCoolingRange, liquidFan.maxCoolingRange);
+            }
+            else if (HydrofanRework.IsOn && source.GetComponent<HydrofanRework.Radiator>() != null)
+            {
+                AddBox(shape, HydrofanRework.RangeMin, HydrofanRework.RangeMax + Vector2I.one);
             }
 
             // A heater without the game's own display (the Liquid Tepidizer): the cells it monitors.

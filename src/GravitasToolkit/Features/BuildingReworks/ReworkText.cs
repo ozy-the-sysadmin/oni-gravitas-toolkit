@@ -3,13 +3,34 @@ namespace GravitasToolkit.Features.BuildingReworks
     /// <summary>Texts of the reworked buildings, grouped by building.</summary>
     internal static class ReworkText
     {
+        /// <summary>A measured heat rate to one decimal; the game's formatter prints every digit it is given.</summary>
+        internal static string HeatRate(float kilowatts) => GameUtil.GetFormattedHeatEnergyRate(UnityEngine.Mathf.Round(kilowatts * 10f) * 100f);
+
         // [Terrarium]
 
         // [IceFan]
+        public static LocString IceFanDesc = "The ice does the work. The better the metal conducts heat, the faster the room cools.";
+        public static LocString IceFanEffect = "Cools the area around it with stored ice, and faster while a Duplicant cranks it.\n\nMeltwater leaves by pipe, or falls on the floor when no pipe is connected.";
+        public static LocString IceFanCooling = "Ice cooling: {0}";
+        public static LocString IceFanCoolingTooltip = "The ice takes {0} from the fan's metal body, which cools the area around it.\n\nIce left: {1}";
+        public static LocString IceFanHeatSource = "Ice";
+        public static LocString IceFanAlone = "Ice cooling: up to {0}";
+        public static LocString IceFanAloneTooltip = "Stored ice takes up to {0} from the fan's metal body, without a Duplicant.\n\nThe metal's thermal conductivity sets how fast the area around it cools. It never cools below {1}.";
 
         // [Distiller]
 
         // [Hydrofan]
+        public static LocString HydrofanDesc = "It makes neither heat nor cold. It only needs a liquid that has some to spare.";
+        public static LocString HydrofanEffect = "Moves heat between the liquid piped through it and the gas around it, to bring the room to the temperature you set.";
+        public static LocString HydrofanCooling = "Cooling: {0}";
+        public static LocString HydrofanHeating = "Heating: {0}";
+        public static LocString HydrofanWorkingTooltip = "Heat moves between the piped liquid and the gas around, until the gas reaches {0}.";
+        public static LocString HydrofanIdle = "Nothing to exchange";
+        public static LocString HydrofanIdleTooltip = "The liquid passes through unchanged.\n\nThe gas around is at {0}, or no liquid that can bring it there flows through.";
+        public static LocString HydrofanExchange = "Heat exchange: up to {0}";
+        public static LocString HydrofanExchangeTooltip = "Moves {0} per degree Celsius between the liquid and the gas around, up to {1}.\n\nThe liquid is never brought close to freezing or boiling.";
+        public static LocString HydrofanSliderTitle = "Room Temperature";
+        public static LocString HydrofanSliderTooltip = "Cools the gas around when it is above {0} and heats it when it is below, if the liquid can.";
 
         // [OreScrubber]
 

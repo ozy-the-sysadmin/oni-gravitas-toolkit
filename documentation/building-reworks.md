@@ -47,3 +47,49 @@ A radiator with a thermostat, unlocked by its old technology (Temperature Modula
 
 ## Measurements
 
+2026-12-21, game build U60-766861, in the game under the test harness. Identical sealed rooms of 12x6 cells inside
+Neutronium walls, 1.8 kg of oxygen a cell at 25 °C (the empty room shows what else takes heat). Fan, pipe and plate in the middle;
+nobody cranks the fan, which holds 300 kg of ice at -20 °C; the Tempshift Plate is 800 kg of ice at -20 °C; the Hydrofan
+(copper ore) and the pipes get 10 kg/s of water at 10 °C. Rates are the heat the room's gas loses, in kDTU/s.
+
+**Closed room, left to cool.** Mean air temperature, °C. The Hydrofan is set to 0 °C, so its thermostat never stops it.
+
+| | 30 s | 60 s | 120 s | 180 s | 300 s | 600 s |
+|---|---|---|---|---|---|---|
+| Fan, copper ore | 23.8 | 21.6 | 17.1 | 14.4 | 11.5 | 7.8 |
+| Fan, aluminium ore | 23.6 | 21.8 | 17.8 | 13.9 | 10.1 | 6.6 |
+| Fan, copper | 23.3 | 20.7 | 15.5 | 11.8 | 9.4 | 6.1 |
+| Fan, aluminium | 23.5 | 21.6 | 17.9 | 14.0 | 9.8 | 6.5 |
+| Tempshift Plate, ice | 21.2 | 18.3 | 14.0 | 10.7 | 6.2 | 0.1 |
+| Hydrofan, 0.5 kDTU/s per degree | 23.5 | 22.4 | 20.5 | 19.0 | 16.7 | 13.7 |
+| 15 radiant pipes, copper | 17.4 | 14.9 | 13.1 | 12.3 | 11.2 | 10.3 |
+| 15 radiant pipes, aluminium | 17.4 | 14.9 | 13.2 | 12.3 | 11.3 | 10.5 |
+| Empty room | 24.8 | 24.6 | 24.4 | 24.2 | 24.1 | 24.0 |
+
+**Room kept warm** (the three columns at each end held at the temperature given): the rate in the
+last minute, after 170 s at 25 °C and 340 s at 10 °C.
+
+| | room at 25 °C | room at 10 °C |
+|---|---|---|
+| Fan, copper ore | 14 | 4.7 |
+| Fan, aluminium ore | 16 | 10 |
+| Fan, copper | 16 | 12 |
+| Fan, aluminium | 13–14, ice at 16, body still cooling | 12–14 |
+| Tempshift Plate, ice | 11–14, falling | 7–9, falling |
+| Hydrofan | 6 | 0 (as warm as its water) |
+| 15 radiant pipes, copper | 52–54 | 0 |
+| 15 radiant pipes, aluminium | 68–74 | 0 |
+
+- No common factor on the metals: the weakest, copper ore, is far above 3 kDTU/s in a room worth cooling.
+- The 16 kDTU/s cap hides the metal in a warm room: in the 25 °C room every metal but copper ore sits at it. In the
+  10 °C room the metals differ by up to three times.
+- Aluminium starts slower than copper: its body holds over twice the heat, which the ice has to take first.
+- The Hydrofan stays at 0.5: at the same water it moves about a ninth of what 15 copper radiant pipes do.
+
+**Heat balance**, 120 s, no backwalls, same room at 25 °C. Room is the gas, the building and its pipes.
+
+| | heat the room lost | heat the ice or liquid took |
+|---|---|---|
+| Fan, copper, alone | 1,839 kJ | 1,840 kJ (33.5 kg of ice melted) |
+| Fan, copper, cranked 58 s | 2,260 kJ, with a Duplicant's own heat and breath in the room | 2,370 kJ (43.2 kg of ice melted) |
+| Hydrofan, water at 70 °C | -1,204 kJ | -1,205 kJ |
