@@ -99,7 +99,8 @@ Every list comes from the game's live objects, read when the interface is built:
   card does not fit under them (small screens), the alerts keep their top 2 rows and the "+n", and the card goes
   compact only if that is not enough: the card never covers the alerts (owner's decision, 2026-12-20). The
   stepper reads "k / n ›". The news line lists message titles (the game has no clean source for the mock's
-  "printables, 3 achievements, 3 log" summary). With the game's hide-alerts on, a right click hides a row; "show"
+  "printables, 3 achievements, 3 log" summary). With Hide alerts on, a hovered row shows a crossed
+  eye (hide always) and a × (dismiss) in place of its count, and a right click dismisses it; "show"
   opens the hidden list as a solid panel beside it.
 - **Screens bar**: names in title case, shown only while the bar clears the time panel; icons only otherwise. The
   Menu key reads "Esc".

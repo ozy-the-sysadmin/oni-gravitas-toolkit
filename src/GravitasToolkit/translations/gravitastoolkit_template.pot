@@ -14614,11 +14614,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.TIE_PACE.SLOW.TOOLTIP"
 msgid "Only the strongest bonds become ties; the ties there are stay."
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.DISMISS_TIP
-msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.DISMISS_TIP"
-msgid "Right-click: dismiss until the game raises it again"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.HIDDEN_SHOW
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.ALERTS.HIDDEN_SHOW"
 msgid "show"

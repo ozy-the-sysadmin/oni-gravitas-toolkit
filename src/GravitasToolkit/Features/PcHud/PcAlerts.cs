@@ -13,9 +13,10 @@ namespace GravitasToolkit.Features.PcHud
     /// notification list (<see cref="NotificationScreen"/> groups notifications by title; its entries are read, never
     /// copied), danger first, then attention, then the rest, each in the game's order. A row: a bar at the left edge
     /// (red for danger, amber otherwise), a triangle or a dot, the title, "2 / 58 ›" when the alert has several targets,
-    /// and the count. A click does what a click on the game's row does (<c>NotificationScreen.OnClick</c>: the next
-    /// target is focused and selected, a custom callback runs); the tooltip is the game's row tooltip; with the Hide
-    /// alerts option on, a right click dismisses the alert as that feature's × does.
+    /// and the count (left out for a single one). A click does what a click on the game's row does (<c>NotificationScreen.OnClick</c>: the next
+    /// target is focused and selected, a custom callback runs); the tooltip is the game's row tooltip. Under the
+    /// mouse the count gives way to a crossed eye (hide this kind always) and a × (dismiss), as on the game's own rows
+    /// with the Hide alerts option on; a right click dismisses too. An alert the game lets close has its × either way.
     /// The game's messages (printables, achievements, tutorial videos) are summed up in one footer line, "News 7 · ...":
     /// a click opens the next one as the game does, × dismisses them all as the game's own × does. Alerts past the limit
     /// (an option) are a "+n" on that line: a click lists as many as the screen holds, "show less" folds them back.
@@ -266,25 +267,86 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.Icon(row, "Ring", PcGlyphs.Ring, 19f, 16f, 10f, 10f, t.T3);
             }
             float countX = w - 14f - 44f;
-            float textRight = countX - 6f;
+            float textRight = w - 14f;
+            GameObject stepperObject = null;
+            GameObject countObject = null;
             if (count > 1)
             {
+                LocText countLabel = PcKit.Label(row, "Count", count.ToString(), countX, 9f, 44f, 26f, 19f, t.T1, true, false, TextAlignmentOptions.Right);
+                countLabel.overflowMode = TextOverflowModes.Overflow;
+                countObject = countLabel.gameObject;
                 string step = string.Format((string)PcAlertsText.Stepper, entry.clickIdx % count + 1, count) + " ›";
                 LocText stepper = PcKit.Label(row, "Stepper", step, countX - 96f, 11f, 92f, 20f, 14f, t.T3, false, false, TextAlignmentOptions.Right);
                 textRight = countX - 6f - PcKit.Width(stepper, step) - 8f;
+                stepperObject = stepper.gameObject;
+            }
+            RectTransform actions = DrawActions(row, entry, w);
+            if (actions != null)
+            {
+                textRight = Mathf.Min(textRight, actions.anchoredPosition.x - 6f);
             }
             PcKit.Label(row, "Title", UiText.Plain(first.titleText), 44f, 10f, textRight - 44f, 24f, 17.5f, t.T1, true);
-            LocText countLabel = PcKit.Label(row, "Count", count.ToString(), countX, 9f, 44f, 26f, 19f, t.T1, true, false, TextAlignmentOptions.Right);
-            countLabel.overflowMode = TextOverflowModes.Overflow;
+            if (actions != null)
+            {
+                row.gameObject.AddComponent<PcHover>().Changed = over =>
+                {
+                    actions.gameObject.SetActive(over);
+                    if (countObject != null)
+                    {
+                        countObject.SetActive(!over);
+                        stepperObject.SetActive(!over);
+                    }
+                };
+            }
             ToolTip gameTip = entry.label != null && entry.label.TryGetComponent(out HierarchyReferences refs) ? refs.TryGetReference<ToolTip>("ToolTip") : null;
             if (gameTip != null)
             {
                 PcMirror.Tip(row.gameObject, gameTip);
             }
-            else if (HideAlerts.On)
+        }
+
+        /// <summary>The row's hide and dismiss buttons, at its right end, off until the row is hovered. Null when it has none.</summary>
+        private RectTransform DrawActions(RectTransform row, NotificationScreen.Entry entry, float rowWidth)
+        {
+            const float Size = 30f, Gap = 2f;
+            Notification first = entry.notifications[0];
+            string title = first.titleText;
+            bool hide = HideAlerts.On && !string.IsNullOrEmpty(title);
+            bool gameDismiss = first.showDismissButton;
+            if (!hide && !gameDismiss)
             {
-                PcKit.Tip(row.gameObject, PcAlertsText.DismissTip);
+                return null;
             }
+            float width = hide ? 2f * Size + Gap : Size;
+            RectTransform actions = PcKit.Rect(row, "Actions", rowWidth - 8f - width, 6f, width, Size);
+            if (hide)
+            {
+                Action(actions, "Hide", 0f, Size, HideAlerts.EyeSlash, HideAlerts.HideTip(UiText.Plain(title)), () => HideAlerts.Hide(title));
+            }
+            Action(actions, "Dismiss", width - Size, Size, PcGlyphs.Cross, HideAlerts.DismissTip, () =>
+            {
+                if (gameDismiss && entry.label != null && entry.label.TryGetComponent(out HierarchyReferences refs))
+                {
+                    refs.GetReference<UnityEngine.UI.Button>("DismissButton").onClick.Invoke();
+                }
+                else
+                {
+                    HideAlerts.Dismiss(title);
+                }
+            });
+            actions.gameObject.SetActive(false);
+            return actions;
+        }
+
+        private void Action(RectTransform parent, string name, float x, float size, Sprite icon, string tip, System.Action click)
+        {
+            PcButton button = PcKit.Button(parent, name, x, 0f, size, size, icon, 16f, null, tip, () =>
+            {
+                click();
+                nextRefresh = 0f;
+            });
+            button.IconTint = PcKit.T.T1;
+            button.Refresh();
         }
 
         private static UnityEngine.UI.Image Image(RectTransform rt)
