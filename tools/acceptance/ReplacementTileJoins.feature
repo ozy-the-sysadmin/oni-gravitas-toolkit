@@ -9,3 +9,6 @@ Feature: Tiles built over tiles join their row
     And a finished Mesh Tile with a finished Tile on each side
     When the player orders a Tile over the Mesh Tile
     Then the Tile under construction joins the Tile on each side
+    And the Tile on each side joins the Tile under construction
+    When the player cancels the Tile under construction
+    Then the Tile on each side is framed again

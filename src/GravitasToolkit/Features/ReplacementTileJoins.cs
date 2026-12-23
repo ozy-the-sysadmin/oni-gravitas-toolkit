@@ -9,7 +9,9 @@ namespace GravitasToolkit.Features
     /// A tile ordered over another tile (a tile over a mesh, airflow or insulated tile) draws its construction sketch on the
     /// replacement layer, and BlockTileRenderer.GetConnectionBits joins it only to other replacements of the same kind on
     /// that layer: it stood as a lone framed block in the middle of its row. Here it also joins the built tiles of its own
-    /// kind around it, as a tile planned on an empty cell does. Drawing only; nothing saved.
+    /// kind around it, as a tile planned on an empty cell does. The other way round too: on the tile layer, a cell with
+    /// such an order counts as the kind it will be, so the tiles beside it, and the old tile below the sketch, draw no end
+    /// frame between them. Drawing only; nothing saved.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "building:Tile")]
     internal sealed class ReplacementTileJoins : Feature
@@ -31,7 +33,104 @@ namespace GravitasToolkit.Features
                 nameof(GetConnectionBits_Postfix), "BlockTileRenderer.GetConnectionBits");
             Postfix(AccessTools.Method(typeof(Rendering.BlockTileRenderer), nameof(Rendering.BlockTileRenderer.GetDecorConnectionBits)),
                 nameof(GetDecorConnectionBits_Postfix), "BlockTileRenderer.GetDecorConnectionBits");
+            Postfix(AccessTools.Method(typeof(Constructable), nameof(Constructable.UnmarkArea)),
+                nameof(UnmarkArea_Postfix), "Constructable.UnmarkArea");
         }
+
+        protected override void OnActiveChanged()
+        {
+            Rendering.BlockTileRenderer renderer = World.Instance != null ? World.Instance.blockTileRenderer : null;
+            if (renderer == null)
+            {
+                return;
+            }
+            foreach (Rendering.BlockTileRenderer.RenderInfo info in renderer.renderInfo.Values)
+            {
+                foreach (int cell in info.occupiedCells.Keys)
+                {
+                    info.MarkDirty(cell);
+                }
+            }
+        }
+
+        /// <summary>The game redraws the row when an order is placed or built, not when it is cancelled.</summary>
+        private static void UnmarkArea_Postfix(Constructable __instance)
+        {
+            if (!instance.Active || !__instance.IsReplacementTile || World.Instance == null || World.Instance.blockTileRenderer == null)
+            {
+                return;
+            }
+            try
+            {
+                BuildingDef def = __instance.building.Def;
+                if (def.BlockTileAtlas != null)
+                {
+                    TileVisualizer.RefreshCell(Grid.PosToCell(__instance), def.TileLayer, def.ReplacementLayer);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ReplacementTileJoins.Cancel", e);
+            }
+        }
+
+        /// <summary>The tile ordered over the one at x, y, or null.</summary>
+        private static GameObject OrderAt(int x, int y)
+        {
+            GameObject go = At(x, y, (int)ObjectLayer.ReplacementTile);
+            return go != null && go.TryGetComponent(out Constructable _) ? go : null;
+        }
+
+        /// <summary>
+        /// The sides on which a tile of the tile layer meets one of the same kind once the orders over either are built;
+        /// <paramref name="trim"/>: of the same trim. Pairs without an order are the game's.
+        /// </summary>
+        private static Rendering.BlockTileRenderer.Bits JoinsOnceBuilt(int x, int y, int layer, bool trim)
+        {
+            Rendering.BlockTileRenderer.Bits bits = 0;
+            GameObject tile = At(x, y, layer);
+            if (tile == null || layer != (int)ObjectLayer.FoundationTile)
+            {
+                return bits;
+            }
+            GameObject order = OrderAt(x, y);
+            for (int i = 0; i < Around.Length; i++)
+            {
+                (int dx, int dy, Rendering.BlockTileRenderer.Bits bit) = Around[i];
+                if (trim && dy != 0)
+                {
+                    continue;
+                }
+                GameObject beside = OrderAt(x + dx, y + dy);
+                if (order == null && beside == null)
+                {
+                    continue;
+                }
+                GameObject self = order != null ? order : tile;
+                if (beside == null)
+                {
+                    beside = At(x + dx, y + dy, layer);
+                }
+                if (beside != null && (trim ? SameTrim(self, beside)
+                    : self.TryGetComponent(out Building a) && beside.TryGetComponent(out Building b) && a.Def == b.Def))
+                {
+                    bits |= bit;
+                }
+            }
+            return bits;
+        }
+
+        private static readonly (int, int, Rendering.BlockTileRenderer.Bits)[] Around =
+        {
+            (-1, -1, Rendering.BlockTileRenderer.Bits.DownLeft),
+            (0, -1, Rendering.BlockTileRenderer.Bits.Down),
+            (1, -1, Rendering.BlockTileRenderer.Bits.DownRight),
+            (-1, 0, Rendering.BlockTileRenderer.Bits.Left),
+            (1, 0, Rendering.BlockTileRenderer.Bits.Right),
+            (-1, 1, Rendering.BlockTileRenderer.Bits.UpLeft),
+            (0, 1, Rendering.BlockTileRenderer.Bits.Up),
+            (1, 1, Rendering.BlockTileRenderer.Bits.UpRight),
+        };
 
         /// <summary>The top and bottom trims: as the game's for a built tile, with the built tiles beside and above.</summary>
         private static void GetDecorConnectionBits_Postfix(int x, int y, int query_layer, ref Rendering.BlockTileRenderer.Bits __result)
@@ -44,6 +143,7 @@ namespace GravitasToolkit.Features
             {
                 if (!(Replacement(x, y, query_layer) is BuildingDef def))
                 {
+                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: true);
                     return;
                 }
                 GameObject go = Grid.Objects[y * Grid.WidthInCells + x, query_layer];
@@ -80,9 +180,12 @@ namespace GravitasToolkit.Features
         private static Rendering.BlockTileRenderer.Bits SameTrim(GameObject src, int x, int y, int layer, Rendering.BlockTileRenderer.Bits bit)
         {
             GameObject target = At(x, y, layer);
-            return target != null && src.TryGetComponent(out Rendering.IBlockTileInfo a) && target.TryGetComponent(out Rendering.IBlockTileInfo b)
-                && a.GetBlockTileConnectorID() == b.GetBlockTileConnectorID() ? bit : 0;
+            return target != null && SameTrim(src, target) ? bit : 0;
         }
+
+        private static bool SameTrim(GameObject src, GameObject target) =>
+            src.TryGetComponent(out Rendering.IBlockTileInfo a) && target.TryGetComponent(out Rendering.IBlockTileInfo b)
+                && a.GetBlockTileConnectorID() == b.GetBlockTileConnectorID();
 
         private static void GetConnectionBits_Postfix(int x, int y, int query_layer, ref Rendering.BlockTileRenderer.Bits __result)
         {
@@ -94,6 +197,7 @@ namespace GravitasToolkit.Features
             {
                 if (!(Replacement(x, y, query_layer) is BuildingDef def))
                 {
+                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: false);
                     return;
                 }
                 int layer = (int)def.TileLayer;

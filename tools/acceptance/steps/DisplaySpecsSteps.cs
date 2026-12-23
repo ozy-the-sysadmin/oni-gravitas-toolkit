@@ -196,6 +196,32 @@ namespace OniTests
                 + "; not to the " + Plain(sides) + " on its " + ((seen & both) == 0 ? "left and right" : (seen & Rendering.BlockTileRenderer.Bits.Left) == 0 ? "left" : "right"));
         }
 
+        /// <summary>The finished tiles' own frames, on the tile layer: open towards the order, or closed.</summary>
+        private static IEnumerator SidesOpen(BuildingDef sides, bool open)
+        {
+            yield return Kit.Frames(5);
+            int cell = (int)ScenarioContext.Values["the replaced spot"];
+            Grid.CellToXY(cell, out int x, out int y);
+            Rendering.BlockTileRenderer renderer = World.Instance.blockTileRenderer;
+            Rendering.BlockTileRenderer.Bits left = renderer.GetConnectionBits(x - 1, y, (int)sides.TileLayer);
+            Rendering.BlockTileRenderer.Bits right = renderer.GetConnectionBits(x + 1, y, (int)sides.TileLayer);
+            Expect.Equal(open, (left & Rendering.BlockTileRenderer.Bits.Right) != 0, "the left " + Plain(sides) + " is drawn open towards the replaced tile");
+            Expect.Equal(open, (right & Rendering.BlockTileRenderer.Bits.Left) != 0, "the right " + Plain(sides) + " is drawn open towards the replaced tile");
+        }
+
+        [Then("the {building} on each side joins the {building} under construction")]
+        public static IEnumerator RowJoinsOrder(BuildingDef sides, BuildingDef def) => SidesOpen(sides, true);
+
+        [When("the player cancels the {building} under construction")]
+        public static IEnumerator CancelsOrder(BuildingDef def)
+        {
+            ScenarioContext.Get("the " + Plain(def) + " under construction").Trigger((int)GameHashes.Cancel);
+            yield return Kit.Frames(5);
+        }
+
+        [Then("the {building} on each side is framed again")]
+        public static IEnumerator RowFramedAgain(BuildingDef sides) => SidesOpen(sides, false);
+
         private static string Joins(Rendering.BlockTileRenderer.Bits bits) => bits == 0 ? "nothing" : bits.ToString();
 
         // ---------------------------------------------------------------- RoomSeriesColours
