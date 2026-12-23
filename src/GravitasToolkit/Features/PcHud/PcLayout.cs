@@ -61,8 +61,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Right edge of the build block (the overlays block starts after it).</summary>
         public static float BuildRight;
 
-        /// <summary>Left and right of the overlays block (its legend sits above it).</summary>
-        public static float OverlaysLeft, OverlaysRight;
+        /// <summary>Right edge of the overlays block.</summary>
+        public static float OverlaysRight;
 
         /// <summary>Left edge of the tools block.</summary>
         public static float ToolsLeft;
@@ -72,9 +72,6 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>Top of what stands above the bar on the right (the sandbox tools, the priority row while a tool is active), else the bar's top.</summary>
         public static float RightStackTop;
-
-        /// <summary>Left edge of what stands above the bar on the right (the sandbox tools, the priority row), else <see cref="Right"/>.</summary>
-        public static float RightStackLeft;
 
         /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
         public static float DetailsTop;
@@ -111,12 +108,11 @@ namespace GravitasToolkit.Features.PcHud
             ScreensLeft = Right;
             AlertsBottom = 400f;
             BuildRight = Margin;
-            OverlaysLeft = OverlaysRight = Margin;
+            OverlaysRight = Margin;
             ToolsLeft = Right;
             SandboxTop = BarTop;
             SandboxLeft = Right;
             RightStackTop = BarTop;
-            RightStackLeft = Right;
             DetailsTop = Height;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;

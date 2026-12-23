@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.PcHud
     internal sealed class PcColumn : PcPart
     {
         public const float Width = 392f;
-        private const float Top = 92f;
+        internal const float Top = 92f;
         private const float MaxHeight = 942f;
         private const float RefreshSeconds = 1f;
         private const int MaxRockets = 3;
