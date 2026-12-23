@@ -1,9 +1,9 @@
 {
   "feature": "Quiet skill points",
   "file": "tools/acceptance/QuietSkillPoints.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "gameBuild": "766861",
-  "modVersion": "0.30.1-dev.17\u002B372dfc2",
+  "modVersion": "0.32.1-dev.2\u002Be2557c8",
   "scenarios": [
     {
       "name": "Opening the skill tree silences the notices until another point is earned",

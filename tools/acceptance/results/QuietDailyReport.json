@@ -1,0 +1,15 @@
+{
+  "feature": "Quiet daily report",
+  "file": "tools/acceptance/QuietDailyReport.feature",
+  "date": "2026-12-23",
+  "gameBuild": "766861",
+  "modVersion": "0.32.1-dev.2\u002Be2557c8",
+  "scenarios": [
+    {
+      "name": "A night passes without the report announcing itself",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}
