@@ -18,10 +18,13 @@ namespace GravitasToolkit.Features
 
         private const string InfoName = "InfoGravitasToolkit";
         private const float InfoSize = 16f;
-        /// <summary>Right edge of the "i", from the button's right edge: just left of the game's 20-unit checkbox.</summary>
-        private const float InfoRight = 27f;
-        /// <summary>Where the button's name starts and how wide it is, between the icon and the "i" (the game: 56 and 100).</summary>
-        private const float NameLeft = 48f, NameWidth = 68f;
+        /// <summary>Right edge of the "i", from the button's right edge: where the game has its checkbox.</summary>
+        private const float InfoRight = 4f;
+        /// <summary>The game's checkbox (20 units wide) and its right edge once it stands left of the "i".</summary>
+        private const string CheckboxName = "ColorChip";
+        private const float CheckboxRight = InfoRight + InfoSize + 4f;
+        /// <summary>Where the button's name starts and how wide it is, between the icon and the checkbox (the game: 56 and 100).</summary>
+        private const float NameLeft = 48f, NameWidth = 64f;
 
         private static void AddShiftInfos(ScheduleScreenEntry entry, GameObject exercise)
         {
@@ -52,10 +55,14 @@ namespace GravitasToolkit.Features
                 RectTransform nameRect = name.rectTransform;
                 nameRect.anchoredPosition = new Vector2(NameLeft, nameRect.anchoredPosition.y);
                 nameRect.sizeDelta = new Vector2(NameWidth, nameRect.sizeDelta.y);
-                // A longer name in another language shrinks instead of running under the "i".
+                // A longer name in another language shrinks instead of running under the checkbox.
                 name.fontSizeMax = name.fontSize;
                 name.fontSizeMin = 9f;
                 name.enableAutoSizing = true;
+            }
+            if (button.transform.Find(CheckboxName) is RectTransform checkbox)
+            {
+                checkbox.anchoredPosition = new Vector2(-CheckboxRight, checkbox.anchoredPosition.y);
             }
             RectTransform info = UiKit.Rect(button.transform, InfoName);
             info.anchorMin = info.anchorMax = new Vector2(1f, 0.5f);
