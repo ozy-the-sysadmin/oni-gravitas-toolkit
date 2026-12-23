@@ -381,6 +381,38 @@ namespace OniTests
             yield return Kit.Frames(5);
         }
 
+        /// <summary>What ScheduleManager plays for a schedule block's alert: one tone after another, counted as they are played.</summary>
+        private static int chimeTones;
+
+        private static void CountTone() => chimeTones++;
+
+        [Given("the schedule chime is listened to")]
+        public static void ListenToChime()
+        {
+            var harmony = new HarmonyLib.Harmony("OniTests.ScheduleChime");
+            System.Reflection.MethodInfo tone = HarmonyLib.AccessTools.Method(typeof(ScheduleManager), nameof(ScheduleManager.PlayTone));
+            harmony.Patch(tone, postfix: new HarmonyLib.HarmonyMethod(typeof(InterfaceSpecsSteps), nameof(CountTone)));
+            ScenarioContext.OnCleanup(() => harmony.Unpatch(tone, HarmonyLib.HarmonyPatchType.Postfix, harmony.Id));
+        }
+
+        /// <summary>The call the game makes when a schedule goes from Work to Downtime.</summary>
+        [When("the schedule's Downtime begins")]
+        public static IEnumerator DowntimeBegins()
+        {
+            Schedule schedule = ScheduleManager.Instance.GetSchedules()[0];
+            ScheduleBlock block = schedule.GetBlocks().First(b => b.GroupId == Db.Get().ScheduleGroups.Recreation.Id);
+            ScenarioContext.Values["the alert title"] = string.Format(STRINGS.MISC.NOTIFICATIONS.SCHEDULE_CHANGED.NAME, schedule.name, block.name);
+            chimeTones = 0;
+            ScheduleManager.Instance.PlayScheduleAlarm(schedule, block, false);
+            yield return Wait.GameTime(5f);
+        }
+
+        [Then("the schedule chime is heard")]
+        public static void ChimeHeard() => Expect.That(chimeTones > 0, "no schedule chime was played");
+
+        [Then("the schedule chime is not heard")]
+        public static void ChimeNotHeard() => Expect.Equal(0, chimeTones, "tones of the schedule chime played");
+
         [Then("that kind of alert is no longer in the alert list")]
         public static IEnumerator KindNotInList()
         {

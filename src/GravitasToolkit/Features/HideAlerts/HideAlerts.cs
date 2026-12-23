@@ -15,7 +15,8 @@ namespace GravitasToolkit.Features
     /// (and plays its ding): it is skipped for a hidden kind or a dismissed notification, which waits in
     /// <see cref="held"/> so that showing the kind again, or turning the feature off, puts it back. The owner's removal
     /// (the condition ended, the object gone) reaches NotificationScreen.RemoveNotification, which drops it from there,
-    /// so the game raising it again later is a new arrival. The Deck's lists read the game's list, so they follow.
+    /// so the game raising it again later is a new arrival. A schedule block's alert has a chime of its own, played beside
+    /// the list: a hidden one is stopped with it (ScheduleManager.PlayScheduleAlarm). The Deck's lists read the game's list, so they follow.
     /// The hidden kinds belong to the player and live in the mod's settings file, like the muted building types.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:iconWarning", IdeaBy = "Cairath", IdeaMod = "No 'Long Commutes'")]
@@ -91,6 +92,8 @@ namespace GravitasToolkit.Features
                 nameof(AddNotification_Postfix), "NotificationScreen.AddNotification");
             Prefix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.RemoveNotification)),
                 nameof(RemoveNotification_Prefix), "NotificationScreen.RemoveNotification");
+            Prefix(AccessTools.Method(typeof(ScheduleManager), nameof(ScheduleManager.PlayScheduleAlarm)),
+                nameof(PlayScheduleAlarm_Prefix), "ScheduleManager.PlayScheduleAlarm");
         }
 
         /// <summary>
@@ -170,6 +173,25 @@ namespace GravitasToolkit.Features
             catch (Exception e)
             {
                 Log.WarnOnce("HideAlerts.AddNotification", e);
+                return true;
+            }
+        }
+
+        /// <summary>A schedule's alert comes with a chime the alert list knows nothing of: hidden, neither is wanted.</summary>
+        private static bool PlayScheduleAlarm_Prefix(Schedule schedule, ScheduleBlock block)
+        {
+            try
+            {
+                if (!instance.Active)
+                {
+                    return true;
+                }
+                instance.EnsureLoaded();
+                return !instance.hidden.Contains(string.Format(STRINGS.MISC.NOTIFICATIONS.SCHEDULE_CHANGED.NAME, schedule.name, block.name));
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("HideAlerts.PlayScheduleAlarm", e);
                 return true;
             }
         }

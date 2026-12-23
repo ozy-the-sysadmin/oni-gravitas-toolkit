@@ -85,7 +85,7 @@ without a passing record; `none` = no spec.
 | `BetterAirFilters` (R) | A | A Deodorizer can be built on a wall or a ceiling | `BetterAirFilters.feature` | passes (build 766861) | — |
 | `InstantSwitchToggle` | A | Shift+click flips a switch without selecting it | `InstantSwitchToggle.feature` | passes (build 766861) | Real mouse; Deck long press |
 | `QuietDailyReport` | A | A night passes without the daily report's notice | `QuietDailyReport.feature` | passes (build 766861) | Deck mark |
-| `HideAlerts` | A | A hidden kind of alert no longer shows | `HideAlerts.feature` | passes (build 766861) | Hover icons; Deck swipe |
+| `HideAlerts` | A | A hidden kind of alert no longer shows; a hidden schedule alert no longer chimes | `HideAlerts.feature` | passes (build 766861) | Hover icons; Deck swipe |
 | `MaterialProperties` | A | A material's tooltip in the build menu shows conductivity, heat capacity and melting point | `MaterialProperties.feature` | passes (build 766861) | Tooltip layout |
 | `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | passes (build 766861) | — |
 | `QuietSkillPoints` | B | Opening the skill tree silences the pod's status and the alert until another point is earned; so does a point earned after spending one; silence is kept through save and load; the PC interface's badge follows | `QuietSkillPoints.feature` | passes (build 766861) | — |
