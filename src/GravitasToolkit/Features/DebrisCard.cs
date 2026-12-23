@@ -591,12 +591,30 @@ namespace GravitasToolkit.Features
             foreach (InterfaceTool.Intersection intersection in intersections)
             {
                 KSelectable selectable = intersection.component as KSelectable;
-                if (selectable != null && !cycle.Contains(selectable) && !IsLooseItem(selectable))
+                if (selectable != null && !cycle.Contains(selectable) && !IsLooseItem(selectable) && !HasProxyRow(selectable))
                 {
                     AddStop(intersections, selectable, previous, ref previousStop);
                 }
             }
             return previousStop < 0 ? null : cycle[(previousStop + 1) % cycle.Count];
+        }
+
+        /// <summary>The game keeps two objects for the cell's element (backwall alike) under the cursor: one row, one stop.</summary>
+        private bool HasProxyRow(KSelectable selectable)
+        {
+            if (!ICellSelectionProxy.IsSelectionProxy(selectable.gameObject))
+            {
+                return false;
+            }
+            RowKind kind = selectable.GetComponent<BackwallSelectionObject>() != null ? RowKind.Backwall : RowKind.Cell;
+            foreach (Row row in rows)
+            {
+                if (row.kind == kind && row.target != null)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void AddStop(List<InterfaceTool.Intersection> intersections, KSelectable selectable, KSelectable previous, ref int previousStop)
