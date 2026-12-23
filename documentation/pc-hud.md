@@ -113,7 +113,7 @@ Every list comes from the game's live objects, read when the interface is built:
   entry, so a mod's texture per material shows too); other buildings show the game's icon, skin included. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
 - **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
   Blueprints is the last small square; the last of an odd number is as tall as both rows, overlays alike. The
-  overlay legend stands at the top right, 12 left of the column, clear of the building card. The game's tool
+  overlay legend stands at the top right, 12 left of the column, clear of the building card (left of a side screen that would cover it). The game's tool
   filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and
   the tool is not Cancel. Cells 36 at pitch 40 (the mock's `sf.css`).

@@ -242,7 +242,9 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>
         /// Moves the game's legend beside the right column, their tops level, while it is shown: the one place at an edge
-        /// that neither the building card, the alerts nor the details panel takes (owner's decision, 2026-12-23).
+        /// that neither the building card, the alerts nor the details panel takes (owner's decision, 2026-12-23). A tall
+        /// side screen reaches up to it: the legend then stands left of the side screen. Where the time panel is in its way
+        /// (small screens), it starts below that.
         /// </summary>
         private void PlaceLegend()
         {
@@ -273,13 +275,42 @@ namespace GravitasToolkit.Features.PcHud
             }
             rt.GetWorldCorners(corners);
             Vector3 topRight = root.InverseTransformPoint(corners[2]);
-            Vector2 target = new Vector2(root.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap, root.rect.yMax - PcColumn.Top);
+            Vector2 size = topRight - root.InverseTransformPoint(corners[0]);
+            float right = root.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap;
+            DetailsScreen details = DetailsScreen.Instance;
+            if (details != null && details.gameObject.activeInHierarchy)
+            {
+                float bottom = LegendTop(root, right - size.x) - size.y;
+                right = LeftOf(root, details.sideScreen, right, size.x, bottom);
+                right = LeftOf(root, details.sideScreen2, right, size.x, bottom);
+            }
+            Vector2 target = new Vector2(right, LegendTop(root, right - size.x));
             Vector2 shift = target - new Vector2(topRight.x, topRight.y);
             if (shift.sqrMagnitude > 0.25f)
             {
                 rt.position += root.TransformVector(shift);
             }
             PcLegendSkin.Apply(rt);
+        }
+
+        private static float LegendTop(RectTransform root, float left)
+        {
+            bool underTime = left - root.rect.xMin < PcLayout.TimeRight + PcLayout.Gap;
+            return root.rect.yMax - (underTime ? PcLayout.TopRowBottom + PcLayout.Gap : PcColumn.Top);
+        }
+
+        /// <summary>The legend's right edge, moved left of <paramref name="screen"/> if that would cover the legend.</summary>
+        private static float LeftOf(RectTransform root, GameObject screen, float right, float width, float bottom)
+        {
+            if (screen == null || !screen.activeInHierarchy)
+            {
+                return right;
+            }
+            ((RectTransform)screen.transform).GetWorldCorners(corners);
+            Vector3 topRight = root.InverseTransformPoint(corners[2]);
+            float left = root.InverseTransformPoint(corners[0]).x;
+            bool covers = topRight.y > bottom && left < right && topRight.x > right - width;
+            return covers ? left - PcLayout.Gap : right;
         }
 
         private void RestoreLegend()
