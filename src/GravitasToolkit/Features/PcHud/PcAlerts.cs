@@ -486,8 +486,9 @@ namespace GravitasToolkit.Features.PcHud
             toggle.On = popupOpen;
             toggle.Refresh();
             string count = HideAlerts.HiddenCount(hidden);
-            LocText label = PcKit.Label(line, "Count", count + " · ", 6f, 4f, 300f, 22f, 15f, t.T3);
-            float w = PcKit.Width(label, count + " · ");
+            LocText label = PcKit.Label(line, "Count", count + " ·", 6f, 4f, 300f, 22f, 15f, t.T3);
+            // The measured width leaves out a space at the end: the gap is added.
+            float w = PcKit.Width(label, count + " ·") + 4f;
             PcKit.Label(line, "Show", PcAlertsText.HiddenShow, 6f + w, 4f, 120f, 22f, 15f, t.T2);
             if (popupOpen)
             {
