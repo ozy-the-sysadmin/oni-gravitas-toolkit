@@ -2,6 +2,21 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.33.0 - 2026-12-23
+
+### New
+- Quiet daily report: no more "Cycle N report ready" alert every cycle, nor its mark on Reports (PC interface) and Screens (Deck).
+
+### Changed
+- PC interface: the Needs tab is gone from the right column; the alerts at the top left and the marks on the asteroids already warn of the same problems.
+- PC interface: the window of an overlay opens at the top right, beside the resources, instead of in the middle of the screen.
+- Schedule: the "i" of each shift button stands after its checkbox.
+
+### Fixed
+- PC interface: "show" beside the number of hidden alerts no longer touches the dot.
+- PC interface: "Missing resources" names only the materials you are short of, not everything the building takes.
+- PC interface: the Plants tab counts a tree once, no longer listing its branches as a second plant.
+
 ## v0.32.0 - 2026-12-23
 
 ### New
