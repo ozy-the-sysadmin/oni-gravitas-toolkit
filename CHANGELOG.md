@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.32.0 - 2026-12-23
+
+### New
+- Quiet skill points: opening a Duplicant's skill tree silences the notices about their unspent skill points (Printing Pod, Skills button, PC interface) until they earn another.
+
 ## v0.31.0 - 2026-12-22
 
 ### New
