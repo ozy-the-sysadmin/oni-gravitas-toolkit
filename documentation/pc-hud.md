@@ -136,7 +136,8 @@ Every list comes from the game's live objects, read when the interface is built:
   farmed / wild), with a filter and a sort by name or amount. Rows keep their place when pinned. The pin at the row's
   end or a right click pins and unpins. Critter pins are the Critter Inventory feature's (`CritterInventoryPins`), plant
   pins are `PcPlantPins`; both are added to the colony at the first pin. The game's All Resources window stays one
-  click away (charts, notifications). Critter notes show babies and eggs only (the census has no glum
+  click away (charts, notifications). A tree is one plant, never its branches (tag `PlantBranch`); it wilts when it or
+  one of its branches does. Critter notes show babies and eggs only (the census has no glum
   count).
 - **Sandbox tools**: one row of the same squares above the tools while sandbox mode is on; the priority row goes above
   it. The Debug button is among the time panel's small buttons, beside the sandbox one.

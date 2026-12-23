@@ -234,7 +234,8 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>
         /// The plants of the world by kind, farmed (planted by a Duplicant: ReceptacleMonitor.Replanted) and wild apart.
-        /// Every uprootable plant (crops and decorative plants alike).
+        /// Every uprootable plant (crops and decorative plants alike). A tree is one plant: its branches, plants of their own
+        /// for the game, are not counted, but a wilting branch makes its tree a wilting one.
         /// </summary>
         public static void Plants(int world, Dictionary<Tag, PlantCount> farmed, Dictionary<Tag, PlantCount> wild)
         {
@@ -246,6 +247,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 c.Count = c.Wilting = 0;
             }
+            wilting.Clear();
             List<Uprootable> plants = Components.Uprootables.Items;
             for (int i = 0; i < plants.Count; i++)
             {
@@ -254,19 +256,52 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     continue;
                 }
-                bool planted = plant.TryGetComponent(out ReceptacleMonitor receptacle) && receptacle.Replanted;
-                Dictionary<Tag, PlantCount> table = planted ? farmed : wild;
+                bool wilts = plant.TryGetComponent(out WiltCondition wilt) && wilt.IsWilting();
+                if (id.HasTag(GameTags.PlantBranch))
+                {
+                    GameObject trunk = wilts ? TrunkOf(plant.gameObject) : null;
+                    if (trunk != null)
+                    {
+                        wilting.Add(trunk);
+                    }
+                    continue;
+                }
+                Dictionary<Tag, PlantCount> table = IsFarmed(plant.gameObject) ? farmed : wild;
                 if (!table.TryGetValue(id.PrefabTag, out PlantCount count))
                 {
                     count = new PlantCount { Prefab = id.PrefabTag };
                     table.Add(id.PrefabTag, count);
                 }
                 count.Count++;
-                if (plant.TryGetComponent(out WiltCondition wilt) && wilt.IsWilting())
+                if (wilts)
+                {
+                    wilting.Add(plant.gameObject);
+                }
+            }
+            foreach (GameObject plant in wilting)
+            {
+                if ((IsFarmed(plant) ? farmed : wild).TryGetValue(plant.PrefabID(), out PlantCount count) && count.Wilting < count.Count)
                 {
                     count.Wilting++;
                 }
             }
+            wilting.Clear();
+        }
+
+        private static readonly HashSet<GameObject> wilting = new HashSet<GameObject>();
+
+        private static bool IsFarmed(GameObject plant) => plant.TryGetComponent(out ReceptacleMonitor receptacle) && receptacle.Replanted;
+
+        /// <summary>The tree a branch grows on: Arbor and Bonbon trees share one branch type, vines and sea trees have their own.</summary>
+        private static GameObject TrunkOf(GameObject branch)
+        {
+            PlantBranch.Instance tree = branch.GetSMI<PlantBranch.Instance>();
+            if (tree != null)
+            {
+                return tree.HasTrunk ? tree.trunk.gameObject : null;
+            }
+            VineBranch.Instance vine = branch.GetSMI<VineBranch.Instance>();
+            return vine != null ? vine.Mother : branch.GetSMI<SeaTreeBranch.Instance>()?.Root;
         }
 
         /// <summary>The plants of one kind on the world, for cycling the selection through them.</summary>
@@ -281,8 +316,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     continue;
                 }
-                bool planted = plant.TryGetComponent(out ReceptacleMonitor receptacle) && receptacle.Replanted;
-                if (planted == farmed && plant.TryGetComponent(out KSelectable selectable))
+                if (IsFarmed(plant.gameObject) == farmed && plant.TryGetComponent(out KSelectable selectable))
                 {
                     into.Add(selectable);
                 }

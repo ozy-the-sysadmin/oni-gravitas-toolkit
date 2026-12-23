@@ -27,6 +27,30 @@ namespace GravitasToolkit.Features.PcHud
             Instance = this;
         }
 
+        /// <summary>A pinned tree branch (listed apart in v0.31.0) becomes its tree: the branch's codex link is the tree's id.</summary>
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();
+            for (int i = pins.Count - 1; i >= 0; i--)
+            {
+                int at = pins[i].LastIndexOf('/') + 1;
+                UnityEngine.GameObject prefab = Assets.TryGetPrefab(pins[i].Substring(at));
+                if (prefab == null || !prefab.HasTag(GameTags.PlantBranch) || !prefab.TryGetComponent(out CodexEntryRedirector tree))
+                {
+                    continue;
+                }
+                string pin = pins[i].Substring(0, at) + tree.CodexID;
+                if (pins.Contains(pin))
+                {
+                    pins.RemoveAt(i);
+                }
+                else
+                {
+                    pins[i] = pin;
+                }
+            }
+        }
+
         protected override void OnCleanUp()
         {
             if (Instance == this)
