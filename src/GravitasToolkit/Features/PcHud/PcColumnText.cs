@@ -2,7 +2,7 @@ namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
     /// Player-facing text of the PC interface's right column, keyed under STRINGS.GRAVITASTOOLKIT.PC_HUD.COLUMN
-    /// (documentation/translations.md). Read when shown. Resource, critter, plant and diagnostic names are the game's.
+    /// (documentation/translations.md). Read when shown. Resource, critter and plant names are the game's.
     /// </summary>
     internal static class PcColumnText
     {
@@ -18,7 +18,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString TabResources = "Resources";
         public static LocString TabCritters = "Critters";
         public static LocString TabPlants = "Plants";
-        public static LocString TabNeeds = "Needs";
 
         public static LocString PerCycle = "AVG / CYCLE";
         public static LocString Flat = "±0";
@@ -42,9 +41,5 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Eggs = "{0} eggs";
         public static LocString OneEgg = "1 egg";
         public static LocString Wilting = "{0} wilting";
-        public static LocString MoreRows = "+{0} more";
-
-        public static LocString NeedsOk = "ok";
-        public static LocString NoNeeds = "Nothing to watch here.";
     }
 }

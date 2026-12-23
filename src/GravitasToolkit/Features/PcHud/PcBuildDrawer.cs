@@ -144,7 +144,16 @@ namespace GravitasToolkit.Features.PcHud
             ToolTip gameTip = PcBuildBlock.GameTip(def);
             if (gameTip != null)
             {
-                PcMirror.Tip(rt.gameObject, gameTip);
+                // The game writes it again only when the building's state changes, not when another material runs short.
+                PlanBuildingToggle toggle = gameTip.GetComponent<PlanBuildingToggle>();
+                PcMirror.Tip(rt.gameObject, gameTip, () =>
+                {
+                    if (toggle != null)
+                    {
+                        toggle.tooltipDirty = true;
+                        toggle.PositionTooltip();
+                    }
+                });
             }
             tile.Refresh();
             defs.Add(def);

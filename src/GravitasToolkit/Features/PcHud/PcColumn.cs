@@ -12,20 +12,20 @@ namespace GravitasToolkit.Features.PcHud
     /// The right column (mock "rightColumn"): one panel under the screens bar. The asteroid strip (every discovered
     /// asteroid in the game's world-hotkey order, the current one ringed in the accent, a red triangle or an amber dot
     /// for the worst diagnostic, the hotkey under each; a click switches as the game's world selector does), the
-    /// current asteroid's name and Duplicant count, the rockets landed on, orbiting or flying to it, then four tabs:
-    /// Resources, Critters and Plants (<see cref="PcColumnList"/>: what the player pinned, everything behind "See all")
-    /// and Needs (<see cref="PcColumnNeeds"/>). With a single asteroid (base game) the strip is left out.
+    /// current asteroid's name and Duplicant count, the rockets landed on, orbiting or flying to it, then three tabs:
+    /// Resources, Critters and Plants (<see cref="PcColumnList"/>: what the player pinned, everything behind "See all").
+    /// With a single asteroid (base game) the strip is left out.
     /// At rest (mouse elsewhere) the panel is thin glass with its faint texts raised to the secondary colour, so the
     /// values stay readable over the world; under the mouse it is full glass.
     /// It ends above what stands over the bar on the right (the priority row while a tool is active,
     /// <see cref="PcLayout.RightStackTop"/>) and above the game's details panel (<see cref="PcLayout.DetailsTop"/>), and shrinks or grows when that moves.
-    /// Replaces: the world selector, the colony diagnostics and the pinned resources panels (shrunk; the pinned panel
-    /// is not read, the diagnostics panel's rows are read for their values).
+    /// Replaces: the world selector, the colony diagnostics and the pinned resources panels (shrunk). The
+    /// diagnostics are left to the alerts and the strip's marks (owner's decision, 2026-12-23: no "Needs" tab).
     /// </summary>
     internal sealed class PcColumn : PcPart
     {
         public const float Width = 392f;
-        private const float Top = 92f;
+        internal const float Top = 92f;
         private const float MaxHeight = 942f;
         private const float RefreshSeconds = 1f;
         private const int MaxRockets = 3;
@@ -35,7 +35,6 @@ namespace GravitasToolkit.Features.PcHud
             Resources,
             Critters,
             Plants,
-            Needs,
         }
 
         private RectTransform holder;
@@ -52,11 +51,8 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<LocText> faint = new List<LocText>();
         private readonly List<LocText> rockStatus = new List<LocText>();
         private LocText dupes;
-        private LocText needsCount;
-        private Image needsDot;
         /// <summary>The pinnable lists, by tab.</summary>
         private readonly PcColumnList[] lists = { new PcResourceList(), new PcCritterList(), new PcPlantList() };
-        private readonly PcColumnNeeds needs = new PcColumnNeeds();
 
         public override string Name => "Column";
 
@@ -149,14 +145,7 @@ namespace GravitasToolkit.Features.PcHud
             DrawTabs(y);
             y += 52f;
             content = PcKit.Rect(panel, "Content", 0f, y, Width, height - y - 8f);
-            if (tab == Tab.Needs)
-            {
-                needs.Draw(content, faint);
-            }
-            else
-            {
-                lists[(int)tab].Draw(content, faint);
-            }
+            lists[(int)tab].Draw(content, faint);
             FitToContent(y, height);
             ApplyRest();
             Refresh();
@@ -280,7 +269,7 @@ namespace GravitasToolkit.Features.PcHud
             PcTheme t = PcKit.T;
             RectTransform bar = PcKit.Rect(panel, "Tabs", 8f, y, Width - 16f, 40f);
             PcKit.Rule(bar, "Line", 0f, 39f, Width - 16f, 1f);
-            string[] names = { PcColumnText.TabResources, PcColumnText.TabCritters, PcColumnText.TabPlants, PcColumnText.TabNeeds };
+            string[] names = { PcColumnText.TabResources, PcColumnText.TabCritters, PcColumnText.TabPlants };
             float x = 0f;
             RectTransform[] tabs = new RectTransform[names.Length];
             for (int i = 0; i < names.Length; i++)
@@ -292,14 +281,6 @@ namespace GravitasToolkit.Features.PcHud
                 label.overflowMode = TextOverflowModes.Overflow;
                 float w = PcKit.Width(label, names[i]);
                 float tw = 11f + w + 11f;
-                if (which == Tab.Needs)
-                {
-                    float cx = 11f + w + 7f;
-                    needsDot = PcKit.Icon(rt, "Dot", PcGlyphs.Dot, cx, 15.5f, 9f, 9f, t.Att);
-                    needsCount = PcKit.Label(rt, "Count", string.Empty, cx + 13f, 10f, 40f, 20f, 15f, t.Att, true);
-                    needsCount.overflowMode = TextOverflowModes.Overflow;
-                    tw = cx + 13f + 20f + 11f;
-                }
                 rt.sizeDelta = new Vector2(tw, 40f);
                 tabs[i] = rt;
                 UiKit.Image(rt, Color.clear, null, true);
@@ -430,13 +411,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 UiKit.SetText(rockStatus[i], rockets[i].Status);
             }
-            int warn = needs.Warnings(world.id);
-            UiKit.SetText(needsCount, warn > 0 ? warn.ToString() : string.Empty);
-            if (needsDot != null)
-            {
-                needsDot.enabled = warn > 0;
-            }
-            if (tab == Tab.Needs ? needs.Refresh(world.id) : lists[(int)tab].Refresh(world.id))
+            if (lists[(int)tab].Refresh(world.id))
             {
                 Draw();
             }
@@ -454,7 +429,6 @@ namespace GravitasToolkit.Features.PcHud
             {
                 list.Forget();
             }
-            needs.Forget();
             PcColumnData.Forget();
         }
     }
@@ -469,7 +443,7 @@ namespace GravitasToolkit.Features.PcHud
         public void OnPointerExit(PointerEventData eventData) => Changed?.Invoke(false);
     }
 
-    /// <summary>The severity marks: a red triangle with its mark (danger), an amber dot (attention), a hollow ring (ok).</summary>
+    /// <summary>The severity marks: a red triangle with its mark (danger), an amber dot (attention).</summary>
     internal static class PcColumnMarks
     {
         public static void Danger(Transform parent, float x, float y, float size)
@@ -482,11 +456,6 @@ namespace GravitasToolkit.Features.PcHud
         public static void Attention(Transform parent, float x, float y, float size)
         {
             PcKit.Icon(parent, "Attention", PcGlyphs.Dot, x, y, size, size, PcKit.T.Att);
-        }
-
-        public static void Ok(Transform parent, float x, float y, float size)
-        {
-            PcKit.Icon(parent, "Ok", PcGlyphs.Ring, x, y, size, size, PcKit.T.T3);
         }
     }
 }

@@ -59,7 +59,6 @@ namespace GravitasToolkit.Features.PcHud
                 NumbersLeft + 9 * CellPitch, TopWidth, STRINGS.UI.PRIORITYSCREEN.TOP_PRIORITY, true);
             shown = true;
             PcLayout.RightStackTop = y;
-            PcLayout.RightStackLeft = Left;
             shownPriority = new PrioritySetting(PriorityScreen.PriorityClass.idle, -1);
             nextRefresh = 0f;
             Refresh();
@@ -113,7 +112,6 @@ namespace GravitasToolkit.Features.PcHud
                 shown = want;
                 panel.gameObject.SetActive(want);
                 PcLayout.RightStackTop = want ? Top : PcLayout.SandboxTop;
-                PcLayout.RightStackLeft = want ? Left : PcLayout.SandboxLeft;
             }
             if (!want)
             {
@@ -134,7 +132,6 @@ namespace GravitasToolkit.Features.PcHud
         public override void Forget()
         {
             PcLayout.RightStackTop = PcLayout.SandboxTop;
-            PcLayout.RightStackLeft = PcLayout.SandboxLeft;
             panel = null;
             Array.Clear(cells, 0, cells.Length);
         }
