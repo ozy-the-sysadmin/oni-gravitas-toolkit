@@ -207,6 +207,10 @@ namespace OniTests
             Rendering.BlockTileRenderer.Bits right = renderer.GetConnectionBits(x + 1, y, (int)sides.TileLayer);
             Expect.Equal(open, (left & Rendering.BlockTileRenderer.Bits.Right) != 0, "the left " + Plain(sides) + " is drawn open towards the replaced tile");
             Expect.Equal(open, (right & Rendering.BlockTileRenderer.Bits.Left) != 0, "the right " + Plain(sides) + " is drawn open towards the replaced tile");
+            left = renderer.GetDecorConnectionBits(x - 1, y, (int)sides.TileLayer);
+            right = renderer.GetDecorConnectionBits(x + 1, y, (int)sides.TileLayer);
+            Expect.Equal(open, (left & Rendering.BlockTileRenderer.Bits.Right) != 0, "the left " + Plain(sides) + "'s trim runs on over the replaced tile");
+            Expect.Equal(open, (right & Rendering.BlockTileRenderer.Bits.Left) != 0, "the right " + Plain(sides) + "'s trim runs on over the replaced tile");
         }
 
         [Then("the {building} on each side joins the {building} under construction")]

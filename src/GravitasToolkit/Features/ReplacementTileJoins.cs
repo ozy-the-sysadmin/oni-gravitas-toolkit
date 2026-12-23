@@ -184,8 +184,12 @@ namespace GravitasToolkit.Features
         }
 
         private static bool SameTrim(GameObject src, GameObject target) =>
-            src.TryGetComponent(out Rendering.IBlockTileInfo a) && target.TryGetComponent(out Rendering.IBlockTileInfo b)
-                && a.GetBlockTileConnectorID() == b.GetBlockTileConnectorID();
+            TrimOf(src) is int trim && trim == TrimOf(target);
+
+        /// <summary>The trim's connector, read from the finished building: the game leaves it unset on one under construction.</summary>
+        private static int? TrimOf(GameObject go) =>
+            go.TryGetComponent(out Building building) && building.Def.BuildingComplete != null
+                && building.Def.BuildingComplete.TryGetComponent(out Rendering.IBlockTileInfo info) ? info.GetBlockTileConnectorID() : (int?)null;
 
         private static void GetConnectionBits_Postfix(int x, int y, int query_layer, ref Rendering.BlockTileRenderer.Bits __result)
         {
