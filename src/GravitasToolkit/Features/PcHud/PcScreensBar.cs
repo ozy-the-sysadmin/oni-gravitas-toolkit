@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.PcHud
     /// its name and its key while the bar clears the time panel (<see cref="PcLayout.TimeRight"/>), else the icon with
     /// the key in the corner and the name in the tooltip. The open screen is lit; a screen the game greys (no research
     /// station yet) is drawn faint. Badges: Duplicants with skill points on Skills (not those <see cref="QuietSkillPoints"/> silences), the game's own management-menu
-    /// notifications on the others except Reports (its only one says, every cycle, that the report is ready); a progress line under Research. A click is a click on the game's toggle
+    /// notifications on the others; a progress line under Research. A click is a click on the game's toggle
     /// (<see cref="KToggle.Click"/>: the game's sounds, checks and screen switching); the tooltip is the game's.
     /// Replaces: <see cref="ManagementMenu"/>'s buttons, shrunk so its hotkeys and screens keep working.
     /// </summary>
@@ -269,8 +269,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             ManagementMenu menu = ManagementMenu.Instance;
             ManagementMenuNotificationDisplayer shown = menu != null ? menu.notificationDisplayer : null;
-            if (shown == null || shown.displayedManagementMenuNotifications == null || e.HotKey == global::Action.NumActions
-                || e.HotKey == global::Action.ManageReport)
+            if (shown == null || shown.displayedManagementMenuNotifications == null || e.HotKey == global::Action.NumActions)
             {
                 return 0;
             }
