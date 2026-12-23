@@ -15,3 +15,10 @@ Feature: Grouped debris card
     And the compact hover card is set to at most 6 rows
     When the player points at the loose items
     Then the compact hover card lists 6 rows and counts the rest
+
+  Scenario: Clicking again and again goes down the rows of the hover window
+    Given a lab
+    And loose Sandstone, Dirt and Copper Ore on one cell of the lab
+    And a wire, a liquid pipe and a gas pipe run behind the loose items
+    When the player clicks the loose items' cell again and again
+    Then each click selects the next row down the hover window, then the top one

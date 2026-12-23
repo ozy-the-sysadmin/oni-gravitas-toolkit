@@ -105,11 +105,13 @@ namespace GravitasToolkit.Features
 
         private readonly List<Row> rowPool = new List<Row>();
         private readonly List<Row> rows = new List<Row>();
-        private readonly List<KSelectable> shown = new List<KSelectable>();
         private readonly List<Placed> placed = new List<Placed>();
         private readonly List<RectTransform> separators = new List<RectTransform>();
         private TextStyleSetting kindStyle;
         private int rowsUsed;
+
+        /// <summary>The frame <see cref="rows"/> were last on screen.</summary>
+        private int rowsFrame = -10;
 
         private Row NewRow()
         {
@@ -143,6 +145,7 @@ namespace GravitasToolkit.Features
             }
 
             CollectRows(card, hoverObjects, cell);
+            rowsFrame = Time.frameCount;
             HoverTextDrawer drawer = HoverTextScreen.Instance.BeginDrawing();
             card.overlayValidHoverObjects.Clear();
             SelectToolHoverTextCard.highlightedObjects.Clear();
@@ -160,11 +163,13 @@ namespace GravitasToolkit.Features
             }
             if (markedRow < 0)
             {
-                // What a click picks first: the first object under the cursor.
-                KSelectable first = shown.Count > 0 ? shown[0] : null;
+                // What a click picks first: the front one of the tool's own list, just filled for this frame.
+                List<InterfaceTool.Intersection> front = SelectTool.Instance.intersections;
+                KSelectable first = front.Count > 0 ? front[0].component as KSelectable : null;
                 for (int i = 0; i < rows.Count && markedRow < 0 && first != null; i++)
                 {
-                    if (rows[i].target == first || rows[i].members.Contains(first))
+                    if (rows[i].target == first || rows[i].members.Contains(first)
+                        || (rows[i].debris != null && rows[i].debris.members.Contains(first)))
                     {
                         markedRow = i;
                     }
@@ -209,7 +214,6 @@ namespace GravitasToolkit.Features
         {
             rows.Clear();
             rowsUsed = 0;
-            shown.Clear();
             loose.Clear();
             KSelectable cellProxy = null;
             KSelectable backwallProxy = null;
@@ -220,7 +224,6 @@ namespace GravitasToolkit.Features
                 {
                     continue;
                 }
-                shown.Add(selectable);
                 if (ICellSelectionProxy.IsSelectionProxy(selectable.gameObject))
                 {
                     if (selectable.GetComponent<BackwallSelectionObject>() != null)

@@ -17,8 +17,8 @@ namespace GravitasToolkit.Features
     ///    the loose items out of the list that method receives, and draws its own cards just before
     ///    EndDrawing, so they appear last, below the game's own cards.
     ///  - SelectTool.OnLeftClickDown selects the object after the current one among everything under
-    ///    the cursor. The feature then moves the selection on to the first object that is not of the
-    ///    same kind, so one click is one kind.
+    ///    the cursor, front to back. In the window a click goes to the next row down; in overlays the
+    ///    selection moves on to the first object that is not of the same kind, so one click is one kind.
     ///
     /// Items of the same prefab (same element or same item) form one group. The game can only select a
     /// real object, so selecting a group selects its first item; the hover card then shows a second
@@ -474,8 +474,9 @@ namespace GravitasToolkit.Features
         }
 
         // The original has selected the object after the previous selection, among everything under
-        // the cursor (still listed, in its order, in the tool's intersections). Treat each kind of
-        // loose item as one stop and move the selection to the stop after the previous one.
+        // the cursor (still listed, front to back, in the tool's intersections). In the window, move
+        // the selection to the next row instead; in overlays, treat each kind of loose item as one
+        // stop and move to the stop after the previous one.
         private static void OnLeftClickDown_Postfix(SelectTool __instance, KSelectable __state)
         {
             try
@@ -504,8 +505,11 @@ namespace GravitasToolkit.Features
             }
             cycle.Clear();
             cycleTags.Clear();
-            // Without an overlay the window also stacks critters of one kind.
-            bool window = OverlayScreen.Instance != null && OverlayScreen.Instance.mode == OverlayModes.None.ID;
+            // Clicks come before the frame's card is drawn: the rows on screen are the last frame's.
+            if (Time.frameCount - rowsFrame <= 1)
+            {
+                return NextRow(intersections, previous);
+            }
             bool merged = false;
             int previousStop = -1;
             foreach (InterfaceTool.Intersection intersection in intersections)
@@ -517,7 +521,7 @@ namespace GravitasToolkit.Features
                 }
                 Tag tag = Tag.Invalid;
                 int stop = -1;
-                if (IsLooseItem(selectable) || (window && Stacks(selectable)))
+                if (IsLooseItem(selectable))
                 {
                     tag = selectable.GetComponent<KPrefabID>().PrefabTag;
                     stop = cycleTags.IndexOf(tag);
@@ -539,25 +543,85 @@ namespace GravitasToolkit.Features
             {
                 return null;
             }
-            // Critters sharing a row are still picked one by one: the next one of the kind before the next stop.
-            if (window && previous != null && previousStop >= 0 && Stacks(previous))
+            return cycle[(previousStop + 1) % cycle.Count];
+        }
+
+        /// <summary>
+        /// In the window, a click goes to the next row down, and from the last back to the top. The first click is the
+        /// game's: what stands in front, the row already gold. Critters sharing a row are picked one by one, a kind of
+        /// debris is one stop. What has no row (the element inside a tile) comes last, as it stays selectable.
+        /// </summary>
+        private KSelectable NextRow(List<InterfaceTool.Intersection> intersections, KSelectable previous)
+        {
+            int previousStop = -1;
+            foreach (Row row in rows)
             {
-                bool past = false;
-                foreach (InterfaceTool.Intersection intersection in intersections)
+                if (row.kind == RowKind.Debris)
                 {
-                    KSelectable selectable = intersection.component as KSelectable;
-                    if (selectable == null || !Stacks(selectable) || selectable.GetComponent<KPrefabID>().PrefabTag != cycleTags[previousStop])
+                    bool added = false;
+                    foreach (KSelectable item in row.debris.members)
                     {
-                        continue;
+                        if (!UnderCursor(intersections, item))
+                        {
+                            continue;
+                        }
+                        if (!added)
+                        {
+                            cycle.Add(item);
+                            added = true;
+                        }
+                        if (item == previous)
+                        {
+                            previousStop = cycle.Count - 1;
+                        }
                     }
-                    if (past)
+                }
+                else if (row.members.Count > 0)
+                {
+                    foreach (KSelectable member in row.members)
                     {
-                        return selectable;
+                        AddStop(intersections, member, previous, ref previousStop);
                     }
-                    past = selectable == previous;
+                }
+                else
+                {
+                    AddStop(intersections, row.target, previous, ref previousStop);
                 }
             }
-            return cycle[(previousStop + 1) % cycle.Count];
+            foreach (InterfaceTool.Intersection intersection in intersections)
+            {
+                KSelectable selectable = intersection.component as KSelectable;
+                if (selectable != null && !cycle.Contains(selectable) && !IsLooseItem(selectable))
+                {
+                    AddStop(intersections, selectable, previous, ref previousStop);
+                }
+            }
+            return previousStop < 0 ? null : cycle[(previousStop + 1) % cycle.Count];
+        }
+
+        private void AddStop(List<InterfaceTool.Intersection> intersections, KSelectable selectable, KSelectable previous, ref int previousStop)
+        {
+            if (selectable == null || !UnderCursor(intersections, selectable))
+            {
+                return;
+            }
+            if (selectable == previous)
+            {
+                previousStop = cycle.Count;
+            }
+            cycle.Add(selectable);
+        }
+
+        private static bool UnderCursor(List<InterfaceTool.Intersection> intersections, KSelectable selectable)
+        {
+            foreach (InterfaceTool.Intersection intersection in intersections)
+            {
+                if (intersection.component == selectable)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

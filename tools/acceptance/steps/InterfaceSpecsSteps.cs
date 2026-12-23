@@ -247,6 +247,52 @@ namespace OniTests
             yield return Kit.HoverAt(Grid.CellToPosCCC(cell, Grid.SceneLayer.Ore), 10);
         }
 
+        [Given("a wire, a liquid pipe and a gas pipe run behind the loose items")]
+        public static IEnumerator UtilitiesBehindItems()
+        {
+            ScenarioContext.SetupOnly("placing buildings");
+            int cell = (int)ScenarioContext.Values["the loose items' cell"];
+            foreach (string id in new[] { "Wire", "LiquidConduit", "GasConduit" })
+            {
+                GameObject go = Kit.SpawnBuilding(id, cell, out string fail);
+                Expect.That(go != null, "cannot place " + id + ": " + fail);
+                ScenarioContext.Add("the " + id, go);
+            }
+            yield return Kit.Frames(10);
+        }
+
+        /// <summary>Clicks on the loose items' cell until the gold row has gone once around the hover window and one further.</summary>
+        [When("the player clicks the loose items' cell again and again")]
+        public static IEnumerator ClicksThrough()
+        {
+            int cell = (int)ScenarioContext.Values["the loose items' cell"];
+            Vector3 at = Grid.CellToPosCCC(cell, Grid.SceneLayer.Ore);
+            Kit.Deselect();
+            yield return PointsAtItems();
+            var marked = new List<int>();
+            int rows = DebrisCard.instance.rows.Count;
+            for (int i = 0; i <= rows; i++)
+            {
+                yield return Kit.ClickWorld(at);
+                yield return Kit.HoverAt(at, 5);
+                marked.Add(DebrisCard.instance.rows.FindIndex(r => DebrisCard.instance.IsSelected(r, SelectTool.Instance.selected, cell)));
+            }
+            ScenarioContext.OnCleanup(Kit.Deselect);
+            ScenarioContext.Values["the rows clicked"] = marked;
+            ScenarioContext.Values["the number of rows"] = rows;
+        }
+
+        [Then("each click selects the next row down the hover window, then the top one")]
+        public static void RowAfterRow()
+        {
+            var marked = (List<int>)ScenarioContext.Values["the rows clicked"];
+            int rows = (int)ScenarioContext.Values["the number of rows"];
+            string order = "rows selected, of " + rows + ": " + string.Join(", ", marked.Select(m => m.ToString()).ToArray());
+            Expect.That(rows >= 6, "the hover window has fewer rows than things on the cell; " + order);
+            Expect.That(marked[0] >= 0, "the first click selected no row; " + order);
+            for (int i = 1; i < marked.Count; i++) Expect.That(marked[i] == (marked[i - 1] + 1) % rows, "a click did not go to the next row; " + order);
+        }
+
         [Then("the hover card lists the loose items in one Debris card")]
         public static IEnumerator OneDebrisCard()
         {

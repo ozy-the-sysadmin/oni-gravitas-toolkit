@@ -65,7 +65,7 @@ without a passing record; `none` = no spec.
 | `MiniPodDeconstruct` | A | A Mini-Pod can be deconstructed (Spaced Out) | `MiniPodDeconstruct.feature` | passes (build 766861) | — |
 | `SandboxUnlock` | A | The sandbox button turns sandbox off again | `SandboxUnlock.feature` | passes (build 766861) | — |
 | `DrywallHidesPipes` | A | Drywall is drawn in front of the pipes and wires behind it | `DrywallHidesPipes.feature` | passes (build 766861) | Draw order and looks |
-| `DebrisCard` | A | Pointing at loose items on a tile lists them in one Debris group | `DebrisCard.feature` | passes (build 766861) | Card layout |
+| `DebrisCard` | A | Pointing at loose items on a tile lists them in one Debris group; repeated clicks go down the rows | `DebrisCard.feature` | passes (build 766861) | Card layout |
 | `MuteAlerts` | A | An alert of a muted building type makes no sound | `MuteAlerts.feature` | passes (build 766861) | — |
 | `AutoEject` | A | The Neural Vacillator finishes on its own | `AutoEject.feature` | passes (build 766861) | — |
 | `GeyserCalculator` | A | A geyser's panel shows the extra figures | `GeyserCalculator.feature` | passes (build 766861) | — |
