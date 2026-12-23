@@ -37,8 +37,11 @@ namespace GravitasToolkit.Features.PcHud
             ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler);
         }
 
-        /// <summary>Gives <paramref name="ours"/> a tooltip that shows the game widget's tooltip, as the game builds it.</summary>
-        public static ToolTip Tip(GameObject ours, ToolTip game)
+        /// <summary>
+        /// Gives <paramref name="ours"/> a tooltip that shows the game widget's tooltip, as the game builds it;
+        /// <paramref name="update"/> brings the game's up to date first, for one the game leaves stale.
+        /// </summary>
+        public static ToolTip Tip(GameObject ours, ToolTip game, System.Action update = null)
         {
             if (ours == null || game == null)
             {
@@ -46,7 +49,11 @@ namespace GravitasToolkit.Features.PcHud
             }
             ToolTip tip = ours.GetComponent<ToolTip>() ?? ours.AddComponent<ToolTip>();
             tip.OnToolTip = null;
-            tip.OnComplexToolTip = () => Copy(game);
+            tip.OnComplexToolTip = () =>
+            {
+                update?.Invoke();
+                return Copy(game);
+            };
             tip.toolTipPosition = ToolTip.TooltipPosition.BottomCenter;
             tip.refreshWhileHovering = true;
             return tip;

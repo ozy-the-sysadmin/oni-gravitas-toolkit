@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
 using GravitasToolkit.Core;
+using HarmonyLib;
 
 namespace GravitasToolkit.Features.PcHud
 {
@@ -33,11 +37,54 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void InstallPatches()
         {
+            Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.GetTooltipForRequirementsState)),
+                nameof(GetTooltipForRequirementsState_Postfix), "PlanScreen.GetTooltipForRequirementsState");
             PrefabComponents.KeepOnSaveGame<CritterInventoryPins>();
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);
+        }
+
+        /// <summary>
+        /// One material short, the game lists every ingredient as missing ("Missing resources", then a line for each). The
+        /// lines of those in stock are taken out, by the test that called the building short (ProductInfoScreen.MaterialsMet).
+        /// </summary>
+        private static void GetTooltipForRequirementsState_Postfix(BuildingDef def, PlanScreen.RequirementsState state, ref string __result)
+        {
+            try
+            {
+                if (!Serves || state != PlanScreen.RequirementsState.Materials || __result == null
+                    || Game.Instance.SandboxModeActive || DebugHandler.InstantBuildMode)
+                {
+                    return;
+                }
+                List<Recipe.Ingredient> ingredients = def.CraftRecipe.Ingredients;
+                string[] lines = __result.Split('\n');
+                if (lines.Length != ingredients.Count + 1)
+                {
+                    return;
+                }
+                StringBuilder missing = new StringBuilder(lines[0]);
+                bool any = false;
+                for (int i = 0; i < ingredients.Count; i++)
+                {
+                    if (MaterialSelectionPanel.Filter(ingredients[i].tag).kgAvailable < ingredients[i].amount)
+                    {
+                        missing.Append('\n').Append(lines[i + 1]);
+                        any = true;
+                    }
+                }
+                // The state is read a moment before: everything may have come in since.
+                if (any)
+                {
+                    __result = missing.ToString();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.MissingResources", e);
+            }
         }
 
         protected override void OnActiveChanged()
