@@ -59,46 +59,6 @@ namespace GravitasToolkit.Features.PcHud
         public static bool IsDanger(ColonyDiagnostic.DiagnosticResult.Opinion o) =>
             o != ColonyDiagnostic.DiagnosticResult.Opinion.Unset && o <= ColonyDiagnostic.DiagnosticResult.Opinion.Bad;
 
-        /// <summary>The diagnostics the game shows for the world, worst first; how many warn.</summary>
-        public static int Needs(int world, List<ColonyDiagnostic> into)
-        {
-            into.Clear();
-            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            if (utility == null || !utility.worldDiagnostics.TryGetValue(world, out List<ColonyDiagnostic> list))
-            {
-                return 0;
-            }
-            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world).Count > 0;
-            int warning = 0;
-            foreach (ColonyDiagnostic d in list)
-            {
-                if ((inhabited || !DeckColumn.ForDuplicants(d)) && DeckColumn.Visible(utility, world, d))
-                {
-                    into.Add(d);
-                    if (DeckColumn.Warns(d))
-                    {
-                        warning++;
-                    }
-                }
-            }
-            // Stable worst-first: warnings by opinion, the rest after in the game's order.
-            for (int i = 1; i < into.Count; i++)
-            {
-                ColonyDiagnostic d = into[i];
-                int key = Key(d);
-                int j = i - 1;
-                while (j >= 0 && Key(into[j]) > key)
-                {
-                    into[j + 1] = into[j];
-                    j--;
-                }
-                into[j + 1] = d;
-            }
-            return warning;
-        }
-
-        private static int Key(ColonyDiagnostic d) => DeckColumn.Warns(d) ? (int)d.LatestResult.opinion : 100;
-
         // ---- Rockets ----
 
         internal struct Rocket

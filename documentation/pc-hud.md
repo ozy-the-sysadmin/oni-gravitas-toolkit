@@ -27,7 +27,7 @@ Only the critter and plant kinds the player pins are saved with the colony.
 | `PcOverlays.cs` | Bottom, beside the build block: the overlays |
 | `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
 | `PcCard*.cs` | The card of the building in hand |
-| `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants / Needs (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
+| `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
