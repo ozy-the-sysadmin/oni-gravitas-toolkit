@@ -158,7 +158,7 @@ Numbers and reasons of the `BuildingReworks*` features: [building-reworks.md](bu
 | Option id | What it does | Default | Restart | Saves | Tests | Status |
 |---|---|---|---|---|---|---|
 | `AutosaveDragFix` | Autosave waits for a drag to end. | on | no | nothing | — | orig |
-| `ReplacementTileJoins` | A tile being built over another tile joins its row. | on | no | nothing | — | orig |
+| `ReplacementTileJoins` | A tile being built over another tile joins its row, and keeps joining it once built with True Tiles on. | on | no | nothing | — | orig |
 | `RoomSeriesColours` | Room Overlay: a room series shares a colour; other rooms of a category get their own shade. | on | no | nothing | — | orig |
 | `LoadingScreen` | Lines about the Duplicants while loading; on Windows they change during the load, with a progress bar. | on | no | load times per colony folder in the options file | none (`oscapture.ps1`) | orig |
 | `MuteAlerts` | Mute alerts by building type. | on | no | muted types in the options file | — | orig |

@@ -12,6 +12,8 @@ namespace GravitasToolkit.Features
     /// kind around it, as a tile planned on an empty cell does. The other way round too: on the tile layer, a cell with
     /// such an order counts as the kind it will be, so the tiles beside it, and the old tile below the sketch, draw no end
     /// frame between them. Drawing only; nothing saved.
+    /// Finished tiles of the same kind and material always join: True Tiles joins by a material it keeps per cell, and
+    /// loses it when a tile replaces a mesh or airflow tile (the game removes the old tile after building the new one).
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "building:Tile")]
     internal sealed class ReplacementTileJoins : Feature
@@ -83,9 +85,9 @@ namespace GravitasToolkit.Features
 
         /// <summary>
         /// The sides on which a tile of the tile layer meets one of the same kind once the orders over either are built;
-        /// <paramref name="trim"/>: of the same trim. Pairs without an order are the game's.
+        /// <paramref name="trim"/>: of the same trim. Pairs without an order are the game's, and join when of one material.
         /// </summary>
-        private static Rendering.BlockTileRenderer.Bits JoinsOnceBuilt(int x, int y, int layer, bool trim)
+        private static Rendering.BlockTileRenderer.Bits JoinsOnceBuilt(int x, int y, int layer, bool trim, Rendering.BlockTileRenderer.Bits joined)
         {
             Rendering.BlockTileRenderer.Bits bits = 0;
             GameObject tile = At(x, y, layer);
@@ -97,13 +99,17 @@ namespace GravitasToolkit.Features
             for (int i = 0; i < Around.Length; i++)
             {
                 (int dx, int dy, Rendering.BlockTileRenderer.Bits bit) = Around[i];
-                if (trim && dy != 0)
+                if ((joined & bit) != 0 || (trim && dy != 0))
                 {
                     continue;
                 }
                 GameObject beside = OrderAt(x + dx, y + dy);
                 if (order == null && beside == null)
                 {
+                    if (!trim && SameTile(tile, At(x + dx, y + dy, layer)))
+                    {
+                        bits |= bit;
+                    }
                     continue;
                 }
                 GameObject self = order != null ? order : tile;
@@ -119,6 +125,11 @@ namespace GravitasToolkit.Features
             }
             return bits;
         }
+
+        private static bool SameTile(GameObject a, GameObject b) =>
+            b != null && a.TryGetComponent(out Building tile) && b.TryGetComponent(out Building other) && tile.Def == other.Def
+                && a.TryGetComponent(out PrimaryElement material) && b.TryGetComponent(out PrimaryElement otherMaterial)
+                && material.ElementID == otherMaterial.ElementID;
 
         private static readonly (int, int, Rendering.BlockTileRenderer.Bits)[] Around =
         {
@@ -143,7 +154,7 @@ namespace GravitasToolkit.Features
             {
                 if (!(Replacement(x, y, query_layer) is BuildingDef def))
                 {
-                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: true);
+                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: true, joined: __result);
                     return;
                 }
                 GameObject go = Grid.Objects[y * Grid.WidthInCells + x, query_layer];
@@ -201,7 +212,7 @@ namespace GravitasToolkit.Features
             {
                 if (!(Replacement(x, y, query_layer) is BuildingDef def))
                 {
-                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: false);
+                    __result |= JoinsOnceBuilt(x, y, query_layer, trim: false, joined: __result);
                     return;
                 }
                 int layer = (int)def.TileLayer;
