@@ -467,6 +467,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool QuietDailyReport { get; set; } = true;
 
+        // [OpenPrintables]
+        [Option("Open Printables from the alert", "Clicking the \"New Printables are available\" alert opens the window where you pick one, without moving the camera.\n• The pick is printed at the Printing Pod of the asteroid on screen; if it has none, at your first pod.", Interface)]
+        [JsonProperty]
+        public bool OpenPrintables { get; set; } = false;
+
         // [HideAlerts]
         [Option("Hide alerts", "Dismiss alerts, or hide a kind of alert for good.\n• Point at an alert: the × dismisses it until the game raises it again, the crossed eye hides that kind.\n• A \"hidden\" line under the list shows them again.", Interface)]
         [JsonProperty]

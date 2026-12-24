@@ -105,6 +105,7 @@ namespace GravitasToolkit.Core
         public static LocString LoadingScreen = "Loading a colony shows a plain \"Loading...\" text.";
         public static LocString SweepByType = "The Sweep tool marks every loose item in the dragged area; you cannot pick which kinds.";
         public static LocString QuietDailyReport = "An alert says every cycle that the daily report is ready.";
+        public static LocString OpenPrintables = "Clicking the alert moves the camera to the Printing Pod and selects it; you then open the window from its panel.";
         public static LocString HideAlerts = "Alerts stay listed until their cause is gone; only a few have a dismiss button, and no kind can be hidden.";
         public static LocString ResearchQueue = "Clicking a technology researches it and its missing prerequisites, but only one target at a time; clicking another replaces it.";
         public static LocString RenameAsteroids = "Asteroids keep the names given at world generation; only rockets can be renamed.";

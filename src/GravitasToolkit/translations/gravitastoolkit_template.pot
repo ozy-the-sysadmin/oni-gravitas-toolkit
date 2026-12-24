@@ -11624,6 +11624,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.NO_MANUAL_DELIVERY.TOOLTIP"
 msgid "Adds an Allow Manual Deliveries checkbox to buildings Duplicants supply by hand.\n• Generators, fabricators, farm plots, feeders.\n• Unticked, only Auto-Sweepers bring the materials; Duplicants still operate, empty and plant."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.OPEN_PRINTABLES.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.OPEN_PRINTABLES.NAME"
+msgid "Open Printables from the alert"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.OPEN_PRINTABLES.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.OPEN_PRINTABLES.TOOLTIP"
+msgid "Clicking the \"New Printables are available\" alert opens the window where you pick one, without moving the camera.\n• The pick is printed at the Printing Pod of the asteroid on screen; if it has none, at your first pod."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD.NAME"
 msgid "PC interface"
@@ -13422,6 +13432,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_MANUAL_DELIVERY
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.NO_MANUAL_DELIVERY"
 msgid "Only the Conveyor Loader and Conveyor Receptacle can refuse Duplicants; every other building is supplied by hand whenever Duplicants can reach it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.OPEN_PRINTABLES
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.OPEN_PRINTABLES"
+msgid "Clicking the alert moves the camera to the Printing Pod and selects it; you then open the window from its panel."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PC_HUD
