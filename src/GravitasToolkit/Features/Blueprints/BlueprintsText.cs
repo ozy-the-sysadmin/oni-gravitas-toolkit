@@ -13,6 +13,7 @@ namespace GravitasToolkit.Features.Blueprints
         public static LocString UnknownBuilding = "Unknown building";
         public static LocString NewBlueprint = "New blueprint";
         public static LocString SuggestedNameFormat = "{0} setup";
+        public static LocString EditRoomName = "Blueprint edit room";
         public static LocString AndMore = " and {0} more";
 
         // ---- Availability ("Can't build here yet") ----

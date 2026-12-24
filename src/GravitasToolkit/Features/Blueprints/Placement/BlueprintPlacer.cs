@@ -143,7 +143,10 @@ namespace GravitasToolkit.Features.Blueprints
                 placing = true;
                 ghost.Activate();
                 PlayerController.Instance.ActivateTool(tool);
-                ToolMenu.Instance.PriorityScreen.Show();
+                if (request.Room == null)
+                {
+                    ToolMenu.Instance.PriorityScreen.Show();
+                }
             }
             catch (Exception e)
             {
@@ -284,7 +287,7 @@ namespace GravitasToolkit.Features.Blueprints
 
         public void UndoFromKey()
         {
-            if (CanUndoLast)
+            if (CanUndoLast && (!placing || request.Room == null))
             {
                 UndoLast();
             }
@@ -310,6 +313,18 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 plan.OriginFor(cell, out int ox, out int oy);
                 plan.Evaluate(ox, oy);
+                if (request.Room != null)
+                {
+                    if (plan.CountBlocked > 0)
+                    {
+                        KMonoBehaviour.PlaySound(GlobalAssets.GetSound("Negative"));
+                        return;
+                    }
+                    request.Room.PutDown(plan);
+                    KMonoBehaviour.PlaySound(GlobalAssets.GetSound("Tile_Confirm"));
+                    EndPlacing();
+                    return;
+                }
                 PlacementRecord record = plan.OutlineOnly ? MakeOutline() : Execute(ox, oy);
                 undo.Add(record);
                 if (undo.Count > UndoDepth)
@@ -413,6 +428,11 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 return;
             }
+            if (request.Room != null)
+            {
+                request.Room.PlacingEnded();
+                return;
+            }
             result.Cancelled = result.Placements == 0;
             if (instantRunning > 0)
             {
@@ -459,6 +479,11 @@ namespace GravitasToolkit.Features.Blueprints
 
         private void BuildHover()
         {
+            if (request.Room != null)
+            {
+                BuildRoomHover();
+                return;
+            }
             bool instant = BlueprintGame.InstantBuild;
             HoverTitle = plan.OutlineOnly ? PlacementText.OutlineTitle : instant ? PlacementText.ToolTitleInstant : PlacementText.ToolTitle;
             HoverAction = plan.OutlineOnly ? PlacementText.ActionOutline : PlacementText.ActionPlace;
@@ -498,6 +523,26 @@ namespace GravitasToolkit.Features.Blueprints
             if (CanUndoLast)
             {
                 AddLine(PlacementText.UndoHint, false);
+            }
+        }
+
+        private void BuildRoomHover()
+        {
+            HoverTitle = PlacementText.MoveTitle;
+            HoverAction = PlacementText.ActionPlace;
+            HoverCount = 0;
+            if (plan.CountBlocked > 0)
+            {
+                AddLine(string.Format(PlacementText.MoveBlockedFormat, plan.CountBlocked), true);
+                PlanPart under = plan.PartAtWorldCell(cursorCell);
+                if (under != null && under.Outcome == PartOutcome.Blocked)
+                {
+                    AddLine(under.FailReason, true);
+                }
+            }
+            if (mirrorAllowed)
+            {
+                AddLine(string.Format(PlacementText.MirrorHintFormat, rotateKey), false);
             }
         }
 

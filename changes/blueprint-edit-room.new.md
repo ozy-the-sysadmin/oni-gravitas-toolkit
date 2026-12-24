@@ -1,0 +1,1 @@
+Blueprints: Edit opens the blueprint in a room of its own, where you can move, remove and build parts and change materials and settings while your colony waits. Without Spaced Out, Edit still only removes parts.

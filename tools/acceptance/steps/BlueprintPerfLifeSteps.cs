@@ -245,6 +245,67 @@ namespace OniTests
             yield return Kit.Frames(3);
         }
 
+        private const string WorldKey = "bpl.world";
+        private const string BuildingsKey = "bpl.buildings";
+
+        /// <summary>A button of the edit room's bar by its object name.</summary>
+        private static UiButton RoomButton(string name)
+        {
+            UiButton button = Resources.FindObjectsOfTypeAll<UiButton>().FirstOrDefault(b => b.name == name && b.gameObject.activeInHierarchy
+                && b.GetComponentsInParent<Transform>().Any(t => t.name == "BlueprintsRoom"));
+            Expect.That(button != null, "the edit room has no " + name + " button");
+            Expect.That(!button.Disabled, "the edit room's " + name + " button is disabled");
+            return button;
+        }
+
+        [When("the player opens the blueprint {string} in the edit room")]
+        public static IEnumerator OpensRoom(string name)
+        {
+            ScenarioContext.OnCleanup(() => BpEditRoom.Current?.Leave());
+            ScenarioContext.Values[WorldKey] = ClusterManager.Instance.activeWorldId;
+            ScenarioContext.Values[BuildingsKey] = Components.BuildingCompletes.Count;
+            BpHost.OpenBlueprint(Entry(name));
+            yield return Wait.Until(() => BpHost.ViewerOpen, 5f, "the blueprint's window");
+            yield return Kit.Frames(3);
+            int parts = BpHost.Viewer.Blueprint.Parts.Count;
+            Button("Edit").Press();
+            yield return Wait.Until(() => BpEditRoom.Ready, 10f, "the edit room");
+            Expect.Equal(parts, BpEditRoom.Current.State.Parts.Count, "the parts standing in the edit room");
+        }
+
+        /// <summary>A drag of the virtual mouse over the room, the cells counted from the blueprint's own corner.</summary>
+        [When("the player drags the room's Remove tool from cell {int}, {int} to cell {int}, {int}")]
+        public static IEnumerator RemovesInRoom(int x0, int y0, int x1, int y1)
+        {
+            ScenarioContext.OnCleanup(OniProbe.VirtualInput.ReleaseAll);
+            int[] cells = Components.BuildingCompletes.Items.Select(b => Grid.PosToCell(b)).Where(BpEditRoom.Current.Holds).ToArray();
+            int left = cells.Min(Grid.CellColumn);
+            int bottom = cells.Min(Grid.CellRow);
+            RoomButton("Remove").Press();
+            yield return Kit.Frames(3);
+            yield return OniProbe.VirtualInput.RunSequence(new[]
+            {
+                "cell:" + Grid.XYToCell(left + x0, bottom + y0), "wait:3", "down:Mouse0", "wait:3", "cell:" + Grid.XYToCell(left + x1, bottom + y1), "wait:5", "up:Mouse0", "wait:5", "release",
+            }, new System.Text.StringBuilder());
+            yield return Wait.Until(() => !BpEditRoom.Current.Working && BpEditRoom.Current.CanUndo, 5f, "the parts to go");
+        }
+
+        [When("the player saves the edit room")]
+        public static IEnumerator SavesRoom()
+        {
+            RoomButton("Save").Press();
+            yield return Wait.Until(() => !BpEditRoom.IsOpen, 10f, "the edit room to close");
+            yield return Kit.Frames(5);
+        }
+
+        [Then("the colony is shown again and nothing of the room is left")]
+        public static void ColonyBack()
+        {
+            Expect.Equal((int)ScenarioContext.Values[WorldKey], ClusterManager.Instance.activeWorldId, "the world on screen");
+            Expect.Equal((int)ScenarioContext.Values[BuildingsKey], Components.BuildingCompletes.Count, "the colony's buildings");
+            Expect.That(!SaveGame.Instance.GetComponentsInChildren<BpRoomEntity>(true).Any() && UnityEngine.Object.FindObjectsOfType<BpRoomEntity>().Length == 0, "the edit room's world is still there");
+        }
+
         [Then("the blueprint file {string} is {int} by {int} cells and holds only a {building}")]
         public static void FileHoldsOnly(string name, int w, int h, BuildingDef def)
         {

@@ -45,6 +45,7 @@ namespace GravitasToolkit.Features.Blueprints
         {
             BpHost.ForgetColony();
             BpCaptureTool.Forget();
+            BpRoomTool.Forget();
         }
 
         private static void ToolMenuOnSpawnPostfix(ToolMenu __instance)
@@ -63,13 +64,14 @@ namespace GravitasToolkit.Features.Blueprints
             }
         }
 
-        /// <summary>The capture tool is added whatever the option says (tools are created once per colony load), but it
-        /// is only ever activated from the UI, which exists only while the feature is on.</summary>
+        /// <summary>Our box tools are added whatever the option says (tools are created once per colony load), but they
+        /// are only ever activated from the UI, which exists only while the feature is on.</summary>
         private static void PlayerControllerOnPrefabInitPrefix(PlayerController __instance)
         {
             try
             {
                 BpCaptureTool.Register(__instance);
+                BpRoomTool.Register(__instance);
             }
             catch (Exception e)
             {

@@ -8,7 +8,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
     /// The capture tool: a box DragTool (the game's own box visualizer, area text and cursor, copied from a vanilla drag
-    /// tool's prefab; the marker on the cell is <see cref="BpCaptureMarker"/>'s) with a hover card counting what the box holds. The cheap <see cref="BlueprintCapture.Preview"/>
+    /// tool's prefab; the marker on the cell is <see cref="BpToolMarker"/>'s) with a hover card counting what the box holds. The cheap <see cref="BlueprintCapture.Preview"/>
     /// runs only when the dragged box changes cell; the card only redraws cached strings. On release the box is
     /// captured; an empty box says so in the hover card and the tool stays; otherwise the Save prompt opens.
     /// Registered in PlayerController.tools by a prefix on PlayerController.OnPrefabInit (<see cref="Register"/>).
@@ -24,16 +24,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             get
             {
-                if (instance == null && PlayerController.Instance != null && PlayerController.Instance.tools != null)
+                if (instance == null)
                 {
-                    foreach (InterfaceTool tool in PlayerController.Instance.tools)
-                    {
-                        if (tool is BpCaptureTool capture)
-                        {
-                            instance = capture;
-                            break;
-                        }
-                    }
+                    instance = BpBoxTools.Find<BpCaptureTool>();
                 }
                 return instance;
             }
@@ -59,70 +52,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// <summary>Adds the tool's prototype to the tool list before PlayerController instantiates them.</summary>
         public static void Register(PlayerController controller)
         {
-            if (controller == null || controller.tools == null)
-            {
-                return;
-            }
-            foreach (InterfaceTool existing in controller.tools)
-            {
-                if (existing != null && existing.name == ToolName)
-                {
-                    return;
-                }
-            }
-            DragTool source = null;
-            foreach (InterfaceTool tool in controller.tools)
-            {
-                if (tool is DragTool drag && drag.areaVisualizer != null && (tool.name == "CancelTool" || tool.name == "DeconstructTool" || tool.name == "DigTool"))
-                {
-                    source = drag;
-                    break;
-                }
-            }
-            if (source == null)
-            {
-                foreach (InterfaceTool tool in controller.tools)
-                {
-                    if (tool is DragTool drag && drag.areaVisualizer != null)
-                    {
-                        source = drag;
-                        break;
-                    }
-                }
-            }
-            if (source == null)
-            {
-                Log.Warn("Blueprints: no drag tool to copy the box from; capture is not available");
-                return;
-            }
-            GameObject prototype = new GameObject(ToolName);
-            prototype.SetActive(false);
-            prototype.transform.SetParent(controller.transform, false);
-            BpCaptureTool capture = prototype.AddComponent<BpCaptureTool>();
-            capture.areaVisualizer = source.areaVisualizer;
-            capture.areaVisualizerTextPrefab = source.areaVisualizerTextPrefab;
-            capture.areaColour = source.areaColour;
-            capture.boxCursor = source.boxCursor;
-            capture.cursor = source.cursor;
-            capture.cursorOffset = source.cursorOffset;
-            capture.visualizer = source.visualizer;
-            capture.visualizerLayer = source.visualizerLayer;
-            HoverTextConfiguration sourceHover = source.GetComponent<HoverTextConfiguration>();
-            BpCaptureHover hover = prototype.AddComponent<BpCaptureHover>();
-            if (sourceHover != null)
-            {
-                hover.HoverTextStyleSettings = sourceHover.HoverTextStyleSettings;
-                hover.ToolTitleTextStyle = sourceHover.ToolTitleTextStyle;
-                hover.Styles_Title = sourceHover.Styles_Title;
-                hover.Styles_BodyText = sourceHover.Styles_BodyText;
-                hover.Styles_Instruction = sourceHover.Styles_Instruction;
-                hover.Styles_Warning = sourceHover.Styles_Warning;
-                hover.Styles_Values = sourceHover.Styles_Values;
-            }
-            hover.ToolName = T.CaptureToolTitle;
-            hover.ActionName = T.CaptureToolAction;
-            List<InterfaceTool> tools = new List<InterfaceTool>(controller.tools) { capture };
-            controller.tools = tools.ToArray();
+            BpBoxTools.Register<BpCaptureTool, BpCaptureHover>(controller, ToolName, T.CaptureToolTitle, T.CaptureToolAction);
         }
 
         public static void Forget()
@@ -139,7 +69,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             ToolMenu.Instance?.ClearSelection();
             Instance.NoticeLine = null;
             Instance.NoticeHint = null;
-            BpCaptureMarker.Apply(Instance.visualizer);
+            BpToolMarker.Apply(Instance.visualizer, BpIcons.Blueprint);
             PlayerController.Instance.ActivateTool(Instance);
             return true;
         }
@@ -190,7 +120,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
-        private static void Box(Vector3 down, Vector3 up, out int x0, out int y0, out int x1, out int y1, out bool clamped)
+        internal static void Box(Vector3 down, Vector3 up, out int x0, out int y0, out int x1, out int y1, out bool clamped)
         {
             Grid.PosToXY(down, out x0, out y0);
             Grid.PosToXY(up, out x1, out y1);

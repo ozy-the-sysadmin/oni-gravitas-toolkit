@@ -6,6 +6,8 @@ namespace GravitasToolkit.Features.Blueprints
         public static LocString ToolTitle = "PLACE BLUEPRINT";
         public static LocString OutlineTitle = "OUTLINE BLUEPRINT";
         public static LocString ToolTitleInstant = "PLACE BLUEPRINT (INSTANT BUILD)";
+        public static LocString MoveTitle = "MOVE PARTS";
+        public static LocString MoveBlockedFormat = "{0} parts have something in the way";
         public static LocString ActionPlace = "PLACE";
         public static LocString ActionOutline = "LEAVE OUTLINE";
 

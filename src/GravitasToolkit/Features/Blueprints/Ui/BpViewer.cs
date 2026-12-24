@@ -303,7 +303,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiButton zoomIn = UiButton.Create(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn, UiButtonKind.Blue, 12);
             UiButton fit = UiButton.Create(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip, UiButtonKind.Blue, 12);
             placeButton = UiButton.Create(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, UiButtonKind.Pink, 14);
-            editButton = UiButton.Create(footer, "Edit", T.Edit, null, 0f, 4f, 40f, 22f, StartEdit, T.EditTooltip, UiButtonKind.Blue, 12);
+            editButton = UiButton.Create(footer, "Edit", T.Edit, null, 0f, 4f, 40f, 22f, EditClicked, T.EditTooltip, UiButtonKind.Blue, 12);
             BuildEditBar();
             footerButtons = new[] { (RectTransform)zoomOut.transform, (RectTransform)zoomIn.transform, (RectTransform)fit.transform };
 

@@ -54,8 +54,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private static int toolChangedHandle = -1;
 
         // Resources / diagnostics column hidden while the selector shows.
-        private static readonly List<KeyValuePair<CanvasGroup, float>> hiddenColumn = new List<KeyValuePair<CanvasGroup, float>>();
-        private static readonly List<CanvasGroup> addedGroups = new List<CanvasGroup>();
+        private static readonly BpHudCover hiddenColumn = new BpHudCover();
 
         // ---- Session state (survives closing the selector; cleared when the colony unloads) ----
         public static readonly HashSet<string> Expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -307,6 +306,53 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 BringToFront();
                 RefreshToolbarState();
             });
+        }
+
+        /// <summary>Opens the viewer's blueprint in the edit room; false when this game has no space for one.</summary>
+        public static bool OpenRoom(BpViewer from)
+        {
+            menu?.Close();
+            return BpEditRoom.Open(from.Blueprint, from.DisplayName, inRoom =>
+            {
+                if (viewer != null)
+                {
+                    viewer.SetHiddenForPlacement(inRoom);
+                }
+            });
+        }
+
+        /// <summary>The room's Save: an edited blueprint is written over, an unsaved capture gets its name first.</summary>
+        public static void SaveRoom(BpEditRoom room)
+        {
+            Blueprint result = room.Result();
+            if (viewer.Entry == null)
+            {
+                BpDialogs.ShowSave(result, entry => room.Leave(() => Guard("RoomSaved", () => CaptureSaved(entry))));
+                return;
+            }
+            string path = viewer.Entry.RelativePath;
+            LibraryResult written = BlueprintLibrary.Overwrite(viewer.Entry, result);
+            if (written.Ok)
+            {
+                room.Leave(() => Reopen(path));
+            }
+            else
+            {
+                BpRoomBar.Say(written.Message);
+            }
+        }
+
+        public static void SaveRoomCopy(BpEditRoom room)
+        {
+            BpDialogs.ShowSave(room.Result(), entry => room.Leave(() => OpenBlueprint(entry)));
+        }
+
+        private static void Reopen(string path)
+        {
+            if (BlueprintLibrary.Find(path) is LibraryEntry entry)
+            {
+                OpenBlueprint(entry);
+            }
         }
 
         /// <summary>The unsaved capture is dropped and the capture tool starts again.</summary>
@@ -667,8 +713,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             toolbarSeparator = null;
             toolbarToggle = null;
             toolChangedHandle = -1;
-            hiddenColumn.Clear();
-            addedGroups.Clear();
+            hiddenColumn.Forget();
             Placements.Clear();
             StepTicks.Clear();
             LastResult = null;
@@ -731,6 +776,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             try
             {
                 StopPlacing();
+                BpEditRoom.Current?.Leave();
                 HideResourcesColumn(false);
                 bool hadRoot = root != null;
                 DestroyAll();
@@ -770,6 +816,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return true;
             }
+            if (BpEditRoom.IsOpen)
+            {
+                // The game's own order first (a tool, a selection, an overlay); BpRoomBar.Escape comes last.
+                return false;
+            }
             if (viewer != null && viewer.EditEscape())
             {
                 return true;
@@ -796,51 +847,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private static void HideResourcesColumn(bool hide)
         {
-            try
+            if (!hide)
             {
-                if (!hide)
-                {
-                    foreach (KeyValuePair<CanvasGroup, float> pair in hiddenColumn)
-                    {
-                        if (pair.Key != null)
-                        {
-                            pair.Key.alpha = pair.Value;
-                            pair.Key.blocksRaycasts = true;
-                            pair.Key.interactable = true;
-                        }
-                    }
-                    hiddenColumn.Clear();
-                    return;
-                }
-                if (hiddenColumn.Count > 0)
-                {
-                    return;
-                }
-                Hide(PinnedResourcesPanel.Instance);
-                Hide(ColonyDiagnosticScreen.Instance);
+                hiddenColumn.Restore();
             }
-            catch (Exception e)
+            else if (!hiddenColumn.Any)
             {
-                Log.WarnOnce("Blueprints.Ui.ResourcesColumn", e);
+                hiddenColumn.Hide(PinnedResourcesPanel.Instance);
+                hiddenColumn.Hide(ColonyDiagnosticScreen.Instance);
             }
-        }
-
-        private static void Hide(Component screen)
-        {
-            if (screen == null)
-            {
-                return;
-            }
-            CanvasGroup group = screen.GetComponent<CanvasGroup>();
-            if (group == null)
-            {
-                group = screen.gameObject.AddComponent<CanvasGroup>();
-                addedGroups.Add(group);
-            }
-            hiddenColumn.Add(new KeyValuePair<CanvasGroup, float>(group, group.alpha));
-            group.alpha = 0f;
-            group.blocksRaycasts = false;
-            group.interactable = false;
         }
 
         // ---- Toolbar button --------------------------------------------------------------------

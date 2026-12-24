@@ -126,13 +126,30 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static LocString ZoomIn = "Zoom in";
         public static LocString ZoomOut = "Zoom out";
         public static LocString Edit = "Edit";
-        public static LocString EditTooltip = "Remove parts from this blueprint";
+        public static LocString EditTooltip = "Change this blueprint";
         public static LocString EditHint = "Drag over parts to remove them";
         /// <summary>{0}: layer names, "Liquid, Gas".</summary>
         public static LocString EditHintLayersFormat = "Removes only: {0}";
         /// <summary>{0} × {1}: the box in cells; {2}: the parts it removes.</summary>
         public static LocString EditBoxFormat = "Remove {0} × {1} · {2} parts";
         public static LocString EditDiscard = "Not saved. Do it again to discard your changes.";
+        // The edit room.
+        public static LocString RoomEdit = "Edit in a room";
+        public static LocString RoomEditTooltip = "Move, build and change parts in a room of their own. Your colony waits.";
+        public static LocString RoomMove = "Move";
+        public static LocString RoomMoveTooltip = "Drag over parts to pick them up, then click to put them down";
+        public static LocString RoomRemove = "Remove";
+        public static LocString RoomRemoveTooltip = "Drag over parts to remove them";
+        public static LocString RoomCutTooltip = "Drag across pipes or wires to part them";
+        public static LocString RoomLayers = "Move and Remove take";
+        public static LocString RoomLayerTooltipFormat = "Move and Remove take: {0}";
+        /// <summary>{0}: how many parts.</summary>
+        public static LocString RoomUnknownFormat = "{0} parts can't be shown here. They stay in the blueprint.";
+        public static LocString RoomRemoveTitle = "REMOVE PARTS";
+        public static LocString RoomDrag = "DRAG";
+        public static LocString RoomPartsFormat = "{0} parts";
+        public static LocString RoomNothing = "No parts there in the chosen layers";
+        public static LocString RoomDiscard = "Not saved. Cancel again to drop your changes.";
         public static LocString SaveAsCopy = "Save as copy";
         public static LocString DragAgain = "Capture again";
         public static LocString Fit = "Fit";

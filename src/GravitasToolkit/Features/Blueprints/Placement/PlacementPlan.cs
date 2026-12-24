@@ -101,8 +101,13 @@ namespace GravitasToolkit.Features.Blueprints
 
         public int Height => Work.Height;
 
-        private PlacementPlan(Blueprint work, bool mirrored, bool outlineOnly, bool digOpenSpace)
+        private readonly BpEditRoom room;
+        private readonly Vector2I grab;
+
+        private PlacementPlan(Blueprint work, bool mirrored, bool outlineOnly, bool digOpenSpace, BpEditRoom room, Vector2I grab)
         {
+            this.room = room;
+            this.grab = room == null ? new Vector2I(work.Width / 2, work.Height / 2) : mirrored ? new Vector2I(work.Width - 1 - grab.x, grab.y) : grab;
             Work = work;
             Mirrored = mirrored;
             OutlineOnly = outlineOnly;
@@ -120,7 +125,7 @@ namespace GravitasToolkit.Features.Blueprints
             {
                 work = BlueprintTransforms.Mirror(work);
             }
-            PlacementPlan plan = new PlacementPlan(work, mirrored, request.OutlineOnly, request.DigOpenSpace);
+            PlacementPlan plan = new PlacementPlan(work, mirrored, request.OutlineOnly, request.DigOpenSpace, request.Room, request.Grab);
             plan.Build(request);
             if (plan.DigOpenSpace)
             {
@@ -150,14 +155,14 @@ namespace GravitasToolkit.Features.Blueprints
                     Orientation = r.Part.Orientation,
                     Cells = r.Cells,
                     Mask = r.Part.Connections & 15,
-                    Available = r.CanPlace,
+                    Available = room != null ? r.Def != null : r.CanPlace,
                     ShowIcon = r.MayShow && r.Def != null && !r.Def.isUtility && r.Layer == BlueprintLayer.Buildings,
                 };
                 if (!p.Available)
                 {
                     p.Reason = ReasonOf(r.Availability);
                 }
-                else
+                else if (room == null)
                 {
                     p.Materials = BlueprintTransforms.MaterialsForPlacement(r, request.Materials, out bool _);
                     if (!MaterialsUsable(p.Materials))
@@ -416,12 +421,12 @@ namespace GravitasToolkit.Features.Blueprints
 
         // ---- Evaluation ----------------------------------------------------------------------------------
 
-        /// <summary>The origin (blueprint cell 0,0) for a cursor cell: the cursor sits on the blueprint's centre cell.</summary>
+        /// <summary>The origin (blueprint cell 0,0) for a cursor cell: the cursor sits on the blueprint's centre cell, or where it took hold of it.</summary>
         public void OriginFor(int cursorCell, out int ox, out int oy)
         {
             Grid.CellToXY(cursorCell, out int cx, out int cy);
-            ox = cx - Width / 2;
-            oy = cy - Height / 2;
+            ox = cx - grab.x;
+            oy = cy - grab.y;
         }
 
         /// <summary>Works out every part's outcome at origin (ox, oy) against the current world.</summary>
@@ -533,6 +538,12 @@ namespace GravitasToolkit.Features.Blueprints
         {
             BuildingDef def = p.Def;
             string reason;
+            if (room != null)
+            {
+                p.FailReason = InTheWay(p, cell);
+                p.Outcome = p.FailReason == null ? PartOutcome.Place : PartOutcome.Blocked;
+                return;
+            }
             if (p.IsUtility)
             {
                 // BaseUtilityBuildTool.BuildPath: a utility already in the cell (finished or planned) is kept.
@@ -585,6 +596,25 @@ namespace GravitasToolkit.Features.Blueprints
             }
             p.Outcome = PartOutcome.Blocked;
             p.FailReason = reason ?? STRINGS.UI.TOOLTIPS.HELP_BUILDLOCATION_OCCUPIED;
+        }
+
+        /// <summary>In the edit room: why the part cannot go there, or null.</summary>
+        private string InTheWay(PlanPart p, int cell)
+        {
+            foreach (CellOffset placed in p.Def.PlacementOffsets)
+            {
+                int c = Grid.OffsetCell(cell, Rotatable.GetRotatedCellOffset(placed, p.Orientation));
+                if (!room.Holds(c))
+                {
+                    return STRINGS.UI.TOOLTIPS.HELP_BUILDLOCATION_INVALID_CELL;
+                }
+                if (Grid.Objects[c, (int)p.Def.ObjectLayer] != null
+                    || (p.Def.TileLayer != ObjectLayer.NumLayers && Grid.Objects[c, (int)p.Def.TileLayer] != null))
+                {
+                    return STRINGS.UI.TOOLTIPS.HELP_BUILDLOCATION_OCCUPIED;
+                }
+            }
+            return PortsClear(p, cell, out string reason) ? null : reason;
         }
 
         /// <summary>The same def, origin and orientation already there (finished, site or replacement site).</summary>

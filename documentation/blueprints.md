@@ -29,10 +29,15 @@ Four pillars, set at the start:
   Side bar tabs: **Details** (part card, facts, what it needs and makes, circuits, Show in Explorer), **Steps** (build order
   per layer, session ticks), **Materials** (As saved / Most in stock, swap one material for another), **Place** (Mirror,
   dig open space, outline only, keep placing, apply settings; last-placement counts, Undo last placement, Remove outlines).
-- **Edit mode** (the viewer's Edit button, and every fresh capture): a drag over the drawing, or a click, removes the
-  parts it touches, in the picked layers only; the other mouse buttons pan. Pipes and wires that ran into a removed
-  piece end there and the blueprint shrinks to fit. Undo (Ctrl+Z over the drawing), Save, Save as copy; closing with
-  unsaved edits asks once. The colony is never touched.
+- **Edit room** (the viewer's Edit button; "Edit in a room" on a fresh capture): the blueprint stands finished in a
+  temporary walled world, the colony paused and its interface hidden. There: the build menu (everything unlocked, built at
+  once, no priorities), the overlays, building settings, and a bar top left with Move, Remove, Disconnect, Undo, the layers
+  Move and Remove take (an overlay picks its own), Cancel, Save as copy, Save. Move lifts the parts dragged over onto the
+  cursor; a click puts them down, Escape puts them back. Leaving with unsaved edits asks once.
+- **Edit mode** (every fresh capture, and the Edit button where no room fits, as in the base game): a drag over the
+  drawing, or a click, removes the parts it touches, in the picked layers only; the other mouse buttons pan. Pipes and
+  wires that ran into a removed piece end there and the blueprint shrinks to fit. Undo (Ctrl+Z over the drawing), Save,
+  Save as copy; closing with unsaved edits asks once. The colony is never touched.
 - **Placement**: a ghost on the cursor; green = will be ordered or already there, red = blocked, grey = unavailable,
   yellow cross = dig order. Priority row shown. The rotate key (default O) mirrors.
 
@@ -99,8 +104,11 @@ a `BuildingDef.Build` postfix queues the building and the converters apply once 
   or in the Place tab. Only an All-layers placement with parts left out posts an entry in the game's notification list
   (click opens the blueprint on its Place tab).
 - owner: "there are things around it that i did not want to capture. I should be able to remove those left side ladders
-  from the tool without editing the colony for real" — edit mode, removal only. Adding parts would need the game's build
-  menu in a space of its own (a sandbox room): not tried.
+  from the tool without editing the colony for real" — edit mode. Then: "it just removes things. i want to be able to move
+  things, remove some, sometimes only in one layer, change materials, change automation settings" and "only basic tools,
+  not a real colony: building tools and overlays" — the edit room.
+- Edit room: parts nobody touched are saved exactly as the blueprint had them, and parts of a missing DLC or mod stay in
+  it. No sandbox brushes: a blueprint holds no gas, liquid or solid ground.
 - Library in the game's Documents folder, not under the mod's config: players can find and share the files.
 - Blocked parts: place what fits and report the rest, as the build tool does. No automatic deconstruct of what is in the way.
 - Settings in `reconstructableState`: a vanilla field, so a save with unfinished blueprint sites loads and finishes without
@@ -120,6 +128,8 @@ a `BuildingDef.Build` postfix queues the building and the converters apply once 
 | Gantry and below-rocket-ceiling buildings (the game's checks need a preview object) | Refused at prepare as not buildable. |
 | Instant-build replacement (tile over ladder) | Blocked under instant build; normal placement replaces as the game does. |
 | Kanim that cannot be composed, tile with no atlas match | Dim box with the building's icon; one log line per anim. |
+| The edit room needs free space in the game's grid, which only Spaced Out has (where rocket interiors go) | Edit removes parts from the drawing instead. |
+| The edit room is a world, and worlds are saved | Saving is blocked while it is open (the game's own save blocker); leaving destroys it. |
 | Option off | Button and windows gone, files untouched. The capture tool stays registered in the tool list (inert). Settings of unfinished sites other than the filter are lost if they finish while off. |
 
 ## Known gaps
@@ -142,6 +152,7 @@ Checked in game:
 |---|---|---|
 | Selector and viewer | selector through the toolbar entry, library actions through the UI layer, viewer layers and tabs, geometry restored | Pass 31/31 under Moono |
 | Edit mode | a capture cleaned up, saved, edited again with undo, copy, discard; real mouse drags | Pass 33/33 under Moono |
+| Edit room | open, remove by layer, move, build, materials, settings, undo, save, copy, unsaved capture, Escape, keys, option off inside; the colony's figures before and after; 1280x800, Deck interface, base game | Pass under Moono |
 | Placement | orders per layer, materials, rotation, joins, settings on sites, instant build, undo | Pass 151/151 under Moono (needs research done and Sandstone/Copper discovered: `Lab1 unlock:SandStone,Copper`) |
 | Screenshots: `tools/tests/UiShots.cs` (`bp:setup`, `bp:view`, `bp:tab:*`, `bp:close`) | leaves the windows open for screenshots, temp library | Screenshots taken under Moono |
 

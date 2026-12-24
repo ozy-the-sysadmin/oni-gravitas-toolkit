@@ -20,9 +20,23 @@ Feature: Blueprints
       Then the blueprint file "Lab copy" holds a Storage Bin
       And the blueprint file "Lab copy" holds a Ration Box
 
-  Rule: Parts can be removed from a blueprint without touching the colony
+  Rule: A blueprint can be edited without touching the colony
 
-    Scenario: Parts dragged over in edit mode leave the blueprint
+    Scenario: A blueprint is edited in a room of its own, and the colony is as it was
+      Given a blueprint "Bin and ladders" of 5 by 2 cells in the library:
+        | part        | x | y | material  |
+        | Ladder      | 0 | 0 | Sandstone |
+        | Ladder      | 1 | 0 | Sandstone |
+        | Storage Bin | 4 | 0 | Sandstone |
+      When the player opens the blueprint "Bin and ladders" in the edit room
+      And the player drags the room's Remove tool from cell 0, 0 to cell 1, 1
+      And the player saves the edit room
+      Then the blueprint file "Bin and ladders" is 1 by 2 cells and holds only a Storage Bin
+      And the colony is shown again and nothing of the room is left
+
+    # Without Spaced Out the game's map has no free space for a room: the drawing is edited, parts can only be removed.
+    @base-game
+    Scenario: Base game: parts dragged over in edit mode leave the blueprint
       Given a blueprint "Bin and ladders" of 5 by 2 cells in the library:
         | part        | x | y | material  |
         | Ladder      | 0 | 0 | Sandstone |

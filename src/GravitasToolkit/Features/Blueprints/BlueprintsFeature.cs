@@ -51,6 +51,7 @@ namespace GravitasToolkit.Features.Blueprints
             UnityEngine.Application.quitting += OnQuitting;
             InstallUiPatches();
             InstallPlacementPatches();
+            InstallRoomPatches();
         }
 
         protected override void OnActiveChanged()
@@ -60,6 +61,10 @@ namespace GravitasToolkit.Features.Blueprints
                 // Turned off: close whatever is open and drop the session trash (deletions become final).
                 BlueprintLibrary.CloseSession();
             }
+            if (!Active && BpEditRoom.IsOpen)
+            {
+                BpEditRoom.Current.Leave();
+            }
             OnUiActiveChanged(Active);
             OnPlacementActiveChanged(Active);
         }
@@ -67,6 +72,7 @@ namespace GravitasToolkit.Features.Blueprints
         private static void OnSceneLoad()
         {
             BlueprintGame.ForgetColony();
+            BpEditRoom.Forget();
             OnColonyUnloadedUi();
             OnColonyUnloadedPlacement();
         }
@@ -100,6 +106,9 @@ namespace GravitasToolkit.Features.Blueprints
         /// <summary>Placement: placement tool (PlayerController.OnPrefabInit prefix) and the Constructable.FinishConstruction
         /// postfix that applies saved settings.</summary>
         partial void InstallPlacementPatches();
+
+        /// <summary>Editing in a room: keys, Escape, and what must not reach the colony.</summary>
+        partial void InstallRoomPatches();
 
         /// <summary>Placement: stop placing and remove outlines when turned off.</summary>
         partial void OnPlacementActiveChanged(bool active);
