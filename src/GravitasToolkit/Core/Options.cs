@@ -784,15 +784,15 @@ namespace GravitasToolkit.Core
         public bool SpaceDiscoveriesLogFolded { get; set; }
 
         // [MaterialFinder]
-        [Option("Material finder", "Adds a material picker to the Materials overlay that lights up everything built with the picked material.\n• Buildings, tiles, pipes and wires on the asteroid glow gold; everything else is dimmed.\n• The panel counts them, and Next moves the camera to each one in turn.", Interface)]
+        [Option("Material finder", "Adds a material picker to the Materials overlay that lights up where the picked material is.\n• Buildings, tiles, pipes and wires made of it glow gold; everything else is dimmed.\n• A material nothing is built with, such as Algae, glows where it lies: in the ground and loose.\n• Next moves the camera to each place in turn.", Interface)]
         [JsonProperty]
         public bool MaterialFinder { get; set; } = true;
 
-        [Option("Material finder: natural deposits", "Also shows natural tiles of the picked material, in the material's own colour.", Interface)]
+        [Option("Material finder: natural deposits", "For a material used in buildings, also shows its natural tiles, in the material's own colour.", Interface)]
         [JsonProperty]
         public bool MaterialFinderNatural { get; set; } = false;
 
-        [Option("Material finder: loose items", "Also shows loose items of the picked material on the ground, in the material's own colour.", Interface)]
+        [Option("Material finder: loose items", "For a material used in buildings, also shows its loose items on the ground, in the material's own colour.", Interface)]
         [JsonProperty]
         public bool MaterialFinderLoose { get; set; } = false;
 

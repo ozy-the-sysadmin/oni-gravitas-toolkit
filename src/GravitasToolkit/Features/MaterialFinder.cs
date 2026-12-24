@@ -13,7 +13,9 @@ namespace GravitasToolkit.Features
     /// A material picker in the Materials overlay. With a material picked, every building, tile, pipe,
     /// wire and bridge of the active asteroid that was built with it (as any of its ingredients) lights
     /// up, and everything else is dimmed; the panel counts them and the mass of that material in them,
-    /// and Next moves the camera to each in turn. With no material picked the overlay is the game's own.
+    /// and Next moves the camera to each in turn. A material nothing there is built with (Algae, an ore not used yet)
+    /// lights up where it lies instead: its natural tiles and loose pieces, in explored places only, and Next goes from
+    /// one patch to the next. With no material picked the overlay is the game's own.
     ///
     /// How it sits in the game: OverlayModes.TileMode recolours its targets every frame through its
     /// ColorHighlightCondition array, with BringToFrontLayerSetting.Conditional: an object whose
@@ -25,23 +27,24 @@ namespace GravitasToolkit.Features
     /// picked or the overlay opens, and kept current through Components.BuildingCompletes' add and
     /// remove events while the overlay is open.
     /// </summary>
-    [FeatureInfo(FeatureCategory.Information, "sprite:overlay_materials", Summary = "Adds a material picker to the Materials overlay that lights up everything built with the picked material.")]
+    [FeatureInfo(FeatureCategory.Information, "sprite:overlay_materials", Summary = "Adds a material picker to the Materials overlay that lights up where the picked material is.")]
     internal sealed class MaterialFinder : Feature
     {
         private static LocString PanelTitle = "Find a material";
-        private static LocString PanelTitleTooltip = "Pick a material to light up every building, tile, pipe and wire built with it on this asteroid. Everything else is dimmed.";
+        private static LocString PanelTitleTooltip = "Pick a material to light up everything built with it on this asteroid, or, if nothing is, where it lies in the ground and loose. Everything else is dimmed.";
         private static LocString SearchPlaceholder = "Search materials";
         private static LocString SearchTooltip = "Type part of a material's name to narrow the list";
         private static LocString MaterialTooltipFormat = "{0}\n{1}, holding {2} of it\n\nClick to show where it is used, click again to show all materials";
         private static LocString SummaryAll = "Showing all materials";
-        private static LocString SummaryNothingBuilt = "Nothing is built on this asteroid";
+        private static LocString FoundTooltipFormat = "{0}\n{1} in the ground, {2} loose\n\nClick to show where it lies, click again to show all materials";
+        private static LocString SummaryFoundFormat = "{0}: {1} in the ground, {2} loose";
         private static LocString SummaryFormat = "{0}: {1}, {2}";
-        private static LocString SummaryNoneLeft = "{0}: nothing on this asteroid is built with it";
+        private static LocString SummaryNoneLeft = "{0}: none found on this asteroid";
         private static LocString SummaryStepFormat = "\nShowing {0} of {1}";
         private static LocString OneBuilding = "1 building";
         private static LocString ManyBuildingsFormat = "{0} buildings";
         private static LocString NextText = "Next";
-        private static LocString NextTooltip = "Moves the camera to the next building made with this material and selects it";
+        private static LocString NextTooltip = "Moves the camera to the next building made with this material, or the next place it lies";
         private static LocString ShowAllText = "Show all";
         private static LocString ShowAllTooltip = "Back to the normal Materials overlay";
 
@@ -50,6 +53,7 @@ namespace GravitasToolkit.Features
         private const float IconSize = 30f;
         private const float UiRefreshSeconds = 0.5f;
         private const float HaloRefreshSeconds = 0.25f;
+        private const float FoundRefreshSeconds = 2f;
         private const int HaloMaxRadius = 6;
         /// <summary>Zoom (orthographic size) where the glow starts, and how much more zoom adds a cell of glow.</summary>
         private const float HaloZoomStart = 12f;
@@ -106,6 +110,17 @@ namespace GravitasToolkit.Features
         private static int stepIndex = -1;
         private static Color highlightPulse = MatchBright;
         private static float loosePulse;
+        /// <summary>Kilograms of each solid element (by its index) in explored natural tiles, and loose, on the session asteroid.</summary>
+        private static float[] groundMass = Array.Empty<float>();
+        private static float[] looseMass = Array.Empty<float>();
+        /// <summary>Elements listed because they were found. It only grows during a session: no button leaves under the mouse.</summary>
+        private static readonly HashSet<Tag> foundTags = new HashSet<Tag>();
+        /// <summary>The picked material is in no building: its tiles and loose pieces are the matches.</summary>
+        private static bool foundMode;
+        /// <summary>The middle of each patch of the picked material, top to bottom (found mode).</summary>
+        private static readonly List<Vector3> spots = new List<Vector3>();
+        private static readonly List<int> patch = new List<int>();
+        private static float lastFoundScan;
         private static bool haloDirty;
         private static float lastHaloBuild;
         private static readonly Action<BuildingComplete> onBuildingAdded = OnBuildingAdded;
@@ -239,7 +254,7 @@ namespace GravitasToolkit.Features
             }
             try
             {
-                return obj != null && (matchIds.Contains(obj.GetInstanceID()) || (showLoose && IsLooseMatch(obj as PrimaryElement)));
+                return obj != null && (matchIds.Contains(obj.GetInstanceID()) || (LooseShown && IsLooseMatch(obj as PrimaryElement)));
             }
             catch (Exception e)
             {
@@ -250,7 +265,7 @@ namespace GravitasToolkit.Features
 
         private static Color HighlightColour(OverlayModes.ColorHighlightCondition vanilla, KMonoBehaviour obj)
         {
-            if (Selecting && obj != null && matchIds.Contains(obj.GetInstanceID()))
+            if (Selecting && obj != null && (foundMode || matchIds.Contains(obj.GetInstanceID())))
             {
                 return highlightPulse;
             }
@@ -259,6 +274,8 @@ namespace GravitasToolkit.Features
             // colour such as steel's would hardly stand out from the dimmed rest otherwise.
             return Selecting && showLoose ? Color.Lerp(colour, Color.white, loosePulse) : colour;
         }
+
+        private static bool LooseShown => showLoose || foundMode;
 
         /// <summary>A loose item of the picked material (an element chunk, or an item such as Reed Fiber).</summary>
         private static bool IsLooseMatch(PrimaryElement element)
@@ -310,6 +327,15 @@ namespace GravitasToolkit.Features
                 {
                     Rescan();
                 }
+                else if (foundMode != (selected.IsValid && !stats.ContainsKey(selected)))
+                {
+                    // The first building of the picked material was built, or the last one went.
+                    Rescan();
+                }
+                else if (Time.unscaledTime - lastFoundScan >= FoundRefreshSeconds)
+                {
+                    ScanFound();
+                }
                 if (selected.IsValid)
                 {
                     // The overlays' own pulse (used when a pipe network is hovered), 0 to 1; steady: its bright end.
@@ -357,7 +383,7 @@ namespace GravitasToolkit.Features
                 {
                     return false;
                 }
-                if (!matchIds.Contains(primaryElement.GetInstanceID()) && !(showLoose && IsLooseMatch(primaryElement)))
+                if (!matchIds.Contains(primaryElement.GetInstanceID()) && !(LooseShown && IsLooseMatch(primaryElement)))
                 {
                     return false;
                 }
@@ -489,6 +515,9 @@ namespace GravitasToolkit.Features
             matchIds.Clear();
             matchMass = 0f;
             stepIndex = -1;
+            foundTags.Clear();
+            spots.Clear();
+            foundMode = false;
             ApplyCellState();
         }
 
@@ -499,6 +528,7 @@ namespace GravitasToolkit.Features
             stats.Clear();
             matches.Clear();
             matchIds.Clear();
+            foundTags.Clear();
             matchMass = 0f;
             stepIndex = -1;
             selectedElement = selected.IsValid ? ElementLoader.GetElement(selected) : null;
@@ -529,15 +559,146 @@ namespace GravitasToolkit.Features
                 }
             }
             matches.Sort(CompareTopDown);
+            foundMode = selected.IsValid && !stats.ContainsKey(selected);
+            ScanFound();
             tagSetChanged = true;
             summaryDirty = true;
             ApplyCellState();
         }
 
+        /// <summary>
+        /// One pass over the asteroid's cells and loose items: how much of each solid lies there (only where the player
+        /// has explored, so nothing hidden is given away) and, in found mode, the cells and patches of the picked one.
+        /// </summary>
+        private static void ScanFound()
+        {
+            lastFoundScan = Time.unscaledTime;
+            WorldContainer world = ClusterManager.Instance != null ? ClusterManager.Instance.GetWorld(sessionWorld) : null;
+            if (world == null)
+            {
+                return;
+            }
+            List<Element> elements = ElementLoader.elements;
+            if (groundMass.Length != elements.Count)
+            {
+                groundMass = new float[elements.Count];
+                looseMass = new float[elements.Count];
+            }
+            Array.Clear(groundMass, 0, groundMass.Length);
+            Array.Clear(looseMass, 0, looseMass.Length);
+            byte[] marks = foundMode ? cellMarks : null;
+            if (marks != null)
+            {
+                Array.Clear(marks, 0, marks.Length);
+                haloDirty = true;
+            }
+            int pickedIdx = marks != null && selectedElement != null ? selectedElement.idx : -1;
+            int width = Grid.WidthInCells;
+            Vector2I offset = world.WorldOffset;
+            Vector2I size = world.WorldSize;
+            for (int y = offset.y; y < offset.y + size.y; y++)
+            {
+                for (int x = offset.x; x < offset.x + size.x; x++)
+                {
+                    int cell = y * width + x;
+                    if (!Grid.Solid[cell] || Grid.Foundation[cell] || Grid.HasDoor[cell] || !Grid.IsVisible(cell))
+                    {
+                        continue;
+                    }
+                    int idx = Grid.ElementIdx[cell];
+                    groundMass[idx] += Grid.Mass[cell];
+                    if (idx == pickedIdx)
+                    {
+                        marks[cell] = 1;
+                    }
+                }
+            }
+            List<Pickupable> items = Components.Pickupables.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                Pickupable item = items[i];
+                if (item == null || item.storage != null || item.PrimaryElement == null)
+                {
+                    continue;
+                }
+                int cell = item.cachedCell;
+                Element element = ElementLoader.GetElement(item.PrefabID());
+                if (element == null || !element.IsSolid || !Grid.IsValidCell(cell) || Grid.WorldIdx[cell] != sessionWorld || !Grid.IsVisible(cell))
+                {
+                    continue;
+                }
+                looseMass[element.idx] += item.PrimaryElement.Mass;
+                if (element.idx == pickedIdx)
+                {
+                    marks[cell] = 1;
+                }
+            }
+            for (int i = 0; i < elements.Count; i++)
+            {
+                // Neutronium can be neither dug nor used.
+                if (groundMass[i] + looseMass[i] > 0f && elements[i].IsSolid && elements[i].id != SimHashes.Unobtanium && foundTags.Add(elements[i].tag))
+                {
+                    tagSetChanged = true;
+                }
+            }
+            spots.Clear();
+            if (marks != null)
+            {
+                for (int y = offset.y + size.y - 1; y >= offset.y; y--)
+                {
+                    for (int x = offset.x; x < offset.x + size.x; x++)
+                    {
+                        if (marks[y * width + x] == 1)
+                        {
+                            spots.Add(TakePatch(marks, y * width + x, width));
+                        }
+                    }
+                }
+                summaryDirty = true;
+            }
+        }
+
+        /// <summary>The middle of the patch of marked cells touching this one (corners count); its cells are set to 2.</summary>
+        private static Vector3 TakePatch(byte[] marks, int start, int width)
+        {
+            patch.Clear();
+            patch.Add(start);
+            marks[start] = 2;
+            Vector3 sum = Vector3.zero;
+            for (int i = 0; i < patch.Count; i++)
+            {
+                int cell = patch[i];
+                sum += Grid.CellToPosCCC(cell, Grid.SceneLayer.Ore);
+                for (int dy = -width; dy <= width; dy += width)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int next = cell + dy + dx;
+                        if ((uint)next < (uint)marks.Length && marks[next] == 1)
+                        {
+                            marks[next] = 2;
+                            patch.Add(next);
+                        }
+                    }
+                }
+            }
+            return sum / patch.Count;
+        }
+
+        private static float Ground(Tag tag) => MassOf(groundMass, tag);
+
+        private static float Loose(Tag tag) => MassOf(looseMass, tag);
+
+        private static float MassOf(float[] masses, Tag tag)
+        {
+            Element element = ElementLoader.GetElement(tag);
+            return element != null && element.idx < masses.Length ? masses[element.idx] : 0f;
+        }
+
         private static void ApplyCellState()
         {
             bool active = Selecting;
-            naturalElement = active && showNatural && selectedElement != null && selectedElement.IsSolid ? selectedElement : null;
+            naturalElement = active && showNatural && !foundMode && selectedElement != null && selectedElement.IsSolid ? selectedElement : null;
             cellsActive = active;
         }
 
@@ -838,6 +999,17 @@ namespace GravitasToolkit.Features
         {
             try
             {
+                if (foundMode)
+                {
+                    if (spots.Count > 0)
+                    {
+                        stepIndex = (stepIndex + 1) % spots.Count;
+                        CameraController.Instance?.CameraGoTo(spots[stepIndex], 2f, true);
+                        summaryDirty = true;
+                        RefreshPanel();
+                    }
+                    return;
+                }
                 matches.RemoveAll(building => building == null);
                 if (matches.Count == 0)
                 {
@@ -1055,7 +1227,14 @@ namespace GravitasToolkit.Features
             gridButtons.Clear();
 
             var tags = new List<Tag>(stats.Keys);
-            if (selected.IsValid && !stats.ContainsKey(selected))
+            foreach (Tag tag in foundTags)
+            {
+                if (!stats.ContainsKey(tag))
+                {
+                    tags.Add(tag);
+                }
+            }
+            if (selected.IsValid && !tags.Contains(selected))
             {
                 tags.Add(selected);
             }
@@ -1090,10 +1269,9 @@ namespace GravitasToolkit.Features
 
         private static string MaterialTooltip(Tag tag, string name)
         {
-            stats.TryGetValue(tag, out Stat stat);
-            int count = stat != null ? stat.count : 0;
-            float mass = stat != null ? stat.mass : 0f;
-            return string.Format(MaterialTooltipFormat, name, Buildings(count), GameUtil.GetFormattedMass(mass));
+            return stats.TryGetValue(tag, out Stat stat)
+                ? string.Format(MaterialTooltipFormat, name, Buildings(stat.count), GameUtil.GetFormattedMass(stat.mass))
+                : string.Format(FoundTooltipFormat, name, GameUtil.GetFormattedMass(Ground(tag)), GameUtil.GetFormattedMass(Loose(tag)));
         }
 
         private static string Buildings(int count) => count == 1 ? OneBuilding : string.Format(ManyBuildingsFormat, count);
@@ -1103,23 +1281,27 @@ namespace GravitasToolkit.Features
         {
             string text;
             bool picked = selected.IsValid;
+            int places = 0;
             if (!picked)
             {
-                text = stats.Count == 0 ? SummaryNothingBuilt : SummaryAll;
+                text = SummaryAll;
             }
             else
             {
                 matches.RemoveAll(building => building == null);
+                places = foundMode ? spots.Count : matches.Count;
                 string name = selected.ProperNameStripLink();
-                text = matches.Count == 0
+                text = places == 0
                     ? string.Format(SummaryNoneLeft, name)
-                    : string.Format(SummaryFormat, name, Buildings(matches.Count), GameUtil.GetFormattedMass(matchMass));
-                if (stepIndex >= 0 && matches.Count > 0)
+                    : foundMode
+                        ? string.Format(SummaryFoundFormat, name, GameUtil.GetFormattedMass(Ground(selected)), GameUtil.GetFormattedMass(Loose(selected)))
+                        : string.Format(SummaryFormat, name, Buildings(places), GameUtil.GetFormattedMass(matchMass));
+                if (stepIndex >= 0 && places > 0)
                 {
-                    text += string.Format(SummaryStepFormat, Mathf.Min(stepIndex, matches.Count - 1) + 1, matches.Count);
+                    text += string.Format(SummaryStepFormat, Mathf.Min(stepIndex, places - 1) + 1, places);
                 }
             }
-            PButton.SetButtonEnabled(nextButton, picked && matches.Count > 0);
+            PButton.SetButtonEnabled(nextButton, places > 0);
             PButton.SetButtonEnabled(showAllButton, picked);
             if (summaryText == null || text == lastSummary)
             {

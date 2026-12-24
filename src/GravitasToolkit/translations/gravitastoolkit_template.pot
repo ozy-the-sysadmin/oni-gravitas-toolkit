@@ -5731,7 +5731,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.MATERIAL_FINDER.SUMMARY
 msgctxt "STRINGS.GRAVITASTOOLKIT.FEATURES.MATERIAL_FINDER.SUMMARY"
-msgid "Adds a material picker to the Materials overlay that lights up everything built with the picked material."
+msgid "Adds a material picker to the Materials overlay that lights up where the picked material is."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FEATURES.MOD_CLEANUP.SUMMARY
@@ -7034,6 +7034,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.LOGIC_LABELS.BIT_FORMAT"
 msgid "Bit {0}"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FOUND_TOOLTIP_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.FOUND_TOOLTIP_FORMAT"
+msgid "{0}\n{1} in the ground, {2} loose\n\nClick to show where it lies, click again to show all materials"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.MANY_BUILDINGS_FORMAT
 msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.MANY_BUILDINGS_FORMAT"
 msgid "{0} buildings"
@@ -7051,7 +7056,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.NEXT_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.NEXT_TOOLTIP"
-msgid "Moves the camera to the next building made with this material and selects it"
+msgid "Moves the camera to the next building made with this material, or the next place it lies"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.ONE_BUILDING
@@ -7066,7 +7071,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.PANEL_TITLE_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.PANEL_TITLE_TOOLTIP"
-msgid "Pick a material to light up every building, tile, pipe and wire built with it on this asteroid. Everything else is dimmed."
+msgid "Pick a material to light up everything built with it on this asteroid, or, if nothing is, where it lies in the ground and loose. Everything else is dimmed."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SEARCH_PLACEHOLDER
@@ -7099,14 +7104,14 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_FORMAT"
 msgid "{0}: {1}, {2}"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NONE_LEFT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NONE_LEFT"
-msgid "{0}: nothing on this asteroid is built with it"
+#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_FOUND_FORMAT
+msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_FOUND_FORMAT"
+msgid "{0}: {1} in the ground, {2} loose"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NOTHING_BUILT
-msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NOTHING_BUILT"
-msgid "Nothing is built on this asteroid"
+#. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NONE_LEFT
+msgctxt "STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_NONE_LEFT"
+msgid "{0}: none found on this asteroid"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.MATERIAL_FINDER.SUMMARY_STEP_FORMAT
@@ -11351,7 +11356,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER.TOOLTIP"
-msgid "Adds a material picker to the Materials overlay that lights up everything built with the picked material.\n• Buildings, tiles, pipes and wires on the asteroid glow gold; everything else is dimmed.\n• The panel counts them, and Next moves the camera to each one in turn."
+msgid "Adds a material picker to the Materials overlay that lights up where the picked material is.\n• Buildings, tiles, pipes and wires made of it glow gold; everything else is dimmed.\n• A material nothing is built with, such as Algae, glows where it lies: in the ground and loose.\n• Next moves the camera to each place in turn."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_LOOSE.NAME
@@ -11361,7 +11366,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_LOOSE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_LOOSE.TOOLTIP"
-msgid "Also shows loose items of the picked material on the ground, in the material's own colour."
+msgid "For a material used in buildings, also shows its loose items on the ground, in the material's own colour."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_NATURAL.NAME
@@ -11371,7 +11376,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_NATURAL.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_NATURAL.TOOLTIP"
-msgid "Also shows natural tiles of the picked material, in the material's own colour."
+msgid "For a material used in buildings, also shows its natural tiles, in the material's own colour."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MATERIAL_FINDER_STEADY.NAME
