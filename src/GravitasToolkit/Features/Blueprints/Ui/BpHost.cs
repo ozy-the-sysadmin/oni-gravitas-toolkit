@@ -116,8 +116,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 if (viewer != null)
                 {
-                    StopPlacing();
-                    CloseViewer(true);
+                    if (viewer.MayDiscard())
+                    {
+                        StopPlacing();
+                        CloseViewer(true);
+                    }
                 }
                 else if (SelectorVisible)
                 {
@@ -231,7 +234,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             Guard("OpenPlaceResult", () =>
             {
-                if (Placing || string.IsNullOrEmpty(path))
+                if (Placing || string.IsNullOrEmpty(path) || (viewer != null && viewer.Editing))
                 {
                     return;
                 }
@@ -244,7 +247,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     return;
                 }
                 OpenBlueprint(entry);
-                if (viewer != null && string.Equals(viewer.Entry.RelativePath, path, StringComparison.OrdinalIgnoreCase))
+                if (viewer != null && string.Equals(viewer.LibraryPath, path, StringComparison.OrdinalIgnoreCase))
                 {
                     viewer.ShowPlaceResult();
                 }
@@ -285,7 +288,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             });
         }
 
-        /// <summary>The capture tool finished a drag with something in it: the Save prompt.</summary>
+        /// <summary>The capture tool finished a drag with something in it: the capture opens for a clean-up, not saved yet.</summary>
         public static void CaptureFinished(CaptureResult result)
         {
             Guard("CaptureFinished", () =>
@@ -294,8 +297,34 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 {
                     return;
                 }
-                BpDialogs.ShowSave(result);
+                if (result?.Blueprint == null)
+                {
+                    return;
+                }
+                viewer?.Destroy();
+                viewer = BpViewer.Create(root, null, result.Blueprint);
+                viewer.StartEdit();
+                BringToFront();
+                RefreshToolbarState();
             });
+        }
+
+        /// <summary>The unsaved capture is dropped and the capture tool starts again.</summary>
+        public static void CaptureAgain()
+        {
+            if (viewer == null || viewer.MayDiscard())
+            {
+                CloseViewer(false);
+                StartCapture();
+            }
+        }
+
+        /// <summary>A capture got its name and file: back to the selector, on it.</summary>
+        public static void CaptureSaved(LibraryEntry entry)
+        {
+            CloseViewer(true);
+            BpLibraryOps.SelectAndShow(entry);
+            Status(string.Format(T.StatusSavedFormat, entry.Name), false, T.Open, () => OpenBlueprint(entry));
         }
 
         // ---- Placement -------------------------------------------------------------------
@@ -366,7 +395,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     return;
                 }
                 Placing = false;
-                string path = viewer != null ? viewer.Entry.RelativePath : null;
+                string path = viewer?.LibraryPath;
                 if (!result.Cancelled || result.Placements > 0)
                 {
                     if (result.Placements > 0)
@@ -392,7 +421,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                         int leftOut = LeftOutParts(result);
                         if (result.Placements > 0 && leftOut > 0 && path != null)
                         {
-                            BpNotify.LeftOut(viewer.Entry.Name, path, result, leftOut);
+                            BpNotify.LeftOut(viewer.DisplayName, path, result, leftOut);
                         }
                         viewer.PlacingAll = false;
                         CloseViewer(false);
@@ -738,6 +767,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 return true;
             }
             if (selector != null && selector.Visible && selector.CancelRename())
+            {
+                return true;
+            }
+            if (viewer != null && viewer.EditEscape())
             {
                 return true;
             }

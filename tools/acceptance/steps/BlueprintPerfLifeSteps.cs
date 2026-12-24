@@ -172,7 +172,8 @@ namespace OniTests
 
         /// <summary>
         /// The selector's Capture button (BpHost.StartCapture), a drag of the virtual mouse from the lab's bottom-left
-        /// inside cell to its top-right one, then the Save dialog: the name typed in its name field, and its Save button.
+        /// inside cell to its top-right one, then Save in the window the capture opens in, and the Save dialog: the name
+        /// typed in its name field, and its Save button.
         /// </summary>
         [When("the player captures the lab with the Blueprints tool and saves it as {string}")]
         public static IEnumerator CapturesTheLab(string name)
@@ -191,8 +192,10 @@ namespace OniTests
             {
                 "cell:" + from, "wait:3", "down:Mouse0", "wait:3", "cell:" + mid, "wait:3", "cell:" + to, "wait:3", "up:Mouse0", "wait:3", "release",
             }, new System.Text.StringBuilder());
-            yield return Wait.Until(() => BpHost.DialogOpen, 5f, "the Save dialog after the capture (the capture tool's card says: "
+            yield return Wait.Until(() => BpHost.ViewerOpen, 5f, "the captured blueprint's window (the capture tool's card says: "
                 + (BpCaptureTool.Instance != null ? BpCaptureTool.Instance.NoticeLine ?? "nothing" : "no tool") + ")");
+            Button("Save").Press();
+            yield return Wait.Until(() => BpHost.DialogOpen, 5f, "the Save dialog");
             BpDialog dialog = BpHost.Dialog;
             TMP_InputField field = Expect.NotNull(dialog.Body.GetComponentsInChildren<TMP_InputField>(true).FirstOrDefault(), "a name field in the Save dialog");
             field.text = name;
@@ -202,6 +205,53 @@ namespace OniTests
             Expect.That(!save.Disabled, "the Save button is disabled: " + string.Join(" | ", Kit.Texts(dialog.Body.gameObject).ToArray()));
             save.Press();
             yield return Wait.Until(() => !BpHost.DialogOpen, 5f, "the Save dialog to close");
+        }
+
+        /// <summary>A button of the blueprint's window by its text.</summary>
+        private static UiButton Button(string text)
+        {
+            UiButton[] all = BpHost.Viewer.GetComponentsInChildren<UiButton>();
+            UiButton button = all.FirstOrDefault(b => b.Label != null && b.Label.text == text);
+            Expect.That(button != null, "the blueprint's window has no " + text + " button: " + string.Join(" | ", Kit.Texts(BpHost.Viewer.gameObject).ToArray()));
+            Expect.That(!button.Disabled, "the " + text + " button is disabled");
+            return button;
+        }
+
+        /// <summary>A virtual input position over a cell of the drawing in the blueprint's window.</summary>
+        private static string OnDrawing(float x, float y)
+        {
+            BpViewer v = BpHost.Viewer;
+            Rect r = v.viewport.rect;
+            Vector3 world = v.viewport.TransformPoint(new Vector3(r.xMin + v.ox + (x + 0.5f) * v.cs, r.yMax - v.oy - (v.Blueprint.Height - y - 0.5f) * v.cs));
+            Vector2 p = OniProbe.Coords.ToTopLeft(RectTransformUtility.WorldToScreenPoint(v.viewport.GetComponentInParent<Canvas>().worldCamera, world));
+            return "move:" + p.x.ToString("F1", CultureInfo.InvariantCulture) + ":" + p.y.ToString("F1", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Opens the blueprint, presses Edit, drags the virtual mouse over the cells of the drawing, presses Save.</summary>
+        [When("the player opens the blueprint {string}, presses Edit, drags from cell {int}, {int} to cell {int}, {int} and saves")]
+        public static IEnumerator RemovesParts(string name, int x0, int y0, int x1, int y1)
+        {
+            ScenarioContext.OnCleanup(OniProbe.VirtualInput.ReleaseAll);
+            BpHost.OpenBlueprint(Entry(name));
+            yield return Wait.Until(() => BpHost.ViewerOpen, 5f, "the blueprint's window");
+            yield return Kit.Frames(3);
+            Button("Edit").Press();
+            yield return Kit.Frames(3);
+            yield return OniProbe.VirtualInput.RunSequence(new[]
+            {
+                OnDrawing(x0, y0), "wait:3", "down:Mouse0", "wait:3", OnDrawing((x0 + x1) / 2f, (y0 + y1) / 2f), "wait:3", OnDrawing(x1, y1), "wait:3", "up:Mouse0", "wait:3", "release",
+            }, new System.Text.StringBuilder());
+            Button("Save").Press();
+            yield return Kit.Frames(3);
+        }
+
+        [Then("the blueprint file {string} is {int} by {int} cells and holds only a {building}")]
+        public static void FileHoldsOnly(string name, int w, int h, BuildingDef def)
+        {
+            LoadResult loaded = BlueprintLibrary.Load(Expect.NotNull(Entry(name), "the blueprint " + name));
+            Expect.That(loaded.Ok, "the blueprint file \"" + name + "\" does not load: " + loaded.Error + " " + loaded.Detail);
+            Expect.Equal(def.PrefabID, string.Join(", ", loaded.Blueprint.Parts.Select(p => p.PrefabId).ToArray()), "the parts of the blueprint");
+            Expect.Equal(w + "x" + h, loaded.Blueprint.Width + "x" + loaded.Blueprint.Height, "the blueprint's size");
         }
 
         [Then("the blueprint file {string} holds a {building}")]

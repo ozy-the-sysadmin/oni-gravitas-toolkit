@@ -295,6 +295,7 @@ Design: [blueprints.md](blueprints.md).
 | Rule | Scenarios |
 |---|---|
 | Capture saves an area as a blueprint file | A captured area is saved as a blueprint file |
+| Parts can be removed from a blueprint without touching the colony | Parts dragged over in edit mode leave the blueprint |
 | Placing a blueprint makes build orders for its parts | Placing a blueprint orders its parts |
 | Placement mirrors with the rotate key | The rotate key mirrors a blueprint while it is placed |
 | Blocked cells are not ordered; dig orders open space when asked | A part whose cells are taken is left out; Dig open space orders digs where the blueprint was open |

@@ -306,6 +306,13 @@ namespace GravitasToolkit.Features.Blueprints
             return element != null ? STRINGS.UI.StripLinkFormatting(element.name) : tag.ProperNameStripLink();
         }
 
+        /// <summary>The name of a kind of material a building takes ("Filtration Medium"), or null when the name is not
+        /// a kind but a material of its own.</summary>
+        public static string MaterialKindName(string name)
+        {
+            return TryMaterial(name, out Tag _, out Element _) || MaterialsFor(name).Count == 0 ? null : new Tag(name).ProperNameStripLink();
+        }
+
         /// <summary>Elements and material prefabs that satisfy a recipe ingredient's category ("Metal", or
         /// "A&amp;B" meaning any of A or B), as MaterialSelectionPanel.Filter finds them. Cached per colony.</summary>
         public static List<Tag> MaterialsFor(string category)

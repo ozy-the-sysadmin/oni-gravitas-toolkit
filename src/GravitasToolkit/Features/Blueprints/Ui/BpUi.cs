@@ -36,6 +36,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static readonly Color BadgeShade = new Color(0f, 0f, 0f, 0.3f);
         public static readonly Color NoteShade = new Color(0f, 0f, 0f, 0.28f);
         public static readonly Color FaintHover = new Color(1f, 1f, 1f, 0.04f);
+        public static readonly Color RemoveBox = new Color(1f, 0.35f, 0.33f, 0.28f);
         public static readonly Color GridLine = new Color(1f, 1f, 1f, 0.045f);
 
         // Layer colours (swatches, port stubs, pipe-contents markers' legend).

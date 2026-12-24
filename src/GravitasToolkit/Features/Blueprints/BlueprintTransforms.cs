@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,6 +19,18 @@ namespace GravitasToolkit.Features.Blueprints
 
         /// <summary>Saved material name -&gt; chosen replacement, applied everywhere in the placement.</summary>
         public readonly Dictionary<string, Tag> Swaps = new Dictionary<string, Tag>();
+    }
+
+    /// <summary>Empty lines cut from a blueprint's edges, in cells.</summary>
+    public struct BlueprintTrim
+    {
+        public int Left;
+
+        public int Right;
+
+        public int Bottom;
+
+        public int Top;
     }
 
     /// <summary>
@@ -134,6 +147,126 @@ namespace GravitasToolkit.Features.Blueprints
             copy.Ports.RemoveAll(p => !BlueprintLayers.Contains(layerMask, p.Layer));
             copy.Touch();
             return copy;
+        }
+
+        /// <summary>
+        /// A copy without the parts at <paramref name="removed"/> (indices). Pipes and wires that ran into a removed piece
+        /// end there, and the blueprint shrinks to fit what is left.
+        /// </summary>
+        public static Blueprint Without(Blueprint bp, ICollection<int> removed, out BlueprintTrim trim)
+        {
+            BlueprintAnalysis before = BlueprintAnalysis.For(bp);
+            IReadOnlyList<ResolvedPart> parts = before.Parts;
+            Blueprint copy = bp.Clone();
+            copy.Parts.Clear();
+            HashSet<long> cut = new HashSet<long>();
+            HashSet<long> kept = new HashSet<long>();
+            foreach (ResolvedPart part in parts)
+            {
+                bool gone = removed.Contains(part.Index);
+                if (gone && part.Part.Connections != 0)
+                {
+                    cut.Add(CellKey(part.Layer, part.Part.X, part.Part.Y));
+                }
+                if (!gone)
+                {
+                    foreach (Vector2I cell in part.Cells)
+                    {
+                        kept.Add(CellKey(part.Layer, cell.x, cell.y));
+                    }
+                }
+            }
+            foreach (ResolvedPart part in parts)
+            {
+                if (removed.Contains(part.Index))
+                {
+                    continue;
+                }
+                BlueprintPart clone = part.Part.Clone();
+                clone.Connections = Uncut(clone.Connections, UtilityConnections.Left, part, -1, 0, cut);
+                clone.Connections = Uncut(clone.Connections, UtilityConnections.Right, part, 1, 0, cut);
+                clone.Connections = Uncut(clone.Connections, UtilityConnections.Up, part, 0, 1, cut);
+                clone.Connections = Uncut(clone.Connections, UtilityConnections.Down, part, 0, -1, cut);
+                copy.Parts.Add(clone);
+            }
+            copy.Ports.RemoveAll(p => !kept.Contains(CellKey(p.Layer, p.X, p.Y)));
+            copy.Touch();
+
+            // A network may have lost the cell its contents were noted at, or come apart.
+            copy.Carried.Clear();
+            foreach (UtilityNetwork network in BlueprintAnalysis.For(copy).Networks)
+            {
+                if (network.Cells.Count == 0)
+                {
+                    continue;
+                }
+                Vector2I cell = network.Cells[0];
+                string carried = before.NetworkAt(network.Layer, cell.x, cell.y)?.Carried;
+                if (carried != null)
+                {
+                    copy.Carried.Add(new CarriedEntry { Layer = network.Layer, X = cell.x, Y = cell.y, Element = carried });
+                }
+            }
+            trim = EmptyEdges(copy);
+            Crop(copy, trim);
+            copy.Touch();
+            return copy;
+        }
+
+        private static long CellKey(BlueprintLayer layer, int x, int y) => ((long)layer << 40) | ((long)(y & 0xFFFFF) << 20) | (long)(x & 0xFFFFF);
+
+        private static int Uncut(int connections, UtilityConnections side, ResolvedPart part, int dx, int dy, HashSet<long> cut)
+        {
+            return (connections & (int)side) != 0 && cut.Contains(CellKey(part.Layer, part.Part.X + dx, part.Part.Y + dy)) ? connections & ~(int)side : connections;
+        }
+
+        /// <summary>The empty lines around the parts; none when the blueprint holds nothing.</summary>
+        private static BlueprintTrim EmptyEdges(Blueprint bp)
+        {
+            BlueprintTrim room = new BlueprintTrim { Left = bp.Width, Right = bp.Width, Bottom = bp.Height, Top = bp.Height };
+            foreach (ResolvedPart part in BlueprintAnalysis.For(bp).Parts)
+            {
+                foreach (Vector2I cell in part.Cells)
+                {
+                    room.Left = Math.Min(room.Left, Math.Max(0, cell.x));
+                    room.Right = Math.Min(room.Right, Math.Max(0, bp.Width - 1 - cell.x));
+                    room.Bottom = Math.Min(room.Bottom, Math.Max(0, cell.y));
+                    room.Top = Math.Min(room.Top, Math.Max(0, bp.Height - 1 - cell.y));
+                }
+            }
+            return bp.Parts.Count > 0 ? room : default;
+        }
+
+        private static void Crop(Blueprint bp, BlueprintTrim trim)
+        {
+            int width = bp.Width - trim.Left - trim.Right;
+            int height = bp.Height - trim.Bottom - trim.Top;
+            if (bp.ContextCells != null)
+            {
+                byte[] cells = new byte[width * height];
+                for (int y = 0; y < height; y++)
+                {
+                    Array.Copy(bp.ContextCells, (y + trim.Bottom) * bp.Width + trim.Left, cells, y * width, width);
+                }
+                bp.ContextCells = cells;
+            }
+            bp.Width = width;
+            bp.Height = height;
+            foreach (BlueprintPart part in bp.Parts)
+            {
+                part.X -= trim.Left;
+                part.Y -= trim.Bottom;
+            }
+            foreach (CarriedEntry entry in bp.Carried)
+            {
+                entry.X -= trim.Left;
+                entry.Y -= trim.Bottom;
+            }
+            foreach (EdgePort port in bp.Ports)
+            {
+                port.X -= trim.Left;
+                port.Y -= trim.Bottom;
+            }
         }
 
         /// <summary>

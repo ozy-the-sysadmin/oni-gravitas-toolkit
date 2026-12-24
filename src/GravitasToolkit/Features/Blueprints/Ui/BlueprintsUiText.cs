@@ -88,7 +88,6 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static LocString FieldCreatedByTooltip = "Saved in the file and shown to anyone you share it with. Clear it to stay anonymous.";
         public static LocString FieldFolder = "Folder";
         public static LocString FieldLayers = "Layers";
-        public static LocString BackTooltip = "Drag again";
         public static LocString LayerChipTooltipFormat = "{0}: click to leave it out or put it back";
         public static LocString NoLayersLeft = "Choose at least one layer.";
         public static LocString ImportTitle = "Import";
@@ -126,6 +125,16 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         public static LocString PlaceOnlyFormat = "Places only: {0}";
         public static LocString ZoomIn = "Zoom in";
         public static LocString ZoomOut = "Zoom out";
+        public static LocString Edit = "Edit";
+        public static LocString EditTooltip = "Remove parts from this blueprint";
+        public static LocString EditHint = "Drag over parts to remove them";
+        /// <summary>{0}: layer names, "Liquid, Gas".</summary>
+        public static LocString EditHintLayersFormat = "Removes only: {0}";
+        /// <summary>{0} × {1}: the box in cells; {2}: the parts it removes.</summary>
+        public static LocString EditBoxFormat = "Remove {0} × {1} · {2} parts";
+        public static LocString EditDiscard = "Not saved. Do it again to discard your changes.";
+        public static LocString SaveAsCopy = "Save as copy";
+        public static LocString DragAgain = "Capture again";
         public static LocString Fit = "Fit";
         public static LocString FitTooltip = "Fit";
         public static LocString ResizeTooltip = "Drag to resize";

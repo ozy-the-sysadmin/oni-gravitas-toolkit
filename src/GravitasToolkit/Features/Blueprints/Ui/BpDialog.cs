@@ -124,16 +124,17 @@ namespace GravitasToolkit.Features.Blueprints.Ui
     /// <summary>The Save, Import, Move to and Delete dialogs.</summary>
     internal static class BpDialogs
     {
-        // ---- Save (after a capture) ------------------------------------------------------------------
+        // ---- Save (a capture, or an edited copy) ------------------------------------------------------------------
 
-        public static void ShowSave(CaptureResult capture)
+        /// <summary>Names a blueprint and writes it to the library; <paramref name="saved"/> gets its new entry.
+        /// Back and Escape return to the viewer behind the dialog.</summary>
+        public static void ShowSave(Blueprint blueprint, System.Action<LibraryEntry> saved)
         {
             BpDialog dialog = BpHost.GetDialog();
-            if (dialog == null || capture?.Blueprint == null)
+            if (dialog != null)
             {
-                return;
+                new SaveDialog(dialog, blueprint, saved).Open();
             }
-            new SaveDialog(dialog, capture.Blueprint).Open();
         }
 
         /// <summary>The Save dialog's state across rebuilds: name, creator, folder and layers as the player set them.</summary>
@@ -141,6 +142,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             private readonly BpDialog dialog;
             private readonly Blueprint bp;
+            private readonly System.Action<LibraryEntry> saved;
             private readonly BlueprintAnalysis analysis;
             private readonly int[] counts;
             private LibraryFolder dest;
@@ -153,8 +155,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             private LocText errorLine;
             private UiButton saveButton;
 
-            public SaveDialog(BpDialog dialog, Blueprint bp)
+            public SaveDialog(BpDialog dialog, Blueprint bp, System.Action<LibraryEntry> saved)
             {
+                this.saved = saved;
                 this.dialog = dialog;
                 this.bp = bp;
                 dest = BpLibraryOps.SelectedFolder();
@@ -167,13 +170,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
             public void Open()
             {
-                dialog.Open(Build, BackToCapture, FindFolderAgain);
-            }
-
-            private void BackToCapture()
-            {
-                dialog.Close();
-                BpHost.StartCapture();
+                dialog.Open(Build, null, FindFolderAgain);
             }
 
             /// <summary>A refresh may replace the folder: find it again by its path.</summary>
@@ -286,10 +283,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
             private void BuildFooter(BpDialog d)
             {
-                d.FooterButton(T.Back, UiButtonKind.Blue, BackToCapture, true, T.BackTooltip);
+                d.FooterButton(T.Back, UiButtonKind.Blue, d.Close, true);
                 saveButton = d.FooterButton(T.Save, UiButtonKind.Pink, Save, false);
                 saveButton.Disabled = Error() != null || included == 0;
-                d.FooterButton(T.Cancel, UiButtonKind.Blue, d.Close, false);
             }
 
             private void NameChanged(string text)
@@ -322,9 +318,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     return;
                 }
                 dialog.Close();
-                BpLibraryOps.SelectAndShow(entry);
-                LibraryEntry saved = entry;
-                BpHost.Status(string.Format(T.StatusSavedFormat, entry.Name), false, T.Open, () => BpHost.OpenBlueprint(saved));
+                saved(entry);
             }
         }
 

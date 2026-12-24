@@ -20,6 +20,17 @@ Feature: Blueprints
       Then the blueprint file "Lab copy" holds a Storage Bin
       And the blueprint file "Lab copy" holds a Ration Box
 
+  Rule: Parts can be removed from a blueprint without touching the colony
+
+    Scenario: Parts dragged over in edit mode leave the blueprint
+      Given a blueprint "Bin and ladders" of 5 by 2 cells in the library:
+        | part        | x | y | material  |
+        | Ladder      | 0 | 0 | Sandstone |
+        | Ladder      | 1 | 0 | Sandstone |
+        | Storage Bin | 4 | 0 | Sandstone |
+      When the player opens the blueprint "Bin and ladders", presses Edit, drags from cell 0, 0 to cell 1, 1 and saves
+      Then the blueprint file "Bin and ladders" is 1 by 2 cells and holds only a Storage Bin
+
   Rule: Placing a blueprint makes build orders for its parts
 
     Scenario: Placing a blueprint orders its parts

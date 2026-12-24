@@ -19,8 +19,9 @@ Four pillars, set at the start:
 - **Selector**: a sidebar docked at the right edge. Command bar: Capture (pink) | New folder, Import, Open in Explorer, Sort.
   Search box. Tree of folders and blueprints with a quiet `W×H` fact per row; `⋯` on hover. Row menus at the cursor.
   Drag and drop between folders. Keys F2, Del, arrows, Enter. The Resources and Diagnostics panels hide while it shows.
-- **Capture tool**: a drag box with a hover card (`W × H · N parts · N cut by the edge`). Release opens the Save dialog
-  (name, Created by, folder, layer chips with counts; Back / Cancel / Save). The suggested name is the room type that
+- **Capture tool**: a drag box with a hover card (`W × H · N parts · N cut by the edge`). Release opens the capture in
+  the viewer's edit mode, not saved yet; its Save opens the Save dialog (name, Created by, folder, layer chips with
+  counts; Back / Save). The suggested name is the room type that
   fills most of the box when rooms cover a third of it or more ("Barracks"), else the most numerous building ("Wash
   Basin setup").
 - **Viewer** (opens on Details, 600×440 default, resizable, can be parked off screen by dragging or double-clicking the
@@ -28,6 +29,10 @@ Four pillars, set at the start:
   Side bar tabs: **Details** (part card, facts, what it needs and makes, circuits, Show in Explorer), **Steps** (build order
   per layer, session ticks), **Materials** (As saved / Most in stock, swap one material for another), **Place** (Mirror,
   dig open space, outline only, keep placing, apply settings; last-placement counts, Undo last placement, Remove outlines).
+- **Edit mode** (the viewer's Edit button, and every fresh capture): a drag over the drawing, or a click, removes the
+  parts it touches, in the picked layers only; the other mouse buttons pan. Pipes and wires that ran into a removed
+  piece end there and the blueprint shrinks to fit. Undo (Ctrl+Z over the drawing), Save, Save as copy; closing with
+  unsaved edits asks once. The colony is never touched.
 - **Placement**: a ghost on the cursor; green = will be ordered or already there, red = blocked, grey = unavailable,
   yellow cross = dig order. Priority row shown. The rotate key (default O) mirrors.
 
@@ -93,6 +98,9 @@ a `BuildingDef.Build` postfix queues the building and the converters apply once 
   necessary." — no toasts. Messages go in a reserved 24-unit status line at the bottom of the selector, inside dialogs,
   or in the Place tab. Only an All-layers placement with parts left out posts an entry in the game's notification list
   (click opens the blueprint on its Place tab).
+- owner: "there are things around it that i did not want to capture. I should be able to remove those left side ladders
+  from the tool without editing the colony for real" — edit mode, removal only. Adding parts would need the game's build
+  menu in a space of its own (a sandbox room): not tried.
 - Library in the game's Documents folder, not under the mod's config: players can find and share the files.
 - Blocked parts: place what fits and report the rest, as the build tool does. No automatic deconstruct of what is in the way.
 - Settings in `reconstructableState`: a vanilla field, so a save with unfinished blueprint sites loads and finishes without
@@ -133,6 +141,7 @@ Checked in game:
 | Check | Covers | Status |
 |---|---|---|
 | Selector and viewer | selector through the toolbar entry, library actions through the UI layer, viewer layers and tabs, geometry restored | Pass 31/31 under Moono |
+| Edit mode | a capture cleaned up, saved, edited again with undo, copy, discard; real mouse drags | Pass 33/33 under Moono |
 | Placement | orders per layer, materials, rotation, joins, settings on sites, instant build, undo | Pass 151/151 under Moono (needs research done and Sandstone/Copper discovered: `Lab1 unlock:SandStone,Copper`) |
 | Screenshots: `tools/tests/UiShots.cs` (`bp:setup`, `bp:view`, `bp:tab:*`, `bp:close`) | leaves the windows open for screenshots, temp library | Screenshots taken under Moono |
 

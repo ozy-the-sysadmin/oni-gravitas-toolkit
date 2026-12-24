@@ -227,11 +227,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 y = PartCard(y, viewer.SelectedCell.Value) + 10f;
             }
             // Name (path in its tooltip) and notes.
-            LocText name = UiKit.Text(content, "Name", viewer.Entry.Name, UiText.Head(17, UiPalette.Text), TextAlignmentOptions.TopLeft, true);
+            LocText name = UiKit.Text(content, "Name", viewer.DisplayName, UiText.Head(17, UiPalette.Text), TextAlignmentOptions.TopLeft, true);
             float nh = UiText.WrappedHeight(name, ContentWidth - 4f);
             UiKit.Place(name.rectTransform, Pad + 2f, y + 2f, ContentWidth - 4f, nh);
             name.raycastTarget = true;
-            UiKit.Tip(name.gameObject, viewer.Entry.FullPath);
+            if (viewer.Entry != null)
+            {
+                UiKit.Tip(name.gameObject, viewer.Entry.FullPath);
+            }
             y += nh + 6f;
             if (!string.IsNullOrEmpty(bp.Notes))
             {
@@ -268,25 +271,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             // Needs & makes (nominal).
             y = FlowCard(y, analysis);
 
-            // Show in Explorer.
-            UiButton reveal = UiButton.Create(content, "Reveal", BlueprintLibrary.RevealLabel, UiGlyphs.External, 0f, y, 10f, 18f,
-                () =>
-                {
-                    viewer.RevealError = BpLibraryOps.TryReveal(viewer.Entry);
-                    Rebuild();
-                }, viewer.Entry.FullPath, UiButtonKind.Blue, 11, true);
-            reveal.Kind = UiButtonKind.Flat;
-            reveal.FlatHover = Color.clear;
-            reveal.Label.color = UiPalette.Dim;
-            float rw = UiText.Width(reveal.Label) + 26f;
-            UiKit.Place((RectTransform)reveal.transform, Pad + ContentWidth - rw, y, rw, 18f);
-            UiKit.Place(reveal.IconImage.rectTransform, 4f, 3f, 12f, 12f);
-            UiKit.Stretch(reveal.Label.rectTransform, 20f, 0f, 2f, 0f);
-            reveal.Refresh();
-            y += 18f + 9f;
-            if (!string.IsNullOrEmpty(viewer.RevealError))
+            if (viewer.Entry != null)
             {
-                y = Text(viewer.RevealError, UiText.Body(11, BpColors.BadText), y - 5f, 2f, ContentWidth - 4f) + 8f;
+                y = RevealRow(y);
             }
 
             // Parts the file held that could not be read.
@@ -368,7 +355,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
             foreach (FlowRow row in elements)
             {
-                string name = MaterialName(row.Element);
+                string name = BlueprintGame.MaterialKindName(row.Element) ?? MaterialName(row.Element);
                 cy = FactRow(card, cy, UiGlyphs.Dot, name, string.Format(row.KgPerSecond < 0f ? T.FlowInFormat : T.FlowOutFormat, GameUtil.GetFormattedMass(Mathf.Abs(row.KgPerSecond), GameUtil.TimeSlice.PerSecond)), null);
                 TintLastGlyph(card, BlueprintDrawing.ElementColour(row.Element));
             }
@@ -759,12 +746,37 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return text.ToString();
         }
 
+        /// <summary>Show in Explorer, with the reason under it when it failed.</summary>
+        private float RevealRow(float y)
+        {
+            UiButton reveal = UiButton.Create(content, "Reveal", BlueprintLibrary.RevealLabel, UiGlyphs.External, 0f, y, 10f, 18f,
+                () =>
+                {
+                    viewer.RevealError = BpLibraryOps.TryReveal(viewer.Entry);
+                    Rebuild();
+                }, viewer.Entry.FullPath, UiButtonKind.Blue, 11, true);
+            reveal.Kind = UiButtonKind.Flat;
+            reveal.FlatHover = Color.clear;
+            reveal.Label.color = UiPalette.Dim;
+            float rw = UiText.Width(reveal.Label) + 26f;
+            UiKit.Place((RectTransform)reveal.transform, Pad + ContentWidth - rw, y, rw, 18f);
+            UiKit.Place(reveal.IconImage.rectTransform, 4f, 3f, 12f, 12f);
+            UiKit.Stretch(reveal.Label.rectTransform, 20f, 0f, 2f, 0f);
+            reveal.Refresh();
+            y += 18f + 9f;
+            if (!string.IsNullOrEmpty(viewer.RevealError))
+            {
+                y = Text(viewer.RevealError, UiText.Body(11, BpColors.BadText), y - 5f, 2f, ContentWidth - 4f) + 8f;
+            }
+            return y;
+        }
+
         // ---- Steps -------------------------------------------------------------------------------------------
 
         private float Steps(float y)
         {
             BlueprintAnalysis analysis = viewer.Analysis;
-            string path = viewer.Entry.RelativePath;
+            string path = viewer.LibraryPath;
             if (!BpHost.StepTicks.TryGetValue(path, out HashSet<string> done))
             {
                 done = new HashSet<string>();
@@ -1227,7 +1239,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private float LastPlacement(float y)
         {
             PlacementResult last = BpHost.LastResult;
-            if (last != null && string.Equals(BpHost.LastResultPath, viewer.Entry.RelativePath, StringComparison.OrdinalIgnoreCase))
+            if (last != null && string.Equals(BpHost.LastResultPath, viewer.LibraryPath, StringComparison.OrdinalIgnoreCase))
             {
                 // One quiet line with the counts.
                 string counts = BpHost.LastResultOutline ? T.LastPlacementOutline : string.Format(T.LastPlacementFormat, last.Placed);
@@ -1303,7 +1315,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private float UndoButton(float y)
         {
             BlueprintPlacer placer = BlueprintPlacement.Placer;
-            if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.Entry.RelativePath))
+            if (placer != null && placer.CanUndoLast && BpHost.LastPlacementWas(viewer.LibraryPath))
             {
                 UiButton undo = UiButton.Create(content, "Undo", T.UndoLastPlacement, UiGlyphs.Undo, Pad, y, 170f, 20f, () =>
                 {

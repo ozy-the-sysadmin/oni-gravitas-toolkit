@@ -18,9 +18,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
     /// Place button. Resizable from every edge and corner (visible grip), minimum 320×240 of drawing; it can be
     /// slid mostly off screen keeping a grab strip. Geometry and the side bar's state live in the options file
     /// (<see cref="BlueprintsWindowState"/>), re-validated whenever applied. No per-frame work except a hover check
-    /// while the pointer is over the drawing.
+    /// while the pointer is over the drawing. Edit mode: BpViewer.Edit.cs.
     /// </summary>
-    internal sealed class BpViewer : MonoBehaviour
+    internal sealed partial class BpViewer : MonoBehaviour
     {
         public const float SideWidth = 224f;
         private const float MinW = 320f;
@@ -218,13 +218,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             title.offsetMax = Vector2.zero;
             UiKit.Image(title, UiPalette.Pink, null, true);
             UiKit.Icon(title, "Icon", BpIcons.Blueprint, Color.white, 8f, 6f, 16f);
-            titleText = UiKit.Text(title, "Name", Entry.Name.ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
+            titleText = UiKit.Text(title, "Name", DisplayName.ToUpperInvariant(), UiText.Head(15, UiPalette.Text, true));
             UiKit.Stretch(titleText.rectTransform, 30f, 0f, 120f, 0f);
             warnBadge = UiKit.Rect(title, "Warn");
             UiKit.Image(warnBadge, BpColors.BadgeShade, UiGlyphs.Pill, true);
             warnText = UiKit.Text(warnBadge, "Text", string.Empty, UiText.Body(11, BpColors.WarnBarText), TextAlignmentOptions.Center);
             UiKit.Stretch(warnText.rectTransform, 4f, 0f, 4f, 0f);
-            UiButton close = UiButton.Create(title, "Close", null, UiGlyphs.Close, 0f, 0f, 26f, 20f, () => BpHost.CloseViewer(true), T.Close, UiButtonKind.Blue, 12);
+            UiButton close = UiButton.Create(title, "Close", null, UiGlyphs.Close, 0f, 0f, 26f, 20f, CloseClicked, T.Close, UiButtonKind.Blue, 12);
             RectTransform closeRt = (RectTransform)close.transform;
             closeRt.anchorMin = closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
@@ -267,7 +267,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiPointer drawPointer = viewport.gameObject.AddComponent<UiPointer>();
             drawPointer.BeginDrag = BeginPan;
             drawPointer.Dragging = Pan;
-            drawPointer.EndDrag = e => panning = false;
+            drawPointer.EndDrag = e =>
+            {
+                panning = false;
+                if (removing)
+                {
+                    EndRemove();
+                }
+            };
             drawPointer.Click = DrawingClicked;
             drawPointer.Scroll = e =>
             {
@@ -296,6 +303,8 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiButton zoomIn = UiButton.Create(footer, "ZoomIn", null, BpIcons.ZoomIn, 0f, 4f, 26f, 22f, () => Zoom(1.25f, null), T.ZoomIn, UiButtonKind.Blue, 12);
             UiButton fit = UiButton.Create(footer, "Fit", T.Fit, null, 0f, 4f, 30f, 22f, Fit, T.FitTooltip, UiButtonKind.Blue, 12);
             placeButton = UiButton.Create(footer, "Place", T.Place, null, 0f, 3f, 64f, 24f, PlaceClicked, T.PlaceAllTooltip, UiButtonKind.Pink, 14);
+            editButton = UiButton.Create(footer, "Edit", T.Edit, null, 0f, 4f, 40f, 22f, StartEdit, T.EditTooltip, UiButtonKind.Blue, 12);
+            BuildEditBar();
             footerButtons = new[] { (RectTransform)zoomOut.transform, (RectTransform)zoomIn.transform, (RectTransform)fit.transform };
 
             sidePanel = UiKit.Rect(body, "Side");
@@ -427,12 +436,22 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiKit.Place(mainColumn, 0f, 0f, w, h);
             LayoutLayerBar(w);
             UiKit.Place(layerBar, 0f, 0f, w, layerBarHeight);
-            float drawH = Mathf.Max(40f, h - layerBarHeight - FootH);
-            UiKit.Place(viewport, 0f, layerBarHeight, w, drawH);
-            UiKit.Place(footer, 0f, layerBarHeight + drawH, w, FootH);
-            float x = w - 6f - 64f;
-            UiKit.Place((RectTransform)placeButton.transform, x, 3f, PlaceButtonWidth(), 24f);
-            x = w - 6f - PlaceButtonWidth();
+            float top = layerBarHeight + EditBarHeight;
+            float drawH = Mathf.Max(40f, h - top - FootH);
+            LayoutEditBar(w, layerBarHeight);
+            UiKit.Place(viewport, 0f, top, w, drawH);
+            UiKit.Place(footer, 0f, top + drawH, w, FootH);
+            placeButton.gameObject.SetActive(!Editing);
+            editButton.gameObject.SetActive(!Editing);
+            float x = w - 6f;
+            if (!Editing)
+            {
+                x -= PlaceButtonWidth();
+                UiKit.Place((RectTransform)placeButton.transform, x, 3f, PlaceButtonWidth(), 24f);
+                float editWidth = UiText.Width(editButton.Label) + 14f;
+                x -= editWidth + 4f;
+                UiKit.Place((RectTransform)editButton.transform, x, 4f, editWidth, 22f);
+            }
             float[] widths = { 26f, 26f, 30f };
             for (int i = footerButtons.Length - 1; i >= 0; i--)
             {
@@ -470,7 +489,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         {
             float x = 5f;
             float y = 4f;
-            byte placed = BpHost.PlacedLayers(Entry.RelativePath);
+            byte placed = BpHost.PlacedLayers(LibraryPath);
             for (int i = 0; i < layerButtons.Count; i++)
             {
                 UiButton b = layerButtons[i];
@@ -504,6 +523,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 x += bw + 3f;
             }
             layerBarHeight = y + 24f + 5f;
+        }
+
+        private void CloseClicked()
+        {
+            if (MayDiscard())
+            {
+                BpHost.CloseViewer(true);
+            }
         }
 
         public void Revalidate()
@@ -953,22 +980,32 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             return new Vector2(local.x - r.xMin, r.yMax - local.y);
         }
 
-        private Vector2I? CellAt(Vector2 screen)
+        /// <summary>The cell at a screen point, also beyond the blueprint's edges.</summary>
+        private Vector2I RawCellAt(Vector2 screen)
         {
             Vector2 p = ViewLocal(screen);
-            int x = Mathf.FloorToInt((p.x - ox) / cs);
-            int fromTop = Mathf.FloorToInt((p.y - oy) / cs);
-            int y = Blueprint.Height - 1 - fromTop;
-            if (x < 0 || y < 0 || x >= Blueprint.Width || y >= Blueprint.Height)
+            return new Vector2I(Mathf.FloorToInt((p.x - ox) / cs), Blueprint.Height - 1 - Mathf.FloorToInt((p.y - oy) / cs));
+        }
+
+        private Vector2I? CellAt(Vector2 screen)
+        {
+            Vector2I cell = RawCellAt(screen);
+            if (cell.x < 0 || cell.y < 0 || cell.x >= Blueprint.Width || cell.y >= Blueprint.Height)
             {
                 return null;
             }
-            return new Vector2I(x, y);
+            return cell;
         }
 
         private void BeginPan(PointerEventData e)
         {
-            if (e.button != PointerEventData.InputButton.Left)
+            if (Editing && e.button == PointerEventData.InputButton.Left)
+            {
+                BeginRemove(e);
+                return;
+            }
+            // While a drag removes parts, the other mouse buttons move the drawing.
+            if (e.button != PointerEventData.InputButton.Left && !Editing)
             {
                 return;
             }
@@ -979,6 +1016,11 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void Pan(PointerEventData e)
         {
+            if (removing)
+            {
+                DragRemove(e);
+                return;
+            }
             if (!panning)
             {
                 return;
@@ -996,6 +1038,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 return;
             }
             Vector2I? cell = CellAt(e.position);
+            if (Editing)
+            {
+                if (cell.HasValue)
+                {
+                    RemoveParts(new HashSet<int>(VisiblePartsAt(cell.Value)));
+                }
+                return;
+            }
             if (!cell.HasValue || VisiblePartsAt(cell.Value).Count == 0)
             {
                 if (SelectedCell.HasValue)
@@ -1070,9 +1120,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                     SetHover(null);
                     break;
                 }
-                if (!panning)
+                if (!panning && !removing)
                 {
                     SetHover(CellAt(mouse));
+                }
+                if (Editing && Input.GetKeyDown(KeyCode.Z) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
+                {
+                    UndoEdit();
                 }
                 yield return null;
             }
@@ -1131,7 +1185,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         /// itself, and the layer ticks still show what was placed.</summary>
         public void AfterPartialPlacement(bool madeOrders)
         {
-            byte placed = BpHost.PlacedLayers(Entry.RelativePath);
+            byte placed = BpHost.PlacedLayers(LibraryPath);
             byte rest = (byte)(Present & ~placed);
             Selection = rest != 0 && rest != Present ? rest : Present;
             Highlight.Clear();
