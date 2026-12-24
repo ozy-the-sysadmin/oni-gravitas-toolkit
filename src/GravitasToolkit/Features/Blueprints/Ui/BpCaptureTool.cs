@@ -8,7 +8,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
     /// The capture tool: a box DragTool (the game's own box visualizer, area text and cursor, copied from a vanilla drag
-    /// tool's prefab) with a hover card counting what the box holds. The cheap <see cref="BlueprintCapture.Preview"/>
+    /// tool's prefab; the marker on the cell is <see cref="BpCaptureMarker"/>'s) with a hover card counting what the box holds. The cheap <see cref="BlueprintCapture.Preview"/>
     /// runs only when the dragged box changes cell; the card only redraws cached strings. On release the box is
     /// captured; an empty box says so in the hover card and the tool stays; otherwise the Save prompt opens.
     /// Registered in PlayerController.tools by a prefix on PlayerController.OnPrefabInit (<see cref="Register"/>).
@@ -139,6 +139,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             ToolMenu.Instance?.ClearSelection();
             Instance.NoticeLine = null;
             Instance.NoticeHint = null;
+            BpCaptureMarker.Apply(Instance.visualizer);
             PlayerController.Instance.ActivateTool(Instance);
             return true;
         }
