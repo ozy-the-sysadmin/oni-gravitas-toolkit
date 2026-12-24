@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.36.0 - 2026-12-24
+
+### New
+- Open Printables from the alert (off by default): clicking "New Printables are available" opens the window where you pick one, without moving the camera.
+
+### Changed
+- Material finder: also lists the materials found in the ground and lying loose, such as Algae. Pick one nothing is built with to light up where it lies; Next goes from patch to patch.
+
+### Fixed
+- PC interface: materials you do not have enough of are greyed, with a red "No stock" or "Only 50 kg" band. You can still pick them with Plan without materials.
+- With True Tiles, a tile built over a mesh or airflow tile now joins the tiles of the same material around it once it is finished.
+
 ## v0.35.0 - 2026-12-23
 
 ### New
