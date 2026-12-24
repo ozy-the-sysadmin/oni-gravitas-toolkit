@@ -2,6 +2,13 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.33.1 - 2026-12-23
+
+### Fixed
+- Hide alerts: hiding a schedule's alert ("Downtime!", "Work!") now silences its chime too.
+- Compact hover card: clicking the same spot again goes down the card row by row, then back to the top, instead of jumping between rows.
+- Tiles built over other tiles: the tiles beside the order, and the old tile under it, no longer keep their end frames, so the whole row joins.
+
 ## v0.33.0 - 2026-12-23
 
 ### New
