@@ -109,12 +109,12 @@ namespace GravitasToolkit.Features.PcHud
         {
             bool has = data.Format(stat, m, out string value, out string unit);
             bool lit = data.Lit.Contains(stat);
-            bool empty = !has || stat == PcStat.Stock && !m.Enough;
-            CellAt(x, y, w, PcCardData.StatName(stat), value, unit, lit ? PcCardGlyphs.Of(stat) : null, empty, out LocText v, out LocText u);
+            CellAt(x, y, w, PcCardData.StatName(stat), value, unit, lit ? PcCardGlyphs.Of(stat) : null, !has, out LocText v, out LocText u);
             if (stat == PcStat.Stock)
             {
                 storeValue = v;
                 storeUnit = u;
+                v.color = StoreColour(m);
             }
         }
 
@@ -169,15 +169,16 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            PcTheme t = PcKit.T;
             string value = PcCardData.Mass(m.Stock, out string unit);
             if (storeValue.text != value)
             {
                 UiKit.SetText(storeValue, value);
                 UiKit.SetText(storeUnit, unit);
             }
-            storeValue.color = m.Enough ? t.T1 : t.T3;
+            storeValue.color = StoreColour(m);
         }
+
+        private static Color StoreColour(PcCardMaterial m) => m.Enough ? PcKit.T.T1 : PcKit.T.Danger;
 
         // ---- Look ----
 

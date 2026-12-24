@@ -120,7 +120,9 @@ Every list comes from the game's live objects, read when the interface is built:
 - **Card**: on solid glass (`.pk` in the mock). Several ingredients get a row of ingredient tabs. Lit stats: a
   building that overheats lights "Overheats at"; a heat mover lights conductivity and heat capacity; tiles and doors
   light "Blocks radiation" where radiation exists. Sort remembered per building for the session. Fold keeps only
-  the header. An empty grid says "No material found yet." (a new colony has discovered nothing). Name and
+  the header. A material short of the amount to build is grey with a red band ("No stock", "Only 50 kg") and its
+  ingredient tab ends in a red triangle; it can still be picked with Plan without materials. An empty grid says
+  "No material found yet." (a new colony has discovered nothing). Name and
   "Category · size" share one baseline.
 - **Card effects** (`PcCardData.ReadFacts`): read from the building's components, not its effect texts. Takes =
   power, consumed elements (converters, generators), else one pipe line per pipe kind. Makes = products and

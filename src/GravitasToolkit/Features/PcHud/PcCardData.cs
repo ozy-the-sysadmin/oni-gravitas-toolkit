@@ -45,6 +45,7 @@ namespace GravitasToolkit.Features.PcHud
         public Sprite Icon;
         public Color Tint;
         public float Stock;
+        /// <summary>The stock covers the amount to build. A short one may still be picked (Plan without materials).</summary>
         public bool Enough;
     }
 
@@ -480,13 +481,20 @@ namespace GravitasToolkit.Features.PcHud
                     Name = tag.ProperNameStripLink(),
                     Element = ElementLoader.GetElement(tag),
                     Stock = BlueprintGame.Stock(tag),
-                    Enough = selector.IsEnoughMass(tag),
                 };
+                m.Enough = InStock(selector, m.Stock);
                 m.Icon = DeckMaterialCard.Icon(tag, out m.Tint);
                 list.Add(m);
             }
             return list;
         }
+
+        /// <summary>
+        /// Whether a stock covers what the ingredient takes. Not MaterialSelector.IsEnoughMass, which says what can be
+        /// picked: with Plan without materials that is every discovered material.
+        /// </summary>
+        public static bool InStock(MaterialSelector selector, float stock) =>
+            stock >= selector.activeMass || DebugHandler.InstantBuildMode || Game.Instance.SandboxModeActive;
 
         /// <summary>A stat's value for sorting (higher sorts first; NaN when the material has none).</summary>
         public float Number(PcStat stat, PcCardMaterial m)

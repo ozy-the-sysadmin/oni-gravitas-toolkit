@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.PcHud
     /// for the building with their marks, then In store; remembered per building for the session), the filter, a row
     /// of ingredient tabs when the recipe has more than one, and the grid of six columns in its inset. The grid lists the
     /// materials the game offers for the ingredient: the chosen one first, then those in store in the sort's order, then
-    /// those short of the amount greyed at the end (also in that order). Picking a tile does not reorder: the order is
+    /// those short of the amount at the end (also in that order), greyed with a red band that says "No stock" or "Only 50 kg". Picking a tile does not reorder: the order is
     /// made when the card opens, the sort changes or the filter changes.
     /// </summary>
     internal sealed partial class PcCard
@@ -32,9 +32,13 @@ namespace GravitasToolkit.Features.PcHud
         {
             public PcCardMaterial Material;
             public PcButton Button;
-            public CanvasGroup Group;
+            /// <summary>Icon, name and stats: dimmed as one when the material is short, the band stays bright.</summary>
+            public CanvasGroup Body;
+            public Image Icon;
+            public Image Band;
             public LocText Stock;
             public float ShownStock;
+            public bool ShownEnough;
         }
 
         private int ingredient;
@@ -42,6 +46,7 @@ namespace GravitasToolkit.Features.PcHud
         private List<PcCardMaterial> materials = new List<PcCardMaterial>();
         private readonly List<Tile> tiles = new List<Tile>();
         private int shownCandidates;
+        private int shownShort;
         private Tag[] shownSelected = Array.Empty<Tag>();
         private UiScroll grid;
         private RectTransform sortBox;
@@ -346,19 +351,22 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Ingredients ----
 
-        /// <summary>One tab per ingredient (its chosen material), the one the grid edits on.</summary>
+        /// <summary>One tab per ingredient (its chosen material), the one the grid edits on; a short one ends in a red triangle.</summary>
         private void DrawTabs()
         {
             UiKit.DestroyChildren(tabsBox);
             PcTheme t = PcKit.T;
             float x = ContentX;
+            shownShort = ShortIngredients();
             for (int i = 0; i < Ingredients; i++)
             {
                 MaterialSelector selector = Selector(i);
                 Tag tag = selector != null ? selector.CurrentSelectedElement : Tag.Invalid;
                 string name = tag.IsValid ? tag.ProperNameStripLink() : string.Empty;
                 float textW = UiText.Width(name, UiText.Body(14, t.T1));
-                float w = Mathf.Min(220f, 44f + textW);
+                bool lacks = (shownShort & (1 << i)) != 0;
+                float markW = lacks ? 20f : 0f;
+                float w = Mathf.Min(220f, 44f + textW + markW);
                 if (x + w > ContentRight)
                 {
                     break;
@@ -370,9 +378,17 @@ namespace GravitasToolkit.Features.PcHud
                 Sprite icon = tag.IsValid ? DeckMaterialCard.Icon(tag, out tint) : null;
                 if (icon != null)
                 {
-                    PcKit.Icon(tab.transform, "Icon", icon, 10f, 5f, 20f, 20f, tint);
+                    Image image = PcKit.Icon(tab.transform, "Icon", icon, 10f, 5f, 20f, 20f, tint);
+                    if (lacks)
+                    {
+                        image.material = GlobalResources.Instance().AnimMaterialUIDesaturated;
+                    }
                 }
-                Text(tab.transform, "Text", name, 34f, 0f, w - 42f, 30f, 14f, t.T1, i == ingredient);
+                Text(tab.transform, "Text", name, 34f, 0f, w - 42f - markW, 30f, 14f, lacks ? t.T2 : t.T1, i == ingredient);
+                if (lacks)
+                {
+                    PcKit.Icon(tab.transform, "Short", PcGlyphs.Warn, w - 24f, 8f, 14f, 14f, t.Danger);
+                }
                 x += w + 6f;
             }
         }
@@ -423,14 +439,15 @@ namespace GravitasToolkit.Features.PcHud
             PcButton button = Clickable(grid.Content, "Tile", x, y, TileW, TileH, false, () => Pick(picked), null);
             button.Plain = false;
             button.On = on;
-            var tile = new Tile { Material = m, Button = button, Group = button.gameObject.AddComponent<CanvasGroup>() };
+            RectTransform body = PcKit.Rect(button.transform, "Body", 0f, 0f, TileW, TileH);
+            var tile = new Tile { Material = m, Button = button, Body = body.gameObject.AddComponent<CanvasGroup>() };
             if (m.Icon != null)
             {
-                PcKit.Icon(button.transform, "Icon", m.Icon, (TileW - 30f) / 2f, 5f, 30f, 30f, m.Tint);
+                tile.Icon = PcKit.Icon(body, "Icon", m.Icon, (TileW - 30f) / 2f, 5f, 30f, 30f, m.Tint);
             }
-            LocText name = Text(button.transform, "Name", m.Name, 3f, 37f, TileW - 6f, 34f, 12.5f, t.T1, true, TextAlignmentOptions.Center);
+            LocText name = Text(body, "Name", m.Name, 3f, 36f, TileW - 6f, 32f, 12.5f, t.T1, true, TextAlignmentOptions.Center);
             name.textWrappingMode = TextWrappingModes.Normal;
-            float ly = 72f;
+            float ly = 68f;
             int lines = 0;
             foreach (PcStat stat in data.Lit)
             {
@@ -440,15 +457,17 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 data.Format(stat, m, out string value, out string unit);
                 string text = unit.Length > 0 ? value + " " + unit : value;
-                LocText label = Text(button.transform, "Stat", text, 0f, ly, TileW, 16f, 13.5f, t.Pos, true, TextAlignmentOptions.Center);
+                LocText label = Text(body, "Stat", text, 0f, ly, TileW, 16f, 13.5f, t.Pos, true, TextAlignmentOptions.Center);
                 float tw = PcKit.Width(label, text);
                 float gx = (TileW - tw - 16f) / 2f;
-                PcKit.Icon(button.transform, "Mark", PcCardGlyphs.Of(stat), gx, ly + 2f, 12f, 12f, t.Pos);
+                PcKit.Icon(body, "Mark", PcCardGlyphs.Of(stat), gx, ly + 2f, 12f, 12f, t.Pos);
                 UiKit.Place((RectTransform)label.transform, gx + 16f, ly - 1.5f, tw + 4f, 19f);
                 label.alignment = TextAlignmentOptions.Left;
                 ly += 16f;
             }
-            tile.Stock = Text(button.transform, "Stock", string.Empty, 0f, TileH - 20f, TileW, 15f, 12.5f, t.T3, true, TextAlignmentOptions.Center);
+            tile.Band = PcKit.Plate(button.transform, "Band", 4f, TileH - 19f, TileW - 8f, 17f, t.DangerDeep);
+            tile.Stock = Text(button.transform, "Stock", string.Empty, 6f, TileH - 19f, TileW - 12f, 16f, 12.5f, t.T3, true, TextAlignmentOptions.Center);
+            NeverCut(tile.Stock);
             tile.ShownStock = -1f;
             PaintTile(tile);
             return tile;
@@ -458,23 +477,30 @@ namespace GravitasToolkit.Features.PcHud
         {
             PcTheme t = PcKit.T;
             PcCardMaterial m = tile.Material;
-            tile.Group.alpha = m.Enough ? 1f : 0.42f;
-            if (!Mathf.Approximately(tile.ShownStock, m.Stock))
+            tile.Body.alpha = m.Enough ? 1f : 0.45f;
+            if (tile.Icon != null)
+            {
+                tile.Icon.material = m.Enough ? null : GlobalResources.Instance().AnimMaterialUIDesaturated;
+            }
+            tile.Band.enabled = !m.Enough;
+            if (!Mathf.Approximately(tile.ShownStock, m.Stock) || tile.ShownEnough != m.Enough)
             {
                 tile.ShownStock = m.Stock;
-                string value = PcCardData.Mass(m.Stock, out string unit);
-                UiKit.SetText(tile.Stock, value + " " + unit);
+                tile.ShownEnough = m.Enough;
+                string amount = PcCardData.Mass(m.Stock, out string unit) + " " + unit;
+                UiKit.SetText(tile.Stock, m.Enough ? amount : m.Stock >= 0.5f ? string.Format(PcCardText.OnlyStock, amount) : PcCardText.NoStock.ToString());
             }
             tile.Stock.color = m.Enough ? t.T3 : t.DangerText;
         }
 
         private void Pick(PcCardMaterial m)
         {
-            if (!m.Enough)
+            MaterialSelector selector = Selector(ingredient);
+            if (selector == null || !selector.IsEnoughMass(m.Tag))
             {
                 return;
             }
-            DeckPlacing.Choose(Selector(ingredient), m.Tag, false);
+            DeckPlacing.Choose(selector, m.Tag, false);
             PollMaterial();
         }
 
@@ -518,13 +544,33 @@ namespace GravitasToolkit.Features.PcHud
             foreach (PcCardMaterial m in materials)
             {
                 m.Stock = BlueprintGame.Stock(m.Tag);
-                m.Enough = selector.IsEnoughMass(m.Tag);
+                m.Enough = PcCardData.InStock(selector, m.Stock);
             }
             foreach (Tile tile in tiles)
             {
                 PaintTile(tile);
             }
             RefreshStoreCell();
+            if (tabsBox != null && ShortIngredients() != shownShort)
+            {
+                DrawTabs();
+            }
+        }
+
+        /// <summary>The ingredients whose chosen material is short, one bit each.</summary>
+        private int ShortIngredients()
+        {
+            int bits = 0;
+            for (int i = 0; i < Ingredients; i++)
+            {
+                MaterialSelector selector = Selector(i);
+                Tag tag = selector != null ? selector.CurrentSelectedElement : Tag.Invalid;
+                if (tag.IsValid && !PcCardData.InStock(selector, BlueprintGame.Stock(tag)))
+                {
+                    bits |= 1 << i;
+                }
+            }
+            return bits;
         }
 
         /// <summary>Drops what the last drawing made (the objects go with the card).</summary>

@@ -31,6 +31,9 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString BlocksRadiation = "Blocks radiation";
         public static LocString Never = "never";
         public static LocString NoMaterial = "No material found yet.";
+        public static LocString NoStock = "No stock";
+        /// <summary>{0}: the stock, too little to build ("Only 50 kg").</summary>
+        public static LocString OnlyStock = "Only {0}";
         public static LocString NoMatch = "No material matches.";
 
         // Takes / Does / Around it, in plain words.
