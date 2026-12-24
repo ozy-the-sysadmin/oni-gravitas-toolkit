@@ -30,8 +30,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override bool IsWanted(Options options) => options.PcHud;
 
-        /// <summary>The interface should be up: on, and the Steam Deck's compact interface is not.</summary>
-        public static bool Serves => instance != null && instance.Active && !DeckHudWanted;
+        /// <summary>The interface should be up: on, and neither the Steam Deck's compact interface nor the blueprint edit room is.</summary>
+        public static bool Serves => instance != null && instance.Active && !DeckHudWanted && !Blueprints.BpEditRoom.IsOpen;
 
         private static bool DeckHudWanted => SteamDeck.SteamDeck.Serves && Options.Instance.SteamDeckHud;
 

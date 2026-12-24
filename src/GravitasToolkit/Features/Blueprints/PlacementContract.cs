@@ -18,6 +18,11 @@ namespace GravitasToolkit.Features.Blueprints
         public bool OutlineOnly;
         /// <summary>Stay in placement after a confirmed placement.</summary>
         public bool KeepPlacing;
+        /// <summary>Set when parts of a blueprint being edited are moved: they go to the room whole or not at all, and
+        /// only what stands in the way matters (no materials, floors or research).</summary>
+        internal BpEditRoom Room;
+        /// <summary>With <see cref="Room"/>: the blueprint cell under the cursor.</summary>
+        internal Vector2I Grab;
     }
 
     public enum PlacementReason

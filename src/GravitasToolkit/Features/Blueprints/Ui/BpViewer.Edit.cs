@@ -31,6 +31,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private LocText editHint;
         private UiButton undoButton;
         private UiButton cancelButton;
+        private UiButton roomButton;
         private UiButton otherButton;
         private UiButton saveButton;
         private UiButton editButton;
@@ -63,6 +64,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             otherButton = Entry != null
                 ? UiButton.Create(editBar, "Copy", T.SaveAsCopy, null, 0f, 4f, 60f, 24f, SaveCopy, null, UiButtonKind.Blue, 13)
                 : UiButton.Create(editBar, "Again", T.DragAgain, null, 0f, 4f, 60f, 24f, BpHost.CaptureAgain, null, UiButtonKind.Blue, 13);
+            roomButton = UiButton.Create(editBar, "Room", T.RoomEdit, null, 0f, 4f, 60f, 24f, EditClicked, T.RoomEditTooltip, UiButtonKind.Blue, 13);
             saveButton = UiButton.Create(editBar, "Save", T.Save, null, 0f, 4f, 60f, 24f, SaveEdit, null, UiButtonKind.Pink, 13);
             editBar.gameObject.SetActive(false);
             removeBox = UiKit.Image(UiKit.Rect(overlay, "Remove"), BpColors.RemoveBox);
@@ -86,8 +88,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 otherButton.Disabled = Blueprint.Parts.Count == 0;
             }
             float x = width - 6f;
-            foreach (UiButton button in new[] { saveButton, otherButton, cancelButton, undoButton })
+            roomButton.gameObject.SetActive(Entry == null && BpEditRoom.Possible(Blueprint));
+            foreach (UiButton button in new[] { saveButton, otherButton, roomButton, cancelButton, undoButton })
             {
+                if (!button.gameObject.activeSelf)
+                {
+                    continue;
+                }
                 float w = button.Label != null ? Mathf.Max(52f, UiText.Width(button.Label) + 18f) : 28f;
                 x -= w;
                 UiKit.Place((RectTransform)button.transform, x, 4f, w, 24f);
@@ -129,6 +136,15 @@ namespace GravitasToolkit.Features.Blueprints.Ui
                 }
             }
             UiKit.SetText(editHint, text);
+        }
+
+        /// <summary>Edit: the room where there is one, else removing parts from the drawing.</summary>
+        private void EditClicked()
+        {
+            if (!BpHost.OpenRoom(this))
+            {
+                StartEdit();
+            }
         }
 
         public void StartEdit()

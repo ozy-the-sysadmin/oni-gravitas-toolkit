@@ -150,10 +150,22 @@ namespace GravitasToolkit.Features.Blueprints
         }
 
         /// <summary>
-        /// A copy without the parts at <paramref name="removed"/> (indices). Pipes and wires that ran into a removed piece
-        /// end there, and the blueprint shrinks to fit what is left.
+        /// <see cref="Cut"/>, and the blueprint shrinks to fit what is left.
         /// </summary>
         public static Blueprint Without(Blueprint bp, ICollection<int> removed, out BlueprintTrim trim)
+        {
+            Blueprint copy = Cut(bp, removed);
+            trim = EmptyEdges(copy);
+            Crop(copy, trim);
+            copy.Touch();
+            return copy;
+        }
+
+        /// <summary>
+        /// A copy without the parts at <paramref name="removed"/> (indices), the same size. Pipes and wires that ran into a
+        /// removed piece end there.
+        /// </summary>
+        public static Blueprint Cut(Blueprint bp, ICollection<int> removed)
         {
             BlueprintAnalysis before = BlueprintAnalysis.For(bp);
             IReadOnlyList<ResolvedPart> parts = before.Parts;
@@ -207,8 +219,14 @@ namespace GravitasToolkit.Features.Blueprints
                     copy.Carried.Add(new CarriedEntry { Layer = network.Layer, X = cell.x, Y = cell.y, Element = carried });
                 }
             }
-            trim = EmptyEdges(copy);
-            Crop(copy, trim);
+            return copy;
+        }
+
+        /// <summary>The blueprint inside a larger frame, its lower left corner at (left, bottom).</summary>
+        public static Blueprint Framed(Blueprint bp, int left, int bottom, int width, int height)
+        {
+            Blueprint copy = bp.Clone();
+            Crop(copy, new BlueprintTrim { Left = -left, Bottom = -bottom, Right = bp.Width + left - width, Top = bp.Height + bottom - height });
             copy.Touch();
             return copy;
         }
@@ -237,6 +255,7 @@ namespace GravitasToolkit.Features.Blueprints
             return bp.Parts.Count > 0 ? room : default;
         }
 
+        /// <summary>Moves the edges in, or out where the trim is negative.</summary>
         private static void Crop(Blueprint bp, BlueprintTrim trim)
         {
             int width = bp.Width - trim.Left - trim.Right;
@@ -246,7 +265,13 @@ namespace GravitasToolkit.Features.Blueprints
                 byte[] cells = new byte[width * height];
                 for (int y = 0; y < height; y++)
                 {
-                    Array.Copy(bp.ContextCells, (y + trim.Bottom) * bp.Width + trim.Left, cells, y * width, width);
+                    for (int x = 0; x < width; x++)
+                    {
+                        int fromX = x + trim.Left;
+                        int fromY = y + trim.Bottom;
+                        bool inside = fromX >= 0 && fromY >= 0 && fromX < bp.Width && fromY < bp.Height;
+                        cells[y * width + x] = inside ? bp.ContextCells[fromY * bp.Width + fromX] : Blueprint.NoContext;
+                    }
                 }
                 bp.ContextCells = cells;
             }

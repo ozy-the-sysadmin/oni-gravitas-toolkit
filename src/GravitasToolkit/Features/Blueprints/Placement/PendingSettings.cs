@@ -190,6 +190,9 @@ namespace GravitasToolkit.Features.Blueprints
             finishing = null;
         }
 
+        /// <summary>Some buildings have not been given their settings yet.</summary>
+        public static bool Waiting => queue.Count > 0;
+
         /// <summary>Applies the settings once the building has spawned (next frame normally).</summary>
         public static void ApplyWhenSpawned(GameObject building, Dictionary<string, string> settings)
         {

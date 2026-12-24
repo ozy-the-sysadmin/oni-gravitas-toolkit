@@ -56,7 +56,7 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
         {
             get
             {
-                return SteamDeck.Serves && Options.Instance.SteamDeckHud && Game.Instance != null && Game.Instance.GameStarted()
+                return SteamDeck.Serves && Options.Instance.SteamDeckHud && !Blueprints.BpEditRoom.IsOpen && Game.Instance != null && Game.Instance.GameStarted()
                     && GameScreenManager.Instance != null && GameScreenManager.Instance.ssOverlayCanvas != null
                     && TopLeftControlScreen.Instance != null;
             }
