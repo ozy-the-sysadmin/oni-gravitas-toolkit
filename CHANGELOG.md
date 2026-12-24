@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.34.0 - 2026-12-23
+
+### New
+- Blueprints: Edit a blueprint without touching your colony. Drag over the parts you don't want, undo, then save it or save a copy; a new capture opens there first, before you name it.
+
+### Fixed
+- Blueprints: the Capture tool shows a blueprint on the cell under the mouse instead of the dig shovel.
+- Blueprints: a building that takes a kind of material, such as the Deodorizer, now names it instead of showing "Unknown material".
+
 ## v0.33.1 - 2026-12-23
 
 ### Fixed
