@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.35.0 - 2026-12-23
+
+### New
+- Blueprints: Edit opens the blueprint in a room of its own, where you can move, remove and build parts and change materials and settings while your colony waits. Without Spaced Out, Edit still only removes parts.
+
 ## v0.34.0 - 2026-12-23
 
 ### New
