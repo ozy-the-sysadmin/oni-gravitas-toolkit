@@ -234,6 +234,9 @@ namespace GravitasToolkit.Features.PcHud
             Image image = UiKit.Image(rt, tint ?? Color.white, sprite);
             image.preserveAspect = true;
             image.enabled = sprite != null;
+            // Unity lines a sprite that is not square up with the pivot.
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
             return image;
         }
 
@@ -302,6 +305,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>No frame at rest (only hover and on show).</summary>
         public bool Plain;
 
+        /// <summary>Fill at rest and under the mouse in place of the theme's button frame.</summary>
+        public Color? RestColour, HoverColour;
+
         /// <summary>The icon's colour: white for the game's coloured icons; a theme text colour for its white glyph icons.</summary>
         public Color IconTint = Color.white;
         private bool on;
@@ -342,7 +348,8 @@ namespace GravitasToolkit.Features.PcHud
             PcTheme t = PcTheme.Current;
             if (Back != null)
             {
-                Back.color = on ? PcTheme.A(t.Acc, 0.26f) : hover ? PcTheme.A(t.Ink, 0.12f) : Plain ? Color.clear : t.IconFrame;
+                Back.color = on ? PcTheme.A(t.Acc, 0.26f) : hover ? HoverColour ?? PcTheme.A(t.Ink, 0.12f)
+                    : RestColour ?? (Plain ? Color.clear : t.IconFrame);
             }
             if (Ring != null)
             {

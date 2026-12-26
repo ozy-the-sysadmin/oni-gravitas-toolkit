@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using OniKit.Ui;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>
+    /// A management screen drawn by the PC interface: one window hanging from the screens bar, right-aligned, over the
+    /// column. It opens and closes with the game's own screen (its button, key and rules stay the game's), which is kept
+    /// from drawing (<see cref="PcWindows"/>). The whole window is drawn again after every change, its scroll areas where
+    /// they were. Esc goes back one step (<see cref="Back"/>) before it closes; Ctrl+Z takes back the last change.
+    /// </summary>
+    internal abstract class PcWindow
+    {
+        private const float HeadHeight = 80f;
+        private const float Side = 24f;
+        private const float RefreshSeconds = 1f;
+        private const int MaxUndo = 60;
+
+        /// <summary>Right padding and border of the left list.</summary>
+        protected const float RailGap = 15f;
+
+        private readonly Dictionary<string, UiScroll> scrolls = new Dictionary<string, UiScroll>();
+        private readonly Dictionary<string, float> offsets = new Dictionary<string, float>();
+        private readonly List<System.Action> undo = new List<System.Action>();
+        private RectTransform holder;
+        private RectTransform window;
+        private string popup;
+        private RectTransform popupAnchor;
+        private float nextRefresh;
+        private int shownState;
+
+        protected static PcTheme T => PcTheme.Current;
+
+        /// <summary>The game's screen this window stands for.</summary>
+        public abstract KScreen GameScreen { get; }
+
+        protected abstract string Title { get; }
+
+        protected abstract float Width { get; }
+
+        /// <summary>Tallest the window gets; it always ends above the bottom bar.</summary>
+        protected abstract float MaxHeight { get; }
+
+        public bool IsOpen => window != null;
+
+        /// <summary>Draws the title bar's controls, right to left from <paramref name="right"/>, or after the title from <paramref name="left"/>.</summary>
+        protected virtual void DrawHead(RectTransform head, float left, float right)
+        {
+        }
+
+        protected abstract void DrawBody(RectTransform body, float w, float h);
+
+        /// <summary>Fills the open pop-up (<see cref="PopupButton"/>) and returns its size.</summary>
+        protected virtual Vector2 DrawPopup(string key, RectTransform panel) => Vector2.zero;
+
+        /// <summary>One step back inside the window; false when there is none and Esc should close it.</summary>
+        protected virtual bool Back() => false;
+
+        /// <summary>A number that changes when what is shown changed without a click here.</summary>
+        protected abstract int State();
+
+        /// <summary>The window opened: drop what no longer exists.</summary>
+        protected virtual void Opened()
+        {
+        }
+
+        /// <summary>Remembers the present state: the returned action puts it back.</summary>
+        protected abstract System.Action Snapshot();
+
+        public void Open(RectTransform root)
+        {
+            holder = root;
+            popup = null;
+            offsets.Clear();
+            Opened();
+            Redraw();
+        }
+
+        public void Close()
+        {
+            Remember();
+            UiKit.Destroy(window);
+            window = null;
+            holder = null;
+            popup = null;
+            popupAnchor = null;
+            scrolls.Clear();
+        }
+
+        public virtual void Forget()
+        {
+            Close();
+            undo.Clear();
+        }
+
+        public void Tick()
+        {
+            if (window == null || Time.unscaledTime < nextRefresh)
+            {
+                return;
+            }
+            nextRefresh = Time.unscaledTime + RefreshSeconds;
+            if (State() != shownState)
+            {
+                Redraw();
+            }
+        }
+
+        /// <summary>Makes a change the player asked for: it can be taken back, and the window shows it.</summary>
+        protected void Change(System.Action change)
+        {
+            undo.Add(Snapshot());
+            if (undo.Count > MaxUndo)
+            {
+                undo.RemoveAt(0);
+            }
+            change();
+            Redraw();
+        }
+
+        /// <summary>Changes what is shown, not the colony.</summary>
+        protected void Show(System.Action change)
+        {
+            change();
+            popup = null;
+            Redraw();
+        }
+
+        internal void Undo()
+        {
+            if (undo.Count == 0)
+            {
+                return;
+            }
+            System.Action last = undo[undo.Count - 1];
+            undo.RemoveAt(undo.Count - 1);
+            last();
+            popup = null;
+            Redraw();
+        }
+
+        internal void Escape()
+        {
+            if (popup != null)
+            {
+                popup = null;
+                Redraw();
+            }
+            else if (Back())
+            {
+                Redraw();
+            }
+            else
+            {
+                ManagementMenu.Instance.CloseAll();
+            }
+        }
+
+        private void Remember()
+        {
+            foreach (KeyValuePair<string, UiScroll> scroll in scrolls)
+            {
+                if (scroll.Value != null)
+                {
+                    offsets[scroll.Key] = scroll.Value.Offset;
+                }
+            }
+        }
+
+        protected void Redraw()
+        {
+            Remember();
+            scrolls.Clear();
+            UiKit.Destroy(window);
+            popupAnchor = null;
+            float w = Mathf.Min(Width, PcLayout.Width - 28f);
+            float h = Mathf.Min(MaxHeight, PcLayout.BarTop - 14f - PcColumn.Top);
+            window = PcKit.Panel(holder, "Window", PcLayout.Right - w, PcColumn.Top, w, h, PcPanelKind.Solid);
+            PcWindowScreen screen = window.gameObject.AddComponent<PcWindowScreen>();
+            screen.Window = this;
+            screen.ConsumeMouseScroll = true;
+            screen.Activate();
+
+            LocText title = PcKit.Label(window, "Title", Title, Side, 14f, w - 300f, 48f, 34f, T.T0, false, true);
+            PcButton close = PcKit.Button(window, "Close", w - 18f - 36f, 20f, 36f, 36f, PcGlyphs.Cross, 18f, null, null, () => ManagementMenu.Instance.CloseAll());
+            close.IconTint = T.T2;
+            close.Refresh();
+            DrawHead(window, Side + PcKit.Width(title, Title) + 20f, w - 18f - 36f - 26f);
+            RectTransform body = PcKit.Rect(window, "Body", Side, HeadHeight, w - 2f * Side, h - HeadHeight - 20f);
+            DrawBody(body, w - 2f * Side, h - HeadHeight - 20f);
+            if (popup != null)
+            {
+                OpenPopup(w, h);
+            }
+            shownState = State();
+            nextRefresh = Time.unscaledTime + RefreshSeconds;
+        }
+
+        private void OpenPopup(float w, float h)
+        {
+            if (popupAnchor == null)
+            {
+                popup = null;
+                return;
+            }
+            // A click anywhere else closes it.
+            RectTransform catcher = UiKit.Fill(window, "PopupCatcher");
+            UiKit.Image(catcher, Color.clear, null, true);
+            PcButton outside = catcher.gameObject.AddComponent<PcButton>();
+            outside.Silent = true;
+            outside.Clicked = outside.RightClicked = () => Show(() => { });
+            RectTransform panel = PcKit.Panel(window, "Popup", 0f, 0f, 10f, 10f, PcPanelKind.Solid, out Image fill);
+            fill.color = PcTheme.A(T.PanelBase, 1f);
+            Vector2 size = DrawPopup(popup, panel);
+            Vector3[] corners = new Vector3[4];
+            popupAnchor.GetWorldCorners(corners);
+            Vector2 bottomLeft = window.InverseTransformPoint(corners[0]);
+            Vector2 topLeft = window.InverseTransformPoint(corners[1]);
+            float x = Mathf.Min(bottomLeft.x, w - size.x - 12f);
+            float y = -bottomLeft.y + 6f;
+            if (y + size.y > h - 8f)
+            {
+                y = Mathf.Max(8f, Mathf.Min(-topLeft.y - size.y - 6f, h - size.y - 8f));
+            }
+            UiKit.Place(panel, Mathf.Max(8f, x), y, size.x, size.y);
+        }
+
+        // ---- Pieces the windows share ----
+
+        /// <summary>A scroll area that keeps its place when the window is drawn again; set its ContentHeight, then <see cref="Restore"/>.</summary>
+        protected UiScroll Scroll(Transform parent, string name, float x, float y, float w, float h)
+        {
+            UiScroll scroll = UiScroll.Create(parent, name, x, y, w, h);
+            PcKit.ThemeScrollbar(scroll);
+            scrolls[name] = scroll;
+            return scroll;
+        }
+
+        protected void Restore(string name)
+        {
+            if (offsets.TryGetValue(name, out float offset))
+            {
+                scrolls[name].SetOffset(offset);
+            }
+        }
+
+        /// <summary>A text button (optional icon before the text); returns its width.</summary>
+        protected static float TextButton(Transform parent, string text, Sprite icon, float x, float y, bool rightAligned, System.Action click,
+            out PcButton button, string tooltip = null)
+        {
+            const float size = 15.5f;
+            float textW = UiText.Width(text, UiText.Body(16, T.T1, true));
+            float w = 28f + textW + (icon != null ? 27f : 0f);
+            RectTransform rt = PcKit.Rect(parent, "Button " + text, rightAligned ? x - w : x, y, w, 36f);
+            button = Clickable(rt, PcTheme.A(T.Ink, 0.08f), PcTheme.A(T.Ink, 0.17f), 9f, click);
+            float at = 14f;
+            if (icon != null)
+            {
+                PcKit.Icon(rt, "Icon", icon, at, 8.5f, 19f, 19f, T.T1);
+                at += 27f;
+            }
+            PcKit.Label(rt, "Text", text, at, 0f, textW + 4f, 36f, size, T.T1, true).overflowMode = TextOverflowModes.Overflow;
+            PcKit.Tip(rt.gameObject, tooltip);
+            return w;
+        }
+
+        /// <summary>Makes a rectangle clickable with a rest and a hover colour.</summary>
+        protected static PcButton Clickable(RectTransform rt, Color rest, Color over, float radius, System.Action click, System.Action rightClick = null)
+        {
+            PcButton button = rt.gameObject.AddComponent<PcButton>();
+            button.Back = UiKit.Image(rt, rest, PcShapes.Fill(radius, 0f), true);
+            button.RestColour = rest;
+            button.HoverColour = over;
+            button.Clicked = click;
+            button.RightClicked = rightClick;
+            return button;
+        }
+
+        /// <summary>The accent fill and ring of what is chosen.</summary>
+        protected static void Chosen(RectTransform rt, PcButton button, float radius)
+        {
+            button.RestColour = button.HoverColour = PcTheme.A(T.Acc, 0.24f);
+            button.Refresh();
+            UiKit.Image(UiKit.Fill(rt, "Ring"), T.Acc, PcShapes.Outline(radius, 0f, 1.5f));
+        }
+
+        /// <summary>A click on <paramref name="button"/> opens or closes a pop-up under it.</summary>
+        protected void PopupButton(PcButton button, string key)
+        {
+            if (popup == key)
+            {
+                popupAnchor = (RectTransform)button.transform;
+            }
+            button.Clicked = () =>
+            {
+                popup = popup == key ? null : key;
+                Redraw();
+            };
+        }
+
+        protected void ClosePopup() => popup = null;
+
+        /// <summary>A small capital heading.</summary>
+        protected static LocText Caption(Transform parent, string text, float x, float y, float w)
+        {
+            LocText label = PcKit.Label(parent, "Caption", text.ToUpper(CultureInfo.CurrentCulture), x, y, w, 18f, 13.5f, T.T3, true);
+            label.characterSpacing = 8f;
+            return label;
+        }
+
+        /// <summary>The on/off switch; returns its width.</summary>
+        protected static float Switch(Transform parent, float right, float y, bool on, System.Action click, string tooltip)
+        {
+            RectTransform rt = PcKit.Rect(parent, "Switch", right - 46f, y, 46f, 26f);
+            Color back = on ? T.Acc : PcTheme.A(T.Ink, 0.16f);
+            Clickable(rt, back, back, 13f, click);
+            PcKit.Icon(rt, "Knob", PcGlyphs.Dot, on ? 23f : 3f, 3f, 20f, 20f, on ? Color.white : T.T2);
+            PcKit.Tip(rt.gameObject, tooltip);
+            return 46f;
+        }
+
+        /// <summary>A switch with its name before it, right-aligned in the title bar.</summary>
+        protected static void HeadSwitch(RectTransform head, float right, string name, bool on, System.Action click, string tooltip)
+        {
+            Switch(head, right, 25f, on, click, tooltip);
+            float w = UiText.Width(name, UiText.Body(16, T.T2)) + 4f;
+            LocText label = PcKit.Label(head, "SwitchName", name, right - 46f - 14f - w, 25f, w, 26f, 16f, T.T2);
+            label.raycastTarget = true;
+            PcKit.Tip(label.gameObject, tooltip);
+        }
+
+        /// <summary>The red stroke across an icon: not this one.</summary>
+        protected static void Slash(Transform parent, float x, float y, float size)
+        {
+            PcKit.Icon(parent, "Slash", PcGlyphs.Slash, x, y, size, size, T.Danger);
+        }
+
+        /// <summary>Name and icon of the page on the right.</summary>
+        protected static void PageHead(Transform parent, Sprite icon, string text, float w)
+        {
+            float x = 0f;
+            if (icon != null)
+            {
+                PcKit.Icon(parent, "Icon", icon, 0f, 1f, 38f, 38f);
+                x = 50f;
+            }
+            PcKit.Label(parent, "Heading", text, x, 0f, w - x, 40f, 27f, T.T0, false, true);
+        }
+    }
+
+    /// <summary>The window's place in the screen stack: above the game's management menu, so Esc, a right click and Ctrl+Z reach it first.</summary>
+    internal sealed class PcWindowScreen : KScreen
+    {
+        public PcWindow Window;
+
+        public override float GetSortKey() => 30f;
+
+        public override void OnKeyDown(KButtonEvent e)
+        {
+            if (!KInputManager.currentControllerIsGamepad && !e.Consumed && e.TryConsume(global::Action.Escape))
+            {
+                Window.Escape();
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+
+        public override void OnKeyUp(KButtonEvent e)
+        {
+            // A right click on the window lowers a level: it must not also close the screen, as one outside does.
+            if (GetMouseOver)
+            {
+                e.TryConsume(global::Action.MouseRight);
+            }
+            base.OnKeyUp(e);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the game's management screens that have a window of ours from drawing, and opens and closes ours with them. The
+    /// game's tables are not even filled meanwhile (<see cref="Replaces"/>, the TableScreen.ScreenUpdate patch): with many
+    /// Duplicants that is what makes them slow to open. They fill themselves again once ours are gone.
+    /// </summary>
+    internal sealed class PcWindows : PcPart
+    {
+        private static PcWindows shown;
+
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow() };
+        private RectTransform root;
+        private PcWindow open;
+
+        public override string Name => "Windows";
+
+        /// <summary>True when our window stands for this screen now.</summary>
+        public static bool Replaces(KScreen screen)
+        {
+            return shown != null && !shown.Failed && PcHudLayer.Shown && shown.WindowOf(screen) != null;
+        }
+
+        private PcWindow WindowOf(KScreen screen)
+        {
+            foreach (PcWindow window in windows)
+            {
+                if (window.GameScreen == screen)
+                {
+                    return window;
+                }
+            }
+            return null;
+        }
+
+        public override void HideGameParts(Action<Component> hide)
+        {
+            foreach (PcWindow window in windows)
+            {
+                hide(window.GameScreen);
+            }
+        }
+
+        public override void Build(RectTransform holder)
+        {
+            root = holder;
+            shown = this;
+        }
+
+        public override void Tick()
+        {
+            PcPriorityLevels.Tick();
+            ManagementMenu.ScreenData active = ManagementMenu.Instance != null ? ManagementMenu.Instance.activeScreen : null;
+            PcWindow wanted = active != null ? WindowOf(active.screen) : null;
+            if (wanted != open)
+            {
+                open?.Close();
+                open = wanted;
+                PcLayout.WindowOpen = open != null;
+                open?.Open(root);
+            }
+            if (open == null)
+            {
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Z) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && !KeyInput.TextFieldFocused())
+            {
+                open.Undo();
+            }
+            open.Tick();
+        }
+
+        public override void Forget()
+        {
+            foreach (PcWindow window in windows)
+            {
+                window.Forget();
+            }
+            open = null;
+            root = null;
+            shown = null;
+        }
+    }
+}

@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>An asteroid or a rocket's inside, with the Duplicants there now.</summary>
+    internal sealed class PcPlace
+    {
+        public int World;
+        public string Name;
+        public Sprite Icon;
+        public readonly List<MinionIdentity> Crew = new List<MinionIdentity>();
+    }
+
+    /// <summary>The places Duplicants live in, as the management windows list them.</summary>
+    internal static class PcPlaces
+    {
+        /// <summary>
+        /// The asteroids in the game's hotkey order, then the rockets. An asteroid without Duplicants is listed only when
+        /// it is the one on screen or <paramref name="always"/> says so.
+        /// </summary>
+        public static List<PcPlace> List(Predicate<int> always)
+        {
+            List<PcPlace> places = new List<PcPlace>();
+            ClusterManager clusters = ClusterManager.Instance;
+            List<int> asteroids = new List<int>();
+            PcColumnData.Asteroids(asteroids);
+            foreach (int id in asteroids)
+            {
+                PcPlace place = Of(clusters.GetWorld(id));
+                if (place.Crew.Count > 0 || id == clusters.activeWorldId || always(id))
+                {
+                    places.Add(place);
+                }
+            }
+            foreach (WorldContainer world in clusters.WorldContainers)
+            {
+                if (world != null && world.IsModuleInterior)
+                {
+                    places.Add(Of(world));
+                }
+            }
+            return places;
+        }
+
+        private static PcPlace Of(WorldContainer world)
+        {
+            ClusterGridEntity entity = world.GetComponent<ClusterGridEntity>();
+            PcPlace place = new PcPlace
+            {
+                World = world.id,
+                Name = entity != null && world.IsModuleInterior ? entity.Name : world.GetProperName(),
+                Icon = entity != null ? entity.GetUISprite() : null,
+            };
+            foreach (MinionIdentity who in Components.LiveMinionIdentities.GetWorldItems(world.id))
+            {
+                if (who != null)
+                {
+                    place.Crew.Add(who);
+                }
+            }
+            place.Crew.Sort((a, b) => string.Compare(a.GetProperName(), b.GetProperName(), StringComparison.CurrentCulture));
+            return place;
+        }
+
+        /// <summary>The Duplicant's face, from their personality.</summary>
+        public static Sprite Face(MinionIdentity who)
+        {
+            Personality personality = Db.Get().Personalities.TryGet(who.personalityResourceId);
+            return personality != null ? personality.GetMiniIcon() : null;
+        }
+
+        public static bool Exists(int world) => ClusterManager.Instance.GetWorld(world) != null;
+    }
+}

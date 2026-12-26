@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using GravitasToolkit.Core;
 using HarmonyLib;
+using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
 {
@@ -13,7 +14,7 @@ namespace GravitasToolkit.Features.PcHud
     /// hand. Every list comes from the game's live lists (plan categories, overlay toggles, tools, management screens,
     /// meters), so what another mod adds joins in and what is missing leaves no hole. The look is data
     /// (<see cref="PcTheme"/>, Themes/*.json). The game's own pieces are shrunk while it is up and come back intact when it
-    /// goes; only the critter and plant kinds the player pins are saved with the colony. Stands down while the Steam Deck's compact interface is up.
+    /// goes; only what the player pins and the rules set in its windows are saved with the colony. Stands down while the Steam Deck's compact interface is up.
     /// </summary>
     [FeatureInfo(FeatureCategory.Interface, "sprite:icon_category_utilities|sprite:icon_action_dig",
         Summary = "A new colony interface for mouse and keyboard: themed panels built from the game's own lists.", Stage = FeatureStage.Alpha)]
@@ -40,10 +41,44 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.GetTooltipForRequirementsState)),
                 nameof(GetTooltipForRequirementsState_Postfix), "PlanScreen.GetTooltipForRequirementsState");
             PrefabComponents.KeepOnSaveGame<CritterInventoryPins>();
+            Prefix(AccessTools.Method(typeof(TableScreen), nameof(TableScreen.ScreenUpdate)), nameof(ScreenUpdate_Prefix), "TableScreen.ScreenUpdate");
+            Postfix(AccessTools.Method(typeof(Immigration), nameof(Immigration.ApplyDefaultPersonalPriorities)),
+                nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
+            PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);
+            ForgetOnSceneLoad(PcPriorityLevels.Forget);
+        }
+
+        /// <summary>A game table one of our windows stands for is not filled: it stays marked to be, for when ours are gone.</summary>
+        private static bool ScreenUpdate_Prefix(TableScreen __instance)
+        {
+            try
+            {
+                return !PcWindows.Replaces(__instance);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.TableScreen", e);
+                return true;
+            }
+        }
+
+        private static void ApplyDefaultPersonalPriorities_Postfix(GameObject minion)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcPriorityLevels.Arrived(minion);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Arrival", e);
+            }
         }
 
         /// <summary>

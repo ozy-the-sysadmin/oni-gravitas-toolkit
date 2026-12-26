@@ -7,7 +7,8 @@ this page says how the build follows them and where it differs.
 
 Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
 Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
-Only the critter and plant kinds the player pins are saved with the colony.
+Saved with the colony, each added at its first use: the critter and plant kinds the player pins and the errand levels per
+asteroid (`PcPriorityRules`).
 
 ## Structure
 
@@ -28,6 +29,8 @@ Only the critter and plant kinds the player pins are saved with the colony.
 | `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
 | `PcCard*.cs` | The card of the building in hand |
 | `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
+| `Screens/PcWindow.cs` | The window that hangs from the screens bar in place of a management screen: title bar, pop-ups, Esc one step at a time, Ctrl+Z; `PcWindows` opens it with the game's screen |
+| `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
@@ -150,6 +153,14 @@ Every list comes from the game's live objects, read when the interface is built:
   screens and dialogs draw above our layer (their canvases sort at 10 and 20).
 - **Details panel**: the game's own, standing on that stack; the column ends above it, and steps
   aside while it is open where the screen leaves it under 260.
+- **Windows**: the game's management screen stays the one that is open (its button, key and rules); it is kept from
+  drawing, and its table is not filled (`TableScreen.ScreenUpdate`), until the interface goes. Without that patch the
+  table of a large colony is built out of sight at every opening.
+- **Priorities**: an errand level per asteroid or rocket, and per Duplicant (the game's own). Setting an asteroid's
+  gives it to everyone there now; a new Duplicant starts with the levels of the asteroid they arrive on; moving later
+  changes nothing. An asteroid never set shows what new Duplicants get in the game, or where that is Standard, what
+  most Duplicants there have. The first change writes the shown levels of every inhabited asteroid down, so they stop
+  following its Duplicants. "Enable Proximity" is the switch in the title bar.
 
 ## Differences from the mock-ups
 
@@ -162,13 +173,19 @@ Every list comes from the game's live objects, read when the interface is built:
 ## Status
 
 Built (branch `pc-hud`, not pushed, not released): every block of the mock, merged from five parallel parts and
-piloted together in game. Off by default; live toggle; nothing saved.
+piloted together in game. Off by default; live toggle.
 
 Checked in game (Moono, background, 2026-12-20): ToolkitTest (cycle 1) and YT21_LateGame (Spaced Out, 9 asteroids)
 saves; idle, Dig tool with the priority row, Thermo Aquatuner / Tile / Storage Bin / Cot in hand, plumbing overlay,
 search typing, column tabs, hidden alerts list; 1280x800 at 100 % and 135 %, 1920x1080, 2560x1440; the four themes
 and a tint switched live; Steam Deck stand-down and back; option off at load leaves the game's HUD; a save made with
 it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rework/built/` (local).
+
+Priorities, checked in game (Moono, background, 2026-12-26): YT21_LateGame (21
+Duplicants) at 2560x1440 (100 %, 135 %) and 1280x800, B5_E1_SO (one asteroid) at 1920x1080. Turning the interface on and
+opening the window changes no level; an asteroid's level, a Duplicant's, "Same as", "Copy to",
+Ctrl+Z, a Duplicant who arrives; levels and rules after a save and load; the game's screens back with the interface off; the save loads
+without the mod. Not checked: the base game without Spaced Out, the other themes, a real mouse.
 
 Not done / next steps:
 

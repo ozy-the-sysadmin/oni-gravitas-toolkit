@@ -203,7 +203,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The game writes screen names in capitals ("VITALS"); the bar writes them as names ("Vitals").</summary>
-        private static string TitleCase(string text)
+        public static string TitleCase(string text)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -233,10 +233,12 @@ namespace GravitasToolkit.Features.PcHud
         private void Refresh()
         {
             PcTheme t = PcKit.T;
+            // Not the toggle's own state: the game leaves it off when a key opens the screen.
+            ManagementMenu.ScreenData open = ManagementMenu.Instance != null ? ManagementMenu.Instance.activeScreen : null;
             foreach (Entry e in entries)
             {
                 KToggle toggle = e.Toggle;
-                bool on = toggle != null && toggle.isOn && e.HotKey != global::Action.Escape;
+                bool on = toggle != null && open != null && open.toggleInfo.toggle == toggle;
                 e.Button.On = on;
                 e.Button.Dim = toggle != null && !toggle.interactable;
                 if (e.Key != null)

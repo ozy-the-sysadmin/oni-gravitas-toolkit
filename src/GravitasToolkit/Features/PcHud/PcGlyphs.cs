@@ -80,5 +80,45 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>A full disc with a sector cut out: drawn with Image.fillAmount for the cycle's progress.</summary>
         public static Sprite Disc => UiGlyphs.Make("PcDisc", p => p.Disc(8f, 8f, 7.833f), S);
+
+        // ---- Management windows ----
+
+        /// <summary>Levels 0-5 of an errand: barred, two arrows down ... two arrows up.</summary>
+        public static Sprite Level(int level)
+        {
+            switch (level)
+            {
+                case 0: return UiGlyphs.Make("PcLevel0", p =>
+                {
+                    p.Ring(8f, 8f, 5.9f, 2.1f);
+                    p.Line(4f, 12f, 12f, 4f, 2.1f);
+                }, S);
+                case 1: return UiGlyphs.Make("PcLevel1", p =>
+                {
+                    p.Poly(2.4f, 3.1f, 3.1f, 8f, 7.6f, 12.9f, 3.1f);
+                    p.Poly(2.4f, 3.1f, 8.4f, 8f, 12.9f, 12.9f, 8.4f);
+                }, S);
+                case 2: return UiGlyphs.Make("PcLevel2", p => p.Poly(2.4f, 3.1f, 5.8f, 8f, 10.2f, 12.9f, 5.8f), S);
+                case 4: return UiGlyphs.Make("PcLevel4", p => p.Poly(2.4f, 3.1f, 10.2f, 8f, 5.8f, 12.9f, 10.2f), S);
+                case 5: return UiGlyphs.Make("PcLevel5", p =>
+                {
+                    p.Poly(2.4f, 3.1f, 7.6f, 8f, 3.1f, 12.9f, 7.6f);
+                    p.Poly(2.4f, 3.1f, 12.9f, 8f, 8.4f, 12.9f, 12.9f);
+                }, S);
+                default: return UiGlyphs.Make("PcLevel3", p => p.Line(3.6f, 8f, 12.4f, 8f, 2.4f), S);
+            }
+        }
+
+        /// <summary>The arrow that puts something back.</summary>
+        public static Sprite PutBack => UiGlyphs.Make("PcPutBack", p =>
+        {
+            p.Poly(1.8f, 5.6f, 2.8f, 2.4f, 6f, 5.6f, 9.2f);
+            p.Line(2.4f, 6f, 9.6f, 6f, 1.8f);
+            p.Arc(9.6f, 9.6f, 3.6f, -90f, 90f, 1.8f);
+            p.Line(9.6f, 13.2f, 6.4f, 13.2f, 1.8f);
+        }, S);
+
+        /// <summary>A stroke across an icon.</summary>
+        public static Sprite Slash => UiGlyphs.Make("PcSlash", p => p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.5f), S);
     }
 }
