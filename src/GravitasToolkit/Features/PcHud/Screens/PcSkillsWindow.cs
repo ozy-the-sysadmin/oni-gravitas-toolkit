@@ -24,6 +24,9 @@ namespace GravitasToolkit.Features.PcHud
         private const float BoxHeight = 42f;
         private const float BoosterRow = 44f;
         private const int Tiers = 4;
+        private const float IconRoom = 37f;
+        private const float SkillLineSpacing = -22f;
+        private const float DupeLineSpacing = -18f;
 
         /// <summary>One line of the tree.</summary>
         private sealed class Row
@@ -41,12 +44,15 @@ namespace GravitasToolkit.Features.PcHud
             public List<string> Queue;
             public string Hat;
             public List<BionicUpgradeComponent> Boosters;
+
+            public bool Same(Record other) => Learned.SequenceEqual(other.Learned) && SameList(Queue, other.Queue) && Hat == other.Hat && SameList(Boosters, other.Boosters);
+
+            public static bool SameList<T>(List<T> a, List<T> b) => (a ?? new List<T>()).SequenceEqual(b ?? new List<T>());
         }
 
         private readonly Dictionary<string, RectTransform> boxes = new Dictionary<string, RectTransform>();
         private readonly HashSet<string> way = new HashSet<string>();
         private PcLines lines;
-        private Record before, after;
 
         private static SkillsScreen Game => ManagementMenu.Instance.skillsScreen;
 
@@ -54,7 +60,10 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override string Title => PcScreensText.Skills;
 
-        protected override float Width => PcLayout.Tight ? 1290f : 1400f;
+        /// <summary>The base game's tree is a column longer: the window grows, the boxes keep their width.</summary>
+        protected override float Width => (PcLayout.Tight ? 1290f : 1400f) + (LongTree ? PcLayout.Tight ? 280f : 230f : 0f);
+
+        private static bool LongTree => Db.Get().Skills.resources.Exists(skill => skill.tier >= Tiers && global::Game.IsCorrectDlcActiveForCurrentSave(skill));
 
         protected override float MaxHeight => 1180f;
 
@@ -62,6 +71,13 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>Learning cannot be taken back later than while the window is open.</summary>
         protected override void Opened() => ForgetChanges();
+
+        public override void Forget()
+        {
+            base.Forget();
+            boxes.Clear();
+            lines = null;
+        }
 
         // ---- Who ----
 
@@ -109,24 +125,14 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Changes ----
 
-        protected override System.Action Snapshot()
+        protected override Func<System.Action> Before()
         {
-            before = Take();
-            Record from = before;
-            Record to = after = new Record();
-            return () => PutBack(from, to);
-        }
-
-        private void Do(System.Action change)
-        {
-            Change(() =>
+            Record from = Take();
+            return () =>
             {
-                Record to = after;
-                change();
-                Record now = Take();
-                to.Learned = now?.Learned;
-                to.Boosters = now?.Boosters;
-            });
+                Record to = Take();
+                return from == null || to == null || from.Same(to) ? (System.Action)null : () => PutBack(from, to);
+            };
         }
 
         private static Record Take()
@@ -145,7 +151,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Takes back what the click itself did: not what was learned since.</summary>
         private static void PutBack(Record from, Record to)
         {
-            if (from?.Who == null || to.Learned == null)
+            if (from.Who == null)
             {
                 return;
             }
@@ -153,11 +159,14 @@ namespace GravitasToolkit.Features.PcHud
             {
                 from.Who.UnmasterSkill(id);
             }
-            SkillQueue.SetQueue(from.Who.gameObject, from.Queue);
+            if (!Record.SameList(from.Queue, to.Queue))
+            {
+                SkillQueue.SetQueue(from.Who.gameObject, from.Queue);
+            }
             if (from.Boosters != null)
             {
                 IAssignableIdentity owner = from.Who.GetIdentity.assignableProxy.Get();
-                foreach (BionicUpgradeComponent added in to.Boosters.Except(from.Boosters).Where(b => b != null && b.assignee == owner))
+                foreach (BionicUpgradeComponent added in to.Boosters.Except(from.Boosters).Where(b => b != null && IsOf(b, owner)))
                 {
                     added.Unassign();
                 }
@@ -166,11 +175,17 @@ namespace GravitasToolkit.Features.PcHud
                     removed.Assign(owner);
                 }
             }
-            if (HatOf(from.Who) != from.Hat)
+            if (from.Hat != to.Hat && HatOf(from.Who) != from.Hat)
             {
                 WearHat(from.Who, from.Hat);
             }
             Game.RefreshAll();
+        }
+
+        /// <summary>The game assigns a booster to the Duplicant or to their proxy, whichever its screen was opened with.</summary>
+        private static bool IsOf(BionicUpgradeComponent booster, IAssignableIdentity owner)
+        {
+            return booster.assignee != null && !booster.assignee.IsNull() && booster.assignee.GetSoleOwner() == owner.GetSoleOwner();
         }
 
         private static string HatOf(MinionResume who) => string.IsNullOrEmpty(who.TargetHat) ? who.CurrentHat : who.TargetHat;
@@ -266,7 +281,13 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void NameOn(RectTransform row, string name, float right, Color colour)
         {
-            PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 57f, 0f, right - 61f, DupeRow, 17f, colour, true), name);
+            const float overlap = 2f;
+            const float h = DupeRow + 2f * overlap;
+            float w = right - 61f;
+            // A long name takes two lines, and only then smaller letters.
+            LocText label = PcKit.Label(row, "Name", string.Empty, 57f, -overlap, w, h, PcKit.SizeFor(row, new[] { (name, w, h) }, 17f, DupeLineSpacing), colour, true);
+            label.lineSpacing = DupeLineSpacing;
+            PcKit.SetLines(label, name);
         }
 
         private void DrawDuplicant(Transform parent, MinionResume who, PcPlace place, float y, float w)
@@ -430,13 +451,17 @@ namespace GravitasToolkit.Features.PcHud
             float boxW = (w - nameW - (tiers - 1) * gap) / (tiers - 1 + last);
             List<string> queue = SkillQueue.Queued(who.gameObject) ?? new List<string>();
             string waiting = SkillQueue.Waiting(who);
+            // One edge for all the names, also in a row without a picture; a bionic's rows have none.
+            float textW = nameW - (rows.Any(row => !string.IsNullOrEmpty(row.Group.choreGroupIcon)) ? IconRoom : 0f) - 6f;
+            float rowSize = PcKit.SizeFor(tree, rows.Select(row => (RowName(row), textW, HasInterest(who, row) ? 24f : TreeRow)), 16.5f, 0f);
+            float skillSize = PcKit.SizeFor(tree, rows.SelectMany(row => row.Cells).Select(cell => (NameOf(cell.Value.Id), SkillTextWidth(cell.Key == tiers - 1 ? boxW * last : boxW), BoxHeight - 2f)),
+                PcLayout.Tight ? 13f : 14f, SkillLineSpacing);
             for (int i = 0; i < rows.Count; i++)
             {
                 Row row = rows[i];
                 float y = i * TreeRow;
                 bool can = who.IsAbleToLearnSkill(row.Cells.First().Value.Id);
-                who.AptitudeBySkillGroup.TryGetValue(row.Group.Id, out float interest);
-                DrawRowName(tree, row, y, nameW, can, interest > 0f && row.First);
+                DrawRowName(tree, row, y, nameW - 6f - textW, textW, rowSize, can, HasInterest(who, row));
                 if (!can)
                 {
                     if (row.First)
@@ -450,38 +475,47 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 foreach (KeyValuePair<int, Skill> cell in row.Cells)
                 {
-                    DrawSkill(tree, who, cell.Value, queue, waiting, nameW + cell.Key * (boxW + gap), y + (TreeRow - BoxHeight) / 2f, cell.Key == tiers - 1 ? boxW * last : boxW);
+                    DrawSkill(tree, who, cell.Value, queue, waiting, nameW + cell.Key * (boxW + gap), y + (TreeRow - BoxHeight) / 2f, cell.Key == tiers - 1 ? boxW * last : boxW, skillSize);
                 }
             }
             DrawLines(who, gap);
         }
 
-        private static void DrawRowName(Transform tree, Row row, float y, float w, bool can, bool interest)
+        private static bool HasInterest(MinionResume who, Row row) => row.First && who.AptitudeBySkillGroup.TryGetValue(row.Group.Id, out float interest) && interest > 0f;
+
+        private static void DrawRowName(Transform tree, Row row, float y, float x, float nameW, float size, bool can, bool interest)
         {
             string name = RowName(row);
             if (name.Length == 0)
             {
                 return;
             }
-            float x = 0f;
-            Sprite icon = string.IsNullOrEmpty(row.Group.choreGroupIcon) ? null : Assets.GetSprite(row.Group.choreGroupIcon);
-            if (icon != null)
+            string icon = row.Group.choreGroupIcon;
+            if (!string.IsNullOrEmpty(icon))
             {
-                PcKit.Icon(tree, "GroupIcon", icon, 0f, y + 14f, 28f, 28f, PcTheme.A(Color.white, can ? 1f : 0.35f));
-                x = 37f;
+                // The one of Building is a white status icon, the others are coloured pictures.
+                Color tint = icon.StartsWith("status_item", StringComparison.Ordinal) ? T.T0 : Color.white;
+                PcKit.Icon(tree, "GroupIcon", Assets.GetSprite(icon), 0f, y + 14f, 28f, 28f, PcTheme.A(tint, can ? 1f : 0.35f));
             }
-            LocText label = PcKit.Label(tree, "Group", string.Empty, x, interest ? y + 7f : y, w - x - 6f, interest ? 24f : TreeRow, 16.5f, can ? T.T1 : T.T3, true);
+            LocText label = PcKit.Label(tree, "Group", string.Empty, x, interest ? y + 7f : y, nameW, interest ? 24f : TreeRow, size, can ? T.T1 : T.T3, true);
             PcKit.SetLines(label, name);
             if (interest)
             {
-                PcKit.Label(tree, "Interest", PcScreensText.Interest, x, y + 30f, w - x - 6f, 18f, 13.5f, T.AccText, true);
+                PcKit.Label(tree, "Interest", PcScreensText.Interest, x, y + 30f, nameW, 18f, 13.5f, T.AccText, true);
             }
         }
 
         /// <summary>Its number stays on the line of its last word.</summary>
         private static string NameOf(string id) => UiText.Plain(Db.Get().Skills.Get(id).Name).Replace(" I", "\u00A0I");
 
-        private void DrawSkill(RectTransform tree, MinionResume who, Skill skill, List<string> queue, string waiting, float x, float y, float w)
+        private static float SkillIcon => PcLayout.Tight ? 27f : 32f;
+
+        private static float SkillTextLeft => 6f + SkillIcon + 7f;
+
+        /// <summary>The room of a skill's name. On a small screen its number or tick is on the box's corner.</summary>
+        private static float SkillTextWidth(float w) => w - SkillTextLeft - (PcLayout.Tight ? 5f : 35f);
+
+        private void DrawSkill(RectTransform tree, MinionResume who, Skill skill, List<string> queue, string waiting, float x, float y, float w, float size)
         {
             bool learned = who.HasMasteredSkill(skill.Id);
             bool can = !learned && who.CanMasterSkill(who.GetSkillMasteryConditions(skill.Id));
@@ -494,26 +528,31 @@ namespace GravitasToolkit.Features.PcHud
             button.Silent = true;
             button.Hovered = over => Trace(over ? skill : null);
             UiKit.Image(UiKit.Fill(box, "Edge"), learned ? T.Good : lit ? T.Acc : place > 0 ? T.T2 : PcTheme.A(T.Ink, 0.16f), PcShapes.Outline(10f, 0f, lit && !learned ? 2f : 1.5f));
-            float icon = PcLayout.Tight ? 27f : 32f;
+            float icon = SkillIcon;
             UnityEngine.UI.Image badge = PcKit.Icon(box, "Badge", Assets.GetSprite(skill.badge), 6f, (BoxHeight - icon) / 2f, icon, icon, PcTheme.A(Color.white, lit || place > 0 ? 1f : 0.5f));
             if (!lit && place == 0)
             {
                 badge.material = GlobalResources.Instance().AnimMaterialUIDesaturated;
             }
-            float right = w - 8f;
+            float markX = PcLayout.Tight ? w - 14f : w - 32f, markY = PcLayout.Tight ? -8f : 9f;
             if (learned)
             {
-                PcKit.Icon(box, "Learned", UiGlyphs.Check, right - 18f, 12f, 18f, 18f, T.Good);
-                right -= 21f;
+                if (PcLayout.Tight)
+                {
+                    UiKit.Image(PcKit.Rect(box, "LearnedBack", markX, markY, 20f, 20f), Mix(T.Good, 0.16f), PcShapes.Fill(10f, 0f));
+                    PcKit.Icon(box, "Learned", UiGlyphs.Check, markX + 3f, markY + 3f, 14f, 14f, T.Good);
+                }
+                else
+                {
+                    PcKit.Icon(box, "Learned", UiGlyphs.Check, w - 26f, 12f, 18f, 18f, T.Good);
+                }
             }
             else if (place > 0)
             {
-                Number(box, place, right - 24f, 9f);
-                right -= 27f;
+                Number(box, place, markX, markY);
             }
-            float at = 6f + icon + 7f;
-            LocText label = PcKit.Label(box, "Name", string.Empty, at, 1f, right - at, BoxHeight - 2f, PcLayout.Tight ? 13f : 14f, lit || place > 0 ? T.T0 : T.T2, true);
-            label.lineSpacing = -22f;
+            LocText label = PcKit.Label(box, "Name", string.Empty, SkillTextLeft, 1f, SkillTextWidth(w), BoxHeight - 2f, size, lit || place > 0 ? T.T0 : T.T2, true);
+            label.lineSpacing = SkillLineSpacing;
             PcKit.SetLines(label, NameOf(skill.Id), false);
             PcKit.Tip(box.gameObject, Tooltip(who, skill, learned, can, place, waiting));
         }
@@ -569,7 +608,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             SkillWidget widget = Game.GetSkillWidget(id);
             PointerEventData click = new PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = PointerEventData.InputButton.Left };
-            Do(() =>
+            Change(() =>
             {
                 widget.OnPointerDown(click);
                 widget.OnPointerClick(click);
@@ -665,9 +704,9 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.Icon(row, "Icon", Def.GetUISprite(prefab).first, 0f, 6f, 32f, 32f, PcTheme.A(Color.white, idle ? 0.45f : 1f));
                 PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 42f, 0f, w - 42f - 238f, BoosterRow, 16.5f, idle ? T.T3 : T.T1, true), UiText.Plain(prefab.GetProperName()));
                 PcKit.Label(row, "Stock", string.Format(PcScreensText.InStock, stock), w - 232f, 0f, 110f, BoosterRow, 15f, stock > 0 ? T.T2 : T.T3, false, false, TextAlignmentOptions.Right);
-                Step(row, "Less", UiGlyphs.Minus, w - 110f, own > 0, () => Do(() => Remove(bionic, booster)));
+                Step(row, "Less", UiGlyphs.Minus, w - 110f, own > 0, () => Change(() => Remove(bionic, booster)));
                 PcKit.Label(row, "Own", own.ToString(), w - 76f, 0f, 40f, BoosterRow, 17f, own > 0 ? T.T0 : T.T3, true, false, TextAlignmentOptions.Center);
-                Step(row, "More", UiGlyphs.Plus, w - 34f, stock > 0 && bionic.AssignedSlotCount < bionic.UnlockedSlotCount, () => Do(() => Game.IncrementBoosterAssignment(booster)));
+                Step(row, "More", UiGlyphs.Plus, w - 34f, stock > 0 && bionic.AssignedSlotCount < bionic.UnlockedSlotCount, () => Change(() => Game.IncrementBoosterAssignment(booster)));
                 y += BoosterRow;
             }
             return y;
@@ -717,7 +756,7 @@ namespace GravitasToolkit.Features.PcHud
             PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.12f), 8f, () =>
             {
                 ClosePopup();
-                Do(() => WearHat(who, hat));
+                Change(() => WearHat(who, hat));
             });
             if (on)
             {

@@ -267,7 +267,8 @@ namespace GravitasToolkit.Features.PcHud
             t.localScale = Vector3.zero;
         }
 
-        private static void GiveBack(PcPart owner)
+        /// <summary>Shows again what a part (null: every part) kept from drawing.</summary>
+        internal static void GiveBack(PcPart owner)
         {
             scratch.Clear();
             foreach (KeyValuePair<Transform, HiddenPiece> piece in hidden)

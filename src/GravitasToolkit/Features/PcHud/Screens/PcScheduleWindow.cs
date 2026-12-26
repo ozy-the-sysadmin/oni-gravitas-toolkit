@@ -31,7 +31,24 @@ namespace GravitasToolkit.Features.PcHud
             public bool Alarm, Bionic;
             public int Day;
             public List<string> Shifts;
-            public List<Schedulable> Who;
+
+            public bool Same(Kept other) => Schedule == other.Schedule && Name == other.Name && Alarm == other.Alarm && Bionic == other.Bionic
+                && Shifts.SequenceEqual(other.Shifts);
+        }
+
+        /// <summary>All schedules at one moment, and which one each Duplicant has.</summary>
+        private sealed class Record
+        {
+            public readonly List<Kept> Schedules = new List<Kept>();
+            public readonly Dictionary<int, Schedule> Of = new Dictionary<int, Schedule>();
+            public bool DeletedBionic;
+            public int Cycle;
+
+            public Kept Find(Schedule schedule) => Schedules.Find(one => one.Schedule == schedule);
+
+            public bool Same(Record other) => DeletedBionic == other.DeletedBionic && Schedules.Count == other.Schedules.Count
+                && Schedules.Zip(other.Schedules, (a, b) => a.Same(b)).All(same => same)
+                && Of.Count == other.Of.Count && Of.All(one => other.Of.TryGetValue(one.Key, out Schedule schedule) && schedule == one.Value);
         }
 
         /// <summary>The Duplicants of a schedule who are in the same place.</summary>
@@ -52,7 +69,7 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform now;
         private RectTransform ghost;
         private RectTransform aim;
-        private System.Action beforeStroke;
+        private Func<System.Action> beforeStroke;
         private bool renaming;
 
         private static ScheduleManager Manager => ScheduleManager.Instance;
@@ -89,7 +106,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void Opened()
         {
-            Busy = false;
+            ForgetChanges();
             renaming = false;
             if (asked != null)
             {
@@ -198,49 +215,127 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Changes ----
 
-        protected override System.Action Snapshot()
+        protected override Func<System.Action> Before()
         {
-            List<Kept> all = All.Select(schedule => new Kept
-            {
-                Schedule = schedule,
-                Name = schedule.name,
-                Alarm = schedule.alarmActivated,
-                Bionic = schedule.isDefaultForBionics,
-                Day = schedule.ProgressTimetableIdx,
-                Shifts = schedule.GetBlocks().Select(block => block.GroupId).ToList(),
-                Who = schedule.GetAssigned().Select(who => who.Get()).Where(who => who != null).ToList(),
-            }).ToList();
-            bool deletedBionic = Manager.hasDeletedDefaultBionicSchedule;
+            Record from = Take();
             return () =>
             {
-                List<Schedulable> everyone = All.SelectMany(schedule => schedule.GetAssigned()).Select(who => who.Get()).Where(who => who != null).ToList();
-                All.Clear();
-                foreach (Kept one in all)
-                {
-                    Schedule schedule = one.Schedule;
-                    schedule.name = one.Name;
-                    schedule.alarmActivated = one.Alarm;
-                    schedule.isDefaultForBionics = one.Bionic;
-                    if (schedule.GetBlocks().Count != one.Shifts.Count)
-                    {
-                        schedule.ProgressTimetableIdx = one.Day;
-                    }
-                    schedule.blocks = one.Shifts.Select(id => new ScheduleBlock(Db.Get().ScheduleGroups.Get(id).Name, id)).ToList();
-                    schedule.assigned = one.Who.Where(everyone.Contains).Select(who => new Ref<Schedulable>(who)).ToList();
-                    All.Add(schedule);
-                }
-                // Who came since.
-                foreach (Schedulable who in everyone.Where(who => Manager.GetSchedule(who) == null).ToList())
-                {
-                    FirstFor(who).Assign(who);
-                }
-                Manager.hasDeletedDefaultBionicSchedule = deletedBionic;
-                Rebuild();
-                foreach (Schedule schedule in All)
-                {
-                    schedule.Changed();
-                }
+                Record to = Take();
+                return from.Same(to) ? (System.Action)null : () => PutBack(from, to);
             };
+        }
+
+        /// <summary>A Duplicant put in a pod or a rocket and taken out again is another object, with the same proxy.</summary>
+        private static int IdOf(Schedulable who)
+        {
+            MinionAssignablesProxy proxy = who.TryGetComponent(out MinionIdentity live) ? live.assignableProxy.Get()
+                : who.TryGetComponent(out StoredMinionIdentity stored) ? stored.assignableProxy.Get() : null;
+            return proxy != null ? proxy.GetInstanceID() : who.GetInstanceID();
+        }
+
+        private static List<Schedulable> Assigned(Schedule schedule) => schedule.GetAssigned().Select(who => who.Get()).Where(who => who != null).ToList();
+
+        private static Record Take()
+        {
+            Record now = new Record { DeletedBionic = Manager.hasDeletedDefaultBionicSchedule, Cycle = GameClock.Instance.GetCycle() };
+            foreach (Schedule schedule in All)
+            {
+                now.Schedules.Add(new Kept
+                {
+                    Schedule = schedule,
+                    Name = schedule.name,
+                    Alarm = schedule.alarmActivated,
+                    Bionic = schedule.isDefaultForBionics,
+                    Day = schedule.ProgressTimetableIdx,
+                    Shifts = schedule.GetBlocks().Select(block => block.GroupId).ToList(),
+                });
+                foreach (Schedulable who in Assigned(schedule))
+                {
+                    now.Of[IdOf(who)] = schedule;
+                }
+            }
+            return now;
+        }
+
+        /// <summary>
+        /// Takes back what one change did, and only that: who arrived, was stored or came back since, the bionic schedule the
+        /// game added and the day each schedule is at stay.
+        /// </summary>
+        private static void PutBack(Record from, Record to)
+        {
+            Dictionary<Schedulable, Schedule> of = new Dictionary<Schedulable, Schedule>();
+            foreach (Schedule schedule in All)
+            {
+                foreach (Schedulable who in Assigned(schedule))
+                {
+                    of[who] = schedule;
+                }
+            }
+            All.RemoveAll(schedule => to.Find(schedule) != null && from.Find(schedule) == null);
+            foreach (Kept old in from.Schedules)
+            {
+                Kept made = to.Find(old.Schedule);
+                if (made == null)
+                {
+                    old.Schedule.GetAssigned().Clear();
+                    All.Add(old.Schedule);
+                }
+                Restore(old, made, GameClock.Instance.GetCycle() - from.Cycle);
+            }
+            List<Schedule> order = from.Schedules.Select(old => old.Schedule).Where(All.Contains).ToList();
+            order.AddRange(All.Except(order).ToList());
+            All.Clear();
+            All.AddRange(order);
+            foreach (KeyValuePair<Schedulable, Schedule> one in of)
+            {
+                int id = IdOf(one.Key);
+                to.Of.TryGetValue(id, out Schedule made);
+                bool moved = from.Of.TryGetValue(id, out Schedule old) && old != made && one.Value == made;
+                Schedule back = moved ? old : one.Value;
+                back = All.Contains(back) ? back : FirstFor(one.Key);
+                if (back != one.Value)
+                {
+                    one.Value.GetAssigned().RemoveAll(who => who.Get() == one.Key);
+                    back.GetAssigned().Add(new Ref<Schedulable>(one.Key));
+                }
+            }
+            if (from.DeletedBionic != to.DeletedBionic)
+            {
+                Manager.hasDeletedDefaultBionicSchedule = from.DeletedBionic;
+            }
+            // The game's screen first: it reads every hour of the days it knows when a schedule changes.
+            Rebuild();
+            foreach (Schedule schedule in All)
+            {
+                schedule.Changed();
+            }
+        }
+
+        /// <summary>Gives a schedule what a change took; <paramref name="made"/> is what it was after it, null when deleted.</summary>
+        private static void Restore(Kept old, Kept made, int cycles)
+        {
+            Schedule schedule = old.Schedule;
+            if (made == null || made.Name != old.Name)
+            {
+                schedule.name = old.Name;
+            }
+            if (made == null || made.Alarm != old.Alarm)
+            {
+                schedule.alarmActivated = old.Alarm;
+            }
+            if (made == null || made.Bionic != old.Bionic)
+            {
+                schedule.isDefaultForBionics = old.Bionic;
+            }
+            if (made != null && made.Shifts.SequenceEqual(old.Shifts))
+            {
+                return;
+            }
+            schedule.blocks = old.Shifts.Select(id => new ScheduleBlock(Db.Get().ScheduleGroups.Get(id).Name, id)).ToList();
+            int days = Days(schedule);
+            // A deleted one's days went on without it.
+            schedule.ProgressTimetableIdx = made == null ? (old.Day + cycles) % days
+                : Mathf.Clamp(schedule.ProgressTimetableIdx + (made.Shifts.Count != old.Shifts.Count ? old.Day - made.Day : 0), 0, days - 1);
         }
 
         /// <summary>The hidden game screen keeps a row per day and a card per schedule: it makes them again.</summary>
@@ -304,6 +399,12 @@ namespace GravitasToolkit.Features.PcHud
             shown = All[Mathf.Clamp(at, 0, All.Count - 1)];
         }
 
+        private static void ToggleAlarm(Schedule schedule)
+        {
+            schedule.alarmActivated = !schedule.alarmActivated;
+            Rebuild();
+        }
+
         private static void CopyDay(Schedule schedule, int day)
         {
             schedule.InsertTimetable(day + 1, schedule.GetBlocks().GetRange(day * Hours, Hours).Select(block => new ScheduleBlock(block.name, block.GroupId)).ToList());
@@ -340,6 +441,13 @@ namespace GravitasToolkit.Features.PcHud
             return Shifts().Find(group => group.Id == id) ?? Db.Get().ScheduleGroups.Recreation;
         }
 
+        /// <summary>The game's hidden screen lights it too.</summary>
+        private static void PickShift(ScheduleGroup group)
+        {
+            ScheduleScreen.Instance.SelectedPaint = group.Id;
+            ScheduleScreen.Instance.RefreshAllPaintButtons();
+        }
+
         internal static bool Light => T.PanelBase.grayscale > 0.5f;
 
         /// <summary>The game's colour of a shift, light enough for a dark window (its Bedtime is a dark blue).</summary>
@@ -362,7 +470,7 @@ namespace GravitasToolkit.Features.PcHud
                 bool on = group == brush;
                 Color rest = on ? PcTheme.A(colour, 0.22f) : Color.clear;
                 ScheduleGroup picked = group;
-                Clickable(rt, rest, on ? rest : PcTheme.A(T.Ink, 0.08f), 10f, () => Show(() => ScheduleScreen.Instance.SelectedPaint = picked.Id));
+                Clickable(rt, rest, on ? rest : PcTheme.A(T.Ink, 0.08f), 10f, () => Show(() => PickShift(picked)));
                 if (on)
                 {
                     UiKit.Image(UiKit.Fill(rt, "Ring"), colour, PcShapes.Outline(10f, 0f, 1.5f));
@@ -520,7 +628,7 @@ namespace GravitasToolkit.Features.PcHud
             right -= 40f;
             Schedule schedule = shown;
             PcButton alarm = PcKit.Button(page, "Alarm", right - 36f, 2f, 36f, 36f, schedule.alarmActivated ? PcGlyphs.Bell : PcGlyphs.BellOff, 20f, null, null,
-                () => Change(() => schedule.alarmActivated = !schedule.alarmActivated));
+                () => Change(() => ToggleAlarm(schedule)));
             alarm.IconTint = schedule.alarmActivated ? T.T1 : T.T3;
             alarm.Plain = true;
             alarm.Refresh();
@@ -588,9 +696,10 @@ namespace GravitasToolkit.Features.PcHud
             text = text.Trim();
             if (text.Length > 0 && text != schedule.name)
             {
-                Keep(Snapshot());
+                Func<System.Action> changed = Before();
                 schedule.name = text;
                 Rebuild();
+                Keep(changed());
             }
             RedrawSoon();
         }
@@ -676,11 +785,7 @@ namespace GravitasToolkit.Features.PcHud
         // ---- Painting ----
 
         /// <summary>A press on an hour: until the release, everything painted is one change.</summary>
-        internal void StartStroke()
-        {
-            Busy = true;
-            beforeStroke = Snapshot();
-        }
+        internal void StartStroke() => beforeStroke = Before();
 
         /// <summary>Paints the hours from one to another of a day; the pointer may have skipped some between two frames.</summary>
         internal void Paint(PcHours bar, int from, int to)
@@ -698,21 +803,25 @@ namespace GravitasToolkit.Features.PcHud
             }
             if (any)
             {
-                if (beforeStroke != null)
-                {
-                    Keep(beforeStroke);
-                    beforeStroke = null;
-                }
                 KFMOD.PlayUISound(GlobalAssets.GetSound("ScheduleMenu_Select"));
                 bar.Draw();
             }
         }
 
-        internal void EndStroke()
+        internal void EndStroke() => Redraw();
+
+        protected override bool EndDrag()
         {
-            Busy = false;
+            bool dragged = beforeStroke != null || ghost != null;
+            // Null when the colony is being left.
+            if (beforeStroke != null && Manager != null)
+            {
+                Keep(beforeStroke());
+            }
             beforeStroke = null;
-            Redraw();
+            UiKit.Destroy(ghost);
+            ghost = aim = null;
+            return dragged;
         }
 
         /// <summary>The day under the pointer.</summary>
@@ -728,6 +837,7 @@ namespace GravitasToolkit.Features.PcHud
             PopupButton(button, "move" + who.GetInstanceID());
             FillChip(chip, who, name, w);
             PcCarry carry = chip.gameObject.AddComponent<PcCarry>();
+            carry.Window = this;
             carry.Started = at => Lift(who, name, w, at);
             carry.Moved = Carry;
             carry.Dropped = () => Drop(who);
@@ -752,7 +862,6 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Lift(Schedulable who, string name, float w, PointerEventData at)
         {
-            Busy = true;
             ghost = PcKit.Rect(Root, "Carried", 0f, 0f, w, ChipHeight);
             UiKit.Image(ghost, PcTheme.A(T.PanelBase, 1f), PcShapes.Fill(9f, 0f));
             UiKit.Image(UiKit.Fill(ghost, "Ring"), T.Acc, PcShapes.Outline(9f, 0f, 1.5f));
@@ -782,7 +891,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            aim?.GetComponent<PcButton>().Refresh();
+            if (aim != null)
+            {
+                aim.GetComponent<PcButton>().Refresh();
+            }
             aim = over;
             if (over != null)
             {
@@ -792,11 +904,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Drop(Schedulable who)
         {
-            Busy = false;
-            UiKit.Destroy(ghost);
-            ghost = null;
             Schedule to = aim == null ? null : targets.Find(target => target.Value == aim).Key;
-            aim = null;
+            EndDrag();
             if (to != null && who != null && !to.IsAssigned(who))
             {
                 Change(() => Move(who, to));
@@ -986,10 +1095,17 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             painting = true;
-            window.StartStroke();
             last = this;
             lastHour = HourAt(e);
-            window.Paint(this, lastHour, lastHour);
+            try
+            {
+                window.StartStroke();
+                window.Paint(this, lastHour, lastHour);
+            }
+            catch (Exception ex)
+            {
+                Fail(ex);
+            }
         }
 
         public void OnDrag(PointerEventData e)
@@ -998,12 +1114,25 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            // Off the bars, the stroke goes on along the day it was last on.
-            PcHours bar = window.BarAt(e.position, e.pressEventCamera) ?? last;
-            int hour = bar.HourAt(e);
-            window.Paint(bar, bar == last ? lastHour : hour, hour);
-            last = bar;
-            lastHour = hour;
+            try
+            {
+                // Off the bars, the stroke goes on along the day it was last on.
+                PcHours bar = window.BarAt(e.position, e.pressEventCamera) ?? last;
+                int hour = bar.HourAt(e);
+                window.Paint(bar, bar == last ? lastHour : hour, hour);
+                last = bar;
+                lastHour = hour;
+            }
+            catch (Exception ex)
+            {
+                Fail(ex);
+            }
+        }
+
+        private void Fail(Exception e)
+        {
+            painting = false;
+            window.DragFailed(e);
         }
 
         public void OnPointerUp(PointerEventData e)
@@ -1011,7 +1140,14 @@ namespace GravitasToolkit.Features.PcHud
             if (painting && e.button == PointerEventData.InputButton.Left)
             {
                 painting = false;
-                window.EndStroke();
+                try
+                {
+                    window.EndStroke();
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                }
             }
         }
     }
@@ -1019,6 +1155,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>Something picked up with the mouse and dropped elsewhere.</summary>
     internal sealed class PcCarry : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
+        public PcWindow Window;
         public Action<PointerEventData> Started, Moved;
         public System.Action Dropped;
         private bool carrying;
@@ -1030,7 +1167,14 @@ namespace GravitasToolkit.Features.PcHud
                 carrying = true;
                 // The release is a drop, not a click.
                 e.eligibleForClick = false;
-                Started(e);
+                try
+                {
+                    Started(e);
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                }
             }
         }
 
@@ -1038,7 +1182,14 @@ namespace GravitasToolkit.Features.PcHud
         {
             if (carrying)
             {
-                Moved(e);
+                try
+                {
+                    Moved(e);
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                }
             }
         }
 
@@ -1047,8 +1198,21 @@ namespace GravitasToolkit.Features.PcHud
             if (carrying)
             {
                 carrying = false;
-                Dropped();
+                try
+                {
+                    Dropped();
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                }
             }
+        }
+
+        private void Fail(Exception e)
+        {
+            carrying = false;
+            Window.DragFailed(e);
         }
     }
 }

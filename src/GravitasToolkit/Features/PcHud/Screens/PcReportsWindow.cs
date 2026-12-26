@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OniKit.Ui;
@@ -77,7 +78,7 @@ namespace GravitasToolkit.Features.PcHud
             return n;
         }
 
-        protected override System.Action Snapshot() => () => { };
+        protected override Func<System.Action> Before() => () => null;
 
         internal override void Keys()
         {

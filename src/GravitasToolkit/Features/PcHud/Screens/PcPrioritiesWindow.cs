@@ -72,7 +72,11 @@ namespace GravitasToolkit.Features.PcHud
             return had;
         }
 
-        protected override System.Action Snapshot() => PcPriorityLevels.Snapshot();
+        protected override Func<System.Action> Before()
+        {
+            System.Action back = PcPriorityLevels.Snapshot();
+            return () => back;
+        }
 
         private void ListPlaces()
         {

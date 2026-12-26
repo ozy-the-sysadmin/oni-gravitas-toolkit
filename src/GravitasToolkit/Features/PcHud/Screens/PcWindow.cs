@@ -36,7 +36,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected static PcTheme T => PcTheme.Current;
 
-        /// <summary>A press and drag is under way: the window is not drawn again until it ends.</summary>
+        /// <summary>The window is not drawn again by itself for now.</summary>
         protected bool Busy;
 
         protected RectTransform Root => window;
@@ -77,8 +77,14 @@ namespace GravitasToolkit.Features.PcHud
         {
         }
 
-        /// <summary>Remembers the present state: the returned action puts it back.</summary>
-        protected abstract System.Action Snapshot();
+        /// <summary>
+        /// Remembers the present state. Called after a change, what it returns gives the way to take that change back, or
+        /// null when nothing changed.
+        /// </summary>
+        protected abstract Func<System.Action> Before();
+
+        /// <summary>Ends a press and drag under way, if any; what it did until then stays.</summary>
+        protected virtual bool EndDrag() => false;
 
         public void Open(RectTransform root)
         {
@@ -91,6 +97,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Close()
         {
+            EndDrag();
             Remember();
             UiKit.Destroy(window);
             window = null;
@@ -108,7 +115,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Tick()
         {
-            if (window == null || Busy || Time.unscaledTime < nextRefresh)
+            if (window == null || Busy || Time.unscaledTime < nextRefresh || PcHold.Holds(window))
             {
                 return;
             }
@@ -139,14 +146,19 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Makes a change the player asked for: it can be taken back, and the window shows it.</summary>
         protected void Change(System.Action change)
         {
-            Keep(Snapshot());
+            Func<System.Action> changed = Before();
             change();
+            Keep(changed());
             Redraw();
         }
 
         /// <summary>Remembers how to take back a change made here.</summary>
         protected void Keep(System.Action back)
         {
+            if (back == null)
+            {
+                return;
+            }
             undo.Add(back);
             if (undo.Count > MaxUndo)
             {
@@ -167,8 +179,13 @@ namespace GravitasToolkit.Features.PcHud
 
         internal void Undo()
         {
+            bool dragged = EndDrag();
             if (undo.Count == 0)
             {
+                if (dragged)
+                {
+                    Redraw();
+                }
                 return;
             }
             System.Action last = undo[undo.Count - 1];
@@ -185,7 +202,7 @@ namespace GravitasToolkit.Features.PcHud
                 popup = null;
                 Redraw();
             }
-            else if (Back())
+            else if (EndDrag() || Back())
             {
                 Redraw();
             }
@@ -193,6 +210,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 ManagementMenu.Instance.CloseAll();
             }
+        }
+
+        /// <summary>A step of a drag failed: the window is drawn again without it.</summary>
+        internal void DragFailed(Exception e)
+        {
+            Log.WarnOnce("PcHud.Drag", e);
+            RedrawSoon();
         }
 
         private void Remember()
@@ -208,6 +232,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected void Redraw()
         {
+            EndDrag();
             Remember();
             scrolls.Clear();
             UiKit.Destroy(window);
@@ -427,18 +452,34 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void OnKeyDown(KButtonEvent e)
         {
+            try
+            {
+                if (Take(e))
+                {
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                PcWindows.Fail(ex);
+            }
+            base.OnKeyDown(e);
+        }
+
+        private bool Take(KButtonEvent e)
+        {
             if (!KInputManager.currentControllerIsGamepad && !e.Consumed && e.TryConsume(global::Action.Escape))
             {
                 Window.Escape();
-                return;
+                return true;
             }
             // The game's hidden screen would put the keyboard in its own search.
             if (!e.Consumed && e.IsAction(global::Action.Find) && Window.Find())
             {
                 e.TryConsume(global::Action.Find);
-                return;
+                return true;
             }
-            base.OnKeyDown(e);
+            return false;
         }
 
         public override void OnKeyUp(KButtonEvent e)
@@ -467,12 +508,15 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform root;
         private PcWindow open;
 
+        /// <summary>Went wrong: the game's own screen shows in its place until that is closed.</summary>
+        private PcWindow failed;
+
         public override string Name => "Windows";
 
         /// <summary>True when our window stands for this screen now.</summary>
         public static bool Replaces(KScreen screen)
         {
-            return shown != null && !shown.Failed && PcHudLayer.Shown && shown.WindowOf(screen) != null;
+            return shown != null && !shown.Failed && PcHudLayer.Shown && shown.WindowOf(screen) is PcWindow window && window != shown.failed;
         }
 
         /// <summary>The game asked its Research screen to show a research.</summary>
@@ -503,7 +547,10 @@ namespace GravitasToolkit.Features.PcHud
         {
             foreach (PcWindow window in windows)
             {
-                hide(window.GameScreen);
+                if (window != failed)
+                {
+                    hide(window.GameScreen);
+                }
             }
         }
 
@@ -515,15 +562,44 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Tick()
         {
-            PcPriorityLevels.Tick();
-            PcFood.Tick();
+            try
+            {
+                PcPriorityLevels.Tick();
+                PcFood.Tick();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Rules", e);
+            }
+            try
+            {
+                Follow();
+            }
+            catch (Exception e)
+            {
+                Fail(e);
+            }
+        }
+
+        /// <summary>Opens and closes ours with the game's.</summary>
+        private void Follow()
+        {
             ManagementMenu.ScreenData active = ManagementMenu.Instance != null ? ManagementMenu.Instance.activeScreen : null;
             PcWindow wanted = active != null ? WindowOf(active.screen) : null;
+            if (wanted == null || wanted != failed)
+            {
+                failed = null;
+            }
+            else
+            {
+                wanted = null;
+            }
             if (wanted != open)
             {
-                open?.Close();
+                PcWindow before = open;
                 open = wanted;
                 PcLayout.WindowOpen = open != null;
+                before?.Close();
                 open?.Open(root);
             }
             if (open == null)
@@ -538,13 +614,37 @@ namespace GravitasToolkit.Features.PcHud
             open.Tick();
         }
 
+        /// <summary>The open window threw: it closes, the others and the rest of the interface stay.</summary>
+        internal static void Fail(Exception e)
+        {
+            PcWindow window = shown?.open;
+            Log.WarnOnce("PcHud." + (window != null ? window.GetType().Name : "Windows"), e);
+            PcLayout.WindowOpen = false;
+            if (window == null)
+            {
+                return;
+            }
+            shown.open = null;
+            shown.failed = window;
+            PcHudLayer.GiveBack(shown);
+            try
+            {
+                window.Forget();
+            }
+            catch (Exception again)
+            {
+                Log.WarnOnce("PcHud.CloseWindow", again);
+            }
+        }
+
         public override void Forget()
         {
+            open = failed = null;
+            PcLayout.WindowOpen = false;
             foreach (PcWindow window in windows)
             {
                 window.Forget();
             }
-            open = null;
             root = null;
             PcFood.Rest();
             shown = null;

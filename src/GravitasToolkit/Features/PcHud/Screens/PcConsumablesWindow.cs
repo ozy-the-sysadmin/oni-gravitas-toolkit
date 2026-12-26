@@ -51,7 +51,11 @@ namespace GravitasToolkit.Features.PcHud
             return inside;
         }
 
-        protected override System.Action Snapshot() => PcFood.Snapshot(places);
+        protected override Func<System.Action> Before()
+        {
+            System.Action back = PcFood.Snapshot(places);
+            return () => back;
+        }
 
         protected override int State()
         {

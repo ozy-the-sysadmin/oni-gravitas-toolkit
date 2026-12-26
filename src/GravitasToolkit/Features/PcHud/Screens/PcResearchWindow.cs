@@ -103,8 +103,6 @@ namespace GravitasToolkit.Features.PcHud
         {
             data = data ?? new PcResearchData();
             note = null;
-            carried = null;
-            Busy = false;
             search.Reset();
             ResearchQueue.ListOrder(queue);
             Tech now = Research.Instance.GetActiveResearch()?.tech;
@@ -138,7 +136,11 @@ namespace GravitasToolkit.Features.PcHud
             return n;
         }
 
-        protected override System.Action Snapshot() => ResearchQueue.Remember();
+        protected override Func<System.Action> Before()
+        {
+            System.Action back = ResearchQueue.Remember();
+            return () => back;
+        }
 
         /// <summary>The points of the research under way move without the window being drawn again.</summary>
         protected override void EverySecond()
@@ -287,15 +289,7 @@ namespace GravitasToolkit.Features.PcHud
             return true;
         }
 
-        protected override bool Back()
-        {
-            if (carried != null)
-            {
-                EndCarry();
-                return true;
-            }
-            return search.Close();
-        }
+        protected override bool Back() => search.Close();
 
         /// <summary>Holds the window as it is while the search is used, or lets it follow the colony again.</summary>
         internal void Hold(bool hold) => Busy = hold;
@@ -443,6 +437,7 @@ namespace GravitasToolkit.Features.PcHud
             if (serves && queue.Count > 1)
             {
                 PcCarry carry = rt.gameObject.AddComponent<PcCarry>();
+                carry.Window = this;
                 carry.Started = at => StartCarry(row, at);
                 carry.Moved = Carry;
                 carry.Dropped = Drop;
@@ -452,10 +447,11 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>A cost with its icon, right-aligned; moves <paramref name="right"/> to its left.</summary>
         private static LocText Cost(Transform parent, ResearchType type, string text, string widest, ref float right, float h, float icon, Color colour)
         {
-            float textW = UiText.Width(widest, UiText.Body(15, colour, true));
-            right -= textW;
-            LocText label = PcKit.Label(parent, "Cost " + type.id, text, right, 0f, textW + 2f, h, 14.5f, colour, true);
+            LocText label = PcKit.Label(parent, "Cost " + type.id, text, 0f, 0f, 10f, h, 14.5f, colour, true);
             label.overflowMode = TextOverflowModes.Overflow;
+            float textW = Mathf.Ceil(Mathf.Max(PcKit.Width(label, widest), PcKit.Width(label, text)));
+            right -= textW;
+            UiKit.Place(label.rectTransform, right, -label.rectTransform.anchoredPosition.y, textW, label.rectTransform.sizeDelta.y);
             right -= icon + 4f;
             CostIcon(parent, type, right, (h - icon) / 2f, icon);
             right -= 9f;
@@ -484,7 +480,6 @@ namespace GravitasToolkit.Features.PcHud
         private void StartCarry(Row row, PointerEventData at)
         {
             carried = row;
-            Busy = true;
             row.Button.Hovered(false);
             row.Root.gameObject.AddComponent<CanvasGroup>().alpha = 0.4f;
             dropLine.SetAsLastSibling();
@@ -526,16 +521,20 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             Tech tech = carried.Tech;
-            EndCarry();
+            EndDrag();
             System.Action back = ResearchQueue.Remember();
             Moved(ResearchQueue.MoveTo(tech, dropGap, out string text, out bool refused), back, text, refused);
         }
 
-        private void EndCarry()
+        protected override bool EndDrag()
         {
+            if (carried == null)
+            {
+                return false;
+            }
             carried = null;
-            Busy = false;
             note = null;
+            return true;
         }
 
         // ---- The branches ----

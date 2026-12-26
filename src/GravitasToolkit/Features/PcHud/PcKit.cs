@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
@@ -164,6 +165,42 @@ namespace GravitasToolkit.Features.PcHud
                 label.raycastTarget = true;
                 Tip(label.gameObject, text);
             }
+        }
+
+        /// <summary>
+        /// The one size for a list of names, at most <paramref name="size"/>: every name fits its box (text, width, height),
+        /// on as many lines as that holds, with no word broken.
+        /// </summary>
+        public static float SizeFor(Transform parent, IEnumerable<(string, float, float)> names, float size, float lineSpacing)
+        {
+            LocText probe = Label(parent, "Measure", string.Empty, 0f, 0f, 100f, 100f, size, Color.clear, true);
+            probe.lineSpacing = lineSpacing;
+            foreach ((string text, float w, float h) in names)
+            {
+                while (size > FitMin && !Fits(probe, text, w, h))
+                {
+                    size -= 0.5f;
+                    probe.fontSize = size;
+                }
+            }
+            UiKit.Destroy(probe.transform);
+            return size;
+        }
+
+        private static bool Fits(LocText label, string text, float w, float h)
+        {
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            if (Width(label, text) <= w)
+            {
+                return true;
+            }
+            // A line may break after a hyphen.
+            if (h < 2f * label.GetPreferredValues("X").y * (1f + label.lineSpacing / 100f) || WidestWord(label, text.Replace("-", "- ")) > w)
+            {
+                return false;
+            }
+            label.textWrappingMode = TextWrappingModes.Normal;
+            return label.GetPreferredValues(text, w, 0f).y <= h;
         }
 
         private static float FittedSize(LocText label, string text, float w, float size, float wrapSize, float maxH, bool shrinkFirst)
