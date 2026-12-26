@@ -33,6 +33,11 @@ namespace GravitasToolkit.Features.PcHud
         private const float RefreshSeconds = 0.25f;
         private const float RoomBesideColumn = 2000f;
         private const float ActionHeight = 62f;
+        private const float ActionText = 13.5f;
+        private const float ActionLine = 18f;
+
+        /// <summary>The game's "Storing: 1 / 2 kg" (Storage.capacityStatusItem): the card has it under Stored.</summary>
+        private const string StoredStatus = "StorageLocker";
 
         /// <summary>The player is typing in the card's search: the new field takes the keyboard back after a redraw.</summary>
         internal static bool TypeAgain;
@@ -84,8 +89,19 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 return;
             }
-            if (target == null || Time.unscaledTime < nextRefresh)
+            if (target == null)
             {
+                return;
+            }
+            if (Input.GetMouseButtonUp(0))
+            {
+                // Rows a click opens get the theme's colours at once.
+                nextRefresh = 0f;
+            }
+            if (Time.unscaledTime < nextRefresh)
+            {
+                body.Skin.Tick();
+                second.Skin.Tick();
                 return;
             }
             nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -97,6 +113,7 @@ namespace GravitasToolkit.Features.PcHud
             head.Refresh();
             page.Refresh();
             FitEmbedded();
+            FitSecond();
         }
 
         private void Open()
@@ -311,7 +328,8 @@ namespace GravitasToolkit.Features.PcHud
             float embedded = embedHolder != null ? body.Fit() : 0f;
             if (embedHolder != null)
             {
-                body.Recolour();
+                body.Skin.Scan();
+                body.Skin.Tick();
             }
             float all = ownHeight + embedded + (embedded > 0f ? 12f : 0f);
             if (Mathf.Abs(all - bodyHeight) < 1f && scroll.ContentHeight == all)
@@ -405,7 +423,7 @@ namespace GravitasToolkit.Features.PcHud
         private void HeadButton(float x, Sprite icon, string tooltip, System.Action click)
         {
             PcButton button = PcKit.Button(card, tooltip, x, 14f, 32f, 32f, icon, 17f, null, tooltip, click);
-            button.IconTint = icon != null && icon.name.StartsWith("Pc", StringComparison.Ordinal) ? T.T2 : Color.white;
+            button.IconTint = T.T2;
             button.Refresh();
         }
 
@@ -684,15 +702,22 @@ namespace GravitasToolkit.Features.PcHud
             StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
             StatusItemGroup.Entry? worst = Worst();
             // The worst one is in the strip above.
-            if (group != null && group.Count > (worst != null ? 1 : 0) && !IsPerson)
+            List<SideScreenContent> screens = PcSettings.Screens();
+            bool stored = screens.Any(screen => screen is CapacityControlSideScreen);
+            if (group != null && !IsPerson)
             {
-                page.Section(PcSelectionText.Status);
+                bool any = false;
                 for (int i = 0; i < group.Count; i++)
                 {
                     StatusItemGroup.Entry entry = group[i];
-                    if (worst != null && entry.id == worst.Value.id)
+                    if (worst != null && entry.id == worst.Value.id || stored && entry.item.Id == StoredStatus)
                     {
                         continue;
+                    }
+                    if (!any)
+                    {
+                        any = true;
+                        page.Section(PcSelectionText.Status);
                     }
                     RectTransform row = PcGamePanel.TextRow(page, entry.GetName(), entry.GetName, entry.item.statusItemClickCallback != null ? entry.OnClick : (System.Action)null);
                     ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
@@ -703,7 +728,6 @@ namespace GravitasToolkit.Features.PcHud
             {
                 PcSettings.DrawPriority(page, target);
             }
-            List<SideScreenContent> screens = PcSettings.Screens();
             List<SideScreenContent> drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Draw)).ToList();
             if (drawn.Count == screens.Count)
             {
@@ -730,10 +754,23 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            const float w = 340f;
+            // At the scale of what the card itself borrows.
+            float gameWidth = ((RectTransform)Game.sideScreen2.transform).rect.width;
+            float inner = gameWidth * (page.Width - 20f) / PcEmbed.GameWidth;
+            float w = inner + 16f;
             secondCard = PcKit.Panel(root, "Second", x - PcLayout.Gap - w, PcColumn.Top, w, 200f, PcPanelKind.Solid);
-            second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, w - 16f, 10f), w - 16f);
-            secondCard.sizeDelta = new Vector2(w, Mathf.Min(second.Fit() + 16f, PcLayout.BarTop - 14f - PcColumn.Top));
+            second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, inner, 10f), inner, gameWidth);
+            FitSecond();
+        }
+
+        private void FitSecond()
+        {
+            if (secondCard != null)
+            {
+                secondCard.sizeDelta = new Vector2(secondCard.sizeDelta.x, Mathf.Min(second.Fit() + 16f, PcLayout.BarTop - 14f - PcColumn.Top));
+                second.Skin.Scan();
+                second.Skin.Tick();
+            }
         }
 
         // ---- Actions ----
@@ -767,15 +804,26 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return 4;
             }
-            float widest = actions.Max(action => UiText.Width(UiText.Plain(action.text), UiText.Body(13, T.T2, true)));
-            return widest < (CardWidth - 28f) / count - 13f ? count : 3;
+            float widest = actions.Max(ActionTextWidth);
+            return widest < ActionWidth(count) - 6f ? count : 3;
         }
 
         private static float ActionsHeight()
         {
             List<KIconButtonMenu.ButtonInfo> actions = Actions();
-            return actions.Count == 0 ? 0f : Mathf.Ceil(actions.Count / (float)PerRow(actions)) * (ActionHeight + 7f) + 17f;
+            return actions.Count == 0 ? 0f : Mathf.Ceil(actions.Count / (float)PerRow(actions)) * (RowHeight(actions) + 7f) + 17f;
         }
+
+        private static float ActionWidth(int perRow) => (CardWidth - 28f - 7f * (perRow - 1)) / perRow;
+
+        /// <summary>All buttons are taller when a name needs two lines.</summary>
+        private static float RowHeight(List<KIconButtonMenu.ButtonInfo> actions)
+        {
+            float room = ActionWidth(PerRow(actions)) - 6f;
+            return ActionHeight + (actions.Any(action => ActionTextWidth(action) > room) ? ActionLine : 0f);
+        }
+
+        private static float ActionTextWidth(KIconButtonMenu.ButtonInfo action) => UiText.Width(UiText.Plain(action.text), UiText.Body(14, T.T2, true)) * ActionText / 14f;
 
         private void DrawActions(float y)
         {
@@ -793,20 +841,21 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform bar = PcKit.Rect(card, "Actions", 0f, y, CardWidth, ActionsHeight());
             PcKit.Rule(bar, "Rule", 0f, 0f, CardWidth, 1f);
             int perRow = PerRow(actions);
-            float w = (CardWidth - 28f - 7f * (perRow - 1)) / perRow;
+            float w = ActionWidth(perRow);
+            float h = RowHeight(actions);
             // The game puts the button used least (deconstruct) first; at the end it is out of the way.
             List<KIconButtonMenu.ButtonInfo> order = actions.Where(a => !IsRemoval(a)).Concat(actions.Where(IsRemoval)).ToList();
             for (int i = 0; i < order.Count; i++)
             {
-                DrawAction(bar, order[i], 14f + (i % perRow) * (w + 7f), 12f + (i / perRow) * (ActionHeight + 7f), w);
+                DrawAction(bar, order[i], 14f + (i % perRow) * (w + 7f), 12f + (i / perRow) * (h + 7f), w, h);
             }
         }
 
         private static bool IsRemoval(KIconButtonMenu.ButtonInfo action) => action.iconName == "action_deconstruct";
 
-        private static void DrawAction(RectTransform bar, KIconButtonMenu.ButtonInfo action, float x, float y, float w)
+        private static void DrawAction(RectTransform bar, KIconButtonMenu.ButtonInfo action, float x, float y, float w, float h)
         {
-            RectTransform rt = PcKit.Rect(bar, "Action " + action.text, x, y, w, ActionHeight);
+            RectTransform rt = PcKit.Rect(bar, "Action " + action.text, x, y, w, h);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
             button.RestColour = PcTheme.A(T.Ink, action.isInteractable ? 0.055f : 0.02f);
@@ -814,9 +863,9 @@ namespace GravitasToolkit.Features.PcHud
             button.Clicked = action.isInteractable ? action.onClick : null;
             button.Refresh();
             float alpha = action.isInteractable ? 1f : 0.4f;
-            PcKit.Icon(rt, "Icon", string.IsNullOrEmpty(action.iconName) ? null : Assets.GetSprite(action.iconName), (w - 24f) / 2f, 8f, 24f, 24f, PcTheme.A(Color.white, alpha));
-            LocText label = PcKit.Label(rt, "Text", string.Empty, 3f, 34f, w - 6f, 26f, 13.5f, PcTheme.A(IsRemoval(action) ? T.Bad : T.T2, alpha), true, false, TextAlignmentOptions.Center);
-            PcKit.SetFitted(label, UiText.Plain(action.text), w - 6f, 13.5f, 12f, 26f);
+            PcKit.Icon(rt, "Icon", string.IsNullOrEmpty(action.iconName) ? null : Assets.GetSprite(action.iconName), (w - 24f) / 2f, 8f, 24f, 24f, PcTheme.A(T.T0, alpha));
+            LocText label = PcKit.Label(rt, "Text", string.Empty, 3f, 34f, w - 6f, h - 36f, ActionText, PcTheme.A(IsRemoval(action) ? T.Bad : T.T2, alpha), true, false, TextAlignmentOptions.Center);
+            PcKit.SetLines(label, UiText.Plain(action.text), false);
             PcKit.Tip(rt.gameObject, action.onToolTip != null ? action.onToolTip() : action.GetTooltipText());
         }
     }
