@@ -76,7 +76,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
         public static float DetailsTop;
 
-        /// <summary>A window (Priorities) covers the column: it is not drawn under it.</summary>
+        /// <summary>A window (Priorities, Consumables) covers the column: it is not drawn under it.</summary>
         public static bool WindowOpen;
 
         /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>

@@ -334,6 +334,28 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.Tip(label.gameObject, tooltip);
         }
 
+        /// <summary>The segments of a title bar, one lit.</summary>
+        protected static void Segments(RectTransform head, float x, IList<string> names, int on, Action<int> pick)
+        {
+            RectTransform back = PcKit.Rect(head, "Segments", x, 19f, 10f, 38f);
+            UiKit.Image(back, PcTheme.A(T.Shade, 0.32f), PcShapes.Fill(T.RadiusS, 0f));
+            float at = 3f;
+            for (int i = 0; i < names.Count; i++)
+            {
+                int index = i;
+                float textW = UiText.Width(names[i], UiText.Body(16, T.T0, true));
+                RectTransform rt = PcKit.Rect(back, names[i], at, 3f, textW + 26f, 32f);
+                PcButton button = Clickable(rt, Color.clear, PcTheme.A(T.Ink, 0.08f), 8f, () => pick(index));
+                if (i == on)
+                {
+                    Chosen(rt, button, 8f);
+                }
+                PcKit.Label(rt, "Text", names[i], 0f, 0f, textW + 26f, 32f, 15.5f, i == on ? T.T0 : T.T2, true, false, TextAlignmentOptions.Center);
+                at += textW + 28f;
+            }
+            back.sizeDelta = new Vector2(at + 1f, 38f);
+        }
+
         /// <summary>The red stroke across an icon: not this one.</summary>
         protected static void Slash(Transform parent, float x, float y, float size)
         {
@@ -390,7 +412,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         private static PcWindows shown;
 
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow() };
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow() };
         private RectTransform root;
         private PcWindow open;
 
@@ -431,6 +453,7 @@ namespace GravitasToolkit.Features.PcHud
         public override void Tick()
         {
             PcPriorityLevels.Tick();
+            PcFood.Tick();
             ManagementMenu.ScreenData active = ManagementMenu.Instance != null ? ManagementMenu.Instance.activeScreen : null;
             PcWindow wanted = active != null ? WindowOf(active.screen) : null;
             if (wanted != open)
@@ -459,6 +482,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             open = null;
             root = null;
+            PcFood.Rest();
             shown = null;
         }
     }

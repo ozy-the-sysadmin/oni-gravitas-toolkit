@@ -23,6 +23,8 @@
     <!-- The Randomise Looks tool subclasses FilteredDragTool; same reason. -->
     <DoNotPublicize Include="Assembly-CSharp:FilteredDragTool.GetDefaultFilters" />
     <DoNotPublicize Include="Assembly-CSharp:FilteredDragTool.OnOverlayChanged" />
+    <!-- The Consumables window subscribes to this event; publicized, its backing field would clash with it. -->
+    <DoNotPublicize Include="Assembly-CSharp:ConsumerManager.OnDiscover" />
     <!-- Dupe Life's shared bed subscribes to this event; publicized, its backing field would clash with it. -->
     <DoNotPublicize Include="Assembly-CSharp:Assignable.OnAssign" />
   </ItemGroup>

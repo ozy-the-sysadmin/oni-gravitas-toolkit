@@ -2,7 +2,7 @@ namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
     /// Text of the PC interface's management windows, keyed under STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS
-    /// (documentation/translations.md). Read when shown. Errand and level names are the game's.
+    /// (documentation/translations.md). Read when shown. Errand, level, food and medicine names are the game's.
     /// </summary>
     internal static class PcScreensText
     {
@@ -18,5 +18,30 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString LevelWho = "{0}: {1}";
         public static LocString RaiseLower = "Click to raise, right click to lower.";
         public static LocString WhoIsBest = "Click to sort the Duplicants by who is best at it.";
+
+        public static LocString Consumables = "Consumables";
+        public static LocString Food = "Food";
+        public static LocString Medicine = "Medicine";
+        public static LocString Bionics = "Bionics";
+        public static LocString NewFoods = "New foods";
+        public static LocString NewFoodsTip = "Allow foods as they are discovered.";
+        public static LocString Everyone = "Everyone";
+        public static LocString Asteroids = "Asteroids";
+        public static LocString Duplicants = "Duplicants";
+        public static LocString EveryoneEats = "Everyone eats";
+        public static LocString NameEats = "{0} eats";
+        public static LocString EveryoneTakes = "Everyone takes";
+        public static LocString NameTakes = "{0} takes";
+        public static LocString EveryoneUses = "Everyone uses";
+        public static LocString NameUses = "{0} uses";
+        public static LocString SameAsEveryone = "Same as everyone";
+        public static LocString All = "All";
+        public static LocString None = "None";
+        public static LocString Only = "Only";
+        public static LocString Nothing = "Nothing";
+        public static LocString More = "+{0}";
+        public static LocString RightClickOnly = "Right click: only this.";
+        public static LocString Quality = "Quality {0}: click to allow or forbid all of it.";
+        public static LocString AddDuplicant = "Choose for one Duplicant.";
     }
 }

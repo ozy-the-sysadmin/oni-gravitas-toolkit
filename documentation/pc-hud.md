@@ -7,8 +7,8 @@ this page says how the build follows them and where it differs.
 
 Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
 Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
-Saved with the colony, each added at its first use: the critter and plant kinds the player pins and the errand levels per
-asteroid (`PcPriorityRules`).
+Saved with the colony, each added at its first use: the critter and plant kinds the player pins, the errand levels per
+asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 
 ## Structure
 
@@ -31,6 +31,7 @@ asteroid (`PcPriorityRules`).
 | `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
 | `Screens/PcWindow.cs` | The window that hangs from the screens bar in place of a management screen: title bar, pop-ups, Esc one step at a time, Ctrl+Z; `PcWindows` opens it with the game's screen |
 | `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
+| `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
@@ -161,6 +162,12 @@ Every list comes from the game's live objects, read when the interface is built:
   changes nothing. An asteroid never set shows what new Duplicants get in the game, or where that is Standard, what
   most Duplicants there have. The first change writes the shown levels of every inhabited asteroid down, so they stop
   following its Duplicants. "Enable Proximity" is the switch in the title bar.
+- **Consumables**: the most specific rule wins: Duplicant, place, everyone. "Everyone" is the game's own list for new
+  Duplicants. The result is written into each Duplicant's own permissions. Without saved rules they are read from
+  the permissions: what all Duplicants share is everyone's, what all of a place share is the place's, the rest is each
+  Duplicant's. Permissions changed while the interface was off become the Duplicant's own rules when it is back.
+  Food a Duplicant cannot eat (bionics) is not listed for them. An amount is amber under one cycle of food for those
+  it is listed for. "New foods" off forbids a food for everyone when it is discovered.
 
 ## Differences from the mock-ups
 
@@ -181,10 +188,10 @@ search typing, column tabs, hidden alerts list; 1280x800 at 100 % and 135 %, 192
 and a tint switched live; Steam Deck stand-down and back; option off at load leaves the game's HUD; a save made with
 it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rework/built/` (local).
 
-Priorities, checked in game (Moono, background, 2026-12-26): YT21_LateGame (21
+Priorities and Consumables, checked in game (Moono, background, 2026-12-26): YT21_LateGame (21
 Duplicants) at 2560x1440 (100 %, 135 %) and 1280x800, B5_E1_SO (one asteroid) at 1920x1080. Turning the interface on and
-opening the window changes no level; an asteroid's level, a Duplicant's, "Same as", "Copy to",
-Ctrl+Z, a Duplicant who arrives; levels and rules after a save and load; the game's screens back with the interface off; the save loads
+opening both windows changes no level and no permission; an asteroid's level, a Duplicant's, "Same as", "Copy to",
+Ctrl+Z, a Duplicant who arrives; food rules at the three ranks; levels and rules after a save and load; the game's screens back with the interface off; the save loads
 without the mod. Not checked: the base game without Spaced Out, the other themes, a real mouse.
 
 Not done / next steps:

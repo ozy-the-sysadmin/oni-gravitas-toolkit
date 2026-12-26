@@ -109,6 +109,17 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>Three heads and shoulders: everyone.</summary>
+        public static Sprite People => UiGlyphs.Make("PcPeople", p =>
+        {
+            p.Disc(3.9f, 6f, 1.7f);
+            p.Disc(12.1f, 6f, 1.7f);
+            p.Disc(8f, 5f, 2.3f);
+            p.Arc(3.9f, 11.6f, 2.3f, 180f, 360f, 1.6f);
+            p.Arc(12.1f, 11.6f, 2.3f, 180f, 360f, 1.6f);
+            p.Arc(8f, 12.4f, 3.2f, 180f, 360f, 2.2f);
+        }, S);
+
         /// <summary>The arrow that puts something back.</summary>
         public static Sprite PutBack => UiGlyphs.Make("PcPutBack", p =>
         {

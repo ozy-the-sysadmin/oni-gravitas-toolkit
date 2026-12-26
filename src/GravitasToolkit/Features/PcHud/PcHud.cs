@@ -46,10 +46,12 @@ namespace GravitasToolkit.Features.PcHud
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
+            PrefabComponents.KeepOnSaveGame<PcFoodRules>();
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);
             ForgetOnSceneLoad(PcPriorityLevels.Forget);
+            ForgetOnSceneLoad(PcFood.Forget);
         }
 
         /// <summary>A game table one of our windows stands for is not filled: it stays marked to be, for when ours are gone.</summary>
