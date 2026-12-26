@@ -169,6 +169,23 @@ namespace GravitasToolkit.Features.PcHud
             }
         }, S);
 
+        /// <summary>An arrow up: one place up a list.</summary>
+        public static Sprite MoveUp => UiGlyphs.Make("PcMoveUp", p =>
+        {
+            p.Line(8f, 13.5f, 8f, 3.5f, 2f);
+            p.Line(3.5f, 7.5f, 8f, 3f, 2f);
+            p.Line(12.5f, 7.5f, 8f, 3f, 2f);
+        }, S);
+
+        /// <summary>An arrow up to a bar: to the top of a list.</summary>
+        public static Sprite MoveTop => UiGlyphs.Make("PcMoveTop", p =>
+        {
+            p.Line(2.7f, 2.2f, 13.3f, 2.2f, 2f);
+            p.Line(8f, 14.2f, 8f, 5.8f, 2f);
+            p.Line(4f, 9.4f, 8f, 5.4f, 2f);
+            p.Line(12f, 9.4f, 8f, 5.4f, 2f);
+        }, S);
+
         /// <summary>A stroke across an icon.</summary>
         public static Sprite Slash => UiGlyphs.Make("PcSlash", p => p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.5f), S);
     }

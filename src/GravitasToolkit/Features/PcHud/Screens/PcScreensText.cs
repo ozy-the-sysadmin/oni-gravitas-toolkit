@@ -91,5 +91,20 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Away = "Away";
         public static LocString DragHere = "Drag Duplicants here.";
         public static LocString NoOtherSchedule = "No other schedule";
+
+        public static LocString Research = "Research";
+        public static LocString SearchResearch = "Search a building or recipe";
+        public static LocString Queue = "Queue";
+        public static LocString CancelAll = "Cancel all";
+        public static LocString Cancel = "Cancel";
+        public static LocString Branches = "Branches";
+        public static LocString ClickToStart = "Click a research to start it.";
+        public static LocString Needs = "Needs {0}";
+        public static LocString First = "First: {0}";
+        public static LocString Makes = "Makes {0}";
+        public static LocString RecipeAt = "Recipe at the {0}";
+        public static LocString MadeAt = "Made at the {0}";
+        public static LocString ResearchMany = "Research ({0})";
+        public static LocString Researched = "Done";
     }
 }

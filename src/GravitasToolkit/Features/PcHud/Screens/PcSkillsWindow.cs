@@ -481,13 +481,6 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Its number stays on the line of its last word.</summary>
         private static string NameOf(string id) => UiText.Plain(Db.Get().Skills.Get(id).Name).Replace(" I", "\u00A0I");
 
-        private static Color Mix(Color over, float alpha)
-        {
-            Color c = Color.Lerp(PcTheme.A(T.PanelBase, 1f), PcTheme.A(over, 1f), alpha);
-            c.a = 1f;
-            return c;
-        }
-
         private void DrawSkill(RectTransform tree, MinionResume who, Skill skill, List<string> queue, string waiting, float x, float y, float w)
         {
             bool learned = who.HasMasteredSkill(skill.Id);

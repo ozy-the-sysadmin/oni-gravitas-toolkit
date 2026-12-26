@@ -34,6 +34,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
 | `Screens/PcSkillsWindow.cs`, `PcLines.cs` | Skills: Duplicants with points first, the tree, hats, boosters; the lines between the boxes |
 | `Screens/PcScheduleWindow.cs` | Schedule: the list, the days painted by dragging, Duplicants by place, dragged onto another schedule |
+| `Screens/PcResearchWindow.cs`, `PcResearchSearch.cs`, `PcResearchData.cs` | Research: the queue, one branch of the tree at a time; the search; what each research unlocks |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
@@ -184,6 +185,11 @@ Every list comes from the game's live objects, read when the interface is built:
   (`Schedule.isDefaultForBionics`, which the game saves); copies made on the game's own screen do not. Deleting one moves
   its Duplicants only where they may go, and keeps an ordinary schedule first in the list, which is where the game puts
   new Duplicants. The Exercise shift, its colour and its explanation come from `GymSchedule`.
+- **Research**: a branch is what stands under the game's branch title in its tree (`Tech.category` is wrong for some).
+  A click on a research is a click on the game's own card. Moving, cancelling all and the notes are `ResearchQueue`'s
+  (`ResearchQueueWindow.cs`); with that option off a click replaces the queue, as in the game. The search finds names
+  first, then adds the game's own search terms when few names match. Names of what a research unlocks give way to
+  pictures (names on hover) where the columns are narrow or the screen small. The window is opaque.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,

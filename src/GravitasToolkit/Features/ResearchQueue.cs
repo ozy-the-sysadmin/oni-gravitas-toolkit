@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features
     /// the game's. Clicking a queued technology cancels it and every target that needs it; prerequisites needed only by cancelled targets drop out because the visible
     /// order is derived from the targets, while targets sharing them keep them. Each queued technology shows
     /// its position in a numbered badge, and its name tooltip says how to cancel or queue. The side panel lists the
-    /// queue in the same order (<c>ResearchQueuePanel.cs</c>), where rows are moved by drag or buttons
+    /// queue in the same order (<c>ResearchQueuePanel.cs</c>; <c>ResearchQueueWindow.cs</c> for the PC interface's window), where rows are moved by drag or buttons
     /// (<c>ResearchQueueRows.cs</c>, <c>ResearchQueueMove.cs</c>); a move writes every row into the list.
     ///
     /// Nothing runs per frame. The screen is refreshed when the queue changes while it is shown, or when it is

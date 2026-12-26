@@ -45,6 +45,7 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(Immigration), nameof(Immigration.ApplyDefaultPersonalPriorities)),
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
             Postfix(AccessTools.Method(typeof(HoverTextScreen), nameof(HoverTextScreen.Update)), nameof(HoverTextScreenUpdate_Postfix), "HoverTextScreen.Update");
+            Postfix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.ZoomToTech)), nameof(ZoomToTech_Postfix), "ResearchScreen.ZoomToTech");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
             PrefabComponents.KeepOnSaveGame<PcFoodRules>();
@@ -66,6 +67,18 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Log.WarnOnce("PcHud.TableScreen", e);
                 return true;
+            }
+        }
+
+        private static void ZoomToTech_Postfix(string techID)
+        {
+            try
+            {
+                PcWindows.ShowResearch(techID);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ZoomToTech", e);
             }
         }
 

@@ -66,6 +66,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>One step back inside the window; false when there is none and Esc should close it.</summary>
         protected virtual bool Back() => false;
 
+        /// <summary>The game's Find key: true when the window has a search.</summary>
+        internal virtual bool Find() => false;
+
         /// <summary>A number that changes when what is shown changed without a click here.</summary>
         protected abstract int State();
 
@@ -308,6 +311,14 @@ namespace GravitasToolkit.Features.PcHud
             return button;
         }
 
+        /// <summary>The window's colour with some of another over it, opaque: lines behind a box do not show through.</summary>
+        protected static Color Mix(Color over, float alpha)
+        {
+            Color c = Color.Lerp(PcTheme.A(T.PanelBase, 1f), PcTheme.A(over, 1f), alpha);
+            c.a = 1f;
+            return c;
+        }
+
         /// <summary>The accent fill and ring of what is chosen.</summary>
         protected static void Chosen(RectTransform rt, PcButton button, float radius)
         {
@@ -416,6 +427,12 @@ namespace GravitasToolkit.Features.PcHud
                 Window.Escape();
                 return;
             }
+            // The game's hidden screen would put the keyboard in its own search.
+            if (!e.Consumed && e.IsAction(global::Action.Find) && Window.Find())
+            {
+                e.TryConsume(global::Action.Find);
+                return;
+            }
             base.OnKeyDown(e);
         }
 
@@ -439,7 +456,8 @@ namespace GravitasToolkit.Features.PcHud
     {
         private static PcWindows shown;
 
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow() };
+        private static readonly PcResearchWindow research = new PcResearchWindow();
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research };
         private RectTransform root;
         private PcWindow open;
 
@@ -449,6 +467,15 @@ namespace GravitasToolkit.Features.PcHud
         public static bool Replaces(KScreen screen)
         {
             return shown != null && !shown.Failed && PcHudLayer.Shown && shown.WindowOf(screen) != null;
+        }
+
+        /// <summary>The game asked its Research screen to show a research.</summary>
+        public static void ShowResearch(string id)
+        {
+            if (research.IsOpen && Db.Get().Techs.TryGet(id) is Tech tech)
+            {
+                research.Go(tech);
+            }
         }
 
         private PcWindow WindowOf(KScreen screen)
