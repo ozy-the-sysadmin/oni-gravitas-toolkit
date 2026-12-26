@@ -21,6 +21,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcLayout.cs` | Design units and the edges parts publish for one another |
 | `PcTheme.cs`, `Themes/*.json` | Themes as data |
 | `PcKit.cs`, `PcShapes.cs`, `PcGlyphs.cs`, `PcMirror.cs` | Panels, labels, buttons, key caps; panel shapes; the few glyphs we draw; mirrors of the game's widgets |
+| `PcHold.cs` | When a window or the card waits before drawing itself again |
 | `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time |
 | `PcAlerts*.cs` | Top-left under the time panel: the alerts list and news line |
 | `PcScreensBar.cs` | Top-right: the management screens |
@@ -166,26 +167,32 @@ Every list comes from the game's live objects, read when the interface is built:
   screens and dialogs draw above our layer (their canvases sort at 10 and 20).
 - **Windows**: the game's management screen stays the one that is open (its button, key and rules); it is kept from
   drawing, and its table is not filled (`TableScreen.ScreenUpdate`), until the interface goes. Without that patch the
-  table of a large colony is built out of sight at every opening.
+  table of a large colony is built out of sight at every opening. A window that fails is closed and the game's own
+  screen shows in its place until it is closed; the next opening tries again. The card does the same with the game's
+  details panel, until something else is selected.
+- **Drawing again**: windows and the card draw themselves again when what they show changes, but not while the mouse
+  button is held or one of their text fields has the focus (`PcHold`): a click, a drag or half a name would be lost.
 - **Priorities**: an errand level per asteroid or rocket, and per Duplicant (the game's own). Setting an asteroid's
   gives it to everyone there now; a new Duplicant starts with the levels of the asteroid they arrive on; moving later
   changes nothing. An asteroid never set shows what new Duplicants get in the game, or where that is Standard, what
-  most Duplicants there have. The first change writes the shown levels of every inhabited asteroid down, so they stop
+  most Duplicants there have (Standard on a tie). Until a level is set there, new Duplicants get the game's own. The first change writes the shown levels of every inhabited asteroid down, so they stop
   following its Duplicants. "Enable Proximity" is the switch in the title bar.
 - **Consumables**: the most specific rule wins: Duplicant, place, everyone. "Everyone" is the game's own list for new
   Duplicants. The result is written into each Duplicant's own permissions. Without saved rules they are read from
-  the permissions: what all Duplicants share is everyone's, what all of a place share is the place's, the rest is each
-  Duplicant's. Permissions changed while the interface was off become the Duplicant's own rules when it is back.
+  the permissions: everyone's are the game's for new Duplicants, and who differs has a rule of their own, so a change to
+  one food leaves every other as it was. The rules of a rocket or asteroid that is gone are dropped, as the game reuses its
+  number (the same for priorities). Permissions changed while the interface was off become the Duplicant's own rules when it is back.
   Food a Duplicant cannot eat (bionics) is not listed for them. An amount is amber under one cycle of food for those
   it is listed for. "New foods" off forbids a food for everyone when it is discovered.
 - **Skills**: the game's screen stays open behind, its canvas off. A click on a skill is a click on its box there, so the
   learning rules, `SkillQueue` and `QuietSkillPoints` are the ones of that screen. Ctrl+Z takes back what was learned,
   queued, worn or fitted, only until the window closes. The game's own minus button for boosters does nothing in U60, so
-  the window takes the booster off its slot itself.
+  the window takes the booster off its slot itself. The base game's tree has a column more, and the window is wider there.
 - **Schedule**: a schedule marked by the game as the bionic one takes only bionics, and a copy made here carries the mark
   (`Schedule.isDefaultForBionics`, which the game saves); copies made on the game's own screen do not. Deleting one moves
   its Duplicants only where they may go, and keeps an ordinary schedule first in the list, which is where the game puts
-  new Duplicants. The Exercise shift, its colour and its explanation come from `GymSchedule`.
+  new Duplicants. Ctrl+Z takes back only what the player's own change did: Duplicants who arrived or came out of storage
+  since, the bionic schedule the game adds and the current day stay. The list is empty at each opening. The Exercise shift, its colour and its explanation come from `GymSchedule`.
 - **Research**: a branch is what stands under the game's branch title in its tree (`Tech.category` is wrong for some).
   A click on a research is a click on the game's own card. Moving, cancelling all and the notes are `ResearchQueue`'s
   (`ResearchQueueWindow.cs`); with that option off a click replaces the queue, as in the game. The search finds names
@@ -193,8 +200,8 @@ Every list comes from the game's live objects, read when the interface is built:
   pictures (names on hover) where the columns are narrow or the screen small. The window is opaque.
 - **Reports**: opens on the last finished cycle, or on the one the game asks for (`ReportScreen.ShowReport`). The numbers,
   their format, the averaged times and which lines a cycle has are the game's. It never calls `DailyReport.GetEntry`,
-  which adds what is missing to the report and to the save. A cycle without a report is a gap in the curve, and today a
-  point of its own. Errands show those done; the Duplicants who breathed are one line, each in its tooltip; a Duplicant's
+  which adds what is missing to the report and to the save. A cycle without a report is a gap in the curve; today is not
+  over, so it is a point only while picked or pointed at. Errands show those done; the Duplicants who breathed are one line, each in its tooltip; a Duplicant's
   tooltip says where their stress or time comes from.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
@@ -228,7 +235,12 @@ Duplicants) at 2560x1440 (100 %, 135 %) and 1280x800, B5_E1_SO (one asteroid) at
 opening both windows changes no level and no permission; an asteroid's level, a Duplicant's, "Same as", "Copy to",
 Ctrl+Z, a Duplicant who arrives; food rules at the three ranks; the card on Duplicants, critters and about fifteen
 buildings; levels and rules after a save and load; the game's screens back with the interface off; the save loads
-without the mod. Not checked: the base game without Spaced Out, the other themes, a real mouse.
+without the mod. Not checked: a real mouse.
+
+All windows and the card, checked again (2026-12-26) at the three sizes, in YT21_LateGame, B5_E1_SO and a base game
+colony: a window made to fail; undo in Schedule after an arrival, a first bionic, a stored Duplicant's return and a new
+day; Esc and Ctrl+Z during a drag; typing while the game runs; a selected building, critter and item that vanish; every
+sensor's threshold; a cycle's end with Reports open; another save loaded with Skills open. Simulated input only.
 
 Not done / next steps:
 
