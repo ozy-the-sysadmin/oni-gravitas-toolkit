@@ -68,7 +68,7 @@ namespace GravitasToolkit.Features.PcHud
                 stack.position += root.TransformVector(0f, shift, 0f);
             }
             DetailsScreen details = DetailsScreen.Instance;
-            if (details != null && details.gameObject.activeInHierarchy)
+            if (details != null && details.gameObject.activeInHierarchy && details.transform.localScale != Vector3.zero)
             {
                 ((RectTransform)details.transform).GetWorldCorners(corners);
                 PcLayout.DetailsTop = root.rect.yMax - root.InverseTransformPoint(corners[1]).y;

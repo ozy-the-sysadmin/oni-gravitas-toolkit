@@ -1,0 +1,396 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using OniKit.Ui;
+using STRINGS;
+using TMPro;
+using UnityEngine;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>
+    /// The Settings tab: priority, what is stored, and the common settings drawn in the card's look (capacity, accepted
+    /// materials, sliders, thresholds, switches, buttons). Settings of any other kind stay the game's own controls.
+    /// </summary>
+    internal static class PcSettings
+    {
+        private static readonly HashSet<Tag> opened = new HashSet<Tag>();
+        private const int MaxStored = 4;
+
+        private static string search = string.Empty;
+
+        /// <summary>The settings the game offers for the selected object, in its order.</summary>
+        public static List<SideScreenContent> Screens()
+        {
+            return DetailsScreen.Instance.sortedSideScreens.Where(screen => screen.Key.tab == DetailsScreen.SidescreenTabTypes.Config && !(screen.Key.screenInstance is NoConfigSideScreen))
+                .Select(screen => screen.Key.screenInstance).ToList();
+        }
+
+        /// <summary>The capacity first, the long list of materials last.</summary>
+        public static int Order(SideScreenContent screen) => screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen ? 2 : 1;
+
+        /// <summary>Another object is selected.</summary>
+        public static void Reset()
+        {
+            opened.Clear();
+            search = string.Empty;
+        }
+
+        public static bool Prioritised(GameObject target) => target.TryGetComponent(out Prioritizable p) && p.IsPrioritizable();
+
+        public static void DrawPriority(PcPage page, GameObject target)
+        {
+            Prioritizable priority = target.GetComponent<Prioritizable>();
+            page.Section(PcSelectionText.Priority);
+            List<string> names = Enumerable.Range(1, 9).Select(n => n.ToString(CultureInfo.InvariantCulture)).ToList();
+            names.Add(PcToolsText.TopPriorityMark);
+            page.Choice(names, () =>
+            {
+                if (priority == null)
+                {
+                    return -1;
+                }
+                PrioritySetting now = priority.GetMasterPriority();
+                return now.priority_class == PriorityScreen.PriorityClass.topPriority ? 9 : now.priority_value - 1;
+            }, i => priority.SetMasterPriority(i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1)), 17f);
+        }
+
+        /// <summary>Draws a setting; false when the game's own control must stay.</summary>
+        public static bool Draw(PcPage page, SideScreenContent screen, GameObject target, System.Action redraw)
+        {
+            Type type = screen.GetType();
+            if (type == typeof(TreeFilterableSideScreen))
+            {
+                DrawFilter(page, target, redraw);
+            }
+            else if (type == typeof(CapacityControlSideScreen))
+            {
+                DrawCapacity(page, target.GetComponent<IUserControlledCapacity>() ?? target.GetSMI<IUserControlledCapacity>());
+                DrawStored(page, target);
+            }
+            else if (type == typeof(SingleSliderSideScreen))
+            {
+                return DrawSlider(page, screen, target.GetComponent<ISingleSliderControl>() ?? target.GetSMI<ISingleSliderControl>());
+            }
+            else if (type == typeof(IntSliderSideScreen))
+            {
+                return DrawSlider(page, screen, target.GetComponent<IIntSliderControl>() ?? target.GetSMI<IIntSliderControl>());
+            }
+            else if (type == typeof(ThresholdSwitchSideScreen))
+            {
+                DrawThreshold(page, target.GetComponent<IThresholdSwitch>());
+            }
+            else if (type == typeof(SingleCheckboxSideScreen))
+            {
+                ICheckboxControl box = target.GetComponent<ICheckboxControl>() ?? target.GetSMI<ICheckboxControl>();
+                page.Section(null);
+                page.Switch(UiText.Plain(box.CheckboxLabel), box.GetCheckboxValue, box.SetCheckboxValue, box.CheckboxTooltip);
+            }
+            else if (type == typeof(AutomatableSideScreen))
+            {
+                Automatable automatable = target.GetComponent<Automatable>();
+                page.Section(null);
+                page.Switch(PcSelectionText.ByHand, () => automatable != null && !automatable.GetAutomationOnly(), on => automatable.SetAutomationOnly(!on));
+            }
+            else if (type == typeof(ButtonMenuSideScreen))
+            {
+                DrawButtons(page, target, redraw);
+            }
+            else
+            {
+                return false;
+            }
+            return true;
+        }
+
+        // ---- Capacity ----
+
+        private static void DrawCapacity(PcPage page, IUserControlledCapacity capacity)
+        {
+            string unit = ((string)capacity.CapacityUnits).Trim();
+            float span = Mathf.Max(capacity.MaxCapacity - capacity.MinCapacity, 0.0001f);
+            page.Section(PcSelectionText.Stored, () => Number(capacity.AmountStored) + " " + unit);
+            page.Slider(PcSelectionText.Limit, () => capacity.UserMaxCapacity, value => capacity.UserMaxCapacity = Whole(Mathf.Clamp(value, capacity.MinCapacity, capacity.MaxCapacity), capacity.WholeValues),
+                value => (value - capacity.MinCapacity) / span, share => capacity.MinCapacity + share * span, Plain, unit, null);
+        }
+
+        /// <summary>What there is most of inside.</summary>
+        private static void DrawStored(PcPage page, GameObject target)
+        {
+            foreach (Tag tag in Stored(target))
+            {
+                Tag item = tag;
+                Tuple<Sprite, Color> icon = Def.GetUISprite(item);
+                page.Row(TagManager.GetProperName(item, true), () => target != null && target.TryGetComponent(out Storage storage) ? GameUtil.GetFormattedMass(storage.GetMassAvailable(item)) : string.Empty,
+                    null, icon?.first, icon?.second);
+            }
+        }
+
+        public static List<Tag> Stored(GameObject target)
+        {
+            return target.TryGetComponent(out Storage storage)
+                ? storage.items.Where(item => item != null).Select(item => item.PrefabID()).Distinct().OrderByDescending(tag => storage.GetMassAvailable(tag)).Take(MaxStored).ToList()
+                : new List<Tag>();
+        }
+
+        private static float Whole(float value, bool whole) => whole || value >= 100f ? Mathf.Round(value) : value;
+
+        private static string Number(float value) => value.ToString(value >= 100f ? "N0" : "0.##", CultureInfo.CurrentCulture);
+
+        private static string Plain(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+        // ---- Sliders and thresholds ----
+
+        private static bool DrawSlider(PcPage page, SideScreenContent screen, ISliderControl slider)
+        {
+            if (slider == null)
+            {
+                return false;
+            }
+            float min = slider.GetSliderMin(0);
+            float max = slider.GetSliderMax(0);
+            int decimals = slider.SliderDecimalPlaces(0);
+            string format = decimals > 0 ? "0." + new string('#', decimals) : "0";
+            page.Section(screen.GetTitle());
+            page.Slider(null, () => slider.GetSliderValue(0), value => slider.SetSliderValue((float)Math.Round(Mathf.Clamp(value, min, max), decimals), 0),
+                value => (value - min) / (max - min), share => min + share * (max - min), value => value.ToString(format, CultureInfo.InvariantCulture),
+                slider.SliderUnits, slider.GetSliderTooltip(0));
+            return true;
+        }
+
+        private static void DrawThreshold(PcPage page, IThresholdSwitch sensor)
+        {
+            page.Section(sensor.Title, () => PcSelectionText.Now + " " + sensor.Format(sensor.CurrentValue, true));
+            page.Choice(new string[] { PcSelectionText.Above, PcSelectionText.Below }, () => sensor.ActivateAboveThreshold ? 0 : 1, i => sensor.ActivateAboveThreshold = i == 0);
+            page.Space(4f);
+            NonLinearSlider.Range[] ranges = sensor.GetRanges;
+            page.Slider(sensor.ThresholdValueName, () => sensor.Threshold, value => sensor.Threshold = Mathf.Clamp(value, sensor.RangeMin, sensor.RangeMax),
+                value => Share(ranges, sensor, value), share => sensor.ProcessedSliderValue(ValueAt(ranges, sensor, share)),
+                value => sensor.Format(value, false), sensor.ThresholdValueUnits(), null, sensor.ProcessedInputValue);
+        }
+
+        /// <summary>The game gives a sensor's useful range more of the slider: each range has a share of its width.</summary>
+        private static float Share(NonLinearSlider.Range[] ranges, IThresholdSwitch sensor, float value)
+        {
+            if (ranges == null || ranges.Length == 0)
+            {
+                return (value - sensor.RangeMin) / Mathf.Max(sensor.RangeMax - sensor.RangeMin, 0.0001f);
+            }
+            float from = 0f;
+            float low = 0f;
+            foreach (NonLinearSlider.Range range in ranges)
+            {
+                if (value <= range.peakValue)
+                {
+                    return (from + range.width * (value - low) / Mathf.Max(range.peakValue - low, 0.0001f)) / 100f;
+                }
+                from += range.width;
+                low = range.peakValue;
+            }
+            return 1f;
+        }
+
+        private static float ValueAt(NonLinearSlider.Range[] ranges, IThresholdSwitch sensor, float share)
+        {
+            if (ranges == null || ranges.Length == 0)
+            {
+                return Mathf.Lerp(sensor.RangeMin, sensor.RangeMax, share);
+            }
+            float at = share * 100f;
+            float low = 0f;
+            foreach (NonLinearSlider.Range range in ranges)
+            {
+                if (at <= range.width)
+                {
+                    return Mathf.Lerp(low, range.peakValue, at / Mathf.Max(range.width, 0.0001f));
+                }
+                at -= range.width;
+                low = range.peakValue;
+            }
+            return sensor.RangeMax;
+        }
+
+        // ---- Buttons ----
+
+        private static void DrawButtons(PcPage page, GameObject target, System.Action redraw)
+        {
+            List<ISidescreenButtonControl> buttons = target.GetAllSMI<ISidescreenButtonControl>();
+            buttons.AddRange(target.GetComponents<ISidescreenButtonControl>());
+            page.Section(buttons.Select(button => button.SidescreenTitle).FirstOrDefault(title => title != null));
+            foreach (ISidescreenButtonControl button in buttons)
+            {
+                page.Button(button.SidescreenButtonText, button.SidescreenButtonTooltip, button.SidescreenButtonInteractable(), () =>
+                {
+                    button.OnSidescreenButtonPressed();
+                    redraw();
+                });
+            }
+        }
+
+        // ---- Accepted materials ----
+
+        private static void DrawFilter(PcPage page, GameObject target, System.Action redraw)
+        {
+            TreeFilterable filter = target.GetComponent<TreeFilterable>();
+            Storage storage = filter.GetFilterStorage();
+            List<Tag> categories = storage.storageFilters.Where(tag => DiscoveredResources.Instance.IsDiscovered(tag)).OrderBy(tag => TagManager.GetProperName(tag, true)).ToList();
+            List<Tag> all = categories.SelectMany(tag => Members(filter, tag)).Distinct().ToList();
+            page.Section(PcSelectionText.Accepts, () => string.Format(PcSelectionText.OfTotal, all.Count(tag => filter.AcceptedTags.Contains(tag)), all.Count));
+            if (all.Count == 0)
+            {
+                page.Paragraph(filter.noDiscoveredTagsString, PcTheme.Current.T2);
+                return;
+            }
+            DrawSearch(page, redraw);
+            Action<IEnumerable<Tag>, bool> set = (tags, on) =>
+            {
+                HashSet<Tag> accepted = new HashSet<Tag>(filter.AcceptedTags);
+                if (on)
+                {
+                    accepted.UnionWith(tags);
+                }
+                else
+                {
+                    accepted.ExceptWith(tags);
+                }
+                filter.UpdateFilters(accepted);
+                page.Refresh();
+            };
+            bool searching = search.Length > 0;
+            if (!searching)
+            {
+                // As in the game, "everything" leaves the special categories (suits, medicine...) alone.
+                List<Tag> common = categories.Where(tag => !TUNING.STORAGEFILTERS.SPECIAL_STORAGE.Contains(tag)).SelectMany(tag => Members(filter, tag)).Distinct().ToList();
+                Check(page, PcSelectionText.Everything, null, 0f, () => StateOf(filter, common), () => set(common, StateOf(filter, common) != 1), null, null);
+            }
+            foreach (Tag category in categories)
+            {
+                List<Tag> members = Members(filter, category);
+                List<Tag> shown = searching ? members.Where(tag => Matches(tag) || Matches(category)).ToList() : members;
+                if (shown.Count == 0)
+                {
+                    continue;
+                }
+                bool open = searching || opened.Contains(category);
+                Check(page, TagManager.GetProperName(category, true), null, 0f, () => StateOf(filter, members), () => set(members, StateOf(filter, members) != 1),
+                    () => string.Format(PcSelectionText.OfTotal, members.Count(tag => filter.AcceptedTags.Contains(tag)), members.Count), () =>
+                    {
+                        if (!opened.Remove(category))
+                        {
+                            opened.Add(category);
+                        }
+                        redraw();
+                    }, open);
+                if (!open)
+                {
+                    continue;
+                }
+                foreach (Tag tag in shown)
+                {
+                    Tag item = tag;
+                    Check(page, TagManager.GetProperName(item, true), Def.GetUISprite(item), 30f, () => filter.AcceptedTags.Contains(item) ? 1 : 0,
+                        () => set(new[] { item }, !filter.AcceptedTags.Contains(item)), () => Amount(item), null);
+                }
+            }
+            page.Space(6f);
+            FoodStorage food = storage.GetComponent<FoodStorage>();
+            if (storage.allowSettingOnlyFetchMarkedItems || food != null)
+            {
+                page.Section(null);
+            }
+            if (storage.allowSettingOnlyFetchMarkedItems)
+            {
+                page.Switch(PcSelectionText.SweepOnly, () => storage != null && storage.GetOnlyFetchMarkedItems(), storage.SetOnlyFetchMarkedItems);
+            }
+            if (food != null)
+            {
+                page.Switch(PcSelectionText.SpicedOnly, () => food != null && food.SpicedFoodOnly, on => food.SpicedFoodOnly = on);
+            }
+        }
+
+        private static List<Tag> Members(TreeFilterable filter, Tag category)
+        {
+            return DiscoveredResources.Instance.GetDiscoveredResourcesFromTag(category).Where(tag => !filter.ForbiddenTags.Contains(tag))
+                .OrderBy(tag => TagManager.GetProperName(tag, true)).ToList();
+        }
+
+        private static bool Matches(Tag tag) => TagManager.GetProperName(tag, true).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+        /// <summary>0 none accepted, 1 all, 2 some.</summary>
+        private static int StateOf(TreeFilterable filter, List<Tag> tags)
+        {
+            int on = 0;
+            foreach (Tag tag in tags)
+            {
+                if (filter.AcceptedTags.Contains(tag))
+                {
+                    on++;
+                }
+            }
+            return on == 0 ? 0 : on == tags.Count ? 1 : 2;
+        }
+
+        private static string Amount(Tag tag)
+        {
+            float amount = ClusterManager.Instance.activeWorld.worldInventory.GetAmount(tag, false);
+            return AllResourcesScreen.Instance != null && AllResourcesScreen.Instance.units.TryGetValue(tag, out GameUtil.MeasureUnit unit) && unit != GameUtil.MeasureUnit.mass
+                ? GameUtil.GetFormattedUnits(amount) : GameUtil.GetFormattedMass(amount);
+        }
+
+        private static void DrawSearch(PcPage page, System.Action redraw)
+        {
+            PcTheme t = PcTheme.Current;
+            RectTransform box = PcKit.Rect(page.Content, "Search", PcPage.Side, page.Y, page.Inner, 36f);
+            UiKit.Image(box, PcTheme.A(t.Shade, 0.32f), PcShapes.Fill(18f, 0f), true);
+            UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(18f, 0f, 1f));
+            PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 9f, 18f, 18f, t.T3);
+            TMP_InputField field = PcPage.Field(box, search, PcSelectionText.FindMaterial, 30, 40f, page.Inner - 56f, 36f, TextAlignmentOptions.Left);
+            field.onValueChanged.AddListener(text =>
+            {
+                search = text.Trim();
+                PcSelection.TypeAgain = true;
+                redraw();
+            });
+            if (PcSelection.TypeAgain)
+            {
+                PcSelection.TypeAgain = false;
+                field.ActivateInputField();
+                field.caretPosition = search.Length;
+            }
+            page.Space(42f);
+        }
+
+        /// <summary>A line with a tick box; <paramref name="open"/> set, the rest of the line opens and closes it.</summary>
+        private static void Check(PcPage page, string name, Tuple<Sprite, Color> icon, float indent, Func<int> state, System.Action toggle, Func<string> value, System.Action open,
+            bool isOpen = false)
+        {
+            PcTheme t = PcTheme.Current;
+            float y = page.Y;
+            RectTransform row = page.Row(name, value, t.T2, icon?.first, icon?.second, open ?? toggle, indent + 30f, open != null ? 20f : 0f);
+            if (open != null)
+            {
+                UnityEngine.UI.Image chevron = PcKit.Icon(page.Content, "Chevron", PcGlyphs.Chevron, PcPage.Side + page.Inner - 13f, y + 10f, 13f, 13f, t.T3);
+                chevron.rectTransform.localEulerAngles = new Vector3(0f, 0f, isOpen ? 0f : 90f);
+            }
+            RectTransform box = PcKit.Rect(page.Content, "Box", PcPage.Side + indent - 4f, y + 2f, 30f, 29f);
+            PcButton button = box.gameObject.AddComponent<PcButton>();
+            button.Back = UiKit.Image(box, Color.clear, null, true);
+            button.Plain = true;
+            button.HoverColour = Color.clear;
+            button.Clicked = toggle;
+            RectTransform tile = PcKit.Rect(box, "Tile", 4f, 4f, 21f, 21f);
+            UnityEngine.UI.Image back = UiKit.Image(tile, Color.clear, PcShapes.Fill(5f, 0f));
+            UnityEngine.UI.Image edge = UiKit.Image(UiKit.Fill(tile, "Edge"), t.Line2, PcShapes.Outline(5f, 0f, 1.5f));
+            UnityEngine.UI.Image mark = PcKit.Icon(tile, "Mark", UiGlyphs.Check, 3f, 3f, 15f, 15f, Color.white);
+            page.Every(() =>
+            {
+                int now = state();
+                back.color = now == 1 ? t.Acc : now == 2 ? PcTheme.A(t.Acc, 0.45f) : Color.clear;
+                edge.enabled = now == 0;
+                mark.enabled = now != 0;
+                mark.sprite = now == 2 ? PcGlyphs.Level(PcPriorityLevels.Standard) : UiGlyphs.Check;
+            });
+        }
+    }
+}

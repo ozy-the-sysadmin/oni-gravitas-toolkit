@@ -31,6 +31,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcCard(),
             new PcGamePieces(),
             new PcColumn(),
+            new PcSelection(),
             new PcWindows(),
             new PcTooltips(),
         };

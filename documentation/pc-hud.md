@@ -32,6 +32,8 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcWindow.cs` | The window that hangs from the screens bar in place of a management screen: title bar, pop-ups, Esc one step at a time, Ctrl+Z; `PcWindows` opens it with the game's screen |
 | `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
 | `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
+| `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
+| `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
@@ -152,8 +154,6 @@ Every list comes from the game's live objects, read when the interface is built:
   container is raised as a whole; the game's rows, shrunk, still hold their room in it. A new game piece in that corner
   follows by itself. All Resources, All Diagnostics and the debug tools are kept left of the column. Management
   screens and dialogs draw above our layer (their canvases sort at 10 and 20).
-- **Details panel**: the game's own, standing on that stack; the column ends above it, and steps
-  aside while it is open where the screen leaves it under 260.
 - **Windows**: the game's management screen stays the one that is open (its button, key and rules); it is kept from
   drawing, and its table is not filled (`TableScreen.ScreenUpdate`), until the interface goes. Without that patch the
   table of a large colony is built out of sight at every opening.
@@ -168,6 +168,11 @@ Every list comes from the game's live objects, read when the interface is built:
   Duplicant's. Permissions changed while the interface was off become the Duplicant's own rules when it is back.
   Food a Duplicant cannot eat (bionics) is not listed for them. An amount is amber under one cycle of food for those
   it is listed for. "New foods" off forbids a food for everyone when it is discovered.
+- **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
+  details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
+  written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
+  thresholds, tick boxes, "used by hand" and buttons itself; any other side screen, the Material and the Look tabs
+  are the game's own controls, borrowed and put back.
 
 ## Differences from the mock-ups
 
@@ -176,6 +181,8 @@ Every list comes from the game's live objects, read when the interface is built:
   ("Plumbing F6" title with key cap, pill toggles) is not built.
 - The card's text runs a little smaller than the mock's at 2560 (the fork drew from `card.css`); worth a look.
 - 3440x1440 could not be checked: the test machine's monitor is 2560 wide and the game window cannot exceed it.
+- Priorities, Consumables and the selection card (`_previews/pc-ui-rework/screens/`): the card has no "86 % of the last
+  cycle" and no "Heats around it" line (the game's status lines and details stand there).
 
 ## Status
 
@@ -188,10 +195,11 @@ search typing, column tabs, hidden alerts list; 1280x800 at 100 % and 135 %, 192
 and a tint switched live; Steam Deck stand-down and back; option off at load leaves the game's HUD; a save made with
 it on loads with it off and without the mod. Screenshots: `_previews/pc-ui-rework/built/` (local).
 
-Priorities and Consumables, checked in game (Moono, background, 2026-12-26): YT21_LateGame (21
+Priorities, Consumables and the selection card, checked in game (Moono, background, 2026-12-26): YT21_LateGame (21
 Duplicants) at 2560x1440 (100 %, 135 %) and 1280x800, B5_E1_SO (one asteroid) at 1920x1080. Turning the interface on and
 opening both windows changes no level and no permission; an asteroid's level, a Duplicant's, "Same as", "Copy to",
-Ctrl+Z, a Duplicant who arrives; food rules at the three ranks; levels and rules after a save and load; the game's screens back with the interface off; the save loads
+Ctrl+Z, a Duplicant who arrives; food rules at the three ranks; the card on Duplicants, critters and about fifteen
+buildings; levels and rules after a save and load; the game's screens back with the interface off; the save loads
 without the mod. Not checked: the base game without Spaced Out, the other themes, a real mouse.
 
 Not done / next steps:

@@ -76,7 +76,10 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
         public static float DetailsTop;
 
-        /// <summary>A window (Priorities, Consumables) covers the column: it is not drawn under it.</summary>
+        /// <summary>The selection card stands in the column's place (small screen): the column steps aside.</summary>
+        public static bool SelectionOverColumn;
+
+        /// <summary>A window (Priorities, Consumables) covers the column and the selection card: they are not drawn under it.</summary>
         public static bool WindowOpen;
 
         /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>
@@ -117,6 +120,7 @@ namespace GravitasToolkit.Features.PcHud
             SandboxLeft = Right;
             RightStackTop = BarTop;
             DetailsTop = Height;
+            SelectionOverColumn = false;
             WindowOpen = false;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;

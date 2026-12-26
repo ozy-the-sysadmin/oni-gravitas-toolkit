@@ -369,8 +369,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            // On a small screen the details panel leaves no room: it is what the player asked for, the column steps aside.
-            bool fits = !PcLayout.WindowOpen && (Room >= MinHeight || PcLayout.DetailsTop >= PcLayout.Height);
+            // On a small screen the selection card or the details panel leaves no room: it is what the player asked for, the column steps aside.
+            bool fits = !PcLayout.SelectionOverColumn && !PcLayout.WindowOpen && (Room >= MinHeight || PcLayout.DetailsTop >= PcLayout.Height);
             if (holder.gameObject.activeSelf != fits)
             {
                 holder.gameObject.SetActive(fits);

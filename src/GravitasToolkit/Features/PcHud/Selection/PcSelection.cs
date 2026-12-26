@@ -1,0 +1,823 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OniKit.Ui;
+using STRINGS;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>
+    /// The selection card: what is selected, beside the right column (in its place on a small screen, the column steps
+    /// aside). Name, state, tabs, and the game's buttons for it at the bottom. The game's details panel stays open and
+    /// keeps choosing what applies to the object; it is only out of sight, and what the card does not draw itself is
+    /// borrowed from it (<see cref="PcEmbed"/>), so nothing the game or another mod offers there is lost.
+    /// </summary>
+    internal sealed class PcSelection : PcPart
+    {
+        private enum Tab
+        {
+            Overview,
+            Settings,
+            Errands,
+            Skills,
+            About,
+            Details,
+            Material,
+            Look,
+        }
+
+        private const float CardWidth = 480f;
+        private const float RefreshSeconds = 0.25f;
+        private const float RoomBesideColumn = 2000f;
+        private const float ActionHeight = 62f;
+
+        /// <summary>The player is typing in the card's search: the new field takes the keyboard back after a redraw.</summary>
+        internal static bool TypeAgain;
+
+        private readonly PcEmbed body = new PcEmbed();
+        private readonly PcEmbed second = new PcEmbed();
+        private readonly List<Tab> tabs = new List<Tab>();
+        private readonly PcSelectionErrands errands = new PcSelectionErrands();
+        private RectTransform root;
+        private RectTransform card;
+        private RectTransform secondCard;
+        private RectTransform embedHolder;
+        private RectTransform content;
+        private UiScroll scroll;
+        private PcPage head;
+        private PcPage page;
+        private GameObject target;
+        private Tab tab;
+        private Tag tabOf;
+        private bool renaming;
+        private int shape;
+        private float bodyHeight;
+        private float ownHeight;
+        private float nextRefresh;
+
+        private static PcTheme T => PcTheme.Current;
+
+        private static DetailsScreen Game => DetailsScreen.Instance;
+
+        public override string Name => "Selection";
+
+        public override void HideGameParts(Action<Component> hide) => hide(Game);
+
+        public override void Build(RectTransform holder) => root = holder;
+
+        /// <summary>The object whose details the game shows, or null.</summary>
+        private static GameObject Selected => Game != null && Game.gameObject.activeInHierarchy && Game.target != null ? Game.target : null;
+
+        public override void Tick()
+        {
+            GameObject now = PcLayout.WindowOpen ? null : Selected;
+            if (now != target)
+            {
+                Close();
+                target = now;
+                if (now != null)
+                {
+                    Open();
+                }
+                return;
+            }
+            if (target == null || Time.unscaledTime < nextRefresh)
+            {
+                return;
+            }
+            nextRefresh = Time.unscaledTime + RefreshSeconds;
+            if (Shape() != shape)
+            {
+                Draw();
+                return;
+            }
+            head.Refresh();
+            page.Refresh();
+            FitEmbedded();
+        }
+
+        private void Open()
+        {
+            renaming = false;
+            PcSettings.Reset();
+            Tag kind = target.PrefabID();
+            ListTabs();
+            if (kind != tabOf || !tabs.Contains(tab))
+            {
+                tab = tabs[0];
+            }
+            tabOf = kind;
+            Draw();
+        }
+
+        private void Close()
+        {
+            body.GiveBack();
+            second.GiveBack();
+            PcGamePanel.Release();
+            UiKit.Destroy(card);
+            UiKit.Destroy(secondCard);
+            card = secondCard = embedHolder = content = null;
+            scroll = null;
+            page = head = null;
+            target = null;
+            PcLayout.SelectionOverColumn = false;
+        }
+
+        public override void Forget()
+        {
+            Close();
+            root = null;
+        }
+
+        // ---- Tabs ----
+
+        private bool IsPerson => target.TryGetComponent(out MinionIdentity _);
+
+        private static bool Offers(DetailsScreen.SidescreenTabTypes type) => Game.CanObjectDisplayTabOfType(Game.target, type);
+
+        private void ListTabs()
+        {
+            tabs.Clear();
+            bool settings = PcSettings.Screens().Count > 0 || PcSettings.Prioritised(target);
+            if (IsPerson)
+            {
+                tabs.AddRange(new[] { Tab.Overview, Tab.Errands, Tab.Skills, Tab.About });
+                if (settings)
+                {
+                    tabs.Add(Tab.Settings);
+                }
+            }
+            else
+            {
+                bool alive = target.TryGetComponent(out CreatureBrain _) || Klei.AI.ModifiersExtensions.GetAmounts(target) != null && !target.TryGetComponent(out Building _);
+                if (alive)
+                {
+                    tabs.Add(Tab.Overview);
+                }
+                if (settings)
+                {
+                    tabs.Add(Tab.Settings);
+                }
+                if (!settings && !alive)
+                {
+                    tabs.Add(Tab.Details);
+                }
+                // With nothing to set, only what has errands waiting shows the tab.
+                if (PcGamePanel.Valid(PcGamePanel.Chores, target) && (settings || errands.Any(target)))
+                {
+                    tabs.Add(Tab.Errands);
+                }
+                if (settings || alive)
+                {
+                    tabs.Add(Tab.Details);
+                }
+                if (Offers(DetailsScreen.SidescreenTabTypes.Material))
+                {
+                    tabs.Add(Tab.Material);
+                }
+            }
+            if (Offers(DetailsScreen.SidescreenTabTypes.Blueprints))
+            {
+                tabs.Add(Tab.Look);
+            }
+        }
+
+        private string TabName(Tab of)
+        {
+            switch (of)
+            {
+                case Tab.Overview: return PcSelectionText.Overview;
+                case Tab.Settings: return PcSelectionText.Settings;
+                case Tab.Errands: return PcSelectionText.Errands;
+                case Tab.Skills: return PcSelectionText.Skills;
+                case Tab.About: return PcSelectionText.About;
+                case Tab.Material: return PcSelectionText.Material;
+                case Tab.Look: return PcSelectionText.Look;
+                default: return PcSelectionText.Details;
+            }
+        }
+
+        /// <summary>The game fills what this tab needs.</summary>
+        private void Prepare()
+        {
+            switch (tab)
+            {
+                case Tab.Overview:
+                    PcGamePanel.Keep(target, PcGamePanel.Info);
+                    break;
+                case Tab.Skills:
+                case Tab.About:
+                    PcGamePanel.Keep(target, PcGamePanel.Person);
+                    break;
+                case Tab.Details:
+                    PcGamePanel.Keep(target, PcGamePanel.Properties, PcGamePanel.Info);
+                    break;
+                default:
+                    PcGamePanel.Keep(target);
+                    break;
+            }
+            DetailsScreen.SidescreenTabTypes side = tab == Tab.Material ? DetailsScreen.SidescreenTabTypes.Material
+                : tab == Tab.Look ? DetailsScreen.SidescreenTabTypes.Blueprints : DetailsScreen.SidescreenTabTypes.Config;
+            if (Game.selectedSidescreenTabID != side)
+            {
+                Game.SelectSideScreenTab(side);
+            }
+        }
+
+        /// <summary>A number that changes when the card must be drawn again (not when a value in it changes).</summary>
+        private int Shape()
+        {
+            Prepare();
+            ListTabs();
+            int n = tab.GetHashCode();
+            foreach (Tab one in tabs)
+            {
+                n = n * 31 + (int)one;
+            }
+            n = n * 31 + target.GetProperName().GetHashCode();
+            foreach (KIconButtonMenu.ButtonInfo button in Actions())
+            {
+                n = n * 31 + (button.text ?? string.Empty).GetHashCode() + (button.isInteractable ? 1 : 0);
+            }
+            n = n * 31 + StatusShape();
+            switch (tab)
+            {
+                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : 0); break;
+                case Tab.Skills:
+                case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
+                case Tab.Details: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Properties)) * 31 + PcGamePanel.Shape(PcGamePanel.Info); break;
+                case Tab.Errands: n = n * 31 + errands.Shape(target); break;
+                case Tab.Settings:
+                    foreach (SideScreenContent screen in PcSettings.Screens())
+                    {
+                        n = n * 31 + screen.GetInstanceID();
+                    }
+                    foreach (Tag tag in PcSettings.Stored(target))
+                    {
+                        n += tag.GetHash();
+                    }
+                    break;
+            }
+            return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(PcLayout.BarTop + PcLayout.Width);
+        }
+
+        // ---- Drawing ----
+
+        private void Draw()
+        {
+            float offset = scroll != null ? scroll.Offset : 0f;
+            body.GiveBack();
+            second.GiveBack();
+            UiKit.Destroy(card);
+            UiKit.Destroy(secondCard);
+            secondCard = embedHolder = null;
+            ListTabs();
+            if (!tabs.Contains(tab))
+            {
+                tab = tabs[0];
+            }
+            Prepare();
+            bool beside = PcLayout.Width >= RoomBesideColumn;
+            PcLayout.SelectionOverColumn = !beside;
+            float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
+            card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
+            head = new PcPage(card, CardWidth);
+            DrawHeader();
+            DrawStrip();
+            float top = DrawTabs(head.Y);
+            float bottom = ActionsHeight();
+            float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
+            scroll = UiScroll.Create(card, "Body", 0f, top, CardWidth, room);
+            PcKit.ThemeScrollbar(scroll);
+            content = scroll.Content;
+            page = new PcPage(content, CardWidth - UiScroll.BarWidth);
+            DrawBody();
+            page.Space(12f);
+            ownHeight = page.Y;
+            FitEmbedded();
+            scroll.SetOffset(offset);
+            DrawSecond(x);
+            shape = Shape();
+            nextRefresh = Time.unscaledTime + RefreshSeconds;
+        }
+
+        /// <summary>The card is as tall as its content, up to the bottom bar.</summary>
+        private void FitEmbedded()
+        {
+            float embedded = embedHolder != null ? body.Fit() : 0f;
+            if (embedHolder != null)
+            {
+                body.Recolour();
+            }
+            float all = ownHeight + embedded + (embedded > 0f ? 12f : 0f);
+            if (Mathf.Abs(all - bodyHeight) < 1f && scroll.ContentHeight == all)
+            {
+                return;
+            }
+            bodyHeight = all;
+            scroll.ContentHeight = all;
+            if (embedHolder != null)
+            {
+                embedHolder.sizeDelta = new Vector2(embedHolder.sizeDelta.x, embedded);
+            }
+            RectTransform view = (RectTransform)scroll.transform;
+            float top = -view.anchoredPosition.y;
+            float bottom = ActionsHeight();
+            float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
+            float h = Mathf.Min(all, room);
+            view.sizeDelta = new Vector2(view.sizeDelta.x, h);
+            card.sizeDelta = new Vector2(CardWidth, top + h + bottom);
+            DrawActions(top + h);
+        }
+
+        private void DrawHeader()
+        {
+            RectTransform portrait = PcKit.Rect(card, "Portrait", 18f, 16f, 82f, 82f);
+            UiKit.Image(portrait, T.IconFrame, PcShapes.Fill(12f, 0f));
+            Tuple<Sprite, Color> picture = Picture();
+            PcKit.Icon(portrait, "Picture", picture?.first, 6f, 6f, 70f, 70f, picture?.second);
+
+            float right = CardWidth - 14f - 32f;
+            HeadButton(right, PcGlyphs.Cross, PcSelectionText.Close, Game.DeselectAndClose);
+            if (Game.CodexEntryButton.isInteractable)
+            {
+                right -= 37f;
+                HeadButton(right, Assets.GetSprite("OverviewUI_database_icon"), PcSelectionText.Database, Game.CodexEntryButton_OnClick);
+            }
+            if (Game.PinResourceButton.gameObject.activeSelf)
+            {
+                right -= 37f;
+                HeadButton(right, PcGlyphs.Lens, PcSelectionText.FindResource, Game.PinResourceButton_OnClick);
+            }
+            bool nameable = Game.TabTitle.userEditable;
+            if (nameable && !renaming)
+            {
+                right -= 37f;
+                HeadButton(right, PcGlyphs.Pen, PcSelectionText.Rename, () =>
+                {
+                    renaming = true;
+                    Draw();
+                });
+            }
+            float nameW = right - 114f - 10f;
+            string name = UiText.Plain(target.GetProperName());
+            if (renaming)
+            {
+                RectTransform box = PcKit.Rect(card, "Rename", 110f, 18f, nameW + 4f, 38f);
+                UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);
+                UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
+                TMP_InputField field = PcPage.Field(box, name, string.Empty, 40, 8f, nameW - 12f, 38f, TextAlignmentOptions.Left);
+                field.onEndEdit.AddListener(typed =>
+                {
+                    if (renaming && target != null)
+                    {
+                        renaming = false;
+                        Game.OnNameChanged(typed.Trim());
+                        shape = 0;
+                    }
+                });
+                field.ActivateInputField();
+            }
+            else
+            {
+                LocText title = PcKit.Label(card, "Name", string.Empty, 114f, 16f, nameW, 44f, 31f, T.T0, false, true);
+                PcKit.SetFitted(title, name, nameW, 31f, 23f, 50f);
+            }
+            float subW = CardWidth - 114f - 18f;
+            LocText sub = PcKit.Label(card, "Subtitle", string.Empty, 114f, 66f, subW, 24f, 16f, T.T2);
+            string shown = null;
+            head.Every(() =>
+            {
+                string text = Subtitle();
+                if (text != shown)
+                {
+                    shown = text;
+                    PcKit.SetFitted(sub, text, subW, 16f, 13f, 34f);
+                }
+            });
+            head.Space(112f);
+        }
+
+        private void HeadButton(float x, Sprite icon, string tooltip, System.Action click)
+        {
+            PcButton button = PcKit.Button(card, tooltip, x, 14f, 32f, 32f, icon, 17f, null, tooltip, click);
+            button.IconTint = icon != null && icon.name.StartsWith("Pc", StringComparison.Ordinal) ? T.T2 : Color.white;
+            button.Refresh();
+        }
+
+        private Tuple<Sprite, Color> Picture()
+        {
+            if (target.TryGetComponent(out MinionIdentity who))
+            {
+                return new Tuple<Sprite, Color>(PcPlaces.Face(who), Color.white);
+            }
+            ICellSelectionProxy cell = target.GetComponent<ICellSelectionProxy>();
+            return cell != null && cell.Element != null ? Def.GetUISprite(cell.Element) : Def.GetUISprite(target);
+        }
+
+        private string Subtitle()
+        {
+            if (target == null)
+            {
+                return string.Empty;
+            }
+            if (target.TryGetComponent(out MinionResume resume))
+            {
+                return resume.AvailableSkillpoints > 0 ? string.Format(PcSelectionText.PointsToSpend, resume.AvailableSkillpoints) : resume.GetSkillsSubtitle();
+            }
+            ICellSelectionProxy cell = target.GetComponent<ICellSelectionProxy>();
+            if (cell != null && cell.Element != null)
+            {
+                return UiText.Plain(cell.Element.GetMaterialCategoryTag().ProperName());
+            }
+            if (!target.TryGetComponent(out PrimaryElement material) || material.Element == null)
+            {
+                return UiText.Plain(Game.TabTitle.subtextText != null ? Game.TabTitle.subtextText.text : string.Empty);
+            }
+            string temperature = GameUtil.GetFormattedTemperature(material.Temperature);
+            if (target.TryGetComponent(out CreatureBrain _))
+            {
+                return string.Format(PcSelectionText.Subtitle, target.HasTag(GameTags.Creatures.Wild) ? CREATURES.MODIFIERS.WILD.NAME : CREATURES.MODIFIERS.TAME.NAME, temperature);
+            }
+            string what = target.TryGetComponent(out Pickupable _) ? GameUtil.GetFormattedMass(material.Mass) : UiText.Plain(material.Element.name);
+            return string.Format(PcSelectionText.Subtitle, what, temperature);
+        }
+
+        // ---- State ----
+
+        /// <summary>What is wrong with it, worst first; for a Duplicant without trouble, what they are doing.</summary>
+        private void DrawStrip()
+        {
+            StatusItemGroup.Entry? worst = Worst();
+            if (worst != null)
+            {
+                StatusItemGroup.Entry entry = worst.Value;
+                bool danger = IsDanger(entry);
+                Strip(danger ? PcTheme.A(T.Danger, 0.17f) : PcTheme.A(T.Att, 0.13f), danger ? T.Danger : T.Att, null, entry.GetName, null, danger, () => entry.OnClick(), entry.item.GetTooltip(entry.data));
+            }
+            else if (IsPerson && errands.Current(target) != null)
+            {
+                Strip(PcTheme.A(T.Ink, 0.05f), Color.clear, () => errands.CurrentIcon(target), () => errands.Current(target), () => errands.Shift(target), false, null, null);
+            }
+        }
+
+        private static bool IsDanger(StatusItemGroup.Entry entry) => entry.item.notificationType == NotificationType.Bad || entry.item.notificationType == NotificationType.DuplicantThreatening;
+
+        private StatusItemGroup.Entry? Worst()
+        {
+            StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+            StatusItemGroup.Entry? worst = null;
+            for (int i = 0; group != null && i < group.Count; i++)
+            {
+                StatusItemGroup.Entry entry = group[i];
+                if (IsDanger(entry))
+                {
+                    return entry;
+                }
+                if (worst == null && entry.item.notificationType == NotificationType.BadMinor)
+                {
+                    worst = entry;
+                }
+            }
+            return worst;
+        }
+
+        private int StatusShape()
+        {
+            StatusItemGroup.Entry? worst = Worst();
+            int n = worst != null ? worst.Value.item.Id.GetHashCode() : IsPerson && errands.Current(target) != null ? 1 : 0;
+            StatusItemGroup group = tab == Tab.Settings && target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+            for (int i = 0; group != null && i < group.Count; i++)
+            {
+                n = n * 31 + group[i].item.Id.GetHashCode();
+            }
+            return n;
+        }
+
+        private void Strip(Color back, Color edge, Func<Sprite> icon, Func<string> text, Func<string> small, bool danger, System.Action click, string tooltip)
+        {
+            const float x = 14f;
+            float w = CardWidth - 28f;
+            float textX = icon != null ? 54f : 44f;
+            RectTransform rt = PcKit.Rect(card, "State", x, head.Y, w, 10f);
+            LocText label = PcKit.Label(rt, "Text", string.Empty, textX, 0f, w - textX - 12f, 20f, 17f, T.T0, true);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Overflow;
+            string first = UiText.Plain(text());
+            UiKit.SetText(label, first);
+            float textH = Mathf.Ceil(label.GetPreferredValues(first, w - textX - 12f, 0f).y);
+            float h = textH + (small != null ? 24f : 0f) + 18f;
+            UiKit.Place(rt, x, head.Y, w, h);
+            UiKit.Place(label.rectTransform, textX, 9f, w - textX - 12f, textH);
+            Image fill = UiKit.Image(rt, back, PcShapes.Fill(T.RadiusS, 0f), true);
+            if (edge.a > 0f)
+            {
+                PcKit.Plate(rt, "Edge", 0f, 0f, 3f, h, edge);
+                if (danger)
+                {
+                    PcColumnMarks.Danger(rt, 13f, (h - 22f) / 2f, 22f);
+                }
+                else
+                {
+                    PcColumnMarks.Attention(rt, 18f, (h - 10f) / 2f, 10f);
+                }
+            }
+            if (icon != null)
+            {
+                Image picture = PcKit.Icon(rt, "Icon", icon(), 14f, (h - 28f) / 2f, 28f, 28f);
+                head.Every(() =>
+                {
+                    picture.sprite = icon();
+                    picture.enabled = picture.sprite != null;
+                });
+            }
+            LocText under = small != null ? PcKit.Label(rt, "Small", small(), textX, 9f + textH + 3f, w - textX - 12f, 20f, 15f, T.T2) : null;
+            head.Every(() =>
+            {
+                UiKit.SetText(label, UiText.Plain(text() ?? string.Empty));
+                if (under != null)
+                {
+                    UiKit.SetText(under, small());
+                }
+            });
+            if (click != null)
+            {
+                PcButton button = rt.gameObject.AddComponent<PcButton>();
+                button.Back = fill;
+                button.RestColour = back;
+                button.HoverColour = PcTheme.A(back, back.a + 0.08f);
+                button.Clicked = click;
+            }
+            PcKit.Tip(rt.gameObject, tooltip);
+            head.Space(h + 12f);
+        }
+
+        // ---- Tabs row ----
+
+        private float DrawTabs(float y)
+        {
+            PcKit.Rule(card, "TabsRule", 0f, y, CardWidth, 1f);
+            float size = 16.5f;
+            float gap = 22f;
+            float total = tabs.Sum(one => UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) + gap) - gap;
+            if (total > CardWidth - 40f)
+            {
+                gap = Mathf.Max(10f, gap - (total - CardWidth + 40f) / (tabs.Count - 1));
+            }
+            float x = 20f;
+            foreach (Tab one in tabs)
+            {
+                Tab picked = one;
+                bool on = one == tab;
+                float w = UiText.Width(TabName(one), UiText.Body(17, T.T0, true));
+                RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - 6f, y + 1f, w + 12f, 42f);
+                PcButton button = rt.gameObject.AddComponent<PcButton>();
+                button.Back = UiKit.Image(rt, Color.clear, null, true);
+                button.RestColour = Color.clear;
+                button.HoverColour = PcTheme.A(T.Ink, 0.06f);
+                button.Clicked = () =>
+                {
+                    tab = picked;
+                    scroll.SetOffset(0f);
+                    Draw();
+                };
+                PcKit.Label(rt, "Text", TabName(one), 6f, 0f, w + 6f, 42f, size, on ? T.T0 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
+                if (on)
+                {
+                    PcKit.Plate(rt, "On", 6f, 39f, w, 3f, T.Acc);
+                }
+                x += w + gap;
+            }
+            PcKit.Rule(card, "TabsEnd", 0f, y + 43f, CardWidth, 1f);
+            return y + 44f;
+        }
+
+        // ---- Pages ----
+
+        private void DrawBody()
+        {
+            switch (tab)
+            {
+                case Tab.Overview:
+                    PcGamePanel.DrawVitals(page, target);
+                    if (IsPerson)
+                    {
+                        errands.DrawNext(page, target);
+                    }
+                    DrawInfo();
+                    break;
+                case Tab.Settings:
+                    DrawSettings();
+                    break;
+                case Tab.Errands:
+                    errands.Draw(page, target);
+                    break;
+                case Tab.Skills:
+                    DrawSkills();
+                    break;
+                case Tab.About:
+                    MinionPersonalityPanel person = PcGamePanel.Panel<MinionPersonalityPanel>(PcGamePanel.Person);
+                    foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Person))
+                    {
+                        if (section != person.attributesPanel && section != person.resumePanel)
+                        {
+                            PcGamePanel.Draw(page, section);
+                        }
+                    }
+                    break;
+                case Tab.Details:
+                    foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Properties))
+                    {
+                        PcGamePanel.Draw(page, section);
+                    }
+                    if (!tabs.Contains(Tab.Overview))
+                    {
+                        DrawInfo();
+                    }
+                    break;
+                case Tab.Material:
+                    Borrow(DetailsScreen.SidescreenTabTypes.Material);
+                    break;
+                case Tab.Look:
+                    Borrow(DetailsScreen.SidescreenTabTypes.Blueprints);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// The game's Status panel without what the card shows elsewhere: vitals (meters), a Duplicant's description (About),
+        /// a building's state (Settings). A Duplicant's many states go last.
+        /// </summary>
+        private void DrawInfo()
+        {
+            bool person = IsPerson;
+            SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
+            foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Info).OrderBy(section => person && section == info.statusItemPanel))
+            {
+                if (section != info.vitalsPanel && !(person && section == info.infoPanel) && !(section == info.statusItemPanel && !person && tabs.Contains(Tab.Settings)))
+                {
+                    PcGamePanel.Draw(page, section);
+                }
+            }
+        }
+
+        private void DrawSkills()
+        {
+            MinionPersonalityPanel person = PcGamePanel.Panel<MinionPersonalityPanel>(PcGamePanel.Person);
+            foreach (CollapsibleDetailContentPanel section in new[] { person.attributesPanel, person.resumePanel })
+            {
+                if (section.gameObject.activeSelf)
+                {
+                    PcGamePanel.Draw(page, section);
+                }
+            }
+            page.Section(null);
+            page.Button(PcSelectionText.OpenSkills, null, true, () => ManagementMenu.Instance.ToggleSkills());
+        }
+
+        private void DrawSettings()
+        {
+            StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+            StatusItemGroup.Entry? worst = Worst();
+            // The worst one is in the strip above.
+            if (group != null && group.Count > (worst != null ? 1 : 0) && !IsPerson)
+            {
+                page.Section(PcSelectionText.Status);
+                for (int i = 0; i < group.Count; i++)
+                {
+                    StatusItemGroup.Entry entry = group[i];
+                    if (worst != null && entry.id == worst.Value.id)
+                    {
+                        continue;
+                    }
+                    RectTransform row = PcGamePanel.TextRow(page, entry.GetName(), entry.GetName, entry.item.statusItemClickCallback != null ? entry.OnClick : (System.Action)null);
+                    ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
+                    tip.OnToolTip = () => entry.item.GetTooltip(entry.data);
+                }
+            }
+            if (PcSettings.Prioritised(target))
+            {
+                PcSettings.DrawPriority(page, target);
+            }
+            List<SideScreenContent> screens = PcSettings.Screens();
+            List<SideScreenContent> drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Draw)).ToList();
+            if (drawn.Count == screens.Count)
+            {
+                return;
+            }
+            Borrow(DetailsScreen.SidescreenTabTypes.Config);
+            foreach (SideScreenContent screen in drawn)
+            {
+                body.Hide(screen.transform);
+            }
+        }
+
+        private void Borrow(DetailsScreen.SidescreenTabTypes type)
+        {
+            page.Space(12f);
+            embedHolder = PcKit.Rect(content, "Borrowed", 10f, page.Y, page.Width - 20f, 10f);
+            body.Take((RectTransform)Game.GetTabOfType(type).bodyInstance.transform, embedHolder, page.Width - 20f);
+        }
+
+        /// <summary>The game's second side screen (a list to pick from) goes left of the card.</summary>
+        private void DrawSecond(float x)
+        {
+            if (!Game.sideScreen2.activeSelf)
+            {
+                return;
+            }
+            const float w = 340f;
+            secondCard = PcKit.Panel(root, "Second", x - PcLayout.Gap - w, PcColumn.Top, w, 200f, PcPanelKind.Solid);
+            second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, w - 16f, 10f), w - 16f);
+            secondCard.sizeDelta = new Vector2(w, Mathf.Min(second.Fit() + 16f, PcLayout.BarTop - 14f - PcColumn.Top));
+        }
+
+        // ---- Actions ----
+
+        private static List<KIconButtonMenu.ButtonInfo> Actions()
+        {
+            UserMenuScreen menu = RootMenu.Instance != null ? RootMenu.Instance.userMenu : null;
+            List<KIconButtonMenu.ButtonInfo> actions = menu != null && menu.selected == Game.target ? new List<KIconButtonMenu.ButtonInfo>(menu.buttonInfos) : new List<KIconButtonMenu.ButtonInfo>();
+            if (Game.target != null && Game.target.TryGetComponent(out MinionIdentity who))
+            {
+                actions.Add(ScreenButton(ManagementMenu.Instance.jobsInfo, () => PcPrioritiesWindow.OpenOn(who)));
+                actions.Add(ScreenButton(ManagementMenu.Instance.scheduleInfo, () => ManagementMenu.Instance.ToggleScreen(ManagementMenu.Instance.ScreenInfoMatch[ManagementMenu.Instance.scheduleInfo])));
+            }
+            return actions;
+        }
+
+        private static KIconButtonMenu.ButtonInfo ScreenButton(ManagementMenu.ManagementMenuToggleInfo screen, System.Action open)
+        {
+            return new KIconButtonMenu.ButtonInfo(screen.icon, PcScreensBar.TitleCase(UiText.Plain(screen.text)), open);
+        }
+
+        /// <summary>As many in a row as leave their names on one line.</summary>
+        private static int PerRow(List<KIconButtonMenu.ButtonInfo> actions)
+        {
+            int count = actions.Count;
+            if (count <= 3 || count == 6)
+            {
+                return Mathf.Min(count, 3);
+            }
+            if (count > 5)
+            {
+                return 4;
+            }
+            float widest = actions.Max(action => UiText.Width(UiText.Plain(action.text), UiText.Body(13, T.T2, true)));
+            return widest < (CardWidth - 28f) / count - 13f ? count : 3;
+        }
+
+        private static float ActionsHeight()
+        {
+            List<KIconButtonMenu.ButtonInfo> actions = Actions();
+            return actions.Count == 0 ? 0f : Mathf.Ceil(actions.Count / (float)PerRow(actions)) * (ActionHeight + 7f) + 17f;
+        }
+
+        private void DrawActions(float y)
+        {
+            Transform old = card.Find("Actions");
+            if (old != null)
+            {
+                old.SetParent(null, false);
+                UnityEngine.Object.Destroy(old.gameObject);
+            }
+            List<KIconButtonMenu.ButtonInfo> actions = Actions();
+            if (actions.Count == 0)
+            {
+                return;
+            }
+            RectTransform bar = PcKit.Rect(card, "Actions", 0f, y, CardWidth, ActionsHeight());
+            PcKit.Rule(bar, "Rule", 0f, 0f, CardWidth, 1f);
+            int perRow = PerRow(actions);
+            float w = (CardWidth - 28f - 7f * (perRow - 1)) / perRow;
+            // The game puts the button used least (deconstruct) first; at the end it is out of the way.
+            List<KIconButtonMenu.ButtonInfo> order = actions.Where(a => !IsRemoval(a)).Concat(actions.Where(IsRemoval)).ToList();
+            for (int i = 0; i < order.Count; i++)
+            {
+                DrawAction(bar, order[i], 14f + (i % perRow) * (w + 7f), 12f + (i / perRow) * (ActionHeight + 7f), w);
+            }
+        }
+
+        private static bool IsRemoval(KIconButtonMenu.ButtonInfo action) => action.iconName == "action_deconstruct";
+
+        private static void DrawAction(RectTransform bar, KIconButtonMenu.ButtonInfo action, float x, float y, float w)
+        {
+            RectTransform rt = PcKit.Rect(bar, "Action " + action.text, x, y, w, ActionHeight);
+            PcButton button = rt.gameObject.AddComponent<PcButton>();
+            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
+            button.RestColour = PcTheme.A(T.Ink, action.isInteractable ? 0.055f : 0.02f);
+            button.HoverColour = PcTheme.A(T.Ink, action.isInteractable ? 0.14f : 0.02f);
+            button.Clicked = action.isInteractable ? action.onClick : null;
+            button.Refresh();
+            float alpha = action.isInteractable ? 1f : 0.4f;
+            PcKit.Icon(rt, "Icon", string.IsNullOrEmpty(action.iconName) ? null : Assets.GetSprite(action.iconName), (w - 24f) / 2f, 8f, 24f, 24f, PcTheme.A(Color.white, alpha));
+            LocText label = PcKit.Label(rt, "Text", string.Empty, 3f, 34f, w - 6f, 26f, 13.5f, PcTheme.A(IsRemoval(action) ? T.Bad : T.T2, alpha), true, false, TextAlignmentOptions.Center);
+            PcKit.SetFitted(label, UiText.Plain(action.text), w - 6f, 13.5f, 12f, 26f);
+            PcKit.Tip(rt.gameObject, action.onToolTip != null ? action.onToolTip() : action.GetTooltipText());
+        }
+    }
+}

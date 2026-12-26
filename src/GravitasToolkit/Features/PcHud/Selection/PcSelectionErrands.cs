@@ -1,0 +1,277 @@
+using System.Collections.Generic;
+using System.Linq;
+using OniKit.Ui;
+using UnityEngine;
+
+namespace GravitasToolkit.Features.PcHud
+{
+    /// <summary>
+    /// The Errands tab. For a Duplicant (or robot): what they can do now, best first, under the level that puts it there.
+    /// For anything else: the errands waiting on it, each with who may come, best first.
+    /// </summary>
+    internal sealed class PcSelectionErrands
+    {
+        private const int MaxErrands = 40;
+        private const int MaxPeople = 6;
+        private const int NextErrands = 3;
+
+        private struct Errand
+        {
+            public Chore Chore;
+            public object Data;
+            public int Count;
+        }
+
+        private readonly List<Errand> list = new List<Errand>();
+        private readonly List<Chore.Precondition.Context> contexts = new List<Chore.Precondition.Context>();
+
+        // ---- A Duplicant ----
+
+        public string Current(GameObject who)
+        {
+            Chore chore = CurrentChore(who);
+            return chore != null ? UiText.Plain(GameUtil.GetChoreName(chore, null)) : null;
+        }
+
+        private static Chore CurrentChore(GameObject who) => who != null && who.TryGetComponent(out ChoreDriver driver) ? driver.GetCurrentChore() : null;
+
+        public Sprite CurrentIcon(GameObject who)
+        {
+            Chore chore = CurrentChore(who);
+            return chore != null ? Icon(chore) : null;
+        }
+
+        public string Shift(GameObject who)
+        {
+            Schedule schedule = who != null && who.TryGetComponent(out Schedulable schedulable) ? schedulable.GetSchedule() : null;
+            return schedule != null ? schedule.GetCurrentScheduleBlock().name : string.Empty;
+        }
+
+        private static Sprite Icon(Chore chore) => chore.choreType.groups.Length > 0 ? Assets.GetSprite(chore.choreType.groups[0].sprite) : null;
+
+        /// <summary>The errands a Duplicant could take, in the order they would.</summary>
+        private void Find(ChoreConsumer consumer)
+        {
+            list.Clear();
+            contexts.Clear();
+            ChoreConsumer.PreconditionSnapshot snapshot = consumer.GetLastPreconditionSnapshot();
+            if (snapshot.doFailedContextsNeedSorting)
+            {
+                snapshot.failedContexts.Sort();
+                snapshot.doFailedContextsNeedSorting = false;
+            }
+            contexts.AddRange(snapshot.failedContexts);
+            contexts.AddRange(snapshot.succeededContexts);
+            Chore.Precondition.Context last = default(Chore.Precondition.Context);
+            for (int i = contexts.Count - 1; i >= 0 && list.Count < MaxErrands; i--)
+            {
+                Chore.Precondition.Context context = contexts[i];
+                if (context.chore == null || context.chore.target.isNull || context.chore.target.gameObject == null || !context.IsPotentialSuccess())
+                {
+                    continue;
+                }
+                if (list.Count > 0 && GameUtil.AreChoresUIMergeable(context, last))
+                {
+                    Errand same = list[list.Count - 1];
+                    same.Count++;
+                    list[list.Count - 1] = same;
+                    continue;
+                }
+                last = context;
+                list.Add(new Errand { Chore = context.chore, Data = context.data, Count = 1 });
+            }
+            contexts.Clear();
+        }
+
+        /// <summary>The errands waiting on an object.</summary>
+        private void Find(GameObject target)
+        {
+            list.Clear();
+            int world = target.GetMyParentWorldId();
+            if (GlobalChoreProvider.Instance.choreWorldMap.TryGetValue(world, out List<Chore> chores))
+            {
+                foreach (Chore chore in chores)
+                {
+                    if (!chore.isNull && chore.gameObject == target)
+                    {
+                        list.Add(new Errand { Chore = chore, Count = 1 });
+                    }
+                }
+            }
+            if (GlobalChoreProvider.Instance.fetchMap.TryGetValue(world, out List<FetchChore> fetches))
+            {
+                foreach (FetchChore chore in fetches)
+                {
+                    if (!chore.isNull && chore.gameObject == target)
+                    {
+                        list.Add(new Errand { Chore = chore, Count = 1 });
+                    }
+                }
+            }
+        }
+
+        private void FindFor(GameObject target)
+        {
+            if (target.TryGetComponent(out MinionIdentity _) && target.TryGetComponent(out ChoreConsumer consumer))
+            {
+                Find(consumer);
+            }
+            else
+            {
+                Find(target);
+            }
+        }
+
+        public int Shape(GameObject target)
+        {
+            FindFor(target);
+            int n = 7;
+            foreach (Errand errand in list)
+            {
+                n = n * 31 + errand.Chore.id + errand.Count * 7;
+            }
+            return n;
+        }
+
+        public bool Any(GameObject target)
+        {
+            FindFor(target);
+            return list.Count > 0;
+        }
+
+        public int ShapeNext(GameObject target)
+        {
+            FindFor(target);
+            int n = 7;
+            for (int i = 0; i < list.Count && i < NextErrands; i++)
+            {
+                n = n * 31 + list[i].Chore.id + list[i].Count * 7;
+            }
+            return n;
+        }
+
+        public void Draw(PcPage page, GameObject target)
+        {
+            FindFor(target);
+            if (list.Count == 0)
+            {
+                page.Section(null);
+                page.Paragraph(PcSelectionText.NoErrands, PcTheme.Current.T2);
+            }
+            else if (target.TryGetComponent(out MinionIdentity _) && target.TryGetComponent(out ChoreConsumer consumer))
+            {
+                DrawMine(page, consumer);
+            }
+            else
+            {
+                DrawWaiting(page);
+            }
+        }
+
+        private void DrawMine(PcPage page, ChoreConsumer consumer)
+        {
+            Chore current = consumer.choreDriver.GetCurrentChore();
+            if (current != null && !current.target.isNull)
+            {
+                page.Section(PcSelectionText.Now);
+                DrawErrand(page, new Errand { Chore = current, Count = 1 }, UiText.Plain(current.target.gameObject.GetProperName()), true);
+            }
+            string group = null;
+            foreach (Errand errand in list)
+            {
+                string now = Group(consumer, errand.Chore);
+                if (now != group)
+                {
+                    group = now;
+                    page.Section(now);
+                }
+                DrawErrand(page, errand, UiText.Plain(errand.Chore.target.gameObject.GetProperName()), errand.Chore.driver == consumer.choreDriver);
+            }
+        }
+
+        /// <summary>The first few they would take, for the Overview.</summary>
+        public void DrawNext(PcPage page, GameObject target)
+        {
+            if (!target.TryGetComponent(out ChoreConsumer consumer))
+            {
+                return;
+            }
+            Find(consumer);
+            page.Section(PcSelectionText.NextErrands);
+            foreach (Errand errand in list.Take(NextErrands))
+            {
+                DrawErrand(page, errand, UiText.Plain(errand.Chore.target.gameObject.GetProperName()), errand.Chore.driver == consumer.choreDriver);
+            }
+            if (list.Count == 0)
+            {
+                page.Paragraph(PcSelectionText.NoErrands, PcTheme.Current.T2);
+            }
+        }
+
+        /// <summary>What puts an errand where it is: a need or an emergency, else the Duplicant's level for its type.</summary>
+        private static string Group(ChoreConsumer consumer, Chore chore)
+        {
+            PriorityScreen.PriorityClass kind = chore.masterPriority.priority_class;
+            return kind == PriorityScreen.PriorityClass.basic
+                ? JobsTableScreen.priorityInfo[consumer.GetPersonalPriority(chore.choreType)].name
+                : MinionTodoSideScreen.priorityInfo.First(info => info.priority == (int)kind).name;
+        }
+
+        private static void DrawErrand(PcPage page, Errand errand, string detail, bool current)
+        {
+            PcTheme t = PcTheme.Current;
+            Chore chore = errand.Chore;
+            string number = chore.masterPriority.priority_class == PriorityScreen.PriorityClass.basic ? chore.masterPriority.priority_value.ToString()
+                : chore.masterPriority.priority_class == PriorityScreen.PriorityClass.topPriority ? PcToolsText.TopPriorityMark : string.Empty;
+            float y = page.Y;
+            string name = UiText.Plain(GameUtil.GetChoreName(chore, errand.Data)) + (errand.Count > 1 ? " ×" + errand.Count : string.Empty);
+            page.Row(name, () => detail, t.T3, null, null, () =>
+            {
+                if (!chore.isNull && chore.target.gameObject != null)
+                {
+                    GameUtil.FocusCamera(chore.target.gameObject.transform.position);
+                }
+            }, 36f);
+            if (number.Length > 0)
+            {
+                RectTransform badge = PcKit.Rect(page.Content, "Priority", PcPage.Side, y + 4f, 25f, 25f);
+                UiKit.Image(badge, current ? t.Acc : PcTheme.A(t.Ink, 0.08f), PcShapes.Fill(6f, 0f));
+                PcKit.Label(badge, "Number", number, 0f, 0f, 25f, 25f, 15f, current ? Color.white : t.T1, true, false, TMPro.TextAlignmentOptions.Center);
+            }
+        }
+
+        private void DrawWaiting(PcPage page)
+        {
+            page.Section(null);
+            foreach (Errand errand in list)
+            {
+                DrawErrand(page, errand, UiText.Plain(GameUtil.ChoreGroupsForChoreType(errand.Chore.choreType)), errand.Chore.driver != null);
+                List<MinionIdentity> able = Able(errand.Chore);
+                foreach (MinionIdentity who in able.Take(MaxPeople))
+                {
+                    ChoreConsumer consumer = who.GetComponent<ChoreConsumer>();
+                    bool doing = errand.Chore.driver == consumer.choreDriver;
+                    page.Row(who.GetProperName(), () => JobsTableScreen.priorityInfo[consumer.GetPersonalPriority(errand.Chore.choreType)].name, doing ? PcTheme.Current.Good : PcTheme.Current.T3,
+                        PcPlaces.Face(who), null, () => SelectTool.Instance.SelectAndFocus(who.transform.position, who.GetComponent<KSelectable>()), 36f);
+                }
+                if (able.Count == 0)
+                {
+                    page.Row(PcSelectionText.Nobody, null, null, null, null, null, 36f);
+                }
+            }
+        }
+
+        /// <summary>Who could take it now, by their level for it.</summary>
+        private static List<MinionIdentity> Able(Chore chore)
+        {
+            return Components.LiveMinionIdentities.Items.Where(who => who != null && (chore.driver == who.GetComponent<ChoreDriver>() || Could(who.GetComponent<ChoreConsumer>(), chore)))
+                .OrderByDescending(who => chore.driver == who.GetComponent<ChoreDriver>()).ThenByDescending(who => who.GetComponent<ChoreConsumer>().GetPersonalPriority(chore.choreType)).ToList();
+        }
+
+        private static bool Could(ChoreConsumer consumer, Chore chore)
+        {
+            ChoreConsumer.PreconditionSnapshot snapshot = consumer.GetLastPreconditionSnapshot();
+            return snapshot.succeededContexts.Any(context => context.chore == chore) || snapshot.failedContexts.Any(context => context.chore == chore && context.IsPotentialSuccess());
+        }
+    }
+}
