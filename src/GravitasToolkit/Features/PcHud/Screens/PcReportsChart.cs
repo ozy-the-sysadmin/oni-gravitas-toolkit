@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
     /// The curve of a report's value over the cycles, one or two lines in one mesh. The mouse over it reads a cycle; a click
-    /// picks it. A cycle without a report is a gap, and today, which is not over, a point of its own.
+    /// picks it. A cycle without a report is a gap, and today, which is not over, shows only when picked or pointed at.
     /// </summary>
     internal sealed class PcReportsChart : MaskableGraphic, IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler, IPointerClickHandler
     {
@@ -114,14 +114,6 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.Label(transform, "Cycle", day.ToString(), X(day) - 40f, Size.y - 20f, 80f, 20f, TextSize, T.T2, false, false, TextAlignmentOptions.Center);
             }
             NameLines();
-            foreach (Series series in Lines)
-            {
-                float v = series.Values[Today - First];
-                if (to >= Today && !float.IsNaN(v))
-                {
-                    PcKit.Icon(transform, "Today", PcGlyphs.Dot, X(Today) - 4f, Y(v) - 4f, 8f, 8f, series.Colour);
-                }
-            }
             Mark(PcKit.Rect(transform, "Chosen", 0f, 0f, 2f, bottom), 0.55f, Chosen, null);
             mark = PcKit.Rect(transform, "Pointed", 0f, 0f, 2f, bottom);
             Mark(mark, 0.25f, Chosen, dots);
