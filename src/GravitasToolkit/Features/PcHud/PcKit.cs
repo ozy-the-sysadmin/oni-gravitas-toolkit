@@ -145,6 +145,27 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.SetText(label, text);
         }
 
+        /// <summary>
+        /// Writes a name of a list at the label's own size, so that a list has one text size: on as many lines as its box
+        /// holds, then cut with an ellipsis and whole in a tooltip (<paramref name="tip"/> false: its button has one).
+        /// </summary>
+        public static void SetLines(LocText label, string text, bool tip = true)
+        {
+            text = text ?? string.Empty;
+            Vector2 box = label.rectTransform.sizeDelta;
+            float line = label.GetPreferredValues("X").y;
+            bool wrap = box.y >= 2f * line && Width(label, text) > box.x;
+            label.maxVisibleLines = 99999;
+            label.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            UiKit.SetText(label, text);
+            if (tip && (wrap ? WidestWord(label, text) > box.x || label.GetPreferredValues(text, box.x, 0f).y > box.y : Width(label, text) > box.x))
+            {
+                label.raycastTarget = true;
+                Tip(label.gameObject, text);
+            }
+        }
+
         private static float FittedSize(LocText label, string text, float w, float size, float wrapSize, float maxH, bool shrinkFirst)
         {
             label.fontSize = size;

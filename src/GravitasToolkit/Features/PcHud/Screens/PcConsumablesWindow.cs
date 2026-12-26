@@ -199,7 +199,7 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.Label(row, "Count", of.Place.Crew.Count.ToString(), 63f + nameW, own.Count > 0 ? 4f : 0f, 30f, nameH, 15f, T.T3, true, false, TextAlignmentOptions.Right);
             }
             LocText label = PcKit.Label(row, "Name", string.Empty, 63f, own.Count > 0 ? 4f : 0f, nameW, nameH, size, own.Count > 0 ? T.T0 : T.T1, true);
-            PcKit.SetFitted(label, name, nameW, size, 13f, nameH);
+            PcKit.SetLines(label, name);
             if (own.Count == 0)
             {
                 return;
@@ -373,7 +373,7 @@ namespace GravitasToolkit.Features.PcHud
         protected override Vector2 DrawPopup(string key, RectTransform panel)
         {
             const int columns = 3;
-            const float cellW = 164f;
+            const float cellW = 190f;
             List<PcFoodScope> all = places.SelectMany(place => place.Crew.Select(who => new PcFoodScope { Place = place, Who = who }))
                 .OrderBy(of => of.Who.GetProperName(), StringComparer.CurrentCulture).ToList();
             float listH = Mathf.Ceil(all.Count / (float)columns) * 42f;
@@ -386,7 +386,7 @@ namespace GravitasToolkit.Features.PcHud
                 RectTransform cell = PcKit.Rect(scroll.Content, "Pick " + of.Who.GetProperName(), (i % columns) * cellW, (i / columns) * 42f, cellW, 42f);
                 Clickable(cell, Color.clear, PcTheme.A(T.Ink, 0.12f), 8f, () => Show(() => scope = of));
                 PcKit.Icon(cell, "Face", PcPlaces.Face(of.Who), 8f, 4f, 34f, 34f);
-                PcKit.SetFitted(PcKit.Label(cell, "Name", string.Empty, 50f, 0f, cellW - 58f, 42f, 16f, T.T1, true), of.Who.GetProperName(), cellW - 58f, 16f, 12f, 42f);
+                PcKit.SetLines(PcKit.Label(cell, "Name", string.Empty, 50f, 0f, cellW - 58f, 42f, 16f, T.T1, true), of.Who.GetProperName());
             }
             scroll.ContentHeight = listH;
             Restore("Duplicants");

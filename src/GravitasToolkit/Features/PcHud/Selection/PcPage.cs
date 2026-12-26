@@ -17,6 +17,10 @@ namespace GravitasToolkit.Features.PcHud
     {
         public const float Side = 20f;
         private const float RowHeight = 33f;
+        private const float MeterLine = 21f;
+
+        /// <summary>What a name on two lines adds to this pair of meters.</summary>
+        private float meterExtra;
 
         private struct Live
         {
@@ -178,6 +182,10 @@ namespace GravitasToolkit.Features.PcHud
         {
             float w = (Inner - 24f) / 2f;
             float x = Side + (index % 2) * (w + 24f);
+            if (index % 2 == 0)
+            {
+                meterExtra = 0f;
+            }
             RectTransform box = PcKit.Rect(Content, "Meter " + name, x, Y, w, 34f);
             UiKit.Image(box, Color.clear, null, true);
             PcKit.Icon(box, "Icon", icon, 12f - iconSize / 2f, 16f - iconSize / 2f, iconSize, iconSize, tint);
@@ -185,8 +193,13 @@ namespace GravitasToolkit.Features.PcHud
             right.overflowMode = TextOverflowModes.Overflow;
             right.textWrappingMode = TextWrappingModes.NoWrap;
             float nameW = w - 34f - PcKit.Width(right, value()) - 8f;
-            PcKit.SetFitted(PcKit.Label(box, "Name", string.Empty, 34f, -1f, nameW, 22f, 16f, T.T2), name, nameW, 16f, 12f, 24f);
-            RectTransform track = PcKit.Rect(box, "Track", 34f, 25f, w - 34f, 6f);
+            LocText label = PcKit.Label(box, "Name", string.Empty, 34f, -1f, nameW, 22f, 16f, T.T2);
+            float extra = PcKit.Width(label, name) > nameW ? MeterLine : 0f;
+            meterExtra = Mathf.Max(meterExtra, extra);
+            label.rectTransform.sizeDelta += new Vector2(0f, extra);
+            box.sizeDelta += new Vector2(0f, extra);
+            PcKit.SetLines(label, name);
+            RectTransform track = PcKit.Rect(box, "Track", 34f, 25f + extra, w - 34f, 6f);
             UiKit.Image(track, PcTheme.A(T.Ink, 0.1f), PcShapes.Fill(3f, 0f));
             RectTransform fill = PcKit.Rect(track, "Fill", 0f, 0f, 6f, 6f);
             Image bar = UiKit.Image(fill, T.T2, PcShapes.Fill(3f, 0f));
@@ -205,7 +218,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             if (index % 2 == 1)
             {
-                Y += 43f;
+                Y += 43f + meterExtra;
             }
         }
 
@@ -214,7 +227,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             if (count % 2 == 1)
             {
-                Y += 43f;
+                Y += 43f + meterExtra;
             }
         }
 
@@ -224,7 +237,7 @@ namespace GravitasToolkit.Features.PcHud
         public void Switch(string name, Func<bool> on, Action<bool> set, string tooltip = null)
         {
             RectTransform row = PcKit.Rect(Content, "Switch " + name, Side, Y, Inner, 36f);
-            PcKit.SetFitted(PcKit.Label(row, "Name", string.Empty, 0f, 0f, Inner - 60f, 36f, 16.5f, T.T1), name, Inner - 60f, 16.5f, 13f, 36f);
+            PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 0f, 0f, Inner - 60f, 36f, 16.5f, T.T1), name);
             RectTransform track = PcKit.Rect(row, "Track", Inner - 46f, 5f, 46f, 26f);
             Image back = UiKit.Image(track, Color.clear, PcShapes.Fill(13f, 0f), true);
             Image knob = PcKit.Icon(track, "Knob", PcGlyphs.Dot, 3f, 3f, 20f, 20f);
@@ -257,7 +270,7 @@ namespace GravitasToolkit.Features.PcHud
             float unitW = string.IsNullOrEmpty(unit) ? 0f : UiText.Width(unit, UiText.Body(15, T.T2)) + 8f;
             if (!string.IsNullOrEmpty(name))
             {
-                PcKit.SetFitted(PcKit.Label(Content, "SliderName", string.Empty, Side, Y, Inner - boxW - unitW - 10f, 34f, 16f, T.T1), name, Inner - boxW - unitW - 10f, 16f, 13f, 34f);
+                PcKit.SetLines(PcKit.Label(Content, "SliderName", string.Empty, Side, Y, Inner - boxW - unitW - 10f, 34f, 16f, T.T1), name);
             }
             RectTransform box = PcKit.Rect(Content, "Number", Side + Inner - boxW - unitW, Y, boxW, 34f);
             UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);

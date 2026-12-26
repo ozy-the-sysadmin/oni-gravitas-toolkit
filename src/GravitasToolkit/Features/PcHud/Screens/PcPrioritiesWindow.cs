@@ -17,13 +17,13 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal sealed class PcPrioritiesWindow : PcWindow
     {
-        private const float RailWidth = 330f;
+        private const float RailWidth = 366f;
         private const float PlaceRow = 56f;
         private const float DupeRow = 44f;
         private const float ErrandRow = 60f;
         private const float ColumnGap = 34f;
         private const float BoxWidth = 128f;
-        private const int MaxMarks = 5;
+        private const int MaxMarks = 3;
         private const int GoodSkill = 10;
 
         /// <summary>Whom to open on, from the selection card's button.</summary>
@@ -38,7 +38,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override string Title => PcScreensText.Priorities;
 
-        protected override float Width => PcLayout.Tight ? 1290f : 1330f;
+        protected override float Width => 1420f;
 
         protected override float MaxHeight => 1180f;
 
@@ -185,7 +185,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             PcKit.Icon(row, "Icon", p.Icon, 10f, 8f, 40f, 40f);
             LocText name = PcKit.Label(row, "Name", string.Empty, 63f, 0f, w - 63f - 46f, PlaceRow, 17.5f, T.T1, true);
-            PcKit.SetFitted(name, p.Name, w - 63f - 46f, 17.5f, 14f, PlaceRow);
+            PcKit.SetLines(name, p.Name);
             PcKit.Label(row, "Count", p.Crew.Count.ToString(), w - 48f, 0f, 36f, PlaceRow, 17f, T.T2, true, false, TextAlignmentOptions.Right);
         }
 
@@ -221,7 +221,7 @@ namespace GravitasToolkit.Features.PcHud
                 nameEnd = DrawMarks(row, who, place, w - 10f);
             }
             LocText name = PcKit.Label(row, "Name", string.Empty, 57f, 0f, nameEnd - 61f, DupeRow, 17f, can ? T.T1 : T.T3, true);
-            PcKit.SetFitted(name, who.GetProperName(), nameEnd - 61f, 17f, 13f, DupeRow);
+            PcKit.SetLines(name, who.GetProperName());
         }
 
         /// <summary>The errands a Duplicant has at another level than their asteroid, highest first; returns where they start.</summary>
@@ -235,8 +235,18 @@ namespace GravitasToolkit.Features.PcHud
                     own.Add(new KeyValuePair<ChoreGroup, int>(errand, PcPriorityLevels.Level(who, errand)));
                 }
             }
-            own = own.OrderByDescending(o => o.Value).Take(MaxMarks).ToList();
-            float x = right - own.Count * 30f + 6f;
+            own = own.OrderByDescending(o => o.Value).ToList();
+            float x = right + 6f;
+            if (own.Count > MaxMarks)
+            {
+                x -= 30f;
+                LocText more = PcKit.Label(row, "More", string.Format(PcScreensText.More, own.Count - MaxMarks), x, 0f, 28f, DupeRow, 14.5f, T.T2, true);
+                more.overflowMode = TextOverflowModes.Overflow;
+                more.raycastTarget = true;
+                PcKit.Tip(more.gameObject, string.Join("\n", own.Skip(MaxMarks).Select(o => string.Format(PcScreensText.LevelWho, UiText.Plain(o.Key.Name), LevelName(o.Value)))));
+                own.RemoveRange(MaxMarks, own.Count - MaxMarks);
+            }
+            x -= own.Count * 30f;
             float start = x;
             foreach (KeyValuePair<ChoreGroup, int> o in own)
             {
@@ -316,14 +326,14 @@ namespace GravitasToolkit.Features.PcHud
             else
             {
                 PopupButton(LevelBox(row, PcPriorityLevels.Level(place, errand), right, 9f, BoxWidth, 42f, true, null, null), "level/" + errand.Id);
-                right = DrawOthers(row, errand, place, right - 12f);
+                right = DrawOthers(row, errand, place, right - 12f, 52f + UiText.Width(UiText.Plain(errand.Name), UiText.Body(18, T.T0, true)));
             }
             float nameW = right - 44f - 8f;
             RectTransform nameBox = PcKit.Rect(row, "NameBox", 40f, 4f, nameW + 8f, ErrandRow - 8f);
             Clickable(nameBox, Color.clear, PcTheme.A(T.Ink, 0.06f), 8f, () => Show(() => sortedBy = sorted ? null : errand));
             PcKit.Tip(nameBox.gameObject, PcScreensText.WhoIsBest);
             LocText name = PcKit.Label(nameBox, "Name", string.Empty, 4f, 0f, nameW, ErrandRow - 8f, 17.5f, sorted ? T.AccText : can ? T.T0 : PcTheme.A(T.T0, 0.4f), true);
-            PcKit.SetFitted(name, UiText.Plain(errand.Name), nameW, 17.5f, 14f, ErrandRow - 8f);
+            PcKit.SetLines(name, UiText.Plain(errand.Name));
             if (sorted)
             {
                 PcKit.Plate(row, "Sorted", 0f, ErrandRow - 2f, w, 2f, T.Acc);
@@ -334,30 +344,50 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        /// <summary>How many Duplicants are at another level than the asteroid, one mark per level; returns where they start.</summary>
-        private float DrawOthers(RectTransform row, ChoreGroup errand, PcPlace place, float right)
+        /// <summary>
+        /// How many Duplicants are at another level than the asteroid, one mark per level; returns where they start. Where they
+        /// would reach left of <paramref name="left"/>, over the errand's name, those of the fewest Duplicants become one "+n".
+        /// </summary>
+        private float DrawOthers(RectTransform row, ChoreGroup errand, PcPlace place, float right, float left)
         {
             int shown = PcPriorityLevels.Level(place, errand);
-            foreach (int level in Enumerable.Range(0, PcPriorityLevels.Highest + 1))
+            List<KeyValuePair<int, List<string>>> marks = Enumerable.Range(0, PcPriorityLevels.Highest + 1).Where(level => level != shown)
+                .Select(level => new KeyValuePair<int, List<string>>(level, place.Crew.Where(who => PcPriorityLevels.Can(who, errand) && PcPriorityLevels.Level(who, errand) == level)
+                    .Select(who => who.GetProperName()).ToList())).Where(mark => mark.Value.Count > 0).ToList();
+            List<KeyValuePair<int, List<string>>> rest = new List<KeyValuePair<int, List<string>>>();
+            while (marks.Count > 1 && right - left < marks.Sum(mark => OthersWidth(mark.Value.Count.ToString(), true) + 4f) + (rest.Count > 0 ? OthersWidth("+99", false) + 4f : 0f))
             {
-                List<string> names = place.Crew.Where(who => level != shown && PcPriorityLevels.Can(who, errand) && PcPriorityLevels.Level(who, errand) == level)
-                    .Select(who => who.GetProperName()).ToList();
-                if (names.Count == 0)
-                {
-                    continue;
-                }
-                string count = names.Count.ToString();
-                float textW = UiText.Width(count, UiText.Body(17, T.T0, true));
-                float w = 31f + textW;
-                RectTransform mark = PcKit.Rect(row, "Others" + level, right - w, 14f, w, 32f);
-                Clickable(mark, Color.clear, PcTheme.A(T.Ink, 0.1f), 8f, () => Show(() => sortedBy = errand));
-                UiKit.Image(UiKit.Fill(mark, "Edge"), T.Line, PcShapes.Outline(8f, 0f, 1f));
-                PcKit.Icon(mark, "Level", PcGlyphs.Level(level), 5f, 8f, 16f, 16f, LevelColour(level));
-                PcKit.Label(mark, "Count", count, 24f, 0f, textW + 4f, 32f, 16.5f, T.T0, true).overflowMode = TextOverflowModes.Overflow;
-                PcKit.Tip(mark.gameObject, string.Format(PcScreensText.LevelWho, LevelName(level), string.Join(", ", names)));
-                right -= w + 4f;
+                KeyValuePair<int, List<string>> least = marks.OrderBy(mark => mark.Value.Count).First();
+                marks.Remove(least);
+                rest.Add(least);
             }
-            return right;
+            foreach (KeyValuePair<int, List<string>> mark in marks)
+            {
+                right = DrawOther(row, errand, mark.Value.Count.ToString(), mark.Key, Who(mark), right);
+            }
+            return rest.Count == 0 ? right
+                : DrawOther(row, errand, string.Format(PcScreensText.More, rest.Sum(mark => mark.Value.Count)), null, string.Join("\n", rest.OrderByDescending(mark => mark.Key).Select(Who)), right);
+        }
+
+        private static string Who(KeyValuePair<int, List<string>> mark) => string.Format(PcScreensText.LevelWho, LevelName(mark.Key), string.Join(", ", mark.Value));
+
+        private static float OthersWidth(string count, bool glyph) => (glyph ? 31f : 14f) + UiText.Width(count, UiText.Body(17, T.T0, true));
+
+        private float DrawOther(RectTransform row, ChoreGroup errand, string count, int? level, string tooltip, float right)
+        {
+            float w = OthersWidth(count, level != null);
+            RectTransform mark = PcKit.Rect(row, "Others" + level, right - w, 14f, w, 32f);
+            Clickable(mark, Color.clear, PcTheme.A(T.Ink, 0.1f), 8f, () => Show(() => sortedBy = errand));
+            UiKit.Image(UiKit.Fill(mark, "Edge"), T.Line, PcShapes.Outline(8f, 0f, 1f));
+            float x = 7f;
+            if (level != null)
+            {
+                PcKit.Icon(mark, "Level", PcGlyphs.Level(level.Value), 5f, 8f, 16f, 16f, LevelColour(level.Value));
+                x = 24f;
+            }
+            PcKit.Label(mark, "Count", count, x, 0f, w - x, 32f, 16.5f, T.T0, true).overflowMode = TextOverflowModes.Overflow;
+            PcKit.Tip(mark.gameObject, tooltip);
+            return right - w - 4f;
         }
 
         private static void DrawSkill(Transform parent, MinionIdentity who, ChoreGroup errand, float x, float y, float w, float h)
@@ -443,7 +473,7 @@ namespace GravitasToolkit.Features.PcHud
         private Vector2 DrawCopy(RectTransform panel)
         {
             const int columns = 3;
-            const float cellW = 172f;
+            const float cellW = 206f;
             MinionIdentity from = chosen;
             List<MinionIdentity> others = places.SelectMany(p => p.Crew).Where(who => who != from)
                 .OrderBy(who => who.GetProperName(), StringComparer.CurrentCulture).ToList();
@@ -457,7 +487,7 @@ namespace GravitasToolkit.Features.PcHud
                 RectTransform cell = PcKit.Rect(scroll.Content, "To " + to.GetProperName(), (i % columns) * cellW, (i / columns) * 42f, cellW, 42f);
                 Clickable(cell, Color.clear, PcTheme.A(T.Ink, 0.12f), 8f, () => Set(() => Copy(from, to)));
                 PcKit.Icon(cell, "Face", PcPlaces.Face(to), 8f, 4f, 34f, 34f);
-                PcKit.SetFitted(PcKit.Label(cell, "Name", string.Empty, 50f, 0f, cellW - 78f, 42f, 16f, T.T1, true), to.GetProperName(), cellW - 78f, 16f, 12f, 42f);
+                PcKit.SetLines(PcKit.Label(cell, "Name", string.Empty, 50f, 0f, cellW - 78f, 42f, 16f, T.T1, true), to.GetProperName());
                 if (Errands.All(errand => !Both(from, to, errand) || PcPriorityLevels.Level(from, errand) == PcPriorityLevels.Level(to, errand)))
                 {
                     PcKit.Icon(cell, "Same", UiGlyphs.Check, cellW - 26f, 13f, 16f, 16f, T.Good);
