@@ -322,6 +322,37 @@ namespace GravitasToolkit.Features
             return next >= 0 && IsShortOfMorale(resume, ids[next]) ? ids[next] : null;
         }
 
+        // ---- For the PC interface's Skills window ------------------------------------------------
+
+        /// <summary>The skills a Duplicant has queued, first to learn first; null without a queue (the option is off).</summary>
+        internal static List<string> Queued(GameObject who)
+        {
+            return instance.Active && who.TryGetComponent(out SkillQueueList list) && who.TryGetComponent(out MinionResume resume)
+                ? list.SkillIds.FindAll(id => !resume.HasMasteredSkill(id) && Db.Get().Skills.TryGet(id) != null) : null;
+        }
+
+        /// <summary>Number of entries, -1 without a queue.</summary>
+        internal static int QueueLength(GameObject who) => instance.Active && who.TryGetComponent(out SkillQueueList list) ? list.SkillIds.Count : -1;
+
+        /// <summary>Puts a queue back as it was; learns nothing.</summary>
+        internal static void SetQueue(GameObject who, List<string> ids)
+        {
+            if (ids != null && instance.Active && who.TryGetComponent(out SkillQueueList list))
+            {
+                list.SkillIds.Clear();
+                list.SkillIds.AddRange(ids);
+            }
+        }
+
+        /// <summary>The queued skill that waits for morale; null when none does.</summary>
+        internal static string Waiting(MinionResume resume) => instance.Active && resume.TryGetComponent(out SkillQueueList list) ? WaitingForMorale(resume, list.SkillIds) : null;
+
+        internal static string WaitingText(MinionResume resume)
+        {
+            string name = resume.GetProperName();
+            return SpareMorale > 0 ? string.Format(WaitingSpareTooltip, name, SpareMorale) : string.Format(WaitingTooltip, name);
+        }
+
         /// <summary>Drops entries that are learned (by a click, a booster, a debug tool) or no longer valid for this Duplicant.</summary>
         private static void Prune(MinionResume resume, List<string> ids)
         {
@@ -878,7 +909,7 @@ namespace GravitasToolkit.Features
                     line = string.Format(resume != null ? QueuedTooltip : QueuedStoredTooltip, position, count, name);
                     if (resume != null && WaitingForMorale(resume, list.SkillIds) == skillID)
                     {
-                        line += "\n" + (SpareMorale > 0 ? string.Format(WaitingSpareTooltip, name, SpareMorale) : string.Format(WaitingTooltip, name));
+                        line += "\n" + WaitingText(resume);
                     }
                     if (resume != null)
                     {

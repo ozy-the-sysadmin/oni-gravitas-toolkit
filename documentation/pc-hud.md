@@ -32,6 +32,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcWindow.cs` | The window that hangs from the screens bar in place of a management screen: title bar, pop-ups, Esc one step at a time, Ctrl+Z; `PcWindows` opens it with the game's screen |
 | `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
 | `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
+| `Screens/PcSkillsWindow.cs`, `PcLines.cs` | Skills: Duplicants with points first, the tree, hats, boosters; the lines between the boxes |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
@@ -174,6 +175,10 @@ Every list comes from the game's live objects, read when the interface is built:
   Duplicant's. Permissions changed while the interface was off become the Duplicant's own rules when it is back.
   Food a Duplicant cannot eat (bionics) is not listed for them. An amount is amber under one cycle of food for those
   it is listed for. "New foods" off forbids a food for everyone when it is discovered.
+- **Skills**: the game's screen stays open behind, its canvas off. A click on a skill is a click on its box there, so the
+  learning rules, `SkillQueue` and `QuietSkillPoints` are the ones of that screen. Ctrl+Z takes back what was learned,
+  queued, worn or fitted, only until the window closes. The game's own minus button for boosters does nothing in U60, so
+  the window takes the booster off its slot itself.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,

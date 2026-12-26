@@ -695,7 +695,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
             }
             page.Section(null);
-            page.Button(PcSelectionText.OpenSkills, null, true, () => ManagementMenu.Instance.ToggleSkills());
+            page.Button(PcSelectionText.OpenSkills, null, true, () => ManagementMenu.Instance.OpenSkills(target.GetComponent<MinionIdentity>()));
         }
 
         private void DrawSettings()

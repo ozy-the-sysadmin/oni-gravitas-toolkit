@@ -41,6 +41,8 @@ namespace GravitasToolkit.Features.PcHud
         {
             public Vector3 Scale;
             public PcPart Owner;
+            /// <summary>A screen that is its own canvas, whose scale the game sets: it is switched off instead.</summary>
+            public Canvas Canvas;
         }
 
         private static readonly Dictionary<Transform, HiddenPiece> hidden = new Dictionary<Transform, HiddenPiece>();
@@ -252,9 +254,15 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             Transform t = piece.transform;
-            if (!hidden.ContainsKey(t))
+            if (!hidden.TryGetValue(t, out HiddenPiece kept))
             {
-                hidden[t] = new HiddenPiece { Scale = t.localScale, Owner = hiding };
+                kept = new HiddenPiece { Scale = t.localScale, Owner = hiding, Canvas = piece.TryGetComponent(out Canvas own) && own.isRootCanvas ? own : null };
+                hidden[t] = kept;
+            }
+            if (kept.Canvas != null)
+            {
+                kept.Canvas.enabled = false;
+                return;
             }
             t.localScale = Vector3.zero;
         }
@@ -268,7 +276,14 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     if (piece.Key != null)
                     {
-                        piece.Key.localScale = piece.Value.Scale;
+                        if (piece.Value.Canvas != null)
+                        {
+                            piece.Value.Canvas.enabled = true;
+                        }
+                        else
+                        {
+                            piece.Key.localScale = piece.Value.Scale;
+                        }
                     }
                     scratch.Add(piece.Key);
                 }

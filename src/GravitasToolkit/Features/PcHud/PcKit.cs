@@ -320,6 +320,9 @@ namespace GravitasToolkit.Features.PcHud
         public System.Action Clicked;
         public System.Action RightClicked;
 
+        /// <summary>The pointer came (true) or left.</summary>
+        public Action<bool> Hovered;
+
         /// <summary>No click sound of ours: the game action it runs plays its own.</summary>
         public bool Silent;
 
@@ -388,12 +391,14 @@ namespace GravitasToolkit.Features.PcHud
         {
             hover = true;
             Refresh();
+            Hovered?.Invoke(true);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             hover = false;
             Refresh();
+            Hovered?.Invoke(false);
         }
 
         public void OnPointerClick(PointerEventData eventData)

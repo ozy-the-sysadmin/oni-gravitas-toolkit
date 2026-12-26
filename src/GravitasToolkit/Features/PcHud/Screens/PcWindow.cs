@@ -131,6 +131,9 @@ namespace GravitasToolkit.Features.PcHud
             Redraw();
         }
 
+        /// <summary>What was done so far cannot be taken back any more.</summary>
+        protected void ForgetChanges() => undo.Clear();
+
         internal void Undo()
         {
             if (undo.Count == 0)
@@ -413,7 +416,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         private static PcWindows shown;
 
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow() };
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow() };
         private RectTransform root;
         private PcWindow open;
 

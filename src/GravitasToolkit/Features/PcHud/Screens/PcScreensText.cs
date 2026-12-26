@@ -43,5 +43,28 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString RightClickOnly = "Right click: only this.";
         public static LocString Quality = "Quality {0}: click to allow or forbid all of it.";
         public static LocString AddDuplicant = "Choose for one Duplicant.";
+
+        public static LocString Skills = "Skills";
+        public static LocString PointsToSpend = "Points to spend";
+        public static LocString OtherDuplicants = "Other Duplicants";
+        public static LocString SkillPoint = "{0} skill point";
+        public static LocString SkillPoints = "{0} skill points";
+        public static LocString MoraleNeeds = "Morale {0}, needs {1}";
+        public static LocString MoraleWouldNeed = "Morale {0}, would need {1}";
+        public static LocString LowMorale = "Low Morale";
+        public static LocString Interest = "Interest";
+        public static LocString Queued = "Queued:\n{0}";
+        public static LocString After = "After {0}";
+        public static LocString ClickToLearn = "Click to learn.";
+        public static LocString ClickToQueue = "Click to queue.";
+        public static LocString ClickToUnqueue = "Click to take it off the queue.";
+        public static LocString Hat = "Hat";
+        public static LocString NoHat = "No hat";
+        public static LocString Boosters = "Boosters";
+        public static LocString Gears = "Gears";
+        public static LocString Schematics = "Schematics";
+        public static LocString Hardware = "Hardware";
+        public static LocString BoostersOf = "Boosters {0} / {1}";
+        public static LocString InStock = "{0} in stock";
     }
 }
