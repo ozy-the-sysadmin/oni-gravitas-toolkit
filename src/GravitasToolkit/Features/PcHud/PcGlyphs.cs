@@ -187,6 +187,18 @@ namespace GravitasToolkit.Features.PcHud
         }, S);
 
         /// <summary>A stroke across an icon.</summary>
+        public static Sprite Left => UiGlyphs.Make("PcLeft", p =>
+        {
+            p.Line(9.8f, 3.2f, 5f, 8f, 1.9f);
+            p.Line(5f, 8f, 9.8f, 12.8f, 1.9f);
+        }, S);
+
+        public static Sprite Right => UiGlyphs.Make("PcRight", p =>
+        {
+            p.Line(6.2f, 3.2f, 11f, 8f, 1.9f);
+            p.Line(11f, 8f, 6.2f, 12.8f, 1.9f);
+        }, S);
+
         public static Sprite Slash => UiGlyphs.Make("PcSlash", p => p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.5f), S);
     }
 }

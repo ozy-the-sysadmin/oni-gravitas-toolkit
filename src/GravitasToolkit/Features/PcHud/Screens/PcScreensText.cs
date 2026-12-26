@@ -106,5 +106,45 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString MadeAt = "Made at the {0}";
         public static LocString ResearchMany = "Research ({0})";
         public static LocString Researched = "Done";
+
+        public static LocString Reports = "Reports";
+        public static LocString Yesterday = "yesterday";
+        public static LocString SoFar = "so far";
+        public static LocString ColonySummary = "Colony summary";
+        public static LocString Colony = "Colony";
+        public static LocString AverageTime = "Average time";
+        public static LocString Oxygen = "Oxygen";
+        public static LocString Power = "Power";
+        public static LocString PowerWasted = "Power wasted";
+        public static LocString TameCritters = "Tame critters";
+        public static LocString WildCritters = "Wild critters";
+        public static LocString RocketsInFlight = "Rockets in flight";
+        public static LocString Stress = "Stress";
+        public static LocString ErrandsDone = "Errands done";
+        public static LocString AttributesGained = "Attributes gained";
+        public static LocString DiseasesCaught = "Diseases caught";
+        public static LocString ToiletAccidents = "Toilet accidents";
+        public static LocString Germs = "Germs";
+        public static LocString Work = "Work";
+        public static LocString Travel = "Travel";
+        public static LocString Personal = "Personal";
+        public static LocString Idle = "Idle";
+        public static LocString Made = "Made";
+        public static LocString Used = "Used";
+        public static LocString Difference = "Difference";
+        public static LocString Lost = "Lost";
+        public static LocString Completed = "Done";
+        public static LocString Added = "Added";
+        public static LocString Caught = "Caught";
+        public static LocString Cured = "Cured";
+        public static LocString TotalChange = "Total change";
+        public static LocString Average = "Average";
+        public static LocString Total = "Total";
+        public static LocString Cycles = "{0} cycles";
+        public static LocString MadeBy = "Made by";
+        public static LocString UsedBy = "Used by";
+        public static LocString LostBy = "Lost by";
+        public static LocString Nobody = "Nobody";
+        public static LocString NoReport = "No report";
     }
 }

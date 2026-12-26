@@ -58,7 +58,7 @@ namespace GravitasToolkit.Features.PcHud
                     Arc(new Vector2(line.Bend + r, line.End.y - way * r), r, way * 180f, way * 90f);
                 }
                 points.Add(line.End);
-                Stroke(vh, line);
+                Stroke(vh, points, line.Width, line.Colour * color);
             }
         }
 
@@ -71,11 +71,12 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private void Stroke(VertexHelper vh, Line line)
+        /// <summary>A line through points, with soft edges.</summary>
+        public static void Stroke(VertexHelper vh, List<Vector2> points, float width, Color colour)
         {
-            Color32 full = line.Colour * color;
-            Color32 none = PcTheme.A(line.Colour, 0f);
-            float half = line.Width / 2f;
+            Color32 full = colour;
+            Color32 none = PcTheme.A(colour, 0f);
+            float half = width / 2f;
             for (int i = 0; i < points.Count; i++)
             {
                 Vector2 along = (points[Mathf.Min(i + 1, points.Count - 1)] - points[Mathf.Max(i - 1, 0)]).normalized;

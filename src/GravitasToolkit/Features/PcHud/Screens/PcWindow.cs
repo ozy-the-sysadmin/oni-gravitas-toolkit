@@ -123,6 +123,11 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>Every frame while the window is open: keys of its own.</summary>
+        internal virtual void Keys()
+        {
+        }
+
         /// <summary>What moves by itself in a window that is not drawn again.</summary>
         protected virtual void EverySecond()
         {
@@ -457,7 +462,8 @@ namespace GravitasToolkit.Features.PcHud
         private static PcWindows shown;
 
         private static readonly PcResearchWindow research = new PcResearchWindow();
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research };
+        private static readonly PcReportsWindow reports = new PcReportsWindow();
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports };
         private RectTransform root;
         private PcWindow open;
 
@@ -477,6 +483,9 @@ namespace GravitasToolkit.Features.PcHud
                 research.Go(tech);
             }
         }
+
+        /// <summary>The game asked its Reports screen, which it opens first, to show a cycle.</summary>
+        public static void ShowReport(int day) => reports.Go(day);
 
         private PcWindow WindowOf(KScreen screen)
         {
@@ -525,6 +534,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 open.Undo();
             }
+            open.Keys();
             open.Tick();
         }
 

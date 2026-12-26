@@ -46,6 +46,8 @@ namespace GravitasToolkit.Features.PcHud
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
             Postfix(AccessTools.Method(typeof(HoverTextScreen), nameof(HoverTextScreen.Update)), nameof(HoverTextScreenUpdate_Postfix), "HoverTextScreen.Update");
             Postfix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.ZoomToTech)), nameof(ZoomToTech_Postfix), "ResearchScreen.ZoomToTech");
+            Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ScreenUpdate)), nameof(ReportScreenUpdate_Prefix), "ReportScreen.ScreenUpdate");
+            Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ShowReport)), nameof(ShowReport_Prefix), "ReportScreen.ShowReport");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
             PrefabComponents.KeepOnSaveGame<PcFoodRules>();
@@ -79,6 +81,38 @@ namespace GravitasToolkit.Features.PcHud
             catch (Exception e)
             {
                 Log.WarnOnce("PcHud.ZoomToTech", e);
+            }
+        }
+
+        /// <summary>The hidden screen would write its lines again every frame.</summary>
+        private static bool ReportScreenUpdate_Prefix(ReportScreen __instance)
+        {
+            try
+            {
+                return !PcWindows.Replaces(__instance);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ReportScreen", e);
+                return true;
+            }
+        }
+
+        private static bool ShowReport_Prefix(ReportScreen __instance, int day)
+        {
+            try
+            {
+                if (!PcWindows.Replaces(__instance))
+                {
+                    return true;
+                }
+                PcWindows.ShowReport(day);
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ShowReport", e);
+                return true;
             }
         }
 

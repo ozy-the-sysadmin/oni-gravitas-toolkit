@@ -35,6 +35,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcSkillsWindow.cs`, `PcLines.cs` | Skills: Duplicants with points first, the tree, hats, boosters; the lines between the boxes |
 | `Screens/PcScheduleWindow.cs` | Schedule: the list, the days painted by dragging, Duplicants by place, dragged onto another schedule |
 | `Screens/PcResearchWindow.cs`, `PcResearchSearch.cs`, `PcResearchData.cs` | Research: the queue, one branch of the tree at a time; the search; what each research unlocks |
+| `Screens/PcReportsWindow.cs`, `PcReportsChart.cs`, `PcReportsData.cs` | Reports: the values of a cycle, the picked one with what made and used it; its curve; the game's reports, read only |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
@@ -190,6 +191,11 @@ Every list comes from the game's live objects, read when the interface is built:
   (`ResearchQueueWindow.cs`); with that option off a click replaces the queue, as in the game. The search finds names
   first, then adds the game's own search terms when few names match. Names of what a research unlocks give way to
   pictures (names on hover) where the columns are narrow or the screen small. The window is opaque.
+- **Reports**: opens on the last finished cycle, or on the one the game asks for (`ReportScreen.ShowReport`). The numbers,
+  their format, the averaged times and which lines a cycle has are the game's. It never calls `DailyReport.GetEntry`,
+  which adds what is missing to the report and to the save. A cycle without a report is a gap in the curve, and today a
+  point of its own. Errands show those done; the Duplicants who breathed are one line, each in its tooltip; a Duplicant's
+  tooltip says where their stress or time comes from.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
