@@ -33,6 +33,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcColumn(),
             new PcSelection(),
             new PcWindows(),
+            new PcHoverCard(),
             new PcTooltips(),
         };
 

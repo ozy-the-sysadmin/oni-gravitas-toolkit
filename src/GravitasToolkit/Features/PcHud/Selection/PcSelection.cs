@@ -302,6 +302,7 @@ namespace GravitasToolkit.Features.PcHud
             PcLayout.SelectionOverColumn = !beside;
             float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
             card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
+            PcHoverCard.Cover(card);
             head = new PcPage(card, CardWidth);
             DrawHeader();
             DrawStrip();
@@ -759,6 +760,7 @@ namespace GravitasToolkit.Features.PcHud
             float inner = gameWidth * (page.Width - 20f) / PcEmbed.GameWidth;
             float w = inner + 16f;
             secondCard = PcKit.Panel(root, "Second", x - PcLayout.Gap - w, PcColumn.Top, w, 200f, PcPanelKind.Solid);
+            PcHoverCard.Cover(secondCard);
             second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, inner, 10f), inner, gameWidth);
             FitSecond();
         }

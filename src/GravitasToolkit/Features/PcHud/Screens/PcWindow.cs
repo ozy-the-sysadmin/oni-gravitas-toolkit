@@ -181,6 +181,7 @@ namespace GravitasToolkit.Features.PcHud
             float w = Mathf.Min(Width, PcLayout.Width - 28f);
             float h = Mathf.Min(MaxHeight, PcLayout.BarTop - 14f - PcColumn.Top);
             window = PcKit.Panel(holder, "Window", PcLayout.Right - w, PcColumn.Top, w, h, PcPanelKind.Solid);
+            PcHoverCard.Cover(window);
             PcWindowScreen screen = window.gameObject.AddComponent<PcWindowScreen>();
             screen.Window = this;
             screen.ConsumeMouseScroll = true;

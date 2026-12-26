@@ -44,6 +44,7 @@ namespace GravitasToolkit.Features.PcHud
             Prefix(AccessTools.Method(typeof(TableScreen), nameof(TableScreen.ScreenUpdate)), nameof(ScreenUpdate_Prefix), "TableScreen.ScreenUpdate");
             Postfix(AccessTools.Method(typeof(Immigration), nameof(Immigration.ApplyDefaultPersonalPriorities)),
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
+            Postfix(AccessTools.Method(typeof(HoverTextScreen), nameof(HoverTextScreen.Update)), nameof(HoverTextScreenUpdate_Postfix), "HoverTextScreen.Update");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
             PrefabComponents.KeepOnSaveGame<PcFoodRules>();
@@ -65,6 +66,21 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Log.WarnOnce("PcHud.TableScreen", e);
                 return true;
+            }
+        }
+
+        private static void HoverTextScreenUpdate_Postfix(HoverTextScreen __instance)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcHoverCard.AfterGame(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.HoverCard", e);
             }
         }
 

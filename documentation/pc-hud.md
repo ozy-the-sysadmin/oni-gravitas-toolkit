@@ -33,7 +33,8 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
 | `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
-| `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows |
+| `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
+| `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
@@ -101,6 +102,11 @@ Every list comes from the game's live objects, read when the interface is built:
   A name too long for its line shrinks a step, then wraps at word boundaries; a single word too wide shrinks until
   it fits (`PcKit.SetFitted`) The card's description is the game text's first sentence, on one line or two; its
   stat labels and values shrink to their box.
+- **One text size per list** (screens and selection card): a list's names keep one size, wrap when the row has two
+  lines, and end in an ellipsis with the whole name in a tooltip only past that (`PcKit.SetLines`). Shrinking
+  (`PcKit.SetFitted`) is for single texts.
+- **Borrowed side screens** keep the game's objects and logic; `PcSkin` replaces each colour the game writes with the
+  theme's for the same meaning and writes the game's back when the piece is returned.
 - **Numbers follow the active asteroid**: meters, pinned resources and "In store" read the active world; an empty
   asteroid shows zeros. A rate reads "—" until the game's tracker has data (right after loading).
 - **Alerts**: danger first, then attention, then the rest with a hollow ring; at most 10 rows, then "+n". When the
