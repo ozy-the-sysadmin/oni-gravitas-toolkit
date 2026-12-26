@@ -35,6 +35,14 @@ namespace GravitasToolkit.Features
             AddShiftInfo(entry.PaintButtonSleep, () => BedtimeInfo);
         }
 
+        /// <summary>What a shift is for, in the PC interface's Schedule window.</summary>
+        internal static string InfoOf(ScheduleGroup shift)
+        {
+            Database.ScheduleGroups groups = Db.Get().ScheduleGroups;
+            return shift == groups.Hygene ? BathtimeInfo : shift == groups.Worktime ? WorkInfo : shift == groups.Recreation ? DowntimeInfo
+                : shift == groups.Sleep ? BedtimeInfo : Offered() ? ExerciseTooltip() : OffLine.ToString();
+        }
+
         private static string ExerciseTooltip()
             => ExerciseStation.InGym.Count == 0 ? ExerciseInfo + "\n\n" + NoGymLine : ExerciseInfo.ToString();
 

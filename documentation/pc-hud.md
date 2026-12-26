@@ -33,6 +33,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcPriorit*.cs` | Priorities: the window, the levels (`PcPriorityLevels`), what is saved (`PcPriorityRules`) |
 | `Screens/PcConsumablesWindow.cs`, `PcFood*.cs` | Consumables: the window, the rules, what is saved (`PcFoodRules`) |
 | `Screens/PcSkillsWindow.cs`, `PcLines.cs` | Skills: Duplicants with points first, the tree, hats, boosters; the lines between the boxes |
+| `Screens/PcScheduleWindow.cs` | Schedule: the list, the days painted by dragging, Duplicants by place, dragged onto another schedule |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
@@ -179,6 +180,10 @@ Every list comes from the game's live objects, read when the interface is built:
   learning rules, `SkillQueue` and `QuietSkillPoints` are the ones of that screen. Ctrl+Z takes back what was learned,
   queued, worn or fitted, only until the window closes. The game's own minus button for boosters does nothing in U60, so
   the window takes the booster off its slot itself.
+- **Schedule**: a schedule marked by the game as the bionic one takes only bionics, and a copy made here carries the mark
+  (`Schedule.isDefaultForBionics`, which the game saves); copies made on the game's own screen do not. Deleting one moves
+  its Duplicants only where they may go, and keeps an ordinary schedule first in the list, which is where the game puts
+  new Duplicants. The Exercise shift, its colour and its explanation come from `GymSchedule`.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,

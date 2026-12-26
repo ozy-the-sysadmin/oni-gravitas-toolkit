@@ -784,7 +784,7 @@ namespace GravitasToolkit.Features.PcHud
             if (Game.target != null && Game.target.TryGetComponent(out MinionIdentity who))
             {
                 actions.Add(ScreenButton(ManagementMenu.Instance.jobsInfo, () => PcPrioritiesWindow.OpenOn(who)));
-                actions.Add(ScreenButton(ManagementMenu.Instance.scheduleInfo, () => ManagementMenu.Instance.ToggleScreen(ManagementMenu.Instance.ScreenInfoMatch[ManagementMenu.Instance.scheduleInfo])));
+                actions.Add(ScreenButton(ManagementMenu.Instance.scheduleInfo, () => PcScheduleWindow.OpenOn(who)));
             }
             return actions;
         }

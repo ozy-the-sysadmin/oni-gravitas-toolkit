@@ -66,5 +66,30 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Hardware = "Hardware";
         public static LocString BoostersOf = "Boosters {0} / {1}";
         public static LocString InStock = "{0} in stock";
+
+        public static LocString Schedule = "Schedule";
+        public static LocString NewSchedule = "New schedule";
+        public static LocString MoraleGain = "+{0} Morale";
+        public static LocString MoraleGainRange = "+{0} to +{1} Morale";
+        public static LocString MoraleOfDowntime = "From Downtime.";
+        public static LocString NoShift = "No {0}";
+        public static LocString BionicOnly = "Bionic only";
+        public static LocString BionicOnlyTip = "Only Bionic Duplicants can use it.";
+        public static LocString ClickToRename = "Click to rename.";
+        public static LocString AlarmOn = "A notice at each shift change.";
+        public static LocString AlarmOff = "No notices.";
+        public static LocString Earlier = "One hour earlier";
+        public static LocString Later = "One hour later";
+        public static LocString Day = "Day {0}";
+        public static LocString Duplicate = "Duplicate";
+        public static LocString Delete = "Delete";
+        public static LocString AddDay = "Add a day";
+        public static LocString CopyDay = "Copy this day";
+        public static LocString DayUp = "Move up";
+        public static LocString DayDown = "Move down";
+        public static LocString RemoveDay = "Remove this day";
+        public static LocString Away = "Away";
+        public static LocString DragHere = "Drag Duplicants here.";
+        public static LocString NoOtherSchedule = "No other schedule";
     }
 }

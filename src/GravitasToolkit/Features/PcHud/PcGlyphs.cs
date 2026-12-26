@@ -136,6 +136,39 @@ namespace GravitasToolkit.Features.PcHud
             p.Triangle(2f, 14f, 3f, 10.2f, 5.8f, 13f);
         }, S);
 
+        public static Sprite Bell => UiGlyphs.Make("PcBell", PaintBell, S);
+
+        public static Sprite BellOff => UiGlyphs.Make("PcBellOff", p =>
+        {
+            PaintBell(p);
+            p.Line(2f, 2f, 14f, 14f, 1.6f);
+        }, S);
+
+        private static void PaintBell(UiGlyphs.Painter p)
+        {
+            p.Arc(8f, 6.6f, 3.8f, 180f, 360f, 1.5f);
+            p.Poly(1.5f, 4.2f, 6.6f, 4.2f, 10f, 2.8f, 12f, 13.2f, 12f, 11.8f, 10f, 11.8f, 6.6f);
+            p.Line(6.8f, 14.2f, 9.2f, 14.2f, 1.5f);
+        }
+
+        /// <summary>A crescent: Night Owl.</summary>
+        public static Sprite Moon => UiGlyphs.Make("PcMoon", p =>
+        {
+            p.Arc(8f, 8f, 5.4f, 20f, 250f, 1.8f);
+            p.Arc(10.6f, 5.6f, 4.6f, 55f, 215f, 1.8f);
+        }, S);
+
+        /// <summary>A sun: Early Bird.</summary>
+        public static Sprite Sun => UiGlyphs.Make("PcSun", p =>
+        {
+            p.Disc(8f, 8f, 3.1f);
+            for (int i = 0; i < 8; i++)
+            {
+                float x = Mathf.Cos(i * Mathf.PI / 4f), y = Mathf.Sin(i * Mathf.PI / 4f);
+                p.Line(8f + x * 5f, 8f + y * 5f, 8f + x * 7f, 8f + y * 7f, 1.5f);
+            }
+        }, S);
+
         /// <summary>A stroke across an icon.</summary>
         public static Sprite Slash => UiGlyphs.Make("PcSlash", p => p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.5f), S);
     }

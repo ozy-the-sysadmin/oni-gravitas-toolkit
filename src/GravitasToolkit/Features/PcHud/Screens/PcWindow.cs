@@ -16,7 +16,7 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal abstract class PcWindow
     {
-        private const float HeadHeight = 80f;
+        protected const float HeadHeight = 80f;
         private const float Side = 24f;
         private const float RefreshSeconds = 1f;
         private const int MaxUndo = 60;
@@ -35,6 +35,11 @@ namespace GravitasToolkit.Features.PcHud
         private int shownState;
 
         protected static PcTheme T => PcTheme.Current;
+
+        /// <summary>A press and drag is under way: the window is not drawn again until it ends.</summary>
+        protected bool Busy;
+
+        protected RectTransform Root => window;
 
         /// <summary>The game's screen this window stands for.</summary>
         public abstract KScreen GameScreen { get; }
@@ -100,7 +105,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Tick()
         {
-            if (window == null || Time.unscaledTime < nextRefresh)
+            if (window == null || Busy || Time.unscaledTime < nextRefresh)
             {
                 return;
             }
@@ -109,18 +114,36 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Redraw();
             }
+            else
+            {
+                EverySecond();
+            }
         }
+
+        /// <summary>What moves by itself in a window that is not drawn again.</summary>
+        protected virtual void EverySecond()
+        {
+        }
+
+        /// <summary>Draws the window again once the mouse is up: a click under way still reaches its button.</summary>
+        protected void RedrawSoon() => shownState = ~shownState;
 
         /// <summary>Makes a change the player asked for: it can be taken back, and the window shows it.</summary>
         protected void Change(System.Action change)
         {
-            undo.Add(Snapshot());
+            Keep(Snapshot());
+            change();
+            Redraw();
+        }
+
+        /// <summary>Remembers how to take back a change made here.</summary>
+        protected void Keep(System.Action back)
+        {
+            undo.Add(back);
             if (undo.Count > MaxUndo)
             {
                 undo.RemoveAt(0);
             }
-            change();
-            Redraw();
         }
 
         /// <summary>Changes what is shown, not the colony.</summary>
@@ -416,7 +439,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         private static PcWindows shown;
 
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow() };
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow() };
         private RectTransform root;
         private PcWindow open;
 
