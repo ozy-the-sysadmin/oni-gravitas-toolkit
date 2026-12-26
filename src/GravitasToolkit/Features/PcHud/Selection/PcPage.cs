@@ -311,7 +311,7 @@ namespace GravitasToolkit.Features.PcHud
             };
             field.onEndEdit.AddListener(text =>
             {
-                if (float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float typed))
+                if (float.TryParse(Digits(text).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float typed))
                 {
                     set(typedValue != null ? typedValue(typed) : typed);
                 }
@@ -399,6 +399,17 @@ namespace GravitasToolkit.Features.PcHud
             field.onDeselect.AddListener(_ => Editing(false));
             field.onEndEdit.AddListener(_ => Editing(false));
             return field;
+        }
+
+        /// <summary>A number without the unit after it.</summary>
+        public static string Digits(string text)
+        {
+            int end = text.Length;
+            while (end > 0 && !char.IsDigit(text[end - 1]))
+            {
+                end--;
+            }
+            return text.Substring(0, end);
         }
 
         private static void Editing(bool on)

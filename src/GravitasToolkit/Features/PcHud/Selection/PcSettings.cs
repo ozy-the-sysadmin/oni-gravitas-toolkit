@@ -167,7 +167,22 @@ namespace GravitasToolkit.Features.PcHud
             NonLinearSlider.Range[] ranges = sensor.GetRanges;
             page.Slider(sensor.ThresholdValueName, () => sensor.Threshold, value => sensor.Threshold = Mathf.Clamp(value, sensor.RangeMin, sensor.RangeMax),
                 value => Share(ranges, sensor, value), share => sensor.ProcessedSliderValue(ValueAt(ranges, sensor, share)),
-                value => sensor.Format(value, false), sensor.ThresholdValueUnits(), null, sensor.ProcessedInputValue);
+                value => NumberOf(sensor, value), UnitOf(sensor), null, sensor.ProcessedInputValue);
+        }
+
+        /// <summary>The radiation sensor writes its unit, and a separator between thousands, even when told not to:
+        /// its field shows the plain number, which can be typed back.</summary>
+        private static string NumberOf(IThresholdSwitch sensor, float value)
+        {
+            string text = sensor.Format(value, false);
+            return PcPage.Digits(text).Length == text.Length ? text : Plain(value);
+        }
+
+        private static string UnitOf(IThresholdSwitch sensor)
+        {
+            string unit = sensor.ThresholdValueUnits();
+            string text = sensor.Format(sensor.Threshold, true);
+            return string.IsNullOrEmpty(unit) ? text.Substring(PcPage.Digits(text).Length).Trim() : unit;
         }
 
         /// <summary>The game gives a sensor's useful range more of the slider: each range has a share of its width.</summary>

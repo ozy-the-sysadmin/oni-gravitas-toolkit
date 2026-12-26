@@ -109,7 +109,8 @@ namespace GravitasToolkit.Features.PcHud
             }
             foreach (LayoutElement element in added)
             {
-                UnityEngine.Object.Destroy(element);
+                // At once: a screen hidden again in the same frame would take this one for its own.
+                UnityEngine.Object.DestroyImmediate(element);
             }
             hidden.Clear();
             ignoring.Clear();

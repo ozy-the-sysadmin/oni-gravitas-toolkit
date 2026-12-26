@@ -55,6 +55,9 @@ namespace GravitasToolkit.Features.PcHud
         private PcPage head;
         private PcPage page;
         private GameObject target;
+
+        /// <summary>Its card went wrong: the game's own panel shows until something else is selected.</summary>
+        private GameObject failed;
         private Tab tab;
         private Tag tabOf;
         private bool renaming;
@@ -69,7 +72,13 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Selection";
 
-        public override void HideGameParts(Action<Component> hide) => hide(Game);
+        public override void HideGameParts(Action<Component> hide)
+        {
+            if (failed == null)
+            {
+                hide(Game);
+            }
+        }
 
         public override void Build(RectTransform holder) => root = holder;
 
@@ -78,8 +87,28 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Tick()
         {
-            GameObject now = PcLayout.WindowOpen ? null : Selected;
-            if (now != target)
+            if (failed != null && failed == Selected)
+            {
+                return;
+            }
+            failed = null;
+            try
+            {
+                Follow(PcLayout.WindowOpen ? null : Selected);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Selection", e);
+                failed = Selected;
+                Close();
+                PcHudLayer.GiveBack(this);
+            }
+        }
+
+        private void Follow(GameObject now)
+        {
+            // Not "!=": a target that is destroyed (dug up, eaten, dead) equals null there, and its card would stay.
+            if (!ReferenceEquals(now, target))
             {
                 Close();
                 target = now;
@@ -97,6 +126,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 // Rows a click opens get the theme's colours at once.
                 nextRefresh = 0f;
+                return;
             }
             if (Time.unscaledTime < nextRefresh)
             {
@@ -107,7 +137,10 @@ namespace GravitasToolkit.Features.PcHud
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             if (Shape() != shape)
             {
-                Draw();
+                if (!PcHold.Holds(card) && !PcHold.Holds(secondCard))
+                {
+                    Draw();
+                }
                 return;
             }
             head.Refresh();
@@ -120,7 +153,8 @@ namespace GravitasToolkit.Features.PcHud
         {
             renaming = false;
             PcSettings.Reset();
-            Tag kind = target.PrefabID();
+            // A natural tile, a gas or a liquid has none.
+            Tag kind = target.TryGetComponent(out KPrefabID id) ? id.PrefabTag : Tag.Invalid;
             ListTabs();
             if (kind != tabOf || !tabs.Contains(tab))
             {
@@ -146,6 +180,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Forget()
         {
+            failed = null;
             Close();
             root = null;
         }
