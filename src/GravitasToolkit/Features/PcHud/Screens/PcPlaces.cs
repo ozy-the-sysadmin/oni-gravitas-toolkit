@@ -71,6 +71,18 @@ namespace GravitasToolkit.Features.PcHud
             return personality != null ? personality.GetMiniIcon() : null;
         }
 
-        public static bool Exists(int world) => ClusterManager.Instance.GetWorld(world) != null;
+        /// <summary>Drops what is kept, by world id, for asteroids and rockets that are gone.</summary>
+        public static void Prune<T>(Dictionary<int, T> kept)
+        {
+            List<int> gone = null;
+            foreach (int world in kept.Keys)
+            {
+                if (ClusterManager.Instance.GetWorld(world) == null)
+                {
+                    (gone = gone ?? new List<int>()).Add(world);
+                }
+            }
+            gone?.ForEach(world => kept.Remove(world));
+        }
     }
 }

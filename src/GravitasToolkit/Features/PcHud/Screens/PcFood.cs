@@ -20,7 +20,8 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// The rules behind the Consumables window: the most specific wins (Duplicant, then place, then everyone), and the
     /// result is written into each Duplicant's own permissions, which the game reads. In a colony without rules yet they
-    /// are read from the permissions its Duplicants have, so that nothing changes until the player changes something.
+    /// are read from the permissions its Duplicants have: everyone's is what the game gives new Duplicants, and who
+    /// has another one has a rule of their own. So a change to one food leaves every other as it was, for new Duplicants too.
     /// </summary>
     internal static class PcFood
     {
@@ -184,7 +185,10 @@ namespace GravitasToolkit.Features.PcHud
             duplicants = new Rules();
             foreach (IConsumableUIItem item in AllItems)
             {
-                Derive(all, item.ConsumableId);
+                foreach (PcPlace place in all)
+                {
+                    Adopt(place, item.ConsumableId);
+                }
             }
         }
 
@@ -196,37 +200,6 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         private static HashSet<string> Defaults() => new HashSet<string>(ConsumerManager.instance.DefaultForbiddenTagsList.Select(tag => tag.Name));
-
-        /// <summary>
-        /// The rules that amount to the Duplicants' present permissions for one item. Everyone: what all Duplicants have,
-        /// else what new ones get. A place: what all there have. A Duplicant: what is left.
-        /// </summary>
-        private static void Derive(List<PcPlace> all, string item)
-        {
-            bool? everyone = Agreed(all.SelectMany(place => place.Crew), item);
-            if (everyone == true)
-            {
-                forbidden.Remove(item);
-            }
-            else if (everyone == false)
-            {
-                forbidden.Add(item);
-            }
-            if (everyone != null)
-            {
-                return;
-            }
-            foreach (PcPlace place in all)
-            {
-                PcFoodScope here = new PcFoodScope { Place = place };
-                bool? agreed = Agreed(place.Crew, item);
-                if (all.Count > 1 && place.Crew.Count > 1 && agreed != null && agreed != May(here, item))
-                {
-                    Write(places, place.World, item, agreed.Value);
-                }
-                Adopt(place, item);
-            }
-        }
 
         /// <summary>A permission that is not what the rules say becomes the Duplicant's own rule.</summary>
         private static void Adopt(PcPlace place, string item)
@@ -240,26 +213,6 @@ namespace GravitasToolkit.Features.PcHud
                     Write(duplicants, Key(who), item, may);
                 }
             }
-        }
-
-        private static bool? Agreed(IEnumerable<MinionIdentity> crew, string item)
-        {
-            bool? agreed = null;
-            foreach (MinionIdentity who in crew)
-            {
-                ConsumableConsumer consumer = Of(who);
-                if (consumer.IsDietRestricted(item))
-                {
-                    continue;
-                }
-                bool may = !consumer.forbiddenTagSet.Contains(item);
-                if (agreed != null && agreed != may)
-                {
-                    return null;
-                }
-                agreed = may;
-            }
-            return agreed;
         }
 
         private static void Write(Rules rules, int key, string item, bool may)
@@ -421,6 +374,8 @@ namespace GravitasToolkit.Features.PcHud
             }
             if (PcFoodRules.Instance != null)
             {
+                // At once: the game gives the number of a rocket taken apart to the next one.
+                PcPlaces.Prune(PcFoodRules.Instance.Places);
                 Follow();
             }
         }
@@ -464,13 +419,9 @@ namespace GravitasToolkit.Features.PcHud
             Prune();
         }
 
-        /// <summary>Forgets places and Duplicants that are gone.</summary>
+        /// <summary>Forgets Duplicants that are gone.</summary>
         private static void Prune()
         {
-            foreach (int world in places.Keys.Where(world => !PcPlaces.Exists(world)).ToList())
-            {
-                places.Remove(world);
-            }
             HashSet<int> known = new HashSet<int>(Components.MinionAssignablesProxy.Items.Where(p => p != null).Select(p => p.GetComponent<KPrefabID>().InstanceID));
             foreach (int who in duplicants.Keys.Where(who => !known.Contains(who)).ToList())
             {

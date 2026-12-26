@@ -7,8 +7,8 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// What the Priorities window reads and sets. A Duplicant has one level per errand type, the game's own. An asteroid
     /// has one too: setting it gives it to every Duplicant there now, and a new Duplicant starts with it. Moving later
-    /// changes nothing. Until an asteroid is set, its level is what the game gives new Duplicants, or where that is
-    /// Standard, what most Duplicants there have: nobody's level changes until the player changes one.
+    /// changes nothing. Until the first change the asteroids have no levels: new Duplicants get the game's, and the window
+    /// shows those, or where they are Standard, what most Duplicants there have.
     /// </summary>
     internal static class PcPriorityLevels
     {
@@ -78,7 +78,8 @@ namespace GravitasToolkit.Features.PcHud
             int best = Standard;
             for (int i = 0; i < count.Length; i++)
             {
-                if (count[i] > count[best])
+                // As many: the one nearer to Standard.
+                if (count[i] > count[best] || count[i] == count[best] && Mathf.Abs(i - Standard) < Mathf.Abs(best - Standard))
                 {
                     best = i;
                 }
@@ -168,15 +169,28 @@ namespace GravitasToolkit.Features.PcHud
             if (Time.unscaledTime >= nextCheck)
             {
                 nextCheck = Time.unscaledTime + CheckSeconds;
-                PcPriorityRules.Instance?.Prune();
+                PcPriorityRules rules = PcPriorityRules.Instance;
+                if (rules != null)
+                {
+                    rules.Prune();
+                }
             }
         }
 
         private static void Welcome()
         {
-            List<PcPlace> places = PcPlaces.List(world => true);
-            foreach (PcPlace place in places)
+            PcPriorityRules rules = PcPriorityRules.Instance;
+            if (rules == null)
             {
+                arrivals.Clear();
+                return;
+            }
+            foreach (PcPlace place in PcPlaces.List(rules.Knows))
+            {
+                if (!rules.Knows(place.World))
+                {
+                    continue;
+                }
                 List<MinionIdentity> here = place.Crew.FindAll(who => arrivals.Contains(who.gameObject));
                 if (here.Count == 0)
                 {
@@ -191,7 +205,8 @@ namespace GravitasToolkit.Features.PcHud
                     }
                 }
             }
-            arrivals.Clear();
+            // The game may list a Duplicant only a frame after giving them its levels: they wait until then.
+            arrivals.RemoveAll(who => who == null || Components.LiveMinionIdentities.Items.Contains(who.GetComponent<MinionIdentity>()));
         }
 
         public static void Forget()

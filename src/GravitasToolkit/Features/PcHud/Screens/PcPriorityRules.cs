@@ -64,17 +64,6 @@ namespace GravitasToolkit.Features.PcHud
         public void Restore(Dictionary<int, Dictionary<string, int>> copy) => levels = copy;
 
         /// <summary>Forgets rockets and asteroids that are gone: the game gives their number to the next one.</summary>
-        public void Prune()
-        {
-            List<int> gone = null;
-            foreach (int world in levels.Keys)
-            {
-                if (!PcPlaces.Exists(world))
-                {
-                    (gone = gone ?? new List<int>()).Add(world);
-                }
-            }
-            gone?.ForEach(world => levels.Remove(world));
-        }
+        public void Prune() => PcPlaces.Prune(levels);
     }
 }
