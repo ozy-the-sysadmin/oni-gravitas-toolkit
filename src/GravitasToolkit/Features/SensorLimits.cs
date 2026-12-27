@@ -50,6 +50,12 @@ namespace GravitasToolkit.Features
                 && !(sensor is TemperatureControlledSwitch);
         }
 
+        /// <summary>The highest threshold the player may type for this sensor.</summary>
+        internal static float Highest(IThresholdSwitch sensor)
+        {
+            return sensor.RangeMax * (instance != null && instance.Active && Applies(sensor) ? Options.Instance.SensorLimitFactor : 1f);
+        }
+
         // The screen has just set the number field's limit from the sensor; widen it.
         private static void SetTarget_Postfix(ThresholdSwitchSideScreen __instance)
         {
@@ -83,7 +89,7 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                sensor.Threshold = Mathf.Min(__state, sensor.RangeMax * Options.Instance.SensorLimitFactor);
+                sensor.Threshold = Mathf.Min(__state, Highest(sensor));
                 __instance.UpdateTargetThresholdLabel();
             }
             catch (Exception e)

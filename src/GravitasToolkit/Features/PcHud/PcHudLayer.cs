@@ -114,6 +114,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     HideAll();
                 }
+                PcTyping.Tick();
                 foreach (PcPart part in parts)
                 {
                     if (!part.Failed)
@@ -333,6 +334,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             GiveBack(null);
             hidden.Clear();
+            PcTyping.Forget();
             foreach (PcPart part in parts)
             {
                 Run(part.Forget);
@@ -390,8 +392,20 @@ namespace GravitasToolkit.Features.PcHud
         }
     }
 
-    /// <summary>The layer's root in the screen stack: takes the mouse wheel over the panels; draws nothing itself.</summary>
+    /// <summary>
+    /// The layer's root in the screen stack: takes the mouse wheel over the panels, and the keys while the player types
+    /// (<see cref="PcTyping"/>; editing puts it on top of the stack, where it takes every key press); draws nothing itself.
+    /// </summary>
     internal sealed class PcHudScreen : KScreen
     {
+        public override void OnKeyUp(KButtonEvent e)
+        {
+            if (isEditing)
+            {
+                e.Consumed = true;
+                return;
+            }
+            base.OnKeyUp(e);
+        }
     }
 }

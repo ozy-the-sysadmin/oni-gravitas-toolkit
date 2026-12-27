@@ -323,17 +323,6 @@ namespace GravitasToolkit.Features.PcHud
             }
             filterField.caretColor = t.Acc;
             filterField.onValueChanged.AddListener(OnFilter);
-            filterField.onSelect.AddListener(_ => Editing(true));
-            filterField.onDeselect.AddListener(_ => Editing(false));
-            filterField.onEndEdit.AddListener(_ => Editing(false));
-        }
-
-        private static void Editing(bool on)
-        {
-            if (PcHudLayer.Screen != null)
-            {
-                PcHudLayer.Screen.SetIsEditing(on);
-            }
         }
 
         private void OnFilter(string text)
@@ -576,10 +565,6 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Drops what the last drawing made (the objects go with the card).</summary>
         private void ForgetDrawn()
         {
-            if (filterField != null && filterField.isFocused)
-            {
-                Editing(false);
-            }
             filterField = null;
             grid = null;
             sortBox = null;

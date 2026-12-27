@@ -234,7 +234,7 @@ namespace GravitasToolkit.Features.PcHud
         // ---- Controls ----
 
         /// <summary>A named on/off switch.</summary>
-        public void Switch(string name, Func<bool> on, Action<bool> set, string tooltip = null)
+        public RectTransform Switch(string name, Func<bool> on, Action<bool> set, string tooltip = null)
         {
             RectTransform row = PcKit.Rect(Content, "Switch " + name, Side, Y, Inner, 36f);
             PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 0f, 0f, Inner - 60f, 36f, 16.5f, T.T1), name);
@@ -260,6 +260,7 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Image(row, Color.clear, null, true);
             Every(show);
             Y += 38f;
+            return row;
         }
 
         /// <summary>A slider with the value in a box to type in. Range in the setting's own unit.</summary>
@@ -276,6 +277,7 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(8f, 0f, 1f));
             TMP_InputField field = Field(box, number(get()), string.Empty, 14, 6f, boxW - 12f, 34f, TextAlignmentOptions.Center);
+            field.onValidateInput = (text, at, typed) => char.IsDigit(typed) || typed == '.' || typed == ',' || typed == '-' ? typed : '\0';
             if (unitW > 0f)
             {
                 PcKit.Label(Content, "Unit", unit, Side + Inner - unitW + 7f, Y, unitW, 34f, 15f, T.T2);
@@ -397,9 +399,6 @@ namespace GravitasToolkit.Features.PcHud
                 faint.color = T.T3;
             }
             field.caretColor = T.Acc;
-            field.onSelect.AddListener(_ => Editing(true));
-            field.onDeselect.AddListener(_ => Editing(false));
-            field.onEndEdit.AddListener(_ => Editing(false));
             return field;
         }
 
@@ -414,14 +413,6 @@ namespace GravitasToolkit.Features.PcHud
             return text.Substring(0, end);
         }
 
-        private static void Editing(bool on)
-        {
-            if (PcHudLayer.Screen != null && PcHudLayer.Screen.isEditing != on)
-            {
-                PcHudLayer.Screen.isEditing = on;
-                KScreenManager.Instance.RefreshStack();
-            }
-        }
     }
 
     /// <summary>Follows a press and a drag along a strip: x from its left edge, in its own units.</summary>

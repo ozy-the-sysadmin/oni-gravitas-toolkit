@@ -18,6 +18,7 @@ namespace GravitasToolkit.Features.PcHud
         private static readonly HashSet<Tag> opened = new HashSet<Tag>();
         private const int MaxStored = 4;
 
+        private static RectTransform searchBox;
         private static string search = string.Empty;
 
         /// <summary>The settings the game offers for the selected object, in its order.</summary>
@@ -35,6 +36,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             opened.Clear();
             search = string.Empty;
+            searchBox = null;
         }
 
         public static bool Prioritised(GameObject target) => target.TryGetComponent(out Prioritizable p) && p.IsPrioritizable();
@@ -90,8 +92,12 @@ namespace GravitasToolkit.Features.PcHud
             else if (type == typeof(AutomatableSideScreen))
             {
                 Automatable automatable = target.GetComponent<Automatable>();
+                // The game's row, whose words depend on the building (No manual delivery, or another mod).
+                Transform row = ((AutomatableSideScreen)screen).allowManualToggle.transform.parent;
                 page.Section(null);
-                page.Switch(PcSelectionText.ByHand, () => automatable != null && !automatable.GetAutomationOnly(), on => automatable.SetAutomationOnly(!on));
+                RectTransform line = page.Switch(UiText.Plain(row.GetComponentInChildren<LocText>(true).text), () => automatable != null && !automatable.GetAutomationOnly(),
+                    on => automatable.SetAutomationOnly(!on));
+                PcMirror.Tip(line.gameObject, row.GetComponent<ToolTip>());
             }
             else if (type == typeof(ButtonMenuSideScreen))
             {
@@ -165,7 +171,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Choice(new string[] { PcSelectionText.Above, PcSelectionText.Below }, () => sensor.ActivateAboveThreshold ? 0 : 1, i => sensor.ActivateAboveThreshold = i == 0);
             page.Space(4f);
             NonLinearSlider.Range[] ranges = sensor.GetRanges;
-            page.Slider(sensor.ThresholdValueName, () => sensor.Threshold, value => sensor.Threshold = Mathf.Clamp(value, sensor.RangeMin, sensor.RangeMax),
+            page.Slider(sensor.ThresholdValueName, () => sensor.Threshold, value => sensor.Threshold = Mathf.Clamp(value, sensor.RangeMin, SensorLimits.Highest(sensor)),
                 value => Share(ranges, sensor, value), share => sensor.ProcessedSliderValue(ValueAt(ranges, sensor, share)),
                 value => NumberOf(sensor, value), UnitOf(sensor), null, sensor.ProcessedInputValue);
         }
@@ -190,7 +196,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             if (ranges == null || ranges.Length == 0)
             {
-                return (value - sensor.RangeMin) / Mathf.Max(sensor.RangeMax - sensor.RangeMin, 0.0001f);
+                return Mathf.Clamp01((value - sensor.RangeMin) / Mathf.Max(sensor.RangeMax - sensor.RangeMin, 0.0001f));
             }
             float from = 0f;
             float low = 0f;
@@ -353,10 +359,35 @@ namespace GravitasToolkit.Features.PcHud
                 ? GameUtil.GetFormattedUnits(amount) : GameUtil.GetFormattedMass(amount);
         }
 
+        /// <summary>The card is drawn again: the search the player types in is taken out first and goes into the new card.</summary>
+        public static void HoldSearch(RectTransform holder)
+        {
+            if (searchBox != null)
+            {
+                searchBox.SetParent(holder, false);
+            }
+        }
+
+        public static void DropHeldSearch(RectTransform holder)
+        {
+            if (searchBox != null && searchBox.parent == holder)
+            {
+                UiKit.Destroy(searchBox);
+                searchBox = null;
+            }
+        }
+
         private static void DrawSearch(PcPage page, System.Action redraw)
         {
+            if (searchBox != null)
+            {
+                searchBox.SetParent(page.Content, false);
+                UiKit.Place(searchBox, PcPage.Side, page.Y, page.Inner, 36f);
+                page.Space(42f);
+                return;
+            }
             PcTheme t = PcTheme.Current;
-            RectTransform box = PcKit.Rect(page.Content, "Search", PcPage.Side, page.Y, page.Inner, 36f);
+            RectTransform box = searchBox = PcKit.Rect(page.Content, "Search", PcPage.Side, page.Y, page.Inner, 36f);
             UiKit.Image(box, PcTheme.A(t.Shade, 0.32f), PcShapes.Fill(18f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(18f, 0f, 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 9f, 18f, 18f, t.T3);
@@ -364,15 +395,8 @@ namespace GravitasToolkit.Features.PcHud
             field.onValueChanged.AddListener(text =>
             {
                 search = text.Trim();
-                PcSelection.TypeAgain = true;
                 redraw();
             });
-            if (PcSelection.TypeAgain)
-            {
-                PcSelection.TypeAgain = false;
-                field.ActivateInputField();
-                field.caretPosition = search.Length;
-            }
             page.Space(42f);
         }
 

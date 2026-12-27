@@ -37,7 +37,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString FindMaterial = "Find a material";
         public static LocString SweepOnly = "Sweep only";
         public static LocString SpicedOnly = "Spiced food only";
-        public static LocString ByHand = "Duplicants may use it";
         public static LocString Now = "Now";
         public static LocString Above = "Above";
         public static LocString Below = "Below";

@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features.PcHud
     /// menu offers. Enter takes the lit row (the first), Up/Down move it, Escape clears and leaves, a click takes a row.
     /// Opened by a click, "/" or the game's Find key (Ctrl+F by default), which would otherwise focus the game's own
     /// search field inside the hidden build menu. While the field has focus its screen is "editing", so the game's
-    /// hotkeys stop; it sits above the build menu in the screen stack for that.
+    /// hotkeys stop.
     /// Taking a building goes through the game's Copy Building path (<see cref="PlanScreen.CopyBuildingOrder(BuildingDef, string)"/>),
     /// which opens its category and selects it as a click in the build menu does.
     /// </summary>
@@ -149,7 +149,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             open = true;
             UiKit.Focus(input, true);
-            SetEditing(true);
+            ShowFocus(true);
             Refill();
         }
 
@@ -157,7 +157,7 @@ namespace GravitasToolkit.Features.PcHud
         private void OnSelected()
         {
             open = true;
-            SetEditing(true);
+            ShowFocus(true);
             Refill();
         }
 
@@ -173,14 +173,12 @@ namespace GravitasToolkit.Features.PcHud
                     input.DeactivateInputField();
                 }
             }
-            SetEditing(false);
             DropList();
             ShowFocus(false);
         }
 
         private void OnEndEdit()
         {
-            SetEditing(false);
             // A click on a row takes the focus from the field first: the list stays until that click lands.
             if (list != null && UiKit.Contains(list, KInputManager.GetMousePos()))
             {
@@ -194,20 +192,6 @@ namespace GravitasToolkit.Features.PcHud
             open = false;
             DropList();
             ShowFocus(false);
-        }
-
-        private void SetEditing(bool editing)
-        {
-            if (screen == null)
-            {
-                return;
-            }
-            screen.SetIsEditing(editing);
-            if (KScreenManager.Instance != null)
-            {
-                KScreenManager.Instance.RefreshStack();
-            }
-            ShowFocus(editing || open);
         }
 
         private void ShowFocus(bool focus)
@@ -396,10 +380,6 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Forget()
         {
-            if (screen != null)
-            {
-                screen.SetIsEditing(false);
-            }
             rows.Clear();
             results.Clear();
             list = null;
@@ -411,22 +391,17 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>
         /// The search's place in the screen stack: above the build menu (sort key 2) so the Find key opens this field, not the
-        /// game's hidden one; while editing, on top of everything (the game's convention, sort key 50) and eats the keys.
+        /// game's hidden one.
         /// </summary>
         internal sealed class PcSearchScreen : KScreen
         {
             public PcBuildSearch Owner;
 
-            public override float GetSortKey() => isEditing ? 50f : 3f;
+            public override float GetSortKey() => 3f;
 
             public override void OnKeyDown(KButtonEvent e)
             {
-                if (isEditing && e.TryConsume(global::Action.Escape))
-                {
-                    Owner?.Close();
-                    return;
-                }
-                if (!isEditing && e.TryConsume(global::Action.Find))
+                if (e.TryConsume(global::Action.Find))
                 {
                     Owner?.Focus();
                     return;
@@ -439,11 +414,6 @@ namespace GravitasToolkit.Features.PcHud
                 // The build menu opens its own search on the key's release: that release is ours.
                 if (e.TryConsume(global::Action.Find))
                 {
-                    return;
-                }
-                if (isEditing)
-                {
-                    e.Consumed = true;
                     return;
                 }
                 base.OnKeyUp(e);

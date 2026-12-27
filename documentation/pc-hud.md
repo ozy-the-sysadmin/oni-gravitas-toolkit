@@ -84,6 +84,17 @@ Every list comes from the game's live objects, read when the interface is built:
 - Screens: the game's management menu toggles. Overlays: the game's overlay toggles. Tools: the game's tool
   collections. Categories: the game's plan categories. A modded entry without an icon shows its first letter.
 - A part that is off (the frame rate meter, Blueprints) leaves no hole: blocks are sized from what is present.
+- Tabs added to the game's details panel (Dupe Life's Life, another mod's) follow the card's own, borrowed whole; rows
+  added to a Duplicant's vitals (absorbed germs) stand in the game's order; shifts added to `Db.ScheduleGroups` end the list.
+- Any screen of the game's management menu that has no window of ours makes the column and the card step aside, as ours do.
+  The list of blueprints takes the column's place, and steps aside for a window itself.
+
+## Text fields
+
+`PcTyping` reads every frame whether a text field of the interface has the focus and keeps the game's keys away while one
+does, plus two frames (the key that ends an edit). Fields report nothing themselves: one replaced by a redraw ends its
+edit after the new one began. What is typed redraws the list under the field, never the field: the card's search moves
+into the new card when the card is drawn again.
 
 ## Decisions
 
