@@ -384,8 +384,7 @@ namespace GravitasToolkit.Features
         {
             if (look.Glass)
             {
-                bool fits = x >= PcLayout.TimeRight + Gap && x + Width <= PcLayout.ScreensLeft - Gap;
-                return fits ? PcLayout.Margin : PcLayout.TopRowBottom + Gap;
+                return PcLayout.NoticeTop(x, x + Width);
             }
             float top = GameRest;
             // The management menu's own rect is far wider and taller than its buttons: each button counts instead

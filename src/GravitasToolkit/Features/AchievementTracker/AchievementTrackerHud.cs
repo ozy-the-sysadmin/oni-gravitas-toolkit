@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using PeterHan.PLib.UI;
 using GravitasToolkit.Core;
+using GravitasToolkit.Features.PcHud;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -120,6 +121,7 @@ namespace GravitasToolkit.Features
                 SetText(more, ref lastMore, string.Format(T.HudMoreFormat, hidden));
                 more.transform.SetAsLastSibling();
             }
+            Position((RectTransform)root.transform);
         }
 
         /// <summary>The toast reaches this far down (canvas units; 0 when gone): the list rests under it meanwhile.</summary>
@@ -138,7 +140,16 @@ namespace GravitasToolkit.Features
 
         private void Position(RectTransform rect)
         {
-            rect.anchoredPosition = new Vector2(0f, -Mathf.Max(TopOffset, cover > 0f ? cover + CoverGap : 0f));
+            float top = TopOffset;
+            if (PcHud.PcHud.Serves && PcHudLayer.Shown)
+            {
+                // As the toast: level with the PC interface's top row, or under it.
+                Vector2 canvas = ((RectTransform)rect.parent).rect.size;
+                float k = PcLayout.CanvasUnitsPerDesign(canvas);
+                float middle = PcLayout.Width / 2f, half = rect.rect.width * k / 2f;
+                top = PcLayout.NoticeTop(middle - half, middle + half) / k;
+            }
+            rect.anchoredPosition = new Vector2(0f, -Mathf.Max(top, cover > 0f ? cover + CoverGap : 0f));
         }
 
         public void Destroy()

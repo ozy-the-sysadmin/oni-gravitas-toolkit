@@ -9,7 +9,8 @@ namespace GravitasToolkit.Features.PcHud
     /// - Its bottom-right stack ("BottomPanelRight": the details panel with its side screen, over the tool menu with the
     ///   sandbox tools' settings and the tool filter) is raised as a whole, so what the game stacks over its hidden rows
     ///   of tools stands over ours. The game's own spacing and order stay.
-    /// - The All Resources and All Diagnostics windows and the debug tools keep left of the right column.
+    /// - The All Resources and All Diagnostics windows, the debug tools and the sandbox tools' settings keep left of the
+    ///   right column.
     /// Nothing is resized or restyled, and everything goes back when the interface goes.
     /// </summary>
     internal sealed class PcGamePieces : PcPart
@@ -46,6 +47,7 @@ namespace GravitasToolkit.Features.PcHud
             KeepLeftOfColumn(root, AllResourcesScreen.Instance);
             KeepLeftOfColumn(root, AllDiagnosticsScreen.Instance);
             KeepLeftOfColumn(root, debug);
+            KeepLeftOfColumn(root, SandboxToolParameterMenu.instance);
         }
 
         private void RaiseStack(RectTransform root)

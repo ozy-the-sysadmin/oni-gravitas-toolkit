@@ -594,11 +594,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 wanted = null;
             }
+            // The game's own screens (Vitals, Database, another mod's) stand there too; the starmap has its own panel.
+            PcLayout.WindowOpen = active != null && !PcLayout.StarmapOpen;
+            Blueprints.Ui.BpHost.Selector?.StepAside(active != null);
             if (wanted != open)
             {
                 PcWindow before = open;
                 open = wanted;
-                PcLayout.WindowOpen = open != null;
                 before?.Close();
                 open?.Open(root);
             }
@@ -641,6 +643,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             open = failed = null;
             PcLayout.WindowOpen = false;
+            Blueprints.Ui.BpHost.Selector?.StepAside(false);
             foreach (PcWindow window in windows)
             {
                 window.Forget();
