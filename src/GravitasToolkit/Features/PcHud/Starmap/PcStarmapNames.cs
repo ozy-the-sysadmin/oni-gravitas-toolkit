@@ -76,7 +76,8 @@ namespace GravitasToolkit.Features.PcHud
         public void Tick(ClusterMapScreen map)
         {
             RectTransform content = map.mapScrollRect.content;
-            root.localPosition = holder.InverseTransformPoint(content.position);
+            // The game shifts what it draws inside the scrolled content: positions are read from where its hexes are.
+            root.localPosition = holder.InverseTransformPoint(PcStarmapMap.Origin(map).position);
             float now = content.lossyScale.x / holder.lossyScale.x;
             bool place = Mathf.Abs(now - scale) > scale * 0.0005f;
             scale = now;

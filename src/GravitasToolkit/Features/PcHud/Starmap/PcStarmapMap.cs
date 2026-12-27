@@ -93,6 +93,7 @@ namespace GravitasToolkit.Features.PcHud
                 veil.transform.SetAsLastSibling();
                 outlines.transform.SetAsLastSibling();
             }
+            veil.transform.position = outlines.transform.position = Origin(map).position;
             Pan(map, content);
             names.Tick(map);
             Ask(map);
@@ -116,6 +117,9 @@ namespace GravitasToolkit.Features.PcHud
             Mark(map);
             outlines.HexSize = content.lossyScale.x / holder.lossyScale.x;
         }
+
+        /// <summary>Where the game draws the hexes: hex (0, 0) lies at its position, a hex has radius 1.</summary>
+        public static Transform Origin(ClusterMapScreen map) => map.cellVisContainer.transform;
 
         // ---- What the panel asks for ----
 
@@ -152,7 +156,7 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             RectTransform holder = shown.holder;
-            Vector2 at = holder.InverseTransformPoint(ClusterMapScreen.Instance.mapScrollRect.content.TransformPoint(AxialUtil.AxialToWorld(hex.r, hex.q)));
+            Vector2 at = holder.InverseTransformPoint(Origin(ClusterMapScreen.Instance).TransformPoint(AxialUtil.AxialToWorld(hex.r, hex.q)));
             Rect all = holder.rect;
             Rect room = Rect.MinMaxRect(all.xMin + 80f, all.yMin + 110f, all.xMin + PcLayout.ColumnLeft - 80f, all.yMax - 150f);
             if (!room.Contains(at))

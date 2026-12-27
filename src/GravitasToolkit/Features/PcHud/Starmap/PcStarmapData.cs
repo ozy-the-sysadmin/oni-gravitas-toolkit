@@ -22,6 +22,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>From the home asteroid.</summary>
         public int Hexes;
 
+        /// <summary>Loose resources in the hex of another place: the list names the place only, the search finds both.</summary>
+        public bool Beside;
+
         /// <summary>Resources found there, with their share of the whole (0-1), the largest first; null when there are none.</summary>
         public List<KeyValuePair<string, float>> Contents;
     }
@@ -50,7 +53,7 @@ namespace GravitasToolkit.Features.PcHud
             PcColumnData.Asteroids(order);
             foreach (ClusterGridEntity entity in ClusterMapScreen.Instance.m_gridEntityVis.Keys)
             {
-                if (!Known(entity) || !entity.TryGetComponent(out KSelectable selectable) || !selectable.IsSelectable || entity.Layer == EntityLayer.FX || entity.Layer == EntityLayer.Telescope)
+                if (!Known(entity) || !Listed(entity))
                 {
                     continue;
                 }
@@ -61,14 +64,44 @@ namespace GravitasToolkit.Features.PcHud
                     Name = NameOf(entity),
                     Hexes = AxialUtil.GetDistance(entity.Location, home),
                     Contents = Contents(entity),
+                    Beside = entity.Layer == EntityLayer.Debri && ClusterGrid.Instance.GetVisibleEntitiesAtCell(entity.Location).Exists(other => other.Layer == EntityLayer.POI && Known(other)),
                 });
             }
             into.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : Compare(a, b));
         }
 
+        /// <summary>It can be selected. A landed rocket too: the map gives the click to its asteroid, the panel shows both.</summary>
+        public static bool Listed(ClusterGridEntity entity)
+        {
+            return entity is Clustercraft
+                || entity.TryGetComponent(out KSelectable selectable) && selectable.IsSelectable && entity.Layer != EntityLayer.FX && entity.Layer != EntityLayer.Telescope;
+        }
+
+        /// <summary>Its picture: the game has none for loose resources, so the first of them stands for all.</summary>
+        public static Sprite PictureOf(ClusterGridEntity entity)
+        {
+            if (entity.Layer == EntityLayer.Debri && entity.TryGetComponent(out StarmapHexCellInventoryVisuals pile) && pile.inventory != null)
+            {
+                StarmapHexCellInventory.SerializedItem most = null;
+                foreach (StarmapHexCellInventory.SerializedItem item in pile.inventory.Items)
+                {
+                    most = most == null || item.Mass > most.Mass ? item : most;
+                }
+                Sprite picture = most != null ? Def.GetUISprite(most.ID)?.first : null;
+                return picture != null ? picture : Assets.GetSprite("ui_resources");
+            }
+            return entity.GetUISprite();
+        }
+
         private static int Compare(PcSpot a, PcSpot b)
         {
-            int by = a.Kind == PcSpotKind.Asteroid ? Place(a.Entity).CompareTo(Place(b.Entity)) : a.Kind == PcSpotKind.Space ? a.Hexes.CompareTo(b.Hexes) : 0;
+            // What flies about comes after the places.
+            int by = a.Kind != PcSpotKind.Space ? 0 : (a.Entity.Layer == EntityLayer.Payload).CompareTo(b.Entity.Layer == EntityLayer.Payload);
+            if (by != 0)
+            {
+                return by;
+            }
+            by = a.Kind == PcSpotKind.Asteroid ? Place(a.Entity).CompareTo(Place(b.Entity)) : a.Kind == PcSpotKind.Space ? a.Hexes.CompareTo(b.Hexes) : 0;
             by = by != 0 ? by : string.Compare(a.Name, b.Name, StringComparison.CurrentCulture);
             return by != 0 ? by : a.Entity.GetInstanceID().CompareTo(b.Entity.GetInstanceID());
         }
@@ -112,9 +145,9 @@ namespace GravitasToolkit.Features.PcHud
                     }
                 }
             }
-            else if (entity.TryGetComponent(out StarmapHexCellInventory loose))
+            else if (entity.TryGetComponent(out StarmapHexCellInventoryVisuals loose) && loose.inventory != null)
             {
-                foreach (StarmapHexCellInventory.SerializedItem item in loose.Items)
+                foreach (StarmapHexCellInventory.SerializedItem item in loose.inventory.Items)
                 {
                     all += Add(found, UiText.Plain(item.ID.ProperName()), item.Mass);
                 }

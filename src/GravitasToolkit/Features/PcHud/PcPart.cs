@@ -14,6 +14,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The part has its place on the screen now; while not, it is neither drawn nor ticked.</summary>
         public virtual bool Stands => true;
 
+        /// <summary>Set by the layer: the part's container is off because it does not stand.</summary>
+        internal bool Away;
+
         /// <summary>For the log.</summary>
         public abstract string Name { get; }
 

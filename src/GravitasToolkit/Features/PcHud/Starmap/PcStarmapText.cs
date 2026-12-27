@@ -46,7 +46,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public static LocString GoThere = "Go there";
         public static LocString LandedHere = "Landed here";
-        public static LocString RocketsHere = "Rockets here";
+        public static LocString AlsoHere = "Also here";
         public static LocString Contents = "Contents";
         public static LocString SetDestination = "Set as destination";
 

@@ -245,7 +245,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    foreach (Clustercraft here in Here(selected))
+                    foreach (ClusterGridEntity here in Here(selected))
                     {
                         n = n * 31 + here.GetInstanceID();
                     }
@@ -618,7 +618,7 @@ namespace GravitasToolkit.Features.PcHud
             PcSpotKind? kind = null;
             foreach (PcSpot spot in spots)
             {
-                if (spot.Entity == null)
+                if (spot.Entity == null || spot.Beside)
                 {
                     continue;
                 }
@@ -639,7 +639,8 @@ namespace GravitasToolkit.Features.PcHud
                 else
                 {
                     string hexes = PcStarmapData.Hexes(spot.Hexes);
-                    SpotRow(entity, spot.Name, null, () => hexes, T.T2);
+                    ClusterDestinationSelector flying = entity.Layer == EntityLayer.Payload ? entity.GetComponent<ClusterDestinationSelector>() : null;
+                    SpotRow(entity, spot.Name, flying != null ? () => flying != null ? string.Format(PcStarmapText.FlyingTo, PcStarmapData.DestinationName(flying)) : string.Empty : (Func<string>)null, () => hexes, T.T2);
                 }
             }
             if (!DiscoveryLog.HasRows)
@@ -677,7 +678,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void SpotRow(ClusterGridEntity entity, string name, Func<string> under, Func<string> value, Color colour)
         {
-            PcButton button = Line(page, entity.GetUISprite(), Color.white, name, under, value, colour, () => Select(entity));
+            PcButton button = Line(page, PcStarmapData.PictureOf(entity), Color.white, name, under, value, colour, () => Select(entity));
             button.Hovered = on => PcStarmapMap.Point(on ? entity : null);
         }
 
@@ -794,10 +795,10 @@ namespace GravitasToolkit.Features.PcHud
             bool nameable = HasDetails && DetailsScreen.Instance.TabTitle.userEditable;
             if (!renaming || !nameable)
             {
-                Title(entity.GetUISprite(), 64f, PcStarmapData.NameOf(entity), under, nameable);
+                Title(PcStarmapData.PictureOf(entity), 64f, PcStarmapData.NameOf(entity), under, nameable);
                 return;
             }
-            Title(entity.GetUISprite(), 64f, " ", under, false);
+            Title(PcStarmapData.PictureOf(entity), 64f, " ", under, false);
             RectTransform box = PcKit.Rect(panel, "RenameBox", 90f, 56f, Width - 90f - 14f, 38f);
             UiKit.Image(box, PcTheme.A(T.PanelBase, 1f), PcShapes.Fill(8f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
@@ -1005,13 +1006,13 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 foot = DrawSend();
             }
-            List<Clustercraft> here = Here(selected);
+            List<ClusterGridEntity> here = Here(selected);
             if (here.Count > 0)
             {
-                Caption(selected is AsteroidGridEntity ? PcStarmapText.LandedHere : PcStarmapText.RocketsHere, false);
-                foreach (Clustercraft craft in here)
+                Caption(selected is AsteroidGridEntity ? PcStarmapText.LandedHere : PcStarmapText.AlsoHere, false);
+                foreach (ClusterGridEntity one in here)
                 {
-                    SpotRow(craft, PcStarmapData.NameOf(craft), null, () => string.Empty, T.T2);
+                    SpotRow(one, PcStarmapData.NameOf(one), null, () => string.Empty, T.T2);
                 }
             }
             DrawRest();
@@ -1024,15 +1025,16 @@ namespace GravitasToolkit.Features.PcHud
                 ? UiText.Plain(info.surfaceConditionRows[i].GetComponent<HierarchyReferences>().GetReference<LocText>("ValueLabel").text) : string.Empty;
         }
 
-        /// <summary>The rockets landed on an asteroid, or stopped at another place.</summary>
-        private static List<Clustercraft> Here(ClusterGridEntity place)
+        /// <summary>The rockets landed on an asteroid; at another place, everything else in its hex.</summary>
+        private static List<ClusterGridEntity> Here(ClusterGridEntity place)
         {
-            List<Clustercraft> here = new List<Clustercraft>();
-            foreach (Clustercraft craft in Components.Clustercrafts.Items)
+            List<ClusterGridEntity> here = new List<ClusterGridEntity>();
+            foreach (ClusterGridEntity entity in ClusterGrid.Instance.GetVisibleEntitiesAtCell(place.Location))
             {
-                if (craft != null && (place is AsteroidGridEntity ? PcStarmapData.LandedOn(craft) == place : craft.Location == place.Location && !PcStarmapData.Landed(craft)))
+                if (entity != place && PcStarmapData.Known(entity) && PcStarmapData.Listed(entity)
+                    && (!(place is AsteroidGridEntity) || entity is Clustercraft craft && PcStarmapData.LandedOn(craft) == place))
                 {
-                    here.Add(craft);
+                    here.Add(entity);
                 }
             }
             return here;
@@ -1062,11 +1064,11 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     else
                     {
-                        HierarchyReferences texts = line.GetComponent<HierarchyReferences>();
-                        LocText name = texts != null && texts.HasReference("NameLabel") ? texts.GetReference<LocText>("NameLabel") : null;
-                        if (name != null && !string.IsNullOrEmpty(name.text))
+                        // Not by the line's named references: asking for one that another line lacks is an error the game stops on.
+                        LocText[] texts = line.GetComponentsInChildren<LocText>(false);
+                        if (texts.Length > 0 && !string.IsNullOrEmpty(texts[0].text))
                         {
-                            LocText value = texts.GetReference<LocText>("ValueLabel");
+                            LocText name = texts[0], value = texts.Length > 1 ? texts[1] : null;
                             RectTransform row = page.Row(UiText.Plain(name.text), () => value != null ? UiText.Plain(value.text) : string.Empty, null, null, null, null, 0f, 0f, T.T2);
                             PcMirror.Tip(row.gameObject, line.GetComponentInChildren<ToolTip>());
                         }
@@ -1110,7 +1112,7 @@ namespace GravitasToolkit.Features.PcHud
             return new Choice
             {
                 Name = PcStarmapData.NameOf(craft),
-                Icon = craft.GetUISprite(),
+                Icon = PcStarmapData.PictureOf(craft),
                 Value = hexes < 0 ? PcStarmapText.NoWay : far ? (string)PcStarmapText.TooFar : PcStarmapData.Hexes(hexes),
                 Faint = hexes < 0 || far,
                 Tip = hexes < 0 ? UiText.Plain(reason) : far ? (string)PcStarmapText.TooFarTip : null,
@@ -1276,7 +1278,7 @@ namespace GravitasToolkit.Features.PcHud
         private void DrawChoosing()
         {
             Clustercraft craft = choosing.GetComponent<Clustercraft>();
-            Sprite picture = craft != null ? craft.GetUISprite() : Def.GetUISprite(choosing.gameObject)?.first;
+            Sprite picture = craft != null ? PcStarmapData.PictureOf(craft) : Def.GetUISprite(choosing.gameObject)?.first;
             string under = craft != null ? PcStarmapText.ClickDestination : PcStarmapText.ClickTarget;
             head.Space(18f);
             Title(picture, 48f, UiText.Plain(choosing.GetProperName()), () => under, false);

@@ -128,7 +128,7 @@ namespace GravitasToolkit.Features.PcHud
             int places = 0;
             foreach (ClusterGridEntity entity in ClusterGrid.Instance.GetVisibleEntitiesAtCell(hex))
             {
-                if (!PcStarmapData.Known(entity) || !entity.TryGetComponent(out KSelectable _) || entity.Layer == EntityLayer.FX || places++ >= MaxPlaces)
+                if (!PcStarmapData.Known(entity) || !PcStarmapData.Listed(entity) || places++ >= MaxPlaces)
                 {
                     continue;
                 }

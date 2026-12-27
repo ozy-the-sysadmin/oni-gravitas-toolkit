@@ -121,11 +121,12 @@ namespace GravitasToolkit.Features.PcHud
                         // Inline, not through Run: a delegate per part per frame would allocate.
                         try
                         {
-                            GameObject holder = holders[part].gameObject;
                             bool stands = part.Stands;
-                            if (holder.activeSelf != stands)
+                            if (part.Away == stands)
                             {
-                                holder.SetActive(stands);
+                                // Only when it changes: a part may switch its container itself meanwhile.
+                                part.Away = !stands;
+                                holders[part].gameObject.SetActive(stands);
                             }
                             if (stands)
                             {
@@ -173,6 +174,7 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         RectTransform holder = UiKit.Fill(root, "Part" + part.Name);
                         holders[part] = holder;
+                        part.Away = false;
                         Run(part, () => part.Build(holder));
                     }
                 }
