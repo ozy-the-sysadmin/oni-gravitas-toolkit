@@ -241,7 +241,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     n = (n * 31 + (int)craft.Status) * 31 + PcStarmapData.Status(craft).GetHashCode();
                     n = (n * 31 + PcStarmapData.Selector(craft).GetDestination().GetHashCode()) * 31 + (PcStarmapData.Arrival(craft).Length > 0 ? 1 : 0);
-                    n = n * 31 + (Returning(craft) ? 1 : 0);
+                    n = n * 31 + (Returning(craft) ? 1 : 0) + (PcStarmapData.Traveler(craft).RemainingTravelNodes() > craft.ModuleInterface.RangeInTiles ? 2 : 0);
                 }
                 else
                 {
@@ -290,6 +290,8 @@ namespace GravitasToolkit.Features.PcHud
             foreach (PcSpot spot in spots)
             {
                 n = (n * 31 + spot.Entity.GetInstanceID()) * 31 + spot.Name.GetHashCode();
+                // A time beside the name takes room from it.
+                n = n * 31 + (spot.Entity is Clustercraft craft && PcStarmapData.Flying(craft) ? 1 : 0);
             }
             return n * 31 + (DiscoveryLog.HasRows ? 1 : 0);
         }
@@ -606,7 +608,7 @@ namespace GravitasToolkit.Features.PcHud
                     PcSpot spot = hit.Spot;
                     bool resource = hit.Found != null;
                     string value = resource ? PcStarmapData.Share(hit.Found.Value) : spot.Kind == PcSpotKind.Rocket ? (string)PcStarmapText.Rocket : PcStarmapData.Hexes(spot.Hexes);
-                    SpotRow(spot.Entity, spot.Name, null, () => value, resource ? T.T0 : T.T2);
+                    SpotRow(spot.Entity, spot.Name, spot.Beside ? () => PcStarmapData.PlaceOf(spot) : (Func<string>)null, () => value, resource ? T.T0 : T.T2);
                     any = true;
                 }
                 if (!any)
@@ -678,7 +680,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private void SpotRow(ClusterGridEntity entity, string name, Func<string> under, Func<string> value, Color colour)
         {
-            PcButton button = Line(page, PcStarmapData.PictureOf(entity), Color.white, name, under, value, colour, () => Select(entity));
+            Sprite picture = PcStarmapData.PictureOf(entity);
+            PcButton button = Line(page, picture, PcStarmapData.TintOf(picture), name, under, value, colour, () => Select(entity));
             button.Hovered = on => PcStarmapMap.Point(on ? entity : null);
         }
 
@@ -688,8 +691,6 @@ namespace GravitasToolkit.Features.PcHud
             const float left = 12f, text = 60f;
             float w = on.Width - left - 10f;
             float valueW = Mathf.Min(UiText.Width(value(), UiText.Body(15, colour, true)) + 6f, w * 0.55f);
-            // Room for a time that comes later, when the rocket leaves.
-            valueW = under != null ? Mathf.Max(valueW, 84f) : valueW;
             float nameW = w - (text - left) - valueW - 14f;
             RectTransform row = PcKit.Rect(on.Content, "Line " + name, left, on.Y, w, 44f);
             LocText label = PcKit.Label(row, "Name", string.Empty, text - left, 0f, nameW, 22f, 16f, T.T1, true);
@@ -755,7 +756,7 @@ namespace GravitasToolkit.Features.PcHud
             float x = 18f;
             if (picture != null)
             {
-                PcKit.Icon(panel, "Picture", picture, x, y, size, size);
+                PcKit.Icon(panel, "Picture", picture, x, y, size, size, PcStarmapData.TintOf(picture));
                 x += size + 13f;
             }
             float w = Width - x - (pen ? 56f : 18f);
@@ -846,6 +847,10 @@ namespace GravitasToolkit.Features.PcHud
                 string duplicants = PcStarmapData.Duplicants(entity);
                 return duplicants.Length > 0 ? duplicants : (string)PcStarmapText.NoDuplicants;
             }
+            if (entity.Layer == EntityLayer.Payload && entity.TryGetComponent(out ClusterDestinationSelector flying))
+            {
+                return string.Format(PcStarmapText.FlyingTo, PcStarmapData.DestinationName(flying));
+            }
             ClusterGridEntity home = PcStarmapData.Home;
             return string.Format(PcStarmapText.From, PcStarmapData.Hexes(AxialUtil.GetDistance(entity.Location, home.Location)), PcStarmapData.NameOf(home));
         }
@@ -910,13 +915,21 @@ namespace GravitasToolkit.Features.PcHud
             if (away)
             {
                 AxialI destination = selector.GetDestination();
-                Value(PcStarmapText.Distance, () =>
+                // The rocket keeps its way: nothing is searched for here.
+                // Whether it reaches is part of the shape: the line is drawn again when that changes.
+                Func<bool> far = () => craft != null && PcStarmapData.Traveler(craft).RemainingTravelNodes() > craft.ModuleInterface.RangeInTiles;
+                RectTransform distance = page.Row(PcStarmapText.Distance, () =>
                 {
-                    // The rocket keeps its way: nothing is searched for here.
                     ClusterTraveler traveler = craft != null ? PcStarmapData.Traveler(craft) : null;
-                    return traveler == null ? string.Empty : traveler.CurrentPath == null ? (string)PcStarmapText.NoWay
-                        : PcStarmapData.Flying(craft) ? PcStarmapData.Hexes(traveler.RemainingTravelNodes()) : PcStarmapData.Trip(selector, destination, traveler.RemainingTravelNodes());
-                });
+                    if (traveler == null || traveler.CurrentPath == null)
+                    {
+                        return traveler == null ? string.Empty : (string)PcStarmapText.NoWay;
+                    }
+                    int left = traveler.RemainingTravelNodes();
+                    return far() ? string.Format(PcStarmapText.TooFarBy, PcStarmapData.Hexes(left))
+                        : PcStarmapData.Flying(craft) ? PcStarmapData.Hexes(left) : PcStarmapData.Trip(selector, destination, left);
+                }, far() ? T.Bad : T.T0, null, null, null, 0f, 0f, T.T2);
+                PcKit.Tip(distance.gameObject, far() ? (string)PcStarmapText.TooFarTip : null);
                 List<LaunchPad> pads = LaunchPad.GetLaunchPadsForDestination(destination);
                 if (pads.Count > 0)
                 {
@@ -1089,7 +1102,7 @@ namespace GravitasToolkit.Features.PcHud
         private float DrawSend()
         {
             List<Clustercraft> crafts = Components.Clustercrafts.Items.Where(craft => craft != null && PcStarmapData.Known(craft) && PcStarmapData.Selector(craft).assignable).ToList();
-            if (crafts.Count == 0)
+            if (crafts.Count == 0 || selected.Layer == EntityLayer.Payload)
             {
                 return 0f;
             }
@@ -1384,7 +1397,7 @@ namespace GravitasToolkit.Features.PcHud
                 Choice choice = choices[i];
                 RectTransform row = PcKit.Rect(list.Content, "Choice " + choice.Name, 0f, i * rowH, inner, rowH);
                 float alpha = choice.Faint ? 0.45f : 1f;
-                PcKit.Icon(row, "Icon", choice.Icon, 8f, 7f, 28f, 28f, new Color(1f, 1f, 1f, alpha));
+                PcKit.Icon(row, "Icon", choice.Icon, 8f, 7f, 28f, 28f, PcTheme.A(PcStarmapData.TintOf(choice.Icon), alpha));
                 float valueW = string.IsNullOrEmpty(choice.Value) ? 0f : UiText.Width(choice.Value, UiText.Body(15, T.T2)) + 8f;
                 PcKit.SetFitted(PcKit.Label(row, "Name", string.Empty, 46f, 0f, inner - 60f - valueW, rowH, 16f, PcTheme.A(T.T1, alpha), true), choice.Name, inner - 60f - valueW, 16f, 14f, rowH);
                 if (valueW > 0f)

@@ -61,11 +61,19 @@ namespace GravitasToolkit.Features.PcHud
             {
                 stack.localScale = scale;
             }
-            float top = root.InverseTransformPoint(menu.transform.TransformPoint(0f, HiddenTop(menu.transform), 0f)).y;
-            float shift = root.rect.yMax - PcLayout.RightStackTop - top;
-            if (Mathf.Abs(shift) > 0.5f)
+            if (menu.gameObject.activeInHierarchy)
             {
-                stack.position += root.TransformVector(0f, shift, 0f);
+                float top = root.InverseTransformPoint(menu.transform.TransformPoint(0f, HiddenTop(menu.transform), 0f)).y;
+                float shift = root.rect.yMax - PcLayout.RightStackTop - top;
+                if (Mathf.Abs(shift) > 0.5f)
+                {
+                    stack.position += root.TransformVector(0f, shift, 0f);
+                }
+            }
+            else if (stack.anchoredPosition != Remember(stack).Position)
+            {
+                // On the starmap the game puts its tools away: nothing of ours stands there to clear.
+                stack.anchoredPosition = Remember(stack).Position;
             }
             DetailsScreen details = DetailsScreen.Instance;
             if (details != null && details.gameObject.activeInHierarchy && details.transform.localScale != Vector3.zero)

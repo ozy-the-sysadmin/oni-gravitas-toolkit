@@ -167,7 +167,10 @@ namespace GravitasToolkit.Features.PcHud
             int range = PcStarmapData.Range(selector);
             if (hexes < 0)
             {
-                Add(UiText.Plain(reason ?? PcStarmapText.NoWay), false, true);
+                // The game's reason, without its advice on what to build.
+                string why = UiText.Plain(reason ?? PcStarmapText.NoWay);
+                int end = why.IndexOf('\n');
+                Add(end > 0 ? why.Substring(0, end) : why, false, true);
             }
             else if (range >= 0 && hexes > range)
             {

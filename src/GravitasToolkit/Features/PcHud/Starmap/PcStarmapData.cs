@@ -93,6 +93,16 @@ namespace GravitasToolkit.Features.PcHud
             return entity.GetUISprite();
         }
 
+        /// <summary>The game's sign for a rocket without a crew module is white, which a light theme would not show.</summary>
+        public static Color TintOf(Sprite picture) => picture != null && picture.name == "ic_rocket" ? PcTheme.Current.T1 : Color.white;
+
+        /// <summary>The place loose resources lie at.</summary>
+        public static string PlaceOf(PcSpot loose)
+        {
+            ClusterGridEntity place = loose.Entity != null ? ClusterGrid.Instance.GetVisibleEntityOfLayerAtCell(loose.Entity.Location, EntityLayer.POI) : null;
+            return place != null ? string.Format(PcStarmapText.StoppedAt, NameOf(place)) : string.Empty;
+        }
+
         private static int Compare(PcSpot a, PcSpot b)
         {
             // What flies about comes after the places.
