@@ -4,6 +4,7 @@ using GravitasToolkit.Features.PerfMonitor;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.PcHud
@@ -22,6 +23,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         private const float X = PcLayout.Margin, Y = PcLayout.Margin, H = 118f;
         private const float RefreshSeconds = 0.25f;
+        private const float CornerLine = 21f;
 
         private RectTransform panel;
         private readonly PcButton[] speed = new PcButton[4];
@@ -30,7 +32,8 @@ namespace GravitasToolkit.Features.PcHud
         private LocText pausedLabel;
         private LocText cycleNumber;
         private LocText cycleShade;
-        private LocText corner;
+        private readonly List<Corner> corners = new List<Corner>();
+        private readonly List<PcButton> small = new List<PcButton>();
         private RectTransform meterRow;
         private readonly List<Meter> meters = new List<Meter>();
         private readonly List<Transform> smallButtons = new List<Transform>();
@@ -46,6 +49,13 @@ namespace GravitasToolkit.Features.PcHud
             public LocText[] Texts;
             public LocText Value;
             public LocText Unit;
+        }
+
+        /// <summary>One line at the right: the mod's entry in the game's meters (frame rate, clock) and ours for it.</summary>
+        private sealed class Corner
+        {
+            public LocText Game;
+            public LocText Text;
         }
 
         public override string Name => "TimePanel";
@@ -77,10 +87,10 @@ namespace GravitasToolkit.Features.PcHud
             // Width: clock, speed group, PAUSED, small buttons, then the corner readout if any.
             smallButtons.Clear();
             CollectSmallButtons(smallButtons);
-            bool hasCorner = CornerEntries(out string cornerText);
+            List<MeterEntry> entries = CornerEntries();
             float buttonsX = 518f;
             float buttonsRight = buttonsX + smallButtons.Count * 52f;
-            float width = Mathf.Max(712f, buttonsRight + (hasCorner ? 110f : 18f));
+            float width = Mathf.Max(712f, buttonsRight + (entries.Count > 0 ? 110f : 18f));
             panel = PcKit.Panel(root, "TimePanel", X, Y, width, H);
             // The game's asteroid clock, copied with its own rotation behaviour; the cycle written over it.
             BuildClock(panel, clockPanel);
@@ -117,6 +127,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             pausedLabel = PcKit.Label(panel, "Paused", PcHudText.Paused, 398f, 26f, 110f, 20f, 15f, t.Att, true);
             // The game row's small buttons (red alert, sandbox, supply closet, a mod's).
+            small.Clear();
             for (int i = 0; i < smallButtons.Count; i++)
             {
                 Transform game = smallButtons[i];
@@ -124,17 +135,15 @@ namespace GravitasToolkit.Features.PcHud
                     () => PcMirror.Press(game.gameObject));
                 // The game's small icons are white glyphs: drawn in the theme's text colour.
                 b.IconTint = PcTheme.A(t.T1, 0.9f);
+                b.On = IsOn(game);
                 b.Refresh();
+                small.Add(b);
                 if (game.TryGetComponent(out ToolTip gameTip))
                 {
                     PcMirror.Tip(b.gameObject, gameTip);
                 }
             }
-            if (hasCorner)
-            {
-                corner = PcKit.Label(panel, "Corner", cornerText, width - 126f, 14f, 110f, 44f, 14f, t.T3, true, false, TextAlignmentOptions.TopRight);
-                corner.overflowMode = TextOverflowModes.Overflow;
-            }
+            BuildCorner(entries, width);
             // Meters on one line under the speeds.
             meterRow = PcKit.Rect(panel, "Meters", 128f, 72f, width - 140f, 36f);
             BuildMeters();
@@ -143,6 +152,43 @@ namespace GravitasToolkit.Features.PcHud
             lastSpeed = -1;
             shownCycle = -1;
             Refresh();
+        }
+
+        private void BuildCorner(List<MeterEntry> entries, float width)
+        {
+            PcTheme t = PcKit.T;
+            corners.Clear();
+            for (int i = 0; i < entries.Count; i++)
+            {
+                GameObject game = entries[i].gameObject;
+                RectTransform line = PcKit.Rect(panel, "Corner " + game.name, width - 100f, 11f + i * CornerLine, 90f, CornerLine);
+                PcButton press = line.gameObject.AddComponent<PcButton>();
+                press.Back = UiKit.Image(line, Color.clear, PcShapes.Fill(5f, 0f), true);
+                press.Plain = true;
+                press.Silent = true;
+                if (game.TryGetComponent(out IPointerClickHandler _))
+                {
+                    press.Clicked = () => PcMirror.Press(game);
+                }
+                else
+                {
+                    press.HoverColour = Color.clear;
+                }
+                PcMirror.Tip(line.gameObject, game.GetComponent<ToolTip>());
+                LocText label = PcKit.Label(line, "Text", string.Empty, 0f, 0f, 84f, CornerLine, 14f, t.T3, true, false, TextAlignmentOptions.Right);
+                label.overflowMode = TextOverflowModes.Overflow;
+                corners.Add(new Corner { Game = game.GetComponentInChildren<LocText>(false), Text = label });
+            }
+        }
+
+        /// <summary>A button of the game's row that shows something on: the last state of the game's switches (sandbox, red alert), the achievements window.</summary>
+        private static bool IsOn(Transform game)
+        {
+            if (game.TryGetComponent(out MultiToggle many))
+            {
+                return many.states != null && many.states.Length > 1 && many.CurrentState == many.states.Length - 1;
+            }
+            return game.TryGetComponent(out KToggle toggle) && toggle.isOn || AchievementTracker.IsOpenButton(game.gameObject);
         }
 
         private static GameObject FindChild(Transform parent, string name)
@@ -248,29 +294,21 @@ namespace GravitasToolkit.Features.PcHud
 
         private static bool IsCorner(Transform t) => t.GetComponent<PerfMeter>() != null || t.GetComponent<ClockMeter>() != null;
 
-        /// <summary>The frame rate and the clock, one per line, from the mod's own meters when they are there.</summary>
-        private static bool CornerEntries(out string text)
+        /// <summary>The mod's own meters for the frame rate and the clock, when they are there.</summary>
+        private static List<MeterEntry> CornerEntries()
         {
-            text = string.Empty;
-            MeterScreen screen = MeterScreen.Instance;
-            if (screen == null)
+            List<MeterEntry> entries = new List<MeterEntry>();
+            if (MeterScreen.Instance != null)
             {
-                return false;
-            }
-            bool any = false;
-            foreach (MeterEntry entry in screen.GetComponentsInChildren<MeterEntry>(false))
-            {
-                if (IsCorner(entry.transform))
+                foreach (MeterEntry entry in MeterScreen.Instance.GetComponentsInChildren<MeterEntry>(false))
                 {
-                    LocText label = entry.GetComponentInChildren<LocText>(false);
-                    if (label != null)
+                    if (IsCorner(entry.transform) && entry.GetComponentInChildren<LocText>(false) != null)
                     {
-                        text = any ? text + "\n" + label.text : label.text;
-                        any = true;
+                        entries.Add(entry);
                     }
                 }
             }
-            return any;
+            return entries;
         }
 
         private readonly List<Transform> scratch = new List<Transform>();
@@ -457,9 +495,19 @@ namespace GravitasToolkit.Features.PcHud
                     UiKit.SetText(cycleShade, cycleNumber.text);
                 }
             }
-            if (corner != null && CornerEntries(out string text))
+            foreach (Corner corner in corners)
             {
-                UiKit.SetText(corner, text);
+                if (corner.Game != null)
+                {
+                    UiKit.SetText(corner.Text, corner.Game.text);
+                }
+            }
+            for (int i = 0; i < small.Count; i++)
+            {
+                if (smallButtons[i] != null)
+                {
+                    small[i].On = IsOn(smallButtons[i]);
+                }
             }
             LayoutMeters();
         }
@@ -469,7 +517,8 @@ namespace GravitasToolkit.Features.PcHud
             panel = null;
             meters.Clear();
             smallButtons.Clear();
-            corner = null;
+            corners.Clear();
+            small.Clear();
             structure = -1;
         }
     }
