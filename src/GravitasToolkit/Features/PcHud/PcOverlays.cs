@@ -84,6 +84,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Overlays";
 
+        public override bool Stands => !PcLayout.StarmapOpen;
+
         public override void HideGameParts(Action<Component> hide)
         {
             if (OverlayMenu.Instance != null)

@@ -108,7 +108,7 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>A line: an icon if any, a name (wrapped when long) and a value on the right. Returns its rectangle, for a tooltip.</summary>
         public RectTransform Row(string name, Func<string> value, Color? colour = null, Sprite icon = null, Color? tint = null, System.Action click = null,
-            float indent = 0f, float valueInset = 0f)
+            float indent = 0f, float valueInset = 0f, Color? ink = null)
         {
             float x = Side + indent;
             float w = Inner - indent - valueInset;
@@ -121,7 +121,7 @@ namespace GravitasToolkit.Features.PcHud
             float iconW = icon != null ? 34f : 0f;
             float nameW = w - iconW - valueW - (valueW > 0f ? 10f : 0f);
             RectTransform row = PcKit.Rect(Content, "Row", x - 6f, Y, w + valueInset + 12f, RowHeight);
-            LocText label = PcKit.Label(row, "Name", string.Empty, 6f + iconW, 0f, nameW, RowHeight, 16f, T.T1);
+            LocText label = PcKit.Label(row, "Name", string.Empty, 6f + iconW, 0f, nameW, RowHeight, 16f, ink ?? T.T1);
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
             UiKit.SetText(label, name);
@@ -360,16 +360,18 @@ namespace GravitasToolkit.Features.PcHud
             Y += 40f;
         }
 
-        public PcButton Button(string text, string tooltip, bool enabled, System.Action click)
+        /// <summary>A button over the full width; <paramref name="main"/> for the one the page is about, in the accent.</summary>
+        public PcButton Button(string text, string tooltip, bool enabled, System.Action click, bool main = false)
         {
             RectTransform rt = PcKit.Rect(Content, "Button " + text, Side, Y, Inner, 40f);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(9f, 0f), true);
-            button.RestColour = PcTheme.A(T.Ink, enabled ? 0.08f : 0.03f);
-            button.HoverColour = PcTheme.A(T.Ink, enabled ? 0.17f : 0.03f);
+            main &= enabled;
+            button.RestColour = main ? T.Acc : PcTheme.A(T.Ink, enabled ? 0.08f : 0.03f);
+            button.HoverColour = main ? Color.Lerp(T.Acc, Color.white, 0.14f) : PcTheme.A(T.Ink, enabled ? 0.17f : 0.03f);
             button.Clicked = enabled ? click : null;
             button.Refresh();
-            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 8f, 0f, Inner - 16f, 40f, 16f, enabled ? T.T1 : T.T3, true, false, TextAlignmentOptions.Center),
+            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 8f, 0f, Inner - 16f, 40f, 16f, main ? Color.white : enabled ? T.T1 : T.T3, true, false, TextAlignmentOptions.Center),
                 text, Inner - 16f, 16f, 12f, 40f);
             PcKit.Tip(rt.gameObject, tooltip);
             Y += 46f;

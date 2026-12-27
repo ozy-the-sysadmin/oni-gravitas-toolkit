@@ -424,6 +424,16 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>Put away under the mouse: it does not come back lit.</summary>
+        private void OnDisable()
+        {
+            if (hover)
+            {
+                hover = false;
+                Refresh();
+            }
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             hover = true;

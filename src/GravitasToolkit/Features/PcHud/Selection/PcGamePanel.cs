@@ -144,7 +144,8 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static void DrawLine(PcPage page, Transform line)
+        /// <summary>One line of a section.</summary>
+        public static void DrawLine(PcPage page, Transform line)
         {
             LocText[] texts = line.GetComponentsInChildren<LocText>(false).Where(text => !string.IsNullOrEmpty(text.text)).ToArray();
             if (texts.Length == 0)

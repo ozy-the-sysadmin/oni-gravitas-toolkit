@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "PriorityRow";
 
+        public override bool Stands => !PcLayout.StarmapOpen;
+
         private static float Top => PcLayout.SandboxTop - PcLayout.Gap - Height;
 
         private static float Left => Mathf.Min(PcLayout.SandboxLeft, PcLayout.Right - PanelWidth);

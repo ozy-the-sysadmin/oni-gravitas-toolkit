@@ -31,18 +31,22 @@ namespace GravitasToolkit.Features.Space
 
         private static DiscoveryLog instance;
 
-        private enum Open
+        /// <summary>A list a row opens in place.</summary>
+        internal enum Open
         {
             None,
             Explored,
             Collected,
         }
 
-        private sealed class RowSpec
+        internal sealed class RowSpec
         {
             public Sprite Icon;
             public Color Tint;
             public string Name;
+
+            /// <summary>The small line under the name, or null.</summary>
+            public string Line;
             public string Value;
             public int RecordId;
             public Open Expander;
@@ -63,8 +67,7 @@ namespace GravitasToolkit.Features.Space
 
         private readonly List<RowSpec> specs = new List<RowSpec>();
         private readonly List<RowView> views = new List<RowView>();
-        private readonly List<DiscoveryRecord> sorted = new List<DiscoveryRecord>();
-        private int used;
+        private static readonly List<DiscoveryRecord> sorted = new List<DiscoveryRecord>();
 
         private MultiToggle header;
         private LocText title;
@@ -76,6 +79,7 @@ namespace GravitasToolkit.Features.Space
         private float timer;
 
         private static bool starmapShown;
+        private static bool elsewhere;
         private static Sprite signalSprite;
 
         // ------------------------------------------------------------------------------------------------
@@ -88,10 +92,26 @@ namespace GravitasToolkit.Features.Space
             Sync();
         }
 
+        /// <summary>There is something to log in this colony.</summary>
+        public static bool HasRows => SpaceDiscoveries.InColony && SpaceDiscoveriesData.Instance != null;
+
+        /// <summary>The PC interface's starmap panel shows the log's rows (<see cref="Collect"/>): this panel stays away.</summary>
+        public static bool Elsewhere
+        {
+            set
+            {
+                if (elsewhere != value)
+                {
+                    elsewhere = value;
+                    Sync();
+                }
+            }
+        }
+
         /// <summary>Shows or hides the log to match the starmap and the feature; makes it the first time.</summary>
         public static void Sync()
         {
-            bool want = starmapShown && SpaceDiscoveries.InColony && SpaceDiscoveriesData.Instance != null;
+            bool want = starmapShown && !elsewhere && HasRows;
             if (want && instance == null)
             {
                 instance = Make();
@@ -111,7 +131,7 @@ namespace GravitasToolkit.Features.Space
         public static void Forget()
         {
             instance = null;
-            starmapShown = false;
+            starmapShown = elsewhere = false;
         }
 
         private void Update()
@@ -283,76 +303,18 @@ namespace GravitasToolkit.Features.Space
         {
             try
             {
-                SpaceDiscoveriesData data = SpaceDiscoveriesData.Instance;
-                if (data == null || !SpaceDiscoveries.InColony)
+                if (!HasRows)
                 {
                     gameObject.SetActive(false);
                     return;
                 }
-                used = 0;
-                AxialI home = ClusterManager.Instance.GetStartWorld().GetMyWorldLocation();
-                int all = 0;
-                int explored = 0;
-                int unread = 0;
-                DiscoveryRecord nearest = null;
-                foreach (DiscoveryRecord record in data.Records)
-                {
-                    if (!SpaceDiscoveries.Shown(record))
-                    {
-                        continue;
-                    }
-                    all++;
-                    if (record.State == DiscoveryState.Claimed)
-                    {
-                        explored++;
-                    }
-                    else if (record.State == DiscoveryState.Signal)
-                    {
-                        unread++;
-                        if (nearest == null || AxialUtil.GetDistance(record.Hex, home) < AxialUtil.GetDistance(nearest.Hex, home))
-                        {
-                            nearest = record;
-                        }
-                    }
-                }
+                Count(out int explored, out int all);
                 title.SetText(string.Format(SpaceDiscoveriesText.LogTitleFormat, explored, all));
-                if (!body.activeSelf)
+                if (body.activeSelf)
                 {
-                    return;
+                    Collect(specs, open);
+                    Show();
                 }
-
-                if (nearest != null)
-                {
-                    Add(SignalSprite(), Color.white, WithLine(SpaceDiscoveriesText.LogNearestSignal, string.Format(SpaceDiscoveriesText.LogUnreadFormat, unread)),
-                        Hexes(nearest, home), nearest.Id);
-                }
-                Sorted(data, DiscoveryState.Identified, home);
-                foreach (DiscoveryRecord record in sorted)
-                {
-                    Add(Picture(record), Color.white, WithLine(SpaceDiscoveries.MarkerName(record.Kind, record.State, record.Look), ShortNeed(record)),
-                        Progress(record), record.Id);
-                }
-                AddExpander(Assets.GetSprite("icon_positive"), SpaceDiscoveriesText.LogExplored, explored, Open.Explored);
-                if (open == Open.Explored)
-                {
-                    Sorted(data, DiscoveryState.Claimed, home);
-                    foreach (DiscoveryRecord record in sorted)
-                    {
-                        Add(Picture(record), Color.white, SpaceDiscoveries.MarkerName(record.Kind, DiscoveryState.Identified, record.Look), Hexes(record, home), record.Id, indent: true);
-                    }
-                }
-                AddCollected(data);
-                if (SpaceDiscoveries.VaultOn)
-                {
-                    Add(ItemSprite("OrbitalResearchDatabank"), Color.white, SpaceDiscoveriesText.LogCodeFragments,
-                        string.Format(SpaceDiscoveriesText.LogCountFormat, Mathf.Min(data.fragments.Count, SpaceStations.FragmentsNeeded), SpaceStations.FragmentsNeeded), -1);
-                }
-                if (SpaceSchematics.On && SpaceSchematicsData.Instance != null)
-                {
-                    Add(ItemSprite("GravitasContainer"), Color.white, SpaceDiscoveriesText.LogSchematics,
-                        string.Format(SpaceDiscoveriesText.LogCountFormat, SpaceSchematicsData.Instance.unlocked.Count, SchematicPool.MostPerColony), -1);
-                }
-                Show();
             }
             catch (Exception e)
             {
@@ -360,8 +322,62 @@ namespace GravitasToolkit.Features.Space
             }
         }
 
+        /// <summary>How many of the colony's discoveries are explored.</summary>
+        internal static void Count(out int explored, out int all)
+        {
+            all = 0;
+            explored = 0;
+            foreach (DiscoveryRecord record in SpaceDiscoveriesData.Instance.Records)
+            {
+                if (SpaceDiscoveries.Shown(record))
+                {
+                    all++;
+                    explored += record.State == DiscoveryState.Claimed ? 1 : 0;
+                }
+            }
+        }
+
+        /// <summary>The log's rows, with one list open.</summary>
+        internal static void Collect(List<RowSpec> into, Open open)
+        {
+            into.Clear();
+            SpaceDiscoveriesData data = SpaceDiscoveriesData.Instance;
+            AxialI home = ClusterManager.Instance.GetStartWorld().GetMyWorldLocation();
+            Sorted(data, DiscoveryState.Signal, home);
+            if (sorted.Count > 0)
+            {
+                Add(into, SignalSprite(), Color.white, SpaceDiscoveriesText.LogNearestSignal, Hexes(sorted[0], home), sorted[0].Id)
+                    .Line = string.Format(SpaceDiscoveriesText.LogUnreadFormat, sorted.Count);
+            }
+            Sorted(data, DiscoveryState.Identified, home);
+            foreach (DiscoveryRecord record in sorted)
+            {
+                Add(into, Picture(record), Color.white, SpaceDiscoveries.MarkerName(record.Kind, record.State, record.Look), Progress(record), record.Id).Line = ShortNeed(record);
+            }
+            Sorted(data, DiscoveryState.Claimed, home);
+            AddExpander(into, Assets.GetSprite("icon_positive"), SpaceDiscoveriesText.LogExplored, sorted.Count, Open.Explored, open);
+            if (open == Open.Explored)
+            {
+                foreach (DiscoveryRecord record in sorted)
+                {
+                    Add(into, Picture(record), Color.white, SpaceDiscoveries.MarkerName(record.Kind, DiscoveryState.Identified, record.Look), Hexes(record, home), record.Id, indent: true);
+                }
+            }
+            AddCollected(into, data, open);
+            if (SpaceDiscoveries.VaultOn)
+            {
+                Add(into, ItemSprite("OrbitalResearchDatabank"), Color.white, SpaceDiscoveriesText.LogCodeFragments,
+                    string.Format(SpaceDiscoveriesText.LogCountFormat, Mathf.Min(data.fragments.Count, SpaceStations.FragmentsNeeded), SpaceStations.FragmentsNeeded), -1);
+            }
+            if (SpaceSchematics.On && SpaceSchematicsData.Instance != null)
+            {
+                Add(into, ItemSprite("GravitasContainer"), Color.white, SpaceDiscoveriesText.LogSchematics,
+                    string.Format(SpaceDiscoveriesText.LogCountFormat, SpaceSchematicsData.Instance.unlocked.Count, SchematicPool.MostPerColony), -1);
+            }
+        }
+
         /// <summary>Colony bonuses and the Duplicants' space traits: a count, opened into one row each.</summary>
-        private void AddCollected(SpaceDiscoveriesData data)
+        private static void AddCollected(List<RowSpec> into, SpaceDiscoveriesData data, Open open)
         {
             int traits = 0;
             foreach (MinionIdentity minion in Components.LiveMinionIdentities.Items)
@@ -380,7 +396,7 @@ namespace GravitasToolkit.Features.Space
                 return;
             }
             Sprite trait = Assets.GetSprite("ic_rocket");
-            AddExpander(trait, SpaceDiscoveriesText.LogBonusesAndTraits, total, Open.Collected);
+            AddExpander(into, trait, SpaceDiscoveriesText.LogBonusesAndTraits, total, Open.Collected, open);
             if (open != Open.Collected)
             {
                 return;
@@ -388,7 +404,7 @@ namespace GravitasToolkit.Features.Space
             Sprite bonus = Assets.GetSprite("icon_positive");
             foreach (string id in data.bonuses)
             {
-                Add(bonus, Light, SpaceBonuses.Name(id), SpaceBonuses.Effect(id), -1, indent: true);
+                Add(into, bonus, Light, SpaceBonuses.Name(id), SpaceBonuses.Effect(id), -1, indent: true);
             }
             foreach (MinionIdentity minion in Components.LiveMinionIdentities.Items)
             {
@@ -396,7 +412,7 @@ namespace GravitasToolkit.Features.Space
                 {
                     if (SpaceTraits.Has(minion.gameObject, id))
                     {
-                        Add(trait, Light, SpaceTraits.Name(id), minion.GetProperName(), -1, indent: true);
+                        Add(into, trait, Light, SpaceTraits.Name(id), minion.GetProperName(), -1, indent: true);
                     }
                 }
             }
@@ -404,35 +420,24 @@ namespace GravitasToolkit.Features.Space
 
         private static readonly Color Light = new Color(0.8f, 0.82f, 0.9f);
 
-        private void AddExpander(Sprite icon, string name, int count, Open which)
+        private static void AddExpander(List<RowSpec> into, Sprite icon, string name, int count, Open which, Open open)
         {
-            RowSpec spec = Add(icon, Light, name, count.ToString(), -1);
+            RowSpec spec = Add(into, icon, Light, name, count.ToString(), -1);
             spec.Expander = which;
             spec.Expanded = open == which;
         }
 
-        private RowSpec Add(Sprite icon, Color tint, string name, string value, int recordId, bool indent = false)
+        private static RowSpec Add(List<RowSpec> into, Sprite icon, Color tint, string name, string value, int recordId, bool indent = false)
         {
-            if (used == specs.Count)
-            {
-                specs.Add(new RowSpec());
-            }
-            RowSpec spec = specs[used++];
-            spec.Icon = icon;
-            spec.Tint = tint;
-            spec.Name = name;
-            spec.Value = value;
-            spec.RecordId = recordId;
-            spec.Expander = Open.None;
-            spec.Expanded = false;
-            spec.Indent = indent;
+            RowSpec spec = new RowSpec { Icon = icon, Tint = tint, Name = name, Value = value, RecordId = recordId, Indent = indent };
+            into.Add(spec);
             return spec;
         }
 
         /// <summary>Puts the specs into the row objects, made as needed and kept.</summary>
         private void Show()
         {
-            for (int i = 0; i < used; i++)
+            for (int i = 0; i < specs.Count; i++)
             {
                 if (i == views.Count)
                 {
@@ -446,14 +451,14 @@ namespace GravitasToolkit.Features.Space
                 view.IconSize.minWidth = view.IconSize.preferredWidth = view.IconSize.minHeight = view.IconSize.preferredHeight = icon;
                 view.Icon.sprite = spec.Icon;
                 view.Icon.color = spec.Tint;
-                view.Name.SetText(spec.Name);
+                view.Name.SetText(spec.Line != null ? WithLine(spec.Name, spec.Line) : spec.Name);
                 view.Value.SetText(spec.Value);
                 bool expander = spec.Expander != Open.None;
                 view.Arrow.gameObject.SetActive(expander);
                 view.Arrow.localEulerAngles = new Vector3(0f, 0f, spec.Expanded ? 0f : 90f);
                 view.Value.rectTransform.anchoredPosition = new Vector2(expander ? -30f : -6f, 0f);
             }
-            for (int i = used; i < views.Count; i++)
+            for (int i = specs.Count; i < views.Count; i++)
             {
                 views[i].Root.SetActive(false);
             }
@@ -464,7 +469,7 @@ namespace GravitasToolkit.Features.Space
 
         private void Clicked(int index)
         {
-            if (index >= used)
+            if (index >= specs.Count)
             {
                 return;
             }
@@ -500,7 +505,7 @@ namespace GravitasToolkit.Features.Space
         // ------------------------------------------------------------------------------------------------
 
         /// <summary>The records in one state, nearest to the home asteroid first.</summary>
-        private void Sorted(SpaceDiscoveriesData data, DiscoveryState state, AxialI home)
+        private static void Sorted(SpaceDiscoveriesData data, DiscoveryState state, AxialI home)
         {
             sorted.Clear();
             foreach (DiscoveryRecord record in data.Records)

@@ -39,6 +39,8 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcReportsWindow.cs`, `PcReportsChart.cs`, `PcReportsData.cs` | Reports: the values of a cycle, the picked one with what made and used it; its curve; the game's reports, read only |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
+| `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
+| `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
@@ -208,6 +210,16 @@ Every list comes from the game's live objects, read when the interface is built:
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
   thresholds, tick boxes, "used by hand" and buttons itself; any other side screen, the Material and the Look tabs
   are the game's own controls, borrowed and put back.
+- **Starmap** (Spaced Out; the base game's stays the game's): the map is the game's `ClusterMapScreen`, one panel in the
+  column's place serves it. A part says with `PcPart.Stands` whether it has its place on the screen: the build,
+  overlay and tool bars and the card stand only while the map is closed, however it is closed. What is selected, the choice of a destination,
+  its path and its limits are read from the game's screen and done through it. Places are those the map itself draws, and
+  only what is revealed is named. A hex further than the rocket's range can still be set, as in the game: it
+  reads "Too far". The lit hexes are asked of the game (`ClusterGrid.GetPath`) nearest first, 4 ms a frame.
+- **Starmap page**: the game's details panel stays open out of sight, as for the card. A point of interest shows the game's own
+  lines (`SpacePoiInfo`'s included), an asteroid the game's light and radiation; side screens the page does not replace are
+  behind "Settings", the rest of the game's panel behind "Details". Discoveries are `DiscoveryLog.Collect`'s rows; its own panel stays away meanwhile.
+- **Starmap failure**: the panel, the names and the tips fall back together to the game's own until the map is closed.
 
 ## Differences from the mock-ups
 

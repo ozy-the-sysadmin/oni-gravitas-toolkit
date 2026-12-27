@@ -60,6 +60,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "BuildBlock";
 
+        public override bool Stands => !PcLayout.StarmapOpen;
+
         /// <summary>The build menu runs as a row (not the game's hotkey-only build menu option, which has no PlanScreen).</summary>
         private static bool Usable => PlanScreen.Instance != null && PlanScreen.Instance.gameObject.activeSelf;
 

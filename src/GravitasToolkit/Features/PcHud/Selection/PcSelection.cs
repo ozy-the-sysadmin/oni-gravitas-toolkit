@@ -43,12 +43,11 @@ namespace GravitasToolkit.Features.PcHud
         internal static bool TypeAgain;
 
         private readonly PcEmbed body = new PcEmbed();
-        private readonly PcEmbed second = new PcEmbed();
+        private readonly PcSecondCard second = new PcSecondCard();
         private readonly List<Tab> tabs = new List<Tab>();
         private readonly PcSelectionErrands errands = new PcSelectionErrands();
         private RectTransform root;
         private RectTransform card;
-        private RectTransform secondCard;
         private RectTransform embedHolder;
         private RectTransform content;
         private UiScroll scroll;
@@ -74,7 +73,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void HideGameParts(Action<Component> hide)
         {
-            if (failed == null)
+            if (failed == null && !PcStarmap.Broken)
             {
                 hide(Game);
             }
@@ -94,7 +93,7 @@ namespace GravitasToolkit.Features.PcHud
             failed = null;
             try
             {
-                Follow(PcLayout.WindowOpen ? null : Selected);
+                Follow(PcLayout.WindowOpen || PcStarmap.Serves || PcStarmap.Broken ? null : Selected);
             }
             catch (Exception e)
             {
@@ -131,13 +130,13 @@ namespace GravitasToolkit.Features.PcHud
             if (Time.unscaledTime < nextRefresh)
             {
                 body.Skin.Tick();
-                second.Skin.Tick();
+                second.Tick();
                 return;
             }
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             if (Shape() != shape)
             {
-                if (!PcHold.Holds(card) && !PcHold.Holds(secondCard))
+                if (!PcHold.Holds(card) && !PcHold.Holds(second.Card))
                 {
                     Draw();
                 }
@@ -146,7 +145,7 @@ namespace GravitasToolkit.Features.PcHud
             head.Refresh();
             page.Refresh();
             FitEmbedded();
-            FitSecond();
+            second.Fit();
         }
 
         private void Open()
@@ -167,11 +166,10 @@ namespace GravitasToolkit.Features.PcHud
         private void Close()
         {
             body.GiveBack();
-            second.GiveBack();
+            second.Drop();
             PcGamePanel.Release();
             UiKit.Destroy(card);
-            UiKit.Destroy(secondCard);
-            card = secondCard = embedHolder = content = null;
+            card = embedHolder = content = null;
             scroll = null;
             page = head = null;
             target = null;
@@ -323,10 +321,9 @@ namespace GravitasToolkit.Features.PcHud
         {
             float offset = scroll != null ? scroll.Offset : 0f;
             body.GiveBack();
-            second.GiveBack();
+            second.Drop();
             UiKit.Destroy(card);
-            UiKit.Destroy(secondCard);
-            secondCard = embedHolder = null;
+            embedHolder = null;
             ListTabs();
             if (!tabs.Contains(tab))
             {
@@ -353,7 +350,7 @@ namespace GravitasToolkit.Features.PcHud
             ownHeight = page.Y;
             FitEmbedded();
             scroll.SetOffset(offset);
-            DrawSecond(x);
+            second.Draw(root, x, page.Width - 20f, PcLayout.BarTop - 14f);
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
         }
@@ -783,36 +780,10 @@ namespace GravitasToolkit.Features.PcHud
             body.Take((RectTransform)Game.GetTabOfType(type).bodyInstance.transform, embedHolder, page.Width - 20f);
         }
 
-        /// <summary>The game's second side screen (a list to pick from) goes left of the card.</summary>
-        private void DrawSecond(float x)
-        {
-            if (!Game.sideScreen2.activeSelf)
-            {
-                return;
-            }
-            // At the scale of what the card itself borrows.
-            float gameWidth = ((RectTransform)Game.sideScreen2.transform).rect.width;
-            float inner = gameWidth * (page.Width - 20f) / PcEmbed.GameWidth;
-            float w = inner + 16f;
-            secondCard = PcKit.Panel(root, "Second", x - PcLayout.Gap - w, PcColumn.Top, w, 200f, PcPanelKind.Solid);
-            PcHoverCard.Cover(secondCard);
-            second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, inner, 10f), inner, gameWidth);
-            FitSecond();
-        }
-
-        private void FitSecond()
-        {
-            if (secondCard != null)
-            {
-                secondCard.sizeDelta = new Vector2(secondCard.sizeDelta.x, Mathf.Min(second.Fit() + 16f, PcLayout.BarTop - 14f - PcColumn.Top));
-                second.Skin.Scan();
-                second.Skin.Tick();
-            }
-        }
-
         // ---- Actions ----
 
-        private static List<KIconButtonMenu.ButtonInfo> Actions()
+        /// <summary>The game's buttons for what is selected.</summary>
+        internal static List<KIconButtonMenu.ButtonInfo> Actions()
         {
             UserMenuScreen menu = RootMenu.Instance != null ? RootMenu.Instance.userMenu : null;
             List<KIconButtonMenu.ButtonInfo> actions = menu != null && menu.selected == Game.target ? new List<KIconButtonMenu.ButtonInfo>(menu.buttonInfos) : new List<KIconButtonMenu.ButtonInfo>();

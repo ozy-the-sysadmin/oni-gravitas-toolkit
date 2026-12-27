@@ -56,6 +56,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Column";
 
+        public override bool Stands => !PcStarmap.Serves;
+
         public override void HideGameParts(Action<Component> hide)
         {
             hide(WorldSelector.Instance);

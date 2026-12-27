@@ -11,6 +11,9 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal abstract class PcPart
     {
+        /// <summary>The part has its place on the screen now; while not, it is neither drawn nor ticked.</summary>
+        public virtual bool Stands => true;
+
         /// <summary>For the log.</summary>
         public abstract string Name { get; }
 
