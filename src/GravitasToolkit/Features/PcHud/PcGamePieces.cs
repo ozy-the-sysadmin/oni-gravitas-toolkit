@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.PcHud
     ///   sandbox tools' settings and the tool filter) is raised as a whole, so what the game stacks over its hidden rows
     ///   of tools stands over ours. The game's own spacing and order stay.
     /// - The All Resources and All Diagnostics windows, the debug tools and the sandbox tools' settings keep left of the
-    ///   right column.
+    ///   right column; diagnostics, which the time panel opens, of the selection card too.
     /// Nothing is resized or restyled, and everything goes back when the interface goes.
     /// </summary>
     internal sealed class PcGamePieces : PcPart
@@ -45,7 +45,8 @@ namespace GravitasToolkit.Features.PcHud
             }
             RaiseStack(root);
             KeepLeftOfColumn(root, AllResourcesScreen.Instance);
-            KeepLeftOfColumn(root, AllDiagnosticsScreen.Instance);
+            RectTransform card = PcSelection.Card;
+            KeepLeftOf(root, AllDiagnosticsScreen.Instance, card != null ? Mathf.Min(PcLayout.ColumnLeft, card.anchoredPosition.x) : PcLayout.ColumnLeft);
             KeepLeftOfColumn(root, debug);
             KeepLeftOfColumn(root, SandboxToolParameterMenu.instance);
         }
@@ -107,7 +108,9 @@ namespace GravitasToolkit.Features.PcHud
             return top;
         }
 
-        private void KeepLeftOfColumn(RectTransform root, Component piece)
+        private void KeepLeftOfColumn(RectTransform root, Component piece) => KeepLeftOf(root, piece, PcLayout.ColumnLeft);
+
+        private void KeepLeftOf(RectTransform root, Component piece, float left)
         {
             if (piece == null || !piece.gameObject.activeInHierarchy || !(piece.transform is RectTransform rt))
             {
@@ -115,7 +118,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             Remember(rt);
             rt.GetWorldCorners(corners);
-            float shift = root.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap - root.InverseTransformPoint(corners[2]).x;
+            float shift = root.rect.xMin + left - PcLayout.Gap - root.InverseTransformPoint(corners[2]).x;
             if (Mathf.Abs(shift) > 0.5f)
             {
                 rt.position += root.TransformVector(shift, 0f, 0f);

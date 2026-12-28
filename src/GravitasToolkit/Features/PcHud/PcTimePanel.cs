@@ -12,7 +12,8 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// Top-left: the time panel (mock "timePanel"). The game's asteroid clock with the cycle, the four speed buttons
     /// (pause lit amber, the running speed lit in the accent) and PAUSED, the small buttons of the game's row under the
-    /// colony name (red alert, sandbox, the supply closet, and what mods put there, e.g. the achievement tracker), the
+    /// colony name (red alert, sandbox, the supply closet, and what mods put there, e.g. the achievement tracker) with one for
+    /// the game's diagnostics window, the
     /// colony meters on one line (every active entry of the game's meter row, so a mod's meter joins in), and, when the
     /// performance monitor and the real-time clock are on, the frame rate and the time in the corner. No colony name.
     /// The panel hugs what is present.
@@ -34,6 +35,10 @@ namespace GravitasToolkit.Features.PcHud
         private LocText cycleShade;
         private readonly List<Corner> corners = new List<Corner>();
         private readonly List<PcButton> small = new List<PcButton>();
+        /// <summary>The game's sign for a building's status (a pulse): its diagnostics window has none of its own.</summary>
+        private const string DiagnosticsIcon = "icon_display_screen_status_old";
+
+        private PcButton diagnostics;
         private RectTransform meterRow;
         private readonly List<Meter> meters = new List<Meter>();
         private readonly List<Transform> smallButtons = new List<Transform>();
@@ -89,7 +94,8 @@ namespace GravitasToolkit.Features.PcHud
             CollectSmallButtons(smallButtons);
             List<MeterEntry> entries = CornerEntries();
             float buttonsX = 518f;
-            float buttonsRight = buttonsX + smallButtons.Count * 52f;
+            // The colony's diagnostics come last: the game has them in a list of its own, whose place the column takes.
+            float buttonsRight = buttonsX + (smallButtons.Count + 1) * 52f;
             float width = Mathf.Max(712f, buttonsRight + (entries.Count > 0 ? 110f : 18f));
             panel = PcKit.Panel(root, "TimePanel", X, Y, width, H);
             // The game's asteroid clock, copied with its own rotation behaviour; the cycle written over it.
@@ -143,6 +149,8 @@ namespace GravitasToolkit.Features.PcHud
                     PcMirror.Tip(b.gameObject, gameTip);
                 }
             }
+            diagnostics = PcKit.Button(panel, "Diagnostics", buttonsX + smallButtons.Count * 52f, 14f, 48f, 48f, Assets.GetSprite(DiagnosticsIcon), 24f, null,
+                STRINGS.UI.DIAGNOSTICS_SCREEN.TITLE, () => AllDiagnosticsScreen.Instance.Show(!AllDiagnosticsScreen.Instance.IsScreenActive()));
             BuildCorner(entries, width);
             // Meters on one line under the speeds.
             meterRow = PcKit.Rect(panel, "Meters", 128f, 72f, width - 140f, 36f);
@@ -509,12 +517,14 @@ namespace GravitasToolkit.Features.PcHud
                     small[i].On = IsOn(smallButtons[i]);
                 }
             }
+            diagnostics.On = AllDiagnosticsScreen.Instance != null && AllDiagnosticsScreen.Instance.IsScreenActive();
             LayoutMeters();
         }
 
         public override void Forget()
         {
             panel = null;
+            diagnostics = null;
             meters.Clear();
             smallButtons.Clear();
             corners.Clear();
