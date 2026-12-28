@@ -14,6 +14,7 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString TakingOff = "Taking off";
         public static LocString Checked = "Done";
         public static LocString DestinationNotSet = "Destination not set";
+        public static LocString DestinationTooFar = "Destination out of reach";
         public static LocString PilotNotAboard = "Pilot not aboard";
         public static LocString CoPilotNotAboard = "No co-pilot aboard";
         public static LocString DataBanksShort = "Not enough Data Banks for the Robo-Pilot";

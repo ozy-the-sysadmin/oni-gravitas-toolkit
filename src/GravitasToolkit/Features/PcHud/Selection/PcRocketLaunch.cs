@@ -158,7 +158,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void DrawChecks(PcPage page, List<Check> checks, System.Action redraw)
         {
-            foreach (Check one in checks.Where(one => one.Status != ProcessCondition.Status.Ready))
+            // Two of the base game's conditions both say that no destination is selected.
+            foreach (Check one in checks.Where(one => one.Status != ProcessCondition.Status.Ready).GroupBy(Unmet).Select(same => same.First()))
             {
                 ConditionTip(PcSettingsRockets.Attention(page, Unmet(one), one.Blocks && one.Status == ProcessCondition.Status.Failure ? T.Bad : T.Att), one);
             }
@@ -194,7 +195,9 @@ namespace GravitasToolkit.Features.PcHud
             }
             switch (one.Condition)
             {
-                case ConditionDestinationReachable _: return PcRocketText.DestinationNotSet;
+                case ConditionDestinationReachable destination:
+                    return DlcManager.FeatureClusterSpaceEnabled() ? PcRocketText.DestinationNotSet
+                        : destination.GetSpacecraftDestination() == null ? STRINGS.UI.STARMAP.LAUNCHCHECKLIST.NO_DESTINATION : PcRocketText.DestinationTooFar;
                 case ConditionPilotOnBoard _: return one.Status == ProcessCondition.Status.Warning ? PcRocketText.CoPilotNotAboard : PcRocketText.PilotNotAboard;
                 case ConditionRobotPilotReady _: return one.Status == ProcessCondition.Status.Warning ? PcRocketText.DataBanksOneWay : PcRocketText.DataBanksShort;
                 case ConditionPassengersOnBoard _: return PcRocketText.CrewNotAboard;
