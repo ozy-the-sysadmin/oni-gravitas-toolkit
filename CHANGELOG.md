@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.45.2 - 2026-12-28
+
+### Changed
+- PC interface: suits, clothing, beds and the like list who can use them, with a search and what each Duplicant already has. For items the list is on the first tab. <!-- PcHud -->
+
 ## v0.45.1 - 2026-12-28
 
 ### Changed
