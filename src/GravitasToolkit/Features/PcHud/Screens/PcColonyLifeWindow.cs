@@ -743,30 +743,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private Vector2 DrawPerks(RectTransform panel, MinionIdentity who)
         {
-            const float w = 540f, row = 62f;
-            LifeRecord record = who != null ? LifeRecord.Of(who) : null;
-            List<LifeCard> cards = record != null ? record.PendingCards : new List<LifeCard>();
-            float y = 10f;
-            for (int i = 0; i < cards.Count; i++)
-            {
-                int index = i;
-                LifePerks.Perk perk = LifePerks.Find(cards[i].TraitId);
-                RectTransform rt = PcKit.Rect(panel, "Perk " + cards[i].TraitId, 8f, y, w - 16f, row);
-                float buttonW = TextButton(rt, LifeText.ChooseButton, null, w - 28f, (row - 36f) / 2f, true, () => Show(() => record.Choose(index)), out PcButton choose);
-                float textW = w - 28f - buttonW - 26f;
-                PcKit.SetLines(PcKit.Label(rt, "Name", string.Empty, 12f, 9f, textW, 22f, 16.5f, T.T0, true), perk != null ? perk.Name() : cards[i].TraitId);
-                PcKit.SetLines(PcKit.Label(rt, "Effect", string.Empty, 12f, 31f, textW, 20f, 14.5f, T.T2), perk != null ? perk.Effect() : "");
-                UiKit.Image(rt, Color.clear, null, true);
-                PcKit.Tip(rt.gameObject, LifeLook.CardReason(cards[i], who.GetProperName()));
-                y += row;
-            }
-            if (cards.Count > 0)
-            {
-                string lost = string.Format(PcScreensText.PerkLost, LifeTracks.Name(record.PendingTrack), record.PendingMilestone - (int)LifeRecord.PerkMargin);
-                PcKit.SetLines(PcKit.Label(panel, "Lost", string.Empty, 20f, y + 2f, w - 40f, 22f, 14.5f, T.T2), lost);
-                y += 30f;
-            }
-            return new Vector2(w, y + 6f);
+            const float w = 540f;
+            return new Vector2(w, PcPerks.DrawRows(panel, who, 8f, 10f, w - 16f, Show) + 6f);
         }
 
         // ---- The chronicle ----

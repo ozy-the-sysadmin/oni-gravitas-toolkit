@@ -67,6 +67,14 @@ namespace GravitasToolkit.Features.PcHud
             p.Line(12f, 4f, 4f, 12f, 1.5f);
         }, S);
 
+        /// <summary>An eye: shows where something is.</summary>
+        public static Sprite Eye => UiGlyphs.Make("PcEye", p =>
+        {
+            p.Arc(8f, 13f, 8f, -141.3f, -38.7f, 1.4f);
+            p.Arc(8f, 3f, 8f, 38.7f, 141.3f, 1.4f);
+            p.Disc(8f, 8f, 2.2f);
+        }, S);
+
         /// <summary>A push pin.</summary>
         public static Sprite Pin => UiGlyphs.Make("PcPin", p =>
         {

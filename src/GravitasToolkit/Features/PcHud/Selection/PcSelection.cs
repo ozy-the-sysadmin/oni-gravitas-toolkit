@@ -394,6 +394,10 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
             }
+            if (tab >= Tab.Added)
+            {
+                n = n * 31 + PcPerks.Shape(target);
+            }
             n = n * 31 + PcInside.Shape(target);
             if (PcVent.Serves(target))
             {
@@ -481,6 +485,10 @@ namespace GravitasToolkit.Features.PcHud
             PcProduction.Reveal(scroll);
             PcPlanter.Reveal(scroll);
             second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
+            if (second.Card == null && tab >= Tab.Added && PcPerks.OpenOn(target))
+            {
+                second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcPerks.DrawHead(own, top2, CardWidth, Redraw), own => PcPerks.Draw(own, Redraw));
+            }
             if (second.Card == null && tab == Tab.Details && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
             {
                 GameObject of = target;
