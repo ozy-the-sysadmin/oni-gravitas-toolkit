@@ -380,7 +380,7 @@ namespace GravitasToolkit.Features.PcHud
         private static string Calm(string text)
         {
             string plain = UiText.Plain(text);
-            return plain.Length > 1 && plain == plain.ToUpper(CultureInfo.CurrentCulture) ? plain.Substring(0, 1) + plain.Substring(1).ToLower(CultureInfo.CurrentCulture) : text;
+            return plain.Length > 1 && !plain.Any(char.IsLower) ? plain.Substring(0, 1) + plain.Substring(1).ToLower(CultureInfo.CurrentCulture) : text;
         }
 
         // ---- Accepted materials ----

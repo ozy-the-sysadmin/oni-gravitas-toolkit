@@ -239,6 +239,10 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         shown = text;
                         UiKit.SetText(under, text);
+                        if (!line)
+                        {
+                            UiKit.Place(title.rectTransform, x, string.IsNullOrEmpty(text) ? (h - 24f) / 2f : 4f, textW, 24f);
+                        }
                     }
                     if (smallColour != null)
                     {

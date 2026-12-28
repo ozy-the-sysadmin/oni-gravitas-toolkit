@@ -14,6 +14,8 @@ namespace GravitasToolkit.Features.PcHud
     {
         private static bool choosing;
         private static Tag picked = Tag.Invalid;
+        private static bool opening;
+        private static float top;
 
         private static PcTheme T => PcTheme.Current;
 
@@ -21,6 +23,15 @@ namespace GravitasToolkit.Features.PcHud
         {
             choosing = false;
             picked = Tag.Invalid;
+        }
+
+        /// <summary>The list was just opened: where to scroll to show it.</summary>
+        public static bool Opened(out float at)
+        {
+            at = top;
+            bool now = opening;
+            opening = false;
+            return now;
         }
 
         private static Reconstructable Changing(GameObject target) => target.TryGetComponent(out Reconstructable change) && change.ReconstructRequested ? change : null;
@@ -57,6 +68,7 @@ namespace GravitasToolkit.Features.PcHud
             BuildingDef def = building.Def;
             Element now = body.Element;
             Reconstructable order = Changing(target);
+            top = page.Y;
             page.Section(PcSelectionText.Material);
             Tuple<Sprite, Color> picture = Def.GetUISprite(now);
             string small = GameUtil.GetFormattedMass(body.Mass);
@@ -85,6 +97,7 @@ namespace GravitasToolkit.Features.PcHud
                         global::Game.Instance.userMenu.Refresh(target);
                     }
                     choosing = order == null && !choosing;
+                    opening = choosing;
                     picked = Tag.Invalid;
                     redraw();
                 };
@@ -151,6 +164,18 @@ namespace GravitasToolkit.Features.PcHud
             WorldInventory stock = target.GetMyWorld().worldInventory;
             bool free = DebugHandler.InstantBuildMode || Game.Instance.SandboxModeActive;
             Func<Tag, float> amount = tag => stock.GetAmount(tag, true);
+            if (picked.IsValid)
+            {
+                bool can = free || amount(picked) >= need.amount;
+                string name = UiText.Plain(picked.ProperName()), mass = GameUtil.GetFormattedMass(need.amount);
+                page.Space(8f);
+                page.Button(can ? string.Format(PcSelectionText.ChangeTo, name, mass) : string.Format(PcSelectionText.OnlyOf, name, GameUtil.GetFormattedMass(amount(picked)), mass), null, can, () =>
+                {
+                    target.GetComponent<Reconstructable>().RequestReconstruct(picked);
+                    Reset();
+                    redraw();
+                }, true);
+            }
             page.Space(8f);
             foreach (Tag tag in MaterialSelector.GetValidMaterials(need.tag, true).Where(tag => tag != now.tag && (amount(tag) > 0f || DiscoveredResources.Instance.IsDiscovered(tag))).OrderByDescending(tag => amount(tag) >= need.amount)
                 .ThenBy(tag => UiText.Plain(tag.ProperName())))
@@ -168,19 +193,6 @@ namespace GravitasToolkit.Features.PcHud
                         redraw();
                     }, false, true, picked == one, !enough);
             }
-            if (!picked.IsValid)
-            {
-                return;
-            }
-            bool can = free || amount(picked) >= need.amount;
-            string name = UiText.Plain(picked.ProperName()), mass = GameUtil.GetFormattedMass(need.amount);
-            page.Space(8f);
-            page.Button(can ? string.Format(PcSelectionText.ChangeTo, name, mass) : string.Format(PcSelectionText.OnlyOf, name, GameUtil.GetFormattedMass(amount(picked)), mass), null, can, () =>
-            {
-                target.GetComponent<Reconstructable>().RequestReconstruct(picked);
-                Reset();
-                redraw();
-            }, true);
         }
     }
 }

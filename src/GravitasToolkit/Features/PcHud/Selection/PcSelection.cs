@@ -248,6 +248,7 @@ namespace GravitasToolkit.Features.PcHud
             else
             {
                 bool alive = target.TryGetComponent(out CreatureBrain _) || Klei.AI.ModifiersExtensions.GetAmounts(target) != null && !target.TryGetComponent(out Building _) || PcVent.Serves(target);
+                alive &= !PcMatter.Serves(target);
                 if (alive)
                 {
                     tabs.Add(Tab.Overview);
@@ -471,7 +472,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(12f);
             ownHeight = page.Y;
             FitEmbedded();
-            scroll.SetOffset(offset + PcProduction.Shift());
+            scroll.SetOffset(PcMaterialFacts.Opened(out float at) ? at : offset + PcProduction.Shift());
             PcProduction.Reveal(scroll);
             second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
             if (second.Card == null && tab == Tab.Details && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
@@ -708,7 +709,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 StatusItemGroup.Entry entry = group[i];
                 if (IsProblem(entry) == problems && !entry.item.showInHoverCardOnly && !(stored && entry.item.Id == StoredStatus) && !(pod && PcPod.Tells(entry.item)) && !(orders && PcProduction.Tells(target, entry))
-                    && !(matter && PcMatter.Tells(entry.item)) && !(!problems && (building && PcDetails.Tells(entry.item) || vent && PcVent.Tells(entry.item))))
+                    && !(matter && PcMatter.Tells(entry.item)) && !(!problems && (building && PcDetails.Tells(target, entry.item) || vent && PcVent.Tells(entry.item))))
                 {
                     states.Add(entry);
                 }

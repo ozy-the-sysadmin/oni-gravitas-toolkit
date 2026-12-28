@@ -67,7 +67,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Section(PcSelectionText.Properties);
             page.Facts(Facts(target, element), false);
             List<PcPage.Fact> uses = new List<PcPage.Fact>();
-            HashSet<string> told = new HashSet<string>();
+            HashSet<string> told = new HashSet<string> { PcGamePanel.NameOf(UiText.Plain(UI.BUILDINGEFFECTS.DECORPROVIDED)) };
             foreach (AttributeModifier modifier in element.attributeModifiers)
             {
                 bool heat = modifier.AttributeId == Db.Get().BuildingAttributes.OverheatTemperature.Id;
@@ -135,7 +135,7 @@ namespace GravitasToolkit.Features.PcHud
                 Add(PcSelectionText.MeltsAt, GameUtil.GetFormattedTemperature(element.highTemp));
                 string hard = UiText.Plain(GameUtil.GetHardnessString(element, false));
                 int bracket = hard.LastIndexOf(" (", StringComparison.Ordinal);
-                Add(PcSelectionText.Hardness, bracket > 0 ? hard.Substring(0, bracket) : hard, hard);
+                Add(PcSelectionText.Hardness, bracket > 0 ? hard.Substring(bracket + 2).TrimEnd(')') : hard, hard);
             }
             else
             {

@@ -68,7 +68,13 @@ namespace GravitasToolkit.Features.PcHud
 
         private static string Plain(ushort id)
         {
-            string safe = GameUtil.GetFormattedWattage(Circuits.GetMaxSafeWattageForCircuit(id));
+            float most = Circuits.GetMaxSafeWattageForCircuit(id);
+            if (float.IsInfinity(most) || most <= 0f || most >= float.MaxValue)
+            {
+                // Inside a rocket's own connection no wire sets a limit.
+                return GameUtil.GetFormattedWattage(Used(id));
+            }
+            string safe = GameUtil.GetFormattedWattage(most);
             return PcDetails.Short(GameUtil.GetFormattedWattage(Used(id)), safe) + " " + string.Format(PcSelectionText.OfFull, safe);
         }
 
@@ -76,7 +82,7 @@ namespace GravitasToolkit.Features.PcHud
         public static string Load(GameObject target)
         {
             ushort id = target != null ? Of(target) : ushort.MaxValue;
-            return id == ushort.MaxValue ? string.Empty : PcDetails.Of(GameUtil.GetFormattedWattage(Used(id)), GameUtil.GetFormattedWattage(Circuits.GetMaxSafeWattageForCircuit(id)));
+            return id == ushort.MaxValue ? string.Empty : PcDetails.Part(Used(id), Circuits.GetMaxSafeWattageForCircuit(id), watts => GameUtil.GetFormattedWattage(watts));
         }
 
         private static List<Kind> Kinds(IEnumerable<KMonoBehaviour> all, Func<GameObject, float> now, Func<GameObject, float> full)
@@ -91,7 +97,7 @@ namespace GravitasToolkit.Features.PcHud
                 Tag tag = one.PrefabID();
                 if (!kinds.TryGetValue(tag, out Kind kind))
                 {
-                    kinds.Add(tag, kind = new Kind { Name = UiText.Plain(tag.ProperName()), Picture = Def.GetUISprite(one.gameObject), Now = now, Full = full });
+                    kinds.Add(tag, kind = new Kind { Name = UiText.Plain(one.TryGetComponent(out Building building) ? building.Def.Name : one.GetProperName()), Picture = Def.GetUISprite(one.gameObject), Now = now, Full = full });
                 }
                 kind.All.Add(one.gameObject);
             }

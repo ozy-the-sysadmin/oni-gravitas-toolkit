@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Database;
 using OniKit.Ui;
 using STRINGS;
 using UnityEngine;
@@ -27,7 +28,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Statuses that say what the rows say.</summary>
         private static readonly HashSet<string> ownStates = new HashSet<string>
         {
-            "ElementConverterInput", "ElementConverterOutput", "ElementConsumer", "EmittingElement", "EmittingOxygenAvg", "EmittingGasAvg", "EmittingLiquidAvg", "Wattage", "JoulesAvailable", "Working", "OperatingEnergy",
+            "ElementConverterInput", "ElementConverterOutput", "ElementConsumer", "EmittingElement", "EmittingOxygenAvg", "EmittingGasAvg", "EmittingLiquidAvg", "Wattage", "JoulesAvailable", "Working", "OperatingEnergy", "STEAMTURBINE_ACTIVE", "TURBINE_ACTIVE_WATTAGE", "SolarPanelWattage", "ModuleSolarPanelWattage", "SteamTurbineWattage", "Normal", "WireCircuitStatus", "WireMaxWattageStatus", "WireNominal",
         };
 
         /// <summary>Names of the game's effects the rows have; filled as they are drawn.</summary>
@@ -38,7 +39,7 @@ namespace GravitasToolkit.Features.PcHud
         public static bool Serves(GameObject target) => target.TryGetComponent(out BuildingComplete _);
 
         /// <summary>Whether a status of the game is in the rows already.</summary>
-        public static bool Tells(StatusItem item) => ownStates.Contains(item.Id);
+        public static bool Tells(GameObject target, StatusItem item) => ownStates.Contains(item.Id) || item.Id == "StorageLocker" && target.TryGetComponent(out Reservoir _);
 
         // ---- Its state, under the name ----
 
@@ -46,7 +47,7 @@ namespace GravitasToolkit.Features.PcHud
         public static bool HasState(GameObject target)
         {
             return Serves(target) && target.TryGetComponent(out Operational _)
-                && (target.TryGetComponent(out ElementConverter _) || target.TryGetComponent(out EnergyConsumer _) || target.TryGetComponent(out EnergyGenerator _));
+                && (target.TryGetComponent(out ElementConverter _) || target.TryGetComponent(out EnergyConsumer _) || target.TryGetComponent(out Generator generator) && !(generator is PowerTransformer));
         }
 
         public static string State(GameObject target, out Color colour)
@@ -84,12 +85,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 told.Add(PcGamePanel.NameOf(UiText.Plain(line)));
             }
+            Known(target);
             if (target.TryGetComponent(out LogicPorts ports))
             {
                 // The automation overlay shows them on the building.
                 told.Add(UiText.Plain(UI.LOGIC_PORTS.INPUT_PORTS).Trim());
                 told.Add(UiText.Plain(UI.LOGIC_PORTS.OUTPUT_PORTS).Trim());
-                foreach (LogicPorts.Port port in (ports.inputPortInfo ?? new LogicPorts.Port[0]).Concat(ports.outputPortInfo ?? new LogicPorts.Port[0]))
+                foreach (LogicPorts.Port port in (ports.inputPortInfo ?? Array.Empty<LogicPorts.Port>()).Concat(ports.outputPortInfo ?? Array.Empty<LogicPorts.Port>()))
                 {
                     told.Add(PcGamePanel.NameOf(UiText.Plain(port.description).Trim()));
                 }
@@ -98,6 +100,44 @@ namespace GravitasToolkit.Features.PcHud
             others();
             PcMaterialFacts.Draw(page, target, redraw);
         }
+
+        /// <summary>Lines of the game that another part of the card tells.</summary>
+        private static void Known(GameObject target)
+        {
+            if (target.TryGetComponent(out Reservoir _))
+            {
+                Tell(UI.BUILDINGEFFECTS.STORAGECAPACITY);
+            }
+            if (target.TryGetComponent(out Battery _))
+            {
+                Tell(UI.BUILDINGEFFECTS.BATTERYCAPACITY);
+            }
+            if (target.TryGetComponent(out Wire _))
+            {
+                Tell(UI.BUILDINGEFFECTS.MAX_WATTAGE);
+            }
+            // Its status names the skill.
+            BuildingStatusItems states = Db.Get().BuildingStatusItems;
+            if (target.TryGetComponent(out KSelectable selectable) && (selectable.HasStatusItem(states.RequiresSkillPerk) || selectable.HasStatusItem(states.ColonyLacksRequiredSkillPerk) || selectable.HasStatusItem(states.ClusterColonyLacksRequiredSkillPerk)))
+            {
+                Tell(UI.BUILDINGEFFECTS.REQUIRESMANUALOPERATION);
+                Tell(UI.BUILDINGEFFECTS.REQUIRESSKILLEDOPERATION);
+            }
+            // Its Settings have the recipes.
+            if (PcProduction.Serves(target))
+            {
+                foreach (ComplexRecipe recipe in target.GetComponent<ComplexFabricator>().GetRecipes())
+                {
+                    told.Add(UiText.Plain(recipe.GetUIName(false)));
+                    foreach (ComplexRecipe.RecipeElement result in recipe.results)
+                    {
+                        told.Add(UiText.Plain(result.material.ProperName()));
+                    }
+                }
+            }
+        }
+
+        private static void Tell(string line) => told.Add(PcGamePanel.NameOf(UiText.Plain(line)));
 
         /// <summary>A section is written with its first row.</summary>
         private sealed class Block
@@ -158,9 +198,12 @@ namespace GravitasToolkit.Features.PcHud
 
         private static string Watts(float now, float full) => Part(now, full, watts => GameUtil.GetFormattedWattage(watts));
 
-        private static void Thing(PcPage page, Tag tag, Func<string> small, Func<Color> smallColour, Func<string> value, float full)
+        private static void Thing(PcPage page, Tag tag, Func<string> small, Func<Color> smallColour, Func<string> value, float full, Storage storage = null)
         {
-            Tuple<Sprite, Color> picture = Def.GetUISprite(tag);
+            // A group of materials (filtration medium) has no picture: the one inside, else the first there is.
+            GameObject one = ElementLoader.GetElement(tag) != null || Assets.TryGetPrefab(tag) != null ? null
+                : (storage != null ? storage.items.Find(item => item != null && item.HasTag(tag)) : null) ?? Assets.GetPrefabsWithTag(tag).FirstOrDefault();
+            Tuple<Sprite, Color> picture = one != null ? Def.GetUISprite(one) : Def.GetUISprite(tag);
             string name = UiText.Plain(tag.ProperName());
             told.Add(name);
             page.Thing(picture?.first, picture?.second, name, small, value, smallColour, tip: PerCycle(full));
@@ -230,6 +273,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             Block block = new Block(page, PcSelectionText.Uses);
             HashSet<Tag> drawn = new HashSet<Tag>();
+            bool several = target.GetComponents<ElementConverter>().Length > 1;
             foreach (ElementConverter converter in target.GetComponents<ElementConverter>())
             {
                 for (int i = 0; converter.consumedElements != null && i < converter.consumedElements.Length; i++)
@@ -242,8 +286,9 @@ namespace GravitasToolkit.Features.PcHud
                         continue;
                     }
                     Color colour = T.T2;
-                    Thing(block.Page, tag, () => of == null ? string.Empty : Supply(target, tag, of.storage, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.consumedElements[at].Rate, out colour), () => colour,
-                        () => of == null ? string.Empty : Rate(of.consumedElements[at].Rate, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at])), of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]));
+                    // With several conversions each takes something else: the one it does without is no trouble.
+                    Thing(block.Page, tag, () => of == null ? string.Empty : Supply(target, tag, of.storage, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.consumedElements[at].Rate, out colour), () => several && colour == T.Att ? T.T2 : colour,
+                        () => of == null ? string.Empty : Rate(of.consumedElements[at].Rate, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at])), of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.storage);
                 }
             }
             if (target.TryGetComponent(out EnergyGenerator generator) && generator.formula.inputs != null)
@@ -256,7 +301,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     Color colour = T.T2;
                     Thing(block.Page, input.tag, () => generator == null ? string.Empty : Supply(target, input.tag, generator.storage, input.consumptionRate * 0.2f, 0f, out colour), () => colour,
-                        () => Rate(Runs(target) ? input.consumptionRate : 0f, input.consumptionRate), input.consumptionRate);
+                        () => Rate(Runs(target) ? input.consumptionRate : 0f, input.consumptionRate), input.consumptionRate, generator.storage);
                 }
             }
             foreach (ElementConsumer consumer in target.GetComponents<ElementConsumer>())
@@ -292,8 +337,11 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void Makes(PcPage page, GameObject target, System.Action redraw)
         {
-            Block block = new Block(page, PcSelectionText.Makes);
-            foreach (ElementConverter converter in target.GetComponents<ElementConverter>())
+            bool carries = target.TryGetComponent(out Wire _) || target.TryGetComponent(out WireUtilityNetworkLink _);
+            Block block = new Block(page, carries ? null : (string)PcSelectionText.Makes);
+            ElementConverter[] converters = target.GetComponents<ElementConverter>();
+            HashSet<Tag> drawn = new HashSet<Tag>();
+            foreach (ElementConverter converter in converters)
             {
                 for (int i = 0; converter.outputElements != null && i < converter.outputElements.Length; i++)
                 {
@@ -304,8 +352,12 @@ namespace GravitasToolkit.Features.PcHud
                     ElementConverter of = converter;
                     int at = i;
                     Tag tag = ElementLoader.FindElementByHash(of.outputElements[at].elementHash).tag;
+                    if (!drawn.Add(tag))
+                    {
+                        continue;
+                    }
                     Thing(block.Page, tag, () => of == null ? string.Empty : Leaves(of, at, tag), null,
-                        () => of == null ? string.Empty : Rate(of.outputElements[at].Rate, of.GetMassGenerationRateWithModifiers(of.outputElements[at])), of.GetMassGenerationRateWithModifiers(of.outputElements[at]));
+                        () => of == null ? string.Empty : Made(converters, of.outputElements[at].elementHash), of.GetMassGenerationRateWithModifiers(of.outputElements[at]));
                 }
             }
             if (target.TryGetComponent(out EnergyGenerator burner) && burner.formula.outputs != null)
@@ -330,13 +382,34 @@ namespace GravitasToolkit.Features.PcHud
             }
             else if (target.TryGetComponent(out Battery battery))
             {
-                Power(block.Page, target, () => battery == null ? string.Empty : Of(GameUtil.GetFormattedJoules(battery.JoulesAvailable), GameUtil.GetFormattedJoules(battery.Capacity)), redraw);
+                Power(block.Page, target, () => battery == null ? string.Empty : Part(battery.JoulesAvailable, battery.Capacity, joules => GameUtil.GetFormattedJoules(joules)), redraw);
             }
-            else if (target.TryGetComponent(out Wire _) || target.TryGetComponent(out WireUtilityNetworkLink _))
+            else if (carries)
             {
                 Power(block.Page, target, () => PcCircuit.Load(target), redraw);
             }
             Heat(block, target);
+        }
+
+        /// <summary>How much of a product all conversions make, of what the running one can, else the largest.</summary>
+        private static string Made(ElementConverter[] converters, SimHashes product)
+        {
+            float now = 0f, running = 0f, largest = 0f;
+            foreach (ElementConverter converter in converters)
+            {
+                for (int i = 0; converter != null && converter.outputElements != null && i < converter.outputElements.Length; i++)
+                {
+                    if (converter.outputElements[i].elementHash != product)
+                    {
+                        continue;
+                    }
+                    float rate = converter.outputElements[i].Rate, full = converter.GetMassGenerationRateWithModifiers(converter.outputElements[i]);
+                    now += rate;
+                    running += rate > 0f ? full : 0f;
+                    largest = Mathf.Max(largest, full);
+                }
+            }
+            return Rate(now, running > 0f ? running : largest);
         }
 
         /// <summary>Under a product: how much waits inside, else how hot it comes out.</summary>
@@ -367,8 +440,21 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     return string.Empty;
                 }
-                return Part(Kilowatts(handle), full, kilowatts => GameUtil.GetFormattedHeatEnergyRate(kilowatts * 1000f));
+                // The game keeps the last sum of a building that stopped.
+                float now = target.TryGetComponent(out Operational operational) && !operational.IsActive ? 0f : Kilowatts(handle);
+                return Part(now, full, kilowatts => GameUtil.GetFormattedHeatEnergyRate(Rounded(kilowatts * 1000f)));
             });
+        }
+
+        /// <summary>Four digits: the game writes heat with every decimal it has.</summary>
+        private static float Rounded(float value)
+        {
+            if (value == 0f)
+            {
+                return 0f;
+            }
+            double unit = Math.Pow(10d, Math.Floor(Math.Log10(Math.Abs(value))) - 3d);
+            return (float)(Math.Round(value / unit) * unit);
         }
 
         private static float Kilowatts(HandleVector<int>.Handle handle) => GameComps.StructureTemperatures.GetPayload(handle).TotalEnergyProducedKW;
@@ -408,6 +494,7 @@ namespace GravitasToolkit.Features.PcHud
         public static void Rest(PcPage page, GameObject target, HashSet<string> lines, HashSet<string> names)
         {
             Block block = new Block(page, UI.DETAILTABS.SIMPLEINFO.GROUPNAME_EFFECTS);
+            HashSet<string> written = new HashSet<string>();
             AdditionalDetailsPanel details = PcGamePanel.Panel<AdditionalDetailsPanel>(PcGamePanel.Properties);
             SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
             foreach (Transform line in details.detailsPanel.Content)
@@ -427,7 +514,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     string plain = UiText.Plain(text.text).Trim().TrimStart('•').Trim();
                     // A heading over the ingredients, or an ingredient with its rate.
-                    if (plain.Length == 0 || plain.EndsWith(":", StringComparison.Ordinal) || names.Contains(PcGamePanel.NameOf(plain)))
+                    if (plain.Length == 0 || plain.EndsWith(":", StringComparison.Ordinal) || names.Contains(PcGamePanel.NameOf(plain)) || !written.Add(plain))
                     {
                         continue;
                     }
