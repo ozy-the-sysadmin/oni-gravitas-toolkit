@@ -2,6 +2,16 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.45.1 - 2026-12-28
+
+### Changed
+- PC interface: the Details of a building show what it uses and makes now, why it gets too little, its limits and its material, which can be changed there. Click Power to see its circuit. <!-- PcHud -->
+- PC interface: a loose material, natural tile, liquid or gas shows its facts on one short page. <!-- PcHud -->
+- PC interface: the Overview of a vent or geyser is short: what it erupts, how long and how much on average. <!-- PcHud -->
+
+### Fixed
+- Hair no longer covers hats or sticks out above them, in lists and in the colony. <!-- ExtraDuplicants -->
+
 ## v0.45.0 - 2026-12-28
 
 ### New
