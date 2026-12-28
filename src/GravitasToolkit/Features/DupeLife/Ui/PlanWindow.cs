@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.DupeLife.Events;
 using GravitasToolkit.Features.DupeLife.Social;
 using Klei.AI;
@@ -262,6 +263,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             cancel.GetComponent<LayoutGroup>().padding = new RectOffset(14, 14, 4, 5);
             okLabel = UiBits.TextButton(buttons.transform, LifeText.PlanOk, UiBits.DarkTabOn, Color.white, 0.95f, Confirm, out okBox);
             okBox.GetComponent<LayoutGroup>().padding = new RectOffset(14, 14, 4, 5);
+            WindowMove.On(title.gameObject, wrt, "Plan");
         }
 
         private static void Rule(Transform row)

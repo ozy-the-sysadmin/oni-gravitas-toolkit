@@ -85,8 +85,11 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The selection card stands in the column's place (small screen): the column steps aside.</summary>
         public static bool SelectionOverColumn;
 
-        /// <summary>A window (Priorities, Consumables) covers the column and the selection card: they are not drawn under it.</summary>
+        /// <summary>A window (Priorities, Consumables) is open: the selection card is not drawn.</summary>
         public static bool WindowOpen;
+
+        /// <summary>That window covers the column, which is not drawn under it.</summary>
+        public static bool WindowOverColumn;
 
         /// <summary>The list of blueprints stands in the column's place.</summary>
         public static bool ListInColumn => Blueprints.Ui.BpHost.SelectorVisible;
@@ -141,7 +144,7 @@ namespace GravitasToolkit.Features.PcHud
             RightStackTop = BarTop;
             DetailsTop = Height;
             SelectionOverColumn = false;
-            WindowOpen = false;
+            WindowOpen = WindowOverColumn = false;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;
         }

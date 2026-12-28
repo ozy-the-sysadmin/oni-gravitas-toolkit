@@ -227,6 +227,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             headers = new UiPool<LocText>(() => DupeUi.Styled(content, "Group", "", UiText.Head(15, UiPalette.Dim)));
             Bind();
             UiKit.Focus(filter, false);
+            WindowMove.On(bar.gameObject, window, "CarePackages");
         }
 
         private void Bind()

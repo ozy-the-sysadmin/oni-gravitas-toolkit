@@ -221,6 +221,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             Panels = new NcPanels(this);
             Presets = new NcPresets(this);
             SpaceSheet = new NcSpace(this);
+            WindowMove.On(inner.Find("Title").gameObject, window, "NewColony");
+            WindowMove.On(Modal, true, "NewColonySheet");
             root.gameObject.AddComponent<UiResize>().Changed = Refit;
             // Only a generation that reported an error is a failure; a start left at Duplicant selection just reopens on its setup.
             if (service.LastStartFailed && service.LastFailure != null)

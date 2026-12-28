@@ -24,8 +24,8 @@ Four pillars, set at the start:
   counts; Back / Save). The suggested name is the room type that
   fills most of the box when rooms cover a third of it or more ("Barracks"), else the most numerous building ("Wash
   Basin setup").
-- **Viewer** (opens on Details, 600×440 default, resizable, can be parked off screen by dragging or double-clicking the
-  title): layer bar (All + present layers), the drawing in the game's own art, zoom − + Fit, Place button.
+- **Viewer** (opens on Details, 600×440 default, resizable, can be slid mostly off screen by its title; a double click
+  on the title puts it back where it opens): layer bar (All + present layers), the drawing in the game's own art, zoom − + Fit, Place button.
   Side bar tabs: **Details** (part card, facts, what it needs and makes, circuits, Show in Explorer), **Steps** (build order
   per layer, session ticks), **Materials** (As saved / Most in stock, swap one material for another), **Place** (Mirror,
   dig open space, outline only, keep placing, apply settings; last-placement counts, Undo last placement, Remove outlines).

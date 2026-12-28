@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -224,6 +225,7 @@ namespace GravitasToolkit.Features
             LocText title = UiKit.Text(head, "Title", HideAlerts.HiddenTitle.ToUpperInvariant(), UiText.Head(13, Color.white, true));
             UiKit.Stretch(title.rectTransform, 10f, 0f, 30f, 0f);
             UiButton.Create(head, "Close", null, UiGlyphs.Close, WindowWidth - 24f, 4f, 18f, 18f, CloseWindow, null, UiButtonKind.Flat);
+            WindowMove.On(head.gameObject, window, "HiddenAlerts");
             for (int i = 0; i < titles.Count; i++)
             {
                 string kind = titles[i];

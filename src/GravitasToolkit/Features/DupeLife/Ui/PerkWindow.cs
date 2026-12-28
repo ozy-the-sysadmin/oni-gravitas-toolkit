@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.DupeLife.Life;
 using TMPro;
 using UnityEngine;
@@ -128,6 +129,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             UiBits.TextButton(buttons.transform, LifeText.ChooseButton, UiBits.DarkTabOn, Color.white, 0.95f, Confirm, out Image choose);
             choose.GetComponent<LayoutGroup>().padding = new RectOffset(14, 14, 4, 5);
             Select(0);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(wrt);
+            WindowMove.On(title.gameObject, wrt, "Perk");
         }
 
         private void Card(Transform parent, int index, float width)

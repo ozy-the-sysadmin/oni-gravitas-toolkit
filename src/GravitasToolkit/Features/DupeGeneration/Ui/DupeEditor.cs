@@ -181,6 +181,7 @@ namespace GravitasToolkit.Features.DupeGeneration.Ui
             UiKit.Place(body, 0f, BodyY - 2f, WinW - 4f, BodyH);
             BuildFooter();
             BuildPopoverLayer();
+            WindowMove.On(inner.Find("Title").gameObject, window, "DuplicantEditor");
         }
 
         /// <summary>The window size: up to 980 × 640 units, smaller at a raised UI scale.</summary>

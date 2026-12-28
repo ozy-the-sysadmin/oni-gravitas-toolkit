@@ -32,6 +32,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             UiSheet sheet = UiSheet.Create(root, "Dialog", false);
             BpDialog dialog = sheet.gameObject.AddComponent<BpDialog>();
             dialog.sheet = sheet;
+            WindowMove.On(sheet, false, "BlueprintDialog");
             return dialog;
         }
 

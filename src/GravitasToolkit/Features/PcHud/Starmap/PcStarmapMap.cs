@@ -158,7 +158,10 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform holder = shown.holder;
             Vector2 at = holder.InverseTransformPoint(Origin(ClusterMapScreen.Instance).TransformPoint(AxialUtil.AxialToWorld(hex.r, hex.q)));
             Rect all = holder.rect;
-            Rect room = Rect.MinMaxRect(all.xMin + 80f, all.yMin + 110f, all.xMin + PcLayout.ColumnLeft - 80f, all.yMax - 150f);
+            // The wider of the two sides of the panel.
+            Rect panel = PcStarmap.PanelRect;
+            bool left = panel.xMin >= PcLayout.Width - panel.xMax;
+            Rect room = Rect.MinMaxRect(all.xMin + 80f + (left ? 0f : panel.xMax), all.yMin + 110f, all.xMin + (left ? panel.xMin : PcLayout.Width) - 80f, all.yMax - 150f);
             if (!room.Contains(at))
             {
                 float inX = room.width * 0.15f, inY = room.height * 0.15f;

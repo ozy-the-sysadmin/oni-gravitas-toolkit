@@ -17,8 +17,7 @@ namespace GravitasToolkit.Features
     /// short lines without numbers (critters to tame, mutants to analyse) are laid out in columns. Earned and lost
     /// rows are one line until clicked open. Rows are built once when the window opens and updated in place from
     /// the feature's once-a-second refresh; a row's lines are rebuilt only when their shape changes, and the order
-    /// only when a state, a pin or the tab changes, so rows do not jump while being read. The window can be
-    /// dragged by its title and reopens where it was left until the colony is left. The game keeps running.
+    /// only when a state, a pin or the tab changes, so rows do not jump while being read. The game keeps running.
     /// </summary>
     internal sealed class AchievementTrackerWindow
     {
@@ -68,7 +67,6 @@ namespace GravitasToolkit.Features
         private static readonly HashSet<string> expanded = new HashSet<string>();
         /// <summary>An achievement the next refresh scrolls to (opened from the toast).</summary>
         private static string reveal;
-        private static Vector2? lastPosition;
 
         private static TextStyleSetting nameStyle;
         private static TextStyleSetting lineStyle;
@@ -195,10 +193,9 @@ namespace GravitasToolkit.Features
             return window.IsOpen ? window : null;
         }
 
-        /// <summary>A new colony: the window opens centred again and earned rows closed.</summary>
+        /// <summary>A new colony: earned rows open closed again.</summary>
         public static void ForgetColony()
         {
-            lastPosition = null;
             expanded.Clear();
             reveal = null;
         }
@@ -216,7 +213,6 @@ namespace GravitasToolkit.Features
             KScreen open = screen;
             if (open != null)
             {
-                RememberPosition();
                 screen = null;
                 // Runs DialogClosed, which reports to the feature.
                 open.Deactivate();
@@ -300,7 +296,6 @@ namespace GravitasToolkit.Features
                 SortKey = 100f,
                 DialogBackColor = PUITuning.Colors.OptionsBackground,
                 RoundToNearestEven = true,
-                Draggable = true,
                 DialogClosed = Closed,
             };
             // Never taller than the screen (large UI scale on a small screen): the title bar must stay reachable.
@@ -358,41 +353,8 @@ namespace GravitasToolkit.Features
                 // The wheel scrolls the list, not the camera behind it.
                 built.ConsumeMouseScroll = true;
                 built.Activate();
-                RestorePosition();
+                WindowMove.On(go.transform.Find("Title").gameObject, dialogRect, "Achievements");
             }
-        }
-
-        private void RememberPosition()
-        {
-            if (dialogRect != null)
-            {
-                lastPosition = dialogRect.anchoredPosition;
-            }
-        }
-
-        /// <summary>Back where it was left, kept inside the screen (the UI scale may have changed since).</summary>
-        private void RestorePosition()
-        {
-            if (lastPosition == null || dialogRect == null || !(dialogRect.parent is RectTransform parent))
-            {
-                return;
-            }
-            dialogRect.anchoredPosition = lastPosition.Value;
-            Vector3[] corners = new Vector3[4];
-            dialogRect.GetWorldCorners(corners);
-            Vector2 min = parent.InverseTransformPoint(corners[0]);
-            Vector2 max = parent.InverseTransformPoint(corners[2]);
-            Rect bounds = parent.rect;
-            Vector2 shift = Vector2.zero;
-            if (max.x - min.x <= bounds.width)
-            {
-                shift.x = Mathf.Clamp(0f, bounds.xMin - min.x, bounds.xMax - max.x);
-            }
-            if (max.y - min.y <= bounds.height)
-            {
-                shift.y = Mathf.Clamp(0f, bounds.yMin - min.y, bounds.yMax - max.y);
-            }
-            dialogRect.anchoredPosition += shift;
         }
 
         private void BuildRows(GameObject list)
@@ -1190,7 +1152,6 @@ namespace GravitasToolkit.Features
 
         private void Closed(string key)
         {
-            RememberPosition();
             screen = null;
             dialogRect = null;
             content = null;

@@ -10,7 +10,7 @@ using static GravitasToolkit.Features.PerfMonitor.PerfFormat;
 namespace GravitasToolkit.Features.PerfMonitor
 {
     /// <summary>
-    /// The Performance window: title bar (drag to move, close), three tabs, and the Colony tab. Fixed layout: every
+    /// The Performance window: title bar (drag to move, double click for its own place, close), three tabs, and the Colony tab. Fixed layout: every
     /// text has its own box, so changing numbers never move anything. Clicks act in the click's own frame (tabs are
     /// pages switched on and off, Scan again counts at once). Texts are rebuilt with each new reading (twice a second,
     /// in the same frame as the meter's number) and at once after a click, always through
@@ -130,6 +130,13 @@ namespace GravitasToolkit.Features.PerfMonitor
                 if (e.button == PointerEventData.InputButton.Left)
                 {
                     overlay.BeginTitlePress();
+                }
+            };
+            p.Click = e =>
+            {
+                if (e.button == PointerEventData.InputButton.Left && e.clickCount == 2 && !e.dragging)
+                {
+                    GoHome();
                 }
             };
             LocText title = UiKit.Text(bar, "Text", PerfText.Title, UiText.Head(18, Color.white, true), TextAlignmentOptions.MidlineLeft);
@@ -469,6 +476,14 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             Fit = f;
             win.localScale = new Vector3(f, f, 1f);
+        }
+
+        /// <summary>Forgets the player's place.</summary>
+        private void GoHome()
+        {
+            Options.Instance.PerfMonitorWindowPlace = null;
+            Place();
+            PerfMonitorFeature.SaveOptions();
         }
 
         public void SavePlace()

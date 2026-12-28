@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GravitasToolkit.Core;
 using OniKit.Ui;
 using STRINGS;
 using TMPro;
@@ -67,10 +68,19 @@ namespace GravitasToolkit.Features.PcHud
         private float ownHeight;
         private float nextRefresh;
 
+        private const float HeadHeight = 112f;
+
+        private static WindowMove move;
+        /// <summary>The card's own place is the column's (small screen).</summary>
+        private bool overColumn;
+
         private static PcTheme T => PcTheme.Current;
 
         /// <summary>The card as drawn now, or null.</summary>
         public static RectTransform Card { get; private set; }
+
+        /// <summary>Left edge of the card in its own place beside the column, else of the column.</summary>
+        public static float DockLeft => Card != null && !move.Moved ? Mathf.Min(PcLayout.ColumnLeft, Card.anchoredPosition.x) : PcLayout.ColumnLeft;
 
         private static DetailsScreen Game => DetailsScreen.Instance;
 
@@ -150,6 +160,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            PcLayout.SelectionOverColumn = overColumn && !move.Moved;
             if (Input.GetMouseButtonUp(0))
             {
                 // Rows a click opens get the theme's colours at once.
@@ -386,10 +397,13 @@ namespace GravitasToolkit.Features.PcHud
             }
             Prepare();
             bool beside = PcLayout.Width >= RoomBesideColumn || PcLayout.ListInColumn;
-            PcLayout.SelectionOverColumn = !beside;
             float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
             Card = card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
             PcHoverCard.Cover(card);
+            move = WindowMove.Title(card, HeadHeight, "Card");
+            move.Placed = () => second.Follow();
+            overColumn = !beside;
+            PcLayout.SelectionOverColumn = overColumn && !move.Moved;
             head = new PcPage(card, CardWidth);
             DrawHeader();
             DrawStrip();
@@ -407,7 +421,7 @@ namespace GravitasToolkit.Features.PcHud
             FitEmbedded();
             scroll.SetOffset(offset + PcProduction.Shift());
             PcProduction.Reveal(scroll);
-            second.Draw(root, x, page.Width - 20f, PcLayout.BarTop - 14f);
+            second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
         }
@@ -512,7 +526,7 @@ namespace GravitasToolkit.Features.PcHud
                 DrawState(subW);
                 head.Space(6f);
             }
-            head.Space(112f);
+            head.Space(HeadHeight);
         }
 
         /// <summary>What a production building is at: a dot and a word under its name.</summary>

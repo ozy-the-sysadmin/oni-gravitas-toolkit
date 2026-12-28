@@ -12,8 +12,8 @@ using T = GravitasToolkit.Features.Blueprints.Ui.BlueprintsUiText;
 namespace GravitasToolkit.Features.Blueprints.Ui
 {
     /// <summary>
-    /// The one small viewer window: title bar (move by dragging, double-click to park at the nearest
-    /// edge and back), layer buttons (one selection model), the drawing (pan by dragging, zoom with the wheel or
+    /// The one small viewer window: title bar (move by dragging, double-click to put it back where it
+    /// opens), layer buttons (one selection model), the drawing (pan by dragging, zoom with the wheel or
     /// −/+/Fit, a hover line, click a part for its card), a side bar with Details / Steps / Materials / Place, and the
     /// Place button. Resizable from every edge and corner (visible grip), minimum 320×240 of drawing; it can be
     /// slid mostly off screen keeping a grab strip. Geometry and the side bar's state live in the options file
@@ -235,9 +235,9 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             titlePointer.EndDrag = e => EndWindowDrag();
             titlePointer.Click = e =>
             {
-                if (e.button == PointerEventData.InputButton.Left && e.clickCount == 2)
+                if (e.button == PointerEventData.InputButton.Left && e.clickCount == 2 && !e.dragging)
                 {
-                    ToggleParked();
+                    GoHome();
                 }
             };
 
@@ -619,58 +619,14 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             {
                 return;
             }
-            if (dragKind == "move" && OnScreen())
-            {
-                Geo.Parked = false;
-            }
             dragKind = null;
             Save();
         }
 
-        private bool OnScreen()
+        /// <summary>Back where it opens by itself; its size stays.</summary>
+        private void GoHome()
         {
-            BlueprintsWindowState g = Geo;
-            return g.X >= 0f && g.Y >= 0f && g.X + Total(g) <= rootRt.rect.width && g.Y + g.Height <= rootRt.rect.height;
-        }
-
-        /// <summary>Double-click on the title: slide to the nearest edge, and back.</summary>
-        private void ToggleParked()
-        {
-            BlueprintsWindowState g = Geo;
-            float screenW = rootRt.rect.width;
-            float screenH = rootRt.rect.height;
-            if (g.Parked)
-            {
-                g.Parked = false;
-                if (!float.IsNaN(g.UnparkedX) && !float.IsNaN(g.UnparkedY))
-                {
-                    g.X = g.UnparkedX;
-                    g.Y = g.UnparkedY;
-                }
-            }
-            else
-            {
-                float total = Total(g);
-                g.Parked = true;
-                g.UnparkedX = g.X;
-                g.UnparkedY = g.Y;
-                float toLeft = g.X;
-                float toRight = screenW - (g.X + total);
-                float toBottom = screenH - (g.Y + g.Height);
-                float least = Mathf.Min(toLeft, Mathf.Min(toRight, toBottom));
-                if (least == toBottom)
-                {
-                    g.Y = screenH;
-                }
-                else if (least == toLeft)
-                {
-                    g.X = -total;
-                }
-                else
-                {
-                    g.X = screenW;
-                }
-            }
+            Geo.X = Geo.Y = float.NaN;
             Apply(false);
             Save();
         }

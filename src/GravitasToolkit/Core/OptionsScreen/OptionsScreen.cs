@@ -401,6 +401,7 @@ namespace GravitasToolkit.Core
             // The wheel scrolls the lists, not the camera behind the window.
             screen.ConsumeMouseScroll = true;
             built.AddComponent<TypeToSearch>().Field = search;
+            WindowMove.On(built.transform.Find("Title").gameObject, built.rectTransform(), "Options");
             foreach (Card card in cards)
             {
                 RefreshCard(card);

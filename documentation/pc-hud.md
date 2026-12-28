@@ -24,7 +24,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcHold.cs` | When a window or the card waits before drawing itself again |
 | `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time; the button for the game's All Diagnostics window |
 | `PcAlerts*.cs` | Top-left under the time panel: the alerts list, the line of finished researches and the news line |
-| `PcMessages.cs` | The message window beside the alerts, in place of the look of the game's `MessageDialogFrame`; movable (`Core/WindowMove.cs`, places in `Options.WindowPlaces`) |
+| `PcMessages.cs` | The message window beside the alerts, in place of the look of the game's `MessageDialogFrame` |
 | `PcResearchNotice.cs` | The notice over the build bar when a research completes; its queue and clock are `Core/Notice.cs`, shared with the achievement toast |
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
@@ -47,6 +47,24 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
 | `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
+
+### Windows that move
+
+`Core/WindowMove.cs` moves every window of the mod by its title, with or without this interface: the windows in place of
+the management screens, the message window, the selection card (its second card follows), the starmap's panel (by any part
+that is no control: its title is the search), the options, achievements, Colony life, Perk, Plan, New colony and its
+sheets, the Blueprints dialogs, the Duplicant editor, care packages and the hidden alerts. A double click on the title puts
+a window back.
+
+- A place is the player's, not the save's: `Options.WindowPlaces`, by the window's name, as shares of the screen (the
+  middle of the title, its top), so that it holds at another resolution or interface scale. Part of the title always
+  stays on the screen.
+- The owner places its window as if it never moved. `WindowMove` notices a new place, a new size or a new screen before
+  the frame is drawn and applies the player's place again.
+- A moved card leaves the resources column shown; so does a window dragged clear of the column.
+- It takes no clicks (`IPointerClickHandler`), or the Deck's D-pad would stop on titles.
+- The Performance window and the Blueprint viewer keep the places they already saved; a double click works there too.
+- HUD parts stay fixed, and so does the blueprint list, which stands in the column's place.
 
 ### The layer
 

@@ -238,13 +238,16 @@ namespace GravitasToolkit.Features.PcHud
             }
             float mouseX = at.x - root.rect.xMin, mouseY = root.rect.yMax - at.y;
             float x = mouseX + 22f, y = mouseY + 18f;
-            if (x + size.x > PcLayout.ColumnLeft - 8f)
-            {
-                x = Mathf.Max(8f, mouseX - size.x - 14f);
-            }
             if (y + size.y > PcLayout.Height - 10f)
             {
                 y = mouseY - size.y - 12f;
+            }
+            // Left of the pointer where the right has the screen's edge or the panel.
+            Rect panel = PcStarmap.PanelRect;
+            bool under = x + size.x > panel.xMin - 8f && mouseX < panel.xMax && y + size.y > panel.yMin && y < panel.yMax;
+            if (under || x + size.x > PcLayout.Width - 8f)
+            {
+                x = Mathf.Max(8f, mouseX - size.x - 14f);
             }
             box.anchoredPosition = new Vector2(x, -y);
         }

@@ -45,8 +45,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             RaiseStack(root);
             KeepLeftOfColumn(root, AllResourcesScreen.Instance);
-            RectTransform card = PcSelection.Card;
-            KeepLeftOf(root, AllDiagnosticsScreen.Instance, card != null ? Mathf.Min(PcLayout.ColumnLeft, card.anchoredPosition.x) : PcLayout.ColumnLeft);
+            KeepLeftOf(root, AllDiagnosticsScreen.Instance, PcSelection.DockLeft);
             KeepLeftOfColumn(root, debug);
             KeepLeftOfColumn(root, SandboxToolParameterMenu.instance);
         }

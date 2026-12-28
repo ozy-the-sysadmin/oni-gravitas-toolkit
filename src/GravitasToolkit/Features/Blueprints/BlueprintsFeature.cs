@@ -145,15 +145,5 @@ namespace GravitasToolkit.Features.Blueprints
         /// <summary>Last side-bar tab; saved but not restored on open (a blueprint always opens on Details).</summary>
         [JsonProperty]
         public string Tab { get; set; } = "details";
-
-        /// <summary>Slid to an edge by a title-bar double-click, with the position to slide back to.</summary>
-        [JsonProperty]
-        public bool Parked { get; set; }
-
-        [JsonProperty]
-        public float UnparkedX { get; set; } = float.NaN;
-
-        [JsonProperty]
-        public float UnparkedY { get; set; } = float.NaN;
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.DupeLife.Life;
 using GravitasToolkit.Features.DupeLife.Social;
 using TMPro;
@@ -162,6 +163,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             chronicle = BuildChronicle(content.transform);
             relationships = BuildRelationships(content.transform);
             ShowPage(Page.Overview);
+            WindowMove.On(titleBar.gameObject, window, "ColonyLife");
         }
 
         internal void ShowPage(Page p)

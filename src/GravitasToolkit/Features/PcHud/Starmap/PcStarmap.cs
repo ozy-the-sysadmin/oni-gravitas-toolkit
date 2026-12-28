@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.Space;
 using OniKit.Ui;
 using TMPro;
@@ -76,6 +77,16 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>What a destination is being chosen for, or null.</summary>
         public static ClusterDestinationSelector Choosing =>
             Map.GetMode() == ClusterMapScreen.Mode.SelectDestination && Map.m_destinationSelector != null ? Map.m_destinationSelector : null;
+
+        /// <summary>The panel, x right and y down from the screen's top left; empty when it is not drawn.</summary>
+        public static Rect PanelRect
+        {
+            get
+            {
+                RectTransform rt = shown?.panel;
+                return rt != null ? new Rect(rt.anchoredPosition.x, -rt.anchoredPosition.y, rt.sizeDelta.x, rt.sizeDelta.y) : default;
+            }
+        }
 
         /// <summary>The mouse is over the panel or a card beside it.</summary>
         public static bool CoversMouse => shown != null && (Over(shown.panel) || Over(shown.second.Card));
@@ -385,6 +396,8 @@ namespace GravitasToolkit.Features.PcHud
             PcStarmapScreen screen = panel.gameObject.AddComponent<PcStarmapScreen>();
             screen.ConsumeMouseScroll = true;
             screen.Activate();
+            // Its title is the search field, so every part that is no control moves it.
+            WindowMove.On(panel.gameObject, panel, "Starmap").Placed = second.Follow;
             head = new PcPage(panel, Width);
             pageKey = choosing != null ? "choosing" : selected != null ? selected.GetInstanceID().ToString(CultureInfo.InvariantCulture) : discoveries ? "discoveries" : "list";
             if (list)
@@ -413,7 +426,7 @@ namespace GravitasToolkit.Features.PcHud
             PcStarmapMap.Find(list && query.Trim().Length > 0 ? Hits().Select(hit => hit.Spot.Entity.Location) : null);
             if (HasDetails && choosing == null)
             {
-                second.Draw(root, PcLayout.ColumnLeft, page.Width - 20f, PcLayout.Height - PcLayout.Margin);
+                second.Draw(root, panel, page.Width - 20f, PcLayout.Height - PcLayout.Margin);
             }
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -1385,7 +1398,8 @@ namespace GravitasToolkit.Features.PcHud
             anchor.GetWorldCorners(corners);
             float bottom = -panel.InverseTransformPoint(corners[0]).y, top = -panel.InverseTransformPoint(corners[1]).y;
             // Room above, for a button at the bottom, else under it.
-            float over = top + PcColumn.Top - PcLayout.Margin, under = PcLayout.Height - PcLayout.Margin - PcColumn.Top - bottom;
+            float at = -panel.anchoredPosition.y;
+            float over = top + at - PcLayout.Margin, under = PcLayout.Height - PcLayout.Margin - at - bottom;
             bool up = under < wanted + 6f && over > under;
             float h = Mathf.Min(wanted, Mathf.Max(up ? over : under, rowH + 2f * pad) - 6f);
             RectTransform box = PcKit.Panel(popup, "Popup", 14f, up ? top - 6f - h : bottom + 6f, w, h, PcPanelKind.Solid, out Image fill);

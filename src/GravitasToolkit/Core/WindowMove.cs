@@ -9,112 +9,209 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Core
 {
     /// <summary>
-    /// Lets the player drag a window by its title. On an object that takes the mouse behind the title's controls: these keep
-    /// their clicks. Each window has a name of its own (<see cref="key"/>) and stays where it was put, also when it is drawn
-    /// again and in the next session (<see cref="Options.WindowPlaces"/>, the player's, never the save's): kept as shares of the
-    /// screen, so that another resolution or interface scale finds it again. Part of the title always stays on the screen. A
-    /// double click puts the window back where it opens by itself.
+    /// Lets the player drag a window by its title; the controls in it keep their clicks. Each window has a name of its own
+    /// (<see cref="key"/>) and stays where it was put, also when it is drawn again and in the next session
+    /// (<see cref="Options.WindowPlaces"/>, the player's, never the save's): kept as shares of the screen, so that another
+    /// resolution or interface scale finds it again. Part of the title always stays on the screen. A double click puts the
+    /// window back where it opens by itself.
+    ///
+    /// The window's owner places it as if it never moved, as often as it likes: a new place of the owner's, a new size of the
+    /// window or of the screen is noticed before the frame is drawn, and the player's place applies again.
+    ///
+    /// It is no click handler: the Deck's cursor would take the title for a button.
     /// </summary>
-    internal sealed class WindowMove : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    internal sealed class WindowMove : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         /// <summary>What stays on the screen of a window pushed over an edge: this much of its width, and this much under its top.</summary>
-        private const float ReachX = 120f, ReachY = 64f;
+        private const float ReachX = 200f, ReachY = 64f;
+
+        private const float DoubleClickSeconds = 0.3f, DoubleClickPixels = 12f;
 
         private static readonly Vector3[] corners = new Vector3[4];
         private static WindowMove dragged;
 
+        /// <summary>Runs each time the window was put somewhere: what stands beside it follows.</summary>
+        public System.Action Placed;
+
         private RectTransform window;
+        private RectTransform room;
         private string key;
-        private Vector2 home;
-        private System.Action moved;
+        /// <summary>Where the owner put it, and where it stands now, as the window's own anchored position.</summary>
+        private Vector2 home, stands;
+        /// <summary>Where it stands on the screen: a parent may move.</summary>
+        private Vector3 stood;
+        private Vector2 roomSize, windowSize;
+        /// <summary>The player's place; null: the owner's.</summary>
+        private float[] place;
         private Vector2 grab;
         private bool hover;
+        private float pressedTime = float.MinValue;
+        private Vector2 pressedAt;
+        /// <summary>The button went down for the second click, which starts no drag.</summary>
+        private bool second;
 
-        /// <summary>A window is being dragged: nothing is drawn again meanwhile.</summary>
-        public static bool Dragging => dragged != null;
-
-        /// <summary>The player put this window somewhere else.</summary>
-        public static bool IsMoved(string key) => Options.Instance.WindowPlaces.ContainsKey(key);
+        /// <summary>The player put it somewhere else than where it opens.</summary>
+        public bool Moved => place != null;
 
         /// <summary>
-        /// A window whose title is <paramref name="height"/> high (0: the whole window moves it). Call it when the window stands
-        /// where it opens by itself, before its controls are drawn: they lie over the title. <paramref name="moved"/> runs when a drag ends.
+        /// A window whose title is <paramref name="height"/> high. Call it before the title's controls are drawn: they lie over it.
         /// </summary>
-        public static WindowMove Title(RectTransform window, float height, string key, System.Action moved = null)
+        public static WindowMove Title(RectTransform window, float height, string key)
         {
             RectTransform band = UiKit.Fill(window, "Title band");
-            if (height > 0f)
-            {
-                band.anchorMin = new Vector2(0f, 1f);
-                band.anchorMax = Vector2.one;
-                band.pivot = new Vector2(0f, 1f);
-                band.anchoredPosition = Vector2.zero;
-                band.sizeDelta = new Vector2(0f, height);
-            }
+            band.anchorMin = new Vector2(0f, 1f);
+            band.anchorMax = Vector2.one;
+            band.pivot = new Vector2(0f, 1f);
+            band.anchoredPosition = Vector2.zero;
+            band.sizeDelta = new Vector2(0f, height);
             UiKit.Image(band, Color.clear, null, true);
-            return On(band.gameObject, window, key, moved);
+            return On(band.gameObject, window, key);
         }
 
-        /// <summary>The same for a title that is already there and takes the mouse.</summary>
-        public static WindowMove On(GameObject title, RectTransform window, string key, System.Action moved = null)
+        /// <summary>The same for a title with a picture of its own (or the window itself: every part of it that is no control moves it).</summary>
+        public static WindowMove On(GameObject title, RectTransform window, string key)
         {
+            if (title.TryGetComponent(out Graphic back))
+            {
+                back.raycastTarget = true;
+            }
             WindowMove move = title.AddComponent<WindowMove>();
             move.window = window;
             move.key = key;
-            move.moved = moved;
-            move.home = move.TopLeft(out _);
-            if (Options.Instance.WindowPlaces.TryGetValue(key, out float[] place) && place != null && place.Length == 2)
+            move.home = move.stands = window.anchoredPosition;
+            if (Options.Instance.WindowPlaces.TryGetValue(key, out float[] kept) && kept != null && kept.Length == 2)
             {
-                move.Put(move.FromShares(place));
+                move.place = kept;
+                move.Apply();
             }
             return move;
         }
 
-        private RectTransform Room => (RectTransform)window.parent;
+        /// <summary>The same for a dialog of the kit; its owner may fill and size it again.</summary>
+        public static WindowMove On(UiSheet sheet, bool staged, string key)
+        {
+            RectTransform window = (RectTransform)sheet.transform.Find(staged ? "Stage/Window" : "Window");
+            return On(window.Find("Inner/Title").gameObject, window, key);
+        }
 
-        /// <summary>The window's top left corner from its parent's, y down, whatever its anchors.</summary>
+        /// <summary>The whole screen, in the units of its canvas; false while the window is on none.</summary>
+        private bool InRoom()
+        {
+            if (room == null)
+            {
+                Canvas canvas = window != null ? window.GetComponentInParent<Canvas>(true) : null;
+                room = canvas != null ? (RectTransform)canvas.rootCanvas.transform : null;
+            }
+            return room != null;
+        }
+
+        /// <summary>The window's top left corner from the screen's, y down.</summary>
         private Vector2 TopLeft(out float width)
         {
             window.GetWorldCorners(corners);
-            Vector2 at = Room.InverseTransformPoint(corners[1]);
-            width = Room.InverseTransformPoint(corners[2]).x - at.x;
-            Rect room = Room.rect;
-            return new Vector2(at.x - room.xMin, room.yMax - at.y);
+            Vector2 at = room.InverseTransformPoint(corners[1]);
+            width = room.InverseTransformPoint(corners[2]).x - at.x;
+            return FromCorner(at);
         }
+
+        private Vector2 FromCorner(Vector2 inRoom) => new Vector2(inRoom.x - room.rect.xMin, room.rect.yMax - inRoom.y);
 
         private void Put(Vector2 at)
         {
             Vector2 now = TopLeft(out float width);
-            Rect room = Room.rect;
-            at.x = Mathf.Clamp(at.x, ReachX - width, room.width - ReachX);
-            at.y = Mathf.Clamp(at.y, 0f, Mathf.Max(0f, room.height - ReachY));
-            Vector3 step = new Vector3(at.x - now.x, now.y - at.y, 0f);
-            window.localPosition += step;
+            Vector2 size = room.rect.size;
+            at.x = Mathf.Clamp(at.x, ReachX - width, size.x - ReachX);
+            at.y = Mathf.Clamp(at.y, 0f, Mathf.Max(0f, size.y - ReachY));
+            window.position += room.TransformVector(at.x - now.x, now.y - at.y, 0f);
         }
 
-        /// <summary>The middle of the title across the screen, its top down the screen.</summary>
-        private float[] ToShares()
+        /// <summary>Puts it at the player's place, else back at the owner's.</summary>
+        private void Apply()
         {
-            Vector2 at = TopLeft(out float width);
-            return new[] { (at.x + width / 2f) / Room.rect.width, at.y / Room.rect.height };
+            if (!InRoom())
+            {
+                return;
+            }
+            roomSize = room.rect.size;
+            windowSize = window.rect.size;
+            window.anchoredPosition = home;
+            if (place != null)
+            {
+                TopLeft(out float width);
+                Put(new Vector2(place[0] * roomSize.x - width / 2f, place[1] * roomSize.y));
+            }
+            Settled();
         }
 
-        private Vector2 FromShares(float[] place)
+        private void Settled()
         {
-            TopLeft(out float width);
-            return new Vector2(place[0] * Room.rect.width - width / 2f, place[1] * Room.rect.height);
+            stands = window.anchoredPosition;
+            stood = window.position;
+            try
+            {
+                Placed?.Invoke();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("WindowMove." + key, e);
+            }
         }
 
-        private bool Pointer(PointerEventData e, out Vector2 at)
+        private void LateUpdate()
         {
-            bool found = RectTransformUtility.ScreenPointToLocalPointInRectangle(Room, e.position, e.pressEventCamera, out at);
-            at.y = -at.y;
+            if (window == null || !InRoom())
+            {
+                return;
+            }
+            bool again = window.anchoredPosition != stands;
+            if (again)
+            {
+                home = window.anchoredPosition;
+            }
+            if (again || place != null && (window.position != stood || room.rect.size != roomSize || window.rect.size != windowSize))
+            {
+                Apply();
+            }
+        }
+
+        private bool Pointer(Vector2 screen, Camera camera, out Vector2 at)
+        {
+            bool found = RectTransformUtility.ScreenPointToLocalPointInRectangle(room, screen, camera, out at);
+            at = FromCorner(at);
             return found;
+        }
+
+        /// <summary>The press was on the title itself, not on a control in it.</summary>
+        private bool OnTitle(PointerEventData e)
+        {
+            GameObject pressed = e.pointerPressRaycast.gameObject;
+            return e.button == PointerEventData.InputButton.Left && !InTitle(ExecuteEvents.GetEventHandler<IPointerClickHandler>(pressed))
+                && !InTitle(ExecuteEvents.GetEventHandler<IPointerDownHandler>(pressed));
+        }
+
+        private bool InTitle(GameObject control) => control != null && control.transform.IsChildOf(transform);
+
+        /// <summary>Each press, before it is known to be a drag.</summary>
+        public void OnInitializePotentialDrag(PointerEventData e)
+        {
+            if (!OnTitle(e))
+            {
+                return;
+            }
+            second = Time.unscaledTime - pressedTime < DoubleClickSeconds && (e.position - pressedAt).sqrMagnitude < DoubleClickPixels * DoubleClickPixels;
+            pressedTime = second ? float.MinValue : Time.unscaledTime;
+            pressedAt = e.position;
+            if (second && place != null)
+            {
+                place = null;
+                Apply();
+                Keep();
+            }
         }
 
         public void OnBeginDrag(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && window != null && Pointer(e, out Vector2 at))
+            if (!second && window != null && InRoom() && OnTitle(e) && Pointer(e.pressPosition, e.pressEventCamera, out Vector2 at))
             {
                 grab = at - TopLeft(out _);
                 dragged = this;
@@ -123,46 +220,32 @@ namespace GravitasToolkit.Core
 
         public void OnDrag(PointerEventData e)
         {
-            if (dragged == this && Pointer(e, out Vector2 at))
+            if (dragged == this && Pointer(e.position, e.pressEventCamera, out Vector2 at))
             {
                 Put(at - grab);
+                at = TopLeft(out float width);
+                Vector2 size = room.rect.size;
+                // The middle of the title across the screen, its top down it.
+                place = place ?? new float[2];
+                place[0] = (at.x + width / 2f) / size.x;
+                place[1] = at.y / size.y;
+                Settled();
             }
         }
 
-        public void OnEndDrag(PointerEventData e)
-        {
-            if (Drop())
-            {
-                Tell();
-            }
-        }
-
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (e.button == PointerEventData.InputButton.Left && e.clickCount == 2 && IsMoved(key))
-            {
-                Put(home);
-                Keep(null);
-                Tell();
-            }
-        }
+        public void OnEndDrag(PointerEventData e) => Drop();
 
         /// <summary>Lets go; the window stays where it is.</summary>
-        private bool Drop()
+        private void Drop()
         {
-            if (dragged != this)
+            if (dragged == this)
             {
-                return false;
+                dragged = null;
+                Keep();
             }
-            dragged = null;
-            if (window != null)
-            {
-                Keep(ToShares());
-            }
-            return true;
         }
 
-        private void Keep(float[] place)
+        private void Keep()
         {
             Dictionary<string, float[]> places = Options.Instance.WindowPlaces;
             if (place != null)
@@ -180,18 +263,6 @@ namespace GravitasToolkit.Core
             catch (Exception e)
             {
                 Log.WarnOnce("WindowMove.Keep", e);
-            }
-        }
-
-        private void Tell()
-        {
-            try
-            {
-                moved?.Invoke();
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("WindowMove." + key, e);
             }
         }
 

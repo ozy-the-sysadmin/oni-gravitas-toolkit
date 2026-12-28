@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using GravitasToolkit.Core;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<System.Action> undo = new List<System.Action>();
         private RectTransform holder;
         private RectTransform window;
+        private WindowMove move;
         private string popup;
         private RectTransform popupAnchor;
         private float nextRefresh;
@@ -230,6 +232,10 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>It stands over the resources column, as it does until the player moves it away.</summary>
+        internal bool OverColumn => window == null || !move.Moved
+            || window.anchoredPosition.x < PcLayout.Right && window.anchoredPosition.x + window.sizeDelta.x > PcLayout.ColumnLeft;
+
         protected void Redraw()
         {
             EndDrag();
@@ -241,6 +247,7 @@ namespace GravitasToolkit.Features.PcHud
             float h = Mathf.Min(MaxHeight, PcLayout.BarTop - 14f - PcColumn.Top);
             window = PcKit.Panel(holder, "Window", PcLayout.Right - w, PcColumn.Top, w, h, PcPanelKind.Solid);
             PcHoverCard.Cover(window);
+            move = WindowMove.Title(window, HeadHeight, GetType().Name);
             PcWindowScreen screen = window.gameObject.AddComponent<PcWindowScreen>();
             screen.Window = this;
             screen.ConsumeMouseScroll = true;
@@ -604,6 +611,7 @@ namespace GravitasToolkit.Features.PcHud
                 before?.Close();
                 open?.Open(root);
             }
+            PcLayout.WindowOverColumn = PcLayout.WindowOpen && (open == null || open.OverColumn);
             if (open == null)
             {
                 return;
@@ -621,7 +629,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             PcWindow window = shown?.open;
             Log.WarnOnce("PcHud." + (window != null ? window.GetType().Name : "Windows"), e);
-            PcLayout.WindowOpen = false;
+            PcLayout.WindowOpen = PcLayout.WindowOverColumn = false;
             if (window == null)
             {
                 return;
@@ -642,7 +650,7 @@ namespace GravitasToolkit.Features.PcHud
         public override void Forget()
         {
             open = failed = null;
-            PcLayout.WindowOpen = false;
+            PcLayout.WindowOpen = PcLayout.WindowOverColumn = false;
             Blueprints.Ui.BpHost.Selector?.StepAside(false);
             foreach (PcWindow window in windows)
             {
