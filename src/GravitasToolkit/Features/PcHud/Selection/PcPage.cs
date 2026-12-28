@@ -243,10 +243,24 @@ namespace GravitasToolkit.Features.PcHud
         // ---- Controls ----
 
         /// <summary>A named on/off switch.</summary>
-        public RectTransform Switch(string name, Func<bool> on, Action<bool> set, string tooltip = null)
+        public RectTransform Switch(string name, Func<bool> on, Action<bool> set, string tooltip = null, Sprite icon = null, Color? tint = null)
         {
-            RectTransform row = PcKit.Rect(Content, "Switch " + name, Side, Y, Inner, 36f);
-            PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 0f, 0f, Inner - 60f, 36f, 16.5f, T.T1), name);
+            const float line = 36f;
+            RectTransform row = PcKit.Rect(Content, "Switch " + name, Side, Y, Inner, line);
+            float textX = icon != null ? 34f : 0f;
+            if (icon != null)
+            {
+                PcKit.Icon(row, "Icon", icon, 0f, 5f, 26f, 26f, tint);
+            }
+            float textW = Inner - 60f - textX;
+            LocText label = PcKit.Label(row, "Name", string.Empty, textX, 0f, textW, line, 16.5f, T.T1);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Overflow;
+            UiKit.SetText(label, name);
+            // A name too long for one line makes the row taller.
+            float h = Mathf.Max(line, Mathf.Ceil(label.GetPreferredValues(name, textW, 0f).y) + 8f);
+            UiKit.Place(row, Side, Y, Inner, h);
+            UiKit.Place(label.rectTransform, textX, 0f, textW, h);
             RectTransform track = PcKit.Rect(row, "Track", Inner - 46f, 5f, 46f, 26f);
             Image back = UiKit.Image(track, Color.clear, PcShapes.Fill(13f, 0f), true);
             Image knob = PcKit.Icon(track, "Knob", PcGlyphs.Dot, 3f, 3f, 20f, 20f);
@@ -268,7 +282,7 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.Tip(row.gameObject, tooltip);
             UiKit.Image(row, Color.clear, null, true);
             Every(show);
-            Y += 38f;
+            Y += h + 2f;
             return row;
         }
 

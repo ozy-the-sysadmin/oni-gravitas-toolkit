@@ -6,6 +6,7 @@ using OniKit.Ui;
 using STRINGS;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.PcHud
 {
@@ -112,6 +113,10 @@ namespace GravitasToolkit.Features.PcHud
                     on => automatable.SetAutomationOnly(!on));
                 PcMirror.Tip(line.gameObject, row.GetComponent<ToolTip>());
             }
+            else if (screen is TagListSideScreen)
+            {
+                return DrawTags(page, screen, redraw);
+            }
             else if (type == typeof(ButtonMenuSideScreen))
             {
                 DrawButtons(page, target, redraw);
@@ -121,6 +126,65 @@ namespace GravitasToolkit.Features.PcHud
                 return false;
             }
             return true;
+        }
+
+        // ---- This mod's own lists (boosters of a robot, germs of a sensor, a compost's materials) ----
+
+        /// <summary>The list's rows as switches, with their pictures; a click is the list's own.</summary>
+        private static bool DrawTags(PcPage page, SideScreenContent screen, System.Action redraw)
+        {
+            List<HierarchyReferences> rows = TagRows(screen);
+            if (rows.Count == 0)
+            {
+                return false;
+            }
+            page.Section(screen.GetTitle());
+            string header = TagHeader(screen);
+            if (header.Length > 0)
+            {
+                page.Paragraph(header, PcTheme.Current.T2, 15f);
+                page.Space(4f);
+            }
+            foreach (HierarchyReferences row in rows)
+            {
+                MultiToggle toggle = row.GetReference<MultiToggle>("Toggle");
+                LocText label = row.GetReference<LocText>("Label");
+                Image icon = row.GetReference<Image>("Icon");
+                RectTransform line = page.Switch(UiText.Plain(label.text), () => toggle != null && toggle.CurrentState == 1, _ =>
+                {
+                    toggle.onClick();
+                    redraw();
+                }, null, icon.sprite, icon.color);
+                PcMirror.Tip(line.gameObject, toggle.GetComponent<ToolTip>());
+            }
+            return true;
+        }
+
+        private static List<HierarchyReferences> TagRows(SideScreenContent screen)
+        {
+            return screen.GetComponentsInChildren<HierarchyReferences>().Where(row => row.HasReference("Toggle") && row.HasReference("Label") && row.HasReference("Icon")).ToList();
+        }
+
+        private static string TagHeader(SideScreenContent screen)
+        {
+            Transform block = screen.transform.Find("Explanation");
+            LocText text = block != null ? block.GetComponentInChildren<LocText>() : null;
+            return text != null ? UiText.Plain(text.text) : string.Empty;
+        }
+
+        /// <summary>Changes with the words and the choice in this mod's own lists.</summary>
+        public static int TagShape(SideScreenContent screen)
+        {
+            if (!(screen is TagListSideScreen))
+            {
+                return 0;
+            }
+            int n = TagHeader(screen).GetHashCode();
+            foreach (HierarchyReferences row in TagRows(screen))
+            {
+                n = n * 31 + row.GetReference<LocText>("Label").text.GetHashCode();
+            }
+            return n;
         }
 
         // ---- Capacity ----

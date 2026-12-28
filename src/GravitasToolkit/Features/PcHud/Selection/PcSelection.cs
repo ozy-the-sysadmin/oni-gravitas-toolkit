@@ -354,7 +354,7 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.Settings:
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
-                        n = n * 31 + screen.GetInstanceID();
+                        n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.TagShape(screen);
                     }
                     foreach (Tag tag in PcSettings.Stored(target))
                     {
