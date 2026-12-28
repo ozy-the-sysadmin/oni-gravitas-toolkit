@@ -281,7 +281,7 @@ namespace GravitasToolkit.Features.PcHud
             string suffix = cycles ? string.Empty : (string)UI.UNITSUFFIXES.SECOND;
             Func<float, string> time = value => Number(value / unit, cycles ? "0.00" : "0") + suffix;
             page.Section(UI.UISIDESCREENS.TIMER_SIDE_SCREEN.TITLE, () => timer == null ? string.Empty : timer.onDuration + timer.offDuration == 0f ? UI.UISIDESCREENS.TIMER_SIDE_SCREEN.DISABLED
-                : string.Format(PcDialsText.TimeOf, time(timer.timeElapsedInCurrentState), time(timer.IsSwitchedOn ? timer.onDuration : timer.offDuration)));
+                : string.Format(PcDialsText.TimeOf, time(Mathf.Min(timer.timeElapsedInCurrentState, timer.IsSwitchedOn ? timer.onDuration : timer.offDuration)), time(timer.IsSwitchedOn ? timer.onDuration : timer.offDuration)));
             Strip(page, () => 0f, () => timer == null ? 0f : timer.onDuration + timer.offDuration == 0f ? timer.IsSwitchedOn ? 1f : 0f : timer.onDuration / (timer.onDuration + timer.offDuration), () =>
             {
                 float round = timer != null ? timer.onDuration + timer.offDuration : 0f;
@@ -539,7 +539,7 @@ namespace GravitasToolkit.Features.PcHud
                 foreach (ICheckboxListGroupControl.ListGroup group in list.GetData())
                 {
                     page.Space(6f);
-                    page.Paragraph("<b>" + UiText.Plain(TitleOf(group)) + "</b>");
+                    page.Paragraph(TitleOf(group), null, 16f, true);
                     foreach (ICheckboxListGroupControl.CheckboxItem each in group.checkboxItems)
                     {
                         ICheckboxListGroupControl.CheckboxItem item = each;
@@ -656,7 +656,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             else
             {
-                page.Paragraph("<b>" + UiText.Plain(now.tech.Name) + "</b>", T.T0, 17f);
+                page.Paragraph(now.tech.Name, T.T0, 17f, true);
                 bool needed = false;
                 foreach (KeyValuePair<string, float> cost in now.tech.costsByResearchTypeID.Where(cost => cost.Value > 0f).OrderBy(cost => cost.Key == kind ? 0 : 1))
                 {
@@ -705,10 +705,8 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(UI.UISIDESCREENS.PRINTERCEPTORSIDESCREEN.LOCKED_LABEL, T.Att);
                 return;
             }
-            Tuple<Sprite, Color> pod = Def.GetUISprite("Headquarters"), bank = Def.GetUISprite(DatabankHelper.ID);
+            Tuple<Sprite, Color> pod = Def.GetUISprite("Headquarters");
             page.Row(PcDialsText.Charges, () => string.Format(PcDialsText.TimeOf, smi.sm.interceptCharges.Get(smi), MaxCharges), null, pod.first, pod.second);
-            Storage storage = smi.GetComponent<Storage>();
-            page.Row(UiText.Plain(Assets.GetPrefab(DatabankHelper.ID).GetProperName()), () => storage != null ? Number(storage.GetAmountAvailable(DatabankHelper.ID), "0") : string.Empty, null, bank.first, bank.second);
             page.Space(6f);
             bool print = CanPrint(smi), intercept = CanIntercept(smi);
             page.Button(PcSettings.Calm(UI.UISIDESCREENS.PRINTERCEPTORSIDESCREEN.BUTTON_PRINT), print ? UI.UISIDESCREENS.PRINTERCEPTORSIDESCREEN.PRINT_TOOLTIP : UI.UISIDESCREENS.PRINTERCEPTORSIDESCREEN.PRINT_TOOLTIP_DISABLED,

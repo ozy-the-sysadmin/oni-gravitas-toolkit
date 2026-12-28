@@ -325,10 +325,11 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        /// <summary>A wrapped text over the full width.</summary>
-        public void Paragraph(string text, Color? colour = null, float size = 16f)
+        /// <summary>A wrapped text over the full width, without the game's tags.</summary>
+        public void Paragraph(string text, Color? colour = null, float size = 16f, bool bold = false)
         {
-            LocText label = PcKit.Label(Content, "Text", string.Empty, Side, Y, Inner, 20f, size, colour ?? T.T1);
+            text = UiText.Plain(text);
+            LocText label = PcKit.Label(Content, "Text", string.Empty, Side, Y, Inner, 20f, size, colour ?? T.T1, bold);
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
             label.alignment = TextAlignmentOptions.TopLeft;

@@ -268,6 +268,12 @@ namespace GravitasToolkit.Features.PcHud
         private static void DrawWhyNot(PcPage page, Chore chore)
         {
             PcTheme t = PcTheme.Current;
+            if (chore is FetchChore fetch && !Exists(fetch))
+            {
+                page.Row(PcSelectionText.Nobody, null, null, null, null, null, 36f, 0f, t.Att);
+                page.Row(string.Format(PcSelectionText.NoneToBring, Names(fetch)), null, null, null, null, null, 36f, 0f, t.T2);
+                return;
+            }
             Dictionary<string, List<string>> reasons = new Dictionary<string, List<string>>();
             foreach (MinionIdentity who in Components.LiveMinionIdentities.Items)
             {
@@ -287,7 +293,7 @@ namespace GravitasToolkit.Features.PcHud
                 names.Add(who.GetProperName());
             }
             // Someone will come once done with what they are at, or once the same is brought elsewhere.
-            bool later = reasons.ContainsKey(PcSelectionText.Busy) || reasons.ContainsKey(PcSelectionText.SameFirst);
+            bool later = reasons.Count == 0 || reasons.ContainsKey(PcSelectionText.Busy) || reasons.ContainsKey(PcSelectionText.SameFirst);
             page.Row(later ? PcSelectionText.Waiting : PcSelectionText.Nobody, null, null, null, null, null, 36f, 0f, later ? t.T1 : t.Att);
             foreach (KeyValuePair<string, List<string>> reason in reasons.OrderByDescending(one => one.Value.Count))
             {
@@ -318,9 +324,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 if (fetch != null && condition.id == FetchChore.IsFetchTargetAvailable.id)
                 {
-                    string what = string.Join(", ", fetch.tags.Take(3).Select(tag => UiText.Plain(tag.ProperName())));
-                    WorldInventory inventory = chore.gameObject.GetMyWorld().worldInventory;
-                    return string.Format(fetch.tags.Any(tag => inventory.GetTotalAmount(tag, true) > 0f) ? PcSelectionText.CannotFetch : PcSelectionText.NoneToBring, what);
+                    return string.Format(PcSelectionText.CannotFetch, Names(fetch));
                 }
                 return string.IsNullOrEmpty(condition.description) ? null
                     : UiText.Plain(condition.description.Replace("{Selected}", chore.gameObject.GetProperName()).Replace("{Assignee}", chore.driver != null ? chore.driver.GetProperName() : string.Empty));
@@ -329,12 +333,30 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return null;
             }
+            if (fetch.automatable != null && fetch.automatable.GetAutomationOnly())
+            {
+                return PcSelectionText.ByMachine;
+            }
             // Deliveries never reach the list when the way is blocked, or when a better one brings the same (GlobalChoreProvider.UpdateFetches).
             if (consumer.navigator.GetNavigationCost(fetch.destination) == -1)
             {
                 return STRINGS.DUPLICANTS.CHORES.PRECONDITIONS.CAN_MOVE_TO;
             }
-            return Ahead(fetch) ? PcSelectionText.SameFirst : null;
+            return Ahead(fetch) ? (string)PcSelectionText.SameFirst : null;
+        }
+
+        /// <summary>Some of what it asks for is on the asteroid, in reach or not.</summary>
+        private static bool Exists(FetchChore fetch)
+        {
+            WorldInventory inventory = fetch.gameObject.GetMyWorld().worldInventory;
+            return fetch.tags.Any(tag => inventory.GetTotalAmount(tag, true) > 0f);
+        }
+
+        private static string Names(FetchChore fetch)
+        {
+            const int most = 3;
+            string names = string.Join(", ", fetch.tags.Take(most).Select(tag => UiText.Plain(tag.ProperName())));
+            return fetch.tags.Count > most ? names + "…" : names;
         }
 
         /// <summary>Another open delivery brings the same to the same kind of place, at least as urgent.</summary>

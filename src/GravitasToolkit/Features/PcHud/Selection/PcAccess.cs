@@ -155,7 +155,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static string KindName(Tag tag)
         {
-            return tag == GameTags.Robot ? ROBOTS.CATEGORY_NAME : tag == GameTags.Minions.Models.Bionic ? DUPLICANTS.MODEL.BIONIC.NAME_ADJECTIVE : DUPLICANTS.MODEL.STANDARD.NAME_ADJECTIVE;
+            return UiText.Plain(tag == GameTags.Robot ? ROBOTS.CATEGORY_NAME : tag == GameTags.Minions.Models.Bionic ? DUPLICANTS.MODEL.BIONIC.NAME_ADJECTIVE : DUPLICANTS.MODEL.STANDARD.NAME_ADJECTIVE);
         }
 
         private static List<KeyValuePair<Tag, List<One>>> Kinds(AccessControl door)

@@ -384,7 +384,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             float from = MinionResume.CalculatePreviousExperienceBar(who.TotalSkillPointsGained), to = MinionResume.CalculateNextExperienceBar(who.TotalSkillPointsGained);
             float share = Mathf.Clamp01((who.TotalExperienceGained - from) / Mathf.Max(to - from, 0.001f));
-            RectTransform track = PcKit.Rect(page, "Experience", x, GaugeTop + 3f, w, 6f);
+            RectTransform track = PcKit.Rect(page, "Experience", x, GaugeTop + 4f, w, 6f);
             UiKit.Image(track, PcTheme.A(T.Ink, 0.13f), PcShapes.Fill(3f, 0f));
             UiKit.Image(PcKit.Rect(track, "Fill", 0f, 0f, Mathf.Max(6f, share * w), 6f), T.Att, PcShapes.Fill(3f, 0f));
         }
@@ -413,11 +413,11 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            float step = Mathf.Min(14f, gauge.sizeDelta.x / blocks), size = Mathf.Max(1.5f, step - Mathf.Min(3f, step * 0.3f));
+            float step = Mathf.Min(20f, gauge.sizeDelta.x / blocks), size = Mathf.Max(1.5f, step - Mathf.Min(3f, step * 0.3f));
             for (int i = 0; i < blocks; i++)
             {
                 bool needed = i < need, there = i < morale, added = needed && i >= before;
-                RectTransform block = PcKit.Rect(gauge, "Block", i * step, GaugeTop, size, 12f);
+                RectTransform block = PcKit.Rect(gauge, "Block", i * step, GaugeTop - 1f, size, 15f);
                 float corner = Mathf.Min(3f, size / 2f);
                 if (needed)
                 {

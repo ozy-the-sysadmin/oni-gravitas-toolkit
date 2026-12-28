@@ -556,9 +556,15 @@ namespace GravitasToolkit.Features.PcHud
             page.Every(() => UiKit.SetText(label, Text()));
         }
 
-        /// <summary>The chosen materials by name, and what of them is short.</summary>
+        /// <summary>The chosen materials by name, and what of them is short; or the materials ordered when there are several.</summary>
         private static string Short(Category category)
         {
+            int place = Varying(category);
+            List<ComplexRecipe> ordered = place < 0 ? null : category.Recipes.Where(recipe => fab.GetRecipeQueueCount(recipe) != 0).ToList();
+            if (ordered != null && ordered.Count > 1)
+            {
+                return string.Join(", ", ordered.Select(recipe => NameOf(recipe.ingredients[place])));
+            }
             ComplexRecipe now = Chosen(category);
             string text = string.Join(", ", now.ingredients.Select(NameOf)), left = Left(now);
             return left == null ? text : string.Format(PcSelectionText.Subtitle, text, left);
@@ -710,7 +716,7 @@ namespace GravitasToolkit.Features.PcHud
             float nameH = Wrap(title, name, room - stockW);
 
             RectTransform makes = PcKit.Rect(line.Row, "Makes", textX, 0f, room, smallH);
-            PcKit.Label(makes, "Arrow", "→", 0f, 0f, arrowW, smallH, 15f, T.T2);
+            PcKit.Label(makes, "Arrow", "→", 0f, 0f, arrowW, smallH, 15f, T.T2).overflowMode = TextOverflowModes.Overflow;
             float at = arrowW, down = 0f;
             foreach (ComplexRecipe.RecipeElement part in recipe.results)
             {
