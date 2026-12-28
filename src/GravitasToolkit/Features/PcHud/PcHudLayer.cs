@@ -38,6 +38,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcStarmap(),
             new PcWindows(),
             new PcMessages(),
+            new PcPopups(),
             new PcHoverCard(),
             new PcTooltips(),
         };

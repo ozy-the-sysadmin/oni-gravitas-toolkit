@@ -634,6 +634,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return new Tuple<Sprite, Color>(PcPlaces.Face(who), Color.white);
             }
+            // The marks of an order have no picture of their own: the order's sign.
+            Tag id = target.PrefabID();
+            string sign = id == MovePickupablePlacerConfig.ID ? "action_control" : id == DigPlacerConfig.ID ? "icon_action_dig" : id == MopPlacerConfig.ID ? "icon_action_mop" : null;
+            if (sign != null)
+            {
+                return new Tuple<Sprite, Color>(Assets.GetSprite(sign), T.T1);
+            }
             ICellSelectionProxy cell = target.GetComponent<ICellSelectionProxy>();
             return cell != null && cell.Element != null ? Def.GetUISprite(cell.Element) : Def.GetUISprite(target);
         }

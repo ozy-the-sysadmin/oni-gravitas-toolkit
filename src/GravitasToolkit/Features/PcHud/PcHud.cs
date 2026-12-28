@@ -49,6 +49,9 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.ResearchCompleted)), nameof(ResearchCompleted_Postfix), "ResearchEntry.ResearchCompleted");
             Prefix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Prefix), "NotificationScreen.ShowMessage");
             Postfix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Postfix), "NotificationScreen.ShowMessage");
+            Postfix(AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.OnShow)), nameof(PopupShown_Postfix), "PauseScreen.OnShow");
+            Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.OnShow)), nameof(PopupShown_Postfix), "ImmigrantScreen.OnShow");
+            Postfix(AccessTools.Method(typeof(ConfirmDialogScreen), nameof(ConfirmDialogScreen.PopupConfirmDialog)), nameof(PopupConfirmDialog_Postfix), "ConfirmDialogScreen.PopupConfirmDialog");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ScreenUpdate)), nameof(ReportScreenUpdate_Prefix), "ReportScreen.ScreenUpdate");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ShowReport)), nameof(ShowReport_Prefix), "ReportScreen.ShowReport");
             Prefix(AccessTools.Method(typeof(CodexScreen), nameof(CodexScreen.ChangeArticle)), nameof(ChangeArticle_Prefix), "CodexScreen.ChangeArticle");
@@ -60,6 +63,7 @@ namespace GravitasToolkit.Features.PcHud
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);
+            ForgetOnSceneLoad(PcPopups.OnSceneLeft);
             ForgetOnSceneLoad(PcResearchNotice.Drop);
             ForgetOnSceneLoad(PcPriorityLevels.Forget);
             ForgetOnSceneLoad(PcFood.Forget);
@@ -126,6 +130,36 @@ namespace GravitasToolkit.Features.PcHud
             if (__runOriginal && Serves)
             {
                 PcMessages.Show(__instance.messageDialog, mn.message);
+            }
+        }
+
+        private static void PopupShown_Postfix()
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcPopups.Now();
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Popup", e);
+            }
+        }
+
+        private static void PopupConfirmDialog_Postfix(ConfirmDialogScreen __instance)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcPopups.Ask(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Question", e);
             }
         }
 

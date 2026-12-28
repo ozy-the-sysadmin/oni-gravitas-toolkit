@@ -110,6 +110,15 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>How much sooner the next offer comes if this one is rejected, in a sentence; null when it does not.</summary>
+        internal static string Sooner()
+        {
+            Immigration immigration = Immigration.Instance;
+            float fraction = Fraction();
+            return instance != null && instance.Active && fraction > 0f && immigration != null && immigration.ImmigrantsAvailable
+                ? string.Format(RefundLine, GameUtil.GetFormattedCycles(NextInterval(immigration) * fraction)) : null;
+        }
+
         // The confirmation dialog has just been shown: say how much sooner the next offer comes.
         private static void OnRejectAll_Postfix(ImmigrantScreen __instance)
         {
@@ -120,14 +129,8 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                string text = bodyOriginal;
-                Immigration immigration = Immigration.Instance;
-                float fraction = Fraction();
-                if (instance.Active && fraction > 0f && immigration != null && immigration.ImmigrantsAvailable)
-                {
-                    float saved = NextInterval(immigration) * fraction;
-                    text = bodyOriginal + "\n" + string.Format(RefundLine, GameUtil.GetFormattedCycles(saved));
-                }
+                string sooner = Sooner();
+                string text = sooner != null ? bodyOriginal + "\n" + sooner : bodyOriginal;
                 if (bodyText.text != text)
                 {
                     bodyText.text = text;

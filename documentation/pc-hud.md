@@ -26,6 +26,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time; the button for the game's All Diagnostics window |
 | `PcAlerts*.cs` | Top-left under the time panel: the alerts list, the line of finished researches and the news line |
 | `PcMessages.cs` | The message window beside the alerts, in place of the look of the game's `MessageDialogFrame` |
+| `Popups/` | The game's pop-ups: the Printing Pod's choice (`PcPrintPopup`), the pause menu (`PcPausePopup`), the yes/no questions (`PcQuestionPopup`). Each is drawn inside the game's own screen, whose panel a `CanvasGroup` hides, and presses the game's buttons, so its keys, pause, sounds and the rows other mods add stay. The pod borrows the game's moving pictures and gives them back before every redraw. One that throws gives the game's panel back until the colony is left (`PcPopups`) |
 | `PcResearchNotice.cs` | The notice over the build bar when a research completes; its queue and clock are `Core/Notice.cs`, shared with the achievement toast |
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
