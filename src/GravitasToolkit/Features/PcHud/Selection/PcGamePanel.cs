@@ -225,7 +225,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>"Mass" of "Mass: 400 kg"; the whole text when it is no such line.</summary>
-        private static string NameOf(string text)
+        public static string NameOf(string text)
         {
             int at = text.IndexOf(": ", StringComparison.Ordinal);
             return at > 0 && text.IndexOf('\n') < 0 && text.Length - at < 60 ? text.Substring(0, at) : text;

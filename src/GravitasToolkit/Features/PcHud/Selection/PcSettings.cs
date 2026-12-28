@@ -44,7 +44,8 @@ namespace GravitasToolkit.Features.PcHud
             searchBox = null;
         }
 
-        public static bool Prioritised(GameObject target) => target.TryGetComponent(out Prioritizable p) && p.IsPrioritizable();
+        public static bool Prioritised(GameObject target) => target.TryGetComponent(out Prioritizable p) && p.IsPrioritizable()
+            && !(target.TryGetComponent(out Geyser _) && target.TryGetComponent(out Studyable study) && study.Studied);
 
         public static void DrawPriority(PcPage page, GameObject target)
         {
@@ -367,12 +368,19 @@ namespace GravitasToolkit.Features.PcHud
             page.Section(buttons.Select(button => button.SidescreenTitle).FirstOrDefault(title => title != null));
             foreach (ISidescreenButtonControl button in buttons)
             {
-                page.Button(button.SidescreenButtonText, button.SidescreenButtonTooltip, button.SidescreenButtonInteractable(), () =>
+                page.Button(Calm(button.SidescreenButtonText), button.SidescreenButtonTooltip, button.SidescreenButtonInteractable(), () =>
                 {
                     button.OnSidescreenButtonPressed();
                     redraw();
                 }, main);
             }
+        }
+
+        /// <summary>A text all in capitals like our own buttons: "Analyze".</summary>
+        private static string Calm(string text)
+        {
+            string plain = UiText.Plain(text);
+            return plain.Length > 1 && plain == plain.ToUpper(CultureInfo.CurrentCulture) ? plain.Substring(0, 1) + plain.Substring(1).ToLower(CultureInfo.CurrentCulture) : text;
         }
 
         // ---- Accepted materials ----

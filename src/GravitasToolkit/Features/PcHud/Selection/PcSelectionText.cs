@@ -80,5 +80,82 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString And = "{0} and {1}";
         public static LocString Ordered = "{0} ordered";
         public static LocString TimeEach = "{0} s each";
+
+        // Details.
+        public static LocString Idle = "Idle";
+        public static LocString OfFull = "of {0}";
+        public static LocString InTheWay = "{0} is in the way";
+        public static LocString TooLittle = "Not enough coming in";
+        public static LocString NoneInside = "None inside";
+        public static LocString InsideIt = "Inside";
+        public static LocString NotUsed = "Not used here";
+        public static LocString OrHotter = "{0} or hotter";
+        public static LocString InsideAt = "{0} inside, {1}";
+        public static LocString Power = "Power";
+        public static LocString Heat = "Heat";
+        public static LocString OverheatsAt = "Overheats at";
+        public static LocString OverheatsAtValue = "Overheats at {0}";
+        public static LocString DegreesLeft = "{0} left";
+        public static LocString DegreesOver = "{0} too hot";
+        public static LocString GasPressure = "Gas pressure";
+        public static LocString StopsAbove = "Stops above {0}";
+        public static LocString Uptime = "Uptime";
+        public static LocString UptimeBefore = "Last cycle {0}, last 5 cycles {1}";
+        public static LocString Conductivity = "Conductivity";
+        public static LocString ConductivityValue = "Conductivity {0}";
+        public static LocString HeatCapacity = "Heat capacity";
+        public static LocString MeltsAt = "Melts at";
+        public static LocString FreezesAt = "Freezes at";
+        public static LocString BoilsAt = "Boils at";
+        public static LocString CondensesAt = "Condenses at";
+        public static LocString Germs = "Germs";
+        public static LocString Hardness = "Hardness";
+        public static LocString BlocksRadiation = "Blocks radiation";
+        public static LocString Decor = "Decor";
+        public static LocString DecorReach = "Reach: {0} tiles";
+        public static LocString Built = "Built";
+        public static LocString CyclesAgo = "{0} cycles ago";
+        public static LocString Change = "Change";
+        public static LocString Cancel = "Cancel";
+        public static LocString ChangeTo = "Change to {0}, {1}";
+        public static LocString ChangingTo = "Changing to {0}";
+        public static LocString OnlyOf = "{0}: only {1} of {2}";
+
+        // The circuit.
+        public static LocString Circuit = "Circuit";
+        public static LocString CircuitLoad = "Circuit {0}";
+        public static LocString NoWire = "No wire";
+        public static LocString IfAllRuns = "If everything runs";
+        public static LocString TooMuch = "More than the wire can carry";
+        public static LocString GivesPower = "Gives power";
+        public static LocString UsesPower = "Uses power";
+        public static LocString RunningOf = "{0} of {1} running";
+        public static LocString RunningAll = "{0} running";
+        public static LocString NotRunning = "Not running";
+        public static LocString OneBuilding = "1 building";
+        public static LocString Buildings = "{0} buildings";
+
+        // Vents and materials.
+        public static LocString OneCycle = "1 cycle";
+        public static LocString Cycles = "{0} cycles";
+        public static LocString Erupts = "Erupts";
+        public static LocString Eruption = "Eruption";
+        public static LocString EachTime = "{0} each time";
+        public static LocString EveryTime = "of every {0}";
+        public static LocString OnAverage = "On average";
+        public static LocString WhileActive = "While active";
+        public static LocString AllTheTime = "All the time";
+        public static LocString WhileActiveValue = "{0} while active";
+        public static LocString ActivePeriod = "Active period";
+        public static LocString AfterAnalysis = "after analysis";
+        public static LocString Active = "Active";
+        public static LocString Dormant = "Dormant";
+        public static LocString ActiveFor = "Active, dormant in {0}";
+        public static LocString DormantFor = "Dormant, active in {0}";
+        public static LocString GivesOff = "Gives off";
+        public static LocString StoppedPressure = "Stopped: gas pressure too high";
+        public static LocString StoppedCold = "Stopped: too cold";
+        public static LocString Properties = "Properties";
+        public static LocString AsMaterial = "As a building material";
     }
 }

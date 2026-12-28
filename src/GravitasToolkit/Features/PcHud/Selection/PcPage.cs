@@ -81,6 +81,7 @@ namespace GravitasToolkit.Features.PcHud
             string now = text();
             LocText label = PcKit.Label(Content, name, now, x, y, w, h, size, colour, bold, false, align);
             live.Add(new Live { Label = label, Text = text, Shown = now });
+            label.richText = true;
             return label;
         }
 
@@ -173,6 +174,134 @@ namespace GravitasToolkit.Features.PcHud
             float h = probe.GetPreferredValues(text, w, 0f).y;
             UiKit.Destroy(probe.rectTransform);
             return h;
+        }
+
+        private const float ThingHeight = 50f, ThingLine = 38f;
+
+        /// <summary>
+        /// Something with its picture, a small text under its name (after it when <paramref name="line"/>) and a value at the
+        /// right. <paramref name="choice"/>: one of a list, lit when picked.
+        /// </summary>
+        public RectTransform Thing(Sprite icon, Color? tint, string name, Func<string> small, Func<string> value, Func<Color> smallColour = null, Func<Color> valueColour = null, System.Action click = null,
+            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null)
+        {
+            const float pad = 8f;
+            float h = line || small == null ? ThingLine : ThingHeight, w = Inner + 2f * pad;
+            RectTransform row = PcKit.Rect(Content, "Thing " + name, Side - pad, Y, w, h);
+            bool on = choice == true;
+            Image back = UiKit.Image(row, on ? PcTheme.A(T.Ink, 0.09f) : Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
+            float x = pad;
+            if (choice != null)
+            {
+                PcKit.Icon(row, "Ring", PcGlyphs.Ring, x, (h - 18f) / 2f, 18f, 18f, on ? T.Acc : T.T2);
+                if (on)
+                {
+                    PcKit.Icon(row, "Dot", PcGlyphs.Dot, x + 4f, (h - 10f) / 2f, 10f, 10f, T.Acc);
+                }
+                x += 28f;
+            }
+            float size = h == ThingLine ? 28f : 30f;
+            if (icon != null)
+            {
+                PcKit.Icon(row, "Icon", icon, x, (h - size) / 2f, size, size, PcTheme.A(tint ?? Color.white, dim ? 0.45f : 1f));
+            }
+            x += 42f;
+            float right = w - pad - (opens ? 20f : 0f);
+            if (opens)
+            {
+                PcKit.Icon(row, "Opens", PcGlyphs.Right, w - pad - 12f, (h - 12f) / 2f, 12f, 12f, T.T2);
+            }
+            float valueW = 0f;
+            if (value != null)
+            {
+                LocText label = Text("ThingValue", value, Side - pad + x, Y, right - x, h, 17f, T.T0, true, TextAlignmentOptions.Right);
+                label.overflowMode = TextOverflowModes.Overflow;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                valueW = PcKit.Width(label, value()) + 14f;
+                if (valueColour != null)
+                {
+                    Every(() => label.color = valueColour());
+                }
+            }
+            float textW = right - x - valueW;
+            LocText title = PcKit.Label(row, "Name", string.Empty, x, small == null || line ? 0f : 5f, textW, small == null || line ? h : 22f, 17f, dim ? T.T2 : T.T0, true);
+            PcKit.SetLines(title, name);
+            float after = line ? Mathf.Min(PcKit.Width(title, name), textW) + 9f : 0f;
+            if (small != null && textW - after > 40f)
+            {
+                LocText under = PcKit.Label(row, "Small", string.Empty, x + after, line ? 1f : 26f, line ? textW - after : right - x, line ? h : 20f, 14.5f, T.T2);
+                under.overflowMode = TextOverflowModes.Ellipsis;
+                string shown = null;
+                Every(() =>
+                {
+                    string text = small();
+                    if (text != shown)
+                    {
+                        shown = text;
+                        UiKit.SetText(under, text);
+                    }
+                    if (smallColour != null)
+                    {
+                        under.color = smallColour();
+                    }
+                });
+            }
+            if (click != null)
+            {
+                PcButton button = row.gameObject.AddComponent<PcButton>();
+                button.Back = back;
+                button.RestColour = back.color;
+                button.HoverColour = PcTheme.A(T.Ink, on ? 0.09f : 0.06f);
+                button.Clicked = click;
+            }
+            PcKit.Tip(row.gameObject, tip);
+            Y += h;
+            return row;
+        }
+
+        /// <summary>A short name and its value.</summary>
+        public readonly struct Fact
+        {
+            public readonly string Name;
+            public readonly Func<string> Value;
+            public readonly string Tip;
+
+            public Fact(string name, Func<string> value, string tip = null)
+            {
+                Name = name;
+                Value = value;
+                Tip = tip;
+            }
+        }
+
+        /// <summary>Facts in two columns, or in one over the full width.</summary>
+        public void Facts(IList<Fact> facts, bool wide)
+        {
+            const float gap = 28f, line = 29f;
+            int columns = wide ? 1 : 2;
+            float w = wide ? Inner : (Inner - gap) / 2f;
+            Y += 4f;
+            for (int i = 0; i < facts.Count; i++)
+            {
+                Fact fact = facts[i];
+                float x = Side + (i % columns) * (w + gap);
+                LocText value = Text("FactValue", fact.Value, x, Y, w, line, 15.5f, T.T0, true, TextAlignmentOptions.Right);
+                value.overflowMode = TextOverflowModes.Overflow;
+                value.textWrappingMode = TextWrappingModes.NoWrap;
+                float nameW = w - PcKit.Width(value, fact.Value()) - 8f;
+                LocText name = PcKit.Label(Content, "Fact", string.Empty, x, Y, nameW, line, 15.5f, T.T2);
+                name.fontSize = Mathf.Clamp(Mathf.Floor(15.5f * nameW / Mathf.Max(1f, PcKit.Width(name, fact.Name))), 12.5f, 15.5f);
+                PcKit.SetLines(name, fact.Name);
+                if (fact.Tip != null)
+                {
+                    name.raycastTarget = true;
+                    PcKit.Tip(name.gameObject, fact.Tip);
+                }
+                if (i % columns == columns - 1 || i == facts.Count - 1)
+                {
+                    Y += line;
+                }
+            }
         }
 
         /// <summary>A wrapped text over the full width.</summary>

@@ -10,6 +10,10 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform card;
         private RectTransform owner;
         private float bottom;
+        private bool borrows;
+        private PcPage head;
+        private PcPage page;
+        private UiScroll scroll;
 
         public RectTransform Card => card;
 
@@ -22,6 +26,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            borrows = true;
             owner = first;
             bottom = lowest;
             float gameWidth = ((RectTransform)game.transform).rect.width;
@@ -33,9 +38,45 @@ namespace GravitasToolkit.Features.PcHud
             Fit();
         }
 
+        /// <summary>A card of ours in the same place: a head that stays and a page that scrolls.</summary>
+        public void DrawOwn(RectTransform root, RectTransform first, float width, float lowest, System.Action<RectTransform, PcPage> drawHead, System.Action<PcPage> drawPage)
+        {
+            float offset = scroll != null ? scroll.Offset : 0f;
+            Drop();
+            owner = first;
+            bottom = lowest;
+            card = PcKit.Panel(root, "Second", 0f, 0f, width, 200f, PcPanelKind.Solid);
+            PcHoverCard.Cover(card);
+            RectTransform band = PcKit.Band(card, width, 90f);
+            using (PcTheme.On(band != null ? PcSurface.Title : PcSurface.Page))
+            {
+                head = new PcPage(card, width);
+                drawHead(card, head);
+            }
+            float room = lowest - PcColumn.Top - head.Y;
+            scroll = UiScroll.Create(card, "Body", 0f, head.Y, width, room);
+            PcKit.ThemeScrollbar(scroll);
+            page = new PcPage(scroll.Content, width - UiScroll.BarWidth);
+            drawPage(page);
+            page.Space(12f);
+            scroll.ContentHeight = page.Y;
+            float h = Mathf.Min(page.Y, room);
+            RectTransform view = (RectTransform)scroll.transform;
+            view.sizeDelta = new Vector2(view.sizeDelta.x, h);
+            card.sizeDelta = new Vector2(width, head.Y + h);
+            scroll.SetOffset(offset);
+            Follow();
+        }
+
         public void Fit()
         {
-            if (card != null)
+            if (card != null && !borrows)
+            {
+                head.Refresh();
+                page.Refresh();
+                Follow();
+            }
+            else if (card != null)
             {
                 card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(piece.Fit() + 16f, bottom - PcColumn.Top));
                 piece.Skin.Scan();
@@ -61,13 +102,25 @@ namespace GravitasToolkit.Features.PcHud
             card.anchoredPosition = new Vector2(Mathf.Max(0f, x), -y);
         }
 
-        public void Tick() => piece.Skin.Tick();
+        public void Tick()
+        {
+            if (borrows)
+            {
+                piece.Skin.Tick();
+            }
+        }
 
         public void Drop()
         {
-            piece.GiveBack();
+            if (borrows)
+            {
+                piece.GiveBack();
+            }
+            borrows = false;
             UiKit.Destroy(card);
             card = null;
+            head = page = null;
+            scroll = null;
         }
     }
 }

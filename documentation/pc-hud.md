@@ -279,14 +279,21 @@ into the new card when the card is drawn again.
 - **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
-  thresholds, tick boxes, "used by hand" and buttons itself; any other side screen, the Material and the Look tabs
+  thresholds, tick boxes, "used by hand" and buttons itself; any other side screen and the Look tab
   are the game's own controls, borrowed and put back.
 - **Card, fixed places**: the priority stands above the action buttons on every tab, where the target has one. All
   problems stand together in the coloured box; the other statuses are in Details (Overview for critters and plants) and
   stay clickable. A status another part of the card already shows is left out (`PcProduction.Tells`).
 - **Contents**: buildings with a capacity setting (storage bins) have none, their own settings show it. An item is "not used
   here" only when nothing in the building takes it, gives it or cools with it (`PcInside.Unwanted`).
-- **Game buttons** (Analyze on a vent): when they are all there is to set, they stand on Overview and there is no Settings tab.
+- **Details of a building** (`PcDetails`): Inside (only what it cannot use, or what a reservoir holds), Uses, Makes, its
+  limits, then whatever else the game or another mod says, then its material (`PcMaterialFacts`) with Change, which
+  replaces the game's Material tab (kept for a building site). A rate is "620 of 1000 g/s" and one value when full.
+  A line of the game is left out only when a row of ours says the same (`ownLines`, `ownStates`, `told`); an unknown
+  one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
+- **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
+- **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
+- **Game buttons**: when they are all there is to set, they stand on Overview and there is no Settings tab; on a vent (Analyze) above the tabs.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
   its own with its own count: a line of Recipes shows the total and changes the chosen material's; Orders has a line for

@@ -62,6 +62,21 @@ namespace GravitasToolkit.Features
 
         public override bool IsWanted(Options options) => options.UnifiedRates;
 
+        /// <summary>A text whose rates are written one way only, for a place with no room for both.</summary>
+        internal static string OneWay(Func<string> text)
+        {
+            bool before = writing;
+            writing = true;
+            try
+            {
+                return text();
+            }
+            finally
+            {
+                writing = before;
+            }
+        }
+
         protected override void InstallPatches()
         {
             Type builder = AccessTools.TypeByName("KleiStringBuilder");
