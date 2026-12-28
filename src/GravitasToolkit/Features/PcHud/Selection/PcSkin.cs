@@ -276,7 +276,7 @@ namespace GravitasToolkit.Features.PcHud
                 case Role.Mark: return IsNeutral(game) ? PcTheme.A(T.Ink, game.grayscale > 0.6f ? 0.13f : 0.5f) : game;
                 case Role.Track: return PcTheme.A(T.Ink, 0.1f);
                 case Role.Thumb: return PcTheme.A(T.Ink, 0.38f);
-                case Role.Field: return PcTheme.A(T.Shade, 0.4f);
+                case Role.Field: return T.FieldBack(0.4f);
                 case Role.Panel: return IsNeutral(game) || IsPink(game) ? Color.clear : game;
                 case Role.Title: return IsNeutral(game) || IsPink(game) ? PcTheme.A(T.Ink, 0.08f) : game;
                 case Role.Frame: return IsPink(game) ? T.Acc : IsNeutral(game) ? T.Line2 : game;

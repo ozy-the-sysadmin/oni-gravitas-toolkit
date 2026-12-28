@@ -657,7 +657,7 @@ namespace GravitasToolkit.Features.PcHud
             if (renaming)
             {
                 RectTransform box = PcKit.Rect(page, "Rename", 0f, 1f, Mathf.Min(room, 420f), 38f);
-                UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);
+                UiKit.Image(box, T.FieldBack(0.4f), PcShapes.Fill(8f, 0f), true);
                 UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
                 TMP_InputField field = PcPage.Field(box, schedule.name, string.Empty, 40, 12f, box.sizeDelta.x - 24f, 38f, TextAlignmentOptions.Left);
                 field.textComponent.fontSize = 19f;

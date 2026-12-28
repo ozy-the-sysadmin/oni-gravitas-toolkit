@@ -213,7 +213,7 @@ namespace GravitasToolkit.Features.PcHud
             right = SortChip(content, PcColumnText.SortName, right, false) - 10f;
             const float H = 30f, Left = 14f;
             float w = right - Left;
-            PcKit.Chip(content, "Filter", Left, 0f, w, H, PcTheme.A(t.Shade, 0.3f));
+            PcKit.Chip(content, "Filter", Left, 0f, w, H, t.FieldBack(0.3f));
             UiKit.Image(PcKit.Rect(content, "FilterEdge", Left, 0f, w, H), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(content, "Lens", PcGlyphs.Lens, Left + 11f, 8f, 14f, 14f, t.T3);
             TMP_InputField field = UiField.Plain(content, filter, PcCardText.Filter, 24, Left + 28f, 0f, w - 36f, H);

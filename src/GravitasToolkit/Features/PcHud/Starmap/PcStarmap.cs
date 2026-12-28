@@ -499,7 +499,7 @@ namespace GravitasToolkit.Features.PcHud
         private void DrawSearch()
         {
             RectTransform box = PcKit.Rect(panel, "Search", 14f, 14f, Width - 28f, 44f);
-            UiKit.Image(box, PcTheme.A(T.Shade, PcScheduleWindow.Light ? 0.1f : 0.35f), PcShapes.Fill(T.RadiusS, 0f), true);
+            UiKit.Image(box, T.FieldBack(0.35f), PcShapes.Fill(T.RadiusS, 0f), true);
             Image edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(T.RadiusS, 0f, 1.5f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 12f, 20f, 20f, T.T2);
             TMP_InputField made = field = PcPage.Field(box, query, PcStarmapText.Find, 40, 42f, Width - 28f - 54f, 44f, TextAlignmentOptions.Left);

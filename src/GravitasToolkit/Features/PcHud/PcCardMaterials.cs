@@ -302,7 +302,7 @@ namespace GravitasToolkit.Features.PcHud
         private void FilterField(float x, float y, float w, float h)
         {
             PcTheme t = PcKit.T;
-            PcKit.Chip(card, "Filter", x, y + 1f, w, h - 2f, PcTheme.A(t.Shade, 0.3f));
+            PcKit.Chip(card, "Filter", x, y + 1f, w, h - 2f, t.FieldBack(0.3f));
             RectTransform edge = PcKit.Rect(card, "FilterEdge", x, y + 1f, w, h - 2f);
             UiKit.Image(edge, t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(card, "Lens", PcGlyphs.Lens, x + 11f, y + 9f, 14f, 14f, t.T3);

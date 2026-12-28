@@ -91,7 +91,7 @@ namespace GravitasToolkit.Features.PcHud
             listX = blockX;
             listW = w + 24f;
             box = PcKit.Rect(block, "Search", x, y, w, h);
-            boxBack = UiKit.Image(box, PcTheme.A(t.Shade, 0.32f), PcShapes.Fill(t.RadiusChip, 0f), true);
+            boxBack = UiKit.Image(box, t.FieldBack(0.32f), PcShapes.Fill(t.RadiusChip, 0f), true);
             boxEdge = UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 16f, (h - 22f) / 2f, 22f, 22f, t.T2);
             placeholder = PcKit.Label(box, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
@@ -205,7 +205,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            boxBack.color = PcTheme.A(t.Shade, focus ? 0.48f : 0.32f);
+            boxBack.color = t.FieldBack(focus ? 0.48f : 0.32f);
             boxEdge.color = focus ? t.Acc : t.Line;
             bool empty = input == null || string.IsNullOrEmpty(input.text);
             placeholder.gameObject.SetActive(empty && !focus);

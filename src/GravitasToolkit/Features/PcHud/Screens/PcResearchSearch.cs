@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.PcHud
         public void DrawField(RectTransform head, float x, float y)
         {
             box = PcKit.Rect(head, "Search", x, y, FieldWidth, 42f);
-            UiKit.Image(box, PcTheme.A(T.Shade, PcScheduleWindow.Light ? 0.1f : 0.32f), PcShapes.Fill(T.RadiusS, 0f), true);
+            UiKit.Image(box, T.FieldBack(0.32f), PcShapes.Fill(T.RadiusS, 0f), true);
             edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(T.RadiusS, 0f, 1.5f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 11f, 20f, 20f, T.T2);
             TMP_InputField made = PcPage.Field(box, query, PcScreensText.SearchResearch, 40, 40f, FieldWidth - 52f, 42f, TextAlignmentOptions.Left);

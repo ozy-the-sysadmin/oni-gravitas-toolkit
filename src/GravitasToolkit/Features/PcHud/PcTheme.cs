@@ -200,6 +200,9 @@ namespace GravitasToolkit.Features.PcHud
             };
         }
 
+        /// <summary>The background of a field to type in: darker than the panel by so much, only a little on a light panel, where its text is dark.</summary>
+        public Color FieldBack(float darker) => A(Shade, PanelBase.grayscale > 0.5f ? 0.1f : darker);
+
         /// <summary>A token colour at another opacity (the mock's rgba(var(--ink), .07) and the like).</summary>
         public static Color A(Color c, float alpha)
         {
