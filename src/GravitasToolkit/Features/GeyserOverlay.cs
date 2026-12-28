@@ -251,6 +251,8 @@ namespace GravitasToolkit.Features
                     outlineLayer = LayerMask.NameToLayer("MaskedOverlayBG");
                     cameraMask = LayerMask.GetMask("MaskedOverlay", "MaskedOverlayBG");
                     Camera.main.cullingMask |= cameraMask;
+                    // The select tool passes over what is on another layer than its own: the geysers could not be clicked.
+                    SelectTool.Instance.SetLayerMask(SelectTool.Instance.GetDefaultLayerMask() | cameraMask);
                     instance.on = true;
                     instance.lastRefresh = float.MinValue;
                     instance.lastOrtho = -1f;
@@ -281,6 +283,7 @@ namespace GravitasToolkit.Features
                     instance.on = false;
                     instance.HideAll();
                     Camera.main.cullingMask &= ~cameraMask;
+                    SelectTool.Instance.ClearLayerMask();
                 }
                 catch (Exception e)
                 {

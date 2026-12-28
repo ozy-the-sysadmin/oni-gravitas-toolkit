@@ -635,7 +635,7 @@ namespace GravitasToolkit.Features.PcHud
                 return new Tuple<Sprite, Color>(PcPlaces.Face(who), Color.white);
             }
             // The marks of an order have no picture of their own: the order's sign.
-            Tag id = target.PrefabID();
+            Tag id = target.TryGetComponent(out KPrefabID kind) ? kind.PrefabTag : Tag.Invalid;
             string sign = id == MovePickupablePlacerConfig.ID ? "action_control" : id == DigPlacerConfig.ID ? "icon_action_dig" : id == MopPlacerConfig.ID ? "icon_action_mop" : null;
             if (sign != null)
             {

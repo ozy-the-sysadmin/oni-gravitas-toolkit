@@ -493,7 +493,8 @@ namespace GravitasToolkit.Features.PcHud
             string key = "r" + category.Id;
             ComplexRecipe now = Chosen(category);
             bool makeable = category.Recipes.Any(recipe => Lacking(recipe) == null);
-            Line line = DrawRecipeLine(page, key, now, TitleOf(category.First), () => Short(category), makeable, redraw);
+            Line line = MaterialFirst() ? DrawMaterialLine(page, key, category, makeable, redraw)
+                : DrawRecipeLine(page, key, now, TitleOf(category.First), () => Short(category), makeable, redraw);
             string tip = category.First.GetUIName(false) + "\n" + Cost(category) + "\n\n" + category.First.description;
             if (category.First.runTimeDescription != null)
             {
@@ -518,10 +519,22 @@ namespace GravitasToolkit.Features.PcHud
         private static string Short(Category category)
         {
             ComplexRecipe now = Chosen(category);
-            string text = string.Join(", ", now.ingredients.Select(NameOf));
-            ComplexRecipe.RecipeElement lacking = Lacking(now);
-            return lacking == null ? text
-                : string.Format(PcSelectionText.Subtitle, text, Stock(lacking.material) <= 0f ? PcSelectionText.None : string.Format(PcSelectionText.InStock, Amount(lacking.material, Stock(lacking.material))));
+            string text = string.Join(", ", now.ingredients.Select(NameOf)), left = Left(now);
+            return left == null ? text : string.Format(PcSelectionText.Subtitle, text, left);
+        }
+
+        /// <summary>What there is of the first material that is short; null when there is enough of all.</summary>
+        private static string Left(ComplexRecipe recipe)
+        {
+            ComplexRecipe.RecipeElement lacking = Lacking(recipe);
+            return lacking == null ? null : Stock(lacking.material) <= 0f ? PcSelectionText.None.text : string.Format(PcSelectionText.InStock, Amount(lacking.material, Stock(lacking.material)));
+        }
+
+        /// <summary>The building takes things apart: the game names its recipes "Iron Ore to Iron". All its lines then start with what goes in.</summary>
+        private static bool MaterialFirst()
+        {
+            return Array.Exists(fab.GetRecipes(), recipe => recipe.nameDisplay == ComplexRecipe.RecipeNameDisplay.IngredientToResult
+                || recipe.nameDisplay == ComplexRecipe.RecipeNameDisplay.Composite);
         }
 
         /// <summary>What the chosen material costs, and whether there is any.</summary>
@@ -632,6 +645,55 @@ namespace GravitasToolkit.Features.PcHud
                 });
             }
             DrawPicture(line.Row, recipe, 10f, (line.Height - 28f) / 2f, 28f, makeable ? 1f : 0.45f);
+            OpenOnClick(line, key, redraw);
+            page.Space(line.Height);
+            return line;
+        }
+
+        /// <summary>A recipe that takes something apart, on one line: what goes in, an arrow, pictures of what comes out.</summary>
+        private static Line DrawMaterialLine(PcPage page, string key, Category category, bool makeable, System.Action redraw)
+        {
+            const float x = PcPage.Side - 8f, textX = 48f, arrowW = 28f, picture = 28f, step = picture + 4f;
+            ComplexRecipe recipe = Chosen(category);
+            string name = string.Join(", ", recipe.ingredients.Select(NameOf));
+            float w = page.Inner + 16f, alpha = makeable ? 1f : 0.45f;
+            float room = w - textX - StepperWidth - 20f - arrowW - recipe.results.Length * step;
+            Line line = new Line { Top = page.Y, Open = open == key };
+            tops[key] = page.Y;
+            line.Row = PcKit.Rect(page.Content, "Line " + name, x, page.Y, w, RecipeHeight);
+            line.Back = UiKit.Image(line.Row, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
+            LocText title = PcKit.Label(line.Row, "Name", string.Empty, textX, 0f, room, 24f, 16.5f, makeable ? T.T0 : T.T2, true);
+            LocText left = PcKit.Label(line.Row, "Left", string.Empty, textX, 0f, 0f, RecipeHeight, 14.5f, T.Att, true);
+            string stock = Left(recipe) ?? string.Empty;
+            float stockW = stock.Length > 0 ? Mathf.Ceil(PcKit.Width(left, stock)) + 8f : 0f;
+            float nameH = Wrap(title, name, room - stockW);
+            line.Height = Mathf.Max(RecipeHeight, nameH + 12f);
+            line.Row.sizeDelta = new Vector2(w, line.Height);
+            Tuple<Sprite, Color> from = Def.GetUISprite(recipe.ingredients[0].material);
+            PcKit.Icon(line.Row, "Icon", from?.first, 10f, (line.Height - picture) / 2f, picture, picture, PcTheme.A(from?.second ?? Color.white, alpha));
+            RectTransform makes = PcKit.Rect(line.Row, "Makes", 0f, 0f, arrowW + recipe.results.Length * step, line.Height);
+            PcKit.Label(makes, "Arrow", "→", 0f, 0f, arrowW, line.Height, 17f, T.T2, false, false, TextAlignmentOptions.Center);
+            for (int i = 0; i < recipe.results.Length; i++)
+            {
+                Tuple<Sprite, Color> made = Def.GetUISprite(recipe.results[i].material, recipe.results[i].facadeID);
+                PcKit.Icon(makes, "Result", made?.first, arrowW + i * step, (line.Height - picture) / 2f, picture, picture, PcTheme.A(made?.second ?? Color.white, alpha));
+            }
+            string shown = null;
+            page.Every(() =>
+            {
+                string text = Left(recipe) ?? string.Empty;
+                if (text == shown)
+                {
+                    return;
+                }
+                shown = text;
+                float textW = text.Length > 0 ? Mathf.Ceil(PcKit.Width(left, text)) + 8f : 0f;
+                float nameW = Mathf.Min(room - textW, Mathf.Ceil(title.GetPreferredValues(name, room - textW, 0f).x) + 2f);
+                UiKit.Place(title.rectTransform, textX, (line.Height - nameH) / 2f, nameW, nameH);
+                UiKit.SetText(left, text);
+                UiKit.Place(left.rectTransform, textX + nameW + 6f, 1f, textW, line.Height);
+                makes.anchoredPosition = new Vector2(textX + nameW + textW, 0f);
+            });
             OpenOnClick(line, key, redraw);
             page.Space(line.Height);
             return line;
