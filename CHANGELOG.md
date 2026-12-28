@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.43.0 - 2026-12-28
+
+### New
+- PC interface: Colony life has its own window. Who needs you is at the left, the next 14 cycles at the right; click a cycle to plan an event there. <!-- PcHud+DupeLifeColonyLife -->
+
 ## v0.42.1 - 2026-12-28
 
 ### Changed
