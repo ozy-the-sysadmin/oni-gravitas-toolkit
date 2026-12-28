@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.47.1 - 2026-12-28
+
+### Changed
+- PC interface: point at an asteroid to read why it has a warning mark, right click to hide those warnings. A hidden alert no longer marks it. <!-- PcHud+HideAlerts -->
+
+### Fixed
+- PC interface: a new Duplicant starts with the priorities the Priorities window shows for their asteroid, even if you never changed them there. <!-- PcHud -->
+
 ## v0.47.0 - 2026-12-28
 
 ### New
