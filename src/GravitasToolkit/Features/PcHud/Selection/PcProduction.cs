@@ -470,7 +470,8 @@ namespace GravitasToolkit.Features.PcHud
             }, typed => fab.SetRecipeQueueCount(order, typed));
             if (line.Open)
             {
-                DrawOpen(page, line, categories.Find(category => category.Id == order.recipeCategoryID), () => order, recipe => Swap(order, recipe), redraw);
+                Category category = categories.Find(one => one.Id == order.recipeCategoryID);
+                DrawOpen(page, line, category, () => order, recipe => Swap(order, recipe), redraw, Varying(category));
             }
         }
 
@@ -1012,7 +1013,7 @@ namespace GravitasToolkit.Features.PcHud
             LocText left = PcKit.Label(row, "Stock", string.Empty, textX, 24f, textW, 20f, 14.5f, T.T2);
             page.Every(() =>
             {
-                UiKit.SetText(left, Of(part.material, Stock(part.material), part.amount));
+                UiKit.SetText(left, Of(part.material, part.amount, Stock(part.material)));
                 left.color = Stock(part.material) < part.amount ? T.Att : T.T2;
             });
 

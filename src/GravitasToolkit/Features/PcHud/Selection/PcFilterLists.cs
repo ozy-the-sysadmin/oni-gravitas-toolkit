@@ -95,7 +95,8 @@ namespace GravitasToolkit.Features.PcHud
                 Picture = Def.GetUISprite(tag),
                 Name = tag.ProperNameStripLink(),
                 Small = tag == chosen && Waits(screen) ? (string)PcSelectionText.WaitingWorker : null,
-                Value = () => PcSettings.Amount(tag),
+                // What the tile holds already stands above; the colony's free stock beside it would read as "none".
+                Value = tag == chosen && screen is SingleItemSelectionSideScreen ? (Func<string>)null : () => PcSettings.Amount(tag),
                 On = tag == chosen,
                 Click = () => Pick(screen, row, redraw),
             };
