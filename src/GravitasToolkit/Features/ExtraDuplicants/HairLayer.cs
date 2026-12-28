@@ -14,8 +14,8 @@ namespace GravitasToolkit.Features
     /// some anims (incapacitated, drowning, out of reach) ask for frame 3, past the symbol's 3 frames, which draws
     /// snapto_hair_always frame 0, the front of the hair (MinionIdentity.OnSpawn overrides it with the hair symbol);
     /// others (eating at a table, sleeping in a bed) draw snapto_hair_always itself, frame 0.
-    /// Under a hat it follows snapto_hat_hair; with neither shown (helmets, suits) it hides. A style whose behind-body
-    /// part is all above the head (a bun) has a "_front_hat" anim, blank, played under a hat.
+    /// Under a hat it follows snapto_hat_hair and plays the style's "_front_hat" anim, cut to what fits under a hat; with
+    /// neither shown (helmets, suits) it hides.
     /// Not saved: added again when the Duplicant spawns (<see cref="ExtraDuplicants"/>).
     /// </summary>
     internal sealed class HairLayer : MonoBehaviour
@@ -186,9 +186,21 @@ namespace GravitasToolkit.Features
             anim.setScaleFromAnim = body.setScaleFromAnim;
             anim.animOverrideSize = body.animOverrideSize;
             anim.AnimFiles = new[] { Assets.GetAnim(LayerAnim) };
+            batchSlot = FreeBatchSlots.Count > 0 ? FreeBatchSlots.Pop() : usedBatchSlots++;
+            anim.SetBatchGroupOverride(LayerAnim + batchSlot);
             go.SetActive(true);
             return anim;
         }
+
+        /// <summary>
+        /// Each layer in a canvas has a batch of its own: a canvas renderer draws the whole batch of its anim, and up to 30
+        /// anims of one group share a batch, so in a list every row's hair was drawn again by the rows after it, over the
+        /// hats. (A Duplicant's body has its own batch already.) The game never frees a batch set, so the numbers that name
+        /// them are used again.
+        /// </summary>
+        private int batchSlot = -1;
+        private static readonly System.Collections.Generic.Stack<int> FreeBatchSlots = new System.Collections.Generic.Stack<int>();
+        private static int usedBatchSlots;
 
         /// <summary>
         /// Turned off, a UI anim's canvas renderer keeps the last picture it was given (KBatchedAnimCanvasRenderer only
@@ -214,6 +226,10 @@ namespace GravitasToolkit.Features
 
         private void OnDestroy()
         {
+            if (batchSlot >= 0)
+            {
+                FreeBatchSlots.Push(batchSlot);
+            }
             if (layer != null)
             {
                 Util.KDestroyGameObject(layer.gameObject);
@@ -299,7 +315,7 @@ namespace GravitasToolkit.Features
                 if (hat != shownHat)
                 {
                     shownHat = hat;
-                    layer.Play(hat && layer.HasAnimation(animNames[1]) ? animNames[1] : animNames[0], KAnim.PlayMode.Loop);
+                    layer.Play(animNames[hat ? 1 : 0], KAnim.PlayMode.Loop);
                     canvasMatrix = default;
                 }
                 if (ui)
