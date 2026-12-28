@@ -2,11 +2,12 @@
 // fitted hair parts. Run by hair-kanim.ps1; documentation/extra-duplicants.md describes the art pipeline.
 //
 // gt_hair      the game's own hair layer: per style hair_gt_<s> and hat_hair_gt_<s>, frames 0 front (the part over
-//              the head), 1 back, 2 profile (the whole hairstyle), drawn as part of the Duplicant's own anim.
+//              the head), 1 back, 2 profile (the whole hairstyle), drawn as part of the Duplicant's own anim. The hat
+//              version is cut to what fits under a hat (HatCut), at half scale; its front holds all the hair under the
+//              hat's crown.
 // gt_hairlayer our extra layer (Features/ExtraDuplicants/HairLayer.cs), front view only: per style symbol gtl_<s>,
-//              frame 0 the part behind the body; anim "<s>_front", one frame, one element at identity, played on a
-//              tracker that follows the Duplicant's snapto_hair. A style marked "hatHidesLow" (its behind-body part is
-//              all above the head, a bun) also gets frame 1 blank and anim "<s>_front_hat", played under a hat.
+//              frames 0 the part behind the body, 1 what a hat leaves of it below the brim; anims "<s>_front" and "<s>_front_hat", one
+//              frame, one element at identity, played on a tracker that follows the Duplicant's snapto_hair.
 // Boxes are in anim units around the hair pivot (y down), the same space as the parts' boxes.
 using System;
 using System.Collections.Generic;
@@ -44,7 +45,7 @@ public static class HairKanim
 
     static Bitmap Load(string path) { using (var b = new Bitmap(path)) return new Bitmap(b); }
 
-    // manifest: [{ "style": "t02", "color": null | "blue", "hatHidesLow": true }, ...]; parts from <src>\layered
+    // manifest: [{ "style": "t02", "color": null | "blue" }, ...]; parts from <src>\layered
     // (parts.json + PNGs), colour variants from <src>\colors\<key>__<color>.png (same boxes).
     public static string Build(string src, string manifestPath, string outAnimDir)
     {
@@ -72,11 +73,12 @@ public static class HairKanim
             string id = "gt_" + s;
             Region front = part(s + "_front"), back = part(s + "_back"), profile = part(s + "_profile");
             hair.Add(new Symbol { Name = "hair_" + id, Frames = new[] { front, back, profile } });
-            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { front, back, profile } });
-            bool hatHidesLow = entry.ContainsKey("hatHidesLow") && (bool)entry["hatHidesLow"];
             Region low = part(s + "_front_low");
             if (low.Image != null && front.Image != null) Seal(low, front);
-            layer.Add(new Symbol { Name = "gtl_" + s, Frames = hatHidesLow ? new[] { low, blank } : new[] { low } });
+            Region hatFront = Over(front, Masked(low, (x, y) => InCrown(x, y - CrownOverlap)));
+            Region hatLow = Masked(low, (x, y) => !InCrown(x, y));
+            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { HatCut(hatFront, 0, blank), HatCut(back, 1, blank), HatCut(profile, 2, blank) } });
+            layer.Add(new Symbol { Name = "gtl_" + s, Frames = new[] { low, HatCut(hatLow, 0, blank) } });
             styles.Add(s);
         }
         report.AppendLine(Write(Path.Combine(outAnimDir, "gt_hair"), "gt_hair", hair, null, blank));
@@ -162,6 +164,184 @@ public static class HairKanim
         return false;
     }
 
+    // Where hair may show under a hat, per view (front, back, profile): on or below this line, x, y pairs in hair space
+    // from left to right. It is the zone that all of the game's closed hats cover, drawn in by 2 units; the game's own hat
+    // hair fills the same dome. Past either end, below the hat's brim, hair may widen again, on a slope.
+    static readonly double[][] HatLine =
+    {
+        new double[] { -87, 22, -85, 0, -79, -12, -71, -17, -63, -22, -55, -29, -47, -33, -35, -37, -15, -39, 9, -38, 25, -31, 41, -24, 49, -13, 55, 4, 57, 8 },
+        new double[] { -87, 22, -82, 5, -78, -4, -70, -20, -62, -26, -46, -33, -30, -38, -6, -39, 10, -38, 26, -33, 34, -26, 42, -23, 50, -10, 58, 12, 62, 20 },
+        new double[] { -92, 20, -90, 8, -83, -6, -75, -11, -67, -24, -59, -29, -43, -34, -27, -38, -3, -39, 21, -35, 37, -25, 45, -17, 53, 0, 56, 10 },
+    };
+    const double ShoulderSlope = 0.6;
+
+    static double HatTop(double[] line, double x)
+    {
+        int last = line.Length - 2;
+        if (x <= line[0]) return line[1] + 2 + (line[0] - x) * ShoulderSlope;
+        if (x >= line[last]) return line[last + 1] + 2 + (x - line[last]) * ShoulderSlope;
+        int i = 0;
+        while (x > line[i + 2]) i += 2;
+        double t = (x - line[i]) / (line[i + 2] - line[i]);
+        return line[i + 1] + t * (line[i + 3] - line[i + 1]);
+    }
+
+    // Under a hat, the front view's hair inside the crown (between the ends of HatLine, down to BrimDepth below the line
+    // that joins them) is in the game's hat hair symbol, always drawn under the hat; only the hair below the brim is in
+    // our layer, which an event popup draws in front of the body. The two overlap a little, so no seam shows.
+    const double CrownOverlap = 3, BrimDepth = 10;
+
+    static bool InCrown(double x, double y)
+    {
+        double[] line = HatLine[0];
+        double x0 = line[0], y0 = line[1], x1 = line[line.Length - 2], y1 = line[line.Length - 1];
+        return x >= x0 && x <= x1 && y < y0 + (x - x0) / (x1 - x0) * (y1 - y0) + BrimDepth;
+    }
+
+    static Region Masked(Region r, Func<double, double, bool> keep)
+    {
+        if (r.Image == null) return r;
+        int w = r.Image.Width, h = r.Image.Height;
+        var image = new Bitmap(r.Image);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (!keep(r.X0 + (x + 0.5) * (r.X1 - r.X0) / w, r.Y0 + (y + 0.5) * (r.Y1 - r.Y0) / h)) image.SetPixel(x, y, Color.Transparent);
+        return new Region { Image = image, X0 = r.X0, Y0 = r.Y0, X1 = r.X1, Y1 = r.Y1 };
+    }
+
+    // One picture of two, at one pixel per anim unit.
+    static Region Over(Region top, Region bottom)
+    {
+        if (bottom.Image == null) return top;
+        if (top.Image == null) return bottom;
+        double x0 = Math.Min(top.X0, bottom.X0), y0 = Math.Min(top.Y0, bottom.Y0);
+        int w = (int)Math.Ceiling(Math.Max(top.X1, bottom.X1) - x0), h = (int)Math.Ceiling(Math.Max(top.Y1, bottom.Y1) - y0);
+        var image = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color t = At(top, x0 + x + 0.5, y0 + y + 0.5), b = At(bottom, x0 + x + 0.5, y0 + y + 0.5);
+                double ta = t.A / 255.0, ba = b.A / 255.0 * (1 - ta), a = ta + ba;
+                if (a > 0) image.SetPixel(x, y, Color.FromArgb((int)Math.Round(a * 255), (int)((t.R * ta + b.R * ba) / a), (int)((t.G * ta + b.G * ba) / a), (int)((t.B * ta + b.B * ba) / a)));
+            }
+        return new Region { Image = image, X0 = x0, Y0 = y0, X1 = x0 + w, Y1 = y0 + h };
+    }
+
+    static Color At(Region r, double x, double y)
+    {
+        int u = (int)Math.Floor((x - r.X0) / (r.X1 - r.X0) * r.Image.Width), v = (int)Math.Floor((y - r.Y0) / (r.Y1 - r.Y0) * r.Image.Height);
+        return u < 0 || v < 0 || u >= r.Image.Width || v >= r.Image.Height ? Color.Transparent : r.Image.GetPixel(u, v);
+    }
+
+    const int CutOutline = 4;         // px: the hair's black contour, drawn again along the cut
+    const int CutScrap = 800;         // px: a piece smaller than this that the cut leaves loose goes (a hairpin's beads)
+
+    // The hat version of a picture: cut along HatLine and trimmed.
+    static Region HatCut(Region r, int view, Region blank)
+    {
+        if (r.Image == null) return r;
+        int w = r.Image.Width, h = r.Image.Height;
+        double sx = (r.X1 - r.X0) / w, sy = (r.Y1 - r.Y0) / h;
+        const int sub = 4;
+        var keep = new double[w, h];
+        var gone = new bool[w, h];
+        for (int x = 0; x < w; x++)
+            for (int k = 0; k < sub; k++)
+            {
+                double top = HatTop(HatLine[view], r.X0 + (x + (k + 0.5) / sub) * sx);
+                for (int y = 0; y < h; y++)
+                    keep[x, y] += Math.Max(0, Math.Min(1, (r.Y0 + (y + 1) * sy - top) / sy)) / sub;
+            }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                gone[x, y] = keep[x, y] < 0.5 && r.Image.GetPixel(x, y).A >= 128;
+        var image = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color c = r.Image.GetPixel(x, y);
+                double near = double.MaxValue;
+                for (int dy = -CutOutline - 1; dy <= CutOutline + 1; dy++)
+                    for (int dx = -CutOutline - 1; dx <= CutOutline + 1; dx++)
+                    {
+                        int u = x + dx, v = y + dy;
+                        if (u >= 0 && v >= 0 && u < w && v < h && gone[u, v]) near = Math.Min(near, Math.Sqrt(dx * dx + dy * dy));
+                    }
+                double light = Math.Max(0, Math.Min(1, near - CutOutline));
+                image.SetPixel(x, y, Color.FromArgb((int)(c.A * keep[x, y]), (int)(c.R * light), (int)(c.G * light), (int)(c.B * light)));
+            }
+        DropScraps(image, r.Image);
+        Rectangle box = Drawn(image);
+        if (box.IsEmpty) return blank;
+        return new Region
+        {
+            Image = Bleed(Half(image, box)),
+            X0 = r.X0 + box.Left * sx, Y0 = r.Y0 + box.Top * sy, X1 = r.X0 + box.Right * sx, Y1 = r.Y0 + box.Bottom * sy,
+        };
+    }
+
+    // At half scale, the density of the game's own anims: at full scale the hat pictures would double the atlas.
+    static Bitmap Half(Bitmap image, Rectangle box)
+    {
+        var half = new Bitmap(box.Width / 2, box.Height / 2, PixelFormat.Format32bppArgb);
+        for (int y = 0; y < half.Height; y++)
+            for (int x = 0; x < half.Width; x++)
+            {
+                int a = 0, red = 0, green = 0, blue = 0;
+                for (int k = 0; k < 4; k++)
+                {
+                    int u = box.Left + 2 * x + k % 2, v = box.Top + 2 * y + k / 2;
+                    if (u >= image.Width || v >= image.Height) continue;
+                    Color c = image.GetPixel(u, v);
+                    a += c.A; red += c.R * c.A; green += c.G * c.A; blue += c.B * c.A;
+                }
+                if (a > 0) half.SetPixel(x, y, Color.FromArgb(a / 4, red / a, green / a, blue / a));
+            }
+        return half;
+    }
+
+    // The box of what is drawn, a transparent pixel around it where there is room, its sides even.
+    static Rectangle Drawn(Bitmap image)
+    {
+        int x0 = image.Width, y0 = image.Height, x1 = -1, y1 = -1;
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+                if (image.GetPixel(x, y).A > 0) { x0 = Math.Min(x0, x); y0 = Math.Min(y0, y); x1 = Math.Max(x1, x); y1 = Math.Max(y1, y); }
+        if (x1 < 0) return Rectangle.Empty;
+        x0 = Math.Max(0, x0 - 1); y0 = Math.Max(0, y0 - 1); x1 = Math.Min(image.Width, x1 + 2); y1 = Math.Min(image.Height, y1 + 2);
+        return new Rectangle(x0, y0, (x1 - x0 + 1) / 2 * 2, (y1 - y0 + 1) / 2 * 2);
+    }
+
+    static void DropScraps(Bitmap image, Bitmap uncut)
+    {
+        int w = image.Width, h = image.Height;
+        var seen = new bool[w, h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (seen[x, y] || image.GetPixel(x, y).A == 0) continue;
+                var piece = new List<Point> { new Point(x, y) };
+                bool loosened = false;
+                seen[x, y] = true;
+                for (int i = 0; i < piece.Count; i++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int u = piece[i].X + dx, v = piece[i].Y + dy;
+                            if (u < 0 || v < 0 || u >= w || v >= h || seen[u, v]) continue;
+                            if (image.GetPixel(u, v).A == 0)
+                            {
+                                loosened |= uncut.GetPixel(u, v).A > 0;
+                                continue;
+                            }
+                            seen[u, v] = true;
+                            piece.Add(new Point(u, v));
+                        }
+                if (!loosened || piece.Count >= CutScrap) continue;
+                foreach (Point p in piece) image.SetPixel(p.X, p.Y, Color.Transparent);
+            }
+    }
+
     // Packs the distinct images (shelves, 2 px apart), writes <name>_0.png, <name>_build.bytes, <name>_anim.bytes.
     static string Write(string dir, string name, List<Symbol> symbols, List<string> animStyles, Region blank)
     {
@@ -241,8 +421,7 @@ public static class HairKanim
                 for (int k = 0; k < animStyles.Count; k++)
                 {
                     anims.Add(Tuple.Create(animStyles[k] + "_front", symbols[k], 0));
-                    if (symbols[k].Frames.Length > 1)
-                        anims.Add(Tuple.Create(animStyles[k] + "_front_hat", symbols[k], 1));
+                    anims.Add(Tuple.Create(animStyles[k] + "_front_hat", symbols[k], 1));
                 }
             f.Write(anims.Count);
             foreach (var a in anims)

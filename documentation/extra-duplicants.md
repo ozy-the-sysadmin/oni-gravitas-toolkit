@@ -46,13 +46,23 @@ that line: a beard band goes behind, a lock falling over the face stays. In the 
 per style ("Hair front (over body)" / "Hair front (behind body)").
 
 `HairLayer` is an effect sprite on a `KBatchedAnimTracker` that follows `snapto_hair` (or `snapto_hat_hair` under a hat;
-hidden when neither shows), plays `<style>_front` while snapto_hair shows frame 0 or 3 in the body's current frame (hidden
-otherwise), behind the body. Known limits: the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since they could not carry the behind-body part of the front view; the hat versions reuse the
-front art. Under a hat, a style marked `hatHidesLow` in `hairstyles.json` (its behind-body part is all above the head:
-a bun, an updo, a flat-top) plays a blank `<style>_front_hat` in the front view, so nothing pokes out above the hat;
-the others keep their behind-body part. An event popup draws the layer in front of the body, so a bun left on would
-cover the hat there. In the back and profile views under a hat the whole hairstyle is the hat-hair symbol
-(`hat_hair_gt_<style>`, frames 1 and 2), where the game puts its own hat hair.
+hidden when neither shows), plays `<style>_front` (`<style>_front_hat` under a hat) while snapto_hair shows frame 0 or 3 in the body's current frame (hidden
+otherwise), behind the body. Known limits: the Printing Pod and new-colony cards (UI anims) get the layer as a UI anim beside the body, drawn before it in the canvas; other portraits in menus draw only the game layer (front part over the head), and the main menu and item-drop screen (`UIDupeRandomizer`) never pick these personalities, since they could not carry the behind-body part of the front view.
+
+### Under a hat
+
+The hat is drawn over `snapto_hat_hair`, in the same place, so a hat hides only the hair inside its crown. The hat
+pictures (`hat_hair_gt_<style>` and the layer's `<style>_front_hat`) are the style's own art, cut by `HairKanim.cs`
+(`HatCut`):
+
+- Above the brim, hair stays only inside the zone that all of the game's closed hats cover (`HatLine`, measured on the 46
+  of them; the game's own hat hair fills the same dome). That dome shows through the open hats (headband, research).
+- Outside it, hair starts at the brim and widens on a slope (`ShoulderSlope`), so a ponytail or an afro comes out from
+  under the hat. Everything below stays.
+- The black contour is drawn again along the cut; small pieces the cut leaves loose (hairpin beads) go.
+- Front view: the hair inside the crown is all in the game's hat-hair symbol, and the layer has only what is below the
+  brim, because an event popup draws the layer in front of the body.
+- They are at half scale, or the atlas would double.
 
 Seen in game and handled: a Duplicant whose hair comes from a mod kanim was not drawn after a paused load or print until
 its symbol overrides were re-applied after the load (`HairLayer` re-applies them 3, 30, 90 and 240 frames after it
@@ -61,6 +71,10 @@ every content personality's name and bio there (this also fixed other mods' Dupl
 
 In a canvas the layer is the body's sibling. A UI anim that is turned off keeps its last picture on its canvas renderer, so
 `HairLayer` clears it when the layer hides, and hides it when the body alone is turned off.
+
+Each layer in a canvas needs a batch of its own (`SetBatchGroupOverride`): a canvas renderer draws the whole batch of
+its anim, and up to 30 anims of one group share a batch, so in a list of Duplicants every row's hair was drawn again by
+the rows after it, over the hats.
 
 The second layer uses the Default material: an effect's own (Simple) shader ignores the highlight colour, so the
 hair outside the head stayed dark while the Duplicant was selected or hovered. `HairLayer` copies the body's highlight,
@@ -113,6 +127,6 @@ would leave the canvas shrinks the whole face. The loader clamps the texture (a 
 ## Follow-ups
 
 - Personality names and bios are English only, in the JSON; translation keys could come from a `strings` table.
-- The hair atlases (`gt_hair` 2048x4096, `gt_hairlayer` 1024x2048) are at 1 px per anim unit; halving them (the game's own atlases are 0.5) would
+- The hair atlases (`gt_hair` 2048x4096, `gt_hairlayer` 2048x2048) are at 1 px per anim unit, hat pictures at 0.5; halving them (the game's own atlases are 0.5) would
   save memory.
 - A hairdresser (change a Duplicant's hairstyle) and hair colour variants are ideas the owner raised, not built.
