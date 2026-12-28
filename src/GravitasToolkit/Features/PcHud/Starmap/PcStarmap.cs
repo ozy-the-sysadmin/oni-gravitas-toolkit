@@ -523,6 +523,7 @@ namespace GravitasToolkit.Features.PcHud
                 made.text = string.Empty;
                 made.DeactivateInputField();
             });
+            PcKit.Clear(made);
             head.Space(64f);
         }
 

@@ -82,6 +82,7 @@ namespace GravitasToolkit.Features.PcHud
             made.onValueChanged.AddListener(text => Typed(made, text));
             made.onSubmit.AddListener(_ => Take(made));
             made.onEndEdit.AddListener(_ => Ended(made));
+            PcKit.Clear(made);
             PcStepKeys keys = made.gameObject.AddComponent<PcStepKeys>();
             keys.Field = made;
             keys.Step = by => Light(lit + by);

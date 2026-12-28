@@ -37,6 +37,8 @@ namespace GravitasToolkit.Features.PcHud
         private Image boxEdge;
         private LocText placeholder;
         private TMP_InputField input;
+        private GameObject keyCap;
+        private GameObject clear;
         private RectTransform list;
         private PcSearchScreen screen;
         private float listX, listW, fieldTop;
@@ -93,12 +95,14 @@ namespace GravitasToolkit.Features.PcHud
             boxEdge = UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 16f, (h - 22f) / 2f, 22f, 22f, t.T2);
             placeholder = PcKit.Label(box, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
-            input = UiField.Plain(box, string.Empty, string.Empty, 40, 46f, 2f, w - 92f, h - 4f);
+            input = UiField.Plain(box, string.Empty, string.Empty, 40, 46f, 2f, w - 56f, h - 4f);
             StyleInput(input, t);
             // Over the field (whose own picture is cleared), so nothing of the field can cover it; it takes no clicks.
             placeholder.transform.SetAsLastSibling();
             RectTransform cap = PcKit.KeyCap(box, "/", w - 36f, (h - 24f) / 2f);
             cap.name = "KeyCap";
+            keyCap = cap.gameObject;
+            clear = PcKit.Clear(input);
             PcButton click = box.gameObject.AddComponent<PcButton>();
             click.Plain = true;
             click.Silent = true;
@@ -205,6 +209,8 @@ namespace GravitasToolkit.Features.PcHud
             boxEdge.color = focus ? t.Acc : t.Line;
             bool empty = input == null || string.IsNullOrEmpty(input.text);
             placeholder.gameObject.SetActive(empty && !focus);
+            keyCap.SetActive(empty);
+            clear.SetActive(!empty);
         }
 
         /// <summary>Every frame: "/" opens the field, Up/Down move the lit row while it has focus.</summary>

@@ -397,6 +397,7 @@ namespace GravitasToolkit.Features.PcHud
                 search = text.Trim();
                 redraw();
             });
+            PcKit.Clear(field);
             page.Space(42f);
         }
 

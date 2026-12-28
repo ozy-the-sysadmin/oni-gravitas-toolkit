@@ -14,5 +14,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString SpeedNormal = "Normal speed";
         public static LocString SpeedFast = "Fast speed";
         public static LocString SpeedFastest = "Fastest speed";
+
+        // Search fields.
+        public static LocString ClearSearch = "Clear";
     }
 }

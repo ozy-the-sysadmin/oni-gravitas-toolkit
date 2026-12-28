@@ -314,6 +314,35 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>
+        /// The × at the right end of a search field, there while something is typed: it empties the field and leaves the
+        /// keyboard in it. It takes its place from the field's own width. Returned for a caller that empties the field itself.
+        /// </summary>
+        public static GameObject Clear(TMP_InputField field)
+        {
+            const float Size = 26f;
+            RectTransform box = (RectTransform)field.transform;
+            Vector2 size = box.sizeDelta;
+            box.sizeDelta = new Vector2(size.x - Size, size.y);
+            // In the field: a press on it leaves the field selected, so whatever hangs on the search stays open.
+            RectTransform rt = Rect(box, "Clear", size.x - Size + 4f, (size.y - Size) / 2f, Size, Size);
+            PcButton button = rt.gameObject.AddComponent<PcButton>();
+            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(Size / 2f, 0f), true);
+            button.Plain = true;
+            button.IconImage = Icon(rt, "Icon", PcGlyphs.Cross, 6f, 6f, 14f, 14f);
+            button.IconTint = T.T1;
+            button.Clicked = () =>
+            {
+                field.text = string.Empty;
+                UiKit.Focus(field, false);
+            };
+            button.Refresh();
+            Tip(rt.gameObject, PcHudText.ClearSearch);
+            rt.gameObject.SetActive(field.text.Length > 0);
+            field.onValueChanged.AddListener(text => rt.gameObject.SetActive(text.Length > 0));
+            return rt.gameObject;
+        }
+
+        /// <summary>
         /// A square button with the theme's states (rest, hover, on), an icon and an optional corner key: the overlays,
         /// categories, tools and screens all use it. <paramref name="click"/> runs on a left click.
         /// </summary>

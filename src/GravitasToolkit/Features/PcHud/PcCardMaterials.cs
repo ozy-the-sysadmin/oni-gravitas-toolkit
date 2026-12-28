@@ -323,6 +323,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             filterField.caretColor = t.Acc;
             filterField.onValueChanged.AddListener(OnFilter);
+            PcKit.Clear(filterField);
         }
 
         private void OnFilter(string text)
