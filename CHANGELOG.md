@@ -2,6 +2,16 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.40.0 - 2026-12-27
+
+### New
+- PC interface: a small button at the top left opens the colony's diagnostics. <!-- PcHud -->
+- PC interface: a notice shows what a finished research unlocks; click a building in it to build it. <!-- PcHud -->
+
+### Changed
+- PC interface: robot boosters, germ types and auto-compost are plain switches in the card. <!-- PcHud -->
+- PC interface: messages and tutorials open in a window beside the alerts, which moves by its title; "Research Complete" opens Research on that technology. <!-- PcHud -->
+
 ## v0.39.0 - 2026-12-27
 
 ### New
