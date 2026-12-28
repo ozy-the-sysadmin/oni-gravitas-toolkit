@@ -234,6 +234,10 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public Dictionary<string, float> LoadSeconds { get; set; } = new Dictionary<string, float>();
 
+        /// <summary>Where the player put the windows that move (<see cref="WindowMove"/>), by name: the middle of the title across the screen, its top down it, as shares.</summary>
+        [JsonProperty]
+        public Dictionary<string, float[]> WindowPlaces { get; set; } = new Dictionary<string, float[]>();
+
         [Option("Autosave waits for drags", "An autosave waits until you release the mouse instead of interrupting a drag.", Interface)]
         [JsonProperty]
         public bool AutosaveDragFix { get; set; } = true;

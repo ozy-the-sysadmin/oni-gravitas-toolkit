@@ -73,7 +73,15 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<Hit> index = new List<Hit>();
         private Dictionary<string, SearchUtil.TechCache> terms;
 
-        public PcResearchData()
+        private static PcResearchData current;
+
+        /// <summary>This colony's, built when first asked for.</summary>
+        public static PcResearchData Current => current ?? (current = new PcResearchData());
+
+        /// <summary>Colony left, or the interface goes.</summary>
+        public static void Drop() => current = null;
+
+        private PcResearchData()
         {
             List<ComplexRecipe> recipes = ComplexRecipeManager.Get().recipes
                 .Where(recipe => Game.IsCorrectDlcActiveForCurrentSave(recipe) && !recipe.IsAnyProductDeprecated() && recipe.fabricators != null).ToList();

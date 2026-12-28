@@ -58,6 +58,12 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Bottom of the alerts list (the card never rises above it).</summary>
         public static float AlertsBottom;
 
+        /// <summary>Width of the build block's search field.</summary>
+        public static float SearchWidth;
+
+        /// <summary>The build menu's category or the search's list is open above the bar.</summary>
+        public static bool BuildOpen;
+
         /// <summary>Right edge of the build block (the overlays block starts after it).</summary>
         public static float BuildRight;
 
@@ -125,6 +131,8 @@ namespace GravitasToolkit.Features.PcHud
             TimeRight = Margin + 744f;
             ScreensLeft = Right;
             AlertsBottom = 400f;
+            SearchWidth = 0f;
+            BuildOpen = false;
             BuildRight = Margin;
             OverlaysRight = Margin;
             ToolsLeft = Right;

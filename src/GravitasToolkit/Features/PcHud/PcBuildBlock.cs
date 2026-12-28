@@ -141,6 +141,7 @@ namespace GravitasToolkit.Features.PcHud
             BuildCopy(copyX, copyW, h - 16f, tight);
             drawer.Build(root);
 
+            PcLayout.SearchWidth = fieldW;
             PcLayout.BuildRight = x0 + blockWidth;
             PcLayout.LeftStackTop = PcLayout.BarTop;
             structure = Structure();
@@ -286,6 +287,7 @@ namespace GravitasToolkit.Features.PcHud
                 drawer.Refresh(null, 0f, 0f, 0f, 0f);
             }
             PcLayout.LeftStackTop = float.IsNaN(drawer.Top) ? PcLayout.BarTop : drawer.Top;
+            PcLayout.BuildOpen = search.Open || !float.IsNaN(drawer.Top);
             RefreshCopy();
         }
 

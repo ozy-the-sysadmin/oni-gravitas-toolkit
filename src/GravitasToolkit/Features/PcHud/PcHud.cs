@@ -46,6 +46,9 @@ namespace GravitasToolkit.Features.PcHud
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
             Postfix(AccessTools.Method(typeof(HoverTextScreen), nameof(HoverTextScreen.Update)), nameof(HoverTextScreenUpdate_Postfix), "HoverTextScreen.Update");
             Postfix(AccessTools.Method(typeof(ResearchScreen), nameof(ResearchScreen.ZoomToTech)), nameof(ZoomToTech_Postfix), "ResearchScreen.ZoomToTech");
+            Postfix(AccessTools.Method(typeof(ResearchEntry), nameof(ResearchEntry.ResearchCompleted)), nameof(ResearchCompleted_Postfix), "ResearchEntry.ResearchCompleted");
+            Prefix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Prefix), "NotificationScreen.ShowMessage");
+            Postfix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Postfix), "NotificationScreen.ShowMessage");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ScreenUpdate)), nameof(ReportScreenUpdate_Prefix), "ReportScreen.ScreenUpdate");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ShowReport)), nameof(ShowReport_Prefix), "ReportScreen.ShowReport");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
@@ -54,6 +57,7 @@ namespace GravitasToolkit.Features.PcHud
             Ticker.Start();
             Ticker.Update += PcHudLayer.Tick;
             ForgetOnSceneLoad(PcHudLayer.OnSceneLeft);
+            ForgetOnSceneLoad(PcResearchNotice.Drop);
             ForgetOnSceneLoad(PcPriorityLevels.Forget);
             ForgetOnSceneLoad(PcFood.Forget);
         }
@@ -81,6 +85,44 @@ namespace GravitasToolkit.Features.PcHud
             catch (Exception e)
             {
                 Log.WarnOnce("PcHud.ZoomToTech", e);
+            }
+        }
+
+        /// <summary>A research is done: not one that the save says is (<paramref name="notify"/> false).</summary>
+        private static void ResearchCompleted_Postfix(ResearchEntry __instance, bool notify)
+        {
+            try
+            {
+                if (notify && Serves)
+                {
+                    PcResearchNotice.Done(__instance.targetTech);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ResearchNotice", e);
+            }
+        }
+
+        /// <summary>A finished research has no message window: it opens Research on it, when that can open.</summary>
+        private static bool ShowMessage_Prefix(MessageNotification mn)
+        {
+            try
+            {
+                return !Serves || !PcMessages.OpenResearch(mn);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ResearchMessage", e);
+                return true;
+            }
+        }
+
+        private static void ShowMessage_Postfix(NotificationScreen __instance, MessageNotification mn, bool __runOriginal)
+        {
+            if (__runOriginal && Serves)
+            {
+                PcMessages.Show(__instance.messageDialog, mn.message);
             }
         }
 
@@ -192,6 +234,7 @@ namespace GravitasToolkit.Features.PcHud
             if (!Active)
             {
                 PcHudLayer.Forget();
+                PcResearchNotice.Drop();
             }
         }
     }

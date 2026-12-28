@@ -32,10 +32,12 @@ namespace GravitasToolkit.Features.PcHud
             new PcPriorityRow(),
             new PcCard(),
             new PcGamePieces(),
+            new PcResearchNotice(),
             new PcColumn(),
             new PcSelection(),
             new PcStarmap(),
             new PcWindows(),
+            new PcMessages(),
             new PcHoverCard(),
             new PcTooltips(),
         };

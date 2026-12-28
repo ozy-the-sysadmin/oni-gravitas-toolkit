@@ -22,8 +22,10 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcTheme.cs`, `Themes/*.json` | Themes as data |
 | `PcKit.cs`, `PcShapes.cs`, `PcGlyphs.cs`, `PcMirror.cs` | Panels, labels, buttons, key caps; panel shapes; the few glyphs we draw; mirrors of the game's widgets |
 | `PcHold.cs` | When a window or the card waits before drawing itself again |
-| `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time |
-| `PcAlerts*.cs` | Top-left under the time panel: the alerts list and news line |
+| `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time; the button for the game's All Diagnostics window |
+| `PcAlerts*.cs` | Top-left under the time panel: the alerts list, the line of finished researches and the news line |
+| `PcMessages.cs` | The message window beside the alerts, in place of the look of the game's `MessageDialogFrame`; movable (`Core/WindowMove.cs`, places in `Options.WindowPlaces`) |
+| `PcResearchNotice.cs` | The notice over the build bar when a research completes; its queue and clock are `Core/Notice.cs`, shared with the achievement toast |
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
 | `PcOverlays.cs` | Bottom, beside the build block: the overlays |
@@ -174,10 +176,21 @@ into the new card when the card is drawn again.
   count).
 - **Sandbox tools**: one row of the same squares above the tools while sandbox mode is on; the priority row goes above
   it. The Debug button is among the time panel's small buttons, beside the sandbox one.
+- **Research notice**: follows `ResearchEntry.ResearchCompleted`, never a load. A building that can be built here is taken
+  in hand by a click; anything else opens Research on that technology. Nothing outside Research queues or starts a
+  research (owner's decision, 2026-12-27): with an empty queue it only offers Open Research, and not even that in a
+  colony where the game keeps Research closed (no station). It waits behind windows, the drawer, a building in hand, the
+  Starmap and the pause menu.
+- **Messages**: the game's window stays the real one, scaled to 0 under ours, so `messageDialog`, its sounds, its video
+  and `CloseTutorialMessageDialog` keep working. Another mod's own `MessageDialog`, or a failure, shows the game's
+  window. Finished researches are not messages here: their line in the alerts opens Research on the technology and
+  clears the message, and Next skips them. The Research Portal uses the game's story window, which stays the game's.
+- **This mod's own lists in the card** (`TagListSideScreen`: boosters of a robot, germs of a sensor, what a compost
+  takes) are drawn as switches; a click is the list's own.
 - **The game's pieces among ours** (`PcGamePieces`): the game stacks its details panel, the sandbox tools' settings and
   the tool filter in one container, `BottomPanelRight`, over its own rows of tools. Our bars are taller, so the
   container is raised as a whole; the game's rows, shrunk, still hold their room in it. A new game piece in that corner
-  follows by itself. All Resources, All Diagnostics and the debug tools are kept left of the column. Management
+  follows by itself. All Resources, All Diagnostics (of the selection card too) and the debug tools are kept left of the column. Management
   screens and dialogs draw above our layer (their canvases sort at 10 and 20).
 - **Windows**: the game's management screen stays the one that is open (its button, key and rules); it is kept from
   drawing, and its table is not filled (`TableScreen.ScreenUpdate`), until the interface goes. Without that patch the

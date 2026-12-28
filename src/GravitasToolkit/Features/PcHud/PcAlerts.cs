@@ -18,7 +18,8 @@ namespace GravitasToolkit.Features.PcHud
     /// mouse the count gives way to a crossed eye (hide this kind always) and a × (dismiss), as on the game's own rows
     /// with the Hide alerts option on; a right click dismisses too. An alert the game lets close has its × either way.
     /// The game's messages (printables, achievements, tutorial videos) are summed up in one footer line, "News 7 · ...":
-    /// a click opens the next one as the game does, × dismisses them all as the game's own × does. Alerts past the limit
+    /// a click opens the next one as the game does, × dismisses them all as the game's own × does. Finished researches have a
+    /// line of their own, by name: a click opens Research on the first (<see cref="PcMessages"/>). Alerts past the limit
     /// (an option) are a "+n" on that line: a click lists as many as the screen holds, "show less" folds them back.
     /// When the Hide alerts option hides some kinds, a second footer line "2 hidden · show" lists them to show again.
     /// Replaces: the game's <see cref="NotificationScreen"/>, shrunk so it keeps receiving and sorting notifications.
@@ -27,7 +28,7 @@ namespace GravitasToolkit.Features.PcHud
     internal sealed class PcAlerts : PcPart
     {
         private const float X = PcLayout.Margin;
-        private const float Width = 480f;
+        internal const float Width = 480f;
         private const float Pitch = 46f;
         /// <summary>Rows the list may always take, even over an open build category.</summary>
         private const int SureRows = 10;
@@ -42,7 +43,7 @@ namespace GravitasToolkit.Features.PcHud
         private int signature = int.MinValue;
         private float nextRefresh;
 
-        private static float Top => PcLayout.Margin + 118f + 14f;
+        internal static float Top => PcLayout.Margin + 118f + 14f;
 
         public override string Name => "Alerts";
 
@@ -94,10 +95,12 @@ namespace GravitasToolkit.Features.PcHud
             return entry.notifications[0].Type == NotificationType.Messages;
         }
 
+        private static bool IsResearch(NotificationScreen.Entry entry) => entry.notifications.TrueForAll(PcMessages.IsResearch);
+
         private static int HiddenCount => HideAlerts.On ? HideAlerts.Hidden.Count : 0;
 
-        /// <summary>Rows that fit above the bottom bar, or the open build category, with both footer lines.</summary>
-        private static int Room => Mathf.Max(SureRows, Mathf.FloorToInt((PcLayout.LeftStackTop - Top - 90f) / Pitch));
+        /// <summary>Rows that fit above the bottom bar, or the open build category, with its footer lines.</summary>
+        private static int Room => Mathf.Max(SureRows, Mathf.FloorToInt((PcLayout.LeftStackTop - Top - 120f) / Pitch));
 
         /// <summary>Rows listed while the list is folded.</summary>
         private static int Folded => PcLayout.AlertsShort ? ShortRows : Mathf.Min(Options.Instance.PcHudAlertRows, Room);
@@ -166,6 +169,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             List<NotificationScreen.Entry> rows = new List<NotificationScreen.Entry>();
             List<NotificationScreen.Entry> news = new List<NotificationScreen.Entry>();
+            NotificationScreen.Entry research = null;
             List<NotificationScreen.Entry> entries = Entries();
             if (entries != null)
             {
@@ -173,6 +177,11 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     if (e.notifications.Count == 0)
                     {
+                        continue;
+                    }
+                    if (IsResearch(e))
+                    {
+                        research = e;
                         continue;
                     }
                     (IsNews(e) ? news : rows).Add(e);
@@ -195,7 +204,7 @@ namespace GravitasToolkit.Features.PcHud
                 rows.RemoveRange(max, more);
             }
             int hidden = PcLayout.AlertsShort ? 0 : HiddenCount;
-            int footerLines = (news.Count > 0 || more > 0 || foldable ? 1 : 0) + (hidden > 0 ? 1 : 0);
+            int footerLines = (news.Count > 0 || more > 0 || foldable ? 1 : 0) + (research != null ? 1 : 0) + (hidden > 0 ? 1 : 0);
             if (rows.Count == 0 && footerLines == 0)
             {
                 PcLayout.AlertsBottom = PcLayout.Margin + 118f;
@@ -212,6 +221,11 @@ namespace GravitasToolkit.Features.PcHud
             if (rows.Count > 0)
             {
                 PcKit.Rule(panel, "Rule", 16f, footerTop, Width - 32f, 1f);
+            }
+            if (research != null)
+            {
+                DrawResearch(research, y);
+                y += 30f;
             }
             if (news.Count > 0 || more > 0 || foldable)
             {
@@ -399,7 +413,6 @@ namespace GravitasToolkit.Features.PcHud
 
         private void DrawNews(List<NotificationScreen.Entry> news, float y, float width)
         {
-            PcTheme t = PcKit.T;
             int total = 0;
             foreach (NotificationScreen.Entry e in news)
             {
@@ -416,33 +429,59 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 sb.Append(UiText.Plain(news[i].notifications[0].titleText));
             }
-            RectTransform line = PcKit.Rect(panel, "News", 12f, y - 4f, width, 30f);
+            DrawFooter("News", sb.ToString(), PcAlertsText.NewsTip, y, width, PcMessages.OpenNext, DismissNews, PcAlertsText.NewsDismiss);
+        }
+
+        /// <summary>The finished researches, the next to open first.</summary>
+        private void DrawResearch(NotificationScreen.Entry research, float y)
+        {
+            int count = research.notifications.Count;
+            StringBuilder sb = new StringBuilder(UiText.Plain(research.notifications[0].titleText));
+            if (count > 1)
+            {
+                sb.Append(' ').Append(count);
+            }
+            StringBuilder tip = new StringBuilder();
+            for (int i = 0; i < count; i++)
+            {
+                string tech = UiText.Plain(((ResearchCompleteMessage)((MessageNotification)research.notifications[i]).message).tech.Get()?.Name);
+                sb.Append(i == 0 ? " · " : ", ").Append(tech);
+                tip.Append("• ").Append(tech).Append('\n');
+            }
+            tip.Append(PcMessagesText.ClickToOpen);
+            DrawFooter("Research", sb.ToString(), tip.ToString(), y, Width - 24f - 30f, () => OpenResearch(research), () => Dismiss(research), HideAlerts.DismissTip);
+        }
+
+        private static void OpenResearch(NotificationScreen.Entry research)
+        {
+            if (NotificationScreen.Instance != null && research.notifications.Count > 0)
+            {
+                NotificationScreen.Instance.ShowMessage((MessageNotification)research.notifications[0]);
+            }
+        }
+
+        /// <summary>A line of messages: a click opens the next one, its × dismisses them all.</summary>
+        private void DrawFooter(string name, string text, string tip, float y, float width, System.Action click, System.Action dismissAll, string dismissTip)
+        {
+            PcTheme t = PcKit.T;
+            RectTransform line = PcKit.Rect(panel, name, 12f, y - 4f, width, 30f);
             Image(line);
             PcButton open = line.gameObject.AddComponent<PcButton>();
             open.Back = line.GetComponent<UnityEngine.UI.Image>();
             open.Plain = true;
-            open.Clicked = OpenNextNews;
+            open.Clicked = click;
             open.Refresh();
-            PcKit.Tip(line.gameObject, PcAlertsText.NewsTip);
-            PcKit.Label(line, "Text", sb.ToString(), 6f, 4f, width - 12f, 22f, 15f, t.T3);
+            PcKit.Tip(line.gameObject, tip);
+            PcKit.Label(line, "Text", text, 6f, 4f, width - 12f, 22f, 15f, t.T3);
             RectTransform x = PcKit.Rect(panel, "Dismiss", Width - 12f - 28f, y - 3f, 28f, 28f);
             Image(x);
             PcButton dismiss = x.gameObject.AddComponent<PcButton>();
             dismiss.Back = x.GetComponent<UnityEngine.UI.Image>();
             dismiss.Plain = true;
-            dismiss.Clicked = DismissNews;
+            dismiss.Clicked = dismissAll;
             dismiss.Refresh();
             PcKit.Icon(x, "Cross", PcGlyphs.Cross, 7f, 7f, 14f, 14f, t.T3);
-            PcKit.Tip(x.gameObject, PcAlertsText.NewsDismiss);
-        }
-
-        private static void OpenNextNews()
-        {
-            NotificationScreen screen = NotificationScreen.Instance;
-            if (screen != null && screen.notifications.Exists(n => n.Type == NotificationType.Messages))
-            {
-                screen.OnClickNextMessage();
-            }
+            PcKit.Tip(x.gameObject, dismissTip);
         }
 
         /// <summary>As the game's × on a message row: each message leaves the messenger and its notification is cleared.</summary>
@@ -453,15 +492,15 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            List<Notification> all = new List<Notification>();
-            foreach (NotificationScreen.Entry e in entries)
+            foreach (NotificationScreen.Entry e in entries.FindAll(e => e.notifications.Count > 0 && IsNews(e) && !IsResearch(e)))
             {
-                if (e.notifications.Count > 0 && IsNews(e))
-                {
-                    all.AddRange(e.notifications);
-                }
+                Dismiss(e);
             }
-            foreach (Notification n in all)
+        }
+
+        private static void Dismiss(NotificationScreen.Entry entry)
+        {
+            foreach (Notification n in entry.notifications.ToArray())
             {
                 if (n is MessageNotification message && Messenger.Instance != null)
                 {

@@ -310,7 +310,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>A text button (optional icon before the text); returns its width.</summary>
-        protected static float TextButton(Transform parent, string text, Sprite icon, float x, float y, bool rightAligned, System.Action click,
+        internal static float TextButton(Transform parent, string text, Sprite icon, float x, float y, bool rightAligned, System.Action click,
             out PcButton button, string tooltip = null)
         {
             const float size = 15.5f;
@@ -330,7 +330,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>Makes a rectangle clickable with a rest and a hover colour.</summary>
-        protected static PcButton Clickable(RectTransform rt, Color rest, Color over, float radius, System.Action click, System.Action rightClick = null)
+        internal static PcButton Clickable(RectTransform rt, Color rest, Color over, float radius, System.Action click, System.Action rightClick = null)
         {
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, rest, PcShapes.Fill(radius, 0f), true);
@@ -382,7 +382,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The on/off switch; returns its width.</summary>
-        protected static float Switch(Transform parent, float right, float y, bool on, System.Action click, string tooltip)
+        internal static float Switch(Transform parent, float right, float y, bool on, System.Action click, string tooltip)
         {
             RectTransform rt = PcKit.Rect(parent, "Switch", right - 46f, y, 46f, 26f);
             Color back = on ? T.Acc : PcTheme.A(T.Ink, 0.16f);

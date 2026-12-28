@@ -101,7 +101,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void Opened()
         {
-            data = data ?? new PcResearchData();
+            data = PcResearchData.Current;
             note = null;
             search.Reset();
             ResearchQueue.ListOrder(queue);
@@ -118,6 +118,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             base.Forget();
             data = null;
+            PcResearchData.Drop();
             branch = null;
         }
 
