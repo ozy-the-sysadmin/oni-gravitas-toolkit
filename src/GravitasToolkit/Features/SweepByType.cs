@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using GravitasToolkit.Core;
+using GravitasToolkit.Features.PcHud;
 using STRINGS;
 using UnityEngine;
 using UnityEngine.UI;
@@ -632,6 +633,13 @@ namespace GravitasToolkit.Features
                 rect.anchorMin = new Vector2(1f, 0f);
                 rect.anchorMax = new Vector2(1f, 0f);
                 rect.anchoredPosition = new Vector2(-8f, 160f);
+            }
+            if (PcHud.PcHud.Serves && PcHudLayer.Shown)
+            {
+                // Taller than the game's filter list: beside the resources column, not under it.
+                RectTransform pc = PcHudLayer.Root;
+                float right = pc.TransformPoint(pc.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap, 0f, 0f).x;
+                rect.position = new Vector3(right, rect.position.y, rect.position.z);
             }
             ClearDeckCorner(rect);
         }

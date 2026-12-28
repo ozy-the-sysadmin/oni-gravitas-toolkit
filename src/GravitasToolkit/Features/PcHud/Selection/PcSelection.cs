@@ -27,6 +27,9 @@ namespace GravitasToolkit.Features.PcHud
             Details,
             Material,
             Look,
+
+            /// <summary>From here on, the tabs added to the game's panel, by their place in <see cref="PcGamePanel.Added"/>.</summary>
+            Added,
         }
 
         private const float CardWidth = 480f;
@@ -35,20 +38,17 @@ namespace GravitasToolkit.Features.PcHud
         private const float ActionHeight = 62f;
         private const float ActionText = 13.5f;
         private const float ActionLine = 18f;
+        private const float TabIconSize = 24f;
 
         /// <summary>The game's "Storing: 1 / 2 kg" (Storage.capacityStatusItem): the card has it under Stored.</summary>
         private const string StoredStatus = "StorageLocker";
 
-        /// <summary>The player is typing in the card's search: the new field takes the keyboard back after a redraw.</summary>
-        internal static bool TypeAgain;
-
         private readonly PcEmbed body = new PcEmbed();
-        private readonly PcEmbed second = new PcEmbed();
+        private readonly PcSecondCard second = new PcSecondCard();
         private readonly List<Tab> tabs = new List<Tab>();
         private readonly PcSelectionErrands errands = new PcSelectionErrands();
         private RectTransform root;
         private RectTransform card;
-        private RectTransform secondCard;
         private RectTransform embedHolder;
         private RectTransform content;
         private UiScroll scroll;
@@ -74,7 +74,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void HideGameParts(Action<Component> hide)
         {
-            if (failed == null)
+            if (failed == null && !PcStarmap.Broken)
             {
                 hide(Game);
             }
@@ -94,7 +94,7 @@ namespace GravitasToolkit.Features.PcHud
             failed = null;
             try
             {
-                Follow(PcLayout.WindowOpen ? null : Selected);
+                Follow(PcLayout.WindowOpen || PcStarmap.Serves || PcStarmap.Broken ? null : Selected);
             }
             catch (Exception e)
             {
@@ -131,13 +131,13 @@ namespace GravitasToolkit.Features.PcHud
             if (Time.unscaledTime < nextRefresh)
             {
                 body.Skin.Tick();
-                second.Skin.Tick();
+                second.Tick();
                 return;
             }
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             if (Shape() != shape)
             {
-                if (!PcHold.Holds(card) && !PcHold.Holds(secondCard))
+                if (!PcHold.Holds(card) && !PcHold.Holds(second.Card))
                 {
                     Draw();
                 }
@@ -146,7 +146,7 @@ namespace GravitasToolkit.Features.PcHud
             head.Refresh();
             page.Refresh();
             FitEmbedded();
-            FitSecond();
+            second.Fit();
         }
 
         private void Open()
@@ -167,11 +167,10 @@ namespace GravitasToolkit.Features.PcHud
         private void Close()
         {
             body.GiveBack();
-            second.GiveBack();
+            second.Drop();
             PcGamePanel.Release();
             UiKit.Destroy(card);
-            UiKit.Destroy(secondCard);
-            card = secondCard = embedHolder = content = null;
+            card = embedHolder = content = null;
             scroll = null;
             page = head = null;
             target = null;
@@ -236,10 +235,23 @@ namespace GravitasToolkit.Features.PcHud
             {
                 tabs.Add(Tab.Look);
             }
+            for (int i = 0; i < PcGamePanel.Added.Count; i++)
+            {
+                if (PcGamePanel.Valid(PcGamePanel.Added[i], target))
+                {
+                    tabs.Add(Tab.Added + i);
+                }
+            }
         }
+
+        private static string AddedId(Tab of) => PcGamePanel.Added[of - Tab.Added];
 
         private string TabName(Tab of)
         {
+            if (of >= Tab.Added)
+            {
+                return PcGamePanel.TabName(AddedId(of));
+            }
             switch (of)
             {
                 case Tab.Overview: return PcSelectionText.Overview;
@@ -269,7 +281,14 @@ namespace GravitasToolkit.Features.PcHud
                     PcGamePanel.Keep(target, PcGamePanel.Properties, PcGamePanel.Info);
                     break;
                 default:
-                    PcGamePanel.Keep(target);
+                    if (tab >= Tab.Added)
+                    {
+                        PcGamePanel.Keep(target, AddedId(tab));
+                    }
+                    else
+                    {
+                        PcGamePanel.Keep(target);
+                    }
                     break;
             }
             DetailsScreen.SidescreenTabTypes side = tab == Tab.Material ? DetailsScreen.SidescreenTabTypes.Material
@@ -314,7 +333,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
             }
-            return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(PcLayout.BarTop + PcLayout.Width);
+            return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(PcLayout.BarTop + PcLayout.Width) + (PcLayout.ListInColumn ? 1 : 0);
         }
 
         // ---- Drawing ----
@@ -323,17 +342,17 @@ namespace GravitasToolkit.Features.PcHud
         {
             float offset = scroll != null ? scroll.Offset : 0f;
             body.GiveBack();
-            second.GiveBack();
+            second.Drop();
+            PcSettings.HoldSearch(root);
             UiKit.Destroy(card);
-            UiKit.Destroy(secondCard);
-            secondCard = embedHolder = null;
+            embedHolder = null;
             ListTabs();
             if (!tabs.Contains(tab))
             {
                 tab = tabs[0];
             }
             Prepare();
-            bool beside = PcLayout.Width >= RoomBesideColumn;
+            bool beside = PcLayout.Width >= RoomBesideColumn || PcLayout.ListInColumn;
             PcLayout.SelectionOverColumn = !beside;
             float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
             card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
@@ -349,11 +368,12 @@ namespace GravitasToolkit.Features.PcHud
             content = scroll.Content;
             page = new PcPage(content, CardWidth - UiScroll.BarWidth);
             DrawBody();
+            PcSettings.DropHeldSearch(root);
             page.Space(12f);
             ownHeight = page.Y;
             FitEmbedded();
             scroll.SetOffset(offset);
-            DrawSecond(x);
+            second.Draw(root, x, page.Width - 20f, PcLayout.BarTop - 14f);
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
         }
@@ -618,6 +638,12 @@ namespace GravitasToolkit.Features.PcHud
             float size = 16.5f;
             float gap = 22f;
             float total = tabs.Sum(one => UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) + gap) - gap;
+            // With no room for all names, an added tab shows its picture, as the game does beside the name.
+            bool icons = total - 12f * (tabs.Count - 1) > CardWidth - 40f;
+            if (icons)
+            {
+                total -= tabs.Where(one => one >= Tab.Added).Sum(one => UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) - TabIconSize);
+            }
             if (total > CardWidth - 40f)
             {
                 gap = Mathf.Max(10f, gap - (total - CardWidth + 40f) / (tabs.Count - 1));
@@ -627,7 +653,9 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Tab picked = one;
                 bool on = one == tab;
-                float w = UiText.Width(TabName(one), UiText.Body(17, T.T0, true));
+                bool added = one >= Tab.Added;
+                Sprite icon = added && icons ? PcGamePanel.TabIcon(AddedId(one)) : null;
+                float w = icon != null ? TabIconSize : UiText.Width(TabName(one), UiText.Body(17, T.T0, true));
                 RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - 6f, y + 1f, w + 12f, 42f);
                 PcButton button = rt.gameObject.AddComponent<PcButton>();
                 button.Back = UiKit.Image(rt, Color.clear, null, true);
@@ -639,7 +667,18 @@ namespace GravitasToolkit.Features.PcHud
                     scroll.SetOffset(0f);
                     Draw();
                 };
-                PcKit.Label(rt, "Text", TabName(one), 6f, 0f, w + 6f, 42f, size, on ? T.T0 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
+                if (icon != null)
+                {
+                    PcKit.Icon(rt, "Icon", icon, 6f, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : T.T2);
+                }
+                else
+                {
+                    PcKit.Label(rt, "Text", TabName(one), 6f, 0f, w + 6f, 42f, size, on ? T.T0 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
+                }
+                if (added)
+                {
+                    PcMirror.Tip(rt.gameObject, PcGamePanel.TabTip(AddedId(one)));
+                }
                 if (on)
                 {
                     PcKit.Plate(rt, "On", 6f, 39f, w, 3f, T.Acc);
@@ -698,6 +737,9 @@ namespace GravitasToolkit.Features.PcHud
                     break;
                 case Tab.Look:
                     Borrow(DetailsScreen.SidescreenTabTypes.Blueprints);
+                    break;
+                default:
+                    Borrow((RectTransform)PcGamePanel.Panel<TargetPanel>(AddedId(tab)).transform, PcGamePanel.Width, true);
                     break;
             }
         }
@@ -776,43 +818,19 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private void Borrow(DetailsScreen.SidescreenTabTypes type)
+        private void Borrow(DetailsScreen.SidescreenTabTypes type) => Borrow((RectTransform)Game.GetTabOfType(type).bodyInstance.transform, PcEmbed.GameWidth, false);
+
+        private void Borrow(RectTransform piece, float gameWidth, bool readOnly)
         {
             page.Space(12f);
             embedHolder = PcKit.Rect(content, "Borrowed", 10f, page.Y, page.Width - 20f, 10f);
-            body.Take((RectTransform)Game.GetTabOfType(type).bodyInstance.transform, embedHolder, page.Width - 20f);
-        }
-
-        /// <summary>The game's second side screen (a list to pick from) goes left of the card.</summary>
-        private void DrawSecond(float x)
-        {
-            if (!Game.sideScreen2.activeSelf)
-            {
-                return;
-            }
-            // At the scale of what the card itself borrows.
-            float gameWidth = ((RectTransform)Game.sideScreen2.transform).rect.width;
-            float inner = gameWidth * (page.Width - 20f) / PcEmbed.GameWidth;
-            float w = inner + 16f;
-            secondCard = PcKit.Panel(root, "Second", x - PcLayout.Gap - w, PcColumn.Top, w, 200f, PcPanelKind.Solid);
-            PcHoverCard.Cover(secondCard);
-            second.Take((RectTransform)Game.sideScreen2.transform, PcKit.Rect(secondCard, "Holder", 8f, 8f, inner, 10f), inner, gameWidth);
-            FitSecond();
-        }
-
-        private void FitSecond()
-        {
-            if (secondCard != null)
-            {
-                secondCard.sizeDelta = new Vector2(secondCard.sizeDelta.x, Mathf.Min(second.Fit() + 16f, PcLayout.BarTop - 14f - PcColumn.Top));
-                second.Skin.Scan();
-                second.Skin.Tick();
-            }
+            body.Take(piece, embedHolder, page.Width - 20f, gameWidth, readOnly);
         }
 
         // ---- Actions ----
 
-        private static List<KIconButtonMenu.ButtonInfo> Actions()
+        /// <summary>The game's buttons for what is selected.</summary>
+        internal static List<KIconButtonMenu.ButtonInfo> Actions()
         {
             UserMenuScreen menu = RootMenu.Instance != null ? RootMenu.Instance.userMenu : null;
             List<KIconButtonMenu.ButtonInfo> actions = menu != null && menu.selected == Game.target ? new List<KIconButtonMenu.ButtonInfo>(menu.buttonInfos) : new List<KIconButtonMenu.ButtonInfo>();

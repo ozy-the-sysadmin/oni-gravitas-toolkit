@@ -223,9 +223,12 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             Rect area = ((RectTransform)transform).rect;
             float width = Mathf.Min(MaxWidth, area.width - 32f);
             window.sizeDelta = new Vector2(width, window.sizeDelta.y);
+            // Under the top row of the PC interface, which is taller than the game's.
+            float top = PcHud.PcHud.Serves ? (PcHud.PcLayout.TopRowBottom + PcHud.PcLayout.Gap) * area.width / PcHud.PcLayout.Width : TopMargin;
+            window.anchoredPosition = new Vector2(0f, -top);
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
             float want = LayoutUtility.GetPreferredHeight(titleBar) + LayoutUtility.GetPreferredHeight(contentRect);
-            float height = Mathf.Min(want, area.height - TopMargin - BottomMargin);
+            float height = Mathf.Min(want, area.height - top - BottomMargin);
             window.sizeDelta = new Vector2(width, Mathf.Max(120f, height));
         }
 

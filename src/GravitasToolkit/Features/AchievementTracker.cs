@@ -96,6 +96,9 @@ namespace GravitasToolkit.Features
         /// <summary>When (on <see cref="lingerClock"/>) each pinned achievement was first seen earned.</summary>
         private readonly Dictionary<string, float> earnedAt = new Dictionary<string, float>();
         private AchievementTrackerWindow window;
+
+        /// <summary>This is the window's button in the game's top left row, and the window is open.</summary>
+        internal static bool IsOpenButton(GameObject go) => instance != null && instance.window != null && instance.window.IsOpen && ReferenceEquals(instance.button, go);
         private GameObject button;
         private bool ticking;
         private bool dirty = true;

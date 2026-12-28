@@ -55,6 +55,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Card";
 
+        public override bool Stands => !PcLayout.StarmapOpen;
+
         private static ProductInfoScreen Info => PlanScreen.Instance != null ? PlanScreen.Instance.ProductInfoScreen : null;
 
         private bool Shown => card != null;

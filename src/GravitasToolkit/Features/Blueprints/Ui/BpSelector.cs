@@ -245,6 +245,17 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             panel.gameObject.SetActive(false);
         }
 
+        /// <summary>Out of the way of a window opened over it, and back; its state stays.</summary>
+        public void StepAside(bool aside)
+        {
+            if (visible && panel.gameObject.activeSelf == aside)
+            {
+                CancelDrag();
+                EndRename(false);
+                panel.gameObject.SetActive(!aside);
+            }
+        }
+
         public void SaveViewState()
         {
             if (scroll != null)
@@ -253,9 +264,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             }
         }
 
+        /// <summary>The PC interface's edge the list stands on: the priority and sandbox rows come and go under it.</summary>
+        private float dockedOver;
+
         public void Relayout()
         {
             BpHost.DockArea(out float top, out float bottom);
+            dockedOver = PcHud.PcLayout.RightStackTop;
             RectTransform root = BpHost.Root;
             float height = Mathf.Max(200f, (root != null ? root.rect.height : 700f) - top - bottom);
             panel.anchorMin = new Vector2(1f, 1f);
@@ -976,6 +991,10 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
         private void Update()
         {
+            if (visible && dockedOver != PcHud.PcLayout.RightStackTop && PcHud.PcHud.Serves)
+            {
+                Relayout();
+            }
             if (!visible || !Input.anyKeyDown)
             {
                 return;

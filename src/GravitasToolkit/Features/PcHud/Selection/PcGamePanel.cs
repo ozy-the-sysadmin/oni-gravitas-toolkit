@@ -24,10 +24,39 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly Dictionary<string, Sprite> whites = new Dictionary<string, Sprite>();
         private static readonly List<string> kept = new List<string>();
+        private static readonly string[] own = { Info, Person, Chores, Properties };
+        private static readonly List<string> added = new List<string>();
 
         private static DetailTabHeader Header => DetailsScreen.Instance.tabHeader;
 
         public static bool Valid(string id, GameObject target) => Header.tabPanels.TryGetValue(id, out TargetPanel panel) && panel.IsValidForTarget(target);
+
+        /// <summary>The tabs another feature or mod adds to the game's panel (Dupe Life's Life), in its order.</summary>
+        public static List<string> Added
+        {
+            get
+            {
+                if (added.Count != Header.tabPanels.Count - own.Length || added.Any(id => !Header.tabPanels.ContainsKey(id)))
+                {
+                    added.Clear();
+                    added.AddRange(Header.tabPanels.Keys.Where(id => !own.Contains(id)));
+                }
+                return added;
+            }
+        }
+
+        public static string TabName(string id)
+        {
+            LocText label = Header.tabs[id].GetComponentInChildren<LocText>(true);
+            return label != null ? UiText.Plain(label.text).Trim() : id;
+        }
+
+        public static Sprite TabIcon(string id) => PcMirror.SpriteOf(Header.tabs[id].transform);
+
+        public static ToolTip TabTip(string id) => Header.tabs[id].GetComponent<ToolTip>();
+
+        /// <summary>How wide the game lays its panels out.</summary>
+        public static float Width => ((RectTransform)Header.panelContainer.transform).rect.width;
 
         /// <summary>Keeps these panels filled for the target; the game fills only the one of its open tab.</summary>
         public static void Keep(GameObject target, params string[] ids)
@@ -144,7 +173,8 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static void DrawLine(PcPage page, Transform line)
+        /// <summary>One line of a section.</summary>
+        public static void DrawLine(PcPage page, Transform line)
         {
             LocText[] texts = line.GetComponentsInChildren<LocText>(false).Where(text => !string.IsNullOrEmpty(text.text)).ToArray();
             if (texts.Length == 0)
@@ -227,19 +257,35 @@ namespace GravitasToolkit.Features.PcHud
             page.Section(null);
             Amounts amounts = target.GetAmounts();
             int n = 0;
-            foreach (MinionVitalsPanel.AmountLine line in vitals.amountsLines)
+            foreach (Transform row in vitals.Content)
             {
-                if (line.go.activeSelf)
+                GameObject go = row.gameObject;
+                if (!go.activeSelf)
                 {
-                    AmountInstance amount = amounts?.Get(line.amount);
-                    DrawMeter(page, n++, line.locText, line.amount.Name, line.amount.deltaAttribute?.uiFullColourSprite, line.amount.uiSprite, line.toolTip, amount);
+                    continue;
                 }
-            }
-            foreach (MinionVitalsPanel.AttributeLine line in vitals.attributesLines)
-            {
-                if (line.go.activeSelf)
+                MinionVitalsPanel.AmountLine amountLine = vitals.amountsLines.Find(line => line.go == go);
+                MinionVitalsPanel.AttributeLine attributeLine = vitals.attributesLines.Find(line => line.go == go);
+                if (amountLine.go != null)
                 {
-                    DrawMeter(page, n++, line.locText, line.attribute.Name, line.attribute.uiFullColourSprite, line.attribute.uiSprite, line.toolTip, null);
+                    Amount of = amountLine.amount;
+                    DrawMeter(page, n++, amountLine.locText, of.Name, of.deltaAttribute?.uiFullColourSprite, of.uiSprite, amountLine.toolTip, amounts?.Get(of));
+                }
+                else if (attributeLine.go != null)
+                {
+                    Klei.AI.Attribute of = attributeLine.attribute;
+                    DrawMeter(page, n++, attributeLine.locText, of.Name, of.uiFullColourSprite, of.uiSprite, attributeLine.toolTip, null);
+                }
+                else if (!vitals.checkboxLines.Exists(line => line.go.transform.IsChildOf(row)))
+                {
+                    // A row that another feature or mod adds (Germs absorbed).
+                    LocText text = row.GetComponentInChildren<LocText>();
+                    if (text != null && UiText.Plain(text.text).Trim().Length > 0)
+                    {
+                        Image icon = row.GetComponentInChildren<Image>();
+                        page.Meter(n++, NameOf(UiText.Plain(text.text)).Trim(), () => ShortValue(text), () => -1f, () => PcTheme.Current.T0, icon != null ? White(icon.sprite) : null,
+                            row.GetComponentInChildren<ToolTip>(), PcTheme.Current.T2);
+                    }
                 }
             }
             page.EndMeters(n);

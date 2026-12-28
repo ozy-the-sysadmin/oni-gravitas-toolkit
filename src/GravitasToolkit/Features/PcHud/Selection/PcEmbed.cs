@@ -29,7 +29,7 @@ namespace GravitasToolkit.Features.PcHud
         public readonly PcSkin Skin = new PcSkin();
 
         /// <summary>Moves the piece, <paramref name="gameWidth"/> wide in the game, into <paramref name="holder"/>, <paramref name="w"/> design units wide.</summary>
-        public void Take(RectTransform game, RectTransform holder, float w, float gameWidth = GameWidth)
+        public void Take(RectTransform game, RectTransform holder, float w, float gameWidth = GameWidth, bool page = false)
         {
             if (piece == game && game.parent == holder)
             {
@@ -37,7 +37,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             GiveBack();
             piece = game;
-            Skin.Take(game);
+            Skin.Take(game, page);
             pieceWidth = gameWidth;
             parent = game.parent;
             index = game.GetSiblingIndex();

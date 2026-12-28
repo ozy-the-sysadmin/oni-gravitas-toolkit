@@ -9,7 +9,8 @@ namespace GravitasToolkit.Features.PcHud
     /// - Its bottom-right stack ("BottomPanelRight": the details panel with its side screen, over the tool menu with the
     ///   sandbox tools' settings and the tool filter) is raised as a whole, so what the game stacks over its hidden rows
     ///   of tools stands over ours. The game's own spacing and order stay.
-    /// - The All Resources and All Diagnostics windows and the debug tools keep left of the right column.
+    /// - The All Resources and All Diagnostics windows, the debug tools and the sandbox tools' settings keep left of the
+    ///   right column.
     /// Nothing is resized or restyled, and everything goes back when the interface goes.
     /// </summary>
     internal sealed class PcGamePieces : PcPart
@@ -46,6 +47,7 @@ namespace GravitasToolkit.Features.PcHud
             KeepLeftOfColumn(root, AllResourcesScreen.Instance);
             KeepLeftOfColumn(root, AllDiagnosticsScreen.Instance);
             KeepLeftOfColumn(root, debug);
+            KeepLeftOfColumn(root, SandboxToolParameterMenu.instance);
         }
 
         private void RaiseStack(RectTransform root)
@@ -61,11 +63,19 @@ namespace GravitasToolkit.Features.PcHud
             {
                 stack.localScale = scale;
             }
-            float top = root.InverseTransformPoint(menu.transform.TransformPoint(0f, HiddenTop(menu.transform), 0f)).y;
-            float shift = root.rect.yMax - PcLayout.RightStackTop - top;
-            if (Mathf.Abs(shift) > 0.5f)
+            if (menu.gameObject.activeInHierarchy)
             {
-                stack.position += root.TransformVector(0f, shift, 0f);
+                float top = root.InverseTransformPoint(menu.transform.TransformPoint(0f, HiddenTop(menu.transform), 0f)).y;
+                float shift = root.rect.yMax - PcLayout.RightStackTop - top;
+                if (Mathf.Abs(shift) > 0.5f)
+                {
+                    stack.position += root.TransformVector(0f, shift, 0f);
+                }
+            }
+            else if (stack.anchoredPosition != Remember(stack).Position)
+            {
+                // On the starmap the game puts its tools away: nothing of ours stands there to clear.
+                stack.anchoredPosition = Remember(stack).Position;
             }
             DetailsScreen details = DetailsScreen.Instance;
             if (details != null && details.gameObject.activeInHierarchy && details.transform.localScale != Vector3.zero)

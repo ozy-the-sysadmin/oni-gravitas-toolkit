@@ -260,26 +260,30 @@ namespace GravitasToolkit.Features.Space
                     }
                 }
                 line.gameObject.SetActive(true);
-                SkyEvents.Factors(world.id, out float lightFactor, out float radFactor);
-                LocText lux = line.Find("Lux").GetComponent<LocText>();
-                LocText rads = line.Find("Rads").GetComponent<LocText>();
-                if (lightFactor <= 0f)
-                {
-                    lux.text = SpaceText.EclipseLabel;
-                    lux.color = Dim;
-                }
-                else
-                {
-                    lux.text = string.Format(SpaceText.LuxShortFormat, SpaceArt.Short(world.sunlight * lightFactor));
-                    lux.color = lightFactor > 1.001f ? Warm : Plain;
-                }
-                rads.text = string.Format(SpaceText.RadsShortFormat, SpaceArt.Short(world.cosmicRadiation * radFactor));
-                rads.color = radFactor > 1.001f ? Warm : Plain;
+                WriteSky(world, line.Find("Lux").GetComponent<LocText>(), line.Find("Rads").GetComponent<LocText>());
             }
             catch (Exception e)
             {
                 Log.WarnOnce("Space.Label", e);
             }
+        }
+
+        /// <summary>The asteroid's light and radiation now, as its label on the starmap says them.</summary>
+        internal static void WriteSky(WorldContainer world, LocText lux, LocText rads)
+        {
+            SkyEvents.Factors(world.id, out float lightFactor, out float radFactor);
+            if (lightFactor <= 0f)
+            {
+                lux.text = SpaceText.EclipseLabel;
+                lux.color = Dim;
+            }
+            else
+            {
+                lux.text = string.Format(SpaceText.LuxShortFormat, SpaceArt.Short(world.sunlight * lightFactor));
+                lux.color = lightFactor > 1.001f ? Warm : Plain;
+            }
+            rads.text = string.Format(SpaceText.RadsShortFormat, SpaceArt.Short(world.cosmicRadiation * radFactor));
+            rads.color = radFactor > 1.001f ? Warm : Plain;
         }
 
         /// <summary>The name text the line hangs under, so it follows the name wherever the label's layout puts it (the

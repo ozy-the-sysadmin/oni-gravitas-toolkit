@@ -29,6 +29,8 @@ namespace GravitasToolkit.Features.PcHud
             Symbol,
             Track,
             Thumb,
+            /// <summary>On a page: a bar's back, a mark on it.</summary>
+            Mark,
         }
 
         private sealed class Painted
@@ -63,6 +65,7 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>A label the game wrote again this many times in a row is written every frame.</summary>
         private const int EveryFrame = 3;
+        private const float MarkSize = 14f;
 
         private static readonly List<Image> imageList = new List<Image>();
         private static readonly List<TMP_Text> textList = new List<TMP_Text>();
@@ -77,12 +80,15 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<Mask> masks = new List<Mask>();
         private readonly HashSet<Object> known = new HashSet<Object>();
         private RectTransform piece;
+        private bool isPage;
 
         private static PcTheme T => PcTheme.Current;
 
-        public void Take(RectTransform game)
+        /// <summary><paramref name="page"/>: a page to read (a tab another mod adds) and not a screen of controls, where grey means not available.</summary>
+        public void Take(RectTransform game, bool page)
         {
             piece = game;
+            isPage = page;
         }
 
         /// <summary>Finds what the game added or showed since the last call.</summary>
@@ -192,7 +198,7 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static void Tag(Written one)
+        private void Tag(Written one)
         {
             one.Game = one.Label.color;
             if (one.Label.text != one.OurText)
@@ -205,7 +211,7 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- What is what ----
 
-        private static Role? RoleOf(Image image)
+        private Role? RoleOf(Image image)
         {
             string sprite = image.sprite != null ? image.sprite.name : string.Empty;
             if (sprite == "build_menu_scrollbar_frame")
@@ -233,6 +239,11 @@ namespace GravitasToolkit.Features.PcHud
             if (OnControl(image.transform))
             {
                 return Role.Control;
+            }
+            if (isPage && sprite.Length == 0)
+            {
+                Rect size = image.rectTransform.rect;
+                return Mathf.Min(size.width, size.height) <= MarkSize ? Role.Mark : Role.Panel;
             }
             return image.TryGetComponent(out Mask _) ? (Role?)null : sprite == "web_title" || sprite == "web_stack" || image.name == "BG" && sprite.Length == 0 ? Role.Title : Role.Panel;
         }
@@ -262,6 +273,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             switch (role)
             {
+                case Role.Mark: return IsNeutral(game) ? PcTheme.A(T.Ink, game.grayscale > 0.6f ? 0.13f : 0.5f) : game;
                 case Role.Track: return PcTheme.A(T.Ink, 0.1f);
                 case Role.Thumb: return PcTheme.A(T.Ink, 0.38f);
                 case Role.Field: return PcTheme.A(T.Shade, 0.4f);
@@ -293,13 +305,22 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The light blue of the game's chosen and pointed-at blue buttons.</summary>
         private static bool IsButtonLit(Color c) => c.b > c.r && Spread(c) >= 0.17f && Spread(c) < 0.24f && c.grayscale > 0.4f;
 
-        private static Color TextColour(Color game)
+        private Color TextColour(Color game)
         {
-            if (!IsNeutral(game) || game.a < 0.02f)
+            if (game.a < 0.02f)
             {
                 return game;
             }
             float light = game.grayscale;
+            if (!IsNeutral(game))
+            {
+                // A page's dark green or red was chosen for a white one.
+                return isPage && light < 0.5f && T.T0.grayscale > 0.5f ? PcTheme.A(Color.Lerp(game, T.T0, 0.35f), game.a) : game;
+            }
+            if (isPage)
+            {
+                return PcTheme.A(light > 0.9f ? T.T0 : light < 0.35f ? T.T1 : T.T2, game.a);
+            }
             return PcTheme.A(light > 0.9f ? T.T0 : light > 0.6f || light < 0.15f ? T.T1 : T.T3, game.a);
         }
 

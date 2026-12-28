@@ -82,6 +82,18 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>A window (Priorities, Consumables) covers the column and the selection card: they are not drawn under it.</summary>
         public static bool WindowOpen;
 
+        /// <summary>The list of blueprints stands in the column's place.</summary>
+        public static bool ListInColumn => Blueprints.Ui.BpHost.SelectorVisible;
+
+        /// <summary>
+        /// Top of a notice in the middle of the screen: level with the top row when it fits between the time panel and the
+        /// screens bar, else under that row.
+        /// </summary>
+        public static float NoticeTop(float left, float right) => left >= TimeRight + Gap && right <= ScreensLeft - Gap ? Margin : TopRowBottom + Gap;
+
+        /// <summary>The game's starmap (Spaced Out) is open: the game puts its build, overlay and tool bars away, and so do we.</summary>
+        public static bool StarmapOpen => ClusterMapScreen.Instance != null && ClusterMapScreen.Instance.gameObject.activeInHierarchy;
+
         /// <summary>Set by the card when it does not fit under the alerts: the alerts list keeps its top 2 rows.</summary>
         public static bool AlertsShort;
 

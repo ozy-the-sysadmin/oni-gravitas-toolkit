@@ -40,7 +40,8 @@ namespace GravitasToolkit.Features.PcHud
         private float copyNameSize;
         private LocText copyEmpty;
         private Image copyFrame;
-        private Image copyDashed;
+        private Image copyOutline;
+        private bool copyDrawn;
         private BuildingDef copyShown;
         private Sprite copySpriteShown;
         private int structure;
@@ -59,6 +60,8 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         public override string Name => "BuildBlock";
+
+        public override bool Stands => !PcLayout.StarmapOpen;
 
         /// <summary>The build menu runs as a row (not the game's hotkey-only build menu option, which has no PlanScreen).</summary>
         private static bool Usable => PlanScreen.Instance != null && PlanScreen.Instance.gameObject.activeSelf;
@@ -142,8 +145,7 @@ namespace GravitasToolkit.Features.PcHud
             PcLayout.LeftStackTop = PcLayout.BarTop;
             structure = Structure();
             nextRefresh = nextCheck = 0f;
-            copyShown = null;
-            copySpriteShown = null;
+            copyDrawn = false;
             Refresh();
         }
 
@@ -152,7 +154,8 @@ namespace GravitasToolkit.Features.PcHud
             PcTheme t = PcKit.T;
             copyBox = PcKit.Rect(block, "Copy", x, PcLayout.Row1, w, h);
             copyFrame = UiKit.Image(copyBox, PcTheme.A(t.Ink, 0.07f), PcShapes.Fill(t.RadiusS, 0f), true);
-            copyDashed = UiKit.Image(UiKit.Fill(copyBox, "Dashed"), PcTheme.A(t.Ink, 0.18f), UiGlyphs.Dashed);
+            // Empty, it is the same shape without its fill.
+            copyOutline = UiKit.Image(UiKit.Fill(copyBox, "Outline"), PcTheme.A(t.Ink, 0.2f), PcShapes.Outline(t.RadiusS, 0f, 1.5f));
             PcKit.Label(copyBox, "Label", PcBuildText.Copy, 12f, 10f, w - 50f, 16f, 13f, t.T3, true);
             PcKit.KeyCap(copyBox, PcKeys.Of(global::Action.CopyBuilding), w - 32f, 8f);
             float icon = tight ? 36f : 42f;
@@ -305,14 +308,15 @@ namespace GravitasToolkit.Features.PcHud
                 }
             }
             bool tile = copyTile.Show(def, plan.lastSelectedBuilding);
-            if (def != copyShown || sprite != copySpriteShown || tile != copyTileShown)
+            if (!copyDrawn || def != copyShown || sprite != copySpriteShown || tile != copyTileShown)
             {
+                copyDrawn = true;
                 copyTileShown = tile;
                 copyShown = def;
                 copySpriteShown = sprite;
                 bool has = def != null;
                 copyFrame.color = has ? PcTheme.A(t.Ink, 0.07f) : Color.clear;
-                copyDashed.gameObject.SetActive(!has);
+                copyOutline.gameObject.SetActive(!has);
                 copyIcon.sprite = sprite ?? (has ? Sprite(def) : null);
                 copyIcon.enabled = !tile && copyIcon.sprite != null;
                 PcKit.SetFitted(copyName, has ? PlainName(def) : string.Empty, copyNameW, copyNameSize, copyNameSize - 2f, copyName.rectTransform.sizeDelta.y);

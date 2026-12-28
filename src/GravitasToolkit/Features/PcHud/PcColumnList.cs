@@ -135,7 +135,6 @@ namespace GravitasToolkit.Features.PcHud
             int world = ClusterManager.Instance.activeWorldId;
             bool typing = open && filterField != null && filterField.isFocused;
             float offset = scroll != null && world == drawnWorld ? scroll.Offset : 0f;
-            DropFilter();
             rows.Clear();
             drawnWorld = world;
             float width = content.sizeDelta.x;
@@ -234,10 +233,6 @@ namespace GravitasToolkit.Features.PcHud
             }
             field.caretColor = t.Acc;
             field.onValueChanged.AddListener(OnFilter);
-            // A field replaced by a redraw still ends its edit when it is destroyed: only the current one counts.
-            field.onSelect.AddListener(_ => Editing(field, true));
-            field.onDeselect.AddListener(_ => Editing(field, false));
-            field.onEndEdit.AddListener(_ => Editing(field, false));
             filterField = field;
         }
 
@@ -264,23 +259,6 @@ namespace GravitasToolkit.Features.PcHud
             chip.Refresh();
             PcKit.Label(rt, "Text", text, 0f, 4f, w, 22f, 14f, on ? t.T0 : t.T2, on, false, TextAlignmentOptions.Center);
             return right - w;
-        }
-
-        private void Editing(TMP_InputField field, bool on)
-        {
-            if (field == filterField && PcHudLayer.Screen != null)
-            {
-                PcHudLayer.Screen.SetIsEditing(on);
-            }
-        }
-
-        private void DropFilter()
-        {
-            if (filterField != null && filterField.isFocused)
-            {
-                Editing(filterField, false);
-            }
-            filterField = null;
         }
 
         private void OnFilter(string text)
@@ -554,7 +532,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Forget()
         {
-            DropFilter();
+            filterField = null;
             scroll = null;
             empty = null;
             rows.Clear();

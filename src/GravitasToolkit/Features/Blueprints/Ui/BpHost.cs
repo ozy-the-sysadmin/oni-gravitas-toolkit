@@ -1002,6 +1002,13 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             try
             {
                 float height = root.rect.height;
+                RectTransform pc = PcHud.PcHud.Serves ? PcHud.PcHudLayer.Root : null;
+                if (pc != null)
+                {
+                    top = -EdgeOf(pc, PcHud.PcColumn.Top);
+                    bottom = height + EdgeOf(pc, PcHud.PcLayout.RightStackTop - PcHud.PcLayout.Gap);
+                    return;
+                }
                 RectTransform overlay = OverlayMenu.Instance != null ? OverlayMenu.Instance.transform as RectTransform : null;
                 if (overlay != null && overlay.gameObject.activeInHierarchy)
                 {
@@ -1032,6 +1039,12 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         }
 
         private static readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>A height of the PC interface (from its top, down) in root units from the root's top (negative down).</summary>
+        private static float EdgeOf(RectTransform pc, float y)
+        {
+            return UiKit.Local(root, RectTransformUtility.WorldToScreenPoint(null, pc.TransformPoint(0f, pc.rect.yMax - y, 0f))).y;
+        }
 
         /// <summary>A panel's lowest edge in root units from the root's top (negative down).</summary>
         private static float BottomOf(RectTransform rt)

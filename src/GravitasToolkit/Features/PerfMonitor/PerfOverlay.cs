@@ -51,6 +51,13 @@ namespace GravitasToolkit.Features.PerfMonitor
         {
             get
             {
+                if (PcHud.PcHud.Serves && PcHud.PcHudLayer.Shown)
+                {
+                    // The game's meters are away: the PC interface's panel that shows the frame rate.
+                    Vector2 size = CanvasSize;
+                    float k = size.x / PcHud.PcLayout.Width, at = PcHud.PcLayout.Margin * k;
+                    return new Rect(at, at, PcHud.PcLayout.TimeRight * k - at, PcHud.PcLayout.TopRowBottom * k - at);
+                }
                 PerfMeter meter = PerfMeter.Current;
                 return meter != null && meter.isActiveAndEnabled ? meter.CanvasRect(scale) : new Rect(0f, 0f, 1f, 1f);
             }

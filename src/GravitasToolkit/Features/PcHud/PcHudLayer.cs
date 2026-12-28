@@ -21,6 +21,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Every block, in build order (later ones may read edges the earlier ones published in <see cref="PcLayout"/>).</summary>
         private static readonly List<PcPart> parts = new List<PcPart>
         {
+            // Its names lie on the map, under every panel.
+            new PcStarmapMap(),
             new PcTimePanel(),
             new PcAlerts(),
             new PcScreensBar(),
@@ -32,6 +34,7 @@ namespace GravitasToolkit.Features.PcHud
             new PcGamePieces(),
             new PcColumn(),
             new PcSelection(),
+            new PcStarmap(),
             new PcWindows(),
             new PcHoverCard(),
             new PcTooltips(),
@@ -111,6 +114,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     HideAll();
                 }
+                PcTyping.Tick();
                 foreach (PcPart part in parts)
                 {
                     if (!part.Failed)
@@ -118,7 +122,17 @@ namespace GravitasToolkit.Features.PcHud
                         // Inline, not through Run: a delegate per part per frame would allocate.
                         try
                         {
-                            part.Tick();
+                            bool stands = part.Stands;
+                            if (part.Away == stands)
+                            {
+                                // Only when it changes: a part may switch its container itself meanwhile.
+                                part.Away = !stands;
+                                holders[part].gameObject.SetActive(stands);
+                            }
+                            if (stands)
+                            {
+                                part.Tick();
+                            }
                         }
                         catch (Exception e)
                         {
@@ -161,6 +175,7 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         RectTransform holder = UiKit.Fill(root, "Part" + part.Name);
                         holders[part] = holder;
+                        part.Away = false;
                         Run(part, () => part.Build(holder));
                     }
                 }
@@ -296,6 +311,18 @@ namespace GravitasToolkit.Features.PcHud
             scratch.Clear();
         }
 
+        /// <summary>The starmap's own panel, names and tooltips again: those who hid them see that ours failed and leave them.</summary>
+        internal static void GiveBackStarmap()
+        {
+            foreach (PcPart part in parts)
+            {
+                if (part is PcStarmapMap || part is PcSelection)
+                {
+                    GiveBack(part);
+                }
+            }
+        }
+
         /// <summary>A part saw the game's lists change (an entry came or went): everything is rebuilt at the next check.</summary>
         internal static void RebuildSoon()
         {
@@ -307,6 +334,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             GiveBack(null);
             hidden.Clear();
+            PcTyping.Forget();
             foreach (PcPart part in parts)
             {
                 Run(part.Forget);
@@ -364,8 +392,20 @@ namespace GravitasToolkit.Features.PcHud
         }
     }
 
-    /// <summary>The layer's root in the screen stack: takes the mouse wheel over the panels; draws nothing itself.</summary>
+    /// <summary>
+    /// The layer's root in the screen stack: takes the mouse wheel over the panels, and the keys while the player types
+    /// (<see cref="PcTyping"/>; editing puts it on top of the stack, where it takes every key press); draws nothing itself.
+    /// </summary>
     internal sealed class PcHudScreen : KScreen
     {
+        public override void OnKeyUp(KButtonEvent e)
+        {
+            if (isEditing)
+            {
+                e.Consumed = true;
+                return;
+            }
+            base.OnKeyUp(e);
+        }
     }
 }

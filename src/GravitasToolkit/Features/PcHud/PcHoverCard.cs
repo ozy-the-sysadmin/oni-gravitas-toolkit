@@ -59,6 +59,12 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>After the game decided whether its card shows (HoverTextScreen.Update).</summary>
         public static void AfterGame(HoverTextScreen screen)
         {
+            if (PcStarmap.Serves && screen.drawer != null)
+            {
+                // The starmap says it in its own tip.
+                screen.drawer.SetEnabled(false);
+                return;
+            }
             if (panels.Count == 0 || moved == null || screen.drawer == null)
             {
                 return;

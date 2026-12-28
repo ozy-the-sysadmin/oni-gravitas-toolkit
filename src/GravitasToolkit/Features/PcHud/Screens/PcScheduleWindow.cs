@@ -431,6 +431,8 @@ namespace GravitasToolkit.Features.PcHud
             }
             all.Add(groups.Recreation);
             all.Add(groups.Sleep);
+            // Another mod's shifts.
+            all.AddRange(groups.allGroups.Where(group => group != GymSchedule.ExerciseGroup && !all.Contains(group)));
             return all;
         }
 

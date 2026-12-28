@@ -39,6 +39,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Tools";
 
+        public override bool Stands => !PcLayout.StarmapOpen;
+
         public override void HideGameParts(Action<Component> hide)
         {
             ToolMenu menu = ToolMenu.Instance;
