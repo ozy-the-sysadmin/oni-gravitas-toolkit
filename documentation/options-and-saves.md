@@ -95,7 +95,7 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
   (`FeatureStages.CodedDefaults`: the initializers, before stages) and written again in full. Some are edited by using
   the game, not as options:
   `MutedBuildings`, `LoadSeconds`, `BlueprintsWindow`, `PerfMonitorWindowPlace`, `VsyncSettingOn`,
-  `OptionsFilterLabels` (the options screen's list filter).
+  `OptionsFilterLabels` (the options screen's list filter), `WhatsNewSeen`, `WhatsNewAdded`, `WhatsNewRemoved` (below).
 - `VsyncSettingOn` (the Vertical Sync toggle in the game's Graphics options) is a graphics preference, which the game
   keeps in its player prefs; it is kept here instead so that removing the mod leaves the game's own files as they were.
   It stays null until the toggle is used.
@@ -104,6 +104,12 @@ SweepyDockPorts, SuitTrashOutput, IncubatorSignal (pipes stay, carry nothing); R
   there. Moving a feature to another tab needs none: the file knows options by property name, never by category.
   Format 3: 0.29.0's switch over the building reworks is gone; where it was off, each building's own switch is off.
 - Unknown keys in an old file are ignored; PLib rewrites the file without them.
+- An option missing from a file of format 2 or later is new to that player (`WhatsNewAdded`), an unknown key is an option
+  an update removed (`WhatsNewRemoved`, true when it was on). Both are kept in the file until the What's new tab is seen,
+  since the next write completes the file. `WhatsNewSeen` is the last release whose news was seen: this one for a new
+  file, the one before for a file older than the key. A version older than the one seen has no news.
+- A file that is not JSON gives the defaults and has no news. The next write replaces it: a setting applied, or a value a
+  feature remembers by itself.
 - Stages (`[FeatureInfo(Stage = FeatureStage.Beta / Alpha)]`, `Core/FeatureStages.cs`): the `Options` constructor
   turns a beta or alpha feature's switch off (its on/off option; an enum switch to its first value; a feature without
   one has each of its bool settings off). Only defaults change, so a stage reaches new players only; a feature that
@@ -154,6 +160,15 @@ row in the pause menu); PLib's own dialog opens if the screen cannot be built.
   the list shows the features carrying every label picked, and a label clicked on a card is added. The list is computed
   when the filter, tab or search changes, so a card edited meanwhile stays put. The choice is the player's
   `OptionsFilterLabels`, written at once, apart from Apply and Cancel.
+- What's new, the first tab (`OptionsScreen.News.cs`, `OptionsNews`, `ReleaseNotes`): the lines of `CHANGELOG.md`, which
+  is embedded in the DLL, on the card of the option each names. New features come first as their own cards, then options
+  removed, what the player uses, the mod itself, and folded what they have off. "All versions" lists every release. A
+  click on a line opens its option. The number on the tab counts cards. Until the window closes after the tab was
+  opened, "New" and "Changed" mark cards and settings in the other tabs, and a dot their tabs; a dot on the mod's Options
+  button in the Mods screen (`ModsScreenDot`) says there is news. A feature's last notes are under its help, or in the
+  opened card where the window has no help pane. Notes are English in every language.
+- On the Steam Deck interface the window is an `IDeckWindow`: the D-pad walks its controls, L1 / R1 change tab and go to
+  the list's first control, B ends a search or a feature's history, B held closes the window.
 - Texts: an option's description is one sentence (the card's summary), then `\n• ` bullets the opened card shows; say
   what it adds, not what stays as in the base game, nor what turning it off does.
 - Base-game note: a card whose feature has a sentence in `BaseGameText.cs` (one `LocString` field per feature id) or a

@@ -1,10 +1,11 @@
 using GravitasToolkit.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GravitasToolkit.Features.SteamDeck
 {
     /// <summary>
-    /// The Deck's buttons in the mod's own windows (<see cref="IDeckWindow"/>, the New colony window) while one is the
+    /// The Deck's buttons in the mod's own windows (<see cref="IDeckWindow"/>: the New colony window, the options) while one is the
     /// top screen: B steps back and does nothing once only the window is left, B held closes it; the D-pad walks the
     /// controls a click would reach (held, it repeats; at the end of a list it scrolls the list); L1 / R1 step the
     /// slider under the cursor, else do what the window says, as do Y and X. A stays the click at the cursor.
@@ -18,11 +19,16 @@ namespace GravitasToolkit.Features.SteamDeck
         /// <summary>Part of the list's view scrolled when the D-pad finds no control further on.</summary>
         private const float ScrollPart = 0.6f;
 
+        /// <summary>What a bumper brought in is laid out and drawn, so that it can be hit.</summary>
+        private const int FocusFrames = 3;
+
         private static readonly bool[] swallowUp = new bool[(int)global::Action.NumActions];
         private static IDeckWindow bWindow;
         private static float bSince;
         private static bool bFired;
         private static Vector2Int held;
+        /// <summary>When the cursor goes to what a bumper brought in; 0: nothing waits.</summary>
+        private static int focusFrame;
         private static float nextRepeat;
         /// <summary>The tooltip a D-pad step showed: the game shows one on hover, which a jump of the cursor may not raise.</summary>
         private static ToolTip shownTip;
@@ -43,7 +49,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 KScreen screen = manager.screenStack[i];
                 if (screen != null && screen.isActiveAndEnabled)
                 {
-                    return screen as IDeckWindow;
+                    return screen as IDeckWindow ?? OptionsScreen.DeckWindow(screen);
                 }
             }
             return null;
@@ -97,9 +103,14 @@ namespace GravitasToolkit.Features.SteamDeck
             else if (action == global::Action.ZoomIn || action == global::Action.ZoomOut)
             {
                 bool next = action == global::Action.ZoomIn;
-                if (StepSlider(next ? 1 : -1) || top.DeckBumper(next))
+                if (StepSlider(next ? 1 : -1))
                 {
                     UiKit.Click();
+                }
+                else if (top.DeckBumper(next))
+                {
+                    UiKit.Click();
+                    focusFrame = Time.frameCount + FocusFrames;
                 }
             }
             else if (action == global::Action.BuildingCancel || action == global::Action.Dig)
@@ -139,6 +150,15 @@ namespace GravitasToolkit.Features.SteamDeck
                     bWindow.DeckClose();
                 }
             }
+            if (focusFrame > 0 && Time.frameCount >= focusFrame)
+            {
+                focusFrame = 0;
+                Component target = Top()?.DeckBumperTarget;
+                if (target != null && SteamDeck.Engaged)
+                {
+                    DeckPanel.FirstReachable(target);
+                }
+            }
             if (held != Vector2Int.zero && Time.unscaledTime >= nextRepeat)
             {
                 IDeckWindow top = Top();
@@ -156,6 +176,7 @@ namespace GravitasToolkit.Features.SteamDeck
         {
             bWindow = null;
             held = Vector2Int.zero;
+            focusFrame = 0;
             shownTip = null;
             System.Array.Clear(swallowUp, 0, swallowUp.Length);
         }
@@ -173,6 +194,13 @@ namespace GravitasToolkit.Features.SteamDeck
 
         private static bool Move(IDeckWindow window, Vector2Int dir)
         {
+            GameObject hit = DeckPanel.HitAtCursor();
+            ScrollRect list = dir.y != 0 && hit != null ? hit.GetComponentInParent<ScrollRect>() : null;
+            if (list != null && (DeckPanel.Walk(list, dir.x, dir.y, reachableOnly: true) || ScrollList(list, dir.y)))
+            {
+                // Down a list to its end, never across to what stands beside it.
+                return true;
+            }
             // The cursor is not on a control (outside the window, on a gap): the first press goes to the first control.
             if (!DeckPanel.CursorOnTarget(window.DeckRoot))
             {
@@ -183,7 +211,6 @@ namespace GravitasToolkit.Features.SteamDeck
                 return true;
             }
             // At the end of what a list shows: scroll it, then walk on into the rows it brought in.
-            GameObject hit = DeckPanel.HitAtCursor();
             UiScroll scroll = hit != null ? hit.GetComponentInParent<UiScroll>() : null;
             if (dir.y == 0 || scroll == null || !scroll.Overflowing)
             {
@@ -192,6 +219,19 @@ namespace GravitasToolkit.Features.SteamDeck
             float before = scroll.Offset;
             scroll.SetOffset(before - dir.y * scroll.ViewHeight * ScrollPart);
             return !Mathf.Approximately(before, scroll.Offset) && DeckPanel.Walk(window.DeckRoot, dir.x, dir.y, reachableOnly: true);
+        }
+
+        /// <summary>Brings in more of a list of the game's kind; false at its end. Its new rows can be hit from the next frame.</summary>
+        private static bool ScrollList(ScrollRect list, int up)
+        {
+            float hidden = list.vertical && list.viewport != null ? list.content.rect.height - list.viewport.rect.height : 0f;
+            if (hidden <= 0f)
+            {
+                return false;
+            }
+            float before = list.verticalNormalizedPosition;
+            list.verticalNormalizedPosition = Mathf.Clamp01(before + up * list.viewport.rect.height * ScrollPart / hidden);
+            return !Mathf.Approximately(before, list.verticalNormalizedPosition);
         }
 
         private static void ShowTip()
@@ -251,7 +291,7 @@ namespace GravitasToolkit.Features.SteamDeck
                 ui.Drag(ui.Value + dir);
                 return true;
             }
-            UnityEngine.UI.Slider slider = target.GetComponentInParent<UnityEngine.UI.Slider>();
+            Slider slider = target.GetComponentInParent<Slider>();
             return slider != null && slider.IsInteractable() && DeckPanel.StepSlider(slider, dir / 20f);
         }
     }

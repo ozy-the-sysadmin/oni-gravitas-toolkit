@@ -76,8 +76,10 @@ staticID `GravitasToolkit`, assembly and namespace `GravitasToolkit`, log prefix
 9. **Test and document.** Check it in game (below): pilot the changed feature with a small script that plays it like a
    player, run once; no test suites are kept or re-run ([testing.md](testing.md)). A row in [features.md](features.md);
    a design file for a big feature.
-10. **Change note.** Anything a player would notice adds `changes/<topic>.<kind>.md` (kind `new`, `changed`, `fixed`)
-   in the same commit: one plain line for players ([changes/README.md](../changes/README.md)).
+10. **Change note.** Anything a player would notice adds `changes/<option>.<topic>.<kind>.md` (kind `new`, `changed`,
+   `fixed`, `removed`, `default`) in the same commit: one plain line for players, which the options window's What's new
+   tab shows on that option's card. An option removed or a default changed always has one
+   ([changes/README.md](../changes/README.md)).
 
 ## Build, install, test
 

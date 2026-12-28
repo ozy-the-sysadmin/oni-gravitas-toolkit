@@ -25,8 +25,12 @@ namespace GravitasToolkit.Core
 
         private static List<KeyValuePair<string, PropertyInfo>> properties;
 
-        /// <summary>The file read last is of an earlier format: it must be written again.</summary>
+        /// <summary>The file read last is of an earlier format, or from before <see cref="Options.WhatsNewSeen"/>: it must be
+        /// written again.</summary>
         private static bool readOldFormat;
+
+        /// <summary>The file read last is not JSON. It is left as it is, for the player to repair, until a setting is saved.</summary>
+        public static bool Damaged { get; private set; }
 
         public override bool CanConvert(Type objectType) => objectType == typeof(Options);
 
@@ -67,7 +71,9 @@ namespace GravitasToolkit.Core
             {
                 return options;
             }
+            Damaged = true;
             JObject file = JObject.Load(reader);
+            Damaged = false;
             int format = file.Value<int?>(FormatKey) ?? 1;
             readOldFormat |= format < Format;
             Upgrade(file, format);
@@ -91,7 +97,47 @@ namespace GravitasToolkit.Core
                 }
             }
             options.ClampLimits();
+            KeepNews(options, file, format);
             return options;
+        }
+
+        /// <summary>
+        /// What an update did to the options, for the What's new tab: an option the file does not have is new to this
+        /// player, and a key no option has was removed. A file of format 1 left out what was at its default, so there a
+        /// missing key says nothing.
+        /// </summary>
+        private static void KeepNews(Options options, JObject file, int format)
+        {
+            options.WhatsNewAdded = options.WhatsNewAdded ?? new List<string>();
+            options.WhatsNewRemoved = options.WhatsNewRemoved ?? new Dictionary<string, bool>();
+            HashSet<string> known = new HashSet<string> { FormatKey };
+            foreach (KeyValuePair<string, PropertyInfo> pair in Properties())
+            {
+                known.Add(pair.Key);
+                if (format > 1 && !file.TryGetValue(pair.Key, out _) && pair.Value.GetCustomAttribute<OptionAttribute>() != null
+                    && !options.WhatsNewAdded.Contains(pair.Value.Name))
+                {
+                    options.WhatsNewAdded.Add(pair.Value.Name);
+                }
+            }
+            // Options of a later version, met by an earlier one and now back.
+            foreach (string name in known)
+            {
+                options.WhatsNewRemoved.Remove(name);
+            }
+            foreach (KeyValuePair<string, JToken> pair in file)
+            {
+                if (!known.Contains(pair.Key))
+                {
+                    options.WhatsNewRemoved[pair.Key] = pair.Value.Type == JTokenType.Boolean && (bool)pair.Value;
+                }
+            }
+            if (!Version.TryParse(options.WhatsNewSeen ?? string.Empty, out _) && ReleaseNotes.Previous != null)
+            {
+                // Their last version is not known: the news of this release alone.
+                options.WhatsNewSeen = ReleaseNotes.Previous.ToString();
+                readOldFormat = true;
+            }
         }
 
         private static void Upgrade(JObject file, int format)
@@ -106,7 +152,9 @@ namespace GravitasToolkit.Core
         /// default. Now each building's own switch decides, so with the common one off they are off.</summary>
         private static void SplitBuildingReworks(JObject file)
         {
-            if (file.Value<bool?>("BuildingReworks") != false)
+            bool off = file.Value<bool?>("BuildingReworks") == false;
+            file.Remove("BuildingReworks");
+            if (!off)
             {
                 return;
             }
@@ -117,8 +165,8 @@ namespace GravitasToolkit.Core
         }
 
         /// <summary>
-        /// At load: a player without an options file gets one now, with the defaults of this version, and a file in an
-        /// earlier format is written again in full, so later default changes do not reach them.
+        /// At load: a player without an options file gets one now, with the defaults of this version and nothing new to
+        /// them, and a file in an earlier format is written again in full, so later default changes do not reach them.
         /// </summary>
         public static void KeepAtLoad()
         {
@@ -131,6 +179,10 @@ namespace GravitasToolkit.Core
             Options current = Options.Instance;
             if (current != null && (missing || readOldFormat))
             {
+                if (missing)
+                {
+                    current.WhatsNewSeen = ReleaseNotes.Current?.ToString();
+                }
                 POptions.WriteSettings(current);
                 readOldFormat = false;
                 Log.Info(missing ? "options file created with this version's defaults" : "options file brought up to date, keeping the values it meant");

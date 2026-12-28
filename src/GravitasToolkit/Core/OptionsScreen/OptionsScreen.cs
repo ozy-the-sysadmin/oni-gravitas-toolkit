@@ -20,7 +20,7 @@ namespace GravitasToolkit.Core
     /// and Cancel / Apply below. Built from <see cref="OptionsModel"/> each time it opens and destroyed when it closes;
     /// nothing runs while it is closed. Built with PLib's UI classes (a PDialog is a KScreen), like PLib's own dialog.
     /// </summary>
-    internal sealed class OptionsScreen
+    internal sealed partial class OptionsScreen : IDeckWindow
     {
         private const string DialogName = "GravitasToolkitOptions";
         private const string KeyApply = "apply";
@@ -95,6 +95,8 @@ namespace GravitasToolkit.Core
         {
             public string Name;
             public bool IsAll;
+            /// <summary>The What's new tab, which lists news instead of cards (OptionsScreen.News.cs).</summary>
+            public bool IsNews;
             public FeatureCategory Category;
             /// <summary>The Beta or Alpha tab: its stage's features from every category.</summary>
             public bool IsStage;
@@ -103,11 +105,17 @@ namespace GravitasToolkit.Core
             public GameObject Button;
             public LocText Count;
             public string LastText;
+            /// <summary>On the tab of a card marked new or changed.</summary>
+            public GameObject Dot;
 
             /// <summary>Building reworks lists every stage, so that all the switches for one building are together; the
             /// other categories and All list stable features.</summary>
             public bool Lists(FeatureEntry entry)
             {
+                if (IsNews)
+                {
+                    return false;
+                }
                 if (IsStage)
                 {
                     return entry.HasStage(Stage);
@@ -121,9 +129,12 @@ namespace GravitasToolkit.Core
             public FeatureEntry Entry;
             public GameObject Root;
             public Image HeaderImage;
-            public LocText Title;
+            /// <summary>Its titles and boxes: on the card, and wherever the news shows it.</summary>
+            public readonly List<LocText> Titles = new List<LocText>();
+            public readonly List<GameObject> Checks = new List<GameObject>();
             public Image Caret;
-            public GameObject Check;
+            /// <summary>"New", left out in the What's new tab, which says so above.</summary>
+            public GameObject NewChip;
             public GameObject ChangedChip;
             public GameObject SwitchedOnChip;
             public GameObject SwitchedOffChip;
@@ -142,6 +153,7 @@ namespace GravitasToolkit.Core
         {
             public OptionEntry Option;
             public Card Card;
+            public GameObject Row;
             public LocText Label;
             public CanvasGroup Group;
             /// <summary>The coloured edge and the undo button of a setting that differs from its default.</summary>
@@ -206,6 +218,7 @@ namespace GravitasToolkit.Core
         private OptionsScreen(OptionsModel model, bool inGame, GameObject parent, Vector2 size)
         {
             this.model = model;
+            news = new OptionsNews(model);
             this.inGame = inGame;
             this.parent = parent;
             this.size = size;
@@ -272,6 +285,7 @@ namespace GravitasToolkit.Core
             {
                 return;
             }
+            EnsureNewsStyles();
             titleStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 16, style: FontStyles.Bold);
             labelStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 14);
             chipStyle = PUITuning.Fonts.UILightStyle.DeriveStyle(size: 11);
@@ -391,7 +405,7 @@ namespace GravitasToolkit.Core
             {
                 RefreshCard(card);
             }
-            SelectTab(tabs[0]);
+            SelectTab(tabs.Find(tab => tab.IsAll));
             RefreshCounts();
             RefreshStatus();
             ShowHelp(null, null);
@@ -411,6 +425,7 @@ namespace GravitasToolkit.Core
             {
                 cards.Add(new Card { Entry = entry });
             }
+            tabs.Add(new Tab { Name = T.TabNews, IsNews = true });
             AddTab(new Tab { Name = T.TabAll, IsAll = true });
             foreach (FeatureCategory category in (FeatureCategory[])Enum.GetValues(typeof(FeatureCategory)))
             {
@@ -437,6 +452,10 @@ namespace GravitasToolkit.Core
 
         private static string TabIcon(Tab tab)
         {
+            if (tab.IsNews)
+            {
+                return OptionsIcons.NewsTab;
+            }
             if (tab.IsAll)
             {
                 return OptionsIcons.AllTab;
@@ -454,7 +473,7 @@ namespace GravitasToolkit.Core
             {
                 return tab.Stage == FeatureStage.Alpha ? T.TabAlphaTooltip : T.TabBetaTooltip;
             }
-            return tab.IsAll ? T.TabAllTooltip : T.TabCountTooltip;
+            return tab.IsNews ? T.TabNewsTooltip : tab.IsAll ? T.TabAllTooltip : T.TabCountTooltip;
         }
 
         private IUIComponent TabColumn()
@@ -495,7 +514,8 @@ namespace GravitasToolkit.Core
                     IconSize = TabIconSize,
                     CountWidth = TabCountWidth,
                     TextStyle = labelStyle,
-                    CountStyle = countStyle,
+                    CountStyle = tab.IsNews ? newsCountStyle : countStyle,
+                    Pill = tab.IsNews ? NewsColour : (Color?)null,
                     Padding = new RectOffset(8, 8, 6, 6),
                     OnClick = () => Guard("Tab", () => SelectTab(captured)),
                 };
@@ -503,6 +523,7 @@ namespace GravitasToolkit.Core
                 {
                     captured.Button = go;
                     captured.Count = button.Count;
+                    MarkTab(captured);
                 }));
             }
             return new PScrollPane("TabScroll")
@@ -536,13 +557,14 @@ namespace GravitasToolkit.Core
                 search.onFocusSelectAll = false;
                 search.onValueChanged.AddListener(text => Guard("Search", () => OnSearch(text)));
             }));
-            top.AddChild(SmallButton("AllOn", T.AllOn, T.AllOnTooltip, () => SetAllShown(true)));
-            top.AddChild(SmallButton("AllOff", T.AllOff, T.AllOffTooltip, () => SetAllShown(false)));
-            top.AddChild(SmallButton("Reset", T.Reset, T.ResetTooltip, ResetAll));
+            top.AddChild(SmallButton("AllOn", T.AllOn, T.AllOnTooltip, () => SetAllShown(true)).AddOnRealize(bulkButtons.Add));
+            top.AddChild(SmallButton("AllOff", T.AllOff, T.AllOffTooltip, () => SetAllShown(false)).AddOnRealize(bulkButtons.Add));
+            top.AddChild(SmallButton("Reset", T.Reset, T.ResetTooltip, ResetAll).AddOnRealize(bulkButtons.Add));
             main.AddChild(top);
             // The Filter button and the labels in use, then the heading and Clear right-aligned with the card list (the
             // help pane is HelpWidth wide, after the Middle row's 8 units of spacing).
             PPanel headingRow = new PPanel("HeadingRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 6, FlexSize = Vector2.right };
+            NewsButtons(headingRow);
             FilterRow(headingRow);
             if (showHelpPane)
             {
@@ -805,6 +827,7 @@ namespace GravitasToolkit.Core
             }));
             pane.AddChild(new WrappedText("Body", " ", wrapStyle).AddOnRealize(go => helpBody = go.GetComponent<LocText>()));
             pane.AddChild(new WrappedText("Note", " ", dimWrapStyle).AddOnRealize(go => helpNote = go.GetComponent<LocText>()));
+            pane.AddChild(HistorySpec().AddOnRealize(go => helpHistory = go));
             pane.AddOnRealize(go => helpContent = go);
             return new PScrollPane("HelpScroll")
             {
@@ -841,11 +864,16 @@ namespace GravitasToolkit.Core
             PPanel info = new PPanel("Info") { Direction = PanelDirection.Vertical, Alignment = TextAnchor.UpperLeft, Spacing = 3, FlexSize = Vector2.right };
             PPanel titleRow = new PPanel("TitleRow") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 8 };
             titleRow.AddChild(new PLabel("Title") { Text = entry.Title, TextStyle = titleStyle, TextAlignment = TextAnchor.MiddleLeft }
-                .AddOnRealize(go => card.Title = go.GetComponentInChildren<LocText>()));
+                .AddOnRealize(go => card.Titles.Add(go.GetComponentInChildren<LocText>())));
             string baseGame = entry.BaseGameNote();
             if (baseGame != null)
             {
                 titleRow.AddChild(BaseGameButton(entry, baseGame));
+            }
+            PLabel mark = MarkChip(news.MarkOf(entry));
+            if (mark != null)
+            {
+                titleRow.AddChild(mark.AddOnRealize(go => card.NewChip = go));
             }
             titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOn).AddOnRealize(go => card.SwitchedOnChip = go));
             titleRow.AddChild(LabelChip(OptionsLabel.SwitchedOff).AddOnRealize(go => card.SwitchedOffChip = go));
@@ -867,7 +895,7 @@ namespace GravitasToolkit.Core
                 card.Reset = go;
                 go.AddComponent<CanvasGroup>();
             }));
-            header.AddChild(MasterBox(card));
+            header.AddChild(MasterBox(card, () => ToggleExpanded(card)));
             header.AddOnRealize(go =>
             {
                 card.HeaderImage = go.GetComponent<Image>();
@@ -984,7 +1012,8 @@ namespace GravitasToolkit.Core
             return count > 0 ? row : null;
         }
 
-        private IUIComponent MasterBox(Card card)
+        /// <param name="open">What the box of a card without a single switch does.</param>
+        private IUIComponent MasterBox(Card card, System.Action open)
         {
             FeatureEntry entry = card.Entry;
             if (entry.Master != null)
@@ -1001,7 +1030,7 @@ namespace GravitasToolkit.Core
                         master.Set(model.Working, state != PCheckBox.STATE_CHECKED);
                         OnValueChanged(card, master);
                     }),
-                }.AddOnRealize(go => card.Check = go);
+                }.AddOnRealize(card.Checks.Add);
             }
             if (entry.HasSeveralChanges)
             {
@@ -1016,7 +1045,7 @@ namespace GravitasToolkit.Core
                         SetSwitches(entry, entry.SwitchesOn(model.Working) < entry.Switches.Count);
                         OnValueChanged(card, null);
                     }),
-                }.AddOnRealize(go => card.Check = go);
+                }.AddOnRealize(card.Checks.Add);
             }
             // No single switch: the box shows whether the feature does anything, and opens the card.
             return new PCheckBox("State")
@@ -1025,15 +1054,24 @@ namespace GravitasToolkit.Core
                 InitialState = PCheckBox.STATE_UNCHECKED,
                 ToolTip = T.NoMasterTooltip,
                 Margin = new RectOffset(0, 0, 8, 0),
-                OnChecked = (source, state) => Guard("State", () => ToggleExpanded(card)),
-            }.AddOnRealize(go => card.Check = go);
+                OnChecked = (source, state) => Guard("State", open),
+            }.AddOnRealize(card.Checks.Add);
         }
 
         // ---- Card bodies (built the first time a card is opened) ---------------------------------------
 
         private void ToggleExpanded(Card card)
         {
-            card.Expanded = !card.Expanded;
+            SetExpanded(card, !card.Expanded);
+            selectedFeature = card.Entry;
+            ShowHelp(card.Entry, null);
+            KFMOD.PlayUISound(GlobalAssets.GetSound("HUD_Click"));
+            Relayout();
+        }
+
+        private void SetExpanded(Card card, bool expanded)
+        {
+            card.Expanded = expanded;
             if (card.Expanded && card.Body == null)
             {
                 card.Body = BodySpec(card).Build();
@@ -1048,13 +1086,19 @@ namespace GravitasToolkit.Core
             {
                 card.Caret.sprite = card.Expanded ? PUITuning.Images.Contract : PUITuning.Images.Expand;
             }
-            selectedFeature = card.Entry;
-            ShowHelp(card.Entry, null);
-            KFMOD.PlayUISound(GlobalAssets.GetSound("HUD_Click"));
-            Relayout();
         }
 
         private PPanel BodySpec(Card card)
+        {
+            PPanel body = SettingsSpec(card);
+            if (!showHelpPane)
+            {
+                body.AddChild(HistorySpec().AddOnRealize(go => FillHistory(go, card.Entry)));
+            }
+            return body;
+        }
+
+        private PPanel SettingsSpec(Card card)
         {
             FeatureEntry entry = card.Entry;
             PPanel body = new PPanel("Body")
@@ -1098,10 +1142,10 @@ namespace GravitasToolkit.Core
         }
 
         /// <summary>A heading over the settings that follow, with a line to the right edge.</summary>
-        private static PPanel SectionSpec(string title)
+        private static PPanel SectionSpec(string title, bool upper = true)
         {
             return new PPanel("Section") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleLeft, Spacing = 10, FlexSize = Vector2.right, Margin = new RectOffset(0, 10, 10, 3) }
-                .AddChild(new PLabel("Title") { Text = title.ToUpper(CultureInfo.CurrentCulture), TextStyle = stageHeadingStyle })
+                .AddChild(new PLabel("Title") { Text = upper ? title.ToUpper(CultureInfo.CurrentCulture) : title, TextStyle = upper ? stageHeadingStyle : countStyle })
                 .AddChild(Block("Line", new Vector2(0f, 1f), Vector2.right, IconPlateColour, null));
         }
 
@@ -1154,6 +1198,10 @@ namespace GravitasToolkit.Core
             {
                 row.AddChild(LabelChip(stage));
             }
+            if (news.IsNew(option))
+            {
+                row.AddChild(MarkChip(OptionsNews.Mark.New));
+            }
             row.AddChild(UndoButton(control));
             PPanel controls = new PPanel("Control") { Direction = PanelDirection.Horizontal, Alignment = TextAnchor.MiddleRight, Spacing = 8 };
             switch (option.Kind)
@@ -1204,6 +1252,7 @@ namespace GravitasToolkit.Core
                 {
                     PUIElements.SetToolTip(go, option.Help);
                 }
+                control.Row = go;
                 control.Group = go.AddComponent<CanvasGroup>();
                 control.DlcMissing = !OptionsDlc.Usable(option.Dlc);
             });
@@ -1427,15 +1476,17 @@ namespace GravitasToolkit.Core
             Options working = model.Working;
             bool wanted = entry.IsWanted(working);
             bool layoutChanged = false;
-            if (card.Title != null)
+            // Those of news that was listed again are gone.
+            card.Titles.RemoveAll(title => title == null);
+            card.Checks.RemoveAll(check => check == null);
+            foreach (LocText title in card.Titles)
             {
-                card.Title.color = wanted ? Color.white : UiPalette.Dim;
+                title.color = wanted ? Color.white : UiPalette.Dim;
             }
-            if (card.Check != null)
+            bool all = entry.Switches.Count > 0 && entry.SwitchesOn(working) == entry.Switches.Count;
+            foreach (GameObject check in card.Checks)
             {
-                bool all = entry.Switches.Count > 0 && entry.SwitchesOn(working) == entry.Switches.Count;
-                int state = all ? PCheckBox.STATE_CHECKED : wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED;
-                PCheckBox.SetCheckState(card.Check, state);
+                PCheckBox.SetCheckState(check, all ? PCheckBox.STATE_CHECKED : wanted ? PCheckBox.STATE_PARTIAL : PCheckBox.STATE_UNCHECKED);
             }
             bool changed = entry.IsChanged(working);
             layoutChanged |= SetActive(card.ChangedChip, changed);
@@ -1552,7 +1603,7 @@ namespace GravitasToolkit.Core
             Options working = model.Working;
             foreach (Tab tab in tabs)
             {
-                if (tab.Button == null)
+                if (tab.Button == null || tab.IsNews)
                 {
                     continue;
                 }
@@ -1588,10 +1639,11 @@ namespace GravitasToolkit.Core
                 }
                 if (inUseChips.TryGetValue(label, out GameObject chip))
                 {
-                    SetActive(chip, on);
+                    SetActive(chip, on && !NewsShown);
                 }
             }
-            SetActive(clearButton, picked > 0);
+            SetActive(clearButton, picked > 0 && !NewsShown);
+            SetActive(filterButton, !NewsShown);
             if (filterButtonText != null)
             {
                 filterButtonText.SetText(picked > 0 ? string.Format(T.FilterCountFormat, T.Filter, picked) : (string)T.Filter);
@@ -1679,6 +1731,14 @@ namespace GravitasToolkit.Core
         private void SelectTab(Tab tab)
         {
             currentTab = tab;
+            // What is pointed at may read differently in another tab.
+            helpShown = null;
+            newsOf = null;
+            if (tab.IsNews)
+            {
+                newsSeen = true;
+                selectedFeature = null;
+            }
             foreach (Tab other in tabs)
             {
                 SetButtonStyle(other.Button, other == tab);
@@ -1718,6 +1778,13 @@ namespace GravitasToolkit.Core
         /// now: an edit moves no card until the filter, the tab or the search changes.</summary>
         private void ApplyFilter()
         {
+            RefreshNews();
+            if (NewsShown)
+            {
+                RefreshFilterCounts();
+                ScrollToTop();
+                return;
+            }
             Options working = model.Working;
             int found = 0;
             int shown = 0;
@@ -1749,6 +1816,11 @@ namespace GravitasToolkit.Core
                 emptyText.SetText(found > 0 ? (string)T.EmptyFiltered : (string)T.EmptySearch);
             }
             RefreshFilterCounts();
+            ScrollToTop();
+        }
+
+        private void ScrollToTop()
+        {
             if (cardScroll != null)
             {
                 cardScroll.verticalNormalizedPosition = 1f;
@@ -1799,7 +1871,15 @@ namespace GravitasToolkit.Core
             }
             helpShown = target;
             Sprite picture = null;
-            if (entry == null && currentTab != null && currentTab.IsStage)
+            FillHistory(helpHistory, option == null && !NewsShown ? entry : null);
+            if (entry == null && NewsShown)
+            {
+                helpTitle.SetText(currentTab.Name);
+                helpSubtitle.SetText(" ");
+                helpBody.SetText(news.Any ? T.HelpNewsText : T.HelpNewsIdleText);
+                helpNote.SetText(" ");
+            }
+            else if (entry == null && currentTab != null && currentTab.IsStage)
             {
                 helpTitle.SetText(currentTab.Name);
                 helpSubtitle.SetText(" ");
@@ -1844,6 +1924,7 @@ namespace GravitasToolkit.Core
                 return;
             }
             helpShown = null;
+            FillHistory(helpHistory, null);
             helpTitle.SetText(entry.Title);
             helpSubtitle.SetText(T.BaseGameHeading);
             helpBody.SetText(note);
@@ -1962,6 +2043,46 @@ namespace GravitasToolkit.Core
             previews.Clear();
         }
 
+        // ---- Steam Deck interface --------------------------------------------------------------------------
+
+        /// <summary>The window as the Deck's buttons see it, when <paramref name="top"/> is its screen; else null.</summary>
+        internal static IDeckWindow DeckWindow(KScreen top) => IsOpen && current.screen == top ? current : null;
+
+        Component IDeckWindow.DeckRoot => screen;
+
+        bool IDeckWindow.DeckBack()
+        {
+            if (query.Length > 0)
+            {
+                search.text = string.Empty;
+                return true;
+            }
+            if (newsOf != null)
+            {
+                ShowNews(newsAll, null);
+                return true;
+            }
+            return false;
+        }
+
+        void IDeckWindow.DeckClose() => screen.Deactivate();
+
+        /// <summary>To the tab above or below.</summary>
+        bool IDeckWindow.DeckBumper(bool next)
+        {
+            int index = tabs.IndexOf(currentTab) + (next ? 1 : -1);
+            if (index < 0 || index >= tabs.Count)
+            {
+                return false;
+            }
+            SelectTab(tabs[index]);
+            return true;
+        }
+
+        Component IDeckWindow.DeckBumperTarget => cardScroll;
+
+        bool IDeckWindow.DeckShortcut(bool y) => false;
+
         // ---- Closing ---------------------------------------------------------------------------------------
 
         private void Closed(string key)
@@ -1974,6 +2095,7 @@ namespace GravitasToolkit.Core
                 // As a KModalScreen does when it closes: a pause menu that opened this window shows itself again.
                 Guard("Close", () => closing.Trigger((int)GameHashes.Close));
             }
+            Guard("News", ForgetNews);
             bool restart = false;
             try
             {
@@ -1987,6 +2109,7 @@ namespace GravitasToolkit.Core
                 Log.Warn("options screen: applying the options failed: " + e);
             }
             DestroyPreviews();
+            Guard("ModsScreenDot", ModsScreenDot.Refresh);
             if (restart)
             {
                 PromptForRestart(inGame, parent);

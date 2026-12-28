@@ -177,6 +177,54 @@ namespace GravitasToolkit.Core
         /// <summary>{0} = a Workshop author, {1} = their mod's title.</summary>
         public static LocString HelpIdeaFrom = "From an idea by {0} ({1}).";
 
+        public static LocString TabNews = "What's new";
+        public static LocString TabNewsTooltip = "What updates added, changed, fixed and removed.";
+        public static LocString NewsSince = "Since your last visit";
+        public static LocString NewsSinceTooltip = "What changed since you last closed this window with this tab read.";
+        public static LocString NewsAll = "All versions";
+        public static LocString NewsAllTooltip = "Every release, newest first.";
+        public static LocString NewsBack = "‹ Back";
+        public static LocString NewsBackTooltip = "Back to every feature.";
+        /// <summary>{0} the version last seen, {1} the version now.</summary>
+        public static LocString NewsRangeFormat = "v{0} → v{1}";
+        public static LocString NewsVersionFormat = "You have v{0}";
+        /// <summary>{0} a feature.</summary>
+        public static LocString NewsOnlyFormat = "{0}, every version";
+        public static LocString NewsNewFeatures = "New features";
+        public static LocString NewsRemoved = "Removed";
+        public static LocString NewsUsed = "What you use";
+        public static LocString NewsMod = "The mod itself";
+        public static LocString NewsOff = "What you have off";
+        public static LocString NewsKindNew = "New";
+        public static LocString NewsKindChanged = "Changed";
+        public static LocString NewsKindFixed = "Fixed";
+        public static LocString NewsKindRemoved = "Removed";
+        /// <summary>After a changed default the player does not follow: {0} their own value.</summary>
+        public static LocString NewsYoursFormat = "Yours: {0}.";
+        public static LocString NewsRemovedTitle = "Removed option";
+        public static LocString NewsHadOn = "You had it on.";
+        public static LocString NewsMoreFormat = "Show {0} more";
+        public static LocString NewsEarlier = "Earlier versions";
+        public static LocString NewsSettings = "Settings";
+        public static LocString NewsSettingsTooltip = "Goes to this feature's settings.";
+        public static LocString NewsMarkNewTooltip = "New since your last visit.";
+        public static LocString NewsMarkChangedTooltip = "Something new or changed since your last visit: see What's new.";
+        /// <summary>On a folded card: {0} how many.</summary>
+        public static LocString NewsCountNew = "{0} new";
+        public static LocString NewsCountChanged = "{0} changed";
+        public static LocString NewsCountFixed = "{0} fixed";
+        public static LocString NewsCountRemoved = "{0} removed";
+        /// <summary>Above a feature's last notes in its help.</summary>
+        public static LocString NewsHistory = "HISTORY";
+        /// <summary>{0} a version, {1} the kind of the change.</summary>
+        public static LocString NewsHistoryFormat = "v{0} · {1}";
+        /// <summary>Opens a feature's whole history: {0} how many notes.</summary>
+        public static LocString NewsHistoryAllFormat = "All {0}";
+        public static LocString HelpNewsText = "Click a line to go to its option.\n\nThe marks go when you close this window.";
+        public static LocString HelpNewsIdleText = "After an update, what changed is listed here.\n\nClick a line to go to its option.";
+        /// <summary>On the Options button of the Mods screen: {0} features with news, {1} the version last seen.</summary>
+        public static LocString ModsButtonFormat = "{0} new since v{1}";
+
         public static LocString StatusNone = "No unsaved changes.";
         /// <summary>{0} number of changed settings.</summary>
         public static LocString StatusChangesFormat = "{0} unsaved changes.";

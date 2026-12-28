@@ -20,6 +20,9 @@ namespace GravitasToolkit.Core
         /// <summary>L1 (false) / R1 (true) when no slider is under the cursor; true when used.</summary>
         bool DeckBumper(bool next);
 
+        /// <summary>What a bumper brought in, whose first control the cursor goes to; null leaves the cursor.</summary>
+        Component DeckBumperTarget { get; }
+
         /// <summary>Y (true) / X (false); true when used.</summary>
         bool DeckShortcut(bool y);
     }

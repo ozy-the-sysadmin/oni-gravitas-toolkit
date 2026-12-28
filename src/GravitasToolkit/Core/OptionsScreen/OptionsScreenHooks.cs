@@ -22,6 +22,7 @@ namespace GravitasToolkit.Core
             // this mod's own POptions, which then builds PLib's OptionsDialog. A prefix here replaces only that step.
             Patching.TryPatch(harmony, AccessTools.Method(typeof(POptions), nameof(POptions.Process)), "POptions.Process",
                 typeof(OptionsScreenHooks), "options screen", prefix: nameof(Process_Prefix));
+            ModsScreenDot.Install(harmony);
         }
 
         /// <summary>Opens the screen, or PLib's dialog when it cannot be built.</summary>
