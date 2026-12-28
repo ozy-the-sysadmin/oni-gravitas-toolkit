@@ -1,1 +1,0 @@
-With the PC interface on, the Printing Pod's choice, the pause menu and the game's questions have its look: pick a card and print it by name, see when you last saved, and tell the safe answer from the one that loses something.

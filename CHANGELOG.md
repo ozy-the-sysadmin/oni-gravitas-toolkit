@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.45.3 - 2026-12-28
+
+### Changed
+- With the PC interface on, the Printing Pod's choice, the pause menu and the game's questions have its look: pick a card and print it by name, see when you last saved, and tell the safe answer from the one that loses something. <!-- PcHud -->
+
+### Fixed
+- The card of a relocate, dig or mop order shows that order's icon instead of a question mark. <!-- PcHud -->
+
 ## v0.45.2 - 2026-12-28
 
 ### Changed
