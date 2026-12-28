@@ -2,6 +2,17 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.37.0 - 2026-12-27
+
+### New
+- PC interface: Consumables as a menu: allow foods for everyone, an asteroid or one Duplicant.
+- PC interface: Priorities in one window: a level per asteroid, and Duplicants who differ from it.
+- PC interface: Reports in one window: every value of a cycle, its curve over 30, 100 or all cycles, and what made and used it.
+- PC interface: Research in one window: search by building or recipe, see what each research unlocks, reorder the queue.
+- PC interface: Schedule in one window: paint the hours by dragging, drag Duplicants from one schedule to another.
+- PC interface: what you select opens in one card beside the column, with its settings, errands and details.
+- PC interface: Skills in one window: who has points first, the skills as a tree, hats and boosters.
+
 ## v0.36.0 - 2026-12-24
 
 ### New
