@@ -2,6 +2,21 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.38.0 - 2026-12-27
+
+### New
+- PC interface: the Spaced Out starmap has one panel: rockets and places, search by name or resource, and how far a rocket can go. <!-- PcHud -->
+- The options window works with the controller: the D-pad walks its controls, L1 and R1 change tab, B held closes it. <!-- SteamDeck -->
+- The options window has a What's new tab: what each update added, changed, fixed or removed, on the features you use, with a click to the option.
+
+### Fixed
+- PC interface: the empty Copy button has rounded corners like the full one. <!-- PcHud -->
+- PC interface: a Duplicant's Life tab (Dupe Life), absorbed germs, tabs from other mods and shifts from other mods show again. <!-- PcHud -->
+- PC interface: a click on the frame rate opens the Performance window, and the small buttons at the top left light up while on. <!-- PcHud -->
+- PC interface: Vitals, Database, Colony life, Blueprints, the Sweep by type list and the sandbox settings no longer overlap the resources column or the top bar. <!-- PcHud -->
+- PC interface: sensors take the higher values that Sensor limits allows, and manual delivery is worded as in the game. <!-- PcHud -->
+- PC interface: typing in "Find a material" writes text instead of setting off the game's shortcuts. <!-- PcHud -->
+
 ## v0.37.0 - 2026-12-27
 
 ### New
