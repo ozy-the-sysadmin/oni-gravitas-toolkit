@@ -15,10 +15,22 @@ namespace GravitasToolkit.Features.PcHud
         private static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
 
         /// <summary>The filled panel shape of radius <paramref name="radius"/> (or cut corners of size <paramref name="cut"/>).</summary>
-        public static Sprite Fill(float radius, float cut) => Shape(radius, cut, 0f);
+        public static Sprite Fill(float radius, float cut) => Shape(Corner(radius), cut, 0f);
 
         /// <summary>The outline of the same shape, <paramref name="width"/> design units wide.</summary>
-        public static Sprite Outline(float radius, float cut, float width) => Shape(radius, cut, Mathf.Max(0.5f, width));
+        public static Sprite Outline(float radius, float cut, float width) => Shape(Corner(radius), cut, Mathf.Max(0.5f, width));
+
+        /// <summary>A shape with round ends in every theme: a switch, a badge.</summary>
+        public static Sprite Round(float radius) => Shape(radius, 0f, 0f);
+
+        /// <summary>The largest corner that is not meant as round.</summary>
+        private const float LargestCorner = 12f;
+
+        private static float Corner(float radius)
+        {
+            float most = PcTheme.Current.Corner;
+            return most > 0f && radius <= LargestCorner ? Mathf.Min(radius, most) : radius;
+        }
 
         /// <summary>A pill (fully round ends): the speed buttons.</summary>
         public static Sprite Pill => Shape(24f, 0f, 0f);

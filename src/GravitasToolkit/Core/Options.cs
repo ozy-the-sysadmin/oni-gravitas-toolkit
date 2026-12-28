@@ -1349,11 +1349,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PcHud { get; set; } = false;
 
-        [Option("PC interface: theme", "The look of the panels. Positions are the same in every theme.\n• Glass: dark see-through glass.\n• Gravitas: porcelain white with a gold edge.\n• Classic: close to the game's own panels.\n• High contrast: black with white edges.", Interface)]
+        [Option("PC interface: theme", "The look of the panels. Positions are the same in every theme.\n• Glass: dark see-through glass.\n• Gravitas: porcelain white with a gold edge.\n• Base game: the game's own look, white windows under a coloured title and no shortcut letters.\n• High contrast: black with white edges.", Interface)]
         [JsonProperty]
         public PcHudTheme PcHudTheme { get; set; } = PcHudTheme.Glass;
 
-        [Option("PC interface: tint", "The colour of what is selected or in hand.\n• Glass: magenta, blue, teal, violet.\n• Gravitas: cyan, cobalt, jade, rose.\n• Classic: maroon, plum, slate, forest.\n• High contrast: cyan, lime, magenta, white.", Interface)]
+        [Option("PC interface: tint", "The colour of what is selected or in hand.\n• Glass: magenta, blue, teal, violet.\n• Gravitas: cyan, cobalt, jade, rose.\n• Base game: purple-red, violet, blue, green.\n• High contrast: cyan, lime, magenta, white.", Interface)]
         [JsonProperty]
         public PcHudTint PcHudTint { get; set; } = PcHudTint.First;
 
@@ -1682,7 +1682,7 @@ namespace GravitasToolkit.Core
         [Option("Gravitas")]
         Gravitas,
 
-        [Option("Classic")]
+        [Option("Base game")]
         Classic,
 
         [Option("High contrast")]
@@ -1692,16 +1692,16 @@ namespace GravitasToolkit.Core
     /// <summary>One of the four tints of the chosen theme, in the order its data file lists them.</summary>
     public enum PcHudTint
     {
-        [Option("1 (magenta, cyan, maroon, cyan)")]
+        [Option("1 (magenta, cyan, purple-red, cyan)")]
         First,
 
-        [Option("2 (blue, cobalt, plum, lime)")]
+        [Option("2 (blue, cobalt, violet, lime)")]
         Second,
 
-        [Option("3 (teal, jade, slate, magenta)")]
+        [Option("3 (teal, jade, blue, magenta)")]
         Third,
 
-        [Option("4 (violet, rose, forest, white)")]
+        [Option("4 (violet, rose, green, white)")]
         Fourth,
     }
 

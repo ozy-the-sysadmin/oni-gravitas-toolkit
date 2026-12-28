@@ -109,7 +109,9 @@ namespace GravitasToolkit.Features.PcHud
             cycleNumber = PcKit.Label(panel, "Cycle", string.Empty, 12f, 56f, 96f, 26f, 22f, Color.white, false, true, TextAlignmentOptions.Center);
             cycleNumber.overflowMode = TextOverflowModes.Overflow;
             // Speeds: one pill of four.
-            UiKit.Image(PcKit.Rect(panel, "SpeedBack", 122f, 12f, 4f * 64f + 4f, 52f), PcTheme.A(t.Shade, 0.28f), PcShapes.Pill);
+            bool square = t.Inset.a > 0f;
+            RectTransform back = square ? PcKit.Rect(panel, "SpeedBack", 126f, 16f, 4f * 64f - 4f, 44f) : PcKit.Rect(panel, "SpeedBack", 122f, 12f, 4f * 64f + 4f, 52f);
+            UiKit.Image(back, square ? t.Inset : PcTheme.A(t.Shade, 0.28f), square ? PcShapes.Fill(t.RadiusS, 0f) : PcShapes.Pill);
             Sprite[] glyphs = { PcGlyphs.Pause, PcGlyphs.Play1, PcGlyphs.Play2, PcGlyphs.Play3 };
             float[] glyphW = { 24f, 26f, 34f, 44f };
             SpeedControlScreen sc = SpeedControlScreen.Instance;
@@ -120,7 +122,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 int index = i;
                 RectTransform b = PcKit.Rect(panel, "Speed" + i, 126f + i * 64f, 16f, 60f, 44f);
-                speedBacks[i] = UiKit.Image(b, Color.clear, PcShapes.Pill, true);
+                speedBacks[i] = UiKit.Image(b, Color.clear, square ? PcShapes.Fill(t.RadiusS, 0f) : PcShapes.Pill, true);
                 speedIcons[i] = PcKit.Icon(b, "Glyph", glyphs[i], (60f - glyphW[i]) / 2f, (44f - glyphW[i]) / 2f, glyphW[i], glyphW[i], t.T2);
                 PcButton button = b.gameObject.AddComponent<PcButton>();
                 button.Plain = true;
@@ -131,7 +133,11 @@ namespace GravitasToolkit.Features.PcHud
                     PcMirror.Tip(b.gameObject, gameTip);
                 }
             }
-            pausedLabel = PcKit.Label(panel, "Paused", PcHudText.Paused, 398f, 26f, 110f, 20f, 15f, t.Att, true);
+            if (square)
+            {
+                PcKit.PieceFrame(back);
+            }
+            pausedLabel = PcKit.Strong(panel, "Paused", PcHudText.Paused, 398f, 26f, 110f, 20f, 15f, 17f, t.Att);
             // The game row's small buttons (red alert, sandbox, supply closet, a mod's).
             small.Clear();
             for (int i = 0; i < smallButtons.Count; i++)
@@ -142,6 +148,7 @@ namespace GravitasToolkit.Features.PcHud
                 // The game's small icons are white glyphs: drawn in the theme's text colour.
                 b.IconTint = PcTheme.A(t.T1, 0.9f);
                 b.On = IsOn(game);
+                Inset(b, t);
                 b.Refresh();
                 small.Add(b);
                 if (game.TryGetComponent(out ToolTip gameTip))
@@ -151,6 +158,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             diagnostics = PcKit.Button(panel, "Diagnostics", buttonsX + smallButtons.Count * 52f, 14f, 48f, 48f, Assets.GetSprite(DiagnosticsIcon), 24f, null,
                 STRINGS.UI.DIAGNOSTICS_SCREEN.TITLE, () => AllDiagnosticsScreen.Instance.Show(!AllDiagnosticsScreen.Instance.IsScreenActive()));
+            Inset(diagnostics, t);
             BuildCorner(entries, width);
             // Meters on one line under the speeds.
             meterRow = PcKit.Rect(panel, "Meters", 128f, 72f, width - 140f, 36f);
@@ -160,6 +168,16 @@ namespace GravitasToolkit.Features.PcHud
             lastSpeed = -1;
             shownCycle = -1;
             Refresh();
+        }
+
+        private static void Inset(PcButton button, PcTheme t)
+        {
+            if (t.Inset.a > 0f)
+            {
+                button.RestColour = t.Inset;
+                PcKit.PieceFrame((RectTransform)button.transform);
+                button.Refresh();
+            }
         }
 
         private void BuildCorner(List<MeterEntry> entries, float width)
@@ -183,7 +201,7 @@ namespace GravitasToolkit.Features.PcHud
                     press.HoverColour = Color.clear;
                 }
                 PcMirror.Tip(line.gameObject, game.GetComponent<ToolTip>());
-                LocText label = PcKit.Label(line, "Text", string.Empty, 0f, 0f, 84f, CornerLine, 14f, t.T3, true, false, TextAlignmentOptions.Right);
+                LocText label = PcKit.Strong(line, "Text", string.Empty, 0f, 0f, 84f, CornerLine, 14f, 16f, t.Headings ? t.T0 : t.T3, TextAlignmentOptions.Right);
                 label.overflowMode = TextOverflowModes.Overflow;
                 corners.Add(new Corner { Game = game.GetComponentInChildren<LocText>(false), Text = label });
             }
@@ -366,9 +384,9 @@ namespace GravitasToolkit.Features.PcHud
                 RectTransform item = PcKit.Rect(meterRow, game.name, x, 0f, 160f, 36f);
                 Sprite icon = PcMirror.SpriteOf(game);
                 PcKit.Icon(item, "Icon", icon, 0f, 4f, 28f, 28f, PcTheme.A(t.T1, 0.9f));
-                LocText value = PcKit.Label(item, "Value", string.Empty, 35f, 4f, 100f, 30f, 24f, t.T1, true);
+                LocText value = PcKit.Strong(item, "Value", string.Empty, 35f, 4f, 100f, 30f, 24f, 24f, t.T1);
                 value.overflowMode = TextOverflowModes.Overflow;
-                LocText unit = PcKit.Label(item, "Unit", string.Empty, 35f, 10f, 60f, 22f, 16f, t.T3);
+                LocText unit = PcKit.Label(item, "Unit", string.Empty, 35f, t.Headings ? 9f : 10f, 60f, 22f, t.Headings ? 17f : 16f, t.Headings ? t.T0 : t.T3, false, t.Headings);
                 unit.overflowMode = TextOverflowModes.Overflow;
                 Meter meter = new Meter
                 {
@@ -411,7 +429,7 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.SetText(m.Unit, unit);
                 float vw = PcKit.Width(m.Value, number);
                 RectTransform unitRt = (RectTransform)m.Unit.transform;
-                unitRt.anchoredPosition = new Vector2(35f + vw + 4f, -10f);
+                unitRt.anchoredPosition = new Vector2(35f + vw + 4f, unitRt.anchoredPosition.y);
                 float uw = string.IsNullOrEmpty(unit) ? 0f : PcKit.Width(m.Unit, unit) + 4f;
                 float w = 35f + vw + uw;
                 RectTransform item = (RectTransform)m.Value.transform.parent;
@@ -488,8 +506,8 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     bool pauseLit = i == 0 && paused;
                     bool speedLit = i > 0 && !paused && current == i - 1;
-                    speedBacks[i].color = pauseLit ? t.Att : speedLit ? t.Acc : Color.clear;
-                    speedIcons[i].color = pauseLit ? t.OnAtt : speedLit ? t.T0 : t.T2;
+                    speedBacks[i].color = pauseLit ? t.PauseOn : speedLit ? t.SpeedOn : Color.clear;
+                    speedIcons[i].color = pauseLit ? t.PauseText : speedLit ? t.SpeedText : t.T2;
                 }
                 pausedLabel.gameObject.SetActive(paused);
             }

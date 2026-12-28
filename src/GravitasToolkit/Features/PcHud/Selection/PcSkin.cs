@@ -262,6 +262,10 @@ namespace GravitasToolkit.Features.PcHud
         private static void Paint(Painted one)
         {
             one.Ours = Colour(one.Role, one.Game);
+            if (one.Role == Role.Glyph && T.WhiteIcons.a > 0f && one.Graphic is Image { sprite: { } sprite } && PcWhite.Is(sprite) && IsNeutral(one.Game) && one.Game.grayscale >= 0.6f)
+            {
+                one.Ours = PcTheme.A(T.WhiteIcons, T.WhiteIcons.a * one.Game.a);
+            }
             one.Graphic.color = one.Ours;
         }
 
@@ -314,6 +318,11 @@ namespace GravitasToolkit.Features.PcHud
             float light = game.grayscale;
             if (!IsNeutral(game))
             {
+                if (T.T0.grayscale < 0.5f && light > 0.35f)
+                {
+                    // Chosen for a dark back.
+                    return PcTheme.A(Color.Lerp(game, T.T0, 0.6f), game.a);
+                }
                 // A page's dark green or red was chosen for a white one.
                 return isPage && light < 0.5f && T.T0.grayscale > 0.5f ? PcTheme.A(Color.Lerp(game, T.T0, 0.35f), game.a) : game;
             }

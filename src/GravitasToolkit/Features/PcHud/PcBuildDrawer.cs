@@ -82,6 +82,7 @@ namespace GravitasToolkit.Features.PcHud
         private void Draw(PlanScreen.ToggleEntry entry, int structure, float blockX, float blockWidth, float buttonX, float buttonW)
         {
             Close();
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             PcTheme t = PcKit.T;
             shownCategory = entry;
             shownKey = structure;

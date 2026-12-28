@@ -40,6 +40,8 @@ namespace GravitasToolkit.Features.PcHud
         private const float ActionText = 13.5f;
         private const float ActionLine = 18f;
         private const float TabIconSize = 24f;
+        /// <summary>Between two names on a bar of tabs.</summary>
+        private const float LeastBarGap = 16f;
 
         /// <summary>The game's "Storing: 1 / 2 kg" (Storage.capacityStatusItem): the card has it under Stored.</summary>
         private const string StoredStatus = "StorageLocker";
@@ -85,6 +87,8 @@ namespace GravitasToolkit.Features.PcHud
         private static DetailsScreen Game => DetailsScreen.Instance;
 
         public override string Name => "Selection";
+
+        public override PcSurface Surface => PcSurface.Page;
 
         public override void HideGameParts(Action<Component> hide)
         {
@@ -384,6 +388,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Draw()
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             float offset = scroll != null ? scroll.Offset : 0f;
             body.GiveBack();
             second.Drop();
@@ -404,8 +409,16 @@ namespace GravitasToolkit.Features.PcHud
             move.Placed = () => second.Follow();
             overColumn = !beside;
             PcLayout.SelectionOverColumn = overColumn && !move.Moved;
-            head = new PcPage(card, CardWidth);
-            DrawHeader();
+            RectTransform band = PcKit.Band(card, CardWidth, HeadHeight);
+            using (PcTheme.On(band != null ? PcSurface.Title : PcSurface.Page))
+            {
+                head = new PcPage(card, CardWidth);
+                DrawHeader();
+            }
+            if (band != null)
+            {
+                band.sizeDelta = new Vector2(band.sizeDelta.x, head.Y - T.Edge);
+            }
             DrawStrip();
             float top = DrawTabs(head.Y);
             float bottom = FootHeight();
@@ -429,6 +442,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The card is as tall as its content, up to the bottom bar.</summary>
         private void FitEmbedded()
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             float embedded = embedHolder != null ? body.Fit() : 0f;
             if (embedHolder != null)
             {
@@ -459,9 +473,12 @@ namespace GravitasToolkit.Features.PcHud
         private void DrawHeader()
         {
             RectTransform portrait = PcKit.Rect(card, "Portrait", 18f, 16f, 82f, 82f);
-            UiKit.Image(portrait, T.IconFrame, PcShapes.Fill(12f, 0f));
+            UiKit.Image(portrait, T.Portrait, PcShapes.Fill(12f, 0f));
             Tuple<Sprite, Color> picture = Picture();
-            PcKit.Icon(portrait, "Picture", picture?.first, 6f, 6f, 70f, 70f, picture?.second);
+            using (PcTheme.On(PcSurface.Page))
+            {
+                PcKit.Icon(portrait, "Picture", picture?.first, 6f, 6f, 70f, 70f, picture?.second);
+            }
 
             float right = CardWidth - 14f - 32f;
             HeadButton(right, PcGlyphs.Cross, PcSelectionText.Close, Game.DeselectAndClose);
@@ -491,9 +508,9 @@ namespace GravitasToolkit.Features.PcHud
             {
                 RectTransform box = PcKit.Rect(card, "Rename", 110f, 18f, nameW + 4f, 38f);
                 UiKit.Image(box, T.FieldBack(0.4f), PcShapes.Fill(8f, 0f), true);
-                UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
+                UiKit.Image(UiKit.Fill(box, "Edge"), T.Focus, PcShapes.Outline(8f, 0f, 1.5f));
                 TMP_InputField field = PcPage.Field(box, name, string.Empty, 40, 8f, nameW - 12f, 38f, TextAlignmentOptions.Left);
-                field.onEndEdit.AddListener(typed =>
+                field.onEndEdit.Listen(typed =>
                 {
                     if (renaming && target != null)
                     {
@@ -642,6 +659,8 @@ namespace GravitasToolkit.Features.PcHud
             return states.OrderBy(entry => problems ? IsDanger(entry) ? 0 : 1 : entry.category != null && entry.category.Id == "Main" ? 0 : 1).ToList();
         }
 
+        private void BelowBand() => head.Space(T.Band.a > 0f ? 14f : 0f);
+
         /// <summary>All that is wrong with it in one box, the dangers first.</summary>
         private void DrawProblems()
         {
@@ -650,6 +669,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            BelowBand();
             const float x = 14f, textX = 44f;
             float w = CardWidth - 28f;
             Color edge = IsDanger(problems[0]) ? T.Danger : T.Att;
@@ -751,6 +771,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Strip(Color back, Color edge, Func<Sprite> icon, Func<string> text, Func<string> small, bool danger, System.Action click, string tooltip)
         {
+            BelowBand();
             const float x = 14f;
             float w = CardWidth - 28f;
             float textX = icon != null ? 54f : 44f;
@@ -811,7 +832,16 @@ namespace GravitasToolkit.Features.PcHud
 
         private float DrawTabs(float y)
         {
-            PcKit.Rule(card, "TabsRule", 0f, y, CardWidth, 1f);
+            // On a bar the tabs share its width, the lit one is a page.
+            bool bar = T.Tabs.a > 0f;
+            if (bar)
+            {
+                UiKit.Image(PcKit.Rect(card, "TabsBar", T.Edge, y, CardWidth - 2f * T.Edge, 44f), T.Tabs);
+            }
+            else
+            {
+                PcKit.Rule(card, "TabsRule", 0f, y, CardWidth, 1f);
+            }
             float size = 16.5f;
             float gap = 22f;
             float total = tabs.Sum(one => UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) + gap) - gap;
@@ -826,18 +856,30 @@ namespace GravitasToolkit.Features.PcHud
                 gap = Mathf.Max(10f, gap - (total - CardWidth + 40f) / (tabs.Count - 1));
             }
             float x = 20f;
+            if (bar)
+            {
+                float names = total - gap * (tabs.Count - 1), room = CardWidth - 2f * T.Edge;
+                gap = (room - names) / tabs.Count;
+                if (gap < LeastBarGap)
+                {
+                    size = Mathf.Max(13f, size * (room - LeastBarGap * tabs.Count) / names);
+                    gap = (room - names * size / 16.5f) / tabs.Count;
+                }
+                x = T.Edge + gap / 2f;
+            }
             foreach (Tab one in tabs)
             {
                 Tab picked = one;
                 bool on = one == tab;
                 bool added = one >= Tab.Added;
                 Sprite icon = added && icons ? PcGamePanel.TabIcon(AddedId(one)) : null;
-                float w = icon != null ? TabIconSize : UiText.Width(TabName(one), UiText.Body(17, T.T0, true));
-                RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - 6f, y + 1f, w + 12f, 42f);
+                float w = icon != null ? TabIconSize : UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) * size / 16.5f;
+                float side = bar ? gap / 2f - 1f : 6f;
+                RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - side, y + 1f, w + 2f * side, bar ? 43f : 42f);
                 PcButton button = rt.gameObject.AddComponent<PcButton>();
-                button.Back = UiKit.Image(rt, Color.clear, null, true);
-                button.RestColour = Color.clear;
-                button.HoverColour = PcTheme.A(T.Ink, 0.06f);
+                button.Back = UiKit.Image(rt, bar && on ? T.TabOn : Color.clear, null, true);
+                button.RestColour = bar && on ? T.TabOn : Color.clear;
+                button.HoverColour = bar && on ? T.TabOn : PcTheme.A(T.Ink, 0.06f);
                 button.Clicked = () =>
                 {
                     tab = picked;
@@ -846,23 +888,26 @@ namespace GravitasToolkit.Features.PcHud
                 };
                 if (icon != null)
                 {
-                    PcKit.Icon(rt, "Icon", icon, 6f, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : T.T2);
+                    PcKit.Icon(rt, "Icon", icon, side, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : bar ? T.T1 : T.T2);
                 }
                 else
                 {
-                    PcKit.Label(rt, "Text", TabName(one), 6f, 0f, w + 6f, 42f, size, on ? T.T0 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
+                    PcKit.Label(rt, "Text", TabName(one), side, 0f, w + 6f, 42f, size, on ? T.T0 : bar ? T.T1 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
                 }
                 if (added)
                 {
                     PcMirror.Tip(rt.gameObject, PcGamePanel.TabTip(AddedId(one)));
                 }
-                if (on)
+                if (on && !bar)
                 {
                     PcKit.Plate(rt, "On", 6f, 39f, w, 3f, T.Acc);
                 }
                 x += w + gap;
             }
-            PcKit.Rule(card, "TabsEnd", 0f, y + 43f, CardWidth, 1f);
+            if (!bar)
+            {
+                PcKit.Rule(card, "TabsEnd", 0f, y + 43f, CardWidth, 1f);
+            }
             return y + 44f;
         }
 
@@ -1088,8 +1133,11 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform rt = PcKit.Rect(bar, "Action " + action.text, x, y, w, h);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
-            button.RestColour = PcTheme.A(T.Ink, action.isInteractable ? 0.055f : 0.02f);
-            button.HoverColour = PcTheme.A(T.Ink, action.isInteractable ? 0.14f : 0.02f);
+            // A theme with buttons of its own on a page has them here too.
+            bool own = T.Section.a > 0f && action.isInteractable;
+            button.RestColour = own ? T.Button : PcTheme.A(T.Ink, action.isInteractable ? 0.055f : 0.02f);
+            button.HoverColour = own ? T.ButtonOver : PcTheme.A(T.Ink, action.isInteractable ? 0.14f : 0.02f);
+            using PcTheme.Scope on = PcTheme.On(own ? PcSurface.Button : PcSurface.Page);
             button.Clicked = action.isInteractable ? action.onClick : null;
             button.Refresh();
             float alpha = action.isInteractable ? 1f : 0.4f;

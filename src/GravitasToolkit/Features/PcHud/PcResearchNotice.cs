@@ -22,6 +22,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "ResearchNotice";
 
+        public override PcSurface Surface => PcSurface.Page;
+
         public override bool Stands => !PcLayout.StarmapOpen;
 
         /// <summary>A research was finished in this colony, now.</summary>
@@ -100,6 +102,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     return false;
                 }
+                using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
                 PcTheme t = PcKit.T;
                 float w = Mathf.Max(PcLayout.SearchWidth + 20f, MinWidth);
                 panel = PcKit.Panel(Holder, "Research", PcLayout.Margin, 0f, w, 100f, PcPanelKind.Solid);
@@ -110,16 +113,25 @@ namespace GravitasToolkit.Features.PcHud
                 all.Clicked = () => Open(tech);
                 PcKit.Tip(panel.gameObject, PcMessagesText.ClickToOpen);
 
-                PcKit.Icon(panel, "Icon", Glyph, Side, 15f, 44f, 44f, t.T1);
-                float textX = Side + 44f + 13f, textW = w - textX - 56f;
-                PcKit.Label(panel, "Done", PcMessagesText.ResearchDone, textX, 16f, textW, 16f, 14f, t.Pos, true);
-                LocText name = PcKit.Label(panel, "Name", string.Empty, textX, 35f, textW, 30f, 28f, t.T0, false, true);
-                PcKit.SetFitted(name, entry.Name, textW, 28f, 22f, 30f);
-                PcButton close = PcKit.Button(panel, "Close", w - 13f - 30f, 13f, 30f, 30f, PcGlyphs.Cross, 15f, null, null, Dismiss);
-                close.IconTint = t.T2;
-                close.Refresh();
+                bool band = PcKit.Band(panel, w, TilesTop, t.Button) != null;
+                using (PcTheme.On(band ? PcSurface.Title : PcSurface.Page))
+                {
+                    PcTheme top = PcKit.T;
+                    PcKit.Icon(panel, "Icon", Glyph, Side, 15f, 44f, 44f, top.T1);
+                    float textX = Side + 44f + 13f, textW = w - textX - 56f;
+                    PcKit.Label(panel, "Done", PcMessagesText.ResearchDone, textX, 16f, textW, 16f, 14f, top.Pos, true);
+                    LocText name = PcKit.Label(panel, "Name", string.Empty, textX, 35f, textW, 30f, 28f, top.T0, false, true);
+                    PcKit.SetFitted(name, entry.Name, textW, 28f, 22f, 30f);
+                    PcButton close = PcKit.Button(panel, "Close", w - 13f - 30f, 13f, 30f, 30f, PcGlyphs.Cross, 15f, null, null, Dismiss);
+                    close.IconTint = top.T2;
+                    if (band)
+                    {
+                        close.RestColour = top.ButtonOver;
+                    }
+                    close.Refresh();
+                }
 
-                float y = TilesTop;
+                float y = band ? TilesTop + Side - 4f : TilesTop;
                 if (entry.Unlocks.Count > 0)
                 {
                     y += DrawUnlocks(tech, entry.Unlocks, y, w - 2f * Side);

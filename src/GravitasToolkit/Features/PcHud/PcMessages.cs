@@ -43,6 +43,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Messages";
 
+        public override PcSurface Surface => PcSurface.Page;
+
         /// <summary>The window, x right and y down from the screen's top left; empty when there is none.</summary>
         public static Rect WindowRect
         {
@@ -215,6 +217,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Draw()
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             Remove();
             waiting = Waiting();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -264,9 +267,12 @@ namespace GravitasToolkit.Features.PcHud
             }
             h += Foot;
             window.sizeDelta = new Vector2(Width, h);
-            LocText head = PcKit.Label(window, "Title", string.Empty, Side, 18f, Width - Side - 74f, 40f, 27f, T.T0, false, true);
+            RectTransform band = PcKit.Band(window, Width, HeadHeight - 12f);
+            using PcTheme.Scope titled = PcTheme.On(band != null ? PcSurface.Title : PcSurface.Page);
+            float up = band != null ? 8f : 0f;
+            LocText head = PcKit.Label(window, "Title", string.Empty, Side, 18f - up, Width - Side - 74f, 40f, 27f, T.T0, false, true);
             PcKit.SetFitted(head, title, Width - Side - 74f, 27f, 21f, 50f);
-            PcButton close = PcKit.Button(window, "Close", Width - 18f - 36f, 20f, 36f, 36f, PcGlyphs.Cross, 18f, null, null, Close);
+            PcButton close = PcKit.Button(window, "Close", Width - 18f - 36f, 20f - up, 36f, 36f, PcGlyphs.Cross, 18f, null, null, Close);
             close.IconTint = T.T2;
             close.Refresh();
         }

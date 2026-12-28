@@ -213,12 +213,20 @@ namespace GravitasToolkit.Features.PcHud
             float footerTop = rows.Count > 0 ? 14f + rows.Count * Pitch : 0f;
             float height = footerLines == 0 ? 12f + rows.Count * Pitch : footerTop + 10f + footerLines * 30f + 6f;
             panel = PcKit.Panel(holder, "Alerts", X, Top, Width, height, PcPanelKind.Alerts);
+            bool strips = T.Strip.a > 0f;
             for (int i = 0; i < rows.Count; i++)
             {
-                DrawRow(rows[i], 8f + i * Pitch);
+                DrawRow(rows[i], strips ? i * Pitch : 8f + i * Pitch);
             }
             float y = footerTop + 10f;
-            if (rows.Count > 0)
+            if (strips)
+            {
+                for (int i = 0; i < footerLines; i++)
+                {
+                    UiKit.Image(PcKit.Rect(panel, "Strip", 0f, y - 4f + i * 30f, Width, 29f), T.StripLow, PcShapes.Fill(T.RadiusS, 0f));
+                }
+            }
+            else if (rows.Count > 0)
             {
                 PcKit.Rule(panel, "Rule", 16f, footerTop, Width - 32f, 1f);
             }
@@ -245,18 +253,26 @@ namespace GravitasToolkit.Features.PcHud
 
         private static int Sibling(NotificationScreen.Entry e) => e.label != null ? e.label.transform.GetSiblingIndex() : 0;
 
+        private static PcTheme T => PcKit.T;
+
         private void DrawRow(NotificationScreen.Entry entry, float y)
         {
             PcTheme t = PcKit.T;
+            bool strip = t.Strip.a > 0f;
             Notification first = entry.notifications[0];
             int rank = Rank(first.Type);
             int count = entry.notifications.Count;
-            float w = Width - 16f;
-            RectTransform row = PcKit.Rect(panel, "Row", 8f, y, w, 42f);
+            float w = strip ? Width : Width - 16f;
+            RectTransform row = PcKit.Rect(panel, "Row", strip ? 0f : 8f, y, w, strip ? 44f : 42f);
             Image(row);
             PcButton button = row.gameObject.AddComponent<PcButton>();
             button.Back = row.GetComponent<UnityEngine.UI.Image>();
             button.Plain = true;
+            if (strip)
+            {
+                button.RestColour = t.Strip;
+                button.HoverColour = Color.Lerp(t.Strip, Color.white, 0.12f);
+            }
             button.Clicked = () => Click(entry);
             if (HideAlerts.On)
             {
@@ -266,7 +282,10 @@ namespace GravitasToolkit.Features.PcHud
             button.Refresh();
             // Severity: bar at the left edge, then a shape that carries the meaning without the colour.
             Color severity = rank == 0 ? t.Danger : rank == 1 ? t.Att : t.T3;
-            PcKit.Plate(row, "Bar", 0f, 6f, 4f, 30f, severity);
+            if (!strip)
+            {
+                PcKit.Plate(row, "Bar", 0f, 6f, 4f, 30f, severity);
+            }
             if (rank == 0)
             {
                 PcKit.Icon(row, "Warn", PcGlyphs.Warn, 15f, 12f, 18f, 18f, t.Danger);
@@ -387,7 +406,7 @@ namespace GravitasToolkit.Features.PcHud
                 text += (more > 0 ? " · " : string.Empty) + (string)PcAlertsText.ShowLess;
             }
             RectTransform line = PcKit.Rect(panel, "More", 12f, y - 4f, Width - 24f, 30f);
-            LocText label = PcKit.Label(line, "Text", text, 6f, 4f, 200f, 22f, 15f, PcKit.T.T3);
+            LocText label = PcKit.Label(line, "Text", text, 6f, 4f, 200f, 22f, 15f, T.StripText);
             float w = PcKit.Width(label, text) + 12f;
             UiKit.Place(line, beforeDismiss ? Width - 12f - 30f - w : 12f, y - 4f, w, 30f);
             // While the building card needs the room, the list stays short.
@@ -472,7 +491,7 @@ namespace GravitasToolkit.Features.PcHud
             open.Clicked = click;
             open.Refresh();
             PcKit.Tip(line.gameObject, tip);
-            PcKit.Label(line, "Text", text, 6f, 4f, width - 12f, 22f, 15f, t.T3);
+            PcKit.Label(line, "Text", text, 6f, 4f, width - 12f, 22f, 15f, t.StripText);
             RectTransform x = PcKit.Rect(panel, "Dismiss", Width - 12f - 28f, y - 3f, 28f, 28f);
             Image(x);
             PcButton dismiss = x.gameObject.AddComponent<PcButton>();
@@ -480,7 +499,7 @@ namespace GravitasToolkit.Features.PcHud
             dismiss.Plain = true;
             dismiss.Clicked = dismissAll;
             dismiss.Refresh();
-            PcKit.Icon(x, "Cross", PcGlyphs.Cross, 7f, 7f, 14f, 14f, t.T3);
+            PcKit.Icon(x, "Cross", PcGlyphs.Cross, 7f, 7f, 14f, 14f, t.StripText);
             PcKit.Tip(x.gameObject, dismissTip);
         }
 
@@ -525,7 +544,7 @@ namespace GravitasToolkit.Features.PcHud
             toggle.On = popupOpen;
             toggle.Refresh();
             string count = HideAlerts.HiddenCount(hidden);
-            LocText label = PcKit.Label(line, "Count", count + " ·", 6f, 4f, 300f, 22f, 15f, t.T3);
+            LocText label = PcKit.Label(line, "Count", count + " ·", 6f, 4f, 300f, 22f, 15f, t.StripText);
             // The measured width leaves out a space at the end: the gap is added.
             float w = PcKit.Width(label, count + " ·") + 4f;
             PcKit.Label(line, "Show", PcAlertsText.HiddenShow, 6f + w, 4f, 120f, 22f, 15f, t.T2);
@@ -538,6 +557,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The hidden kinds, each with Show, beside the panel (nothing of the list is covered).</summary>
         private void DrawHiddenPopup(float lineY)
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             PcTheme t = PcKit.T;
             IReadOnlyList<string> kinds = HideAlerts.Hidden;
             const float W = 400f, RowH = 40f;
@@ -553,8 +573,11 @@ namespace GravitasToolkit.Features.PcHud
                 PcButton show = b.gameObject.AddComponent<PcButton>();
                 show.Back = b.GetComponent<UnityEngine.UI.Image>();
                 show.Clicked = () => HideAlerts.Show(kind);
-                show.Refresh();
-                PcKit.Label(b, "Text", PcAlertsText.Show, 0f, 3f, 80f, 24f, 15f, t.T1, true, false, TextAlignmentOptions.Center);
+                PcKit.OnButton(show);
+                using (PcTheme.On(PcSurface.Button))
+                {
+                    PcKit.Label(b, "Text", PcAlertsText.Show, 0f, 3f, 80f, 24f, 15f, T.T1, true, false, TextAlignmentOptions.Center);
+                }
             }
         }
     }

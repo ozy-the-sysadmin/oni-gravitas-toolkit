@@ -456,6 +456,11 @@ namespace GravitasToolkit.Features.PcHud
         internal static Color ShiftColour(ScheduleGroup group)
         {
             Color.RGBToHSV(group.uiColor, out float hue, out float saturation, out float value);
+            if (T.FullBoxes)
+            {
+                // Dark words stand on it.
+                return Color.HSVToRGB(hue, saturation * 0.75f, Mathf.Max(value, 0.9f));
+            }
             return Color.HSVToRGB(hue, saturation, Light ? Mathf.Clamp(value, 0.6f, 0.85f) : Mathf.Max(value, 0.9f));
         }
 
@@ -470,15 +475,16 @@ namespace GravitasToolkit.Features.PcHud
                 float textW = UiText.Width(group.Name, UiText.Body(16, T.T0, true));
                 RectTransform rt = PcKit.Rect(head, "Shift " + group.Id, x, 19f, textW + 50f, 38f);
                 bool on = group == brush;
-                Color rest = on ? PcTheme.A(colour, 0.22f) : Color.clear;
+                bool full = T.FullBoxes;
+                Color rest = on ? full ? T.Chosen : PcTheme.A(colour, 0.22f) : Color.clear;
                 ScheduleGroup picked = group;
                 Clickable(rt, rest, on ? rest : PcTheme.A(T.Ink, 0.08f), 10f, () => Show(() => PickShift(picked)));
                 if (on)
                 {
-                    UiKit.Image(UiKit.Fill(rt, "Ring"), colour, PcShapes.Outline(10f, 0f, 1.5f));
+                    UiKit.Image(UiKit.Fill(rt, "Ring"), full ? T.ChosenRing : colour, PcShapes.Outline(10f, 0f, 1.5f));
                 }
                 UiKit.Image(PcKit.Rect(rt, "Colour", 12f, 11f, 16f, 16f), colour, PcShapes.Fill(5f, 0f));
-                PcKit.Label(rt, "Name", group.Name, 37f, 0f, textW + 4f, 38f, 16f, on ? T.T0 : T.T1, true).overflowMode = TextOverflowModes.Overflow;
+                PcKit.Label(rt, "Name", group.Name, 37f, 0f, textW + 4f, 38f, 16f, on ? T.ChosenText : T.T1, true).overflowMode = TextOverflowModes.Overflow;
                 PcKit.Tip(rt.gameObject, GymSchedule.InfoOf(group));
                 x += textW + 56f;
             }
@@ -661,7 +667,7 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
                 TMP_InputField field = PcPage.Field(box, schedule.name, string.Empty, 40, 12f, box.sizeDelta.x - 24f, 38f, TextAlignmentOptions.Left);
                 field.textComponent.fontSize = 19f;
-                field.onEndEdit.AddListener(text => Renamed(schedule, text));
+                field.onEndEdit.Listen(text => Renamed(schedule, text));
                 field.Select();
                 field.ActivateInputField();
                 nameW = box.sizeDelta.x;
@@ -988,6 +994,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>One day of a schedule: the runs of its shifts, painted by pressing and dragging.</summary>
     internal sealed class PcHours : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         private const int Hours = 24;
         private PcScheduleWindow window;
         private RectTransform drawn;
@@ -1029,11 +1036,15 @@ namespace GravitasToolkit.Features.PcHud
                 Color colour = PcScheduleWindow.ShiftColour(group);
                 float w = run.y * hour - (run.x + run.y == Hours ? 0f : 4f);
                 RectTransform rt = PcKit.Rect(drawn, "Run", run.x * hour, 0f, w, size.y);
-                UiKit.Image(rt, PcTheme.A(colour, PcScheduleWindow.Light ? 0.3f : 0.18f), PcShapes.Fill(8f, 0f));
-                UiKit.Image(PcKit.Rect(rt, "Line", 3f, size.y - 3f, w - 6f, 3f), colour, PcShapes.Fill(1.5f, 0f));
+                bool full = t.FullBoxes;
+                UiKit.Image(rt, PcTheme.A(colour, full ? 1f : PcScheduleWindow.Light ? 0.3f : 0.18f), PcShapes.Fill(8f, 0f));
+                if (!full)
+                {
+                    UiKit.Image(PcKit.Rect(rt, "Line", 3f, size.y - 3f, w - 6f, 3f), colour, PcShapes.Fill(1.5f, 0f));
+                }
                 for (int i = 1; i < run.y; i++)
                 {
-                    PcKit.Plate(rt, "Hour", i * hour, 14f, 1f, size.y - 28f, PcTheme.A(t.Ink, 0.09f));
+                    PcKit.Plate(rt, "Hour", i * hour, full ? 0f : 14f, 1f, full ? size.y : size.y - 28f, PcTheme.A(t.Ink, full ? 0.3f : 0.09f));
                 }
                 TextStyleSetting style = UiText.Body(16, t.T0, true);
                 if (UiText.Width(group.Name, style) * 0.8f < w)
@@ -1045,7 +1056,7 @@ namespace GravitasToolkit.Features.PcHud
                         x = before > w / 2f ? 2f : before + 4f;
                         room = Mathf.Max(before, w - before) - 6f;
                     }
-                    LocText name = PcKit.Label(rt, "Name", string.Empty, x, 0f, room, size.y - 2f, 16f, Color.Lerp(colour, t.T0, PcScheduleWindow.Light ? 0.8f : 0.55f), true, false, TextAlignmentOptions.Center);
+                    LocText name = PcKit.Label(rt, "Name", string.Empty, x, 0f, room, size.y - 2f, 16f, Color.Lerp(colour, t.T0, full ? 1f : PcScheduleWindow.Light ? 0.8f : 0.55f), true, false, TextAlignmentOptions.Center);
                     PcKit.SetFitted(name, group.Name, room, 16f, 12.5f, size.y - 2f);
                 }
             }
@@ -1076,6 +1087,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnPointerMove(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             int hour = HourAt(e);
             if (hour != over)
             {
@@ -1086,12 +1098,14 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnPointerExit(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             over = -1;
             Point();
         }
 
         public void OnPointerDown(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (e.button != PointerEventData.InputButton.Left)
             {
                 return;
@@ -1112,6 +1126,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnDrag(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (!painting)
             {
                 return;
@@ -1139,6 +1154,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnPointerUp(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (painting && e.button == PointerEventData.InputButton.Left)
             {
                 painting = false;
@@ -1157,6 +1173,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>Something picked up with the mouse and dropped elsewhere.</summary>
     internal sealed class PcCarry : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public PcWindow Window;
         public Action<PointerEventData> Started, Moved;
         public System.Action Dropped;
@@ -1164,6 +1181,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnBeginDrag(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (e.button == PointerEventData.InputButton.Left)
             {
                 carrying = true;
@@ -1182,6 +1200,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnDrag(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (carrying)
             {
                 try
@@ -1197,6 +1216,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnEndDrag(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (carrying)
             {
                 carrying = false;

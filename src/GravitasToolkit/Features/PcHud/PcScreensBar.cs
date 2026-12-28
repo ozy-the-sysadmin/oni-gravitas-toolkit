@@ -77,14 +77,22 @@ namespace GravitasToolkit.Features.PcHud
             }
             names[n - 1] = PcAlertsText.Menu;
             keys[n - 1] = PcAlertsText.MenuKey;
+            for (int i = 0; i < n; i++)
+            {
+                keys[i] = t.Keys ? keys[i] : string.Empty;
+                names[i] = t.Headings ? names[i].ToUpper(CultureInfo.CurrentCulture) : names[i];
+            }
+            // Separate buttons need no line before the last.
+            bool pieces = t.Piece.a > 0f;
             toggles[n - 1] = menu.PauseMenuButton;
             icons[n - 1] = menu.PauseMenuButton != null && menu.PauseMenuButton.fgImage != null ? menu.PauseMenuButton.fgImage.sprite : null;
             hotKeys[n - 1] = global::Action.Escape;
             // Widths: named while the bar clears the time panel, else icon and key only.
-            TextStyleSetting nameStyle = UiText.Body(15, t.T1, true);
+            TextStyleSetting nameStyle = PcKit.StrongStyle(15, 17, t.T1);
             TextStyleSetting keyStyle = UiText.Body(14, t.T2, true);
             float[] named = new float[n];
-            float total = 12f + Divider - Gap;
+            float divider = pieces ? 0f : Divider - Gap;
+            float total = 12f + divider;
             for (int i = 0; i < n; i++)
             {
                 named[i] = 8f + 24f + 9f + UiText.Width(names[i], nameStyle) + (string.IsNullOrEmpty(keys[i]) ? 0f : 9f + UiText.Width(keys[i], keyStyle)) + 10f;
@@ -94,17 +102,17 @@ namespace GravitasToolkit.Features.PcHud
             bool withNames = PcLayout.Right - total > PcLayout.TimeRight + 24f;
             if (!withNames)
             {
-                total = 12f + Divider - Gap + n * (50f + Gap) - Gap;
+                total = 12f + divider + n * (50f + Gap) - Gap;
             }
             RectTransform panel = PcKit.Panel(root, "Screens", PcLayout.Right - total, Y, total, H);
             PcLayout.ScreensLeft = PcLayout.Right - total;
             float x = 6f;
             for (int i = 0; i < n; i++)
             {
-                if (i == n - 1)
+                if (i == n - 1 && !pieces)
                 {
                     PcKit.Rule(panel, "Divider", x + Divider / 2f - 4f, 14f, 1f, 28f);
-                    x += Divider - Gap;
+                    x += divider;
                 }
                 float w = withNames ? named[i] : 50f;
                 KToggle toggle = toggles[i];
@@ -122,7 +130,7 @@ namespace GravitasToolkit.Features.PcHud
                     button = PcKit.Button(panel, "Screen" + i, x, 6f, w, 44f, null, 0f, null, null, click);
                     button.IconImage = PcKit.Icon(button.transform, "Icon", icons[i], 8f, 11f, 24f, 22f);
                     float keyW = string.IsNullOrEmpty(keys[i]) ? 0f : UiText.Width(keys[i], keyStyle);
-                    PcKit.Label(button.transform, "Name", names[i], 41f, 11f, w - 41f - 10f - (keyW > 0f ? keyW + 9f : 0f), 22f, 14.5f, t.T1, true);
+                    PcKit.Strong(button.transform, "Name", names[i], 41f, 11f, w - 41f - 10f - (keyW > 0f ? keyW + 9f : 0f), 22f, 14.5f, 17f, t.T1);
                     if (keyW > 0f)
                     {
                         entry.Key = PcKit.Label(button.transform, "Key", keys[i], w - 10f - keyW - 2f, 12f, keyW + 2f, 20f, 14f, t.T2, true, false, TextAlignmentOptions.Right);
@@ -138,6 +146,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                 }
                 button.IconTint = PcTheme.A(t.T1, 0.95f);
+                PcKit.Piece(button, i == n - 1 || hotKeys[i] == global::Action.ManageReport || hotKeys[i] == global::Action.ManageDatabase);
                 button.Refresh();
                 if (toggle != null && toggle.TryGetComponent(out ToolTip gameTip))
                 {

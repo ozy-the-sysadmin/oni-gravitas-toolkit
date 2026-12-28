@@ -47,9 +47,13 @@ namespace GravitasToolkit.Features.PcHud
         {
             PcTheme t = T;
             RectTransform rt = Rect(parent, name, x, y, w, h);
-            fill = UiKit.Image(rt, PanelColour(kind), PcShapes.Fill(t.Radius, t.Cut), true);
-            RectTransform edge = UiKit.Fill(rt, "Edge");
-            UiKit.Image(edge, t.Line, PcShapes.Outline(t.Radius, t.Cut, t.Edge));
+            bool own = t.PanelOf(name, out Color colour);
+            fill = UiKit.Image(rt, own ? colour : PanelColour(kind), PcShapes.Fill(t.Radius, t.Cut), true);
+            if (!own)
+            {
+                TopLight(rt, t);
+                UiKit.Image(UiKit.Fill(rt, "Edge"), t.Border, PcShapes.Outline(t.Radius, t.Cut, t.Edge));
+            }
             return rt;
         }
 
@@ -68,6 +72,164 @@ namespace GravitasToolkit.Features.PcHud
                 case PcPanelKind.Rest: return t.GlassRest;
                 default: return t.Glass;
             }
+        }
+
+        /// <summary>
+        /// The band under the title of a page, inside its edge, down to <paramref name="h"/>, in the theme's colour for it
+        /// unless <paramref name="colour"/> is given. Null where the theme has none. What stands on it is drawn on
+        /// <see cref="PcSurface.Title"/>.
+        /// </summary>
+        public static RectTransform Band(RectTransform page, float w, float h, Color? colour = null)
+        {
+            PcTheme t = T;
+            if (t.Band.a <= 0f)
+            {
+                return null;
+            }
+            RectTransform band = Rect(page, "Band", t.Edge, t.Edge, w - 2f * t.Edge, h - t.Edge);
+            UiKit.Image(band, colour ?? t.Band);
+            return band;
+        }
+
+        /// <summary>Runs <paramref name="run"/> on what the field was made on, whoever writes in the field.</summary>
+        public static void Listen(this UnityEngine.Events.UnityEvent<string> written, Action<string> run)
+        {
+            PcSurface surface = PcTheme.Surface;
+            written.AddListener(text =>
+            {
+                using (PcTheme.On(surface))
+                {
+                    run(text);
+                }
+            });
+        }
+
+        /// <summary>A small capital heading, on a bar over <paramref name="w"/> where the theme has one (over the text only when <paramref name="tight"/>).</summary>
+        public static LocText Caption(Transform parent, string text, float x, float y, float w, bool tight = false)
+        {
+            const float Pad = 10f, BarHeight = 28f;
+            PcTheme t = T;
+            bool bar = t.Section.a > 0f;
+            RectTransform back = bar ? Rect(parent, "CaptionBar", x, y - 5f, w, BarHeight) : null;
+            float inset = bar ? Pad : 0f;
+            LocText label = Label(parent, "Caption", string.Empty, x + inset, y, w - 2f * inset, 18f, 13.5f, t.SectionText, true);
+            label.characterSpacing = 8f;
+            UiKit.SetText(label, text.ToUpper(System.Globalization.CultureInfo.CurrentCulture));
+            if (bar)
+            {
+                UiKit.Image(back, t.Section, PcShapes.Fill(t.RadiusS, 0f));
+                if (tight)
+                {
+                    back.sizeDelta = new Vector2(Mathf.Min(w, Width(label, label.text) + 2f * Pad), BarHeight);
+                }
+            }
+            return label;
+        }
+
+        /// <summary>Gives a button that stands alone the theme's back and edge for it; nothing in a theme that has a panel around it.</summary>
+        public static void Piece(PcButton button, bool away = false)
+        {
+            PcTheme t = T;
+            if (t.Piece.a <= 0f)
+            {
+                return;
+            }
+            Color back = away ? t.PieceAway : t.Piece;
+            button.RestColour = back;
+            button.HoverColour = Color.Lerp(back, Color.white, 0.14f);
+            PieceFrame((RectTransform)button.transform);
+            button.Refresh();
+        }
+
+        /// <summary>A small square button of a page takes the theme's text button back, where the theme has one of its own.</summary>
+        public static void OnButton(PcButton button)
+        {
+            if (T.Section.a > 0f)
+            {
+                button.RestColour = T.Button;
+                button.HoverColour = T.ButtonOver;
+            }
+            button.Refresh();
+        }
+
+        /// <summary>The dark edge of a piece that stands alone, and the light along its top.</summary>
+        public static void PieceFrame(RectTransform piece)
+        {
+            PcTheme t = T;
+            if (t.Piece.a <= 0f)
+            {
+                return;
+            }
+            TopLight(piece, t);
+            UiKit.Image(UiKit.Fill(piece, "Frame"), t.PieceEdge, PcShapes.Outline(t.RadiusS, 0f, 2f));
+        }
+
+        private static void TopLight(RectTransform piece, PcTheme t)
+        {
+            if (t.PieceLight.a <= 0f)
+            {
+                return;
+            }
+            RectTransform light = UiKit.Fill(piece, "Light");
+            light.anchorMin = new Vector2(0f, 1f);
+            light.offsetMin = new Vector2(2f, -4f);
+            light.offsetMax = new Vector2(-2f, -2f);
+            UiKit.Image(light, t.PieceLight);
+        }
+
+        /// <summary>A label of the edges: bold, or in the game's heading font (at its own size) in a theme that writes them so.</summary>
+        public static LocText Strong(Transform parent, string name, string text, float x, float y, float w, float h, float size, float heading, Color colour,
+            TextAlignmentOptions align = TextAlignmentOptions.Left)
+        {
+            bool head = T.Headings;
+            return Label(parent, name, text, x, y, w, h, head ? heading : size, colour, !head, head, align);
+        }
+
+        /// <summary>The style <see cref="Strong"/> writes in, to measure a text.</summary>
+        public static TextStyleSetting StrongStyle(int size, int heading, Color colour) => T.Headings ? UiText.Head(heading, colour) : UiText.Body(size, colour, true);
+
+        private static readonly Dictionary<string, Sprite> gameSprites = new Dictionary<string, Sprite>();
+
+        /// <summary>A picture of the game's interface by name: from its list, or among those its screens have loaded.</summary>
+        private static Sprite GameSprite(string name)
+        {
+            if (!gameSprites.TryGetValue(name, out Sprite sprite) || sprite == null)
+            {
+                sprite = Assets.GetSprite(name);
+                if (sprite == null)
+                {
+                    foreach (Sprite loaded in Resources.FindObjectsOfTypeAll<Sprite>())
+                    {
+                        if (loaded.name == name)
+                        {
+                            sprite = loaded;
+                            break;
+                        }
+                    }
+                }
+                gameSprites[name] = sprite;
+            }
+            return sprite;
+        }
+
+        /// <summary>One of the game's own pictures behind a button (at rest, on, not available) in place of its square.</summary>
+        public static void Art(PcButton button, string[] names, float x, float y, float size)
+        {
+            if (names == null)
+            {
+                return;
+            }
+            Sprite rest = GameSprite(names[0]);
+            if (rest == null)
+            {
+                return;
+            }
+            button.ArtRest = rest;
+            button.ArtOn = GameSprite(names[1]) ?? rest;
+            button.ArtDim = names.Length > 2 ? GameSprite(names[2]) : null;
+            button.ArtImage = Icon(button.transform, "Art", rest, x, y, size, size, Color.white);
+            button.ArtImage.transform.SetAsFirstSibling();
+            button.Refresh();
         }
 
         /// <summary>A small rounded plate (radius-s) of one colour: button backs, chips, swatches.</summary>
@@ -126,6 +288,10 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Place((RectTransform)label.transform, x, y, w, h);
             label.fontSize = size;
             label.color = colour;
+            if (T.Outlined)
+            {
+                PcOutline.Apply(label);
+            }
             return label;
         }
 
@@ -263,7 +429,7 @@ namespace GravitasToolkit.Features.PcHud
         /// </summary>
         public static LocText KeyCorner(Transform button, string key, float buttonWidth)
         {
-            if (string.IsNullOrEmpty(key))
+            if (string.IsNullOrEmpty(key) || !T.Keys)
             {
                 return null;
             }
@@ -272,12 +438,16 @@ namespace GravitasToolkit.Features.PcHud
             return label;
         }
 
-        /// <summary>A free-standing key cap (rounded, edged): "B", "/", "O".</summary>
+        /// <summary>A free-standing key cap (rounded, edged): "B", "/", "O". Empty in a theme that writes no shortcuts.</summary>
         public static RectTransform KeyCap(Transform parent, string key, float x, float y, float h = 24f)
         {
             PcTheme t = T;
             float w = Mathf.Max(h, 12f + key.Length * 8f);
             RectTransform rt = Rect(parent, "KeyCap", x, y, w, h);
+            if (!t.Keys)
+            {
+                return rt;
+            }
             UiKit.Image(rt, t.KcBg, PcShapes.Fill(6f, 0f));
             UiKit.Image(UiKit.Fill(rt, "Edge"), t.KcEdge, PcShapes.Outline(6f, 0f, 1f));
             LocText label = Label(rt, "Text", key, 0f, 0f, w, h, 13f, t.KcText, true, false, TextAlignmentOptions.Center);
@@ -285,17 +455,34 @@ namespace GravitasToolkit.Features.PcHud
             return rt;
         }
 
-        /// <summary>An icon (preserve aspect), centred in a box of w x h at (x, y).</summary>
+        /// <summary>An icon (preserve aspect), centred in a box of w x h at (x, y). Without a tint, a white one is as the theme draws them.</summary>
         public static Image Icon(Transform parent, string name, Sprite sprite, float x, float y, float w, float h, Color? tint = null)
         {
             RectTransform rt = Rect(parent, name, x, y, w, h);
-            Image image = UiKit.Image(rt, tint ?? Color.white, sprite);
+            Color colour = tint ?? Color.white;
+            if (colour.r == 1f && colour.g == 1f && colour.b == 1f)
+            {
+                Color white = White(sprite);
+                colour = PcTheme.A(white, white.a * colour.a);
+            }
+            Image image = UiKit.Image(rt, colour, sprite);
             image.preserveAspect = true;
             image.enabled = sprite != null;
             // Unity lines a sprite that is not square up with the pivot.
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
+            if (T.Outlined)
+            {
+                rt.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            }
             return image;
+        }
+
+        /// <summary>White, or what the theme makes of a white picture on this surface.</summary>
+        public static Color White(Sprite sprite)
+        {
+            Color dark = T.WhiteIcons;
+            return dark.a > 0f && PcWhite.Is(sprite) ? dark : Color.white;
         }
 
         /// <summary>
@@ -326,7 +513,7 @@ namespace GravitasToolkit.Features.PcHud
             // In the field: a press on it leaves the field selected, so whatever hangs on the search stays open.
             RectTransform rt = Rect(box, "Clear", size.x - Size + 4f, (size.y - Size) / 2f, Size, Size);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
-            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(Size / 2f, 0f), true);
+            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Round(Size / 2f), true);
             button.Plain = true;
             button.IconImage = Icon(rt, "Icon", PcGlyphs.Cross, 6f, 6f, 14f, 14f);
             button.IconTint = T.T1;
@@ -398,6 +585,13 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Fill at rest and under the mouse in place of the theme's button frame.</summary>
         public Color? RestColour, HoverColour;
 
+        /// <summary>A picture in place of the square, for rest, on and not available (<see cref="PcKit.Art"/>).</summary>
+        public Image ArtImage;
+        public Sprite ArtRest, ArtOn, ArtDim;
+
+        /// <summary>It lies on what it was made on, whenever it is repainted or clicked.</summary>
+        private readonly PcSurface surface = PcTheme.Surface;
+
         /// <summary>The icon's colour: white for the game's coloured icons; a theme text colour for its white glyph icons.</summary>
         public Color IconTint = Color.white;
         private bool on;
@@ -435,19 +629,23 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Refresh()
         {
-            PcTheme t = PcTheme.Current;
-            if (Back != null)
+            PcTheme t = PcTheme.Of(surface);
+            if (ArtImage != null)
             {
-                Back.color = on ? PcTheme.A(t.Acc, 0.26f) : hover ? HoverColour ?? PcTheme.A(t.Ink, 0.12f)
-                    : RestColour ?? (Plain ? Color.clear : t.IconFrame);
+                ArtImage.sprite = on || hover ? ArtOn : dim && ArtDim != null ? ArtDim : ArtRest;
+                ArtImage.color = hover && !on ? new Color(0.8f, 0.8f, 0.84f) : Color.white;
+            }
+            else if (Back != null)
+            {
+                Back.color = on ? t.Lit : hover ? HoverColour ?? t.Over : RestColour ?? (Plain ? Color.clear : t.IconFrame);
             }
             if (Ring != null)
             {
-                Ring.color = on ? t.Acc : Color.clear;
+                Ring.color = on && ArtImage == null ? t.LitRing : Color.clear;
             }
             if (IconImage != null)
             {
-                Color c = IconTint;
+                Color c = IconTint == Color.white && t.WhiteIcons.a > 0f && PcWhite.Is(IconImage.sprite) ? t.WhiteIcons : IconTint;
                 c.a *= dim ? 0.35f : 1f;
                 IconImage.color = c;
             }
@@ -467,18 +665,25 @@ namespace GravitasToolkit.Features.PcHud
         {
             hover = true;
             Refresh();
-            Hovered?.Invoke(true);
+            using (PcTheme.On(surface))
+            {
+                Hovered?.Invoke(true);
+            }
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             hover = false;
             Refresh();
-            Hovered?.Invoke(false);
+            using (PcTheme.On(surface))
+            {
+                Hovered?.Invoke(false);
+            }
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             try
             {
                 if (eventData.button == PointerEventData.InputButton.Left && Clicked != null)

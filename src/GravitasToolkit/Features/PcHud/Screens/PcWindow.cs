@@ -18,6 +18,7 @@ namespace GravitasToolkit.Features.PcHud
     internal abstract class PcWindow
     {
         protected const float HeadHeight = 80f;
+        private const float BandHeight = 62f;
         private const float Side = 24f;
         private const float RefreshSeconds = 1f;
         private const int MaxUndo = 60;
@@ -238,6 +239,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected void Redraw()
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             EndDrag();
             Remember();
             scrolls.Clear();
@@ -253,11 +255,17 @@ namespace GravitasToolkit.Features.PcHud
             screen.ConsumeMouseScroll = true;
             screen.Activate();
 
-            LocText title = PcKit.Label(window, "Title", Title, Side, 14f, w - 300f, 48f, 34f, T.T0, false, true);
-            PcButton close = PcKit.Button(window, "Close", w - 18f - 36f, 20f, 36f, 36f, PcGlyphs.Cross, 18f, null, null, () => ManagementMenu.Instance.CloseAll());
-            close.IconTint = T.T2;
-            close.Refresh();
-            DrawHead(window, Side + PcKit.Width(title, Title) + 20f, w - 18f - 36f - 26f);
+            // On a band the title bar's parts stand higher, in its middle.
+            bool band = PcKit.Band(window, w, BandHeight) != null;
+            RectTransform head = band ? PcKit.Rect(window, "Head", 0f, (BandHeight - 76f) / 2f, w, HeadHeight) : window;
+            using (PcTheme.On(band ? PcSurface.Title : PcSurface.Page))
+            {
+                LocText title = PcKit.Label(head, "Title", Title, Side, 14f, w - 300f, 48f, band ? 30f : 34f, T.T0, false, true);
+                PcButton close = PcKit.Button(head, "Close", w - 18f - 36f, 20f, 36f, 36f, PcGlyphs.Cross, 18f, null, null, () => ManagementMenu.Instance.CloseAll());
+                close.IconTint = T.T2;
+                close.Refresh();
+                DrawHead(head, Side + PcKit.Width(title, Title) + 20f, w - 18f - 36f - 26f);
+            }
             RectTransform body = PcKit.Rect(window, "Body", Side, HeadHeight, w - 2f * Side, h - HeadHeight - 20f);
             DrawBody(body, w - 2f * Side, h - HeadHeight - 20f);
             if (popup != null)
@@ -324,14 +332,17 @@ namespace GravitasToolkit.Features.PcHud
             float textW = UiText.Width(text, UiText.Body(16, T.T1, true));
             float w = 28f + textW + (icon != null ? 27f : 0f);
             RectTransform rt = PcKit.Rect(parent, "Button " + text, rightAligned ? x - w : x, y, w, 36f);
-            button = Clickable(rt, PcTheme.A(T.Ink, 0.08f), PcTheme.A(T.Ink, 0.17f), 9f, click);
+            button = Clickable(rt, T.Button, T.ButtonOver, 9f, click);
             float at = 14f;
-            if (icon != null)
+            using (PcTheme.On(PcSurface.Button))
             {
-                PcKit.Icon(rt, "Icon", icon, at, 8.5f, 19f, 19f, T.T1);
-                at += 27f;
+                if (icon != null)
+                {
+                    PcKit.Icon(rt, "Icon", icon, at, 8.5f, 19f, 19f, T.T1);
+                    at += 27f;
+                }
+                PcKit.Label(rt, "Text", text, at, 0f, textW + 4f, 36f, size, T.T1, true).overflowMode = TextOverflowModes.Overflow;
             }
-            PcKit.Label(rt, "Text", text, at, 0f, textW + 4f, 36f, size, T.T1, true).overflowMode = TextOverflowModes.Overflow;
             PcKit.Tip(rt.gameObject, tooltip);
             return w;
         }
@@ -359,9 +370,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The accent fill and ring of what is chosen.</summary>
         protected static void Chosen(RectTransform rt, PcButton button, float radius)
         {
-            button.RestColour = button.HoverColour = PcTheme.A(T.Acc, 0.24f);
+            button.RestColour = button.HoverColour = T.Chosen;
             button.Refresh();
-            UiKit.Image(UiKit.Fill(rt, "Ring"), T.Acc, PcShapes.Outline(radius, 0f, 1.5f));
+            UiKit.Image(UiKit.Fill(rt, "Ring"), T.ChosenRing, PcShapes.Outline(radius, 0f, 1.5f));
         }
 
         /// <summary>A click on <paramref name="button"/> opens or closes a pop-up under it.</summary>
@@ -383,18 +394,16 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>A small capital heading.</summary>
         protected static LocText Caption(Transform parent, string text, float x, float y, float w)
         {
-            LocText label = PcKit.Label(parent, "Caption", text.ToUpper(CultureInfo.CurrentCulture), x, y, w, 18f, 13.5f, T.T3, true);
-            label.characterSpacing = 8f;
-            return label;
+            return text.Length > 0 ? PcKit.Caption(parent, text, x, y, w) : null;
         }
 
         /// <summary>The on/off switch; returns its width.</summary>
         internal static float Switch(Transform parent, float right, float y, bool on, System.Action click, string tooltip)
         {
             RectTransform rt = PcKit.Rect(parent, "Switch", right - 46f, y, 46f, 26f);
-            Color back = on ? T.Acc : PcTheme.A(T.Ink, 0.16f);
+            Color back = on ? T.SwitchOn : PcTheme.A(T.Ink, 0.16f);
             Clickable(rt, back, back, 13f, click);
-            PcKit.Icon(rt, "Knob", PcGlyphs.Dot, on ? 23f : 3f, 3f, 20f, 20f, on ? Color.white : T.T2);
+            PcKit.Icon(rt, "Knob", PcGlyphs.Dot, on ? 23f : 3f, 3f, 20f, 20f, on ? T.KnobOn : T.T2);
             PcKit.Tip(rt.gameObject, tooltip);
             return 46f;
         }
@@ -413,7 +422,7 @@ namespace GravitasToolkit.Features.PcHud
         protected static void Segments(RectTransform head, float x, IList<string> names, int on, Action<int> pick)
         {
             RectTransform back = PcKit.Rect(head, "Segments", x, 19f, 10f, 38f);
-            UiKit.Image(back, PcTheme.A(T.Shade, 0.32f), PcShapes.Fill(T.RadiusS, 0f));
+            UiKit.Image(back, T.HollowOf(0.32f), PcShapes.Fill(T.RadiusS, 0f));
             float at = 3f;
             for (int i = 0; i < names.Count; i++)
             {
@@ -421,11 +430,16 @@ namespace GravitasToolkit.Features.PcHud
                 float textW = UiText.Width(names[i], UiText.Body(16, T.T0, true));
                 RectTransform rt = PcKit.Rect(back, names[i], at, 3f, textW + 26f, 32f);
                 PcButton button = Clickable(rt, Color.clear, PcTheme.A(T.Ink, 0.08f), 8f, () => pick(index));
-                if (i == on)
+                if (i == on && T.Pick.a > 0f)
+                {
+                    button.RestColour = button.HoverColour = T.Pick;
+                    button.Refresh();
+                }
+                else if (i == on)
                 {
                     Chosen(rt, button, 8f);
                 }
-                PcKit.Label(rt, "Text", names[i], 0f, 0f, textW + 26f, 32f, 15.5f, i == on ? T.T0 : T.T2, true, false, TextAlignmentOptions.Center);
+                PcKit.Label(rt, "Text", names[i], 0f, 0f, textW + 26f, 32f, 15.5f, i == on ? T.PickText : T.T2, true, false, TextAlignmentOptions.Center);
                 at += textW + 28f;
             }
             back.sizeDelta = new Vector2(at + 1f, 38f);

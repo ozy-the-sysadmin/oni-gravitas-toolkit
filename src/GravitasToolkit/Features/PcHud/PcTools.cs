@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GravitasToolkit.Features.Blueprints;
 using GravitasToolkit.Features.Blueprints.Ui;
 using OniKit.Ui;
+using TMPro;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
@@ -38,6 +39,8 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         public override string Name => "Tools";
+
+        public override PcSurface Surface => PcSurface.Open;
 
         public override bool Stands => !PcLayout.StarmapOpen;
 
@@ -150,7 +153,8 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    blueprints = PcKit.Button(panel, "Blueprints", bx, y, w, h, BpIcons.Blueprint, icon, null, BlueprintsUiText.ButtonName, OnBlueprints);
+                    blueprints = PcKit.Button(panel, "Blueprints", bx, y, w, h, BpIcons.Blueprint, icon * PcKit.T.ToolIcon, null, BlueprintsUiText.ButtonName, OnBlueprints);
+                    Diamond(blueprints, w, h);
                 }
             }
             PcLayout.ToolsLeft = left;
@@ -192,7 +196,14 @@ namespace GravitasToolkit.Features.PcHud
         {
             Sprite sprite = string.IsNullOrEmpty(collection.icon) ? null : Assets.GetSprite(collection.icon);
             string name = UiText.Plain(collection.text);
-            PcButton button = PcKit.Button(parent, "Tool" + entries.Count, x, y, w, h, sprite, icon, null, name, () => Choose(collection));
+            PcButton button = PcKit.Button(parent, "Tool" + entries.Count, x, y, w, h, sprite, icon * PcKit.T.ToolIcon, null, name, () => Choose(collection));
+            Diamond(button, w, big ? 68f : h, big);
+            if (big && PcKit.T.ToolNames)
+            {
+                button.IconImage.rectTransform.anchoredPosition = new Vector2(w / 2f, -34f);
+                LocText under = PcKit.Label(button.transform, "Name", string.Empty, -2f, h - 20f, w + 4f, 18f, 13.5f, PcKit.T.T0, false, true, TextAlignmentOptions.Center);
+                PcKit.SetFitted(under, name, w + 4f, 13.5f, 10f, 19f);
+            }
             global::Action hotkey = collection.hotkey != global::Action.NumActions ? collection.hotkey : collection.tools[0].hotkey;
             string key = PcBarKeys.Short(hotkey, out Modifier modifier);
             PcBarKeys.Corner(button.transform, key, modifier, w, big);
@@ -202,6 +213,13 @@ namespace GravitasToolkit.Features.PcHud
                 PcMirror.Tip(button.gameObject, gameTip);
             }
             entries.Add(new Entry { Collection = collection, Button = button });
+        }
+
+        /// <summary>The game's diamond behind a tool, in a theme that has it; the whole square still takes the click.</summary>
+        private static void Diamond(PcButton button, float w, float h, bool big = false)
+        {
+            float size = big ? 66f : PcLayout.Tight ? 46f : 51f;
+            PcKit.Art(button, PcKit.T.ToolArt, (w - size) / 2f, (h - size) / 2f, size);
         }
 
         /// <summary>What the game's tool button does on a click (ToolMenu's toggle handler).</summary>

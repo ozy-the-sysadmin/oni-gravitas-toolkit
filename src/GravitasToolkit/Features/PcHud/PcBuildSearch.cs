@@ -92,9 +92,10 @@ namespace GravitasToolkit.Features.PcHud
             listW = w + 24f;
             box = PcKit.Rect(block, "Search", x, y, w, h);
             boxBack = UiKit.Image(box, t.FieldBack(0.32f), PcShapes.Fill(t.RadiusChip, 0f), true);
-            boxEdge = UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
+            PcKit.PieceFrame(box);
+            boxEdge = UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(t.RadiusChip, 0f, t.Piece.a > 0f ? t.Edge : 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 16f, (h - 22f) / 2f, 22f, 22f, t.T2);
-            placeholder = PcKit.Label(box, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, 19f, t.T3);
+            placeholder = PcKit.Label(box, "Placeholder", PcBuildText.Search, 50f, 0f, w - 100f, h, t.Headings ? 20f : 19f, t.Headings ? t.T1 : t.T3, false, t.Headings);
             input = UiField.Plain(box, string.Empty, string.Empty, 40, 46f, 2f, w - 56f, h - 4f);
             StyleInput(input, t);
             // Over the field (whose own picture is cleared), so nothing of the field can cover it; it takes no clicks.
@@ -108,10 +109,10 @@ namespace GravitasToolkit.Features.PcHud
             click.Silent = true;
             click.Clicked = Focus;
             PcKit.Tip(box.gameObject, string.Format(PcBuildText.SearchTip, GameUtil.GetActionString(global::Action.Find)));
-            input.onValueChanged.AddListener(_ => Refill());
-            input.onSubmit.AddListener(_ => TakeLit());
-            input.onEndEdit.AddListener(_ => OnEndEdit());
-            input.onSelect.AddListener(_ => OnSelected());
+            input.onValueChanged.Listen(_ => Refill());
+            input.onSubmit.Listen(_ => TakeLit());
+            input.onEndEdit.Listen(_ => OnEndEdit());
+            input.onSelect.Listen(_ => OnSelected());
             screen = box.gameObject.AddComponent<PcSearchScreen>();
             screen.Owner = this;
             screen.Activate();
@@ -206,7 +207,7 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             boxBack.color = t.FieldBack(focus ? 0.48f : 0.32f);
-            boxEdge.color = focus ? t.Acc : t.Line;
+            boxEdge.color = focus ? t.Focus : t.Line;
             bool empty = input == null || string.IsNullOrEmpty(input.text);
             placeholder.gameObject.SetActive(empty && !focus);
             keyCap.SetActive(empty);
@@ -336,6 +337,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             PcTheme t = PcKit.T;
             int count = Mathf.Max(1, results.Count);
             float h = 14f + count * RowPitch + 6f;

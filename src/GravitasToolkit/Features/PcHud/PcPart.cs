@@ -17,6 +17,9 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Set by the layer: the part's container is off because it does not stand.</summary>
         internal bool Away;
 
+        /// <summary>What the part's colours lie on (<see cref="PcTheme.On"/>); the layer sets it around every step of the part.</summary>
+        public virtual PcSurface Surface => PcSurface.Edge;
+
         /// <summary>For the log.</summary>
         public abstract string Name { get; }
 

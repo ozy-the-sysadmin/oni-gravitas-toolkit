@@ -174,7 +174,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             y += compact ? 6f : 8f;
             float gh = rows * TilePitch - 6f;
-            Image inset = PcKit.Plate(card, "Inset", 12f, y, W - 24f, gh + 12f, PcTheme.A(t.Shade, 0.26f));
+            Image inset = PcKit.Plate(card, "Inset", 12f, y, W - 24f, gh + 12f, t.HollowOf(0.26f));
             inset.sprite = PcShapes.Fill(12f, 0f);
             UiKit.Image(UiKit.Fill(inset.transform, "Edge"), t.Line, PcShapes.Outline(12f, 0f, 1f));
             y += 6f;
@@ -304,7 +304,7 @@ namespace GravitasToolkit.Features.PcHud
             PcTheme t = PcKit.T;
             PcKit.Chip(card, "Filter", x, y + 1f, w, h - 2f, t.FieldBack(0.3f));
             RectTransform edge = PcKit.Rect(card, "FilterEdge", x, y + 1f, w, h - 2f);
-            UiKit.Image(edge, t.Line, PcShapes.Outline(t.RadiusChip, 0f, 1f));
+            UiKit.Image(edge, t.EdgeOf(t.Line), PcShapes.Outline(t.RadiusChip, 0f, 1f));
             PcKit.Icon(card, "Lens", PcGlyphs.Lens, x + 11f, y + 9f, 14f, 14f, t.T3);
             filterField = UiField.Plain(card, filter, PcCardText.Filter, 24, x + 28f, y + 1f, w - 36f, h - 2f);
             foreach (Image image in filterField.GetComponentsInChildren<Image>(true))
@@ -322,7 +322,7 @@ namespace GravitasToolkit.Features.PcHud
                 placeholder.color = t.T3;
             }
             filterField.caretColor = t.Acc;
-            filterField.onValueChanged.AddListener(OnFilter);
+            filterField.onValueChanged.Listen(OnFilter);
             PcKit.Clear(filterField);
         }
 
@@ -480,7 +480,7 @@ namespace GravitasToolkit.Features.PcHud
                 string amount = PcCardData.Mass(m.Stock, out string unit) + " " + unit;
                 UiKit.SetText(tile.Stock, m.Enough ? amount : m.Stock >= 0.5f ? string.Format(PcCardText.OnlyStock, amount) : PcCardText.NoStock.ToString());
             }
-            tile.Stock.color = m.Enough ? t.T3 : t.DangerText;
+            tile.Stock.color = m.Enough ? t.T3 : t.OnDangerDeep;
         }
 
         private void Pick(PcCardMaterial m)

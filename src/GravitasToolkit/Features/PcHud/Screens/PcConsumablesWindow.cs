@@ -163,8 +163,8 @@ namespace GravitasToolkit.Features.PcHud
             }
             Caption(content, PcScreensText.Duplicants, 0f, y + 18f, w - 40f);
             RectTransform plus = PcKit.Rect(content, "Add", w - 36f, y + 10f, 36f, 32f);
-            PcButton add = Clickable(plus, PcTheme.A(T.Ink, 0.08f), PcTheme.A(T.Ink, 0.17f), 9f, null);
-            PcKit.Icon(plus, "Icon", UiGlyphs.Plus, 10f, 8f, 16f, 16f, T.T1);
+            PcButton add = Clickable(plus, T.Button, T.ButtonOver, 9f, null);
+            PcKit.Icon(plus, "Icon", UiGlyphs.Plus, 10f, 8f, 16f, 16f, PcTheme.Of(PcSurface.Button).T1);
             PcKit.Tip(plus.gameObject, PcScreensText.AddDuplicant);
             PopupButton(add, "duplicants");
             y += 49f;

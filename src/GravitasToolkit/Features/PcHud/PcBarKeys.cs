@@ -70,11 +70,11 @@ namespace GravitasToolkit.Features.PcHud
         /// </summary>
         public static void Corner(Transform button, string key, Modifier modifier, float buttonWidth, bool big)
         {
-            if (string.IsNullOrEmpty(key))
+            PcTheme t = PcKit.T;
+            if (string.IsNullOrEmpty(key) || !t.Keys)
             {
                 return;
             }
-            PcTheme t = PcKit.T;
             bool arrow = modifier == Modifier.Shift;
             string text = modifier == Modifier.Shift ? key : Prefix(modifier) + key;
             float size = big ? 13f : 11.5f;

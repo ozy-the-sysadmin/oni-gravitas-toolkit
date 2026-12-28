@@ -55,6 +55,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Card";
 
+        public override PcSurface Surface => PcSurface.Page;
+
         public override bool Stands => !PcLayout.StarmapOpen;
 
         private static ProductInfoScreen Info => PlanScreen.Instance != null ? PlanScreen.Instance.ProductInfoScreen : null;
@@ -225,6 +227,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Draws the card in one form and returns its height.</summary>
         private float BuildCard(bool compactForm, bool foldedForm, int rows)
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             if (card != null)
             {
                 UnityEngine.Object.Destroy(card.gameObject);
@@ -232,8 +235,17 @@ namespace GravitasToolkit.Features.PcHud
             ForgetDrawn();
             compact = compactForm;
             card = PcKit.Panel(holder, "BuildingCard", X, 0f, W, 100f, PcPanelKind.Solid);
+            RectTransform band = PcKit.Band(card, W, 100f);
             float y = 16f;
-            y = Header(y, foldedForm);
+            using (PcTheme.On(band != null ? PcSurface.Title : PcSurface.Page))
+            {
+                y = Header(y, foldedForm);
+            }
+            if (band != null)
+            {
+                y += 6f;
+                band.sizeDelta = new Vector2(band.sizeDelta.x, y - PcKit.T.Edge);
+            }
             if (!foldedForm)
             {
                 if (!compact)

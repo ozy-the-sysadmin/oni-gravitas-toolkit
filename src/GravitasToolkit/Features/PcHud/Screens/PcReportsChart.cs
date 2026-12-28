@@ -247,7 +247,7 @@ namespace GravitasToolkit.Features.PcHud
                 points.Clear();
                 points.Add(new Vector2(left, Y(v)));
                 points.Add(new Vector2(right, Y(v)));
-                PcLines.Stroke(vh, points, 1f, PcTheme.A(T.Ink, Mathf.Abs(v) < step / 2f ? 0.24f : 0.08f));
+                PcLines.Stroke(vh, points, 1f, PcTheme.A(PcTheme.Of(PcSurface.Page).Ink, Mathf.Abs(v) < step / 2f ? 0.24f : 0.08f));
             }
             int last = Mathf.Min(to, Today - 1);
             int bunch = Mathf.CeilToInt((last - from + 1) * 2f / MostPoints);

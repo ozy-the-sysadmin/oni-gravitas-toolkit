@@ -127,9 +127,10 @@ namespace GravitasToolkit.Features.PcHud
                 c.X = 12f + i * pitch;
                 c.W = catW;
                 PlanScreen.ToggleEntry entry = c.Entry;
-                c.Button = PcKit.Button(block, "Category" + i, c.X, PcLayout.Row2, catW, PcLayout.RowHeight, c.Icon, tight ? 24f : 26f,
+                c.Button = PcKit.Button(block, "Category" + i, c.X, PcLayout.Row2, catW, PcLayout.RowHeight, c.Icon, (tight ? 24f : 26f) * t.BarIcon,
                     c.Key, null, () => OnCategory(entry));
                 c.Button.Silent = true;
+                PcKit.Art(c.Button, t.TileArt, catW / 2f - 22f, PcLayout.RowHeight / 2f - 22f, 44f);
                 if (c.Entry.toggleInfo.toggle.TryGetComponent(out ToolTip tip))
                 {
                     PcMirror.Tip(c.Button.gameObject, tip);
@@ -137,7 +138,10 @@ namespace GravitasToolkit.Features.PcHud
             }
 
             search.Build(root, block, 12f, PcLayout.Row1, fieldW, PcLayout.RowHeight, x0, top);
-            PcKit.Rule(block, "Divider", copyX - 12f, 14f, 1f, h - 28f);
+            if (t.Piece.a <= 0f)
+            {
+                PcKit.Rule(block, "Divider", copyX - 12f, 14f, 1f, h - 28f);
+            }
             BuildCopy(copyX, copyW, h - 16f, tight);
             drawer.Build(root);
 
@@ -150,11 +154,14 @@ namespace GravitasToolkit.Features.PcHud
             Refresh();
         }
 
+        private static Color CopyBack(PcTheme t) => t.Piece.a > 0f ? t.Piece : PcTheme.A(t.Ink, 0.07f);
+
         private void BuildCopy(float x, float w, float h, bool tight)
         {
             PcTheme t = PcKit.T;
             copyBox = PcKit.Rect(block, "Copy", x, PcLayout.Row1, w, h);
-            copyFrame = UiKit.Image(copyBox, PcTheme.A(t.Ink, 0.07f), PcShapes.Fill(t.RadiusS, 0f), true);
+            copyFrame = UiKit.Image(copyBox, CopyBack(t), PcShapes.Fill(t.RadiusS, 0f), true);
+            PcKit.PieceFrame(copyBox);
             // Empty, it is the same shape without its fill.
             copyOutline = UiKit.Image(UiKit.Fill(copyBox, "Outline"), PcTheme.A(t.Ink, 0.2f), PcShapes.Outline(t.RadiusS, 0f, 1.5f));
             PcKit.Label(copyBox, "Label", PcBuildText.Copy, 12f, 10f, w - 50f, 16f, 13f, t.T3, true);
@@ -317,7 +324,7 @@ namespace GravitasToolkit.Features.PcHud
                 copyShown = def;
                 copySpriteShown = sprite;
                 bool has = def != null;
-                copyFrame.color = has ? PcTheme.A(t.Ink, 0.07f) : Color.clear;
+                copyFrame.color = has || t.Piece.a > 0f ? CopyBack(t) : Color.clear;
                 copyOutline.gameObject.SetActive(!has);
                 copyIcon.sprite = sprite ?? (has ? Sprite(def) : null);
                 copyIcon.enabled = !tile && copyIcon.sprite != null;

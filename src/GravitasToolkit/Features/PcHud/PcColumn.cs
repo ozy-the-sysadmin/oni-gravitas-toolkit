@@ -56,6 +56,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Column";
 
+        public override PcSurface Surface => PcSurface.Open;
+
         public override bool Stands => !PcStarmap.Serves;
 
         public override void HideGameParts(Action<Component> hide)
@@ -134,9 +136,19 @@ namespace GravitasToolkit.Features.PcHud
                 y = 6f;
             }
             // Name and Duplicants.
-            PcKit.Label(panel, "World", world != null ? world.GetProperName() : string.Empty, 18f, y, Width - 160f, 36f, 28f, t.T0, false, true);
-            dupes = PcKit.Label(panel, "Dupes", string.Empty, Width - 156f, y + 8f, 140f, 22f, 14.5f, t.T3, true, false, TextAlignmentOptions.Right);
-            faint.Add(dupes);
+            bool band = t.Band.a > 0f;
+            if (band)
+            {
+                RectTransform strip = PcKit.Rect(panel, "NameBand", 0f, y + 1f, Width, 36f);
+                UiKit.Image(strip, t.Band, PcShapes.Fill(t.RadiusS, 0f));
+                PcKit.PieceFrame(strip);
+            }
+            PcKit.Label(panel, "World", world != null ? world.GetProperName() : string.Empty, band ? 12f : 18f, y, Width - 160f, 36f, band ? 23f : 28f, t.T0, false, true);
+            dupes = PcKit.Label(panel, "Dupes", string.Empty, Width - (band ? 152f : 156f), y + 8f, 140f, 22f, 14.5f, band ? t.T0 : t.T3, true, false, TextAlignmentOptions.Right);
+            if (!band)
+            {
+                faint.Add(dupes);
+            }
             y += 44f;
             foreach (PcColumnData.Rocket r in rockets)
             {
@@ -183,11 +195,11 @@ namespace GravitasToolkit.Features.PcHud
                 float cx = 10f + i * pitch;
                 float cw = pitch - 2f;
                 RectTransform cell = PcKit.Rect(panel, "Asteroid" + i, cx, 10f, cw, 54f);
-                Image back = UiKit.Image(cell, here ? PcTheme.A(t.Acc, 0.26f) : Color.clear, PcShapes.Fill(t.RadiusS, 0f), true);
-                UiKit.Image(UiKit.Fill(cell, "Ring"), here ? t.Acc : Color.clear, PcShapes.Outline(t.RadiusS, 0f, 2f));
-                float icon = Mathf.Min(28f, cw - 4f);
-                PcKit.Icon(cell, "Icon", entity != null ? entity.GetUISprite() : null, (cw - icon) / 2f, 6f, icon, icon);
-                string key = i < 10 ? PcKeys.Of(global::Action.SwitchActiveWorld1 + i) : string.Empty;
+                Image back = UiKit.Image(cell, here ? t.Lit : Color.clear, PcShapes.Fill(t.RadiusS, 0f), true);
+                UiKit.Image(UiKit.Fill(cell, "Ring"), here ? t.LitRing : Color.clear, PcShapes.Outline(t.RadiusS, 0f, 2f));
+                float icon = Mathf.Min(t.Keys ? 28f : 34f, cw - 4f);
+                PcKit.Icon(cell, "Icon", entity != null ? entity.GetUISprite() : null, (cw - icon) / 2f, t.Keys ? 6f : (54f - icon) / 2f, icon, icon);
+                string key = i < 10 && t.Keys ? PcKeys.Of(global::Action.SwitchActiveWorld1 + i) : string.Empty;
                 LocText keyLabel = PcKit.Label(cell, "Key", key, 0f, 36f, cw, 16f, 13f, t.T2, true, false, TextAlignmentOptions.Center);
                 keyLabel.overflowMode = TextOverflowModes.Overflow;
                 ColonyDiagnostic.DiagnosticResult.Opinion worst = PcColumnData.Worst(id);
@@ -269,8 +281,18 @@ namespace GravitasToolkit.Features.PcHud
         private void DrawTabs(float y)
         {
             PcTheme t = PcKit.T;
+            bool filled = t.Tabs.a > 0f;
+            if (filled)
+            {
+                RectTransform strip = PcKit.Rect(panel, "TabBand", 0f, y + 1f, Width, 38f);
+                UiKit.Image(strip, t.Tabs, PcShapes.Fill(t.RadiusS, 0f));
+                PcKit.PieceFrame(strip);
+            }
             RectTransform bar = PcKit.Rect(panel, "Tabs", 8f, y, Width - 16f, 40f);
-            PcKit.Rule(bar, "Line", 0f, 39f, Width - 16f, 1f);
+            if (!filled)
+            {
+                PcKit.Rule(bar, "Line", 0f, 39f, Width - 16f, 1f);
+            }
             string[] names = { PcColumnText.TabResources, PcColumnText.TabCritters, PcColumnText.TabPlants };
             float x = 0f;
             RectTransform[] tabs = new RectTransform[names.Length];
@@ -279,7 +301,7 @@ namespace GravitasToolkit.Features.PcHud
                 Tab which = (Tab)i;
                 bool on = which == tab;
                 RectTransform rt = PcKit.Rect(bar, "Tab" + i, x, 0f, 100f, 40f);
-                LocText label = PcKit.Label(rt, "Name", names[i], 11f, 10f, 200f, 20f, 15f, on ? t.T0 : t.T2, true);
+                LocText label = PcKit.Strong(rt, "Name", names[i], 11f, 10f, 200f, 20f, 15f, 17f, on ? t.T0 : filled ? t.T1 : t.T2);
                 label.overflowMode = TextOverflowModes.Overflow;
                 float w = PcKit.Width(label, names[i]);
                 float tw = 11f + w + 11f;
@@ -288,9 +310,11 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(rt, Color.clear, null, true);
                 if (on)
                 {
-                    UiKit.Image(PcKit.Rect(rt, "Under", 0f, 38f, tw, 2f), t.Acc);
+                    RectTransform under = PcKit.Rect(rt, "Under", 0f, filled ? 3f : 38f, tw, filled ? 34f : 2f);
+                    UiKit.Image(under, filled ? t.TabOn : t.Acc);
+                    under.SetAsFirstSibling();
                 }
-                else
+                else if (!filled)
                 {
                     faint.Add(label);
                 }
@@ -351,7 +375,7 @@ namespace GravitasToolkit.Features.PcHud
         private void ApplyRest()
         {
             PcTheme t = PcKit.T;
-            if (fill != null)
+            if (fill != null && !t.PanelOf("Column", out _))
             {
                 fill.color = PcKit.PanelColour(hovered ? PcPanelKind.Glass : PcPanelKind.Rest);
             }
@@ -438,11 +462,20 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>Reports the mouse entering and leaving a panel (children included): no per-frame check.</summary>
     internal sealed class PcHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public Action<bool> Changed;
 
-        public void OnPointerEnter(PointerEventData eventData) => Changed?.Invoke(true);
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            using PcTheme.Scope on = PcTheme.On(surface);
+            Changed?.Invoke(true);
+        }
 
-        public void OnPointerExit(PointerEventData eventData) => Changed?.Invoke(false);
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            using PcTheme.Scope on = PcTheme.On(surface);
+            Changed?.Invoke(false);
+        }
     }
 
     /// <summary>The severity marks: a red triangle with its mark (danger), an amber dot (attention).</summary>

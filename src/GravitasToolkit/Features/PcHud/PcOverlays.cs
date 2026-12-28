@@ -164,7 +164,7 @@ namespace GravitasToolkit.Features.PcHud
             float left = PcLayout.BuildRight + PcLayout.Gap;
             float width = Mathf.Max(maxRight + 10f, 10f + 8f * p - (p - w) + 10f);
             panel = PcKit.Panel(root, "Overlays", left, PcLayout.BarTop, width, PcLayout.BarHeight);
-            float iconSize = PcLayout.Tight ? 24f : 26f;
+            float iconSize = (PcLayout.Tight ? 24f : 26f) * PcKit.T.BarIcon;
             for (int i = 0; i < count; i++)
             {
                 OverlayMenu.OverlayToggleInfo overlay = scratch[i];
@@ -292,7 +292,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 rt.position += root.TransformVector(shift);
             }
-            PcLegendSkin.Apply(rt);
+            if (!PcKit.T.GameLegend)
+            {
+                PcLegendSkin.Apply(rt);
+            }
         }
 
         private static float LegendTop(RectTransform root, float left)

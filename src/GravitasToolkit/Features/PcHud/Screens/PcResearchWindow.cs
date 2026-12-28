@@ -301,7 +301,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void DrawHead(RectTransform head, float left, float right)
         {
-            head.GetComponent<Image>().color = PcTheme.A(T.PanelBase, 1f);
+            Root.GetComponent<Image>().color = PcTheme.A(PcTheme.Of(PcSurface.Page).PanelBase, 1f);
             search.DrawField(head, left + 6f, 19f);
         }
 
@@ -327,15 +327,17 @@ namespace GravitasToolkit.Features.PcHud
 
         private void DrawQueue(RectTransform body, float w, float max, out float height)
         {
-            float captionW = Caption(body, PcScreensText.Queue, 10f, 3f, 160f).preferredWidth;
+            float captionW = Caption(body, PcScreensText.Queue, 10f, 3f, w - 10f).preferredWidth;
+            // On a section bar the way to empty the queue is a button of its own.
+            bool bar = T.Section.a > 0f;
             float right = w - 4f;
             bool serves = ResearchQueue.Serves;
             if (queue.Count > 0 && serves)
             {
                 float textW = UiText.Width(PcScreensText.CancelAll, UiText.Body(15, T.T2, true)) + 22f;
                 RectTransform all = PcKit.Rect(body, "CancelAll", right - textW, -1f, textW, 26f);
-                Clickable(all, Color.clear, PcTheme.A(T.Ink, 0.12f), 7f, () => Change(ResearchQueue.Empty));
-                PcKit.Label(all, "Text", PcScreensText.CancelAll, 0f, 0f, textW, 26f, 14.5f, T.T2, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
+                Clickable(all, bar ? T.Button : Color.clear, bar ? T.ButtonOver : PcTheme.A(T.Ink, 0.12f), 7f, () => Change(ResearchQueue.Empty));
+                PcKit.Label(all, "Text", PcScreensText.CancelAll, 0f, 0f, textW, 26f, 14.5f, bar ? PcTheme.Of(PcSurface.Button).T1 : T.T2, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
                 right -= textW + 6f;
             }
             float noteX = 10f + captionW + 16f;
@@ -542,7 +544,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void DrawBranches(RectTransform area, float w, float pitch)
         {
-            Caption(area, PcScreensText.Branches, 10f, 3f, w);
+            Caption(area, PcScreensText.Branches, 10f, 3f, w - 10f);
             float h = pitch - (PcLayout.Tight ? 1f : 3f);
             float size = PcLayout.Tight ? 25f : 30f;
             for (int i = 0; i < data.Branches.Count; i++)
@@ -626,7 +628,7 @@ namespace GravitasToolkit.Features.PcHud
                 view.SetOffset(-at.y + size.y / 2f - viewH / 2f);
                 if (blink)
                 {
-                    RowBlink.Play(target.Edge, target.EdgeColour, Lit, null, Color.clear, Color.clear);
+                    RowBlink.Play(target.Edge, target.EdgeColour, T.FullBoxes ? T.T0 : Lit, null, Color.clear, Color.clear);
                 }
             }
             else
@@ -674,14 +676,18 @@ namespace GravitasToolkit.Features.PcHud
             int place = done ? 0 : PlaceOf(tech);
             bool can = !done && tech.ArePrerequisitesComplete();
             RectTransform rt = PcKit.Rect(tree, "Tech " + tech.Id, 0f, 0f, w, 40f);
-            Color fill = done ? Mix(T.Ink, 0.015f) : place == 1 ? Mix(T.Acc, 0.42f) : place > 1 ? Mix(T.Acc, 0.16f) : can ? Mix(T.Ink, 0.11f) : Mix(T.Ink, 0.03f);
-            Color over = done ? fill : place > 0 ? Mix(T.Acc, place == 1 ? 0.5f : 0.24f) : Mix(T.Ink, can ? 0.17f : 0.07f);
+            // In full colours: green for done, the accent alone for the one under way, white with its edge for what can start.
+            bool full = T.FullBoxes;
+            Color fill = done ? full ? Mix(T.Good, 0.14f) : Mix(T.Ink, 0.015f) : place == 1 ? Mix(T.Acc, full ? 1f : 0.42f) : place > 1 ? Mix(T.Acc, 0.16f)
+                : can ? Mix(T.Ink, full ? 0f : 0.11f) : Mix(T.Ink, full ? 0.07f : 0.03f);
+            Color over = done ? fill : place > 0 ? Mix(T.Acc, place == 1 ? full ? 0.9f : 0.5f : 0.24f) : Mix(T.Ink, can ? 0.17f : 0.07f);
             PcButton button = Clickable(rt, fill, over, 11f, () => Press(tech));
             button.Silent = done;
             button.Hovered = inside => Trace(inside ? tech : null);
             Box box = new Box { Entry = entry, Root = rt, Done = done };
-            box.EdgeColour = done ? PcTheme.A(T.Good, 0.25f) : place > 0 ? T.Acc : PcTheme.A(T.Ink, can ? 0.5f : 0.13f);
-            box.Edge = UiKit.Image(UiKit.Fill(rt, "Edge"), box.EdgeColour, PcShapes.Outline(11f, 0f, place > 0 ? 2f : 1.5f));
+            box.EdgeColour = done ? PcTheme.A(T.Good, full ? 1f : 0.25f) : place > 0 || full && can ? T.Acc : PcTheme.A(T.Ink, can ? 0.5f : full ? 0.32f : 0.13f);
+            box.Edge = UiKit.Image(UiKit.Fill(rt, "Edge"), box.EdgeColour, PcShapes.Outline(11f, 0f, full && !done && (can || place > 0) ? 2.5f : place > 0 ? 2f : 1.5f));
+            using PcTheme.Scope within = PcTheme.On(full && place == 1 ? PcSurface.Title : PcTheme.Surface);
             Color name = done || !can && place == 0 ? T.T2 : T.T0;
             Color image = PcTheme.A(Color.white, done || can || place > 0 ? 1f : 0.7f);
 

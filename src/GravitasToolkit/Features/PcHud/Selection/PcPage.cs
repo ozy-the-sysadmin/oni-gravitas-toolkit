@@ -32,6 +32,9 @@ namespace GravitasToolkit.Features.PcHud
         private readonly List<Live> live = new List<Live>();
         private readonly List<System.Action> refreshers = new List<System.Action>();
 
+        /// <summary>What it writes again lies on what it was made on.</summary>
+        private readonly PcSurface surface = PcTheme.Surface;
+
         public PcPage(RectTransform content, float width)
         {
             Content = content;
@@ -50,6 +53,7 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Refresh()
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             for (int i = 0; i < live.Count; i++)
             {
                 Live one = live[i];
@@ -87,10 +91,14 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Section(string caption, Func<string> right = null)
         {
+            bool bar = T.Section.a > 0f && !string.IsNullOrEmpty(caption);
             if (Y > 0f)
             {
                 Y += 12f;
-                PcKit.Rule(Content, "Rule", 0f, Y, Width, 1f);
+                if (!bar)
+                {
+                    PcKit.Rule(Content, "Rule", 0f, Y, Width, 1f);
+                }
             }
             Y += 13f;
             if (string.IsNullOrEmpty(caption))
@@ -100,19 +108,16 @@ namespace GravitasToolkit.Features.PcHud
             Caption(caption, Y);
             if (right != null)
             {
-                Text("CaptionRight", right, Side + Inner * 0.4f, Y, Inner * 0.6f, 18f, 15f, T.T2, true, TextAlignmentOptions.Right);
+                Text("CaptionRight", right, Side + Inner * 0.4f, Y, Inner * 0.6f - (bar ? 10f : 0f), 18f, 15f, T.T2, true, TextAlignmentOptions.Right);
             }
-            Y += 27f;
+            Y += bar ? 31f : 27f;
         }
 
-        /// <summary>The small capitals over a section; returns their width.</summary>
-        public float Caption(string caption, float y)
+        /// <summary>The small capitals over a section; returns their width. With something beside them, <paramref name="tight"/>.</summary>
+        public float Caption(string caption, float y, bool tight = false)
         {
-            LocText label = PcKit.Label(Content, "Caption", string.Empty, Side, y, Inner, 18f, 13.5f, T.T3, true);
-            label.characterSpacing = 8f;
-            string text = UiText.Plain(caption).ToUpper(CultureInfo.CurrentCulture);
-            UiKit.SetText(label, text);
-            return PcKit.Width(label, text);
+            LocText label = PcKit.Caption(Content, UiText.Plain(caption), Side, y, Inner, tight);
+            return PcKit.Width(label, label.text) + 2f * (label.rectTransform.anchoredPosition.x - Side);
         }
 
         /// <summary>A line: an icon if any, a name (wrapped when long) and a value on the right. Returns its rectangle, for a tooltip.</summary>
@@ -269,9 +274,9 @@ namespace GravitasToolkit.Features.PcHud
             System.Action show = () =>
             {
                 bool now = on();
-                button.RestColour = button.HoverColour = now ? T.Acc : PcTheme.A(T.Ink, 0.16f);
+                button.RestColour = button.HoverColour = now ? T.SwitchOn : PcTheme.A(T.Ink, 0.16f);
                 button.Refresh();
-                knob.color = now ? Color.white : T.T2;
+                knob.color = now ? T.KnobOn : T.T2;
                 knob.rectTransform.anchoredPosition = new Vector2(now ? 33f : 13f, knob.rectTransform.anchoredPosition.y);
             };
             button.Clicked = () =>
@@ -298,7 +303,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             RectTransform box = PcKit.Rect(Content, "Number", Side + Inner - boxW - unitW, Y, boxW, 34f);
             UiKit.Image(box, T.FieldBack(0.4f), PcShapes.Fill(8f, 0f), true);
-            UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(8f, 0f, 1f));
+            UiKit.Image(UiKit.Fill(box, "Edge"), T.EdgeOf(T.Line2), PcShapes.Outline(8f, 0f, 1f));
             TMP_InputField field = Field(box, number(get()), string.Empty, 14, 6f, boxW - 12f, 34f, TextAlignmentOptions.Center);
             field.onValidateInput = (text, at, typed) => char.IsDigit(typed) || typed == '.' || typed == ',' || typed == '-' ? typed : '\0';
             if (unitW > 0f)
@@ -312,7 +317,7 @@ namespace GravitasToolkit.Features.PcHud
             UiKit.Image(track, PcTheme.A(T.Ink, 0.12f), PcShapes.Fill(3f, 0f));
             RectTransform fill = PcKit.Rect(area, "Fill", 0f, 9f, 6f, 6f);
             UiKit.Image(fill, T.Acc, PcShapes.Fill(3f, 0f));
-            Image knob = PcKit.Icon(area, "Knob", PcGlyphs.Dot, 0f, 2f, 20f, 20f, Color.white);
+            Image knob = PcKit.Icon(area, "Knob", PcGlyphs.Dot, 0f, 2f, 20f, 20f, T.SliderKnob);
             Every(() =>
             {
                 float value = get();
@@ -334,7 +339,7 @@ namespace GravitasToolkit.Features.PcHud
                 set(fromShare(Mathf.Clamp01((x - 10f) / (Inner - 20f))));
                 Refresh();
             };
-            field.onEndEdit.AddListener(text =>
+            field.onEndEdit.Listen(text =>
             {
                 if (float.TryParse(Digits(text).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float typed))
                 {
@@ -392,11 +397,11 @@ namespace GravitasToolkit.Features.PcHud
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(9f, 0f), true);
             main &= enabled;
-            button.RestColour = main ? T.Acc : PcTheme.A(T.Ink, enabled ? 0.08f : 0.03f);
-            button.HoverColour = main ? Color.Lerp(T.Acc, Color.white, 0.14f) : PcTheme.A(T.Ink, enabled ? 0.17f : 0.03f);
+            button.RestColour = main ? T.Main : enabled ? T.Button : PcTheme.A(T.Ink, 0.03f);
+            button.HoverColour = main ? Color.Lerp(T.Main, Color.white, 0.14f) : enabled ? T.ButtonOver : PcTheme.A(T.Ink, 0.03f);
             button.Clicked = enabled ? click : null;
             button.Refresh();
-            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 8f, 0f, Inner - 16f, 40f, 16f, main ? Color.white : enabled ? T.T1 : T.T3, true, false, TextAlignmentOptions.Center),
+            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 8f, 0f, Inner - 16f, 40f, 16f, main ? T.MainText : enabled ? PcTheme.Of(PcSurface.Button).T1 : T.T3, true, false, TextAlignmentOptions.Center),
                 text, Inner - 16f, 16f, 12f, 40f);
             PcKit.Tip(rt.gameObject, tooltip);
             Y += 46f;
@@ -441,6 +446,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>Follows a press and a drag along a strip: x from its left edge, in its own units.</summary>
     internal sealed class PcDrag : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public Action<float> Moved;
 
         public void OnPointerDown(PointerEventData eventData) => Move(eventData);
@@ -449,6 +455,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Move(PointerEventData e)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             RectTransform rt = (RectTransform)transform;
             if (e.button == PointerEventData.InputButton.Left && RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out Vector2 at))
             {

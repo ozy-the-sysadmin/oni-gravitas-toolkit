@@ -145,6 +145,7 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal sealed class PcPriorityCell : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public Image Back;
         public Image Ring;
         public LocText Text;
@@ -181,12 +182,14 @@ namespace GravitasToolkit.Features.PcHud
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             hover = true;
             Refresh();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             hover = false;
             Refresh();
         }

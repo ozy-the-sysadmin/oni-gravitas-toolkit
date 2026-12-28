@@ -71,17 +71,19 @@ namespace GravitasToolkit.Features.PcHud
 
         public void DrawField(RectTransform head, float x, float y)
         {
+            // A field on a title band is a piece of the page.
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             box = PcKit.Rect(head, "Search", x, y, FieldWidth, 42f);
             UiKit.Image(box, T.FieldBack(0.32f), PcShapes.Fill(T.RadiusS, 0f), true);
-            edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(T.RadiusS, 0f, 1.5f));
+            edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.EdgeOf(T.Line2), PcShapes.Outline(T.RadiusS, 0f, 1.5f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 11f, 20f, 20f, T.T2);
             TMP_InputField made = PcPage.Field(box, query, PcScreensText.SearchResearch, 40, 40f, FieldWidth - 52f, 42f, TextAlignmentOptions.Left);
             field = made;
             made.restoreOriginalTextOnEscape = false;
-            made.onSelect.AddListener(_ => Selected(made));
-            made.onValueChanged.AddListener(text => Typed(made, text));
-            made.onSubmit.AddListener(_ => Take(made));
-            made.onEndEdit.AddListener(_ => Ended(made));
+            made.onSelect.Listen(_ => Selected(made));
+            made.onValueChanged.Listen(text => Typed(made, text));
+            made.onSubmit.Listen(_ => Take(made));
+            made.onEndEdit.Listen(_ => Ended(made));
             PcKit.Clear(made);
             PcStepKeys keys = made.gameObject.AddComponent<PcStepKeys>();
             keys.Field = made;
@@ -91,7 +93,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Selected(TMP_InputField from)
         {
-            edge.color = T.Acc;
+            edge.color = T.Focus;
             if (from == field && !focusing && !open)
             {
                 open = true;
@@ -122,7 +124,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Ended(TMP_InputField from)
         {
-            edge.color = T.Line2;
+            edge.color = T.EdgeOf(T.Line2);
             // Esc; a click elsewhere is for what it lands on.
             if (from.wasCanceled)
             {
@@ -322,12 +324,14 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>Up, Down and Esc while a field has the keyboard.</summary>
     internal sealed class PcStepKeys : MonoBehaviour
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public TMP_InputField Field;
         public Action<int> Step;
         public System.Action Escape;
 
         private void Update()
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             if (Field.isFocused)
             {
                 if (Input.GetKeyDown(KeyCode.DownArrow))

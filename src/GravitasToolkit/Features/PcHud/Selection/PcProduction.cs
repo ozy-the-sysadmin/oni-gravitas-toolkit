@@ -388,7 +388,7 @@ namespace GravitasToolkit.Features.PcHud
             if (listed.Count >= SearchFrom)
             {
                 page.Section(null);
-                float left = page.Caption(fab.SideScreenSubtitleLabel, page.Y + 9f) + 14f;
+                float left = page.Caption(fab.SideScreenSubtitleLabel, page.Y + 9f, true) + 14f;
                 search = PcSettings.DrawSearch(page, PcSelectionText.FindRecipe, left, redraw);
             }
             else
@@ -642,11 +642,11 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform rt = PcKit.Rect(line.Row, "Research", line.Row.sizeDelta.x - 8f - w, (line.Height - h) / 2f, w, h);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(9f, 0f), true);
-            button.RestColour = PcTheme.A(T.Ink, 0.08f);
-            button.HoverColour = PcTheme.A(T.Ink, 0.17f);
+            button.RestColour = T.Button;
+            button.HoverColour = T.ButtonOver;
             button.Clicked = () => ManagementMenu.Instance.OpenResearch(tech);
             button.Refresh();
-            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 4f, 0f, w - 8f, h, 15f, T.T1, true, false, TextAlignmentOptions.Center), name, w - 8f, 15f, 12f, h);
+            PcKit.SetFitted(PcKit.Label(rt, "Text", string.Empty, 4f, 0f, w - 8f, h, 15f, PcTheme.Of(PcSurface.Button).T1, true, false, TextAlignmentOptions.Center), name, w - 8f, 15f, 12f, h);
             PcKit.Tip(rt.gameObject, UI.UISIDESCREENS.FABRICATORSIDESCREEN.RECIPE_RESEARCH_REQUIRED + "\n" + Db.Get().Techs.Get(tech).Name);
         }
 
@@ -686,8 +686,8 @@ namespace GravitasToolkit.Features.PcHud
             look.Edge = edge;
             look.Field = field;
             look.Typing(false);
-            field.onSelect.AddListener(_ => look.Typing(true));
-            field.onEndEdit.AddListener(text =>
+            field.onSelect.Listen(_ => look.Typing(true));
+            field.onEndEdit.Listen(text =>
             {
                 look.Typing(false);
                 if (text != shown && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int typed))
@@ -958,8 +958,8 @@ namespace GravitasToolkit.Features.PcHud
             page.Every(() =>
             {
                 bool on = fab.GetRecipeQueueCount(now()) == ComplexFabricator.QUEUE_INFINITE;
-                track.color = on ? T.Acc : PcTheme.A(T.Ink, 0.16f);
-                knob.color = on ? Color.white : T.T2;
+                track.color = on ? T.SwitchOn : PcTheme.A(T.Ink, 0.16f);
+                knob.color = on ? T.KnobOn : T.T2;
                 knob.rectTransform.anchoredPosition = new Vector2(on ? 33f : 13f, knob.rectTransform.anchoredPosition.y);
             });
             button.Clicked = () =>
@@ -981,6 +981,7 @@ namespace GravitasToolkit.Features.PcHud
     internal sealed class PcNumberLook : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler,
         UnityEngine.EventSystems.IPointerClickHandler
     {
+        private readonly PcSurface surface = PcTheme.Surface;
         public TMP_InputField Field;
         public Image Edge;
         private bool hover;
@@ -995,6 +996,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Refresh()
         {
+            using PcTheme.Scope on = PcTheme.On(surface);
             PcTheme t = PcTheme.Current;
             Edge.color = typing ? t.Acc : PcTheme.A(t.Ink, hover ? 0.6f : 0.32f);
         }

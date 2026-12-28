@@ -523,11 +523,12 @@ namespace GravitasToolkit.Features.PcHud
             bool lit = learned || can && place == 0;
             RectTransform box = PcKit.Rect(tree, "Skill " + skill.Id, x, y, w, BoxHeight);
             boxes[skill.Id] = box;
-            Color rest = learned ? Mix(T.Good, 0.16f) : lit ? Mix(T.Acc, 0.24f) : Mix(T.Ink, 0.04f);
-            PcButton button = Clickable(box, rest, learned ? rest : lit ? Mix(T.Acc, 0.45f) : Mix(T.Ink, 0.1f), 10f, () => Press(skill.Id));
+            bool full = T.FullBoxes;
+            Color rest = learned ? Mix(T.Good, 0.16f) : lit ? Mix(T.Acc, full ? 0f : 0.24f) : Mix(T.Ink, full ? 0.07f : 0.04f);
+            PcButton button = Clickable(box, rest, learned ? rest : lit ? Mix(T.Acc, full ? 0.16f : 0.45f) : Mix(T.Ink, 0.1f), 10f, () => Press(skill.Id));
             button.Silent = true;
             button.Hovered = over => Trace(over ? skill : null);
-            UiKit.Image(UiKit.Fill(box, "Edge"), learned ? T.Good : lit ? T.Acc : place > 0 ? T.T2 : PcTheme.A(T.Ink, 0.16f), PcShapes.Outline(10f, 0f, lit && !learned ? 2f : 1.5f));
+            UiKit.Image(UiKit.Fill(box, "Edge"), learned ? T.Good : lit ? T.Acc : place > 0 ? T.T2 : PcTheme.A(T.Ink, full ? 0.32f : 0.16f), PcShapes.Outline(10f, 0f, lit && !learned ? full ? 2.5f : 2f : 1.5f));
             float icon = SkillIcon;
             UnityEngine.UI.Image badge = PcKit.Icon(box, "Badge", Assets.GetSprite(skill.badge), 6f, (BoxHeight - icon) / 2f, icon, icon, PcTheme.A(Color.white, lit || place > 0 ? 1f : 0.5f));
             if (!lit && place == 0)

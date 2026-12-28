@@ -104,7 +104,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override void DrawHead(RectTransform head, float left, float right)
         {
-            Root.GetComponent<Image>().color = PcTheme.A(T.PanelBase, 1f);
+            Root.GetComponent<Image>().color = PcTheme.A(PcTheme.Of(PcSurface.Page).PanelBase, 1f);
             const float middle = 230f;
             Arrow(head, left, -1, PcGlyphs.Left);
             string cycle = string.Format(UI.ENDOFDAYREPORT.DAY_TITLE, day);
@@ -127,7 +127,7 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform rt = PcKit.Rect(head, way < 0 ? "Previous" : "Next", x, 19f, 38f, 38f);
             if (can)
             {
-                Clickable(rt, PcTheme.A(T.Ink, 0.08f), PcTheme.A(T.Ink, 0.18f), 9f, () => Step(way));
+                Clickable(rt, T.Button, T.Band.a > 0f || T.FullBoxes ? T.ButtonOver : PcTheme.A(T.Ink, 0.18f), 9f, () => Step(way));
                 PcKit.Tip(rt.gameObject, string.Format(UI.ENDOFDAYREPORT.DAY_TITLE, PcReportsData.Step(day, way)));
             }
             else

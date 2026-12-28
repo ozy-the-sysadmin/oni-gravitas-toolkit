@@ -133,7 +133,10 @@ namespace GravitasToolkit.Features.PcHud
                             }
                             if (stands)
                             {
-                                part.Tick();
+                                using (PcTheme.On(part.Surface))
+                                {
+                                    part.Tick();
+                                }
                             }
                         }
                         catch (Exception e)
@@ -196,7 +199,10 @@ namespace GravitasToolkit.Features.PcHud
         {
             try
             {
-                step();
+                using (PcTheme.On(part.Surface))
+                {
+                    step();
+                }
             }
             catch (Exception e)
             {

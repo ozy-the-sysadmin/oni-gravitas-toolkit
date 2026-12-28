@@ -11761,7 +11761,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_THEME.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_THEME.TOOLTIP"
-msgid "The look of the panels. Positions are the same in every theme.\n• Glass: dark see-through glass.\n• Gravitas: porcelain white with a gold edge.\n• Classic: close to the game's own panels.\n• High contrast: black with white edges."
+msgid "The look of the panels. Positions are the same in every theme.\n• Glass: dark see-through glass.\n• Gravitas: porcelain white with a gold edge.\n• Base game: the game's own look, white windows under a coloured title and no shortcut letters.\n• High contrast: black with white edges."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_TINT.NAME
@@ -11771,7 +11771,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_TINT.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PC_HUD_TINT.TOOLTIP"
-msgid "The colour of what is selected or in hand.\n• Glass: magenta, blue, teal, violet.\n• Gravitas: cyan, cobalt, jade, rose.\n• Classic: maroon, plum, slate, forest.\n• High contrast: cyan, lime, magenta, white."
+msgid "The colour of what is selected or in hand.\n• Glass: magenta, blue, teal, violet.\n• Gravitas: cyan, cobalt, jade, rose.\n• Base game: purple-red, violet, blue, green.\n• High contrast: cyan, lime, magenta, white."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PERF_MONITOR.NAME
@@ -14871,7 +14871,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_THEME.CLASSIC.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_THEME.CLASSIC.NAME"
-msgid "Classic"
+msgid "Base game"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_THEME.GLASS.NAME
@@ -14891,22 +14891,22 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.FIRST.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.FIRST.NAME"
-msgid "1 (magenta, cyan, maroon, cyan)"
+msgid "1 (magenta, cyan, purple-red, cyan)"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.FOURTH.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.FOURTH.NAME"
-msgid "4 (violet, rose, forest, white)"
+msgid "4 (violet, rose, green, white)"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.SECOND.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.SECOND.NAME"
-msgid "2 (blue, cobalt, plum, lime)"
+msgid "2 (blue, cobalt, violet, lime)"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.THIRD.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.PC_HUD_TINT.THIRD.NAME"
-msgid "3 (teal, jade, slate, magenta)"
+msgid "3 (teal, jade, blue, magenta)"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTION_VALUES.SWEEP_FILTER_START.AS_LEFT.NAME

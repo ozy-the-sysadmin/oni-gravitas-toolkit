@@ -193,7 +193,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void Link(RectTransform content, string name, string text, float x, float y, bool right, System.Action click)
         {
-            LocText label = PcKit.Label(content, name, text, x, y, 200f, 22f, 15f, PcKit.T.Att, true);
+            LocText label = PcKit.Strong(content, name, text, x, y, 200f, 22f, 15f, 17f, PcKit.T.Att);
             float w = PcKit.Width(label, text) + 2f;
             label.overflowMode = TextOverflowModes.Overflow;
             UiKit.Place(label.rectTransform, right ? x - w : x, y, w, 24f);
@@ -232,7 +232,7 @@ namespace GravitasToolkit.Features.PcHud
                 placeholder.color = t.T3;
             }
             field.caretColor = t.Acc;
-            field.onValueChanged.AddListener(OnFilter);
+            field.onValueChanged.Listen(OnFilter);
             PcKit.Clear(field);
             filterField = field;
         }
@@ -339,17 +339,19 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Rows ----
 
+        private static float NameSize => PcKit.T.Headings ? 18.5f : 16.5f;
+
         private Row CreateRow(List<LocText> faint)
         {
             PcTheme t = PcKit.T;
             Row row = new Row { Rect = PcKit.Rect(scroll.Content, "Row", 0f, 0f, rowWidth, RowH) };
             Image back = UiKit.Image(row.Rect, Color.clear, PcShapes.Fill(t.RadiusS, 0f), true);
             row.Icon = PcKit.Icon(row.Rect, "Icon", null, 6f, 4.5f, 24f, 24f);
-            row.Name = PcKit.Label(row.Rect, "Name", string.Empty, 38f, 0f, 100f, RowH, 16.5f, t.T1);
+            row.Name = PcKit.Label(row.Rect, "Name", string.Empty, 38f, 0f, 100f, RowH, NameSize, t.T1, false, t.Headings);
             row.Note = PcKit.Label(row.Rect, "Note", string.Empty, 38f, 0f, 100f, RowH, 13.5f, t.T2, false, false, TextAlignmentOptions.Right);
-            row.Number = PcKit.Label(row.Rect, "Number", string.Empty, 0f, 4f, 72f, 25f, 18f, t.T1, true, false, TextAlignmentOptions.Right);
+            row.Number = PcKit.Strong(row.Rect, "Number", string.Empty, 0f, 4f, 72f, 25f, 18f, 19f, t.T1, TextAlignmentOptions.Right);
             row.Number.overflowMode = TextOverflowModes.Overflow;
-            row.Unit = PcKit.Label(row.Rect, "Unit", string.Empty, 0f, 7f, 16f, 20f, 14f, t.T3);
+            row.Unit = PcKit.Label(row.Rect, "Unit", string.Empty, 0f, 7f, 16f, 20f, t.Headings ? 15f : 14f, t.T3, false, t.Headings);
             row.Unit.overflowMode = TextOverflowModes.Overflow;
             faint.Add(row.Unit);
             row.Side = PcKit.Label(row.Rect, "Side", string.Empty, 0f, 7f, SideWidth, 20f, 13.5f, t.T3, true, false, TextAlignmentOptions.Right);
@@ -450,7 +452,7 @@ namespace GravitasToolkit.Features.PcHud
             float room = numberEnd - numberW - 8f - 38f;
             bool hasNote = !string.IsNullOrEmpty(v.Note);
             float nameRoom = hasNote ? Mathf.Max(90f, room * 0.5f) : room;
-            PcKit.SetFitted(row.Name, e.Name, nameRoom, 16.5f, 12.5f, RowH);
+            PcKit.SetFitted(row.Name, e.Name, nameRoom, NameSize, 12.5f, RowH);
             float nameW = hasNote ? Mathf.Min(nameRoom, PcKit.Width(row.Name, e.Name) + 1f) : room;
             UiKit.Place(row.Name.rectTransform, 38f, 0f, nameW, RowH);
             if (hasNote)

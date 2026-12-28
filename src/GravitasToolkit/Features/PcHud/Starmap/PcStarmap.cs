@@ -65,6 +65,8 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Starmap";
 
+        public override PcSurface Surface => PcSurface.Page;
+
         /// <summary>This panel stands for the game's now: the map is open and nothing went wrong.</summary>
         public static bool Serves => shown != null && !shown.Failed && !Broken && PcLayout.StarmapOpen && PcHudLayer.Shown;
 
@@ -380,6 +382,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void Draw()
         {
+            using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             if (scroll != null && pageKey != null)
             {
                 offsets[pageKey] = scroll.Offset;
@@ -398,6 +401,10 @@ namespace GravitasToolkit.Features.PcHud
             screen.Activate();
             // Its title is the search field, so every part that is no control moves it.
             WindowMove.On(panel.gameObject, panel, "Starmap").Placed = second.Follow;
+            if (choosing == null)
+            {
+                PcKit.Band(panel, Width, BandHeight);
+            }
             head = new PcPage(panel, Width);
             pageKey = choosing != null ? "choosing" : selected != null ? selected.GetInstanceID().ToString(CultureInfo.InvariantCulture) : discoveries ? "discoveries" : "list";
             if (list)
@@ -509,18 +516,24 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- The list and the search ----
 
+        /// <summary>The band behind the search or the way back, in a theme that has one.</summary>
+        private const float BandHeight = 72f;
+
+        /// <summary>From the top to what stands under them.</summary>
+        private static float Below(float usual) => T.Band.a > 0f ? BandHeight + 14f : usual;
+
         private void DrawSearch()
         {
             RectTransform box = PcKit.Rect(panel, "Search", 14f, 14f, Width - 28f, 44f);
             UiKit.Image(box, T.FieldBack(0.35f), PcShapes.Fill(T.RadiusS, 0f), true);
-            Image edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(T.RadiusS, 0f, 1.5f));
+            Image edge = UiKit.Image(UiKit.Fill(box, "Edge"), T.EdgeOf(T.Line2), PcShapes.Outline(T.RadiusS, 0f, 1.5f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 12f, 20f, 20f, T.T2);
             TMP_InputField made = field = PcPage.Field(box, query, PcStarmapText.Find, 40, 42f, Width - 28f - 54f, 44f, TextAlignmentOptions.Left);
             made.restoreOriginalTextOnEscape = false;
-            made.onSelect.AddListener(_ => edge.color = T.Acc);
-            made.onDeselect.AddListener(_ => edge.color = T.Line2);
-            made.onValueChanged.AddListener(text => Guard(() => Typed(made, text)));
-            made.onSubmit.AddListener(_ => Guard(() =>
+            made.onSelect.Listen(_ => edge.color = T.Focus);
+            made.onDeselect.Listen(_ => edge.color = T.EdgeOf(T.Line2));
+            made.onValueChanged.Listen(text => Guard(() => Typed(made, text)));
+            made.onSubmit.Listen(_ => Guard(() =>
             {
                 Hit first = query.Trim().Length > 0 ? Hits().FirstOrDefault() : null;
                 if (first != null)
@@ -537,7 +550,7 @@ namespace GravitasToolkit.Features.PcHud
                 made.DeactivateInputField();
             });
             PcKit.Clear(made);
-            head.Space(64f);
+            head.Space(Below(64f));
         }
 
         private void Typed(TMP_InputField from, string text)
@@ -687,20 +700,19 @@ namespace GravitasToolkit.Features.PcHud
         private void Caption(string text, bool first)
         {
             page.Space(first ? 6f : 16f);
-            LocText label = PcKit.Label(page.Content, "Caption", text.ToUpper(CultureInfo.CurrentCulture), PcPage.Side + 2f, page.Y, page.Inner, 18f, 13.5f, T.T3, true);
-            label.characterSpacing = 8f;
-            page.Space(24f);
+            PcKit.Caption(page.Content, text, PcPage.Side + (T.Section.a > 0f ? 0f : 2f), page.Y, page.Inner);
+            page.Space(T.Section.a > 0f ? 28f : 24f);
         }
 
         private void SpotRow(ClusterGridEntity entity, string name, Func<string> under, Func<string> value, Color colour)
         {
             Sprite picture = PcStarmapData.PictureOf(entity);
-            PcButton button = Line(page, picture, PcStarmapData.TintOf(picture), name, under, value, colour, () => Select(entity));
+            PcButton button = Line(page, picture, PcStarmapData.TintOf(picture), name, under, value, colour, () => Select(entity), entity is not Clustercraft);
             button.Hovered = on => PcStarmapMap.Point(on ? entity : null);
         }
 
         /// <summary>A line of a list: picture, name (with a small line under it) and a value on the right.</summary>
-        private static PcButton Line(PcPage on, Sprite icon, Color tint, string name, Func<string> under, Func<string> value, Color colour, System.Action click)
+        private static PcButton Line(PcPage on, Sprite icon, Color tint, string name, Func<string> under, Func<string> value, Color colour, System.Action click, bool space = false)
         {
             const float left = 12f, text = 60f;
             float w = on.Width - left - 10f;
@@ -716,7 +728,13 @@ namespace GravitasToolkit.Features.PcHud
             row.sizeDelta = new Vector2(w, h);
             float y = (h - nameH - (under != null ? 20f : 0f)) / 2f;
             UiKit.Place(label.rectTransform, text - left, y, nameW, nameH);
-            PcKit.Icon(row, "Picture", icon, 5f, (h - 34f) / 2f, 34f, 34f, tint);
+            bool disc = space && T.Space.a > 0f;
+            if (disc)
+            {
+                PcKit.Icon(row, "Space", PcGlyphs.Dot, 4f, (h - 36f) / 2f, 36f, 36f, T.Space);
+            }
+            float size = disc ? 28f : 34f;
+            PcKit.Icon(row, "Picture", icon, 22f - size / 2f, (h - size) / 2f, size, size, tint);
             if (under != null)
             {
                 LocText small = PcKit.Label(row, "Under", string.Empty, text - left, y + nameH, w - (text - left) - 8f, 20f, 15f, T.T2);
@@ -741,11 +759,12 @@ namespace GravitasToolkit.Features.PcHud
         {
             string to = query.Trim().Length > 0 ? query.Trim() : discoveries && selected != null ? PcStarmapText.Discoveries : PcStarmapText.Starmap;
             float w = Mathf.Min(UiText.Width(to, UiText.Body(16, T.T2, true)) + 50f, Width - 28f);
-            RectTransform rt = PcKit.Rect(panel, "Back", 10f, 12f, w, 36f);
+            bool band = T.Band.a > 0f;
+            RectTransform rt = PcKit.Rect(panel, "Back", band ? 14f : 10f, band ? 18f : 12f, w, 36f);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
-            button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(9f, 0f), true);
-            button.RestColour = Color.clear;
-            button.HoverColour = PcTheme.A(T.Ink, 0.1f);
+            button.Back = UiKit.Image(rt, band ? T.Button : Color.clear, PcShapes.Fill(9f, 0f), true);
+            button.RestColour = band ? T.Button : Color.clear;
+            button.HoverColour = band ? T.ButtonOver : PcTheme.A(T.Ink, 0.1f);
             button.Clicked = () =>
             {
                 if (selected != null)
@@ -758,9 +777,12 @@ namespace GravitasToolkit.Features.PcHud
                     Draw();
                 }
             };
-            PcKit.Icon(rt, "Arrow", PcGlyphs.Left, 9f, 10f, 16f, 16f, T.T2);
-            PcKit.SetLines(PcKit.Label(rt, "Text", string.Empty, 33f, 0f, w - 40f, 36f, 15.5f, T.T2, true), to);
-            head.Space(56f);
+            using (PcTheme.On(PcSurface.Button))
+            {
+                PcKit.Icon(rt, "Arrow", PcGlyphs.Left, 9f, 10f, 16f, 16f, T.T2);
+                PcKit.SetLines(PcKit.Label(rt, "Text", string.Empty, 33f, 0f, w - 40f, 36f, 15.5f, T.T2, true), to);
+            }
+            head.Space(Below(56f));
         }
 
         /// <summary>Picture, name and one line under it; returns nothing but the space it takes.</summary>
@@ -813,12 +835,13 @@ namespace GravitasToolkit.Features.PcHud
                 Title(PcStarmapData.PictureOf(entity), 64f, PcStarmapData.NameOf(entity), under, nameable);
                 return;
             }
+            float top = head.Y;
             Title(PcStarmapData.PictureOf(entity), 64f, " ", under, false);
-            RectTransform box = PcKit.Rect(panel, "RenameBox", 90f, 56f, Width - 90f - 14f, 38f);
+            RectTransform box = PcKit.Rect(panel, "RenameBox", 90f, top, Width - 90f - 14f, 38f);
             UiKit.Image(box, PcTheme.A(T.PanelBase, 1f), PcShapes.Fill(8f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
             TMP_InputField typed = PcPage.Field(box, PcStarmapData.NameOf(entity), string.Empty, entity is AsteroidGridEntity ? RenameAsteroids.MaxLength : 40, 8f, Width - 90f - 30f, 38f, TextAlignmentOptions.Left);
-            typed.onEndEdit.AddListener(text => Guard(() =>
+            typed.onEndEdit.Listen(text => Guard(() =>
             {
                 if (renaming && entity != null)
                 {
@@ -1384,6 +1407,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private void OpenPopup(RectTransform anchor, List<Choice> choices)
         {
+            using PcTheme.Scope on = PcTheme.On(PcSurface.Page);
             ClosePopup();
             // A click anywhere else on the panel closes it.
             popup = UiKit.Fill(panel, "PopupCatcher");

@@ -467,11 +467,11 @@ namespace GravitasToolkit.Features.PcHud
             }
             PcTheme t = PcTheme.Current;
             RectTransform box = searchBox = PcKit.Rect(page.Content, "Search", PcPage.Side + left, page.Y, w, 36f);
-            UiKit.Image(box, t.FieldBack(0.32f), PcShapes.Fill(18f, 0f), true);
-            UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(18f, 0f, 1f));
+            UiKit.Image(box, t.FieldBack(0.32f), PcShapes.Fill(t.PillOf(18f), 0f), true);
+            UiKit.Image(UiKit.Fill(box, "Edge"), t.EdgeOf(t.Line), PcShapes.Outline(t.PillOf(18f), 0f, 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 9f, 18f, 18f, t.T3);
             TMP_InputField field = PcPage.Field(box, search, placeholder, 30, 40f, w - 56f, 36f, TextAlignmentOptions.Left);
-            field.onValueChanged.AddListener(text =>
+            field.onValueChanged.Listen(text =>
             {
                 search = text.Trim();
                 redraw();

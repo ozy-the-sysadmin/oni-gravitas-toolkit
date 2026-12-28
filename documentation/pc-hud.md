@@ -6,7 +6,7 @@ themes and tints) and `_previews/pc-ui-rework/building-card/` (the final "card w
 this page says how the build follows them and where it differs.
 
 Option `PcHud` (Interface), **off** by default until the owner is happy with it; sub-options `PcHudTheme` (Glass,
-Gravitas, Classic, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
+Gravitas, Base game, High contrast) and `PcHudTint` (the four tints of the chosen theme). All apply live, no restart.
 Saved with the colony, each added at its first use: the critter and plant kinds the player pins, the errand levels per
 asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 
@@ -20,6 +20,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcHudLayer.cs` | The layer on the game's overlay canvas, its parts, hiding and giving back the game's pieces, rebuilds |
 | `PcLayout.cs` | Design units and the edges parts publish for one another |
 | `PcTheme.cs`, `Themes/*.json` | Themes as data |
+| `PcWhite.cs`, `PcOutline.cs` | Which game pictures are one-colour white (dark on a white page); the dark line around texts with no panel |
 | `PcKit.cs`, `PcShapes.cs`, `PcGlyphs.cs`, `PcMirror.cs` | Panels, labels, buttons, key caps; panel shapes; the few glyphs we draw; mirrors of the game's widgets |
 | `PcHold.cs` | When a window or the card waits before drawing itself again |
 | `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time; the button for the game's All Diagnostics window |
@@ -94,6 +95,22 @@ shapes: `radius`, `radiusS`, `cut` for Gravitas's two cut corners, `edge` width)
 text). Names follow the mock's CSS tokens (`states/tokens.css`). Every part reads `PcTheme.Current`, never a
 constant colour. A new theme = a new file and an entry in `PcHudTheme`. Danger stays red and attention amber in every
 tint; triangle and dot shapes carry the meaning too.
+
+**Surfaces.** A theme may look different where it lies: `PcSurface` is `Edge` (the panels at the edges), `Open` (right
+over the colony, no panel), `Page` (windows, cards, lists), `Title` (a page's title band) and `Button` (a text button).
+The file's blocks `open`, `page`, `title` and `button` change tokens for each; a theme without them is the same
+everywhere. `PcTheme.Current` is the theme on the surface being drawn: a part says where it lies (`PcPart.Surface`),
+drawing code enters another with `using (PcTheme.On(PcSurface.Title))`. Whatever writes later (a button, a field, a page's
+refresh, a pointer handler) keeps the surface it was made on; fields listen through `PcKit.Listen` for that reason.
+Tokens such as `band`, `section`, `tabs`, `piece`, `strip`, `tileArt`, `toolArt`, `keys`, `outlined`, `fullBoxes` switch a
+shape on; their defaults leave the other themes as they are. Parts ask for the token, never which theme it is.
+
+**Base game** (`basegame.json`, mock-ups `states/*.html#t=base`, rules in `states/base.css`): white pages under a
+coloured title, navy buttons, grey section bars; at the edges separate pieces in place of panels (only the top left
+keeps one), the game's own tile and tool shapes, no shortcut letters (tooltips still name them). It took Classic's place:
+the option keeps the name `Classic` and its number, so a player who had it gets this one. The lit colour is #66719e, not
+the game's #808bb2: white on that is only 3.4 to 1. The game's title font has about one pixel of room for an outline at the column's
+size, so its line is thin over a bright colony.
 
 Not done: the CSS `backdrop-filter` blur (no cheap blur in the game's UI; the glass is plain translucency).
 
