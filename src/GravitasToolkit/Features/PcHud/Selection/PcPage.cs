@@ -180,10 +180,10 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>
         /// Something with its picture, a small text under its name (after it when <paramref name="line"/>) and a value at the
-        /// right. <paramref name="choice"/>: one of a list, lit when picked.
+        /// right. <paramref name="choice"/>: one of a list, lit when picked. <paramref name="bare"/>: no room kept for a picture.
         /// </summary>
         public RectTransform Thing(Sprite icon, Color? tint, string name, Func<string> small, Func<string> value, Func<Color> smallColour = null, Func<Color> valueColour = null, System.Action click = null,
-            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null)
+            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null, bool bare = false)
         {
             const float pad = 8f;
             float h = line || small == null ? ThingLine : ThingHeight, w = Inner + 2f * pad;
@@ -205,7 +205,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 PcKit.Icon(row, "Icon", icon, x, (h - size) / 2f, size, size, PcTheme.A(tint ?? Color.white, dim ? 0.45f : 1f));
             }
-            x += 42f;
+            x += bare ? 0f : 42f;
             float right = w - pad - (opens ? 20f : 0f);
             if (opens)
             {

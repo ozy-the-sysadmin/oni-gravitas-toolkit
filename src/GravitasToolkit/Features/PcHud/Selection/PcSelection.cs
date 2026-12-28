@@ -249,6 +249,11 @@ namespace GravitasToolkit.Features.PcHud
             {
                 bool alive = target.TryGetComponent(out CreatureBrain _) || Klei.AI.ModifiersExtensions.GetAmounts(target) != null && !target.TryGetComponent(out Building _) || PcVent.Serves(target);
                 alive &= !PcMatter.Serves(target);
+                if (PcAssign.OnItem(target))
+                {
+                    alive = true;
+                    settings = PcSettings.Screens().Any(screen => screen.GetType() != typeof(AssignableSideScreen));
+                }
                 if (alive)
                 {
                     tabs.Add(Tab.Overview);
@@ -362,7 +367,7 @@ namespace GravitasToolkit.Features.PcHud
             n = n * 31 + StatusShape() + (PcSettings.Prioritised(target) ? 1 : 0);
             switch (tab)
             {
-                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : PcSettings.ButtonShape(target)); break;
+                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : PcAssign.OnItem(target) ? PcAssign.Shape(target) : PcSettings.ButtonShape(target)); break;
                 case Tab.Skills:
                 case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
                 case Tab.Details:
@@ -377,7 +382,7 @@ namespace GravitasToolkit.Features.PcHud
                     n = n * 31 + PcSettings.ButtonShape(target);
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
-                        n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.TagShape(screen);
+                        n = (n * 31 + screen.GetInstanceID()) * 31 + (screen is AssignableSideScreen ? PcAssign.Shape(target) : PcSettings.TagShape(screen));
                     }
                     foreach (Tag tag in PcSettings.Stored(target))
                     {
@@ -972,6 +977,9 @@ namespace GravitasToolkit.Features.PcHud
                     PcVent.Draw(page, target);
                     DrawStates();
                     break;
+                case Tab.Overview when PcAssign.OnItem(target):
+                    PcAssign.Draw(page, target, Redraw);
+                    break;
                 case Tab.Overview:
                     if (!IsPerson && PcSettings.OnlyButtons())
                     {
@@ -1015,7 +1023,7 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         PcGamePanel.Draw(page, section);
                     }
-                    if (!tabs.Contains(Tab.Overview) || PcVent.Serves(target))
+                    if (!tabs.Contains(Tab.Overview) || PcVent.Serves(target) || PcAssign.OnItem(target))
                     {
                         DrawInfo();
                     }

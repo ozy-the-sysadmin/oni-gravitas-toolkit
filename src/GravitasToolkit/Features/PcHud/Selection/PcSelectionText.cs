@@ -121,6 +121,18 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString ChangingTo = "Changing to {0}";
         public static LocString OnlyOf = "{0}: only {1} of {2}";
 
+        // Who uses it.
+        public static LocString WornBy = "Worn by";
+        public static LocString UsedBy = "Used by";
+        public static LocString FindDuplicant = "Find a Duplicant";
+        public static LocString NoDuplicant = "No Duplicant found.";
+        public static LocString NobodyYet = "Nobody";
+        public static LocString Everyone = "Everyone";
+        public static LocString OtherAsteroids = "On other asteroids";
+        public static LocString OtherAsteroid = "on another asteroid";
+        public static LocString CannotWear = "can't wear it";
+        public static LocString CannotUse = "can't use it";
+
         // The circuit.
         public static LocString Circuit = "Circuit";
         public static LocString CircuitLoad = "Circuit {0}";

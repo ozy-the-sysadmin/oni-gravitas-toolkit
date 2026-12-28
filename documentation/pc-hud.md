@@ -293,6 +293,7 @@ into the new card when the card is drawn again.
   one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
 - **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
+- **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the Settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
 - **Game buttons**: when they are all there is to set, they stand on Overview and there is no Settings tab; on a vent (Analyze) above the tabs.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of

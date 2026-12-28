@@ -65,9 +65,11 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The Duplicant's face, from their personality.</summary>
-        public static Sprite Face(MinionIdentity who)
+        public static Sprite Face(MinionIdentity who) => Face(who.personalityResourceId);
+
+        public static Sprite Face(HashedString id)
         {
-            Personality personality = Db.Get().Personalities.TryGet(who.personalityResourceId);
+            Personality personality = Db.Get().Personalities.TryGet(id);
             return personality != null ? personality.GetMiniIcon() : null;
         }
 

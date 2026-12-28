@@ -32,7 +32,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver.</summary>
         public static int Order(SideScreenContent screen)
         {
-            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : 1;
+            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : 1;
         }
 
         /// <summary>Another object is selected.</summary>
@@ -40,6 +40,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             opened.Clear();
             PcProduction.Reset();
+            PcAssign.Reset();
             search = string.Empty;
             searchBox = null;
         }
@@ -80,6 +81,14 @@ namespace GravitasToolkit.Features.PcHud
                     return false;
                 }
                 PcProduction.Draw(page, target, redraw);
+            }
+            else if (type == typeof(AssignableSideScreen))
+            {
+                // An item has it on its first tab.
+                if (!PcAssign.OnItem(target))
+                {
+                    PcAssign.Draw(page, target, redraw);
+                }
             }
             else if (type == typeof(TelepadSideScreen))
             {
