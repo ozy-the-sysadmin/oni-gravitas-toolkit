@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Features.SteamDeck.Hud;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
@@ -231,15 +232,38 @@ namespace GravitasToolkit.Features.PcHud
                 button.Plain = true;
                 int target = id;
                 button.Clicked = () => GoTo(target);
+                button.RightClicked = () =>
+                {
+                    if (HideAlerts.On)
+                    {
+                        PcColumnData.HideWarnings(target);
+                    }
+                };
                 if (!here)
                 {
                     button.Refresh();
                 }
                 if (w != null)
                 {
-                    PcKit.Tip(cell.gameObject, w.GetProperName());
+                    cell.gameObject.AddOrGet<ToolTip>().OnToolTip = () => AsteroidTip(w);
                 }
             }
+        }
+
+        /// <summary>Its name, and why it is marked.</summary>
+        private static string AsteroidTip(WorldContainer world)
+        {
+            if (world == null)
+            {
+                return string.Empty;
+            }
+            List<ColonyDiagnostic> warnings = PcColumnData.Warnings(world.id);
+            string tip = world.GetProperName();
+            foreach (ColonyDiagnostic d in warnings)
+            {
+                tip += "\n• " + DeckColumn.Name(d) + ": " + DeckColumn.Message(d.LatestResult.GetFormattedMessage());
+            }
+            return warnings.Count > 0 && HideAlerts.On ? tip + "\n\n" + PcColumnText.HideWarnings : tip;
         }
 
         private static void GoTo(int id)

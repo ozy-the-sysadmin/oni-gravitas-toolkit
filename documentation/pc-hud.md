@@ -246,8 +246,8 @@ into the new card when the card is drawn again.
 - **Priorities**: an errand level per asteroid or rocket, and per Duplicant (the game's own). Setting an asteroid's
   gives it to everyone there now; a new Duplicant starts with the levels of the asteroid they arrive on; moving later
   changes nothing. An asteroid never set shows what new Duplicants get in the game, or where that is Standard, what
-  most Duplicants there have (Standard on a tie). Until a level is set there, new Duplicants get the game's own. The first change writes the shown levels of every inhabited asteroid down, so they stop
-  following its Duplicants. "Enable Proximity" is the switch in the title bar.
+  most Duplicants there have (Standard on a tie). New Duplicants get what is shown, set or not. The first
+  change writes the shown levels of every inhabited asteroid down, so they stop following its Duplicants. "Enable Proximity" is the switch in the title bar.
 - **Consumables**: the most specific rule wins: Duplicant, place, everyone. "Everyone" is the game's own list for new
   Duplicants. The result is written into each Duplicant's own permissions. Without saved rules they are read from
   the permissions: everyone's are the game's for new Duplicants, and who differs has a rule of their own, so a change to

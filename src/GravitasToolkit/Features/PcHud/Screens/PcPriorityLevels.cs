@@ -7,8 +7,8 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// What the Priorities window reads and sets. A Duplicant has one level per errand type, the game's own. An asteroid
     /// has one too: setting it gives it to every Duplicant there now, and a new Duplicant starts with it. Moving later
-    /// changes nothing. Until the first change the asteroids have no levels: new Duplicants get the game's, and the window
-    /// shows those, or where they are Standard, what most Duplicants there have.
+    /// changes nothing. Until the first change the asteroids have no levels written down: they are the game's for new
+    /// Duplicants, or where those are Standard, what most Duplicants there have. The window shows them, new Duplicants get them.
     /// </summary>
     internal static class PcPriorityLevels
     {
@@ -179,18 +179,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void Welcome()
         {
-            PcPriorityRules rules = PcPriorityRules.Instance;
-            if (rules == null)
+            foreach (PcPlace place in PcPlaces.List(world => false))
             {
-                arrivals.Clear();
-                return;
-            }
-            foreach (PcPlace place in PcPlaces.List(rules.Knows))
-            {
-                if (!rules.Knows(place.World))
-                {
-                    continue;
-                }
                 List<MinionIdentity> here = place.Crew.FindAll(who => arrivals.Contains(who.gameObject));
                 if (here.Count == 0)
                 {

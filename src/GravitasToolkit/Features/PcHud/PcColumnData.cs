@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GravitasToolkit.Features.SteamDeck.Hud;
+using STRINGS;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
@@ -16,6 +17,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private const float CycleSeconds = 600f;
 
+        private static readonly List<ColonyDiagnostic> warnings = new List<ColonyDiagnostic>();
         private static readonly Dictionary<long, ResourceTracker> trackers = new Dictionary<long, ResourceTracker>();
 
         /// <summary>Discovered asteroids (no rocket interiors), in the order of the game's world hotkeys.</summary>
@@ -35,24 +37,57 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        /// <summary>The worst opinion among the diagnostics the game shows for the world (Normal when none warns).</summary>
+        /// <summary>The worst opinion among <see cref="Warnings"/> (Normal when none warns).</summary>
         public static ColonyDiagnostic.DiagnosticResult.Opinion Worst(int world)
         {
             ColonyDiagnostic.DiagnosticResult.Opinion worst = ColonyDiagnostic.DiagnosticResult.Opinion.Normal;
-            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
-            if (utility == null || !utility.worldDiagnostics.TryGetValue(world, out List<ColonyDiagnostic> list))
+            foreach (ColonyDiagnostic d in Warnings(world))
             {
-                return worst;
-            }
-            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world).Count > 0;
-            foreach (ColonyDiagnostic d in list)
-            {
-                if ((inhabited || !DeckColumn.ForDuplicants(d)) && DeckColumn.Visible(utility, world, d) && DeckColumn.Warns(d) && d.LatestResult.opinion < worst)
+                if (d.LatestResult.opinion < worst)
                 {
                     worst = d.LatestResult.opinion;
                 }
             }
             return worst;
+        }
+
+        /// <summary>The diagnostics that warn for the world, of those the game shows and the player has not hidden. One list, refilled on each call.</summary>
+        public static List<ColonyDiagnostic> Warnings(int world)
+        {
+            warnings.Clear();
+            ColonyDiagnosticUtility utility = ColonyDiagnosticUtility.Instance;
+            if (utility == null || !utility.worldDiagnostics.TryGetValue(world, out List<ColonyDiagnostic> list))
+            {
+                return warnings;
+            }
+            bool inhabited = Components.LiveMinionIdentities.GetWorldItems(world).Count > 0;
+            foreach (ColonyDiagnostic d in list)
+            {
+                if ((inhabited || !DeckColumn.ForDuplicants(d)) && DeckColumn.Warns(d) && DeckColumn.Visible(utility, world, d) && !IsHidden(d))
+                {
+                    warnings.Add(d);
+                }
+            }
+            return warnings;
+        }
+
+        /// <summary>Hidden itself, or the alert that says the same is.</summary>
+        private static bool IsHidden(ColonyDiagnostic d)
+        {
+            return HideAlerts.IsHidden(DeckColumn.Name(d))
+                || d is BreathabilityDiagnostic && (HideAlerts.IsHidden(MISC.NOTIFICATIONS.INSUFFICIENTOXYGENLASTCYCLE.NAME) || HideAlerts.IsHidden(MISC.NOTIFICATIONS.NO_OXYGEN_GENERATOR.NAME))
+                || d is FoodDiagnostic && HideAlerts.IsHidden(MISC.NOTIFICATIONS.NEEDFOOD.NAME)
+                || d is ToiletDiagnostic && HideAlerts.IsHidden(MISC.NOTIFICATIONS.NEEDTOILET.NAME)
+                || d is IdleDiagnostic && HideAlerts.IsHidden(DUPLICANTS.STATUSITEMS.IDLE.NOTIFICATION_NAME);
+        }
+
+        /// <summary>Hides, on every asteroid, the diagnostics that warn for this one; the alerts' hidden list brings them back.</summary>
+        public static void HideWarnings(int world)
+        {
+            foreach (string name in Warnings(world).ConvertAll(DeckColumn.Name))
+            {
+                HideAlerts.Hide(name);
+            }
         }
 
         /// <summary>Danger (red triangle) for Bad and Duplicant-threatening; attention (amber dot) for the milder warnings.</summary>

@@ -15,6 +15,7 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Launching = "Launching";
         public static LocString Landing = "Landing";
 
+        public static LocString HideWarnings = "Right click: hide these warnings.";
         public static LocString TabResources = "Resources";
         public static LocString TabCritters = "Critters";
         public static LocString TabPlants = "Plants";

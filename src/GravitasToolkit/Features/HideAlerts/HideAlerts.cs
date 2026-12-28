@@ -72,6 +72,16 @@ namespace GravitasToolkit.Features
             }
         }
 
+        internal static bool IsHidden(string title)
+        {
+            if (!On)
+            {
+                return false;
+            }
+            instance.EnsureLoaded();
+            return instance.hidden.Contains(title);
+        }
+
         /// <summary>Raised when the hidden kinds change (the desktop line and the Deck list redraw).</summary>
         internal static event System.Action Changed;
 
