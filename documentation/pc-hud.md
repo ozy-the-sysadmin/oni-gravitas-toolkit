@@ -40,6 +40,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcScheduleWindow.cs` | Schedule: the list, the days painted by dragging, Duplicants by place, dragged onto another schedule |
 | `Screens/PcResearchWindow.cs`, `PcResearchSearch.cs`, `PcResearchData.cs` | Research: the queue, one branch of the tree at a time; the search; what each research unlocks |
 | `Screens/PcReportsWindow.cs`, `PcReportsChart.cs`, `PcReportsData.cs` | Reports: the values of a cycle, the picked one with what made and used it; its curve; the game's reports, read only |
+| `Screens/PcColonyLifeWindow.cs` | Colony life (`DupeLife`): who needs the player, the coming cycles, planning an event, the chronicle, relationships. Reads and changes everything through Dupe Life's `LifeBoard` and `EventPlan` |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
@@ -53,7 +54,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 
 `Core/WindowMove.cs` moves every window of the mod by its title, with or without this interface: the windows in place of
 the management screens, the message window, the selection card (its second card follows), the starmap's panel (by any part
-that is no control: its title is the search), the options, achievements, Colony life, Perk, Plan, New colony and its
+that is no control: its title is the search), the options, achievements, Perk, Plan, New colony and its
 sheets, the Blueprints dialogs, the Duplicant editor, care packages and the hidden alerts. A double click on the title puts
 a window back.
 
@@ -263,6 +264,10 @@ into the new card when the card is drawn again.
   (`ResearchQueueWindow.cs`); with that option off a click replaces the queue, as in the game. The search finds names
   first, then adds the game's own search terms when few names match. Names of what a research unlocks give way to
   pictures (names on hover) where the columns are narrow or the screen small. The window is opaque.
+- **Colony life** (with `DupeLife`): Overview has the perks to choose and who to keep an eye on at the left, the next 14
+  cycles and the latest news at the right. A click on a cycle opens the plan form in the place of the news; with a new
+  event being planned, a click on another cycle moves it there. The standing orders are behind a button. The game-look
+  screen and its plan and perk windows stay for when the PC interface is off.
 - **Reports**: opens on the last finished cycle, or on the one the game asks for (`ReportScreen.ShowReport`). The numbers,
   their format, the averaged times and which lines a cycle has are the game's. It never calls `DailyReport.GetEntry`,
   which adds what is missing to the report and to the save. A cycle without a report is a gap in the curve; today is not

@@ -419,9 +419,12 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The segments of a title bar, one lit.</summary>
-        protected static void Segments(RectTransform head, float x, IList<string> names, int on, Action<int> pick)
+        protected static void Segments(RectTransform head, float x, IList<string> names, int on, Action<int> pick) => SegmentsAt(head, x, 19f, names, on, pick);
+
+        /// <summary>Segments anywhere, one lit; returns their width.</summary>
+        protected static float SegmentsAt(Transform parent, float x, float y, IList<string> names, int on, Action<int> pick)
         {
-            RectTransform back = PcKit.Rect(head, "Segments", x, 19f, 10f, 38f);
+            RectTransform back = PcKit.Rect(parent, "Segments", x, y, 10f, 38f);
             UiKit.Image(back, T.HollowOf(0.32f), PcShapes.Fill(T.RadiusS, 0f));
             float at = 3f;
             for (int i = 0; i < names.Count; i++)
@@ -443,6 +446,7 @@ namespace GravitasToolkit.Features.PcHud
                 at += textW + 28f;
             }
             back.sizeDelta = new Vector2(at + 1f, 38f);
+            return at + 1f;
         }
 
         /// <summary>The red stroke across an icon: not this one.</summary>
@@ -525,7 +529,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly PcResearchWindow research = new PcResearchWindow();
         private static readonly PcReportsWindow reports = new PcReportsWindow();
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports };
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports, new PcColonyLifeWindow() };
         private RectTransform root;
         private PcWindow open;
 

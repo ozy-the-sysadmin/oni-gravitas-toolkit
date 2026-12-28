@@ -16,7 +16,6 @@ namespace GravitasToolkit.Features.DupeLife.Ui
     /// </summary>
     internal sealed partial class ColonyLifeScreen : KScreen
     {
-        public const int CalendarDays = 14;
         private const float MaxWidth = 1060f;
         private const float RefreshSeconds = 1f;
         private const float PortraitNative = 40f;
@@ -196,7 +195,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         internal void Refresh()
         {
             nextRefresh = Time.unscaledTime + RefreshSeconds;
-            if (!gameObject.activeInHierarchy || window == null)
+            // The PC interface draws a window of its own in its place.
+            if (!gameObject.activeInHierarchy || window == null || PcHud.PcWindows.Replaces(this))
             {
                 return;
             }
@@ -284,19 +284,21 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             return head;
         }
 
-        /// <summary>Pooled rows under a parent: made on demand, the rest hidden by <see cref="UiBits.HideFrom"/>.</summary>
+        /// <summary>Pooled rows under a parent, after its <c>first</c> children: made on demand, the rest hidden by <see cref="UiBits.HideFrom"/>.</summary>
         internal sealed class Pool<T>
         {
             private readonly Transform parent;
             private readonly System.Func<Transform, int, T> make;
             private readonly System.Func<T, GameObject> root;
+            private readonly int first;
             public readonly List<T> Items = new List<T>();
 
-            public Pool(Transform parent, System.Func<Transform, int, T> make, System.Func<T, GameObject> root)
+            public Pool(Transform parent, System.Func<Transform, int, T> make, System.Func<T, GameObject> root, int first = 0)
             {
                 this.parent = parent;
                 this.make = make;
                 this.root = root;
+                this.first = first;
             }
 
             public T Get(int index)
@@ -306,7 +308,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                     Items.Add(make(parent, Items.Count));
                 }
                 GameObject go = root(Items[index]);
-                go.transform.SetSiblingIndex(index);
+                go.transform.SetSiblingIndex(first + index);
                 if (!go.activeSelf)
                 {
                     go.SetActive(true);

@@ -148,33 +148,36 @@ namespace GravitasToolkit.Features.DupeLife.Social
 
         public LogKind Kind => (LogKind)KindValue;
 
-        public string Describe()
+        /// <summary>The line as text; <paramref name="bold"/> marks the names.</summary>
+        public string Describe(bool bold = false)
         {
+            string a = bold && !string.IsNullOrEmpty(NameA) ? "<b>" + NameA + "</b>" : NameA;
+            string b = bold && !string.IsNullOrEmpty(NameB) ? "<b>" + NameB + "</b>" : NameB;
             switch (Kind)
             {
-                case LogKind.BecameFriends: return string.Format(LifeText.EventBecameFriends, NameA, NameB);
-                case LogKind.BecamePartners: return string.Format(LifeText.EventBecamePartners, NameA, NameB);
-                case LogKind.BecameBestFriends: return string.Format(LifeText.EventBecameBestFriends, NameA, NameB);
-                case LogKind.BestFriendsEnded: return string.Format(LifeText.EventBestFriendsEnded, NameA, NameB);
-                case LogKind.BecameRivals: return string.Format(LifeText.EventBecameRivals, NameA, NameB);
-                case LogKind.Drifted: return string.Format(LifeText.EventDrifted, NameA, NameB);
-                case LogKind.MadeUp: return string.Format(LifeText.EventMadeUp, NameA, NameB);
-                case LogKind.PartnersEnded: return string.Format(LifeText.EventPartnersEnded, NameA, NameB);
-                case LogKind.Grief: return string.Format(LifeText.EventGrief, NameA, NameB);
-                case LogKind.PrintDay: return string.Format(LifeText.EventPrintDay, NameA);
-                case LogKind.Party: return string.Format(Count == 1 ? LifeText.EventPartyOne : LifeText.EventParty, NameA, Count);
-                case LogKind.Celebration: return string.Format(Count == 1 ? LifeText.EventPartyOne : LifeText.EventParty, NameA, Count);
-                case LogKind.Dinner: return string.Format(LifeText.EventDinner, NameA, NameB);
-                case LogKind.Memorial: return string.Format(Count == 1 ? LifeText.EventMemorialOne : LifeText.EventMemorial, NameA, Count);
-                case LogKind.EventPutOff: return string.Format(LifeText.EventPutOff, NameA);
-                case LogKind.Match: return string.Format(Count == 1 ? LifeText.EventMatchSore : LifeText.EventMatch, NameA, NameB);
-                case LogKind.Argument: return string.Format(LifeText.EventArgument, NameA, NameB);
-                case LogKind.BoardGame: return string.Format(LifeText.EventBoardGame, NameA, NameB);
+                case LogKind.BecameFriends: return string.Format(LifeText.EventBecameFriends, a, b);
+                case LogKind.BecamePartners: return string.Format(LifeText.EventBecamePartners, a, b);
+                case LogKind.BecameBestFriends: return string.Format(LifeText.EventBecameBestFriends, a, b);
+                case LogKind.BestFriendsEnded: return string.Format(LifeText.EventBestFriendsEnded, a, b);
+                case LogKind.BecameRivals: return string.Format(LifeText.EventBecameRivals, a, b);
+                case LogKind.Drifted: return string.Format(LifeText.EventDrifted, a, b);
+                case LogKind.MadeUp: return string.Format(LifeText.EventMadeUp, a, b);
+                case LogKind.PartnersEnded: return string.Format(LifeText.EventPartnersEnded, a, b);
+                case LogKind.Grief: return string.Format(LifeText.EventGrief, a, b);
+                case LogKind.PrintDay: return string.Format(LifeText.EventPrintDay, a);
+                case LogKind.Party: return string.Format(Count == 1 ? LifeText.EventPartyOne : LifeText.EventParty, a, Count);
+                case LogKind.Celebration: return string.Format(Count == 1 ? LifeText.EventPartyOne : LifeText.EventParty, a, Count);
+                case LogKind.Dinner: return string.Format(LifeText.EventDinner, a, b);
+                case LogKind.Memorial: return string.Format(Count == 1 ? LifeText.EventMemorialOne : LifeText.EventMemorial, a, Count);
+                case LogKind.EventPutOff: return string.Format(LifeText.EventPutOff, a);
+                case LogKind.Match: return string.Format(Count == 1 ? LifeText.EventMatchSore : LifeText.EventMatch, a, b);
+                case LogKind.Argument: return string.Format(LifeText.EventArgument, a, b);
+                case LogKind.BoardGame: return string.Format(LifeText.EventBoardGame, a, b);
                 case LogKind.Moment:
                     MomentKind moment = (MomentKind)MomentValue;
-                    string what = Moments.Describe(moment, NameA, NameB);
+                    string what = Moments.Describe(moment, a, b);
                     // Shared moments name nobody: say who.
-                    return what.Contains(NameA) ? what : string.Format(LifeText.EventMoment, NameA, NameB, what);
+                    return what.Contains(a) ? what : string.Format(LifeText.EventMoment, a, b, what);
                 default: return Kind.ToString();
             }
         }

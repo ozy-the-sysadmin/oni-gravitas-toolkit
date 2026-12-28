@@ -782,8 +782,8 @@ namespace OniTests
             yield return Kit.Frames(5);
             PlanWindow w = Expect.NotNull(PlanWindow.Current, "Plan an event (the first day of the calendar does not open it)");
             List<Room> rooms = LifePlanner.RecRooms();
-            w.roomIndex = Math.Max(0, rooms.IndexOf(LabRoom()));
-            w.kind = EventKind.Party;
+            w.Plan.RoomIndex = Math.Max(0, rooms.IndexOf(LabRoom()));
+            w.Plan.Kind = EventKind.Party;
             w.Fill();
             Expect.That(w.CanPlan, "the party cannot be planned: " + string.Join(" | ", Kit.Texts(w.gameObject).ToArray()));
             w.Confirm();

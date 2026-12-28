@@ -14,28 +14,21 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         private const int WatchMax = 4;
         private const int LatelyLines = 10;
         private const int LatelyCycles = 6;
-        private const float GriefCycles = 3f;
-        private const float ApartCycles = 3f;
 
         internal Kpi kpiPartners, kpiFriends, kpiRivals, kpiLonely, kpiCohesion, kpiThriving, kpiPerks, kpiParty;
         internal LocText tracksLine;
         private GameObject tracksRow;
-        internal readonly DayCell[] days = new DayCell[CalendarDays];
+        internal readonly DayCell[] days = new DayCell[LifeBoard.CalendarDays];
         internal WatchGroup tensions, lonely, grieving, apart;
         internal LocText calmLabel;
         private GameObject ordersPane;
-        internal GameObject perksOrder;
-        internal OrderRow orderPrintDays, orderAnniversaries, orderMemorials, orderRegular;
-        internal LocText orderIChoose, orderChooseForMe;
-        private Image orderIChooseBox, orderChooseForMeBox;
+        internal Pool<OrderRow> orderRows;
         private GameObject latelyPane;
         private Pool<ChronLine> latelyLines;
         internal LocText latelyEmpty;
 
         private readonly List<MinionIdentity> dupes = new List<MinionIdentity>();
-        private readonly List<string> waiting = new List<string>();
-        private readonly int[] trackCounts = new int[LifeTracks.Count];
-        private readonly List<string> trackItems = new List<string>();
+        private string waiting = "";
 
         private GameObject BuildOverview(Transform parent)
         {
@@ -54,7 +47,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             kpiPerks = new Kpi(kpis.transform, "Perks", LifeText.KpiPerks, UiBits.DarkGold);
             Outline gold = kpiPerks.Root.AddComponent<Outline>();
             gold.effectColor = UiBits.DarkGold;
-            UiBits.Tip(kpiPerks.Root, () => waiting.Count > 0 ? string.Format(LifeText.KpiPerksTooltip, string.Join(", ", waiting)) : (string)LifeText.KpiPerksNoneTooltip);
+            UiBits.Tip(kpiPerks.Root, () => waiting.Length > 0 ? string.Format(LifeText.KpiPerksTooltip, waiting) : (string)LifeText.KpiPerksNoneTooltip);
             UiBits.Click(kpiPerks.Root.GetComponent<Image>(), OpenNextChoice);
             kpiParty = new Kpi(kpis.transform, "Party", LifeText.KpiCyclesToParty, UiBits.DarkText);
             UiBits.Tip(kpiParty.Root, () => LifeText.KpiCyclesToPartyTooltip);
@@ -68,7 +61,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
 
             VerticalLayoutGroup cal = UiBits.Column(page.transform, "Calendar", 4f);
             UiBits.Pad(cal, 12, 12, 8, 8);
-            SectionHead(cal.transform, "Head", string.Format(LifeText.CalendarTitle, CalendarDays));
+            SectionHead(cal.transform, "Head", string.Format(LifeText.CalendarTitle, LifeBoard.CalendarDays));
             HorizontalLayoutGroup row = UiBits.Row(cal.transform, "Days", 3f, TextAnchor.UpperLeft);
             row.childForceExpandHeight = true;
             for (int i = 0; i < days.Length; i++)
@@ -92,29 +85,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             VerticalLayoutGroup orders = Pane(body.transform, "Orders");
             ordersPane = orders.gameObject;
             SectionHead(orders.transform, "Head", LifeText.OrdersTitle);
-            orderPrintDays = new OrderRow(orders.transform, "PrintDays", LifeText.OrderPrintDays,
-                new string[] { LifeText.OrderOff, LifeText.OrderFriends, LifeText.OrderEveryone }, i => LifePlanner.Instance?.SetPrintDays((GuestOrder)i));
-            orderAnniversaries = new OrderRow(orders.transform, "Anniversaries", LifeText.OrderAnniversaries,
-                new string[] { LifeText.OrderOff, LifeText.OrderDinner }, i => LifePlanner.Instance?.SetAnniversaries(i == 1));
-            orderMemorials = new OrderRow(orders.transform, "Memorials", LifeText.OrderMemorials,
-                new string[] { LifeText.OrderOff, LifeText.OrderFriends, LifeText.OrderEveryone }, i => LifePlanner.Instance?.SetMemorials((GuestOrder)i));
-            orderRegular = new OrderRow(orders.transform, "Regular", LifeText.OrderRegularParty,
-                new string[] { LifeText.OrderOff, string.Format(LifeText.OrderEvery, 5), string.Format(LifeText.OrderEvery, 10) },
-                i => LifePlanner.Instance?.SetRegularEvery(i * 5));
-            VerticalLayoutGroup perks = UiBits.Column(orders.transform, "Perks", 2f);
-            UiBits.Pad(perks, 0, 0, 4, 4);
-            perksOrder = perks.gameObject;
-            HorizontalLayoutGroup perkRow = UiBits.Row(perks.transform, "Row", 8f);
-            LocText perkName = UiBits.Label(perkRow.transform, "Name", 0.95f, UiBits.DarkText);
-            UiBits.SetText(perkName, LifeText.OrderPerks);
-            UiBits.Size(perkName, flexWidth: 1f);
-            HorizontalLayoutGroup seg = UiBits.Row(perkRow.transform, "Seg", 1f);
-            orderIChoose = UiBits.TextButton(seg.transform, "IChoose", UiBits.DarkSeg, UiBits.Hex(0xc8ccd6), 0.85f, () => SetChooseForMe(false), out orderIChooseBox);
-            UiBits.SetText(orderIChoose, LifeText.OrderIChoose);
-            orderChooseForMe = UiBits.TextButton(seg.transform, "ChooseForMe", UiBits.DarkSeg, UiBits.Hex(0xc8ccd6), 0.85f, () => SetChooseForMe(true), out orderChooseForMeBox);
-            UiBits.SetText(orderChooseForMe, LifeText.OrderChooseForMe);
-            LocText note = UiBits.Label(perks.transform, "Note", 0.85f, UiBits.DarkDim, wrap: true);
-            UiBits.SetText(note, LifeText.OrderPerksNote);
+            orderRows = new Pool<OrderRow>(orders.transform, (p, i) => new OrderRow(p, i), r => r.Root, 1);
 
             VerticalLayoutGroup lately = Pane(body.transform, "Lately");
             latelyPane = lately.gameObject;
@@ -153,12 +124,6 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             {
                 ManagementMenu.Instance.OpenSchedule();
             }
-        }
-
-        private static void SetChooseForMe(bool on)
-        {
-            LifeColony.SetChooseForMe(on);
-            Instance?.Refresh();
         }
 
         /// <summary>Opens the perk window for the first Duplicant with a choice waiting.</summary>
@@ -203,87 +168,36 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                     dupes.Add(m);
                 }
             }
-            bool social = SocialLedger.Running && SocialLedger.Instance != null;
+            bool social = LifeBoard.Social;
             bool fulfilment = LifeOptions.Fulfilment;
-            bool need = LifeOptions.SocialNeed;
-            int partners = 0, friends = 0, rivals = 0;
             Dictionary<int, MinionIdentity> live = SocialLedger.LiveById();
-            if (social)
-            {
-                foreach (PairData p in SocialLedger.Instance.Pairs)
-                {
-                    if (p.Tie == Tie.None || !live.ContainsKey(p.A) || !live.ContainsKey(p.B))
-                    {
-                        continue;
-                    }
-                    partners += p.Tie == Tie.Partner ? 1 : 0;
-                    friends += p.Tie == Tie.Friend || p.Tie == Tie.BestFriend ? 1 : 0;
-                    rivals += p.Tie == Tie.Rival ? 1 : 0;
-                }
-            }
-            kpiPartners.Fill(social, partners.ToString());
-            kpiFriends.Fill(social, friends.ToString());
-            kpiRivals.Fill(social, rivals.ToString());
-            int lonelyCount = 0, thriving = 0, perks = 0;
-            waiting.Clear();
-            System.Array.Clear(trackCounts, 0, trackCounts.Length);
-            foreach (MinionIdentity m in dupes)
-            {
-                LifeRecord r = LifeRecord.Of(m);
-                if (r == null)
-                {
-                    continue;
-                }
-                lonelyCount += need && r.IsLonely ? 1 : 0;
-                if (!fulfilment)
-                {
-                    continue;
-                }
-                thriving += r.Thriving ? 1 : 0;
-                if (r.PendingCount > 0)
-                {
-                    perks += r.PendingCount;
-                    waiting.Add(m.GetProperName());
-                }
-                if (LifeTracks.Valid(r.TrackA))
-                {
-                    trackCounts[(int)r.TrackA]++;
-                }
-                if (LifeTracks.Valid(r.TrackB))
-                {
-                    trackCounts[(int)r.TrackB]++;
-                }
-            }
-            kpiLonely.Fill(need, lonelyCount.ToString());
-            int ties = friends + rivals;
-            float share = ties > 0 ? friends / (float)ties : 1f;
+            LifeBoard.Figures f = LifeBoard.Count(dupes, live);
+            waiting = string.Join(", ", f.Waiting.ConvertAll(m => m.GetProperName()));
+            kpiPartners.Fill(social, f.Partners.ToString());
+            kpiFriends.Fill(social, f.Friends.ToString());
+            kpiRivals.Fill(social, f.Rivals.ToString());
+            kpiLonely.Fill(LifeOptions.SocialNeed, f.Lonely.ToString());
+            int ties = f.Friends + f.Rivals;
+            float share = ties > 0 ? f.Friends / (float)ties : 1f;
             kpiCohesion.Fill(social, share >= 0.75f ? LifeText.CohesionGood : share >= 0.5f ? (string)LifeText.CohesionFair : LifeText.CohesionPoor,
                 share >= 0.75f ? UiBits.Friend : share >= 0.5f ? UiBits.Warn : UiBits.Rival);
-            kpiThriving.Fill(fulfilment, thriving.ToString());
-            kpiPerks.Fill(fulfilment, perks.ToString());
-            LifePlanner planner = LifePlanner.Running ? LifePlanner.Instance : null;
+            kpiThriving.Fill(fulfilment, f.Thriving.ToString());
+            kpiPerks.Fill(fulfilment, f.Perks.ToString());
+            LifePlanner planner = LifeBoard.Planner;
             int toParty = planner != null ? planner.CyclesToParty() : -1;
             kpiParty.Fill(planner != null && LifePlanner.CakeArt, toParty < 0 ? (string)LifeText.KpiNoParty : toParty == 0 ? (string)LifeText.KpiPartyToday : toParty.ToString());
-
-            trackItems.Clear();
-            for (int t = 0; t < LifeTracks.Count; t++)
-            {
-                trackItems.Add(string.Format(LifeText.TracksFollowedItem, LifeTracks.Name((LifeTrack)t), trackCounts[t]));
-            }
             UiBits.SetActive(tracksRow.transform, fulfilment);
-            UiBits.SetText(tracksLine, string.Format(LifeText.TracksFollowed, string.Join(" · ", trackItems)));
+            UiBits.SetText(tracksLine, f.TracksLine());
 
-            FillCalendar(live, social);
-            FillWatch(live, social, need);
-            bool perksShown = fulfilment && LifeColony.Instance != null;
-            UiBits.SetActive(ordersPane.transform, perksShown || planner != null);
-            UiBits.SetActive(perksOrder.transform, perksShown);
-            FillOrders(planner);
-            bool forMe = LifeColony.ChooseForMe;
-            orderIChooseBox.color = forMe ? UiBits.DarkSeg : UiBits.DarkSegOn;
-            orderIChoose.color = forMe ? UiBits.Hex(0xc8ccd6) : Color.white;
-            orderChooseForMeBox.color = forMe ? UiBits.DarkSegOn : UiBits.DarkSeg;
-            orderChooseForMe.color = forMe ? Color.white : UiBits.Hex(0xc8ccd6);
+            FillCalendar(live);
+            FillWatch(live);
+            List<LifeBoard.Order> orders = LifeBoard.Orders();
+            UiBits.SetActive(ordersPane.transform, orders.Count > 0);
+            for (int i = 0; i < orders.Count; i++)
+            {
+                orderRows.Get(i).Fill(orders[i]);
+            }
+            orderRows.HideFrom(orders.Count);
             UiBits.SetActive(latelyPane.transform, social);
             if (social)
             {
@@ -291,242 +205,62 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             }
         }
 
-        private void FillCalendar(Dictionary<int, MinionIdentity> live, bool social)
+        private void FillCalendar(Dictionary<int, MinionIdentity> live)
         {
-            int today = SocialLedger.Cycle;
-            foreach (DayCell d in days)
-            {
-                d.Clear();
-            }
-            LifePlanner planner = LifePlanner.Running ? LifePlanner.Instance : null;
+            List<LifeBoard.DayEvent>[] events = LifeBoard.Calendar(dupes, live);
             for (int i = 0; i < days.Length; i++)
             {
-                days[i].SetDay(today + i, i == 0, planner != null);
-            }
-            int year = LifeOptions.YearCycles;
-            if (planner != null)
-            {
-                FillPlans(planner, today, live);
-            }
-            if (LifePlanner.PrintDayOrder != GuestOrder.Off)
-            {
-                foreach (MinionIdentity m in dupes)
+                days[i].Clear();
+                days[i].SetDay(SocialLedger.Cycle + i, i == 0, LifeBoard.Planner != null);
+                foreach (LifeBoard.DayEvent e in events[i])
                 {
-                    int d = SocialLedger.CyclesToPrintDay(m, today);
-                    if (d < CalendarDays)
-                    {
-                        days[d].Add(string.Format(LifeText.CalendarPrintDay, m.GetProperName()), UiBits.DarkGold, string.Format(LifeText.CalendarPrintDayTooltip, year));
-                    }
+                    days[i].Add(e.Text, MarkColour(e.Mark), e.Tip, e.Mark == LifeBoard.Mark.Baking);
                 }
-            }
-            if (social && (planner == null || planner.Anniversaries))
-            {
-                foreach (PairData p in SocialLedger.Instance.Pairs)
-                {
-                    if (p.Tie != Tie.Partner || !live.TryGetValue(p.A, out MinionIdentity a) || !live.TryGetValue(p.B, out MinionIdentity b))
-                    {
-                        continue;
-                    }
-                    int since = LifeLook.TieSince(p, a.GetProperName(), b.GetProperName());
-                    if (since <= 0)
-                    {
-                        continue;
-                    }
-                    // since is the cycle as shown (from 1); day cell i shows cycle today + i + 1.
-                    for (int i = 0; i < CalendarDays; i++)
-                    {
-                        int shown = today + i + 1, age = shown - since;
-                        if (age > 0 && age % year == 0)
-                        {
-                            days[i].Add(string.Format(LifeText.CalendarAnniversary, a.GetProperName(), b.GetProperName(), age), UiBits.Partner,
-                                string.Format(LifeText.CalendarAnniversaryTooltip, since));
-                        }
-                    }
-                }
-            }
-            foreach (DayCell d in days)
-            {
-                d.Done();
+                days[i].Done();
             }
         }
 
-        private void FillPlans(LifePlanner planner, int today, Dictionary<int, MinionIdentity> live)
+        private static Color MarkColour(LifeBoard.Mark mark)
         {
-            foreach (PlannedEvent p in planner.Plans)
+            switch (mark)
             {
-                int d = p.Cycle - today;
-                if (d < 0 || d >= CalendarDays)
-                {
-                    continue;
-                }
-                // An anniversary dinner shows as the anniversary itself; without the cake art a party waits unseen.
-                if ((p.Kind == EventKind.Dinner && p.Standing) || (p.NeedsCake && !LifePlanner.CakeArt))
-                {
-                    continue;
-                }
-                string title = LifePlanner.Title(p);
-                // The calendar is narrow: a party shows as "Party", its room in the tooltip.
-                string label = p.Kind == EventKind.Party ? (string)LifeText.EventTitlePartyAnywhere : title;
-                string tip;
-                Color colour;
-                switch (p.Kind)
-                {
-                    case EventKind.Dinner:
-                        colour = UiBits.Partner;
-                        tip = LifeText.CalendarDinnerTooltip;
-                        break;
-                    case EventKind.Memorial:
-                        colour = UiBits.Hex(0xa9aec0);
-                        tip = LifeText.CalendarMemorialTooltip;
-                        break;
-                    default:
-                        colour = UiBits.Hex(0x7fb4e6);
-                        tip = (p.Kind == EventKind.Party ? title + "\n" : "") + LifeText.CalendarPartyTooltip;
-                        break;
-                }
-                if (p.NeedsCake)
-                {
-                    DupeLifeCake placed = planner.CakeOf(p.Id);
-                    CakeVariant kind = placed != null ? placed.Kind : CakeVariants.Find(p.Cake);
-                    tip += "\n" + string.Format(LifeText.CalendarCake, kind != null ? kind.Name() : (string)LifeText.CakeAny);
-                }
-                string waiting = Waiting(planner, p, today);
-                if (waiting != null)
-                {
-                    tip += "\n" + string.Format(LifeText.CalendarWaiting, waiting);
-                }
-                if (p.Standing)
-                {
-                    tip += "\n" + LifeText.CalendarStanding;
-                }
-                if (p.NeedsCake && p.BakeCycle >= today && p.Cycle > today)
-                {
-                    string baker = p.Baker != 0 && live.TryGetValue(p.Baker, out MinionIdentity b) ? string.Format(LifeText.CalendarBake, b.GetProperName()) : (string)LifeText.CalendarBakeAnyone;
-                    days[p.BakeCycle - today].Add(baker, Color.clear, string.Format(LifeText.CalendarBakeTooltip, title), true);
-                }
-                days[d].Add(label, colour, tip);
+                case LifeBoard.Mark.PrintDay: return UiBits.DarkGold;
+                case LifeBoard.Mark.Party: return UiBits.Hex(0x7fb4e6);
+                case LifeBoard.Mark.Memorial: return UiBits.Hex(0xa9aec0);
+                case LifeBoard.Mark.Baking: return Color.clear;
+                default: return UiBits.Partner;
             }
         }
 
-        /// <summary>Why an event of today has not started, or how often it was put off; null when neither.</summary>
-        private static string Waiting(LifePlanner planner, PlannedEvent p, int today)
+        private void FillWatch(Dictionary<int, MinionIdentity> live)
         {
-            if (p.Running || p.Cycle > today)
+            WatchGroup[] groups = { tensions, lonely, grieving, apart };
+            foreach (WatchGroup group in groups)
             {
-                return p.Waited > 0 ? string.Format(LifeText.WaitPutOff, p.Waited) : null;
+                group.Begin();
             }
-            switch (p.Kind)
+            foreach (LifeBoard.Watched w in LifeBoard.Watch(dupes, live))
             {
-                case EventKind.Party:
-                case EventKind.Celebration:
-                    if (LifePlanner.RoomOf(p) == null)
-                    {
-                        return LifeText.WaitNoRoom;
-                    }
-                    DupeLifeCake cake = planner.CakeOf(p.Id);
-                    return string.Format(LifeText.WaitCake, cake != null ? cake.TiersDone : 0);
-                case EventKind.Memorial:
-                    return LifeText.WaitNoGrave;
-                default:
-                    return null;
+                groups[(int)w.Concern].Add(w.A, w.B, w.Names, WatchWhy(w));
             }
-        }
-
-        private void FillOrders(LifePlanner planner)
-        {
-            bool on = planner != null;
-            orderPrintDays.Root.SetActive(on);
-            orderAnniversaries.Root.SetActive(on);
-            orderMemorials.Root.SetActive(on);
-            orderRegular.Root.SetActive(on && LifePlanner.CakeArt);
-            if (!on)
-            {
-                return;
-            }
-            GuestOrder print = planner.PrintDays, memorial = planner.Memorials;
-            orderPrintDays.Fill((int)print, print == GuestOrder.Off ? LifeText.OrderPrintDaysOffNote
-                : print == GuestOrder.Friends ? (string)LifeText.OrderPrintDaysFriendsNote : LifeText.OrderPrintDaysEveryoneNote);
-            orderAnniversaries.Fill(planner.Anniversaries ? 1 : 0, planner.Anniversaries
-                ? string.Format(LifeText.OrderAnniversariesNote, LifeOptions.YearCycles) : (string)LifeText.OrderAnniversariesOffNote);
-            orderMemorials.Fill((int)memorial, memorial == GuestOrder.Off ? LifeText.OrderMemorialsOffNote
-                : memorial == GuestOrder.Friends ? (string)LifeText.OrderMemorialsFriendsNote : LifeText.OrderMemorialsEveryoneNote);
-            orderRegular.Fill(planner.RegularEvery / 5, LifeText.OrderRegularNote);
-        }
-
-        private void FillWatch(Dictionary<int, MinionIdentity> live, bool social, bool need)
-        {
             int shown = 0;
-            tensions.Begin();
-            apart.Begin();
-            grieving.Begin();
-            lonely.Begin();
-            if (social)
+            foreach (WatchGroup group in groups)
             {
-                float now = SocialLedger.Now;
-                foreach (PairData p in SocialLedger.Instance.Pairs)
-                {
-                    if (!live.TryGetValue(p.A, out MinionIdentity a) || !live.TryGetValue(p.B, out MinionIdentity b))
-                    {
-                        continue;
-                    }
-                    if (p.Tie == Tie.Rival)
-                    {
-                        tensions.Add(a, b, string.Format(LifeText.WatchPair, a.GetProperName(), b.GetProperName()), LifeText.WatchRivals);
-                    }
-                    else if (p.Tie == Tie.None && p.Bond <= -30f && p.Mood < 0f)
-                    {
-                        tensions.Add(a, b, string.Format(LifeText.WatchPair, a.GetProperName(), b.GetProperName()),
-                            string.Format(LifeText.WatchFalling, Mathf.RoundToInt(p.Bond)));
-                    }
-                    else if (p.Tie == Tie.Partner && a.GetMyWorldId() != b.GetMyWorldId() && now - p.LastSameWorld > ApartCycles)
-                    {
-                        apart.Add(a, b, string.Format(LifeText.WatchPair, a.GetProperName(), b.GetProperName()),
-                            string.Format(LifeText.WatchApartWhy, Mathf.FloorToInt(now - p.LastSameWorld)));
-                    }
-                }
-                IReadOnlyList<LogEntry> log = SocialLedger.Instance.Log;
-                for (int i = log.Count - 1; i >= 0; i--)
-                {
-                    LogEntry e = log[i];
-                    if (e.Cycle < SocialLedger.Cycle - GriefCycles)
-                    {
-                        break;
-                    }
-                    if (e.Kind == LogKind.Grief)
-                    {
-                        MinionIdentity who = Find(e.NameA);
-                        if (who != null)
-                        {
-                            grieving.Add(who, null, who.GetProperName(), string.Format(LifeText.WatchLost, e.NameB));
-                        }
-                    }
-                }
+                shown += group.End();
             }
-            if (need)
-            {
-                foreach (MinionIdentity m in dupes)
-                {
-                    LifeRecord r = LifeRecord.Of(m);
-                    if (r != null && r.IsLonely)
-                    {
-                        lonely.Add(m, null, m.GetProperName(), string.Format(LifeText.WatchLow, r.LowDays));
-                    }
-                }
-            }
-            shown += tensions.End() + lonely.End() + grieving.End() + apart.End();
             UiBits.SetActive(calmLabel, shown == 0);
         }
 
-        private MinionIdentity Find(string name)
+        private static string WatchWhy(LifeBoard.Watched w)
         {
-            foreach (MinionIdentity m in dupes)
+            switch (w.Concern)
             {
-                if (m.GetProperName() == name)
-                {
-                    return m;
-                }
+                case LifeBoard.Concern.Tension:
+                    return w.Pair.Tie == Tie.Rival ? (string)LifeText.WatchRivals : string.Format(LifeText.WatchFalling, Mathf.RoundToInt(w.Pair.Bond));
+                case LifeBoard.Concern.Lonely: return string.Format(LifeText.WatchLow, w.Cycles);
+                case LifeBoard.Concern.Grieving: return string.Format(LifeText.WatchLost, w.Lost);
+                default: return string.Format(LifeText.WatchApartWhy, w.Cycles);
             }
-            return null;
         }
 
         /// <summary>A figure: a number (or word) over its name.</summary>
@@ -655,40 +389,49 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             public readonly GameObject Root;
             public readonly List<LocText> Labels = new List<LocText>();
             private readonly List<Image> boxes = new List<Image>();
+            private readonly LocText title;
+            private readonly Transform seg;
             private readonly LocText note;
+            private LifeBoard.Order order;
 
-            public OrderRow(Transform parent, string name, string title, string[] choices, System.Action<int> choose)
+            public OrderRow(Transform parent, int index)
             {
-                VerticalLayoutGroup col = UiBits.Column(parent, name, 2f);
+                VerticalLayoutGroup col = UiBits.Column(parent, "Order" + index, 2f);
                 UiBits.Pad(col, 0, 0, 4, 4);
                 Root = col.gameObject;
                 HorizontalLayoutGroup row = UiBits.Row(col.transform, "Row", 8f);
-                LocText t = UiBits.Label(row.transform, "Name", 0.95f, UiBits.DarkText);
-                UiBits.SetText(t, title);
-                UiBits.Size(t, flexWidth: 1f);
-                HorizontalLayoutGroup seg = UiBits.Row(row.transform, "Seg", 1f);
-                for (int i = 0; i < choices.Length; i++)
+                title = UiBits.Label(row.transform, "Name", 0.95f, UiBits.DarkText);
+                UiBits.Size(title, flexWidth: 1f);
+                seg = UiBits.Row(row.transform, "Seg", 1f).transform;
+                note = UiBits.Label(col.transform, "Note", 0.85f, UiBits.DarkDim, wrap: true);
+            }
+
+            public void Fill(LifeBoard.Order now)
+            {
+                order = now;
+                UiBits.SetText(title, now.Name);
+                while (boxes.Count < now.Choices.Length)
                 {
-                    int index = i;
-                    Labels.Add(UiBits.TextButton(seg.transform, choices[i], UiBits.DarkSeg, UiBits.Hex(0xc8ccd6), 0.85f, () =>
+                    int index = boxes.Count;
+                    Labels.Add(UiBits.TextButton(seg, now.Choices[index], UiBits.DarkSeg, UiBits.Hex(0xc8ccd6), 0.85f, () =>
                     {
-                        choose(index);
+                        order.Choose(index);
                         Instance?.Refresh();
                     }, out Image box));
                     boxes.Add(box);
                 }
-                note = UiBits.Label(col.transform, "Note", 0.85f, UiBits.DarkDim, wrap: true);
-            }
-
-            public void Fill(int selected, string noteText)
-            {
                 for (int i = 0; i < boxes.Count; i++)
                 {
-                    bool on = i == selected;
+                    bool there = i < now.Choices.Length, on = i == now.Chosen;
+                    UiBits.SetActive(boxes[i], there);
+                    if (there)
+                    {
+                        UiBits.SetText(Labels[i], now.Choices[i]);
+                    }
                     boxes[i].color = on ? UiBits.DarkSegOn : UiBits.DarkSeg;
                     Labels[i].color = on ? Color.white : UiBits.Hex(0xc8ccd6);
                 }
-                UiBits.SetText(note, noteText);
+                UiBits.SetText(note, now.Note);
             }
         }
 

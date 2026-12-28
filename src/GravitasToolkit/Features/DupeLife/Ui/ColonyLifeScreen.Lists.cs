@@ -13,7 +13,6 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         internal LocText chronicleEmpty;
         private Pool<TieLine> tieLines;
         internal LocText tiesEmpty;
-        private readonly List<PairData> ties = new List<PairData>();
 
         private GameObject BuildChronicle(Transform parent)
         {
@@ -28,7 +27,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
 
         private void FillChronicle()
         {
-            bool social = SocialLedger.Running && SocialLedger.Instance != null;
+            bool social = LifeBoard.Social;
             int lines = social ? FillLog(chronicleLines, Tuning.MaxLogEntries * 2, int.MinValue) : 0;
             if (!social)
             {
@@ -43,18 +42,12 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         /// </summary>
         private static int FillLog(Pool<ChronLine> pool, int max, int fromCycle)
         {
-            IReadOnlyList<LogEntry> log = SocialLedger.Instance.Log;
             int used = 0, cycle = int.MinValue;
-            for (int i = log.Count - 1; i >= 0 && used < max; i--)
+            foreach (LogEntry e in LifeBoard.Log(fromCycle))
             {
-                LogEntry e = log[i];
-                if (e.Cycle < fromCycle)
+                if (used >= max)
                 {
                     break;
-                }
-                if (e.Kind == LogKind.Moment && !Moments.IsHighlight((MomentKind)e.MomentValue))
-                {
-                    continue;
                 }
                 if (e.Cycle != cycle)
                 {
@@ -84,13 +77,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
                     return UiBits.DarkGold;
                 case LogKind.Memorial:
                     return UiBits.Hex(0xa9aec0);
-                case LogKind.BecameRivals:
-                case LogKind.PartnersEnded:
-                case LogKind.Grief:
-                case LogKind.Argument:
-                    return UiBits.Rival;
                 default:
-                    return Color.clear;
+                    return LifeBoard.IsBad(kind) ? UiBits.Rival : Color.clear;
             }
         }
 
@@ -107,19 +95,8 @@ namespace GravitasToolkit.Features.DupeLife.Ui
 
         private void FillRelationships()
         {
-            ties.Clear();
             Dictionary<int, MinionIdentity> live = SocialLedger.LiveById();
-            if (SocialLedger.Running && SocialLedger.Instance != null)
-            {
-                foreach (PairData p in SocialLedger.Instance.Pairs)
-                {
-                    if (p.Tie != Tie.None && live.ContainsKey(p.A) && live.ContainsKey(p.B))
-                    {
-                        ties.Add(p);
-                    }
-                }
-            }
-            ties.Sort((x, y) => x.Tie != y.Tie ? LifeLook.TieOrder(x.Tie).CompareTo(LifeLook.TieOrder(y.Tie)) : Mathf.Abs(y.Bond).CompareTo(Mathf.Abs(x.Bond)));
+            List<PairData> ties = LifeBoard.Ties(live);
             for (int i = 0; i < ties.Count; i++)
             {
                 PairData p = ties[i];

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using GravitasToolkit.Core;
 using GravitasToolkit.Features.DupeLife.Events;
 using GravitasToolkit.Features.DupeLife.Social;
-using Klei.AI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,41 +22,27 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         public static PlanWindow Current { get; private set; }
 
         private int firstCycle;
-        private PlannedEvent editing;
-
-        // The choice being made.
-        internal EventKind kind = EventKind.Party;
-        internal int cycle;
-        internal int roomIndex;
-        internal int whoIndex;
-        internal int otherIndex;
-        internal int bakerIndex;
-
-        private readonly List<Room> rooms = new List<Room>();
-        private readonly List<MinionIdentity> dupes = new List<MinionIdentity>();
-        private readonly List<MinionIdentity> bakers = new List<MinionIdentity>();
+        /// <summary>The choices being made.</summary>
+        internal EventPlan Plan { get; private set; }
 
         private readonly LocText[] kindLabels = new LocText[3];
         private readonly Image[] kindBoxes = new Image[3];
-        private static readonly EventKind[] Kinds = { EventKind.Party, EventKind.Dinner, EventKind.Celebration };
         private Selector when, where, who, with, baker;
         private GameObject whoEveryoneRow, cakeRow;
         private LocText whoEveryone, effect, problem;
         private Image cakeArt;
         private Selector cakeChoice;
-        private readonly List<CakeVariant> cakes = CakeVariants.Available();
-        internal int cakeIndex;
         private LocText okLabel;
         private Image okBox;
         private GameObject callOff;
 
-        public bool CanPlan { get; private set; }
+        public bool CanPlan => Plan.CanPlan;
 
         /// <summary>Opens the window for <paramref name="shownCycleIndex"/> (the game's cycle index); with an event of the player's on that cycle, opens it.</summary>
         public static PlanWindow Open(int cycleIndex)
         {
-            LifePlanner planner = LifePlanner.Instance;
-            if (!LifePlanner.Running || planner == null || GameScreenManager.Instance == null)
+            EventPlan plan = GameScreenManager.Instance != null ? EventPlan.On(cycleIndex) : null;
+            if (plan == null)
             {
                 return null;
             }
@@ -73,21 +58,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             rt.gameObject.SetActive(false);
             PlanWindow w = rt.gameObject.AddComponent<PlanWindow>();
             w.firstCycle = SocialLedger.Cycle;
-            w.cycle = Mathf.Clamp(cycleIndex, w.firstCycle, w.firstCycle + ColonyLifeScreen.CalendarDays - 1);
-            bool cakes = LifePlanner.CakeArt;
-            if (!cakes)
-            {
-                w.kind = EventKind.Dinner;
-            }
-            foreach (PlannedEvent p in planner.Plans)
-            {
-                if (!p.Standing && p.Cycle == w.cycle && p.Kind != EventKind.Memorial && (cakes || !p.NeedsCake))
-                {
-                    w.editing = p;
-                    break;
-                }
-            }
-            w.Gather();
+            w.Plan = plan;
             rt.gameObject.SetActive(true);
             Current = w;
             return w;
@@ -116,79 +87,6 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             base.OnCleanUp();
         }
 
-        private void Gather()
-        {
-            rooms.AddRange(LifePlanner.RecRooms());
-            foreach (MinionIdentity m in Components.LiveMinionIdentities.Items)
-            {
-                if (m != null)
-                {
-                    dupes.Add(m);
-                }
-            }
-            dupes.Sort((a, b) => string.CompareOrdinal(a.GetProperName(), b.GetProperName()));
-            bakers.AddRange(dupes);
-            bakers.Sort((a, b) => Cooking(b).CompareTo(Cooking(a)));
-            whoIndex = 0;
-            otherIndex = dupes.Count > 1 ? 1 : 0;
-            // A dinner starts on the first partners, if there are any.
-            SocialLedger ledger = SocialLedger.Instance;
-            if (ledger != null)
-            {
-                foreach (PairData p in ledger.Pairs)
-                {
-                    int a = IndexOf(p.A), b = IndexOf(p.B);
-                    if (p.Tie == Tie.Partner && a >= 0 && b >= 0)
-                    {
-                        whoIndex = a;
-                        otherIndex = b;
-                        break;
-                    }
-                }
-            }
-            if (editing != null)
-            {
-                kind = editing.Kind;
-                Room room = LifePlanner.RecRoomAt(editing.Cell);
-                roomIndex = room != null ? Mathf.Max(0, rooms.IndexOf(room)) : 0;
-                if (editing.Who != 0 && IndexOf(editing.Who) >= 0)
-                {
-                    whoIndex = IndexOf(editing.Who);
-                }
-                if (editing.Other != 0 && IndexOf(editing.Other) >= 0)
-                {
-                    otherIndex = IndexOf(editing.Other);
-                }
-                cakeIndex = Mathf.Max(0, cakes.FindIndex(v => v.Id == editing.Cake) + 1);
-                bakerIndex = 0;
-                for (int i = 0; i < bakers.Count; i++)
-                {
-                    if (SocialLedger.IdOf(bakers[i]) == editing.Baker)
-                    {
-                        bakerIndex = i + 1;
-                    }
-                }
-            }
-        }
-
-        private int IndexOf(int id)
-        {
-            for (int i = 0; i < dupes.Count; i++)
-            {
-                if (SocialLedger.IdOf(dupes[i]) == id)
-                {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        private static float Cooking(MinionIdentity m)
-        {
-            AttributeInstance a = m.GetAttributes()?.Get(Db.Get().Attributes.Cooking);
-            return a != null ? a.GetTotalValue() : 0f;
-        }
-
         // ---- Layout ----
 
         private void Build()
@@ -215,31 +113,31 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             HorizontalLayoutGroup what = Row(win.transform, "What", LifeText.PlanWhat);
             HorizontalLayoutGroup seg = UiBits.Row(what.transform, "Seg", 1f);
             string[] names = { LifeText.PlanParty, LifeText.PlanDinner, LifeText.PlanCelebration };
-            for (int i = 0; i < Kinds.Length; i++)
+            for (int i = 0; i < EventPlan.Kinds.Length; i++)
             {
-                EventKind k = Kinds[i];
+                EventKind k = EventPlan.Kinds[i];
                 kindLabels[i] = UiBits.TextButton(seg.transform, names[i], UiBits.DarkSeg, UiBits.Hex(0xc8ccd6), 0.9f, () => SetKind(k), out kindBoxes[i]);
                 // Parties and celebrations need the Frosty Planet Pack (LifePlanner.CakeArt).
                 kindBoxes[i].gameObject.SetActive(k == EventKind.Dinner || LifePlanner.CakeArt);
             }
 
-            when = new Selector(Row(win.transform, "When", LifeText.PlanWhen).transform, d => Step(ref cycle, d, firstCycle, firstCycle + ColonyLifeScreen.CalendarDays - 1));
-            where = new Selector(Row(win.transform, "Where", LifeText.PlanWhere).transform, d => Cycle(ref roomIndex, d, rooms.Count));
+            when = new Selector(Row(win.transform, "When", LifeText.PlanWhen).transform, d => Step(ref Plan.Cycle, d, firstCycle, firstCycle + LifeBoard.CalendarDays - 1));
+            where = new Selector(Row(win.transform, "Where", LifeText.PlanWhere).transform, d => Cycle(ref Plan.RoomIndex, d, Plan.Rooms.Count));
             HorizontalLayoutGroup everyone = Row(win.transform, "WhoEveryone", LifeText.PlanWho);
             whoEveryoneRow = everyone.gameObject;
             whoEveryone = UiBits.Label(everyone.transform, "Value", 0.95f, UiBits.DarkText);
             UiBits.Size(whoEveryone, flexWidth: 1f);
-            who = new Selector(Row(win.transform, "Who", LifeText.PlanWho).transform, d => Cycle(ref whoIndex, d, dupes.Count));
-            with = new Selector(Row(win.transform, "With", LifeText.PlanWith).transform, d => Cycle(ref otherIndex, d, dupes.Count));
+            who = new Selector(Row(win.transform, "Who", LifeText.PlanWho).transform, d => Cycle(ref Plan.WhoIndex, d, Plan.Dupes.Count));
+            with = new Selector(Row(win.transform, "With", LifeText.PlanWith).transform, d => Cycle(ref Plan.OtherIndex, d, Plan.Dupes.Count));
 
             HorizontalLayoutGroup cake = Row(win.transform, "Cake", LifeText.PlanCake);
             cakeRow = cake.gameObject;
             cakeArt = UiBits.Box(cake.transform, "Art", Color.white);
             cakeArt.preserveAspect = true;
             UiBits.Size(cakeArt, 30f, 30f);
-            cakeChoice = new Selector(cake.transform, d => Cycle(ref cakeIndex, d, cakes.Count + 1));
+            cakeChoice = new Selector(cake.transform, d => Cycle(ref Plan.CakeIndex, d, Plan.Cakes.Count + 1));
             UiBits.Tip(cakeRow, () => LifeText.PlanCakeTooltip);
-            baker = new Selector(Row(win.transform, "Baker", LifeText.PlanBaker).transform, d => Cycle(ref bakerIndex, d, bakers.Count + 1));
+            baker = new Selector(Row(win.transform, "Baker", LifeText.PlanBaker).transform, d => Cycle(ref Plan.BakerIndex, d, Plan.Bakers.Count + 1));
 
             HorizontalLayoutGroup eff = UiBits.Row(win.transform, "Effect", 0f);
             UiBits.Pad(eff, 12, 12, 6, 6);
@@ -304,29 +202,11 @@ namespace GravitasToolkit.Features.DupeLife.Ui
 
         private void SetKind(EventKind k)
         {
-            kind = k;
+            Plan.Kind = k;
             Fill();
         }
 
         // ---- Content ----
-
-        private int WorldId()
-        {
-            Room room = Room();
-            if (room != null)
-            {
-                return Grid.WorldIdx[LifePlanner.CellIn(room)];
-            }
-            return ClusterManager.Instance != null ? ClusterManager.Instance.activeWorldId : 0;
-        }
-
-        private Room Room() => roomIndex >= 0 && roomIndex < rooms.Count ? rooms[roomIndex] : null;
-
-        private MinionIdentity Who() => whoIndex >= 0 && whoIndex < dupes.Count ? dupes[whoIndex] : null;
-
-        private MinionIdentity Other() => otherIndex >= 0 && otherIndex < dupes.Count ? dupes[otherIndex] : null;
-
-        private MinionIdentity Baker() => bakerIndex > 0 && bakerIndex <= bakers.Count ? bakers[bakerIndex - 1] : null;
 
         internal void Fill()
         {
@@ -334,47 +214,47 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             {
                 return;
             }
-            for (int i = 0; i < Kinds.Length; i++)
+            for (int i = 0; i < EventPlan.Kinds.Length; i++)
             {
-                bool on = Kinds[i] == kind;
+                bool on = EventPlan.Kinds[i] == Plan.Kind;
                 kindBoxes[i].color = on ? UiBits.DarkSegOn : UiBits.DarkSeg;
                 kindLabels[i].color = on ? Color.white : UiBits.Hex(0xc8ccd6);
             }
+            EventKind kind = Plan.Kind;
             bool party = kind == EventKind.Party, dinner = kind == EventKind.Dinner, cake = !dinner;
+            int cycle = Plan.Cycle;
             int shown = cycle + 1;
             when.Set(dinner ? string.Format(LifeText.PlanWhenDinner, shown) : cycle == firstCycle ? string.Format(LifeText.PlanWhenToday, shown) : string.Format(LifeText.PlanWhenValue, shown),
-                cycle > firstCycle, cycle < firstCycle + ColonyLifeScreen.CalendarDays - 1);
+                cycle > firstCycle, cycle < firstCycle + LifeBoard.CalendarDays - 1);
 
-            Room room = Room();
+            Room room = Plan.Room;
+            List<Room> rooms = Plan.Rooms;
+            List<MinionIdentity> dupes = Plan.Dupes;
             where.Root.SetActive(cake);
-            where.Set(room != null ? string.Format(LifeText.PlanWhereValue, room.GetProperName(), RoomBuildings(room)) : (string)LifeText.PlanNoRoom,
+            where.Set(room != null ? string.Format(LifeText.PlanWhereValue, room.GetProperName(), EventPlan.BuildingsOf(room)) : (string)LifeText.PlanNoRoom,
                 rooms.Count > 1, rooms.Count > 1, room == null ? UiBits.Warn : UiBits.DarkText);
 
             whoEveryoneRow.SetActive(party);
-            int world = WorldId(), onWorld = 0;
-            foreach (MinionIdentity m in dupes)
-            {
-                onWorld += m.GetMyWorldId() == world ? 1 : 0;
-            }
-            UiBits.SetText(whoEveryone, string.Format(LifeText.PlanWhoEveryone, onWorld));
+            int world = Plan.World;
+            UiBits.SetText(whoEveryone, string.Format(LifeText.PlanWhoEveryone, Plan.OnWorld()));
             who.Root.SetActive(!party);
-            MinionIdentity a = Who(), b = Other();
-            who.Set(kind == EventKind.Celebration && a != null ? string.Format(LifeText.PlanWhoFriends, a.GetProperName(), 1 + FriendsOf(a)) : a != null ? a.GetProperName() : "",
+            MinionIdentity a = Plan.Who, b = Plan.Other;
+            who.Set(kind == EventKind.Celebration && a != null ? string.Format(LifeText.PlanWhoFriends, a.GetProperName(), 1 + Plan.Friends()) : a != null ? a.GetProperName() : "",
                 dupes.Count > 1, dupes.Count > 1);
             with.Root.SetActive(dinner);
             with.Set(b != null ? b.GetProperName() : "", dupes.Count > 1, dupes.Count > 1);
 
             cakeRow.SetActive(cake);
-            CakeVariant variant = CakeVariants.Pick(cakeIndex > 0 ? cakes[cakeIndex - 1].Id : "", world);
+            CakeVariant variant = Plan.Cake;
             float stored = variant.Stored(world);
             string what = string.Format(LifeText.PlanCakeValue, variant.Name(), variant.Units, variant.IngredientName) + " "
                 + UiBits.Coloured(string.Format(LifeText.PlanStored, Mathf.FloorToInt(stored)), stored >= variant.Units ? UiBits.DarkDim : UiBits.Warn);
-            cakeChoice.Set(cakeIndex == 0 ? string.Format(LifeText.PlanCakeAny, what) : what, true, true);
+            cakeChoice.Set(Plan.CakeIndex == 0 ? string.Format(LifeText.PlanCakeAny, what) : what, true, true);
             KAnimFile art = LifePlanner.CakeArt ? variant.AnimFile : null;
             cakeArt.sprite = art != null ? Def.GetUISpriteFromMultiObjectAnim(art) : null;
             cakeArt.enabled = art != null;
             baker.Root.SetActive(cake);
-            MinionIdentity c = Baker();
+            MinionIdentity c = Plan.Baker;
             int bake = Mathf.Max(firstCycle, cycle - 1);
             string bakeWhen = (bake + 1).ToString();
             if (c == null)
@@ -383,82 +263,19 @@ namespace GravitasToolkit.Features.DupeLife.Ui
             }
             else
             {
-                int skill = Mathf.RoundToInt(Cooking(c));
+                int skill = EventPlan.Cooking(c);
                 baker.Set(bake == firstCycle ? string.Format(LifeText.PlanBakerNow, c.GetProperName(), skill) : string.Format(LifeText.PlanBakerValue, c.GetProperName(), skill, bakeWhen),
                     true, true);
             }
 
-            string company = UiBits.Coloured(LifeText.PlanCompany, UiBits.Friend);
-            switch (kind)
-            {
-                case EventKind.Party:
-                    UiBits.SetText(effect, string.Format(LifeText.PlanEffectParty, company, LifePlanner.BonusCycles));
-                    break;
-                case EventKind.Celebration:
-                    UiBits.SetText(effect, string.Format(LifeText.PlanEffectCelebration, a != null ? a.GetProperName() : "", company));
-                    break;
-                default:
-                    UiBits.SetText(effect, string.Format(LifeText.PlanEffectDinner, company));
-                    break;
-            }
-
-            string trouble = null;
-            if (cake && room == null)
-            {
-                trouble = LifeText.PlanNoRoom;
-            }
-            else if (dinner && (a == null || b == null || a == b))
-            {
-                trouble = LifeText.PlanNeedTwo;
-            }
-            CanPlan = trouble == null && (!(kind == EventKind.Celebration) || a != null);
+            UiBits.SetText(effect, Plan.Effect(UiBits.Coloured(LifeText.PlanCompany, UiBits.Friend)));
+            string trouble = Plan.Problem;
             UiBits.SetText(problem, trouble ?? "");
             UiBits.SetActive(problem.transform.parent, trouble != null);
             okBox.color = CanPlan ? UiBits.DarkTabOn : UiBits.Hex(0x4a4f60);
             okLabel.color = CanPlan ? Color.white : UiBits.DarkDim;
-            UiBits.SetText(okLabel, editing != null ? LifeText.PlanSave : LifeText.PlanOk);
-            callOff.SetActive(editing != null);
-        }
-
-        private static string RoomBuildings(Room room)
-        {
-            List<string> names = new List<string>();
-            foreach (KPrefabID b in room.buildings)
-            {
-                if (b != null && b.HasTag(RoomConstraints.ConstraintTags.RecBuilding))
-                {
-                    string n = b.GetProperName();
-                    if (!names.Contains(n))
-                    {
-                        names.Add(n);
-                    }
-                }
-            }
-            if (names.Count > 2)
-            {
-                names.RemoveRange(2, names.Count - 2);
-                names.Add("…");
-            }
-            return string.Join(", ", names.ToArray());
-        }
-
-        private static int FriendsOf(MinionIdentity m)
-        {
-            SocialLedger ledger = SocialLedger.Instance;
-            if (ledger == null)
-            {
-                return 0;
-            }
-            int id = SocialLedger.IdOf(m), count = 0;
-            Dictionary<int, MinionIdentity> live = SocialLedger.LiveById();
-            foreach (PairData p in ledger.Pairs)
-            {
-                if (p.Involves(id) && live.ContainsKey(p.Other(id)) && (p.Tie == Tie.Friend || p.Tie == Tie.BestFriend || p.Tie == Tie.Partner))
-                {
-                    count++;
-                }
-            }
-            return count;
+            UiBits.SetText(okLabel, Plan.Editing != null ? LifeText.PlanSave : LifeText.PlanOk);
+            callOff.SetActive(Plan.Editing != null);
         }
 
         // ---- Buttons ----
@@ -466,58 +283,17 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         /// <summary>Plans the event (or saves the one being changed) and closes.</summary>
         public void Confirm()
         {
-            LifePlanner planner = LifePlanner.Instance;
-            if (!CanPlan || planner == null)
+            if (!Plan.Confirm())
             {
                 return;
             }
-            PlannedEvent p = editing != null && planner.Find(editing.Id) != null ? editing : null;
-            if (p != null && p.Kind != kind)
-            {
-                planner.Remove(p.Id);
-                p = null;
-            }
-            if (p == null)
-            {
-                p = planner.Add(kind, cycle);
-            }
-            else if (p.Cycle != cycle && !p.Running)
-            {
-                // Moving an event takes back a cake already placed (its ingredients drop), so it is baked again in time.
-                DupeLifeCake old = planner.CakeOf(p.Id);
-                if (old != null && cycle > p.Cycle)
-                {
-                    old.Remove();
-                }
-                p.Cycle = cycle;
-            }
-            Room room = Room();
-            if (kind != EventKind.Dinner && room != null && LifePlanner.RecRoomAt(p.Cell) != room)
-            {
-                planner.CakeOf(p.Id)?.Remove();
-                p.Cell = LifePlanner.CellIn(room);
-            }
-            p.Who = kind == EventKind.Party ? 0 : SocialLedger.IdOf(Who());
-            p.Other = kind == EventKind.Dinner ? SocialLedger.IdOf(Other()) : 0;
-            p.Baker = kind == EventKind.Dinner ? 0 : SocialLedger.IdOf(Baker());
-            string chosenCake = cakeIndex > 0 && kind != EventKind.Dinner ? cakes[cakeIndex - 1].Id : "";
-            DupeLifeCake placed = planner.CakeOf(p.Id);
-            if (placed != null && chosenCake.Length > 0 && placed.Variant != chosenCake && !p.Running)
-            {
-                // Another kind of cake: the one placed drops its ingredients and the new kind is baked.
-                placed.Remove();
-            }
-            p.Cake = chosenCake;
             ColonyLifeScreen.Instance?.Refresh();
             Deactivate();
         }
 
         private void CallOff()
         {
-            if (editing != null)
-            {
-                LifePlanner.Instance?.Remove(editing.Id);
-            }
+            Plan.CallOff();
             ColonyLifeScreen.Instance?.Refresh();
             Deactivate();
         }

@@ -182,6 +182,11 @@ namespace GravitasToolkit.Features.PcHud
 
         private static Sprite SpriteOf(KIconToggleMenu.ToggleInfo info)
         {
+            if (DupeLife.Ui.ColonyLifeMenu.Is(info))
+            {
+                // The other screens' icons are white; its own is the game's red one for morale.
+                return PcGlyphs.People;
+            }
             Sprite sprite = info.getSpriteCB != null ? info.getSpriteCB() : null;
             if (sprite == null && !string.IsNullOrEmpty(info.icon))
             {

@@ -17,6 +17,9 @@ namespace GravitasToolkit.Features.DupeLife.Ui
         /// <summary>The menu entry of the loaded colony (its button is made by the menu's Setup).</summary>
         private static ManagementMenu.ManagementMenuToggleInfo entry;
 
+        /// <summary>This entry of the management menu is Colony life.</summary>
+        public static bool Is(KIconToggleMenu.ToggleInfo info) => info != null && info == entry;
+
         public static void Install()
         {
             DupeLifeFeature.Patch(AccessTools.Method(typeof(KIconToggleMenu), nameof(KIconToggleMenu.Setup), new[] { typeof(List<KIconToggleMenu.ToggleInfo>) }),

@@ -40,7 +40,8 @@ where they like to be and feed their Fulfilment. Dupe Life adds nothing to the g
 - A **Life** tab in a Duplicant's details panel: Morale & Fulfilment (the game's morale, the two tracks with their
   level, trend, perks and a waiting perk choice, today's gain, the last 20 cycles), Needs, Likes, Relationships and
   Lately.
-- A **Colony life** screen in the top-right menu: figures (ties, lonely, cohesion, thriving, perks to choose), the
+- A **Colony life** screen in the top-right menu (with `PcHud` on, its own window: [pc-hud.md](pc-hud.md); both draw
+  from `Ui/LifeBoard.cs` and `Events/EventPlan.cs`): figures (ties, lonely, cohesion, thriving, perks to choose), the
   tracks followed, the next 14 cycles (planned events, print days, anniversaries), who to keep an eye on, the standing
   orders and the chronicle; a Relationships page lists every tie.
 - **Planned events** (`Events/`): click a cycle of the calendar to plan a party, a celebration (a Duplicant and their

@@ -146,5 +146,40 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString LostBy = "Lost by";
         public static LocString Nobody = "Nobody";
         public static LocString NoReport = "No report";
+
+        public static LocString Everything = "Everything";
+        public static LocString Ties = "Ties";
+        public static LocString Events = "Events";
+        public static LocString FindDuplicant = "Find a Duplicant";
+        public static LocString FigurePartnerships = "partnerships";
+        public static LocString FigureFriendships = "friendships";
+        public static LocString FigureRivalries = "rivalries";
+        public static LocString FigurePartners = "partners";
+        public static LocString FigureFriends = "friends";
+        public static LocString FigureRivals = "rivals";
+        public static LocString FigureThriving = "of {0} thriving";
+        public static LocString Partners = "Partners";
+        public static LocString BestFriends = "Best friends";
+        public static LocString Friends = "Friends";
+        public static LocString Rivals = "Rivals";
+        public static LocString Pair = "{0}, {1}";
+        public static LocString SinceCycle = "since cycle {0}";
+        public static LocString GettingWorse = "Getting worse";
+        public static LocString RivalsNow = "Rivals";
+        public static LocString RivalsToday = "Rivals since today";
+        public static LocString RivalsSince = "Rivals since cycle {0}";
+        public static LocString LonelyFor = "Lonely for {0} cycles";
+        public static LocString GrievingFor = "Grieving for {0}";
+        public static LocString ApartFor = "Partners, apart for {0} cycles";
+        public static LocString StandingOrders = "Standing orders";
+        public static LocString Together = "Together {0} cycles";
+        public static LocString BakesCake = "bakes the cake";
+        public static LocString PlanOn = "Plan an event · cycle {0}";
+        public static LocString PlannedOn = "Planned event · cycle {0}";
+        public static LocString AndFriends = "and friends ({0})";
+        public static LocString AnyCook = "Any cook";
+        public static LocString Bakes = "{0} bakes";
+        public static LocString CakeNeeds = "{0} × {1}, {2} stored";
+        public static LocString PerkLost = "Lost if {0} drops below {1}.";
     }
 }
