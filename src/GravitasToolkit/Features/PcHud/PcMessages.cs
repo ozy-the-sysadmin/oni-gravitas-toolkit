@@ -43,6 +43,16 @@ namespace GravitasToolkit.Features.PcHud
 
         public override string Name => "Messages";
 
+        /// <summary>The window, x right and y down from the screen's top left; empty when there is none.</summary>
+        public static Rect WindowRect
+        {
+            get
+            {
+                RectTransform rt = part?.window;
+                return rt != null ? new Rect(rt.anchoredPosition.x, -rt.anchoredPosition.y, rt.sizeDelta.x, rt.sizeDelta.y) : default;
+            }
+        }
+
         public override void Build(RectTransform root)
         {
             holder = root;
@@ -213,6 +223,7 @@ namespace GravitasToolkit.Features.PcHud
             float left = PcLayout.Margin + PcAlerts.Width + 14f, top = PcAlerts.Top;
             window = PcKit.Panel(holder, "Message", left, top, Width, 200f, PcPanelKind.Solid);
             PcHoverCard.Cover(window);
+            WindowMove.Title(window, HeadHeight - 8f, "Message");
             PcMessageScreen screen = window.gameObject.AddComponent<PcMessageScreen>();
             screen.Close = Close;
             screen.ConsumeMouseScroll = true;
@@ -253,7 +264,6 @@ namespace GravitasToolkit.Features.PcHud
             }
             h += Foot;
             window.sizeDelta = new Vector2(Width, h);
-            WindowMove.Title(window, HeadHeight - 8f, "Message");
             LocText head = PcKit.Label(window, "Title", string.Empty, Side, 18f, Width - Side - 74f, 40f, 27f, T.T0, false, true);
             PcKit.SetFitted(head, title, Width - Side - 74f, 27f, 21f, 50f);
             PcButton close = PcKit.Button(window, "Close", Width - 18f - 36f, 20f, 36f, 36f, PcGlyphs.Cross, 18f, null, null, Close);

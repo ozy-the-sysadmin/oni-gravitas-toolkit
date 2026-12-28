@@ -33,6 +33,8 @@ namespace GravitasToolkit.Features
         private const float CloseSize = 28f;
         private const float BarHeight = 3f;
         private const float Gap = 12f;
+        /// <summary>As high as the longest achievement makes it.</summary>
+        private const float MostHeight = 160f;
         /// <summary>The tracker's pinned list's slot under the management buttons (its 60 canvas units at 1440p).</summary>
         private const float GameRest = 66f;
 
@@ -84,7 +86,12 @@ namespace GravitasToolkit.Features
 
         protected override RectTransform Panel => panel;
 
-        protected override bool Held => held();
+        protected override bool Held => held() || Themed && !FindPlace(out _);
+
+        /// <summary>It would cover the PC interface's message window and its ×.</summary>
+        protected override bool InTheWay => look.Glass && PcMessages.WindowRect.Overlaps(new Rect(panel.anchoredPosition.x, rest, Width, height));
+
+        private static bool Themed => PcHud.PcHud.Serves && PcHudLayer.Shown;
 
         protected override bool Same(News a, News b) => a.Id == b.Id && a.Lost == b.Lost;
 
@@ -146,7 +153,7 @@ namespace GravitasToolkit.Features
             {
                 return false;
             }
-            look = PcHud.PcHud.Serves && PcHudLayer.Shown ? GlassLook(next.Lost) : GameLook(next.Lost);
+            look = Themed ? GlassLook(next.Lost) : GameLook(next.Lost);
             Build((RectTransform)screens.ssOverlayCanvas.transform, info, next.Lost);
             moreShown = -1;
             return true;
@@ -167,6 +174,10 @@ namespace GravitasToolkit.Features
 
             float screenW = size.x * k;
             float x = Mathf.Round((screenW - Width) / 2f);
+            if (look.Glass)
+            {
+                FindPlace(out x);
+            }
             panel = PcKit.Rect(root, "Toast", x, 0f, Width, 100f);
             back = UiKit.Image(panel, look.Back, look.Shape, true);
             edge = UiKit.Image(UiKit.Fill(panel, "Edge"), look.Edge, look.Outline);
@@ -218,6 +229,23 @@ namespace GravitasToolkit.Features
 
             rest = RestTop(x);
         }
+
+        /// <summary>The middle of the PC interface's screen, else right or left of its message window; false: no room beside that.</summary>
+        private static bool FindPlace(out float x)
+        {
+            Rect message = PcMessages.WindowRect;
+            x = Mathf.Round((PcLayout.Width - Width) / 2f);
+            if (Clear(message, x))
+            {
+                return true;
+            }
+            float right = message.xMax + Gap, left = message.xMin - Gap - Width;
+            // Over the resources column only when nothing else is left.
+            x = right + Width <= PcLayout.ColumnLeft || left < PcLayout.Margin ? right : left;
+            return x + Width <= PcLayout.Right;
+        }
+
+        private static bool Clear(Rect message, float x) => !message.Overlaps(new Rect(x, PcLayout.NoticeTop(x, x + Width), Width, MostHeight));
 
         /// <summary>
         /// Where it rests: with the PC interface, level with the top row when it fits between the time panel and the
