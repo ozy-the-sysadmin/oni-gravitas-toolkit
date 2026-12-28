@@ -91,11 +91,12 @@ namespace GravitasToolkit.Features.PcHud
 
         public void Section(string caption, Func<string> right = null)
         {
-            bool bar = T.Section.a > 0f && !string.IsNullOrEmpty(caption);
+            // Where windows have a bar under a caption, the card has the words alone, without a line over them.
+            bool alone = T.Section.a > 0f && !string.IsNullOrEmpty(caption);
             if (Y > 0f)
             {
                 Y += 12f;
-                if (!bar)
+                if (!alone)
                 {
                     PcKit.Rule(Content, "Rule", 0f, Y, Width, 1f);
                 }
@@ -108,15 +109,15 @@ namespace GravitasToolkit.Features.PcHud
             Caption(caption, Y);
             if (right != null)
             {
-                Text("CaptionRight", right, Side + Inner * 0.4f, Y, Inner * 0.6f - (bar ? 10f : 0f), 18f, 15f, T.T2, true, TextAlignmentOptions.Right);
+                Text("CaptionRight", right, Side + Inner * 0.4f, Y, Inner * 0.6f, 18f, 15f, T.T2, true, TextAlignmentOptions.Right);
             }
-            Y += bar ? 31f : 27f;
+            Y += 27f;
         }
 
-        /// <summary>The small capitals over a section; returns their width. With something beside them, <paramref name="tight"/>.</summary>
-        public float Caption(string caption, float y, bool tight = false)
+        /// <summary>The small capitals over a section; returns their width.</summary>
+        public float Caption(string caption, float y)
         {
-            LocText label = PcKit.Caption(Content, UiText.Plain(caption), Side, y, Inner, tight);
+            LocText label = PcKit.Caption(Content, UiText.Plain(caption), Side, y, Inner, false);
             return PcKit.Width(label, label.text) + 2f * (label.rectTransform.anchoredPosition.x - Side);
         }
 

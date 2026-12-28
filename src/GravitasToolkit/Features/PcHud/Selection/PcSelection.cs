@@ -40,8 +40,6 @@ namespace GravitasToolkit.Features.PcHud
         private const float ActionText = 13.5f;
         private const float ActionLine = 18f;
         private const float TabIconSize = 24f;
-        /// <summary>Between two names on a bar of tabs.</summary>
-        private const float LeastBarGap = 16f;
 
         /// <summary>The game's "Storing: 1 / 2 kg" (Storage.capacityStatusItem): the card has it under Stored.</summary>
         private const string StoredStatus = "StorageLocker";
@@ -262,7 +260,7 @@ namespace GravitasToolkit.Features.PcHud
                     tabs.Add(Tab.Details);
                 }
                 // With nothing to set, only what has errands waiting shows the tab.
-                if (PcGamePanel.Valid(PcGamePanel.Chores, target) && (settings || errands.Any(target)))
+                if (PcGamePanel.Valid(PcGamePanel.Chores, target) && (settings && !PcPod.Serves(target) || errands.Any(target)))
                 {
                     tabs.Add(Tab.Errands);
                 }
@@ -381,6 +379,10 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
             }
+            if (PcPod.Serves(target))
+            {
+                n = n * 31 + PcPod.Shape();
+            }
             return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(PcLayout.BarTop + PcLayout.Width) + (PcLayout.ListInColumn ? 1 : 0);
         }
 
@@ -418,6 +420,11 @@ namespace GravitasToolkit.Features.PcHud
             if (band != null)
             {
                 band.sizeDelta = new Vector2(band.sizeDelta.x, head.Y - T.Edge);
+            }
+            if (PcPod.Serves(target))
+            {
+                BelowBand();
+                PcPod.DrawPrintables(card, head, target, CardWidth);
             }
             DrawStrip();
             float top = DrawTabs(head.Y);
@@ -647,11 +654,12 @@ namespace GravitasToolkit.Features.PcHud
             List<StatusItemGroup.Entry> states = new List<StatusItemGroup.Entry>();
             StatusItemGroup group = Group;
             bool orders = PcProduction.Serves(target);
+            bool pod = PcPod.Serves(target);
             bool stored = PcSettings.Screens().Any(screen => screen is CapacityControlSideScreen);
             for (int i = 0; group != null && i < group.Count; i++)
             {
                 StatusItemGroup.Entry entry = group[i];
-                if (IsProblem(entry) == problems && !entry.item.showInHoverCardOnly && !(stored && entry.item.Id == StoredStatus) && !(orders && PcProduction.Tells(target, entry)))
+                if (IsProblem(entry) == problems && !entry.item.showInHoverCardOnly && !(stored && entry.item.Id == StoredStatus) && !(pod && PcPod.Tells(entry.item)) && !(orders && PcProduction.Tells(target, entry)))
                 {
                     states.Add(entry);
                 }
@@ -669,7 +677,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            BelowBand();
+            if (!PcPod.Serves(target))
+            {
+                BelowBand();
+            }
             const float x = 14f, textX = 44f;
             float w = CardWidth - 28f;
             Color edge = IsDanger(problems[0]) ? T.Danger : T.Att;
@@ -832,17 +843,11 @@ namespace GravitasToolkit.Features.PcHud
 
         private float DrawTabs(float y)
         {
-            // On a bar the tabs share its width, the lit one is a page.
-            bool bar = T.Tabs.a > 0f;
-            if (bar)
-            {
-                UiKit.Image(PcKit.Rect(card, "TabsBar", T.Edge, y, CardWidth - 2f * T.Edge, 44f), T.Tabs);
-            }
-            else
+            if (T.Band.a <= 0f)
             {
                 PcKit.Rule(card, "TabsRule", 0f, y, CardWidth, 1f);
             }
-            float size = 16.5f;
+            const float size = 16.5f;
             float gap = 22f;
             float total = tabs.Sum(one => UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) + gap) - gap;
             // With no room for all names, an added tab shows its picture, as the game does beside the name.
@@ -856,30 +861,19 @@ namespace GravitasToolkit.Features.PcHud
                 gap = Mathf.Max(10f, gap - (total - CardWidth + 40f) / (tabs.Count - 1));
             }
             float x = 20f;
-            if (bar)
-            {
-                float names = total - gap * (tabs.Count - 1), room = CardWidth - 2f * T.Edge;
-                gap = (room - names) / tabs.Count;
-                if (gap < LeastBarGap)
-                {
-                    size = Mathf.Max(13f, size * (room - LeastBarGap * tabs.Count) / names);
-                    gap = (room - names * size / 16.5f) / tabs.Count;
-                }
-                x = T.Edge + gap / 2f;
-            }
             foreach (Tab one in tabs)
             {
                 Tab picked = one;
                 bool on = one == tab;
                 bool added = one >= Tab.Added;
                 Sprite icon = added && icons ? PcGamePanel.TabIcon(AddedId(one)) : null;
-                float w = icon != null ? TabIconSize : UiText.Width(TabName(one), UiText.Body(17, T.T0, true)) * size / 16.5f;
-                float side = bar ? gap / 2f - 1f : 6f;
-                RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - side, y + 1f, w + 2f * side, bar ? 43f : 42f);
+                float w = icon != null ? TabIconSize : UiText.Width(TabName(one), UiText.Body(17, T.T0, true));
+                const float side = 6f;
+                RectTransform rt = PcKit.Rect(card, "Tab " + TabName(one), x - side, y + 1f, w + 2f * side, 42f);
                 PcButton button = rt.gameObject.AddComponent<PcButton>();
-                button.Back = UiKit.Image(rt, bar && on ? T.TabOn : Color.clear, null, true);
-                button.RestColour = bar && on ? T.TabOn : Color.clear;
-                button.HoverColour = bar && on ? T.TabOn : PcTheme.A(T.Ink, 0.06f);
+                button.Back = UiKit.Image(rt, Color.clear, null, true);
+                button.RestColour = Color.clear;
+                button.HoverColour = PcTheme.A(T.Ink, 0.06f);
                 button.Clicked = () =>
                 {
                     tab = picked;
@@ -888,26 +882,23 @@ namespace GravitasToolkit.Features.PcHud
                 };
                 if (icon != null)
                 {
-                    PcKit.Icon(rt, "Icon", icon, side, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : bar ? T.T1 : T.T2);
+                    PcKit.Icon(rt, "Icon", icon, side, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : T.T2);
                 }
                 else
                 {
-                    PcKit.Label(rt, "Text", TabName(one), side, 0f, w + 6f, 42f, size, on ? T.T0 : bar ? T.T1 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
+                    PcKit.Label(rt, "Text", TabName(one), side, 0f, w + 6f, 42f, size, on ? T.T0 : T.T2, true).overflowMode = TextOverflowModes.Overflow;
                 }
                 if (added)
                 {
                     PcMirror.Tip(rt.gameObject, PcGamePanel.TabTip(AddedId(one)));
                 }
-                if (on && !bar)
+                if (on)
                 {
                     PcKit.Plate(rt, "On", 6f, 39f, w, 3f, T.Acc);
                 }
                 x += w + gap;
             }
-            if (!bar)
-            {
-                PcKit.Rule(card, "TabsEnd", 0f, y + 43f, CardWidth, 1f);
-            }
+            PcKit.Rule(card, "TabsEnd", 0f, y + 43f, CardWidth, 1f);
             return y + 44f;
         }
 

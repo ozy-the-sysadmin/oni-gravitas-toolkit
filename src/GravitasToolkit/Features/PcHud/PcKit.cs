@@ -104,12 +104,12 @@ namespace GravitasToolkit.Features.PcHud
             });
         }
 
-        /// <summary>A small capital heading, on a bar over <paramref name="w"/> where the theme has one (over the text only when <paramref name="tight"/>).</summary>
-        public static LocText Caption(Transform parent, string text, float x, float y, float w, bool tight = false)
+        /// <summary>A small capital heading, with <paramref name="onBar"/> on a bar over <paramref name="w"/> where the theme has one.</summary>
+        public static LocText Caption(Transform parent, string text, float x, float y, float w, bool onBar = true)
         {
             const float Pad = 10f, BarHeight = 28f;
             PcTheme t = T;
-            bool bar = t.Section.a > 0f;
+            bool bar = onBar && t.Section.a > 0f;
             RectTransform back = bar ? Rect(parent, "CaptionBar", x, y - 5f, w, BarHeight) : null;
             float inset = bar ? Pad : 0f;
             LocText label = Label(parent, "Caption", string.Empty, x + inset, y, w - 2f * inset, 18f, 13.5f, t.SectionText, true);
@@ -118,10 +118,6 @@ namespace GravitasToolkit.Features.PcHud
             if (bar)
             {
                 UiKit.Image(back, t.Section, PcShapes.Fill(t.RadiusS, 0f));
-                if (tight)
-                {
-                    back.sizeDelta = new Vector2(Mathf.Min(w, Width(label, label.text) + 2f * Pad), BarHeight);
-                }
             }
             return label;
         }

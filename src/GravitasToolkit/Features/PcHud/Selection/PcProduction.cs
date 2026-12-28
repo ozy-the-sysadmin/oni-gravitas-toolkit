@@ -388,7 +388,7 @@ namespace GravitasToolkit.Features.PcHud
             if (listed.Count >= SearchFrom)
             {
                 page.Section(null);
-                float left = page.Caption(fab.SideScreenSubtitleLabel, page.Y + 9f, true) + 14f;
+                float left = page.Caption(fab.SideScreenSubtitleLabel, page.Y + 9f) + 14f;
                 search = PcSettings.DrawSearch(page, PcSelectionText.FindRecipe, left, redraw);
             }
             else

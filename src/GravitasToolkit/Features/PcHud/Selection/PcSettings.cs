@@ -80,6 +80,10 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 PcProduction.Draw(page, target, redraw);
             }
+            else if (type == typeof(TelepadSideScreen))
+            {
+                PcPod.Draw(page, redraw);
+            }
             else if (type == typeof(CapacityControlSideScreen))
             {
                 DrawCapacity(page, target.GetComponent<IUserControlledCapacity>() ?? target.GetSMI<IUserControlledCapacity>());
@@ -116,6 +120,20 @@ namespace GravitasToolkit.Features.PcHud
             else if (screen is TagListSideScreen)
             {
                 return DrawTags(page, screen, redraw);
+            }
+            else if (type == typeof(LoreBearerSideScreen))
+            {
+                LoreBearer lore = target.GetComponent<LoreBearer>();
+                // On the pod, which has more to offer, only while there is something to read.
+                if (lore.SidescreenButtonInteractable() || !PcPod.Serves(target))
+                {
+                    page.Section(screen.GetTitle());
+                    page.Button(lore.SidescreenButtonText, lore.SidescreenButtonTooltip, lore.SidescreenButtonInteractable(), () =>
+                    {
+                        lore.OnSidescreenButtonPressed();
+                        redraw();
+                    });
+                }
             }
             else if (type == typeof(ButtonMenuSideScreen))
             {

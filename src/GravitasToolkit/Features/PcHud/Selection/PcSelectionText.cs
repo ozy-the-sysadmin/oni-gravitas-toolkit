@@ -24,6 +24,11 @@ namespace GravitasToolkit.Features.PcHud
 
         public static LocString Status = "Status";
         public static LocString NextErrands = "Next errands";
+        public static LocString ChoosePrintable = "Choose a printable";
+        public static LocString NextPrint = "Next print";
+        public static LocString ColonyGoals = "Colony goals";
+        public static LocString DoneOf = "{0} of {1}";
+        public static LocString HavePoints = "Duplicants with a skill point to spend: {0}";
         public static LocString NoErrands = "No errands";
         public static LocString Nobody = "Nobody can do it";
         public static LocString OpenSkills = "Open Skills";

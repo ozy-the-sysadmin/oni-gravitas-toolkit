@@ -41,8 +41,10 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcResearchWindow.cs`, `PcResearchSearch.cs`, `PcResearchData.cs` | Research: the queue, one branch of the tree at a time; the search; what each research unlocks |
 | `Screens/PcReportsWindow.cs`, `PcReportsChart.cs`, `PcReportsData.cs` | Reports: the values of a cycle, the picked one with what made and used it; its curve; the game's reports, read only |
 | `Screens/PcColonyLifeWindow.cs` | Colony life (`DupeLife`): who needs the player, the coming cycles, planning an event, the chronicle, relationships. Reads and changes everything through Dupe Life's `LifeBoard` and `EventPlan` |
+| `Screens/PcDatabaseWindow.cs`, `PcDatabaseIndex.cs`, `PcDatabaseArticle.cs`, `PcDatabasePage.cs` | Database: the list and the search; what articles there are and where; one article of the game read into sections; the drawing of it. The game's `CodexScreen.ChangeArticle` leads here |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
+| `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
 | `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
@@ -66,7 +68,7 @@ a window back.
 - A moved card leaves the resources column shown; so does a window dragged clear of the column.
 - It takes no clicks (`IPointerClickHandler`), or the Deck's D-pad would stop on titles.
 - The Performance window and the Blueprint viewer keep the places they already saved; a double click works there too.
-- With this interface on, the game's own titled windows move too (`PcGamePieces`): Vitals, Database, another mod's
+- With this interface on, the game's own titled windows move too (`PcGamePieces`): Vitals, another mod's
   management screen over the HUD, All Resources, All Diagnostics, the two debug tool windows. The two lists lie under
   our layer; once moved they are drawn over it. All of it goes back to the game when the interface goes.
 - HUD parts stay fixed, and so does the blueprint list, which stands in the column's place.
