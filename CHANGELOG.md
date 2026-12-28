@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.48.0 - 2026-12-28
+
+### New
+- Vitals is redrawn: each asteroid shows who is in trouble with what, a click on a vital lists everyone worst first, and a click on a Duplicant shows what their values come from. <!-- PcHud -->
+
 ## v0.47.1 - 2026-12-28
 
 ### Changed
