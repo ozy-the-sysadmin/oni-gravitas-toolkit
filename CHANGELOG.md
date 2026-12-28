@@ -2,6 +2,19 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.44.0 - 2026-12-28
+
+### New
+- PC interface: a Database window in its own look, with search, the other articles of the category beside the one you read, and recipes drawn as lines. <!-- PcHud -->
+
+### Changed
+- PC interface: in the Base game look the tabs and section titles of the selection card no longer stand on grey bars. <!-- PcHud -->
+- PC interface: in the Skills window every skill a Duplicant is interested in carries the game's heart. <!-- PcHud -->
+- PC interface: the Printing Pod offers its printables under its name on every tab, and the colony goals take one line each, with their steps on a click. <!-- PcHud -->
+
+### Fixed
+- PC interface: the Printing Pod and other buildings no longer list a personal errand such as Learn Skill while no Duplicant is coming for it. <!-- PcHud -->
+
 ## v0.43.0 - 2026-12-28
 
 ### New
