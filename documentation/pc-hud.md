@@ -48,6 +48,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
 | `Selection/PcInside.cs` | What is inside a building, under its problems; what it cannot use is in red |
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
+| `Selection/PcSettingsDials.cs`, `PcAccess.cs` | Settings drawn in place of the game's side screens: doors, valves, timers, switches, sensors, stations; who may pass a door or a rocket's hatch |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
 | `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
@@ -305,12 +306,17 @@ into the new card when the card is drawn again.
   give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's
   hidden panel still holds the choice, and its own button plants, cancels and uproots. Facts are read from the plant's
   parts; needs it does not know are written as the game words them.
+- **Other settings** (`PcSettingsDials`): one that fails to draw is remembered and the game's own control is borrowed for it.
+- **Errands nobody takes**: "Waiting for someone free" when all are busy or the same is brought elsewhere first, else "Nobody
+  can do it", with the reasons under it. The game's list leaves deliveries out for a Duplicant when the way is blocked or
+  a better one brings the same, so those two are worked out (`PcSelectionErrands.WhyNot`).
 - **Stored food**: each row says how fresh it is (a range when pieces differ) and its germs; amber when stale or germy.
 - **Game buttons**: when they are all there is to set, they stand on Overview and there is no Settings tab; on a vent (Analyze) above the tabs.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
   its own with its own count: a line of Recipes shows the total and changes the chosen material's; Orders has a line for
-  each. Another material picked on an order moves the order to it. If this part fails for a building, the game's side
+  each. Where one ingredient has a choice, the open recipe gives each material its own count and forever, and the line only
+  shows the total ("∞ + 5"). Another material picked on an order moves the order to it. If this part fails for a building, the game's side
   screen is borrowed for it.
 - **Starmap** (Spaced Out; the base game's stays the game's): the map is the game's `ClusterMapScreen`, one panel in the
   column's place serves it. A part says with `PcPart.Stands` whether it has its place on the screen: the build,
