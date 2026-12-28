@@ -2,6 +2,19 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.39.0 - 2026-12-27
+
+### New
+- Every search field of the PC interface has an × to clear it. <!-- PcHud -->
+
+### Changed
+- PC interface: the selection card keeps the priority at the bottom on every tab and shows all problems in one place. <!-- PcHud -->
+- PC interface: production buildings list their orders and recipes in the selection card; a click on a recipe opens it in place, and counts can be typed. <!-- PcHud -->
+
+### Fixed
+- PC interface: hints in the selection card open beside it instead of over its buttons. <!-- PcHud -->
+- PC interface: text fields are readable in the Gravitas theme. <!-- PcHud -->
+
 ## v0.38.0 - 2026-12-27
 
 ### New
