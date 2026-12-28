@@ -2,6 +2,18 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.41.0 - 2026-12-27
+
+### New
+- PC interface: windows, the selection card and the Starmap panel move by their title and stay where you put them; a double click on the title puts them back. <!-- PcHud -->
+- The windows of this mod (options, New colony, achievements, Colony life, dialogs) move by their title and stay where you put them; a double click on the title puts them back.
+
+### Changed
+- Blueprints: a double click on the viewer's title puts it back where it opens. <!-- Blueprints -->
+
+### Fixed
+- PC interface: the notice of an achievement no longer covers the message window. <!-- PcHud+AchievementTrackerToast -->
+
 ## v0.40.0 - 2026-12-27
 
 ### New
