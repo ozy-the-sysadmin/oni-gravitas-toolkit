@@ -937,6 +937,12 @@ namespace GravitasToolkit.Features.PcHud
                     : text + "\n\n" + ((string)UI.BUILDINGEFFECTS.TOOLTIPS.COMPLEXFABRICATOR_SPEED_MODIFIER_TITLE).Replace("{BASE}", recipe.time + seconds) + fab.GetSpeedModifierProvidersList();
             };
 
+            if (!recipe.IsRequiredTechOrPOIUnlocked() && fab.GetRecipeQueueCount(recipe) == 0)
+            {
+                // Nothing can be ordered before its research.
+                page.Space(h + 4f);
+                return;
+            }
             string forever = UI.UISIDESCREENS.FABRICATORSIDESCREEN.RECIPE_FOREVER;
             float nameW = UiText.Width(forever, UiText.Body(15, T.T1, true)) + 6f;
             RectTransform right = PcKit.Rect(page.Content, "Forever", x + w - nameW - 58f, page.Y + 5f, nameW + 58f, 36f);
