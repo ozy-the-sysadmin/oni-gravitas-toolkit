@@ -66,9 +66,9 @@ The second layer uses the Default material: an effect's own (Simple) shader igno
 hair outside the head stayed dark while the Duplicant was selected or hovered. `HairLayer` copies the body's highlight,
 tint and overlay colours while it is shown.
 
-Faces: the chewing cheeks (`snapto_cheek`, eating anims) come from head_swap's `cheek_<mouth>`; `cheek_005` is Jorge's
-beard, so ours with face/mouth 5 (Mei, Tova, Wren, Lucien, Rufus, Corwin, Jinx) get `cheek_001` tinted to face 5's skin
-(`ExtraDuplicants`, on `MinionIdentity.OnSpawn`).
+Faces: never give one of ours face or mouth 5. It is Jorge's, with his beard painted into the pictures: head_swap's
+`headshape_005` (frames 1-3), `mouth_005` (frames 7, 12, 15, 16, 53) and `cheek_005`. Those that wore it have face 4; a
+colony saved before gets it when it loads (`ExtraDuplicants`, before `MinionIdentity.OnSpawn`).
 
 ## Save safety
 
