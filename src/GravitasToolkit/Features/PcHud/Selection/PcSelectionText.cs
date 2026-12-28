@@ -31,6 +31,12 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString HavePoints = "Duplicants with a skill point to spend: {0}";
         public static LocString NoErrands = "No errands";
         public static LocString Nobody = "Nobody can do it";
+        public static LocString Waiting = "Waiting for someone free";
+        public static LocString Busy = "Busy with something more important";
+        public static LocString SameFirst = "Another delivery of the same comes first";
+        public static LocString NoneToBring = "None here: {0}";
+        public static LocString CannotFetch = "Out of reach or already taken: {0}";
+        public static LocString People = "{0} Duplicants";
         public static LocString OpenSkills = "Open Skills";
 
         public static LocString Priority = "Priority";

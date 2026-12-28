@@ -433,8 +433,8 @@ namespace GravitasToolkit.Features.PcHud
             return row;
         }
 
-        /// <summary>A slider with the value in a box to type in. Range in the setting's own unit.</summary>
-        public void Slider(string name, Func<float> get, Action<float> set, Func<float, float> toShare, Func<float, float> fromShare, Func<float, string> number, string unit,
+        /// <summary>A slider with the value in a box to type in, in the setting's own unit. Returns the strip, for a tooltip.</summary>
+        public RectTransform Slider(string name, Func<float> get, Action<float> set, Func<float, float> toShare, Func<float, float> fromShare, Func<float, string> number, string unit,
             string tooltip, Func<float, float> typedValue = null)
         {
             const float boxW = 92f;
@@ -491,10 +491,11 @@ namespace GravitasToolkit.Features.PcHud
             });
             PcKit.Tip(area.gameObject, tooltip);
             Y += 30f;
+            return area;
         }
 
-        /// <summary>A row of choices, one lit; <paramref name="left"/> is the room for a name before them.</summary>
-        public void Choice(IList<string> names, Func<int> on, Action<int> pick, float fontSize = 16f, IList<string> tooltips = null, float left = 0f)
+        /// <summary>A row of choices, one lit; <paramref name="left"/> is the room for a name before them, <paramref name="silent"/> when picking plays its own sound.</summary>
+        public void Choice(IList<string> names, Func<int> on, Action<int> pick, float fontSize = 16f, IList<string> tooltips = null, float left = 0f, bool silent = false)
         {
             float gap = 5f;
             float w = (Inner - left - gap * (names.Count - 1)) / names.Count;
@@ -506,6 +507,7 @@ namespace GravitasToolkit.Features.PcHud
                 RectTransform rt = PcKit.Rect(Content, "Choice " + names[i], Side + left + i * (w + gap), Y, w, 36f);
                 PcButton button = rt.gameObject.AddComponent<PcButton>();
                 button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(8f, 0f), true);
+                button.Silent = silent;
                 button.Clicked = () =>
                 {
                     pick(index);

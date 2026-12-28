@@ -505,14 +505,55 @@ namespace GravitasToolkit.Features.PcHud
             {
                 DrawResearch(page, line, category.First.requiredTech);
             }
+            else if (Varying(category) >= 0 && (line.Open || category.Recipes.Count(recipe => fab.GetRecipeQueueCount(recipe) != 0) > 1))
+            {
+                // Each material has its own count, under the open line.
+                DrawTotal(page, line, category);
+            }
             else
             {
                 DrawStepper(page, line, key, () => fab.GetRecipeCategoryQueueCount(category.Id), by => Step(category, by), typed => Type(category, typed));
             }
             if (line.Open)
             {
-                DrawOpen(page, line, category, () => Chosen(category), Choose, redraw);
+                DrawOpen(page, line, category, () => Chosen(category), Choose, redraw, Varying(category));
             }
+        }
+
+        /// <summary>The one ingredient of these recipes with a choice of materials, so that each material is one recipe; -1 for none, several or before research.</summary>
+        private static int Varying(Category category)
+        {
+            if (!category.First.IsRequiredTechOrPOIUnlocked())
+            {
+                return -1;
+            }
+            int found = -1;
+            for (int i = 0; i < category.First.ingredients.Length; i++)
+            {
+                Tag first = category.First.ingredients[i].material;
+                if (category.Recipes.Any(recipe => recipe.ingredients[i].material != first))
+                {
+                    if (found >= 0)
+                    {
+                        return -1;
+                    }
+                    found = i;
+                }
+            }
+            return found >= 0 && category.Recipes.Count(recipe => Found(recipe.ingredients[found].material) || fab.GetRecipeQueueCount(recipe) != 0) > 1 ? found : -1;
+        }
+
+        /// <summary>All that is ordered of a category whose materials are counted one by one: "∞ + 5".</summary>
+        private static void DrawTotal(PcPage page, Line line, Category category)
+        {
+            string Text()
+            {
+                int sum = category.Recipes.Sum(recipe => Mathf.Max(0, fab.GetRecipeQueueCount(recipe)));
+                bool forever = category.Recipes.Any(recipe => fab.GetRecipeQueueCount(recipe) == ComplexFabricator.QUEUE_INFINITE);
+                return !forever ? sum > 0 ? sum.ToString(CultureInfo.InvariantCulture) : string.Empty : sum > 0 ? "∞ + " + sum.ToString(CultureInfo.InvariantCulture) : "∞";
+            }
+            LocText label = PcKit.Label(line.Row, "Total", Text(), line.Row.sizeDelta.x - 8f - StepperWidth, 0f, StepperWidth, line.Height, 17f, T.T0, true, false, TextAlignmentOptions.Center);
+            page.Every(() => UiKit.SetText(label, Text()));
         }
 
         /// <summary>The chosen materials by name, and what of them is short.</summary>
@@ -650,34 +691,49 @@ namespace GravitasToolkit.Features.PcHud
             return line;
         }
 
-        /// <summary>A recipe that takes something apart, on one line: what goes in, an arrow, pictures of what comes out.</summary>
+        /// <summary>A recipe that takes something apart, on two lines: what goes in, then an arrow and all that comes out, each with its picture and name.</summary>
         private static Line DrawMaterialLine(PcPage page, string key, Category category, bool makeable, System.Action redraw)
         {
-            const float x = PcPage.Side - 8f, textX = 48f, arrowW = 28f, picture = 28f, step = picture + 4f;
+            const float x = PcPage.Side - 8f, textX = 48f, arrowW = 22f, picture = 30f, small = 20f, smallH = 21f;
             ComplexRecipe recipe = Chosen(category);
             string name = string.Join(", ", recipe.ingredients.Select(NameOf));
             float w = page.Inner + 16f, alpha = makeable ? 1f : 0.45f;
-            float room = w - textX - StepperWidth - 20f - arrowW - recipe.results.Length * step;
+            float room = w - textX - StepperWidth - 20f;
             Line line = new Line { Top = page.Y, Open = open == key };
             tops[key] = page.Y;
             line.Row = PcKit.Rect(page.Content, "Line " + name, x, page.Y, w, RecipeHeight);
             line.Back = UiKit.Image(line.Row, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
             LocText title = PcKit.Label(line.Row, "Name", string.Empty, textX, 0f, room, 24f, 16.5f, makeable ? T.T0 : T.T2, true);
-            LocText left = PcKit.Label(line.Row, "Left", string.Empty, textX, 0f, 0f, RecipeHeight, 14.5f, T.Att, true);
+            LocText left = PcKit.Label(line.Row, "Left", string.Empty, textX, 0f, 0f, 24f, 14.5f, T.Att, true);
             string stock = Left(recipe) ?? string.Empty;
             float stockW = stock.Length > 0 ? Mathf.Ceil(PcKit.Width(left, stock)) + 8f : 0f;
             float nameH = Wrap(title, name, room - stockW);
-            line.Height = Mathf.Max(RecipeHeight, nameH + 12f);
-            line.Row.sizeDelta = new Vector2(w, line.Height);
-            Tuple<Sprite, Color> from = Def.GetUISprite(recipe.ingredients[0].material);
-            PcKit.Icon(line.Row, "Icon", from?.first, 10f, (line.Height - picture) / 2f, picture, picture, PcTheme.A(from?.second ?? Color.white, alpha));
-            RectTransform makes = PcKit.Rect(line.Row, "Makes", 0f, 0f, arrowW + recipe.results.Length * step, line.Height);
-            PcKit.Label(makes, "Arrow", "→", 0f, 0f, arrowW, line.Height, 17f, T.T2, false, false, TextAlignmentOptions.Center);
-            for (int i = 0; i < recipe.results.Length; i++)
+
+            RectTransform makes = PcKit.Rect(line.Row, "Makes", textX, 0f, room, smallH);
+            PcKit.Label(makes, "Arrow", "→", 0f, 0f, arrowW, smallH, 15f, T.T2);
+            float at = arrowW, down = 0f;
+            foreach (ComplexRecipe.RecipeElement part in recipe.results)
             {
-                Tuple<Sprite, Color> made = Def.GetUISprite(recipe.results[i].material, recipe.results[i].facadeID);
-                PcKit.Icon(makes, "Result", made?.first, arrowW + i * step, (line.Height - picture) / 2f, picture, picture, PcTheme.A(made?.second ?? Color.white, alpha));
+                string product = NameOf(part);
+                LocText label = PcKit.Label(makes, "Result", string.Empty, 0f, 0f, room, smallH, 14.5f, T.T2);
+                float productW = Mathf.Min(Mathf.Ceil(PcKit.Width(label, product)) + 2f, room - arrowW - small - 5f);
+                if (at > arrowW && at + small + 5f + productW > room)
+                {
+                    at = arrowW;
+                    down += smallH;
+                }
+                Tuple<Sprite, Color> made = Def.GetUISprite(part.material, part.facadeID);
+                PcKit.Icon(makes, "ResultIcon", made?.first, at, down + (smallH - small) / 2f, small, small, PcTheme.A(made?.second ?? Color.white, alpha));
+                PcKit.SetFitted(label, product, productW, 14.5f, 12f, smallH);
+                UiKit.Place(label.rectTransform, at + small + 5f, down, productW, smallH);
+                at += small + 5f + productW + 10f;
             }
+            float makesH = down + smallH;
+            line.Height = nameH + makesH + 11f;
+            line.Row.sizeDelta = new Vector2(w, line.Height);
+            UiKit.Place(makes, textX, 5f + nameH, room, makesH);
+            Tuple<Sprite, Color> from = Def.GetUISprite(recipe.ingredients[0].material);
+            PcKit.Icon(line.Row, "Icon", from?.first, 9f, (line.Height - picture) / 2f, picture, picture, PcTheme.A(from?.second ?? Color.white, alpha));
             string shown = null;
             page.Every(() =>
             {
@@ -689,10 +745,9 @@ namespace GravitasToolkit.Features.PcHud
                 shown = text;
                 float textW = text.Length > 0 ? Mathf.Ceil(PcKit.Width(left, text)) + 8f : 0f;
                 float nameW = Mathf.Min(room - textW, Mathf.Ceil(title.GetPreferredValues(name, room - textW, 0f).x) + 2f);
-                UiKit.Place(title.rectTransform, textX, (line.Height - nameH) / 2f, nameW, nameH);
+                UiKit.Place(title.rectTransform, textX, 4f, nameW, nameH);
                 UiKit.SetText(left, text);
-                UiKit.Place(left.rectTransform, textX + nameW + 6f, 1f, textW, line.Height);
-                makes.anchoredPosition = new Vector2(textX + nameW + textW, 0f);
+                UiKit.Place(left.rectTransform, textX + nameW + 6f, 5f, textW, nameH);
             });
             OpenOnClick(line, key, redraw);
             page.Space(line.Height);
@@ -835,7 +890,8 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- An open line ----
 
-        private static void DrawOpen(PcPage page, Line line, Category category, Func<ComplexRecipe> now, Action<ComplexRecipe> choose, System.Action redraw)
+        private static void DrawOpen(PcPage page, Line line, Category category, Func<ComplexRecipe> now, Action<ComplexRecipe> choose, System.Action redraw,
+            int counted = -1)
         {
             ComplexRecipe recipe = now();
             // The box behind the line and what is under it, in one solid colour.
@@ -847,6 +903,16 @@ namespace GravitasToolkit.Features.PcHud
             Heading(page, PcSelectionText.Uses);
             for (int i = 0; i < recipe.ingredients.Length; i++)
             {
+                if (i == counted)
+                {
+                    foreach (ComplexRecipe one in category.Recipes.Where(one => Found(one.ingredients[counted].material) || fab.GetRecipeQueueCount(one) != 0))
+                    {
+                        DrawCounted(page, one, one.ingredients[counted]);
+                    }
+                    DrawUnseen(page, category.Recipes.Where(one => !Found(one.ingredients[counted].material) && fab.GetRecipeQueueCount(one) == 0)
+                        .Select(one => UiText.Plain(one.ingredients[counted].material.ProperName())).ToList(), false);
+                    continue;
+                }
                 DrawIngredient(page, line, category, recipe, i, choose, redraw);
             }
             if (recipe.consumedHEP > 0)
@@ -875,7 +941,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 DrawEffect(page, effect);
             }
-            DrawTime(page, recipe, now);
+            DrawTime(page, recipe, counted >= 0 ? null : now);
             box.sizeDelta = new Vector2(box.sizeDelta.x, page.Y - line.Top);
             page.Space(6f);
             openTop = line.Top;
@@ -921,9 +987,66 @@ namespace GravitasToolkit.Features.PcHud
                 Part(page, picture?.first, picture?.second ?? Color.white, UiText.Plain(material.ProperName()), amount, () => Stock(material) < need ? T.Att : T.T2,
                     choice ? recipe.ingredients[place].material == material ? 1 : 0 : -1, click);
             }
+            DrawUnseen(page, unknown, found.Count == 0);
+        }
+
+        /// <summary>A material with its own count: how much there is under its name, forever, and − n +.</summary>
+        private static void DrawCounted(PcPage page, ComplexRecipe recipe, ComplexRecipe.RecipeElement part)
+        {
+            const float x = PcPage.Side - 2f, textX = 46f, foreverW = 32f, h = 48f;
+            string key = "m" + recipe.id;
+            tops[key] = page.Y;
+            float w = page.Inner + 4f;
+            float textW = w - textX - StepperWidth - foreverW - 22f;
+            RectTransform row = PcKit.Rect(page.Content, "Counted " + part.material.Name, x, page.Y, w, h);
+            Tuple<Sprite, Color> picture = Def.GetUISprite(part.material);
+            PcKit.Icon(row, "Icon", picture?.first, 8f, (h - 28f) / 2f, 28f, 28f, picture?.second ?? Color.white);
+            string name = UiText.Plain(part.material.ProperName());
+            PcKit.SetFitted(PcKit.Label(row, "Name", string.Empty, textX, 4f, textW, 22f, 16f, T.T1), name, textW, 16f, 13f, 22f);
+            LocText left = PcKit.Label(row, "Stock", string.Empty, textX, 24f, textW, 20f, 14.5f, T.T2);
+            page.Every(() =>
+            {
+                UiKit.SetText(left, Of(part.material, Stock(part.material), part.amount));
+                left.color = Stock(part.material) < part.amount ? T.Att : T.T2;
+            });
+
+            RectTransform always = PcKit.Rect(row, "Forever", w - 8f - StepperWidth - 6f - foreverW, 7f, foreverW, 34f);
+            PcButton button = always.gameObject.AddComponent<PcButton>();
+            button.Back = UiKit.Image(always, Color.clear, PcShapes.Fill(9f, 0f), true);
+            LocText sign = PcKit.Label(always, "Sign", "∞", 0f, 0f, foreverW, 34f, 19f, T.T1, true, false, TextAlignmentOptions.Center);
+            PcKit.Tip(always.gameObject, UI.UISIDESCREENS.FABRICATORSIDESCREEN.RECIPE_FOREVER);
+            page.Every(() =>
+            {
+                bool on = fab.GetRecipeQueueCount(recipe) == ComplexFabricator.QUEUE_INFINITE;
+                button.RestColour = on ? T.T1 : PcTheme.A(T.Ink, 0.055f);
+                button.HoverColour = on ? T.T1 : PcTheme.A(T.Ink, 0.16f);
+                button.Refresh();
+                sign.color = on ? T.OnLight : T.T2;
+            });
+            button.Clicked = () =>
+            {
+                Hold(key);
+                Choose(recipe);
+                fab.SetRecipeQueueCount(recipe, fab.GetRecipeQueueCount(recipe) == ComplexFabricator.QUEUE_INFINITE ? 0 : ComplexFabricator.QUEUE_INFINITE);
+                page.Refresh();
+            };
+            DrawStepper(page, new Line { Row = row, Height = h }, key, () => fab.GetRecipeQueueCount(recipe), by =>
+            {
+                Choose(recipe);
+                Step(recipe, by);
+            }, typed =>
+            {
+                Choose(recipe);
+                fab.SetRecipeQueueCount(recipe, typed);
+            });
+            page.Space(h);
+        }
+
+        private static void DrawUnseen(PcPage page, List<string> unknown, bool all)
+        {
             if (unknown.Count > 0)
             {
-                string text = found.Count == 0 ? (string)UI.UISIDESCREENS.FABRICATORSIDESCREEN.NO_DISCOVERED_INGREDIENTS : string.Format(PcSelectionText.NotDiscovered, unknown.Count);
+                string text = all ? (string)UI.UISIDESCREENS.FABRICATORSIDESCREEN.NO_DISCOVERED_INGREDIENTS : string.Format(PcSelectionText.NotDiscovered, unknown.Count);
                 RectTransform row = Part(page, null, Color.white, text, null, null, -1, null);
                 PcKit.Tip(row.gameObject, string.Format(UI.UISIDESCREENS.FABRICATORSIDESCREEN.UNDISCOVERED_INGREDIENTS_IN_CATEGORY, "    • " + string.Join("\n    • ", unknown)));
             }
@@ -1023,7 +1146,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(h);
         }
 
-        /// <summary>The time for one, with what makes it shorter or longer, and the switch for "forever".</summary>
+        /// <summary>The time for one, with what makes it shorter or longer, and the switch for "forever" (<paramref name="now"/> null: none here).</summary>
         private static void DrawTime(PcPage page, ComplexRecipe recipe, Func<ComplexRecipe> now)
         {
             page.Space(8f);
@@ -1054,9 +1177,9 @@ namespace GravitasToolkit.Features.PcHud
                     : text + "\n\n" + ((string)UI.BUILDINGEFFECTS.TOOLTIPS.COMPLEXFABRICATOR_SPEED_MODIFIER_TITLE).Replace("{BASE}", recipe.time + seconds) + fab.GetSpeedModifierProvidersList();
             };
 
-            if (!recipe.IsRequiredTechOrPOIUnlocked() && fab.GetRecipeQueueCount(recipe) == 0)
+            if (now == null || !recipe.IsRequiredTechOrPOIUnlocked() && fab.GetRecipeQueueCount(recipe) == 0)
             {
-                // Nothing can be ordered before its research.
+                // Each material has its own switch, or nothing can be ordered before its research.
                 page.Space(h + 4f);
                 return;
             }

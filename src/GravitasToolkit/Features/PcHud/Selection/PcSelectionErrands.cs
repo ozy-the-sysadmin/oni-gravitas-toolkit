@@ -259,9 +259,91 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 if (able.Count == 0)
                 {
-                    page.Row(PcSelectionText.Nobody, null, null, null, null, null, 36f);
+                    DrawWhyNot(page, errand.Chore);
                 }
             }
+        }
+
+        /// <summary>What keeps everyone from it, the most common reason first.</summary>
+        private static void DrawWhyNot(PcPage page, Chore chore)
+        {
+            PcTheme t = PcTheme.Current;
+            Dictionary<string, List<string>> reasons = new Dictionary<string, List<string>>();
+            foreach (MinionIdentity who in Components.LiveMinionIdentities.Items)
+            {
+                if (who == null || who.GetMyParentWorldId() != chore.gameObject.GetMyParentWorldId())
+                {
+                    continue;
+                }
+                string why = WhyNot(who.GetComponent<ChoreConsumer>(), chore);
+                if (why == null)
+                {
+                    continue;
+                }
+                if (!reasons.TryGetValue(why, out List<string> names))
+                {
+                    reasons[why] = names = new List<string>();
+                }
+                names.Add(who.GetProperName());
+            }
+            // Someone will come once done with what they are at, or once the same is brought elsewhere.
+            bool later = reasons.ContainsKey(PcSelectionText.Busy) || reasons.ContainsKey(PcSelectionText.SameFirst);
+            page.Row(later ? PcSelectionText.Waiting : PcSelectionText.Nobody, null, null, null, null, null, 36f, 0f, later ? t.T1 : t.Att);
+            foreach (KeyValuePair<string, List<string>> reason in reasons.OrderByDescending(one => one.Value.Count))
+            {
+                List<string> names = reason.Value;
+                string count = names.Count == 1 ? names[0] : string.Format(PcSelectionText.People, names.Count);
+                RectTransform row = page.Row(reason.Key, () => count, t.T3, null, null, null, 36f, 0f, t.T2);
+                if (names.Count > 1)
+                {
+                    PcKit.Tip(row.gameObject, string.Join("\n", names));
+                }
+            }
+        }
+
+        /// <summary>Why this Duplicant does not take it, in the game's words where it has some; null when the game has not looked.</summary>
+        private static string WhyNot(ChoreConsumer consumer, Chore chore)
+        {
+            FetchChore fetch = chore as FetchChore;
+            foreach (Chore.Precondition.Context context in consumer.GetLastPreconditionSnapshot().failedContexts)
+            {
+                if (context.chore != chore || context.failedPreconditionId < 0 || context.failedPreconditionId >= chore.GetPreconditions().Count)
+                {
+                    continue;
+                }
+                Chore.Precondition condition = chore.GetPreconditions()[context.failedPreconditionId].condition;
+                if (condition.id == ChorePreconditions.instance.IsMoreSatisfyingEarly.id)
+                {
+                    return PcSelectionText.Busy;
+                }
+                if (fetch != null && condition.id == FetchChore.IsFetchTargetAvailable.id)
+                {
+                    string what = string.Join(", ", fetch.tags.Take(3).Select(tag => UiText.Plain(tag.ProperName())));
+                    WorldInventory inventory = chore.gameObject.GetMyWorld().worldInventory;
+                    return string.Format(fetch.tags.Any(tag => inventory.GetTotalAmount(tag, true) > 0f) ? PcSelectionText.CannotFetch : PcSelectionText.NoneToBring, what);
+                }
+                return string.IsNullOrEmpty(condition.description) ? null
+                    : UiText.Plain(condition.description.Replace("{Selected}", chore.gameObject.GetProperName()).Replace("{Assignee}", chore.driver != null ? chore.driver.GetProperName() : string.Empty));
+            }
+            if (fetch == null || fetch.destination == null)
+            {
+                return null;
+            }
+            // Deliveries never reach the list when the way is blocked, or when a better one brings the same (GlobalChoreProvider.UpdateFetches).
+            if (consumer.navigator.GetNavigationCost(fetch.destination) == -1)
+            {
+                return STRINGS.DUPLICANTS.CHORES.PRECONDITIONS.CAN_MOVE_TO;
+            }
+            return Ahead(fetch) ? PcSelectionText.SameFirst : null;
+        }
+
+        /// <summary>Another open delivery brings the same to the same kind of place, at least as urgent.</summary>
+        private static bool Ahead(FetchChore fetch)
+        {
+            return GlobalChoreProvider.Instance.fetchMap.TryGetValue(fetch.gameObject.GetMyParentWorldId(), out List<FetchChore> all)
+                && all.Any(other => other != fetch && !other.isNull && other.driver == null && other.destination != null && other.tagsHash == fetch.tagsHash && other.choreType == fetch.choreType
+                    && other.destination.fetchCategory == fetch.destination.fetchCategory && (other.masterPriority.priority_class > fetch.masterPriority.priority_class
+                        || other.masterPriority.priority_class == fetch.masterPriority.priority_class && other.masterPriority.priority_value >= fetch.masterPriority.priority_value));
         }
 
         /// <summary>Who could take it now, by their level for it.</summary>

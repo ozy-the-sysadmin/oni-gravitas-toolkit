@@ -52,6 +52,8 @@ namespace GravitasToolkit.Features.PcHud
         private readonly Dictionary<string, RectTransform> boxes = new Dictionary<string, RectTransform>();
         private readonly HashSet<string> way = new HashSet<string>();
         private PcLines lines;
+        private RectTransform gauge;
+        private const float PageHeadHeight = 56f, GaugeTop = 30f;
 
         private static SkillsScreen Game => ManagementMenu.Instance.skillsScreen;
 
@@ -346,10 +348,13 @@ namespace GravitasToolkit.Features.PcHud
             PageHead(page, face, name, w);
             float x = 50f + UiText.Width(name, UiText.Head(27, T.T0)) + 26f;
             int points = who.AvailableSkillpoints;
-            x += Fact(page, x, string.Format(points == 1 ? PcScreensText.SkillPoint : PcScreensText.SkillPoints, Strong(points.ToString(), T.T0)), Game.experienceBarTooltip) + 26f;
-            float morale = Morale(who), need = Need(who);
-            Fact(page, x, string.Format(PcScreensText.MoraleNeeds, Strong(morale.ToString(), T.T0), Strong(need.ToString(), need > morale ? T.Bad : T.T0)), Game.expectationsTooltip);
+            float pointsW = Fact(page, x, string.Format(points == 1 ? PcScreensText.SkillPoint : PcScreensText.SkillPoints, Strong(points.ToString(), T.T0)), Game.experienceBarTooltip);
+            DrawExperience(page, who, x, pointsW);
+            x += pointsW + 30f;
             string hat = HatOf(who);
+            float hatRoom = 60f + UiText.Width(PcScreensText.Hat, UiText.Body(17, T.T1, true)) + (string.IsNullOrEmpty(hat) ? 0f : 46f);
+            gauge = PcKit.Rect(page, "Morale", x, 0f, w - x - hatRoom, PageHeadHeight);
+            DrawMorale(who, null);
             TextButton(page, PcScreensText.Hat, null, w, 2f, true, null, out PcButton hatButton);
             PopupButton(hatButton, "hat");
             if (!string.IsNullOrEmpty(hat))
@@ -357,12 +362,12 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.Icon(page, "HatNow", Assets.GetSprite(hat), w - ((RectTransform)hatButton.transform).sizeDelta.x - 46f, 2f, 36f, 36f);
             }
 
-            UiScroll scroll = Scroll(page, "Tree", 0f, 52f, w, h - 52f);
+            UiScroll scroll = Scroll(page, "Tree", 0f, PageHeadHeight, w, h - PageHeadHeight);
             List<Row> rows = Rows(who.GetIdentity.model);
             BionicUpgradesMonitor.Instance bionic = Bionic(who);
             List<Tag> boosters = bionic == null ? null : Assets.GetPrefabsWithTag(GameTags.BionicUpgrade).Select(prefab => prefab.PrefabID()).ToList();
             float total = rows.Count * TreeRow + (boosters != null ? 60f + boosters.Count * BoosterRow : 0f);
-            w -= total > h - 52f ? UiScroll.BarWidth + 6f : 2f;
+            w -= total > h - PageHeadHeight ? UiScroll.BarWidth + 6f : 2f;
             RectTransform tree = PcKit.Rect(scroll.Content, "Tree", 0f, 0f, w, rows.Count * TreeRow);
             DrawTree(tree, who, rows, w);
             float y = rows.Count * TreeRow;
@@ -374,18 +379,70 @@ namespace GravitasToolkit.Features.PcHud
             Restore("Tree");
         }
 
+        /// <summary>How far the next skill point is, under how many there are.</summary>
+        private static void DrawExperience(Transform page, MinionResume who, float x, float w)
+        {
+            float from = MinionResume.CalculatePreviousExperienceBar(who.TotalSkillPointsGained), to = MinionResume.CalculateNextExperienceBar(who.TotalSkillPointsGained);
+            float share = Mathf.Clamp01((who.TotalExperienceGained - from) / Mathf.Max(to - from, 0.001f));
+            RectTransform track = PcKit.Rect(page, "Experience", x, GaugeTop + 3f, w, 6f);
+            UiKit.Image(track, PcTheme.A(T.Ink, 0.13f), PcShapes.Fill(3f, 0f));
+            UiKit.Image(PcKit.Rect(track, "Fill", 0f, 0f, Mathf.Max(6f, share * w), 6f), T.Att, PcShapes.Fill(3f, 0f));
+        }
+
+        /// <summary>
+        /// Morale, a block a point: full for what the skills need, empty for what is spare, red for what is missing. With
+        /// <paramref name="skill"/> pointed at, also what it and those before it would take.
+        /// </summary>
+        private void DrawMorale(MinionResume who, Skill skill)
+        {
+            foreach (Transform old in gauge)
+            {
+                UiKit.Destroy(old);
+            }
+            HashSet<Skill> all = new HashSet<Skill>();
+            if (skill != null)
+            {
+                Missing(who, skill, all);
+            }
+            float before = Need(who), need = before + all.Sum(one => one.GetMoraleExpectation());
+            float had = Morale(who), morale = had + all.Count(who.HasSkillAptitude);
+            Fact(gauge, 0f, string.Format(all.Count > 0 ? PcScreensText.MoraleWouldNeed : PcScreensText.MoraleNeeds, Strong(morale.ToString(), T.T0), Strong(need.ToString(), need > morale ? T.Bad : T.T0)),
+                Game.expectationsTooltip);
+            int blocks = Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(morale, need)));
+            if (blocks == 0)
+            {
+                return;
+            }
+            float step = Mathf.Min(14f, gauge.sizeDelta.x / blocks), size = Mathf.Max(1.5f, step - Mathf.Min(3f, step * 0.3f));
+            for (int i = 0; i < blocks; i++)
+            {
+                bool needed = i < need, there = i < morale, added = needed && i >= before;
+                RectTransform block = PcKit.Rect(gauge, "Block", i * step, GaugeTop, size, 12f);
+                float corner = Mathf.Min(3f, size / 2f);
+                if (needed)
+                {
+                    UiKit.Image(block, !there ? T.Bad : added ? T.Acc : T.Good, PcShapes.Fill(corner, 0f));
+                }
+                else
+                {
+                    UiKit.Image(block, PcTheme.A(T.Good, i >= had ? 0.4f : 0.16f), PcShapes.Fill(corner, 0f));
+                    UiKit.Image(UiKit.Fill(block, "Edge"), PcTheme.A(T.Good, 0.6f), PcShapes.Outline(corner, 0f, 1f));
+                }
+            }
+        }
+
         private static string Strong(string text, Color colour) => "<b><color=#" + ColorUtility.ToHtmlStringRGB(colour) + ">" + text + "</color></b>";
 
         /// <summary>A short text of the header with the tooltip the game made for it; returns its width.</summary>
         private static float Fact(Transform parent, float x, string text, ToolTip game)
         {
-            LocText label = PcKit.Label(parent, "Fact", string.Empty, x, 0f, 400f, 40f, 16.5f, T.T2);
+            LocText label = PcKit.Label(parent, "Fact", string.Empty, x, 0f, 400f, 26f, 16.5f, T.T2);
             label.richText = true;
             label.overflowMode = TextOverflowModes.Overflow;
             label.raycastTarget = true;
             label.SetText(text);
             float w = label.GetPreferredValues(text).x;
-            label.rectTransform.sizeDelta = new Vector2(w, 40f);
+            label.rectTransform.sizeDelta = new Vector2(w, 26f);
             if (game != null && game.multiStringToolTips.Count > 0)
             {
                 PcKit.Tip(label.gameObject, game.GetMultiString(0));
@@ -662,6 +719,7 @@ namespace GravitasToolkit.Features.PcHud
                 Before(skill);
             }
             Colour(who);
+            DrawMorale(who, skill != null && !who.HasMasteredSkill(skill.Id) ? skill : null);
         }
 
         private void Before(Skill skill)

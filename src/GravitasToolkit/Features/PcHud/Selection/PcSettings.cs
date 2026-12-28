@@ -68,7 +68,13 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 PrioritySetting now = priority.GetMasterPriority();
                 return now.priority_class == PriorityScreen.PriorityClass.topPriority ? 9 : now.priority_value - 1;
-            }, i => priority.SetMasterPriority(i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1)), 17f, null, left);
+            }, i =>
+            {
+                PrioritySetting picked = i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1);
+                priority.SetMasterPriority(picked);
+                // The game's sound, higher with the level.
+                PriorityScreen.PlayPriorityConfirmSound(picked);
+            }, 17f, null, left, true);
         }
 
         /// <summary>Kinds of settings whose drawing failed: the game's own controls stand in for them.</summary>
@@ -271,7 +277,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static void DrawCapacity(PcPage page, IUserControlledCapacity capacity)
         {
-            string unit = ((string)capacity.CapacityUnits).Trim();
+            string unit = UiText.Plain(capacity.CapacityUnits).Trim();
             float span = Mathf.Max(capacity.MaxCapacity - capacity.MinCapacity, 0.0001f);
             page.Section(PcSelectionText.Stored, () => Number(capacity.AmountStored) + " " + unit);
             page.Slider(PcSelectionText.Limit, () => capacity.UserMaxCapacity, value => capacity.UserMaxCapacity = Whole(Mathf.Clamp(value, capacity.MinCapacity, capacity.MaxCapacity), capacity.WholeValues),
@@ -367,15 +373,21 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return false;
             }
-            float min = slider.GetSliderMin(0);
-            float max = slider.GetSliderMax(0);
-            int decimals = slider.SliderDecimalPlaces(0);
-            string format = decimals > 0 ? "0." + new string('#', decimals) : "0";
             page.Section(screen.GetTitle());
-            page.Slider(null, () => slider.GetSliderValue(0), value => slider.SetSliderValue((float)Math.Round(Mathf.Clamp(value, min, max), decimals), 0),
-                value => (value - min) / (max - min), share => min + share * (max - min), value => value.ToString(format, CultureInfo.InvariantCulture),
-                slider.SliderUnits, slider.GetSliderTooltip(0));
+            Slide(page, slider, 0, null);
             return true;
+        }
+
+        /// <summary>One of the game's sliders, the <paramref name="index"/>th of its building.</summary>
+        public static void Slide(PcPage page, ISliderControl slider, int index, string name)
+        {
+            float min = slider.GetSliderMin(index);
+            float max = slider.GetSliderMax(index);
+            int decimals = slider.SliderDecimalPlaces(index);
+            string format = decimals > 0 ? "0." + new string('#', decimals) : "0";
+            page.Slider(name, () => slider.GetSliderValue(index), value => slider.SetSliderValue((float)Math.Round(Mathf.Clamp(value, min, max), decimals), index),
+                value => (value - min) / (max - min), share => min + share * (max - min), value => value.ToString(format, CultureInfo.InvariantCulture),
+                slider.SliderUnits, slider.GetSliderTooltip(index));
         }
 
         private static void DrawThreshold(PcPage page, IThresholdSwitch sensor)
@@ -385,7 +397,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(4f);
             NonLinearSlider.Range[] ranges = sensor.GetRanges;
             page.Slider(sensor.ThresholdValueName, () => sensor.Threshold, value => sensor.Threshold = Mathf.Clamp(value, sensor.RangeMin, SensorLimits.Highest(sensor)),
-                value => Share(ranges, sensor, value), share => sensor.ProcessedSliderValue(ValueAt(ranges, sensor, share)),
+                value => Share(ranges, sensor.RangeMin, sensor.RangeMax, value), share => sensor.ProcessedSliderValue(ValueAt(ranges, sensor.RangeMin, sensor.RangeMax, share)),
                 value => NumberOf(sensor, value), UnitOf(sensor), null, sensor.ProcessedInputValue);
         }
 
@@ -404,12 +416,12 @@ namespace GravitasToolkit.Features.PcHud
             return string.IsNullOrEmpty(unit) ? text.Substring(PcPage.Digits(text).Length).Trim() : unit;
         }
 
-        /// <summary>The game gives a sensor's useful range more of the slider: each range has a share of its width.</summary>
-        private static float Share(NonLinearSlider.Range[] ranges, IThresholdSwitch sensor, float value)
+        /// <summary>The game gives a setting's useful range more of the slider: each range has a share of its width.</summary>
+        public static float Share(NonLinearSlider.Range[] ranges, float min, float max, float value)
         {
             if (ranges == null || ranges.Length == 0)
             {
-                return Mathf.Clamp01((value - sensor.RangeMin) / Mathf.Max(sensor.RangeMax - sensor.RangeMin, 0.0001f));
+                return Mathf.Clamp01((value - min) / Mathf.Max(max - min, 0.0001f));
             }
             float from = 0f;
             float low = 0f;
@@ -425,11 +437,11 @@ namespace GravitasToolkit.Features.PcHud
             return 1f;
         }
 
-        private static float ValueAt(NonLinearSlider.Range[] ranges, IThresholdSwitch sensor, float share)
+        public static float ValueAt(NonLinearSlider.Range[] ranges, float min, float max, float share)
         {
             if (ranges == null || ranges.Length == 0)
             {
-                return Mathf.Lerp(sensor.RangeMin, sensor.RangeMax, share);
+                return Mathf.Lerp(min, max, share);
             }
             float at = share * 100f;
             float low = 0f;
@@ -442,7 +454,7 @@ namespace GravitasToolkit.Features.PcHud
                 at -= range.width;
                 low = range.peakValue;
             }
-            return sensor.RangeMax;
+            return max;
         }
 
         // ---- Buttons ----
@@ -494,7 +506,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>A text all in capitals like our own buttons: "Analyze".</summary>
-        private static string Calm(string text)
+        public static string Calm(string text)
         {
             string plain = UiText.Plain(text);
             return plain.Length > 1 && !plain.Any(char.IsLower) ? plain.Substring(0, 1) + plain.Substring(1).ToLower(CultureInfo.CurrentCulture) : text;

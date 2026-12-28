@@ -28,11 +28,11 @@ namespace GravitasToolkit.Features
         Tags = FeatureTags.SavedWithColony, Stage = FeatureStage.Beta)]
     internal sealed class RocketHatchAccess : Feature
     {
-        private static LocString Title = "Boarding Permissions";
-        private static LocString MayBoard = "May board this rocket. Click to forbid.";
-        private static LocString MayNotBoard = "May not board this rocket. Click to allow.";
-        private static LocString MayLeave = "May leave this rocket. Click to forbid.";
-        private static LocString MayNotLeave = "May not leave this rocket. Click to allow.";
+        internal static LocString Title = "Boarding Permissions";
+        internal static LocString MayBoard = "May board this rocket. Click to forbid.";
+        internal static LocString MayNotBoard = "May not board this rocket. Click to allow.";
+        internal static LocString MayLeave = "May leave this rocket. Click to forbid.";
+        internal static LocString MayNotLeave = "May not leave this rocket. Click to allow.";
         private static LocString HeaderTooltip = "The arrows set who may board (right) and leave (left) by default. Click the name to collapse.";
         private static LocString RowDefaultTooltip = "Click to switch between the default and this Duplicant's own rule.";
 
@@ -123,7 +123,7 @@ namespace GravitasToolkit.Features
         }
 
         /// <summary>True when <paramref name="control"/> is a rocket hatch (habitat module or its interior door) and the feature is on.</summary>
-        private static bool IsHatch(AccessControl control) => instance.Active && Module(control) != null;
+        internal static bool IsHatch(AccessControl control) => instance.Active && Module(control) != null;
 
         /// <summary>The habitat module whose rules <paramref name="control"/> follows: its own, or its interior door's rocket.</summary>
         private static PassengerRocketModule Module(AccessControl control)
@@ -452,7 +452,7 @@ namespace GravitasToolkit.Features
         // Shims: a hatch reads and writes its rules, anything else the game's AccessControl. Robots (Tag keys) never
         // use a hatch: they read as allowed and their changes are dropped.
 
-        private static AccessControl.Permission GetDefaultPermission(AccessControl control, Tag groupTag)
+        internal static AccessControl.Permission GetDefaultPermission(AccessControl control, Tag groupTag)
         {
             if (!IsHatch(control))
             {
@@ -462,7 +462,7 @@ namespace GravitasToolkit.Features
             return rules != null ? rules.GetDefault(groupTag) : AccessControl.Permission.Both;
         }
 
-        private static void SetDefaultPermission(AccessControl control, Tag groupTag, AccessControl.Permission permission)
+        internal static void SetDefaultPermission(AccessControl control, Tag groupTag, AccessControl.Permission permission)
         {
             if (!IsHatch(control))
             {
@@ -472,7 +472,7 @@ namespace GravitasToolkit.Features
             Edit(control, rules => rules.SetDefault(groupTag, permission));
         }
 
-        private static bool IsDefaultPermission(AccessControl control, MinionAssignablesProxy key)
+        internal static bool IsDefaultPermission(AccessControl control, MinionAssignablesProxy key)
         {
             if (!IsHatch(control))
             {
@@ -482,10 +482,10 @@ namespace GravitasToolkit.Features
             return rules == null || rules.IsDefault(IdOf(key));
         }
 
-        private static bool IsDefaultPermission(AccessControl control, Tag robotTag) =>
+        internal static bool IsDefaultPermission(AccessControl control, Tag robotTag) =>
             !IsHatch(control) ? control.IsDefaultPermission(robotTag) : true;
 
-        private static AccessControl.Permission GetSetPermission(AccessControl control, MinionAssignablesProxy key)
+        internal static AccessControl.Permission GetSetPermission(AccessControl control, MinionAssignablesProxy key)
         {
             if (!IsHatch(control))
             {
@@ -495,10 +495,10 @@ namespace GravitasToolkit.Features
             return rules != null ? rules.Get(IdOf(key), key.GetMinionModel()) : AccessControl.Permission.Both;
         }
 
-        private static AccessControl.Permission GetSetPermission(AccessControl control, Tag robotTag) =>
+        internal static AccessControl.Permission GetSetPermission(AccessControl control, Tag robotTag) =>
             !IsHatch(control) ? control.GetSetPermission(robotTag) : AccessControl.Permission.Both;
 
-        private static void SetPermission(AccessControl control, MinionAssignablesProxy key, AccessControl.Permission permission)
+        internal static void SetPermission(AccessControl control, MinionAssignablesProxy key, AccessControl.Permission permission)
         {
             if (!IsHatch(control))
             {
@@ -508,7 +508,7 @@ namespace GravitasToolkit.Features
             Edit(control, rules => rules.Set(IdOf(key), permission));
         }
 
-        private static void SetPermission(AccessControl control, Tag gameTag, AccessControl.Permission permission)
+        internal static void SetPermission(AccessControl control, Tag gameTag, AccessControl.Permission permission)
         {
             if (!IsHatch(control))
             {
@@ -516,7 +516,7 @@ namespace GravitasToolkit.Features
             }
         }
 
-        private static void ClearPermission(AccessControl control, MinionAssignablesProxy key)
+        internal static void ClearPermission(AccessControl control, MinionAssignablesProxy key)
         {
             if (!IsHatch(control))
             {
@@ -526,7 +526,7 @@ namespace GravitasToolkit.Features
             Edit(control, rules => rules.Clear(IdOf(key)));
         }
 
-        private static void ClearPermission(AccessControl control, Tag tag, Tag defaultKey)
+        internal static void ClearPermission(AccessControl control, Tag tag, Tag defaultKey)
         {
             if (!IsHatch(control))
             {
