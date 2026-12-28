@@ -46,9 +46,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return 0;
             }
-            int n = item.assignee != null ? item.assignee.GetHashCode() : 0;
+            int n = 0;
+            foreach (Assignable one in Pile(item))
+            {
+                n = n * 31 + (one.assignee != null ? one.assignee.GetHashCode() : 1);
+            }
             n = n * 31 + (RoomOf(item)?.GetHashCode() ?? 0);
-            foreach (Person one in People(item))
+            foreach (Person one in People(item, Pile(item)))
             {
                 n = ((n * 31 + one.Name.GetHashCode()) * 31 + (one.Has ?? string.Empty).GetHashCode()) * 31 + (one.Near ? 1 : 0) + (one.Can ? 2 : 0);
             }
@@ -69,9 +73,18 @@ namespace GravitasToolkit.Features.PcHud
                 Row(page, null, room.GetProperName(), null, item.assignee == room, true, null, () => Give(item, room, redraw));
                 return;
             }
+            List<Assignable> pile = Pile(item);
+            bool several = pile.Count > 1;
+            Assignable free = pile.Find(one => one.assignee == null);
             float left = page.Caption(caption, page.Y + 9f) + 14f;
+            if (several)
+            {
+                string given = string.Format(PcSelectionText.GivenOf, pile.Count(one => one.assignee != null), pile.Count);
+                LocText count = PcKit.Label(page.Content, "Given", given, PcPage.Side + left - 4f, page.Y, 120f, 36f, 16f, T.T0, true);
+                left += PcKit.Width(count, given) + 10f;
+            }
             string search = PcSettings.DrawSearch(page, PcSelectionText.FindDuplicant, left, redraw);
-            List<Person> people = People(item);
+            List<Person> people = People(item, pile);
             if (search.Length > 0)
             {
                 people.RemoveAll(one => !DuplicantListSearch.Matches(one.Name, search));
@@ -84,14 +97,16 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Row(page, null, PcSelectionText.Everyone, null, item.assignee == Everyone, true, null, () => Give(item, Everyone, redraw));
             }
-            else
+            else if (!several)
             {
                 Row(page, null, PcSelectionText.NobodyYet, null, item.assignee == null, true, null, () => Give(item, null, redraw));
             }
             foreach (Person one in people.Where(one => one.Near && one.Can))
             {
                 // As in the game, a click on the one who has it takes it back.
-                Row(page, one, one.Name, one.Has, one.Owner, true, Tip(item, one), () => Give(item, one.Owner ? null : one.Who, redraw));
+                Assignable theirs = one.Owner ? pile.Find(thing => ReferenceEquals(thing.assignee, one.Who)) : free ?? (several ? null : item);
+                Row(page, one, one.Name, one.Has, one.Owner, theirs != null, Tip(item, one),
+                    theirs != null ? () => Give(theirs, one.Owner ? null : one.Who, redraw) : (System.Action)null, several);
             }
             List<Person> away = people.Where(one => !one.Near).ToList();
             bool open = far || search.Length > 0;
@@ -108,19 +123,19 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 foreach (Person one in away.Where(one => open))
                 {
-                    Row(page, one, one.Name, search.Length > 0 ? (string)PcSelectionText.OtherAsteroid : one.Has, false, false, null, null);
+                    Row(page, one, one.Name, search.Length > 0 ? (string)PcSelectionText.OtherAsteroid : one.Has, false, false, null, null, several);
                 }
             }
             foreach (Person one in people.Where(one => one.Near && !one.Can))
             {
-                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : PcSelectionText.CannotUse, false, false, Tip(item, one), null);
+                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : PcSelectionText.CannotUse, false, false, Tip(item, one), null, several);
             }
         }
 
-        private static void Row(PcPage page, Person one, string name, string has, bool on, bool can, string tip, System.Action click)
+        private static void Row(PcPage page, Person one, string name, string has, bool on, bool can, string tip, System.Action click, bool several = false)
         {
             page.Thing(one != null ? Face(one.Who) : null, null, name, null, has == null ? (Func<string>)null : () => "<size=14.5>" + has + "</size>", null, () => T.T2, click,
-                choice: on, dim: !can, tip: tip, bare: one == null);
+                choice: on, dim: !can, tip: tip, bare: one == null, several: several);
         }
 
         private static string Tip(Assignable item, Person one)
@@ -133,6 +148,37 @@ namespace GravitasToolkit.Features.PcHud
         {
             HashedString id = who.target is MinionIdentity live ? live.personalityResourceId : who.target is StoredMinionIdentity stored ? stored.personalityResourceId : HashedString.Invalid;
             return PcPlaces.Face(id);
+        }
+
+        public static int PileSize(GameObject target)
+        {
+            return target.TryGetComponent(out Equippable item) && item.CanBeAssigned ? Pile(item).Count : 1;
+        }
+
+        /// <summary>
+        /// The same clothes or suits lying in the same place: one card stands for them all. The selected one is last, so it
+        /// is given last: the card closes when its item is put on.
+        /// </summary>
+        private static List<Assignable> Pile(Assignable item)
+        {
+            List<Assignable> pile = new List<Assignable>();
+            if (item is Equippable && item.TryGetComponent(out Pickupable thing) && thing.objectLayerListItem != null)
+            {
+                Tag kind = item.PrefabID();
+                string name = item.GetProperName();
+                GameObject first = Grid.Objects[Grid.PosToCell(item), (int)ObjectLayer.Pickupables];
+                ObjectLayerListItem next = first != null && first.TryGetComponent(out Pickupable top) ? top.objectLayerListItem : null;
+                for (; next != null; next = next.nextItem)
+                {
+                    if (next.gameObject != null && next.gameObject != item.gameObject && next.gameObject.TryGetComponent(out Equippable other)
+                        && other.PrefabID() == kind && other.CanBeAssigned && other.GetProperName() == name)
+                    {
+                        pile.Add(other);
+                    }
+                }
+            }
+            pile.Add(item);
+            return pile;
         }
 
         /// <summary>Unassigned first, like the game: a bed or a table then goes back to everyone by itself.</summary>
@@ -162,7 +208,7 @@ namespace GravitasToolkit.Features.PcHud
             return main != null && !main.building_criteria(item.GetComponent<KPrefabID>()) ? room : null;
         }
 
-        private static List<Person> People(Assignable item)
+        private static List<Person> People(Assignable item, List<Assignable> pile)
         {
             List<Person> people = new List<Person>();
             int world = item.GetMyWorldId();
@@ -173,7 +219,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     continue;
                 }
-                bool owner = ReferenceEquals(item.assignee, who);
+                bool owner = pile.Exists(one => ReferenceEquals(one.assignee, who));
                 people.Add(new Person
                 {
                     Who = who,
@@ -181,7 +227,7 @@ namespace GravitasToolkit.Features.PcHud
                     Owner = owner,
                     Near = owner || body.GetMyWorldId() == world || body.IsMyParentWorld(item.gameObject),
                     Can = owner || item.CanAssignTo(who),
-                    Has = owner ? null : Has(who, item.slot),
+                    Has = owner ? null : Has(who, item, pile.Count > 1),
                 });
             }
             people.Sort(byName);
@@ -189,15 +235,17 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>What fills the same place, when no place is free.</summary>
-        private static string Has(MinionAssignablesProxy who, AssignableSlot slot)
+        private static string Has(MinionAssignablesProxy who, Assignable item, bool several)
         {
             string name = null;
             foreach (Assignables things in who.GetComponents<Assignables>())
             {
-                AssignableSlotInstance[] places = things.GetSlots(slot);
+                AssignableSlotInstance[] places = things.GetSlots(item.slot);
                 if (places != null && places.All(place => place.IsAssigned()))
                 {
-                    name = UiText.Plain(places[0].assignable.GetProperName());
+                    Assignable had = places[0].assignable;
+                    bool same = several && had is Equippable { isEquipped: true } && had.PrefabID() == item.PrefabID();
+                    name = same ? (string)PcSelectionText.WearsOne : UiText.Plain(had.GetProperName());
                 }
             }
             return name;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GravitasToolkit.Features.SteamDeck;
 using OniKit.Ui;
 using TMPro;
 using UnityEngine;
@@ -316,7 +317,8 @@ namespace GravitasToolkit.Features.PcHud
             if (strip)
             {
                 Text(card, "Name", data.Name, nameX, y - 2f, nameRight - nameX, 28f, 24f, t.T0, false, TextAlignmentOptions.Left, true);
-                FactsStrip(nameX, y + 27f, nameRight - nameX);
+                stripBox = PcKit.Rect(card, "Strip", nameX, y + 27f, nameRight - nameX, 20f);
+                DrawTakes();
             }
             else
             {
@@ -341,25 +343,59 @@ namespace GravitasToolkit.Features.PcHud
         {
             float cw = (GridW - 12f) / 3f;
             string outs = data.Makes ? PcCardText.Makes : PcCardText.Does;
-            FactColumn(Pad, y, cw, PcCardText.Takes, data.Takes);
-            FactColumn(Pad + cw + 6f, y, cw, outs, data.Outs);
-            FactColumn(Pad + 2f * (cw + 6f), y, cw, PcCardText.AroundIt, data.Around);
-            return y + 18f + data.FactRows * 22f;
+            float h = 18f + Mathf.Max(data.FactRows, Ingredients + data.Takes.Count) * 22f;
+            takesBox = PcKit.Rect(card, "Takes", Pad, y, cw, h);
+            DrawTakes();
+            FactColumn(card, Pad + cw + 6f, y, cw, outs, data.Outs);
+            FactColumn(card, Pad + 2f * (cw + 6f), y, cw, PcCardText.AroundIt, data.Around);
+            return y + h;
         }
 
-        private void FactColumn(float x, float y, float w, string title, List<PcCardFact> facts)
+        /// <summary>The materials it is built from come first: drawn again when another one is picked.</summary>
+        private void DrawTakes()
+        {
+            if (takesBox != null)
+            {
+                UiKit.DestroyChildren(takesBox);
+                FactColumn(takesBox, 0f, 0f, takesBox.sizeDelta.x, PcCardText.Takes, Takes());
+            }
+            if (stripBox != null)
+            {
+                UiKit.DestroyChildren(stripBox);
+                FactsStrip(stripBox.sizeDelta.x);
+            }
+        }
+
+        private List<PcCardFact> Takes()
+        {
+            var takes = new List<PcCardFact>();
+            for (int i = 0; i < Ingredients; i++)
+            {
+                Tag tag = Picked(i);
+                Color tint = Color.white;
+                Sprite icon = tag.IsValid ? DeckMaterialCard.Icon(tag, out tint) : null;
+                string name = tag.IsValid ? tag.ProperNameStripLink() : (string)PcCardText.AnyMaterial;
+                string value = PcCardData.Amount(tag, BuildMass(i));
+                takes.Add(new PcCardFact { Key = name, Value = value, Icon = icon, Tint = tint, Tip = name + ", " + value });
+            }
+            takes.AddRange(data.Takes);
+            return takes;
+        }
+
+        private void FactColumn(Transform parent, float x, float y, float w, string title, List<PcCardFact> facts)
         {
             PcTheme t = PcKit.T;
-            Text(card, "Head", title, x, y, w, 18f, 12.5f, t.T3, true);
+            Text(parent, "Head", title, x, y, w, 18f, 12.5f, t.T3, true);
             float ry = y + 18f;
             if (facts.Count == 0)
             {
-                Text(card, "None", "—", x, ry, w, 22f, 15f, t.T3);
+                Text(parent, "None", "—", x, ry, w, 22f, 15f, t.T3);
                 return;
             }
+            float textX = facts.Exists(fact => fact.Icon != null) ? 26f : 0f;
             foreach (PcCardFact fact in facts)
             {
-                RectTransform row = PcKit.Rect(card, "Fact", x, ry, w, 22f);
+                RectTransform row = PcKit.Rect(parent, "Fact", x, ry, w, 22f);
                 if (!string.IsNullOrEmpty(fact.Tip))
                 {
                     UiKit.Image(row, Color.clear, null, true);
@@ -372,10 +408,10 @@ namespace GravitasToolkit.Features.PcHud
                 float valueW = 0f;
                 if (fact.Value.Length > 0)
                 {
-                    LocText value = Text(row, "Value", fact.Value, 26f, 0f, w - 36f, 22f, 16f, Tone(fact.Tone), true, TextAlignmentOptions.Right);
+                    LocText value = Text(row, "Value", fact.Value, textX, 0f, w - 10f - textX, 22f, 16f, Tone(fact.Tone), true, TextAlignmentOptions.Right);
                     valueW = Mathf.Min(PcKit.Width(value, fact.Value), w - 80f);
                 }
-                Text(row, "Key", fact.Key, 26f, 0f, Mathf.Max(20f, w - 36f - valueW - 6f), 22f, 15f, t.T2);
+                Text(row, "Key", fact.Key, textX, 0f, Mathf.Max(20f, w - 10f - textX - valueW - 6f), 22f, 15f, t.T2);
                 ry += 22f;
             }
         }
@@ -387,13 +423,12 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The compact card's needs: one line under the name, takes → makes · around it.</summary>
-        private void FactsStrip(float x, float y, float w)
+        private void FactsStrip(float right)
         {
-            float right = x + w;
             bool first = true;
-            x = StripGroup(data.Takes, x, y, right, ref first, null);
-            x = StripGroup(data.Outs, x, y, right, ref first, "→");
-            StripGroup(data.Around, x, y, right, ref first, "·");
+            float x = StripGroup(Takes(), 0f, 0f, right, ref first, null);
+            x = StripGroup(data.Outs, x, 0f, right, ref first, "→");
+            StripGroup(data.Around, x, 0f, right, ref first, "·");
         }
 
         private float StripGroup(List<PcCardFact> facts, float x, float y, float right, ref bool first, string separator)
@@ -416,7 +451,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 if (fact.Icon != null)
                 {
-                    PcKit.Icon(card, "Icon", fact.Icon, x, y + 1f, 15f, 15f, fact.Tint);
+                    PcKit.Icon(stripBox, "Icon", fact.Icon, x, y + 1f, 15f, 15f, fact.Tint);
                     x += 19f;
                 }
                 bool named = fact.Value.Length == 0;
@@ -427,7 +462,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private float StripText(string text, float x, float y, float right, Color colour, bool bold)
         {
-            LocText label = Text(card, "Strip", text, x, y, Mathf.Max(10f, right - x), 17f, 13.5f, colour, bold);
+            LocText label = Text(stripBox, "Strip", text, x, y, Mathf.Max(10f, right - x), 17f, 13.5f, colour, bold);
             float w = Mathf.Min(PcKit.Width(label, text), right - x);
             UiKit.Place((RectTransform)label.transform, x, y - 1.5f, w + 2f, 20f);
             return x + w;

@@ -51,6 +51,8 @@ namespace GravitasToolkit.Features.PcHud
         private UiScroll grid;
         private RectTransform sortBox;
         private float sortRight;
+        private RectTransform takesBox;
+        private RectTransform stripBox;
         private RectTransform tabsBox;
         private TMP_InputField filterField;
 
@@ -151,13 +153,45 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        private Tag Picked(int index)
+        {
+            MaterialSelector selector = Selector(index);
+            return selector != null ? selector.CurrentSelectedElement : Tag.Invalid;
+        }
+
+        private float BuildMass(int index)
+        {
+            float[] mass = shownDef.Mass;
+            return mass != null && index < mass.Length ? mass[index] : 0f;
+        }
+
+        /// <summary>How many can be built from the stock of every picked material (one may serve for two ingredients).</summary>
+        private int EnoughFor()
+        {
+            float least = float.MaxValue;
+            for (int i = 0; i < Ingredients; i++)
+            {
+                Tag tag = Picked(i);
+                float need = 0f;
+                for (int j = 0; j < Ingredients; j++)
+                {
+                    need += Picked(j) == tag ? BuildMass(j) : 0f;
+                }
+                if (need > 0f)
+                {
+                    least = Mathf.Min(least, tag.IsValid ? BlueprintGame.Stock(tag) / need : 0f);
+                }
+            }
+            return least < int.MaxValue ? Mathf.FloorToInt(least + 0.001f) : 0;
+        }
+
         private float MaterialSection(float y, int rows)
         {
             PcTheme t = PcKit.T;
             const float h = 32f;
             SectionLabel(card, PcCardText.Material, y, h);
             sortBox = PcKit.Rect(card, "Sort", 0f, y, W, h);
-            float filterW = compact ? 0f : data.Lit.Count > 1 ? 104f : 150f;
+            float filterW = compact ? 0f : data.Lit.Count > 1 ? 122f : 150f;
             if (!compact)
             {
                 FilterField(ContentRight - filterW, y + 0f, filterW, 32f);
@@ -356,7 +390,7 @@ namespace GravitasToolkit.Features.PcHud
                 float textW = UiText.Width(name, UiText.Body(14, t.T1));
                 bool lacks = (shownShort & (1 << i)) != 0;
                 float markW = lacks ? 20f : 0f;
-                float w = Mathf.Min(220f, 44f + textW + markW);
+                float w = Mathf.Min(220f, 54f + textW + markW);
                 if (x + w > ContentRight)
                 {
                     break;
@@ -477,7 +511,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 tile.ShownStock = m.Stock;
                 tile.ShownEnough = m.Enough;
-                string amount = PcCardData.Mass(m.Stock, out string unit) + " " + unit;
+                string amount = PcCardData.Amount(m.Tag, m.Stock);
                 UiKit.SetText(tile.Stock, m.Enough ? amount : m.Stock >= 0.5f ? string.Format(PcCardText.OnlyStock, amount) : PcCardText.NoStock.ToString());
             }
             tile.Stock.color = m.Enough ? t.T3 : t.OnDangerDeep;
@@ -521,6 +555,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 DrawTabs();
             }
+            DrawTakes();
             DrawStats();
         }
 
@@ -570,6 +605,8 @@ namespace GravitasToolkit.Features.PcHud
             grid = null;
             sortBox = null;
             tabsBox = null;
+            takesBox = null;
+            stripBox = null;
             tiles.Clear();
             ForgetRows();
         }

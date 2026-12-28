@@ -126,6 +126,11 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString UsedBy = "Used by";
         public static LocString FindDuplicant = "Find a Duplicant";
         public static LocString NoDuplicant = "No Duplicant found.";
+        /// <summary>{0}: how many of the {1} identical items in the pile are given to someone.</summary>
+        public static LocString GivenOf = "{0} of {1}";
+        /// <summary>{0}: how many identical items lie together.</summary>
+        public static LocString InPile = "{0} in this pile";
+        public static LocString WearsOne = "wears one";
         public static LocString NobodyYet = "Nobody";
         public static LocString Everyone = "Everyone";
         public static LocString OtherAsteroids = "On other asteroids";

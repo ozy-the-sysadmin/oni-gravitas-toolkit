@@ -538,7 +538,7 @@ namespace GravitasToolkit.Features.PcHud
             value = null;
             if (stat == PcStat.Stock)
             {
-                value = Mass(m.Stock, out unit);
+                value = Amount(m.Tag, m.Stock, out unit);
                 return true;
             }
             float n = Number(stat, m);
@@ -569,6 +569,23 @@ namespace GravitasToolkit.Features.PcHud
                     break;
             }
             return true;
+        }
+
+        /// <summary>As the game counts the material: pieces (a gasket), without a unit, or a mass.</summary>
+        public static string Amount(Tag tag, float amount, out string unit)
+        {
+            if (GameTags.DisplayAsUnits.Contains(tag))
+            {
+                unit = string.Empty;
+                return Mathf.Max(0f, amount).ToString("N0");
+            }
+            return Mass(amount, out unit);
+        }
+
+        public static string Amount(Tag tag, float amount)
+        {
+            string value = Amount(tag, amount, out string unit);
+            return unit.Length > 0 ? value + " " + unit : value;
         }
 
         /// <summary>A mass as number and unit: kilograms under a tonne, else tonnes with one decimal.</summary>

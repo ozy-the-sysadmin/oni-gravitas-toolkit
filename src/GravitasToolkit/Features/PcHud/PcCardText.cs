@@ -15,6 +15,9 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Look = "LOOK";
         public static LocString Priority = "PRIORITY";
 
+        /// <summary>In Takes, while no material is picked.</summary>
+        public static LocString AnyMaterial = "Material";
+
         // Sorting and the filter.
         public static LocString SortName = "Name";
         public static LocString Filter = "Filter";
@@ -27,7 +30,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString RadAbsorption = "Rad. absorption";
         public static LocString OverheatsAt = "Overheats at";
         public static LocString InStore = "In store";
-        public static LocString ToBuild = "To build";
+        /// <summary>Before a number: how many of the building the stock is enough for.</summary>
+        public static LocString EnoughFor = "Enough for";
         public static LocString BlocksRadiation = "Blocks radiation";
         public static LocString Never = "never";
         public static LocString NoMaterial = "No material found yet.";

@@ -27,6 +27,7 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform popup;
         private LocText storeValue;
         private LocText storeUnit;
+        private LocText enoughValue;
         private string shownFacade;
         private PrioritySetting shownPriority;
         private readonly Image[] priorityPlates = new Image[10];
@@ -36,7 +37,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             statsBox = null;
             lookBox = null;
-            storeValue = storeUnit = null;
+            storeValue = storeUnit = enoughValue = null;
             for (int i = 0; i < priorityPlates.Length; i++)
             {
                 priorityPlates[i] = null;
@@ -63,7 +64,7 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             UiKit.DestroyChildren(statsBox);
-            storeValue = storeUnit = null;
+            storeValue = storeUnit = enoughValue = null;
             PcCardMaterial m = Chosen;
             if (m == null)
             {
@@ -84,7 +85,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    ToBuildCell(2f * (cw + 6f), h, cw);
+                    EnoughCell(2f * (cw + 6f), h, cw);
                 }
                 return;
             }
@@ -94,7 +95,7 @@ namespace GravitasToolkit.Features.PcHud
             Cell(PcStat.Melt, m, 0f, 2f * h, half);
             Cell(PcStat.Overheat, m, half + 6f, 0f, half);
             Cell(PcStat.Stock, m, half + 6f, h, half);
-            ToBuildCell(half + 6f, 2f * h, half);
+            EnoughCell(half + 6f, 2f * h, half);
             if (data.Radiation)
             {
                 Cell(PcStat.Absorption, m, 0f, 3f * h, half);
@@ -118,12 +119,11 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private void ToBuildCell(float x, float y, float w)
+        private void EnoughCell(float x, float y, float w)
         {
-            float[] mass = shownDef.Mass;
-            float kg = mass != null && ingredient < mass.Length ? mass[ingredient] : 0f;
-            string value = PcCardData.Mass(kg, out string unit);
-            CellAt(x, y, w, PcCardText.ToBuild, value, unit, null, false, out _, out _);
+            int count = EnoughFor();
+            CellAt(x, y, w, PcCardText.EnoughFor, count.ToString("N0"), string.Empty, null, false, out enoughValue, out _);
+            enoughValue.color = count > 0 ? PcKit.T.T1 : PcKit.T.Danger;
         }
 
         /// <summary>Mark slot | label | number (right) | unit; a lit cell is tinted, nothing moves.</summary>
@@ -169,13 +169,19 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            string value = PcCardData.Mass(m.Stock, out string unit);
+            string value = PcCardData.Amount(m.Tag, m.Stock, out string unit);
             if (storeValue.text != value)
             {
                 UiKit.SetText(storeValue, value);
                 UiKit.SetText(storeUnit, unit);
             }
             storeValue.color = StoreColour(m);
+            if (enoughValue != null)
+            {
+                int count = EnoughFor();
+                UiKit.SetText(enoughValue, count.ToString("N0"));
+                enoughValue.color = count > 0 ? PcKit.T.T1 : PcKit.T.Danger;
+            }
         }
 
         private static Color StoreColour(PcCardMaterial m) => m.Enough ? PcKit.T.T1 : PcKit.T.Danger;

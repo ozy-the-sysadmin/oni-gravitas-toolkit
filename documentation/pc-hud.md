@@ -201,6 +201,7 @@ into the new card when the card is drawn again.
   "No material found yet." (a new colony has discovered nothing). Name and
   "Category · size" share one baseline.
 - **Card effects** (`PcCardData.ReadFacts`): read from the building's components, not its effect texts. Takes =
+  the picked materials with the amount to build (drawn again when the pick changes), then
   power, consumed elements (converters, generators), else one pipe line per pipe kind. Makes = products and
   generated power; Does = the building's own effect ("Cools liquid by 14 °C", "Sleeps 1 Duplicant", "Runspeed
   +25 %"). Around it = heat ("+585 kDTU/s"), decor with its reach, radiation. Another mod's building falls back to

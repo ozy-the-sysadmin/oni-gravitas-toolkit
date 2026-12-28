@@ -673,7 +673,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return string.Format(PcSelectionText.Subtitle, target.HasTag(GameTags.Creatures.Wild) ? CREATURES.MODIFIERS.WILD.NAME : CREATURES.MODIFIERS.TAME.NAME, temperature);
             }
-            string what = target.TryGetComponent(out Pickupable _) ? GameUtil.GetFormattedMass(material.Mass) : UiText.Plain(material.Element.name);
+            int pile = PcAssign.PileSize(target);
+            string what = pile > 1 ? string.Format(PcSelectionText.InPile, pile) : target.TryGetComponent(out Pickupable _) ? GameUtil.GetFormattedMass(material.Mass) : UiText.Plain(material.Element.name);
             return string.Format(PcSelectionText.Subtitle, what, temperature);
         }
 
