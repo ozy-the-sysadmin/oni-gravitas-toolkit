@@ -45,7 +45,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
 | `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
-| `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column |
+| `PcGamePieces.cs` | Places the game's own pieces among our blocks: raises its bottom-right stack, keeps its windows left of the column until the player moves them by their title |
 | `PcTooltips.cs` | Opens our tooltips above the bottom blocks and keeps every tooltip whole on the screen |
 
 ### Windows that move
@@ -64,6 +64,9 @@ a window back.
 - A moved card leaves the resources column shown; so does a window dragged clear of the column.
 - It takes no clicks (`IPointerClickHandler`), or the Deck's D-pad would stop on titles.
 - The Performance window and the Blueprint viewer keep the places they already saved; a double click works there too.
+- With this interface on, the game's own titled windows move too (`PcGamePieces`): Vitals, Database, another mod's
+  management screen over the HUD, All Resources, All Diagnostics, the two debug tool windows. The two lists lie under
+  our layer; once moved they are drawn over it. All of it goes back to the game when the interface goes.
 - HUD parts stay fixed, and so does the blueprint list, which stands in the column's place.
 
 ### The layer

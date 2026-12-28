@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GravitasToolkit.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,8 @@ namespace GravitasToolkit.Features.PcHud
     ///   of tools stands over ours. The game's own spacing and order stay.
     /// - The All Resources and All Diagnostics windows, the debug tools and the sandbox tools' settings keep left of the
     ///   right column; diagnostics, which the time panel opens, of the selection card too.
+    /// - Its windows with a title (Vitals, Database, another mod's management screen, All Resources, All Diagnostics, the
+    ///   debug tools) move by it like ours and stay where the player put them.
     /// Nothing is resized or restyled, and everything goes back when the interface goes.
     /// </summary>
     internal sealed class PcGamePieces : PcPart
@@ -21,7 +24,16 @@ namespace GravitasToolkit.Features.PcHud
             public Vector3 Scale;
         }
 
+        /// <summary>Over our layer, which is part of the game's overlay canvas (0), and under its management screens (10).</summary>
+        private const int OverPanels = 1;
+
+        /// <summary>Where the game's windows have their title.</summary>
+        private static readonly string[] titles = { "Title", "TitleBar", "Header", "Screen/Bar", "Showhide Row", "TitleLabel" };
+
         private static readonly Vector3[] corners = new Vector3[4];
+
+        /// <summary>The game's windows shown so far; null: one without a title.</summary>
+        private static readonly Dictionary<Component, WindowMove> windows = new Dictionary<Component, WindowMove>();
 
         private readonly Dictionary<RectTransform, Origin> moved = new Dictionary<RectTransform, Origin>();
         private RectTransform stack;
@@ -44,10 +56,96 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             RaiseStack(root);
-            KeepLeftOfColumn(root, AllResourcesScreen.Instance);
-            KeepLeftOf(root, AllDiagnosticsScreen.Instance, PcSelection.DockLeft);
+            List(root, AllResourcesScreen.Instance, PcLayout.ColumnLeft);
+            List(root, AllDiagnosticsScreen.Instance, PcSelection.DockLeft);
             KeepLeftOfColumn(root, debug);
+            Movable(DebugPaintElementScreen.Instance);
+            Movable(DebugBaseTemplateButton.Instance);
+            Managed();
             KeepLeftOfColumn(root, SandboxToolParameterMenu.instance);
+        }
+
+        /// <summary>The management screen the game shows itself, unless it fills the screen.</summary>
+        private void Managed()
+        {
+            ManagementMenu.ScreenData active = ManagementMenu.Instance != null ? ManagementMenu.Instance.activeScreen : null;
+            KScreen screen = active?.screen;
+            if (screen != null && !windows.ContainsKey(screen) && !PcWindows.Replaces(screen)
+                && screen.transform.IsChildOf(GameScreenManager.Instance.ssOverlayCanvas.transform) && screen.GetComponentInChildren<WindowMove>(true) == null)
+            {
+                Movable(screen);
+            }
+        }
+
+        /// <summary>One of the game's two lists: left of <paramref name="left"/> until the player moves it, then over our panels.</summary>
+        private void List(RectTransform root, KScreen list, float left)
+        {
+            if (list == null)
+            {
+                return;
+            }
+            // Closed, it is only transparent: a place the player gave it holds all the same.
+            WindowMove move = windows.TryGetValue(list, out WindowMove known) ? known : list.IsScreenActive() ? Movable(list) : null;
+            bool moved = move != null && move.Moved;
+            if (!moved)
+            {
+                KeepLeftOf(root, list, left);
+            }
+            if (move != null && list.TryGetComponent(out Canvas own))
+            {
+                Raise(own, moved && !PcLayout.WindowOpen);
+            }
+        }
+
+        private static void Raise(Canvas canvas, bool over)
+        {
+            if (canvas.overrideSorting != over)
+            {
+                canvas.overrideSorting = over;
+                canvas.sortingOrder = over ? OverPanels : 0;
+            }
+        }
+
+        private WindowMove Movable(Component window)
+        {
+            if (window == null || !window.gameObject.activeInHierarchy)
+            {
+                return null;
+            }
+            if (!windows.TryGetValue(window, out WindowMove move))
+            {
+                RectTransform rt = (RectTransform)window.transform;
+                Remember(rt);
+                Transform title = TitleOf(rt);
+                move = title != null ? WindowMove.On(title.gameObject, rt, window.GetType().Name) : null;
+                windows.Add(window, move);
+            }
+            return move;
+        }
+
+        private static Transform TitleOf(Transform window)
+        {
+            foreach (string name in titles)
+            {
+                if (window.Find(name) is Transform title)
+                {
+                    return title;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>This screen of the game's stands over the resources column, as it does until the player moves it away.</summary>
+        public static bool OverColumn(KScreen screen)
+        {
+            if (screen == null || !windows.TryGetValue(screen, out WindowMove move) || move == null || !move.Moved)
+            {
+                return true;
+            }
+            RectTransform root = PcHudLayer.Root;
+            ((RectTransform)screen.transform).GetWorldCorners(corners);
+            return root.InverseTransformPoint(corners[0]).x - root.rect.xMin < PcLayout.Right
+                && root.InverseTransformPoint(corners[2]).x - root.rect.xMin > PcLayout.ColumnLeft;
         }
 
         private void RaiseStack(RectTransform root)
@@ -136,6 +234,21 @@ namespace GravitasToolkit.Features.PcHud
 
         public override void Forget()
         {
+            foreach (KeyValuePair<Component, WindowMove> window in windows)
+            {
+                if (window.Value != null)
+                {
+                    window.Value.Release();
+                }
+            }
+            windows.Clear();
+            foreach (KScreen list in new KScreen[] { AllResourcesScreen.Instance, AllDiagnosticsScreen.Instance })
+            {
+                if (list != null && list.TryGetComponent(out Canvas own))
+                {
+                    Raise(own, false);
+                }
+            }
             foreach (KeyValuePair<RectTransform, Origin> piece in moved)
             {
                 if (piece.Key != null)

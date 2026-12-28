@@ -41,6 +41,7 @@ namespace GravitasToolkit.Core
         /// <summary>Where it stands on the screen: a parent may move.</summary>
         private Vector3 stood;
         private Vector2 roomSize, windowSize;
+        private Vector3 windowScale;
         /// <summary>The player's place; null: the owner's.</summary>
         private float[] place;
         private Vector2 grab;
@@ -94,6 +95,16 @@ namespace GravitasToolkit.Core
             return On(window.Find("Inner/Title").gameObject, window, key);
         }
 
+        /// <summary>
+        /// The window is the game's and gets its title back. It stays where it is: the owner puts it in its place again.
+        /// </summary>
+        public void Release()
+        {
+            Drop();
+            window = null;
+            Destroy(this);
+        }
+
         /// <summary>The whole screen, in the units of its canvas; false while the window is on none.</summary>
         private bool InRoom()
         {
@@ -128,12 +139,13 @@ namespace GravitasToolkit.Core
         /// <summary>Puts it at the player's place, else back at the owner's.</summary>
         private void Apply()
         {
-            if (!InRoom())
+            if (window == null || !InRoom())
             {
                 return;
             }
             roomSize = room.rect.size;
             windowSize = window.rect.size;
+            windowScale = window.localScale;
             window.anchoredPosition = home;
             if (place != null)
             {
@@ -168,7 +180,8 @@ namespace GravitasToolkit.Core
             {
                 home = window.anchoredPosition;
             }
-            if (again || place != null && (window.position != stood || room.rect.size != roomSize || window.rect.size != windowSize))
+            if (again || place != null && (window.position != stood || room.rect.size != roomSize || window.rect.size != windowSize
+                || window.localScale != windowScale))
             {
                 Apply();
             }

@@ -611,7 +611,7 @@ namespace GravitasToolkit.Features.PcHud
                 before?.Close();
                 open?.Open(root);
             }
-            PcLayout.WindowOverColumn = PcLayout.WindowOpen && (open == null || open.OverColumn);
+            PcLayout.WindowOverColumn = PcLayout.WindowOpen && (open != null ? open.OverColumn : PcGamePieces.OverColumn(active.screen));
             if (open == null)
             {
                 return;
