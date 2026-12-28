@@ -41,6 +41,7 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform panel;
         private Image fill;
         private RectTransform content;
+        private RectTransform backing;
         private Tab tab = Tab.Resources;
         private bool hovered;
         private float nextRefresh;
@@ -150,6 +151,13 @@ namespace GravitasToolkit.Features.PcHud
                 faint.Add(dupes);
             }
             y += 44f;
+            // From under the name's band to the end of the list (FitToContent), behind all that stands there.
+            backing = t.Backing.a > 0f ? PcKit.Rect(panel, "Backing", 0f, y - 8f, Width, 0f) : null;
+            if (backing != null)
+            {
+                UiKit.Image(backing, t.Backing);
+                backing.SetAsFirstSibling();
+            }
             foreach (PcColumnData.Rocket r in rockets)
             {
                 DrawRocket(r, y);
@@ -179,6 +187,10 @@ namespace GravitasToolkit.Features.PcHud
             float fitted = Mathf.Min(height, contentTop + bottom + 14f);
             panel.sizeDelta = new Vector2(panel.sizeDelta.x, fitted);
             content.sizeDelta = new Vector2(content.sizeDelta.x, fitted - contentTop - 8f);
+            if (backing != null)
+            {
+                backing.sizeDelta = new Vector2(backing.sizeDelta.x, fitted + backing.anchoredPosition.y);
+            }
         }
 
         private void DrawAsteroids(WorldContainer current)

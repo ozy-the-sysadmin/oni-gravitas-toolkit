@@ -92,6 +92,8 @@ namespace GravitasToolkit.Features.PcHud
         public Color Piece, PieceEdge, PieceLight, PieceAway;
         /// <summary>Behind each alert, and each line under them.</summary>
         public Color Strip, StripLow, StripText;
+        /// <summary>Behind the side column's list where the column has no panel; clear for none.</summary>
+        public Color Backing;
         /// <summary>The edge of a field being typed in.</summary>
         public Color Focus;
         /// <summary>Behind the speed buttons, and the small ones beside them.</summary>
@@ -118,6 +120,7 @@ namespace GravitasToolkit.Features.PcHud
         public string[] TileArt, ToolArt;
 
         private JObject panels;
+        private PcHudPanels opacity;
 
         /// <summary>A part of the edges has its own fill in this theme; clear for no panel at all.</summary>
         public bool PanelOf(string part, out Color fill)
@@ -128,7 +131,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return false;
             }
-            fill = colour.Length > 0 ? ParseColour(colour, part) : Color.clear;
+            fill = colour.Length > 0 ? PanelFill(ParseColour(colour, part), opacity) : Color.clear;
             return true;
         }
 
@@ -278,7 +281,7 @@ namespace GravitasToolkit.Features.PcHud
                 GameLegend = B("gameLegend", false), FullBoxes = B("fullBoxes", false),
                 BarIcon = t["barIcon"] != null ? F("barIcon") : 1f, ToolIcon = t["toolIcon"] != null ? F("toolIcon") : 1f,
                 TileArt = Art("tileArt"), ToolArt = Art("toolArt"),
-                panels = t["panels"] as JObject,
+                panels = t["panels"] as JObject, opacity = panels,
             };
             Color ink = theme.Ink, acc = theme.Acc, none = Color.clear;
             theme.Band = Or("band", none);
@@ -316,6 +319,7 @@ namespace GravitasToolkit.Features.PcHud
             theme.Strip = Or("strip", none);
             theme.StripLow = Or("stripLow", none);
             theme.StripText = Or("stripText", theme.T3);
+            theme.Backing = Or("backing", none);
             theme.Focus = Or("focus", acc);
             theme.Inset = Or("inset", none);
             theme.SpeedOn = Or("speedOn", acc);
@@ -328,6 +332,16 @@ namespace GravitasToolkit.Features.PcHud
                 theme.GlassSolid = PanelFill(theme.GlassSolid, panels);
                 theme.GlassAlerts = PanelFill(theme.GlassAlerts, panels);
                 theme.GlassRest = PanelFill(theme.GlassRest, panels);
+                // What a theme draws in the place of panels follows the option too.
+                Color Own(Color c) => c.a > 0f ? PanelFill(c, panels) : c;
+                theme.Piece = Own(theme.Piece);
+                theme.PieceAway = Own(theme.PieceAway);
+                theme.Field = Own(theme.Field);
+                theme.Strip = Own(theme.Strip);
+                theme.StripLow = Own(theme.StripLow);
+                theme.Band = Own(theme.Band);
+                theme.Tabs = Own(theme.Tabs);
+                theme.Backing = Own(theme.Backing);
             }
             return theme;
         }

@@ -633,7 +633,7 @@ namespace GravitasToolkit.Features.PcHud
             if (ArtImage != null)
             {
                 ArtImage.sprite = on || hover ? ArtOn : dim && ArtDim != null ? ArtDim : ArtRest;
-                ArtImage.color = hover && !on ? new Color(0.8f, 0.8f, 0.84f) : Color.white;
+                ArtImage.color = PcTheme.A(hover && !on ? new Color(0.8f, 0.8f, 0.84f) : Color.white, on || hover || t.Piece.a <= 0f ? 1f : t.Piece.a);
             }
             else if (Back != null)
             {

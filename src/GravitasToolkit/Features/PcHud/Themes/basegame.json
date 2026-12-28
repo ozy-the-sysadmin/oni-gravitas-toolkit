@@ -3,7 +3,7 @@
   "note": "The game's own look: separate navy pieces and dark strips at the edges, white pages under a coloured title. The blocks open, page, title and button change the tokens for what lies right over the colony, on a page, on its title band and on a text button (PcSurface). A colour \"acc\" or \"acc,0.2\" is the tint's.",
   "tokens": {
     "ink": "255,255,255", "shade": "0,0,0", "panel": "50,54,71",
-    "glass": "62,67,87,0.97", "glassSolid": "62,67,87,0.99", "glassAlerts": "61,69,97,0.9", "glassRest": "62,67,87,0.95",
+    "glass": "62,67,87,0.84", "glassSolid": "62,67,87,0.97", "glassAlerts": "61,69,97,0.84", "glassRest": "62,67,87,0.84",
     "radius": 3, "radiusS": 2, "corner": 2, "cut": 0, "edge": 2, "border": "#191c27",
     "line": "20,22,32,0.85", "line2": "255,255,255,0.24",
     "t0": "#ffffff", "t1": "#f3f4f8", "t2": "#cdd1de", "t3": "#b4b9ca", "onLight": "#1d1f2b", "accText": "#ffffff",
@@ -13,20 +13,20 @@
     "kcBg": "0,0,0,0.2", "kcEdge": "255,255,255,0.24", "kcText": "#cdd1de",
     "iconFrame": "0,0,0,0", "over": "255,255,255,0.14",
     "lit": "#66719e", "litRing": "0,0,0,0", "focus": "#ffffff",
-    "field": "#3e4357", "inset": "#2b2f3f",
-    "piece": "#3e4357", "pieceEdge": "#191c27", "pieceLight": "255,255,255,0.12", "pieceAway": "acc",
-    "strip": "61,69,97,0.9", "stripLow": "61,69,97,0.84", "stripText": "#eceef5",
+    "field": "62,67,87,0.84", "inset": "30,33,45,0.5",
+    "piece": "62,67,87,0.84", "pieceEdge": "25,28,39,0.9", "pieceLight": "255,255,255,0.12", "pieceAway": "acc,0.86",
+    "strip": "61,69,97,0.84", "stripLow": "61,69,97,0.76", "stripText": "#eceef5",
     "speedOn": "#66719e", "pauseOn": "#66719e", "pauseText": "#ffffff",
     "keys": false, "headings": true, "toolNames": true, "gameLegend": true,
     "tileArt": "skin_button_plan|skin_button_plan_pressed|skin_button_plan_disabled",
     "toolArt": "skin_button_action|ui_actions_button_selected_idle",
     "barIcon": 1.12, "toolIcon": 0.87,
-    "panels": { "Alerts": "", "Screens": "", "BuildBlock": "", "Tools": "", "Sandbox": "", "Column": "", "Overlays": "70,70,73,0.94" }
+    "panels": { "Alerts": "", "Screens": "", "BuildBlock": "", "Tools": "", "Sandbox": "", "Column": "", "Overlays": "70,70,73,0.84" }
   },
   "open": {
     "t2": "#e4e7f0", "t3": "#c9cedc", "outlined": true,
-    "lit": "acc", "litRing": "#191c27", "band": "acc",
-    "tabs": "#3e4357", "tabOn": "#66719e"
+    "lit": "acc", "litRing": "#191c27", "band": "acc,0.88",
+    "tabs": "62,67,87,0.84", "tabOn": "#66719e", "backing": "25,28,39,0.62"
   },
   "page": {
     "ink": "40,44,60", "shade": "40,44,60", "panel": "255,255,255",
