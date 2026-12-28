@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.45.4 - 2026-12-28
+
+### Changed
+- Machines that take things apart (Sludge Press, Rock Crusher, Metal Refinery and the like) list what goes in, then pictures of what comes out. <!-- PcHud -->
+
+### Fixed
+- In the geysers overlay a click selects the geyser again, not the rock behind it. <!-- GeyserOverlay -->
+- With the PC interface on, a click on a tile, gas or liquid no longer makes the card disappear (since 0.45.3). <!-- PcHud -->
+
 ## v0.45.3 - 2026-12-28
 
 ### Changed
