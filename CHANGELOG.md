@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.46.0 - 2026-12-28
+
+### New
+- Clothes and suits lying together share one card: tick a Duplicant for each of them. <!-- PcHud -->
+
+### Changed
+- The card of a building in hand shows what it is built from, and how much, first under "Takes"; "Enough for" says how many your stock can build. <!-- PcHud -->
+
 ## v0.45.4 - 2026-12-28
 
 ### Changed
