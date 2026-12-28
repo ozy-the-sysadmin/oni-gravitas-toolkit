@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using GravitasToolkit.Core;
 using GravitasToolkit.Features.PcHud;
 using OniKit.Ui;
 using TMPro;
@@ -11,16 +11,15 @@ namespace GravitasToolkit.Features
 {
     /// <summary>
     /// The panel that drops from the top centre when the colony earns an achievement or can no longer earn one
-    /// (mock _previews/achievement-toast). One at a time, the others queued with a "+n" count; in 0.3 s, holds 6 s
-    /// (3 s while 4 or more wait), out 0.25 s, in real seconds. Hover stops the clock, a click opens the tracker on
-    /// that achievement, × closes it. It waits while a full-screen management screen, the pause menu or the tracker
-    /// window is open. It plays no sound: earned already has the game's chime from its own message.
+    /// (mock _previews/achievement-toast). The queue and the clock are those of every <see cref="Notice{T}"/>; "+n" counts
+    /// those waiting. A click opens the tracker on that achievement, × closes it. It waits while a full-screen management
+    /// screen, the pause menu or the tracker window is open. It plays no sound: earned already has the game's chime from its
+    /// own message.
     ///
     /// With the PC interface up it takes that interface's theme (glass and its tint); otherwise the tracker's own
-    /// game look. It is built when shown and destroyed when it leaves, so a theme, scale or interface change never
-    /// leaves a stale one. All sizes are design units (px at 2560x1440, 100 %; <see cref="PcLayout"/>).
+    /// game look. All sizes are design units (px at 2560x1440, 100 %; <see cref="PcLayout"/>).
     /// </summary>
-    internal sealed class AchievementToast
+    internal sealed class AchievementToast : Notice<AchievementToast.News>
     {
         private const float Width = 620f;
         private const float PadLeft = 14f;
@@ -37,22 +36,7 @@ namespace GravitasToolkit.Features
         /// <summary>The tracker's pinned list's slot under the management buttons (its 60 canvas units at 1440p).</summary>
         private const float GameRest = 66f;
 
-        private const float InSeconds = 0.32f;
-        private const float OutSeconds = 0.24f;
-        private const float HoldSeconds = 6f;
-        private const float ShortHoldSeconds = 3f;
-        private const int ShortHoldQueue = 4;
-        private const float AfterHoverSeconds = 1.5f;
-
-        private enum Phase
-        {
-            None,
-            In,
-            Hold,
-            Out,
-        }
-
-        private struct Pending
+        internal struct News
         {
             public string Id;
             public bool Lost;
@@ -66,7 +50,6 @@ namespace GravitasToolkit.Features
             public bool Glass;
         }
 
-        private readonly List<Pending> queue = new List<Pending>();
         private readonly Func<bool> held;
         private readonly Action<string, bool> opened;
         private readonly Action<float> covers;
@@ -80,17 +63,10 @@ namespace GravitasToolkit.Features
         private LocText more;
         private Look look;
         private UiPointer closePointer;
-        private Pending shown;
-        private Phase phase;
-        private float phaseTime;
-        private float holdLeft;
-        private float holdTotal;
         private float rest;
         private float height;
         private float k = 1f;
         private int moreShown = -1;
-        private bool hovered;
-        private bool ticking;
 
         /// <param name="held">True while no toast may show (a full-screen screen, the tracker window...).</param>
         /// <param name="opened">A click on the toast: the achievement's id and whether it was lost.</param>
@@ -102,175 +78,48 @@ namespace GravitasToolkit.Features
             this.covers = covers;
         }
 
-        public bool Busy => phase != Phase.None || queue.Count > 0;
+        protected override string Name => "AchievementTracker.Toast";
+
+        protected override float HoldSeconds => 6f;
+
+        protected override RectTransform Panel => panel;
+
+        protected override bool Held => held();
+
+        protected override bool Same(News a, News b) => a.Id == b.Id && a.Lost == b.Lost;
 
         /// <summary>Queues an announcement (once per achievement and kind).</summary>
         public void Add(string id, bool lost)
         {
-            if (string.IsNullOrEmpty(id) || (phase != Phase.None && shown.Id == id && shown.Lost == lost))
+            if (!string.IsNullOrEmpty(id))
             {
-                return;
+                Add(new News { Id = id, Lost = lost });
             }
-            foreach (Pending p in queue)
-            {
-                if (p.Id == id && p.Lost == lost)
-                {
-                    return;
-                }
-            }
-            queue.Add(new Pending { Id = id, Lost = lost });
-            SetTicking(true);
         }
 
         /// <summary>Drops the announcements still waiting of one kind; the one on screen stays.</summary>
-        public void DropQueued(bool lost)
-        {
-            queue.RemoveAll(p => p.Lost == lost);
-        }
+        public void DropQueued(bool lost) => DropQueued(news => news.Lost == lost);
 
-        /// <summary>Drops the toast and the queue (colony left, option off).</summary>
-        public void Clear()
+        protected override void Hover(bool over)
         {
-            queue.Clear();
-            DestroyPanel();
-            SetTicking(false);
-        }
-
-        private void SetTicking(bool want)
-        {
-            if (want == ticking)
-            {
-                return;
-            }
-            ticking = want;
-            if (want)
-            {
-                Ticker.Update += Tick;
-            }
-            else
-            {
-                Ticker.Update -= Tick;
-            }
-        }
-
-        private void Tick()
-        {
-            try
-            {
-                Step(Time.unscaledDeltaTime);
-            }
-            catch (Exception e)
-            {
-                Log.WarnOnce("AchievementTracker.Toast", e);
-                Clear();
-            }
-        }
-
-        private void Step(float dt)
-        {
-            if (phase != Phase.None && root == null)
-            {
-                // Its canvas went (colony left, interface rebuilt): the announcement is dropped.
-                phase = Phase.None;
-                covers(0f);
-            }
-            if (phase == Phase.None)
-            {
-                if (queue.Count == 0)
-                {
-                    SetTicking(false);
-                    return;
-                }
-                if (held())
-                {
-                    return;
-                }
-                Pending next = queue[0];
-                queue.RemoveAt(0);
-                if (!Show(next))
-                {
-                    return;
-                }
-            }
-            phaseTime += dt;
-            switch (phase)
-            {
-                case Phase.In:
-                    if (phaseTime >= InSeconds)
-                    {
-                        Enter(Phase.Hold);
-                    }
-                    break;
-                case Phase.Hold:
-                    bool over = UiKit.Contains(panel, KInputManager.GetMousePos());
-                    if (over != hovered)
-                    {
-                        hovered = over;
-                        back.color = over ? look.BackHover : look.Back;
-                        edge.color = over ? look.EdgeHover : look.Edge;
-                        if (!over)
-                        {
-                            holdLeft = Mathf.Max(holdLeft, AfterHoverSeconds);
-                        }
-                    }
-                    if (!hovered)
-                    {
-                        holdLeft -= dt;
-                    }
-                    if (holdLeft <= 0f)
-                    {
-                        Enter(Phase.Out);
-                    }
-                    break;
-                case Phase.Out:
-                    if (phaseTime >= OutSeconds)
-                    {
-                        DestroyPanel();
-                        return;
-                    }
-                    break;
-            }
-            UpdateMore();
-            Place();
-        }
-
-        private void Enter(Phase next)
-        {
-            phase = next;
-            phaseTime = 0f;
+            back.color = over ? look.BackHover : look.Back;
+            edge.color = over ? look.EdgeHover : look.Edge;
         }
 
         /// <summary>Slides it to where the clock says and reports how far down it reaches.</summary>
-        private void Place()
+        protected override void Place(float shown, float left)
         {
-            float hidden = -(rest + height + 20f);
-            float y;
-            switch (phase)
-            {
-                case Phase.In:
-                    float a = Mathf.Clamp01(phaseTime / InSeconds);
-                    y = Mathf.Lerp(hidden, 0f, 1f - (1f - a) * (1f - a) * (1f - a));
-                    break;
-                case Phase.Out:
-                    float b = Mathf.Clamp01(phaseTime / OutSeconds);
-                    y = Mathf.Lerp(0f, hidden, b * b * b);
-                    break;
-                default:
-                    y = 0f;
-                    break;
-            }
+            float y = Mathf.Lerp(-(rest + height + 20f), 0f, shown);
             panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, -(rest + y));
-            float fraction = holdTotal > 0f ? Mathf.Clamp01(phase == Phase.In ? 1f : phase == Phase.Out ? 0f : holdLeft / holdTotal) : 0f;
-            if (!Mathf.Approximately(fill.anchorMax.x, fraction))
+            if (!Mathf.Approximately(fill.anchorMax.x, left))
             {
-                fill.anchorMax = new Vector2(fraction, 1f);
+                fill.anchorMax = new Vector2(left, 1f);
             }
             covers(Mathf.Max(0f, rest + y + height) / k);
         }
 
-        private void UpdateMore()
+        protected override void Waiting(int n)
         {
-            int n = queue.Count;
             if (n == moreShown)
             {
                 return;
@@ -289,7 +138,7 @@ namespace GravitasToolkit.Features
 
         // ---- Building ---------------------------------------------------------------------------------
 
-        private bool Show(Pending next)
+        protected override bool Build(News next)
         {
             AchievementInfo info = AchievementProgress.Get(next.Id);
             GameScreenManager screens = GameScreenManager.Instance;
@@ -297,19 +146,14 @@ namespace GravitasToolkit.Features
             {
                 return false;
             }
-            shown = next;
             look = PcHud.PcHud.Serves && PcHudLayer.Shown ? GlassLook(next.Lost) : GameLook(next.Lost);
             Build((RectTransform)screens.ssOverlayCanvas.transform, info, next.Lost);
-            holdTotal = holdLeft = queue.Count >= ShortHoldQueue ? ShortHoldSeconds : HoldSeconds;
-            hovered = false;
             moreShown = -1;
-            Enter(Phase.In);
             return true;
         }
 
         private void Build(RectTransform canvas, AchievementInfo info, bool lost)
         {
-            DestroyPanel();
             Vector2 size = canvas.rect.size;
             k = PcLayout.CanvasUnitsPerDesign(size);
             root = UiKit.Rect(canvas, "GravitasToolkitAchievementToast");
@@ -353,7 +197,7 @@ namespace GravitasToolkit.Features
             closeBack = UiKit.Image(close, look.CloseBack, PcShapes.Fill(8f, 0f), true);
             PcKit.Label(close, "X", "×", 0f, 0f, CloseSize, CloseSize, 21f, look.CloseText, true, false, TextAlignmentOptions.Center);
             closePointer = close.gameObject.AddComponent<UiPointer>();
-            closePointer.Clicked = OnClose;
+            closePointer.Clicked = Dismiss;
             closePointer.Hovered = over => closeBack.color = over ? look.CloseBackHover : look.CloseBack;
             UiKit.Tip(close.gameObject, T.ToastClose);
 
@@ -423,7 +267,7 @@ namespace GravitasToolkit.Features
 
         private static readonly Vector3[] corners = new Vector3[4];
 
-        private void DestroyPanel()
+        protected override void Destroy()
         {
             if (root != null)
             {
@@ -432,30 +276,17 @@ namespace GravitasToolkit.Features
             root = null;
             panel = null;
             closePointer = null;
-            if (phase != Phase.None)
-            {
-                phase = Phase.None;
-                covers(0f);
-            }
-        }
-
-        private void OnClose()
-        {
-            if (phase == Phase.In || phase == Phase.Hold)
-            {
-                Enter(Phase.Out);
-            }
+            covers(0f);
         }
 
         private void OnClicked()
         {
-            if (phase == Phase.None || phase == Phase.Out)
+            if (Standing)
             {
-                return;
+                News clicked = Shown;
+                Leave();
+                opened(clicked.Id, clicked.Lost);
             }
-            Pending clicked = shown;
-            DestroyPanel();
-            opened(clicked.Id, clicked.Lost);
         }
 
         // ---- Looks ------------------------------------------------------------------------------------
