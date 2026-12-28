@@ -269,7 +269,7 @@ namespace GravitasToolkit.Features.PcHud
                 if (amountLine.go != null)
                 {
                     Amount of = amountLine.amount;
-                    DrawMeter(page, n++, amountLine.locText, of.Name, of.deltaAttribute?.uiFullColourSprite, of.uiSprite, amountLine.toolTip, amounts?.Get(of));
+                    DrawMeter(page, n++, amountLine.locText, MeterName(of), of.deltaAttribute?.uiFullColourSprite, of.uiSprite, amountLine.toolTip, amounts?.Get(of));
                 }
                 else if (attributeLine.go != null)
                 {
@@ -298,6 +298,13 @@ namespace GravitasToolkit.Features.PcHud
                     PcMirror.Tip(row.gameObject, line.go.GetComponent<ToolTip>());
                 }
             }
+        }
+
+        /// <summary>A short name for the two whose own does not fit beside the value; the tooltip has the game's.</summary>
+        private static string MeterName(Amount of)
+        {
+            Database.Amounts all = Db.Get().Amounts;
+            return of == all.Temperature || of == all.CritterTemperature ? PcSelectionText.Temperature : of == all.RadiationBalance ? PcSelectionText.RadDose : of.Name;
         }
 
         private static void DrawMeter(PcPage page, int index, LocText text, string name, string colourIcon, string icon, ToolTip tip, AmountInstance amount)

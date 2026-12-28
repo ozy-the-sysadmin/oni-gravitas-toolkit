@@ -20,6 +20,7 @@ namespace GravitasToolkit.Features.PcHud
     internal static class PcProduction
     {
         private const float LineHeight = 54f;
+        private const float RecipeHeight = 40f;
         private const float StepperWidth = 110f;
         private const int SearchFrom = 9;
 
@@ -164,7 +165,7 @@ namespace GravitasToolkit.Features.PcHud
             foreach (Category category in categories)
             {
                 n = n * 31 + (Listed(category) ? 1 : 0) + (category.First.IsRequiredTechOrPOIUnlocked() ? 2 : 0) + category.Recipes.Count(Known) * 4
-                    + (Stock(Chosen(category).ingredients[0].material) > 0f ? 1024 : 0);
+                    + (Stock(Chosen(category).ingredients[0].material) > 0f ? 1024 : 0) + (category.Recipes.Any(recipe => Lacking(recipe) == null) ? 2048 : 0);
             }
             return n;
         }
@@ -492,8 +493,8 @@ namespace GravitasToolkit.Features.PcHud
             string key = "r" + category.Id;
             ComplexRecipe now = Chosen(category);
             bool makeable = category.Recipes.Any(recipe => Lacking(recipe) == null);
-            Line line = DrawLine(page, key, now, TitleOf(category.First), () => Cost(category), () => T.T2, false, makeable, redraw);
-            string tip = category.First.GetUIName(false) + "\n\n" + category.First.description;
+            Line line = DrawRecipeLine(page, key, now, TitleOf(category.First), () => Short(category), makeable, redraw);
+            string tip = category.First.GetUIName(false) + "\n" + Cost(category) + "\n\n" + category.First.description;
             if (category.First.runTimeDescription != null)
             {
                 tip += "\n\n" + category.First.runTimeDescription();
@@ -511,6 +512,16 @@ namespace GravitasToolkit.Features.PcHud
             {
                 DrawOpen(page, line, category, () => Chosen(category), Choose, redraw);
             }
+        }
+
+        /// <summary>The chosen materials by name, and what of them is short.</summary>
+        private static string Short(Category category)
+        {
+            ComplexRecipe now = Chosen(category);
+            string text = string.Join(", ", now.ingredients.Select(NameOf));
+            ComplexRecipe.RecipeElement lacking = Lacking(now);
+            return lacking == null ? text
+                : string.Format(PcSelectionText.Subtitle, text, Stock(lacking.material) <= 0f ? PcSelectionText.None : string.Format(PcSelectionText.InStock, Amount(lacking.material, Stock(lacking.material))));
         }
 
         /// <summary>What the chosen material costs, and whether there is any.</summary>
@@ -583,6 +594,51 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(fill, T.Good, PcShapes.Fill(2f, 0f));
                 page.Every(() => fill.sizeDelta = new Vector2(Mathf.Max(4f, Mathf.Clamp01(fab.GetPercentComplete()) * textW), 4f));
             }
+            OpenOnClick(line, key, redraw);
+            page.Space(line.Height);
+            return line;
+        }
+
+        /// <summary>A recipe on one line: its name, then what it takes, cut short where there is no room. A long name takes a second line.</summary>
+        private static Line DrawRecipeLine(PcPage page, string key, ComplexRecipe recipe, string name, Func<string> small, bool makeable, System.Action redraw)
+        {
+            const float x = PcPage.Side - 8f, textX = 48f;
+            float w = page.Inner + 16f;
+            float textW = w - textX - StepperWidth - 20f;
+            Line line = new Line { Top = page.Y, Open = open == key };
+            tops[key] = page.Y;
+            line.Row = PcKit.Rect(page.Content, "Line " + name, x, page.Y, w, RecipeHeight);
+            line.Back = UiKit.Image(line.Row, Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
+            LocText title = PcKit.Label(line.Row, "Name", string.Empty, textX, 0f, textW, 24f, 16.5f, makeable ? T.T0 : T.T2, true);
+            float nameH = Wrap(title, name, textW);
+            line.Height = Mathf.Max(RecipeHeight, nameH + 12f);
+            line.Row.sizeDelta = new Vector2(w, line.Height);
+            UiKit.Place(title.rectTransform, textX, (line.Height - nameH) / 2f, textW, nameH);
+            float nameW = Mathf.Ceil(PcKit.Width(title, name)) + 8f;
+            float room = textW - nameW;
+            if (room > 40f)
+            {
+                LocText under = PcKit.Label(line.Row, "Small", string.Empty, textX + nameW, 1f, room, line.Height, 14.5f, T.T2);
+                under.overflowMode = TextOverflowModes.Ellipsis;
+                string shown = null;
+                page.Every(() =>
+                {
+                    string text = small();
+                    if (text != shown)
+                    {
+                        shown = text;
+                        UiKit.SetText(under, text);
+                    }
+                });
+            }
+            DrawPicture(line.Row, recipe, 10f, (line.Height - 28f) / 2f, 28f, makeable ? 1f : 0.45f);
+            OpenOnClick(line, key, redraw);
+            page.Space(line.Height);
+            return line;
+        }
+
+        private static void OpenOnClick(Line line, string key, System.Action redraw)
+        {
             PcButton button = line.Row.gameObject.AddComponent<PcButton>();
             button.Back = line.Back;
             button.RestColour = Color.clear;
@@ -594,8 +650,6 @@ namespace GravitasToolkit.Features.PcHud
                 opening = open != null;
                 redraw();
             };
-            page.Space(line.Height);
-            return line;
         }
 
         private static void Hold(string key)
@@ -653,7 +707,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>−, the count in a field to type in, +.</summary>
         private static void DrawStepper(PcPage page, Line line, string key, Func<int> count, Action<int> step, Action<int> type)
         {
-            const float side = 32f, h = 34f, fieldW = StepperWidth - 2f * side;
+            const float side = 32f, fieldW = StepperWidth - 2f * side;
+            float h = Mathf.Min(34f, line.Height - 8f);
             RectTransform box = PcKit.Rect(line.Row, "Stepper", line.Row.sizeDelta.x - 8f - StepperWidth, (line.Height - h) / 2f, StepperWidth, h);
             UiKit.Image(box, PcTheme.A(T.Ink, 0.055f), PcShapes.Fill(9f, 0f), true);
             for (int i = 0; i < 2; i++)

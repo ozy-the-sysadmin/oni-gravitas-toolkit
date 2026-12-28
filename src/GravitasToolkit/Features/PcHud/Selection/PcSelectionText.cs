@@ -47,6 +47,13 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Below = "Below";
         public static LocString NoSettings = "Nothing to set";
 
+        // Vitals.
+        public static LocString Temperature = "Temperature";
+        public static LocString RadDose = "Rad Dose";
+
+        // What is inside.
+        public static LocString NotUsedHere = "{0} {1}, not used here";
+
         // Production.
         public static LocString Working = "Working";
         public static LocString WaitingMaterials = "Waiting for materials";
@@ -64,6 +71,7 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString NotDiscovered = "{0} not discovered yet";
         public static LocString Choices = "{0} choices";
         public static LocString NoneInStock = "none in stock";
+        public static LocString None = "none";
         public static LocString InStock = "only {0}";
         public static LocString Research = "Research";
         public static LocString TypeNumber = "Type a number";

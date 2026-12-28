@@ -329,10 +329,41 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Buttons ----
 
-        private static void DrawButtons(PcPage page, GameObject target, System.Action redraw)
+        /// <summary>Whether all there is to set are the game's buttons (Analyze on a vent): they then stand on the first tab, not under Settings.</summary>
+        public static bool OnlyButtons()
+        {
+            List<SideScreenContent> screens = Screens();
+            return screens.Count > 0 && screens.All(screen => screen.GetType() == typeof(ButtonMenuSideScreen));
+        }
+
+        private static List<ISidescreenButtonControl> Buttons(GameObject target)
         {
             List<ISidescreenButtonControl> buttons = target.GetAllSMI<ISidescreenButtonControl>();
             buttons.AddRange(target.GetComponents<ISidescreenButtonControl>());
+            // Done for good (a studied vent): nothing left to press.
+            buttons.RemoveAll(button => !button.SidescreenEnabled() || button is Studyable { Studied: true });
+            return buttons;
+        }
+
+        /// <summary>A number that changes when a button says something else.</summary>
+        public static int ButtonShape(GameObject target)
+        {
+            int n = 0;
+            foreach (ISidescreenButtonControl button in Buttons(target))
+            {
+                n = n * 31 + (button.SidescreenButtonText ?? string.Empty).GetHashCode() + (button.SidescreenButtonInteractable() ? 1 : 0);
+            }
+            return n;
+        }
+
+        /// <param name="main">In the accent, for the first tab.</param>
+        public static void DrawButtons(PcPage page, GameObject target, System.Action redraw, bool main = false)
+        {
+            List<ISidescreenButtonControl> buttons = Buttons(target);
+            if (buttons.Count == 0)
+            {
+                return;
+            }
             page.Section(buttons.Select(button => button.SidescreenTitle).FirstOrDefault(title => title != null));
             foreach (ISidescreenButtonControl button in buttons)
             {
@@ -340,7 +371,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     button.OnSidescreenButtonPressed();
                     redraw();
-                });
+                }, main);
             }
         }
 

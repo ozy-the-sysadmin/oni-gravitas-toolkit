@@ -44,6 +44,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcDatabaseWindow.cs`, `PcDatabaseIndex.cs`, `PcDatabaseArticle.cs`, `PcDatabasePage.cs` | Database: the list and the search; what articles there are and where; one article of the game read into sections; the drawing of it. The game's `CodexScreen.ChangeArticle` leads here |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
+| `Selection/PcInside.cs` | What is inside a building, under its problems; what it cannot use is in red |
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
@@ -283,6 +284,9 @@ into the new card when the card is drawn again.
 - **Card, fixed places**: the priority stands above the action buttons on every tab, where the target has one. All
   problems stand together in the coloured box; the other statuses are in Details (Overview for critters and plants) and
   stay clickable. A status another part of the card already shows is left out (`PcProduction.Tells`).
+- **Contents**: buildings with a capacity setting (storage bins) have none, their own settings show it. An item is "not used
+  here" only when nothing in the building takes it, gives it or cools with it (`PcInside.Unwanted`).
+- **Game buttons** (Analyze on a vent): when they are all there is to set, they stand on Overview and there is no Settings tab.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
   its own with its own count: a line of Recipes shows the total and changes the chosen material's; Orders has a line for

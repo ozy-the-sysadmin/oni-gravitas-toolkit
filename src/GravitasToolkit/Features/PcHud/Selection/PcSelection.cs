@@ -250,6 +250,7 @@ namespace GravitasToolkit.Features.PcHud
                 if (alive)
                 {
                     tabs.Add(Tab.Overview);
+                    settings &= !PcSettings.OnlyButtons();
                 }
                 if (settings)
                 {
@@ -359,12 +360,13 @@ namespace GravitasToolkit.Features.PcHud
             n = n * 31 + StatusShape() + (PcSettings.Prioritised(target) ? 1 : 0);
             switch (tab)
             {
-                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : 0); break;
+                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : PcSettings.ButtonShape(target)); break;
                 case Tab.Skills:
                 case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
                 case Tab.Details: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Properties)) * 31 + PcGamePanel.Shape(PcGamePanel.Info); break;
                 case Tab.Errands: n = n * 31 + errands.Shape(target); break;
                 case Tab.Settings:
+                    n = n * 31 + PcSettings.ButtonShape(target);
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
                         n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.TagShape(screen);
@@ -379,6 +381,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
             }
+            n = n * 31 + PcInside.Shape(target);
             if (PcPod.Serves(target))
             {
                 n = n * 31 + PcPod.Shape();
@@ -426,7 +429,16 @@ namespace GravitasToolkit.Features.PcHud
                 BelowBand();
                 PcPod.DrawPrintables(card, head, target, CardWidth);
             }
+            float above = head.Y;
             DrawStrip();
+            if (PcInside.Serves(target))
+            {
+                if (head.Y == above && !PcPod.Serves(target))
+                {
+                    BelowBand();
+                }
+                PcInside.Draw(card, head, target, CardWidth, () => shape = 0);
+            }
             float top = DrawTabs(head.Y);
             float bottom = FootHeight();
             float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
@@ -909,6 +921,10 @@ namespace GravitasToolkit.Features.PcHud
             switch (tab)
             {
                 case Tab.Overview:
+                    if (!IsPerson && PcSettings.OnlyButtons())
+                    {
+                        PcSettings.DrawButtons(page, target, Redraw, true);
+                    }
                     PcGamePanel.DrawVitals(page, target);
                     if (IsPerson)
                     {

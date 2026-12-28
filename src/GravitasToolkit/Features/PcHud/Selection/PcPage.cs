@@ -17,10 +17,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         public const float Side = 20f;
         private const float RowHeight = 33f;
-        private const float MeterLine = 21f;
 
-        /// <summary>What a name on two lines adds to this pair of meters.</summary>
-        private float meterExtra;
 
         private struct Live
         {
@@ -197,10 +194,6 @@ namespace GravitasToolkit.Features.PcHud
         {
             float w = (Inner - 24f) / 2f;
             float x = Side + (index % 2) * (w + 24f);
-            if (index % 2 == 0)
-            {
-                meterExtra = 0f;
-            }
             RectTransform box = PcKit.Rect(Content, "Meter " + name, x, Y, w, 34f);
             UiKit.Image(box, Color.clear, null, true);
             PcKit.Icon(box, "Icon", icon, 12f - iconSize / 2f, 16f - iconSize / 2f, iconSize, iconSize, tint);
@@ -209,12 +202,10 @@ namespace GravitasToolkit.Features.PcHud
             right.textWrappingMode = TextWrappingModes.NoWrap;
             float nameW = w - 34f - PcKit.Width(right, value()) - 8f;
             LocText label = PcKit.Label(box, "Name", string.Empty, 34f, -1f, nameW, 22f, 16f, T.T2);
-            float extra = PcKit.Width(label, name) > nameW ? MeterLine : 0f;
-            meterExtra = Mathf.Max(meterExtra, extra);
-            label.rectTransform.sizeDelta += new Vector2(0f, extra);
-            box.sizeDelta += new Vector2(0f, extra);
+            // One line always, so that the two columns stay in step: a long name gets smaller, then is cut.
+            label.fontSize = Mathf.Clamp(Mathf.Floor(16f * nameW / Mathf.Max(1f, PcKit.Width(label, name))), 13f, 16f);
             PcKit.SetLines(label, name);
-            RectTransform track = PcKit.Rect(box, "Track", 34f, 25f + extra, w - 34f, 6f);
+            RectTransform track = PcKit.Rect(box, "Track", 34f, 25f, w - 34f, 6f);
             UiKit.Image(track, PcTheme.A(T.Ink, 0.1f), PcShapes.Fill(3f, 0f));
             RectTransform fill = PcKit.Rect(track, "Fill", 0f, 0f, 6f, 6f);
             Image bar = UiKit.Image(fill, T.T2, PcShapes.Fill(3f, 0f));
@@ -233,7 +224,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             if (index % 2 == 1)
             {
-                Y += 43f + meterExtra;
+                Y += 43f;
             }
         }
 
@@ -242,7 +233,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             if (count % 2 == 1)
             {
-                Y += 43f + meterExtra;
+                Y += 43f;
             }
         }
 
