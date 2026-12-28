@@ -2,6 +2,14 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.42.0 - 2026-12-27
+
+### New
+- PC interface: the game's own windows (Vitals, Database, Resources, Diagnostics) move by their title too. <!-- PcHud -->
+
+### Changed
+- PC interface: a Base game theme takes the place of Classic, with the game's white windows, coloured titles, tiles and tools. <!-- PcHudTheme -->
+
 ## v0.41.0 - 2026-12-27
 
 ### New
