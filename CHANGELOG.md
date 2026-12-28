@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.42.1 - 2026-12-28
+
+### Changed
+- Base game theme: a dark backing behind the resources, critters and plants list, so it stays readable over bright backgrounds. <!-- PcHudTheme -->
+- Base game theme: the panels, buttons and bars at the edges are lightly see-through, and follow the panels option. <!-- PcHudTheme -->
+
 ## v0.42.0 - 2026-12-27
 
 ### New
