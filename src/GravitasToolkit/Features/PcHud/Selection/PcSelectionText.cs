@@ -41,5 +41,31 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Above = "Above";
         public static LocString Below = "Below";
         public static LocString NoSettings = "Nothing to set";
+
+        // Production.
+        public static LocString Working = "Working";
+        public static LocString WaitingMaterials = "Waiting for materials";
+        public static LocString WaitingDelivery = "Waiting for delivery";
+        public static LocString WaitingWorker = "Waiting for a Duplicant";
+        public static LocString NoOrders = "No orders";
+        public static LocString Stopped = "Stopped";
+        public static LocString Disabled = "Disabled";
+        public static LocString Orders = "Orders";
+        public static LocString NothingOrdered = "Nothing ordered. Add from the recipes.";
+        public static LocString BeingMade = "being made";
+        public static LocString Ready = "ready";
+        public static LocString FindRecipe = "Find a recipe";
+        public static LocString NoRecipeFound = "No recipe with that name.";
+        public static LocString NotDiscovered = "{0} not discovered yet";
+        public static LocString Choices = "{0} choices";
+        public static LocString NoneInStock = "none in stock";
+        public static LocString InStock = "only {0}";
+        public static LocString Research = "Research";
+        public static LocString TypeNumber = "Type a number";
+        public static LocString Uses = "Uses";
+        public static LocString Makes = "Makes";
+        public static LocString And = "{0} and {1}";
+        public static LocString Ordered = "{0} ordered";
+        public static LocString TimeEach = "{0} s each";
     }
 }

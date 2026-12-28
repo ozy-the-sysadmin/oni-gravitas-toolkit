@@ -54,6 +54,7 @@ namespace GravitasToolkit.Features.PcHud
         private UiScroll scroll;
         private PcPage head;
         private PcPage page;
+        private PcPage foot;
         private GameObject target;
 
         /// <summary>Its card went wrong: the game's own panel shows until something else is selected.</summary>
@@ -67,6 +68,9 @@ namespace GravitasToolkit.Features.PcHud
         private float nextRefresh;
 
         private static PcTheme T => PcTheme.Current;
+
+        /// <summary>The card as drawn now, or null.</summary>
+        public static RectTransform Card { get; private set; }
 
         private static DetailsScreen Game => DetailsScreen.Instance;
 
@@ -98,10 +102,34 @@ namespace GravitasToolkit.Features.PcHud
             }
             catch (Exception e)
             {
-                Log.WarnOnce("PcHud.Selection", e);
-                failed = Selected;
-                Close();
-                PcHudLayer.GiveBack(this);
+                Fail(e);
+            }
+        }
+
+        /// <summary>The card without its production part first; the game's own panel if that is not it.</summary>
+        private void Fail(Exception e)
+        {
+            Log.WarnOnce("PcHud.Selection", e);
+            if (PcProduction.GiveUp(target))
+            {
+                Redraw();
+                return;
+            }
+            failed = Selected;
+            Close();
+            PcHudLayer.GiveBack(this);
+        }
+
+        /// <summary>Drawn again by a control in it.</summary>
+        private void Redraw()
+        {
+            try
+            {
+                Draw();
+            }
+            catch (Exception e)
+            {
+                Fail(e);
             }
         }
 
@@ -137,7 +165,7 @@ namespace GravitasToolkit.Features.PcHud
             nextRefresh = Time.unscaledTime + RefreshSeconds;
             if (Shape() != shape)
             {
-                if (!PcHold.Holds(card) && !PcHold.Holds(second.Card))
+                if (!PcHold.Holds(card) && !PcHold.Holds(second.Card) && !PcProduction.Stepping)
                 {
                     Draw();
                 }
@@ -145,6 +173,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             head.Refresh();
             page.Refresh();
+            foot.Refresh();
             FitEmbedded();
             second.Fit();
         }
@@ -170,9 +199,9 @@ namespace GravitasToolkit.Features.PcHud
             second.Drop();
             PcGamePanel.Release();
             UiKit.Destroy(card);
-            card = embedHolder = content = null;
+            Card = card = embedHolder = content = null;
             scroll = null;
-            page = head = null;
+            page = head = foot = null;
             target = null;
             PcLayout.SelectionOverColumn = false;
         }
@@ -193,7 +222,7 @@ namespace GravitasToolkit.Features.PcHud
         private void ListTabs()
         {
             tabs.Clear();
-            bool settings = PcSettings.Screens().Count > 0 || PcSettings.Prioritised(target);
+            bool settings = PcSettings.Screens().Count > 0;
             if (IsPerson)
             {
                 tabs.AddRange(new[] { Tab.Overview, Tab.Errands, Tab.Skills, Tab.About });
@@ -314,7 +343,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 n = n * 31 + (button.text ?? string.Empty).GetHashCode() + (button.isInteractable ? 1 : 0);
             }
-            n = n * 31 + StatusShape();
+            n = n * 31 + StatusShape() + (PcSettings.Prioritised(target) ? 1 : 0);
             switch (tab)
             {
                 case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : 0); break;
@@ -330,6 +359,10 @@ namespace GravitasToolkit.Features.PcHud
                     foreach (Tag tag in PcSettings.Stored(target))
                     {
                         n += tag.GetHash();
+                    }
+                    if (PcProduction.Serves(target))
+                    {
+                        n = n * 31 + PcProduction.Shape(target);
                     }
                     break;
             }
@@ -355,13 +388,13 @@ namespace GravitasToolkit.Features.PcHud
             bool beside = PcLayout.Width >= RoomBesideColumn || PcLayout.ListInColumn;
             PcLayout.SelectionOverColumn = !beside;
             float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
-            card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
+            Card = card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
             PcHoverCard.Cover(card);
             head = new PcPage(card, CardWidth);
             DrawHeader();
             DrawStrip();
             float top = DrawTabs(head.Y);
-            float bottom = ActionsHeight();
+            float bottom = FootHeight();
             float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
             scroll = UiScroll.Create(card, "Body", 0f, top, CardWidth, room);
             PcKit.ThemeScrollbar(scroll);
@@ -372,7 +405,8 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(12f);
             ownHeight = page.Y;
             FitEmbedded();
-            scroll.SetOffset(offset);
+            scroll.SetOffset(offset + PcProduction.Shift());
+            PcProduction.Reveal(scroll);
             second.Draw(root, x, page.Width - 20f, PcLayout.BarTop - 14f);
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -400,12 +434,12 @@ namespace GravitasToolkit.Features.PcHud
             }
             RectTransform view = (RectTransform)scroll.transform;
             float top = -view.anchoredPosition.y;
-            float bottom = ActionsHeight();
+            float bottom = FootHeight();
             float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
             float h = Mathf.Min(all, room);
             view.sizeDelta = new Vector2(view.sizeDelta.x, h);
             card.sizeDelta = new Vector2(CardWidth, top + h + bottom);
-            DrawActions(top + h);
+            DrawFoot(top + h);
         }
 
         private void DrawHeader()
@@ -442,7 +476,7 @@ namespace GravitasToolkit.Features.PcHud
             if (renaming)
             {
                 RectTransform box = PcKit.Rect(card, "Rename", 110f, 18f, nameW + 4f, 38f);
-                UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);
+                UiKit.Image(box, T.FieldBack(0.4f), PcShapes.Fill(8f, 0f), true);
                 UiKit.Image(UiKit.Fill(box, "Edge"), T.Acc, PcShapes.Outline(8f, 0f, 1.5f));
                 TMP_InputField field = PcPage.Field(box, name, string.Empty, 40, 8f, nameW - 12f, 38f, TextAlignmentOptions.Left);
                 field.onEndEdit.AddListener(typed =>
@@ -473,7 +507,30 @@ namespace GravitasToolkit.Features.PcHud
                     PcKit.SetFitted(sub, text, subW, 16f, 13f, 34f);
                 }
             });
+            if (!IsPerson && PcProduction.Serves(target))
+            {
+                DrawState(subW);
+                head.Space(6f);
+            }
             head.Space(112f);
+        }
+
+        /// <summary>What a production building is at: a dot and a word under its name.</summary>
+        private void DrawState(float w)
+        {
+            Image dot = PcKit.Icon(card, "StateDot", PcGlyphs.Dot, 114f, 94f, 10f, 10f);
+            LocText label = PcKit.Label(card, "StateText", string.Empty, 131f, 88f, w - 17f, 22f, 16f, T.T2, true);
+            string shown = null;
+            head.Every(() =>
+            {
+                string text = PcProduction.State(target, out Color colour);
+                dot.color = label.color = colour;
+                if (text != shown)
+                {
+                    shown = text;
+                    UiKit.SetText(label, text);
+                }
+            });
         }
 
         private void HeadButton(float x, Sprite icon, string tooltip, System.Action click)
@@ -523,9 +580,14 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- State ----
 
-        /// <summary>What is wrong with it, worst first; for a Duplicant without trouble, what they are doing.</summary>
+        /// <summary>What is wrong with it; for a Duplicant the worst, or without trouble what they are doing.</summary>
         private void DrawStrip()
         {
+            if (!IsPerson)
+            {
+                DrawProblems();
+                return;
+            }
             StatusItemGroup.Entry? worst = Worst();
             if (worst != null)
             {
@@ -533,7 +595,7 @@ namespace GravitasToolkit.Features.PcHud
                 bool danger = IsDanger(entry);
                 Strip(danger ? PcTheme.A(T.Danger, 0.17f) : PcTheme.A(T.Att, 0.13f), danger ? T.Danger : T.Att, null, entry.GetName, null, danger, () => entry.OnClick(), entry.item.GetTooltip(entry.data));
             }
-            else if (IsPerson && errands.Current(target) != null)
+            else if (errands.Current(target) != null)
             {
                 Strip(PcTheme.A(T.Ink, 0.05f), Color.clear, () => errands.CurrentIcon(target), () => errands.Current(target), () => errands.Shift(target), false, null, null);
             }
@@ -541,9 +603,100 @@ namespace GravitasToolkit.Features.PcHud
 
         private static bool IsDanger(StatusItemGroup.Entry entry) => entry.item.notificationType == NotificationType.Bad || entry.item.notificationType == NotificationType.DuplicantThreatening;
 
+        private static bool IsProblem(StatusItemGroup.Entry entry) => IsDanger(entry) || entry.item.notificationType == NotificationType.BadMinor;
+
+        private StatusItemGroup Group => target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+
+        /// <summary>
+        /// Its states that no other part of the card tells: the problems (in the box under the header), or the others (under
+        /// Details), in the game's order.
+        /// </summary>
+        private List<StatusItemGroup.Entry> States(bool problems)
+        {
+            List<StatusItemGroup.Entry> states = new List<StatusItemGroup.Entry>();
+            StatusItemGroup group = Group;
+            bool orders = PcProduction.Serves(target);
+            bool stored = PcSettings.Screens().Any(screen => screen is CapacityControlSideScreen);
+            for (int i = 0; group != null && i < group.Count; i++)
+            {
+                StatusItemGroup.Entry entry = group[i];
+                if (IsProblem(entry) == problems && !entry.item.showInHoverCardOnly && !(stored && entry.item.Id == StoredStatus) && !(orders && PcProduction.Tells(target, entry)))
+                {
+                    states.Add(entry);
+                }
+            }
+            return states.OrderBy(entry => problems ? IsDanger(entry) ? 0 : 1 : entry.category != null && entry.category.Id == "Main" ? 0 : 1).ToList();
+        }
+
+        /// <summary>All that is wrong with it in one box, the dangers first.</summary>
+        private void DrawProblems()
+        {
+            List<StatusItemGroup.Entry> problems = States(true);
+            if (problems.Count == 0)
+            {
+                return;
+            }
+            const float x = 14f, textX = 44f;
+            float w = CardWidth - 28f;
+            Color edge = IsDanger(problems[0]) ? T.Danger : T.Att;
+            RectTransform box = PcKit.Rect(card, "State", x, head.Y, w, 10f);
+            UiKit.Image(box, PcTheme.A(edge, IsDanger(problems[0]) ? 0.17f : 0.13f), PcShapes.Fill(T.RadiusS, 0f), true);
+            float y = 4f;
+            foreach (StatusItemGroup.Entry entry in problems)
+            {
+                RectTransform row = PcKit.Rect(box, "Problem", 3f, y, w - 6f, 10f);
+                LocText label = PcKit.Label(row, "Text", string.Empty, textX - 3f, 0f, w - textX - 12f, 20f, 17f, T.T0, true);
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.overflowMode = TextOverflowModes.Overflow;
+                string first = UiText.Plain(entry.GetName());
+                UiKit.SetText(label, first);
+                float textH = Mathf.Ceil(label.GetPreferredValues(first, w - textX - 12f, 0f).y);
+                float h = textH + 12f;
+                UiKit.Place(row, 3f, y, w - 6f, h);
+                UiKit.Place(label.rectTransform, textX - 3f, 6f, w - textX - 12f, textH);
+                PcButton button = row.gameObject.AddComponent<PcButton>();
+                button.Back = UiKit.Image(row, Color.clear, PcShapes.Fill(8f, 0f), true);
+                button.RestColour = Color.clear;
+                button.HoverColour = entry.item.statusItemClickCallback != null ? PcTheme.A(T.Ink, 0.08f) : Color.clear;
+                button.Clicked = entry.item.statusItemClickCallback != null ? entry.OnClick : (System.Action)null;
+                if (IsDanger(entry))
+                {
+                    PcColumnMarks.Danger(row, 10f, (h - 22f) / 2f, 22f);
+                }
+                else
+                {
+                    PcColumnMarks.Attention(row, 16f, (h - 10f) / 2f, 10f);
+                }
+                ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
+                tip.OnToolTip = () => entry.item.GetTooltip(entry.data);
+                head.Every(() => UiKit.SetText(label, UiText.Plain(entry.GetName())));
+                y += h;
+            }
+            box.sizeDelta = new Vector2(w, y + 4f);
+            PcKit.Plate(box, "Edge", 0f, 0f, 3f, y + 4f, edge);
+            head.Space(y + 16f);
+        }
+
+        /// <summary>The states that are no problem, as lines; those the game lets the player click stay buttons.</summary>
+        private void DrawStates()
+        {
+            List<StatusItemGroup.Entry> states = States(false);
+            if (states.Count == 0)
+            {
+                return;
+            }
+            page.Section(PcSelectionText.Status);
+            foreach (StatusItemGroup.Entry entry in states)
+            {
+                RectTransform row = PcGamePanel.TextRow(page, entry.GetName(), entry.GetName, entry.item.statusItemClickCallback != null ? entry.OnClick : (System.Action)null);
+                ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
+                tip.OnToolTip = () => entry.item.GetTooltip(entry.data);
+            }
+        }
+
         private StatusItemGroup.Entry? Worst()
         {
-            StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+            StatusItemGroup group = Group;
             StatusItemGroup.Entry? worst = null;
             for (int i = 0; group != null && i < group.Count; i++)
             {
@@ -562,12 +715,22 @@ namespace GravitasToolkit.Features.PcHud
 
         private int StatusShape()
         {
-            StatusItemGroup.Entry? worst = Worst();
-            int n = worst != null ? worst.Value.item.Id.GetHashCode() : IsPerson && errands.Current(target) != null ? 1 : 0;
-            StatusItemGroup group = tab == Tab.Settings && target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
-            for (int i = 0; group != null && i < group.Count; i++)
+            if (IsPerson)
             {
-                n = n * 31 + group[i].item.Id.GetHashCode();
+                StatusItemGroup.Entry? worst = Worst();
+                return worst != null ? worst.Value.item.Id.GetHashCode() : errands.Current(target) != null ? 1 : 0;
+            }
+            int n = 0;
+            foreach (StatusItemGroup.Entry entry in States(true))
+            {
+                n = n * 31 + entry.item.Id.GetHashCode();
+            }
+            if (tab == Tab.Details || tab == Tab.Overview)
+            {
+                foreach (StatusItemGroup.Entry entry in States(false))
+                {
+                    n = n * 31 + entry.item.Id.GetHashCode();
+                }
             }
             return n;
         }
@@ -746,7 +909,7 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>
         /// The game's Status panel without what the card shows elsewhere: vitals (meters), a Duplicant's description (About),
-        /// a building's state (Settings). A Duplicant's many states go last.
+        /// the states in our own list, without the problems. A Duplicant's many states go last.
         /// </summary>
         private void DrawInfo()
         {
@@ -754,7 +917,11 @@ namespace GravitasToolkit.Features.PcHud
             SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
             foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Info).OrderBy(section => person && section == info.statusItemPanel))
             {
-                if (section != info.vitalsPanel && !(person && section == info.infoPanel) && !(section == info.statusItemPanel && !person && tabs.Contains(Tab.Settings)))
+                if (section == info.statusItemPanel && !person)
+                {
+                    DrawStates();
+                }
+                else if (section != info.vitalsPanel && !(person && section == info.infoPanel))
                 {
                     PcGamePanel.Draw(page, section);
                 }
@@ -777,36 +944,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private void DrawSettings()
         {
-            StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
-            StatusItemGroup.Entry? worst = Worst();
-            // The worst one is in the strip above.
             List<SideScreenContent> screens = PcSettings.Screens();
-            bool stored = screens.Any(screen => screen is CapacityControlSideScreen);
-            if (group != null && !IsPerson)
-            {
-                bool any = false;
-                for (int i = 0; i < group.Count; i++)
-                {
-                    StatusItemGroup.Entry entry = group[i];
-                    if (worst != null && entry.id == worst.Value.id || stored && entry.item.Id == StoredStatus)
-                    {
-                        continue;
-                    }
-                    if (!any)
-                    {
-                        any = true;
-                        page.Section(PcSelectionText.Status);
-                    }
-                    RectTransform row = PcGamePanel.TextRow(page, entry.GetName(), entry.GetName, entry.item.statusItemClickCallback != null ? entry.OnClick : (System.Action)null);
-                    ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
-                    tip.OnToolTip = () => entry.item.GetTooltip(entry.data);
-                }
-            }
-            if (PcSettings.Prioritised(target))
-            {
-                PcSettings.DrawPriority(page, target);
-            }
-            List<SideScreenContent> drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Draw)).ToList();
+            List<SideScreenContent> drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Redraw)).ToList();
             if (drawn.Count == screens.Count)
             {
                 return;
@@ -827,7 +966,16 @@ namespace GravitasToolkit.Features.PcHud
             body.Take(piece, embedHolder, page.Width - 20f, gameWidth, readOnly);
         }
 
-        // ---- Actions ----
+        // ---- Priority and actions ----
+
+        private const float PriorityHeight = 46f;
+
+        /// <summary>What stays at the bottom on every tab: the priority, where it has one, and the game's buttons.</summary>
+        private float FootHeight()
+        {
+            float actions = ActionsHeight();
+            return PcSettings.Prioritised(target) ? PriorityHeight + Mathf.Max(actions, 12f) : actions;
+        }
 
         /// <summary>The game's buttons for what is selected.</summary>
         internal static List<KIconButtonMenu.ButtonInfo> Actions()
@@ -880,7 +1028,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static float ActionTextWidth(KIconButtonMenu.ButtonInfo action) => UiText.Width(UiText.Plain(action.text), UiText.Body(14, T.T2, true)) * ActionText / 14f;
 
-        private void DrawActions(float y)
+        private void DrawFoot(float y)
         {
             Transform old = card.Find("Actions");
             if (old != null)
@@ -889,12 +1037,25 @@ namespace GravitasToolkit.Features.PcHud
                 UnityEngine.Object.Destroy(old.gameObject);
             }
             List<KIconButtonMenu.ButtonInfo> actions = Actions();
+            float height = FootHeight();
+            RectTransform bar = PcKit.Rect(card, "Actions", 0f, y, CardWidth, height);
+            foot = new PcPage(bar, CardWidth);
+            if (height == 0f)
+            {
+                return;
+            }
+            PcKit.Rule(bar, "Rule", 0f, 0f, CardWidth, 1f);
+            float top = 12f;
+            if (PcSettings.Prioritised(target))
+            {
+                foot.Space(top);
+                PcSettings.DrawPriority(foot, target);
+                top += PriorityHeight;
+            }
             if (actions.Count == 0)
             {
                 return;
             }
-            RectTransform bar = PcKit.Rect(card, "Actions", 0f, y, CardWidth, ActionsHeight());
-            PcKit.Rule(bar, "Rule", 0f, 0f, CardWidth, 1f);
             int perRow = PerRow(actions);
             float w = ActionWidth(perRow);
             float h = RowHeight(actions);
@@ -902,7 +1063,7 @@ namespace GravitasToolkit.Features.PcHud
             List<KIconButtonMenu.ButtonInfo> order = actions.Where(a => !IsRemoval(a)).Concat(actions.Where(IsRemoval)).ToList();
             for (int i = 0; i < order.Count; i++)
             {
-                DrawAction(bar, order[i], 14f + (i % perRow) * (w + 7f), 12f + (i / perRow) * (h + 7f), w, h);
+                DrawAction(bar, order[i], 14f + (i % perRow) * (w + 7f), top + (i / perRow) * (h + 7f), w, h);
             }
         }
 

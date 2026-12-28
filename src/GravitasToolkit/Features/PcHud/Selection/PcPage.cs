@@ -97,13 +97,22 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            LocText label = PcKit.Label(Content, "Caption", UiText.Plain(caption).ToUpper(CultureInfo.CurrentCulture), Side, Y, Inner, 18f, 13.5f, T.T3, true);
-            label.characterSpacing = 8f;
+            Caption(caption, Y);
             if (right != null)
             {
                 Text("CaptionRight", right, Side + Inner * 0.4f, Y, Inner * 0.6f, 18f, 15f, T.T2, true, TextAlignmentOptions.Right);
             }
             Y += 27f;
+        }
+
+        /// <summary>The small capitals over a section; returns their width.</summary>
+        public float Caption(string caption, float y)
+        {
+            LocText label = PcKit.Label(Content, "Caption", string.Empty, Side, y, Inner, 18f, 13.5f, T.T3, true);
+            label.characterSpacing = 8f;
+            string text = UiText.Plain(caption).ToUpper(CultureInfo.CurrentCulture);
+            UiKit.SetText(label, text);
+            return PcKit.Width(label, text);
         }
 
         /// <summary>A line: an icon if any, a name (wrapped when long) and a value on the right. Returns its rectangle, for a tooltip.</summary>
@@ -274,7 +283,7 @@ namespace GravitasToolkit.Features.PcHud
                 PcKit.SetLines(PcKit.Label(Content, "SliderName", string.Empty, Side, Y, Inner - boxW - unitW - 10f, 34f, 16f, T.T1), name);
             }
             RectTransform box = PcKit.Rect(Content, "Number", Side + Inner - boxW - unitW, Y, boxW, 34f);
-            UiKit.Image(box, PcTheme.A(T.Shade, 0.4f), PcShapes.Fill(8f, 0f), true);
+            UiKit.Image(box, T.FieldBack(0.4f), PcShapes.Fill(8f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), T.Line2, PcShapes.Outline(8f, 0f, 1f));
             TMP_InputField field = Field(box, number(get()), string.Empty, 14, 6f, boxW - 12f, 34f, TextAlignmentOptions.Center);
             field.onValidateInput = (text, at, typed) => char.IsDigit(typed) || typed == '.' || typed == ',' || typed == '-' ? typed : '\0';
@@ -323,17 +332,17 @@ namespace GravitasToolkit.Features.PcHud
             Y += 30f;
         }
 
-        /// <summary>A row of choices, one lit.</summary>
-        public void Choice(IList<string> names, Func<int> on, Action<int> pick, float fontSize = 16f, IList<string> tooltips = null)
+        /// <summary>A row of choices, one lit; <paramref name="left"/> is the room for a name before them.</summary>
+        public void Choice(IList<string> names, Func<int> on, Action<int> pick, float fontSize = 16f, IList<string> tooltips = null, float left = 0f)
         {
             float gap = 5f;
-            float w = (Inner - gap * (names.Count - 1)) / names.Count;
+            float w = (Inner - left - gap * (names.Count - 1)) / names.Count;
             List<PcButton> buttons = new List<PcButton>();
             List<LocText> labels = new List<LocText>();
             for (int i = 0; i < names.Count; i++)
             {
                 int index = i;
-                RectTransform rt = PcKit.Rect(Content, "Choice " + names[i], Side + i * (w + gap), Y, w, 36f);
+                RectTransform rt = PcKit.Rect(Content, "Choice " + names[i], Side + left + i * (w + gap), Y, w, 36f);
                 PcButton button = rt.gameObject.AddComponent<PcButton>();
                 button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(8f, 0f), true);
                 button.Clicked = () =>

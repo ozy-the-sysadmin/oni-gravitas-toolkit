@@ -39,6 +39,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Screens/PcReportsWindow.cs`, `PcReportsChart.cs`, `PcReportsData.cs` | Reports: the values of a cycle, the picked one with what made and used it; its curve; the game's reports, read only |
 | `Selection/PcSelection*.cs` | The selection card: header, state, tabs, actions; the Errands tab |
 | `Selection/PcPage.cs`, `PcSettings.cs`, `PcGamePanel.cs`, `PcEmbed.cs`, `PcSkin.cs` | The card's body: rows and controls; the settings it draws; the game's details panels written again in its look; the game's side screens it borrows, and the theme's colours on them |
+| `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
 | `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
 | `PcHoverCard.cs` | The game's hover card while a window or the selection card is open: not over them, never above them |
@@ -221,6 +222,14 @@ into the new card when the card is drawn again.
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
   thresholds, tick boxes, "used by hand" and buttons itself; any other side screen, the Material and the Look tabs
   are the game's own controls, borrowed and put back.
+- **Card, fixed places**: the priority stands above the action buttons on every tab, where the target has one. All
+  problems stand together in the coloured box; the other statuses are in Details (Overview for critters and plants) and
+  stay clickable. A status another part of the card already shows is left out (`PcProduction.Tells`).
+- **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
+  of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
+  its own with its own count: a line of Recipes shows the total and changes the chosen material's; Orders has a line for
+  each. Another material picked on an order moves the order to it. If this part fails for a building, the game's side
+  screen is borrowed for it.
 - **Starmap** (Spaced Out; the base game's stays the game's): the map is the game's `ClusterMapScreen`, one panel in the
   column's place serves it. A part says with `PcPart.Stands` whether it has its place on the screen: the build,
   overlay and tool bars and the card stand only while the map is closed, however it is closed. What is selected, the choice of a destination,
@@ -259,6 +268,11 @@ opening both windows changes no level and no permission; an asteroid's level, a 
 Ctrl+Z, a Duplicant who arrives; food rules at the three ranks; the card on Duplicants, critters and about fifteen
 buildings; levels and rules after a save and load; the game's screens back with the interface off; the save loads
 without the mod. Not checked: a real mouse.
+
+Production card, checked in game (Moono, background, 2026-12-27): YT21_LateGame and B5_E1_SO, a base game colony;
+2560x1440 (100 %, 135 %) and 1280x800; the four themes. Rock Crusher, Metal Refinery, Electric Grill, Exosuit Forge,
+Crafting Table, Soldering Station, Diamond Press (radbolts), Kiln at work and others; the counts are the same in the
+game's own window and after a save and load; a forced failure borrows the game's side screen.
 
 All windows and the card, checked again (2026-12-26) at the three sizes, in YT21_LateGame, B5_E1_SO and a base game
 colony: a window made to fail; undo in Schedule after an arrival, a first bionic, a stored Duplicant's return and a new

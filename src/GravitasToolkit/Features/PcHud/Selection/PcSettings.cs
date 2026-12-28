@@ -10,7 +10,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// The Settings tab: priority, what is stored, and the common settings drawn in the card's look (capacity, accepted
+    /// The Settings tab: what is stored, what is made (<see cref="PcProduction"/>), and the common settings drawn in the card's look (capacity, accepted
     /// materials, sliders, thresholds, switches, buttons). Settings of any other kind stay the game's own controls.
     /// </summary>
     internal static class PcSettings
@@ -28,13 +28,17 @@ namespace GravitasToolkit.Features.PcHud
                 .Select(screen => screen.Key.screenInstance).ToList();
         }
 
-        /// <summary>The capacity first, the long list of materials last.</summary>
-        public static int Order(SideScreenContent screen) => screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen ? 2 : 1;
+        /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver.</summary>
+        public static int Order(SideScreenContent screen)
+        {
+            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : 1;
+        }
 
         /// <summary>Another object is selected.</summary>
         public static void Reset()
         {
             opened.Clear();
+            PcProduction.Reset();
             search = string.Empty;
             searchBox = null;
         }
@@ -44,7 +48,8 @@ namespace GravitasToolkit.Features.PcHud
         public static void DrawPriority(PcPage page, GameObject target)
         {
             Prioritizable priority = target.GetComponent<Prioritizable>();
-            page.Section(PcSelectionText.Priority);
+            float left = Mathf.Ceil(UiText.Width(PcSelectionText.Priority, UiText.Body(16, PcTheme.Current.T2, true))) + 14f;
+            PcKit.Label(page.Content, "Name", PcSelectionText.Priority, PcPage.Side, page.Y, left, 36f, 16f, PcTheme.Current.T2, true);
             List<string> names = Enumerable.Range(1, 9).Select(n => n.ToString(CultureInfo.InvariantCulture)).ToList();
             names.Add(PcToolsText.TopPriorityMark);
             page.Choice(names, () =>
@@ -55,7 +60,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 PrioritySetting now = priority.GetMasterPriority();
                 return now.priority_class == PriorityScreen.PriorityClass.topPriority ? 9 : now.priority_value - 1;
-            }, i => priority.SetMasterPriority(i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1)), 17f);
+            }, i => priority.SetMasterPriority(i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1)), 17f, null, left);
         }
 
         /// <summary>Draws a setting; false when the game's own control must stay.</summary>
@@ -65,6 +70,14 @@ namespace GravitasToolkit.Features.PcHud
             if (type == typeof(TreeFilterableSideScreen))
             {
                 DrawFilter(page, target, redraw);
+            }
+            else if (type == typeof(ComplexFabricatorSideScreen))
+            {
+                if (!PcProduction.Serves(target))
+                {
+                    return false;
+                }
+                PcProduction.Draw(page, target, redraw);
             }
             else if (type == typeof(CapacityControlSideScreen))
             {
@@ -263,7 +276,7 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(filter.noDiscoveredTagsString, PcTheme.Current.T2);
                 return;
             }
-            DrawSearch(page, redraw);
+            DrawSearch(page, PcSelectionText.FindMaterial, 0f, redraw);
             Action<IEnumerable<Tag>, bool> set = (tags, on) =>
             {
                 HashSet<Tag> accepted = new HashSet<Tag>(filter.AcceptedTags);
@@ -377,21 +390,23 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static void DrawSearch(PcPage page, System.Action redraw)
+        /// <summary>The search of a long list, <paramref name="left"/> from the page's side; returns what is typed.</summary>
+        public static string DrawSearch(PcPage page, string placeholder, float left, System.Action redraw)
         {
+            float w = page.Inner - left;
             if (searchBox != null)
             {
                 searchBox.SetParent(page.Content, false);
-                UiKit.Place(searchBox, PcPage.Side, page.Y, page.Inner, 36f);
+                UiKit.Place(searchBox, PcPage.Side + left, page.Y, w, 36f);
                 page.Space(42f);
-                return;
+                return search;
             }
             PcTheme t = PcTheme.Current;
-            RectTransform box = searchBox = PcKit.Rect(page.Content, "Search", PcPage.Side, page.Y, page.Inner, 36f);
-            UiKit.Image(box, PcTheme.A(t.Shade, 0.32f), PcShapes.Fill(18f, 0f), true);
+            RectTransform box = searchBox = PcKit.Rect(page.Content, "Search", PcPage.Side + left, page.Y, w, 36f);
+            UiKit.Image(box, t.FieldBack(0.32f), PcShapes.Fill(18f, 0f), true);
             UiKit.Image(UiKit.Fill(box, "Edge"), t.Line, PcShapes.Outline(18f, 0f, 1f));
             PcKit.Icon(box, "Lens", PcGlyphs.Lens, 13f, 9f, 18f, 18f, t.T3);
-            TMP_InputField field = PcPage.Field(box, search, PcSelectionText.FindMaterial, 30, 40f, page.Inner - 56f, 36f, TextAlignmentOptions.Left);
+            TMP_InputField field = PcPage.Field(box, search, placeholder, 30, 40f, w - 56f, 36f, TextAlignmentOptions.Left);
             field.onValueChanged.AddListener(text =>
             {
                 search = text.Trim();
@@ -399,6 +414,7 @@ namespace GravitasToolkit.Features.PcHud
             });
             PcKit.Clear(field);
             page.Space(42f);
+            return search;
         }
 
         /// <summary>A line with a tick box; <paramref name="open"/> set, the rest of the line opens and closes it.</summary>

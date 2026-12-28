@@ -8,6 +8,7 @@ namespace GravitasToolkit.Features.PcHud
     /// edges before the box has its size, so one opened at the bottom of the screen is cut.
     /// - A tooltip of ours opens above its block in the lower half of the screen (its button, in a tall block), under its
     ///   button in the upper half.
+    /// - One of the selection card opens beside the card.
     /// - Every tooltip is kept whole on the screen.
     /// The game leaves the box invisible for its first frame, so the move is never seen.
     /// </summary>
@@ -53,8 +54,20 @@ namespace GravitasToolkit.Features.PcHud
             if (tip.transform.IsChildOf(root) && tip.transform is RectTransform button)
             {
                 Rect at = InRoot(root, button);
+                RectTransform card = PcSelection.Card;
                 target.x = at.center.x - now.width / 2f;
-                if (at.center.y < root.rect.center.y)
+                if (card != null && button.IsChildOf(card))
+                {
+                    // Beside it, where it covers neither the buttons nor the rows next to the one it is about.
+                    Rect whole = InRoot(root, card);
+                    target.x = whole.xMin - Gap - now.width;
+                    if (target.x < root.rect.xMin + Edge)
+                    {
+                        target.x = whole.xMax + Gap;
+                    }
+                    target.y = at.center.y - now.height / 2f;
+                }
+                else if (at.center.y < root.rect.center.y)
                 {
                     Rect block = InRoot(root, BlockOf(root, button));
                     target.y = (block.height <= BarLike ? block.yMax : at.yMax) + Gap;
