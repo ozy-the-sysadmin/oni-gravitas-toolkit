@@ -30,10 +30,10 @@ namespace GravitasToolkit.Features.PcHud
                 .Select(screen => screen.Key.screenInstance).ToList();
         }
 
-        /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
-        public static int Order(SideScreenContent screen)
+        /// <summary>The capacity first, a rocket's page in its own order, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
+        public static float Order(SideScreenContent screen)
         {
-            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1;
+            return PcSettingsRockets.Order(screen) ?? (screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1);
         }
 
         /// <summary>Another object is selected.</summary>
@@ -494,7 +494,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>A text all in capitals like our own buttons: "Analyze".</summary>
-        private static string Calm(string text)
+        public static string Calm(string text)
         {
             string plain = UiText.Plain(text);
             return plain.Length > 1 && !plain.Any(char.IsLower) ? plain.Substring(0, 1) + plain.Substring(1).ToLower(CultureInfo.CurrentCulture) : text;

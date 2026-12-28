@@ -43,6 +43,7 @@ namespace GravitasToolkit.Core
             T(typeof(GravitasToolkit.Features.PcHud.PcColumnText), "PC_HUD.COLUMN"),
             T(typeof(GravitasToolkit.Features.PcHud.PcMessagesText), "PC_HUD.MESSAGES"),
             T(typeof(GravitasToolkit.Features.PcHud.PcPopupsText), "PC_HUD.POPUPS"),
+            T(typeof(GravitasToolkit.Features.PcHud.PcRocketText), "PC_HUD.ROCKET"),
             T(typeof(GravitasToolkit.Features.PcHud.PcScreensText), "PC_HUD.SCREENS"),
             T(typeof(GravitasToolkit.Features.PcHud.PcSelectionText), "PC_HUD.SELECTION"),
             T(typeof(GravitasToolkit.Features.PcHud.PcStarmapText), "PC_HUD.STARMAP"),

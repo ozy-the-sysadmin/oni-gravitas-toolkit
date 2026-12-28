@@ -144,7 +144,7 @@ namespace GravitasToolkit.Features.PcHud
             return owner != null ? item.customAssignablesUITooltipFunc(owner) : null;
         }
 
-        private static Sprite Face(MinionAssignablesProxy who)
+        public static Sprite Face(MinionAssignablesProxy who)
         {
             HashedString id = who.target is MinionIdentity live ? live.personalityResourceId : who.target is StoredMinionIdentity stored ? stored.personalityResourceId : HashedString.Invalid;
             return PcPlaces.Face(id);
