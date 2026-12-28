@@ -1601,6 +1601,18 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public OptionsLabel OptionsFilterLabels { get; set; } = OptionsLabel.None;
 
+        /// <summary>The release whose news the player has seen in the options window; null: not known.</summary>
+        [JsonProperty]
+        public string WhatsNewSeen { get; set; }
+
+        /// <summary>Options an update added to this player's file, and the ones it took away (true: it was on), until the
+        /// What's new tab is seen. Kept, because the file is soon written again with the first and without the second.</summary>
+        [JsonProperty]
+        public List<string> WhatsNewAdded { get; set; } = new List<string>();
+
+        [JsonProperty]
+        public Dictionary<string, bool> WhatsNewRemoved { get; set; } = new Dictionary<string, bool>();
+
         public IEnumerable<IOptionsEntry> CreateOptions()
         {
             return new List<IOptionsEntry>();

@@ -46,6 +46,7 @@ namespace GravitasToolkit.Core
         {
             Property = property;
             Title = Translations.Option(property.Name, "NAME", OptionsEntry.LookInStrings(spec.Title)) ?? property.Name;
+            EnglishTitle = spec.Title ?? string.Empty;
             Help = Translations.Option(property.Name, "TOOLTIP", OptionsEntry.LookInStrings(spec.Tooltip)) ?? string.Empty;
             FormatString = spec.Format;
             Default = defaultValue;
@@ -93,6 +94,9 @@ namespace GravitasToolkit.Core
         public PropertyInfo Property { get; }
 
         public string Title { get; }
+
+        /// <summary>The title whatever the game's language, as the release notes name it.</summary>
+        public string EnglishTitle { get; }
 
         /// <summary>The title without the feature-name prefix and the unit, as shown inside its feature's card.</summary>
         public string Label { get; private set; }

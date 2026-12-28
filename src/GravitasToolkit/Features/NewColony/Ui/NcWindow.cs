@@ -1316,6 +1316,8 @@ namespace GravitasToolkit.Features.NewColony.Ui
             return true;
         }
 
+        Component IDeckWindow.DeckBumperTarget => null;
+
         /// <summary>Y rerolls as the toolbar's Reroll, X undoes; only with nothing open over the window.</summary>
         bool IDeckWindow.DeckShortcut(bool y)
         {

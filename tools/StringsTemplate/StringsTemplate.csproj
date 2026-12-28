@@ -22,6 +22,6 @@
   </ItemGroup>
 
   <Target Name="WriteTemplate" AfterTargets="Build">
-    <Exec Command="dotnet &quot;$(TargetPath)&quot; &quot;$(ModDll)&quot; &quot;$(GameManaged)&quot; &quot;$(TemplateOut)&quot;" />
+    <Exec Command="dotnet &quot;$(TargetPath)&quot; &quot;$(ModDll)&quot; &quot;$(GameManaged)&quot; &quot;$(TemplateOut)&quot; &quot;$(MSBuildThisFileDirectory)..\..&quot;" />
   </Target>
 </Project>

@@ -169,6 +169,12 @@ namespace GravitasToolkit.Core
 
         public const string AllTab = "sprite:listIcon|sprite:ONI_mini_logo";
 
+        /// <summary>The schedule's stopwatch.</summary>
+        public const string NewsTab = "sprite:icon_schedule|sprite:icon_clock";
+
+        /// <summary>The mod itself, among the features' icons.</summary>
+        public const string Mod = "sprite:ONI_mini_logo";
+
         public const string Undo = "sprite:rotate_building";
 
         /// <summary>The research-type icons, as the game names them.</summary>
@@ -178,6 +184,47 @@ namespace GravitasToolkit.Core
         private static readonly HashSet<string> missing = new HashSet<string>();
         private static readonly HashSet<string> reported = new HashSet<string>();
         private static Sprite blank;
+        private static Sprite round;
+
+        /// <summary>A white disc, sliced through its middle: a dot, or a pill when stretched.</summary>
+        public static Sprite Round
+        {
+            get
+            {
+                if (round == null)
+                {
+                    const int size = 32;
+                    Texture2D disc = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                    Color[] pixels = new Color[size * size];
+                    for (int i = 0; i < pixels.Length; i++)
+                    {
+                        float distance = new Vector2(i % size - (size - 1) / 2f, i / size - (size - 1) / 2f).magnitude;
+                        pixels[i] = new Color(1f, 1f, 1f, Mathf.Clamp01(size / 2f - distance));
+                    }
+                    disc.SetPixels(pixels);
+                    disc.Apply();
+                    float edge = size / 2f - 1f;
+                    round = Sprite.Create(disc, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(edge, edge, edge, edge));
+                }
+                return round;
+            }
+        }
+
+        /// <summary>A round mark at <paramref name="corner"/> of a button, over its layout.</summary>
+        public static GameObject AddDot(GameObject button, Vector2 corner, Vector2 offset, float size, Color colour)
+        {
+            GameObject dot = PUIElements.CreateUI(button, "Dot");
+            Image image = dot.AddComponent<Image>();
+            image.sprite = Round;
+            image.color = colour;
+            image.raycastTarget = false;
+            dot.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform rect = (RectTransform)dot.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
+            rect.anchoredPosition = offset;
+            rect.sizeDelta = new Vector2(size, size);
+            return dot;
+        }
 
         /// <summary>A feature card's icon: its own candidates, then its category's icon, then the generic one.</summary>
         public static Sprite ForFeature(string spec, FeatureCategory category, out Color tint)
@@ -400,6 +447,9 @@ namespace GravitasToolkit.Core
 
         public System.Action OnClick { get; set; }
 
+        /// <summary>Set: the count is dark on a pill of this colour, as wide as its text.</summary>
+        public Color? Pill { get; set; }
+
         /// <summary>The count's text, set after realisation.</summary>
         public LocText Count { get; private set; }
 
@@ -470,6 +520,12 @@ namespace GravitasToolkit.Core
             labelSize.flexibleWidth = 1f;
 
             GameObject count = PUIElements.CreateUI(button, "Count");
+            if (Pill.HasValue)
+            {
+                BuildPill(count);
+                OnRealize?.Invoke(button);
+                return button;
+            }
             LocText countText = PUIElements.AddLocText(count, CountStyle ?? TextStyle ?? PUITuning.Fonts.UILightStyle);
             countText.alignment = TextAlignmentOptions.MidlineRight;
             countText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -483,6 +539,33 @@ namespace GravitasToolkit.Core
 
             OnRealize?.Invoke(button);
             return button;
+        }
+
+        private void BuildPill(GameObject pill)
+        {
+            // Beside the layout: a sliced picture asks for the size of its corners.
+            GameObject shape = PUIElements.CreateUI(pill, "Back");
+            shape.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform whole = (RectTransform)shape.transform;
+            whole.anchorMin = Vector2.zero;
+            whole.anchorMax = Vector2.one;
+            whole.sizeDelta = whole.anchoredPosition = Vector2.zero;
+            Image back = shape.AddComponent<Image>();
+            back.sprite = OptionsIcons.Round;
+            back.type = Image.Type.Sliced;
+            back.pixelsPerUnitMultiplier = 2f;
+            back.color = Pill.Value;
+            back.raycastTarget = false;
+            HorizontalLayoutGroup inside = pill.AddComponent<HorizontalLayoutGroup>();
+            inside.padding = new RectOffset(7, 7, 1, 1);
+            inside.childAlignment = TextAnchor.MiddleCenter;
+            inside.childControlWidth = inside.childControlHeight = true;
+            inside.childForceExpandWidth = inside.childForceExpandHeight = false;
+            LocText text = PUIElements.AddLocText(PUIElements.CreateUI(pill, "Text"), CountStyle);
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            Count = text;
         }
     }
 }
