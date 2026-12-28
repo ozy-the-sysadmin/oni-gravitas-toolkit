@@ -51,6 +51,9 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Postfix), "NotificationScreen.ShowMessage");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ScreenUpdate)), nameof(ReportScreenUpdate_Prefix), "ReportScreen.ScreenUpdate");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ShowReport)), nameof(ShowReport_Prefix), "ReportScreen.ShowReport");
+            Prefix(AccessTools.Method(typeof(CodexScreen), nameof(CodexScreen.ChangeArticle)), nameof(ChangeArticle_Prefix), "CodexScreen.ChangeArticle");
+            Prefix(AccessTools.Method(typeof(CodexScreen), nameof(CodexScreen.FocusContainer)), nameof(FocusContainer_Prefix), "CodexScreen.FocusContainer");
+            Postfix(AccessTools.Method(typeof(ManagementMenu), nameof(ManagementMenu.ToggleScreen)), nameof(ToggleScreen_Postfix), "ManagementMenu.ToggleScreen");
             PrefabComponents.KeepOnSaveGame<PcPlantPins>();
             PrefabComponents.KeepOnSaveGame<PcPriorityRules>();
             PrefabComponents.KeepOnSaveGame<PcFoodRules>();
@@ -158,6 +161,62 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>
+        /// Every link and button of the game that opens an article ends here. The hidden screen does not lay the article out,
+        /// nor its list of every article, which it makes the first time.
+        /// </summary>
+        private static bool ChangeArticle_Prefix(CodexScreen __instance, string id, bool playClickSound)
+        {
+            try
+            {
+                if (!PcWindows.Replaces(__instance))
+                {
+                    return true;
+                }
+                if (playClickSound)
+                {
+                    KMonoBehaviour.PlaySound(GlobalAssets.GetSound("HUD_Click"));
+                }
+                PcWindows.ShowArticle(id);
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.ChangeArticle", e);
+                return true;
+            }
+        }
+
+        private static bool FocusContainer_Prefix(CodexScreen __instance, ContentContainer target)
+        {
+            try
+            {
+                if (!PcWindows.Replaces(__instance))
+                {
+                    return true;
+                }
+                PcWindows.ShowPart(target);
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.FocusContainer", e);
+                return true;
+            }
+        }
+
+        private static void ToggleScreen_Postfix()
+        {
+            try
+            {
+                PcWindows.FillDatabase();
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.FillDatabase", e);
+            }
+        }
+
         private static void HoverTextScreenUpdate_Postfix(HoverTextScreen __instance)
         {
             try
@@ -235,6 +294,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 PcHudLayer.Forget();
                 PcResearchNotice.Drop();
+                ToggleScreen_Postfix();
             }
         }
     }

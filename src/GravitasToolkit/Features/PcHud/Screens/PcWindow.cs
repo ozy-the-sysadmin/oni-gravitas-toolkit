@@ -529,7 +529,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly PcResearchWindow research = new PcResearchWindow();
         private static readonly PcReportsWindow reports = new PcReportsWindow();
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports, new PcColonyLifeWindow() };
+        private static readonly PcDatabaseWindow database = new PcDatabaseWindow();
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports, database, new PcColonyLifeWindow() };
         private RectTransform root;
         private PcWindow open;
 
@@ -555,6 +556,22 @@ namespace GravitasToolkit.Features.PcHud
 
         /// <summary>The game asked its Reports screen, which it opens first, to show a cycle.</summary>
         public static void ShowReport(int day) => reports.Go(day);
+
+        /// <summary>The game asked its Database screen, which it opens first, to show an article.</summary>
+        public static void ShowArticle(string id) => database.Go(id);
+
+        /// <summary>The game asked its Database screen to show this part of the article.</summary>
+        public static void ShowPart(ContentContainer part) => database.Focus(part);
+
+        /// <summary>The game's Database screen, back in its place, has not been filled while ours stood for it.</summary>
+        public static void FillDatabase()
+        {
+            CodexScreen screen = ManagementMenu.Instance != null ? ManagementMenu.Instance.codexScreen : null;
+            if (screen != null && ManagementMenu.Instance.activeScreen?.screen == screen && string.IsNullOrEmpty(screen.activeEntryID) && !Replaces(screen))
+            {
+                screen.ChangeArticle(database.At);
+            }
+        }
 
         private PcWindow WindowOf(KScreen screen)
         {
@@ -619,7 +636,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 wanted = null;
             }
-            // The game's own screens (Vitals, Database, another mod's) stand there too; the starmap has its own panel.
+            // The game's own screens (Vitals, another mod's) stand there too; the starmap has its own panel.
             PcLayout.WindowOpen = active != null && !PcLayout.StarmapOpen;
             Blueprints.Ui.BpHost.Selector?.StepAside(active != null);
             if (wanted != open)
@@ -655,6 +672,7 @@ namespace GravitasToolkit.Features.PcHud
             shown.open = null;
             shown.failed = window;
             PcHudLayer.GiveBack(shown);
+            FillDatabase();
             try
             {
                 window.Forget();

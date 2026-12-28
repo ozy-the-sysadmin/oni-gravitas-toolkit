@@ -52,7 +52,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString MoraleNeeds = "Morale {0}, needs {1}";
         public static LocString MoraleWouldNeed = "Morale {0}, would need {1}";
         public static LocString LowMorale = "Low Morale";
-        public static LocString Interest = "Interest";
         public static LocString Queued = "Queued:\n{0}";
         public static LocString After = "After {0}";
         public static LocString ClickToLearn = "Click to learn.";
@@ -180,6 +179,23 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString AnyCook = "Any cook";
         public static LocString Bakes = "{0} bakes";
         public static LocString CakeNeeds = "{0} × {1}, {2} stored";
+        public static LocString Database = "Database";
+        public static LocString SearchDatabase = "Search the database";
+        public static LocString GoBack = "Back";
+        public static LocString GoForward = "Forward";
+        public static LocString AllCategories = "All categories";
+        public static LocString Reference = "Reference";
+        public static LocString ColonyRecords = "Colony records";
+        public static LocString LatelyRead = "Read lately";
+        public static LocString FoundOf = "{0} / {1}";
+        public static LocString NotFoundYet = "Not found yet";
+        public static LocString NotFoundYetCount = "{0} not found yet";
+        public static LocString NothingFound = "Nothing found";
+        public static LocString About = "About";
+        public static LocString Properties = "Properties";
+        public static LocString ShowAll = "Show all {0}";
+        public static LocString Above = "above";
+        public static LocString Below = "below";
         public static LocString PerkLost = "Lost if {0} drops below {1}.";
     }
 }

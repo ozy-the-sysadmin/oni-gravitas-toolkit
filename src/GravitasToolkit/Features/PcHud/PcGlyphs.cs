@@ -199,6 +199,14 @@ namespace GravitasToolkit.Features.PcHud
             p.Line(11f, 8f, 6.2f, 12.8f, 1.9f);
         }, S);
 
+        /// <summary>An arrow to what comes out.</summary>
+        public static Sprite To => UiGlyphs.Make("PcTo", p =>
+        {
+            p.Line(1.5f, 8f, 14f, 8f, 1.6f);
+            p.Line(10f, 3.8f, 14.2f, 8f, 1.6f);
+            p.Line(14.2f, 8f, 10f, 12.2f, 1.6f);
+        }, S);
+
         public static Sprite Slash => UiGlyphs.Make("PcSlash", p => p.Line(2.5f, 13.5f, 13.5f, 2.5f, 1.5f), S);
     }
 }
