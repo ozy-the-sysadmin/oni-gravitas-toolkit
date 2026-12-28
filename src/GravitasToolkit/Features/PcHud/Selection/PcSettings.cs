@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
         public static int Order(SideScreenContent screen)
         {
-            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1;
+            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen || screen is SingleItemSelectionSideScreenBase ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1;
         }
 
         /// <summary>Another object is selected.</summary>
@@ -603,7 +603,7 @@ namespace GravitasToolkit.Features.PcHud
             return on == 0 ? 0 : on == tags.Count ? 1 : 2;
         }
 
-        private static string Amount(Tag tag)
+        public static string Amount(Tag tag)
         {
             float amount = ClusterManager.Instance.activeWorld.worldInventory.GetAmount(tag, false);
             return AllResourcesScreen.Instance != null && AllResourcesScreen.Instance.units.TryGetValue(tag, out GameUtil.MeasureUnit unit) && unit != GameUtil.MeasureUnit.mass
@@ -626,6 +626,14 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Destroy(searchBox);
                 searchBox = null;
             }
+        }
+
+        /// <summary>The list with the search is closed.</summary>
+        public static void ClearSearch()
+        {
+            search = string.Empty;
+            UiKit.Destroy(searchBox);
+            searchBox = null;
         }
 
         /// <summary>The search of a long list, <paramref name="left"/> from the page's side; returns what is typed.</summary>

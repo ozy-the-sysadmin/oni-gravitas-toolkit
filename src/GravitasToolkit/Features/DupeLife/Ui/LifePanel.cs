@@ -364,7 +364,7 @@ namespace GravitasToolkit.Features.DupeLife.Ui
 
         internal void OpenChoice()
         {
-            if (Shown != null)
+            if (Shown != null && !PcHud.PcPerks.Toggle(Shown))
             {
                 PerkWindow.Open(Shown);
             }

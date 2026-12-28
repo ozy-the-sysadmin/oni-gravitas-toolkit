@@ -153,7 +153,7 @@ namespace GravitasToolkit.Features.PcHud
             screen.UpdateState(null);
         }
 
-        private static string ButtonText(PlanterSideScreen screen) => UiText.Plain(screen.requestSelectedEntityBtn.GetComponentInChildren<LocText>(true).text);
+        public static string ButtonText(ReceptacleSideScreen screen) => UiText.Plain(screen.requestSelectedEntityBtn.GetComponentInChildren<LocText>(true).text);
 
         private static bool Plantable(PlanterSideScreen screen, ReceptacleSideScreen.SelectableEntity seed) => seed.lastAmount > 0f && screen.ValidRotationForDeposit(seed.direction);
 
@@ -263,7 +263,7 @@ namespace GravitasToolkit.Features.PcHud
             Close(page, box, top);
         }
 
-        private static RectTransform Box(PcPage page)
+        public static RectTransform Box(PcPage page)
         {
             RectTransform box = PcKit.Rect(page.Content, "Open", PcPage.Side - 8f, page.Y, page.Inner + 16f, 10f);
             UiKit.Image(box, PcProduction.Solid(), PcShapes.Fill(T.RadiusS, 0f), true);
