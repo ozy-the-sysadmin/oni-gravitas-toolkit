@@ -382,7 +382,7 @@ namespace GravitasToolkit.Features.PcHud
                     n = n * 31 + PcSettings.ButtonShape(target);
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
-                        n = (n * 31 + screen.GetInstanceID()) * 31 + (screen is AssignableSideScreen ? PcAssign.Shape(target) : screen is PlanterSideScreen planter ? PcPlanter.Shape(planter, target) : PcSettings.TagShape(screen));
+                        n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.Shape(screen, target);
                     }
                     foreach (Tag tag in PcSettings.Stored(target))
                     {

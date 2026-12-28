@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using GravitasToolkit.Core;
 using OniKit.Ui;
 using STRINGS;
 using TMPro;
@@ -42,6 +43,9 @@ namespace GravitasToolkit.Features.PcHud
             PcProduction.Reset();
             PcAssign.Reset();
             PcPlanter.Reset();
+            PcSettingsDials.Reset();
+            PcSettingsPicks.Reset();
+            PcSettingsRockets.Reset();
             search = string.Empty;
             searchBox = null;
         }
@@ -67,8 +71,51 @@ namespace GravitasToolkit.Features.PcHud
             }, i => priority.SetMasterPriority(i == 9 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1) : new PrioritySetting(PriorityScreen.PriorityClass.basic, i + 1)), 17f, null, left);
         }
 
+        /// <summary>Kinds of settings whose drawing failed: the game's own controls stand in for them.</summary>
+        private static readonly HashSet<Type> failed = new HashSet<Type>();
+
         /// <summary>Draws a setting; false when the game's own control must stay.</summary>
         public static bool Draw(PcPage page, SideScreenContent screen, GameObject target, System.Action redraw)
+        {
+            if (failed.Contains(screen.GetType()))
+            {
+                return false;
+            }
+            try
+            {
+                return PcSettingsDials.Draw(page, screen, target, redraw) || PcSettingsPicks.Draw(page, screen, target, redraw) || PcSettingsRockets.Draw(page, screen, target, redraw)
+                    || DrawCommon(page, screen, target, redraw);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud." + screen.GetType().Name, e);
+                // Changes the shape, so the card is drawn again without what was begun here.
+                failed.Add(screen.GetType());
+                return false;
+            }
+        }
+
+        /// <summary>A number that changes when the card must be drawn again for this setting.</summary>
+        public static int Shape(SideScreenContent screen, GameObject target)
+        {
+            if (failed.Contains(screen.GetType()))
+            {
+                return -1;
+            }
+            try
+            {
+                return screen is AssignableSideScreen ? PcAssign.Shape(target) : screen is PlanterSideScreen planter ? PcPlanter.Shape(planter, target)
+                    : TagShape(screen) + PcSettingsDials.Shape(screen, target) + PcSettingsPicks.Shape(screen, target) + PcSettingsRockets.Shape(screen, target);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud." + screen.GetType().Name, e);
+                failed.Add(screen.GetType());
+                return -1;
+            }
+        }
+
+        private static bool DrawCommon(PcPage page, SideScreenContent screen, GameObject target, System.Action redraw)
         {
             Type type = screen.GetType();
             if (type == typeof(TreeFilterableSideScreen))
@@ -206,7 +253,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>Changes with the words and the choice in this mod's own lists.</summary>
-        public static int TagShape(SideScreenContent screen)
+        private static int TagShape(SideScreenContent screen)
         {
             if (!(screen is TagListSideScreen))
             {
