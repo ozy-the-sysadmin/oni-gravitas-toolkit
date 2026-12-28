@@ -12,7 +12,7 @@ namespace GravitasToolkit.Features.PcHud
     ///   of tools stands over ours. The game's own spacing and order stay.
     /// - The All Resources and All Diagnostics windows, the debug tools and the sandbox tools' settings keep left of the
     ///   right column; diagnostics, which the time panel opens, of the selection card too.
-    /// - Its windows with a title (Vitals, another mod's management screen, All Resources, All Diagnostics, the
+    /// - Its windows with a title (another mod's management screen, All Resources, All Diagnostics, the
     ///   debug tools) move by it like ours and stay where the player put them.
     /// Nothing is resized or restyled, and everything goes back when the interface goes.
     /// </summary>

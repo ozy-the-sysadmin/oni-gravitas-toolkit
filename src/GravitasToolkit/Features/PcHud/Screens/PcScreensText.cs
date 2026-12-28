@@ -66,6 +66,26 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString BoostersOf = "Boosters {0} / {1}";
         public static LocString InStock = "{0} in stock";
 
+        public static LocString Vitals = "Vitals";
+        public static LocString Diseases = "Diseases";
+        public static LocString PowerBanks = "Power banks";
+        public static LocString WorstFirst = "Click to list everyone, worst first.";
+        public static LocString GoTo = "Go to";
+        public static LocString ValueOf = "{0} of {1}";
+        public static LocString Highest = "Highest {0}";
+        public static LocString Lowest = "Lowest {0}";
+        public static LocString EveryoneFine = "Everyone fine";
+        public static LocString AndMore = "{0} more";
+        public static LocString CureTime = "{0}, {1}";
+        public static LocString SeveralDiseases = "{0} diseases";
+        public static LocString BanksLeft = "{0} left";
+        public static LocString EatenToday = "Eaten today";
+        public static LocString Uses = "Uses";
+        public static LocString Charge = "Charge";
+        public static LocString LastsFor = "Lasts";
+        public static LocString Cure = "Cure";
+        public static LocString NobodyHere = "Nobody here.";
+
         public static LocString Schedule = "Schedule";
         public static LocString NewSchedule = "New schedule";
         public static LocString MoraleGain = "+{0} Morale";

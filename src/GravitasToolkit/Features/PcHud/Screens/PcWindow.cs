@@ -455,6 +455,52 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.Icon(parent, "Slash", PcGlyphs.Slash, x, y, size, size, T.Danger);
         }
 
+        protected const float PlaceRow = 56f;
+        protected const float DupeRow = 44f;
+
+        /// <summary>An asteroid or a rocket in the left list, with how many live there.</summary>
+        protected static void DrawPlace(Transform parent, PcPlace place, float y, float w, bool on, System.Action click)
+        {
+            RectTransform row = PcKit.Rect(parent, "Place " + place.Name, 0f, y, w, PlaceRow);
+            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 11f, click);
+            if (on)
+            {
+                Chosen(row, button, 11f);
+            }
+            PcKit.Icon(row, "Icon", place.Icon, 10f, 8f, 40f, 40f);
+            LocText name = PcKit.Label(row, "Name", string.Empty, 63f, 0f, w - 63f - 46f, PlaceRow, 17.5f, T.T1, true);
+            PcKit.SetLines(name, place.Name);
+            PcKit.Label(row, "Count", place.Crew.Count.ToString(), w - 48f, 0f, 36f, PlaceRow, 17f, T.T2, true, false, TextAlignmentOptions.Right);
+        }
+
+        /// <summary>A Duplicant's row in the left list, with their face; the name (<see cref="DupeName"/>) and the rest are the caller's.</summary>
+        protected static RectTransform DupeLine(Transform parent, MinionIdentity who, float y, float w, bool on, System.Action click)
+        {
+            RectTransform row = PcKit.Rect(parent, "Duplicant " + who.GetProperName(), 0f, y, w, DupeRow);
+            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 10f, click);
+            if (on)
+            {
+                Chosen(row, button, 10f);
+            }
+            PcKit.Icon(row, "Face", PcPlaces.Face(who), 10f, 4f, 36f, 36f);
+            return row;
+        }
+
+        protected static void DupeName(RectTransform row, string name, float right, Color colour)
+        {
+            PcKit.SetLines(PcKit.Label(row, "Name", string.Empty, 57f, 0f, right - 61f, DupeRow, 17f, colour, true), name);
+        }
+
+        /// <summary>The heading of a list sorted by something: its icon and name, and a cross back to the names.</summary>
+        protected void SortedCaption(Transform parent, Sprite icon, string name, float y, float w, System.Action back)
+        {
+            PcKit.Icon(parent, "SortedBy", icon, 0f, y + 4f, 24f, 24f);
+            Caption(parent, name, 34f, y + 7f, w - 80f).color = T.T0;
+            PcButton cross = PcKit.Button(parent, "Back", w - 34f, y, 34f, 30f, PcGlyphs.Cross, 14f, null, PcScreensText.BackToNames, () => Show(back));
+            cross.IconTint = T.T1;
+            cross.Refresh();
+        }
+
         /// <summary>Name and icon of the page on the right.</summary>
         protected static void PageHead(Transform parent, Sprite icon, string text, float w)
         {
@@ -530,7 +576,7 @@ namespace GravitasToolkit.Features.PcHud
         private static readonly PcResearchWindow research = new PcResearchWindow();
         private static readonly PcReportsWindow reports = new PcReportsWindow();
         private static readonly PcDatabaseWindow database = new PcDatabaseWindow();
-        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports, database, new PcColonyLifeWindow() };
+        private readonly PcWindow[] windows = { new PcPrioritiesWindow(), new PcConsumablesWindow(), new PcSkillsWindow(), new PcScheduleWindow(), research, reports, database, new PcColonyLifeWindow(), new PcVitalsWindow() };
         private RectTransform root;
         private PcWindow open;
 
@@ -636,7 +682,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 wanted = null;
             }
-            // The game's own screens (Vitals, another mod's) stand there too; the starmap has its own panel.
+            // The game's own screens (another mod's) stand there too; the starmap has its own panel.
             PcLayout.WindowOpen = active != null && !PcLayout.StarmapOpen;
             Blueprints.Ui.BpHost.Selector?.StepAside(active != null);
             if (wanted != open)

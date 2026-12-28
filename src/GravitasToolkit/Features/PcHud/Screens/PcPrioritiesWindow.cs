@@ -18,8 +18,6 @@ namespace GravitasToolkit.Features.PcHud
     internal sealed class PcPrioritiesWindow : PcWindow
     {
         private const float RailWidth = 366f;
-        private const float PlaceRow = 56f;
-        private const float DupeRow = 44f;
         private const float ErrandRow = 60f;
         private const float ColumnGap = 34f;
         private const float BoxWidth = 128f;
@@ -149,7 +147,11 @@ namespace GravitasToolkit.Features.PcHud
             float y = 0f;
             foreach (PcPlace p in places)
             {
-                DrawPlace(scroll.Content, p, y, w, chosen == null && p == place);
+                DrawPlace(scroll.Content, p, y, w, chosen == null && p == place, () => Show(() =>
+                {
+                    world = p.World;
+                    chosen = null;
+                }));
                 y += PlaceRow + 4f;
             }
             y += 10f;
@@ -159,11 +161,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             else
             {
-                PcKit.Icon(scroll.Content, "Errand", Assets.GetSprite(sortedBy.sprite), 0f, y + 4f, 24f, 24f);
-                Caption(scroll.Content, UiText.Plain(sortedBy.Name), 34f, y + 7f, w - 80f).color = T.T0;
-                PcButton back = PcKit.Button(scroll.Content, "Back", w - 34f, y, 34f, 30f, PcGlyphs.Cross, 14f, null, PcScreensText.BackToNames, () => Show(() => sortedBy = null));
-                back.IconTint = T.T1;
-                back.Refresh();
+                SortedCaption(scroll.Content, Assets.GetSprite(sortedBy.sprite), UiText.Plain(sortedBy.Name), y, w, () => sortedBy = null);
             }
             y += 39f;
             foreach (MinionIdentity who in crew)
@@ -175,33 +173,9 @@ namespace GravitasToolkit.Features.PcHud
             Restore("Rail");
         }
 
-        private void DrawPlace(Transform parent, PcPlace p, float y, float w, bool on)
-        {
-            RectTransform row = PcKit.Rect(parent, "Place " + p.Name, 0f, y, w, PlaceRow);
-            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 11f, () => Show(() =>
-            {
-                world = p.World;
-                chosen = null;
-            }));
-            if (on)
-            {
-                Chosen(row, button, 11f);
-            }
-            PcKit.Icon(row, "Icon", p.Icon, 10f, 8f, 40f, 40f);
-            LocText name = PcKit.Label(row, "Name", string.Empty, 63f, 0f, w - 63f - 46f, PlaceRow, 17.5f, T.T1, true);
-            PcKit.SetLines(name, p.Name);
-            PcKit.Label(row, "Count", p.Crew.Count.ToString(), w - 48f, 0f, 36f, PlaceRow, 17f, T.T2, true, false, TextAlignmentOptions.Right);
-        }
-
         private void DrawDuplicant(Transform parent, MinionIdentity who, PcPlace place, float y, float w)
         {
-            RectTransform row = PcKit.Rect(parent, "Duplicant " + who.GetProperName(), 0f, y, w, DupeRow);
-            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 10f, () => Show(() => chosen = who));
-            if (who == chosen)
-            {
-                Chosen(row, button, 10f);
-            }
-            PcKit.Icon(row, "Face", PcPlaces.Face(who), 10f, 4f, 36f, 36f);
+            RectTransform row = DupeLine(parent, who, y, w, who == chosen, () => Show(() => chosen = who));
             float nameEnd;
             bool can = true;
             if (sortedBy != null)
@@ -224,8 +198,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 nameEnd = DrawMarks(row, who, place, w - 10f);
             }
-            LocText name = PcKit.Label(row, "Name", string.Empty, 57f, 0f, nameEnd - 61f, DupeRow, 17f, can ? T.T1 : T.T3, true);
-            PcKit.SetLines(name, who.GetProperName());
+            DupeName(row, who.GetProperName(), nameEnd, can ? T.T1 : T.T3);
         }
 
         /// <summary>The errands a Duplicant has at another level than their asteroid, highest first; returns where they start.</summary>

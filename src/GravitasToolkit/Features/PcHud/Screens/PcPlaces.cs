@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
@@ -62,6 +63,13 @@ namespace GravitasToolkit.Features.PcHud
             }
             place.Crew.Sort((a, b) => string.Compare(a.GetProperName(), b.GetProperName(), StringComparison.CurrentCulture));
             return place;
+        }
+
+        /// <summary>The Duplicants kept inside something (a base-game rocket, a cryotank), of one world or of all.</summary>
+        public static List<StoredMinionIdentity> Away(int world = -1)
+        {
+            return Components.MinionStorages.Items.Where(storage => world < 0 || storage.GetMyWorldId() == world).SelectMany(storage => storage.GetStoredMinionInfo())
+                .Select(info => info.serializedMinion?.Get<StoredMinionIdentity>()).Where(who => who != null).ToList();
         }
 
         /// <summary>The Duplicant's face, from their personality.</summary>

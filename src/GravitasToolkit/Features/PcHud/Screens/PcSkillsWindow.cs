@@ -19,7 +19,6 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal sealed class PcSkillsWindow : PcWindow
     {
-        private const float DupeRow = 44f;
         private const float TreeRow = 56f;
         private const float BoxHeight = 42f;
         private const float BoosterRow = 44f;
@@ -225,8 +224,7 @@ namespace GravitasToolkit.Features.PcHud
             List<PcPlace> places = PcPlaces.List(id => false);
             List<KeyValuePair<MinionResume, PcPlace>> crew = places.SelectMany(place => place.Crew.Select(who => new KeyValuePair<MinionResume, PcPlace>(who.GetComponent<MinionResume>(), place)))
                 .Where(one => one.Key != null).OrderBy(one => one.Key.GetProperName(), StringComparer.CurrentCulture).ToList();
-            List<StoredMinionIdentity> away = Components.MinionStorages.Items.SelectMany(storage => storage.GetStoredMinionInfo())
-                .Select(info => info.serializedMinion?.Get<StoredMinionIdentity>()).Where(who => who != null).ToList();
+            List<StoredMinionIdentity> away = PcPlaces.Away();
             int ready = crew.Count(one => one.Key.AvailableSkillpoints > 0);
             int captions = (ready > 0 ? 1 : 0) + (ready < crew.Count || away.Count > 0 ? 1 : 0);
             float total = captions * 40f + (crew.Count + away.Count) * DupeRow;
