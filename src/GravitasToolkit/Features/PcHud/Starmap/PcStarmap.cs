@@ -254,7 +254,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     n = (n * 31 + (int)craft.Status) * 31 + PcStarmapData.Status(craft).GetHashCode();
                     n = (n * 31 + PcStarmapData.Selector(craft).GetDestination().GetHashCode()) * 31 + (PcStarmapData.Arrival(craft).Length > 0 ? 1 : 0);
-                    n = n * 31 + (Returning(craft) ? 1 : 0) + (PcStarmapData.Traveler(craft).RemainingTravelNodes() > craft.ModuleInterface.RangeInTiles ? 2 : 0);
+                    n = n * 31 + (PcStarmapData.Returning(craft) ? 1 : 0) + (PcStarmapData.TooFar(craft) ? 2 : 0);
                 }
                 else
                 {
@@ -267,7 +267,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
-                        n = n * 31 + screen.GetInstanceID();
+                        n = n * 31 + screen.GetInstanceID() + (settingsOpen && !Ours(screen) ? PcSettings.Shape(screen, selected.gameObject) : 0);
                     }
                     foreach (KIconButtonMenu.ButtonInfo action in PcSelection.Actions())
                     {
@@ -924,11 +924,6 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- A rocket ----
 
-        private static bool Returning(Clustercraft craft)
-        {
-            return PcStarmapData.Selector(craft) is RocketClusterDestinationSelector selector && selector.IsAtDestination() && selector.Repeat && selector.PreviousDestination != AxialI.INVALID;
-        }
-
         private void DrawRocket(Clustercraft craft)
         {
             Prepare();
@@ -947,26 +942,16 @@ namespace GravitasToolkit.Features.PcHud
             }
             page.Section(null);
             bool away = !selector.IsAtDestination();
-            string to = away ? PcStarmapData.DestinationName(selector) : Returning(craft) ? PcStarmapData.Place(selector.PreviousDestination) : (string)PcStarmapText.NoDestination;
-            Value(Returning(craft) ? PcStarmapText.ReturnsTo : PcStarmapText.Destination, () => to);
+            string to = away ? PcStarmapData.DestinationName(selector) : PcStarmapData.Returning(craft) ? PcStarmapData.Place(selector.PreviousDestination) : (string)PcStarmapText.NoDestination;
+            Value(PcStarmapData.Returning(craft) ? PcStarmapText.ReturnsTo : PcStarmapText.Destination, () => to);
             if (away)
             {
                 AxialI destination = selector.GetDestination();
                 // The rocket keeps its way: nothing is searched for here.
                 // Whether it reaches is part of the shape: the line is drawn again when that changes.
-                Func<bool> far = () => craft != null && PcStarmapData.Traveler(craft).RemainingTravelNodes() > craft.ModuleInterface.RangeInTiles;
-                RectTransform distance = page.Row(PcStarmapText.Distance, () =>
-                {
-                    ClusterTraveler traveler = craft != null ? PcStarmapData.Traveler(craft) : null;
-                    if (traveler == null || traveler.CurrentPath == null)
-                    {
-                        return traveler == null ? string.Empty : (string)PcStarmapText.NoWay;
-                    }
-                    int left = traveler.RemainingTravelNodes();
-                    return far() ? string.Format(PcStarmapText.TooFarBy, PcStarmapData.Hexes(left))
-                        : PcStarmapData.Flying(craft) ? PcStarmapData.Hexes(left) : PcStarmapData.Trip(selector, destination, left);
-                }, far() ? T.Bad : T.T0, null, null, null, 0f, 0f, T.T2);
-                PcKit.Tip(distance.gameObject, far() ? (string)PcStarmapText.TooFarTip : null);
+                bool far = PcStarmapData.TooFar(craft);
+                RectTransform distance = page.Row(PcStarmapText.Distance, () => PcStarmapData.WayLeft(craft), far ? T.Bad : T.T0, null, null, null, 0f, 0f, T.T2);
+                PcKit.Tip(distance.gameObject, far ? (string)PcStarmapText.TooFarTip : null);
                 List<LaunchPad> pads = LaunchPad.GetLaunchPadsForDestination(destination);
                 if (pads.Count > 0)
                 {
@@ -1001,7 +986,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 List<Choice> choices = new List<Choice>
                 {
-                    new Choice { Name = PcStarmapText.AnyPad, Icon = Assets.GetBuildingDef("LaunchPad").GetUISprite(), Take = () => selector.SetDestinationPad(null) },
+                    new Choice { Name = PcStarmapText.AnyPad, Icon = Assets.GetBuildingDef("LaunchPad").GetUISprite(), Take = () => PcStarmapData.TakePad(selector, null) },
                 };
                 foreach (LaunchPad pad in pads)
                 {
@@ -1016,7 +1001,7 @@ namespace GravitasToolkit.Features.PcHud
                         Icon = pad.GetComponent<Building>().Def.GetUISprite(),
                         Faint = never,
                         Tip = never ? UiText.Plain(why) : null,
-                        Take = never ? (System.Action)null : () => selector.SetDestinationPad(pad),
+                        Take = never ? (System.Action)null : () => PcStarmapData.TakePad(selector, pad),
                     });
                 }
                 OpenPopup(row, choices);

@@ -265,6 +265,41 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>How far it can go now, -1 when that is not limited.</summary>
         public static int Range(ClusterDestinationSelector selector) => selector.TryGetComponent(out IClusterRange range) ? range.GetRangeInTiles() : -1;
 
+        /// <summary>It stands where it was sent, and goes back by itself.</summary>
+        public static bool Returning(Clustercraft craft)
+        {
+            return Selector(craft) is RocketClusterDestinationSelector selector && selector.IsAtDestination() && selector.Repeat && selector.PreviousDestination != AxialI.INVALID;
+        }
+
+        /// <summary>Its fuel does not take it to its destination.</summary>
+        public static bool TooFar(Clustercraft craft) => craft != null && Traveler(craft).RemainingTravelNodes() > craft.ModuleInterface.RangeInTiles;
+
+        /// <summary>How far its destination is.</summary>
+        public static string WayLeft(Clustercraft craft)
+        {
+            if (craft == null)
+            {
+                return string.Empty;
+            }
+            ClusterTraveler traveler = Traveler(craft);
+            if (traveler.CurrentPath == null)
+            {
+                return PcStarmapText.NoWay;
+            }
+            int left = traveler.RemainingTravelNodes();
+            return TooFar(craft) ? string.Format(PcStarmapText.TooFarBy, Hexes(left)) : Flying(craft) ? Hexes(left) : Trip(Selector(craft), craft.Destination, left);
+        }
+
+        /// <summary>Where it lands, null for any platform: the game's own call leaves a chosen one in place then.</summary>
+        public static void TakePad(RocketClusterDestinationSelector selector, LaunchPad pad)
+        {
+            if (pad == null)
+            {
+                selector.AddDestinationPad(selector.GetDestination(), null);
+            }
+            selector.SetDestinationPad(pad);
+        }
+
         /// <summary>"3 hexes, 0.9 cycles" of a way not begun yet: as the game counts, the last hex to an asteroid takes no time.</summary>
         public static string Trip(ClusterDestinationSelector selector, AxialI to, int hexes)
         {
