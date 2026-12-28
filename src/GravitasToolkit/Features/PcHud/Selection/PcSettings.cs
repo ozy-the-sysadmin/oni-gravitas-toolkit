@@ -29,10 +29,10 @@ namespace GravitasToolkit.Features.PcHud
                 .Select(screen => screen.Key.screenInstance).ToList();
         }
 
-        /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver.</summary>
+        /// <summary>The capacity first, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
         public static int Order(SideScreenContent screen)
         {
-            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : 1;
+            return screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1;
         }
 
         /// <summary>Another object is selected.</summary>
@@ -41,6 +41,7 @@ namespace GravitasToolkit.Features.PcHud
             opened.Clear();
             PcProduction.Reset();
             PcAssign.Reset();
+            PcPlanter.Reset();
             search = string.Empty;
             searchBox = null;
         }
@@ -89,6 +90,10 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     PcAssign.Draw(page, target, redraw);
                 }
+            }
+            else if (type == typeof(PlanterSideScreen))
+            {
+                return PcPlanter.Draw(page, (PlanterSideScreen)screen, target, redraw);
             }
             else if (type == typeof(TelepadSideScreen))
             {
@@ -226,16 +231,72 @@ namespace GravitasToolkit.Features.PcHud
                 value => (value - capacity.MinCapacity) / span, share => capacity.MinCapacity + share * span, Plain, unit, null);
         }
 
-        /// <summary>What there is most of inside.</summary>
+        /// <summary>What there is most of inside, with its freshness and germs when it has some.</summary>
         private static void DrawStored(PcPage page, GameObject target)
         {
             foreach (Tag tag in Stored(target))
             {
                 Tag item = tag;
                 Tuple<Sprite, Color> icon = Def.GetUISprite(item);
-                page.Row(TagManager.GetProperName(item, true), () => target != null && target.TryGetComponent(out Storage storage) ? GameUtil.GetFormattedMass(storage.GetMassAvailable(item)) : string.Empty,
-                    null, icon?.first, icon?.second);
+                Func<string> amount = () => target != null && target.TryGetComponent(out Storage storage) ? GameUtil.GetFormattedMass(storage.GetMassAvailable(item)) : string.Empty;
+                if (!HasCondition(target, item))
+                {
+                    page.Row(TagManager.GetProperName(item, true), amount, null, icon?.first, icon?.second);
+                    continue;
+                }
+                RectTransform row = page.Thing(icon?.first, icon?.second, TagManager.GetProperName(item, true), () => Condition(target, item), amount);
+                row.Find("Small").GetComponent<LocText>().richText = true;
+                row.gameObject.AddOrGet<ToolTip>().OnToolTip = () => FoodTip(target, item);
             }
+        }
+
+        /// <summary>The pieces of one kind inside, by freshness: those that rot first come first.</summary>
+        private static List<KeyValuePair<GameObject, Rottable.Instance>> Pieces(GameObject target, Tag tag)
+        {
+            return target != null && target.TryGetComponent(out Storage storage)
+                ? storage.items.Where(item => item != null && item.PrefabID() == tag).Select(item => new KeyValuePair<GameObject, Rottable.Instance>(item, item.GetSMI<Rottable.Instance>()))
+                    .OrderBy(piece => piece.Value?.RotConstitutionPercentage ?? 1f).ToList()
+                : new List<KeyValuePair<GameObject, Rottable.Instance>>();
+        }
+
+        /// <summary>Whether it is food, can rot or carries germs.</summary>
+        public static bool HasCondition(GameObject target, Tag tag)
+        {
+            return Pieces(target, tag).Any(piece => piece.Value != null || piece.Key.TryGetComponent(out Edible _) || piece.Key.TryGetComponent(out PrimaryElement element) && element.DiseaseCount > 0);
+        }
+
+        /// <summary>"92% fresh · No germs"; a range when the pieces differ. Stale food and germs are in the warning colour.</summary>
+        private static string Condition(GameObject target, Tag tag)
+        {
+            List<KeyValuePair<GameObject, Rottable.Instance>> pieces = Pieces(target, tag);
+            List<Rottable.Instance> rotting = pieces.Where(piece => piece.Value != null).Select(piece => piece.Value).ToList();
+            string fresh = pieces.Exists(piece => piece.Key.TryGetComponent(out Edible _)) ? PcSelectionText.NeverSpoils : string.Empty;
+            if (rotting.Count > 0)
+            {
+                int low = Percent(rotting[0]), high = Percent(rotting[rotting.Count - 1]);
+                bool stale = rotting[0].RotValue < rotting[0].def.staleTime;
+                fresh = string.Format(PcSelectionText.Fresh, low == high ? low + "%" : string.Format(PcSelectionText.FromTo, low, high + "%"));
+                fresh = stale ? PcPage.Tint(fresh, PcTheme.Current.Att) : fresh;
+            }
+            string germs = Germs(pieces);
+            germs = germs.Length > 0 ? PcPage.Tint(germs, PcTheme.Current.Att) : PcSelectionText.NoGerms;
+            return fresh.Length > 0 ? string.Format(PcSelectionText.Subtitle, fresh, germs) : germs;
+        }
+
+        private static int Percent(Rottable.Instance food) => Mathf.RoundToInt(food.RotConstitutionPercentage * 100f);
+
+        /// <summary>The germs of all the pieces, by kind; empty without any.</summary>
+        private static string Germs(List<KeyValuePair<GameObject, Rottable.Instance>> pieces)
+        {
+            return string.Join(", ", pieces.Select(piece => piece.Key.GetComponent<PrimaryElement>()).Where(element => element != null && element.DiseaseCount > 0).GroupBy(element => element.DiseaseIdx)
+                .Select(group => string.Format(PcSelectionText.GermsOf, UiText.Plain(GameUtil.GetFormattedDiseaseName(group.Key)), group.Sum(element => element.DiseaseCount).ToString("N0"))));
+        }
+
+        /// <summary>What the game says of the piece that rots first.</summary>
+        private static string FoodTip(GameObject target, Tag tag)
+        {
+            Rottable.Instance first = Pieces(target, tag).Select(piece => piece.Value).FirstOrDefault(food => food != null);
+            return first != null ? first.GetToolTip() : string.Empty;
         }
 
         public static List<Tag> Stored(GameObject target)

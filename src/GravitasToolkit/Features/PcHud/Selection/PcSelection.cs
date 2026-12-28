@@ -122,7 +122,7 @@ namespace GravitasToolkit.Features.PcHud
         private void Fail(Exception e)
         {
             Log.WarnOnce("PcHud.Selection", e);
-            if (PcProduction.GiveUp(target))
+            if (PcProduction.GiveUp(target) || PcPlanter.GiveUp(target))
             {
                 Redraw();
                 return;
@@ -382,11 +382,11 @@ namespace GravitasToolkit.Features.PcHud
                     n = n * 31 + PcSettings.ButtonShape(target);
                     foreach (SideScreenContent screen in PcSettings.Screens())
                     {
-                        n = (n * 31 + screen.GetInstanceID()) * 31 + (screen is AssignableSideScreen ? PcAssign.Shape(target) : PcSettings.TagShape(screen));
+                        n = (n * 31 + screen.GetInstanceID()) * 31 + (screen is AssignableSideScreen ? PcAssign.Shape(target) : screen is PlanterSideScreen planter ? PcPlanter.Shape(planter, target) : PcSettings.TagShape(screen));
                     }
                     foreach (Tag tag in PcSettings.Stored(target))
                     {
-                        n += tag.GetHash();
+                        n += tag.GetHash() * (PcSettings.HasCondition(target, tag) ? 3 : 1);
                     }
                     if (PcProduction.Serves(target))
                     {
@@ -479,6 +479,7 @@ namespace GravitasToolkit.Features.PcHud
             FitEmbedded();
             scroll.SetOffset(PcMaterialFacts.Opened(out float at) ? at : offset + PcProduction.Shift());
             PcProduction.Reveal(scroll);
+            PcPlanter.Reveal(scroll);
             second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
             if (second.Card == null && tab == Tab.Details && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
             {

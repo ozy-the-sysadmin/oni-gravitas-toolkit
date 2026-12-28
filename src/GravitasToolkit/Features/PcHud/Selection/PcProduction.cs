@@ -883,7 +883,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>The panel's colour, one step lighter, with nothing showing through.</summary>
-        private static Color Solid() => PcTheme.A(Color.Lerp(PcTheme.A(T.PanelBase, 1f), PcTheme.A(T.Ink, 1f), 0.075f), 1f);
+        public static Color Solid() => PcTheme.A(Color.Lerp(PcTheme.A(T.PanelBase, 1f), PcTheme.A(T.Ink, 1f), 0.075f), 1f);
 
         private static void Heading(PcPage page, string text)
         {

@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.PcHud
         /// right. <paramref name="choice"/>: one of a list, lit when picked. <paramref name="bare"/>: no room kept for a picture.
         /// </summary>
         public RectTransform Thing(Sprite icon, Color? tint, string name, Func<string> small, Func<string> value, Func<Color> smallColour = null, Func<Color> valueColour = null, System.Action click = null,
-            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null, bool bare = false, bool several = false)
+            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null, bool bare = false, bool several = false, float picture = 30f)
         {
             const float pad = 8f;
             float h = line || small == null ? ThingLine : ThingHeight, w = Inner + 2f * pad;
@@ -214,12 +214,12 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 x += 28f;
             }
-            float size = h == ThingLine ? 28f : 30f;
+            float size = h == ThingLine ? 28f : picture;
             if (icon != null)
             {
                 PcKit.Icon(row, "Icon", icon, x, (h - size) / 2f, size, size, PcTheme.A(tint ?? Color.white, dim ? 0.45f : 1f));
             }
-            x += bare ? 0f : 42f;
+            x += bare ? 0f : size > 30f ? size + 10f : 42f;
             float right = w - pad - (opens ? 20f : 0f);
             if (opens)
             {
@@ -276,6 +276,9 @@ namespace GravitasToolkit.Features.PcHud
             Y += h;
             return row;
         }
+
+        /// <summary>A part of a text in its own colour, for a label that takes markup.</summary>
+        public static string Tint(string text, Color colour) => "<color=#" + ColorUtility.ToHtmlStringRGB(colour) + ">" + text + "</color>";
 
         /// <summary>A short name and its value.</summary>
         public readonly struct Fact

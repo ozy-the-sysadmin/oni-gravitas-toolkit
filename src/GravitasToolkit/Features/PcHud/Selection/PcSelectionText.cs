@@ -138,6 +138,43 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString CannotWear = "can't wear it";
         public static LocString CannotUse = "can't use it";
 
+        /// <summary>{0}: how fresh the food is ("92%", "40 to 92%").</summary>
+        public static LocString Fresh = "{0} fresh";
+        public static LocString NeverSpoils = "Never spoils";
+        /// <summary>{0}: the kind of germs, {1}: how many.</summary>
+        public static LocString GermsOf = "{0} {1}";
+        public static LocString NoGerms = "No germs";
+
+        // What a farm grows.
+        public static LocString FindPlant = "Find a plant";
+        public static LocString NoPlantFound = "No plant found.";
+        public static LocString NotPlantable = "Can't be planted now";
+        /// <summary>{0}: the temperatures it lives in ("22 to 37 °C").</summary>
+        public static LocString TooColdHere = "Too cold here: {0}";
+        public static LocString TooWarmHere = "Too warm here: {0}";
+        public static LocString NeedsUp = "Needs a farm facing up";
+        public static LocString NeedsSide = "Needs a farm facing sideways";
+        public static LocString NeedsDown = "Needs a farm facing down";
+        public static LocString Planted = "Planted";
+        public static LocString WaitingSeed = "Waiting for its seed";
+        public static LocString NoRoomToGrow = "No room for it to grow here.";
+        public static LocString NoSuchSeed = "No seed of this kind.";
+        public static LocString Gives = "Gives";
+        /// <summary>{0}: a number of cycles, after what a plant gives.</summary>
+        public static LocString EveryCycles = "every {0} cycles";
+        /// <summary>For a plant that grows its crop on branches.</summary>
+        public static LocString EveryCyclesBranch = "per branch every {0} cycles";
+        public static LocString UsesPerCycle = "Uses per cycle";
+        /// <summary>{0}: the temperature at the farm.</summary>
+        public static LocString HereNow = "{0} here";
+        /// <summary>{0} to {1}: temperatures.</summary>
+        public static LocString FromTo = "{0} to {1}";
+        public static LocString GrowsIn = "Grows in";
+        public static LocString AlsoNeeds = "Also needs";
+        /// <summary>{0}: an amount, {1}: of what ("160 kg Polluted Water").</summary>
+        public static LocString AmountOf = "{0} {1}";
+        public static LocString Or = "{0} or {1}";
+
         // The circuit.
         public static LocString Circuit = "Circuit";
         public static LocString CircuitLoad = "Circuit {0}";

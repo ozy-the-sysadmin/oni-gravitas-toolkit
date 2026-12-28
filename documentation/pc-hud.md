@@ -296,6 +296,11 @@ into the new card when the card is drawn again.
 - **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
 - **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the Settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
+- **Farms and planters** (`PcPlanter`, the game's PlanterSideScreen): one searchable list of plants, by name, by what they
+  give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's
+  hidden panel still holds the choice, and its own button plants, cancels and uproots. Facts are read from the plant's
+  parts; needs it does not know are written as the game words them.
+- **Stored food**: each row says how fresh it is (a range when pieces differ) and its germs; amber when stale or germy.
 - **Game buttons**: when they are all there is to set, they stand on Overview and there is no Settings tab; on a vent (Analyze) above the tabs.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
