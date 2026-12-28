@@ -2,6 +2,19 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.45.0 - 2026-12-28
+
+### New
+- PC interface: selecting a building shows what is inside it, with anything it cannot use in red. <!-- PcHud -->
+
+### Changed
+- PC interface: Analyze is on the first tab of a vent or geyser. <!-- PcHud -->
+- PC interface: recipes take one line each, so long lists are shorter. <!-- PcHud -->
+
+### Fixed
+- Mei, Tova, Wren, Lucien, Rufus, Corwin and Jinx no longer grow a beard while climbing or eating. Their skin tone changes slightly, also in existing colonies. <!-- ExtraDuplicants -->
+- PC interface: Body Temperature and Absorbed Rad Dose no longer wrap on a Duplicant. <!-- PcHud -->
+
 ## v0.44.0 - 2026-12-28
 
 ### New
