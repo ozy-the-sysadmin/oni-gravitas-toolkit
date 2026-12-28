@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.47.0 - 2026-12-28
+
+### New
+- PC interface: farms and planters show one list of plants you can search by name or by what they give, with what each needs and whether it is too cold or too warm there. <!-- PcHud -->
+- PC interface: a refrigerator shows how fresh each food is and the germs on it. <!-- PcHud -->
+
 ## v0.46.0 - 2026-12-28
 
 ### New
