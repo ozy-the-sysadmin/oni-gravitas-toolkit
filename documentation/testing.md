@@ -27,7 +27,7 @@ over a loopback HTTP server, run C# tests inside the game, take screenshots. It 
 - Several instances may run side by side (`-i a`, `b`, ...), one per agent or task, within the memory guard
   (each game takes 6-7 GB; a start needs 8 GB free). While the owner's own game runs,
   start with `--allow-others` (MCP `allowOthers: true`): the owner always allows it, memory permitting. `accept` has no
-  such switch in toolbox 0.15.1 and still refuses then.
+  such switch in toolbox 0.16.0 and still refuses then.
 - End every session with `stop`; it reports leftover processes and the owner-profile difference (expect 0).
 - Moono is not the original player: looks and real-mouse behaviour must be confirmed there (below).
 
