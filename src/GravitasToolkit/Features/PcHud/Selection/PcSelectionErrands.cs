@@ -92,7 +92,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 foreach (Chore chore in chores)
                 {
-                    if (!chore.isNull && chore.gameObject == target)
+                    if (!chore.isNull && chore.gameObject == target && !Idle(chore))
                     {
                         list.Add(new Errand { Chore = chore, Count = 1 });
                     }
@@ -102,13 +102,16 @@ namespace GravitasToolkit.Features.PcHud
             {
                 foreach (FetchChore chore in fetches)
                 {
-                    if (!chore.isNull && chore.gameObject == target)
+                    if (!chore.isNull && chore.gameObject == target && !Idle(chore))
                     {
                         list.Add(new Errand { Chore = chore, Count = 1 });
                     }
                 }
             }
         }
+
+        /// <summary>A place offers its personal needs (learn a skill, a toilet) all the time: no errand until someone comes for it.</summary>
+        private static bool Idle(Chore chore) => chore.masterPriority.priority_class == PriorityScreen.PriorityClass.personalNeeds && chore.driver == null;
 
         private void FindFor(GameObject target)
         {

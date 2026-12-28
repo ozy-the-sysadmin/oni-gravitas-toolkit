@@ -453,7 +453,7 @@ namespace GravitasToolkit.Features.PcHud
             string waiting = SkillQueue.Waiting(who);
             // One edge for all the names, also in a row without a picture; a bionic's rows have none.
             float textW = nameW - (rows.Any(row => !string.IsNullOrEmpty(row.Group.choreGroupIcon)) ? IconRoom : 0f) - 6f;
-            float rowSize = PcKit.SizeFor(tree, rows.Select(row => (RowName(row), textW, HasInterest(who, row) ? 24f : TreeRow)), 16.5f, 0f);
+            float rowSize = PcKit.SizeFor(tree, rows.Select(row => (RowName(row), textW, TreeRow)), 16.5f, 0f);
             float skillSize = PcKit.SizeFor(tree, rows.SelectMany(row => row.Cells).Select(cell => (NameOf(cell.Value.Id), SkillTextWidth(cell.Key == tiers - 1 ? boxW * last : boxW), BoxHeight - 2f)),
                 PcLayout.Tight ? 13f : 14f, SkillLineSpacing);
             for (int i = 0; i < rows.Count; i++)
@@ -461,7 +461,7 @@ namespace GravitasToolkit.Features.PcHud
                 Row row = rows[i];
                 float y = i * TreeRow;
                 bool can = who.IsAbleToLearnSkill(row.Cells.First().Value.Id);
-                DrawRowName(tree, row, y, nameW - 6f - textW, textW, rowSize, can, HasInterest(who, row));
+                DrawRowName(tree, row, y, nameW - 6f - textW, textW, rowSize, can);
                 if (!can)
                 {
                     if (row.First)
@@ -481,9 +481,7 @@ namespace GravitasToolkit.Features.PcHud
             DrawLines(who, gap);
         }
 
-        private static bool HasInterest(MinionResume who, Row row) => row.First && who.AptitudeBySkillGroup.TryGetValue(row.Group.Id, out float interest) && interest > 0f;
-
-        private static void DrawRowName(Transform tree, Row row, float y, float x, float nameW, float size, bool can, bool interest)
+        private static void DrawRowName(Transform tree, Row row, float y, float x, float nameW, float size, bool can)
         {
             string name = RowName(row);
             if (name.Length == 0)
@@ -497,12 +495,8 @@ namespace GravitasToolkit.Features.PcHud
                 Color tint = icon.StartsWith("status_item", StringComparison.Ordinal) ? T.T0 : Color.white;
                 PcKit.Icon(tree, "GroupIcon", Assets.GetSprite(icon), 0f, y + 14f, 28f, 28f, PcTheme.A(tint, can ? 1f : 0.35f));
             }
-            LocText label = PcKit.Label(tree, "Group", string.Empty, x, interest ? y + 7f : y, nameW, interest ? 24f : TreeRow, size, can ? T.T1 : T.T3, true);
+            LocText label = PcKit.Label(tree, "Group", string.Empty, x, y, nameW, TreeRow, size, can ? T.T1 : T.T3, true);
             PcKit.SetLines(label, name);
-            if (interest)
-            {
-                PcKit.Label(tree, "Interest", PcScreensText.Interest, x, y + 30f, nameW, 18f, 13.5f, T.AccText, true);
-            }
         }
 
         /// <summary>Its number stays on the line of its last word.</summary>
@@ -535,7 +529,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 badge.material = GlobalResources.Instance().AnimMaterialUIDesaturated;
             }
-            float markX = PcLayout.Tight ? w - 14f : w - 32f, markY = PcLayout.Tight ? -8f : 9f;
+            bool liked = who.HasSkillAptitude(skill) && !who.HasBeenGrantedSkill(skill);
+            float markX = PcLayout.Tight ? w - 14f : w - 32f, markY = PcLayout.Tight ? -8f : liked ? 0f : 9f;
             if (learned)
             {
                 if (PcLayout.Tight)
@@ -545,17 +540,32 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    PcKit.Icon(box, "Learned", UiGlyphs.Check, w - 26f, 12f, 18f, 18f, T.Good);
+                    PcKit.Icon(box, "Learned", UiGlyphs.Check, w - 26f, liked ? 3f : 12f, 18f, 18f, T.Good);
                 }
             }
             else if (place > 0)
             {
                 Number(box, place, markX, markY);
             }
+            if (liked)
+            {
+                // As in the game, on every skill of an interest; a number or tick stands over it, on a small screen beside it.
+                bool marked = learned || place > 0;
+                float heart = marked && !PcLayout.Tight ? 17f : 20f;
+                PcKit.Icon(box, "Interest", Heart(out Color colour), PcLayout.Tight ? marked ? w - 38f : w - 16f : w - 17f - heart / 2f, PcLayout.Tight ? -8f : marked ? BoxHeight - heart - 1f : (BoxHeight - heart) / 2f, heart, heart, colour);
+            }
             LocText label = PcKit.Label(box, "Name", string.Empty, SkillTextLeft, 1f, SkillTextWidth(w), BoxHeight - 2f, size, lit || place > 0 ? T.T0 : T.T2, true);
             label.lineSpacing = SkillLineSpacing;
             PcKit.SetLines(label, NameOf(skill.Id), false);
             PcKit.Tip(box.gameObject, Tooltip(who, skill, learned, can, place, waiting));
+        }
+
+        /// <summary>The game's mark of an interest.</summary>
+        private static Sprite Heart(out Color colour)
+        {
+            UnityEngine.UI.Image image = ManagementMenu.Instance.skillsScreen.Prefab_skillWidget.GetComponent<SkillWidget>().aptitudeBox.GetComponentsInChildren<UnityEngine.UI.Image>(true).Last(one => one.sprite != null);
+            colour = image.color;
+            return image.sprite;
         }
 
         private static string Tooltip(MinionResume who, Skill skill, bool learned, bool can, int place, string waiting)
