@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
     /// Bottom-right: the tools (mock sf.js consoleBar, "tools"), in the game's own sections, icons only. The tools the
-    /// game draws large (Dig, Cancel, Deconstruct, Priority) as big buttons while they fit between the overlays and the
+    /// game draws large (Dig, Cancel, Deconstruct, Priority) as big buttons while they fit between the build block and the
     /// right edge, else as a 2 x 2 group; the others as the game lays them out, alternately bottom and top row, so a
     /// modded tool joins at the end, then Blueprints while this mod's Blueprints feature is on. The last square of an odd
     /// number is as tall as both rows, so no hole is left. Key in the corner, the game's tooltip, the active tool lit. A click goes through the game's tool menu (the same call its
@@ -122,7 +122,7 @@ namespace GravitasToolkit.Features.PcHud
             float smallW = (small + 1) / 2 * p - (p - w);
             float MainWidth(bool big) => big ? main.Count * PcBarMetrics.BigPitch - 4f : Mathf.Max(1, (main.Count + 1) / 2) * p - (p - w);
             float WidthOf(bool big) => 10f + MainWidth(big) + (small > 0 ? sg + smallW : 0f) + 10f;
-            float avail = PcLayout.Right - (PcLayout.OverlaysRight + PcLayout.Gap);
+            float avail = PcLayout.Right - (PcLayout.BuildRight + PcLayout.Gap);
             bool bigMain = !tight && WidthOf(true) <= avail;
             float width = WidthOf(bigMain);
             float left = PcLayout.Right - width;

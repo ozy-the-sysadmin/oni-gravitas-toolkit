@@ -216,9 +216,11 @@ namespace GravitasToolkit.Features.PcHud
             Remember(rt);
             rt.GetWorldCorners(corners);
             float shift = root.rect.xMin + left - PcLayout.Gap - root.InverseTransformPoint(corners[2]).x;
-            if (Mathf.Abs(shift) > 0.5f)
+            // Under the overlays' row.
+            float down = Mathf.Min(0f, root.rect.yMax - PcColumn.Top - root.InverseTransformPoint(corners[2]).y);
+            if (Mathf.Abs(shift) > 0.5f || down < -0.5f)
             {
-                rt.position += root.TransformVector(shift, 0f, 0f);
+                rt.position += root.TransformVector(shift, down, 0f);
             }
         }
 

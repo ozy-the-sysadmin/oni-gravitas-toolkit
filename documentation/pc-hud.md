@@ -30,7 +30,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcResearchNotice.cs` | The notice over the build bar when a research completes; its queue and clock are `Core/Notice.cs`, shared with the achievement toast |
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
-| `PcOverlays.cs` | Bottom, beside the build block: the overlays |
+| `PcOverlays.cs` | Top right, one row under the screens bar: the overlays |
 | `PcTools.cs`, `PcPriorityRow.cs`, `PcToolFilter.cs` | Bottom-right: the tools in sections, Blueprints; while a tool is active its priority row and, over it, its filter |
 | `PcCard*.cs` | The card of the building in hand |
 | `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
@@ -198,7 +198,7 @@ into the new card when the card is drawn again.
   it back). Copy shows a tile with the textures the world draws it with (`PcTileLook` reads the tile renderer's
   entry, so a mod's texture per material shows too); other buildings show the game's icon, skin included. With the game's hotkey-only build menu the part steps aside and the game's menu stays.
 - **Overlays / tools**: lists and order are the game's; the four big tools are the ones the game draws large.
-  Blueprints is the last small square; the last of an odd number is as tall as both rows, overlays alike. The
+  Blueprints is the last small square; the last of an odd number is as tall as both rows. The overlays are one row under the screens bar, where the game has them; the column, the windows and the lists start below it. Everything opens where the game puts its own (owner's decision, 2026-12-29); Skills and Research go from edge to edge. The
   overlay legend stands at the top right, 12 left of the column, clear of the building card (left of a side screen that would cover it). The game's tool
   filter stands on the right stack.
 - **Priority row (variant A)**: shown while the game's priority screen is up for a tool, no building in hand, and

@@ -395,7 +395,7 @@ namespace GravitasToolkit.Features.PcHud
             field = null;
             bool list = choosing == null && selected == null && !discoveries;
             PcLayout.ColumnLeft = PcLayout.Right - Width;
-            panel = PcKit.Panel(root, "Starmap", PcLayout.ColumnLeft, PcColumn.Top, Width, Room, PcPanelKind.Solid);
+            panel = PcKit.Panel(root, "Starmap", PcLayout.ColumnLeft, PcLayout.UnderScreens, Width, Room, PcPanelKind.Solid);
             PcStarmapScreen screen = panel.gameObject.AddComponent<PcStarmapScreen>();
             screen.ConsumeMouseScroll = true;
             screen.Activate();
@@ -439,7 +439,7 @@ namespace GravitasToolkit.Features.PcHud
             nextRefresh = Time.unscaledTime + RefreshSeconds;
         }
 
-        private static float Room => PcLayout.Height - PcLayout.Margin - PcColumn.Top;
+        private static float Room => PcLayout.Height - PcLayout.Margin - PcLayout.UnderScreens;
 
         /// <summary>The part that scrolls; typing in the search draws only this again.</summary>
         private void FillBody()

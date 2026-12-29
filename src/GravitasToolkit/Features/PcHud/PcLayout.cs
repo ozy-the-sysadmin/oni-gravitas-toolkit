@@ -52,7 +52,11 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Bottom of the top row (time panel, screens bar).</summary>
         public const float TopRowBottom = Margin + 118f;
 
-        /// <summary>Left edge of the screens bar (top right).</summary>
+        /// <summary>Under the screens bar: the overlays' row, and what stands there while the starmap puts that row away.</summary>
+        public const float UnderScreens = Margin + 56f + 8f;
+        public const float OverlaysHeight = 50f;
+
+        /// <summary>Left edge of the screens bar or the overlays under it (top right), whichever reaches further.</summary>
         public static float ScreensLeft;
 
         /// <summary>Bottom of the alerts list (the card never rises above it).</summary>
@@ -64,11 +68,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The build menu's category or the search's list is open above the bar.</summary>
         public static bool BuildOpen;
 
-        /// <summary>Right edge of the build block (the overlays block starts after it).</summary>
+        /// <summary>Right edge of the build block (the tools keep clear of it).</summary>
         public static float BuildRight;
-
-        /// <summary>Right edge of the overlays block.</summary>
-        public static float OverlaysRight;
 
         /// <summary>Left edge of the tools block.</summary>
         public static float ToolsLeft;
@@ -134,7 +135,6 @@ namespace GravitasToolkit.Features.PcHud
             SearchWidth = 0f;
             BuildOpen = false;
             BuildRight = Margin;
-            OverlaysRight = Margin;
             ToolsLeft = Right;
             SandboxTop = BarTop;
             SandboxLeft = Right;

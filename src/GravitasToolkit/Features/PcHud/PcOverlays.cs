@@ -47,11 +47,9 @@ namespace GravitasToolkit.Features.PcHud
     }
 
     /// <summary>
-    /// Bottom, right after the build block: the overlays (mock sf.js consoleBar, "overlays"). One square per overlay
+    /// Top right, one row under the screens bar, as in the game: the overlays. One square per overlay
     /// the game's overlay menu offers now (its live list: a modded overlay joins at the end, a locked one stays out as
-    /// it does in the game), in the game's order: the first eight on the top row, the rest below, with the modifier
-    /// drawn once in the gap before a group of keys that share it (Shift + F1-F4); more than sixteen go on in columns of
-    /// two. Icon, key in the corner, the active overlay lit. A click does what the game's overlay button does.
+    /// it does in the game), in the game's order. Icon, key in the corner, the active overlay lit. A click does what the game's overlay button does.
     /// The game's overlay legend is moved to the top right, beside the column, while an overlay shows it (its own layout element is
     /// told to ignore layout; both are given back).
     /// Replaces: the game's overlay menu (shrunk; the legend is kept if it lives inside it).
@@ -139,41 +137,23 @@ namespace GravitasToolkit.Features.PcHud
             entries.Clear();
             scratch.Clear();
             Offered(scratch);
-            float p = PcBarMetrics.Pitch, w = PcBarMetrics.Square;
-            float rowRight = 10f + 8f * p - (p - w);
             int count = scratch.Count;
-            float[] xs = new float[count];
-            int[] rows = new int[count];
-            string[] keys = new string[count];
-            Modifier[] mods = new Modifier[count];
-            for (int i = 0; i < count; i++)
-            {
-                keys[i] = PcBarKeys.Short(scratch[i].hotKey, out mods[i]);
-            }
-            // Two rows of eight, then columns of two.
-            float maxRight = 10f, extraLeft = rowRight + 12f;
-            for (int i = 0; i < count; i++)
-            {
-                bool extra = i >= 16;
-                rows[i] = extra ? i % 2 : i / 8;
-                xs[i] = extra ? extraLeft + (i - 16) / 2 * p : 10f + i % 8 * p;
-                maxRight = Mathf.Max(maxRight, xs[i] + w);
-            }
-            // The last of an odd number, alone in the last column, is as tall as both rows.
-            int tall = count > 16 && count % 2 == 1 ? count - 1 : count == 15 ? 7 : -1;
-            float left = PcLayout.BuildRight + PcLayout.Gap;
-            float width = Mathf.Max(maxRight + 10f, 10f + 8f * p - (p - w) + 10f);
-            panel = PcKit.Panel(root, "Overlays", left, PcLayout.BarTop, width, PcLayout.BarHeight);
+            float room = PcLayout.Right - PcLayout.TimeRight - PcLayout.Gap;
+            float p = Mathf.Min(PcLayout.Tight ? 44f : 50f, (room - 12f) / Mathf.Max(1, count)), w = p - 4f;
+            float width = count * p + 8f, left = PcLayout.Right - width;
+            PcLayout.ScreensLeft = Mathf.Min(PcLayout.ScreensLeft, left);
+            panel = PcKit.Panel(root, "Overlays", left, PcLayout.UnderScreens, width, PcLayout.OverlaysHeight);
             float iconSize = (PcLayout.Tight ? 24f : 26f) * PcKit.T.BarIcon;
             for (int i = 0; i < count; i++)
             {
                 OverlayMenu.OverlayToggleInfo overlay = scratch[i];
                 Sprite icon = string.IsNullOrEmpty(overlay.icon) ? null : Assets.GetSprite(overlay.icon);
                 string name = OniKit.Ui.UiText.Plain(overlay.text);
-                PcButton button = PcKit.Button(panel, "Overlay" + i, xs[i], RowY(rows[i]), w, i == tall ? PcBarMetrics.TallHeight : PcLayout.RowHeight, icon, iconSize, null,
+                string key = PcBarKeys.Short(overlay.hotKey, out Modifier modifier);
+                PcButton button = PcKit.Button(panel, "Overlay" + i, 6f + i * p, 4f, w, PcLayout.RowHeight, icon, iconSize, null,
                     name, () => Toggle(overlay));
                 // Shift + F1-F4 would not fit on the button: the game's tooltip names it.
-                PcBarKeys.Corner(button.transform, mods[i] == Modifier.Shift ? null : keys[i], mods[i], w, false);
+                PcBarKeys.Corner(button.transform, modifier == Modifier.Shift ? null : key, modifier, w, false);
                 ToolTip gameTip = overlay.toggle != null ? overlay.toggle.GetComponent<ToolTip>() : null;
                 if (gameTip != null)
                 {
@@ -182,15 +162,12 @@ namespace GravitasToolkit.Features.PcHud
                 entries.Add(new Entry { Overlay = overlay, Button = button });
             }
             scratch.Clear();
-            PcLayout.OverlaysRight = left + width;
             structure = Structure();
             nextStructure = Time.unscaledTime + StructureSeconds;
             shownMode = HashedString.Invalid;
             nextRefresh = 0f;
             Refresh();
         }
-
-        private static float RowY(int row) => row == 0 ? PcLayout.Row1 : PcLayout.Row2;
 
         /// <summary>As the game's overlay button: the shown overlay turns off, another turns on (if unlocked).</summary>
         private static void Toggle(OverlayMenu.OverlayToggleInfo overlay)

@@ -61,12 +61,15 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override string Title => PcScreensText.Skills;
 
-        /// <summary>The base game's tree is a column longer: the window grows, the boxes keep their width.</summary>
-        protected override float Width => (PcLayout.Tight ? 1290f : 1400f) + (LongTree ? PcLayout.Tight ? 280f : 230f : 0f);
+        /// <summary>From edge to edge, as the game's: its Duplicants are at the far left.</summary>
+        protected override float Width => PcLayout.Width;
+
+        /// <summary>The widest the page beside the list gets, so that the tree stays together. The base game's tree is a column longer.</summary>
+        private static float PageMax => LongTree ? 1800f : 1500f;
 
         private static bool LongTree => Db.Get().Skills.resources.Exists(skill => skill.tier >= Tiers && global::Game.IsCorrectDlcActiveForCurrentSave(skill));
 
-        protected override float MaxHeight => 1180f;
+        protected override float MaxHeight => PcLayout.Height;
 
         private static float RailWidth => PcLayout.Tight ? 290f : 330f;
 
@@ -207,17 +210,18 @@ namespace GravitasToolkit.Features.PcHud
             lines = null;
             DrawRail(body, h);
             PcKit.Rule(body, "Rule", RailWidth - 1f, 0f, 1f, h);
-            RectTransform page = PcKit.Rect(body, "Page", RailWidth + 22f, 0f, w - RailWidth - 22f, h);
+            float pageW = Mathf.Min(PageMax, w - RailWidth - 22f);
+            RectTransform page = PcKit.Rect(body, "Page", RailWidth + 22f, 0f, pageW, h);
             MinionResume who = Resume(Game.CurrentlySelectedMinion, out StoredMinionIdentity stored);
             if (who != null)
             {
-                DrawPage(page, who, w - RailWidth - 22f, h);
+                DrawPage(page, who, pageW, h);
             }
             else if (stored != null)
             {
-                PageHead(page, null, stored.GetProperName(), w - RailWidth - 22f);
+                PageHead(page, null, stored.GetProperName(), pageW);
                 PcKit.Label(page, "Away", string.Format(UiText.Plain(UI.TABLESCREENS.INFORMATION_NOT_AVAILABLE_TOOLTIP), stored.GetStorageReason(), stored.GetProperName()),
-                    0f, 50f, w - RailWidth - 22f, 30f, 17f, T.T2);
+                    0f, 50f, pageW, 30f, 17f, T.T2);
             }
         }
 

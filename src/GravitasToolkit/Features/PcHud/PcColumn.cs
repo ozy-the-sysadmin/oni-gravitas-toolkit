@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// The right column (mock "rightColumn"): one panel under the screens bar. The asteroid strip (every discovered
+    /// The right column (mock "rightColumn"): one panel under the screens bar and the overlays. The asteroid strip (every discovered
     /// asteroid in the game's world-hotkey order, the current one ringed in the accent, a red triangle or an amber dot
     /// for the worst diagnostic, the hotkey under each; a click switches as the game's world selector does), the
     /// current asteroid's name and Duplicant count, the rockets landed on, orbiting or flying to it, then three tabs:
@@ -26,7 +26,7 @@ namespace GravitasToolkit.Features.PcHud
     internal sealed class PcColumn : PcPart
     {
         public const float Width = 392f;
-        internal const float Top = 92f;
+        internal const float Top = PcLayout.UnderScreens + PcLayout.OverlaysHeight + 8f;
         private const float MaxHeight = 942f;
         private const float RefreshSeconds = 1f;
         private const int MaxRockets = 3;
