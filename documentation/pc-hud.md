@@ -292,7 +292,7 @@ into the new card when the card is drawn again.
   which adds what is missing to the report and to the save. A cycle without a report is a gap in the curve; today is not
   over, so it is a point only while picked or pointed at. Errands show those done; the Duplicants who breathed are one line, each in its tooltip; a Duplicant's
   tooltip says where their stress or time comes from.
-- **Selection card**: left of the column from 2000 design units of width, else in the column's place. The game's
+- **Selection card**: in the bottom right corner above the tools, as the game's panel. From 2000 design units of width the column stays, shorter, above it; on a smaller screen a tall card takes its place. It grows upwards and does not shrink for the same target. The game's
   details panel stays open out of sight: it decides which tabs, settings and buttons apply. Its text panels are
   written again line by line, so other mods' lines show. The card draws storage filters, capacity, sliders,
   thresholds, tick boxes, "used by hand" and buttons itself; any other side screen and the Look tab

@@ -19,7 +19,7 @@ namespace GravitasToolkit.Features.PcHud
     /// At rest (mouse elsewhere) the panel is thin glass with its faint texts raised to the secondary colour, so the
     /// values stay readable over the world; under the mouse it is full glass.
     /// It ends above what stands over the bar on the right (the priority row while a tool is active,
-    /// <see cref="PcLayout.RightStackTop"/>) and above the game's details panel (<see cref="PcLayout.DetailsTop"/>), and shrinks or grows when that moves.
+    /// <see cref="PcLayout.RightStackTop"/>) and above the selection card or the game's details panel (<see cref="PcLayout.DetailsTop"/>), and shrinks or grows when that moves.
     /// Replaces: the world selector, the colony diagnostics and the pinned resources panels (shrunk). The
     /// diagnostics are left to the alerts and the strip's marks (owner's decision, 2026-12-23: no "Needs" tab).
     /// </summary>
@@ -81,7 +81,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private WorldContainer World => ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
 
-        private const float MinHeight = 260f;
+        internal const float MinHeight = 260f;
 
         private static float Room => Mathf.Min(PcLayout.RightStackTop, PcLayout.DetailsTop) - PcLayout.Gap - Top;
 
@@ -432,7 +432,7 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             // On a small screen the selection card or the details panel leaves no room: it is what the player asked for, the column steps aside.
-            bool fits = !PcLayout.SelectionOverColumn && !PcLayout.WindowOverColumn && !PcLayout.ListInColumn && (Room >= MinHeight || PcLayout.DetailsTop >= PcLayout.Height);
+            bool fits = !PcLayout.WindowOverColumn && !PcLayout.ListInColumn && (Room >= MinHeight || PcLayout.DetailsTop >= PcLayout.Height);
             if (holder.gameObject.activeSelf != fits)
             {
                 holder.gameObject.SetActive(fits);

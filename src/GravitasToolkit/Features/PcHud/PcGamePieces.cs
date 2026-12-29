@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             else
             {
-                PcLayout.DetailsTop = PcLayout.Height;
+                PcLayout.DetailsTop = PcSelection.DockTop;
             }
         }
 

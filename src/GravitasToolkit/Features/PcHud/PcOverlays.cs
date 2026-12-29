@@ -286,6 +286,10 @@ namespace GravitasToolkit.Features.PcHud
                 right = LeftOf(root, details.sideScreen, right, size.x, bottom);
                 right = LeftOf(root, details.sideScreen2, right, size.x, bottom);
             }
+            if (root.rect.yMax - (LegendTop(root, right - size.x) - size.y) > PcSelection.DockTop - PcLayout.Gap)
+            {
+                right = Mathf.Min(right, root.rect.xMin + PcSelection.DockLeft - PcLayout.Gap);
+            }
             Vector2 target = new Vector2(right, LegendTop(root, right - size.x));
             Vector2 shift = target - new Vector2(topRight.x, topRight.y);
             if (shift.sqrMagnitude > 0.25f)

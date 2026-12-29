@@ -79,11 +79,8 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Top of what stands above the bar on the right (the sandbox tools, the priority row while a tool is active), else the bar's top.</summary>
         public static float RightStackTop;
 
-        /// <summary>Top of the game's details panel while something is selected, else the bottom of the screen: the column ends above it.</summary>
+        /// <summary>Top of the selection card (or the game's details panel) while something is selected, else the bottom of the screen: the column ends above it.</summary>
         public static float DetailsTop;
-
-        /// <summary>The selection card stands in the column's place (small screen): the column steps aside.</summary>
-        public static bool SelectionOverColumn;
 
         /// <summary>A window (Priorities, Consumables) is open: the selection card is not drawn.</summary>
         public static bool WindowOpen;
@@ -143,7 +140,6 @@ namespace GravitasToolkit.Features.PcHud
             SandboxLeft = Right;
             RightStackTop = BarTop;
             DetailsTop = Height;
-            SelectionOverColumn = false;
             WindowOpen = WindowOverColumn = false;
             LeftStackTop = BarTop;
             ColumnLeft = Right - 392f;

@@ -35,7 +35,11 @@ namespace GravitasToolkit.Features.PcHud
 
         private const float CardWidth = 480f;
         private const float RefreshSeconds = 0.25f;
-        private const float RoomBesideColumn = 2000f;
+        /// <summary>From this screen width on, the resources column keeps its place above the card.</summary>
+        private const float RoomForColumn = 2000f;
+
+        /// <summary>The card's tallest where the column stands above it.</summary>
+        private const float TallestUnderColumn = 720f;
         private const float ActionHeight = 62f;
         private const float ActionText = 13.5f;
         private const float ActionLine = 18f;
@@ -71,17 +75,40 @@ namespace GravitasToolkit.Features.PcHud
 
         private const float HeadHeight = 112f;
 
+        /// <summary>Tallest the card was for this target: it grows upwards and never shrinks, so its tabs stay under the pointer.</summary>
+        private float tallest;
+
         private static WindowMove move;
-        /// <summary>The card's own place is the column's (small screen).</summary>
-        private bool overColumn;
+        /// <summary>Left edge of the card's own place.</summary>
+        private float dockX;
 
         private static PcTheme T => PcTheme.Current;
 
         /// <summary>The card as drawn now, or null.</summary>
         public static RectTransform Card { get; private set; }
 
-        /// <summary>Left edge of the card in its own place beside the column, else of the column.</summary>
-        public static float DockLeft => Card != null && !move.Moved ? Mathf.Min(PcLayout.ColumnLeft, Card.anchoredPosition.x) : PcLayout.ColumnLeft;
+        /// <summary>The card stands where it opens: in the bottom right corner, as the game's own panel.</summary>
+        private static bool Docked => Card != null && !move.Moved;
+
+        /// <summary>Top of the card in its own place, else the bottom of the screen: the column ends above it.</summary>
+        public static float DockTop => Docked && !PcLayout.ListInColumn ? -Card.anchoredPosition.y : PcLayout.Height;
+
+        /// <summary>Where the card ends: above the bar and what stands on it (sandbox tools, the priority row).</summary>
+        private static float Lowest => Mathf.Min(PcLayout.BarTop, PcLayout.RightStackTop) - PcLayout.Gap;
+
+        /// <summary>Room for the card's height. A wide screen keeps the column above it; on a small one a tall card takes its place.</summary>
+        private static float Room
+        {
+            get
+            {
+                float all = Lowest - PcColumn.Top;
+                bool shares = PcLayout.Width >= RoomForColumn && !PcLayout.ListInColumn && !move.Moved;
+                return shares ? Mathf.Min(TallestUnderColumn, all - PcLayout.Gap - PcColumn.MinHeight) : all;
+            }
+        }
+
+        /// <summary>Left edge of the card in its own place where it reaches further than the column, else of the column.</summary>
+        public static float DockLeft => Docked ? Mathf.Min(PcLayout.ColumnLeft, Card.anchoredPosition.x) : PcLayout.ColumnLeft;
 
         private static DetailsScreen Game => DetailsScreen.Instance;
 
@@ -163,7 +190,6 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            PcLayout.SelectionOverColumn = overColumn && !move.Moved;
             if (Input.GetMouseButtonUp(0))
             {
                 // Rows a click opens get the theme's colours at once.
@@ -205,6 +231,7 @@ namespace GravitasToolkit.Features.PcHud
                 tab = tabs[0];
             }
             tabOf = kind;
+            tallest = 0f;
             Draw();
         }
 
@@ -218,7 +245,6 @@ namespace GravitasToolkit.Features.PcHud
             scroll = null;
             page = head = foot = null;
             target = null;
-            PcLayout.SelectionOverColumn = false;
         }
 
         public override void Forget()
@@ -414,7 +440,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 n = n * 31 + PcPod.Shape();
             }
-            return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(PcLayout.BarTop + PcLayout.Width) + (PcLayout.ListInColumn ? 1 : 0);
+            return (n * 31 + (Game.sideScreen2.activeSelf ? 1 : 0)) * 31 + Mathf.RoundToInt(Lowest + PcLayout.Width) + (PcLayout.ListInColumn ? 1 : 0) + (move != null && move.Moved ? 2 : 0);
         }
 
         // ---- Drawing ----
@@ -434,14 +460,11 @@ namespace GravitasToolkit.Features.PcHud
                 tab = tabs[0];
             }
             Prepare();
-            bool beside = PcLayout.Width >= RoomBesideColumn || PcLayout.ListInColumn;
-            float x = (beside ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
-            Card = card = PcKit.Panel(root, "Card", x, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
+            dockX = (PcLayout.ListInColumn ? PcLayout.ColumnLeft - PcLayout.Gap : PcLayout.Right) - CardWidth;
+            Card = card = PcKit.Panel(root, "Card", dockX, PcColumn.Top, CardWidth, 200f, PcPanelKind.Solid);
             PcHoverCard.Cover(card);
             move = WindowMove.Title(card, HeadHeight, "Card");
             move.Placed = () => second.Follow();
-            overColumn = !beside;
-            PcLayout.SelectionOverColumn = overColumn && !move.Moved;
             RectTransform band = PcKit.Band(card, CardWidth, HeadHeight);
             using (PcTheme.On(band != null ? PcSurface.Title : PcSurface.Page))
             {
@@ -478,7 +501,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             float top = tabs.Count > 1 ? DrawTabs(head.Y) : DrawNoTabs(head.Y);
             float bottom = FootHeight();
-            float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
+            float room = Room - top - bottom;
             scroll = UiScroll.Create(card, "Body", 0f, top, CardWidth, room);
             PcKit.ThemeScrollbar(scroll);
             content = scroll.Content;
@@ -492,7 +515,7 @@ namespace GravitasToolkit.Features.PcHud
             scroll.SetOffset(PcMaterialFacts.Opened(out float at) ? at : offset + PcProduction.Shift());
             PcProduction.Reveal(scroll);
             PcPlanter.Reveal(scroll);
-            second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
+            second.Draw(root, card, page.Width - 20f, Lowest);
             if (second.Card != null)
             {
                 // The game's own list took the place.
@@ -500,17 +523,17 @@ namespace GravitasToolkit.Features.PcHud
             }
             else if (side)
             {
-                second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcSideCard.DrawHead(own, top2, CardWidth, Redraw), PcSideCard.Draw);
+                second.DrawOwn(root, card, CardWidth, Lowest, (own, top2) => PcSideCard.DrawHead(own, top2, CardWidth, Redraw), PcSideCard.Draw);
             }
             PcSettings.DropHeldSearch(root);
             if (second.Card == null && tab >= Tab.Added && PcPerks.OpenOn(target))
             {
-                second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcPerks.DrawHead(own, top2, CardWidth, Redraw), own => PcPerks.Draw(own, Redraw));
+                second.DrawOwn(root, card, CardWidth, Lowest, (own, top2) => PcPerks.DrawHead(own, top2, CardWidth, Redraw), own => PcPerks.Draw(own, Redraw));
             }
             if (second.Card == null && tab == Tab.Details && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
             {
                 GameObject of = target;
-                second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcCircuit.DrawHead(own, top2, of, CardWidth, Redraw), own => PcCircuit.Draw(own, of, Redraw));
+                second.DrawOwn(root, card, CardWidth, Lowest, (own, top2) => PcCircuit.DrawHead(own, top2, of, CardWidth, Redraw), own => PcCircuit.Draw(own, of, Redraw));
             }
             shape = Shape();
             nextRefresh = Time.unscaledTime + RefreshSeconds;
@@ -540,10 +563,11 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform view = (RectTransform)scroll.transform;
             float top = -view.anchoredPosition.y;
             float bottom = FootHeight();
-            float room = PcLayout.BarTop - 14f - PcColumn.Top - top - bottom;
-            float h = Mathf.Min(all, room);
+            float h = Mathf.Min(move.Moved ? all : Mathf.Max(all, tallest - top - bottom), Room - top - bottom);
             view.sizeDelta = new Vector2(view.sizeDelta.x, h);
-            card.sizeDelta = new Vector2(CardWidth, top + h + bottom);
+            tallest = top + h + bottom;
+            card.sizeDelta = new Vector2(CardWidth, tallest);
+            card.anchoredPosition = new Vector2(dockX, -(move.Moved ? PcColumn.Top : Lowest - tallest));
             DrawFoot(top + h);
         }
 
