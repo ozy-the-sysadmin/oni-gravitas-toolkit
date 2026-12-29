@@ -95,6 +95,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
         private RectTransform warnBadge;
         private LocText warnText;
         private RectTransform sidePanel;
+        private Image sideEdge;
         private UiButton sideHandle;
         private Image sideHandleArrow;
         private BpViewerSide side;
@@ -309,7 +310,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
 
             sidePanel = UiKit.Rect(body, "Side");
             UiKit.Image(sidePanel, BpColors.Panel, null, true);
-            UiKit.Rule(sidePanel, "Edge", 0f, 0f, 1f, 4000f, BpColors.Line);
+            sideEdge = UiKit.Rule(sidePanel, "Edge", 0f, 0f, 1f, 1f, BpColors.Line);
             side = new BpViewerSide(this, sidePanel);
 
             BuildResizeHandles(inner);
@@ -463,6 +464,7 @@ namespace GravitasToolkit.Features.Blueprints.Ui
             if (g.SideBarOpen)
             {
                 UiKit.Place(sidePanel, w, 0f, SideWidth, h);
+                UiKit.Place(sideEdge.rectTransform, 0f, 0f, 1f, h);
                 side.Layout(h);
             }
             sideHandleArrow.sprite = g.SideBarOpen ? UiGlyphs.ChevronRight : UiGlyphs.ChevronLeft;
