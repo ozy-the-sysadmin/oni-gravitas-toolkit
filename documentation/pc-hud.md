@@ -309,6 +309,7 @@ into the new card when the card is drawn again.
   one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
 - **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
+- **Building site** (`PcSite`): how far it is under the name, each material with what was brought (its germs) or what is in stock, then the game's requirements, effects and description. The site's own properties and germs are a placeholder, so left out.
 - **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
 - **Farms and planters** (`PcPlanter`, the game's PlanterSideScreen): one searchable list of plants, by name, by what they
   give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's

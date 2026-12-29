@@ -506,20 +506,9 @@ namespace GravitasToolkit.Features.PcHud
             }
             foreach (CollapsibleDetailContentPanel section in new[] { info.requirementsPanel, info.effectsPanel })
             {
-                if (!section.gameObject.activeSelf)
+                foreach (LocText text in Lines(section, names, written))
                 {
-                    continue;
-                }
-                foreach (LocText text in section.Content.GetComponentsInChildren<LocText>(false))
-                {
-                    string plain = UiText.Plain(text.text).Trim().TrimStart('•').Trim();
-                    // A heading over the ingredients, or an ingredient with its rate.
-                    if (plain.Length == 0 || plain.EndsWith(":", StringComparison.Ordinal) || names.Contains(PcGamePanel.NameOf(plain)) || !written.Add(plain))
-                    {
-                        continue;
-                    }
-                    LocText from = text;
-                    PcMirror.Tip(PcGamePanel.TextRow(block.Page, plain, () => from != null ? UiText.Plain(from.text).Trim().TrimStart('•').Trim() : string.Empty, null).gameObject, text.GetComponentInParent<ToolTip>());
+                    Line(block.Page, text);
                 }
             }
             foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Properties))
@@ -532,6 +521,31 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>The lines of the game's requirements or effects, without headings, the names told already and doubles.</summary>
+        public static List<LocText> Lines(CollapsibleDetailContentPanel section, HashSet<string> names, HashSet<string> written)
+        {
+            List<LocText> lines = new List<LocText>();
+            if (section.gameObject.activeSelf)
+            {
+                foreach (LocText text in section.Content.GetComponentsInChildren<LocText>(false))
+                {
+                    string plain = Bare(text);
+                    if (plain.Length > 0 && !plain.EndsWith(":", StringComparison.Ordinal) && !names.Contains(PcGamePanel.NameOf(plain)) && written.Add(plain))
+                    {
+                        lines.Add(text);
+                    }
+                }
+            }
+            return lines;
+        }
+
+        public static void Line(PcPage page, LocText text)
+        {
+            PcMirror.Tip(PcGamePanel.TextRow(page, Bare(text), () => text != null ? Bare(text) : string.Empty, null).gameObject, text.GetComponentInParent<ToolTip>());
+        }
+
+        private static string Bare(LocText text) => UiText.Plain(text.text).Trim().TrimStart('•').Trim();
+
         private static bool HasGerms(GameObject target)
         {
             return target.TryGetComponent(out PrimaryElement element) ? element.DiseaseCount > 0 : target.TryGetComponent(out CellSelectionObject cell) && cell.diseaseCount > 0;
@@ -540,7 +554,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The game's sections of its Status panel that a page of ours replaces.</summary>
         public static bool Replaces(SimpleInfoScreen info, CollapsibleDetailContentPanel section, GameObject target)
         {
-            return section == info.infoPanel || section == info.requirementsPanel || section == info.effectsPanel || section == info.StoragePanel && PcInside.Serves(target);
+            return section == info.infoPanel || section == info.requirementsPanel || section == info.effectsPanel || section == info.StoragePanel && (PcInside.Serves(target) || PcSite.Serves(target));
         }
 
         /// <summary>A number that changes when rows come or go.</summary>

@@ -126,12 +126,13 @@ namespace GravitasToolkit.Features.PcHud
             float x = Side + indent;
             float w = Inner - indent - valueInset;
             string shown = value != null ? value() : null;
-            float valueW = 0f;
+            float valueW = 0f, iconW = icon != null ? 34f : 0f;
             if (!string.IsNullOrEmpty(shown))
             {
-                valueW = Mathf.Min(UiText.Width(UiText.Plain(shown), UiText.Body(16, T.T0, true)) + 14f, w * 0.45f);
+                // A long value takes the room a short name leaves.
+                float left = w - iconW - UiText.Width(UiText.Plain(name), UiText.Body(16, T.T1)) - 14f;
+                valueW = Mathf.Min(UiText.Width(UiText.Plain(shown), UiText.Body(16, T.T0, true)) + 14f, Mathf.Max(w * 0.45f, left));
             }
-            float iconW = icon != null ? 34f : 0f;
             float nameW = w - iconW - valueW - (valueW > 0f ? 10f : 0f);
             RectTransform row = PcKit.Rect(Content, "Row", x - 6f, Y, w + valueInset + 12f, RowHeight);
             LocText label = PcKit.Label(row, "Name", string.Empty, 6f + iconW, 0f, nameW, RowHeight, 16f, ink ?? T.T1);

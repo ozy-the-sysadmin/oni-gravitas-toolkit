@@ -71,6 +71,14 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString WaitingMaterials = "Waiting for materials";
         public static LocString WaitingDelivery = "Waiting for delivery";
         public static LocString WaitingWorker = "Waiting for a Duplicant";
+        public static LocString ClearingPlace = "Clearing the place first";
+        /// <summary>{0}: how far it is, such as 35%.</summary>
+        public static LocString BeingBuilt = "Being built, {0}";
+        public static LocString Materials = "Materials";
+        public static LocString Delivered = "Delivered";
+        public static LocString NoneHere = "None in stock";
+        public static LocString BuildingSite = "Building site";
+        public static LocString HaveInStock = "{0} in stock";
         public static LocString NoOrders = "No orders";
         public static LocString Stopped = "Stopped";
         public static LocString Disabled = "Disabled";

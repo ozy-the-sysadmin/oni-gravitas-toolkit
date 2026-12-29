@@ -192,9 +192,14 @@ namespace GravitasToolkit.Features.PcHud
             {
                 row = TextRow(page, first.text, () => first != null ? first.text : string.Empty, click);
             }
-            else if (texts.Length > 2)
+            else if (texts.Length > 2 && button != null)
             {
-                // A list with its heading (a critter's diet).
+                // A thing inside, with its temperature and mass.
+                row = page.Row(UiText.Plain(first.text).Trim().TrimStart('•').Trim(), () => UiText.Plain(string.Join("  ", texts.Skip(1).Where(text => text != null).Select(text => text.text))), null, null, null, click);
+            }
+            else if (texts.Length > 2 || line.TryGetComponent(out DescriptorPanel _))
+            {
+                // A list with its heading (a critter's diet), or of effects.
                 foreach (LocText text in texts)
                 {
                     PcMirror.Tip(TextRow(page, text.text, () => text != null ? text.text : string.Empty, null).gameObject, text.GetComponentInParent<ToolTip>());
