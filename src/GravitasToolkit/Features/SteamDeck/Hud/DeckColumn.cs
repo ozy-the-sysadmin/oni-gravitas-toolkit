@@ -1241,7 +1241,8 @@ namespace GravitasToolkit.Features.SteamDeck.Hud
                 unit = string.Empty;
                 return;
             }
-            if (HasAny(tag, id, GameTags.DisplayAsUnits))
+            // A material is a mass even when it is in a counted category too: Polluted Dirt is compostable.
+            if (HasAny(tag, id, GameTags.DisplayAsUnits) && ElementLoader.GetElement(tag) == null)
             {
                 number = GameUtil.GetFormattedInt(amount);
                 unit = DeckText.UNITS_SHORT;

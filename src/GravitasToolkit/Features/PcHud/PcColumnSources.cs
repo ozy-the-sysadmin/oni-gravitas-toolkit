@@ -17,7 +17,7 @@ namespace GravitasToolkit.Features.PcHud
 
         protected override string SideCaptionTip => string.Format(PcColumnText.RateTip, PcColumnData.RateCycles);
 
-        protected override float SideWidth => 76f;
+        protected override float SideWidth => 90f;
 
         protected override string LinkText => PcColumnText.ResourcesWindow;
 
