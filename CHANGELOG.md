@@ -2,6 +2,25 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.50.0 - 2026-12-29
+
+### New
+- Geyser awake notice: a new option tells you once when a geyser, vent or volcano comes out of dormancy. <!-- GeyserNotice -->
+
+### Changed
+- Compost: its card has a search, groups the items to auto-compost, and lists what it always takes, such as Polluted Dirt. <!-- PcHud+FilterableCompost -->
+- PC interface: the card of what you click opens in the bottom right corner, above the tools, as in the base game. The resources stay above it. <!-- PcHud -->
+- The window that opens after inspecting something has the look of the PC interface. <!-- PcHud -->
+- PC interface: things are where the base game has them. The overlays are at the top right, under the screens; Skills opens from edge to edge, with the Duplicants at the far left. <!-- PcHud -->
+- Building cards: the "Settings" tab is gone. The first tab says what is on it, such as Recipes, Storage or Plants, and is Overview otherwise. <!-- PcHud -->
+- PC interface: what a tool works on (Cancel, Deconstruct, Dig...) is a list with pictures, one per line. <!-- PcHud -->
+
+### Fixed
+- Blueprint placement: the box with the order count stands beside the blueprint, not over it. <!-- Blueprints -->
+- Blueprint window: a black line no longer runs down out of it. <!-- Blueprints -->
+- Resources list: Polluted Dirt and Wood are shown as a mass instead of units, and the change per cycle no longer touches the amount. <!-- PcHud+SteamDeck -->
+- Inspect and Rummage are on the first tab of Gravitas objects, instead of hidden under Settings. <!-- PcHud -->
+
 ## v0.49.0 - 2026-12-28
 
 ### New
